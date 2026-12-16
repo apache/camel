@@ -16,8 +16,6 @@
  */
 package org.apache.camel.dataformat.soap;
 
-import java.io.IOException;
-
 import com.example.customerservice.GetCustomersByName;
 import org.apache.camel.EndpointInject;
 import org.apache.camel.Exchange;
@@ -41,7 +39,7 @@ public class SoapRoundtripTest extends CamelTestSupport {
     protected ProducerTemplate producer;
 
     @Test
-    public void testRoundTrip() throws IOException, InterruptedException {
+    public void testRoundTrip() throws InterruptedException {
         resultEndpoint.expectedMessageCount(1);
         GetCustomersByName request = new GetCustomersByName();
         request.setName("Mueller");

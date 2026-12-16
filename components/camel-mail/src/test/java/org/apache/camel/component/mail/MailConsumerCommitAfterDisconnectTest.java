@@ -149,7 +149,7 @@ class MailConsumerCommitAfterDisconnectTest extends CamelTestSupport {
      * A consumer whose processor only queues the exchange, as the polling consumer of pollEnrich and ConsumerTemplate
      * does: the exchange completes later, on the test thread.
      */
-    private MailConsumer createConsumer(String uri) throws Exception {
+    private MailConsumer createConsumer(String uri) {
         MailEndpoint endpoint = context.getEndpoint(uri, MailEndpoint.class);
         JavaMailSender sender = endpoint.getConfiguration().createJavaMailSender(context);
         endpoint.getConfiguration().configureJavaMailSender(context, sender);

@@ -43,7 +43,7 @@ public class SimpleBase64Test extends LanguageTestSupport {
     }
 
     @Test
-    public void testBase64Decode() throws Exception {
+    public void testBase64Decode() {
         exchange.getMessage().setBody("Q2FtZWw=");
 
         assertExpression("${base64Decode()}", "Camel");

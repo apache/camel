@@ -37,7 +37,7 @@ public class MyBatisConsumerIdleMessageTest extends MyBatisTestSupport {
     }
 
     @Test
-    public void testConsumeIdleMessages() throws Exception {
+    public void testConsumeIdleMessages() {
         MockEndpoint mock = getMockEndpoint("mock:result");
         mock.expectedMinimumMessageCount(2);
 

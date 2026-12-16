@@ -32,7 +32,7 @@ public class CamelContextAwareTest extends SpringTestSupport {
     protected CamelContextAwareBean bean1;
 
     @Test
-    public void testInjectionPoints() throws Exception {
+    public void testInjectionPoints() {
         assertNotNull(bean1.getCamelContext(), "No CamelContext injected!");
         Map<String, String> globalOptions = bean1.getCamelContext().getGlobalOptions();
         assertNotNull(globalOptions, "The global options reference should not be null");
@@ -42,7 +42,7 @@ public class CamelContextAwareTest extends SpringTestSupport {
     }
 
     @Test
-    public void testCamelTemplates() throws Exception {
+    public void testCamelTemplates() {
         DefaultProducerTemplate producer1 = getMandatoryBean(DefaultProducerTemplate.class, "producer1");
         assertEquals("camel1", producer1.getCamelContext().getName(), "Inject a wrong camel context");
 

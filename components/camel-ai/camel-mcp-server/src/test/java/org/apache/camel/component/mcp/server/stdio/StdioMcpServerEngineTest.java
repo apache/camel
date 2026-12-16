@@ -121,7 +121,7 @@ class StdioMcpServerEngineTest extends CamelTestSupport {
     }
 
     @Test
-    void resourceTemplateAddedBeforeStartIsFlushedWhenServerStarts() throws Exception {
+    void resourceTemplateAddedBeforeStartIsFlushedWhenServerStarts() {
         StdioMcpServerEngine engine = new StdioMcpServerEngine();
         engine.initialize(new McpServerInfo(
                 "test", "1.0", "/mcp", 0, 0, null, null, null, null, null));
@@ -139,7 +139,7 @@ class StdioMcpServerEngineTest extends CamelTestSupport {
     }
 
     @Test
-    void promptAddedBeforeStartIsFlushedWhenServerStarts() throws Exception {
+    void promptAddedBeforeStartIsFlushedWhenServerStarts() {
         StdioMcpServerEngine engine = new StdioMcpServerEngine();
         engine.initialize(new McpServerInfo(
                 "test", "1.0", "/mcp", 0, 0, null, null, null, null, null));
@@ -181,7 +181,7 @@ class StdioMcpServerEngineTest extends CamelTestSupport {
     }
 
     @Test
-    void toolAddedAfterStdinClosedDoesNotFail() throws Exception {
+    void toolAddedAfterStdinClosedDoesNotFail() {
         StdioMcpServerEngine engine = new StdioMcpServerEngine();
         engine.initialize(new McpServerInfo(
                 "test", "1.0", "/mcp", 0, 0, null, null, null, null, null));
@@ -200,7 +200,7 @@ class StdioMcpServerEngineTest extends CamelTestSupport {
     }
 
     @Test
-    void toolWithAnInvalidSchemaIsRefusedBeforeAndAfterStart() throws Exception {
+    void toolWithAnInvalidSchemaIsRefusedBeforeAndAfterStart() {
         // a JSON object, so Camel accepts it, but "strng" is not a JSON Schema type
         String invalidSchema = "{\"type\":\"object\",\"properties\":{\"q\":{\"type\":\"strng\"}}}";
         StdioMcpServerEngine engine = new StdioMcpServerEngine();

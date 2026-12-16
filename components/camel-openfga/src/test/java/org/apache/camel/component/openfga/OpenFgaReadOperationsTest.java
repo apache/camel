@@ -174,7 +174,7 @@ class OpenFgaReadOperationsTest extends CamelTestSupport {
     }
 
     @Test
-    void readTuplesRefusesAFilterThatCouldNotBeATupleValue() throws Exception {
+    void readTuplesRefusesAFilterThatCouldNotBeATupleValue() {
         Exchange out = template.request("openfga:readTuples" + BASE + "&object=not-an-identifier", e -> {
         });
 

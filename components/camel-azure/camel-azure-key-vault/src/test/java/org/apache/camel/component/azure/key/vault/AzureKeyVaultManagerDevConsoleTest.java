@@ -44,7 +44,7 @@ class AzureKeyVaultManagerDevConsoleTest extends CamelTestSupport {
     }
 
     @Test
-    void testConsoleLoginMethodWithAzureIdentityEnabled() throws Exception {
+    void testConsoleLoginMethodWithAzureIdentityEnabled() {
         // Register a stub properties function that reports azureIdentityEnabled=true
         // without making real Azure calls
         KeyVaultPropertiesFunction stubFunction = new KeyVaultPropertiesFunction() {
@@ -74,7 +74,7 @@ class AzureKeyVaultManagerDevConsoleTest extends CamelTestSupport {
     }
 
     @Test
-    void testConsoleLoginMethodWithClientIdClientSecret() throws Exception {
+    void testConsoleLoginMethodWithClientIdClientSecret() {
         // Register a stub properties function that reports azureIdentityEnabled=false
         KeyVaultPropertiesFunction stubFunction = new KeyVaultPropertiesFunction() {
             @Override

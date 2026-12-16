@@ -54,7 +54,7 @@ public class KubernetesCustomResourcesConsumerMissingNamespaceTest extends Kuber
     }
 
     @Test
-    void missingNamespaceThrowsIllegalArgumentException() throws Exception {
+    void missingNamespaceThrowsIllegalArgumentException() {
         // CAMEL-27910: when no namespace is set the consumer task used to log "namespace is not specified"
         // and then call inNamespace(null), potentially looping forever.
         // Now it throws IllegalArgumentException immediately.

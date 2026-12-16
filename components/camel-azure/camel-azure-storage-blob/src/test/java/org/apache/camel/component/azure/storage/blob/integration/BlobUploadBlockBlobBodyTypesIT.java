@@ -63,7 +63,7 @@ class BlobUploadBlockBlobBodyTypesIT extends Base {
     }
 
     @Test
-    void uploadBlockBlobWithStringBody() throws Exception {
+    void uploadBlockBlobWithStringBody() {
         Exchange result = template.send("direct:uploadBlockBlob", exchange -> {
             exchange.getIn().setHeader(BlobConstants.BLOB_NAME, "string-body.txt");
             exchange.getIn().setBody(CONTENT);
@@ -74,7 +74,7 @@ class BlobUploadBlockBlobBodyTypesIT extends Base {
     }
 
     @Test
-    void uploadBlockBlobWithInputStreamBody() throws Exception {
+    void uploadBlockBlobWithInputStreamBody() {
         Exchange result = template.send("direct:uploadBlockBlob", exchange -> {
             exchange.getIn().setHeader(BlobConstants.BLOB_NAME, "stream-body.txt");
             exchange.getIn().setBody(new ByteArrayInputStream(CONTENT.getBytes(StandardCharsets.UTF_8)));
@@ -85,7 +85,7 @@ class BlobUploadBlockBlobBodyTypesIT extends Base {
     }
 
     @Test
-    void uploadBlockBlobWithByteArrayBody() throws Exception {
+    void uploadBlockBlobWithByteArrayBody() {
         Exchange result = template.send("direct:uploadBlockBlob", exchange -> {
             exchange.getIn().setHeader(BlobConstants.BLOB_NAME, "bytes-body.txt");
             exchange.getIn().setBody(CONTENT.getBytes(StandardCharsets.UTF_8));

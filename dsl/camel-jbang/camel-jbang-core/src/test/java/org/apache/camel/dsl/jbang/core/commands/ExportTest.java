@@ -355,7 +355,7 @@ class ExportTest extends ExportBaseTestSupport {
     }
 
     @Test
-    public void shouldExportJBangRuntimeAsCamelMain() throws Exception {
+    public void shouldExportJBangRuntimeAsCamelMain() {
         Export command = new CamelJBangMain().command(new Export());
         CommandLineTestHelper.parse(command, "--runtime=jbang", "route.yaml");
 

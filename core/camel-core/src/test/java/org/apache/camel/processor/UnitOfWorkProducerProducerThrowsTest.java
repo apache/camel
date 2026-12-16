@@ -56,7 +56,7 @@ class UnitOfWorkProducerProducerThrowsTest extends ContextTestSupport {
     private EventNotifierSupport notifier;
 
     @BeforeEach
-    void addNotifier() throws Exception {
+    void addNotifier() {
         // each unit of work that is done fires one completed or failed event
         notifier = new EventNotifierSupport() {
             @Override
@@ -101,7 +101,7 @@ class UnitOfWorkProducerProducerThrowsTest extends ContextTestSupport {
     }
 
     @Test
-    void testThrowBeforeCallbackCompletesOnce() throws Exception {
+    void testThrowBeforeCallbackCompletesOnce() {
         UnitOfWorkProducer producer = new UnitOfWorkProducer(new ThrowingEndpoint().createProducer());
         ServiceHelper.startService(producer);
         try {
@@ -123,7 +123,7 @@ class UnitOfWorkProducerProducerThrowsTest extends ContextTestSupport {
     }
 
     @Test
-    void testThrowBeforeCallbackThenCallbackCompletesOnce() throws Exception {
+    void testThrowBeforeCallbackThenCallbackCompletesOnce() {
         UnitOfWorkProducer producer = new UnitOfWorkProducer(new ThrowingEndpoint().createProducer());
         ServiceHelper.startService(producer);
         try {
@@ -145,7 +145,7 @@ class UnitOfWorkProducerProducerThrowsTest extends ContextTestSupport {
     }
 
     @Test
-    void testErrorBeforeCallbackFailsTheExchange() throws Exception {
+    void testErrorBeforeCallbackFailsTheExchange() {
         UnitOfWorkProducer producer = new UnitOfWorkProducer(new ThrowingEndpoint().createProducer());
         ServiceHelper.startService(producer);
         try {
@@ -169,7 +169,7 @@ class UnitOfWorkProducerProducerThrowsTest extends ContextTestSupport {
     }
 
     @Test
-    void testSneakyCheckedExceptionBeforeCallbackFailsTheExchange() throws Exception {
+    void testSneakyCheckedExceptionBeforeCallbackFailsTheExchange() {
         UnitOfWorkProducer producer = new UnitOfWorkProducer(new ThrowingEndpoint().createProducer());
         ServiceHelper.startService(producer);
         try {
@@ -212,7 +212,7 @@ class UnitOfWorkProducerProducerThrowsTest extends ContextTestSupport {
     }
 
     @Test
-    void testVirtualMachineErrorFailsTheExchange() throws Exception {
+    void testVirtualMachineErrorFailsTheExchange() {
         UnitOfWorkProducer producer = new UnitOfWorkProducer(new ThrowingEndpoint().createProducer());
         ServiceHelper.startService(producer);
         try {
@@ -230,7 +230,7 @@ class UnitOfWorkProducerProducerThrowsTest extends ContextTestSupport {
     }
 
     @Test
-    void testCallbackThenThrowIsThrownOn() throws Exception {
+    void testCallbackThenThrowIsThrownOn() {
         UnitOfWorkProducer producer = new UnitOfWorkProducer(new ThrowingEndpoint().createProducer());
         ServiceHelper.startService(producer);
         try {
@@ -254,7 +254,7 @@ class UnitOfWorkProducerProducerThrowsTest extends ContextTestSupport {
     }
 
     @Test
-    void testCallbackOnlyCompletesOnce() throws Exception {
+    void testCallbackOnlyCompletesOnce() {
         UnitOfWorkProducer producer = new UnitOfWorkProducer(new ThrowingEndpoint().createProducer());
         ServiceHelper.startService(producer);
         try {

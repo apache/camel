@@ -47,7 +47,7 @@ public class DaprPubSubTest extends CamelTestSupport {
     private DaprEndpoint endpoint;
 
     @Test
-    void testPubSub() throws Exception {
+    void testPubSub() {
         when(endpoint.getClient()).thenReturn(client);
         when(client.publishEvent(any(PublishEventRequest.class))).thenReturn(Mono.empty());
 

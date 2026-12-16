@@ -139,7 +139,7 @@ public class FileProducerChecksumFileAlgorithmTest extends ContextTestSupport {
     }
 
     @Test
-    public void testProducerChecksumFileNoWriteFile() throws Exception {
+    public void testProducerChecksumFileNoWriteFile() {
         Exchange out = template.request(fileUri("?checksumFileAlgorithm=sha256&checksumWriteFile=false"), in -> {
             in.getMessage().setHeader(Exchange.FILE_NAME, "hello.txt");
             in.getMessage().setBody("Hello World");

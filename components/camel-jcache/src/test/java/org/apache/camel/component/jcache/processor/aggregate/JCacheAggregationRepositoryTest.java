@@ -29,7 +29,7 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 public class JCacheAggregationRepositoryTest extends JCacheAggregationRepositoryTestSupport {
 
     @Test
-    public void nonOptimisticRepoFailsOnOptimisticAdd() throws Exception {
+    public void nonOptimisticRepoFailsOnOptimisticAdd() {
         JCacheAggregationRepository repo = createRepository(false);
         repo.start();
 
@@ -45,7 +45,7 @@ public class JCacheAggregationRepositoryTest extends JCacheAggregationRepository
     }
 
     @Test
-    public void optimisticRepoFailsForNonOptimisticAdd() throws Exception {
+    public void optimisticRepoFailsForNonOptimisticAdd() {
         JCacheAggregationRepository repo = createRepository(true);
         repo.start();
 
@@ -121,7 +121,7 @@ public class JCacheAggregationRepositoryTest extends JCacheAggregationRepository
     }
 
     @Test
-    public void checkThreadSafeAddOfNewExchange() throws Exception {
+    public void checkThreadSafeAddOfNewExchange() {
         JCacheAggregationRepository repoOne = createRepository(false);
         JCacheAggregationRepository repoTwo = createRepository(false);
 
@@ -171,7 +171,7 @@ public class JCacheAggregationRepositoryTest extends JCacheAggregationRepository
     }
 
     @Test
-    public void checkThreadSafeGet() throws Exception {
+    public void checkThreadSafeGet() {
         JCacheAggregationRepository repoOne = createRepository(false);
         JCacheAggregationRepository repoTwo = createRepository(false);
 

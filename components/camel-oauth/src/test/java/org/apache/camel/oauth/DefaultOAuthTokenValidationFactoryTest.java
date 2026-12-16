@@ -99,7 +99,7 @@ class DefaultOAuthTokenValidationFactoryTest {
     }
 
     @Test
-    void validateJwtWithExplicitConfig() throws Exception {
+    void validateJwtWithExplicitConfig() {
         String token = createJwt(ISSUER, AUDIENCE, futureDate(300));
 
         OAuthTokenValidationConfig config = new OAuthTokenValidationConfig()
@@ -115,7 +115,7 @@ class DefaultOAuthTokenValidationFactoryTest {
     }
 
     @Test
-    void validateExpiredJwtWithExplicitConfig() throws Exception {
+    void validateExpiredJwtWithExplicitConfig() {
         String token = createJwt(ISSUER, AUDIENCE, pastDate(60));
 
         OAuthTokenValidationConfig config = new OAuthTokenValidationConfig()

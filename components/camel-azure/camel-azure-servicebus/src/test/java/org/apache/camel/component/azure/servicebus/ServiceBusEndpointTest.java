@@ -231,7 +231,7 @@ class ServiceBusEndpointTest extends CamelTestSupport {
     }
 
     @Test
-    void testCreateBaseServiceBusClientWithNoCredentialType() throws Exception {
+    void testCreateBaseServiceBusClientWithNoCredentialType() {
         ServiceBusConfiguration configuration = new ServiceBusConfiguration();
         configuration.setConnectionString("Endpoint=sb://camel.apache.org/;SharedAccessKeyName=test;SharedAccessKey=test");
         configuration.setTopicOrQueueName("myQueue");

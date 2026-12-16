@@ -61,7 +61,7 @@ public class CloudtrailConsumerTest {
     }
 
     @BeforeEach
-    public void setup() throws Exception {
+    public void setup() {
         component.start();
         CloudtrailConfiguration configuration = new CloudtrailConfiguration();
         configuration.setCloudTrailClient(cloudTrailClient);
@@ -107,7 +107,7 @@ public class CloudtrailConsumerTest {
     }
 
     @Test
-    public void eventWithoutCloudTrailEventGivesNullBody() throws Exception {
+    public void eventWithoutCloudTrailEventGivesNullBody() {
         Event noRecord = Event.builder().eventId("e1").eventName("name").eventSource("src").username("user")
                 .eventTime(Instant.parse("2099-01-01T00:00:00Z")).build();
 

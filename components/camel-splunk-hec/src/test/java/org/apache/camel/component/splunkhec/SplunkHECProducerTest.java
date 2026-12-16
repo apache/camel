@@ -48,7 +48,7 @@ public class SplunkHECProducerTest {
     private SplunkHECProducer producer;
 
     @BeforeEach
-    void setUp() throws Exception {
+    void setUp() {
         camelContext = new DefaultCamelContext();
         camelContext.start();
 

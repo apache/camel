@@ -32,7 +32,7 @@ class ApicurioRegistryComponentTest extends CamelTestSupport {
     }
 
     @Test
-    void testEndpointCreatedWithGroupAndArtifact() throws Exception {
+    void testEndpointCreatedWithGroupAndArtifact() {
         ApicurioRegistryEndpoint endpoint = (ApicurioRegistryEndpoint) context.getEndpoint(
                 "apicurio-registry:myGroup/myArtifact?registryUrl=http://localhost:8080/apis/registry/v3");
         assertThat(endpoint.getGroupId()).isEqualTo("myGroup");
@@ -41,7 +41,7 @@ class ApicurioRegistryComponentTest extends CamelTestSupport {
     }
 
     @Test
-    void testEndpointCreatedWithGroupOnly() throws Exception {
+    void testEndpointCreatedWithGroupOnly() {
         ApicurioRegistryEndpoint endpoint = (ApicurioRegistryEndpoint) context.getEndpoint(
                 "apicurio-registry:myGroup?registryUrl=http://localhost:8080/apis/registry/v3");
         assertThat(endpoint.getGroupId()).isEqualTo("myGroup");
@@ -49,7 +49,7 @@ class ApicurioRegistryComponentTest extends CamelTestSupport {
     }
 
     @Test
-    void testEndpointWithAuthOptions() throws Exception {
+    void testEndpointWithAuthOptions() {
         ApicurioRegistryEndpoint endpoint = (ApicurioRegistryEndpoint) context.getEndpoint(
                 "apicurio-registry:g/a?registryUrl=http://localhost:8080/apis/registry/v3"
                                                                                            + "&authType=basic&username=user&password=pass");
@@ -59,7 +59,7 @@ class ApicurioRegistryComponentTest extends CamelTestSupport {
     }
 
     @Test
-    void testEndpointWithOperationOption() throws Exception {
+    void testEndpointWithOperationOption() {
         ApicurioRegistryEndpoint endpoint = (ApicurioRegistryEndpoint) context.getEndpoint(
                 "apicurio-registry:g/a?registryUrl=http://localhost:8080/apis/registry/v3"
                                                                                            + "&operation=createArtifact");
@@ -83,7 +83,7 @@ class ApicurioRegistryComponentTest extends CamelTestSupport {
     }
 
     @Test
-    void testEndpointServiceLocation() throws Exception {
+    void testEndpointServiceLocation() {
         ApicurioRegistryEndpoint endpoint = (ApicurioRegistryEndpoint) context.getEndpoint(
                 "apicurio-registry:g/a?registryUrl=http://localhost:8080/apis/registry/v3");
         assertThat(endpoint.getServiceUrl()).isEqualTo("http://localhost:8080/apis/registry/v3");

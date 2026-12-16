@@ -99,7 +99,7 @@ public class FileConsumerResumeFromOffsetStrategyTest extends ContextTestSupport
 
     @DisplayName("Tests whether it a missing offset causes a failure")
     @Test
-    public void testMissingOffset() throws InterruptedException {
+    public void testMissingOffset() {
         MockEndpoint mock = getMockEndpoint("mock:result");
         mock.expectedBodiesReceivedInAnyOrder("34567890");
         mock.expectedMessageCount(2);

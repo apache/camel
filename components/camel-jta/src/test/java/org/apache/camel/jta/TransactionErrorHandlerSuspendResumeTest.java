@@ -76,7 +76,7 @@ public class TransactionErrorHandlerSuspendResumeTest {
     }
 
     @AfterEach
-    public void tearDown() throws Exception {
+    public void tearDown() {
         if (camelContext != null) {
             camelContext.stop();
         }

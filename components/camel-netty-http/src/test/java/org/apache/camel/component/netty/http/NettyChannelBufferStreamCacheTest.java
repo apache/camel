@@ -37,7 +37,7 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 class NettyChannelBufferStreamCacheTest {
 
     @Test
-    void readReturnsEveryByteAsUnsignedValue() throws IOException {
+    void readReturnsEveryByteAsUnsignedValue() {
         byte[] data = { 0x00, 0x7F, (byte) 0x80, (byte) 0xFF, 0x01 };
         NettyChannelBufferStreamCache cache = new NettyChannelBufferStreamCache(Unpooled.wrappedBuffer(data));
         try {
@@ -53,7 +53,7 @@ class NettyChannelBufferStreamCacheTest {
     }
 
     @Test
-    void readLoopCopiesBinaryContent() throws IOException {
+    void readLoopCopiesBinaryContent() {
         byte[] data = { 0x10, 0x20, (byte) 0xFF, 0x30, 0x40 };
         NettyChannelBufferStreamCache cache = new NettyChannelBufferStreamCache(Unpooled.wrappedBuffer(data));
         try {
@@ -69,7 +69,7 @@ class NettyChannelBufferStreamCacheTest {
     }
 
     @Test
-    void readLoopEndsAtTheEndOfText() throws IOException {
+    void readLoopEndsAtTheEndOfText() {
         NettyChannelBufferStreamCache cache
                 = new NettyChannelBufferStreamCache(Unpooled.copiedBuffer("Hello", StandardCharsets.UTF_8));
         try {

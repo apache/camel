@@ -80,7 +80,7 @@ public class BedrockAgentRuntimeEndpointTest {
     }
 
     @Test
-    public void invokeFlowEndpointBuildsAsyncClientOnStart() throws Exception {
+    public void invokeFlowEndpointBuildsAsyncClientOnStart() {
         BedrockAgentRuntimeEndpoint endpoint = (BedrockAgentRuntimeEndpoint) camelContext.getEndpoint(
                 "aws-bedrock-agent-runtime://label"
                                                                                                       + "?bedrockAgentRuntimeAsyncClient=#asyncClient"

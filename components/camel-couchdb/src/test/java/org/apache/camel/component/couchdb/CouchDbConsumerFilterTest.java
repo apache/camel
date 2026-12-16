@@ -90,7 +90,7 @@ public class CouchDbConsumerFilterTest extends CamelTestSupport {
         verify(client).pollChanges(anyString(), eq("2-x"), anyLong(), anyLong());
     }
 
-    private CouchDbConsumer createConsumer(String options) throws Exception {
+    private CouchDbConsumer createConsumer(String options) {
         when(client.getLatestUpdateSequence()).thenReturn("0");
         CouchDbEndpoint endpoint = context.getEndpoint("couchdb:http://localhost:5984/camel?" + options, CouchDbEndpoint.class);
         CouchDbConsumer consumer = new CouchDbConsumer(endpoint, client, received::add);

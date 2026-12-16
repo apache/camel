@@ -376,7 +376,7 @@ public class AiToolParameterHelperTest {
     }
 
     @Test
-    void testExtractTopLevelPropertyNamesFromRawSchema() throws DeserializationException {
+    void testExtractTopLevelPropertyNamesFromRawSchema() {
         String schema = """
                 {
                   "type": "object",
@@ -392,7 +392,7 @@ public class AiToolParameterHelperTest {
     }
 
     @Test
-    void testExtractRequiredPropertyNamesFromRawSchema() throws DeserializationException {
+    void testExtractRequiredPropertyNamesFromRawSchema() {
         String schema = """
                 {
                   "type": "object",

@@ -147,7 +147,7 @@ public class HttpsAsyncRouteTest extends HttpsRouteTest {
 
     @Override
     @Test
-    public void testHelloEndpointWithoutHttps() throws Exception {
+    public void testHelloEndpointWithoutHttps() {
         assertThrows(SocketException.class, () -> new URL("http://localhost:" + port1 + "/hello").openStream(),
                 "expected SocketException on use ot http");
     }

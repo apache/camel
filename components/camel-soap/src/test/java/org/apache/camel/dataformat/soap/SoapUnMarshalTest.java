@@ -16,7 +16,6 @@
  */
 package org.apache.camel.dataformat.soap;
 
-import java.io.IOException;
 import java.io.InputStream;
 import java.util.Map;
 
@@ -50,7 +49,7 @@ public class SoapUnMarshalTest extends CamelTestSupport {
     protected ProducerTemplate producer;
 
     @Test
-    public void testUnMarshalSoap() throws IOException, InterruptedException {
+    public void testUnMarshalSoap() throws InterruptedException {
         resultEndpoint.expectedMessageCount(1);
         InputStream in = this.getClass().getResourceAsStream("request.xml");
         producer.sendBody(in);
@@ -63,7 +62,7 @@ public class SoapUnMarshalTest extends CamelTestSupport {
     }
 
     @Test
-    public void testUnMarshalSoapIgnoresPartClassHeaders() throws IOException, InterruptedException {
+    public void testUnMarshalSoapIgnoresPartClassHeaders() throws InterruptedException {
         resultEndpoint.expectedMessageCount(1);
         InputStream in = this.getClass().getResourceAsStream("request.xml");
         producer.sendBodyAndHeaders(in, Map.of(
@@ -76,7 +75,7 @@ public class SoapUnMarshalTest extends CamelTestSupport {
     }
 
     @Test
-    public void testUnMarshalSoapFaultWithoutDetail() throws IOException, InterruptedException {
+    public void testUnMarshalSoapFaultWithoutDetail() {
         InputStream in = this.getClass().getResourceAsStream("faultWithoutDetail.xml");
         Exception e = assertThrows(Exception.class,
                 () -> producer.sendBody(in),

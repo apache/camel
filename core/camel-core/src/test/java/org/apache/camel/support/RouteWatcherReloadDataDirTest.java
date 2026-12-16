@@ -102,7 +102,7 @@ public class RouteWatcherReloadDataDirTest extends ContextTestSupport {
     }
 
     @Test
-    public void testAnExcludeWithoutTheStarsIsTheSameFolder() throws Exception {
+    public void testAnExcludeWithoutTheStarsIsTheSameFolder() {
         start("*,!inbox");
 
         assertThat(strategy.isExcludedDirectory(dir.resolve("inbox"))).isTrue();

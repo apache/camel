@@ -57,7 +57,7 @@ public class ConsumerBreadcrumbIdTest extends CamelTestSupport {
     }
 
     @Test
-    public void consumeWebServiceWithPojoRequestWhichIsWithBreadcrumb() throws Exception {
+    public void consumeWebServiceWithPojoRequestWhichIsWithBreadcrumb() {
         QuoteRequest request = new QuoteRequest();
         request.setSymbol("GOOG");
         template.request("direct:webservice-marshall-asin", new Processor() {

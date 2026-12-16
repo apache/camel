@@ -54,7 +54,7 @@ class JsonPojoDataTypeTransformerTest {
     }
 
     @Test
-    void shouldHandleJsonString() throws Exception {
+    void shouldHandleJsonString() {
         Exchange exchange = new DefaultExchange(camelContext);
 
         exchange.setProperty(SchemaHelper.CONTENT_CLASS, Person.class.getName());
@@ -86,7 +86,7 @@ class JsonPojoDataTypeTransformerTest {
     }
 
     @Test
-    void shouldHandlePojo() throws Exception {
+    void shouldHandlePojo() {
         Exchange exchange = new DefaultExchange(camelContext);
 
         exchange.getMessage().setBody(new Person("Mickey", 20));
@@ -113,7 +113,7 @@ class JsonPojoDataTypeTransformerTest {
     }
 
     @Test
-    void shouldHandleExplicitContentClass() throws Exception {
+    void shouldHandleExplicitContentClass() {
         Exchange exchange = new DefaultExchange(camelContext);
 
         exchange.setProperty(SchemaHelper.CONTENT_CLASS, Person.class.getName());
@@ -139,7 +139,7 @@ class JsonPojoDataTypeTransformerTest {
     }
 
     @Test
-    public void shouldLookupDataTypeTransformer() throws Exception {
+    public void shouldLookupDataTypeTransformer() {
         Transformer transformer = camelContext.getTransformerRegistry()
                 .resolveTransformer(new TransformerKey("application-x-java-object"));
         Assertions.assertNotNull(transformer);

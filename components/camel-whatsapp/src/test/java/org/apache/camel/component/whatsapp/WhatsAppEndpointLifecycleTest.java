@@ -124,7 +124,7 @@ class WhatsAppEndpointLifecycleTest extends CamelTestSupport {
     }
 
     @Test
-    void keepsTheServiceOfTheUser() throws Exception {
+    void keepsTheServiceOfTheUser() {
         WhatsAppEndpoint endpoint = endpointOf("userService");
         assertThat(endpoint.getWhatsappService()).isSameAs(userService);
 

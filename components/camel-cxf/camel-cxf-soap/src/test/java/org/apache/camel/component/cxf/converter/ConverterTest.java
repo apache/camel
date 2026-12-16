@@ -41,7 +41,7 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 public class ConverterTest {
 
     @Test
-    public void testToArray() throws Exception {
+    public void testToArray() {
         List<String> testList = new ArrayList<>();
         testList.add("string 1");
         testList.add("string 2");
@@ -80,7 +80,7 @@ public class ConverterTest {
     }
 
     @Test
-    public void testMessageContentsListAsGeneralList() throws Exception {
+    public void testMessageContentsListAsGeneralList() {
         CamelContext context = new DefaultCamelContext();
         Exchange exchange = new DefaultExchange(context);
         MessageContentsList list = new MessageContentsList();

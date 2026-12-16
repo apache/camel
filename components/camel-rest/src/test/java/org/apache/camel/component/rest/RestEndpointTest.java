@@ -38,7 +38,7 @@ class RestEndpointTest {
     private RestComponent component;
 
     @BeforeEach
-    void setUp() throws Exception {
+    void setUp() {
         camelContext = new DefaultCamelContext();
         component = new RestComponent();
         component.setCamelContext(camelContext);
@@ -47,12 +47,12 @@ class RestEndpointTest {
     }
 
     @AfterEach
-    void tearDown() throws Exception {
+    void tearDown() {
         camelContext.stop();
     }
 
     @Test
-    void testCreateProducerWithoutHostThrowsIllegalArgumentException() throws Exception {
+    void testCreateProducerWithoutHostThrowsIllegalArgumentException() {
         RestEndpoint endpoint = new RestEndpoint("rest:get:users", component);
         endpoint.setMethod("get");
         endpoint.setPath("users");
@@ -64,7 +64,7 @@ class RestEndpointTest {
     }
 
     @Test
-    void testCreateConsumerWithoutFactoryThrowsIllegalStateException() throws Exception {
+    void testCreateConsumerWithoutFactoryThrowsIllegalStateException() {
         RestEndpoint endpoint = (RestEndpoint) camelContext.getEndpoint("rest:get:users?host=localhost");
 
         assertThatThrownBy(() -> endpoint.createConsumer(exchange -> {
@@ -74,7 +74,7 @@ class RestEndpointTest {
     }
 
     @Test
-    void testConfigurePropertiesMergesParametersMap() throws Exception {
+    void testConfigurePropertiesMergesParametersMap() {
         RestEndpoint endpoint = (RestEndpoint) camelContext.getEndpoint("rest:get:users?host=localhost");
 
         Map<String, Object> options = new HashMap<>();
@@ -88,14 +88,14 @@ class RestEndpointTest {
     }
 
     @Test
-    void testBindingModeCanBeSetFromString() throws Exception {
+    void testBindingModeCanBeSetFromString() {
         RestEndpoint endpoint = (RestEndpoint) camelContext.getEndpoint("rest:get:users?host=localhost&bindingMode=auto");
 
         assertThat(endpoint.getBindingMode()).isEqualTo(RestConfiguration.RestBindingMode.auto);
     }
 
     @Test
-    void testBindingModeCanBeSetFromEnum() throws Exception {
+    void testBindingModeCanBeSetFromEnum() {
         RestEndpoint endpoint = (RestEndpoint) camelContext.getEndpoint("rest:get:users?host=localhost");
 
         endpoint.setBindingMode(RestConfiguration.RestBindingMode.json);
@@ -106,28 +106,28 @@ class RestEndpointTest {
     }
 
     @Test
-    void testHostWithoutSchemeGetsHttpPrefixAdded() throws Exception {
+    void testHostWithoutSchemeGetsHttpPrefixAdded() {
         RestEndpoint endpoint = (RestEndpoint) camelContext.getEndpoint("rest:get:users?host=localhost:8080");
 
         assertThat(endpoint.getHost()).isEqualTo("http://localhost:8080");
     }
 
     @Test
-    void testHostWithHttpSchemeIsPreserved() throws Exception {
+    void testHostWithHttpSchemeIsPreserved() {
         RestEndpoint endpoint = (RestEndpoint) camelContext.getEndpoint("rest:get:users?host=http://localhost:8080");
 
         assertThat(endpoint.getHost()).isEqualTo("http://localhost:8080");
     }
 
     @Test
-    void testHostWithHttpsSchemeIsPreserved() throws Exception {
+    void testHostWithHttpsSchemeIsPreserved() {
         RestEndpoint endpoint = (RestEndpoint) camelContext.getEndpoint("rest:get:users?host=https://localhost:8443");
 
         assertThat(endpoint.getHost()).isEqualTo("https://localhost:8443");
     }
 
     @Test
-    void testIsLenientPropertiesReturnsTrue() throws Exception {
+    void testIsLenientPropertiesReturnsTrue() {
         RestEndpoint endpoint = (RestEndpoint) camelContext.getEndpoint("rest:get:users?host=localhost");
 
         assertThat(endpoint.isLenientProperties()).isTrue();

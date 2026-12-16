@@ -35,7 +35,7 @@ class RestComponentTest {
     private RestComponent component;
 
     @BeforeEach
-    void setUp() throws Exception {
+    void setUp() {
         camelContext = new DefaultCamelContext();
         component = new RestComponent();
         component.setCamelContext(camelContext);
@@ -44,14 +44,14 @@ class RestComponentTest {
     }
 
     @AfterEach
-    void tearDown() throws Exception {
+    void tearDown() {
         camelContext.stop();
     }
 
     // ==================== URI Parsing Tests ====================
 
     @Test
-    void testCreateEndpointParsesMethodAndPath() throws Exception {
+    void testCreateEndpointParsesMethodAndPath() {
         Endpoint endpoint = camelContext.getEndpoint("rest:get:users?host=localhost:8080");
 
         assertThat(endpoint).isInstanceOf(RestEndpoint.class);
@@ -63,7 +63,7 @@ class RestComponentTest {
     }
 
     @Test
-    void testCreateEndpointParsesMethodPathAndUriTemplate() throws Exception {
+    void testCreateEndpointParsesMethodPathAndUriTemplate() {
         Endpoint endpoint = camelContext.getEndpoint("rest:get:users:{id}?host=localhost:8080");
 
         RestEndpoint restEndpoint = (RestEndpoint) endpoint;
@@ -73,7 +73,7 @@ class RestComponentTest {
     }
 
     @Test
-    void testCreateEndpointSupportsAllHttpMethods() throws Exception {
+    void testCreateEndpointSupportsAllHttpMethods() {
         String[] methods = { "get", "post", "put", "delete", "patch", "head", "options" };
 
         for (String method : methods) {
@@ -90,7 +90,7 @@ class RestComponentTest {
     }
 
     @Test
-    void testCreateEndpointStripsTrailingSlashFromPath() throws Exception {
+    void testCreateEndpointStripsTrailingSlashFromPath() {
         Endpoint endpoint = camelContext.getEndpoint("rest:get:users/?host=localhost");
 
         RestEndpoint restEndpoint = (RestEndpoint) endpoint;
@@ -100,7 +100,7 @@ class RestComponentTest {
     // ==================== Host Handling Tests ====================
 
     @Test
-    void testCreateEndpointAddsHttpPrefixWhenMissing() throws Exception {
+    void testCreateEndpointAddsHttpPrefixWhenMissing() {
         Endpoint endpoint = camelContext.getEndpoint("rest:get:users?host=localhost:8080");
 
         RestEndpoint restEndpoint = (RestEndpoint) endpoint;
@@ -108,7 +108,7 @@ class RestComponentTest {
     }
 
     @Test
-    void testCreateEndpointPreservesHttpScheme() throws Exception {
+    void testCreateEndpointPreservesHttpScheme() {
         Endpoint endpoint = camelContext.getEndpoint("rest:get:users?host=http://localhost:8080");
 
         RestEndpoint restEndpoint = (RestEndpoint) endpoint;
@@ -116,7 +116,7 @@ class RestComponentTest {
     }
 
     @Test
-    void testCreateEndpointPreservesHttpsScheme() throws Exception {
+    void testCreateEndpointPreservesHttpsScheme() {
         Endpoint endpoint = camelContext.getEndpoint("rest:get:users?host=https://localhost:8443");
 
         RestEndpoint restEndpoint = (RestEndpoint) endpoint;
@@ -126,7 +126,7 @@ class RestComponentTest {
     // ==================== Component Property Propagation Tests ====================
 
     @Test
-    void testComponentConsumerNamePropagatestoEndpoint() throws Exception {
+    void testComponentConsumerNamePropagatestoEndpoint() {
         component.setConsumerComponentName("servlet");
         Endpoint endpoint = camelContext.getEndpoint("rest:get:users?host=localhost");
 
@@ -135,7 +135,7 @@ class RestComponentTest {
     }
 
     @Test
-    void testComponentProducerNamePropagatestoEndpoint() throws Exception {
+    void testComponentProducerNamePropagatestoEndpoint() {
         component.setProducerComponentName("undertow");
         Endpoint endpoint = camelContext.getEndpoint("rest:get:users?host=localhost");
 
@@ -144,7 +144,7 @@ class RestComponentTest {
     }
 
     @Test
-    void testComponentApiDocPropagatestoEndpoint() throws Exception {
+    void testComponentApiDocPropagatestoEndpoint() {
         component.setApiDoc("swagger.json");
         Endpoint endpoint = camelContext.getEndpoint("rest:get:users?host=localhost");
 
@@ -155,7 +155,7 @@ class RestComponentTest {
     // ==================== Endpoint Options Tests ====================
 
     @Test
-    void testCreateEndpointWithConsumesOption() throws Exception {
+    void testCreateEndpointWithConsumesOption() {
         Endpoint endpoint = camelContext.getEndpoint("rest:post:users?host=localhost&consumes=application/json");
 
         RestEndpoint restEndpoint = (RestEndpoint) endpoint;
@@ -163,7 +163,7 @@ class RestComponentTest {
     }
 
     @Test
-    void testCreateEndpointWithProducesOption() throws Exception {
+    void testCreateEndpointWithProducesOption() {
         Endpoint endpoint = camelContext.getEndpoint("rest:get:users?host=localhost&produces=application/xml");
 
         RestEndpoint restEndpoint = (RestEndpoint) endpoint;
@@ -171,7 +171,7 @@ class RestComponentTest {
     }
 
     @Test
-    void testCreateEndpointWithBindingModeOption() throws Exception {
+    void testCreateEndpointWithBindingModeOption() {
         Endpoint endpoint = camelContext.getEndpoint("rest:get:users?host=localhost&bindingMode=json");
 
         RestEndpoint restEndpoint = (RestEndpoint) endpoint;
@@ -179,7 +179,7 @@ class RestComponentTest {
     }
 
     @Test
-    void testCreateEndpointWithInTypeAndOutType() throws Exception {
+    void testCreateEndpointWithInTypeAndOutType() {
         Endpoint endpoint = camelContext.getEndpoint(
                 "rest:post:users?host=localhost&inType=com.example.User&outType=com.example.UserResponse");
 
@@ -189,7 +189,7 @@ class RestComponentTest {
     }
 
     @Test
-    void testCreateEndpointWithComponentNames() throws Exception {
+    void testCreateEndpointWithComponentNames() {
         Endpoint endpoint = camelContext.getEndpoint(
                 "rest:get:users?host=localhost&consumerComponentName=jetty&producerComponentName=http");
 

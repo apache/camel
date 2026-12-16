@@ -133,7 +133,7 @@ class GooglePubsubConsumerStopPullingTest {
     }
 
     @Test
-    void asyncPullDoesNotSubscribeAgainAfterDeferShutdown() throws Exception {
+    void asyncPullDoesNotSubscribeAgainAfterDeferShutdown() {
         firstTermination.countDown();
         GooglePubsubConsumer consumer = new GooglePubsubConsumer(endpoint, processor);
         consumer.start();
@@ -153,7 +153,7 @@ class GooglePubsubConsumerStopPullingTest {
     }
 
     @Test
-    void asyncPullLoopOfPreviousStartEndsWhenConsumerIsRestarted() throws Exception {
+    void asyncPullLoopOfPreviousStartEndsWhenConsumerIsRestarted() {
         GooglePubsubConsumer consumer = new GooglePubsubConsumer(endpoint, processor);
         consumer.start();
         try {

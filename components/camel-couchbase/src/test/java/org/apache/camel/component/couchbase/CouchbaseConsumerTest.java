@@ -74,7 +74,7 @@ class CouchbaseConsumerTest {
     }
 
     @AfterEach
-    void tearDown() throws Exception {
+    void tearDown() {
         if (consumer != null) {
             consumer.stop();
         }

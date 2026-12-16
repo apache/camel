@@ -202,7 +202,7 @@ public final class Utils {
         return builder.build();
     }
 
-    private static URI buildUserAvatarUri(String userName, Long avatarId) throws Exception {
+    private static URI buildUserAvatarUri(String userName, Long avatarId) {
         // secure/useravatar?size=small&ownerId=admin&avatarId=10054
         final StringBuilder sb = new StringBuilder("secure/useravatar?");
 

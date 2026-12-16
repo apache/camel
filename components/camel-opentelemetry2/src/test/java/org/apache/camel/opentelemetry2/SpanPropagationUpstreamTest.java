@@ -16,7 +16,6 @@
  */
 package org.apache.camel.opentelemetry2;
 
-import java.io.IOException;
 import java.util.List;
 import java.util.Map;
 
@@ -46,7 +45,7 @@ public class SpanPropagationUpstreamTest extends OpenTelemetryTracerTestSupport 
     }
 
     @Test
-    void testPropagateUpstreamTraceRequest() throws IOException {
+    void testPropagateUpstreamTraceRequest() {
         template.requestBodyAndHeader("direct:start", "sample body",
                 "traceparent", "00-0af044aea5c127fd5ab5f839de2b8ae2-d362a8a943c2b289-01");
         Map<String, OtelTrace> traces = otelExtension.getTraces();

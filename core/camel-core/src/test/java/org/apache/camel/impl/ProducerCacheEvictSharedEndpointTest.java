@@ -81,7 +81,7 @@ class ProducerCacheEvictSharedEndpointTest extends ContextTestSupport {
     }
 
     @Test
-    void testEvictStopsEndpointNotInUseWhenPoolIsNotStoppedOnEviction() throws Exception {
+    void testEvictStopsEndpointNotInUseWhenPoolIsNotStoppedOnEviction() {
         context.addComponent("closing", new ClosingComponent());
         context.addComponent("multi", new MultipleProducersComponent());
         DefaultProducerCache cache = new DefaultProducerCache(this, context, 2);

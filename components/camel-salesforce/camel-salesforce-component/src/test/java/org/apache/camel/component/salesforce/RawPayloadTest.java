@@ -66,7 +66,7 @@ public class RawPayloadTest extends AbstractSalesforceTestBase {
     private static Map<String, Object> headers;
 
     @Override
-    protected void createComponent() throws Exception {
+    protected void createComponent() {
 
         // create the component
         SalesforceComponent component = new SalesforceComponent();
@@ -86,7 +86,7 @@ public class RawPayloadTest extends AbstractSalesforceTestBase {
     }
 
     @AfterAll
-    public static void shutDownServer() throws IOException {
+    public static void shutDownServer() {
         // shutdown mock server
         if (server != null) {
             server.close();
@@ -162,7 +162,7 @@ public class RawPayloadTest extends AbstractSalesforceTestBase {
     }
 
     @Override
-    protected RouteBuilder doCreateRouteBuilder() throws Exception {
+    protected RouteBuilder doCreateRouteBuilder() {
 
         // create test route
         return new RouteBuilder() {

@@ -98,7 +98,7 @@ class ThrottlingInflightAndExceptionRoutePolicyTest extends ContextTestSupport {
 
     @ParameterizedTest
     @ValueSource(strings = { "inflightFirst", "exceptionFirst" })
-    void halfOpenCheckDoesNotResumeTheConsumerTheInflightPolicySuspended(String routeId) throws Exception {
+    void halfOpenCheckDoesNotResumeTheConsumerTheInflightPolicySuspended(String routeId) {
         Route route = context.getRoute(routeId);
         ServiceSupport consumer = (ServiceSupport) route.getConsumer();
         ManualHalfOpenPolicy breaker = breakers.get(routeId);
@@ -126,7 +126,7 @@ class ThrottlingInflightAndExceptionRoutePolicyTest extends ContextTestSupport {
 
     @ParameterizedTest
     @ValueSource(strings = { "inflightFirst", "exceptionFirst" })
-    void closingTheOpenCircuitDoesNotResumeTheConsumerTheInflightPolicySuspended(String routeId) throws Exception {
+    void closingTheOpenCircuitDoesNotResumeTheConsumerTheInflightPolicySuspended(String routeId) {
         Route route = context.getRoute(routeId);
         ServiceSupport consumer = (ServiceSupport) route.getConsumer();
         ManualHalfOpenPolicy breaker = breakers.get(routeId);
@@ -153,7 +153,7 @@ class ThrottlingInflightAndExceptionRoutePolicyTest extends ContextTestSupport {
 
     @ParameterizedTest
     @ValueSource(strings = { "inflightFirst", "exceptionFirst" })
-    void circuitStaysOpenWhenTheResumeOfTheHalfOpenCheckFails(String routeId) throws Exception {
+    void circuitStaysOpenWhenTheResumeOfTheHalfOpenCheckFails(String routeId) {
         Route route = context.getRoute(routeId);
         ServiceSupport consumer = (ServiceSupport) route.getConsumer();
         ManualHalfOpenPolicy breaker = breakers.get(routeId);

@@ -252,7 +252,7 @@ final class KafkaWorld {
     }
 
     /** The route: a record (or each record of a batch) is routed, maybe slowly, then fails or completes. */
-    private void process(Exchange exchange, boolean manual) throws Exception {
+    private void process(Exchange exchange, boolean manual) {
         List<FakeKafka.Rec> recs = new ArrayList<>();
         Object body = exchange.getMessage().getBody();
         if (!(body instanceof List) && exchange.getMessage().getHeader(KafkaConstants.OFFSET) == null) {

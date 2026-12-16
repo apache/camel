@@ -91,7 +91,7 @@ class IntegrationSummaryTest {
     }
 
     @Test
-    void stepLabels() throws Exception {
+    void stepLabels() {
         // CAMEL-25161: the decision points of the routes get a label and why, by route and path
         Overview o = stepsOverview(TICKETS);
         String prompt = IntegrationSummary.userPrompt(o, Map.of());

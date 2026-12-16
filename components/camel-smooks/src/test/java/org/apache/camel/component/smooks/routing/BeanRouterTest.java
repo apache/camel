@@ -173,7 +173,7 @@ public class BeanRouterTest extends CamelTestSupport {
         makeExecutionContextReturnBeanContext(beanContext);
     }
 
-    private MockEndpoint createAndConfigureMockEndpoint(String endpointUri) throws Exception {
+    private MockEndpoint createAndConfigureMockEndpoint(String endpointUri) {
         MockEndpoint mockEndpoint = getMockEndpoint(endpointUri);
         return mockEndpoint;
     }

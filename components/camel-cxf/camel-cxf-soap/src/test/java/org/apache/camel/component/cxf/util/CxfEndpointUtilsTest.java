@@ -57,7 +57,7 @@ public class CxfEndpointUtilsTest {
         return NO_SERVICE_CLASS_URI;
     }
 
-    protected CamelContext getCamelContext() throws Exception {
+    protected CamelContext getCamelContext() {
         return new DefaultCamelContext();
     }
 

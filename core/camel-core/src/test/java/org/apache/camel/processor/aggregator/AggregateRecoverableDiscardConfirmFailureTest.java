@@ -60,7 +60,7 @@ class AggregateRecoverableDiscardConfirmFailureTest extends ContextTestSupport {
     private final AggregateController controller = new DefaultAggregateController();
 
     @Test
-    void testDiscardOnCompletionTimeoutConfirmThrows() throws Exception {
+    void testDiscardOnCompletionTimeoutConfirmThrows() {
         timeoutRepository.throwOnConfirm(false);
 
         send("direct:timeout", "A", "B");
@@ -75,7 +75,7 @@ class AggregateRecoverableDiscardConfirmFailureTest extends ContextTestSupport {
      * recover task needs to scan twice, so a verification that stops at the empty store always sees no confirm.
      */
     @Test
-    void testDiscardOnCompletionTimeoutConfirmThrowsLongTimeout() throws Exception {
+    void testDiscardOnCompletionTimeoutConfirmThrowsLongTimeout() {
         slowTimeoutRepository.throwOnConfirm(false);
 
         send("direct:slowTimeout", "A", "B");
@@ -84,7 +84,7 @@ class AggregateRecoverableDiscardConfirmFailureTest extends ContextTestSupport {
     }
 
     @Test
-    void testDiscardOnCompletionTimeoutConfirmThrowsDuringRecoverCheck() throws Exception {
+    void testDiscardOnCompletionTimeoutConfirmThrowsDuringRecoverCheck() {
         // the confirm fails after the recover task has scanned the completed exchange: the check that is running must
         // not recover it either
         timeoutRepository.throwOnConfirm(true);
@@ -96,7 +96,7 @@ class AggregateRecoverableDiscardConfirmFailureTest extends ContextTestSupport {
     }
 
     @Test
-    void testDiscardOnAggregationFailureConfirmThrows() throws Exception {
+    void testDiscardOnAggregationFailureConfirmThrows() {
         failureRepository.throwOnConfirm(false);
 
         Exchange out = send("direct:failure", "A", "B", "Kaboom");
@@ -106,7 +106,7 @@ class AggregateRecoverableDiscardConfirmFailureTest extends ContextTestSupport {
     }
 
     @Test
-    void testDiscardOnAggregationFailureConfirmThrowsDuringRecoverCheck() throws Exception {
+    void testDiscardOnAggregationFailureConfirmThrowsDuringRecoverCheck() {
         failureRepository.throwOnConfirm(true);
 
         Exchange out = send("direct:failure", "A", "B", "Kaboom");
@@ -117,7 +117,7 @@ class AggregateRecoverableDiscardConfirmFailureTest extends ContextTestSupport {
     }
 
     @Test
-    void testForceDiscardingConfirmThrows() throws Exception {
+    void testForceDiscardingConfirmThrows() {
         forceRepository.throwOnConfirm(false);
 
         send("direct:force", "A", "B");

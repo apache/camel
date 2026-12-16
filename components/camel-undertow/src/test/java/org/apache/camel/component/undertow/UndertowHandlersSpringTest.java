@@ -73,7 +73,7 @@ public class UndertowHandlersSpringTest {
     }
 
     @Test
-    public void testBasicAuthConsumerWthWrongPassword() throws Exception {
+    public void testBasicAuthConsumerWthWrongPassword() {
         mockEndpoint.expectedBodiesReceived("Hello World");
         // username:password is guest:secret
         String auth = "Basic Z3Vlc3Q6c2Vjc";

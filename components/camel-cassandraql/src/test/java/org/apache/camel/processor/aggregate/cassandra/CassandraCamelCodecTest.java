@@ -35,7 +35,7 @@ public class CassandraCamelCodecTest extends CamelTestSupport {
     }
 
     @Test
-    public void shouldFailWithRejected() throws IOException, ClassNotFoundException {
+    public void shouldFailWithRejected() throws IOException {
         Employee emp = new Employee("Mickey", "Mouse");
 
         ByteArrayOutputStream baos = new ByteArrayOutputStream();

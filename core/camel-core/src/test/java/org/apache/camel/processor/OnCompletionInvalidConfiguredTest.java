@@ -31,7 +31,7 @@ public class OnCompletionInvalidConfiguredTest extends ContextTestSupport {
     }
 
     @Test
-    public void testInvalidConfigured() throws Exception {
+    public void testInvalidConfigured() {
         IllegalArgumentException exception
                 = assertThrows(IllegalArgumentException.class, () -> context.addRoutes(new RouteBuilder() {
                     @Override

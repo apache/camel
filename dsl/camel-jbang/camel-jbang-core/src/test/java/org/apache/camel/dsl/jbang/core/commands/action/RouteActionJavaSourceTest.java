@@ -118,7 +118,7 @@ class RouteActionJavaSourceTest extends CamelCommandBaseTestSupport {
     }
 
     @Test
-    void diagramCompilesWithCompileOption(@TempDir Path dir) throws Exception {
+    void diagramCompilesWithCompileOption(@TempDir Path dir) {
         Path missing = dir.resolve("Missing.java");
         StringPrinter printer = new StringPrinter();
         CamelRouteDiagramAction command

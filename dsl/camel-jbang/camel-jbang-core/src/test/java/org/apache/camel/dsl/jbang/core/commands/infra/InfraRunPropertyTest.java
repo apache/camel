@@ -58,7 +58,7 @@ public class InfraRunPropertyTest extends CamelCommandBaseTestSupport {
     }
 
     @Test
-    public void aMalformedPropertyIsRefusedBeforeTheServiceIsStartedInTheBackground() throws Exception {
+    public void aMalformedPropertyIsRefusedBeforeTheServiceIsStartedInTheBackground() {
         InfraRun infraRun = infraRun("ollama.model");
         infraRun.setServiceName(List.of("ollama"));
         infraRun.background = true;

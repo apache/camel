@@ -74,7 +74,7 @@ class OpenAIClientConfigurationTest extends CamelTestSupport {
     }
 
     @Test
-    void clientConfigurationFromUri() throws Exception {
+    void clientConfigurationFromUri() {
         CamelContext camelContext = context();
         OpenAIEndpoint endpoint = (OpenAIEndpoint) camelContext.getEndpoint(
                 "openai:chat-completion?apiKey=dummy"
@@ -296,7 +296,7 @@ class OpenAIClientConfigurationTest extends CamelTestSupport {
         }
     }
 
-    private OpenAIEndpoint createEndpoint() throws Exception {
+    private OpenAIEndpoint createEndpoint() {
         OpenAIEndpoint endpoint = (OpenAIEndpoint) context().getEndpoint("openai:chat-completion?apiKey=dummy");
         endpoint.getConfiguration().setAdditionalHeader(null);
         return endpoint;

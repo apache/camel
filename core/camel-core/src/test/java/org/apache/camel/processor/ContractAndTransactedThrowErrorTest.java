@@ -103,7 +103,7 @@ class ContractAndTransactedThrowErrorTest extends ContextTestSupport {
     }
 
     @Test
-    void errorOfTheProcessorOfATransactedExchangeFailsTheExchange() throws Exception {
+    void errorOfTheProcessorOfATransactedExchangeFailsTheExchange() {
         CamelInternalProcessor internal
                 = new CamelInternalProcessor(context, new ThrowingProcessor(new AssertionError("in a transaction")));
         ServiceHelper.startService(internal);
@@ -122,7 +122,7 @@ class ContractAndTransactedThrowErrorTest extends ContextTestSupport {
     }
 
     @Test
-    void virtualMachineErrorOfTheProcessorOfATransactedExchangeFailsTheExchange() throws Exception {
+    void virtualMachineErrorOfTheProcessorOfATransactedExchangeFailsTheExchange() {
         StackOverflowError error = new StackOverflowError();
         CamelInternalProcessor internal = new CamelInternalProcessor(context, new ThrowingProcessor(error));
         ServiceHelper.startService(internal);

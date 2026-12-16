@@ -263,7 +263,7 @@ public class PQCDataFormatWireFormatTest extends CamelTestSupport {
     // -------------------------------------------------------------------------
 
     @Test
-    void truncatedStream1Byte() throws Exception {
+    void truncatedStream1Byte() {
         PQCDataFormat fmt = newFormat();
         fmt.start();
         try {
@@ -278,7 +278,7 @@ public class PQCDataFormatWireFormatTest extends CamelTestSupport {
     }
 
     @Test
-    void truncatedStream2BytesMagicOnly() throws Exception {
+    void truncatedStream2BytesMagicOnly() {
         PQCDataFormat fmt = newFormat();
         fmt.start();
         try {
@@ -292,7 +292,7 @@ public class PQCDataFormatWireFormatTest extends CamelTestSupport {
     }
 
     @Test
-    void truncatedStream7Bytes() throws Exception {
+    void truncatedStream7Bytes() {
         PQCDataFormat fmt = newFormat();
         fmt.start();
         try {
@@ -311,7 +311,7 @@ public class PQCDataFormatWireFormatTest extends CamelTestSupport {
     // -------------------------------------------------------------------------
 
     @Test
-    void unsupportedVersionIsRejected() throws Exception {
+    void unsupportedVersionIsRejected() {
         PQCDataFormat fmt = newFormat();
         fmt.start();
         try {
@@ -328,7 +328,7 @@ public class PQCDataFormatWireFormatTest extends CamelTestSupport {
     }
 
     @Test
-    void unsupportedFormatTypeIsRejected() throws Exception {
+    void unsupportedFormatTypeIsRejected() {
         PQCDataFormat fmt = newFormat();
         fmt.start();
         try {

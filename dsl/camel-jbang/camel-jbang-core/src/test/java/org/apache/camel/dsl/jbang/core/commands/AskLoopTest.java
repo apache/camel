@@ -133,7 +133,7 @@ class AskLoopTest extends CamelCommandBaseTestSupport {
     }
 
     @Test
-    void aQuestionOfAChatThatFailsLeavesNoTraceInTheHistory() throws Exception {
+    void aQuestionOfAChatThatFailsLeavesNoTraceInTheHistory() {
         // CAMEL-26932: the failed turn stayed in the history, and was sent again with every later question
         server.reply("/api/chat", 500, "{\"error\":\"model runner has crashed\"}")
                 .thenReply("/api/chat", 200, answer("Two routes"));
@@ -152,7 +152,7 @@ class AskLoopTest extends CamelCommandBaseTestSupport {
     }
 
     @Test
-    void theToolResultsOfAChatStayBounded() throws Exception {
+    void theToolResultsOfAChatStayBounded() {
         // CAMEL-26932: every tool result of the chat stayed in the history in full, until it was larger than the
         // context window of the model
         server.reply("/api/chat", 200, toolCall("big"), answer("one"), toolCall("big"), answer("two"),

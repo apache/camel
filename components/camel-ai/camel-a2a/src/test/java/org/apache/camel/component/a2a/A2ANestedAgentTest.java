@@ -105,7 +105,7 @@ class A2ANestedAgentTest {
     }
 
     @AfterEach
-    void tearDown() throws Exception {
+    void tearDown() {
         if (consumer != null) {
             consumer.stop();
             consumer.shutdown();

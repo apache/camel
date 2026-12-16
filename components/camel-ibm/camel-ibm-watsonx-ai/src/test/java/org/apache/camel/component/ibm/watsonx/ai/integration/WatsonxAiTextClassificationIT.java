@@ -325,7 +325,7 @@ public class WatsonxAiTextClassificationIT extends WatsonxAiTestSupport {
     }
 
     @Test
-    public void testClassifyAndFetchFileInCosWithParameters() throws Exception {
+    public void testClassifyAndFetchFileInCosWithParameters() {
         String fileName = "camel-classify-" + UUID.randomUUID() + ".pdf";
         Exchange upload = template.send(buildTextClassificationEndpointUri("textClassificationUploadFile"), exchange -> {
             exchange.getIn().setBody(Files.readAllBytes(testFile.toPath()));

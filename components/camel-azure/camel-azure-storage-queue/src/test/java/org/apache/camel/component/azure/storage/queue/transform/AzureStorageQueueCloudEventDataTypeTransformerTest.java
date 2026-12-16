@@ -44,7 +44,7 @@ class AzureStorageQueueCloudEventDataTypeTransformerTest {
             = new AzureStorageQueueCloudEventDataTypeTransformer();
 
     @Test
-    void theSourceIsTheQueue() throws Exception {
+    void theSourceIsTheQueue() {
         // CAMEL-27101: the source was built from the message id, so every event had a source of its own
         for (String messageId : List.of("1234", "5678")) {
             Exchange exchange = new DefaultExchange(camelContext);
@@ -60,7 +60,7 @@ class AzureStorageQueueCloudEventDataTypeTransformerTest {
     }
 
     @Test
-    void theSourceIsNotTheMessageId() throws Exception {
+    void theSourceIsNotTheMessageId() {
         // a message without the queue name of the consumer gets no source
         Exchange exchange = new DefaultExchange(camelContext);
         exchange.getMessage().setHeader(QueueConstants.MESSAGE_ID, "1234");
@@ -70,7 +70,7 @@ class AzureStorageQueueCloudEventDataTypeTransformerTest {
     }
 
     @Test
-    void theBodyTypesSayTheBody() throws Exception {
+    void theBodyTypesSayTheBody() {
         // CAMEL-25928: any body, as transformerIn says, and the same body after, as transformerOut says
         BodyTypes bodyTypes = AzureStorageQueueCloudEventDataTypeTransformer.class.getAnnotation(BodyTypes.class);
         assertEquals(Carrier.ANY, bodyTypes.transformerIn().value()[0]);

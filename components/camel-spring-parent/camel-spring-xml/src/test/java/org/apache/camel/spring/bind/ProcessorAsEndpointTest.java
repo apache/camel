@@ -44,7 +44,7 @@ public class ProcessorAsEndpointTest extends SpringTestSupport {
     }
 
     @Test
-    public void testSendingToNonExistentEndpoint() throws Exception {
+    public void testSendingToNonExistentEndpoint() {
         String uri = "unknownEndpoint";
         assertThrows(NoSuchEndpointException.class, () -> {
             template.sendBody(uri, body);

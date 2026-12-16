@@ -110,7 +110,7 @@ class WolfDefenderSemanticAdapterTest {
     }
 
     @Test
-    void rejectsInvalidPolicyBeforeInference() throws Exception {
+    void rejectsInvalidPolicyBeforeInference() {
         var inference = mock(WolfDefenderInference.class);
         var expert = expert(inference);
         for (Map<String, Object> parameters : List.<Map<String, Object>> of(

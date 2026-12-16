@@ -92,7 +92,7 @@ class CatalogDocTest extends CamelCommandBaseTestSupport {
     }
 
     @Test
-    public void shouldReportUnknownComponentAsNotFound() throws Exception {
+    public void shouldReportUnknownComponentAsNotFound() {
         CatalogDoc command = createCommand("component:no-such-component-xyz", false);
 
         CliException e = Assertions.assertThrows(CliException.class, command::doCall);
@@ -156,7 +156,7 @@ class CatalogDocTest extends CamelCommandBaseTestSupport {
     }
 
     @Test
-    public void shouldSuggestASimilarEip() throws Exception {
+    public void shouldSuggestASimilarEip() {
         CatalogDoc command = createCommand("eip:spllit", false);
 
         CliException e = Assertions.assertThrows(CliException.class, command::doCall);

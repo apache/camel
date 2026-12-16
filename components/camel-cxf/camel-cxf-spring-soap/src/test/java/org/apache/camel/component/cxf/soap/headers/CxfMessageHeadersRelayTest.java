@@ -145,7 +145,7 @@ public class CxfMessageHeadersRelayTest {
     private Endpoint relayEndpointWithInsertion;
 
     @BeforeEach
-    public void setUp() throws Exception {
+    public void setUp() {
         // a failed first load of the Spring context (e.g. port collision) leaves its closed bus as the CXF default bus,
         // and Endpoint.publish would then fail on a rerun with "has not been refreshed yet"
         BusFactory.setDefaultBus(null);
@@ -165,7 +165,7 @@ public class CxfMessageHeadersRelayTest {
     }
 
     @AfterEach
-    public void tearDown() throws Exception {
+    public void tearDown() {
 
         if (relayEndpoint != null) {
             relayEndpoint.stop();
@@ -200,7 +200,7 @@ public class CxfMessageHeadersRelayTest {
     }
 
     @Test
-    public void testInHeaderCXFClientRelay() throws Exception {
+    public void testInHeaderCXFClientRelay() {
         HeaderService s = new HeaderService(
                 getClass().getClassLoader().getResource("soap_header.wsdl"),
                 HeaderService.SERVICE);
@@ -215,7 +215,7 @@ public class CxfMessageHeadersRelayTest {
     }
 
     @Test
-    public void testOutHeaderCXFClientRelay() throws Exception {
+    public void testOutHeaderCXFClientRelay() {
         HeaderService s = new HeaderService(
                 getClass().getClassLoader().getResource("soap_header.wsdl"),
                 HeaderService.SERVICE);
@@ -236,7 +236,7 @@ public class CxfMessageHeadersRelayTest {
     }
 
     @Test
-    public void testInOutHeaderCXFClientRelay() throws Exception {
+    public void testInOutHeaderCXFClientRelay() {
         HeaderService s = new HeaderService(
                 getClass().getClassLoader().getResource("soap_header.wsdl"),
                 HeaderService.SERVICE);
@@ -318,7 +318,7 @@ public class CxfMessageHeadersRelayTest {
     }
 
     @Test
-    public void testOutOutOfBandHeaderCXFClientRelay() throws Exception {
+    public void testOutOutOfBandHeaderCXFClientRelay() {
         HeaderService s = new HeaderService(
                 getClass().getClassLoader().getResource("soap_header.wsdl"),
                 HeaderService.SERVICE);
@@ -355,7 +355,7 @@ public class CxfMessageHeadersRelayTest {
     }
 
     @Test
-    public void testOutOutOfBandHeaderCXFClientNoRelay() throws Exception {
+    public void testOutOutOfBandHeaderCXFClientNoRelay() {
 
         HeaderService s = new HeaderService(
                 getClass().getClassLoader().getResource("soap_header.wsdl"),
@@ -391,7 +391,7 @@ public class CxfMessageHeadersRelayTest {
     }
 
     @Test
-    public void testInHeaderCXFClientNoRelay() throws Exception {
+    public void testInHeaderCXFClientNoRelay() {
         HeaderService s = new HeaderService(
                 getClass().getClassLoader().getResource("soap_header.wsdl"),
                 HeaderService.SERVICE);
@@ -411,7 +411,7 @@ public class CxfMessageHeadersRelayTest {
     }
 
     @Test
-    public void testOutHeaderCXFClientNoRelay() throws Exception {
+    public void testOutHeaderCXFClientNoRelay() {
         HeaderService s = new HeaderService(
                 getClass().getClassLoader().getResource("soap_header.wsdl"),
                 HeaderService.SERVICE);
@@ -434,7 +434,7 @@ public class CxfMessageHeadersRelayTest {
     }
 
     @Test
-    public void testInoutHeaderCXFClientNoRelay() throws Exception {
+    public void testInoutHeaderCXFClientNoRelay() {
         HeaderService s = new HeaderService(
                 getClass().getClassLoader().getResource("soap_header.wsdl"),
                 HeaderService.SERVICE);
@@ -501,7 +501,7 @@ public class CxfMessageHeadersRelayTest {
     }
 
     @Test
-    public void testMessageHeadersRelaysSpringContext() throws Exception {
+    public void testMessageHeadersRelaysSpringContext() {
         CxfEndpoint endpoint = context.getEndpoint(
                 "cxf:bean:serviceExtraRelays?headerFilterStrategy=#customMessageFilterStrategy", CxfEndpoint.class);
         CxfHeaderFilterStrategy strategy = (CxfHeaderFilterStrategy) endpoint.getHeaderFilterStrategy();
@@ -572,7 +572,7 @@ public class CxfMessageHeadersRelayTest {
 
     }
 
-    protected void doTestOutOutOfBandHeaderCamelTemplate(String producerUri) throws Exception {
+    protected void doTestOutOutOfBandHeaderCamelTemplate(String producerUri) {
         // START SNIPPET: sending
         Exchange senderExchange = new DefaultExchange(context, ExchangePattern.InOut);
         final List<Object> params = new ArrayList<>();

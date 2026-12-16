@@ -34,7 +34,7 @@ public class LifecycleStrategyFailOnStartupTest extends TestSupport {
     }
 
     @Test
-    public void testLifecycleStrategyFailOnStartup() throws Exception {
+    public void testLifecycleStrategyFailOnStartup() {
         CamelContext context = createCamelContext();
         Exception e = assertThrows(Exception.class, context::start, "Should have thrown exception");
         assertEquals("Forced", e.getMessage());

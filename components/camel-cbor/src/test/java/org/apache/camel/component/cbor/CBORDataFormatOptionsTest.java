@@ -70,7 +70,7 @@ class CBORDataFormatOptionsTest {
         context.stop();
     }
 
-    private CBORDataFormat init(CBORDataFormat format) throws Exception {
+    private CBORDataFormat init(CBORDataFormat format) {
         format.setCamelContext(context);
         format.init();
         return format;

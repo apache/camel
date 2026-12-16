@@ -113,7 +113,7 @@ public class CxfProducerTest {
 
     @BeforeEach
     @Timeout(value = 30, threadMode = ThreadMode.SEPARATE_THREAD)
-    public void startService() throws Exception {
+    public void startService() {
         // start a simple front service
         ServerFactoryBean svrBean = new ServerFactoryBean();
         svrBean.setAddress(getSimpleServerAddress());
@@ -128,7 +128,7 @@ public class CxfProducerTest {
 
     @AfterEach
     @Timeout(value = 30, threadMode = ThreadMode.SEPARATE_THREAD)
-    public void stopServices() throws Exception {
+    public void stopServices() {
         endpoint.stop();
         server.stop();
         server.destroy();
@@ -162,7 +162,7 @@ public class CxfProducerTest {
 
     @AfterEach
     @Timeout(value = 30, threadMode = ThreadMode.SEPARATE_THREAD)
-    public void tearDown() throws Exception {
+    public void tearDown() {
         template.stop();
         camelContext.stop();
         if (wrongPort != null) {
@@ -171,7 +171,7 @@ public class CxfProducerTest {
     }
 
     @Test
-    public void testInvokingSimpleServerWithParams() throws Exception {
+    public void testInvokingSimpleServerWithParams() {
         Exchange exchange = sendSimpleMessage();
 
         Message out = exchange.getMessage();
@@ -193,7 +193,7 @@ public class CxfProducerTest {
     }
 
     @Test
-    void testInvokingAWrongServer() throws Exception {
+    void testInvokingAWrongServer() {
         Exchange reply = sendSimpleMessage(getWrongEndpointUri());
         assertNotNull(reply.getException(), "We should get the exception here");
         assertInstanceOf(IOException.class, reply.getException().getCause());
@@ -219,14 +219,14 @@ public class CxfProducerTest {
     // hang occasionally under load. The CxfClientCallbackTest unit tests cover the invariants.
     @Disabled("CXF-9272: may hang under load; callback invariants covered by CxfClientCallbackTest")
     @Test
-    void testInvokingAWrongServerAsync() throws Exception {
+    void testInvokingAWrongServerAsync() {
         Exchange reply = sendSimpleMessage(getWrongEndpointUriAsync());
         assertNotNull(reply.getException(), "Async wrong-server call must complete with an exception");
         assertInstanceOf(IOException.class, reply.getException().getCause());
     }
 
     @Test
-    public void testInvokingJaxWsServerWithParams() throws Exception {
+    public void testInvokingJaxWsServerWithParams() {
         Exchange exchange = sendJaxWsMessage();
 
         Message out = exchange.getMessage();

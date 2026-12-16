@@ -69,7 +69,7 @@ class XsltSaxonDomSourceTest {
     private ProducerTemplate template;
 
     @BeforeEach
-    void setUp() throws Exception {
+    void setUp() {
         context = new DefaultCamelContext();
         // Force the DOM and generic Source fallback paths without depending on converter discovery order.
         TypeConverterSupport converter = new TypeConverterSupport() {
@@ -94,7 +94,7 @@ class XsltSaxonDomSourceTest {
     }
 
     @AfterEach
-    void tearDown() throws Exception {
+    void tearDown() {
         if (template != null) {
             template.stop();
         }

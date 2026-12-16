@@ -45,7 +45,7 @@ class FileProducerCharsetUTFtoISOTest extends ContextTestSupport {
     }
 
     @Test
-    void testFileProducerCharsetUTFtoISO() throws Exception {
+    void testFileProducerCharsetUTFtoISO() {
         assertTrue(oneExchangeDone.matchesWaitTime());
 
         assertFileExists(testFile("output.FileProducerCharsetUTFtoISOTest.txt"));

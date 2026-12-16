@@ -85,7 +85,7 @@ public class CxfMtomConsumerPayloadModeTest {
     protected CamelContext context;
 
     @Test
-    public void testConsumer() throws Exception {
+    public void testConsumer() {
         if (MtomTestHelper.isAwtHeadless(null, LOG)) {
             return;
         }

@@ -148,7 +148,7 @@ class NatsConsumerRestartTest extends CamelTestSupport {
                 "the stop must close the dispatcher of the new start"));
     }
 
-    private void restartConsumer() throws Exception {
+    private void restartConsumer() {
         Consumer consumer = context.getRoute("orders").getConsumer();
         ServiceHelper.stopService(consumer);
         ServiceHelper.startService(consumer);

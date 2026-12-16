@@ -83,7 +83,7 @@ class SiblingProcessorsThrowErrorTest extends ContextTestSupport {
     }
 
     @Test
-    void delegatingDataTypeProcessorFailsTheExchangeWithAnError() throws Exception {
+    void delegatingDataTypeProcessorFailsTheExchangeWithAnError() {
         context.getTransformerRegistry().put(new TransformerKey(DataType.ANY, new DataType("failing")),
                 new ThrowingTransformer(ERROR));
         DelegatingDataTypeProcessor processor = new DelegatingDataTypeProcessor();
@@ -104,7 +104,7 @@ class SiblingProcessorsThrowErrorTest extends ContextTestSupport {
     }
 
     @Test
-    void delegatingDataTypeProcessorCallsTheCallbackOnceWithoutTheDataTypeProperty() throws Exception {
+    void delegatingDataTypeProcessorCallsTheCallbackOnceWithoutTheDataTypeProperty() {
         DelegatingDataTypeProcessor processor = new DelegatingDataTypeProcessor();
         processor.setCamelContext(context);
         processor.start();
@@ -182,7 +182,7 @@ class SiblingProcessorsThrowErrorTest extends ContextTestSupport {
         assertNull(out.getException(), "onException must handle the Error");
     }
 
-    private DataTypeProcessor dataTypeProcessor(Error error) throws Exception {
+    private DataTypeProcessor dataTypeProcessor(Error error) {
         context.getTransformerRegistry().put(new TransformerKey(DataType.ANY, new DataType("failing")),
                 new ThrowingTransformer(error));
         DataTypeProcessor processor = new DataTypeProcessor(null, "failing");

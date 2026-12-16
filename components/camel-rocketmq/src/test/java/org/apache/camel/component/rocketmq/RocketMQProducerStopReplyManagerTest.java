@@ -97,7 +97,7 @@ class RocketMQProducerStopReplyManagerTest extends CamelTestSupport {
     }
 
     @Test
-    void testReplyManagerCreatedWhileRunning() throws Exception {
+    void testReplyManagerCreatedWhileRunning() {
         // control (passes without the change): a running producer creates its reply manager once, and the stop of the
         // producer stops it
         startProducer();

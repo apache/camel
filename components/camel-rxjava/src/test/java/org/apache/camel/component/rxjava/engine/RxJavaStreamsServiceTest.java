@@ -263,7 +263,7 @@ public class RxJavaStreamsServiceTest extends RxJavaStreamsServiceTestSupport {
     }
 
     @Test
-    public void testToCompletesWhenRouteIsFasterThanSubscription() throws Exception {
+    public void testToCompletesWhenRouteIsFasterThanSubscription() {
         context.start();
 
         // the exchange is routed by another thread: its completion must not be missed when it is faster than the

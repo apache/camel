@@ -81,7 +81,7 @@ class ScratchContextHelperTest {
     }
 
     @Test
-    void aCamelMainStartsWithoutTheConnector() throws Exception {
+    void aCamelMainStartsWithoutTheConnector() {
         // as camel version list downloads with Camel Main
         KameletMain main = new KameletMain("camel.jbang");
         main.bind(CliConnectorFactory.FACTORY, ScratchContextHelper.disabledCliConnectorFactory());

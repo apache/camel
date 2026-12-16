@@ -71,7 +71,7 @@ class FileIdempotentRepositoryFailedStoreTest {
     }
 
     @Test
-    void keyIsNotAddedWhenTheStoreCannotBeRead() throws Exception {
+    void keyIsNotAddedWhenTheStoreCannotBeRead() {
         File store = dir.resolve("store.dat").toFile();
         repository = new FileIdempotentRepository(store, new HashMap<>());
         repository.start();

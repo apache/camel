@@ -116,7 +116,7 @@ class JsonStructDataTypeTransformerTest {
     }
 
     @Test
-    public void shouldLookupDataTypeTransformer() throws Exception {
+    public void shouldLookupDataTypeTransformer() {
         Transformer transformer = camelContext.getTransformerRegistry()
                 .resolveTransformer(new TransformerKey("application-x-struct"));
         Assertions.assertNotNull(transformer);

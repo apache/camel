@@ -173,7 +173,7 @@ class PredictorBodyTest extends CamelTestSupport {
     }
 
     @Test
-    void zooNlpPredictorTakesTextAsStringBytesOrStream() throws Exception {
+    void zooNlpPredictorTakesTextAsStringBytesOrStream() {
         AbstractNlpZooPredictor<Object> nlp = new AbstractNlpZooPredictor<>(endpoint("nlp/sentiment_analysis")) {
             {
                 model = mockZooModel();

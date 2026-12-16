@@ -433,7 +433,7 @@ class GoogleVertexAIProducerBodyTest extends CamelTestSupport {
     }
 
     @Test
-    void aJsonRequestInBytesGetsTheAnthropicVersion() throws IOException {
+    void aJsonRequestInBytesGetsTheAnthropicVersion() {
         predictionService.answer = "{\"content\":[{\"type\":\"text\",\"text\":\"An integration framework\"}]}";
 
         Exchange exchange
@@ -447,7 +447,7 @@ class GoogleVertexAIProducerBodyTest extends CamelTestSupport {
     }
 
     @Test
-    void theAnthropicVersionHeaderWinsOverTheOption() throws IOException {
+    void theAnthropicVersionHeaderWinsOverTheOption() {
         Exchange exchange = template.request(CLAUDE, e -> {
             e.getIn().setHeader(GoogleVertexAIConstants.ANTHROPIC_VERSION, "vertex-2099-01-01");
             e.getIn().setBody("What is Camel?");
@@ -460,7 +460,7 @@ class GoogleVertexAIProducerBodyTest extends CamelTestSupport {
     }
 
     @Test
-    void aMapRequestIsWrittenAsJson() throws IOException {
+    void aMapRequestIsWrittenAsJson() {
         Exchange exchange = template.request(META,
                 e -> e.getIn().setBody(Map.of("instances", List.of(Map.of("prompt", "What is Camel?")))));
 
@@ -479,7 +479,7 @@ class GoogleVertexAIProducerBodyTest extends CamelTestSupport {
     }
 
     @Test
-    void streamRawPredictSendsAJsonRequestInBytes() throws IOException {
+    void streamRawPredictSendsAJsonRequestInBytes() {
         predictionService.streamAnswer = List.of(
                 "event: content_block_delta\ndata: {\"type\":\"content_block_delta\",\"delta\":{\"type\":\"text_delta\",\"text\":\"An integration\"}}\n\n",
                 "event: content_block_delta\ndata: {\"type\":\"content_block_delta\",\"delta\":{\"type\":\"text_delta\",\"text\":\" framework\"}}\n\n");

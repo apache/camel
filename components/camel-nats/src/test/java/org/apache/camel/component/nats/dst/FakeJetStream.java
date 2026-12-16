@@ -177,7 +177,7 @@ final class FakeJetStream {
          * [P] [C] holds a partial batch until the pull expires (the timeout), the batch is full or a status ends it,
          * then takes the messages available at the end of its wait.
          */
-        private List<Message> fetch(int batch, long timeout) throws InterruptedException {
+        private List<Message> fetch(int batch, long timeout) {
             if (!active) {
                 throw new IllegalStateException("Subscription is inactive");
             }

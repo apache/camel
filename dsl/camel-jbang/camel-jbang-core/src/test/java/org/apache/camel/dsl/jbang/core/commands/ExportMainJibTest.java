@@ -19,7 +19,6 @@ package org.apache.camel.dsl.jbang.core.commands;
 
 import java.io.File;
 import java.io.FileReader;
-import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.StandardCopyOption;
 import java.util.stream.Stream;
@@ -55,7 +54,7 @@ class ExportMainJibTest extends CamelCommandBaseTestSupport {
     }
 
     @AfterEach
-    public void end() throws IOException {
+    public void end() {
         // force removing, since deleteOnExit is not removing.
         FileUtil.removeDir(workingDir);
         FileUtil.removeDir(baseDir);

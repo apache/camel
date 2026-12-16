@@ -93,7 +93,7 @@ public class RestDslXmlGeneratorV3Test {
     }
 
     @BeforeAll
-    public static void readOpenApiDoc() throws Exception {
+    public static void readOpenApiDoc() {
         document = new OpenAPIV3Parser().read("src/test/resources/org/apache/camel/generator/openapi/openapi-spec.json");
     }
 

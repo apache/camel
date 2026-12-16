@@ -250,7 +250,7 @@ class XmppSharedConnectionTest extends CamelTestSupport {
     }
 
     @Test
-    void reconnectAcceptsAConnectionThatAnotherUserOfTheAccountConnected() throws Exception {
+    void reconnectAcceptsAConnectionThatAnotherUserOfTheAccountConnected() {
         XmppEndpoint endpoint = context.getEndpoint(uri(ALICE), XmppEndpoint.class);
         XMPPTCPConnectionConfiguration config
                 = context.getRegistry().lookupByNameAndType("connectionConfig", XMPPTCPConnectionConfiguration.class);

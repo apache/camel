@@ -189,7 +189,7 @@ public class OpenApiUtilsTest {
     }
 
     @Test
-    public void shouldManageResponseFromOpenApi31Parser() throws Exception {
+    public void shouldManageResponseFromOpenApi31Parser() {
         String bindingPackagePath = OpenApiUtils.class.getPackage().getName();
         OpenAPIV3Parser parser = new OpenAPIV3Parser();
         OpenAPI openApi = parser.readContents(TAG_OPENAPI_YAML.replace("<openapi_version>", "3.1.0")).getOpenAPI();
@@ -199,7 +199,7 @@ public class OpenApiUtilsTest {
     }
 
     @Test
-    public void shouldManageRequestFromOpenApi30Parser() throws Exception {
+    public void shouldManageRequestFromOpenApi30Parser() {
         String bindingPackagePath = OpenApiUtils.class.getPackage().getName();
         OpenAPIV3Parser parser = new OpenAPIV3Parser();
         OpenAPI openApi = parser.readContents(TAG_OPENAPI_YAML.replace("<openapi_version>", "3.0.0")).getOpenAPI();
@@ -209,7 +209,7 @@ public class OpenApiUtilsTest {
     }
 
     @Test
-    public void noResponseBody() throws Exception {
+    public void noResponseBody() {
         String bindingPackagePath = OpenApiUtils.class.getPackage().getName();
         OpenAPIV3Parser parser = new OpenAPIV3Parser();
         OpenAPI openApi = parser.readContents(NO_RESPONSE_BODY.replace("<openapi_version>", "3.1.0")).getOpenAPI();

@@ -46,7 +46,7 @@ public class StreamCachingStrategyRestartTest extends ContextTestSupport {
     }
 
     @Test
-    public void testRestartDoesNotDuplicateAllowClasses() throws Exception {
+    public void testRestartDoesNotDuplicateAllowClasses() {
         StreamCachingStrategy strategy = context.getStreamCachingStrategy();
         strategy.stop();
         strategy.setEnabled(true);
@@ -62,7 +62,7 @@ public class StreamCachingStrategyRestartTest extends ContextTestSupport {
     }
 
     @Test
-    public void testAllowClassesAndAllowClassNames() throws Exception {
+    public void testAllowClassesAndAllowClassNames() {
         StreamCachingStrategy strategy = context.getStreamCachingStrategy();
         context.stop();
         // classes and class names can be combined
@@ -74,7 +74,7 @@ public class StreamCachingStrategyRestartTest extends ContextTestSupport {
     }
 
     @Test
-    public void testSpoolDirectoryRemovedWhenSpoolingByHeapMemory() throws Exception {
+    public void testSpoolDirectoryRemovedWhenSpoolingByHeapMemory() {
         File dir = testDirectory("spool").toFile();
         CamelContext camel = new DefaultCamelContext();
         camel.setStreamCaching(true);

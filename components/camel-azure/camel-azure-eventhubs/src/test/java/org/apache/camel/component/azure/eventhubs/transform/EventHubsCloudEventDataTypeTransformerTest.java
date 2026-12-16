@@ -40,7 +40,7 @@ class EventHubsCloudEventDataTypeTransformerTest {
     private final EventHubsCloudEventDataTypeTransformer transformer = new EventHubsCloudEventDataTypeTransformer();
 
     @Test
-    void theBodyTypesSayTheBody() throws Exception {
+    void theBodyTypesSayTheBody() {
         // CAMEL-25928: any body, as transformerIn says, and the same body after, as transformerOut says
         BodyTypes bodyTypes = EventHubsCloudEventDataTypeTransformer.class.getAnnotation(BodyTypes.class);
         assertEquals(Carrier.ANY, bodyTypes.transformerIn().value()[0]);

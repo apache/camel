@@ -109,7 +109,7 @@ public class PahoConsumerManualAckExceptionTest extends CamelTestSupport {
     }
 
     @Test
-    public void testNoCompletionRegisteredWhenManualAcksDisabled() throws Exception {
+    public void testNoCompletionRegisteredWhenManualAcksDisabled() {
         PahoEndpoint endpoint = context.getEndpoint(
                 "paho:test?brokerUrl=tcp://localhost:1883", PahoEndpoint.class);
 

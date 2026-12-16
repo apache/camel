@@ -37,7 +37,7 @@ public class LogMaskTest {
     }
 
     @Test
-    public void testLogMask() throws Exception {
+    public void testLogMask() {
         CamelContext context = createCamelContext();
         context.setLogMask(true);
         context.start();
@@ -51,7 +51,7 @@ public class LogMaskTest {
     }
 
     @Test
-    public void testDisableLogMaskViaParam() throws Exception {
+    public void testDisableLogMaskViaParam() {
         CamelContext context = createCamelContext();
         context.setLogMask(true);
         context.start();

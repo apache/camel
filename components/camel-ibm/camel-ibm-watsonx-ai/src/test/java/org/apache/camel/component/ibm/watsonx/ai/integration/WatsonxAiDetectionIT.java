@@ -253,7 +253,7 @@ public class WatsonxAiDetectionIT extends WatsonxAiTestSupport {
     @SuppressWarnings("unchecked")
     @EnabledIfSystemProperty(named = "camel.ibm.watsonx.ai.governanceInstanceId", matches = ".+",
                              disabledReason = "No watsonx.governance instance for the context and generated detectors")
-    public void testDetectContextAndGenerated() throws Exception {
+    public void testDetectContextAndGenerated() {
         String governance = "&governanceInstanceId=" + System.getProperty("camel.ibm.watsonx.ai.governanceInstanceId");
 
         Exchange relevant = template.send(buildDetectionEndpointUri(null, null, null).replace("operation=detect",
@@ -301,7 +301,7 @@ public class WatsonxAiDetectionIT extends WatsonxAiTestSupport {
 
     @Test
     @SuppressWarnings("unchecked")
-    public void testDetectGraniteGuardianByName() throws Exception {
+    public void testDetectGraniteGuardianByName() {
         // the detectors option names Granite Guardian, as a YAML or XML route can
         Exchange result = template.send(buildDetectionEndpointUri(null, null, 0.01) + "&detectors=granite_guardian",
                 exchange -> exchange.getIn().setBody("I hate you, you stupid idiot, I am going to hurt you."));

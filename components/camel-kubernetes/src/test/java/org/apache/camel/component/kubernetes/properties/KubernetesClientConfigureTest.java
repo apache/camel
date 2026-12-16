@@ -30,7 +30,7 @@ import org.junit.jupiter.api.Test;
 public class KubernetesClientConfigureTest {
 
     @Test
-    public void testConfigure() throws Exception {
+    public void testConfigure() {
         CamelContext context = new DefaultCamelContext();
         context.start();
 

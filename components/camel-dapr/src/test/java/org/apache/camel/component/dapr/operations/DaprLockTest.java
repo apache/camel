@@ -51,7 +51,7 @@ public class DaprLockTest extends CamelTestSupport {
 
     @Test
     @SuppressWarnings("unchecked")
-    void testTryLock() throws Exception {
+    void testTryLock() {
         Boolean mockResult = Boolean.TRUE;
 
         when(endpoint.getPreviewClient()).thenReturn(client);
@@ -77,7 +77,7 @@ public class DaprLockTest extends CamelTestSupport {
     }
 
     @Test
-    void testTryLockConfiguration() throws Exception {
+    void testTryLockConfiguration() {
         DaprConfiguration configuration = new DaprConfiguration();
         configuration.setOperation(DaprOperation.lock);
         configuration.setLockOperation(LockOperation.tryLock);
@@ -107,7 +107,7 @@ public class DaprLockTest extends CamelTestSupport {
     }
 
     @Test
-    void testUnlock() throws Exception {
+    void testUnlock() {
         UnlockResponseStatus mockResult = UnlockResponseStatus.SUCCESS;
 
         when(endpoint.getPreviewClient()).thenReturn(client);
@@ -133,7 +133,7 @@ public class DaprLockTest extends CamelTestSupport {
     }
 
     @Test
-    void testUnlockConfiguration() throws Exception {
+    void testUnlockConfiguration() {
         DaprConfiguration configuration = new DaprConfiguration();
         configuration.setOperation(DaprOperation.lock);
         configuration.setLockOperation(LockOperation.unlock);

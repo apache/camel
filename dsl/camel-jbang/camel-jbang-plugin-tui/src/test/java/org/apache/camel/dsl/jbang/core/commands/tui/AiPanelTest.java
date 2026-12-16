@@ -450,7 +450,7 @@ class AiPanelTest {
     }
 
     @Test
-    void nonZeroCliExitRendersError() throws Exception {
+    void nonZeroCliExitRendersError() {
         AiPanel panel = new AiPanel();
         FakeSlashContext context = new FakeSlashContext();
         context.cliResult = new AiCliCommandExecutor.Result("camel infra nope", 2, "Unknown infra\n", 9, false);
@@ -1035,7 +1035,7 @@ class AiPanelTest {
     // ---- stuck tool loops ----
 
     @Test
-    void repeatedIdenticalToolCallsEndTheTurnWithAnExplanation() throws Exception {
+    void repeatedIdenticalToolCallsEndTheTurnWithAnExplanation() {
         AiPanel panel = new AiPanel();
         panel.setToolRegistryForTesting(new TuiToolRegistry(null));
         LoopingLlmClient client = new LoopingLlmClient();
@@ -1057,7 +1057,7 @@ class AiPanelTest {
     }
 
     @Test
-    void reachingTheToolCallLimitAsksTheModelToAnswerWithoutTools() throws Exception {
+    void reachingTheToolCallLimitAsksTheModelToAnswerWithoutTools() {
         AiPanel panel = new AiPanel();
         panel.setToolRegistryForTesting(new TuiToolRegistry(null));
         BusyLlmClient client = new BusyLlmClient();
@@ -1082,7 +1082,7 @@ class AiPanelTest {
     }
 
     @Test
-    void aModelThatKeepsCallingToolsAtTheLimitIsAskedOnceMoreWithoutThem() throws Exception {
+    void aModelThatKeepsCallingToolsAtTheLimitIsAskedOnceMoreWithoutThem() {
         AiPanel panel = new AiPanel();
         panel.setToolRegistryForTesting(new TuiToolRegistry(null));
         BusyLlmClient client = new BusyLlmClient();
@@ -1153,7 +1153,7 @@ class AiPanelTest {
     // ---- the simple expressions of an answer are checked (CAMEL-24805) ----
 
     @Test
-    void anInvalidSimpleExpressionInTheAnswerGetsOneCorrectionTurn() throws Exception {
+    void anInvalidSimpleExpressionInTheAnswerGetsOneCorrectionTurn() {
         AiPanel panel = new AiPanel();
         panel.setToolRegistryForTesting(new TuiToolRegistry(null));
         CorrectingLlmClient client = new CorrectingLlmClient();
@@ -1177,7 +1177,7 @@ class AiPanelTest {
     }
 
     @Test
-    void anAnswerThatStaysWrongIsShownWithWhatTheCheckFound() throws Exception {
+    void anAnswerThatStaysWrongIsShownWithWhatTheCheckFound() {
         AiPanel panel = new AiPanel();
         panel.setToolRegistryForTesting(new TuiToolRegistry(null));
         CorrectingLlmClient client = new CorrectingLlmClient();
@@ -1198,7 +1198,7 @@ class AiPanelTest {
     }
 
     @Test
-    void aCorrectAnswerIsNotSentBack() throws Exception {
+    void aCorrectAnswerIsNotSentBack() {
         AiPanel panel = new AiPanel();
         panel.setToolRegistryForTesting(new TuiToolRegistry(null));
         CorrectingLlmClient client = new CorrectingLlmClient();
@@ -1220,7 +1220,7 @@ class AiPanelTest {
     // ---- the code of an answer is checked, and what does not exist is marked (CAMEL-26960) ----
 
     @Test
-    void theMistakesOfTheCodeOfAnAnswerAreMarkedAndToldWithTheNextQuestion() throws Exception {
+    void theMistakesOfTheCodeOfAnAnswerAreMarkedAndToldWithTheNextQuestion() {
         AiPanel panel = new AiPanel();
         panel.setToolRegistryForTesting(new TuiToolRegistry(null));
         MarkedLlmClient client = new MarkedLlmClient();
@@ -1317,7 +1317,7 @@ class AiPanelTest {
     // ---- the answers of a tool loop go back as they came (CAMEL-26962) ----
 
     @Test
-    void theToolLoopSendsTheAnswerBackAsItCame() throws Exception {
+    void theToolLoopSendsTheAnswerBackAsItCame() {
         AiPanel panel = new AiPanel();
         panel.setToolRegistryForTesting(new TuiToolRegistry(null));
         ThinkingLlmClient client = new ThinkingLlmClient();
@@ -1391,7 +1391,7 @@ class AiPanelTest {
                 .anyMatch(e -> e.level() == AiPanel.LogLevel.ERROR && "java.lang.IllegalStateException".equals(e.detail())));
     }
 
-    private static AiPanel askFailing(Throwable failure) throws Exception {
+    private static AiPanel askFailing(Throwable failure) {
         AiPanel panel = new AiPanel();
         panel.setToolRegistryForTesting(new TuiToolRegistry(null));
         panel.setClientForTesting(new FailingLlmClient(failure));

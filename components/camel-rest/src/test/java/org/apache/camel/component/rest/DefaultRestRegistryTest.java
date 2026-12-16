@@ -44,7 +44,7 @@ class DefaultRestRegistryTest {
     private Consumer consumer2;
 
     @BeforeEach
-    void setUp() throws Exception {
+    void setUp() {
         camelContext = new DefaultCamelContext();
         registry = new DefaultRestRegistry();
         registry.setCamelContext(camelContext);
@@ -52,7 +52,7 @@ class DefaultRestRegistryTest {
     }
 
     @AfterEach
-    void tearDown() throws Exception {
+    void tearDown() {
         registry.stop();
         camelContext.stop();
     }
@@ -184,7 +184,7 @@ class DefaultRestRegistryTest {
     }
 
     @Test
-    void testStopClearsRegistry() throws Exception {
+    void testStopClearsRegistry() {
         registry.addRestService(consumer1, false, "http://localhost:8080/api/users",
                 "http://localhost:8080", "/api", "/users", "GET",
                 null, null, null, null, "route1", null, null, "Get users");

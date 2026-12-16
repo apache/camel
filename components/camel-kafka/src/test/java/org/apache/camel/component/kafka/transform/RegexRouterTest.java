@@ -39,7 +39,7 @@ class RegexRouterTest {
     }
 
     @Test
-    void shouldReplaceFieldToPlainJson() throws Exception {
+    void shouldReplaceFieldToPlainJson() {
         Exchange exchange = new DefaultExchange(camelContext);
 
         exchange.getMessage().setHeader(KafkaConstants.TOPIC, topic);

@@ -38,14 +38,14 @@ public class XmlRootElementPreferringElementNameStrategyTest {
     private XmlRootElementPreferringElementNameStrategy ens = new XmlRootElementPreferringElementNameStrategy();
 
     @Test
-    public void testFindQNameForSoapActionOrTypeWithXmlSchemaPresent() throws Exception {
+    public void testFindQNameForSoapActionOrTypeWithXmlSchemaPresent() {
         QName qname = ens.findQNameForSoapActionOrType("abc", RequestWithDefaultNs.class);
         assertEquals("foo", qname.getLocalPart(), "local names must match");
         assertEquals("baz", qname.getNamespaceURI(), "namespace must match");
     }
 
     @Test
-    public void testFindQNameForSoapActionOrType() throws Exception {
+    public void testFindQNameForSoapActionOrType() {
         QName qname = ens.findQNameForSoapActionOrType(DEFAULT_NS, Request.class);
         assertEquals(LOCAL_NAME, qname.getLocalPart(), "local names must match");
         assertEquals(CUSTOM_NS, qname.getNamespaceURI(), "namespace must match");
@@ -56,7 +56,7 @@ public class XmlRootElementPreferringElementNameStrategyTest {
     }
 
     @Test
-    public void testFindExceptionForFaultName() throws Exception {
+    public void testFindExceptionForFaultName() {
         final QName faultName = new QName(LOCAL_NAME, CUSTOM_NS);
 
         assertThrows(UnsupportedOperationException.class,

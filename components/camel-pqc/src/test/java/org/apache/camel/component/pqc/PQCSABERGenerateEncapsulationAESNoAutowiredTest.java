@@ -63,7 +63,7 @@ public class PQCSABERGenerateEncapsulationAESNoAutowiredTest extends CamelTestSu
     }
 
     @BeforeAll
-    public static void startup() throws Exception {
+    public static void startup() {
         Security.addProvider(new BouncyCastleProvider());
         Security.addProvider(new BouncyCastlePQCProvider());
     }

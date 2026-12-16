@@ -40,13 +40,13 @@ class GoogleCredentialsHelperTest {
     private CamelContext context;
 
     @BeforeEach
-    void setUp() throws Exception {
+    void setUp() {
         context = new DefaultCamelContext();
         context.start();
     }
 
     @AfterEach
-    void tearDown() throws Exception {
+    void tearDown() {
         if (context != null) {
             context.stop();
         }

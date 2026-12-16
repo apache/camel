@@ -92,7 +92,7 @@ public class JmsBindingTest {
     }
 
     @Test
-    public void testExtractNullBodyFromJmsShouldReturnNull() throws JMSException {
+    public void testExtractNullBodyFromJmsShouldReturnNull() {
         ActiveMQTextMessage message = mock(ActiveMQTextMessage.class);
 
         assertNull(jmsBindingUnderTest.extractBodyFromJms(null, message));

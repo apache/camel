@@ -27,7 +27,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 public class FileEndpointParamsTest extends ContextTestSupport {
 
     @Test
-    public void testChecksumFileAlgorithmParams() throws Exception {
+    public void testChecksumFileAlgorithmParams() {
         MyFileEndpoint myEndpoint = new MyFileEndpoint("file:target/foo", context.getComponent("file"));
         myEndpoint.setChecksumFileAlgorithm("MD5");
 

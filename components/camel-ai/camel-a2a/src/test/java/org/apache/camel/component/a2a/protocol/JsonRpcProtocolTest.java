@@ -57,7 +57,7 @@ class JsonRpcProtocolTest {
     }
 
     @Test
-    void unwrapResponseExtractsResult() throws Exception {
+    void unwrapResponseExtractsResult() {
         // Given
         String json = "{\"jsonrpc\":\"2.0\",\"result\":{\"id\":\"task-1\"},\"id\":\"req-1\"}";
         byte[] responseBody = json.getBytes();
@@ -106,7 +106,7 @@ class JsonRpcProtocolTest {
     }
 
     @Test
-    void detectMethodFromRequest() throws Exception {
+    void detectMethodFromRequest() {
         // Given
         String json = "{\"jsonrpc\":\"2.0\",\"method\":\"GetTask\",\"params\":{\"id\":\"t1\"},\"id\":\"1\"}";
         byte[] requestBody = json.getBytes();
@@ -119,7 +119,7 @@ class JsonRpcProtocolTest {
     }
 
     @Test
-    void extractParamsFromRequest() throws Exception {
+    void extractParamsFromRequest() {
         // Given
         String json = "{\"jsonrpc\":\"2.0\",\"method\":\"GetTask\",\"params\":{\"id\":\"t1\"},\"id\":\"1\"}";
         byte[] requestBody = json.getBytes();
@@ -133,7 +133,7 @@ class JsonRpcProtocolTest {
     }
 
     @Test
-    void extractIdFromRequest() throws Exception {
+    void extractIdFromRequest() {
         // Given
         String json = "{\"jsonrpc\":\"2.0\",\"method\":\"GetTask\",\"params\":{\"id\":\"t1\"},\"id\":\"request-123\"}";
         byte[] requestBody = json.getBytes();
@@ -205,7 +205,7 @@ class JsonRpcProtocolTest {
     }
 
     @Test
-    void unwrapRequestExtractsParamsAsType() throws Exception {
+    void unwrapRequestExtractsParamsAsType() {
         // Given
         String json = "{\"jsonrpc\":\"2.0\",\"method\":\"SendMessage\",\"params\":{\"text\":\"hello\"},\"id\":\"1\"}";
         byte[] requestBody = json.getBytes();
@@ -220,7 +220,7 @@ class JsonRpcProtocolTest {
     }
 
     @Test
-    void unwrapResponseConvertsToType() throws Exception {
+    void unwrapResponseConvertsToType() {
         // Given
         String json = "{\"jsonrpc\":\"2.0\",\"result\":{\"id\":\"task-1\",\"status\":\"pending\"},\"id\":\"req-1\"}";
         byte[] responseBody = json.getBytes();

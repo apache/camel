@@ -88,7 +88,7 @@ public class ProducerRequestBodyTest extends AbstractSalesforceTestBase {
     }
 
     @AfterAll
-    public static void shutDownServer() throws IOException {
+    public static void shutDownServer() {
         if (server != null) {
             server.close();
         }
@@ -100,7 +100,7 @@ public class ProducerRequestBodyTest extends AbstractSalesforceTestBase {
     }
 
     @Override
-    protected void createComponent() throws Exception {
+    protected void createComponent() {
         final SalesforceComponent component = new SalesforceComponent();
         final SalesforceEndpointConfig config = new SalesforceEndpointConfig();
         config.setApiVersion(SalesforceEndpointConfig.DEFAULT_VERSION);

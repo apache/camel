@@ -33,7 +33,7 @@ public abstract class AbstractSpringBeanTestSupport {
     }
 
     @AfterEach
-    public void tearDown() throws Exception {
+    public void tearDown() {
         IOHelper.close(ctx);
     }
 

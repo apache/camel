@@ -575,7 +575,7 @@ class BoxFilesManagerIT extends AbstractBoxITSupport {
     }
 
     @BeforeEach
-    public void setupTest() throws Exception {
+    public void setupTest() {
         createTestFile();
     }
 

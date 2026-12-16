@@ -16,7 +16,6 @@
  */
 package org.apache.camel.opentelemetry2;
 
-import java.io.IOException;
 import java.util.List;
 import java.util.Map;
 
@@ -56,7 +55,7 @@ public class BaggageInjectionTest extends OpenTelemetryTracerTestSupport {
     }
 
     @Test
-    void testRouteExternalBaggage() throws IOException {
+    void testRouteExternalBaggage() {
         try (Scope rootScope = Context.root().makeCurrent();
              // Add a baggage the is expected to be propagated
              Scope baggageScope = Baggage.current().toBuilder().put("external.id", "9876").build().makeCurrent()) {

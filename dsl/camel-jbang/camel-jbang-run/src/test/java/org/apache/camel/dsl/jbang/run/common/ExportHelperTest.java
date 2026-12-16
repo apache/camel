@@ -325,7 +325,7 @@ public class ExportHelperTest {
     }
 
     @Test
-    void expandWildcardsFailsWhenNothingMatches(@TempDir Path dir) throws Exception {
+    void expandWildcardsFailsWhenNothingMatches(@TempDir Path dir) {
         List<String> files = new ArrayList<>(List.of(dir + "/*.yaml"));
         assertThatThrownBy(() -> ExportHelper.expandWildcards(files))
                 .isInstanceOf(FileNotFoundException.class)

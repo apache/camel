@@ -127,7 +127,7 @@ public class KubernetesCustomResourcesProducerTest extends KubernetesTestSupport
 
     @Test
     @Order(2)
-    void listTest() throws Exception {
+    void listTest() {
         server.expect().get().withPath("/apis/sources.knative.dev/v1alpha1/namespaces/testnamespace/githubsources")
                 .andReturn(200, setupGithubSourceList()).once();
 

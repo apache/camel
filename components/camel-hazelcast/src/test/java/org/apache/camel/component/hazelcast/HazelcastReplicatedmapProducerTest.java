@@ -62,19 +62,19 @@ public class HazelcastReplicatedmapProducerTest extends HazelcastCamelTestSuppor
     }
 
     @Test
-    public void testPut() throws InterruptedException {
+    public void testPut() {
         template.sendBodyAndHeader("direct:put", "my-foo", HazelcastConstants.OBJECT_ID, "4711");
         verify(map).put("4711", "my-foo");
     }
 
     @Test
-    public void testPutWithOperationName() throws InterruptedException {
+    public void testPutWithOperationName() {
         template.sendBodyAndHeader("direct:putWithOperationName", "my-foo", HazelcastConstants.OBJECT_ID, "4711");
         verify(map).put("4711", "my-foo");
     }
 
     @Test
-    public void testPutWithOperationNumber() throws InterruptedException {
+    public void testPutWithOperationNumber() {
         template.sendBodyAndHeader("direct:putWithOperationNumber", "my-foo", HazelcastConstants.OBJECT_ID, "4711");
         verify(map).put("4711", "my-foo");
     }

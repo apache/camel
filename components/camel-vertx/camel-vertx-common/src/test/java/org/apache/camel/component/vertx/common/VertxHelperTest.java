@@ -52,7 +52,7 @@ public class VertxHelperTest {
     }
 
     @AfterEach
-    public void tearDown() throws Exception {
+    public void tearDown() {
         if (context != null) {
             context.stop();
         }

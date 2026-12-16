@@ -48,7 +48,7 @@ class PGPRequireIntegrityProtectionTest {
     }
 
     @Test
-    void aMessageWithoutIntegrityProtectionIsRejectedByDefault() throws Exception {
+    void aMessageWithoutIntegrityProtectionIsRejectedByDefault() {
         PGPDataFormat decryptor = decryptor();
         assertTrue(decryptor.isRequireIntegrityProtection(), "expected the secure default");
 

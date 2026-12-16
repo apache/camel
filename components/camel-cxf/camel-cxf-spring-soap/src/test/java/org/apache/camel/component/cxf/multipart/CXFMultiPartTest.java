@@ -86,7 +86,7 @@ public class CXFMultiPartTest extends CamelSpringTestSupport {
     }
 
     @Test
-    public void testInvokingServiceFromCXFClient() throws Exception {
+    public void testInvokingServiceFromCXFClient() {
         String reply = invokeMultiPartService("http://localhost:" + PORT3.getPort()
                                               + "/CXFMultiPartTest/CamelContext/RouterPort",
                 "in0", "in1");

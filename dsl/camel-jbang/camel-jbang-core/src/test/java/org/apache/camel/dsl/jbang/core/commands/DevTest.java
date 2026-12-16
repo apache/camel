@@ -27,7 +27,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 class DevTest extends CamelCommandBaseTestSupport {
 
     @Test
-    public void shouldDefaultToDevModeWithSourceDir() throws Exception {
+    public void shouldDefaultToDevModeWithSourceDir() {
         Dev command = createDev();
         CommandLineTestHelper.parse(command);
 
@@ -47,7 +47,7 @@ class DevTest extends CamelCommandBaseTestSupport {
     }
 
     @Test
-    public void shouldNotOverrideSourceDirWhenFilesSpecified() throws Exception {
+    public void shouldNotOverrideSourceDirWhenFilesSpecified() {
         Dev command = createDev();
         CommandLineTestHelper.parse(command, "hello.yaml");
 
@@ -65,7 +65,7 @@ class DevTest extends CamelCommandBaseTestSupport {
     }
 
     @Test
-    public void shouldRespectExplicitSourceDir() throws Exception {
+    public void shouldRespectExplicitSourceDir() {
         Dev command = createDev();
         CommandLineTestHelper.parse(command, "--source-dir=src/main/routes");
 

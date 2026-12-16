@@ -56,7 +56,7 @@ class CloudEventJsonDataTypeTransformerTest {
     private final CloudEventJsonDataTypeTransformer transformer = new CloudEventJsonDataTypeTransformer();
 
     @Test
-    void shouldMapToJsonCloudEventFormat() throws Exception {
+    void shouldMapToJsonCloudEventFormat() {
         Exchange exchange = new DefaultExchange(camelContext);
 
         exchange.getMessage().setHeader(CloudEvent.CAMEL_CLOUD_EVENT_SUBJECT, "test1.txt");
@@ -87,7 +87,7 @@ class CloudEventJsonDataTypeTransformerTest {
     }
 
     @Test
-    void shouldHandleJsonBody() throws Exception {
+    void shouldHandleJsonBody() {
         Exchange exchange = new DefaultExchange(camelContext);
 
         exchange.getMessage().setHeader(CloudEvent.CAMEL_CLOUD_EVENT_SUBJECT, "test1.txt");
@@ -122,7 +122,7 @@ class CloudEventJsonDataTypeTransformerTest {
     }
 
     @Test
-    void shouldSetDefaultCloudEventAttributes() throws Exception {
+    void shouldSetDefaultCloudEventAttributes() {
         Exchange exchange = new DefaultExchange(camelContext);
 
         exchange.getMessage().setBody(new ByteArrayInputStream("Test".getBytes(StandardCharsets.UTF_8)));
@@ -425,7 +425,7 @@ class CloudEventJsonDataTypeTransformerTest {
     }
 
     @Test
-    public void shouldLookupTransformer() throws Exception {
+    public void shouldLookupTransformer() {
         Transformer transformer
                 = camelContext.getTransformerRegistry().resolveTransformer(new TransformerKey("application-cloudevents+json"));
         Assertions.assertNotNull(transformer);

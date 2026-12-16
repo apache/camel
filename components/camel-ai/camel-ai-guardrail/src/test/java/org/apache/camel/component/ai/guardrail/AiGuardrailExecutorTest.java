@@ -471,7 +471,7 @@ class AiGuardrailExecutorTest extends CamelTestSupport {
     }
 
     @Test
-    void timedOutQueuedCallsDoNotPileUpInThePool() throws Exception {
+    void timedOutQueuedCallsDoNotPileUpInThePool() {
         ThreadPoolExecutor pool = (ThreadPoolExecutor) consumer("stubborn").getPool().executor();
         try {
             // the route ignores the interrupt and holds the only thread
@@ -494,7 +494,7 @@ class AiGuardrailExecutorTest extends CamelTestSupport {
     }
 
     @Test
-    void lateCallNeverStartsTheRoute() throws Exception {
+    void lateCallNeverStartsTheRoute() {
         ExecutorService executor = Executors.newSingleThreadExecutor();
         try {
             AiGuardrailConsumer.Pool pool

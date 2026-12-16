@@ -25,34 +25,34 @@ class ClaudeStreamParserTest {
     private final ClaudeStreamParser parser = new ClaudeStreamParser();
 
     @Test
-    void testExtractText() throws Exception {
+    void testExtractText() {
         String chunk
                 = "{\"type\":\"content_block_delta\",\"index\":0,\"delta\":{\"type\":\"text_delta\",\"text\":\"Hello world\"}}";
         assertEquals("Hello world", parser.extractText(chunk));
     }
 
     @Test
-    void testExtractTextFromNonDeltaChunk() throws Exception {
+    void testExtractTextFromNonDeltaChunk() {
         String chunk = "{\"type\":\"message_start\",\"message\":{}}";
         assertEquals("", parser.extractText(chunk));
     }
 
     @Test
-    void testExtractCompletionReason() throws Exception {
+    void testExtractCompletionReason() {
         String chunk
                 = "{\"type\":\"message_delta\",\"delta\":{\"stop_reason\":\"end_turn\",\"stop_sequence\":null},\"usage\":{\"output_tokens\":150}}";
         assertEquals("end_turn", parser.extractCompletionReason(chunk));
     }
 
     @Test
-    void testExtractTokenCount() throws Exception {
+    void testExtractTokenCount() {
         String chunk
                 = "{\"type\":\"message_delta\",\"delta\":{\"stop_reason\":\"end_turn\"},\"usage\":{\"output_tokens\":150}}";
         assertEquals(150, parser.extractTokenCount(chunk));
     }
 
     @Test
-    void testIsFinalChunk() throws Exception {
+    void testIsFinalChunk() {
         String finalChunk = "{\"type\":\"message_stop\"}";
         assertTrue(parser.isFinalChunk(finalChunk));
 

@@ -106,7 +106,7 @@ class LogConfigurationTest {
     }
 
     // the name of the log file of the configuration, as log4j resolves it
-    private static String fileName(String resource) throws Exception {
+    private static String fileName(String resource) {
         Configuration config = load(ConfigurationSource.fromResource(resource, LogConfigurationTest.class.getClassLoader()));
         try {
             Appender file = config.getAppender("file");
@@ -120,7 +120,7 @@ class LogConfigurationTest {
     }
 
     // the pattern of the log file of the configuration
-    private static String filePattern(String resource) throws Exception {
+    private static String filePattern(String resource) {
         Configuration config = load(ConfigurationSource.fromResource(resource, LogConfigurationTest.class.getClassLoader()));
         try {
             Layout<?> layout = config.getAppender("file").getLayout();

@@ -143,7 +143,7 @@ class NoTerminalTest {
     }
 
     @Test
-    void runUntilTheDuration() throws Exception {
+    void runUntilTheDuration() {
         CommandHelper.RunUntil until = CommandHelper.RunUntil.start(200);
         assertThat(until.isRunning()).isTrue();
 

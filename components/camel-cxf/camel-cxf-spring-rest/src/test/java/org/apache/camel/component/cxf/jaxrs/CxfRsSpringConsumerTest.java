@@ -95,7 +95,7 @@ public class CxfRsSpringConsumerTest extends CamelSpringTestSupport {
     }
 
     @Test
-    public void testInvokeCxfRsConsumer() throws Exception {
+    public void testInvokeCxfRsConsumer() {
         String address
                 = "http://localhost:" + port1.getPort() + "/CxfRsSpringConsumerInvokeService/customerservice/customers/123";
         WebClient wc = WebClient.create(address);

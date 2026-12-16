@@ -71,7 +71,7 @@ public abstract class AbstractWSATests extends CamelSpringTestSupport {
     }
 
     @AfterEach
-    public void after() throws Exception {
+    public void after() {
         assertNotNull(result);
     }
 

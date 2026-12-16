@@ -16,7 +16,6 @@
  */
 package org.apache.camel.micrometer.observability;
 
-import java.io.IOException;
 import java.util.List;
 import java.util.Map;
 
@@ -35,7 +34,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 public class MicrometerObservabilityTracerTest extends MicrometerObservabilityTracerPropagationTestSupport {
 
     @Test
-    void testRouteSingleRequest() throws IOException {
+    void testRouteSingleRequest() {
         template.request("direct:start", null);
         Map<String, OtelTrace> traces = otelExtension.getTraces();
         assertEquals(1, traces.size());
@@ -43,7 +42,7 @@ public class MicrometerObservabilityTracerTest extends MicrometerObservabilityTr
     }
 
     @Test
-    void testRouteMultipleRequests() throws IOException {
+    void testRouteMultipleRequests() {
         for (int i = 1; i <= 10; i++) {
             context.createProducerTemplate().sendBody("direct:start", "Hello!");
         }

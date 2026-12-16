@@ -90,7 +90,7 @@ public class TransactionErrorHandlerShutdownTest {
     }
 
     @AfterEach
-    public void tearDown() throws Exception {
+    public void tearDown() {
         releaseLatch.countDown(); // ensure we don't hang
         if (transactionErrorHandler != null) {
             transactionErrorHandler.stop();

@@ -126,7 +126,7 @@ public class IdempotentConsumerAsyncTest extends ContextTestSupport {
         assertMockEndpointsSatisfied();
     }
 
-    protected void sendMessage(final Object messageId, final Object body) throws Exception {
+    protected void sendMessage(final Object messageId, final Object body) {
         template.send(startEndpoint, new Processor() {
             public void process(Exchange exchange) {
                 // now lets fire in a message

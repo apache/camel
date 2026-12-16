@@ -105,13 +105,13 @@ class MiloClientProducerWriteFailureTest {
     private DefaultCamelContext camelContext;
 
     @BeforeEach
-    void setUp() throws Exception {
+    void setUp() {
         camelContext = new DefaultCamelContext();
         camelContext.start();
     }
 
     @AfterEach
-    void tearDown() throws Exception {
+    void tearDown() {
         camelContext.stop();
     }
 

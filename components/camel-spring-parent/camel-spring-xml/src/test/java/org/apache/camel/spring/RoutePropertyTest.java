@@ -31,7 +31,7 @@ class RoutePropertyTest extends SpringTestSupport {
     }
 
     @Test
-    void testRouteProperties() throws Exception {
+    void testRouteProperties() {
         assertCollectionSize(context.getRouteDefinitions(), 1);
         assertCollectionSize(context.getRoutes(), 1);
 

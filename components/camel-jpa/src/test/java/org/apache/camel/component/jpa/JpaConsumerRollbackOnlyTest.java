@@ -61,7 +61,7 @@ public class JpaConsumerRollbackOnlyTest extends AbstractJpaTest {
     }
 
     @Test
-    public void testTransactedRollbackOnlyEntityRollsBackThePoll() throws Exception {
+    public void testTransactedRollbackOnlyEntityRollsBackThePoll() {
         insertSendEmails("foo@beer.org", KABOOM, "bar@beer.org");
 
         JpaConsumer consumer = (JpaConsumer) context.getRoute("tx").getConsumer();

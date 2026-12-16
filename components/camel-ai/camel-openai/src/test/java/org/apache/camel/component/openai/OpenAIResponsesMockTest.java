@@ -483,7 +483,7 @@ class OpenAIResponsesMockTest extends CamelTestSupport {
     }
 
     @Test
-    void toolSearchOffSendsSearchableTools() throws Exception {
+    void toolSearchOffSendsSearchableTools() {
         Exchange result = template.request(
                 responsesUri() + "&autoToolExecution=true&tags=responses-tools",
                 e -> e.getIn().setBody("weather-tool"));
@@ -502,7 +502,7 @@ class OpenAIResponsesMockTest extends CamelTestSupport {
     }
 
     @Test
-    void toolSearchOnOmitsSearchableToolsUntilTheyAreFound() throws Exception {
+    void toolSearchOnOmitsSearchableToolsUntilTheyAreFound() {
         Exchange result = template.request(
                 responsesUri() + "&autoToolExecution=true&toolSearch=true&tags=responses-tools",
                 e -> e.getIn().setBody("find weather"));
@@ -523,7 +523,7 @@ class OpenAIResponsesMockTest extends CamelTestSupport {
     }
 
     @Test
-    void searchThenCallsTheOriginalHandler() throws Exception {
+    void searchThenCallsTheOriginalHandler() {
         Exchange result = template.request(
                 responsesUri() + "&autoToolExecution=true&toolSearch=true&tags=responses-tools",
                 e -> e.getIn().setBody("find weather"));

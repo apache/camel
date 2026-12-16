@@ -50,7 +50,7 @@ public class FileRouteJmsPreMoveIT extends AbstractJMSTest {
     protected ConsumerTemplate consumer;
 
     @BeforeEach
-    public void setUp() throws Exception {
+    public void setUp() {
         deleteDirectory("target/FileRouteJmsPreMoveIT/inbox");
         deleteDirectory("target/FileRouteJmsPreMoveIT/outbox");
     }

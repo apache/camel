@@ -67,7 +67,7 @@ public abstract class JpaWithOptionsTestSupport extends AbstractJpaMethodSupport
         };
     }
 
-    protected Exchange doRunQueryTest(final Processor... preRun) throws Exception {
+    protected Exchange doRunQueryTest(final Processor... preRun) {
         return template.send("direct:start", exchange -> {
             for (Processor processor : preRun) {
                 processor.process(exchange);
@@ -178,7 +178,7 @@ public abstract class JpaWithOptionsTestSupport extends AbstractJpaMethodSupport
     }
 
     @Override
-    protected void setUp(String endpointUri) throws Exception {
+    protected void setUp(String endpointUri) {
         super.setUp(endpointUri);
         createCustomers();
         assertEntitiesInDatabase(ENTRIES_COUNT, Customer.class.getName());

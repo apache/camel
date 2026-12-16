@@ -34,7 +34,7 @@ class SpringRouteTopLevelMisconfiguredTest extends ContextTestSupport {
     }
 
     @Test
-    void testMisconfigured() throws Exception {
+    void testMisconfigured() {
         RuntimeCamelException e1 = assertThrows(RuntimeCamelException.class, () -> {
             createSpringCamelContext(this,
                     "org/apache/camel/spring/processor/SpringRouteTopLevelOnExceptionMisconfiguredTest.xml");

@@ -81,7 +81,7 @@ public class ConsumerExceptionPropagationRouteTest extends CamelTestSupport {
     }
 
     @Test
-    public void consumeWebserviceAndTestForSoapFault() throws Exception {
+    public void consumeWebserviceAndTestForSoapFault() {
         StreamSource source = new StreamSource(new StringReader(xmlRequestForGoogleStockQuote));
         mockClient.sendRequest(withPayload(source)).andExpect(serverOrReceiverFault());
     }

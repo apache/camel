@@ -69,7 +69,7 @@ public class SoapCxfClientTest extends RouteBuilder {
     }
 
     @Test
-    public void testRoundTripGetAllCustomers() throws Exception {
+    public void testRoundTripGetAllCustomers() {
         GetAllCustomersResponse response = customerService.getAllCustomers();
         assertEquals(1, response.getReturn().size());
         Customer firstCustomer = response.getReturn().get(0);
@@ -77,7 +77,7 @@ public class SoapCxfClientTest extends RouteBuilder {
     }
 
     @Test
-    public void testRoundTripSaveCustomer() throws Exception {
+    public void testRoundTripSaveCustomer() {
         Customer testCustomer = new Customer();
         testCustomer.setName("testName");
         SaveCustomer request = new SaveCustomer();

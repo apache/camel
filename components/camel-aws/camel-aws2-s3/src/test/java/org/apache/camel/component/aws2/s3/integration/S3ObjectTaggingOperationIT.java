@@ -43,7 +43,7 @@ public class S3ObjectTaggingOperationIT extends Aws2S3Base {
     private MockEndpoint result;
 
     @Test
-    public void putAndGetObjectTagging() throws Exception {
+    public void putAndGetObjectTagging() {
         // First upload an object
         template.send("direct:putObject", exchange -> {
             exchange.getIn().setBody("Test Content");
@@ -79,7 +79,7 @@ public class S3ObjectTaggingOperationIT extends Aws2S3Base {
     }
 
     @Test
-    public void deleteObjectTagging() throws Exception {
+    public void deleteObjectTagging() {
         // First upload an object
         template.send("direct:putObject", exchange -> {
             exchange.getIn().setBody("Test Content");

@@ -65,7 +65,7 @@ public class DaprStateTest extends CamelTestSupport {
     private DaprEndpoint endpoint;
 
     @Test
-    void testSave() throws Exception {
+    void testSave() {
         when(endpoint.getClient()).thenReturn(client);
         when(client.saveState(anyString(), anyString(), any(), any(Object.class), any()))
                 .thenReturn(Mono.empty());
@@ -117,7 +117,7 @@ public class DaprStateTest extends CamelTestSupport {
     }
 
     @Test
-    void testSaveBulk() throws Exception {
+    void testSaveBulk() {
         when(endpoint.getClient()).thenReturn(client);
         when(client.saveBulkState(any())).thenReturn(Mono.empty());
 
@@ -210,7 +210,7 @@ public class DaprStateTest extends CamelTestSupport {
 
     @Test
     @SuppressWarnings("unchecked")
-    void testGet() throws Exception {
+    void testGet() {
         State<byte[]> mockResult = new State<>("myKey", "myValue".getBytes(StandardCharsets.UTF_8), null, null);
 
         when(endpoint.getClient()).thenReturn(client);
@@ -257,7 +257,7 @@ public class DaprStateTest extends CamelTestSupport {
 
     @Test
     @SuppressWarnings("unchecked")
-    void testGetBulk() throws Exception {
+    void testGetBulk() {
         List<State<byte[]>> mockResult = List.of(new State<>("myKey", "myValue".getBytes(StandardCharsets.UTF_8), null, null));
 
         when(endpoint.getClient()).thenReturn(client);
@@ -304,7 +304,7 @@ public class DaprStateTest extends CamelTestSupport {
     }
 
     @Test
-    void testDelete() throws Exception {
+    void testDelete() {
         when(endpoint.getClient()).thenReturn(client);
         when(client.deleteState(any(DeleteStateRequest.class))).thenReturn(Mono.empty());
 
@@ -350,7 +350,7 @@ public class DaprStateTest extends CamelTestSupport {
 
     @Test
     @SuppressWarnings("unchecked")
-    void testExecuteTransaction() throws Exception {
+    void testExecuteTransaction() {
         when(endpoint.getClient()).thenReturn(client);
         when(client.executeStateTransaction(any(ExecuteStateTransactionRequest.class))).thenReturn(Mono.empty());
 

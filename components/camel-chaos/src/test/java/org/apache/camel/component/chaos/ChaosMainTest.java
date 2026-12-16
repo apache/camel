@@ -101,7 +101,7 @@ class ChaosMainTest {
     }
 
     @Test
-    void profileProdWithEnabledStaysOff() throws Exception {
+    void profileProdWithEnabledStaysOff() {
         main().addInitialProperty("camel.main.profile", "prod");
         main.addInitialProperty("camel.chaos.enabled", "true");
         main.start();
@@ -143,7 +143,7 @@ class ChaosMainTest {
     }
 
     @Test
-    void withTheJarCamelMainDoesNotWarnThatItIsMissing() throws Exception {
+    void withTheJarCamelMainDoesNotWarnThatItIsMissing() {
         String logger = BaseMainSupport.class.getName();
         List<String> warnings = new CopyOnWriteArrayList<>();
         AbstractAppender appender = new AbstractAppender("ChaosMainTest", null, null, true, Property.EMPTY_ARRAY) {

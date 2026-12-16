@@ -24,7 +24,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 public class SpringRabbitMQComponentTest extends CamelTestSupport {
 
     @Test
-    public void testReplyTimeoutDefault() throws Exception {
+    public void testReplyTimeoutDefault() {
         SpringRabbitMQEndpoint endpoint
                 = context.getEndpoint("spring-rabbitmq:test", SpringRabbitMQEndpoint.class);
         assertEquals(30000, endpoint.getReplyTimeout(),

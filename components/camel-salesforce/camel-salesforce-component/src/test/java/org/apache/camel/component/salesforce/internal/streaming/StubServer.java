@@ -163,7 +163,7 @@ class StubServer {
             return requestMethod + " " + requestPath;
         }
 
-        private boolean matches(final Request request, final String body) throws IOException {
+        private boolean matches(final Request request, final String body) {
             final boolean matches = Objects.equals(requestMethod, request.getMethod())
                     && Objects.equals(requestPath, request.getHttpURI().getPath());
 
@@ -178,8 +178,7 @@ class StubServer {
             return requestCondition.test(body);
         }
 
-        private void writeTo(final List<String> messageIds, final Response out, final Callback callback)
-                throws IOException {
+        private void writeTo(final List<String> messageIds, final Response out, final Callback callback) {
             if (responseString != null) {
                 out.write(true,
                         ByteBuffer.wrap(withIds(responseString, messageIds).getBytes(StandardCharsets.UTF_8)),

@@ -54,7 +54,7 @@ public class UtilEdgeCasesTest {
     Path tempDir;
 
     @Test
-    public void testQueryStringWithEmptyList() throws Exception {
+    public void testQueryStringWithEmptyList() {
         Map<String, Object> map = new LinkedHashMap<>();
         map.put("a", "1");
         map.put("b", List.of());

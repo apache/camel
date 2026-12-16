@@ -17,7 +17,6 @@
 package org.apache.camel.component.kubernetes;
 
 import java.io.IOException;
-import java.io.UnsupportedEncodingException;
 import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
 
@@ -49,7 +48,7 @@ public class KubernetesTestSupport extends CamelTestSupport {
         host = System.getProperty("kubernetes.test.host");
     }
 
-    public static String toUrlEncoded(String str) throws UnsupportedEncodingException {
+    public static String toUrlEncoded(String str) {
         return URLEncoder.encode(str, StandardCharsets.UTF_8);
     }
 

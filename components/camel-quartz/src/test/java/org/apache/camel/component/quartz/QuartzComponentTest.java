@@ -44,7 +44,7 @@ class QuartzComponentTest extends BaseQuartzTest {
     }
 
     @Test
-    void testQuartzComponent() throws Exception {
+    void testQuartzComponent() {
         QuartzComponent comp = new QuartzComponent(context);
         comp.start();
 

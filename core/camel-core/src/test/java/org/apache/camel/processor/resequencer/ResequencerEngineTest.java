@@ -217,7 +217,7 @@ class ResequencerEngineTest extends TestSupport {
     }
 
     @Test
-    void testInsertRejectedWhenStopped() throws Exception {
+    void testInsertRejectedWhenStopped() {
         ResequencerEngine<Integer> engine = new ResequencerEngine<>(new IntegerComparator());
         engine.setSequenceSender(new SequenceBuffer<>());
         engine.start();

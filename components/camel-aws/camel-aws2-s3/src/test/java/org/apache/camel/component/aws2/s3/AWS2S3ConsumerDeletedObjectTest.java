@@ -288,7 +288,7 @@ class AWS2S3ConsumerDeletedObjectTest extends CamelTestSupport {
     }
 
     @Test
-    void objectWhoseDownloadFailsIsSkippedAndNotLeftInProgress() throws Exception {
+    void objectWhoseDownloadFailsIsSkippedAndNotLeftInProgress() {
         AWS2S3Endpoint endpoint = context.getEndpoint(s3Uri(""), AWS2S3Endpoint.class);
         AtomicBoolean closed = new AtomicBoolean();
         // the download of the object fails while its content is read into the body (includeBody=true)
@@ -324,7 +324,7 @@ class AWS2S3ConsumerDeletedObjectTest extends CamelTestSupport {
     }
 
     @Test
-    void objectStreamIsClosedWhenIncludeS3ObjectFails() throws Exception {
+    void objectStreamIsClosedWhenIncludeS3ObjectFails() {
         AWS2S3Endpoint endpoint = context.getEndpoint(s3Uri(""), AWS2S3Endpoint.class);
         AtomicBoolean closed = new AtomicBoolean();
         InputStream content = new InputStream() {

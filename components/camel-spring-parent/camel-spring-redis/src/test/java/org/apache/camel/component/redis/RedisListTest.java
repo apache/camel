@@ -50,7 +50,7 @@ public class RedisListTest extends RedisTestSupport {
     }
 
     @Test
-    public void shouldExecuteLPOP() throws Exception {
+    public void shouldExecuteLPOP() {
         when(listOperations.leftPop(anyString())).thenReturn("value");
 
         Object result = sendHeaders(
@@ -62,7 +62,7 @@ public class RedisListTest extends RedisTestSupport {
     }
 
     @Test
-    public void shouldExecuteBLPOP() throws Exception {
+    public void shouldExecuteBLPOP() {
         when(listOperations.leftPop(anyString(), anyLong(), any(TimeUnit.class))).thenReturn("value");
 
         Object result = sendHeaders(
@@ -75,7 +75,7 @@ public class RedisListTest extends RedisTestSupport {
     }
 
     @Test
-    public void shouldExecuteBRPOP() throws Exception {
+    public void shouldExecuteBRPOP() {
         when(listOperations.rightPop(anyString(), anyLong(), any(TimeUnit.class))).thenReturn("value");
 
         Object result = sendHeaders(
@@ -88,7 +88,7 @@ public class RedisListTest extends RedisTestSupport {
     }
 
     @Test
-    public void shouldExecuteRPOP() throws Exception {
+    public void shouldExecuteRPOP() {
         when(listOperations.rightPop(anyString())).thenReturn("value");
 
         Object result = sendHeaders(
@@ -100,7 +100,7 @@ public class RedisListTest extends RedisTestSupport {
     }
 
     @Test
-    public void shouldExecuteRPOPLPUSH() throws Exception {
+    public void shouldExecuteRPOPLPUSH() {
         when(listOperations.rightPopAndLeftPush(anyString(), anyString())).thenReturn("value");
 
         Object result = sendHeaders(
@@ -113,7 +113,7 @@ public class RedisListTest extends RedisTestSupport {
     }
 
     @Test
-    public void shouldExecuteBRPOPLPUSH() throws Exception {
+    public void shouldExecuteBRPOPLPUSH() {
         when(listOperations.rightPopAndLeftPush(anyString(), anyString(), anyLong(), any(TimeUnit.class)))
                 .thenReturn("value");
 
@@ -128,7 +128,7 @@ public class RedisListTest extends RedisTestSupport {
     }
 
     @Test
-    public void shouldExecuteLINDEX() throws Exception {
+    public void shouldExecuteLINDEX() {
         when(listOperations.index(anyString(), anyLong()))
                 .thenReturn("value");
 
@@ -142,7 +142,7 @@ public class RedisListTest extends RedisTestSupport {
     }
 
     @Test
-    public void shouldExecuteLINSERTBEFORE() throws Exception {
+    public void shouldExecuteLINSERTBEFORE() {
         when(listOperations.leftPush(anyString(), anyString(), anyString()))
                 .thenReturn(2L);
 
@@ -158,7 +158,7 @@ public class RedisListTest extends RedisTestSupport {
     }
 
     @Test
-    public void shouldExecuteLINSERTAFTER() throws Exception {
+    public void shouldExecuteLINSERTAFTER() {
         when(listOperations.rightPush(anyString(), anyString(), anyString()))
                 .thenReturn(2L);
 
@@ -174,7 +174,7 @@ public class RedisListTest extends RedisTestSupport {
     }
 
     @Test
-    public void shouldExecuteLLEN() throws Exception {
+    public void shouldExecuteLLEN() {
         when(listOperations.size(anyString())).thenReturn(2L);
 
         Object result = sendHeaders(
@@ -186,7 +186,7 @@ public class RedisListTest extends RedisTestSupport {
     }
 
     @Test
-    public void shouldExecuteLPUSH() throws Exception {
+    public void shouldExecuteLPUSH() {
         when(listOperations.leftPush(anyString(), anyString())).thenReturn(2L);
 
         Object result = sendHeaders(
@@ -199,7 +199,7 @@ public class RedisListTest extends RedisTestSupport {
     }
 
     @Test
-    public void shouldExecuteLRANGE() throws Exception {
+    public void shouldExecuteLRANGE() {
         List<String> values = new ArrayList<>();
         values.add("value");
 
@@ -217,7 +217,7 @@ public class RedisListTest extends RedisTestSupport {
     }
 
     @Test
-    public void shouldExecuteLREM() throws Exception {
+    public void shouldExecuteLREM() {
         when(listOperations.remove(anyString(), anyLong(), anyString()))
                 .thenReturn(2L);
 
@@ -232,7 +232,7 @@ public class RedisListTest extends RedisTestSupport {
     }
 
     @Test
-    public void shouldExecuteLSET() throws Exception {
+    public void shouldExecuteLSET() {
         sendHeaders(
                 RedisConstants.COMMAND, "LSET",
                 RedisConstants.KEY, "key",
@@ -243,7 +243,7 @@ public class RedisListTest extends RedisTestSupport {
     }
 
     @Test
-    public void shouldExecuteLTRIM() throws Exception {
+    public void shouldExecuteLTRIM() {
         sendHeaders(
                 RedisConstants.COMMAND, "LTRIM",
                 RedisConstants.KEY, "key",
@@ -254,7 +254,7 @@ public class RedisListTest extends RedisTestSupport {
     }
 
     @Test
-    public void shouldExecuteRPUSH() throws Exception {
+    public void shouldExecuteRPUSH() {
         when(listOperations.rightPush(anyString(), anyString())).thenReturn(2L);
 
         Object result = sendHeaders(
@@ -267,7 +267,7 @@ public class RedisListTest extends RedisTestSupport {
     }
 
     @Test
-    public void shouldExecuteRPUSHX() throws Exception {
+    public void shouldExecuteRPUSHX() {
         when(listOperations.rightPushIfPresent(anyString(), anyString())).thenReturn(2L);
 
         Object result = sendHeaders(

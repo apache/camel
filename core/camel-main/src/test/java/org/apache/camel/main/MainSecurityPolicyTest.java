@@ -372,7 +372,7 @@ public class MainSecurityPolicyTest {
     }
 
     @Test
-    public void testSecurityPolicyResultStoredAsContextPlugin() throws Exception {
+    public void testSecurityPolicyResultStoredAsContextPlugin() {
         Main main = new Main();
         main.addInitialProperty("camel.ssl.trustAllCertificates", "true");
 
@@ -391,7 +391,7 @@ public class MainSecurityPolicyTest {
     }
 
     @Test
-    public void testSecurityPolicyResultCleanWhenNoViolations() throws Exception {
+    public void testSecurityPolicyResultCleanWhenNoViolations() {
         Main main = new Main();
         main.addInitialProperty("camel.security.insecureSslPolicy", "allow");
         main.addInitialProperty("camel.ssl.trustAllCertificates", "true");
@@ -558,7 +558,7 @@ public class MainSecurityPolicyTest {
     }
 
     @Test
-    void testFileBasedInsecureDevWarnPolicy() throws Exception {
+    void testFileBasedInsecureDevWarnPolicy() {
         Main main = new Main();
         main.setPropertyPlaceholderLocations("classpath:security-insecure-dev.properties");
 

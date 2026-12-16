@@ -44,7 +44,7 @@ public class CxfHeaderHelperTest {
     private DefaultCamelContext context;
 
     @BeforeEach
-    protected void setUp() throws Exception {
+    protected void setUp() {
         context = new DefaultCamelContext();
         context.start();
     }

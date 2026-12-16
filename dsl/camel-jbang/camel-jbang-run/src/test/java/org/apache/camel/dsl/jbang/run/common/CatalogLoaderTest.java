@@ -49,7 +49,7 @@ class CatalogLoaderTest {
     }
 
     @AfterAll
-    static void closeDownloader() throws Exception {
+    static void closeDownloader() {
         if (downloader != null) {
             downloader.stop();
         }

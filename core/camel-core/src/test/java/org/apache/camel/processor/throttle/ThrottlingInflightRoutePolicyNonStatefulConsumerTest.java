@@ -47,7 +47,7 @@ class ThrottlingInflightRoutePolicyNonStatefulConsumerTest extends ContextTestSu
     private final ThrottlingInflightRoutePolicy policy = new ThrottlingInflightRoutePolicy();
 
     @Test
-    void testThrottlesConsumerThatIsNotStatefulService() throws Exception {
+    void testThrottlesConsumerThatIsNotStatefulService() {
         Route route = context.getRoute("foo");
         PlainConsumer consumer = (PlainConsumer) route.getConsumer();
         assertFalse(route.getConsumer() instanceof StatefulService);

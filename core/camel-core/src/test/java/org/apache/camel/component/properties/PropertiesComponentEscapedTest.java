@@ -38,7 +38,7 @@ class PropertiesComponentEscapedTest extends ContextTestSupport {
     }
 
     @Test
-    void testTrailingBackslashPreserved() throws Exception {
+    void testTrailingBackslashPreserved() {
         assertEquals("test\\n", context.resolvePropertyPlaceholders("{{cool.trailing.n}}"));
         assertEquals("test\\t", context.resolvePropertyPlaceholders("{{cool.trailing.t}}"));
         assertEquals("test\\", context.resolvePropertyPlaceholders("{{cool.trailing.backslash}}"));

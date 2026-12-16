@@ -95,7 +95,7 @@ public class HazelcastQueueProducerTest extends HazelcastCamelTestSupport {
     }
 
     @Test
-    public void removeSpecifiedValue() throws InterruptedException {
+    public void removeSpecifiedValue() {
         template.sendBody("direct:removeValue", "foo2");
         verify(queue).remove("foo2");
     }
@@ -107,7 +107,7 @@ public class HazelcastQueueProducerTest extends HazelcastCamelTestSupport {
     }
 
     @Test
-    public void poll() throws InterruptedException {
+    public void poll() {
         when(queue.poll()).thenReturn("foo");
         String answer = template.requestBody("direct:poll", null, String.class);
         verify(queue).poll();
@@ -115,7 +115,7 @@ public class HazelcastQueueProducerTest extends HazelcastCamelTestSupport {
     }
 
     @Test
-    public void peek() throws InterruptedException {
+    public void peek() {
         when(queue.peek()).thenReturn("foo");
         String answer = template.requestBody("direct:peek", null, String.class);
         verify(queue).peek();
@@ -123,7 +123,7 @@ public class HazelcastQueueProducerTest extends HazelcastCamelTestSupport {
     }
 
     @Test
-    public void remainingCapacity() throws InterruptedException {
+    public void remainingCapacity() {
         when(queue.remainingCapacity()).thenReturn(10);
         int answer = template.requestBody("direct:REMAINING_CAPACITY", null, Integer.class);
         verify(queue).remainingCapacity();
@@ -131,7 +131,7 @@ public class HazelcastQueueProducerTest extends HazelcastCamelTestSupport {
     }
 
     @Test
-    public void removeAll() throws InterruptedException {
+    public void removeAll() {
         Collection c = new HashSet<>();
         c.add("foo2");
         template.sendBody("direct:removeAll", c);
@@ -139,7 +139,7 @@ public class HazelcastQueueProducerTest extends HazelcastCamelTestSupport {
     }
 
     @Test
-    public void removeIf() throws InterruptedException {
+    public void removeIf() {
         // a Hazelcast queue cannot remove through its iterator: the producer tests the items and removes the matching ones
         when(queue.iterator()).thenReturn(List.of("short", "longer one").iterator());
         when(queue.removeAll(List.of("longer one"))).thenReturn(true);
@@ -157,7 +157,7 @@ public class HazelcastQueueProducerTest extends HazelcastCamelTestSupport {
     }
 
     @Test
-    public void retainAll() throws InterruptedException {
+    public void retainAll() {
         Collection c = new HashSet<>();
         c.add("foo2");
         template.sendBody("direct:retainAll", c);
@@ -165,7 +165,7 @@ public class HazelcastQueueProducerTest extends HazelcastCamelTestSupport {
     }
 
     @Test
-    public void drainTo() throws InterruptedException {
+    public void drainTo() {
         Map<String, Object> headers = new HashMap<>();
         Collection l = new ArrayList<>();
         headers.put(HazelcastConstants.DRAIN_TO_COLLECTION, l);

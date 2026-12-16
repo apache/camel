@@ -122,7 +122,7 @@ class PQCKeyStoreJdk25KeyConversionTest extends CamelTestSupport {
     @BindToRegistry("Keystore")
     public KeyStore setKeyStore()
             throws NoSuchAlgorithmException, NoSuchProviderException, InvalidAlgorithmParameterException, KeyStoreException,
-            CertificateException, IOException, OperatorCreationException, UnrecoverableKeyException {
+            CertificateException, IOException, OperatorCreationException {
         KeyPairGenerator kpGen = KeyPairGenerator.getInstance(PQCSignatureAlgorithms.MLDSA.getAlgorithm(),
                 PQCSignatureAlgorithms.MLDSA.getBcProvider("KeyPairGenerator"));
         kpGen.initialize(MLDSAParameterSpec.ml_dsa_65);

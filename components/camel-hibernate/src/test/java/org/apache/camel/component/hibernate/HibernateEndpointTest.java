@@ -35,7 +35,7 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 class HibernateEndpointTest {
 
     @Test
-    void shouldStartWithSelectionQuery() throws Exception {
+    void shouldStartWithSelectionQuery() {
         HibernateEndpoint endpoint = createEndpoint();
         endpoint.setSelectionQuery("from HibernateTestEntity");
 
@@ -45,7 +45,7 @@ class HibernateEndpointTest {
     }
 
     @Test
-    void shouldStartWithMutationQuery() throws Exception {
+    void shouldStartWithMutationQuery() {
         HibernateEndpoint endpoint = createEndpoint();
         endpoint.setMutationQuery("update HibernateTestEntity set name = :name");
 
@@ -55,7 +55,7 @@ class HibernateEndpointTest {
     }
 
     @Test
-    void shouldStartWithNaturalIdParameters() throws Exception {
+    void shouldStartWithNaturalIdParameters() {
         HibernateEndpoint endpoint = createEndpoint();
         endpoint.setNaturalIdParameters(Map.of("name", "test"));
 
@@ -65,7 +65,7 @@ class HibernateEndpointTest {
     }
 
     @Test
-    void shouldStartWithStatelessInsert() throws Exception {
+    void shouldStartWithStatelessInsert() {
         HibernateEndpoint endpoint = createEndpoint();
         endpoint.setStatelessOperation(HibernateEndpoint.StatelessOperation.INSERT);
 
@@ -75,7 +75,7 @@ class HibernateEndpointTest {
     }
 
     @Test
-    void shouldStartWithStatelessUpsert() throws Exception {
+    void shouldStartWithStatelessUpsert() {
         HibernateEndpoint endpoint = createEndpoint();
         endpoint.setStatelessOperation(HibernateEndpoint.StatelessOperation.UPSERT);
 

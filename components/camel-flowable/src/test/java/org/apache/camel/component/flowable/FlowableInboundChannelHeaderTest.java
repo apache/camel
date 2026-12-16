@@ -30,7 +30,7 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 public class FlowableInboundChannelHeaderTest extends CamelFlowableTestCase {
 
     @BeforeEach
-    public void deployEventRegistryModels() throws Exception {
+    public void deployEventRegistryModels() {
         eventRegistryEngineConfiguration.getEventRepositoryService().createDeployment()
                 .addClasspathResource("channel/userHeaderChannel.channel")
                 .addClasspathResource("event/userWithHeaderEvent.event")
@@ -38,7 +38,7 @@ public class FlowableInboundChannelHeaderTest extends CamelFlowableTestCase {
     }
 
     @Test
-    public void testStartProcessWithHeaderEvent() throws Exception {
+    public void testStartProcessWithHeaderEvent() {
         String deploymentId = deployProcessDefinition("process/startWithHeader.bpmn20.xml");
         try {
             ObjectNode bodyNode = new ObjectMapper().createObjectNode();

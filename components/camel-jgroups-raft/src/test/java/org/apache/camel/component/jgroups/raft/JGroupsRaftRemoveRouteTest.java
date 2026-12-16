@@ -101,7 +101,7 @@ class JGroupsRaftRemoveRouteTest extends JGroupsRaftAbstractTest {
     }
 
     @Test
-    void stopCamelClosesTheHandleThatAProducerNotStoppedByCamelStillUses() throws Exception {
+    void stopCamelClosesTheHandleThatAProducerNotStoppedByCamelStillUses() {
         JGroupsRaftEndpoint a = getMandatoryEndpoint(URI_A, JGroupsRaftEndpoint.class);
         JChannel channel = a.getResolvedRaftHandle().channel();
         // a producer that the application created and started itself: Camel does not stop it

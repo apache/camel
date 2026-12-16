@@ -117,7 +117,7 @@ public class TwoConsumerOnSameQueueIT extends CamelTestSupport {
         MockEndpoint.assertIsSatisfied(context);
     }
 
-    private void sendTwoMessagesWhichShouldReceivedOnBothEndpointsAndAssert() throws InterruptedException {
+    private void sendTwoMessagesWhichShouldReceivedOnBothEndpointsAndAssert() {
         final MockEndpoint mockB = getMockEndpoint("mock:b");
         final MockEndpoint mockA = getMockEndpoint("mock:a");
 

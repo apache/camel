@@ -56,7 +56,7 @@ public abstract class AbstractLRATestSupport extends CamelTestSupport {
     }
 
     @AfterEach
-    public void checkActiveLRAs() throws IOException, InterruptedException {
+    public void checkActiveLRAs() {
         // After a test that exercises LRA recovery (e.g., LRAFailuresIT), the
         // coordinator may need a recovery cycle to close the LRA. Trigger
         // recovery explicitly rather than waiting for the periodic scan

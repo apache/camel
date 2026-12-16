@@ -32,7 +32,7 @@ public class HttpHeaderFilterStrategyTest extends CamelTestSupport {
     private Exchange exchange;
 
     @BeforeEach
-    public void setupTest() throws Exception {
+    public void setupTest() {
         filter = new HttpHeaderFilterStrategy();
         exchange = new DefaultExchange(context);
     }

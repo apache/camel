@@ -66,7 +66,7 @@ class SemanticTabTest {
             """;
 
     @Test
-    void auditInputCreatesANewDraftWithoutRunningInference() throws Exception {
+    void auditInputCreatesANewDraftWithoutRunningInference() {
         try (var runtime = new Runtime()) {
             runtime.auditInput.put("input", "captured example");
             var tab = loaded(runtime);
@@ -83,7 +83,7 @@ class SemanticTabTest {
     }
 
     @Test
-    void monitoringRendersCurrentMeasurementsWithoutHistoricalQueries() throws Exception {
+    void monitoringRendersCurrentMeasurementsWithoutHistoricalQueries() {
         try (var runtime = new Runtime()) {
             var tab = loaded(runtime);
             tab.setInputValue("monitoring.view", "");
@@ -201,7 +201,7 @@ class SemanticTabTest {
 
     @ParameterizedTest
     @CsvSource({ "180,36", "144,40", "88,28" })
-    void auditInspectorScrollsWithMouseAndKeyboardWithoutChangingTheRecord(int width, int height) throws Exception {
+    void auditInspectorScrollsWithMouseAndKeyboardWithoutChangingTheRecord(int width, int height) {
         try (var runtime = new Runtime()) {
             runtime.auditInput.put("input", "beginning " + "long captured text ".repeat(100) + "end-of-captured-input");
             var tab = loaded(runtime);
@@ -245,7 +245,7 @@ class SemanticTabTest {
     }
 
     @Test
-    void auditInputRequiresInspectionAndIsOmittedFromGenericMcpState() throws Exception {
+    void auditInputRequiresInspectionAndIsOmittedFromGenericMcpState() {
         try (var runtime = new Runtime()) {
             runtime.auditInput.put("input", Map.of("prompt", "hello\nworld\u001b[31m"));
             runtime.auditInput.put("inputRedacted", true);
@@ -268,7 +268,7 @@ class SemanticTabTest {
     }
 
     @Test
-    void auditLoadsAnExplicitCaseWithoutClearingTheInspector() throws Exception {
+    void auditLoadsAnExplicitCaseWithoutClearingTheInspector() {
         try (var runtime = new Runtime()) {
             runtime.multipleAuditEvidence = true;
             var tab = loaded(runtime);
@@ -284,7 +284,7 @@ class SemanticTabTest {
     }
 
     @Test
-    void auditFilterSelectorsApplyOnlyTheChosenFieldAndCanBeCancelled() throws Exception {
+    void auditFilterSelectorsApplyOnlyTheChosenFieldAndCanBeCancelled() {
         try (var runtime = new Runtime()) {
             var tab = loaded(runtime);
             tab.setInputValue("audit.view", "");
@@ -315,7 +315,7 @@ class SemanticTabTest {
     }
 
     @Test
-    void auditQuotedFiltersAndPageRefinementsHaveDistinctScopes() throws Exception {
+    void auditQuotedFiltersAndPageRefinementsHaveDistinctScopes() {
         try (var runtime = new Runtime()) {
             var tab = loaded(runtime);
             tab.setInputValue("audit.view", "");
@@ -330,7 +330,7 @@ class SemanticTabTest {
     }
 
     @Test
-    void auditShowsDeliveryFailuresAndStaleDataAfterAQueryFailure() throws Exception {
+    void auditShowsDeliveryFailuresAndStaleDataAfterAQueryFailure() {
         try (var runtime = new Runtime()) {
             runtime.auditHealth = new JsonObject(Map.of("sinkErrors", Map.of("log", 3), "dropped", 2));
             var tab = loaded(runtime);
@@ -351,7 +351,7 @@ class SemanticTabTest {
 
     @ParameterizedTest
     @ValueSource(strings = { "input", "details", "case" })
-    void auditInspectorNoticesDoNotStopLivePolling(String action) throws Exception {
+    void auditInspectorNoticesDoNotStopLivePolling(String action) {
         try (var runtime = new Runtime()) {
             AtomicLong clock = new AtomicLong();
             SemanticAuditView view = new SemanticAuditView(runtime, clock::get);
@@ -378,7 +378,7 @@ class SemanticTabTest {
     }
 
     @Test
-    void auditLivePollingReusesSelectedDetailsUntilExplicitRefresh() throws Exception {
+    void auditLivePollingReusesSelectedDetailsUntilExplicitRefresh() {
         try (var runtime = new Runtime()) {
             runtime.auditInput.put("input", "captured input");
             AtomicLong clock = new AtomicLong();
@@ -436,7 +436,7 @@ class SemanticTabTest {
     }
 
     @Test
-    void auditLiveRefreshCanPauseAndNeverReplacesOlderPages() throws Exception {
+    void auditLiveRefreshCanPauseAndNeverReplacesOlderPages() {
         try (var runtime = new Runtime()) {
             runtime.pagedAudit = true;
             AtomicLong clock = new AtomicLong();
@@ -464,7 +464,7 @@ class SemanticTabTest {
     }
 
     @Test
-    void auditFollowsAnAssociatedEvaluationAndReturnsWithoutChangingFilters() throws Exception {
+    void auditFollowsAnAssociatedEvaluationAndReturnsWithoutChangingFilters() {
         try (var runtime = new Runtime()) {
             var tab = loaded(runtime);
             tab.setInputValue("audit.view", "");
@@ -502,7 +502,7 @@ class SemanticTabTest {
     }
 
     @Test
-    void auditRefreshPreservesSelectionByIdentityAndOldDetailsCannotReplaceNewSelection() throws Exception {
+    void auditRefreshPreservesSelectionByIdentityAndOldDetailsCannotReplaceNewSelection() {
         try (var runtime = new Runtime()) {
             var tab = loaded(runtime);
             tab.setInputValue("audit.view", "");
@@ -548,7 +548,7 @@ class SemanticTabTest {
     }
 
     @Test
-    void newArrivalsKeepSelectionPinnedUntilLatestIsExplicitlySelected() throws Exception {
+    void newArrivalsKeepSelectionPinnedUntilLatestIsExplicitlySelected() {
         try (var runtime = new Runtime()) {
             var tab = loaded(runtime);
             tab.setInputValue("audit.view", "");
@@ -565,7 +565,7 @@ class SemanticTabTest {
     }
 
     @Test
-    void auditRefreshKeepsTheCurrentPageAndGoReturnsToLatest() throws Exception {
+    void auditRefreshKeepsTheCurrentPageAndGoReturnsToLatest() {
         try (var runtime = new Runtime()) {
             runtime.pagedAudit = true;
             var tab = loaded(runtime);
@@ -663,7 +663,7 @@ class SemanticTabTest {
     }
 
     @Test
-    void mcpShowsPendingAndFailedRunsWithoutLosingTheDraft() throws Exception {
+    void mcpShowsPendingAndFailedRunsWithoutLosingTheDraft() {
         try (var runtime = new Runtime()) {
             var tab = loaded(runtime);
             tab.subViewBar().views().get(1).select().run();
@@ -694,7 +694,7 @@ class SemanticTabTest {
     }
 
     @Test
-    void rendersDefinitionsAndNavigatesToTheSelectedExpert() throws Exception {
+    void rendersDefinitionsAndNavigatesToTheSelectedExpert() {
         try (var runtime = new Runtime()) {
             var tab = loaded(runtime);
             String definitions = TuiTestHelper.renderToString(tab, 120, 28);
@@ -768,7 +768,7 @@ class SemanticTabTest {
     }
 
     @Test
-    void sampleOnlyRunsOnExplicitActionAndUsesTheSelectedDefinition() throws Exception {
+    void sampleOnlyRunsOnExplicitActionAndUsesTheSelectedDefinition() {
         try (var runtime = new Runtime()) {
             var tab = loaded(runtime);
             TuiTestHelper.renderToString(tab, 120, 30);
@@ -789,7 +789,7 @@ class SemanticTabTest {
     }
 
     @Test
-    void malformedSampleDoesNotCallRuntime() throws Exception {
+    void malformedSampleDoesNotCallRuntime() {
         try (var runtime = new Runtime()) {
             var tab = loaded(runtime);
             TuiTestHelper.renderToString(tab, 100, 26);
@@ -802,7 +802,7 @@ class SemanticTabTest {
     }
 
     @Test
-    void changingIntegrationDiscardsAnEarlierResponse() throws Exception {
+    void changingIntegrationDiscardsAnEarlierResponse() {
         try (var runtime = new Runtime()) {
             runtime.release = new CountDownLatch(1);
             var tab = new SemanticTab(runtime);
@@ -819,7 +819,7 @@ class SemanticTabTest {
     }
 
     @Test
-    void definitionsAndRelationshipsEvaluateTheSameSelectedDeclaration() throws Exception {
+    void definitionsAndRelationshipsEvaluateTheSameSelectedDeclaration() {
         try (var runtime = new Runtime()) {
             var tab = loaded(runtime);
             tab.navigateDown();
@@ -1094,7 +1094,7 @@ class SemanticTabTest {
     }
 
     @Test
-    void expertFailuresAndDisconnectKeepTheDraftAndAllowAnExplicitRetry() throws Exception {
+    void expertFailuresAndDisconnectKeepTheDraftAndAllowAnExplicitRetry() {
         try (var runtime = new Runtime()) {
             var tab = loaded(runtime);
             tab.subViewBar().views().get(1).select().run();
@@ -1133,7 +1133,7 @@ class SemanticTabTest {
     }
 
     @Test
-    void allLayoutsHandleSmallTerminalsAndEmptySelections() throws Exception {
+    void allLayoutsHandleSmallTerminalsAndEmptySelections() {
         try (var runtime = new Runtime()) {
             var tab = loaded(runtime);
             for (int view = 0; view < 3; view++) {
@@ -1149,7 +1149,7 @@ class SemanticTabTest {
     }
 
     @Test
-    void expertLinkedDefinitionsAreNavigableAndUnusedExpertsCannotEvaluate() throws Exception {
+    void expertLinkedDefinitionsAreNavigableAndUnusedExpertsCannotEvaluate() {
         try (var runtime = new Runtime()) {
             runtime.overview = OVERVIEW.replace("\"experts\":[", "\"experts\":[{\"reference\":\"unused\",\"operations\":[]},");
             var tab = loaded(runtime);
@@ -1406,7 +1406,7 @@ class SemanticTabTest {
     }
 
     @Test
-    void definitionSamplesKeepTheirDraftAndUseTheSameResultLanguage() throws Exception {
+    void definitionSamplesKeepTheirDraftAndUseTheSameResultLanguage() {
         try (var runtime = new Runtime()) {
             var tab = loaded(runtime);
             tab.handleKeyEvent(KeyEvent.ofChar('e'));
@@ -1434,7 +1434,7 @@ class SemanticTabTest {
     }
 
     @Test
-    void scoreMetadataDrivesDefinitionRangesAndBothResultSurfaces() throws Exception {
+    void scoreMetadataDrivesDefinitionRangesAndBothResultSurfaces() {
         try (var runtime = new Runtime()) {
             runtime.overview = """
                     {"experts":[{"reference":"grader","operations":[{"name":"rate","resultType":"score",

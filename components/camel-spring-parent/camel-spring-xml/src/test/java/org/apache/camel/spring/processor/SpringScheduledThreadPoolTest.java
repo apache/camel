@@ -34,7 +34,7 @@ public class SpringScheduledThreadPoolTest extends SpringTestSupport {
     }
 
     @Test
-    public void testScheduledThreadPool() throws Exception {
+    public void testScheduledThreadPool() {
         SizedScheduledExecutorService pool
                 = context.getRegistry().lookupByNameAndType("myPool", SizedScheduledExecutorService.class);
         assertNotNull(pool);

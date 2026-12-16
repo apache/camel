@@ -120,7 +120,7 @@ public class SshIdleTimeoutTest extends SshComponentTestSupport {
     }
 
     @Test
-    public void testIdleTimeoutExpiresBeforeCommandCompletes() throws Exception {
+    public void testIdleTimeoutExpiresBeforeCommandCompletes() {
         // Send the command using a producer with idleTimeout=500ms.
         // The client's idle timeout fires during the 5s command delay,
         // closing the session before the command completes.
@@ -137,7 +137,7 @@ public class SshIdleTimeoutTest extends SshComponentTestSupport {
     }
 
     @Test
-    public void testIdleTimeoutLongerThanCommandDelay() throws Exception {
+    public void testIdleTimeoutLongerThanCommandDelay() {
         // Send the command using a producer with idleTimeout=30000ms.
         // The command delay (5s) completes before the idle timeout fires.
         Exchange exchange = template.send(

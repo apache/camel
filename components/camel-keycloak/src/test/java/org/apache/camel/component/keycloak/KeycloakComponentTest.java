@@ -40,7 +40,7 @@ public class KeycloakComponentTest extends CamelTestSupport {
     }
 
     @Test
-    public void testCreateEndpointWithCredentials() throws Exception {
+    public void testCreateEndpointWithCredentials() {
         KeycloakEndpoint endpoint = (KeycloakEndpoint) context.getEndpoint(
                 "keycloak:test?serverUrl=http://localhost:8080&username=admin&password=admin&realm=master");
 
@@ -53,7 +53,7 @@ public class KeycloakComponentTest extends CamelTestSupport {
     }
 
     @Test
-    public void testCreateEndpointWithClientCredentials() throws Exception {
+    public void testCreateEndpointWithClientCredentials() {
         KeycloakEndpoint endpoint = (KeycloakEndpoint) context.getEndpoint(
                 "keycloak:test?serverUrl=http://localhost:8080&clientId=admin-cli&clientSecret=secret&realm=master");
 

@@ -129,7 +129,7 @@ class MailSharedIdempotentRepositoryCachedFlagsTest extends CamelTestSupport {
      * A consumer whose processor only queues the exchange, as the polling consumer of pollEnrich and ConsumerTemplate
      * does: the exchange completes later, on the test thread.
      */
-    private MailConsumer createConsumer(String options, Queue<Exchange> queue) throws Exception {
+    private MailConsumer createConsumer(String options, Queue<Exchange> queue) {
         MailEndpoint endpoint = context.getEndpoint(kim.uriPrefix(Protocol.imap) + options, MailEndpoint.class);
         JavaMailSender sender = endpoint.getConfiguration().createJavaMailSender(context);
         endpoint.getConfiguration().configureJavaMailSender(context, sender);

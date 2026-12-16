@@ -64,7 +64,7 @@ class McpToolCallExecutorTest {
     }
 
     @AfterEach
-    void tearDown() throws Exception {
+    void tearDown() {
         if (executor != null) {
             executor.stop();
         }
@@ -399,7 +399,7 @@ class McpToolCallExecutorTest {
     // Helpers
     // ------------------------------------------------------------------
 
-    private McpToolCallExecutor startExecutor(OpenAIEndpoint endpoint) throws Exception {
+    private McpToolCallExecutor startExecutor(OpenAIEndpoint endpoint) {
         McpToolCallExecutor answer = new McpToolCallExecutor(endpoint);
         answer.start();
         return answer;

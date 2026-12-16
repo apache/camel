@@ -371,7 +371,7 @@ class SourceViewerEditTest {
     }
 
     @Test
-    void sourceTabHandleEscapeCancelsEditAndKeepsViewer() throws Exception {
+    void sourceTabHandleEscapeCancelsEditAndKeepsViewer() {
         // SourceTab.handleEscape must cancel edit (CamelMonitor routes Esc there first)
         MonitorContext ctx = new MonitorContext(
                 new AtomicReference<>(List.of()),
@@ -388,7 +388,7 @@ class SourceViewerEditTest {
     }
 
     @Test
-    void sourceTabIgnoresTabKeyWhileEditing() throws Exception {
+    void sourceTabIgnoresTabKeyWhileEditing() {
         MonitorContext ctx = new MonitorContext(
                 new AtomicReference<>(List.of()),
                 new AtomicReference<>(List.of()));

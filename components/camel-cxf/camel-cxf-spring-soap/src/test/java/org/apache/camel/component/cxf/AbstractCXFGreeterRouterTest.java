@@ -94,7 +94,7 @@ public abstract class AbstractCXFGreeterRouterTest extends CamelSpringTestSuppor
     }
 
     @Test
-    public void testInvokingServiceFromCXFClient() throws Exception {
+    public void testInvokingServiceFromCXFClient() {
         Service service = Service.create(serviceName);
         service.addPort(routerPortName, "http://schemas.xmlsoap.org/soap/",
                 "http://localhost:" + getPort2() + "/"

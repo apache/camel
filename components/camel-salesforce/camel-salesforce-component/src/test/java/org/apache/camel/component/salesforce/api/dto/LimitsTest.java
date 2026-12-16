@@ -20,7 +20,6 @@ import java.beans.BeanInfo;
 import java.beans.IntrospectionException;
 import java.beans.Introspector;
 import java.beans.PropertyDescriptor;
-import java.io.IOException;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.HashSet;
@@ -47,7 +46,7 @@ public class LimitsTest {
     }
 
     @Test
-    public void shouldDeserializeFromSalesforceGeneratedJSON() throws IOException {
+    public void shouldDeserializeFromSalesforceGeneratedJSON() {
         final ObjectMapper mapper = JsonUtils.createObjectMapper();
 
         final Object read = mapper.readerFor(Limits.class)
@@ -65,7 +64,7 @@ public class LimitsTest {
     }
 
     @Test
-    public void shouldDeserializeWithUnsupportedKeys() throws IOException {
+    public void shouldDeserializeWithUnsupportedKeys() {
         final ObjectMapper mapper = JsonUtils.createObjectMapper();
 
         final Limits withUnsupported

@@ -56,7 +56,7 @@ public class JmsStreamMessageTypeTest extends AbstractJMSTest {
     protected ConsumerTemplate consumer;
 
     @AfterEach
-    public void setUp() throws Exception {
+    public void setUp() {
         deleteDirectory("target/stream/JmsStreamMessageTypeTest");
     }
 

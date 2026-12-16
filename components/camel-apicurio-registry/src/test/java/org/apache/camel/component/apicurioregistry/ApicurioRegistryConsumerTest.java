@@ -70,7 +70,7 @@ class ApicurioRegistryConsumerTest {
     }
 
     @AfterEach
-    void tearDown() throws Exception {
+    void tearDown() {
         if (context != null) {
             context.stop();
         }
@@ -174,7 +174,7 @@ class ApicurioRegistryConsumerTest {
 
     @ParameterizedTest
     @ValueSource(strings = { "testGroup", "testGroup/", "/someArtifact" })
-    void testMissingIdentifierFailsWhenCreatingConsumer(String path) throws Exception {
+    void testMissingIdentifierFailsWhenCreatingConsumer(String path) {
         ApicurioRegistryEndpoint endpoint = context.getEndpoint(
                 "apicurio-registry:" + path + "?registryUrl=http://localhost:8080/apis/registry/v3",
                 ApicurioRegistryEndpoint.class);

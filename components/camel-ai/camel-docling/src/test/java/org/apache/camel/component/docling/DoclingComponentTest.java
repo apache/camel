@@ -25,7 +25,7 @@ import static org.junit.jupiter.api.Assertions.*;
 public class DoclingComponentTest extends CamelTestSupport {
 
     @Test
-    public void testCreateEndpoint() throws Exception {
+    public void testCreateEndpoint() {
         Endpoint endpoint = context.getEndpoint("docling:convert");
         assertNotNull(endpoint);
         assertTrue(endpoint instanceof DoclingEndpoint);
@@ -37,7 +37,7 @@ public class DoclingComponentTest extends CamelTestSupport {
     }
 
     @Test
-    public void testCreateEndpointWithParameters() throws Exception {
+    public void testCreateEndpointWithParameters() {
         Endpoint endpoint = context.getEndpoint("docling:process?operation=CONVERT_TO_HTML&enableOCR=false&ocrLanguage=es");
         assertNotNull(endpoint);
         assertTrue(endpoint instanceof DoclingEndpoint);
@@ -50,7 +50,7 @@ public class DoclingComponentTest extends CamelTestSupport {
     }
 
     @Test
-    public void testOperationIdSelectsOperation() throws Exception {
+    public void testOperationIdSelectsOperation() {
         Endpoint endpoint = context.getEndpoint("docling:EXTRACT_STRUCTURED_DATA");
         assertNotNull(endpoint);
         assertTrue(endpoint instanceof DoclingEndpoint);
@@ -61,7 +61,7 @@ public class DoclingComponentTest extends CamelTestSupport {
     }
 
     @Test
-    public void testExplicitOperationParameterOverridesOperationId() throws Exception {
+    public void testExplicitOperationParameterOverridesOperationId() {
         // a recognized operationId must still be overridable via an explicit "operation" parameter
         Endpoint endpoint = context.getEndpoint("docling:CONVERT_TO_MARKDOWN?operation=EXTRACT_TEXT");
         assertNotNull(endpoint);
@@ -77,7 +77,7 @@ public class DoclingComponentTest extends CamelTestSupport {
     }
 
     @Test
-    public void testNewConfigPropertiesDefaultToNull() throws Exception {
+    public void testNewConfigPropertiesDefaultToNull() {
         DoclingEndpoint endpoint = (DoclingEndpoint) context.getEndpoint("docling:convert");
         DoclingConfiguration config = endpoint.getConfiguration();
 
@@ -102,7 +102,7 @@ public class DoclingComponentTest extends CamelTestSupport {
     }
 
     @Test
-    public void testNewConfigPropertiesParsedFromUri() throws Exception {
+    public void testNewConfigPropertiesParsedFromUri() {
         Endpoint endpoint = context.getEndpoint(
                 "docling:convert?doOcr=true&forceOcr=false&ocrEngine=TESSERACT"
                                                 + "&pdfBackend=DLPARSE_V4&tableMode=ACCURATE&tableCellMatching=true"

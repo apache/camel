@@ -50,7 +50,7 @@ class QueueServiceOperationsIT {
     private String queueName3;
 
     @BeforeAll
-    public void setup() throws Exception {
+    public void setup() {
         final Properties properties = QueueTestUtils.loadAzureAccessFromJvmEnv();
 
         queueName1 = RandomStringUtils.secure().nextAlphabetic(10).toLowerCase();

@@ -40,7 +40,7 @@ public class Ses2ProducerHealthCheckServiceExceptionTest extends CamelTestSuppor
     }
 
     @Test
-    public void shouldBeDownOnAwsServiceException() throws Exception {
+    public void shouldBeDownOnAwsServiceException() {
         Ses2Endpoint endpoint = context.getEndpoint(
                 "aws2-ses://from@example.com?region=eu-west-1&amazonSESClient=#failingClient", Ses2Endpoint.class);
         endpoint.start();

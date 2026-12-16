@@ -44,7 +44,7 @@ class DataLakeCloudEventDataTypeTransformerTest {
     private final DataLakeCloudEventDataTypeTransformer transformer = new DataLakeCloudEventDataTypeTransformer();
 
     @Test
-    void theSourceIsTheFileSystem() throws Exception {
+    void theSourceIsTheFileSystem() {
         // CAMEL-27101: the source was built from the archive status of the file
         for (String file : List.of("a.txt", "b.txt")) {
             Exchange exchange = new DefaultExchange(camelContext);
@@ -61,7 +61,7 @@ class DataLakeCloudEventDataTypeTransformerTest {
     }
 
     @Test
-    void theSourceIsNotTheArchiveStatus() throws Exception {
+    void theSourceIsNotTheArchiveStatus() {
         // a message without the file system name of the consumer gets no source
         Exchange exchange = new DefaultExchange(camelContext);
         exchange.getMessage().setHeader(DataLakeConstants.ARCHIVE_STATUS, ArchiveStatus.REHYDRATE_PENDING_TO_HOT);
@@ -71,7 +71,7 @@ class DataLakeCloudEventDataTypeTransformerTest {
     }
 
     @Test
-    void theBodyTypesSayTheBody() throws Exception {
+    void theBodyTypesSayTheBody() {
         // CAMEL-25928: any body, as transformerIn says, and the same body after, as transformerOut says
         BodyTypes bodyTypes = DataLakeCloudEventDataTypeTransformer.class.getAnnotation(BodyTypes.class);
         assertEquals(Carrier.ANY, bodyTypes.transformerIn().value()[0]);

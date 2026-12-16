@@ -82,7 +82,7 @@ class AgentCardTest {
     }
 
     @Test
-    void serializationRoundtrip() throws IOException {
+    void serializationRoundtrip() {
         AgentProvider provider = new AgentProvider();
         provider.setName("Test Provider");
         provider.setUrl("https://test.example.com");

@@ -125,7 +125,7 @@ public class RestOpenApiEndpointV3Test {
     }
 
     @Test
-    public void oauthProfileFailsClosedWhenDelegateDoesNotSupportIt() throws Exception {
+    public void oauthProfileFailsClosedWhenDelegateDoesNotSupportIt() {
         final CamelContext camelContext = new DefaultCamelContext();
         final RestOpenApiComponent component = new RestOpenApiComponent(camelContext);
         String specificationUri = Objects.requireNonNull(RestOpenApiEndpointV3Test.class.getResource("/openapi-v3.json"))

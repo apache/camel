@@ -162,7 +162,7 @@ public class WatsonxAiChatWithToolsIT extends WatsonxAiTestSupport {
 
     @Test
     @SuppressWarnings("unchecked")
-    public void testToolChoice() throws Exception {
+    public void testToolChoice() {
         // the model knows the answer without a tool: the tool choice makes it call one anyway, or none. (A prompt that
         // has nothing to look up, such as a greeting, can make the model repeat the forced call until its output is
         // cut, which watsonx.ai then rejects as invalid JSON.)

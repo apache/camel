@@ -29,7 +29,7 @@ import static org.junit.jupiter.api.Assertions.assertNotSame;
 public class CustomExchangeFormatterTest extends SpringTestSupport {
 
     @Test
-    public void testExchangeFormattersConfiguredProperly() throws Exception {
+    public void testExchangeFormattersConfiguredProperly() {
         TestExchangeFormatter aaa = null;
         TestExchangeFormatter bbb = null;
         for (Endpoint ep : context.getEndpoints()) {

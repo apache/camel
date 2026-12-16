@@ -135,7 +135,7 @@ class A2AAdversarialCoverageTest extends CamelTestSupport {
     // ---- Eviction machinery ----
 
     @Test
-    void expiredTerminalTaskEvictedOnRead() throws Exception {
+    void expiredTerminalTaskEvictedOnRead() {
         InMemoryTaskStore store = new InMemoryTaskStore();
         store.setCompletedTaskTtlMs(1);
 
@@ -173,7 +173,7 @@ class A2AAdversarialCoverageTest extends CamelTestSupport {
     }
 
     @Test
-    void periodicCleanupTriggersOnInterval() throws Exception {
+    void periodicCleanupTriggersOnInterval() {
         InMemoryTaskStore store = new InMemoryTaskStore();
         store.setCompletedTaskTtlMs(1);
         store.setCleanupInterval(2);
@@ -248,7 +248,7 @@ class A2AAdversarialCoverageTest extends CamelTestSupport {
     }
 
     @Test
-    void validateAuthRejectsUnauthenticatedRequest() throws Exception {
+    void validateAuthRejectsUnauthenticatedRequest() {
         A2AConfiguration config = new A2AConfiguration();
         config.setValidateAuth(true);
         config.setApiKey("correct-secret");

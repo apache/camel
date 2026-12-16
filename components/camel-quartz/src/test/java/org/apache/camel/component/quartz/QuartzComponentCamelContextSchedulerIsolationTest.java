@@ -43,7 +43,7 @@ public class QuartzComponentCamelContextSchedulerIsolationTest {
         testSchedulerIsolation();
     }
 
-    private void testSchedulerIsolation() throws Exception {
+    private void testSchedulerIsolation() {
         CamelContext context = createCamelContext();
         context.start();
 

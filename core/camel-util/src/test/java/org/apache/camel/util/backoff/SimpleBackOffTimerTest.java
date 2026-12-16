@@ -260,7 +260,7 @@ public class SimpleBackOffTimerTest {
     }
 
     @Test
-    void testCancelWhileCompletionCallbackWaitsForLock() throws Exception {
+    void testCancelWhileCompletionCallbackWaitsForLock() {
         // the completion callback takes a lock of the owner of the task (as the supervising route controller does),
         // and the owner cancels the task while it holds that lock
         final ReentrantLock ownerLock = new ReentrantLock();

@@ -210,7 +210,7 @@ public class RouteTemplateTest extends ContextTestSupport {
     }
 
     @Test
-    public void testCreateRouteFromRouteTemplateMissingParameter() throws Exception {
+    public void testCreateRouteFromRouteTemplateMissingParameter() {
         assertEquals(1, context.getRouteTemplateDefinitions().size());
 
         RouteTemplateDefinition routeTemplate = context.getRouteTemplateDefinition("myTemplate");

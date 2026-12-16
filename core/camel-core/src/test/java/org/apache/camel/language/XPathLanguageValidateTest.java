@@ -50,7 +50,7 @@ public class XPathLanguageValidateTest extends ContextTestSupport {
     }
 
     @Test
-    public void testValidateCatalog() throws Exception {
+    public void testValidateCatalog() {
         DefaultRuntimeCamelCatalog c = new DefaultRuntimeCamelCatalog(false);
         c.setJSonSchemaResolver(new CamelContextJSonSchemaResolver(context));
 

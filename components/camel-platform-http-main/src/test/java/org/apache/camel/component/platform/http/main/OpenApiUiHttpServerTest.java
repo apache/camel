@@ -41,7 +41,7 @@ class OpenApiUiHttpServerTest {
     private ManagementHttpServer server;
 
     @BeforeEach
-    void setUp() throws Exception {
+    void setUp() {
         camelContext = new DefaultCamelContext();
         camelContext.start();
 
@@ -55,7 +55,7 @@ class OpenApiUiHttpServerTest {
     }
 
     @AfterEach
-    void tearDown() throws Exception {
+    void tearDown() {
         if (server != null) {
             server.stop();
         }

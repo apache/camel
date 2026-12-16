@@ -16,7 +16,6 @@
  */
 package org.apache.camel.component.smb;
 
-import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.util.concurrent.TimeUnit;
 
@@ -55,7 +54,7 @@ class SmbComponentConnectionReadIT extends CamelTestSupport {
     @Override
     protected RouteBuilder createRouteBuilder() throws Exception {
         return new RouteBuilder() {
-            private void process(Exchange exchange) throws IOException {
+            private void process(Exchange exchange) {
                 final SmbFile data = exchange.getMessage().getBody(SmbFile.class);
                 final String name = exchange.getMessage().getHeader(Exchange.FILE_NAME, String.class);
                 new String((byte[]) data.getBody(), StandardCharsets.UTF_8);

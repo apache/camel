@@ -28,7 +28,7 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 public class GistResourceResolverTest extends CamelTestSupport {
 
     @Test
-    public void testGist() throws Exception {
+    public void testGist() {
         Resource res = PluginHelper.getResourceLoader(context).resolveResource("gist:davsclaus:123:456:beer.xml");
         assertNotNull(res);
         assertFalse(res.exists());

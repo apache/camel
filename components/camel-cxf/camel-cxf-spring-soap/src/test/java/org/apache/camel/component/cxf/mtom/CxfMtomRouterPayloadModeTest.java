@@ -90,7 +90,7 @@ public class CxfMtomRouterPayloadModeTest {
     private Endpoint endpoint;
 
     @BeforeEach
-    public void setUp() throws Exception {
+    public void setUp() {
         // a failed first load of the Spring context (e.g. port collision) leaves its closed bus as the CXF default bus,
         // and Endpoint.publish would then fail on a rerun with "has not been refreshed yet"
         BusFactory.setDefaultBus(null);
@@ -103,7 +103,7 @@ public class CxfMtomRouterPayloadModeTest {
     }
 
     @AfterEach
-    public void tearDown() throws Exception {
+    public void tearDown() {
         if (endpoint != null) {
             endpoint.stop();
         }

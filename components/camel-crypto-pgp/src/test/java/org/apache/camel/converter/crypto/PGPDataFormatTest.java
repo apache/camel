@@ -801,8 +801,7 @@ public class PGPDataFormatTest extends AbstractPGPDataFormatTest {
 
     public static void checkThrownException(
             MockEndpoint mock, Class<? extends Exception> cl,
-            Class<? extends Exception> expectedCauseClass, String expectedMessagePart)
-            throws Exception {
+            Class<? extends Exception> expectedCauseClass, String expectedMessagePart) {
         Exception e = (Exception) mock.getExchanges().get(0).getProperty(Exchange.EXCEPTION_CAUGHT);
         assertNotNull(e, "Expected excpetion " + cl.getName() + " missing");
         if (e.getClass() != cl) {

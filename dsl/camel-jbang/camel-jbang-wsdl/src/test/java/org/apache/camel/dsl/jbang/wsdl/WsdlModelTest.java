@@ -71,7 +71,7 @@ class WsdlModelTest {
     }
 
     @Test
-    void aRemoteWsdlImportsFromItsHostOverHttpOrHttps() throws Exception {
+    void aRemoteWsdlImportsFromItsHostOverHttpOrHttps() {
         URI http = URI.create("http://example.com/svc?wsdl");
         URI https = URI.create("https://example.com/svc?wsdl");
         URI file = URI.create("file:///tmp/svc.wsdl");

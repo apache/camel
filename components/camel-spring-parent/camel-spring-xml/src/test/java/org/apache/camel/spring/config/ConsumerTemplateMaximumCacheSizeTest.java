@@ -36,7 +36,7 @@ public class ConsumerTemplateMaximumCacheSizeTest extends SpringRunWithTestSuppo
     private CamelContext context;
 
     @Test
-    public void testTemplateMaximumCache() throws Exception {
+    public void testTemplateMaximumCache() {
         assertNotNull(template, "Should have injected a consumer template");
 
         ConsumerTemplate lookup = context.getRegistry().lookupByNameAndType("template", ConsumerTemplate.class);

@@ -47,7 +47,7 @@ class RestProducerTest {
     private Producer mockProducer;
 
     @BeforeEach
-    void setUp() throws Exception {
+    void setUp() {
         camelContext = new DefaultCamelContext();
         component = new RestComponent();
         component.setCamelContext(camelContext);
@@ -56,7 +56,7 @@ class RestProducerTest {
     }
 
     @AfterEach
-    void tearDown() throws Exception {
+    void tearDown() {
         camelContext.stop();
     }
 

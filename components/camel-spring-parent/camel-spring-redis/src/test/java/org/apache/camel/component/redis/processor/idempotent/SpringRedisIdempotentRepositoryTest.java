@@ -56,7 +56,7 @@ public class SpringRedisIdempotentRepositoryTest {
     private SpringRedisIdempotentRepository idempotentRepository;
 
     @BeforeEach
-    public void setUp() throws Exception {
+    public void setUp() {
         when(redisTemplate.opsForSet()).thenReturn(setOperations);
         when(redisTemplate.getConnectionFactory()).thenReturn(redisConnectionFactory);
         when(redisTemplate.getConnectionFactory().getConnection()).thenReturn(redisConnection);

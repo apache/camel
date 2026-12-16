@@ -58,7 +58,7 @@ class SemanticLanguageTest {
     }
 
     @AfterEach
-    void cleanup() throws Exception {
+    void cleanup() {
         context.stop();
     }
 
@@ -226,7 +226,7 @@ class SemanticLanguageTest {
 
     @ParameterizedTest
     @ValueSource(strings = { "${header.broken", "{{missing.selector}}" })
-    void reloadRejectsInvalidStateSelectorsBeforePublication(String selector) throws Exception {
+    void reloadRejectsInvalidStateSelectorsBeforePublication(String selector) {
         context.start();
         Expression expression = language.createExpression("ref:q");
         SemanticEvaluation previous = SemanticEvaluations.get(context).get("q");

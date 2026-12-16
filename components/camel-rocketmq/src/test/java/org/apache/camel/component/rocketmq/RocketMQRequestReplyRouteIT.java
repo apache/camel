@@ -60,7 +60,7 @@ public class RocketMQRequestReplyRouteIT extends RocketMQTestSupport {
     private DefaultMQProducer replierProducer;
 
     @BeforeAll
-    static void beforeAll() throws Exception {
+    static void beforeAll() {
         rocketMQService.createTopic("START_TOPIC_RRT");
         rocketMQService.createTopic("INTERMEDIATE_TOPIC");
         rocketMQService.createTopic("REPLY_TO_TOPIC");

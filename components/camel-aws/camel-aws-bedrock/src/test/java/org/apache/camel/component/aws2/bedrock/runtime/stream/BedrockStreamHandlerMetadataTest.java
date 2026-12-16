@@ -34,7 +34,7 @@ class BedrockStreamHandlerMetadataTest {
             = "{\"type\":\"content_block_delta\",\"delta\":{\"type\":\"text_delta\",\"text\":\"Hello\"}}";
 
     @Test
-    void claudeMetadataIsCapturedFromTheNonFinalMessageDeltaChunk() throws Exception {
+    void claudeMetadataIsCapturedFromTheNonFinalMessageDeltaChunk() {
         ClaudeStreamParser parser = new ClaudeStreamParser();
         BedrockStreamHandler.StreamMetadata metadata = new BedrockStreamHandler.StreamMetadata();
 
@@ -48,7 +48,7 @@ class BedrockStreamHandlerMetadataTest {
     }
 
     @Test
-    void chunksWithoutMetadataLeaveEarlierValuesIntact() throws Exception {
+    void chunksWithoutMetadataLeaveEarlierValuesIntact() {
         ClaudeStreamParser parser = new ClaudeStreamParser();
         BedrockStreamHandler.StreamMetadata metadata = new BedrockStreamHandler.StreamMetadata();
 
@@ -62,7 +62,7 @@ class BedrockStreamHandlerMetadataTest {
     }
 
     @Test
-    void titanMetadataOnTheFinalChunkStillWorks() throws Exception {
+    void titanMetadataOnTheFinalChunkStillWorks() {
         TitanStreamParser parser = new TitanStreamParser();
         BedrockStreamHandler.StreamMetadata metadata = new BedrockStreamHandler.StreamMetadata();
         String finalChunk = "{\"outputText\":\"done\",\"completionReason\":\"FINISH\",\"totalOutputTextTokenCount\":42}";

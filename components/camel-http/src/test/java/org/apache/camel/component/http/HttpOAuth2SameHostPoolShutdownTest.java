@@ -175,7 +175,7 @@ class HttpOAuth2SameHostPoolShutdownTest extends BaseHttpTest {
      * after the configurer loop when the endpoint uses the component's manager.
      */
     @Test
-    void oauth2WithComponentManagerDoesNotShutDownSharedPool() throws Exception {
+    void oauth2WithComponentManagerDoesNotShutDownSharedPool() {
         // A component-level connection manager shared across all endpoints
         // (only exists when explicitly set via HttpComponent.setClientConnectionManager).
         var componentManager = new PoolingHttpClientConnectionManager();

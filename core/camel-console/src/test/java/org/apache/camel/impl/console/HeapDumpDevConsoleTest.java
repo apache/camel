@@ -30,7 +30,7 @@ import org.junit.jupiter.api.Test;
 public class HeapDumpDevConsoleTest extends ContextTestSupport {
 
     @Test
-    public void testHeapDumpConsole() throws Exception {
+    public void testHeapDumpConsole() {
         DevConsole con = PluginHelper.getDevConsoleResolver(context).resolveDevConsole("heap-dump");
         Assertions.assertNotNull(con);
         Assertions.assertEquals("jvm", con.getGroup());

@@ -174,7 +174,7 @@ class KafkaSchemaRegistryVendorTest {
         assertArrayEquals("hello".getBytes(StandardCharsets.UTF_8), (byte[]) batchRecordValue(bytes, "hello"));
     }
 
-    private Object recordValue(String uri, Object body) throws Exception {
+    private Object recordValue(String uri, Object body) {
         KafkaProducer producer = startedProducer(uri);
         try {
             Exchange exchange = new DefaultExchange(context);
@@ -185,7 +185,7 @@ class KafkaSchemaRegistryVendorTest {
         }
     }
 
-    private Object batchRecordValue(String uri, Object body) throws Exception {
+    private Object batchRecordValue(String uri, Object body) {
         KafkaProducer producer = startedProducer(uri);
         try {
             Exchange exchange = new DefaultExchange(context);

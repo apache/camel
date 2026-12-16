@@ -52,7 +52,7 @@ public class ODataEndpointTest extends CamelTestSupport {
     }
 
     @Test
-    void testEndpointSchemeAndMetadata() throws Exception {
+    void testEndpointSchemeAndMetadata() {
         ODataEndpoint endpoint = context.getEndpoint(
                 "odata:http://localhost:8080/odata/Products", ODataEndpoint.class);
 

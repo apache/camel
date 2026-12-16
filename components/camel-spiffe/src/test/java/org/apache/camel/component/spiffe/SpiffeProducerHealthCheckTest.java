@@ -157,7 +157,7 @@ class SpiffeProducerHealthCheckTest {
     }
 
     @Test
-    void watchesTheConfiguredLocalIdentityInsteadOfTheDefault() throws Exception {
+    void watchesTheConfiguredLocalIdentityInsteadOfTheDefault() {
         SpiffeId billing = SpiffeId.parse("spiffe://example.org/billing");
         SpiffeProducerHealthCheck check = new SpiffeProducerHealthCheck(
                 "test", SpiffeOperation.fetchX509Svid, 60000,
@@ -209,7 +209,7 @@ class SpiffeProducerHealthCheckTest {
         return captor.getValue();
     }
 
-    private static X509Context x509(Instant expiry) throws Exception {
+    private static X509Context x509(Instant expiry) {
         X509Svid svid = mock(X509Svid.class);
         X509Certificate leaf = mock(X509Certificate.class);
         when(leaf.getNotAfter()).thenReturn(Date.from(expiry));

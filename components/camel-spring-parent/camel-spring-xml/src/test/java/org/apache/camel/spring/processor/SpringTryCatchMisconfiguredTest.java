@@ -34,7 +34,7 @@ class SpringTryCatchMisconfiguredTest extends ContextTestSupport {
     }
 
     @Test
-    void testTryCatchMisconfigured() throws Exception {
+    void testTryCatchMisconfigured() {
         Exception e1 = assertThrows(Exception.class, () -> {
             createSpringCamelContext(this, "org/apache/camel/spring/processor/SpringTryCatchMisconfiguredTest.xml");
         });

@@ -33,7 +33,7 @@ public class MultipleLifecycleStrategyInjectionTest extends SpringTestSupport {
     }
 
     @Test
-    public void testInjectedStrategy() throws Exception {
+    public void testInjectedStrategy() {
         assertEquals(2, context.getLifecycleStrategies().stream().filter(s -> s instanceof DummyLifecycleStrategy).count());
     }
 

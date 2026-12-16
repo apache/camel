@@ -28,7 +28,7 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 public class FlowableRedeployChannelTest extends CamelFlowableTestCase {
 
     @Test
-    public void testUnregisterChannelModel() throws Exception {
+    public void testUnregisterChannelModel() {
         String deploymentId = deployProcessDefinition("process/start.bpmn20.xml");
         try {
             eventRegistryEngineConfiguration.getEventRepositoryService().createDeployment()

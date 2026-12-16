@@ -37,7 +37,7 @@ public class PatternBasedPackageScanFilterTest extends ScanTestSupport {
 
     @Override
     @BeforeEach
-    public void setUp() throws Exception {
+    public void setUp() {
         // use classes that are pretty much constants
         allClasses = new HashSet<>();
         allClasses.add(List.class);

@@ -64,7 +64,7 @@ class JCacheRepositoriesRestartTest extends CamelTestSupport {
     }
 
     @Test
-    void aggregationRepositoryStartedAgain() throws Exception {
+    void aggregationRepositoryStartedAgain() {
         JCacheAggregationRepository repository = new JCacheAggregationRepository();
         repository.setCamelContext(context);
         repository.setCacheName("restart-aggregation");
@@ -81,7 +81,7 @@ class JCacheRepositoriesRestartTest extends CamelTestSupport {
     }
 
     @Test
-    void keyValueRepositoryStartedAgain() throws Exception {
+    void keyValueRepositoryStartedAgain() {
         JCacheKeyValueRepository repository = new JCacheKeyValueRepository();
         repository.setCamelContext(context);
         repository.setCacheName("restart-kv");
@@ -96,7 +96,7 @@ class JCacheRepositoriesRestartTest extends CamelTestSupport {
     }
 
     @Test
-    void idempotentRepositoryStartedAgain() throws Exception {
+    void idempotentRepositoryStartedAgain() {
         JCacheIdempotentRepository repository = new JCacheIdempotentRepository();
         repository.setCamelContext(context);
         repository.setCacheName("restart-idempotent-2");

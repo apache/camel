@@ -40,7 +40,7 @@ public abstract class BaseBigQueryTest extends CamelTestSupport {
     protected BigQuery bigquery;
 
     @BeforeEach
-    public void init() throws Exception {
+    public void init() {
         setupBigqueryMock();
         when(endpoint.getCamelContext()).thenReturn(context);
         producer = createProducer();

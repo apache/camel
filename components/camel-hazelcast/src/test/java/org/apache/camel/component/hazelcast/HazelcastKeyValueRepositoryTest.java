@@ -50,7 +50,7 @@ class HazelcastKeyValueRepositoryTest {
     private HazelcastKeyValueRepository repository;
 
     @BeforeAll
-    void setupHazelcast() throws Exception {
+    void setupHazelcast() {
         Config config = hazelcastService.createConfiguration(null, 0, null, MAP_NAME);
         hazelcastInstance = Hazelcast.newHazelcastInstance(config);
         repository = new HazelcastKeyValueRepository(hazelcastInstance, MAP_NAME);
@@ -59,7 +59,7 @@ class HazelcastKeyValueRepositoryTest {
     }
 
     @AfterAll
-    void teardownHazelcast() throws Exception {
+    void teardownHazelcast() {
         if (repository != null) {
             repository.stop();
         }

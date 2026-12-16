@@ -45,7 +45,7 @@ public abstract class AbstractSalesforceTestBase extends CamelTestSupport {
         };
     }
 
-    protected void createComponent() throws Exception {
+    protected void createComponent() {
         // create the component
         component = new SalesforceComponent();
         final SalesforceEndpointConfig config = new SalesforceEndpointConfig();

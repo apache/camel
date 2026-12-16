@@ -33,7 +33,7 @@ public class EndpointUriSetFromSpringTest extends SpringRunWithTestSupport {
     MockEndpoint endpoint;
 
     @Test
-    public void testEndpointCreatedWithCorrectUri() throws Exception {
+    public void testEndpointCreatedWithCorrectUri() {
         assertNotNull(endpoint, "foo");
         assertEquals("foo:bar", endpoint.getEndpointUri(), "foo.getEndpointUri()");
         log.info("Found endpoint {} with URI: {}", endpoint, endpoint.getEndpointUri());

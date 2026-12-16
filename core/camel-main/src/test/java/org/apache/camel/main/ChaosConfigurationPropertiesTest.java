@@ -35,7 +35,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 class ChaosConfigurationPropertiesTest {
 
     @Test
-    void optionsFromPropertiesAreBoundAndPublished() throws Exception {
+    void optionsFromPropertiesAreBoundAndPublished() {
         Main main = new Main();
         main.addInitialProperty("camel.chaos.enabled", "true");
         main.addInitialProperty("camel.chaos.seed", "7");
@@ -70,7 +70,7 @@ class ChaosConfigurationPropertiesTest {
     }
 
     @Test
-    void optionsFromJavaArePublished() throws Exception {
+    void optionsFromJavaArePublished() {
         Main main = new Main();
         main.configure().chaosConfig().withEnabled(true).withSeed(9L).withRules("route=orders corrupt mode=headers")
                 .withMaxDuration("2m").withReportOnShutdown(false).withScenario("classpath:outage.chaos")
@@ -92,7 +92,7 @@ class ChaosConfigurationPropertiesTest {
     }
 
     @Test
-    void enabledIsNotPublishedWhenNotSet() throws Exception {
+    void enabledIsNotPublishedWhenNotSet() {
         // camel-chaos decides by the profile when camel.chaos.enabled is not set
         Main main = new Main();
         main.addInitialProperty("camel.chaos.seed", "3");
@@ -144,7 +144,7 @@ class ChaosConfigurationPropertiesTest {
     }
 
     @Test
-    void profileProdWithoutRulesStarts() throws Exception {
+    void profileProdWithoutRulesStarts() {
         Main main = new Main();
         main.addInitialProperty("camel.main.profile", "prod");
         main.addInitialProperty("camel.chaos.enabled", "true");
@@ -154,7 +154,7 @@ class ChaosConfigurationPropertiesTest {
     }
 
     @Test
-    void profileDevAllowsRules() throws Exception {
+    void profileDevAllowsRules() {
         Main main = new Main();
         main.addInitialProperty("camel.main.profile", "dev");
         main.addInitialProperty("camel.security.policy", "fail");

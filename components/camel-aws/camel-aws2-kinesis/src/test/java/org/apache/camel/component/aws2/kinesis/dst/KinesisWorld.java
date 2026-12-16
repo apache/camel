@@ -398,7 +398,7 @@ final class KinesisWorld {
      * calls it: a poll that would start while the shutdown strategy waits would block nested above that wait (one-stack
      * model), and the wait could not see it finish. A suspended consumer skips its polls.
      */
-    private static void suspendPolls(DefaultCamelContext context) throws Exception {
+    private static void suspendPolls(DefaultCamelContext context) {
         if (context.getRoute(ROUTE).getConsumer() instanceof ScheduledPollConsumer consumer) {
             consumer.suspend();
         }

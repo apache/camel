@@ -121,7 +121,7 @@ class VertxWebsocketConsumerAsClientSlowReconnectTest extends VertxWebSocketTest
     }
 
     @Test
-    void reconnectSlowerThanTheIntervalOpensOneWebSocket() throws Exception {
+    void reconnectSlowerThanTheIntervalOpensOneWebSocket() {
         awaitOpenWebSockets(1);
 
         // the connection is lost, and the server answers a handshake only after several reconnect intervals
@@ -210,7 +210,7 @@ class VertxWebsocketConsumerAsClientSlowReconnectTest extends VertxWebSocketTest
     }
 
     @Test
-    void cancelledConnectEndsTheWaitAndClosesTheLateWebSocket() throws Exception {
+    void cancelledConnectEndsTheWaitAndClosesTheLateWebSocket() {
         awaitOpenWebSockets(1);
 
         // another endpoint, connected while the server holds the handshake

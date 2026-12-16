@@ -92,7 +92,7 @@ class ChaosExploreToolsTest {
     }
 
     @Test
-    void anExplorationStartsAndFinishes() throws Exception {
+    void anExplorationStartsAndFinishes() {
         String started = call("chaos_explore_start", Map.of("budget", "5m", "focus", "refunds")).toString();
 
         assertThat(started).contains("\"running\":true");

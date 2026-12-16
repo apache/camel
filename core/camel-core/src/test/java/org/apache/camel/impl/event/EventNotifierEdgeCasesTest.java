@@ -164,7 +164,7 @@ public class EventNotifierEdgeCasesTest extends ContextTestSupport {
     }
 
     @Test
-    public void testNotifierAddedAfterStartIsStarted() throws Exception {
+    public void testNotifierAddedAfterStartIsStarted() {
         context.start();
 
         MyNotifier notifier = new MyNotifier();

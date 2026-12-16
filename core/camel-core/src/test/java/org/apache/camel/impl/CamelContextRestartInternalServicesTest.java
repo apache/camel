@@ -69,7 +69,7 @@ public class CamelContextRestartInternalServicesTest extends ContextTestSupport 
     }
 
     @Test
-    public void testRestartOtherServices() throws Exception {
+    public void testRestartOtherServices() {
         // context plugins that are services, the debugger, and a service added with addService
         Map<String, Object> services = new LinkedHashMap<>();
         services.put("period task scheduler", PluginHelper.getPeriodTaskScheduler(context));

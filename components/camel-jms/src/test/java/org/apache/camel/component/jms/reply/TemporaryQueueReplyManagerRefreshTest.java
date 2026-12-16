@@ -79,7 +79,7 @@ class TemporaryQueueReplyManagerRefreshTest {
     }
 
     @AfterEach
-    void tearDown() throws Exception {
+    void tearDown() {
         if (replyManager != null && replyManager.isStarted()) {
             replyManager.stop();
         }

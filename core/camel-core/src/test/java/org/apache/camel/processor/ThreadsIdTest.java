@@ -25,7 +25,7 @@ import org.junit.jupiter.api.Test;
 public class ThreadsIdTest extends ContextTestSupport {
 
     @Test
-    public void testThreadsId() throws Exception {
+    public void testThreadsId() {
         Assertions.assertInstanceOf(SetBodyProcessor.class, context.getProcessor("Setting body"));
         Assertions.assertInstanceOf(ThreadsProcessor.class, context.getProcessor("Parallel processing"));
         Assertions.assertInstanceOf(LogProcessor.class, context.getProcessor("After threads"));

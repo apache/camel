@@ -33,7 +33,7 @@ public class ProduceTest extends SpringRunWithTestSupport {
     protected MyListener producer;
 
     @Test
-    public void testInvokeServiceWithMessageHeader() throws Exception {
+    public void testInvokeServiceWithMessageHeader() {
         Map<String, Object> headers = new HashMap<>();
         headers.put("greeter", "Nihao ");
         String response = producer.greet(headers, "Willem");

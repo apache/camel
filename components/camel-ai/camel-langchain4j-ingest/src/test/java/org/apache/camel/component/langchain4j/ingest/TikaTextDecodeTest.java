@@ -37,7 +37,7 @@ class TikaTextDecodeTest {
      * property) is injected here on purpose, as the header outranks the property when a body is converted.
      */
     @Test
-    void decodesThePinnedUtf8DespiteAnInjectedCharsetHeader() throws Exception {
+    void decodesThePinnedUtf8DespiteAnInjectedCharsetHeader() {
         Exchange exchange = new DefaultExchange(new DefaultCamelContext());
         ByteArrayOutputStream tikaOutput = new ByteArrayOutputStream();
         tikaOutput.writeBytes("\nCafé — señor Piña\n".getBytes(StandardCharsets.UTF_8));

@@ -112,7 +112,7 @@ public class OpaHealthCheckRegistrationTest extends CamelTestSupport {
     }
 
     @Test
-    void skipsTheServerProbeInWasmModeEvenWhenBundlesAreRequired() throws Exception {
+    void skipsTheServerProbeInWasmModeEvenWhenBundlesAreRequired() {
         OpaConfiguration configuration = new OpaConfiguration();
         configuration.setEvaluationMode("wasm");
         configuration.setHealthCheckBundles(true);

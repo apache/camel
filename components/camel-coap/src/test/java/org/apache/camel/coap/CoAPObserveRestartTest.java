@@ -250,7 +250,7 @@ class CoAPObserveRestartTest extends CoAPTestSupport {
         }
     }
 
-    private int observerCount() throws Exception {
+    private int observerCount() {
         CoAPComponent component = context.getComponent("coap", CoAPComponent.class);
         CoapResource resource = (CoapResource) component.servers.get(PORT.getPort()).getRoot().getChild("TestResource");
         return resource.getObserverCount();

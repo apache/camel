@@ -71,7 +71,7 @@ class PahoMqtt5ConsumerReconnectNewClientTest {
     private PahoMqtt5Consumer consumer;
 
     @BeforeEach
-    void setUp() throws Exception {
+    void setUp() {
         context = new DefaultCamelContext();
         context.start();
         PahoMqtt5Configuration configuration = new PahoMqtt5Configuration();

@@ -281,7 +281,7 @@ public class ReactorStreamsServiceTest extends ReactorStreamsServiceTestSupport 
     }
 
     @Test
-    public void testTo() throws Exception {
+    public void testTo() {
         context.start();
 
         List<String> values = Flux.just(1, 2, 3)
@@ -293,7 +293,7 @@ public class ReactorStreamsServiceTest extends ReactorStreamsServiceTestSupport 
     }
 
     @Test
-    public void testToWithExchange() throws Exception {
+    public void testToWithExchange() {
         context.start();
 
         List<String> values = Flux.just(1, 2, 3)
@@ -307,7 +307,7 @@ public class ReactorStreamsServiceTest extends ReactorStreamsServiceTestSupport 
     }
 
     @Test
-    public void testToFunction() throws Exception {
+    public void testToFunction() {
         context.start();
 
         Function<Object, Publisher<String>> fun = crs.to("bean:hello", String.class);
@@ -321,7 +321,7 @@ public class ReactorStreamsServiceTest extends ReactorStreamsServiceTestSupport 
     }
 
     @Test
-    public void testToFunctionWithExchange() throws Exception {
+    public void testToFunctionWithExchange() {
         context.start();
 
         Function<Object, Publisher<Exchange>> fun = crs.to("bean:hello");
@@ -337,7 +337,7 @@ public class ReactorStreamsServiceTest extends ReactorStreamsServiceTestSupport 
     }
 
     @Test
-    public void testToCompletesWhenRouteIsFasterThanSubscription() throws Exception {
+    public void testToCompletesWhenRouteIsFasterThanSubscription() {
         context.start();
 
         // the exchange is routed by another thread: its completion must not be missed when it is faster than the

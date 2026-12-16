@@ -74,7 +74,7 @@ class A2AConsumerTaskPermitsTest {
     private A2AConsumer consumer;
 
     @BeforeEach
-    void setUp() throws Exception {
+    void setUp() {
         context = new DefaultCamelContext();
         NoopRestConsumerFactory.bindTo(context);
         context.getRestConfiguration().setComponent("noopRestConsumerFactory");

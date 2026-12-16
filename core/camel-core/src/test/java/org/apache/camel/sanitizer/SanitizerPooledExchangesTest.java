@@ -98,7 +98,7 @@ class SanitizerPooledExchangesTest extends ContextTestSupport {
     }
 
     @Test
-    void theSanitizerStaysOffWithAPooledProcessorExchangeFactoryAlone() throws Exception {
+    void theSanitizerStaysOffWithAPooledProcessorExchangeFactoryAlone() {
         // built on the thread of the test class, so it gets the sanitizer unless it stays off
         CamelContext other = new DefaultCamelContext();
         other.getCamelContextExtension().setProcessorExchangeFactory(new PooledProcessorExchangeFactory());
@@ -112,7 +112,7 @@ class SanitizerPooledExchangesTest extends ContextTestSupport {
     }
 
     @Test
-    void theSanitizerIsOnWithoutPooledExchanges() throws Exception {
+    void theSanitizerIsOnWithoutPooledExchanges() {
         // control: the same context without pooled exchanges gets the sanitizer
         CamelContext other = new DefaultCamelContext();
         try {

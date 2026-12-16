@@ -63,7 +63,7 @@ public class TelemetryDevTracerTestSupport extends ExchangeTestSupport {
      * set of fresh data.
      */
     @BeforeEach
-    public synchronized void clearLogTraces() throws IOException {
+    public synchronized void clearLogTraces() {
         final LoggerContext ctx = (LoggerContext) LogManager.getContext(false);
         RollingFileAppender appender = (RollingFileAppender) ctx.getConfiguration().getAppenders().get("file2");
         if (appender != null) {

@@ -85,7 +85,7 @@ class KafkaShareConsumerTest extends CamelTestSupport {
     }
 
     @Test
-    void acknowledgesEachRecordFromTheOutcomeOfItsExchange() throws Exception {
+    void acknowledgesEachRecordFromTheOutcomeOfItsExchange() {
         RecordingShareConsumer consumer = subscribedConsumer("outcome");
         List<String> bodies = List.of("ok", "fail", "handled", "reject", "invalid");
         for (int i = 0; i < bodies.size(); i++) {

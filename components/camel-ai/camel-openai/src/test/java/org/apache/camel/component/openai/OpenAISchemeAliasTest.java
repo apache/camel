@@ -87,7 +87,7 @@ public class OpenAISchemeAliasTest extends CamelTestSupport {
     }
 
     @Test
-    void bothSchemesCreateChatCompletionEndpoints() throws Exception {
+    void bothSchemesCreateChatCompletionEndpoints() {
         OpenAIEndpoint llmEndpoint
                 = (OpenAIEndpoint) context
                         .getEndpoint("llm:chat-completion?apiKey=dummy&baseUrl=" + openAIMock.getBaseUrl() + "/v1");

@@ -214,7 +214,7 @@ class OpaAuthorizationObservationTest {
         final DefaultCamelContext context = new DefaultCamelContext();
         final List<AuthorizationDecisionEvent> events = new ArrayList<>();
 
-        Fixture() throws Exception {
+        Fixture() {
             context.getManagementStrategy().addEventNotifier(new EventNotifierSupport() {
                 @Override
                 public boolean isEnabled(CamelEvent event) {

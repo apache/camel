@@ -47,7 +47,7 @@ class RestRegistryStatefulTest {
     private Processor mockProcessor;
 
     @BeforeEach
-    void setUp() throws Exception {
+    void setUp() {
         camelContext = new DefaultCamelContext();
         camelContext.start();
 
@@ -60,13 +60,13 @@ class RestRegistryStatefulTest {
     }
 
     @AfterEach
-    void tearDown() throws Exception {
+    void tearDown() {
         registry.stop();
         camelContext.stop();
     }
 
     @Test
-    void testServiceStateWithStatefulConsumer() throws Exception {
+    void testServiceStateWithStatefulConsumer() {
         // Create a real DefaultConsumer which is a StatefulService
         TestConsumer consumer = new TestConsumer(mockEndpoint, mockProcessor);
 
@@ -95,7 +95,7 @@ class RestRegistryStatefulTest {
     }
 
     @Test
-    void testServiceStateWithStartedStatefulConsumer() throws Exception {
+    void testServiceStateWithStartedStatefulConsumer() {
         TestConsumer consumer = new TestConsumer(mockEndpoint, mockProcessor);
         consumer.start();
 
@@ -110,7 +110,7 @@ class RestRegistryStatefulTest {
     }
 
     @Test
-    void testServiceStateWithSuspendedConsumer() throws Exception {
+    void testServiceStateWithSuspendedConsumer() {
         TestConsumer consumer = new TestConsumer(mockEndpoint, mockProcessor);
         consumer.start();
         consumer.suspend();

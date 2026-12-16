@@ -1420,8 +1420,7 @@ public class XmlSignatureTest extends CamelTestSupport {
 
     static void checkThrownException(
             MockEndpoint mock, Class<? extends Exception> cl, String expectedMessage,
-            Class<? extends Exception> expectedCauseClass)
-            throws Exception {
+            Class<? extends Exception> expectedCauseClass) {
         Exception e = (Exception) mock.getExchanges().get(0).getProperty(Exchange.EXCEPTION_CAUGHT);
         assertNotNull(e, "Expected excpetion " + cl.getName() + " missing");
         assertEquals(cl, e.getClass(),

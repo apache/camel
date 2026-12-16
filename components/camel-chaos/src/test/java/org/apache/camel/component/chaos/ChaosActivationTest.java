@@ -284,7 +284,7 @@ class ChaosActivationTest {
     }
 
     @Test
-    void anotherSendHookRunsWithChaos() throws Exception {
+    void anotherSendHookRunsWithChaos() {
         context = new DefaultCamelContext();
         SendHook mine = new SendHook() {
             @Override

@@ -106,7 +106,7 @@ class McpServerMainOAuthKeycloakIT {
     private static Main main;
 
     @BeforeAll
-    static void startKeycloakAndMcpServer() throws Exception {
+    static void startKeycloakAndMcpServer() {
         portRef = AvailablePortFinder.find();
         PORT = portRef.getPort();
         awaitKeycloakReady();

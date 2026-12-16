@@ -98,7 +98,7 @@ class CedarEvaluatorTest {
             return new DefaultExchange(context);
         }
 
-        void start() throws Exception {
+        void start() {
             evaluator.start();
         }
 

@@ -92,7 +92,7 @@ public class PostgresAggregationRepositoryIT {
     }
 
     @Test
-    public void testAddGetUpdateRemoveRecoverConfirm() throws Exception {
+    public void testAddGetUpdateRemoveRecoverConfirm() {
         PostgresAggregationRepository repo = createRepository(REPO_NAME);
         ServiceHelper.startService(repo);
         try {

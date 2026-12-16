@@ -100,7 +100,7 @@ public class CxfPayloadProviderRouterTest extends AbstractCXFGreeterRouterTest {
     }
 
     @Test
-    public void testInvokeGreetMeOverProvider() throws Exception {
+    public void testInvokeGreetMeOverProvider() {
         Service service = Service.create(serviceName);
         service.addPort(routerPortName, "http://schemas.xmlsoap.org/soap/",
                 "http://localhost:" + getPort2() + "/"

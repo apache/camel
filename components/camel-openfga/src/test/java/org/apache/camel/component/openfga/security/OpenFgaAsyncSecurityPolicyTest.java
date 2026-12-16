@@ -198,7 +198,7 @@ class OpenFgaAsyncSecurityPolicyTest {
         final AtomicReference<AsyncCallback> downstreamCallback = new AtomicReference<>();
         final OpenFgaSecurityProcessor processor;
 
-        Fixture(OpenFgaClient client) throws Exception {
+        Fixture(OpenFgaClient client) {
             context.start();
             var policy = new OpenFgaSecurityPolicy();
             policy.setOpenFgaClient(client);

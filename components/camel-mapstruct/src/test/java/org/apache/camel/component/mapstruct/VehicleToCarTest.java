@@ -26,7 +26,7 @@ import org.mapstruct.factory.Mappers;
 public class VehicleToCarTest {
 
     @Test
-    public void testMapstruct() throws Exception {
+    public void testMapstruct() {
         CarMapper mapper = Mappers.getMapper(CarMapper.class);
 
         VehicleDto v = new VehicleDto();

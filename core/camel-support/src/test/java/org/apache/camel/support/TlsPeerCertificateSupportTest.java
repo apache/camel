@@ -109,7 +109,7 @@ class TlsPeerCertificateSupportTest {
     }
 
     @Test
-    void unverifiedSessionCreatesAuthoritativeAbsence() throws Exception {
+    void unverifiedSessionCreatesAuthoritativeAbsence() {
         TlsPeerCertificateSupport.populateFromSession(exchange, session(null));
         assertThatThrownBy(() -> captured().getPeerCertificates()).isInstanceOf(SSLPeerUnverifiedException.class);
     }

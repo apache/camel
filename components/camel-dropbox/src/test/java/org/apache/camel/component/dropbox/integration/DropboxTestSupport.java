@@ -69,7 +69,7 @@ public class DropboxTestSupport extends CamelTestSupport {
 
     // Used by JUnit to automatically trigger the integration tests
     @SuppressWarnings("unused")
-    private static boolean hasCredentials() throws IOException {
+    private static boolean hasCredentials() {
         Properties properties = loadProperties();
 
         return !properties.getProperty("accessToken", "").isEmpty();

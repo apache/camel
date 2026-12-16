@@ -86,7 +86,7 @@ public class CamelContextAutoStartupTest {
     }
 
     @AfterEach
-    public void tearDown() throws Exception {
+    public void tearDown() {
         IOHelper.close(ac);
 
     }

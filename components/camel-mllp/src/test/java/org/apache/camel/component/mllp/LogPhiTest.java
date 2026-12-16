@@ -97,12 +97,12 @@ public class LogPhiTest extends CamelTestSupport {
     }
 
     @Test
-    public void testLogPhiFalse() throws Exception {
+    public void testLogPhiFalse() {
         testLogPhi(startNoLogPhi, exceptionMessage -> assertFalse(exceptionMessage.contains("hl7Message")));
     }
 
     @Test
-    public void testLogPhiTrue() throws Exception {
+    public void testLogPhiTrue() {
         testLogPhi(startLogPhi, exceptionMessage -> assertTrue(exceptionMessage.contains("hl7Message")));
     }
 
@@ -111,7 +111,7 @@ public class LogPhiTest extends CamelTestSupport {
      * patient data by definition, content stays out of the log unless it is asked for.
      */
     @Test
-    public void testLogPhiDefault() throws Exception {
+    public void testLogPhiDefault() {
         testLogPhi(startDefaultPhi, exceptionMessage -> assertFalse(exceptionMessage.contains("hl7Message")));
     }
 

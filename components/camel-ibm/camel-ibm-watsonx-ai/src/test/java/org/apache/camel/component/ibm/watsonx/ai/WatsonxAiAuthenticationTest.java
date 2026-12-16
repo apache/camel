@@ -156,7 +156,7 @@ class WatsonxAiAuthenticationTest extends CamelTestSupport {
     }
 
     @Test
-    void processToolCallsAsksNoTokenAtStartup() throws Exception {
+    void processToolCallsAsksNoTokenAtStartup() {
         // processToolCalls runs the tools locally: an oauthProfile it inherits, from the component for example, must not
         // contact the identity provider
         TestOAuthClientAuthenticationFactory.tokens = profile -> {
@@ -208,7 +208,7 @@ class WatsonxAiAuthenticationTest extends CamelTestSupport {
     }
 
     @Test
-    void apiKeyUsesTheIbmCloudIamAuthenticator() throws Exception {
+    void apiKeyUsesTheIbmCloudIamAuthenticator() {
         WatsonxAiEndpoint endpoint = context.getEndpoint(
                 "ibm-watsonx-ai:iam?apiKey=my-key&baseUrl=" + server.baseUrl() + "&operation=chat",
                 WatsonxAiEndpoint.class);

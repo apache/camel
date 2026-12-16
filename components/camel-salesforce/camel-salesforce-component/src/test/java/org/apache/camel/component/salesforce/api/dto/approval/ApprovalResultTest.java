@@ -16,7 +16,6 @@
  */
 package org.apache.camel.component.salesforce.api.dto.approval;
 
-import java.io.IOException;
 import java.util.Iterator;
 
 import org.apache.camel.component.salesforce.api.dto.approval.ApprovalResult.Result;
@@ -33,7 +32,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 public class ApprovalResultTest {
 
     @Test
-    public void shouldDeserializeFromJson() throws IOException {
+    public void shouldDeserializeFromJson() {
         final String json = "["//
                             + "{"//
                             + "\"actorIds\":[\"0050Y000000u5NOQAY\"],"//

@@ -140,7 +140,7 @@ public class IBMCOSProducerAdditionalOperationsIT extends IBMCOSTestSupport {
     }
 
     @Test
-    public void testHeadBucket() throws Exception {
+    public void testHeadBucket() {
         // Test bucket exists (our test bucket should exist)
         Exchange headExchange = template.request("direct:headBucket", new Processor() {
             @Override

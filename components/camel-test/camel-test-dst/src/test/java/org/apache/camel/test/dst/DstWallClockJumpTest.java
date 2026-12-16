@@ -109,7 +109,7 @@ class DstWallClockJumpTest {
     }
 
     @Test
-    void anExpiringEntryUnderABackwardJump() throws Exception {
+    void anExpiringEntryUnderABackwardJump() {
         // the example of the guide: an entry with a timeout of 30 s in a DefaultTimeoutMap, which reads the wall clock
         // (size() does not refresh the expiry of an entry, get() would)
         Dst dst = new Dst(1);
@@ -132,7 +132,7 @@ class DstWallClockJumpTest {
     }
 
     @Test
-    void anExpiringEntryUnderAForwardJump() throws Exception {
+    void anExpiringEntryUnderAForwardJump() {
         Dst dst = new Dst(1);
         try {
             DefaultTimeoutMap<String, String> map = new DefaultTimeoutMap<>(dst.executor("purge", 1), 1_000);

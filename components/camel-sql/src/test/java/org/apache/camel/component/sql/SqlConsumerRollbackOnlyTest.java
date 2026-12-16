@@ -93,7 +93,7 @@ class SqlConsumerRollbackOnlyTest extends CamelTestSupport {
     }
 
     @Test
-    void testTransactedRollbackOnlyExchangeBreaksOutOfBatch() throws Exception {
+    void testTransactedRollbackOnlyExchangeBreaksOutOfBatch() {
         SqlConsumer consumer = (SqlConsumer) context.getRoute("transacted").getConsumer();
         // the consumer wraps the exception of the batch
         RuntimeCamelException e = assertThrows(RuntimeCamelException.class, consumer::poll,
@@ -108,7 +108,7 @@ class SqlConsumerRollbackOnlyTest extends CamelTestSupport {
     }
 
     @Test
-    void testTransactedRollbackOnlyLastExchangeBreaksOutOfBatch() throws Exception {
+    void testTransactedRollbackOnlyLastExchangeBreaksOutOfBatch() {
         SqlConsumer consumer = (SqlConsumer) context.getRoute("transacted-last").getConsumer();
         // the consumer wraps the exception of the batch
         RuntimeCamelException e = assertThrows(RuntimeCamelException.class, consumer::poll,

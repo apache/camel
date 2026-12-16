@@ -17,7 +17,6 @@
 package org.apache.camel.component.whatsapp.integration;
 
 import java.io.File;
-import java.io.IOException;
 import java.net.URISyntaxException;
 import java.time.LocalDate;
 import java.util.List;
@@ -115,7 +114,7 @@ public class WhatsAppServiceIT extends WhatsAppTestSupport {
     }
 
     @Test
-    public void testInteractiveListMessage() throws IOException {
+    public void testInteractiveListMessage() {
         InteractiveMessageRequest request = MAPPER.readValue(
                 WhatsAppServiceIT.class.getResourceAsStream("/interactive-list-message.json"), InteractiveMessageRequest.class);
         request.setTo(recipientPhoneNumber);
@@ -126,7 +125,7 @@ public class WhatsAppServiceIT extends WhatsAppTestSupport {
     }
 
     @Test
-    public void testInteractiveButtonMessage() throws IOException {
+    public void testInteractiveButtonMessage() {
         InteractiveMessageRequest request
                 = MAPPER.readValue(WhatsAppServiceIT.class.getResourceAsStream("/interactive-button-message.json"),
                         InteractiveMessageRequest.class);
@@ -216,7 +215,7 @@ public class WhatsAppServiceIT extends WhatsAppTestSupport {
     }
 
     @Test
-    public void testTemplateMessage() throws IOException {
+    public void testTemplateMessage() {
         TemplateMessageRequest request
                 = MAPPER.readValue(WhatsAppServiceIT.class.getResourceAsStream("/template-message.json"),
                         TemplateMessageRequest.class);

@@ -69,7 +69,7 @@ class AsyncDelayedShutdownRaceTest extends ContextTestSupport {
     }
 
     @Test
-    void testDelayRejectedAfterShutdownFailedTheExchange() throws Exception {
+    void testDelayRejectedAfterShutdownFailedTheExchange() {
         // the EIP is shut down after the task was registered and before the pool takes it, so doShutdown fails the
         // exchange, then the pool that is shut down rejects the task
         pool = new HookPool(new ThreadPoolExecutor.AbortPolicy());
@@ -86,7 +86,7 @@ class AsyncDelayedShutdownRaceTest extends ContextTestSupport {
     }
 
     @Test
-    void testDelayDroppedByShutDownPool() throws Exception {
+    void testDelayDroppedByShutDownPool() {
         // doShutdown has failed the scheduled tasks before this one was registered, and the pool that is shut down
         // drops it without an exception (CallerRuns)
         pool = new HookPool(new ThreadPoolExecutor.CallerRunsPolicy());

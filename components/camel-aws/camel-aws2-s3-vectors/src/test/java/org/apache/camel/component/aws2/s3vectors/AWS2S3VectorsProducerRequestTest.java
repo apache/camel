@@ -226,7 +226,7 @@ class AWS2S3VectorsProducerRequestTest {
     }
 
     @Test
-    void putVectorsRejectsANullElementNamingItsPosition() throws Exception {
+    void putVectorsRejectsANullElementNamingItsPosition() {
         Exchange exchange = exchange(Arrays.asList(0.1f, null, 0.3f));
 
         assertThatThrownBy(() -> send("bucket-a", "index-a", AWS2S3VectorsOperations.putVectors, exchange))

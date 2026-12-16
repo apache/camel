@@ -95,7 +95,7 @@ class Ddb2JsonStructDataTypeTransformerTest {
     }
 
     @Test
-    void aStreamIsReadAsText() throws Exception {
+    void aStreamIsReadAsText() {
         // CAMEL-26300: Gson failed with a JsonIOException, as it cannot reflect into the stream classes of the JDK
         for (Object body : List.of(new ByteArrayInputStream(JSON.getBytes(StandardCharsets.UTF_8)), new StringReader(JSON),
                 new InputStreamCache(JSON.getBytes(StandardCharsets.UTF_8)))) {
@@ -107,7 +107,7 @@ class Ddb2JsonStructDataTypeTransformerTest {
     }
 
     @Test
-    void bytesAreReadAsText() throws Exception {
+    void bytesAreReadAsText() {
         // CAMEL-26300: Gson wrote bytes as a Json array of numbers, while the same Json in a String, a stream or a file
         // is taken as it is
         Exchange exchange = new DefaultExchange(camelContext);

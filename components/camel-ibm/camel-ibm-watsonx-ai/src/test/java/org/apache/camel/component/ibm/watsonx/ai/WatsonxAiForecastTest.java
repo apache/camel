@@ -99,7 +99,7 @@ class WatsonxAiForecastTest extends CamelTestSupport {
     }
 
     @Test
-    void predictionLengthOption() throws Exception {
+    void predictionLengthOption() {
         Exchange result = template.send("direct:forecastLength", e -> {
             e.getIn().setHeader(WatsonxAiConstants.FORECAST_INPUT_SCHEMA, schema());
             e.getIn().setHeader(WatsonxAiConstants.FORECAST_DATA, data());
@@ -114,7 +114,7 @@ class WatsonxAiForecastTest extends CamelTestSupport {
     }
 
     @Test
-    void predictionLengthHeaderOverridesTheOption() throws Exception {
+    void predictionLengthHeaderOverridesTheOption() {
         template.send("direct:forecastLength", e -> {
             e.getIn().setHeader(WatsonxAiConstants.FORECAST_INPUT_SCHEMA, schema());
             e.getIn().setHeader(WatsonxAiConstants.FORECAST_DATA, data());
@@ -125,7 +125,7 @@ class WatsonxAiForecastTest extends CamelTestSupport {
     }
 
     @Test
-    void timeSeriesRequestBodyKeepsItsParameters() throws Exception {
+    void timeSeriesRequestBodyKeepsItsParameters() {
         TimeSeriesRequest body = TimeSeriesRequest.builder()
                 .inputSchema(schema())
                 .data(data())
@@ -138,7 +138,7 @@ class WatsonxAiForecastTest extends CamelTestSupport {
     }
 
     @Test
-    void noPredictionLengthSendsNoParameters() throws Exception {
+    void noPredictionLengthSendsNoParameters() {
         template.send("direct:forecast", e -> {
             e.getIn().setHeader(WatsonxAiConstants.FORECAST_INPUT_SCHEMA, schema());
             e.getIn().setHeader(WatsonxAiConstants.FORECAST_DATA, data());
@@ -148,7 +148,7 @@ class WatsonxAiForecastTest extends CamelTestSupport {
     }
 
     @Test
-    void schemaAndDataAsMaps() throws Exception {
+    void schemaAndDataAsMaps() {
         Exchange result = template.send("direct:forecast", e -> {
             e.getIn().setHeader(WatsonxAiConstants.FORECAST_INPUT_SCHEMA,
                     Map.of("timestamp_column", "date", "id_columns", "series_id", "freq", "1h",
@@ -168,7 +168,7 @@ class WatsonxAiForecastTest extends CamelTestSupport {
     }
 
     @Test
-    void deploymentForecastSendsFutureData() throws Exception {
+    void deploymentForecastSendsFutureData() {
         Exchange result = template.send("direct:deploymentForecast", e -> {
             e.getIn().setHeader(WatsonxAiConstants.FORECAST_INPUT_SCHEMA, schema());
             e.getIn().setHeader(WatsonxAiConstants.FORECAST_DATA, data());
@@ -184,7 +184,7 @@ class WatsonxAiForecastTest extends CamelTestSupport {
     }
 
     @Test
-    void deploymentForecastKeepsTheParametersOfTheBody() throws Exception {
+    void deploymentForecastKeepsTheParametersOfTheBody() {
         TimeSeriesRequest body = TimeSeriesRequest.builder()
                 .inputSchema(schema())
                 .data(data())

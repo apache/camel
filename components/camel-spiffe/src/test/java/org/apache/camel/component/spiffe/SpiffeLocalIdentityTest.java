@@ -158,7 +158,7 @@ class SpiffeLocalIdentityTest {
     }
 
     @Test
-    void initiallyMissingTlsIdentityClosesTheOpenedSource() throws Exception {
+    void initiallyMissingTlsIdentityClosesTheOpenedSource() {
         DefaultX509Source source = mock(DefaultX509Source.class);
         try (MockedStatic<DefaultX509Source> factory = mockStatic(DefaultX509Source.class)) {
             factory.when(() -> DefaultX509Source.newSource(any(X509SourceOptions.class))).thenReturn(source);
@@ -232,7 +232,7 @@ class SpiffeLocalIdentityTest {
         }
     }
 
-    private static X509Svid svid(String id, int generation) throws Exception {
+    private static X509Svid svid(String id, int generation) {
         X509Svid svid = mock(X509Svid.class);
         X509Certificate certificate = mock(X509Certificate.class);
         when(certificate.getNotAfter()).thenReturn(new Date(2000000000000L + generation));

@@ -25,7 +25,7 @@ import static org.junit.jupiter.api.Assertions.*;
 public class CamelVersionHelperTest {
 
     @Test
-    public void testGE() throws Exception {
+    public void testGE() {
         assertTrue(isGE("2.15.0", "2.15.0"));
         assertTrue(isGE("2.15.0", "2.15.1"));
         assertTrue(isGE("2.15.0", "2.16.0"));
@@ -48,7 +48,7 @@ public class CamelVersionHelperTest {
     }
 
     @Test
-    public void testPrevMinor() throws Exception {
+    public void testPrevMinor() {
         assertEquals("3.2.0", prevMinor("3.3.0"));
         assertEquals("3.2.1", prevMinor("3.3.1"));
         assertEquals("3.0.0", prevMinor("3.0.0"));

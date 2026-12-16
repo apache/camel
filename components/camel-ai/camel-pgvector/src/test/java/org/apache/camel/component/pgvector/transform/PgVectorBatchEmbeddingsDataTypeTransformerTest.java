@@ -74,7 +74,7 @@ class PgVectorBatchEmbeddingsDataTypeTransformerTest {
     }
 
     @Test
-    void theEmbeddingsAndSegmentsBecomeTheRowsOfABatch() throws Exception {
+    void theEmbeddingsAndSegmentsBecomeTheRowsOfABatch() {
         Exchange exchange = exchange(List.of(new Embedding(V1), new Embedding(V2)),
                 List.of(TextSegment.from("one", Metadata.from("source", "doc.txt").put("page", 2)), TextSegment.from("two")));
         exchange.getMessage().setBody(List.of("one", "two"));
@@ -96,7 +96,7 @@ class PgVectorBatchEmbeddingsDataTypeTransformerTest {
     }
 
     @Test
-    void theIdsOfTheRouteAreKept() throws Exception {
+    void theIdsOfTheRouteAreKept() {
         Exchange exchange = exchange(List.of(new Embedding(V1)), List.of(TextSegment.from("one")));
         exchange.getMessage().setHeader(PgVectorHeaders.RECORD_IDS, List.of("doc-1#0"));
 
@@ -345,7 +345,7 @@ class PgVectorBatchEmbeddingsDataTypeTransformerTest {
         return exchange;
     }
 
-    private Exchange transform(List<?> embeddings, List<?> segments) throws Exception {
+    private Exchange transform(List<?> embeddings, List<?> segments) {
         Exchange exchange = exchange(embeddings, segments);
         transformer.transform(exchange.getMessage(), DataType.ANY, DataType.ANY);
         return exchange;

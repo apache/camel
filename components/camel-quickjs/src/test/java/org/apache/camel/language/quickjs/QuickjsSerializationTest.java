@@ -58,7 +58,7 @@ class QuickjsSerializationTest {
     }
 
     @Test
-    void inputStreamBodyIsRejectedAndNotConsumed() throws Exception {
+    void inputStreamBodyIsRejectedAndNotConsumed() {
         byte[] payload = "hello".getBytes(StandardCharsets.UTF_8);
         ByteArrayInputStream body = new ByteArrayInputStream(payload);
         Exchange exchange = new DefaultExchange(context);

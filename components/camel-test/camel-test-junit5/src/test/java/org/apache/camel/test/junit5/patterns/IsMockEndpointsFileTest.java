@@ -28,7 +28,7 @@ import static org.apache.camel.test.junit5.TestSupport.deleteDirectory;
 public class IsMockEndpointsFileTest extends CamelTestSupport {
 
     @BeforeEach
-    public void cleanDirs() throws Exception {
+    public void cleanDirs() {
         deleteDirectory("target/input");
         deleteDirectory("target/messages");
     }

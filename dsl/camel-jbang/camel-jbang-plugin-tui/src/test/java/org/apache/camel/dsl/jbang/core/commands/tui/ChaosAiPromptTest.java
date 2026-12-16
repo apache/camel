@@ -283,7 +283,7 @@ class ChaosAiPromptTest {
     }
 
     @Test
-    void aTestOfARuleForACamelRunFolderIsAScenarioAndTheRun(@TempDir Path dir) throws Exception {
+    void aTestOfARuleForACamelRunFolderIsAScenarioAndTheRun(@TempDir Path dir) {
         info.directory = dir.toString();
         ChaosInfo.Rule rule = info.chaos.rules.get(0);
         rule.expectRoute = null;

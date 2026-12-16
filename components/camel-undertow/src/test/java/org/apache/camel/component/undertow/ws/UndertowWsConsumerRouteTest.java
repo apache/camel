@@ -164,7 +164,7 @@ public class UndertowWsConsumerRouteTest extends BaseUndertowTest {
     }
 
     @Test
-    public void echo() throws Exception {
+    public void echo() {
         WebsocketTestClient wsclient1 = new WebsocketTestClient("ws://localhost:" + getPort() + "/app3", 2);
         wsclient1.connect();
 
@@ -185,7 +185,7 @@ public class UndertowWsConsumerRouteTest extends BaseUndertowTest {
     }
 
     @Test
-    public void echoMulti() throws Exception {
+    public void echoMulti() {
         WebsocketTestClient wsclient1 = new WebsocketTestClient("ws://localhost:" + getPort() + "/app3", 1);
         WebsocketTestClient wsclient2 = new WebsocketTestClient("ws://localhost:" + getPort() + "/app3", 1);
         wsclient1.connect();
@@ -206,7 +206,7 @@ public class UndertowWsConsumerRouteTest extends BaseUndertowTest {
     }
 
     @Test
-    public void sendToAll() throws Exception {
+    public void sendToAll() {
         WebsocketTestClient wsclient1 = new WebsocketTestClient("ws://localhost:" + getPort() + "/app4", 2);
         WebsocketTestClient wsclient2 = new WebsocketTestClient("ws://localhost:" + getPort() + "/app4", 2);
         wsclient1.connect();
@@ -291,7 +291,7 @@ public class UndertowWsConsumerRouteTest extends BaseUndertowTest {
     }
 
     @Test
-    public void connectionKeyList() throws Exception {
+    public void connectionKeyList() {
 
         WebsocketTestClient wsclient1 = new WebsocketTestClient("ws://localhost:" + getPort() + "/app6", 1);
         WebsocketTestClient wsclient2 = new WebsocketTestClient("ws://localhost:" + getPort() + "/app6", 1);

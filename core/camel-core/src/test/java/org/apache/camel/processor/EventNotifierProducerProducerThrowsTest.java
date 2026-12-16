@@ -47,7 +47,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 class EventNotifierProducerProducerThrowsTest extends ContextTestSupport {
 
     @Test
-    void testCallbackThenThrowCompletesOnce() throws Exception {
+    void testCallbackThenThrowCompletesOnce() {
         EventNotifierProducer producer = new EventNotifierProducer(new ThrowingEndpoint().createProducer());
         ServiceHelper.startService(producer);
         try {
@@ -68,7 +68,7 @@ class EventNotifierProducerProducerThrowsTest extends ContextTestSupport {
     }
 
     @Test
-    void testThrowBeforeCallbackFailsTheExchange() throws Exception {
+    void testThrowBeforeCallbackFailsTheExchange() {
         EventNotifierProducer producer = new EventNotifierProducer(new ThrowingEndpoint().createProducer());
         ServiceHelper.startService(producer);
         try {
@@ -87,7 +87,7 @@ class EventNotifierProducerProducerThrowsTest extends ContextTestSupport {
     }
 
     @Test
-    void testCallbackThenThrowWithEventsCompletesOnce() throws Exception {
+    void testCallbackThenThrowWithEventsCompletesOnce() {
         List<CamelEvent> events = new ArrayList<>();
         EventNotifierSupport notifier = new EventNotifierSupport() {
             @Override

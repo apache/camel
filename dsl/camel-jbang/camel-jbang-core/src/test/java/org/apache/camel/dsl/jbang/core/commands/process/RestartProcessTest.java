@@ -51,7 +51,7 @@ import static org.mockito.Mockito.when;
 class RestartProcessTest extends ProcessCommandTestSupport {
 
     @Test
-    void testReturnsErrorWhenNoMatchingProcess() throws Exception {
+    void testReturnsErrorWhenNoMatchingProcess() {
         RestartProcess command = new CamelJBangMain().withPrinter(printer).command(new RestartProcess());
         command.name = "nonExistentApp";
 
@@ -139,7 +139,7 @@ class RestartProcessTest extends ProcessCommandTestSupport {
 
     @Test
     @DisabledOnOs(OS.WINDOWS)
-    void testRelaunchThatStopsRightAwayIsAFailure() throws Exception {
+    void testRelaunchThatStopsRightAwayIsAFailure() {
         CliException e = assertThrows(CliException.class, () -> restart("/bin/sh", "-c", "echo boom; exit 3"));
 
         assertEquals(CliExitCode.FAILURE, e.getExitCode());

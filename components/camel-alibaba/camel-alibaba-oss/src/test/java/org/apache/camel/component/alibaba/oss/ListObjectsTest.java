@@ -105,7 +105,7 @@ class ListObjectsTest extends CamelTestSupport {
     }
 
     @Test
-    void listObjectsWithoutMaxKeysListsEveryPage() throws Exception {
+    void listObjectsWithoutMaxKeysListsEveryPage() {
         ListObjectsV2Result first = page(true, "token-1", List.of("a", "b"));
         ListObjectsV2Result second = page(false, null, List.of("c"));
         Mockito.when(mockClient.listObjectsV2(Mockito.any(ListObjectsV2Request.class))).thenReturn(first, second);
@@ -121,7 +121,7 @@ class ListObjectsTest extends CamelTestSupport {
     }
 
     @Test
-    void listObjectsWithMaxKeysBelowOnePageSendsOneRequest() throws Exception {
+    void listObjectsWithMaxKeysBelowOnePageSendsOneRequest() {
         ListObjectsV2Result first = page(true, "token-1", List.of("a", "b"));
         Mockito.when(mockClient.listObjectsV2(Mockito.any(ListObjectsV2Request.class))).thenReturn(first);
 
@@ -137,7 +137,7 @@ class ListObjectsTest extends CamelTestSupport {
     }
 
     @Test
-    void listObjectsWithMaxKeysAboveOnePageAsksForAtMost999ObjectsPerRequest() throws Exception {
+    void listObjectsWithMaxKeysAboveOnePageAsksForAtMost999ObjectsPerRequest() {
         ListObjectsV2Result first = page(true, "token-1", keys("a", 999));
         ListObjectsV2Result second = page(true, "token-2", keys("b", 501));
         Mockito.when(mockClient.listObjectsV2(Mockito.any(ListObjectsV2Request.class))).thenReturn(first, second);
@@ -156,7 +156,7 @@ class ListObjectsTest extends CamelTestSupport {
     }
 
     @Test
-    void listObjectsFromTheNextContinuationTokenListsTheNextObjects() throws Exception {
+    void listObjectsFromTheNextContinuationTokenListsTheNextObjects() {
         ListObjectsV2Result first = page(true, "token-1", List.of("a", "b"));
         ListObjectsV2Result second = page(false, null, List.of("c"));
         Mockito.when(mockClient.listObjectsV2(Mockito.any(ListObjectsV2Request.class))).thenReturn(first, second);
@@ -183,7 +183,7 @@ class ListObjectsTest extends CamelTestSupport {
     }
 
     @Test
-    void listObjectsStartsFromTheContinuationTokenOfAnExchangeProperty() throws Exception {
+    void listObjectsStartsFromTheContinuationTokenOfAnExchangeProperty() {
         ListObjectsV2Result page = page(false, null, List.of("c"));
         Mockito.when(mockClient.listObjectsV2(Mockito.any(ListObjectsV2Request.class))).thenReturn(page);
 
@@ -199,7 +199,7 @@ class ListObjectsTest extends CamelTestSupport {
     }
 
     @Test
-    void aFailedListObjectsRemovesTheNextContinuationTokenOfAnEarlierCall() throws Exception {
+    void aFailedListObjectsRemovesTheNextContinuationTokenOfAnEarlierCall() {
         Mockito.when(mockClient.listObjectsV2(Mockito.any(ListObjectsV2Request.class)))
                 .thenThrow(new IllegalStateException("AccessDenied"));
 

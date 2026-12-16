@@ -42,7 +42,7 @@ class Plc4XEndpointTest {
     Plc4XEndpoint sut;
 
     @BeforeEach
-    public void setUp() throws Exception {
+    public void setUp() {
         Component mockComponent = mock(Component.class, RETURNS_DEEP_STUBS);
         when(mockComponent.getCamelContext()).thenReturn(new DefaultCamelContext());
         sut = new Plc4XEndpoint("plc4x:mock:10.10.10.1/1/1", mockComponent);
@@ -99,7 +99,7 @@ class Plc4XEndpointTest {
     }
 
     @Test
-    void buildPlcWriteRequestFailsForATagThatIsNotAMap() throws Exception {
+    void buildPlcWriteRequestFailsForATagThatIsNotAMap() {
         connectWithWriteRequestBuilder();
 
         PlcInvalidTagException e
@@ -110,7 +110,7 @@ class Plc4XEndpointTest {
     }
 
     @Test
-    void buildPlcWriteRequestFailsForATagWithSeveralAddresses() throws Exception {
+    void buildPlcWriteRequestFailsForATagWithSeveralAddresses() {
         PlcWriteRequest.Builder builder = connectWithWriteRequestBuilder();
         Map<String, Object> addresses = new LinkedHashMap<>();
         addresses.put("%DB1:DINT", 21);
@@ -125,7 +125,7 @@ class Plc4XEndpointTest {
     }
 
     @Test
-    void buildPlcWriteRequestFailsForATagWithoutAnAddress() throws Exception {
+    void buildPlcWriteRequestFailsForATagWithoutAnAddress() {
         connectWithWriteRequestBuilder();
 
         PlcInvalidTagException e
@@ -135,7 +135,7 @@ class Plc4XEndpointTest {
     }
 
     @Test
-    void buildPlcWriteRequestFailsForAnAddressThatIsNotAString() throws Exception {
+    void buildPlcWriteRequestFailsForAnAddressThatIsNotAString() {
         connectWithWriteRequestBuilder();
 
         PlcInvalidTagException e = assertThrows(PlcInvalidTagException.class,

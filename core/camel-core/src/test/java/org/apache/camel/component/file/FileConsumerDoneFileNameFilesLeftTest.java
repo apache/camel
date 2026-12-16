@@ -185,7 +185,7 @@ public class FileConsumerDoneFileNameFilesLeftTest extends ContextTestSupport {
     }
 
     @Test
-    public void testConsumerTemplateReceivesEveryFileOfTheDoneFile() throws Exception {
+    public void testConsumerTemplateReceivesEveryFileOfTheDoneFile() {
         // the polling consumer takes one file per receive (maxMessagesPerPoll=1): the done file is kept until the last
         // file is received (before, the first receive deleted it and the other files waited for a new done file)
         writeFilesAndDoneFile("receive");

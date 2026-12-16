@@ -58,7 +58,7 @@ public class PQCSignatureSLHDSANoAutowiredTest extends CamelTestSupport {
     }
 
     @BeforeAll
-    public static void startup() throws Exception {
+    public static void startup() {
         Security.addProvider(new BouncyCastleProvider());
     }
 

@@ -162,7 +162,7 @@ public class CxfMixedModeRouterTest extends CamelTestSupport {
         return new DefaultCamelContext();
     }
 
-    protected HelloService getCXFClient() throws Exception {
+    protected HelloService getCXFClient() {
         ClientProxyFactoryBean proxyFactory = new ClientProxyFactoryBean();
         ClientFactoryBean clientBean = proxyFactory.getClientFactoryBean();
         clientBean.setAddress(ROUTER_ADDRESS);

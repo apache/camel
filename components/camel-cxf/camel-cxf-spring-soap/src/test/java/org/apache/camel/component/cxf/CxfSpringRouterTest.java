@@ -115,7 +115,7 @@ public class CxfSpringRouterTest extends CamelSpringTestSupport {
         return new ClassPathXmlApplicationContext("org/apache/camel/component/cxf/CxfSpringRouterBeans.xml");
     }
 
-    protected HelloService getCXFClient() throws Exception {
+    protected HelloService getCXFClient() {
         ClientProxyFactoryBean proxyFactory = new ClientProxyFactoryBean();
         ClientFactoryBean clientBean = proxyFactory.getClientFactoryBean();
         clientBean.setAddress(getRouterAddress());

@@ -321,7 +321,7 @@ class ChaosSendFaultsTest extends ChaosTestSupport {
     }
 
     @Test
-    void everyNthAndUntilCount() throws Exception {
+    void everyNthAndUntilCount() {
         String id = chaos().addRule("endpoint=mock:target error rate=every:2 until=4");
         int failed = 0;
         for (int i = 0; i < 6; i++) {

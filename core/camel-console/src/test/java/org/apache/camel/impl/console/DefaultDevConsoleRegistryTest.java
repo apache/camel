@@ -79,7 +79,7 @@ public class DefaultDevConsoleRegistryTest extends ContextTestSupport {
     }
 
     @Test
-    public void testRegisterWhileStarting() throws Exception {
+    public void testRegisterWhileStarting() {
         DefaultDevConsoleRegistry registry = new DefaultDevConsoleRegistry(context);
         registry.start();
 

@@ -34,13 +34,13 @@ class MemoryKeyValueRepositoryTest {
     private MemoryKeyValueRepository repository;
 
     @BeforeEach
-    void setUp() throws Exception {
+    void setUp() {
         repository = new MemoryKeyValueRepository();
         repository.start();
     }
 
     @AfterEach
-    void tearDown() throws Exception {
+    void tearDown() {
         repository.stop();
     }
 

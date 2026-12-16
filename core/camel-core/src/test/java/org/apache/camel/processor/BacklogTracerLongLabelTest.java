@@ -53,7 +53,7 @@ class BacklogTracerLongLabelTest extends ContextTestSupport {
     }
 
     @Test
-    void aLongLabelAtABreakpointEndsWithAnEllipsis() throws Exception {
+    void aLongLabelAtABreakpointEndsWithAnEllipsis() {
         BacklogDebugger debugger = context.hasService(BacklogDebugger.class);
         debugger.enableDebugger();
         debugger.addBreakpoint("long");

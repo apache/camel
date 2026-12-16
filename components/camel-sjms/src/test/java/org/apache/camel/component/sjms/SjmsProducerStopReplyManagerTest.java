@@ -56,7 +56,7 @@ class SjmsProducerStopReplyManagerTest {
     private SjmsProducer producer;
 
     @BeforeEach
-    void setUp() throws Exception {
+    void setUp() {
         context = new DefaultCamelContext();
         SjmsComponent component = new SjmsComponent();
         component.setConnectionFactory(new NoBrokerConnectionFactory());

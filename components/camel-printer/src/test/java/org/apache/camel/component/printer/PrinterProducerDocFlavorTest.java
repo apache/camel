@@ -54,7 +54,7 @@ public class PrinterProducerDocFlavorTest {
     private PrinterProducer producer;
 
     @BeforeEach
-    public void setUp() throws Exception {
+    public void setUp() {
         context = new DefaultCamelContext();
         context.start();
 
@@ -86,7 +86,7 @@ public class PrinterProducerDocFlavorTest {
     }
 
     @Test
-    public void unsupportedFlavorFails() throws Exception {
+    public void unsupportedFlavorFails() {
         when(printService.isDocFlavorSupported(any(DocFlavor.class))).thenReturn(Boolean.FALSE);
         startProducer("lpr://localhost/MockedPrinter?flavor=DocFlavor.INPUT_STREAM&mimeType=PDF");
 
@@ -99,7 +99,7 @@ public class PrinterProducerDocFlavorTest {
     }
 
     @Test
-    public void unsupportedFlavorFailsWithoutSendToPrinter() throws Exception {
+    public void unsupportedFlavorFailsWithoutSendToPrinter() {
         when(printService.isDocFlavorSupported(any(DocFlavor.class))).thenReturn(Boolean.FALSE);
         startProducer("lpr://localhost/MockedPrinter?sendToPrinter=false");
 

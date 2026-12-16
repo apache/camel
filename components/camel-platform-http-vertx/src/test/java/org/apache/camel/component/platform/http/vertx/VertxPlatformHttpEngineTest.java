@@ -1635,7 +1635,7 @@ public class VertxPlatformHttpEngineTest {
         return context;
     }
 
-    static void startCamelContext(CamelContext context) throws Exception {
+    static void startCamelContext(CamelContext context) {
         context.start();
         VertxPlatformHttpServer server = context.hasService(VertxPlatformHttpServer.class);
         if (server != null) {

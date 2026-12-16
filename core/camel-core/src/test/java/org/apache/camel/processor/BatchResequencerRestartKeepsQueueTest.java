@@ -76,7 +76,7 @@ class BatchResequencerRestartKeepsQueueTest extends ContextTestSupport {
     }
 
     @Test
-    void testStoppedResequencerRejectsWithRouteStoppingException() throws Exception {
+    void testStoppedResequencerRejectsWithRouteStoppingException() {
         Resequencer resequencer = new Resequencer(context, e -> {
         }, ExpressionBuilder.headerExpression("seq"));
         resequencer.setId("resequence1");

@@ -69,7 +69,7 @@ class ZookeeperGroupSupportLifecycleTest extends CamelTestSupport {
     }
 
     @Test
-    void testClientSetByTheUserIsKeptAfterAStop() throws Exception {
+    void testClientSetByTheUserIsKeptAfterAStop() {
         CuratorFramework client = CuratorFrameworkFactory.builder().connectString("localhost:1")
                 .retryPolicy(new RetryOneTime(100)).build();
         client.start();

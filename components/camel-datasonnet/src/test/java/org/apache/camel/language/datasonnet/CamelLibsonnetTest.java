@@ -201,7 +201,7 @@ public class CamelLibsonnetTest extends CamelTestSupport {
     }
 
     @Test
-    public void testCapitalize() throws Exception {
+    public void testCapitalize() {
         assertEquals("Hello", sendAndGetString("direct:capitalize", ""));
     }
 
@@ -239,7 +239,7 @@ public class CamelLibsonnetTest extends CamelTestSupport {
     }
 
     @Test
-    public void testFirstEmpty() throws Exception {
+    public void testFirstEmpty() {
         Object result = sendAndGetBody("direct:firstEmpty", "");
         // null result from first([])
         assertEquals(null, result);

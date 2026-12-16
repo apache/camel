@@ -77,7 +77,7 @@ public class DaprPubSubConsumerTest extends CamelTestSupport {
     private DaprPubSubConsumer consumer;
 
     @BeforeEach
-    void beforeEach() throws Exception {
+    void beforeEach() {
         when(context.getCamelContextExtension()).thenReturn(ecc);
         when(ecc.getExchangeFactory()).thenReturn(ef);
         when(ef.newExchangeFactory(any())).thenReturn(ef);

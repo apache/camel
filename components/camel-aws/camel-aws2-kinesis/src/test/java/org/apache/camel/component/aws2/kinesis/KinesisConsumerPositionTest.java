@@ -345,7 +345,7 @@ class KinesisConsumerPositionTest {
         startConsumer(type, shards, null);
     }
 
-    private void startConsumer(ShardIteratorType type, int shards, ResumeStrategy resumeStrategy) throws Exception {
+    private void startConsumer(ShardIteratorType type, int shards, ResumeStrategy resumeStrategy) {
         Kinesis2Component component = new Kinesis2Component(context);
         component.start();
 

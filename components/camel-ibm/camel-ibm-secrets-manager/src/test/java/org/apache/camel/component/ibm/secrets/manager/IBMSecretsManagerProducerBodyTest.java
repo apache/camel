@@ -146,7 +146,7 @@ class IBMSecretsManagerProducerBodyTest extends CamelTestSupport {
         }
     }
 
-    private static String secret(String id, String type, String fields) throws IOException {
+    private static String secret(String id, String type, String fields) {
         ObjectNode secret = (ObjectNode) MAPPER.readTree(fields);
         secret.put("id", id);
         secret.put("name", "my-secret");
@@ -450,7 +450,7 @@ class IBMSecretsManagerProducerBodyTest extends CamelTestSupport {
         return result;
     }
 
-    private static JsonNode request(String key) throws IOException {
+    private static JsonNode request(String key) {
         String body = REQUESTS.get(key);
         if (body == null) {
             throw new AssertionError("no request " + key + " in " + REQUESTS.keySet());

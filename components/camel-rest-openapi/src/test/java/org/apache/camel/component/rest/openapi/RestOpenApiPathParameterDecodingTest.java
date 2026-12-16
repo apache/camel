@@ -67,7 +67,7 @@ class RestOpenApiPathParameterDecodingTest extends ManagedCamelTestSupport {
         return camelContext;
     }
 
-    private RestOpenApiProcessor createProcessor() throws Exception {
+    private RestOpenApiProcessor createProcessor() {
         String specificationResource = "path-parameters.yaml";
         OpenAPI openApi = RestOpenApiEndpoint.loadSpecificationFrom(camelContext, specificationResource);
         String basePath = RestOpenApiHelper.determineBasePath(camelContext, null, null, openApi);

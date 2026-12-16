@@ -49,7 +49,7 @@ import static org.mockito.Mockito.when;
 public class SubscriptionHelperTest {
 
     @Test
-    public void shouldSupportInitialConfigMapWithTwoKeySyntaxes() throws Exception {
+    public void shouldSupportInitialConfigMapWithTwoKeySyntaxes() {
         final Map<String, Long> initialReplayIdMap = new HashMap<>();
         initialReplayIdMap.put("my-topic-1", 10L);
         initialReplayIdMap.put("/topic/my-topic-1", 20L);

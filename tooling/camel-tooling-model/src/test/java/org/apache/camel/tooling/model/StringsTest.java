@@ -61,7 +61,7 @@ public class StringsTest {
     }
 
     @Test
-    public void testWrapWords() throws Exception {
+    public void testWrapWords() {
         assertEquals("Setting something up for a night out\nthat is going to last a long time",
                 wrapWords("Setting something up for a night out that is going to last a long time", " ", "\n", 40, false));
 

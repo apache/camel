@@ -93,7 +93,7 @@ public class CxfConsumerPayloadFaultCauseEnabledTest extends CamelSpringTestSupp
     }
 
     @Test
-    public void testInvokingFromCxfClient() throws Exception {
+    public void testInvokingFromCxfClient() {
         this.getCamelContextService();
         URL wsdlURL = getClass().getClassLoader().getResource("person.wsdl");
         PersonService ss = new PersonService(wsdlURL, SERVICE_QNAME);

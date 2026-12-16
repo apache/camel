@@ -42,7 +42,7 @@ public final class Client {
         return bean.create(Greeter.class);
     }
 
-    public static WSS4JOutInterceptor getWSS4JOutInterceptor() throws Exception {
+    public static WSS4JOutInterceptor getWSS4JOutInterceptor() {
 
         Map<String, Object> outProps = new HashMap<>();
         outProps.put("action", "Signature");
@@ -76,7 +76,7 @@ public final class Client {
         return new WSS4JOutInterceptor(outProps);
     }
 
-    public static WSS4JInInterceptor getWSS4JInInterceptor() throws Exception {
+    public static WSS4JInInterceptor getWSS4JInInterceptor() {
 
         Map<String, Object> inProps = new HashMap<>();
 

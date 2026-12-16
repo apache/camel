@@ -180,7 +180,7 @@ class SemanticAuditReviewTest {
     }
 
     @Test
-    void cursorRejectsCollidingFiltersAndNormalizesFilterOrder() throws Exception {
+    void cursorRejectsCollidingFiltersAndNormalizesFilterOrder() {
         var store = new MemorySemanticAuditStore(10);
         for (String id : List.of("a", "b", "c"))
             store.append(record(id, "Aa"));

@@ -144,7 +144,7 @@ class DoctorTest extends CamelCommandBaseTestSupport {
     }
 
     @Test
-    void optionalToolsAreWarnings() throws Exception {
+    void optionalToolsAreWarnings() {
         Doctor command = new CamelJBangMain().withPrinter(printer).command(new Doctor());
         command.printOllamaStatus(OllamaDoctorSupport.Status.notRunning());
 
@@ -234,7 +234,7 @@ class DoctorTest extends CamelCommandBaseTestSupport {
     }
 
     @Test
-    void shouldReportOllamaNotDetectedWhenUnavailable() throws Exception {
+    void shouldReportOllamaNotDetectedWhenUnavailable() {
         Doctor command = new CamelJBangMain().withPrinter(printer).command(new Doctor());
         command.printOllamaStatus(OllamaDoctorSupport.Status.notRunning());
 
@@ -244,7 +244,7 @@ class DoctorTest extends CamelCommandBaseTestSupport {
     }
 
     @Test
-    void shouldPrintRunningOllamaWithModels() throws Exception {
+    void shouldPrintRunningOllamaWithModels() {
         Doctor command = new CamelJBangMain().withPrinter(printer).command(new Doctor());
         OllamaDoctorSupport.Status status = new OllamaDoctorSupport.Status(
                 true, "http://localhost:11434", List.of("qwen2.5:32b", "llama3.2:latest"));

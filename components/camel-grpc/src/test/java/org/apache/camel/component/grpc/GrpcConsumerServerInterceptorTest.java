@@ -70,7 +70,7 @@ public class GrpcConsumerServerInterceptorTest extends GrpcTestSupport {
     }
 
     @Test
-    public void testServerInterceptors() throws Exception {
+    public void testServerInterceptors() {
         when(mockServerInterceptor.interceptCall(any(), any(), any())).thenCallRealMethod();
         when(mockServerInterceptor2.interceptCall(any(), any(), any())).thenCallRealMethod();
         LOG.info("gRPC pingSyncSync method blocking test start");
@@ -86,7 +86,7 @@ public class GrpcConsumerServerInterceptorTest extends GrpcTestSupport {
     }
 
     @Test
-    public void testNoAutoDiscover() throws Exception {
+    public void testNoAutoDiscover() {
         when(mockServerInterceptor.interceptCall(any(), any(), any())).thenCallRealMethod();
         when(mockServerInterceptor2.interceptCall(any(), any(), any())).thenCallRealMethod();
         LOG.info("gRPC pingSyncSync method blocking test start");

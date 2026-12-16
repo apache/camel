@@ -155,7 +155,7 @@ class DynamicRouterComponentTest {
     }
 
     @Test
-    void testGetOrCreateRoutingProcessor() throws Exception {
+    void testGetOrCreateRoutingProcessor() {
         DynamicRouterConfiguration config = new DynamicRouterConfiguration();
         config.setChannel(DYNAMIC_ROUTER_CHANNEL);
         DynamicRouterEndpoint first = Mockito.mock(DynamicRouterEndpoint.class);

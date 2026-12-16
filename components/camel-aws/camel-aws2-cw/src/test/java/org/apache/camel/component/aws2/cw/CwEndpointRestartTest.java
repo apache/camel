@@ -33,7 +33,7 @@ import static org.junit.jupiter.api.Assertions.assertNotSame;
 public class CwEndpointRestartTest extends CamelTestSupport {
 
     @Test
-    public void aClientTheEndpointOwnsIsRecreatedOnRestart() throws Exception {
+    public void aClientTheEndpointOwnsIsRecreatedOnRestart() {
         Cw2Endpoint endpoint = context.getEndpoint(
                 "aws2-cw://namespace?accessKey=key&secretKey=secret&region=eu-west-1", Cw2Endpoint.class);
 

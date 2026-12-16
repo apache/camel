@@ -28,7 +28,7 @@ import static org.mockito.Mockito.*;
 class PubSubApiConsumerTest {
 
     @Test
-    void testProcessEventSetsHeaders() throws Exception {
+    void testProcessEventSetsHeaders() {
         final PubSubApiConsumer consumer = mock(PubSubApiConsumer.class);
         final Exchange mockExchange = mock(Exchange.class);
         final Message message = mock(Message.class);

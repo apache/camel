@@ -84,7 +84,7 @@ public class CamelCatalogEdgeCasesTest {
     }
 
     @Test
-    public void testAsEndpointUriPlaceholderInPath() throws Exception {
+    public void testAsEndpointUriPlaceholderInPath() {
         Map<String, String> map = new LinkedHashMap<>();
         map.put("host", "h");
         map.put("directoryName", "{{dir}}");

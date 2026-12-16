@@ -58,7 +58,7 @@ public class JpaOutputTypeTest extends JpaWithOptionsTestSupport {
     @Test
     @Find
     @AdditionalEndpointParameters("singleResult=true")
-    public void testSingleCustomerOKFind() throws Exception {
+    public void testSingleCustomerOKFind() {
         // ids in the db are not known, so query for a known element and use its id.
         Long customerId = validCustomerId(entityManager);
 

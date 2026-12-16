@@ -33,7 +33,7 @@ public class DefaultPackageResolverConfigureTest extends SpringTestSupport {
     }
 
     @Test
-    public void testSetAcceptableSchema() throws Exception {
+    public void testSetAcceptableSchema() {
         DefaultPackageScanClassResolver resolver
                 = (DefaultPackageScanClassResolver) PluginHelper.getPackageScanClassResolver(context);
         assertNotNull(resolver);

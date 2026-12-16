@@ -41,7 +41,7 @@ class ThrottlingInflightRoutePolicyStoppedConsumerTest extends ContextTestSuppor
     private final ThrottlingInflightRoutePolicy policy = new ThrottlingInflightRoutePolicy();
 
     @Test
-    void testDoesNotResumeConsumerStoppedByOthers() throws Exception {
+    void testDoesNotResumeConsumerStoppedByOthers() {
         Route route = context.getRoute("foo");
         ServiceSupport consumer = (ServiceSupport) route.getConsumer();
 

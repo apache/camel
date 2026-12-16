@@ -37,7 +37,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 class TypeConverterNotNullAfterStopTest {
 
     @Test
-    void testTypeConverterNonNullAfterStop() throws Exception {
+    void testTypeConverterNonNullAfterStop() {
         DefaultCamelContext context = new DefaultCamelContext();
         context.start();
 
@@ -53,7 +53,7 @@ class TypeConverterNotNullAfterStopTest {
     }
 
     @Test
-    void testTypeConverterRefreshedOnRestart() throws Exception {
+    void testTypeConverterRefreshedOnRestart() {
         DefaultCamelContext context = new DefaultCamelContext();
         context.start();
         var converterBefore = context.getTypeConverter();

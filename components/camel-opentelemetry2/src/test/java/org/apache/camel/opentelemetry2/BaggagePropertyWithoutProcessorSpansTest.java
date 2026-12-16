@@ -16,7 +16,6 @@
  */
 package org.apache.camel.opentelemetry2;
 
-import java.io.IOException;
 import java.util.Map;
 
 import io.opentelemetry.api.baggage.Baggage;
@@ -53,7 +52,7 @@ public class BaggagePropertyWithoutProcessorSpansTest extends OpenTelemetryTrace
     }
 
     @Test
-    void testBaggagePropertyVisibleWithoutProcessorSpans() throws IOException {
+    void testBaggagePropertyVisibleWithoutProcessorSpans() {
         template.sendBody("direct:start", "my-body");
         Map<String, OtelTrace> traces = otelExtension.getTraces();
         assertEquals(1, traces.size());

@@ -36,7 +36,7 @@ class Plc4XProducerTest {
     private Exchange testExchange;
 
     @BeforeEach
-    public void setUp() throws Exception {
+    public void setUp() {
         Plc4XEndpoint endpointMock = mock(Plc4XEndpoint.class, RETURNS_DEEP_STUBS);
         when(endpointMock.getEndpointUri()).thenReturn("plc4x:mock:10.10.10.1/1/1");
         when(endpointMock.canWrite()).thenReturn(true);
@@ -62,7 +62,7 @@ class Plc4XProducerTest {
     }
 
     @Test
-    void processAsync() throws Exception {
+    void processAsync() {
         sut.process(testExchange, doneSync -> {
         });
         when(testExchange.getPattern()).thenReturn(ExchangePattern.InOnly);

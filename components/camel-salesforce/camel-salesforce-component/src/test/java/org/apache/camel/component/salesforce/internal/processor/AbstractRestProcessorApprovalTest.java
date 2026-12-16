@@ -54,7 +54,7 @@ public class AbstractRestProcessorApprovalTest {
 
         RestClient client;
 
-        TestRestProcessor() throws SalesforceException {
+        TestRestProcessor() {
             this(endpoint(), mock(RestClient.class));
         }
 

@@ -55,7 +55,7 @@ public class DefaultJMXAgentTest extends SpringTestSupport {
         return new ClassPathXmlApplicationContext("org/apache/camel/spring/defaultJmxConfig.xml");
     }
 
-    protected MBeanServerConnection getMBeanConnection() throws Exception {
+    protected MBeanServerConnection getMBeanConnection() {
         return context.getManagementStrategy().getManagementAgent().getMBeanServer();
     }
 

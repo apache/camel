@@ -52,7 +52,7 @@ class FlowableInboundEndpointReuseTest extends CamelFlowableTestCase {
     }
 
     @Test
-    void testInboundChannelDeploymentReusesExistingEndpoint() throws Exception {
+    void testInboundChannelDeploymentReusesExistingEndpoint() {
         // The user's route already holds a reference to the flowable endpoint at startup.
         Endpoint endpointBeforeDeploy = context.hasEndpoint("flowable:userInboundReuseChannel");
         assertInstanceOf(FlowableEndpoint.class, endpointBeforeDeploy,

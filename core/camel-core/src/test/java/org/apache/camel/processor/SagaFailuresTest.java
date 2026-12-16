@@ -90,7 +90,7 @@ public class SagaFailuresTest extends ContextTestSupport {
     }
 
     @Test
-    public void testCompletionFailurePropagates() throws Exception {
+    public void testCompletionFailurePropagates() {
         maxFailures = new AtomicInteger(3);
 
         Exchange result = template.send("direct:saga-complete", e -> e.getMessage().setBody("hello"));
@@ -99,7 +99,7 @@ public class SagaFailuresTest extends ContextTestSupport {
     }
 
     @Test
-    public void testCompensationFailurePropagates() throws Exception {
+    public void testCompensationFailurePropagates() {
         maxFailures = new AtomicInteger(3);
 
         Exchange result = template.send("direct:saga-compensate", e -> e.getMessage().setBody("hello"));

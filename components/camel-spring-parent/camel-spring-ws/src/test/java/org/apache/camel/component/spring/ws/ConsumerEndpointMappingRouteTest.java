@@ -88,7 +88,7 @@ public class ConsumerEndpointMappingRouteTest extends CamelSpringTestSupport {
     }
 
     @Test
-    public void testWrongSoapAction() throws Exception {
+    public void testWrongSoapAction() {
         final Source defaultXmlRequestSource = getDefaultXmlRequestSource();
         final SoapActionCallback requestCallback = new SoapActionCallback("http://this-is-a-wrong-soap-action");
 
@@ -143,7 +143,7 @@ public class ConsumerEndpointMappingRouteTest extends CamelSpringTestSupport {
     }
 
     @Test
-    public void testWrongUri() throws Exception {
+    public void testWrongUri() {
         final Source defaultXmlRequestSource = getDefaultXmlRequestSource();
 
         assertThrows(WebServiceIOException.class, () -> {

@@ -236,7 +236,7 @@ class PahoResubscribeFailureTest extends CamelTestSupport {
         };
     }
 
-    private MqttCallbackExtended captureCallback(MqttClient client) throws Exception {
+    private MqttCallbackExtended captureCallback(MqttClient client) {
         ArgumentCaptor<MqttCallbackExtended> callbackCaptor = ArgumentCaptor.forClass(MqttCallbackExtended.class);
         verify(client).setCallback(callbackCaptor.capture());
         return callbackCaptor.getValue();

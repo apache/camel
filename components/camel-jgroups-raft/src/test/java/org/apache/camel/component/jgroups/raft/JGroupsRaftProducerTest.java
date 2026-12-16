@@ -48,7 +48,7 @@ public class JGroupsRaftProducerTest extends JGroupsRaftAbstractTest {
     }
 
     @Test
-    public void shouldSendBody() throws Exception {
+    public void shouldSendBody() {
         JGroupsRaftEndpoint endpoint = getMandatoryEndpoint(CONFIGURED_ENDPOINT_URI, JGroupsRaftEndpoint.class);
         JGroupsRaftEndpoint endpoint2 = getMandatoryEndpoint(CONFIGURED_ENDPOINT_URI2, JGroupsRaftEndpoint.class);
         JGroupsRaftEndpoint endpoint3 = getMandatoryEndpoint(CONFIGURED_ENDPOINT_URI3, JGroupsRaftEndpoint.class);

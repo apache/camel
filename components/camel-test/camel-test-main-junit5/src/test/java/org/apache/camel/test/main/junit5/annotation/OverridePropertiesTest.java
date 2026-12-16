@@ -66,7 +66,7 @@ class OverridePropertiesTest {
         String name2;
 
         @Test
-        void shouldSupportNestedTest() throws Exception {
+        void shouldSupportNestedTest() {
             assertEquals("John", name);
             assertEquals("Willow", name2);
         }
@@ -75,7 +75,7 @@ class OverridePropertiesTest {
         class SuperNestedTest {
 
             @Test
-            void shouldSupportNestedTest() throws Exception {
+            void shouldSupportNestedTest() {
                 assertEquals("John", name);
                 assertEquals("Willow", name2);
             }

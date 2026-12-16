@@ -25,22 +25,22 @@ import org.springframework.test.annotation.DirtiesContext;
 @DirtiesContext
 public class SnakeYAMLSpringTypeFilterTest extends CamelSpringTestSupport {
     @Test
-    public void testSafeConstructor() throws Exception {
+    public void testSafeConstructor() {
         SnakeYAMLTypeFilterHelper.testSafeConstructor(template);
     }
 
     @Test
-    public void testTypeConstructor() throws Exception {
+    public void testTypeConstructor() {
         SnakeYAMLTypeFilterHelper.testTypeConstructor(template);
     }
 
     @Test
-    public void testTypeConstructorFromDefinition() throws Exception {
+    public void testTypeConstructorFromDefinition() {
         SnakeYAMLTypeFilterHelper.testTypeConstructorFromDefinition(template);
     }
 
     @Test
-    public void testAllowAllConstructor() throws Exception {
+    public void testAllowAllConstructor() {
         SnakeYAMLTypeFilterHelper.testAllowAllConstructor(template);
     }
 

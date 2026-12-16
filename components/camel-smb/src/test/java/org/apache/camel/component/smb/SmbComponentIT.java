@@ -16,7 +16,6 @@
  */
 package org.apache.camel.component.smb;
 
-import java.io.IOException;
 import java.util.concurrent.TimeUnit;
 
 import com.hierynomus.smbj.SmbConfig;
@@ -63,7 +62,7 @@ public class SmbComponentIT extends CamelTestSupport {
     @Override
     protected RouteBuilder createRouteBuilder() throws Exception {
         return new RouteBuilder() {
-            private void process(Exchange exchange) throws IOException {
+            private void process(Exchange exchange) {
                 final SmbFile file = exchange.getMessage().getBody(SmbFile.class);
                 LOG.debug("Read exchange with contents: {}", new String((byte[]) file.getBody()));
             }

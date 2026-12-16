@@ -65,7 +65,7 @@ public class VertxHttpWebClientOptionsTest {
     }
 
     @Test
-    public void testIgnoredOptionsAreReported() throws Exception {
+    public void testIgnoredOptionsAreReported() {
         String uri = "vertx-http:http://localhost:8080/ignored?proxyHost=localhost&proxyPort=3128&connectTimeout=5000";
         context.getEndpoint(uri).start();
 
@@ -77,7 +77,7 @@ public class VertxHttpWebClientOptionsTest {
     }
 
     @Test
-    public void testIgnoredUseCompressionIsReported() throws Exception {
+    public void testIgnoredUseCompressionIsReported() {
         context.getEndpoint("vertx-http:http://localhost:8080/compression?useCompression=true").start();
 
         List<String> warnings = captor.warnings("/compression");
@@ -86,7 +86,7 @@ public class VertxHttpWebClientOptionsTest {
     }
 
     @Test
-    public void testIgnoredComponentOptionIsReported() throws Exception {
+    public void testIgnoredComponentOptionIsReported() {
         // the component copies its proxy options into each endpoint, where webClientOptions replaces them
         component.setProxyHost("localhost");
 
@@ -122,7 +122,7 @@ public class VertxHttpWebClientOptionsTest {
     }
 
     @Test
-    public void testNoWarningWithoutIgnoredOptions() throws Exception {
+    public void testNoWarningWithoutIgnoredOptions() {
         context.getEndpoint("vertx-http:http://localhost:8080/plain").start();
 
         assertEquals(List.of(), captor.warnings("/plain"));

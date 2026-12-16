@@ -34,7 +34,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 class SplitterSplitResultTest extends ContextTestSupport {
 
     @Test
-    void testSplitResultWithFailures() throws Exception {
+    void testSplitResultWithFailures() {
         // items: a, FAIL, b, FAIL, c — maxFailedRecords=5 so all items are processed
         Exchange result = template.send("direct:tolerant",
                 e -> e.getIn().setBody(Arrays.asList("a", "FAIL", "b", "FAIL", "c")));
@@ -55,7 +55,7 @@ class SplitterSplitResultTest extends ContextTestSupport {
     }
 
     @Test
-    void testSplitResultWhenAborted() throws Exception {
+    void testSplitResultWhenAborted() {
         // items: FAIL, FAIL, a, b — maxFailedRecords=2 so aborted after 2nd failure
         Exchange result = template.send("direct:strict",
                 e -> e.getIn().setBody(Arrays.asList("FAIL", "FAIL", "a", "b")));
@@ -67,7 +67,7 @@ class SplitterSplitResultTest extends ContextTestSupport {
     }
 
     @Test
-    void testSplitResultAllSuccess() throws Exception {
+    void testSplitResultAllSuccess() {
         Exchange result = template.send("direct:tolerant",
                 e -> e.getIn().setBody(Arrays.asList("a", "b", "c")));
 
@@ -82,7 +82,7 @@ class SplitterSplitResultTest extends ContextTestSupport {
     }
 
     @Test
-    void testSplitResultInStreamingMode() throws Exception {
+    void testSplitResultInStreamingMode() {
         Exchange result = template.send("direct:streaming",
                 e -> e.getIn().setBody(Arrays.asList("a", "FAIL", "b", "c", "d")));
 
@@ -95,7 +95,7 @@ class SplitterSplitResultTest extends ContextTestSupport {
     }
 
     @Test
-    void testSplitResultWithParallelProcessing() throws Exception {
+    void testSplitResultWithParallelProcessing() {
         Exchange result = template.send("direct:parallel",
                 e -> e.getIn().setBody(Arrays.asList("a", "FAIL", "b", "c")));
 
@@ -108,7 +108,7 @@ class SplitterSplitResultTest extends ContextTestSupport {
     }
 
     @Test
-    void testSplitResultToString() throws Exception {
+    void testSplitResultToString() {
         Exchange result = template.send("direct:tolerant",
                 e -> e.getIn().setBody(Arrays.asList("a", "FAIL", "b", "c")));
 
@@ -123,7 +123,7 @@ class SplitterSplitResultTest extends ContextTestSupport {
     }
 
     @Test
-    void testSplitResultToStringWhenAborted() throws Exception {
+    void testSplitResultToStringWhenAborted() {
         Exchange result = template.send("direct:strict",
                 e -> e.getIn().setBody(Arrays.asList("FAIL", "FAIL", "a")));
 
@@ -147,7 +147,7 @@ class SplitterSplitResultTest extends ContextTestSupport {
     }
 
     @Test
-    void testSplitResultEmptyInput() throws Exception {
+    void testSplitResultEmptyInput() {
         Exchange result = template.send("direct:tolerant",
                 e -> e.getIn().setBody(Collections.emptyList()));
 
@@ -168,7 +168,7 @@ class SplitterSplitResultTest extends ContextTestSupport {
     }
 
     @Test
-    void testNoSplitResultWithoutErrorThreshold() throws Exception {
+    void testNoSplitResultWithoutErrorThreshold() {
         // plain split without error threshold should not set SplitResult
         Exchange result = template.send("direct:plain",
                 e -> e.getIn().setBody(Arrays.asList("a", "b", "c")));

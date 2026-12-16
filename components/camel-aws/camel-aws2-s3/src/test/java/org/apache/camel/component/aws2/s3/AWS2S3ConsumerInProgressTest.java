@@ -265,7 +265,7 @@ class AWS2S3ConsumerInProgressTest extends CamelTestSupport {
     }
 
     @Test
-    void objectStreamIsClosedWhenTheExchangeOfAFileNamePollCannotBeCreated() throws Exception {
+    void objectStreamIsClosedWhenTheExchangeOfAFileNamePollCannotBeCreated() {
         AWS2S3Endpoint endpoint = context.getEndpoint(s3Uri("&fileName=a.txt"), AWS2S3Endpoint.class);
         AtomicBoolean closed = new AtomicBoolean();
         // the download of the object fails while its content is read into the body (includeBody=true)

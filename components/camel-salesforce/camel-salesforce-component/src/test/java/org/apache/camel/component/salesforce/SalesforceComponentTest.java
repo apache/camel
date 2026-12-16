@@ -31,7 +31,7 @@ public class SalesforceComponentTest extends AbstractSalesforceTestBase {
     }
 
     @Override
-    protected void createComponent() throws Exception {
+    protected void createComponent() {
         super.createComponent();
         client = new SalesforceHttpClient();
         SalesforceEndpointConfig config = new SalesforceEndpointConfig();

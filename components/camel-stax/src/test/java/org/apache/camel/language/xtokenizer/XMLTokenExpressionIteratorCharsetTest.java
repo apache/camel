@@ -28,8 +28,6 @@ import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
 
-import javax.xml.stream.XMLStreamException;
-
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -88,7 +86,7 @@ public class XMLTokenExpressionIteratorCharsetTest {
         invokeAndVerify(xtei.createIterator(new StringReader(DATA_STRING)));
     }
 
-    private void invokeAndVerify(Iterator<?> tokenizer) throws IOException, XMLStreamException {
+    private void invokeAndVerify(Iterator<?> tokenizer) throws IOException {
         List<String> results = new ArrayList<>();
         while (tokenizer.hasNext()) {
             String token = (String) tokenizer.next();

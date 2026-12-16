@@ -191,7 +191,7 @@ class PushNotificationDispatcherTest {
     }
 
     @Test
-    void dispatchNoRetryOnClientError() throws Exception {
+    void dispatchNoRetryOnClientError() {
         AtomicInteger requestCount = new AtomicInteger(0);
 
         mockServer.createContext("/webhook", exchange -> {
@@ -218,7 +218,7 @@ class PushNotificationDispatcherTest {
     }
 
     @Test
-    void scheduledRetryRemainsCountedAsPendingWork() throws Exception {
+    void scheduledRetryRemainsCountedAsPendingWork() {
         AtomicInteger requestCount = new AtomicInteger(0);
 
         mockServer.createContext("/webhook", exchange -> {

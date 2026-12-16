@@ -47,7 +47,7 @@ class ZendeskComponentTest {
     private ZendeskComponent component;
 
     @BeforeEach
-    void setUp() throws Exception {
+    void setUp() {
         context = new DefaultCamelContext();
         component = new ZendeskComponent(context);
         component.setServerUrl("https://test.zendesk.com");
@@ -58,7 +58,7 @@ class ZendeskComponentTest {
     }
 
     @AfterEach
-    void tearDown() throws Exception {
+    void tearDown() {
         context.stop();
     }
 
@@ -67,7 +67,7 @@ class ZendeskComponentTest {
      * endpointConfiguration.setToken(token), so camel.component.zendesk.token had no effect on the endpoint.
      */
     @Test
-    void tokenSetOnComponentMustBePropagatedToEndpoint() throws Exception {
+    void tokenSetOnComponentMustBePropagatedToEndpoint() {
         ZendeskEndpoint endpoint = (ZendeskEndpoint) context.getEndpoint("zendesk:getTicket");
 
         assertNotNull(endpoint.getConfiguration().getToken(),
@@ -78,7 +78,7 @@ class ZendeskComponentTest {
      * When the component has no token, the endpoint configuration must also have no token.
      */
     @Test
-    void tokenIsNullWhenComponentHasNoToken() throws Exception {
+    void tokenIsNullWhenComponentHasNoToken() {
         ZendeskComponent comp2 = new ZendeskComponent(context);
         comp2.setServerUrl("https://test.zendesk.com");
         comp2.setUsername("user@example.com");
@@ -96,7 +96,7 @@ class ZendeskComponentTest {
      * client when the connection settings match.
      */
     @Test
-    void endpointWithMatchingSettingsMustReuseComponentClient() throws Exception {
+    void endpointWithMatchingSettingsMustReuseComponentClient() {
         // Inject a mock shared client into the component (bypassing ZendeskHelper.create())
         Zendesk sharedClient = mock(Zendesk.class);
         component.setZendesk(sharedClient);
@@ -114,7 +114,7 @@ class ZendeskComponentTest {
      * When the endpoint overrides a connection setting (serverUrl), it must NOT reuse the component's client.
      */
     @Test
-    void endpointWithDifferentServerUrlMustNotReuseComponentClient() throws Exception {
+    void endpointWithDifferentServerUrlMustNotReuseComponentClient() {
         Zendesk sharedClient = mock(Zendesk.class);
         component.setZendesk(sharedClient);
 
@@ -136,7 +136,7 @@ class ZendeskComponentTest {
      * getComponent().getZendesk() == null, causing an NPE at invoke time.
      */
     @Test
-    void endpointMustCreateClientWhenComponentHasNoSharedClient() throws Exception {
+    void endpointMustCreateClientWhenComponentHasNoSharedClient() {
         // No setZendesk() call — component has only options, no shared Zendesk instance
         ZendeskEndpoint endpoint = (ZendeskEndpoint) context.getEndpoint("zendesk:getTicket");
 
@@ -150,7 +150,7 @@ class ZendeskComponentTest {
      * that shared client. Only an endpoint that created its own client must close it on stop.
      */
     @Test
-    void stoppingSharedEndpointMustNotCloseComponentClient() throws Exception {
+    void stoppingSharedEndpointMustNotCloseComponentClient() {
         Zendesk sharedClient = mock(Zendesk.class);
         component.setZendesk(sharedClient);
 

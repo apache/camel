@@ -67,7 +67,7 @@ public class Soap12MarshalTest extends CamelTestSupport {
      * @throws InterruptedException
      */
     @Test
-    public void testMarshalException() throws IOException, InterruptedException {
+    public void testMarshalException() throws InterruptedException {
         resultEndpoint.expectedMessageCount(1);
         resultEndpoint.message(0).body(String.class).contains(
                 "<ns2:Envelope xmlns:ns2=\"http://www.w3.org/2003/05/soap-envelope\" xmlns:ns3=\"http://customerservice.example.com/\">");

@@ -469,7 +469,7 @@ class SmppReconnectRaceTest extends CamelTestSupport {
      * reader thread when the SMSC closes the connection after its bind_resp (the test session does so on another
      * thread): that report must not ask for another reconnect, so the reconnect gives up after its 2 attempts.
      */
-    private void reconnectEndsAfterMaxReconnect(Service service) throws Exception {
+    private void reconnectEndsAfterMaxReconnect(Service service) {
         acceptedBinds = 1;
         try {
             service.start();

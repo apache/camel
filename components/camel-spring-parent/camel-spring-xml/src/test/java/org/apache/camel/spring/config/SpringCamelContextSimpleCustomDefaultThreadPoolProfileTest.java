@@ -35,7 +35,7 @@ public class SpringCamelContextSimpleCustomDefaultThreadPoolProfileTest extends 
     }
 
     @Test
-    public void testDefaultThreadPoolProfile() throws Exception {
+    public void testDefaultThreadPoolProfile() {
         CamelContext context = getMandatoryBean(CamelContext.class, "camel-B");
 
         ThreadPoolProfile profile = context.getExecutorServiceManager().getDefaultThreadPoolProfile();

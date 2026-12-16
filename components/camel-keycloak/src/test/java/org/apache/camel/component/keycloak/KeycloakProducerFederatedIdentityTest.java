@@ -119,7 +119,7 @@ class KeycloakProducerFederatedIdentityTest extends CamelTestSupport {
     }
 
     @Test
-    void testAddFederatedIdentityFailsOnErrorStatus() throws Exception {
+    void testAddFederatedIdentityFailsOnErrorStatus() {
         stubUserLookup();
         when(response.getStatus()).thenReturn(409);
         when(userResource.addFederatedIdentity(anyString(), any(FederatedIdentityRepresentation.class)))
@@ -169,7 +169,7 @@ class KeycloakProducerFederatedIdentityTest extends CamelTestSupport {
     }
 
     @Test
-    void testMissingIdentityProvider() throws Exception {
+    void testMissingIdentityProvider() {
         assertThatThrownBy(() -> template.sendBodyAndHeaders("direct:addFederatedIdentity", null,
                 headers(KeycloakConstants.FEDERATED_USER_ID, "google-123")))
                 .cause()
@@ -177,7 +177,7 @@ class KeycloakProducerFederatedIdentityTest extends CamelTestSupport {
     }
 
     @Test
-    void testMissingFederatedUserId() throws Exception {
+    void testMissingFederatedUserId() {
         assertThatThrownBy(() -> template.sendBodyAndHeaders("direct:addFederatedIdentity", null,
                 headers(KeycloakConstants.IDENTITY_PROVIDER, "google")))
                 .cause()
@@ -185,7 +185,7 @@ class KeycloakProducerFederatedIdentityTest extends CamelTestSupport {
     }
 
     @Test
-    void testMissingUserId() throws Exception {
+    void testMissingUserId() {
         assertThatThrownBy(() -> template.sendBodyAndHeader("direct:getFederatedIdentities", null,
                 KeycloakConstants.REALM_NAME, "testRealm"))
                 .cause()
@@ -193,7 +193,7 @@ class KeycloakProducerFederatedIdentityTest extends CamelTestSupport {
     }
 
     @Test
-    void testMissingRealmName() throws Exception {
+    void testMissingRealmName() {
         assertThatThrownBy(() -> template.sendBodyAndHeader("direct:getFederatedIdentities", null,
                 KeycloakConstants.USER_ID, "user-1"))
                 .cause()

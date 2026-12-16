@@ -49,7 +49,7 @@ public class BeanRouteTest extends SpringTestSupport {
     }
 
     @Test
-    public void testAmbiguousMethodCallFails() throws Exception {
+    public void testAmbiguousMethodCallFails() {
         assertThrows(Exception.class, () -> {
             Object value = template.requestBody("bean:myBean", body);
         });

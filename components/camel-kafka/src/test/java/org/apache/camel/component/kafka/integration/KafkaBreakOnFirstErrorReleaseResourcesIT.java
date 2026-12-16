@@ -121,7 +121,7 @@ class KafkaBreakOnFirstErrorReleaseResourcesIT extends BaseKafkaTestSupport {
 
     }
 
-    protected int countHeartbeatThreads() throws ClassNotFoundException {
+    protected int countHeartbeatThreads() {
         Set<Thread> threads = Thread.getAllStackTraces().keySet();
         int count = 0;
 

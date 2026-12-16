@@ -39,7 +39,7 @@ public class JdbcRouteTest extends AbstractJdbcTestSupport {
 
     @SuppressWarnings("unchecked")
     @Test
-    public void testJdbcRoutes() throws Exception {
+    public void testJdbcRoutes() {
         // START SNIPPET: invoke
         // first we create our exchange using the endpoint
         Endpoint endpoint = context.getEndpoint("direct:hello");

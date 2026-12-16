@@ -32,7 +32,6 @@ import org.apache.kudu.Schema;
 import org.apache.kudu.Type;
 import org.apache.kudu.client.CreateTableOptions;
 import org.apache.kudu.client.KuduClient;
-import org.apache.kudu.client.KuduException;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -47,7 +46,7 @@ public class KuduClientAutowiredTest extends AbstractKuduTest {
     }
 
     @Test
-    void autowiredKuduClient() throws InterruptedException, KuduException {
+    void autowiredKuduClient() throws InterruptedException {
         KuduComponent component = context.getComponent("kudu", KuduComponent.class);
         Assertions.assertEquals(ikc.getClient(), component.getKuduClient());
 

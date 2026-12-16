@@ -121,7 +121,7 @@ class ApicurioRegistryProducerTest extends CamelTestSupport {
         };
     }
 
-    private void injectMockClient(String endpointUri) throws Exception {
+    private void injectMockClient(String endpointUri) {
         ApicurioRegistryEndpoint endpoint = (ApicurioRegistryEndpoint) context.getEndpoint(endpointUri);
         endpoint.setRegistryClient(mockClient);
     }

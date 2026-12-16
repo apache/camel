@@ -29,13 +29,13 @@ public abstract class ApplicationContextTestSupport {
     protected abstract AbstractXmlApplicationContext createApplicationContext();
 
     @BeforeEach
-    protected void setUp() throws Exception {
+    protected void setUp() {
         applicationContext = createApplicationContext();
         assertNotNull(applicationContext, "Should have created a valid spring context");
     }
 
     @AfterEach
-    protected void tearDown() throws Exception {
+    protected void tearDown() {
         IOHelper.close(applicationContext);
     }
 

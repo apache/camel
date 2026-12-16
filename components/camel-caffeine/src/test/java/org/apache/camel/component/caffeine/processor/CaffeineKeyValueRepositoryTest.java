@@ -34,13 +34,13 @@ class CaffeineKeyValueRepositoryTest {
     private CaffeineKeyValueRepository repository;
 
     @BeforeEach
-    void setUp() throws Exception {
+    void setUp() {
         repository = new CaffeineKeyValueRepository();
         repository.start();
     }
 
     @AfterEach
-    void tearDown() throws Exception {
+    void tearDown() {
         repository.stop();
     }
 
@@ -294,7 +294,7 @@ class CaffeineKeyValueRepositoryTest {
     }
 
     @Test
-    void testMaximumSize() throws Exception {
+    void testMaximumSize() {
         repository.stop();
 
         CaffeineKeyValueRepository bounded = new CaffeineKeyValueRepository();

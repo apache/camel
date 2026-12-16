@@ -89,7 +89,7 @@ public class SmppUtilsTest {
     }
 
     @Test
-    void testDecodeBodyWithUnsupportedDefaultEncodingShouldThrow() throws UnsupportedEncodingException {
+    void testDecodeBodyWithUnsupportedDefaultEncodingShouldThrow() {
         Assertions.assertThrows(UnsupportedEncodingException.class, () -> {
             SmppUtils.decodeBody(new byte[] { 0 }, Alphabet.ALPHA_DEFAULT.value(), "X-Gsm7Bit");
         });

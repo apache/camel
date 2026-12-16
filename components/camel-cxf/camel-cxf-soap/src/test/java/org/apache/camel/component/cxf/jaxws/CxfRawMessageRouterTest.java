@@ -66,7 +66,7 @@ public class CxfRawMessageRouterTest extends CxfSimpleRouterTest {
     }
 
     @Test
-    public void testTheContentTypeOnTheWire() throws Exception {
+    public void testTheContentTypeOnTheWire() {
         Exchange exchange = template.send(getRouterAddress(), new Processor() {
 
             public void process(Exchange exchange) throws Exception {

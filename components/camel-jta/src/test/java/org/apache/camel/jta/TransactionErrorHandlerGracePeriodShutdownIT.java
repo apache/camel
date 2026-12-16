@@ -174,7 +174,7 @@ public class TransactionErrorHandlerGracePeriodShutdownIT {
     }
 
     @AfterEach
-    public void tearDown() throws Exception {
+    public void tearDown() {
         releaseLatch.countDown();
         if (camelContext != null && camelContext.isStarted()) {
             camelContext.stop();

@@ -31,7 +31,7 @@ public abstract class ScanTestSupport {
     protected PatternBasedPackageScanFilter filter;
 
     @BeforeEach
-    public void setUp() throws Exception {
+    public void setUp() {
         filter = new PatternBasedPackageScanFilter();
     }
 

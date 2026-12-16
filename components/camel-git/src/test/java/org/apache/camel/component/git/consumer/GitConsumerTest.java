@@ -130,7 +130,7 @@ public class GitConsumerTest extends GitTestSupport {
     }
 
     @Test
-    public void injectConfigFileTest() throws Exception {
+    public void injectConfigFileTest() {
         GitBranchConsumer consumer;
 
         consumer = (GitBranchConsumer) context.getRoute("injectConfigFileFromClasspath").getConsumer();

@@ -97,7 +97,7 @@ public class GroovyXmlDataFormatReuseTest {
     private GroovyXmlDataFormat dataFormat;
 
     @BeforeEach
-    public void setUp() throws Exception {
+    public void setUp() {
         context = new DefaultCamelContext();
         context.start();
         dataFormat = new GroovyXmlDataFormat();

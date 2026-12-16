@@ -73,7 +73,7 @@ public class SqlGeneratedKeysInLoopTest extends CamelTestSupport {
     }
 
     @Test
-    public void testRetrieveGeneratedKeysForBatchInLoop() throws Exception {
+    public void testRetrieveGeneratedKeysForBatchInLoop() {
         // first we create our exchange using the endpoint
         Endpoint endpoint = context.getEndpoint("direct:batchinloop");
 

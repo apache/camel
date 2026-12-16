@@ -41,7 +41,7 @@ class TopicLoadBalancerSedaHandoverTest extends ContextTestSupport {
     private final List<String> events = new CopyOnWriteArrayList<>();
 
     @Test
-    void theCommitRunsWithTheExchangeWhenALaterEndpointFails() throws Exception {
+    void theCommitRunsWithTheExchangeWhenALaterEndpointFails() {
         NotifyBuilder seda = new NotifyBuilder(context).fromRoute("seda").whenDone(1).create();
 
         Exchange out = template.send("direct:topic", e -> {
@@ -55,7 +55,7 @@ class TopicLoadBalancerSedaHandoverTest extends ContextTestSupport {
     }
 
     @Test
-    void theCommitRunsWithTheExchangeWhenAllEndpointsSucceed() throws Exception {
+    void theCommitRunsWithTheExchangeWhenAllEndpointsSucceed() {
         NotifyBuilder seda = new NotifyBuilder(context).fromRoute("seda").whenDone(1).create();
 
         Exchange out = template.send("direct:topic", e -> {
@@ -69,7 +69,7 @@ class TopicLoadBalancerSedaHandoverTest extends ContextTestSupport {
     }
 
     @Test
-    void aCopyStillHandsOverTheOnCompletionsItAdded() throws Exception {
+    void aCopyStillHandsOverTheOnCompletionsItAdded() {
         NotifyBuilder seda = new NotifyBuilder(context).fromRoute("seda").whenDone(1).create();
 
         Exchange out = template.send("direct:own", e -> e.getIn().setBody("a"));

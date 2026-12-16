@@ -45,7 +45,7 @@ class AWS2S3CloudEventDataTypeTransformerTest {
     private final AWS2S3CloudEventDataTypeTransformer transformer = new AWS2S3CloudEventDataTypeTransformer();
 
     @Test
-    void shouldMapToCloudEvent() throws Exception {
+    void shouldMapToCloudEvent() {
         Exchange exchange = new DefaultExchange(camelContext);
 
         exchange.getMessage().setHeader(AWS2S3Constants.KEY, "test1.txt");
@@ -64,7 +64,7 @@ class AWS2S3CloudEventDataTypeTransformerTest {
     }
 
     @Test
-    public void shouldLookupDataTypeTransformer() throws Exception {
+    public void shouldLookupDataTypeTransformer() {
         Transformer transformer = camelContext.getTransformerRegistry()
                 .resolveTransformer(new TransformerKey("aws2-s3:application-cloudevents"));
         Assertions.assertNotNull(transformer);
@@ -73,7 +73,7 @@ class AWS2S3CloudEventDataTypeTransformerTest {
     }
 
     @Test
-    void theBodyTypesSayTheBody() throws Exception {
+    void theBodyTypesSayTheBody() {
         // CAMEL-25928: any body, as transformerIn says, and the same body after, as transformerOut says
         BodyTypes bodyTypes = AWS2S3CloudEventDataTypeTransformer.class.getAnnotation(BodyTypes.class);
         assertEquals(Carrier.ANY, bodyTypes.transformerIn().value()[0]);

@@ -54,7 +54,7 @@ public class FileProducerCharsetUTFOptimizedTest extends ContextTestSupport {
     }
 
     @Test
-    public void testFileProducerCharsetUTFOptimized() throws Exception {
+    public void testFileProducerCharsetUTFOptimized() {
         assertTrue(oneExchangeDone.matchesWaitTime());
 
         // The file may have been created but not yet fully flushed to disk

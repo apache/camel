@@ -34,7 +34,7 @@ import org.junit.jupiter.api.condition.DisabledIfSystemProperty;
 class KubernetesPodLogsTest extends KubernetesBaseTestSupport {
 
     @Test
-    public void shouldHandlePodNotFound() throws Exception {
+    public void shouldHandlePodNotFound() {
         KubernetesPodLogs command = createCommand();
         command.name = "mickey-mouse";
         command.maxRetryAttempts = 2;

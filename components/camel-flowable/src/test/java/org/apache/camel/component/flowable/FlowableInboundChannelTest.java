@@ -30,7 +30,7 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 public class FlowableInboundChannelTest extends CamelFlowableTestCase {
 
     @BeforeEach
-    public void deployEventRegistryModels() throws Exception {
+    public void deployEventRegistryModels() {
         eventRegistryEngineConfiguration.getEventRepositoryService().createDeployment()
                 .addClasspathResource("channel/userChannel.channel")
                 .addClasspathResource("event/userEvent.event")
@@ -38,7 +38,7 @@ public class FlowableInboundChannelTest extends CamelFlowableTestCase {
     }
 
     @Test
-    public void testStartProcessWithBasicEvent() throws Exception {
+    public void testStartProcessWithBasicEvent() {
         String deploymentId = deployProcessDefinition("process/start.bpmn20.xml");
         try {
             ObjectNode bodyNode = new ObjectMapper().createObjectNode();

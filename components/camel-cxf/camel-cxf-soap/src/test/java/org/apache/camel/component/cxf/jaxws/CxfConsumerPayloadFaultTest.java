@@ -99,7 +99,7 @@ public class CxfConsumerPayloadFaultTest extends CamelTestSupport {
     }
 
     @Test
-    public void testInvokingFromCxfClient() throws Exception {
+    public void testInvokingFromCxfClient() {
         URL wsdlURL = getClass().getClassLoader().getResource("person.wsdl");
         PersonService ss = new PersonService(wsdlURL, QName.valueOf(SERVICE_NAME));
 

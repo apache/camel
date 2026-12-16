@@ -58,7 +58,7 @@ class AWS2S3ProducerPojoRequestTest {
             "putBucketPolicy,putBucketPolicy operation requires PutBucketPolicyRequest in POJO mode",
             "deleteBucketPolicy,deleteBucketPolicy operation requires DeleteBucketPolicyRequest in POJO mode",
     })
-    void pojoRequestWithWrongBodyTypeThrows(String operation, String expectedMessage) throws Exception {
+    void pojoRequestWithWrongBodyTypeThrows(String operation, String expectedMessage) {
         AWS2S3Configuration configuration = new AWS2S3Configuration();
         configuration.setPojoRequest(true);
         configuration.setOperation(AWS2S3Operations.valueOf(operation));

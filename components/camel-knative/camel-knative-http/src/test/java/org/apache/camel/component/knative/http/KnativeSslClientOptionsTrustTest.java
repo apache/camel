@@ -53,7 +53,7 @@ class KnativeSslClientOptionsTrustTest {
         }
     }
 
-    private static CamelContext contextWith(String... keyValues) throws Exception {
+    private static CamelContext contextWith(String... keyValues) {
         Properties properties = new Properties();
         for (int i = 0; i < keyValues.length; i += 2) {
             properties.setProperty(keyValues[i], keyValues[i + 1]);

@@ -568,7 +568,7 @@ class OpenFgaAsyncProducerTest {
         }
 
         Fixture(OpenFgaClient client, Consumer<OpenFgaConfiguration> configure,
-                OpenFgaOperation operation) throws Exception {
+                OpenFgaOperation operation) {
             context.start();
             var configuration = new OpenFgaConfiguration();
             configuration.setOpenFgaClient(client);

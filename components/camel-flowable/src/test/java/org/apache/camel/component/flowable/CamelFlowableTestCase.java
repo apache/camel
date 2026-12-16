@@ -48,7 +48,7 @@ public abstract class CamelFlowableTestCase extends CamelTestSupport {
     }
 
     @AfterEach
-    public void tearDown() throws Exception {
+    public void tearDown() {
         List<EventDeployment> eventDeployments
                 = eventRegistryEngineConfiguration.getEventRepositoryService().createDeploymentQuery().list();
         for (EventDeployment eventDeployment : eventDeployments) {

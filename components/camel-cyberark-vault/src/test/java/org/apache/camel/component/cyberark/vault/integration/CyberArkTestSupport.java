@@ -59,7 +59,7 @@ abstract class CyberArkTestSupport extends CamelTestSupport {
     }
 
     @AfterAll
-    public static void afterAll() throws Exception {
+    public static void afterAll() {
         authToken = null;
         httpClient = null;
     }

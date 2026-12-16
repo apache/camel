@@ -52,7 +52,7 @@ public class SimpleAttachmentTest extends LanguageTestSupport {
     }
 
     @Test
-    public void testAttachments() throws Exception {
+    public void testAttachments() {
         var map = exchange.getMessage(AttachmentMessage.class).getAttachments();
         assertExpression("${attachments}", map);
         assertExpression("${attachments.size}", 3);
@@ -91,7 +91,7 @@ public class SimpleAttachmentTest extends LanguageTestSupport {
     }
 
     @Test
-    public void testAttachmentContentHeader() throws Exception {
+    public void testAttachmentContentHeader() {
         assertExpression("${attachmentHeader(message1.xml,orderId)}", "123");
         assertExpression("${attachmentHeader(message1.xml,foo)}", null);
         assertExpression("${attachmentHeaderAs(message2.xml,orderId,int)}", 456);
@@ -100,7 +100,7 @@ public class SimpleAttachmentTest extends LanguageTestSupport {
     }
 
     @Test
-    public void testAttachmentContentType() throws Exception {
+    public void testAttachmentContentType() {
         assertExpression("${attachmentContentType(message1.xml)}", "application/xml");
         assertExpression("${attachmentContentType(message2.xml)}", "application/xml");
         assertExpression("${attachmentContentType(123.txt)}", "text/plain");

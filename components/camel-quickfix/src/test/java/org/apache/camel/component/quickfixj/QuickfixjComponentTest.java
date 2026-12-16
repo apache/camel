@@ -118,7 +118,7 @@ public class QuickfixjComponentTest {
         Thread.currentThread().setContextClassLoader(testClassLoader);
     }
 
-    private void setUpComponent() throws IOException, NoSuchMethodException {
+    private void setUpComponent() throws NoSuchMethodException {
         setUpComponent(false);
     }
 

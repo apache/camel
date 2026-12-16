@@ -86,7 +86,7 @@ class CommandInputErrorsTest {
     }
 
     @Test
-    void evalExpressionNeedsATemplate() throws Exception {
+    void evalExpressionNeedsATemplate() {
         // picocli requires --template, so only a blank value reaches the command
         // an exception of the command, so --json prints it as the JSON of an error (CAMEL-26931); the CLI prints it as
         // an ERROR line with the exit code
@@ -96,7 +96,7 @@ class CommandInputErrorsTest {
     }
 
     @Test
-    void evalExpressionWithAMissingTemplateFile() throws Exception {
+    void evalExpressionWithAMissingTemplateFile() {
         Path missing = dir.resolve("missing.txt");
 
         assertThatThrownBy(() -> call(main.command(new EvalExpressionCommand()), "--template=file:" + missing))

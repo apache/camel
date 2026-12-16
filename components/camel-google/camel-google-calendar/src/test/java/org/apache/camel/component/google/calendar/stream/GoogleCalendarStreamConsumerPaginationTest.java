@@ -48,7 +48,7 @@ class GoogleCalendarStreamConsumerPaginationTest {
     private final List<String> responses = new ArrayList<>();
 
     @BeforeEach
-    void setUp() throws Exception {
+    void setUp() {
         context = new DefaultCamelContext();
         context.start();
     }
@@ -98,7 +98,7 @@ class GoogleCalendarStreamConsumerPaginationTest {
     }
 
     @Test
-    void aFailedLaterPageDoesNotAdvanceTheCursor() throws Exception {
+    void aFailedLaterPageDoesNotAdvanceTheCursor() {
         responses.add(page("a", "2023-11-14T22:13:20Z", "second"));
         responses.add(null);
         GoogleCalendarStreamConsumer consumer = consumer(false);

@@ -34,7 +34,7 @@ class NamespacedKeyValueRepositoryTest {
     private NamespacedKeyValueRepository repoB;
 
     @BeforeEach
-    void setUp() throws Exception {
+    void setUp() {
         delegate = new MemoryKeyValueRepository();
         delegate.start();
 
@@ -46,7 +46,7 @@ class NamespacedKeyValueRepositoryTest {
     }
 
     @AfterEach
-    void tearDown() throws Exception {
+    void tearDown() {
         repoA.stop();
         repoB.stop();
         delegate.stop();

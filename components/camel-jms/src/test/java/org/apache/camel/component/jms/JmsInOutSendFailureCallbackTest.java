@@ -88,7 +88,7 @@ public class JmsInOutSendFailureCallbackTest extends AbstractJMSTest {
     protected ProducerTemplate template;
 
     @Test
-    public void testCallbackInvokedOnceOnSendFailure() throws Exception {
+    public void testCallbackInvokedOnceOnSendFailure() {
         Exchange result = template.send("direct:JmsInOutSendFailureCallbackTest", ExchangePattern.InOut,
                 p -> p.getIn().setBody("Hello"));
 
@@ -106,7 +106,7 @@ public class JmsInOutSendFailureCallbackTest extends AbstractJMSTest {
     }
 
     @Test
-    public void testCallbackInvokedOnceWhenTimeoutFiresDuringFailingSend() throws Exception {
+    public void testCallbackInvokedOnceWhenTimeoutFiresDuringFailingSend() {
         // the send blocks until the request timeout has completed the exchange, and then fails
         Exchange result = template.send("direct:timeoutDuringSend", ExchangePattern.InOut,
                 p -> p.getIn().setBody("Hello"));
@@ -117,7 +117,7 @@ public class JmsInOutSendFailureCallbackTest extends AbstractJMSTest {
     }
 
     @Test
-    public void testCallbackInvokedOnceWhenHandledTimeoutFiresDuringFailingSend() throws Exception {
+    public void testCallbackInvokedOnceWhenHandledTimeoutFiresDuringFailingSend() {
         // the route handles the timeout, so the late send failure must not fail the exchange afterwards
         Exchange result = template.send("direct:timeoutDuringSendHandled", ExchangePattern.InOut,
                 p -> p.getIn().setBody("Hello"));
@@ -128,7 +128,7 @@ public class JmsInOutSendFailureCallbackTest extends AbstractJMSTest {
     }
 
     @Test
-    public void testCallbackInvokedOnceWhenReplyArrivesDuringFailingSend() throws Exception {
+    public void testCallbackInvokedOnceWhenReplyArrivesDuringFailingSend() {
         // the request reaches the broker and is answered, and then the send fails
         Exchange result = template.send("direct:replyDuringSend", ExchangePattern.InOut,
                 p -> p.getIn().setBody("Hello"));
@@ -139,7 +139,7 @@ public class JmsInOutSendFailureCallbackTest extends AbstractJMSTest {
     }
 
     @Test
-    public void testCallbackInvokedOnceWhenCommitFailsAfterMessageIdCorrelationUpdate() throws Exception {
+    public void testCallbackInvokedOnceWhenCommitFailsAfterMessageIdCorrelationUpdate() {
         // useMessageIDAsCorrelationID moves the reply handler to the JMSMessageID when the message has been sent, and
         // only then the transacted session is committed: when the commit fails the request is rolled back and no reply
         // comes, so the exchange must fail with the commit failure rather than wait for the request timeout

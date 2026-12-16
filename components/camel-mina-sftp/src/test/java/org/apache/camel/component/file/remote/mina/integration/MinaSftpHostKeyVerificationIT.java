@@ -85,7 +85,7 @@ public class MinaSftpHostKeyVerificationIT extends MinaSftpServerTestSupport {
     }
 
     @Test
-    public void testKnownHostsFromByteArrayWithMismatchFails() throws Exception {
+    public void testKnownHostsFromByteArrayWithMismatchFails() {
         // Create a known_hosts byte array with a fake key (different from server's)
         // A key mismatch should fail to protect against MITM attacks, even with strictHostKeyChecking=no
         // Use [localhost]:port format since embedded server uses non-standard port

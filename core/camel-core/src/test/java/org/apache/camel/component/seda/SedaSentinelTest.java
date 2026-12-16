@@ -72,7 +72,7 @@ class SedaSentinelTest extends ContextTestSupport {
      * default.
      */
     @Test
-    void testExplicitSizeOfDefaultValueIsRespected() throws Exception {
+    void testExplicitSizeOfDefaultValueIsRespected() {
         // The component has a custom queueSize different from the endpoint's explicit size=1000.
         SedaComponent comp = context.getComponent("seda", SedaComponent.class);
         int originalComponentQueueSize = comp.getQueueSize();
@@ -93,7 +93,7 @@ class SedaSentinelTest extends ContextTestSupport {
      * silently treated as "not set" and replaced by the component default.
      */
     @Test
-    void testExplicitSizeMaxValueIsRespected() throws Exception {
+    void testExplicitSizeMaxValueIsRespected() {
         SedaComponent comp = context.getComponent("seda", SedaComponent.class);
         int originalComponentQueueSize = comp.getQueueSize();
         comp.setQueueSize(42);
@@ -113,7 +113,7 @@ class SedaSentinelTest extends ContextTestSupport {
      * {@link IllegalArgumentException} due to a size mismatch (null vs. MAX_VALUE). Both mean "unbounded".
      */
     @Test
-    void testSharedUnboundedQueueWithExplicitMaxValueDoesNotThrow() throws Exception {
+    void testSharedUnboundedQueueWithExplicitMaxValueDoesNotThrow() {
         SedaComponent comp = context.getComponent("seda", SedaComponent.class);
         int originalQueueSize = comp.getQueueSize();
         comp.setQueueSize(0); // component default is unbounded
@@ -150,7 +150,7 @@ class SedaSentinelTest extends ContextTestSupport {
      * MAX_VALUE so the comparison succeeds.
      */
     @Test
-    void testSizelessEndpointJoinsMaxValueUnboundedQueue() throws Exception {
+    void testSizelessEndpointJoinsMaxValueUnboundedQueue() {
         SedaComponent comp = context.getComponent("seda", SedaComponent.class);
         int originalQueueSize = comp.getQueueSize();
         comp.setQueueSize(42); // non-default component size, to verify it is not used
@@ -182,7 +182,7 @@ class SedaSentinelTest extends ContextTestSupport {
      * preserved and must not be reset to 0 by doInit().
      */
     @Test
-    void testConcurrentConsumersOneWithVirtualThreadsIsRespected() throws Exception {
+    void testConcurrentConsumersOneWithVirtualThreadsIsRespected() {
         // The route uses concurrentConsumers=1 explicitly with virtualThreadPerTask=true.
         // If the bug is present, doInit() would reset it to 0.
         SedaEndpoint ep = context.getEndpoint(
@@ -198,7 +198,7 @@ class SedaSentinelTest extends ContextTestSupport {
      * because the fixed default of 1 defeats the purpose of thread-per-task mode.
      */
     @Test
-    void testConcurrentConsumersDefaultsToZeroWithVirtualThreads() throws Exception {
+    void testConcurrentConsumersDefaultsToZeroWithVirtualThreads() {
         SedaEndpoint ep = context.getEndpoint(
                 "seda:vtQueueDefault1?virtualThreadPerTask=true",
                 SedaEndpoint.class);
@@ -211,7 +211,7 @@ class SedaSentinelTest extends ContextTestSupport {
      * virtualThreadPerTask=true without an explicit concurrentConsumers, the component value must be preserved.
      */
     @Test
-    void testComponentConcurrentConsumersPreservedWithVirtualThreads() throws Exception {
+    void testComponentConcurrentConsumersPreservedWithVirtualThreads() {
         SedaComponent comp = context.getComponent("seda", SedaComponent.class);
         int originalConcurrentConsumers = comp.getConcurrentConsumers();
         comp.setConcurrentConsumers(3);

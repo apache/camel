@@ -46,7 +46,7 @@ import static org.mockito.Mockito.when;
 class CassandraRepositoriesSessionTest {
 
     @Test
-    void testIdempotentRepository() throws Exception {
+    void testIdempotentRepository() {
         CqlSession session = session();
         CassandraIdempotentRepository repository = new CassandraIdempotentRepository(session);
         startStopStart(repository);
@@ -55,7 +55,7 @@ class CassandraRepositoriesSessionTest {
     }
 
     @Test
-    void testAggregationRepository() throws Exception {
+    void testAggregationRepository() {
         CqlSession session = session();
         CassandraAggregationRepository repository = new CassandraAggregationRepository(session);
         startStopStart(repository);
@@ -64,7 +64,7 @@ class CassandraRepositoriesSessionTest {
     }
 
     @Test
-    void testKeyValueRepository() throws Exception {
+    void testKeyValueRepository() {
         CqlSession session = session();
         CassandraKeyValueRepository repository = new CassandraKeyValueRepository(session);
         startStopStart(repository);

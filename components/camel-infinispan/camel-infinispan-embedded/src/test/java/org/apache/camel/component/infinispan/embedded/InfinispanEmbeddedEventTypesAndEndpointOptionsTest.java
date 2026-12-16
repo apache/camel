@@ -114,7 +114,7 @@ public class InfinispanEmbeddedEventTypesAndEndpointOptionsTest {
     }
 
     @Test
-    public void testEndpointOptionsOfTheCacheManagerAreLogged() throws Exception {
+    public void testEndpointOptionsOfTheCacheManagerAreLogged() {
         context.start();
         context.getEndpoint("infinispan-embedded:default?flags=SKIP_CACHE_LOAD&configurationUri=infinispan.xml");
         context.getEndpoint("infinispan-embedded:other?sync=false");

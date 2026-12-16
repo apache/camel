@@ -343,7 +343,7 @@ class SemanticAuditTest {
     }
 
     @Test
-    void boundedHistoryHasStablePagesAndReportsEviction() throws Exception {
+    void boundedHistoryHasStablePagesAndReportsEviction() {
         var store = new MemorySemanticAuditStore(3);
         for (int i = 0; i < 3; i++) {
             store.append(record("e" + i));

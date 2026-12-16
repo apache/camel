@@ -103,7 +103,7 @@ class IggyConsumerRejoinGroupTest {
         }
     }
 
-    private IggyBaseClient newClient() throws Exception {
+    private IggyBaseClient newClient() {
         boolean first = clients.isEmpty();
         AtomicBoolean member = new AtomicBoolean();
         AtomicBoolean delivered = new AtomicBoolean();

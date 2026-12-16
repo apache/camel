@@ -116,7 +116,7 @@ public class BeanMethodThrowsErrorTest extends ContextTestSupport {
     }
 
     @Test
-    public void beanProcessorCallsTheCallbackOnceWithTheError() throws Exception {
+    public void beanProcessorCallsTheCallbackOnceWithTheError() {
         BeanProcessor processor = startedBeanProcessor(new ThrowingBean(ERROR, calls));
         Exchange exchange = createExchangeWithBody("Hello");
         List<Boolean> done = new ArrayList<>();
@@ -129,7 +129,7 @@ public class BeanMethodThrowsErrorTest extends ContextTestSupport {
     }
 
     @Test
-    public void beanProcessorFailsTheExchangeWithAVirtualMachineError() throws Exception {
+    public void beanProcessorFailsTheExchangeWithAVirtualMachineError() {
         BeanProcessor processor = startedBeanProcessor(new ThrowingBean(OOM, calls));
         Exchange exchange = createExchangeWithBody("Hello");
         List<Boolean> done = new ArrayList<>();

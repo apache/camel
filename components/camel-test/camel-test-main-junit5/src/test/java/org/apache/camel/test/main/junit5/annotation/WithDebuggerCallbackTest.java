@@ -61,7 +61,7 @@ class WithDebuggerCallbackTest implements DebuggerCallback {
     class NestedTest {
 
         @Test
-        void shouldSupportNestedTest() throws Exception {
+        void shouldSupportNestedTest() {
             shouldInvokeCallbackMethods();
         }
     }

@@ -76,7 +76,7 @@ public class PQCMLKEMGenerateEncapsulationCryptoRoundTripAriaTest extends CamelT
     }
 
     @BeforeAll
-    public static void startup() throws Exception {
+    public static void startup() {
         Security.addProvider(new BouncyCastleProvider());
         Security.addProvider(new BouncyCastlePQCProvider());
     }
@@ -106,7 +106,7 @@ public class PQCMLKEMGenerateEncapsulationCryptoRoundTripAriaTest extends CamelT
 
     @BindToRegistry("KeyGenerator")
     public KeyGenerator setKeyGenerator()
-            throws NoSuchAlgorithmException, NoSuchProviderException, InvalidAlgorithmParameterException {
+            throws NoSuchAlgorithmException, NoSuchProviderException {
         KeyGenerator kg = KeyGenerator.getInstance(PQCKeyEncapsulationAlgorithms.MLKEM.getAlgorithm(),
                 PQCKeyEncapsulationAlgorithms.MLKEM.getBcProvider("KeyGenerator"));
         return kg;

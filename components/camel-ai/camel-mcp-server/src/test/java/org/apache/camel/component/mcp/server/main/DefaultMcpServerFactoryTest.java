@@ -30,7 +30,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 class DefaultMcpServerFactoryTest extends CamelTestSupport {
 
     @Test
-    void registersStdioEngineWhenTransportIsStdio() throws Exception {
+    void registersStdioEngineWhenTransportIsStdio() {
         DefaultMcpServerFactory factory = new DefaultMcpServerFactory();
         HttpServerConfigurationProperties server = new MainConfigurationProperties().httpServer();
         server.setMcpEnabled(true);

@@ -75,7 +75,7 @@ class ApicurioRegistryProducerIT extends ApicurioRegistryTestSupport {
     }
 
     @Test
-    void testFullArtifactLifecycle() throws Exception {
+    void testFullArtifactLifecycle() {
         String groupId = "test-group-" + UUID.randomUUID();
         String artifactId = "test-artifact-" + UUID.randomUUID();
 
@@ -168,7 +168,7 @@ class ApicurioRegistryProducerIT extends ApicurioRegistryTestSupport {
     }
 
     @Test
-    void testSearchArtifacts() throws Exception {
+    void testSearchArtifacts() {
         String groupId = "search-group-" + UUID.randomUUID();
         String suffix = UUID.randomUUID().toString();
         List<String> artifactIds = List.of("a-" + suffix, "b-" + suffix, "c-" + suffix);

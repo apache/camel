@@ -102,7 +102,7 @@ public class ConsumeJmsBytesMessageTest extends AbstractJMSTest {
     }
 
     @BeforeEach
-    public void setUp() throws Exception {
+    public void setUp() {
         endpoint = getMockEndpoint("mock:result");
     }
 

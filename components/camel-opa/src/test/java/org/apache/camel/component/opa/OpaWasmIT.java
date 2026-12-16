@@ -152,7 +152,7 @@ public class OpaWasmIT extends CamelTestSupport {
     }
 
     @Test
-    void wasmEvaluationPublishesOneDecisionEventWithItsPoolWait() throws Exception {
+    void wasmEvaluationPublishesOneDecisionEventWithItsPoolWait() {
         var events = new ArrayList<AuthorizationDecisionEvent>();
         var observer = new EventNotifierSupport() {
             @Override

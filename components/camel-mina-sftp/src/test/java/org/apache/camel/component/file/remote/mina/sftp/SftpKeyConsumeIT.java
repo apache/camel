@@ -58,7 +58,7 @@ public class SftpKeyConsumeIT extends SftpServerTestSupport {
     }
 
     @BindToRegistry("knownHosts")
-    public byte[] addKnownHosts() throws Exception {
+    public byte[] addKnownHosts() {
         return service.buildKnownHosts();
     }
 

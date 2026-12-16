@@ -37,7 +37,7 @@ public class OpenTelemetrySharedRoutePolicyTest extends AbstractOpenTelemetryRou
     }
 
     @Test
-    public void testSharedPolicy() throws Exception {
+    public void testSharedPolicy() {
         template.request("direct:foo", x -> {
         });
         template.request("direct:bar", x -> {

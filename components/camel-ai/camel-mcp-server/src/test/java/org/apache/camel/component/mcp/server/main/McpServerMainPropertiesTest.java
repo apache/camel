@@ -222,7 +222,7 @@ class McpServerMainPropertiesTest {
     }
 
     @Test
-    void testMcpStdioStartsWithoutHttpServer() throws Exception {
+    void testMcpStdioStartsWithoutHttpServer() {
         Main main = new Main();
         main.configure().setStartupSummaryLevel(org.apache.camel.StartupSummaryLevel.Off);
         main.configure().addRoutesBuilder(new RouteBuilder() {

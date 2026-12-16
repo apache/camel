@@ -42,7 +42,7 @@ class AzureFilesCloudEventDataTypeTransformerTest {
     private final AzureFilesCloudEventDataTypeTransformer transformer = new AzureFilesCloudEventDataTypeTransformer();
 
     @Test
-    void theBodyTypesSayTheBody() throws Exception {
+    void theBodyTypesSayTheBody() {
         // CAMEL-25928: any body, as transformerIn says, and the same body after, as transformerOut says
         BodyTypes bodyTypes = AzureFilesCloudEventDataTypeTransformer.class.getAnnotation(BodyTypes.class);
         assertEquals(Carrier.ANY, bodyTypes.transformerIn().value()[0]);

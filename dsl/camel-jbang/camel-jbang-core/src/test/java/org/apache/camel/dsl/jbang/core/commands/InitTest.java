@@ -17,7 +17,6 @@
 package org.apache.camel.dsl.jbang.core.commands;
 
 import java.io.ByteArrayInputStream;
-import java.io.IOException;
 import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
@@ -53,7 +52,7 @@ class InitTest extends CamelCommandBaseTestSupport {
     }
 
     @AfterEach
-    public void afterEach() throws IOException {
+    public void afterEach() {
         PathUtils.deleteDirectory(workingDir);
     }
 

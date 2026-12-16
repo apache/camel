@@ -42,7 +42,7 @@ class EhcacheKeyValueRepositoryTest {
     private EhcacheKeyValueRepository repository;
 
     @BeforeEach
-    void setUp() throws Exception {
+    void setUp() {
         cacheManager = CacheManagerBuilder.newCacheManagerBuilder()
                 .withCache(CACHE_NAME,
                         CacheConfigurationBuilder.newCacheConfigurationBuilder(
@@ -56,7 +56,7 @@ class EhcacheKeyValueRepositoryTest {
     }
 
     @AfterEach
-    void tearDown() throws Exception {
+    void tearDown() {
         repository.stop();
         if (cacheManager != null) {
             cacheManager.close();

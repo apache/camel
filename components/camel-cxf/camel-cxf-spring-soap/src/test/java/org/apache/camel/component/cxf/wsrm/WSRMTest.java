@@ -74,7 +74,7 @@ public class WSRMTest {
     }
 
     @Test
-    public void testWSAddressing() throws Exception {
+    public void testWSAddressing() {
         JaxWsProxyFactoryBean proxyFactory = new JaxWsProxyFactoryBean();
         ClientFactoryBean clientBean = proxyFactory.getClientFactoryBean();
         clientBean.setAddress(getClientAddress());

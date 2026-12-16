@@ -435,7 +435,7 @@ class SemanticCommandTest {
     }
 
     @Test
-    void ioFailureIsInternalErrorRatherThanTimeout() throws Exception {
+    void ioFailureIsInternalErrorRatherThanTimeout() {
         CamelSemantic semantic = new CamelSemantic() {
             @Override
             List<Long> findPids(String name) {

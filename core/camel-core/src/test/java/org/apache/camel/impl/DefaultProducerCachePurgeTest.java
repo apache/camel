@@ -39,7 +39,7 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 public class DefaultProducerCachePurgeTest extends ContextTestSupport {
 
     @Test
-    public void testSendAfterPurge() throws Exception {
+    public void testSendAfterPurge() {
         context.addComponent("stoppable", new DefaultComponent() {
             @Override
             protected Endpoint createEndpoint(String uri, String remaining, Map<String, Object> parameters) {

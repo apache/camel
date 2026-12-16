@@ -38,7 +38,7 @@ class OnExceptionNoExceptionConfiguredTest extends SpringTestSupport {
     }
 
     @Test
-    void testOnExceptionNoExceptionConfigured() throws Exception {
+    void testOnExceptionNoExceptionConfigured() {
         assertThrows(Exception.class, () -> {
             super.setUp();
         });

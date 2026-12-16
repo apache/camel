@@ -26,21 +26,21 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 class SmooksLazyStartProducerTest extends CamelTestSupport {
 
     @Test
-    void testLazyStartProducerTrue() throws Exception {
+    void testLazyStartProducerTrue() {
         SmooksEndpoint endpoint = context.getEndpoint("smooks://edi-to-xml-smooks-config.xml?lazyStartProducer=true",
                 SmooksEndpoint.class);
         assertTrue(endpoint.isLazyStartProducer());
     }
 
     @Test
-    void testLazyStartProducerFalse() throws Exception {
+    void testLazyStartProducerFalse() {
         SmooksEndpoint endpoint = context.getEndpoint("smooks://edi-to-xml-smooks-config.xml?lazyStartProducer=false",
                 SmooksEndpoint.class);
         assertFalse(endpoint.isLazyStartProducer());
     }
 
     @Test
-    void testLazyStartProducerDefault() throws Exception {
+    void testLazyStartProducerDefault() {
         SmooksEndpoint endpoint = context.getEndpoint("smooks://edi-to-xml-smooks-config.xml", SmooksEndpoint.class);
         assertFalse(endpoint.isLazyStartProducer());
     }

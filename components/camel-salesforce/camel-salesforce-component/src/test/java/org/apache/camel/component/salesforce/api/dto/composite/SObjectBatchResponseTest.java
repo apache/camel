@@ -16,7 +16,6 @@
  */
 package org.apache.camel.component.salesforce.api.dto.composite;
 
-import java.io.IOException;
 import java.util.List;
 import java.util.Map;
 
@@ -32,7 +31,7 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 public class SObjectBatchResponseTest {
 
     @Test
-    public void shouldDeserializeFromJson() throws IOException {
+    public void shouldDeserializeFromJson() {
 
         final String json = """
                 {

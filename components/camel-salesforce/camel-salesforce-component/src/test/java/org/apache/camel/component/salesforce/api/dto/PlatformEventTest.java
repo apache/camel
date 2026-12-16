@@ -16,7 +16,6 @@
  */
 package org.apache.camel.component.salesforce.api.dto;
 
-import java.io.IOException;
 import java.time.ZonedDateTime;
 
 import org.apache.camel.component.salesforce.api.utils.JsonUtils;
@@ -29,7 +28,7 @@ import static org.assertj.core.api.Assertions.entry;
 public class PlatformEventTest {
 
     @Test
-    public void shouldDeserialize() throws IOException {
+    public void shouldDeserialize() {
         final ObjectMapper mapper = JsonUtils.createObjectMapper();
 
         final PlatformEvent platformEvent = mapper.readValue("""

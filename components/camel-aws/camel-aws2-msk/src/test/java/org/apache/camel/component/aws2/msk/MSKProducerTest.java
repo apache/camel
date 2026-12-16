@@ -201,7 +201,7 @@ public class MSKProducerTest extends CamelTestSupport {
     }
 
     @Test
-    public void mskCreateClusterPojoSetsHeadersTest() throws Exception {
+    public void mskCreateClusterPojoSetsHeadersTest() {
         Exchange exchange = template.request("direct:createClusterPojo", new Processor() {
             @Override
             public void process(Exchange exchange) {
@@ -215,7 +215,7 @@ public class MSKProducerTest extends CamelTestSupport {
     }
 
     @Test
-    public void mskDescribeClusterPojoSetsHeadersTest() throws Exception {
+    public void mskDescribeClusterPojoSetsHeadersTest() {
         Exchange exchange = template.request("direct:describeClusterPojo", new Processor() {
             @Override
             public void process(Exchange exchange) {

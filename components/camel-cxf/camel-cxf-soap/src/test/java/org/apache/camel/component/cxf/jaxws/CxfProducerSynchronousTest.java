@@ -59,7 +59,7 @@ public class CxfProducerSynchronousTest extends CamelTestSupport {
                          + "?serviceClass=org.apache.camel.component.cxf.jaxws.HelloService&dataFormat=RAW&synchronous=true";
 
     @BeforeAll
-    public static void startServer() throws Exception {
+    public static void startServer() {
         allocatePorts();
         // start a simple front service
         ServerFactoryBean svrBean = new ServerFactoryBean();

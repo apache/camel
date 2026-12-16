@@ -43,7 +43,7 @@ class ServicebusCloudEventDataTypeTransformerTest {
     private final ServicebusCloudEventDataTypeTransformer transformer = new ServicebusCloudEventDataTypeTransformer();
 
     @Test
-    void theSourceIsTheQueueOrTopic() throws Exception {
+    void theSourceIsTheQueueOrTopic() {
         // CAMEL-27101: the source was built from the partition key that the sender may set on each message
         for (String messageId : List.of("1", "2")) {
             Exchange exchange = new DefaultExchange(camelContext);
@@ -58,7 +58,7 @@ class ServicebusCloudEventDataTypeTransformerTest {
     }
 
     @Test
-    void theSourceIsNotThePartitionKey() throws Exception {
+    void theSourceIsNotThePartitionKey() {
         // a message without the queue or topic name of the consumer gets no source
         Exchange exchange = new DefaultExchange(camelContext);
         exchange.getMessage().setHeader(ServiceBusConstants.PARTITION_KEY, "pk");
@@ -68,7 +68,7 @@ class ServicebusCloudEventDataTypeTransformerTest {
     }
 
     @Test
-    void theBodyTypesSayTheBody() throws Exception {
+    void theBodyTypesSayTheBody() {
         // CAMEL-25928: any body, as transformerIn says, and the same body after, as transformerOut says
         BodyTypes bodyTypes = ServicebusCloudEventDataTypeTransformer.class.getAnnotation(BodyTypes.class);
         assertEquals(Carrier.ANY, bodyTypes.transformerIn().value()[0]);

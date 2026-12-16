@@ -237,7 +237,7 @@ class ComponentStartedBeforeUseTest extends ContextTestSupport {
     }
 
     @Test
-    void testComponentAddedBeforeCamelContextStartsIsStartedByCamelContext() throws Exception {
+    void testComponentAddedBeforeCamelContextStartsIsStartedByCamelContext() {
         // another thread that gets the component while CamelContext starts, before CamelContext has started its
         // components, leaves it to CamelContext, which starts it as a startup step
         release.countDown();

@@ -47,7 +47,7 @@ class OpenAISslConfigurationTest extends CamelTestSupport {
     }
 
     @Test
-    void sslConfigurationFromUri() throws Exception {
+    void sslConfigurationFromUri() {
         CamelContext camelContext = context();
         OpenAIEndpoint endpoint = (OpenAIEndpoint) camelContext.getEndpoint(
                 "openai:chat-completion?apiKey=dummy"

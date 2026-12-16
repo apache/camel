@@ -130,7 +130,7 @@ class TryModelWriterTest {
         Assertions.assertSame(finallyClause, def.getOutputs().get(3));
     }
 
-    private String dump(TryDefinition def) throws Exception {
+    private String dump(TryDefinition def) {
         return new JavaDslModelWriter().writeTryDefinition(def);
     }
 }

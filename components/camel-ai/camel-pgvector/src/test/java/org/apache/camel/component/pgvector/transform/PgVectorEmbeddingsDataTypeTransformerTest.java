@@ -76,7 +76,7 @@ class PgVectorEmbeddingsDataTypeTransformerTest {
         }
     }
 
-    private Exchange transform(DefaultCamelContext context, Object body, boolean embedding) throws Exception {
+    private Exchange transform(DefaultCamelContext context, Object body, boolean embedding) {
         Exchange exchange = new DefaultExchange(context);
         if (embedding) {
             exchange.getMessage().setHeader(CamelLangchain4jAttributes.CAMEL_LANGCHAIN4J_EMBEDDING_VECTOR,

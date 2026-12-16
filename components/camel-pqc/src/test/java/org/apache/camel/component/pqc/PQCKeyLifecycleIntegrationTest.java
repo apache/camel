@@ -231,7 +231,7 @@ public class PQCKeyLifecycleIntegrationTest extends CamelTestSupport {
      * export a key the route did not ask for, maybe with its private key.
      */
     @Test
-    void testExportKeyWithBlankHeaderFails() throws Exception {
+    void testExportKeyWithBlankHeaderFails() {
         Exchange result = exportKeyTemplate.request("direct:exportEndpointKey",
                 e -> e.getMessage().setHeader(PQCConstants.KEY_ID, " "));
 
@@ -241,7 +241,7 @@ public class PQCKeyLifecycleIntegrationTest extends CamelTestSupport {
     }
 
     @Test
-    void testExportKeyWithoutHeaderOrEndpointKeyPairFails() throws Exception {
+    void testExportKeyWithoutHeaderOrEndpointKeyPairFails() {
         Exchange result = exportKeyTemplate.request("direct:exportKey", e -> e.getMessage().setBody(""));
 
         assertInstanceOf(IllegalArgumentException.class, result.getException());

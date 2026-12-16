@@ -113,7 +113,7 @@ class SecurityProviderWebSocketTest extends AbstractSecurityProviderTest {
     }
 
     @Test
-    void producerOnlyPathAppliesTheProducerSettings() throws Exception {
+    void producerOnlyPathAppliesTheProducerSettings() {
         securityConfiguration.setRoleToAssign("admin");
         assertRefused("/feed");
 

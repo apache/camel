@@ -60,7 +60,7 @@ class DeviceClientPoolTest {
     private static final String CS = "HostName=h;DeviceId=d;SharedAccessKey=k";
 
     @Test
-    void testLeaseInUseIsReusedAndReleased() throws Exception {
+    void testLeaseInUseIsReusedAndReleased() {
         DeviceClient client = mock(DeviceClient.class);
         DeviceClientPool pool = new DeviceClientPool(Duration.ofMinutes(5), Duration.ofSeconds(30));
         pool.setDeviceClientFactory((cs, protocol) -> client);
@@ -195,7 +195,7 @@ class DeviceClientPoolTest {
     }
 
     @Test
-    void testTwoKeysOfSameDeviceGetOwnClients() throws Exception {
+    void testTwoKeysOfSameDeviceGetOwnClients() {
         String primary = "HostName=h;DeviceId=d;SharedAccessKey=primary";
         String secondary = "HostName=h;DeviceId=d;SharedAccessKey=secondary";
         DeviceClient primaryClient = mock(DeviceClient.class);
@@ -221,7 +221,7 @@ class DeviceClientPoolTest {
     }
 
     @Test
-    void testRemoveClosesClient() throws Exception {
+    void testRemoveClosesClient() {
         DeviceClient client = mock(DeviceClient.class);
         DeviceClientPool pool = new DeviceClientPool(Duration.ofMinutes(5), Duration.ofSeconds(30));
         pool.setDeviceClientFactory((cs, protocol) -> client);
@@ -234,7 +234,7 @@ class DeviceClientPoolTest {
     }
 
     @Test
-    void testHttpsClientIsKeptApartAndRemovedByDeviceId() throws Exception {
+    void testHttpsClientIsKeptApartAndRemovedByDeviceId() {
         DeviceClient https = mock(DeviceClient.class);
         DeviceClient mqtt = mock(DeviceClient.class);
         DeviceClientPool pool = new DeviceClientPool(Duration.ofMinutes(5), Duration.ofSeconds(30));
@@ -254,7 +254,7 @@ class DeviceClientPoolTest {
     }
 
     @Test
-    void testShutdownClosesAllAndBlocksCreation() throws Exception {
+    void testShutdownClosesAllAndBlocksCreation() {
         DeviceClient client = mock(DeviceClient.class);
         DeviceClientPool pool = new DeviceClientPool(Duration.ofMinutes(5), Duration.ofSeconds(30));
         pool.setDeviceClientFactory((cs, protocol) -> client);
@@ -268,7 +268,7 @@ class DeviceClientPoolTest {
     }
 
     @Test
-    void testIdleClientsAreEvicted() throws Exception {
+    void testIdleClientsAreEvicted() {
         DeviceClient client = mock(DeviceClient.class);
         AtomicLong clock = new AtomicLong(0);
 
@@ -400,7 +400,7 @@ class DeviceClientPoolTest {
     }
 
     @Test
-    void testDisconnectedCallbackEvictsClientImmediately() throws Exception {
+    void testDisconnectedCallbackEvictsClientImmediately() {
         DeviceClient client = mock(DeviceClient.class);
         AtomicReference<IotHubConnectionStatusChangeCallback> callbackRef = new AtomicReference<>();
 
@@ -430,7 +430,7 @@ class DeviceClientPoolTest {
     }
 
     @Test
-    void testDisconnectedCallbackRetiresAndClosesInUseClientOnFinalRelease() throws Exception {
+    void testDisconnectedCallbackRetiresAndClosesInUseClientOnFinalRelease() {
         DeviceClient client = mock(DeviceClient.class);
         AtomicReference<IotHubConnectionStatusChangeCallback> callbackRef = new AtomicReference<>();
 
@@ -463,7 +463,7 @@ class DeviceClientPoolTest {
     }
 
     @Test
-    void testAcquireRetriesWhenEntryIsEvictedBetweenCreateAndAcquire() throws Exception {
+    void testAcquireRetriesWhenEntryIsEvictedBetweenCreateAndAcquire() {
         DeviceClient client = mock(DeviceClient.class);
         AtomicBoolean removedAfterCreation = new AtomicBoolean(false);
 
@@ -488,7 +488,7 @@ class DeviceClientPoolTest {
     }
 
     @Test
-    void testStartIsIdempotent() throws Exception {
+    void testStartIsIdempotent() {
         DeviceClient client = mock(DeviceClient.class);
         DeviceClientPool pool = new DeviceClientPool(Duration.ofMinutes(5), Duration.ofSeconds(30));
         pool.setDeviceClientFactory((cs, protocol) -> client);
@@ -557,7 +557,7 @@ class DeviceClientPoolTest {
     }
 
     @Test
-    void testSlowSendKeepsItsClientAndIdleTimeCountsFromRelease() throws Exception {
+    void testSlowSendKeepsItsClientAndIdleTimeCountsFromRelease() {
         AtomicLong clock = new AtomicLong();
         List<DeviceClient> created = new ArrayList<>();
         ScheduledExecutorService evictor = inlineEvictor();
@@ -591,7 +591,7 @@ class DeviceClientPoolTest {
     }
 
     @Test
-    void testSlowlyOpenedClientIsNotEvictedBeforeItsFirstLease() throws Exception {
+    void testSlowlyOpenedClientIsNotEvictedBeforeItsFirstLease() {
         AtomicLong clock = new AtomicLong();
         List<DeviceClient> created = new ArrayList<>();
         ScheduledExecutorService evictor = inlineEvictor();

@@ -67,7 +67,7 @@ public abstract class HazelcastSedaRecoverableConsumerTest extends HazelcastCame
     }
 
     @AfterEach
-    public final void stopContext() throws Exception {
+    public final void stopContext() {
         context.stop();
     }
 

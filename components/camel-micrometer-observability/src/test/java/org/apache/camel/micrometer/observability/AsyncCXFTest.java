@@ -16,7 +16,6 @@
  */
 package org.apache.camel.micrometer.observability;
 
-import java.io.IOException;
 import java.util.List;
 import java.util.Map;
 
@@ -47,7 +46,7 @@ public class AsyncCXFTest extends MicrometerObservabilityTracerPropagationTestSu
     private static int cxfPort = AvailablePortFinder.getNextRandomAvailable();
 
     @Test
-    void testRouteMultipleRequests() throws InterruptedException, IOException {
+    void testRouteMultipleRequests() throws InterruptedException {
         int j = 10;
         MockEndpoint mock = getMockEndpoint("mock:end");
         mock.expectedMessageCount(j);

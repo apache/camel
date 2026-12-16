@@ -69,7 +69,7 @@ class FileProducerSameFileLockTest {
     }
 
     @AfterEach
-    void tearDown() throws Exception {
+    void tearDown() {
         if (executor != null) {
             executor.shutdownNow();
         }

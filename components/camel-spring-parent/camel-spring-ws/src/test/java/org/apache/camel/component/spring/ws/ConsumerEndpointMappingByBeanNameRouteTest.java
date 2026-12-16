@@ -47,7 +47,7 @@ public class ConsumerEndpointMappingByBeanNameRouteTest extends CamelSpringTestS
     }
 
     @Test
-    public void testBeanName() throws Exception {
+    public void testBeanName() {
         StreamSource source = new StreamSource(new StringReader(xmlRequestForGoogleStockQuote));
         StringWriter sw = new StringWriter();
         StreamResult result = new StreamResult(sw);

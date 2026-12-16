@@ -39,7 +39,7 @@ public class WebsocketRoute2WithInitParamTest extends WebsocketCamelRouterWithIn
     private static Map<String, String> connectionKeyUserMap = new HashMap<>();
 
     @Test
-    void testWebsocketSingleClientBroadcastMultipleClients() throws Exception {
+    void testWebsocketSingleClientBroadcastMultipleClients() {
         connectionKeyUserMap.clear();
 
         WebsocketTestClient wsclient1 = new WebsocketTestClient("ws://localhost:" + port + "/broadcast", 2);

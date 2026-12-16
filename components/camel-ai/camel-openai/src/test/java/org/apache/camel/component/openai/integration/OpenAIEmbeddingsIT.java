@@ -184,7 +184,7 @@ public class OpenAIEmbeddingsIT extends CamelTestSupport {
     }
 
     @Test
-    public void testSimilarityBetweenRelatedTexts() throws Exception {
+    public void testSimilarityBetweenRelatedTexts() {
         // Get embedding for first text
         Exchange result1 = template.request("direct:embedding",
                 e -> e.getIn().setBody("Apache Camel is an integration framework"));

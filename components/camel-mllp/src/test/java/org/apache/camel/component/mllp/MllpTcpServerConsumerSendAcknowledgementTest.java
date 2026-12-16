@@ -51,7 +51,7 @@ public class MllpTcpServerConsumerSendAcknowledgementTest {
     }
 
     @AfterEach
-    void tearDown() throws Exception {
+    void tearDown() {
         if (consumer != null) {
             consumer.stop();
         }

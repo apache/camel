@@ -45,7 +45,7 @@ public class FileLockExclusiveReadLockStrategyTest {
     private DefaultCamelContext camelContext;
 
     @BeforeEach
-    void setUp() throws Exception {
+    void setUp() {
         camelContext = new DefaultCamelContext();
         camelContext.start();
     }

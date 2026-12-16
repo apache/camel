@@ -119,7 +119,7 @@ class JGroupsEndpointOwnChannelTest {
         }
     }
 
-    private static JGroupsEndpoint endpointWithChannel(CamelContext context, JChannel channel) throws Exception {
+    private static JGroupsEndpoint endpointWithChannel(CamelContext context, JChannel channel) {
         JGroupsComponent component = context.getComponent("jgroups", JGroupsComponent.class);
         JGroupsEndpoint endpoint = new JGroupsEndpoint("jgroups:" + CLUSTER, component, null, CLUSTER, null, false) {
             @Override

@@ -51,7 +51,7 @@ class DevConsoleOpenApiTest {
     private ManagementHttpServer server;
 
     @BeforeEach
-    void setUp() throws Exception {
+    void setUp() {
         camelContext = new DefaultCamelContext();
         camelContext.setDevConsole(true);
 
@@ -73,7 +73,7 @@ class DevConsoleOpenApiTest {
     }
 
     @AfterEach
-    void tearDown() throws Exception {
+    void tearDown() {
         if (server != null) {
             server.stop();
         }

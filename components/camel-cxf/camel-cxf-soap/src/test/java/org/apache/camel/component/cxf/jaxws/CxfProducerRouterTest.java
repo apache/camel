@@ -87,7 +87,7 @@ public class CxfProducerRouterTest extends CamelTestSupport {
     private static final String TEST_MESSAGE = "Hello World!";
 
     @BeforeAll
-    public static void startServer() throws Exception {
+    public static void startServer() {
         allocatePorts();
         // start a simple front service
         ServerFactoryBean svrBean = new ServerFactoryBean();
@@ -145,7 +145,7 @@ public class CxfProducerRouterTest extends CamelTestSupport {
     }
 
     @Test
-    public void testInvokingSimpleServerWithParams() throws Exception {
+    public void testInvokingSimpleServerWithParams() {
         // START SNIPPET: sending
         Exchange senderExchange = new DefaultExchange(context, ExchangePattern.InOut);
         final List<String> params = new ArrayList<>();
@@ -171,7 +171,7 @@ public class CxfProducerRouterTest extends CamelTestSupport {
     }
 
     @Test
-    public void testInvokingSimpleServerWithMessageDataFormat() throws Exception {
+    public void testInvokingSimpleServerWithMessageDataFormat() {
         Exchange senderExchange = new DefaultExchange(context, ExchangePattern.InOut);
         senderExchange.getIn().setBody(REQUEST_MESSAGE);
         Exchange exchange = template.send("direct:EndpointB", senderExchange);
@@ -184,7 +184,7 @@ public class CxfProducerRouterTest extends CamelTestSupport {
     }
 
     @Test
-    public void testIgnorePseudoHeaders() throws Exception {
+    public void testIgnorePseudoHeaders() {
         Exchange senderExchange = new DefaultExchange(context, ExchangePattern.InOut);
         senderExchange.getIn().setBody(REQUEST_MESSAGE);
         Exchange exchange = template.send("direct:EndpointB", senderExchange);
@@ -196,7 +196,7 @@ public class CxfProducerRouterTest extends CamelTestSupport {
     }
 
     @Test
-    public void testInvokingSimpleServerWithPayLoadDataFormat() throws Exception {
+    public void testInvokingSimpleServerWithPayLoadDataFormat() {
         Exchange senderExchange = new DefaultExchange(context, ExchangePattern.InOut);
         senderExchange.getIn().setBody(REQUEST_PAYLOAD);
         // We need to specify the operation name to help CxfProducer to look up the BindingOperationInfo

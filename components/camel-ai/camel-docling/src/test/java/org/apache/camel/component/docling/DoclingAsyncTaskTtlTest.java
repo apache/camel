@@ -38,7 +38,7 @@ public class DoclingAsyncTaskTtlTest extends CamelTestSupport {
     }
 
     @Test
-    public void testAsyncTaskTtlEviction() throws Exception {
+    public void testAsyncTaskTtlEviction() {
         // Get the component to access pending tasks map
         DoclingComponent component = context.getComponent("docling", DoclingComponent.class);
         assertNotNull(component);
@@ -67,7 +67,7 @@ public class DoclingAsyncTaskTtlTest extends CamelTestSupport {
     }
 
     @Test
-    public void testAsyncTaskNotEvictedBeforeTtl() throws Exception {
+    public void testAsyncTaskNotEvictedBeforeTtl() {
         // Get the component
         DoclingComponent component = context.getComponent("docling", DoclingComponent.class);
         assertNotNull(component);
@@ -91,7 +91,7 @@ public class DoclingAsyncTaskTtlTest extends CamelTestSupport {
     }
 
     @Test
-    public void testMultipleTasksEviction() throws Exception {
+    public void testMultipleTasksEviction() {
         // Get the component
         DoclingComponent component = context.getComponent("docling", DoclingComponent.class);
         assertNotNull(component);

@@ -71,7 +71,7 @@ class JpaKeyValueRepositoryConcurrencyTest {
         nodeB = createNode(entityManagerFactory);
     }
 
-    private static JpaKeyValueRepository createNode(EntityManagerFactory emf) throws Exception {
+    private static JpaKeyValueRepository createNode(EntityManagerFactory emf) {
         JpaKeyValueRepository node = new JpaKeyValueRepository(emf);
         node.setTransactionStrategy(new DefaultTransactionStrategy(null, emf));
         node.setJoinTransaction(false);

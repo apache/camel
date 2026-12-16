@@ -133,7 +133,7 @@ class OpenAIEndpointDefaultPoolToolRefreshTest extends CamelTestSupport {
      * A tagged endpoint whose configured tag never matches the default-pool tool by name: default-pool tools must still
      * be merged in for every tagged endpoint, per {@code AiToolRegistry.getToolsByTag}.
      */
-    private Endpoint taggedChatEndpoint(String tag) throws Exception {
+    private Endpoint taggedChatEndpoint(String tag) {
         Endpoint endpoint = context.getEndpoint("openai:chat-completion?model=gpt-5&apiKey=dummy&tags=unrelated-" + tag
                                                 + "&autoToolExecution=false&baseUrl=" + openAIMock.getBaseUrl() + "/v1");
         endpoint.start();

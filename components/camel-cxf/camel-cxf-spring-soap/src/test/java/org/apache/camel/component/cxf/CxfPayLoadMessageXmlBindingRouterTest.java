@@ -99,7 +99,7 @@ public class CxfPayLoadMessageXmlBindingRouterTest extends CamelSpringTestSuppor
         return new ClassPathXmlApplicationContext("org/apache/camel/component/cxf/XmlBindingRouterContext.xml");
     }
 
-    protected HelloService getCXFClient() throws Exception {
+    protected HelloService getCXFClient() {
         ClientProxyFactoryBean proxyFactory = new ClientProxyFactoryBean();
         ClientFactoryBean clientBean = proxyFactory.getClientFactoryBean();
         clientBean.setAddress(ROUTER_ADDRESS);

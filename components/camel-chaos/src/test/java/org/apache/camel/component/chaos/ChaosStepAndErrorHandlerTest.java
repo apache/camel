@@ -72,7 +72,7 @@ class ChaosStepAndErrorHandlerTest extends ChaosTestSupport {
     }
 
     @Test
-    void stepPatternMatchesTheNodeId() throws Exception {
+    void stepPatternMatchesTheNodeId() {
         String id = chaos().addRule("step=se* error");
         getMockEndpoint("mock:plain").expectedMessageCount(0);
 

@@ -33,14 +33,14 @@ class BindersHelperTest {
     private ClassResolver classResolver;
 
     @BeforeEach
-    void setUp() throws Exception {
+    void setUp() {
         camelContext = new DefaultCamelContext();
         camelContext.disableJMX();
         classResolver = camelContext.getClassResolver();
     }
 
     @AfterEach
-    void tearDown() throws Exception {
+    void tearDown() {
         camelContext.stop();
     }
 

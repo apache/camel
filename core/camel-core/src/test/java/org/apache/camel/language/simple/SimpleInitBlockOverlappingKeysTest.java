@@ -56,12 +56,12 @@ public class SimpleInitBlockOverlappingKeysTest extends LanguageTestSupport {
             """;
 
     @Test
-    public void testOverlappingKeysTwoLevels() throws Exception {
+    public void testOverlappingKeysTwoLevels() {
         assertExpression(exchange, OVERLAPPING_KEYS, "full=Alice,short=Bob\n");
     }
 
     @Test
-    public void testOverlappingKeysThreeLevels() throws Exception {
+    public void testOverlappingKeysThreeLevels() {
         assertExpression(exchange, THREE_LEVEL_OVERLAP, "three,two,one\n");
     }
 }

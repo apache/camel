@@ -35,7 +35,7 @@ public class LifecycleStrategyServiceTest extends TestSupport {
     }
 
     @Test
-    public void testLifecycleStrategyService() throws Exception {
+    public void testLifecycleStrategyService() {
         assertFalse(dummy1.isStarted());
 
         CamelContext context = createCamelContext();

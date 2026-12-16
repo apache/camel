@@ -63,7 +63,7 @@ class SubscriptionHelperSubscriptionFailureTest {
     private SubscriptionHelper subscription;
 
     @BeforeEach
-    void start() throws Exception {
+    void start() {
         server = new StubServer();
         final String instanceUrl = "http://localhost:" + server.port();
         server.replyTo("POST", "/services/oauth2/token", """

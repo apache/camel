@@ -124,7 +124,7 @@ class CliRunnerTest {
     }
 
     @Test
-    void commandThatWaitedForAnotherOneDoesNotRunAfterItsTimeout() throws Exception {
+    void commandThatWaitedForAnotherOneDoesNotRunAfterItsTimeout() {
         Path config = CommandLineHelper.getHomeDir().resolve(CommandLineHelper.USER_CONFIG);
         CliRunner.CliResult result;
         // another command runs meanwhile

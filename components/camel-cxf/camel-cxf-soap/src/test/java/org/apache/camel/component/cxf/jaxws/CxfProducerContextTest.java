@@ -59,7 +59,7 @@ public class CxfProducerContextTest extends CxfProducerTest {
     private static final String TEST_VALUE = "exchange property value should get passed through request context";
 
     @Test
-    public void testExchangePropertyPropagation() throws Exception {
+    public void testExchangePropertyPropagation() {
         Exchange exchange = sendSimpleMessage();
 
         // No direct access to native CXF Message but we can verify the

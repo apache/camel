@@ -144,7 +144,7 @@ class ProtobufStructDataTypeTransformerTest {
     }
 
     @Test
-    public void shouldLookupDataTypeTransformer() throws Exception {
+    public void shouldLookupDataTypeTransformer() {
         Transformer transformer = camelContext.getTransformerRegistry()
                 .resolveTransformer(new TransformerKey("protobuf-x-struct"));
         Assertions.assertNotNull(transformer);

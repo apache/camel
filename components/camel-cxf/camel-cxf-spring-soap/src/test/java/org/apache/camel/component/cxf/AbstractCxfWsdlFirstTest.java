@@ -134,7 +134,7 @@ public abstract class AbstractCxfWsdlFirstTest extends CamelSpringTestSupport {
 
     @Test
     @SuppressWarnings("unchecked")
-    public void testInvokingServiceWithCamelProducer() throws Exception {
+    public void testInvokingServiceWithCamelProducer() {
         Exchange exchange = sendJaxWsMessageWithHolders("hello");
         assertEquals(false, exchange.isFailed(), "The request should be handled sucessfully");
         Message out = exchange.getMessage();

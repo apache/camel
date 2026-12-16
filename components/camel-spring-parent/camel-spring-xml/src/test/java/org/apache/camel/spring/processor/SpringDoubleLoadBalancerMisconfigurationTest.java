@@ -35,7 +35,7 @@ class SpringDoubleLoadBalancerMisconfigurationTest extends ContextTestSupport {
     }
 
     @Test
-    void testDummy() throws Exception {
+    void testDummy() {
         Exception e = assertThrows(Exception.class, () -> {
             super.setUp();
         });

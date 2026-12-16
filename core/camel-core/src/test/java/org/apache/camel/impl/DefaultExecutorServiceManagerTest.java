@@ -561,7 +561,7 @@ public class DefaultExecutorServiceManagerTest extends ContextTestSupport {
 
     @Disabled("This is a manual test, by looking at the logs")
     @Test
-    public void testLongShutdownOfThreadPool() throws Exception {
+    public void testLongShutdownOfThreadPool() {
         final CountDownLatch latch = new CountDownLatch(1);
         final CountDownLatch started = new CountDownLatch(1);
         ExecutorService pool = context.getExecutorServiceManager().newSingleThreadExecutor(this, "Cool");

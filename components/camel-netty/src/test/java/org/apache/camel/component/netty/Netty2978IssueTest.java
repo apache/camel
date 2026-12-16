@@ -42,7 +42,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 public class Netty2978IssueTest extends BaseNettyTest {
 
     @Test
-    public void testNetty2978() throws Exception {
+    public void testNetty2978() {
         CamelClient client = new CamelClient(context);
         try {
             for (int i = 0; i < 1000; i++) {

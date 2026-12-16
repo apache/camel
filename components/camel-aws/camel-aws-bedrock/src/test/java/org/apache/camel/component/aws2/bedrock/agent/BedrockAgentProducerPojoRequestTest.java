@@ -39,7 +39,7 @@ class BedrockAgentProducerPojoRequestTest {
             "listIngestionJobs,listIngestionJobs operation requires a ListIngestionJobsRequest body when pojoRequest=true",
             "getIngestionJob,getIngestionJob operation requires a GetIngestionJobRequest body when pojoRequest=true",
     })
-    void pojoRequestWithWrongBodyTypeThrows(String operation, String expectedMessage) throws Exception {
+    void pojoRequestWithWrongBodyTypeThrows(String operation, String expectedMessage) {
         BedrockAgentConfiguration configuration = new BedrockAgentConfiguration();
         configuration.setPojoRequest(true);
         configuration.setOperation(BedrockAgentOperations.valueOf(operation));

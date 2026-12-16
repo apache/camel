@@ -34,7 +34,7 @@ public class SocketBufferTestSupport {
     MllpSocketBuffer instance;
 
     @BeforeEach
-    public void setUp() throws Exception {
+    public void setUp() {
         endpoint = new MllpEndpoint("mllp://dummy", new MllpComponent(), new MllpConfiguration());
         instance = new MllpSocketBuffer(endpoint);
     }

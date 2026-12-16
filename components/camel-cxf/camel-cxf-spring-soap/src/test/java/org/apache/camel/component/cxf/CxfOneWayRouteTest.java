@@ -89,7 +89,7 @@ public class CxfOneWayRouteTest extends CamelSpringTestSupport {
         return new ClassPathXmlApplicationContext("org/apache/camel/component/cxf/CxfOneWayRouteBeans.xml");
     }
 
-    protected Greeter getCXFClient() throws Exception {
+    protected Greeter getCXFClient() {
         Service service = Service.create(SERVICE_NAME);
         service.addPort(PORT_NAME, "http://schemas.xmlsoap.org/soap/", ROUTER_ADDRESS);
         Greeter greeter = service.getPort(PORT_NAME, Greeter.class);

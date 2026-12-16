@@ -202,7 +202,7 @@ public class GoogleSheetsJsonStructDataTypeTransformerTest {
     }
 
     @Test
-    public void testTransformToValueRangeColumnNamesNotStartingAtColumnA() throws Exception {
+    public void testTransformToValueRangeColumnNamesNotStartingAtColumnA() {
         Exchange inbound = new DefaultExchange(camelContext);
         inbound.getMessage().setHeader(GoogleSheetsConstants.PROPERTY_PREFIX + "range", "B1:D1");
         inbound.getMessage().setHeader(GoogleSheetsConstants.PROPERTY_PREFIX + "columnNames", "name,age,city");
@@ -218,7 +218,7 @@ public class GoogleSheetsJsonStructDataTypeTransformerTest {
     }
 
     @Test
-    public void testTransformToEmptyValueRange() throws Exception {
+    public void testTransformToEmptyValueRange() {
         Exchange inbound = new DefaultExchange(camelContext);
         inbound.getMessage().setHeader(GoogleSheetsConstants.PROPERTY_PREFIX + "spreadsheetId", spreadsheetId);
         inbound.getMessage().setHeader(GoogleSheetsConstants.PROPERTY_PREFIX + "range", "A1");
@@ -238,7 +238,7 @@ public class GoogleSheetsJsonStructDataTypeTransformerTest {
     }
 
     @Test
-    public void testTransformToValueRangeRowDimension() throws Exception {
+    public void testTransformToValueRangeRowDimension() {
         Exchange inbound = new DefaultExchange(camelContext);
         inbound.getMessage().setHeader(GoogleSheetsConstants.PROPERTY_PREFIX + "spreadsheetId", spreadsheetId);
         inbound.getMessage().setHeader(GoogleSheetsConstants.PROPERTY_PREFIX + "range", "A1:B1");
@@ -268,7 +268,7 @@ public class GoogleSheetsJsonStructDataTypeTransformerTest {
     }
 
     @Test
-    public void testTransformToValueRangeColumnNames() throws Exception {
+    public void testTransformToValueRangeColumnNames() {
         Exchange inbound = new DefaultExchange(camelContext);
         inbound.getMessage().setHeader(GoogleSheetsConstants.PROPERTY_PREFIX + "spreadsheetId", spreadsheetId);
         inbound.getMessage().setHeader(GoogleSheetsConstants.PROPERTY_PREFIX + "range", "A1:B1");
@@ -299,7 +299,7 @@ public class GoogleSheetsJsonStructDataTypeTransformerTest {
     }
 
     @Test
-    public void testTransformToValueRangeKeepsTheSpreadsheetOfTheHeader() throws Exception {
+    public void testTransformToValueRangeKeepsTheSpreadsheetOfTheHeader() {
         Exchange inbound = new DefaultExchange(camelContext);
         inbound.getMessage().setHeader(GoogleSheetsConstants.PROPERTY_PREFIX + "spreadsheetId", spreadsheetId);
         inbound.getMessage().setHeader(GoogleSheetsConstants.PROPERTY_PREFIX + "range", "A1:B2");
@@ -318,7 +318,7 @@ public class GoogleSheetsJsonStructDataTypeTransformerTest {
     }
 
     @Test
-    public void testTransformToValueRangeWithoutSpreadsheetHeaderLeavesTheSpreadsheetToTheEndpoint() throws Exception {
+    public void testTransformToValueRangeWithoutSpreadsheetHeaderLeavesTheSpreadsheetToTheEndpoint() {
         Exchange inbound = new DefaultExchange(camelContext);
         inbound.getMessage().setHeader(GoogleSheetsConstants.PROPERTY_PREFIX + "range", "A1:B1");
 
@@ -335,7 +335,7 @@ public class GoogleSheetsJsonStructDataTypeTransformerTest {
     }
 
     @Test
-    public void testTransformToValueRangeColumnDimension() throws Exception {
+    public void testTransformToValueRangeColumnDimension() {
         Exchange inbound = new DefaultExchange(camelContext);
         inbound.getMessage().setHeader(GoogleSheetsConstants.PROPERTY_PREFIX + "spreadsheetId", spreadsheetId);
         inbound.getMessage().setHeader(GoogleSheetsConstants.PROPERTY_PREFIX + "range", "A1:A2");
@@ -367,7 +367,7 @@ public class GoogleSheetsJsonStructDataTypeTransformerTest {
     }
 
     @Test
-    public void testTransformToValueRangeMultipleRows() throws Exception {
+    public void testTransformToValueRangeMultipleRows() {
         Exchange inbound = new DefaultExchange(camelContext);
         inbound.getMessage().setHeader(GoogleSheetsConstants.PROPERTY_PREFIX + "range", "A1:B2");
 
@@ -402,7 +402,7 @@ public class GoogleSheetsJsonStructDataTypeTransformerTest {
     }
 
     @Test
-    public void testTransformToValueRangeMultipleColumns() throws Exception {
+    public void testTransformToValueRangeMultipleColumns() {
         Exchange inbound = new DefaultExchange(camelContext);
         inbound.getMessage().setHeader(GoogleSheetsConstants.PROPERTY_PREFIX + "range", "A1:B2");
         inbound.getMessage().setHeader(GoogleSheetsConstants.PROPERTY_PREFIX + "majorDimension",
@@ -440,7 +440,7 @@ public class GoogleSheetsJsonStructDataTypeTransformerTest {
     }
 
     @Test
-    public void testTransformToValueRangeAutoFillColumnValues() throws Exception {
+    public void testTransformToValueRangeAutoFillColumnValues() {
         Exchange inbound = new DefaultExchange(camelContext);
         inbound.getMessage().setHeader(GoogleSheetsConstants.PROPERTY_PREFIX + "range", "A1:C2");
 
@@ -478,7 +478,7 @@ public class GoogleSheetsJsonStructDataTypeTransformerTest {
     }
 
     @Test
-    public void testTransformToValueRangeAutoFillRowValues() throws Exception {
+    public void testTransformToValueRangeAutoFillRowValues() {
         Exchange inbound = new DefaultExchange(camelContext);
         inbound.getMessage().setHeader(GoogleSheetsConstants.PROPERTY_PREFIX + "range", "A1:C3");
         inbound.getMessage().setHeader(GoogleSheetsConstants.PROPERTY_PREFIX + "majorDimension",
@@ -518,7 +518,7 @@ public class GoogleSheetsJsonStructDataTypeTransformerTest {
     }
 
     @Test
-    public void testTransformToValueRangeWithJsonArray() throws Exception {
+    public void testTransformToValueRangeWithJsonArray() {
         Exchange inbound = new DefaultExchange(camelContext);
         inbound.getMessage().setHeader(GoogleSheetsConstants.PROPERTY_PREFIX + "range", "A1:B2");
 
@@ -553,7 +553,7 @@ public class GoogleSheetsJsonStructDataTypeTransformerTest {
     }
 
     @Test
-    public void testTransformToValueRangeWithJsonObject() throws Exception {
+    public void testTransformToValueRangeWithJsonObject() {
         Exchange inbound = new DefaultExchange(camelContext);
         inbound.getMessage().setHeader(GoogleSheetsConstants.PROPERTY_PREFIX + "range", "A1:B2");
 
@@ -576,7 +576,7 @@ public class GoogleSheetsJsonStructDataTypeTransformerTest {
     }
 
     @Test
-    public void theBodyTypesSayTheBody() throws Exception {
+    public void theBodyTypesSayTheBody() {
         // CAMEL-25928: any body, as transformerIn says, and the bodies transformerOut says
         BodyTypes bodyTypes = GoogleSheetsJsonStructDataTypeTransformer.class.getAnnotation(BodyTypes.class);
         Assertions.assertEquals(Carrier.ANY, bodyTypes.transformerIn().value()[0]);

@@ -45,7 +45,7 @@ public class RocketMQRouteIT extends RocketMQTestSupport {
     private CountDownLatch latch = new CountDownLatch(MESSAGE_COUNT);
 
     @BeforeAll
-    static void beforeAll() throws Exception {
+    static void beforeAll() {
         rocketMQService.createTopic("START_TOPIC");
     }
 

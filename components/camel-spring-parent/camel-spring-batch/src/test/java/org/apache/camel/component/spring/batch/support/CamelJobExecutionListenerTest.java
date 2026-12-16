@@ -43,7 +43,7 @@ public class CamelJobExecutionListenerTest extends CamelTestSupport {
 
     // Tests
     @Test
-    public void shouldSendBeforeJobEvent() throws Exception {
+    public void shouldSendBeforeJobEvent() {
         // When
         jobExecutionListener.beforeJob(jobExecution);
 
@@ -52,7 +52,7 @@ public class CamelJobExecutionListenerTest extends CamelTestSupport {
     }
 
     @Test
-    public void shouldSetBeforeJobEventHeader() throws Exception {
+    public void shouldSetBeforeJobEventHeader() {
         // When
         jobExecutionListener.beforeJob(jobExecution);
 
@@ -63,7 +63,7 @@ public class CamelJobExecutionListenerTest extends CamelTestSupport {
     }
 
     @Test
-    public void shouldSendAfterJobEvent() throws Exception {
+    public void shouldSendAfterJobEvent() {
         // When
         jobExecutionListener.afterJob(jobExecution);
 
@@ -72,7 +72,7 @@ public class CamelJobExecutionListenerTest extends CamelTestSupport {
     }
 
     @Test
-    public void shouldSetAfterJobEventHeader() throws Exception {
+    public void shouldSetAfterJobEventHeader() {
         // When
         jobExecutionListener.afterJob(jobExecution);
 

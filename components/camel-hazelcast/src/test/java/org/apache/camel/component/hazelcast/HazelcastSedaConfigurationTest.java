@@ -31,7 +31,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 public class HazelcastSedaConfigurationTest extends CamelTestSupport {
 
     @Test
-    public void createEndpointWithTransferExchange() throws Exception {
+    public void createEndpointWithTransferExchange() {
         HazelcastSedaEndpoint hzlqEndpoint
                 = (HazelcastSedaEndpoint) context.getEndpoint("hazelcast-seda:foo?transferExchange=true");
 
@@ -45,7 +45,7 @@ public class HazelcastSedaConfigurationTest extends CamelTestSupport {
     }
 
     @Test
-    public void createEndpointWithNoParams() throws Exception {
+    public void createEndpointWithNoParams() {
         HazelcastSedaEndpoint hzlqEndpoint = (HazelcastSedaEndpoint) context.getEndpoint("hazelcast-seda:foo");
 
         assertEquals("foo", hzlqEndpoint.getConfiguration().getQueueName(), "Invalid queue name");
@@ -56,7 +56,7 @@ public class HazelcastSedaConfigurationTest extends CamelTestSupport {
     }
 
     @Test
-    public void createEndpointWithConcurrentConsumersParam() throws Exception {
+    public void createEndpointWithConcurrentConsumersParam() {
         HazelcastSedaEndpoint hzlqEndpoint
                 = (HazelcastSedaEndpoint) context.getEndpoint("hazelcast-seda:foo?concurrentConsumers=4");
 
@@ -67,7 +67,7 @@ public class HazelcastSedaConfigurationTest extends CamelTestSupport {
     }
 
     @Test
-    public void createEndpointWithPoolIntevalParam() throws Exception {
+    public void createEndpointWithPoolIntevalParam() {
         HazelcastSedaEndpoint hzlqEndpoint = (HazelcastSedaEndpoint) context.getEndpoint("hazelcast-seda:foo?pollTimeout=4000");
 
         assertEquals("foo", hzlqEndpoint.getConfiguration().getQueueName(), "Invalid queue name");
@@ -78,7 +78,7 @@ public class HazelcastSedaConfigurationTest extends CamelTestSupport {
     }
 
     @Test
-    public void createEndpointWithOnErrorDelayParam() throws Exception {
+    public void createEndpointWithOnErrorDelayParam() {
         HazelcastSedaEndpoint hzlqEndpoint
                 = (HazelcastSedaEndpoint) context.getEndpoint("hazelcast-seda:foo?onErrorDelay=5000");
 
@@ -90,7 +90,7 @@ public class HazelcastSedaConfigurationTest extends CamelTestSupport {
     }
 
     @Test
-    public void createEndpointWithIllegalOnErrorDelayParam() throws Exception {
+    public void createEndpointWithIllegalOnErrorDelayParam() {
         ResolveEndpointFailedException e = assertThrows(ResolveEndpointFailedException.class, () -> {
             context.getEndpoint("hazelcast-seda:foo?onErrorDelay=-1");
         });
