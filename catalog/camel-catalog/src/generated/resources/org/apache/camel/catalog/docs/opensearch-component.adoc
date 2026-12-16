@@ -488,3 +488,37 @@ context.getRegistry().bind("myOpenSearchClient", customClient);
 
 The component will automatically pick up the `OpenSearchClient` from the registry via autowiring.
 When both a `RestClient` and an `OpenSearchClient` are available, the `OpenSearchClient` takes precedence.
+
+=== JSON data type transformer
+
+The `opensearch:application-json` data type transformer converts OpenSearch Java client response payloads to
+JSON strings. It accepts:
+
+* A `JsonpSerializable` body (`SearchResponse`, `GetResponse`, `HitsMetadata`, `BulkResponse`, etc.) -- serializes
+  to JSON via the JSONP SPI that the `opensearch-java` client provides.
+* A `List` or `Iterable` of `JsonpSerializable` elements (such as `List<BulkResponseItem>` from a Bulk operation,
+  or `List<MultiGetResponseItem>` from a MultiGet) -- serializes each element and wraps them in a JSON array.
+* A `String` or `byte[]` body -- passes through unchanged.
+* Other body types (`Boolean` from `Exists`/`Ping`, `String` id from `Index`/`Update`, `Result` enum from
+  `Delete`, `OpensearchScrollRequestIterator` from a scroll `Search`, etc.) pass through unchanged without
+  a `Content-Type` header. The scroll iterator is an `Iterator`, not an `Iterable`, so it is not drained by
+  the transformer.
+
+The transformer sets the `Content-Type` header to `application/json` when it converts a body.
+
+[source,yaml]
+----
+- route:
+    from:
+      uri: direct:search
+      steps:
+        - to:
+            uri: opensearch:myCluster
+            parameters:
+              operation: Search
+              indexName: myIndex
+        - transformDataType:
+            toType: opensearch:application-json
+        - log:
+            message: "JSON result: ${body}"
+----
