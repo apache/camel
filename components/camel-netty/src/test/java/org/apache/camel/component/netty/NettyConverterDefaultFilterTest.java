@@ -42,14 +42,25 @@ public class NettyConverterDefaultFilterTest {
 
     @Test
     public void testToObjectInputAllowsStandardJavaType() throws Exception {
-        ObjectInput oi = NettyConverter.toObjectInput(toByteBuf("hello"), null);
-        assertEquals("hello", oi.readObject());
+        // the converter only reads the buffer: the caller releases it
+        ByteBuf buf = toByteBuf("hello");
+        try {
+            ObjectInput oi = NettyConverter.toObjectInput(buf, null);
+            assertEquals("hello", oi.readObject());
+        } finally {
+            buf.release();
+        }
     }
 
     @Test
     public void testToObjectInputRejectsJavaNetClass() throws Exception {
-        ObjectInput oi = NettyConverter.toObjectInput(toByteBuf(URI.create("http://example.com/")), null);
-        assertThrows(InvalidClassException.class, oi::readObject);
+        ByteBuf buf = toByteBuf(URI.create("http://example.com/"));
+        try {
+            ObjectInput oi = NettyConverter.toObjectInput(buf, null);
+            assertThrows(InvalidClassException.class, oi::readObject);
+        } finally {
+            buf.release();
+        }
     }
 
     private static ByteBuf toByteBuf(Object value) throws Exception {

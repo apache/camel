@@ -24,6 +24,7 @@ import io.netty.buffer.ByteBufAllocator;
 import io.netty.channel.EventLoopGroup;
 import io.netty.channel.MultiThreadIoEventLoopGroup;
 import io.netty.channel.nio.NioIoHandler;
+import io.netty.util.ResourceLeakDetector;
 import io.netty.util.concurrent.DefaultThreadFactory;
 import io.netty.util.concurrent.Future;
 import org.apache.camel.BindToRegistry;
@@ -53,6 +54,9 @@ public class BaseNettyTestSupport extends CamelTestSupport {
     private static final EventLoopGroup SHARED_BOSS_GROUP = new SharedEventLoopGroup(1, "NettyTestSharedBoss");
     private static final EventLoopGroup SHARED_WORKER_GROUP = new SharedEventLoopGroup(0, "NettyTestSharedWorker");
 
+    // the leak detection level when the test class started; the leak tests raise it to PARANOID
+    private static ResourceLeakDetector.Level leakDetectionLevel;
+
     @RegisterExtension
     AvailablePortFinder.Port port = AvailablePortFinder.find();
 
@@ -61,24 +65,37 @@ public class BaseNettyTestSupport extends CamelTestSupport {
         System.setProperty("io.netty.leakDetection.maxRecords", "100");
         System.setProperty("io.netty.leakDetection.acquireAndReleaseOnly", "true");
         System.setProperty("io.netty.leakDetection.targetRecords", "100");
+        leakDetectionLevel = ResourceLeakDetector.getLevel();
+        LogCaptureAppender.captureLeakReports();
         LogCaptureAppender.reset();
     }
 
     @AfterAll
-    public static void verifyNoLeaks() {
-        //Force GC to bring up leaks
-        System.gc();
-        //Kick leak detection logging
-        ByteBufAllocator.DEFAULT.buffer(1).release();
-        Collection<LogEvent> events = LogCaptureAppender.getEvents();
-        if (!events.isEmpty()) {
-            String message = "Leaks detected while running tests: " + events;
-            // Just write the message into log to help debug
-            for (LogEvent event : events) {
-                LOG.info(event.getMessage().getFormattedMessage());
+    public static void verifyNoLeaks() throws InterruptedException {
+        try {
+            // Force GC to bring up leaks. A leak is reported once the buffer is collected, by an allocation that the
+            // detector tracks: below PARANOID it tracks 1 in 128, so a full GC after every test class would cost more
+            // than it finds. The leak tests raise the level to PARANOID.
+            if (ResourceLeakDetector.getLevel() == ResourceLeakDetector.Level.PARANOID) {
+                LogCaptureAppender.collectLeakedBuffers();
             }
-            LogCaptureAppender.reset();
-            throw new AssertionError(message);
+            //Kick leak detection logging
+            ByteBufAllocator.DEFAULT.buffer(1).release();
+            Collection<LogEvent> events = LogCaptureAppender.getEvents();
+            if (!events.isEmpty()) {
+                String message = "Leaks detected while running tests: " + events;
+                // Just write the message into log to help debug
+                for (LogEvent event : events) {
+                    LOG.info(event.getMessage().getFormattedMessage());
+                }
+                LogCaptureAppender.reset();
+                throw new AssertionError(message);
+            }
+        } finally {
+            // do not leave PARANOID behind for the next test classes of the fork
+            if (leakDetectionLevel != null) {
+                ResourceLeakDetector.setLevel(leakDetectionLevel);
+            }
         }
     }
 
@@ -124,7 +141,7 @@ public class BaseNettyTestSupport extends CamelTestSupport {
         return port.getPort();
     }
 
-    private static final class SharedEventLoopGroup extends MultiThreadIoEventLoopGroup {
+    static final class SharedEventLoopGroup extends MultiThreadIoEventLoopGroup {
 
         SharedEventLoopGroup(int threads, String name) {
             super(threads, new DefaultThreadFactory(name, true), NioIoHandler.newFactory());

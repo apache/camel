@@ -61,13 +61,18 @@ public abstract class BaseNettyTest extends CamelTestSupport {
         System.setProperty("io.netty.leakDetection.maxRecords", "100");
         System.setProperty("io.netty.leakDetection.acquireAndReleaseOnly", "true");
         System.setProperty("io.netty.leakDetection.targetRecords", "100");
+        LogCaptureAppender.captureLeakReports();
         LogCaptureAppender.reset();
     }
 
     @AfterAll
-    public static void verifyNoLeaks() {
-        // Force GC to bring up leaks
-        System.gc();
+    public static void verifyNoLeaks() throws InterruptedException {
+        // Force GC to bring up leaks. A leak is reported once the buffer is collected, by an allocation that the
+        // detector tracks: below PARANOID it tracks 1 in 128 or none (the build sets DISABLED, PARANOID with -Pleaks),
+        // so a full GC after every test class would cost more than it finds.
+        if (ResourceLeakDetector.getLevel() == ResourceLeakDetector.Level.PARANOID) {
+            LogCaptureAppender.collectLeakedBuffers();
+        }
         // Kick leak detection logging
         ByteBufAllocator.DEFAULT.buffer(1).release();
         Collection<LogEvent> events = LogCaptureAppender.getEvents(ResourceLeakDetector.class);
