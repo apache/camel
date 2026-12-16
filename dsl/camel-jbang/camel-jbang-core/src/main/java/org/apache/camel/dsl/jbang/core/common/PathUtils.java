@@ -34,6 +34,14 @@ public final class PathUtils {
     }
 
     /**
+     * Whether the file or directory is hidden: its name starts with a dot, on every operating system, or the file
+     * system says so. On Windows, {@link Files#isHidden(Path)} only checks the hidden attribute (CAMEL-28390).
+     */
+    public static boolean isHidden(Path path) throws IOException {
+        return path.getFileName().toString().startsWith(".") || Files.isHidden(path);
+    }
+
+    /**
      * Delete a file if it exists.
      *
      * @param  path the path to delete
