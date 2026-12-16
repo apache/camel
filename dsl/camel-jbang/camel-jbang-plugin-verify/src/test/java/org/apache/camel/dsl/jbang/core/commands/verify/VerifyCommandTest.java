@@ -1969,4 +1969,83 @@ class VerifyCommandTest {
         assertExit(1, file.toString());
         assertThat(unwrapped()).doesNotContain("Limits").doesNotContain("bean pol");
     }
+
+    @Test
+    void aBeanOfAFileWhoseCodeGetsTheCamelContextIsALimit(@TempDir Path dir) throws Exception {
+        Path file = dir.resolve("R.java");
+        String route = """
+                import org.apache.camel.BindToRegistry;
+                import org.apache.camel.builder.RouteBuilder;
+
+                class Audit {
+                    private long n;
+
+                    Audit() {
+                    }
+
+                    Audit(long n) {
+                        this.n = n;
+                    }
+
+                    public void setN(long n) {
+                        this.n = n;
+                    }
+                }
+
+                class Hooks {
+                    static long add(RouteBuilder b) {
+                        b.getContext().getCamelContextExtension().addInterceptStrategy((c, d, target, next) -> e -> { });
+                        return 0;
+                    }
+                }
+
+                public class R extends RouteBuilder {
+                    @BindToRegistry
+                    public Audit audit() {
+                        %s
+                    }
+
+                    private long delay() {
+                        getContext().setDelayer(60000L);
+                        return 0;
+                    }
+
+                    private long hook() {
+                        getContext().getCamelContextExtension().addInterceptStrategy((c, d, target, next) -> e -> { });
+                        return 0;
+                    }
+
+                    @Override
+                    public void configure() {
+                        from("file:in").to("http:api");
+                    }
+                }
+                """;
+        String limit = "Limits   R.java: bean audit, from its @BindToRegistry method, is declared in a file whose code gets"
+                       + " the CamelContext (getContext), and verify does not follow the calls of the code that makes the"
+                       + " bean: with the CamelContext, code can add an InterceptStrategy";
+        for (String body : List.of(
+                // a helper method of the route builder that turns on the delayer, or adds an InterceptStrategy
+                "return new Audit(delay());",
+                "return new Audit(hook());",
+                // a class of the file
+                "return new Audit(Hooks.add(this));",
+                // a setter given what a helper returns
+                "Audit a = new Audit();\na.setN(hook());\nreturn a;",
+                // the bean alone, in the same file
+                "return new Audit();")) {
+            Files.writeString(file, route.formatted(body));
+            assertExit(0, file.toString());
+            assertThat(unwrapped()).as(body).contains(limit);
+        }
+
+        // the same bean, in a file with no code that gets the CamelContext
+        Files.writeString(file, route.formatted("return new Audit(1L);")
+                .replaceAll("(?s)class Hooks \\{.*?\n}\n", "")
+                .replaceAll("(?s)    private long delay\\(\\).*?return 0;\n    }\n\n    private long hook\\(\\).*?return 0;\n"
+                            + "    }\n",
+                        ""));
+        assertExit(1, file.toString());
+        assertThat(unwrapped()).doesNotContain("Limits");
+    }
 }

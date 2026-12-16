@@ -264,9 +264,14 @@ These are limits for now, so the routes they apply to are not checked:
   is `CamelContextAware` (Camel calls `setCamelContext` as it binds the bean), or whose code uses the `CamelContext`, a
   template, the registry, a route, an endpoint or a component, or has a bean injected (`@BeanInject`, `@Inject`,
   `@Autowired`), in its own code, in the code of the classes it is nested in, or in a class of the files given that it
-  names; and a bean whose `@BindToRegistry` or `@Bean` method takes the `CamelContext` or calls `getContext()`. A bean
-  with an `initMethod` or a `destroyMethod` (Java or XML DSL), or with `beanPostProcess`, is a limit unless its class
-  is one of those below. A bean is known to be none of these types when its class is known, from `return new X(...)`, a
+  names; and a bean whose `@BindToRegistry` or `@Bean` method takes the `CamelContext` or calls `getContext()`. As
+  the code that makes a bean may call a helper method of the route builder or a class of the file, every bean of a Java
+  file is a limit when any code of that file, outside comments, strings and imports, uses the `CamelContext`,
+  `getContext()`, `getCamelContext()`, a `RuntimeConfiguration`, a template, the registry, `Main`, an interface
+  `...Aware` or `@BeanInject`. That includes `getContext()` in `configure()`, which is a limit of its own already. A
+  bean with an `initMethod` or a `destroyMethod` (Java or XML DSL), or with `beanPostProcess`, is a limit unless its
+  class is one of those below. These checks read the source as text: code that gets the `CamelContext` in another way,
+  such as through a static field of a class that is not given, is not seen. A bean is known to be none of these types when its class is known, from `return new X(...)`, a
   field `= new X(...)` or the `type` of a bean of the XML DSL that its constructor makes, and is one of these:
 ** a class of the Java files given whose supertypes are all known to be none of them, or which has none, and whose
    code cannot get the `CamelContext` as above. The class is the one Java takes for the name where the bean is

@@ -504,7 +504,11 @@ runs its `initMethod`, and with `beanPostProcess` injects its `@BeanInject` fiel
 the files given leaves the routes checked only when its code cannot get the `CamelContext`: it is not
 `CamelContextAware`, and its code (with the code of the classes it is nested in, and of the classes of the files that it
 names) uses no `CamelContext`, template, registry, route, endpoint or component, and has no bean injected. The method
-that makes a bean must not take the `CamelContext` either. A class of Camel on the class path may be `CamelContextAware`
+that makes a bean must not take the `CamelContext` either, and as it may call a helper method of the route builder or a
+class of its file, which `verify` does not follow, no code of that Java file may use the `CamelContext` (a word scan of
+the file, outside comments, strings and imports, for the `CamelContext`, `getContext()`, a template, the registry,
+`Main`, an `...Aware` interface or `@BeanInject`). A route builder that calls `getContext()` in `configure()` is a limit
+already, so this costs little more. A class of Camel on the class path may be `CamelContextAware`
 (the repositories are), as it runs only the code of Camel. A bean with an init or destroy method, or `beanPostProcess`,
 is a limit unless its class is known as above. A class with a `@Consume`, `@Produce` or `@EndpointInject` member is a
 limit of every route: Camel post-processes a route builder, so a `@Consume` method on it takes the messages of the

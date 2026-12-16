@@ -270,11 +270,20 @@ public final class RegistryBeans {
      */
     private static final Pattern CONTEXT = Pattern.compile(
             "(?i:\\b\\w*camelcontext\\w*\\b)"
-                                                           + "|\\b(?:getContext|ProducerTemplate|FluentProducerTemplate|ConsumerTemplate|Registry"
+                                                           + "|\\b(?:getContext|getRegistry|RuntimeConfiguration|ProducerTemplate|FluentProducerTemplate|ConsumerTemplate|Registry"
                                                            + "|BeanRepository|Injector|ApplicationContext|BeanFactory|Endpoint|Component|Route|Main"
                                                            + "|PluginHelper)\\b"
                                                            + "|@\\s*(?:[\\w.]+\\.)?(?:BeanInject|Inject|Autowired|Resource|EndpointInject"
                                                            + "|Produce)\\b");
+    /**
+     * What gives the CamelContext to code anywhere in a Java file: narrower than {@code CONTEXT}, as a route file often
+     * names a route, an endpoint, or a component of Spring.
+     */
+    private static final Pattern FILE_CONTEXT = Pattern.compile(
+            "(?i:\\b\\w*camelcontext\\w*\\b)"
+                                                                + "|\\b(?:getContext|getRegistry|RuntimeConfiguration|ProducerTemplate|FluentProducerTemplate|ConsumerTemplate"
+                                                                + "|Registry|BeanRepository|Main|[A-Z]\\w*Aware)\\b"
+                                                                + "|@\\s*(?:[\\w.]+\\.)?BeanInject\\b");
     /** The annotations that make a class a consumer or a producer of endpoints, when Camel post-processes it. */
     private static final Pattern ENDPOINTS = Pattern.compile(
             "@\\s*(?:[\\w.]+\\.)?(Consume|Produce|EndpointInject)\\b");
@@ -351,6 +360,19 @@ public final class RegistryBeans {
      */
     public static String context(String code) {
         Matcher context = CONTEXT.matcher(code);
+        return context.find() ? context.group().replaceAll("\\s+", "") : null;
+    }
+
+    /**
+     * What gives the CamelContext to code anywhere in a Java source, outside its comments, strings and imports, as
+     * written, or null: the CamelContext and what is aware of it, a template, the registry, {@code getContext()}, a
+     * {@code @BeanInject}, or {@code Main}. The code that makes a bean may call any of it, through a helper method of
+     * the route builder or a class of the file, so a bean of such a file is a limit unless its type is one by itself.
+     */
+    public static String fileContext(String source) {
+        // an import alone runs nothing
+        String code = IMPORT.matcher(NOT_CODE.matcher(source).replaceAll(" ")).replaceAll(" ");
+        Matcher context = FILE_CONTEXT.matcher(code);
         return context.find() ? context.group().replaceAll("\\s+", "") : null;
     }
 
@@ -468,7 +490,7 @@ public final class RegistryBeans {
      */
     public Verdict bean(
             String name, String from, String created, String declared, String why, Imports imports, boolean named) {
-        return bean(name, from, created, declared, why, imports, named, null, null);
+        return bean(name, from, created, declared, why, imports, named, null, null, null);
     }
 
     /**
@@ -478,11 +500,14 @@ public final class RegistryBeans {
      *                destroy method, or the post processing of its annotations
      * @param context what gives the CamelContext to the code that makes the bean (a parameter of the method, a call in
      *                its body), as written, or null
+     * @param file    what gives the CamelContext to code anywhere in the Java file that declares the bean, as
+     *                {@link #fileContext(String)} reads it, or null: the declaration may call that code, through a
+     *                helper method or a class of the file, which verify does not follow
      * @see           #bean(String, String, String, String, String, Imports, boolean)
      */
     public Verdict bean(
             String name, String from, String created, String declared, String why, Imports imports, boolean named,
-            String init, String context) {
+            String init, String context, String file) {
         String bean = "bean " + name + ", from " + from;
         Judged byDeclared = declared == null ? null : judge(declared, imports, 0, true);
         Judged byClass = created == null ? null : judge(created, imports, 0, true);
@@ -501,6 +526,12 @@ public final class RegistryBeans {
             if (judged != null && judged.rank() == CODE) {
                 return new Verdict(bean + ", " + judged.reason() + ": " + REACHES, null);
             }
+        }
+        if (file != null) {
+            return new Verdict(
+                    bean + ", is declared in a file whose code gets the CamelContext (" + file + "), and verify does"
+                               + " not follow the calls of the code that makes the bean: " + REACHES,
+                    null);
         }
         if (init != null && (byClass == null || byClass.rank() == UNKNOWN)) {
             return new Verdict(
