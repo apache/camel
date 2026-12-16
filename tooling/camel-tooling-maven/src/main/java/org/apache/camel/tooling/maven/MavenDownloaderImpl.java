@@ -1415,8 +1415,10 @@ public class MavenDownloaderImpl extends ServiceSupport implements MavenDownload
                                 .build());
                     }
                 }
-            } catch (MalformedURLException e) {
-                LOG.warn("Cannot use {} URL: {}. Skipping.", repo, e.getMessage(), e);
+            } catch (MalformedURLException | IllegalArgumentException e) {
+                // not an absolute URL (such as an unresolved #repos placeholder or a relative path), or a character
+                // that a URI does not allow: skip it, as other repositories may still have the artifacts
+                LOG.warn("Cannot use {} URL: {}. Skipping.", repo, e.getMessage());
             }
         });
     }
