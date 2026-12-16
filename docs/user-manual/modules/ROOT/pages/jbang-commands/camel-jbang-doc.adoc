@@ -21,7 +21,7 @@ camel doc [options]
 | Option | Description | Default | Type
 | `--camel-version` | To use a different Camel version than the default version |  | String
 | `--download` | Whether to allow automatic downloading JAR dependencies (over the internet) | true | boolean
-| `--example` | Prints a minimal working YAML route snippet for the component | false | boolean
+| `--example` | Prints validated YAML samples from the documentation of the EIP, component, data format or language (a component whose documentation has none gets a route generated from its endpoint syntax) | false | boolean
 | `--filter` | Filter option listed in tables by name, description, or group |  | String
 | `--fresh` | Make sure we use fresh (i.e. non-cached) resources | false | boolean
 | `--header` | Whether to display component message headers | false | boolean
