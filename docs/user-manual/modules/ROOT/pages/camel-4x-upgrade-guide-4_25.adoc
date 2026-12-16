@@ -178,6 +178,20 @@ The `camel-fhir` component has the following behavior changes in Camel 4.25:
 
 * The `deferModelScanning` option has no effect when a user-provided `fhirContext` is set. The user controls the performance options of their own context.
 
+=== camel-geocoder
+
+* With `type=NOMINATIM`, the `CamelGeoCoderRegionCode` header was always null. It now holds the ISO 3166-2 code of the
+  state (the `ISO3166-2-lvl4` field of Nominatim), which starts with the country code, such as `ES-AN`. With Google,
+  the header is unchanged: the short name of the `administrative_area_level_1` address component, such as `CA`.
+
+* With `type=NOMINATIM`, the proxy options (`proxyHost`, `proxyPort`, `proxyAuthMethod`, `proxyAuthUsername` and
+  `proxyAuthPassword`) are now used. Before, they applied only to Google, and the requests to Nominatim went
+  directly to `serverUrl`. A route that sets them on a Nominatim endpoint now sends its requests through the proxy, and
+  a `proxyAuthMethod` other than `Basic` now fails at startup, as it already does with Google.
+
+* The options `proxyAuthDomain` and `proxyAuthHost` are deprecated. They were meant for NTLM proxy authentication,
+  which the component does not support, and never had any effect. Remove them from your endpoints.
+
 === camel-core - intercept no longer intercepts the steps of onCompletion and of other intercepts
 
 The xref:components:eips:intercept.adoc[intercept] is for the main route path. The `onCompletion` and the steps inside an

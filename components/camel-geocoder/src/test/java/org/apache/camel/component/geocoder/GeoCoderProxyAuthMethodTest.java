@@ -30,18 +30,30 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 /**
- * The Google client authenticates to the proxy only with Basic, so another proxyAuthMethod fails at startup. The proxy
- * is never contacted: the producer only builds its client when it starts.
+ * The Google and the Nominatim clients authenticate to the proxy only with Basic, so another proxyAuthMethod fails at
+ * startup. The proxy is never contacted: the producer only builds its client when it starts.
  */
 public class GeoCoderProxyAuthMethodTest {
 
-    private static final String URI = "geocoder:address:Paris?apiKey=AIzaTest&proxyHost=127.0.0.1&proxyPort=0"
-                                      + "&proxyAuthUsername=scott&proxyAuthPassword=tiger&proxyAuthMethod=";
+    private static final String PROXY = "proxyHost=127.0.0.1&proxyPort=0"
+                                        + "&proxyAuthUsername=scott&proxyAuthPassword=tiger&proxyAuthMethod=";
+    private static final String URI = "geocoder:address:Paris?apiKey=AIzaTest&" + PROXY;
+    private static final String NOMINATIM_URI = "geocoder:address:Paris?type=NOMINATIM&serverUrl=http://127.0.0.1:0&" + PROXY;
 
     @ParameterizedTest
     @ValueSource(strings = { "Digest", "digest", "NTLM" })
     public void testUnsupportedProxyAuthMethodFailsAtStartup(String method) throws Exception {
-        try (CamelContext context = createContext(method)) {
+        assertFailsAtStartup(URI, method);
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = { "Digest", "digest", "NTLM" })
+    public void testUnsupportedProxyAuthMethodFailsAtStartupWithNominatim(String method) throws Exception {
+        assertFailsAtStartup(NOMINATIM_URI, method);
+    }
+
+    private static void assertFailsAtStartup(String uri, String method) throws Exception {
+        try (CamelContext context = createContext(uri + method)) {
             assertThatThrownBy(context::start)
                     .rootCause()
                     .isInstanceOf(IllegalArgumentException.class)
@@ -53,7 +65,17 @@ public class GeoCoderProxyAuthMethodTest {
     @ParameterizedTest
     @ValueSource(strings = { "Basic", "basic" })
     public void testBasicProxyAuthMethodStarts(String method) throws Exception {
-        try (CamelContext context = createContext(method)) {
+        assertStarts(URI, method);
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = { "Basic", "basic" })
+    public void testBasicProxyAuthMethodStartsWithNominatim(String method) throws Exception {
+        assertStarts(NOMINATIM_URI, method);
+    }
+
+    private static void assertStarts(String uri, String method) throws Exception {
+        try (CamelContext context = createContext(uri + method)) {
             context.start();
             assertThat(context.isStarted()).isTrue();
         }
@@ -79,12 +101,12 @@ public class GeoCoderProxyAuthMethodTest {
         }
     }
 
-    private static CamelContext createContext(String method) throws Exception {
+    private static CamelContext createContext(String uri) throws Exception {
         CamelContext context = new DefaultCamelContext();
         context.addRoutes(new RouteBuilder() {
             @Override
             public void configure() {
-                from("direct:start").to(URI + method);
+                from("direct:start").to(uri);
             }
         });
         return context;

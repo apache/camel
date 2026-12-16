@@ -30,8 +30,13 @@ import org.apache.camel.Message;
 import org.apache.camel.support.DefaultProducer;
 import org.apache.camel.util.ObjectHelper;
 import org.apache.camel.util.StringHelper;
+import org.apache.hc.client5.http.auth.AuthScope;
+import org.apache.hc.client5.http.auth.UsernamePasswordCredentials;
+import org.apache.hc.client5.http.impl.auth.BasicCredentialsProvider;
 import org.apache.hc.client5.http.impl.classic.CloseableHttpClient;
+import org.apache.hc.client5.http.impl.classic.HttpClientBuilder;
 import org.apache.hc.client5.http.impl.classic.HttpClients;
+import org.apache.hc.core5.http.HttpHost;
 import org.apache.hc.core5.http.io.entity.EntityUtils;
 import org.apache.hc.core5.http.io.support.ClassicRequestBuilder;
 import org.slf4j.Logger;
@@ -44,9 +49,7 @@ public class GeoCoderNominatimProducer extends DefaultProducer {
     private static final Logger LOG = LoggerFactory.getLogger(GeoCoderNominatimProducer.class);
 
     private final GeoCoderEndpoint endpoint;
-    private final CloseableHttpClient httpClient = HttpClients.custom()
-            .setUserAgent(System.getProperty("http.agent", "Apache Camel"))
-            .build();
+    private CloseableHttpClient httpClient;
 
     public GeoCoderNominatimProducer(GeoCoderEndpoint endpoint) {
         super(endpoint);
@@ -54,8 +57,38 @@ public class GeoCoderNominatimProducer extends DefaultProducer {
     }
 
     @Override
+    protected void doStart() throws Exception {
+        super.doStart();
+        // created on start, and not once in the constructor, so the producer works again after a stop and start
+        httpClient = createHttpClient();
+    }
+
+    @Override
     protected void doStop() throws Exception {
-        httpClient.close();
+        if (httpClient != null) {
+            httpClient.close();
+            httpClient = null;
+        }
+        super.doStop();
+    }
+
+    private CloseableHttpClient createHttpClient() {
+        HttpClientBuilder builder = HttpClients.custom()
+                .setUserAgent(System.getProperty("http.agent", "Apache Camel"));
+        if (endpoint.isProxyDefined()) {
+            HttpHost proxy = new HttpHost(endpoint.getProxyHost(), endpoint.getProxyPort());
+            builder.setProxy(proxy);
+            if (endpoint.isProxyAuthDefined()) {
+                endpoint.validateProxyAuthMethod();
+                BasicCredentialsProvider credentialsProvider = new BasicCredentialsProvider();
+                String password = endpoint.getProxyAuthPassword();
+                credentialsProvider.setCredentials(new AuthScope(proxy),
+                        new UsernamePasswordCredentials(
+                                endpoint.getProxyAuthUsername(), password != null ? password.toCharArray() : null));
+                builder.setDefaultCredentialsProvider(credentialsProvider);
+            }
+        }
+        return builder.build();
     }
 
     @Override
@@ -205,11 +238,8 @@ public class GeoCoderNominatimProducer extends DefaultProducer {
     }
 
     private void extractRegion(DocumentContext doc, Message in) {
-        String code = doc.read("$['address']['state_code']");
-        if (code != null) {
-            code = code.toUpperCase();
-        }
-        in.setHeader(GeoCoderConstants.REGION_CODE, code);
+        // jsonv2 gives the ISO 3166-2 code of the state (admin level 4), such as ES-AN, which is kept as it is
+        in.setHeader(GeoCoderConstants.REGION_CODE, doc.read("$['address']['ISO3166-2-lvl4']"));
         in.setHeader(GeoCoderConstants.REGION_NAME, doc.read("$['address']['state']"));
     }
 
