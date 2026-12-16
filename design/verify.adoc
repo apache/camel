@@ -453,16 +453,18 @@ groups depends on that bean.
 
 Property placeholders are resolved from the properties `camel run` reads (`application.properties`, `--properties`,
 `--prop`); one that does not resolve is an assumption. Properties files are read in ISO-8859-1, as `camel run` (Camel
-Main) and Spring Boot read them unless an encoding is set. When the properties set `camel.component.properties.encoding`,
-the files are read again in it, as `camel run` reads them; an empty or unknown encoding fails, as `camel run` does not
-start with it. A Camel Main application that loads `application.properties` from the classpath reads it before the
-option is set, and Spring Boot reads its own `application.properties`, so both still read that file in ISO-8859-1.
-Quarkus reads UTF-8, so a value with a character above ASCII, written in UTF-8, can differ there. Until the command reads them, an option that a model reads as a number, a duration
-or a flag (the `completionSize`, `completionInterval` or `completeAllOnStop` of an aggregator, for instance) and that
-holds a placeholder is a limitation rule. Durations are read as Camel reads them (`5s`, `1m30s` or milliseconds). A
-route from a route template or a Kamelet is checked with its parameters where the files give them (a templated route),
-and is outside the model otherwise. In phase 1, `onException`, `onCompletion` and route configurations are outside the
-model, apart from the default error handler and the dead letter channel.
+Main) and Spring Boot read them unless an encoding is set. When the properties set
+`camel.component.properties.encoding`, the files are read again in it, as `camel run` reads its properties files, the
+`application.properties` of a project included. A Camel Main application that loads that file from the classpath reads
+it before the option is set, so in ISO-8859-1, Spring Boot reads its own `application.properties` without the option,
+and Quarkus reads UTF-8, so a value with a character above ASCII can be read differently there. An empty or unknown
+encoding fails, as `camel run` cannot read its properties files in it, and one that holds a placeholder is a limitation
+rule. Until the command reads them, an option that a model reads as a number, a duration or a flag (the
+`completionSize`, `completionInterval` or `completeAllOnStop` of an aggregator, for instance) and that holds a
+placeholder is a limitation rule. Durations are read as Camel reads them (`5s`, `1m30s` or milliseconds). A route from a
+route template or a Kamelet is checked with its parameters where the files give them (a templated route), and is outside
+the model otherwise. In phase 1, `onException`, `onCompletion` and route configurations are outside the model, apart
+from the default error handler and the dead letter channel.
 
 A custom processor or bean may fail, and is taken as local, as above: whether it has a side effect is an assumption,
 printed on an "Assumed" line, and in phase 1 the verdict is the one for a local step. The user can mark either one as

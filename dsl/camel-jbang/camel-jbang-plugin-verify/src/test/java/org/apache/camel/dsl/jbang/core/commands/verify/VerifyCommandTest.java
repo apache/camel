@@ -501,6 +501,36 @@ class VerifyCommandTest {
         Files.writeString(app, "camel.component.properties.encoding=\nin=cafe\n");
         assertThatThrownBy(() -> verify(routes)).isInstanceOf(CliException.class)
                 .hasMessageContaining("camel.component.properties.encoding is empty");
+
+        // camel run gives the value of --prop as it is, and a charset name with a blank is not one; in a file the
+        // runtime trims the trailing blanks
+        Files.writeString(app, "in=cafe\n");
+        assertThatThrownBy(() -> verify(routes, "--prop=camel.component.properties.encoding= UTF-8"))
+                .isInstanceOf(CliException.class)
+                .hasMessageContaining("camel.component.properties.encoding= UTF-8 is not a charset of this JVM");
+        assertThatThrownBy(() -> verify(routes, "--prop=camel.component.properties.encoding=UTF-8 "))
+                .isInstanceOf(CliException.class)
+                .hasMessageContaining("camel.component.properties.encoding=UTF-8  is not a charset of this JVM");
+        Files.writeString(app, "camel.component.properties.encoding=UTF-8 \nin=caf\u00e9\n", StandardCharsets.UTF_8);
+        assertThat(verify(routes)).isEqualTo(1);
+        assertThat(printer.getOutput()).contains("Route    file:caf\u00e9 -> http:api");
+    }
+
+    @Test
+    void anEncodingThatCamelRunDoesNotReadTheFilesInIsNotFollowed(@TempDir Path dir) throws Exception {
+        // no properties file: camel run starts with any encoding, as it reads no file in it
+        String routes = route(dir, "from(\"file:in\").to(\"http:api\");");
+        assertThat(verify(routes, "--prop=camel.component.properties.encoding=NOPE-1")).isEqualTo(1);
+        assertThat(printer.getOutput()).contains("Route    file:in -> http:api").doesNotContain("Limits");
+
+        // a placeholder, which the runtime resolves and verify does not: the files stay in ISO-8859-1, and the setting
+        // is a limit
+        Files.writeString(dir.resolve("application.properties"),
+                "camel.component.properties.encoding={{enc}}\nenc=UTF-8\nin=caf\u00e9\n", StandardCharsets.UTF_8);
+        routes = route(dir, "from(\"file:{{in}}\").to(\"http:api\");");
+        verify(routes);
+        assertThat(printer.getOutput()).contains("Route    file:caf\u00c3\u00a9 -> http:api")
+                .contains("camel.component.properties.encoding: a setting of Camel that verify does not read");
     }
 
     @Test

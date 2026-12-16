@@ -275,13 +275,15 @@ next to the first route file, and from `src/main/resources/application.propertie
 `src` or `src/main` directory, or a file below `src/main` is given (as the runtime reads it from the classpath), then
 from the files of `--properties`, then from `--prop`. Properties files are read in ISO-8859-1, as `camel run` (Camel
 Main) and Spring Boot read them unless an encoding is set. When one of these files or `--prop` sets
-`camel.component.properties.encoding` (to `UTF-8`, for instance), verify reads the files again in that encoding, as
-`camel run` does. An empty or unknown encoding fails, as `camel run` does not start with it. A Camel Main application
-that loads `application.properties` from the classpath reads that file before the option is set, so still in
-ISO-8859-1, and Spring Boot reads its own `application.properties` without the option. Quarkus reads properties files
-as UTF-8, so a value with a character above ASCII, written in UTF-8, can differ there. The same properties give the options of the components that verify
-reads (`camel.component.seda.queueSize`, `camel.component.http.throwExceptionOnFailure`). Any other properties file in
-the directories given is a limit of every route, as a runtime may read it. The configuration of a logging framework
+`camel.component.properties.encoding` (to `UTF-8`, for instance), verify reads all of them again in that encoding, as
+`camel run` does with its properties files. This includes the `application.properties` of a project. A Camel Main
+application that loads that file from the classpath reads it before the option is set, so in ISO-8859-1, and Spring Boot
+reads its own `application.properties` without the option. For these, and for Quarkus, which reads properties files as
+UTF-8, a value with a character above ASCII can be read differently than verify reads it. An empty or unknown encoding
+fails, as `camel run` cannot read its properties files in it. An encoding that holds a placeholder is not followed, and
+is a limit of every route. The same properties give the options of the components that verify reads
+(`camel.component.seda.queueSize`, `camel.component.http.throwExceptionOnFailure`). Any other properties file in the
+directories given is a limit of every route, as a runtime may read it. The configuration of a logging framework
 (`log4j2.properties`, `logging.properties`) is not read, even with `--properties` (the output says so, under
 *Not read*), as it does not change the routes:
 

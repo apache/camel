@@ -745,9 +745,11 @@ public class VerifyCommand extends CamelCommand {
         List<Path> loaded = load(files, given, StandardCharsets.ISO_8859_1, values, unreadable);
         putProps(values);
         String encoding = values.get(ENCODING);
-        if (encoding != null) {
+        if (encoding != null && !loaded.isEmpty() && !placeholder(encoding)) {
             // camel run sets the encoding of the properties component, which reads its properties files again in it
-            Charset charset = charset(encoding);
+            // (with none, nothing is read in it). The runtime trims the trailing blanks of a value in a file, and not
+            // of one given by --prop
+            Charset charset = charset(prop(ENCODING) ? encoding : encoding.stripTrailing());
             values.clear();
             loaded = load(loaded, given, charset, values, unreadable);
             putProps(values);
@@ -756,9 +758,30 @@ public class VerifyCommand extends CamelCommand {
     }
 
     /**
-     * Reads properties files in a charset into values, the last file winning, as a runtime decodes them: a byte that is
-     * not of the charset is read as the replacement character. A file of --properties that cannot be read fails; an
-     * application.properties found for the files given is a limit, as its settings are not known.
+     * Whether a value holds a property placeholder, which the runtime resolves and verify does not: the encoding is
+     * then not followed, and is a setting that verify does not read.
+     */
+    static boolean placeholder(String value) {
+        return value.contains("{{");
+    }
+
+    /** Whether --prop gives a key. */
+    private boolean prop(String key) {
+        if (property != null) {
+            for (String p : property) {
+                int eq = p.indexOf('=');
+                if (eq > 0 && p.substring(0, eq).strip().equals(key)) {
+                    return true;
+                }
+            }
+        }
+        return false;
+    }
+
+    /**
+     * Reads properties files in a charset into values, the last file winning, and decodes them as a runtime does: a
+     * byte that is not of the charset is read as the replacement character. A file of --properties that cannot be read
+     * fails; an application.properties found for the files given is a limit, as its settings are not known.
      *
      * @return the files read
      */
@@ -797,19 +820,18 @@ public class VerifyCommand extends CamelCommand {
     }
 
     /**
-     * The charset of {@code camel.component.properties.encoding}. An empty or unknown one fails, as camel run does not
-     * start with it.
+     * The charset of {@code camel.component.properties.encoding}. An empty or unknown one fails, as camel run cannot
+     * read its properties files in it either.
      */
     static Charset charset(String encoding) {
-        String name = encoding.strip();
-        if (name.isEmpty()) {
-            throw CliException.failure(ENCODING + " is empty, and camel run does not start with it");
+        if (encoding.isBlank()) {
+            throw CliException.failure(ENCODING + " is empty, and camel run cannot read its properties files with it");
         }
         try {
-            return Charset.forName(name);
+            return Charset.forName(encoding);
         } catch (IllegalArgumentException e) {
-            throw CliException.failure(ENCODING + "=" + name + " is not a charset of this JVM, and camel run does not"
-                                       + " start with it");
+            throw CliException.failure(ENCODING + "=" + encoding + " is not a charset of this JVM, and camel run cannot"
+                                       + " read its properties files in it");
         }
     }
 

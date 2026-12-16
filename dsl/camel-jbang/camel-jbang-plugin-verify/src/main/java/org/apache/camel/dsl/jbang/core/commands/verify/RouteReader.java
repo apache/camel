@@ -1116,7 +1116,7 @@ final class RouteReader {
 
     /** Whether a setting is one of those verify reads or that change nothing the models have. */
     private static boolean readSetting(String key, String value) {
-        if (key.equals(VerifyCommand.ENCODING)) {
+        if (key.equals(VerifyCommand.ENCODING) && !VerifyCommand.placeholder(value)) {
             // the properties files are read in it
             return true;
         }
