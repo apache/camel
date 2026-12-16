@@ -307,7 +307,7 @@ public final class DoclingHeaders {
                             + " text of the body, in the same order, with the filename (a string), chunk_index (a"
                             + " number), page_numbers and headings (JSON arrays written as strings) of the chunk, without"
                             + " the absent ones. Every docling operation removes it",
-              javaType = "java.util.List<String>")
+              javaType = "List<String>")
     public static final String CHUNK_METADATAS = "CamelDoclingChunkMetadatas";
 
     private DoclingHeaders() {

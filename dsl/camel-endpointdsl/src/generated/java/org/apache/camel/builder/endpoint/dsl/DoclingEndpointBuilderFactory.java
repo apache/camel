@@ -7268,7 +7268,7 @@ public interface DoclingEndpointBuilderFactory {
          * and headings (JSON arrays written as strings) of the chunk, without
          * the absent ones. Every docling operation removes it.
          * 
-         * The option is a: {@code java.util.List<String>} type.
+         * The option is a: {@code List<String>} type.
          * 
          * Group: common
          * 
