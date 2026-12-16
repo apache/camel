@@ -747,68 +747,37 @@ final class RouteReader {
     }
 
     /**
-     * What in a Java source may change the system properties, or reach them by reflection, or null. The source is read
-     * as tokens, without comments and literals, and apart from the reading of the routes: {@code System} with {@code .}
-     * or {@code ::} and a member that is not one of a few reads ({@code System.out}, {@code System.getProperty}),
-     * {@code System.class}, an {@code import static} of System, a name of the packages that reflect or run code by name
-     * ({@code java.beans}, {@code javax.management}, {@code javax.script}), in an import or in full, and the names of
-     * reflection. The setProperty of the DSL is no such name, and neither is a properties method on anything but
-     * System, such as {@code exchange.getProperties()}.
+     * The first write on System in a Java source, or null: {@code System.setProperty}, {@code setProperties},
+     * {@code clearProperty} or {@code getProperties} (also of {@code java.lang.System}, and with {@code ::}), and an
+     * {@code import static} of one of these or of all of System. The source is read as tokens, without comments and
+     * literals. The authors of the routes are trusted: a write that hides itself (reflection, an MBean, a unicode
+     * escape) is not looked for.
      */
     static String systemProperties(String source) {
         List<String> tokens = tokens(source);
-        for (int i = 0; i < tokens.size(); i++) {
-            String token = tokens.get(i);
-            if ("System".equals(token) && i + 2 < tokens.size()
-                    && (".".equals(tokens.get(i + 1)) || "::".equals(tokens.get(i + 1)))
-                    && !SYSTEM_READS.contains(tokens.get(i + 2))) {
-                return token + tokens.get(i + 1) + tokens.get(i + 2);
-            }
-            if ("import".equals(token) && i + 1 < tokens.size() && "static".equals(tokens.get(i + 1))) {
-                for (int j = i + 2; j < tokens.size() && !";".equals(tokens.get(j)); j++) {
-                    if ("System".equals(tokens.get(j))) {
-                        return "import static " + String.join("", tokens.subList(i + 2, j + 1));
-                    }
+        for (int i = 0; i + 2 < tokens.size(); i++) {
+            if ("System".equals(tokens.get(i)) && (".".equals(tokens.get(i + 1)) || "::".equals(tokens.get(i + 1)))
+                    && SYSTEM_WRITES.contains(tokens.get(i + 2))) {
+                boolean imported = false;
+                for (int j = i - 1; j >= 0 && !";".equals(tokens.get(j)) && !imported; j--) {
+                    imported = "import".equals(tokens.get(j));
                 }
-            }
-            if (SYSTEM_WRITES.contains(token)) {
-                return token;
-            }
-            if (i == 0 || !".".equals(tokens.get(i - 1))) {
-                // a qualified name, as in an import or in full: java.beans.Expression
-                StringBuilder name = new StringBuilder(token);
-                for (int j = i + 1; j + 1 < tokens.size() && ".".equals(tokens.get(j)); j += 2) {
-                    name.append('.').append(tokens.get(j + 1));
-                    if (REFLECTING_PACKAGES.contains(name.toString())) {
-                        return name.toString();
-                    }
-                }
+                return (imported ? "import static " : "") + "System" + tokens.get(i + 1) + tokens.get(i + 2);
             }
         }
         return null;
     }
 
-    /** The members of System that only read. */
-    private static final Set<String> SYSTEM_READS = Set.of(
-            "out", "err", "in", "lineSeparator", "currentTimeMillis", "nanoTime", "getProperty", "getenv",
-            "identityHashCode", "arraycopy");
-    /** The names that reach the system properties, or anything, by reflection or by running code given as text. */
+    /** The methods of System that change the system properties, or give them to change. */
     private static final Set<String> SYSTEM_WRITES = Set.of(
-            "reflect", "MethodHandles", "MethodHandle", "VarHandle", "Unsafe", "setAccessible", "forName", "loadClass",
-            "getMethod", "getMethods", "getDeclaredMethod", "getDeclaredMethods", "getField", "getFields",
-            "getDeclaredField", "getDeclaredFields", "getConstructor", "getConstructors", "getDeclaredConstructor",
-            "getDeclaredConstructors", "ScriptEngine", "ScriptEngineManager", "JShell", "XMLDecoder");
-    /** The packages of the JDK that reflect, or run code, by a name or a text given at run time. */
-    private static final Set<String> REFLECTING_PACKAGES = Set.of(
-            "java.beans", "java.lang.invoke", "java.lang.reflect", "javax.management", "javax.script", "jdk.jshell",
-            "sun.misc", "jdk.internal", "sun.reflect");
+            "setProperty", "setProperties", "clearProperty", "getProperties", "*");
 
     /**
-     * The tokens of a Java source, after its unicode escapes: names, numbers, {@code ::} and single characters other
-     * than blanks; comments, strings, text blocks and chars are left out.
+     * The tokens of a Java source: names, numbers, {@code ::} and single characters other than blanks; comments,
+     * strings, text blocks and chars are left out.
      */
     static List<String> tokens(String source) {
-        String text = unicodeEscapes(source);
+        String text = source;
         List<String> tokens = new ArrayList<>();
         int i = 0;
         int n = text.length();
@@ -850,38 +819,6 @@ final class RouteReader {
             }
         }
         return tokens;
-    }
-
-    /** The source with its unicode escapes ({@code \\u0053}) replaced, as the Java compiler does before all else. */
-    private static String unicodeEscapes(String source) {
-        StringBuilder out = new StringBuilder(source.length());
-        for (int i = 0; i < source.length(); i++) {
-            char c = source.charAt(i);
-            if (c == '\\') {
-                int slashes = 1;
-                while (i + slashes < source.length() && source.charAt(i + slashes) == '\\') {
-                    slashes++;
-                }
-                if (slashes > 1) {
-                    // an even run of backslashes escapes itself
-                    int pairs = slashes - slashes % 2;
-                    out.append(source, i, i + pairs);
-                    i += pairs - 1;
-                    continue;
-                }
-                int u = i + 1;
-                while (u < source.length() && source.charAt(u) == 'u') {
-                    u++;
-                }
-                if (u > i + 1 && u + 4 <= source.length() && source.substring(u, u + 4).matches("[0-9a-fA-F]{4}")) {
-                    out.append((char) Integer.parseInt(source.substring(u, u + 4), 16));
-                    i = u + 3;
-                    continue;
-                }
-            }
-            out.append(c);
-        }
-        return out.toString();
     }
 
     /** A lambda or a method reference, whose code runs only when a message comes. */

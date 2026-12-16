@@ -734,27 +734,23 @@ class is an assumption and both answers are printed.
   ** the object of a `bean(...)` step is taken from the parsed `BeanDefinition` (its bean or its reference) and judged
      as a `Supplier` that `bean` calls; the reader does not match it with the source by its text, which the parser
      prints without casts, parentheses, quotes of a char or escapes;
-  ** code in the file that may change the system properties is a limit of every route, as a system property
-     overrides `application.properties` for the placeholders Camel resolves after `configure()`. This is a scan of the
-     Java tokens of the file (after unicode escapes, without comments and literals), apart from the reading of the
-     DSL, so no shape of a DSL call can hide one: `System` with `.` or `::` and a member that is not one of the reads
-     `out`, `err`, `in`, `lineSeparator`, `currentTimeMillis`, `nanoTime`, `getProperty`, `getenv`,
-     `identityHashCode`, `arraycopy` (so `System.class` and `java.lang.System.setProperty` too), an `import static`
-     of System, the packages of the JDK that reflect or run code by a name or a text (`java.beans`,
-     `java.lang.invoke`, `java.lang.reflect`, `javax.management`, `javax.script`, `jdk.jshell`, `sun.misc`,
-     `jdk.internal`, `sun.reflect`) as a qualified name, in an import (a wildcard too) or in full, and the names of
-     reflection (`reflect`, `forName`, `loadClass`, `get(Declared)Method/Field/Constructor(s)`, `MethodHandle(s)`,
-     `VarHandle`, `setAccessible`, `Unsafe`, `ScriptEngine(Manager)`, `JShell`, `XMLDecoder`). `setProperty` alone is
-     not one, as the DSL has it, and a properties method on anything but System (`exchange.getProperties()`) is not
-     one either. This list is the reflection the scan knows: any other way is under the residual limit;
-  ** residual limit: code that verify cannot read (a class of the project or a library that an object makes or calls,
-     such as `new com.acme.Tuner()` or `Factory.create(...)`, and whatever it calls, reflection included) can still
-     change system properties or other static state while the routes are built, and so can `setProperty` in the file
-     on a `Properties` that such code returns (`Holder.props().setProperty(...)`), or reflection of the JDK that the
-     scan above does not know. Verify names each class of the project or a library on the Assumed line, also when a
-     lambda of the file makes it (`s.get()`, `f.apply(...)`, `bean(s)`), but cannot rule the change out; a class of
-     Java or Camel is not named, so reflection of the JDK the scan does not know gets no Assumed line. The same holds
-     for anything main already could not see;
+  ** a write on System in the file is a limit of every route, as a system property overrides
+     `application.properties` for the placeholders Camel resolves after `configure()`. The file is read as Java
+     tokens, without comments, strings and chars, and apart from the reading of the DSL, so the shape of a DSL call
+     (`java.lang.System.setProperty(2 < 3 ? "a" : "", "0")`) cannot hide one: `System` with `.` or `::` and
+     `setProperty`, `setProperties`, `clearProperty` or `getProperties` (also `java.lang.System`), and an
+     `import static` of one of these or of `java.lang.System.*`. Any other member of System (`System.out`,
+     `System.exit`) and a properties method on anything else (`exchange.getProperties()`, the `setProperty` of the DSL)
+     is no write;
+  ** residual limit: route authors are trusted, as in the security model of Camel, and verify assumes what it cannot
+     see. So the scan does not look for writes that hide themselves: reflection (`Class.forName`, `getMethod`,
+     `java.beans.Expression`, method handles), a JMX model MBean, a script engine, or a unicode escape in the name.
+     Code that verify cannot read (a class of the project or a library that an object makes or calls, such as
+     `new com.acme.Tuner()` or `Factory.create(...)`, and whatever it calls) can change system properties or other
+     static state while the routes are built, and so can `setProperty` in the file on a `Properties` that such code
+     returns (`Holder.props().setProperty(...)`). Verify names each class of the project or a library on the Assumed
+     line, also when a lambda of the file makes it (`s.get()`, `f.apply(...)`, `bean(s)`), but cannot rule the change
+     out; a class of Java or Camel is not named. The same holds for anything main already could not see;
   ** a field or local of an anonymous class of an interface that the plugin loads (`new Processor() { ... }`), whose
      body has only methods and fields of literal values.
 * A remote send that returns is taken as kept by the remote system, which the Assumed line says: the options that make

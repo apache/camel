@@ -1477,49 +1477,15 @@ class VerifyCommandTest {
         assertThat(printer.getOutput())
                 .contains("Limits   R.java: System.setProperty: code that may change the system properties")
                 .contains("NoDeadlock          n/a");
-        // a write of the system properties that names no setter of System, or goes through reflection
+        // other writes on System, also of java.lang.System and through System::getProperties
         for (String expression : List.of(
                 "java.util.Objects.requireNonNullElseGet(null, System::getProperties).setProperty(\"nested.timeout\", \"0\")",
-                "System.class.getMethod(\"setProperty\", String.class, String.class).invoke(null, \"nested.timeout\", \"0\")",
-                "Class.forName(\"java.lang.System\").getMethod(\"getProperties\").invoke(null)",
-                // a qualified System, with a key or a value that looks like the setProperty of the DSL
                 "java.lang.System.setProperty(2 < 3 ? \"nested.timeout\" : \"\", \"0\")",
-                "java.lang.System.setProperty(1 > 0 ? \"nested.timeout\" : \"\", \"0\")",
-                "java.lang.System.setProperty(java.util.List.<String> of(\"nested.timeout\").get(0), \"0\")",
                 "java.lang.System.setProperty(\"nested.timeout\", constant(\"0\").toString().substring(9, 10))",
-                "java.lang.System.setProperty(\"nested.timeout\","
-                                                                                                                 + " org.apache.camel.support.builder.ExpressionBuilder.constantExpression(\"0\").toString())",
-                "java . lang . System /* a comment */ . setProperty(\"nested.timeout\", \"0\")",
-                "java.lang.\\u0053ystem.setProperty(\"nested.timeout\", \"0\")",
-                // reflection that takes the class and the method as strings
-                "new java.beans.Expression(new java.beans.Expression(Class.class, \"forName\", new Object[] {"
-                                                                                 + " \"java.lang.System\" }).getValue(), \"setProperty\", new Object[] {"
-                                                                                 + " \"nested.timeout\", \"0\" }).getValue()",
-                // a model MBean that calls System.setProperty by its names
-                "new javax.management.modelmbean.RequiredModelMBean(new javax.management.modelmbean.ModelMBeanInfoSupport("
-                                                                                                                               + "\"java.lang.Object\", \"d\", null, null, new javax.management.modelmbean.ModelMBeanOperationInfo[] {"
-                                                                                                                               + " new javax.management.modelmbean.ModelMBeanOperationInfo(\"setProperty\", \"d\","
-                                                                                                                               + " new javax.management.MBeanParameterInfo[] {"
-                                                                                                                               + " new javax.management.MBeanParameterInfo(\"k\", \"java.lang.String\", \"d\"),"
-                                                                                                                               + " new javax.management.MBeanParameterInfo(\"v\", \"java.lang.String\", \"d\") },"
-                                                                                                                               + " \"java.lang.String\", javax.management.MBeanOperationInfo.ACTION,"
-                                                                                                                               + " new javax.management.modelmbean.DescriptorSupport(new String[] { \"name\", \"descriptorType\","
-                                                                                                                               + " \"role\", \"class\", \"targetObject\", \"targetType\" }, new Object[] { \"setProperty\","
-                                                                                                                               + " \"operation\", \"operation\", \"java.lang.System\", new Object(), \"ObjectReference\" })) },"
-                                                                                                                               + " null)).invoke(\"setProperty\", new Object[] { \"nested.timeout\", \"0\" },"
-                                                                                                                               + " new String[] { \"java.lang.String\", \"java.lang.String\" })")) {
+                "java . lang . System /* a comment */ . setProperty(\"nested.timeout\", \"0\")")) {
             assertThat(verify(nestedRoute(dir, ".process(new com.acme.P(" + expression + "))"), "--bodies=1",
                     "--crashes=0", "--failed-calls=0")).as(expression).isZero();
             assertThat(printer.getOutput()).as(expression).contains("code that may change the system properties")
-                    .contains("NoDeadlock          n/a");
-        }
-        for (String step : List.of(
-                ".process(java.lang.System.setProperty(2 < 3 ? \"nested.timeout\" : \"\", \"0\") == null ? e -> {\n} : e -> {\n})",
-                ".process(new org.apache.camel.support.processor.MarshalProcessor(java.lang.System.setProperty("
-                                                                                                                                    + "\"nested.timeout\", constant(\"0\").toString().substring(9, 10)) == null ? null : null))")) {
-            assertThat(verify(nestedRoute(dir, step), "--bodies=1", "--crashes=0", "--failed-calls=0")).as(step)
-                    .isZero();
-            assertThat(printer.getOutput()).as(step).contains("code that may change the system properties")
                     .contains("NoDeadlock          n/a");
         }
         for (String[] code : List.of(
@@ -1529,23 +1495,19 @@ class VerifyCommandTest {
                                 + "\n    }\n})" },
                 new String[] { "", "", "bean(() -> new com.acme.MyBean(System.setProperty(\"a\", \"b\")))" },
                 new String[] { "", "System.getProperties().put(\"a\", \"b\");", "to(\"http:api\")" },
-                new String[] { "", "System.getProperties().setProperty(\"a\", \"b\");", "to(\"http:api\")" },
-                new String[] { "import java.beans.*;\n", "", "to(\"http:api\")" },
-                new String[] { "import javax.script.ScriptEngineManager;\n", "", "to(\"http:api\")" },
-                new String[] { "import javax.management.*;\n", "", "to(\"http:api\")" },
-                new String[] { "import java.lang.invoke.MethodType;\n", "", "to(\"http:api\")" },
                 new String[] { "", "System.clearProperty(\"a\");", "to(\"http:api\")" },
                 new String[] { "", "java.lang.System.setProperties(new java.util.Properties());", "to(\"http:api\")" },
                 new String[] {
                         "import static java.lang.System.setProperty;\n", "",
-                        "process(new com.acme.P(setProperty(\"a\", \"b\")))" })) {
+                        "process(new com.acme.P(setProperty(\"a\", \"b\")))" },
+                new String[] { "import static java.lang.System.*;\n", "", "to(\"http:api\")" })) {
             Path file = Path.of(builder(dir, "", code[1] + "\nfrom(\"file:in\")." + code[2] + ".to(\"http:api\");"));
             Files.writeString(file, code[0] + Files.readString(file));
             assertThat(verify(file.toString())).as(code[0] + code[1] + code[2]).isZero();
             assertThat(printer.getOutput()).as(code[0] + code[1] + code[2])
                     .contains("code that may change the system properties");
         }
-        // the properties of the exchange and of the DSL are no system properties
+        // the properties of the exchange and of the DSL are no system properties, and honest code is no write on System
         for (String step : List.of(
                 "setProperty(\"a\", constant(\"b\"))", "setProperty(\"a\").constant(\"b\")",
                 "setProperty(\"a\", exchangeProperty(\"b\"))", "process(e -> e.setProperty(\"a\", \"b\"))",
@@ -1553,7 +1515,13 @@ class VerifyCommandTest {
                 "process(new Processor() {\n    public void process(Exchange exchange) {\n"
                                                                      + "        exchange.getProperties().clear();\n    }\n})",
                 "process(e -> System.out.println(System.getProperty(\"a\") + System.currentTimeMillis()))",
-                "setBody(constant(\"System.setProperty(a, b) getProperties\"))")) {
+                "setBody(constant(\"System.setProperty(a, b) getProperties\"))",
+                "process(e -> e.getMessage().setBody(e.getMessage().getBody(jakarta.servlet.http.HttpServletRequest.class)"
+                                                                                 + ".getMethod()))",
+                "process(e -> e.getMessage().setBody(e.getMessage().getBody(com.google.protobuf.Message.class)"
+                                                                                                     + ".getField(null)))",
+                "process(e -> e.getMessage().setBody(java.nio.charset.Charset.forName(\"UTF-8\").name()))",
+                "process(e -> {\n    if (e.isFailed()) {\n        System.exit(1);\n    }\n})")) {
             assertThat(verify(builder(dir, "", "from(\"file:in\")." + step + ".to(\"http:api\");"))).as(step)
                     .isEqualTo(1);
             assertThat(printer.getOutput()).as(step).doesNotContain("Limits");
