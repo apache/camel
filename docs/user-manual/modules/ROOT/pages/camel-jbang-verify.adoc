@@ -219,9 +219,17 @@ These are limits for now, so the routes they apply to are not checked:
      (`import static ...`) or an expression of the DSL (`new X(header("a"))`), and is no method that the route file
      declares. The methods of an anonymous class in it (`new Processor() { public void process(Exchange e) { ... } }`)
      run when a message comes; an initializer of an anonymous class is judged as the object is. An anonymous class is
-     read when its base is an interface of Java or Camel, or a class of Java or Camel and its body is empty. A
-     constructor or a static method of a class (`Factory.create(...)`, `System.setProperty(...)`) runs code that
-     verify does not read, which cannot reach the routes unless it is given the builder or its context;
+     read when its base is an interface of Java or Camel, or a class of Java or Camel and its body is empty. The
+     object of `bean(...)` is matched with the source without casts and parentheses, as the parser prints it;
+* a change of the system properties anywhere in a Java route file (`System.setProperty`, `System.clearProperty`,
+  `System.setProperties`, a call on `System.getProperties()`, or an `import static` of `java.lang.System`): a system
+  property overrides `application.properties` for the placeholders that Camel resolves after the routes are built, so
+  it is a limit of every route. A constructor or a static method of a class of the project that an object of a route
+  runs (`new com.acme.Tuner()`, `Factory.create(...)`) runs code that verify does not read, and may change a system
+  property or other static state that the routes read in the same way. Verify cannot tell, so it names each such
+  class on the Assumed line ("its constructor or static methods may run while the routes are built, and are taken as
+  changing no system property or other static state that the routes read") rather than making nearly every Java route
+  a limit;
 * a send to a component that hands the message to routes of the same Camel or changes them, rather than to a system
   outside: `kamelet`, `ref`, `controlbus`, `dynamic-router`, `stub`, `browse` and the in-memory queues between routes
   (`disruptor`, `spring-event`, `reactive-streams`, `vertx`), and a route that reads from one of them

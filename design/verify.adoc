@@ -731,6 +731,13 @@ class is an assumption and both answers are printed.
   ** in all of these, `new X(...)` makes no class of the file that extends another, and an anonymous class only of an
      interface that the plugin loads, or with an empty body of a class it loads: the constructor of a superclass may
      call a method that the class overrides, while the routes are built;
+  ** the object of `bean(...)` is found by its text in the source without casts, parentheses and blanks, as the
+     parser prints `bean((Supplier<Object>) (s))` as `bean(s)`;
+  ** a change of the system properties anywhere in the file (`System.setProperty`, `clearProperty`, `setProperties`,
+     a call on `System.getProperties()`, an `import static` of `java.lang.System`) is a limit of every route, as a
+     system property overrides `application.properties` for the placeholders Camel resolves after `configure()`. A
+     class of the project that an object makes or calls (`new com.acme.Tuner()`, `Factory.create(...)`) may do the same
+     in code verify does not read; each is named on the Assumed line instead of being a limit;
   ** a field or local of an anonymous class of an interface that the plugin loads (`new Processor() { ... }`), whose
      body has only methods and fields of literal values.
 * A remote send that returns is taken as kept by the remote system, which the Assumed line says: the options that make

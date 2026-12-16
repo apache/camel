@@ -280,6 +280,12 @@ final class RouteReader {
             beans.addAll(BeanReader.readJava(content));
             fileCode = Code.of(content);
             javaCode.put(fileName, fileCode);
+            Matcher system = SYSTEM_PROPERTIES.matcher(fileCode.text());
+            if (system.find()) {
+                // a system property overrides application.properties for the placeholders that Camel resolves later
+                notRoutes.add(fileName + ": " + system.group().replaceAll("\\s|\\($", "") + ": a change of the system"
+                              + " properties, which the placeholders of the routes and the settings of Camel may read");
+            }
         } else {
             for (RouteModel.Bean bean : model.beans()) {
                 beans.add(BeanReader.xmlBean(bean.name(), bean.type()));
@@ -461,6 +467,12 @@ final class RouteReader {
         explained.clear();
         code = javaCode.getOrDefault(source.file(), Code.NONE);
         steps.addAll(steps(route.getOutputs(), index, sends));
+        // a class of the project that an object of the route makes or calls, whose code verify does not read
+        explained.stream().flatMap(object -> code.unreadClasses(object).stream()).distinct()
+                .map(type -> LocalStep.assumption(type + ": its constructor or static methods may run while the routes"
+                                                  + " are built, and are taken as changing no system property or other"
+                                                  + " static state that the routes read"))
+                .forEach(steps::add);
         for (RouteModel.Unread object : source.outside()) {
             steps.add(LocalStep.rule(unreadText(object) + ": " + object.reason() + ", outside the routes, which"
                                      + " verify cannot read, and which may apply to all the routes of the source"));
@@ -716,6 +728,10 @@ final class RouteReader {
      */
     private static final Pattern BUILDER_CODE = Pattern.compile(
             "(?<![\\w$.])(?<!new\\s{1,20})([a-zA-Z_$][\\w$]*)\\s*\\(|\\bthis\\b|\\bsuper\\b");
+    /** A change of the system properties, or a static import of System that may make one. */
+    private static final Pattern SYSTEM_PROPERTIES = Pattern.compile(
+            "\\bSystem\\s*\\.\\s*(?:setProperty|setProperties|clearProperty|getProperties)\\s*\\("
+                                                                     + "|\\bimport\\s+static\\s+java\\s*\\.\\s*lang\\s*\\.\\s*System\\b");
     private static final Pattern STRING = Pattern.compile("\"(\\\\.|[^\"\\\\])*\"|'(\\\\.|[^'\\\\])*'");
 
     /** The calls of the builder that only make an expression, as the Java parser has them. */
@@ -784,7 +800,7 @@ final class RouteReader {
      */
     static boolean runsBuilderCode(String source, Code code) {
         String object = source.strip();
-        if (code.beanArguments().contains(STRING.matcher(object).replaceAll("\"\"").replaceAll("\\s", ""))) {
+        if (code.beanArguments().contains(beanKey(STRING.matcher(object).replaceAll("\"\"")))) {
             return runsAsBean(object, code);
         }
         Matcher name = WHOLE_NAME.matcher(object);
@@ -852,7 +868,9 @@ final class RouteReader {
      * Whether the object of {@code bean(...)} runs code of the route builder while it is built. Java takes a lambda, a
      * method reference or a {@code Supplier} for {@code bean(Supplier)}, which calls {@code get()} at once, so the
      * object is read as its {@code get()}: a name only when it is a lambda of the source that makes a
-     * {@code new X(...)}, a lambda by its body, a method reference never, and else {@code (object).get()}.
+     * {@code new X(...)}, a lambda by its body, a method reference never, and else {@code (object).get()}. It is the
+     * only method of the DSL with a {@code Supplier} that calls it at once but {@code routePolicy(Supplier)}, and a
+     * route policy is a limit.
      */
     private static boolean runsAsBean(String object, Code code) {
         Matcher name = WHOLE_NAME.matcher(object);
@@ -866,6 +884,17 @@ final class RouteReader {
         }
         return runsBuilderCode("(" + object + ").get()", code);
     }
+
+    /**
+     * The text of an object as the source and the parser may both have it: without casts, parentheses and blanks, as
+     * the parser prints {@code bean((Supplier<Object>) (s))} as {@code bean(s)}.
+     */
+    static String beanKey(String text) {
+        return CAST.matcher(text).replaceAll("").replaceAll("[\\s()]", "");
+    }
+
+    private static final Pattern CAST = Pattern.compile(
+            "(?<![\\w$])\\(\\s*[\\w$.]+\\s*(?:<[^()]*>)?\\s*(?:\\[\\s*]\\s*)*\\)(?=\\s*[\\w$(\"'])");
 
     /** Whether a call by its name and what it is called on (the last of the chain is the method) runs nothing. */
     private static boolean callReads(String[] chain, int at, Code code, List<Lambda> lambdas) {
@@ -1075,7 +1104,7 @@ final class RouteReader {
                 for (int depth = 0; end < text.length() && (depth > 0 || ",)".indexOf(text.charAt(end)) < 0); end++) {
                     depth += "([{".indexOf(text.charAt(end)) >= 0 ? 1 : ")]}".indexOf(text.charAt(end)) >= 0 ? -1 : 0;
                 }
-                beanArguments.add(text.substring(m.end(), end).replaceAll("\\s", ""));
+                beanArguments.add(beanKey(text.substring(m.end(), end)));
             }
             return new Code(
                     staticImports, wildcard, declaredMethods(content), imports, classes, subclasses, beanArguments, text);
@@ -1222,6 +1251,24 @@ final class RouteReader {
             return true;
         }
 
+        /**
+         * The classes that an object makes ({@code new X(...)}) or calls a static method of ({@code X.create(...)}), as
+         * the source names them, that verify does not load from Java or Camel and the source does not declare.
+         */
+        Set<String> unreadClasses(String object) {
+            Set<String> names = new LinkedHashSet<>();
+            Matcher m = CLASS_USE.matcher(STRING.matcher(object).replaceAll("\"\""));
+            while (m.find()) {
+                String name = (m.group(1) != null ? m.group(1) : m.group(2)).replaceAll("\\s", "");
+                String simple = name.substring(name.lastIndexOf('.') + 1);
+                if (!classes.contains(simple)
+                        && !loads(name.contains(".") ? name : imports.getOrDefault(name, "java.lang." + name))) {
+                    names.add(name);
+                }
+            }
+            return names;
+        }
+
         /** Whether a type, as the source names it, is an interface that verify loads from Java or Camel. */
         boolean loadsInterface(String type) {
             String name = type.contains(".") ? type : imports.getOrDefault(type, "java.lang." + type);
@@ -1249,6 +1296,9 @@ final class RouteReader {
         private static final Pattern SUBCLASS = Pattern.compile("\\bclass\\s+([\\w$]+)[^{;]*?\\bextends\\b");
         /** A call of bean(, to its first argument. */
         private static final Pattern BEAN = Pattern.compile("(?<![\\w$])bean\\s*\\(");
+        /** {@code new X} with X as group 1, or a static call {@code X.m(} with X as group 2. */
+        private static final Pattern CLASS_USE = Pattern.compile(
+                "\\bnew\\s+([\\w$.]+)|(?<![\\w$.])((?:[a-z][\\w$]*\\s*\\.\\s*)*[A-Z][\\w$]*)\\s*\\.\\s*[a-zA-Z_$][\\w$]*\\s*\\(");
         /** The body of an anonymous class, with group 1 when it is empty. */
         private static final Pattern ANONYMOUS_BODY = Pattern.compile("\\s*\\{(\\s*})?");
         /** The type arguments of a new and its opening parenthesis. */

@@ -129,7 +129,11 @@ class VerifyCommandTest {
                         LocalStep.log(),
                         new LocalStep("unmarshal(bindyCsv)"),
                         new SplitModel("${body}", new DirectCallModel("aggregateBooks"))),
-                VerifyRoute.of(new DirectConsumerModel("aggregateBooks"), LocalStep.setHeader("BookGenre"), aggregator),
+                VerifyRoute.of(new DirectConsumerModel("aggregateBooks"), LocalStep.setHeader("BookGenre"), aggregator,
+                        // new BookStrategy() of the route, a class of the project
+                        LocalStep.assumption("BookStrategy: its constructor or static methods may run while the routes"
+                                             + " are built, and are taken as changing no system property or other"
+                                             + " static state that the routes read")),
                 VerifyRoute.of(
                         new SedaConsumerModel("processed"),
                         new LocalStep("marshal(bindyCsv)"),
@@ -1413,7 +1417,7 @@ class VerifyCommandTest {
                 new String[] { "", "org.apache.camel.support.service.ServiceSupport", "" },
                 // code that runs when the object is made: an initializer, or a field whose value is not a literal
                 new String[] { "", "Processor", "{\n    onException(Exception.class);\n}" },
-                new String[] { "", "Processor", "static {\n    System.setProperty(\"a\", \"b\");\n}" },
+                new String[] { "", "Processor", "static {\n    java.util.Locale.setDefault(java.util.Locale.ROOT);\n}" },
                 new String[] {
                         CHANGES_ROUTES + "private final Supplier<Supplier<Processor>> ss = () -> bad;", "Processor",
                         "final Processor q = ss.get().get();" },
@@ -1440,6 +1444,67 @@ class VerifyCommandTest {
         assertThat(printer.getOutput()).contains("Limits   R.java: new com.acme.Wrapper(p.toString()) (line ");
     }
 
+    /** The route of E7 with a step given, and nested.timeout=30000 in application.properties. */
+    private static String nestedRoute(Path dir, String step) throws Exception {
+        Files.writeString(dir.resolve("application.properties"), "nested.timeout=30000\n");
+        Files.writeString(dir.resolve("R.java"), """
+                import org.apache.camel.builder.RouteBuilder;
+
+                public class R extends RouteBuilder {
+                    @Override
+                    public void configure() {
+                        from("mina:tcp://localhost:9876?sync=true")
+                                .to("seda:input");
+
+                        from("seda:input")
+                                .filter(header("nested").isNull())
+                                    .setHeader("nested", constant(true))
+                                    .to("seda:input?timeout={{nested.timeout}}")
+                                .end()
+                                %s
+                                .to("bean:createResponse");
+                    }
+                }
+                """.formatted(step));
+        return dir.toString();
+    }
+
+    @Test
+    void aChangeOfTheSystemPropertiesInTheRouteFileIsALimit(@TempDir Path dir) throws Exception {
+        // a system property overrides application.properties: nested.timeout is 0 when the route runs, which deadlocks
+        assertThat(verify(nestedRoute(dir, ".process(new com.acme.P(System.setProperty(\"nested.timeout\", \"0\")))"),
+                "--bodies=1", "--crashes=0", "--failed-calls=0")).isZero();
+        assertThat(printer.getOutput()).contains("Limits   R.java: System.setProperty: a change of the system properties")
+                .contains("NoDeadlock          n/a");
+        for (String[] code : List.of(
+                new String[] { "", "", "bean(() -> new com.acme.MyBean(System.setProperty(\"a\", \"b\")))" },
+                new String[] { "", "System.getProperties().put(\"a\", \"b\");", "to(\"http:api\")" },
+                new String[] { "", "System.clearProperty(\"a\");", "to(\"http:api\")" },
+                new String[] { "", "java.lang.System.setProperties(new java.util.Properties());", "to(\"http:api\")" },
+                new String[] {
+                        "import static java.lang.System.setProperty;\n", "",
+                        "process(new com.acme.P(setProperty(\"a\", \"b\")))" })) {
+            Path file = Path.of(builder(dir, "", code[1] + "\nfrom(\"file:in\")." + code[2] + ".to(\"http:api\");"));
+            Files.writeString(file, code[0] + Files.readString(file));
+            assertThat(verify(file.toString())).as(code[0] + code[1] + code[2]).isZero();
+            assertThat(printer.getOutput()).as(code[0] + code[1] + code[2]).contains("a change of the system properties");
+        }
+    }
+
+    @Test
+    void aClassOfTheProjectMadeWhileTheRoutesAreBuiltIsAnAssumption(@TempDir Path dir) throws Exception {
+        // its constructor may set nested.timeout as well, which verify does not read
+        assertThat(verify(nestedRoute(dir, ".process(new com.acme.Tuner())"), "--bodies=1", "--crashes=0",
+                "--failed-calls=0")).isZero();
+        assertThat(printer.getOutput()).doesNotContain("Limits").contains("NoDeadlock          ok")
+                .contains("com.acme.Tuner: its constructor or static methods may run while the routes");
+        // a class of Java or Camel is not named
+        assertThat(verify(builder(dir, "", "from(\"file:in\").process(new com.acme.P(java.util.UUID.randomUUID()))"
+                                           + ".to(\"http:api\");")))
+                .isEqualTo(1);
+        assertThat(printer.getOutput()).contains("com.acme.P: its constructor").doesNotContain("UUID:");
+    }
+
     @Test
     void aBeanOrAClassThatRunsCodeAsItIsMadeStaysALimit(@TempDir Path dir) throws Exception {
         String bad = "private final Supplier<Object> bad = () -> {\n"
@@ -1453,6 +1518,10 @@ class VerifyCommandTest {
                 // bean(Supplier) calls get() while the routes are built
                 new String[] { bad, "bean(bad)" },
                 new String[] { bad, "bean(this.bad)" },
+                // the parser drops a cast and parentheses
+                new String[] { bad, "bean((bad))" },
+                new String[] { bad, "bean((Supplier<Object>) bad)" },
+                new String[] { bad, "bean((Supplier<Object>) () -> bad.get())" },
                 new String[] { bad, "bean(bad, \"run\")" },
                 new String[] { bad + "\n" + make, "bean(this::make)" },
                 new String[] { bad + "\n" + make, "bean(this::make, \"run\")" },
