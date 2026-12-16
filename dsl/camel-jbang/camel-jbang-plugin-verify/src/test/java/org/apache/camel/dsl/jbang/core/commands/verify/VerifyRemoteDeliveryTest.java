@@ -69,6 +69,11 @@ class VerifyRemoteDeliveryTest {
         return printer.getOutput();
     }
 
+    /** The output with every run of white space as one space, so that a sentence is found however it is wrapped. */
+    private String flat() {
+        return output().replaceAll("\\s+", " ");
+    }
+
     @Test
     void readsTheOptionsOfAKafkaSendOnItsUri(@TempDir Path dir) throws Exception {
         assertThat(verify(dir, "from(\"file:in\").to(\"kafka:orders?requestRequiredAcks=1&enableIdempotence=false\")"))
@@ -192,6 +197,91 @@ class VerifyRemoteDeliveryTest {
         assertThat(verify(dir, route, "--prop=camel.component.kafka.request-required-acks={{acks}}")).isZero();
         assertThat(output()).contains("which verify cannot check:")
                 .contains("requestRequiredAcks={{acks}} is not a value it can");
+    }
+
+    @Test
+    void aBeanThatCamelMayAutowireIntoTheComponentIsNamed(@TempDir Path dir) throws Exception {
+        Path java = dir.resolve("Beans.java");
+        Files.writeString(java, """
+                import org.apache.camel.BindToRegistry;
+                import org.apache.camel.builder.RouteBuilder;
+                import org.apache.camel.component.kafka.DefaultKafkaClientFactory;
+                import org.apache.camel.component.kafka.KafkaClientFactory;
+
+                public class Beans extends RouteBuilder {
+                    @BindToRegistry("kcf")
+                    public KafkaClientFactory kcf() {
+                        return new DefaultKafkaClientFactory();
+                    }
+
+                    @Override
+                    public void configure() {
+                        from("file:in").to("kafka:orders");
+                    }
+                }
+                """);
+        assertThat(run(java.toString())).isZero();
+        assertThat(flat()).contains("which verify cannot check:")
+                .contains("the bean kcf (org.apache.camel.component.kafka.DefaultKafkaClientFactory) may be the")
+                .contains("KafkaClientFactory that Camel autowires into the kafka component");
+        // not when autowiring is off
+        assertThat(run(java.toString(), "--prop=camel.main.autowired-enabled=false")).isZero();
+        assertThat(flat()).contains("enableIdempotence=true (default): a record is kept");
+        assertThat(run(java.toString(), "--prop=camel.component.kafka.autowiredEnabled=false")).isZero();
+        assertThat(flat()).contains("enableIdempotence=true (default): a record is kept");
+
+        // an XML bean of a class of the project, which may be of any type, and a String, which is not autowired
+        Path xml = dir.resolve("beans.xml");
+        Files.writeString(xml, """
+                <camel xmlns="http://camel.apache.org/schema/xml-io">
+                    <bean name="thing" type="com.example.Thing"/>
+                    <bean name="greeting" type="java.lang.String"/>
+                    <route>
+                        <from uri="file:in"/>
+                        <to uri="kafka:orders"/>
+                    </route>
+                </camel>
+                """);
+        assertThat(run(xml.toString())).isZero();
+        assertThat(flat()).contains("the bean thing (com.example.Thing) may be a").doesNotContain("greeting");
+        Files.writeString(xml, Files.readString(xml).replace("<bean name=\"thing\" type=\"com.example.Thing\"/>", ""));
+        assertThat(run(xml.toString())).isZero();
+        assertThat(flat()).contains("enableIdempotence=true (default): a record is kept");
+    }
+
+    @Test
+    void aConnectionFactoryThatSendsAsynchronouslyIsNamed(@TempDir Path dir) throws Exception {
+        Path xml = dir.resolve("jms.xml");
+        Files.writeString(xml, """
+                <camel xmlns="http://camel.apache.org/schema/xml-io">
+                    <bean name="cf" type="org.apache.activemq.ActiveMQConnectionFactory">
+                        <properties>
+                            <property key="brokerURL" value="tcp://broker:61616?jms.useAsyncSend=true"/>
+                        </properties>
+                    </bean>
+                    <route>
+                        <from uri="file:in"/>
+                        <to uri="jms:queue:orders"/>
+                    </route>
+                </camel>
+                """);
+        assertThat(run(xml.toString())).isZero();
+        assertThat(flat()).contains("which verify cannot check:").contains("useAsyncSend=true)")
+                .contains("makes a connection factory send asynchronously");
+        // the connection factory that jms autowires
+        Files.writeString(xml, Files.readString(xml).replace("?jms.useAsyncSend=true", ""));
+        assertThat(run(xml.toString())).isZero();
+        assertThat(flat()).contains("the bean cf (org.apache.activemq.ActiveMQConnectionFactory) may be the")
+                .contains("ConnectionFactory that Camel autowires into the jms component");
+        // without that lookup, verify cannot tell the class from a DestinationResolver, which jms looks up too
+        assertThat(run(xml.toString(), "--prop=camel.component.jms.allow-auto-wired-connection-factory=false")).isZero();
+        assertThat(flat()).contains("may be a DestinationResolver that Camel autowires into the jms component");
+        assertThat(run(xml.toString(), "--prop=camel.component.jms.allow-auto-wired-connection-factory=false",
+                "--prop=camel.component.jms.allow-auto-wired-destination-resolver=false")).isZero();
+        assertThat(flat()).contains("deliveryPersistent=true (default): a message is kept");
+        // a NON_PERSISTENT send is still a loss
+        Files.writeString(xml, Files.readString(xml).replace("jms:queue:orders", "jms:queue:orders?deliveryPersistent=false"));
+        assertThat(run(xml.toString())).isEqualTo(1);
     }
 
     @Test

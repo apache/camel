@@ -214,7 +214,18 @@ final class RouteReader {
 
     private final Map<String, String> properties;
     private final CamelCatalog catalog;
+    /** The types of the JDK that a bean of the sources may have and that Camel autowires into no component. */
+    private static final Set<String> PLAIN_TYPES = Set.of(
+            "String", "Integer", "Long", "Short", "Byte", "Double", "Float", "Boolean", "Character", "Map", "HashMap",
+            "LinkedHashMap", "List", "ArrayList", "Set", "HashSet", "Properties", "DataSource");
+    /** A setting that makes a JMS connection factory send asynchronously ({@link #asyncSends(String, String)}). */
+    private static final Pattern ASYNC_SEND = Pattern.compile(
+            "(?i)(?:use|force)AsyncSend[\\s\"'=:(]{0,30}(?:value\\s*=\\s*[\"'])?true\\b"
+                                                              + "|blockOnDurableSend[\\s\"'=:(]{0,30}(?:value\\s*=\\s*[\"'])?false\\b");
+
     private final List<DeclaredBean> beans = new ArrayList<>();
+    /** The settings of the sources that make a JMS connection factory send asynchronously, by the source. */
+    private final Set<String> asyncSends = new TreeSet<>();
     private final List<Source> sources = new ArrayList<>();
     private final List<String> skipped = new ArrayList<>();
     private boolean routeConfigurations;
@@ -273,6 +284,7 @@ final class RouteReader {
         if (model == null) {
             return false;
         }
+        asyncSends(fileName, content);
         for (RouteModel.Unread unread : model.unread()) {
             if (unread.error()) {
                 throw new IllegalArgumentException(
@@ -1111,6 +1123,19 @@ final class RouteReader {
         if (!unread.isEmpty()) {
             options.put(RemoteSend.UNREAD, String.join(", ", unread));
         }
+        List<String> autowired = autowiredBeans(scheme);
+        if (!autowired.isEmpty()) {
+            options.put(RemoteSend.AUTOWIRED, String.join("; ", autowired));
+        }
+        Set<String> async = new TreeSet<>(asyncSends);
+        properties.forEach((key, value) -> {
+            if (ASYNC_SEND.matcher(value).find()) {
+                async.add(key);
+            }
+        });
+        if (!async.isEmpty() && !"kafka".equals(scheme)) {
+            options.put(RemoteSend.ASYNC_SEND, String.join(", ", async));
+        }
         for (Map.Entry<String, String> option : options.entrySet()) {
             send = send.option(option.getKey(), option.getValue());
         }
@@ -1123,6 +1148,66 @@ final class RouteReader {
             send = send.option("exchangePattern", mep);
         }
         return send;
+    }
+
+    /**
+     * The beans of the sources that Camel may autowire into the component, as their type is that of an autowired option
+     * of the component (by the catalog; for jms, the connection factory and destination resolver that it looks up), or
+     * a type verify cannot rule out. None when autowiring is off, for Camel Main or for the component.
+     */
+    private List<String> autowiredBeans(String scheme) {
+        if ("false".equalsIgnoreCase(property("camel.main.autowiredEnabled"))
+                || "false".equalsIgnoreCase(property("camel.component." + scheme + ".autowiredEnabled"))) {
+            return List.of();
+        }
+        Set<String> types = new LinkedHashSet<>();
+        ComponentModel model = catalog.componentModel(scheme);
+        if (model != null) {
+            model.getComponentOptions().stream().filter(o -> o.isAutowired())
+                    .forEach(o -> types.add(o.getJavaType().substring(o.getJavaType().lastIndexOf('.') + 1)));
+        }
+        if ("jms".equals(scheme)) {
+            if (!"false".equalsIgnoreCase(property("camel.component.jms.allowAutoWiredConnectionFactory"))) {
+                types.add("ConnectionFactory");
+            }
+            if (!"false".equalsIgnoreCase(property("camel.component.jms.allowAutoWiredDestinationResolver"))) {
+                types.add("DestinationResolver");
+            }
+        }
+        List<String> found = new ArrayList<>();
+        if (types.isEmpty()) {
+            return found;
+        }
+        for (DeclaredBean bean : beans) {
+            String simple = bean.simpleType();
+            String match = simple == null ? null : types.stream().filter(simple::endsWith).findFirst().orElse(null);
+            if (match == null && simple != null && ruledOut(bean.type())) {
+                continue;
+            }
+            found.add("the bean " + bean.name() + (bean.type() != null ? " (" + bean.type() + ")" : "") + " may be "
+                      + (match != null ? "the " + match : "a " + String.join(" or a ", types))
+                      + " that Camel autowires into the " + scheme + " component, whose settings verify does not read");
+        }
+        return found;
+    }
+
+    /** Whether a bean of the type cannot be of a type that Camel autowires into a component of a remote send. */
+    private static boolean ruledOut(String type) {
+        String simple = type.substring(type.lastIndexOf('.') + 1);
+        return type.startsWith("java.") || type.startsWith("javax.sql.") || type.startsWith("org.apache.camel.")
+                || PLAIN_TYPES.contains(simple);
+    }
+
+    /**
+     * The settings of a source that make a JMS connection factory send asynchronously, so that a send returns before
+     * the broker has the message: {@code useAsyncSend} of ActiveMQ Classic (also {@code jms.useAsyncSend=true} in its
+     * broker URL), {@code forceAsyncSend} of Qpid JMS, and {@code blockOnDurableSend=false} of Artemis.
+     */
+    private void asyncSends(String fileName, String content) {
+        Matcher m = ASYNC_SEND.matcher(content);
+        while (m.find()) {
+            asyncSends.add(fileName + " (" + m.group().strip() + ")");
+        }
     }
 
     /**

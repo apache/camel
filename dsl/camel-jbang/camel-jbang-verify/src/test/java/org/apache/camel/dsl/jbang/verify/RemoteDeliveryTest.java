@@ -383,6 +383,28 @@ class RemoteDeliveryTest {
     }
 
     @Test
+    void aBeanThatCamelMayAutowireOrAnAsynchronousSendLeavesAKeptSendAnAssumption() {
+        String bean = "the bean kcf (com.example.MyFactory) may be a KafkaClientFactory";
+        VerifyRoute kafka = fromFile(send("kafka:orders", RemoteSend.AUTOWIRED, bean));
+        assertThat(check(kafka).verdict(Property.NO_LOSS)).isEqualTo(Verdict.OK);
+        assertThat(text(kafka)).contains("Assumed kafka:orders keeps a record once the send to it returns, which verify"
+                                         + " cannot check: " + bean)
+                .doesNotContain("(default)");
+        // a send whose options lose the message still does
+        assertThat(check(fromFile(send("kafka:orders", "requestRequiredAcks", "0", "enableIdempotence", "false",
+                RemoteSend.AUTOWIRED, bean))).verdict(Property.NO_LOSS)).isEqualTo(Verdict.FAILED);
+        VerifyRoute jms = fromFile(send("jms:queue:orders", RemoteSend.ASYNC_SEND, "beans.xml (useAsyncSend=true)",
+                RemoteSend.AUTOWIRED, "the bean cf"));
+        assertThat(text(jms)).contains("jms:queue:orders keeps a message once the send to it returns, which verify"
+                                       + " cannot check: beans.xml (useAsyncSend=true) makes a connection factory send"
+                                       + " asynchronously, so the send may return before the broker has the message");
+        assertThat(text(fromFile(send("sjms:queue:orders", RemoteSend.AUTOWIRED, "the bean cf"))))
+                .contains("which verify cannot check: the bean cf");
+        assertThat(check(fromFile(send("jms:queue:orders", "deliveryPersistent", "false", RemoteSend.ASYNC_SEND, "x")))
+                .verdict(Property.NO_LOSS)).isEqualTo(Verdict.FAILED);
+    }
+
+    @Test
     void aLabelledSendStartsTheSentenceOfTheLoss() {
         VerifyRoute route = fromFile(send("kafka:orders", "requestRequiredAcks", "0", "enableIdempotence", "false")
                 .label("the broker"));

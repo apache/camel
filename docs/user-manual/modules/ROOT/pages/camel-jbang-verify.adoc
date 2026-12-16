@@ -341,8 +341,16 @@ same holds for a key of the component in the properties that is none of its opti
 spellings with two values, as verify does not read which one Camel Main binds. A PERSISTENT JMS message stays an
 assumption too when the broker may drop it after the send returned: with `timeToLive`, when it is not consumed in time,
 and when it is sent to a topic (`jms:topic:orders` or `jms://topic:orders`), which keeps it only for the subscribers it
-has at the time of the send. A component set up in Java code is a limit already (see above). The options of other
-components are not read yet, those of `activemq`, `amqp` and `sjms2` included, although these are JMS components too.
+has at the time of the send. A send that its options keep stays an assumption as well when the route files declare a
+bean that Camel may autowire into the component, which the Assumed line names: a bean whose type is that of an autowired
+option of the component (the `KafkaClientFactory` of Kafka, the `ConnectionFactory` of sjms, and the `ConnectionFactory`
+and `DestinationResolver` that jms looks up), or whose type verify cannot rule out, such as a class of the project. This
+does not apply with `camel.main.autowired-enabled=false`, `camel.component.<name>.autowired-enabled=false`, or for jms
+with `allow-auto-wired-connection-factory=false` and `allow-auto-wired-destination-resolver=false`. The same holds for
+JMS when a file sets a connection factory to send asynchronously (`useAsyncSend` or `jms.useAsyncSend=true` in a broker
+URL, `forceAsyncSend`, `blockOnDurableSend=false`). A send whose options can lose the message is still reported. A
+component set up in Java code is a limit already (see above). The options of other components are not read yet, those of
+`activemq`, `amqp` and `sjms2` included, although these are JMS components too.
 
 == Bounds
 

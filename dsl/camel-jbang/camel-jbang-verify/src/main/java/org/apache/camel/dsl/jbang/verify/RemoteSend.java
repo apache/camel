@@ -45,6 +45,10 @@ public final class RemoteSend extends Step {
      * an option, such as a key that is none of its options, or one option given twice with different values.
      */
     public static final String UNREAD = Delivery.UNREAD;
+    /** The option that names the beans of the sources that Camel may autowire into the component of the send. */
+    public static final String AUTOWIRED = Delivery.AUTOWIRED;
+    /** The option that names the settings of the sources that make a JMS connection factory send asynchronously. */
+    public static final String ASYNC_SEND = Delivery.ASYNC_SEND;
 
     private final String uri;
     private final String label;

@@ -67,6 +67,10 @@ final class Delivery {
     static final String KAFKA_ADDITIONAL = "additionalProperties.";
     /** The option that names the settings of the component that the reader cannot read ({@link RemoteSend#UNREAD}). */
     static final String UNREAD = "(unread settings)";
+    /** The option that names the beans that Camel may autowire into the component ({@link RemoteSend#AUTOWIRED}). */
+    static final String AUTOWIRED = "(autowired beans)";
+    /** The option that names the settings of an asynchronous JMS send ({@link RemoteSend#ASYNC_SEND}). */
+    static final String ASYNC_SEND = "(asynchronous sends)";
 
     /** The entry of the Assumed line, or null for a send that does not start. */
     final String assumed;
@@ -107,13 +111,26 @@ final class Delivery {
     static Delivery of(String uri, Options options, Boolean inOut) {
         int colon = uri.indexOf(':');
         String scheme = colon > 0 ? uri.substring(0, colon).toLowerCase(Locale.ROOT) : "";
-        return switch (scheme) {
+        Delivery delivery = switch (scheme) {
             case "kafka" -> kafka(uri, options);
             case "jms", "sjms" -> jms(uri, options, inOut);
             default -> kept(uri + " keeps a message once the send to it returns (the options that decide this are read"
                             + " for kafka, jms and sjms only)");
         };
+        // a send that the options keep stays an assumption when a bean or a setting of the sources may change that
+        String why = options.isSet(ASYNC_SEND)
+                ? options.get(ASYNC_SEND, null) + " makes a connection factory send asynchronously, so the send may"
+                  + " return before the broker has the message"
+                : options.isSet(AUTOWIRED) ? options.get(AUTOWIRED, null) : null;
+        if (why != null && delivery.lost == null && delivery.rule == null && delivery.assumed != null
+                && !delivery.assumed.contains(CANNOT)) {
+            return kept(uri + ("kafka".equals(scheme) ? " keeps a record" : " keeps a message")
+                        + " once the send to it returns" + CANNOT + why);
+        }
+        return delivery;
     }
+
+    private static final String CANNOT = ", which verify cannot check: ";
 
     private static Delivery kafka(String uri, Options o) {
         String kept = uri + " keeps a record once the send to it returns";
