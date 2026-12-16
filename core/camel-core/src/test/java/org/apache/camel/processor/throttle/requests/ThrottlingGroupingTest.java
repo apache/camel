@@ -36,6 +36,12 @@ public class ThrottlingGroupingTest extends ContextTestSupport {
     private static final int MESSAGE_COUNT = 9;
     private static final int TOLERANCE = 50;
 
+    @Override
+    protected int getShutdownTimeout() {
+        // the forced stop of the route "ga" leaves exchanges in flight, which the shutdown would wait for 10 s
+        return 1;
+    }
+
     @Test
     public void testGroupingWithSingleConstant() throws Exception {
         getMockEndpoint("mock:result").expectedBodiesReceived("Hello World", "Bye World");
