@@ -181,7 +181,10 @@ public class Run extends CamelCommand implements CommandLifecycle {
             defaultValue = "21", completer = JavaVersionCompletionCandidates.class)
     protected String javaVersion = "21";
 
-    @Option(name = "camel-version", description = "To run using a different Camel version than the default version.")
+    @Option(name = "camel-version",
+            description = "To run using a different Camel version than the default version (the version of the CLI)."
+                          + " An older Camel version is supported on a best-effort basis only:"
+                          + " for an older Camel version, use the Camel CLI of that version.")
     String camelVersion;
 
     @Option(name = "camel-spring-boot-version",

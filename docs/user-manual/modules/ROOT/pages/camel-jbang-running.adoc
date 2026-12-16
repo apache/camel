@@ -514,8 +514,8 @@ Limitations compared to the `jbang` runtime:
 
 [source,bash]
 ----
-camel run foo.camel.yaml --runtime=spring-boot --spring-boot-version=3.2.3 --camel-version=4.4.1
-camel run foo.camel.yaml --runtime=quarkus --quarkus-version=3.9.4
+camel run foo.camel.yaml --runtime=spring-boot --spring-boot-version=4.2.0
+camel run foo.camel.yaml --runtime=quarkus --quarkus-version=3.40.1
 ----
 
 When running an existing Maven project (`camel run pom.xml`) the runtime is detected from the

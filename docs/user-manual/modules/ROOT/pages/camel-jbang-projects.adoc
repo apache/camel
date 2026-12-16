@@ -788,6 +788,12 @@ camel version
 
 === Running with a different version
 
+The Camel CLI is made for the Camel version of its own release, and the intent is to run and export with that same
+Camel version. `--camel-version` runs or exports with another Camel version, but an older Camel version is supported on
+a best-effort basis only: not everything works with it, and such problems are not always fixed. To work with an older
+Camel version, use the Camel CLI of that version, for example Camel CLI 4.18 for Camel 4.18 (see
+xref:camel-jbang-installation.adoc[Camel CLI - Installation]).
+
 Use `--camel-version` to run with a specific Camel version (Camel 4.0 or newer):
 
 [source,bash]
