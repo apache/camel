@@ -205,6 +205,22 @@ camel doc kafka --filter=security
 camel doc kafka --filter=timeout
 ----
 
+Print YAML samples to start a route from with `--example`. They are the YAML examples of the documentation of an
+EIP, a component, a data format or a language, only those that validate, the same samples the MCP tool
+`camel_catalog_sample` gives (`--json` prints them as that tool does):
+
+[source,bash]
+----
+camel doc split --example
+camel doc kafka --example
+camel doc csv --example
+camel doc jsonpath --example --json
+----
+
+For a component whose documentation has no YAML example, `--example` prints a small route generated from the
+endpoint syntax. When there is no sample, for example for a Kamelet, the command says so and exits with a non-zero
+exit code.
+
 === Open API
 
 Camel CLI supports contract-first REST development — each OpenAPI operation is bridged to
