@@ -66,4 +66,20 @@ public class IBMSecretsManagerVaultConfigurationProperties extends IBMSecretsMan
         return this;
     }
 
+    /**
+     * The minimum period (millis) between retries of a failed IBM Event Streams secret refresh.
+     */
+    public IBMSecretsManagerVaultConfigurationProperties withRefreshPeriod(long refreshPeriod) {
+        setRefreshPeriod(refreshPeriod);
+        return this;
+    }
+
+    /**
+     * Maximum consecutive failed full CamelContext reload attempts for automatic secret refresh.
+     */
+    public IBMSecretsManagerVaultConfigurationProperties withRefreshMaxReloadAttempts(int refreshMaxReloadAttempts) {
+        setRefreshMaxReloadAttempts(refreshMaxReloadAttempts);
+        return this;
+    }
+
 }

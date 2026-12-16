@@ -119,6 +119,14 @@ public class AwsVaultConfigurationProperties extends AwsVaultConfiguration imple
     }
 
     /**
+     * Maximum consecutive failed full CamelContext reload attempts for automatic secret refresh.
+     */
+    public AwsVaultConfigurationProperties withRefreshMaxReloadAttempts(int refreshMaxReloadAttempts) {
+        setRefreshMaxReloadAttempts(refreshMaxReloadAttempts);
+        return this;
+    }
+
+    /**
      * The secrets whose updates trigger the reload, separated by comma: a secret matches when its name contains the
      * value, or matches it as a wildcard or regular expression pattern. The secrets that the aws: property placeholders
      * have read are checked as well.

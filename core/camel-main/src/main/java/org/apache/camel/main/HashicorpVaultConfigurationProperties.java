@@ -263,6 +263,14 @@ public class HashicorpVaultConfigurationProperties extends HashicorpVaultConfigu
     }
 
     /**
+     * Maximum consecutive failed full CamelContext reload attempts for automatic secret refresh.
+     */
+    public HashicorpVaultConfigurationProperties withRefreshMaxReloadAttempts(int refreshMaxReloadAttempts) {
+        setRefreshMaxReloadAttempts(refreshMaxReloadAttempts);
+        return this;
+    }
+
+    /**
      * The secrets to check for a new version, separated by comma: the name of a secret, or engine:name for a secret of
      * another engine than secret. The secrets that the hashicorp: property placeholders have read are checked as well.
      */

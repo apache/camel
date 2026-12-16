@@ -113,6 +113,14 @@ public class AzureVaultConfigurationProperties extends AzureVaultConfiguration i
     }
 
     /**
+     * Maximum consecutive failed full CamelContext reload attempts for automatic secret refresh.
+     */
+    public AzureVaultConfigurationProperties withRefreshMaxReloadAttempts(int refreshMaxReloadAttempts) {
+        setRefreshMaxReloadAttempts(refreshMaxReloadAttempts);
+        return this;
+    }
+
+    /**
      * The secrets whose updates trigger the reload, separated by comma: a secret matches when its name contains the
      * value, or matches it as a wildcard or regular expression pattern. The secrets that the azure: property
      * placeholders have read are checked as well.

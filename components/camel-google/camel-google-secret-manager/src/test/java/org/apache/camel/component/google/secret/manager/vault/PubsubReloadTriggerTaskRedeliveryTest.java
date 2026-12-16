@@ -17,6 +17,7 @@
 package org.apache.camel.component.google.secret.manager.vault;
 
 import java.lang.reflect.Field;
+import java.util.Map;
 import java.util.concurrent.atomic.AtomicBoolean;
 
 import com.google.cloud.pubsub.v1.AckReplyConsumer;
@@ -59,6 +60,22 @@ class PubsubReloadTriggerTaskRedeliveryTest {
         Field field = PubsubReloadTriggerTask.class.getDeclaredField(name);
         field.setAccessible(true);
         return field.get(target);
+    }
+
+    @Test
+    void failedReloadAttemptTrackingIsBounded() throws Exception {
+        PubsubReloadTriggerTask task = new PubsubReloadTriggerTask();
+
+        @SuppressWarnings("unchecked")
+        Map<String, Integer> failedReloads = (Map<String, Integer>) getField(task, "failedReloadsByMessageId");
+
+        for (int i = 0; i <= 10_000; i++) {
+            failedReloads.put("message-" + i, 1);
+        }
+
+        assertThat(failedReloads).hasSize(10_000);
+        assertThat(failedReloads).doesNotContainKey("message-0");
+        assertThat(failedReloads).containsEntry("message-10000", 1);
     }
 
     private static PubsubMessage message(String messageId) {

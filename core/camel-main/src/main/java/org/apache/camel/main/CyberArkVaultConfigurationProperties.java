@@ -125,6 +125,14 @@ public class CyberArkVaultConfigurationProperties extends CyberArkVaultConfigura
         return this;
     }
 
+    /**
+     * Maximum consecutive failed full CamelContext reload attempts for automatic secret refresh.
+     */
+    public CyberArkVaultConfigurationProperties withRefreshMaxReloadAttempts(int refreshMaxReloadAttempts) {
+        setRefreshMaxReloadAttempts(refreshMaxReloadAttempts);
+        return this;
+    }
+
     public CyberArkVaultConfigurationProperties withSecrets(String secrets) {
         setSecrets(secrets);
         return this;

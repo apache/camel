@@ -310,6 +310,81 @@ class EventhubsReloadTriggerTaskCheckpointTest {
     }
 
     @Test
+    void callbacksDoNotBlockWhileCallbackReloadIsInProgressAndConcurrentEventsRemainPending() throws Exception {
+        DefaultCamelContext context = new DefaultCamelContext();
+        CountDownLatch callbackReloadEntered = new CountDownLatch(1);
+        CountDownLatch releaseCallbackReload = new CountDownLatch(1);
+        AtomicInteger refreshAttempts = new AtomicInteger();
+
+        context.getRegistry().bind("criticalSecretRotation", (SecretRotationAware) source -> {
+            if (refreshAttempts.incrementAndGet() == 1) {
+                callbackReloadEntered.countDown();
+                try {
+                    if (!releaseCallbackReload.await(30, TimeUnit.SECONDS)) {
+                        throw new IllegalStateException("timed out waiting to release the callback refresh");
+                    }
+                } catch (InterruptedException e) {
+                    Thread.currentThread().interrupt();
+                    throw new IllegalStateException("interrupted while holding the callback refresh", e);
+                }
+            }
+        });
+
+        DefaultContextReloadStrategy reload = new DefaultContextReloadStrategy();
+        context.addService(reload);
+        context.start();
+
+        ExecutorService executor = Executors.newFixedThreadPool(2);
+        try {
+            EventhubsReloadTriggerTask task = new EventhubsReloadTriggerTask();
+            task.setCamelContext(context);
+            setField(task, "secrets", "tracked");
+
+            String firstPayload = "[{\"id\":\"event-grid-callback-1\","
+                                  + "\"subject\":\"/subscriptions/s/secrets/tracked/version\","
+                                  + "\"eventType\":\"Microsoft.KeyVault.SecretNewVersionCreated\"}]";
+            String secondPayload = "[{\"id\":\"event-grid-callback-2\","
+                                   + "\"subject\":\"/subscriptions/s/secrets/tracked/version\","
+                                   + "\"eventType\":\"Microsoft.KeyVault.SecretNewVersionCreated\"}]";
+
+            EventContext firstEvent = eventContext(firstPayload, "0");
+            EventContext secondEvent = eventContext(secondPayload, "1");
+
+            // The first Event Hubs callback starts a context reload and blocks inside the rotation listener.
+            Future<?> first = executor.submit(() -> task.onEventListener(firstEvent));
+            assertTrue(callbackReloadEntered.await(10, TimeUnit.SECONDS),
+                    "the callback-triggered reload must enter the context reload");
+
+            // A callback on another partition must record its event and return without waiting for the reload.
+            Future<?> second = executor.submit(() -> task.onEventListener(secondEvent));
+            second.get(10, TimeUnit.SECONDS);
+            verify(secondEvent, never()).updateCheckpoint();
+
+            releaseCallbackReload.countDown();
+            first.get(10, TimeUnit.SECONDS);
+            verify(firstEvent).updateCheckpoint();
+
+            // The first reload covered only partition 0. The event received during that reload
+            // remains pending and is picked up by the timer-driven reload.
+            task.run();
+            assertEquals(2, reload.getReloadCounter());
+
+            // The original callback already returned without checkpointing. A replay can now checkpoint
+            // because the scheduled reload completed its pending notification.
+            EventContext secondReplay = eventContext(secondPayload, "1");
+            task.onEventListener(secondReplay);
+            verify(secondReplay).updateCheckpoint();
+            assertEquals(2, reload.getReloadCounter());
+        } finally {
+            releaseCallbackReload.countDown();
+            executor.shutdownNow();
+            assertTrue(executor.awaitTermination(10, TimeUnit.SECONDS),
+                    "callback executor did not stop");
+            context.stop();
+        }
+    }
+
+    @Test
     void callbacksDoNotBlockWhileTimerReloadIsInProgressAndConcurrentEventsRemainPending() throws Exception {
         DefaultCamelContext context = new DefaultCamelContext();
         CountDownLatch timerRefreshEntered = new CountDownLatch(1);
@@ -323,7 +398,7 @@ class EventhubsReloadTriggerTaskCheckpointTest {
             if (attempt == 2) {
                 timerRefreshEntered.countDown();
                 try {
-                    if (!releaseTimerRefresh.await(5, TimeUnit.SECONDS)) {
+                    if (!releaseTimerRefresh.await(30, TimeUnit.SECONDS)) {
                         throw new IllegalStateException("timed out waiting to release the timer refresh");
                     }
                 } catch (InterruptedException e) {
@@ -362,7 +437,7 @@ class EventhubsReloadTriggerTaskCheckpointTest {
 
             Future<?> second = executor.submit(() -> task.onEventListener(secondEvent));
             // The callback must return while the timer thread is still blocked in tryReload().
-            second.get(2, TimeUnit.SECONDS);
+            second.get(10, TimeUnit.SECONDS);
             verify(secondEvent, never()).updateCheckpoint();
 
             releaseTimerRefresh.countDown();

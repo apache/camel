@@ -868,7 +868,7 @@ For example, if a secret named `database` is updated in Vault:
 - On the next check, if `current_version` changes to `6`, a reload is triggered
 - The refresh period (default 60 seconds) determines how quickly changes are detected
 
-If the reload fails (for example a route cannot start because the system it connects to is briefly unreachable), the next check retries it up to `camel.vault.refreshMaxReloadAttempts` times (10 by default). When the limit is reached, that version is logged as a terminal failure and marked as seen. A later version change starts a new retry budget and can trigger another reload.
+If the reload fails (for example a route cannot start because the system it connects to is briefly unreachable), the next check retries it up to `camel.vault.hashicorp.refreshMaxReloadAttempts` times (10 by default). When the limit is reached, that version is logged as a terminal failure and marked as seen. A later version change starts a new retry budget and can trigger another reload.
 
 This polling approach works with all HashiCorp Vault deployments (on-premise, cloud, enterprise, and open-source) without requiring additional infrastructure.
 

@@ -19,7 +19,6 @@ package org.apache.camel.component.google.secret.manager.vault;
 import java.io.InputStream;
 import java.time.Instant;
 import java.util.Collections;
-import java.util.HashMap;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.Map;
@@ -79,6 +78,7 @@ public class PubsubReloadTriggerTask extends ServiceSupport implements CamelCont
     // Pub/Sub is at-least-once. Bound the message-ID cache used to suppress duplicate delivery; update timestamps
     // are merged monotonically so a distinct late notification never moves diagnostics backwards.
     private static final int MAX_PROCESSED_MESSAGE_IDS = 10_000;
+    private static final int MAX_FAILED_RELOAD_MESSAGE_IDS = 10_000;
     // builds a new subscriber with the receiver of this task: set by doStart (package-private for tests)
     Supplier<Subscriber> subscriberFactory;
     private volatile Subscriber subscriber;
@@ -96,7 +96,13 @@ public class PubsubReloadTriggerTask extends ServiceSupport implements CamelCont
         }
     };
     private volatile boolean retryExhausted;
-    private final Map<String, Integer> failedReloadsByMessageId = new HashMap<>();
+    // Bound retry state for messages that are dead-lettered or expire before retry exhaustion.
+    private final LinkedHashMap<String, Integer> failedReloadsByMessageId = new LinkedHashMap<>(128, 0.75f, true) {
+        @Override
+        protected boolean removeEldestEntry(Map.Entry<String, Integer> eldest) {
+            return size() > MAX_FAILED_RELOAD_MESSAGE_IDS;
+        }
+    };
 
     public PubsubReloadTriggerTask() {
     }

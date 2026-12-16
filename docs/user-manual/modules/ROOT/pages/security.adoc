@@ -554,7 +554,9 @@ correct the cause and rotate the secret again, or reconcile the application as a
 * Azure Key Vault: pending Event Hubs notification IDs are terminalized and affected partitions can checkpoint.
   Timer-driven retries are paced by `camel.vault.azure.refreshPeriod`; a later Event Hubs delivery is a fresh opportunity.
 * Google Secret Manager: a failed Pub/Sub notification is NACKed immediately; redelivery timing is controlled by the
-  Pub/Sub subscription retry policy, not `camel.vault.gcp.refreshPeriod`. At exhaustion the current notification is
+  Pub/Sub subscription retry policy, not `camel.vault.gcp.refreshPeriod`. Configure the subscription with an
+  exponential-backoff retry policy to avoid rapid repeated full-context reloads. Without that policy, Pub/Sub may
+  redeliver immediately and consume the retry budget within a short period. At exhaustion the current notification is
   acknowledged and later rotations receive a fresh retry budget.
 * HashiCorp Vault: the observed version is advanced for the terminal update; later versions start a fresh retry budget.
   Polling retries occur on the provider's configured `camel.vault.hashicorp.refreshPeriod` cycle.
