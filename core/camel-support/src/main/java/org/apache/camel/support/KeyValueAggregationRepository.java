@@ -100,9 +100,9 @@ public class KeyValueAggregationRepository extends ServiceSupport
                             + " is routed to the dead letter channel. This option has no effect when deadLetterUri is not set.")
     private int maximumRedeliveries = 3;
     @Metadata(label = "advanced", defaultValue = "false",
-              description = "Whether to also keep headers whose values are byte arrays, collections, or maps"
-                            + " (in addition to the standard types that are always kept). When false, only headers"
-                            + " with String, number, boolean, Character, or Date values are stored.")
+              description = "Whether to also keep headers, exchange properties, and variables whose values are byte arrays, collections, or maps"
+                            + " (in addition to the standard types that are always kept). When false, only headers,"
+                            + " exchange properties, and variables with String, number, boolean, Character, or Date values are stored.")
     private boolean allowSerializedHeaders;
 
     /**
