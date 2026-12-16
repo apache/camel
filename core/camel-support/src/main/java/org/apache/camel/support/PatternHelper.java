@@ -182,12 +182,26 @@ public final class PatternHelper {
      * @return         <code>true</code> if match, <code>false</code> otherwise.
      */
     private static boolean matchWildcard(String name, String pattern) {
-        // we have wildcard support in that hence you can match with: file* to match any file endpoints
-        if (pattern.endsWith("*")) {
-            String text = pattern.substring(0, pattern.length() - 1);
-            return name.toLowerCase(Locale.ENGLISH).startsWith(text.toLowerCase(Locale.ENGLISH));
+        if (!pattern.endsWith("*")) {
+            return false;
         }
-        return false;
+
+        // Compare ASCII prefixes in place: removeProperties checks every internal key against the same pattern.
+        int prefixLength = pattern.length() - 1;
+        int length = Math.min(name.length(), prefixLength);
+        for (int i = 0; i < length; i++) {
+            char a = name.charAt(i);
+            char b = pattern.charAt(i);
+            if (a > 0x7f || b > 0x7f) {
+                // Lowercasing can change the length (dotted I) or depend on the following text (Greek sigma).
+                String prefix = pattern.substring(0, prefixLength);
+                return name.toLowerCase(Locale.ENGLISH).startsWith(prefix.toLowerCase(Locale.ENGLISH));
+            }
+            if (a != b && Character.toLowerCase(a) != Character.toLowerCase(b)) {
+                return false;
+            }
+        }
+        return name.length() >= prefixLength;
     }
 
     /**
