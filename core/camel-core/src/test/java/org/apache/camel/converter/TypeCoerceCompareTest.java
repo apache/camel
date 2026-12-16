@@ -72,6 +72,19 @@ public class TypeCoerceCompareTest extends ContextTestSupport {
     }
 
     @Test
+    void testCompareFloatingPointAndBigDecimal() {
+        TypeConverter tc = context.getTypeConverter();
+        BigDecimal tenth = new BigDecimal("0.1");
+        BigDecimal justAbove = new BigDecimal("0.100000000000000001");
+        assertTrue(ObjectHelper.typeCoerceEquals(tc, 0.1d, tenth));
+        assertTrue(ObjectHelper.typeCoerceEquals(tc, tenth, 0.1f));
+        assertTrue(ObjectHelper.typeCoerceCompare(tc, 0.1d, justAbove) < 0);
+        assertTrue(ObjectHelper.typeCoerceCompare(tc, justAbove, 0.1d) > 0);
+        assertFalse(ObjectHelper.typeCoerceEquals(tc, Double.NaN, tenth));
+        assertTrue(ObjectHelper.typeCoerceCompare(tc, Float.NEGATIVE_INFINITY, tenth) < 0);
+    }
+
+    @Test
     void testEqualsNumbersOfDifferentTypesWithDecimals() {
         TypeConverter tc = context.getTypeConverter();
         assertFalse(ObjectHelper.typeCoerceEquals(tc, 2.5d, 2));
