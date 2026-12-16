@@ -697,9 +697,12 @@ class is an assumption and both answers are printed.
   not checked. The reader denies by default: what it does not know to leave the routes as the models have them is a
   limitation rule, so the routes it applies to are not checked. That is an EIP that no model covers, an object of the
   route that the parser does not create (an aggregation strategy, a processor or a bean are assumptions instead, and a
-  repository is read by its class) or that a method of the route builder makes, a statement of the route builder that is
-  not a route chain, a local variable of plain values or a call of a logger (a helper method or class given the builder,
-  `super.configure()`, a setting of the CamelContext, a field whose value runs code, a constructor or initializer that
+  repository is read by its class) or that code of the route builder makes while the routes are built (a method of the
+  builder, or a call on a variable or field whose value verify does not read: only a `final` lambda of the same file
+  whose body is an expression that makes an object is read), a statement of the route builder that is not a route
+  chain, a local variable of plain values or a call of a logger (a helper method or class given the builder,
+  `super.configure()`, a setting of the CamelContext, a field whose value runs code, but for an anonymous class of an
+  interface of Java or Camel whose body has only methods and fields of plain values, a constructor or initializer that
   runs code, a superclass other than the route builders of Camel, which `LwJavaParser` keeps as the ignored statements
   of its result), an error handler, an `onException`, `onCompletion` or interceptor of the route
   builder, a route configuration, an endpoint whose scheme is not a literal, an option of a file, seda or direct

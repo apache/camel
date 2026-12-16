@@ -16,8 +16,11 @@
  */
 package org.apache.camel.dsl.jbang.core.commands.verify;
 
+import java.lang.reflect.Field;
 import java.lang.reflect.Method;
+import java.lang.reflect.Modifier;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
@@ -219,16 +222,12 @@ final class RouteReader {
     private final List<String> notRead = new ArrayList<>();
     /** The texts of the objects of the route being read that a model takes as they are, such as a strategy. */
     private final Set<String> explained = new LinkedHashSet<>();
-    /** The methods each Java source imports by name ({@code import static ...Repo.memoryIdempotentRepository;}). */
-    private final Map<String, Set<String>> staticImports = new HashMap<>();
-    /** The methods the source of the route being read imports by name. */
-    private Set<String> staticMethods = Set.of();
+    /** The code of each Java source that decides whether an object of its routes runs code of the route builder. */
+    private final Map<String, Code> javaCode = new HashMap<>();
+    /** The code of the source of the route being read. */
+    private Code code = Code.NONE;
     /** The names of the sources added, which are unique. */
     private final Set<String> names = new HashSet<>();
-    /** The methods each Java source declares, which a call of that name in the source may run. */
-    private final Map<String, Set<String>> declaredMethods = new HashMap<>();
-    /** The methods the source of the route being read declares. */
-    private Set<String> ownMethods = Set.of();
     /** The URIs that the routes send to, by their URI without the options. */
     private final Map<String, Set<String>> uris = new LinkedHashMap<>();
     private final Map<String, Set<String>> componentOptions = new HashMap<>();
@@ -278,15 +277,11 @@ final class RouteReader {
                                                    + unread.reason());
             }
         }
+        Code fileCode = Code.NONE;
         if (model.dsl() == RouteModel.Dsl.JAVA) {
             beans.addAll(BeanReader.readJava(content));
-            Set<String> methods = new HashSet<>();
-            Matcher m = STATIC_IMPORT.matcher(content);
-            while (m.find()) {
-                methods.add(m.group(1));
-            }
-            staticImports.put(fileName, methods);
-            declaredMethods.put(fileName, declaredMethods(content));
+            fileCode = Code.of(content);
+            javaCode.put(fileName, fileCode);
         } else {
             for (RouteModel.Bean bean : model.beans()) {
                 beans.add(BeanReader.xmlBean(bean.name(), bean.type()));
@@ -294,7 +289,10 @@ final class RouteReader {
         }
         routeConfigurations |= !model.routeConfigurations().isEmpty();
         for (RouteModel.Unread statement : model.notRoutes()) {
-            notRoutes.add(fileName + ": " + shortened(unreadText(statement)) + ": " + statement.reason());
+            // a field or local of an anonymous class of an interface: making it runs only what its body has
+            if (!plainAnonymous(statement.text(), fileCode)) {
+                notRoutes.add(fileName + ": " + shortened(unreadText(statement)) + ": " + statement.reason());
+            }
         }
         if (model.hasTemplates() && model.routes().stream().noneMatch(r -> Boolean.TRUE.equals(r.isTemplate()))) {
             skipped.add(fileName + ": routes made from route templates are not read by verify yet");
@@ -306,8 +304,7 @@ final class RouteReader {
         for (RouteModel.Unread object : objects) {
             // process(helper()): the method of the builder runs while the routes are built, and may change any of them
             if (model.dsl() == RouteModel.Dsl.JAVA && object.text() != null
-                    && runsBuilderCode(object.text(), staticImports.getOrDefault(fileName, Set.of()),
-                            declaredMethods.getOrDefault(fileName, Set.of()))) {
+                    && runsBuilderCode(object.text(), fileCode)) {
                 notRoutes.add(fileName + ": " + shortened(unreadText(object)) + ": code of the route builder that runs"
                               + " while the routes are built, which verify does not read");
             }
@@ -464,8 +461,7 @@ final class RouteReader {
                                      + " yet"));
         }
         explained.clear();
-        staticMethods = staticImports.getOrDefault(source.file(), Set.of());
-        ownMethods = declaredMethods.getOrDefault(source.file(), Set.of());
+        code = javaCode.getOrDefault(source.file(), Code.NONE);
         steps.addAll(steps(route.getOutputs(), index, sends));
         for (RouteModel.Unread object : source.outside()) {
             steps.add(LocalStep.rule(unreadText(object) + ": " + object.reason() + ", outside the routes, which"
@@ -707,7 +703,7 @@ final class RouteReader {
         String text = object != null ? String.valueOf(object) : null;
         if (text != null && RouteModel.hasUnknownValue(text) && text.startsWith("?{") && text.endsWith("}")) {
             String source = text.substring(2, text.length() - 1);
-            if (!runsBuilderCode(source, staticMethods, ownMethods)) {
+            if (!runsBuilderCode(source, code)) {
                 explained.add(source);
             }
         }
@@ -722,7 +718,6 @@ final class RouteReader {
      */
     private static final Pattern BUILDER_CODE = Pattern.compile(
             "(?<![\\w$.])(?<!new\\s{1,20})([a-zA-Z_$][\\w$]*)\\s*\\(|\\bthis\\b|\\bsuper\\b");
-    private static final Pattern STATIC_IMPORT = Pattern.compile("import\\s+static\\s+[\\w.]+\\.(\\w+)\\s*;");
     private static final Pattern STRING = Pattern.compile("\"(\\\\.|[^\"\\\\])*\"|'(\\\\.|[^'\\\\])*'");
 
     /** The calls of the builder that only make an expression, as the Java parser has them. */
@@ -779,12 +774,27 @@ final class RouteReader {
 
     /**
      * Whether making an object runs a method of the route builder, or gives it the builder, while it is built:
-     * {@code helper()}, {@code new X(this)}, {@code new X(getContext())}. Not: a method the source imports by name
-     * ({@code staticMethods}), an expression of the DSL ({@code new X(header("a"))}), and the methods of an anonymous
-     * class ({@code new Processor() { public void process(Exchange e) { ... } }}), which run when a message comes; the
-     * rest of an anonymous class (an initializer, the values of its fields) is judged as the object is.
+     * {@code helper()}, {@code new X(this)}, {@code new X(getContext())}. Not: a method the source imports by name, an
+     * expression of the DSL ({@code new X(header("a"))}), and the methods of an anonymous class ({@code new Processor()
+     * { public void process(Exchange e) { ... } }}), which run when a message comes; the rest of an anonymous class (an
+     * initializer, the values of its fields) is judged as the object is. A field of the source read with {@code this.p}
+     * runs nothing. A call on a variable or a field ({@code s.get()}) runs its value while the routes are built: it is
+     * read when the source declares the variable once, final, with a lambda that only makes an object
+     * ({@link #plainVariable}); any other value, a call on a field of a class of the project ({@code Procs.S.get()}), a
+     * call of a method the source declares on any object ({@code new Inner().make()}) and a call on a value verify
+     * cannot name ({@code ((Supplier) s).get()}) is code of the builder.
      */
-    static boolean runsBuilderCode(String source, Set<String> staticMethods, Set<String> ownMethods) {
+    static boolean runsBuilderCode(String source, Code code) {
+        return runsBuilderCode(source, code, new HashSet<>(), Set.of());
+    }
+
+    /**
+     * Whether making an object runs code of the builder, as {@link #runsBuilderCode(String, Code)} says.
+     *
+     * @param reading    the variables being read, so a value that calls itself is not read again
+     * @param parameters the parameters of the lambda whose body the source is
+     */
+    private static boolean runsBuilderCode(String source, Code sourceCode, Set<String> reading, Set<String> parameters) {
         if (LAMBDA.matcher(source).matches()) {
             return false;
         }
@@ -797,7 +807,11 @@ final class RouteReader {
             from = m.end();
             String name = m.group(1);
             if (name == null) {
-                // this or super
+                // this or super; this.p only reads a field of the source
+                Matcher field = THIS_FIELD.matcher(code).region(m.end(), code.length());
+                if ("this".equals(m.group()) && field.lookingAt() && sourceCode.declares(field.group(1))) {
+                    continue;
+                }
                 return true;
             }
             if (KEYWORDS.contains(name)) {
@@ -812,8 +826,8 @@ final class RouteReader {
                     return true;
                 }
                 bodies.add(new int[] { next, from });
-            } else if (ownMethods.contains(name)
-                    || !(staticMethods.contains(name) && !BUILDER_METHODS.contains(name))
+            } else if (sourceCode.methods().contains(name)
+                    || !(sourceCode.staticImports().contains(name) && !BUILDER_METHODS.contains(name))
                             && !EXPRESSIONS.contains(name)) {
                 // a method the source declares, which shadows one imported or of the DSL, or any other of the builder
                 return true;
@@ -821,13 +835,468 @@ final class RouteReader {
         }
         Matcher call = ANONYMOUS_CALL.matcher(code);
         while (call.find()) {
-            int at = call.start();
-            if (bodies.stream().noneMatch(b -> b[0] <= at && at < b[1])) {
+            if (outside(bodies, call.start())) {
                 // new Foo() { ... }.init(): runs a method of the anonymous class while the routes are built
                 return true;
             }
         }
+        Matcher dotted = DOTTED_CALL.matcher(code);
+        while (dotted.find()) {
+            if (outside(bodies, dotted.start())
+                    && (sourceCode.methods().contains(dotted.group(1)) || onUnnamedValue(code, dotted.start()))) {
+                // new Inner().make(): a method of a class of the source, which may run code of the builder; or a call
+                // on a cast or an element of an array, whose value verify cannot name
+                return true;
+            }
+        }
+        Set<String> names = new HashSet<>(parameters);
+        names.addAll(lambdaParameters(code));
+        Matcher qualified = QUALIFIED_CALL.matcher(code);
+        while (qualified.find()) {
+            if (outside(bodies, qualified.start())
+                    && callsCode(qualified.group(1).replaceAll("\\s", ""), sourceCode, names, reading)) {
+                return true;
+            }
+        }
         return false;
+    }
+
+    private static boolean outside(List<int[]> bodies, int at) {
+        return bodies.stream().noneMatch(b -> b[0] <= at && at < b[1]);
+    }
+
+    /** {@code .p} after {@code this}, not followed by a call: a field. */
+    private static final Pattern THIS_FIELD = Pattern.compile("\\s*\\.\\s*([a-zA-Z_$][\\w$]*)(?![\\w$]|\\s*\\()");
+    /** A call of a method on an object, with the name of the method as group 1. */
+    private static final Pattern DOTTED_CALL = Pattern.compile("\\.\\s*(?:<[^<>()]*>\\s*)?([a-zA-Z_$][\\w$]*)\\s*\\(");
+    /**
+     * A call of a method on a name ({@code s.get(}, {@code this.s.get(}, {@code Procs.S.get(},
+     * {@code Factory.create(}), with the name as group 1.
+     */
+    private static final Pattern QUALIFIED_CALL = Pattern.compile(
+            "(?<![\\w$.])(?<!new\\s{1,20})((?:this\\s*\\.\\s*)?[a-zA-Z_$][\\w$]*(?:\\s*\\.\\s*[a-zA-Z_$][\\w$]*)*)"
+                                                                  + "\\s*\\.\\s*(?:<[^<>()]*>\\s*)?[a-zA-Z_$][\\w$]*\\s*\\(");
+    /** The parameters of a lambda: {@code e ->}, {@code (a, b) ->}, {@code (String n) ->}. */
+    private static final Pattern LAMBDA_PARAMETERS = Pattern.compile("(?:\\(([^()]*)\\)|([a-zA-Z_$][\\w$]*))\\s*->");
+    /** A lambda as a value: its parameters, then its body as group 1. */
+    private static final Pattern LAMBDA_VALUE = Pattern.compile(
+            "(?:\\([\\w$\\s,<>\\[\\].]*\\)|[a-zA-Z_$][\\w$]*)\\s*->(.*)", Pattern.DOTALL);
+    /** An assignment, or an increment or decrement: code that changes a value. */
+    private static final Pattern ASSIGNMENT = Pattern.compile("\\+\\+|--|(?<![=!<>])=(?!=)");
+    /**
+     * The fields of the route builder that the source may use without declaring them: the {@code log} of
+     * {@code RouteBuilder}.
+     */
+    private static final Set<String> BUILDER_FIELDS = builderFields();
+
+    private static Set<String> builderFields() {
+        Set<String> names = new HashSet<>();
+        for (Class<?> c = RouteBuilder.class;
+             c != null && c != Object.class;
+             c = c.getSuperclass()) {
+            for (Field f : c.getDeclaredFields()) {
+                if (!Modifier.isPrivate(f.getModifiers())) {
+                    names.add(f.getName());
+                }
+            }
+        }
+        return names;
+    }
+
+    /** The names of the parameters of the lambdas of the code. */
+    private static Set<String> lambdaParameters(String code) {
+        Set<String> names = new HashSet<>();
+        Matcher m = LAMBDA_PARAMETERS.matcher(code);
+        while (m.find()) {
+            if (m.group(2) != null) {
+                names.add(m.group(2));
+            } else {
+                for (String parameter : m.group(1).split(",")) {
+                    String[] words = parameter.strip().split("\\s+");
+                    names.add(words[words.length - 1]);
+                }
+            }
+        }
+        return names;
+    }
+
+    /**
+     * Whether the method called at {@code dot} is called on the value of a parenthesis that is not a call (a cast,
+     * {@code ((Supplier) s).get()}) or on an element of an array: a value verify cannot name.
+     */
+    private static boolean onUnnamedValue(String code, int dot) {
+        int i = dot - 1;
+        while (i >= 0 && Character.isWhitespace(code.charAt(i))) {
+            i--;
+        }
+        if (i < 0) {
+            return false;
+        }
+        if (code.charAt(i) == ']') {
+            return true;
+        }
+        if (code.charAt(i) != ')') {
+            return false;
+        }
+        int depth = 0;
+        for (; i >= 0; i--) {
+            char c = code.charAt(i);
+            if (c == ')') {
+                depth++;
+            } else if (c == '(' && --depth == 0) {
+                break;
+            }
+        }
+        int before = i - 1;
+        while (before >= 0 && Character.isWhitespace(code.charAt(before))) {
+            before--;
+        }
+        // a call, foo(...) or new Foo<T>(...), has a name or type arguments before its parenthesis
+        return before < 0 || !(Character.isJavaIdentifierPart(code.charAt(before)) || code.charAt(before) == '>');
+    }
+
+    /**
+     * Whether a call on {@code name} (the qualifier of the method, without blanks) runs code of the builder while the
+     * routes are built. A parameter of a lambda is called when the lambda is, unless the source also has a variable or
+     * field of that name. A variable or field of the source is read ({@link #plainVariable}); a field of it
+     * ({@code s.f.get()}) is not. A name the source imports with {@code import static}, a field of a class of the
+     * project ({@code Procs.S}) and a name verify cannot see hold values of code it does not read. A class
+     * ({@code Factory.create(...)}, {@code TimeUnit.SECONDS.toMillis(1)}) runs its own code, as a static factory does.
+     */
+    private static boolean callsCode(String name, Code code, Set<String> parameters, Set<String> reading) {
+        boolean self = name.startsWith("this.");
+        String[] segments = (self ? name.substring(5) : name).split("\\.");
+        String root = segments[0];
+        if (!self && parameters.contains(root)
+                && code.declarations(root).stream().allMatch(Code.Declaration::parameter)) {
+            return false;
+        }
+        if (self || code.declares(root)) {
+            return segments.length > 1 || !plainVariable(root, code, reading);
+        }
+        if (code.staticImports().contains(root)) {
+            return true;
+        }
+        // the class is the first name that starts in upper case, after the names of its package
+        int type = 0;
+        while (type < segments.length && !Character.isUpperCase(segments[type].charAt(0))) {
+            type++;
+        }
+        if (type == segments.length) {
+            // the logger of RouteBuilder, or a variable the source does not declare
+            return segments.length > 1 || !BUILDER_FIELDS.contains(root);
+        }
+        for (int i = type + 1; i < segments.length; i++) {
+            if (!Character.isUpperCase(segments[i].charAt(0)) || segments[i].chars().noneMatch(Character::isLowerCase)) {
+                // a field of a class: of Java or Camel, or of the project, holding code verify does not read
+                return !javaOrCamel(String.join(".", Arrays.copyOfRange(segments, 0, type + 1)), code);
+            }
+        }
+        return false;
+    }
+
+    /**
+     * Whether calling a method on the variable or field {@code name} of the source runs no code of the builder: the
+     * source declares it once, {@code final}, and no lambda has a parameter of that name, and its value is a lambda
+     * whose body is an expression that only makes an object (a lambda, a method reference, or code that runs nothing of
+     * the builder and changes no value), or {@code new X(...)} without a class body, as {@code new X(...).m()} is
+     * judged. A block, a method reference as the value, a value of another file and anything else is not read.
+     */
+    private static boolean plainVariable(String name, Code code, Set<String> reading) {
+        List<Code.Declaration> found = code.declarations(name);
+        if (found.size() != 1 || !found.get(0).isFinal() || found.get(0).value() == null
+                || lambdaParameters(code.names()).contains(name) || reading.contains(name)) {
+            return false;
+        }
+        Set<String> path = new HashSet<>(reading);
+        path.add(name);
+        String value = found.get(0).value().strip();
+        Matcher lambda = LAMBDA_VALUE.matcher(value);
+        if (lambda.matches()) {
+            String body = lambda.group(1).strip();
+            if (body.startsWith("{")) {
+                return false;
+            }
+            return LAMBDA.matcher(body).matches()
+                    || !ASSIGNMENT.matcher(STRING.matcher(body).replaceAll("\"\"")).find()
+                            && !runsBuilderCode(body, code, path, lambdaParameters(value));
+        }
+        int open = value.indexOf('(');
+        return value.startsWith("new ") && open > 0 && closing(value, open, '(', ')') == value.length() - 1
+                && !runsBuilderCode(value, code, path, Set.of());
+    }
+
+    /** Whether a class, as the source names it, is of Java or Camel: its code cannot reach the route builder. */
+    private static boolean javaOrCamel(String type, Code code) {
+        String name = type.contains(".") ? type : code.imports().get(type);
+        if (name == null && !code.classes().contains(type)) {
+            name = "java.lang." + type;
+            try {
+                Class.forName(name, false, ClassLoader.getPlatformClassLoader());
+            } catch (ClassNotFoundException e) {
+                return false;
+            }
+        }
+        return name != null
+                && (name.startsWith("java.") || name.startsWith("javax.") || name.startsWith("org.apache.camel."));
+    }
+
+    /**
+     * Whether a statement that the parser does not read is a field or local of an anonymous class that runs nothing of
+     * the builder when it is made: {@code Processor p = new Processor() { ... };}. The base must be an interface of
+     * Java or Camel, so no constructor of the project runs and calls one of its methods; the body has methods and
+     * fields only, no initializer and no class, and is judged as an object of a route is ({@link #runsBuilderCode}). An
+     * anonymous subclass of a class stays a limit.
+     */
+    static boolean plainAnonymous(String statement, Code code) {
+        if (statement == null || code == Code.NONE) {
+            return false;
+        }
+        String text = statement.strip();
+        text = text.endsWith(";") ? text.substring(0, text.length() - 1).strip() : text;
+        Matcher m = ANONYMOUS_FIELD.matcher(text);
+        if (!m.lookingAt()) {
+            return false;
+        }
+        int open = text.indexOf('{', m.end() - 1);
+        if (open != m.end() - 1 || closing(text, open, '{', '}') != text.length() - 1
+                || !onlyMethodsAndFields(blankStrings(text.substring(open + 1, text.length() - 1)))
+                || !anInterface(m.group(1), code)) {
+            return false;
+        }
+        String value = text.substring(text.indexOf('=') + 1);
+        return !runsBuilderCode(value, code);
+    }
+
+    /** {@code [modifiers] Type name = new Base() {}}, with the base as group 1. */
+    private static final Pattern ANONYMOUS_FIELD = Pattern.compile(
+            "(?:(?:public|protected|private|static|final|transient|volatile)\\s+)*[\\w$.]+(?:\\s*<[^;=(){}]*>)?"
+                                                                   + "(?:\\s*\\[\\s*])*\\s*[a-zA-Z_$][\\w$]*\\s*=\\s*new\\s+"
+                                                                   + "([\\w$.]+)\\s*(?:<[^;=(){}]*>)?\\s*\\(\\s*\\)\\s*\\{");
+
+    /** Whether a type, as the source names it, is an interface of Java or Camel. */
+    private static boolean anInterface(String type, Code code) {
+        if (!javaOrCamel(type, code)) {
+            return false;
+        }
+        String name = type.contains(".") ? type : code.imports().getOrDefault(type, "java.lang." + type);
+        try {
+            return Class.forName(name, false, RouteReader.class.getClassLoader()).isInterface();
+        } catch (ClassNotFoundException | LinkageError e) {
+            return false;
+        }
+    }
+
+    /**
+     * Whether a class body (strings blanked) has only methods and fields: no initializer block, static or not, no
+     * class, and no field whose value has a class body or a block.
+     */
+    private static boolean onlyMethodsAndFields(String body) {
+        int i = 0;
+        while (i < body.length()) {
+            char c = body.charAt(i);
+            if (Character.isWhitespace(c) || c == ';') {
+                i++;
+                continue;
+            }
+            int depth = 0;
+            int j = i;
+            boolean value = false;
+            for (; j < body.length(); j++) {
+                char d = body.charAt(j);
+                if (value && (d == '{' || d == '}')) {
+                    // a value with a class body or a block, which is not read
+                    return false;
+                } else if (d == '(' || d == '[') {
+                    depth++;
+                } else if (d == ')' || d == ']') {
+                    depth--;
+                } else if (depth == 0 && d == '=') {
+                    // the value of a field, up to its semicolon
+                    value = true;
+                } else if (depth == 0 && d == ';') {
+                    break;
+                } else if (depth == 0 && d == '{') {
+                    // the body of a method, after its parameters and its throws clause
+                    if (!METHOD_HEAD.matcher(body.substring(i, j)).matches()) {
+                        return false;
+                    }
+                    j = closing(body, j, '{', '}');
+                    if (j < 0) {
+                        return false;
+                    }
+                    break;
+                }
+            }
+            i = j + 1;
+        }
+        return true;
+    }
+
+    private static final Pattern METHOD_HEAD = Pattern.compile(
+            "[^{}]*[a-zA-Z_$][\\w$]*\\s*\\([^{}]*\\)\\s*(?:throws\\s+[\\w$.]+(?:\\s*,\\s*[\\w$.]+)*\\s*)?",
+            Pattern.DOTALL);
+
+    /** The text with the content of its strings, characters and comments as blanks: the positions stay. */
+    static String blank(String content, boolean strings) {
+        StringBuilder sb = new StringBuilder(content);
+        int i = 0;
+        while (i < sb.length()) {
+            char c = sb.charAt(i);
+            int end;
+            if (c == '/' && i + 1 < sb.length() && sb.charAt(i + 1) == '/') {
+                end = content.indexOf('\n', i);
+                end = end < 0 ? sb.length() : end;
+                blank(sb, i, end);
+            } else if (c == '/' && i + 1 < sb.length() && sb.charAt(i + 1) == '*') {
+                end = content.indexOf("*/", i + 2);
+                end = end < 0 ? sb.length() : end + 2;
+                blank(sb, i, end);
+            } else if (content.startsWith("\"\"\"", i)) {
+                end = content.indexOf("\"\"\"", i + 3);
+                end = end < 0 ? sb.length() : end + 3;
+                if (strings) {
+                    blank(sb, i + 3, end - 3);
+                }
+            } else if (c == '"' || c == '\'') {
+                end = i + 1;
+                while (end < sb.length() && sb.charAt(end) != c && sb.charAt(end) != '\n') {
+                    end += sb.charAt(end) == '\\' ? 2 : 1;
+                }
+                end = Math.min(end + 1, sb.length());
+                if (strings) {
+                    blank(sb, i + 1, end - 1);
+                }
+            } else {
+                end = i + 1;
+            }
+            i = end;
+        }
+        return sb.toString();
+    }
+
+    private static void blank(StringBuilder sb, int from, int to) {
+        for (int i = from; i < to; i++) {
+            if (sb.charAt(i) != '\n') {
+                sb.setCharAt(i, ' ');
+            }
+        }
+    }
+
+    private static String blankStrings(String text) {
+        return blank(text, true);
+    }
+
+    /**
+     * What a Java source has that decides whether an object of its routes runs code of the route builder: the names it
+     * imports with {@code import static}, the methods it declares, the classes it imports by name and those it
+     * declares, its text without comments ({@code text}) and also without the content of strings ({@code names}), at
+     * the same positions.
+     */
+    record Code(Set<String> staticImports, Set<String> methods, Map<String, String> imports, Set<String> classes,
+            String text, String names) {
+
+        static final Code NONE = new Code(Set.of(), Set.of(), Map.of(), Set.of(), "", "");
+
+        /**
+         * A declaration of a variable, field or parameter, with its value (null for none), whether it is final, and
+         * whether it is a parameter of a method or a lambda ({@code (Exchange e)}), or a variable of a loop.
+         */
+        record Declaration(boolean isFinal, String value, boolean parameter) {
+        }
+
+        static Code of(String content) {
+            String text = blank(content, false);
+            String names = blank(content, true);
+            Set<String> staticImports = new HashSet<>();
+            Map<String, String> imports = new HashMap<>();
+            Matcher m = IMPORT.matcher(names);
+            while (m.find()) {
+                String name = m.group(2);
+                String simple = name.substring(name.lastIndexOf('.') + 1);
+                if (m.group(1) != null) {
+                    staticImports.add(simple);
+                } else {
+                    imports.put(simple, name);
+                }
+            }
+            Set<String> classes = new HashSet<>();
+            m = CLASS.matcher(names);
+            while (m.find()) {
+                classes.add(m.group(1));
+            }
+            return new Code(staticImports, declaredMethods(content), imports, classes, text, names);
+        }
+
+        /** Whether the source declares a variable, field or parameter of that name. */
+        boolean declares(String name) {
+            return !declarations(name).isEmpty();
+        }
+
+        /** The declarations of a variable, field or parameter of that name: {@code [modifiers] Type name}. */
+        List<Declaration> declarations(String name) {
+            List<Declaration> found = new ArrayList<>();
+            Matcher m = Pattern.compile(DECLARATION + Pattern.quote(name) + "\\s*(=(?!=)|[;,):])").matcher(names);
+            while (m.find()) {
+                if (KEYWORDS.contains(m.group(2)) || NOT_TYPES.contains(m.group(2))
+                        || "instanceof".equals(m.group(2))) {
+                    continue;
+                }
+                String value = null;
+                if (m.group(3).equals("=")) {
+                    int end = valueEnd(m.end());
+                    value = end > 0 ? text.substring(m.end(), end) : null;
+                }
+                found.add(new Declaration(
+                        m.group(1).matches("(?s).*\\bfinal\\b.*"), value,
+                        !m.group(3).equals(";") && inParentheses(m.start())));
+            }
+            return found;
+        }
+
+        /** Whether the position is in parentheses of the statement it is in, as the parameters of a method are. */
+        private boolean inParentheses(int at) {
+            int depth = 0;
+            for (int i = at - 1; i >= 0; i--) {
+                char c = names.charAt(i);
+                if (c == ')') {
+                    depth++;
+                } else if (c == '(' && --depth < 0) {
+                    return true;
+                } else if (c == ';' || c == '{' || c == '}') {
+                    return false;
+                }
+            }
+            return false;
+        }
+
+        /** The end of a value at {@code from}: its semicolon, or -1 when a comma or a bracket ends it first. */
+        private int valueEnd(int from) {
+            int depth = 0;
+            for (int i = from; i < names.length(); i++) {
+                char c = names.charAt(i);
+                if (c == '(' || c == '[' || c == '{') {
+                    depth++;
+                } else if (c == ')' || c == ']' || c == '}') {
+                    if (--depth < 0) {
+                        return -1;
+                    }
+                } else if (depth == 0 && c == ';') {
+                    return i;
+                } else if (depth == 0 && c == ',') {
+                    // more than one variable in the declaration, or type arguments: not read
+                    return -1;
+                }
+            }
+            return -1;
+        }
+
+        private static final Pattern IMPORT = Pattern.compile("\\bimport\\s+(static\\s+)?([\\w$.]+)\\s*;");
+        private static final Pattern CLASS = Pattern.compile("\\b(?:class|interface|enum|record)\\s+([a-zA-Z_$][\\w$]*)");
+        /** The modifiers (group 1) and the type (group 2) of a declaration, before its name. */
+        private static final String DECLARATION
+                = "(?<![\\w$.])((?:(?:@[\\w$.]+|public|protected|private|static|final|transient|volatile)\\s+)*)"
+                  + "([\\w$.]+(?:\\s*<[^;=(){}]*>)?(?:\\s*\\[\\s*])*)(?:\\s+|(?<=[>\\]])\\s*)";
     }
 
     /** The position of the bracket that closes the one at {@code open}; -1 when there is none. */
