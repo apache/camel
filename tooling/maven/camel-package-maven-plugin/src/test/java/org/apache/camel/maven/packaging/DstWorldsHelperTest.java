@@ -169,7 +169,8 @@ class DstWorldsHelperTest {
 
     @Test
     void testWorldWithTwoOnDemandImports() throws IOException {
-        // Roaster resolves DstWorld to the package of the file when two or more on-demand imports could provide it
+        // the source is only parsed: DstWorld is resolved to the package of the file when two or more on-demand imports
+        // could provide it
         for (String star : List.of("import java.util.*;\nimport org.apache.camel.test.dst.*;\n",
                 "import org.apache.camel.test.dst.*;\nimport java.util.*;\n",
                 "import static java.util.Objects.*;\nimport org.apache.camel.test.dst.*;\n")) {

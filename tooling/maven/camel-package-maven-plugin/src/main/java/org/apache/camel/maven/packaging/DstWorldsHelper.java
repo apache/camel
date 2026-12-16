@@ -29,15 +29,9 @@ import java.util.TreeMap;
 import java.util.regex.Pattern;
 import java.util.stream.Stream;
 
+import com.sun.source.tree.Tree;
+import org.apache.camel.maven.packaging.source.JavaSourceFile;
 import org.apache.camel.tooling.model.DstWorldModel;
-import org.jboss.forge.roaster.Roaster;
-import org.jboss.forge.roaster.model.JavaType;
-import org.jboss.forge.roaster.model.JavaUnit;
-import org.jboss.forge.roaster.model.source.AnnotationSource;
-import org.jboss.forge.roaster.model.source.Importer;
-import org.jboss.forge.roaster.model.source.JavaClassSource;
-import org.jboss.forge.roaster.model.source.JavaSource;
-import org.jboss.forge.roaster.model.source.TypeHolderSource;
 
 /**
  * Finds the fake worlds of the deterministic simulation tests of a component: the classes of its test sources annotated
@@ -85,12 +79,12 @@ public final class DstWorldsHelper {
                 if (!text.contains("DstWorld") || !ANNOTATED.matcher(text).find() || !OURS.matcher(text).find()) {
                     continue;
                 }
-                AnnotationSource<JavaClassSource> annotation = annotation(text, file);
-                if (annotation == null) {
+                World annotated = annotation(text, file);
+                if (annotated == null) {
                     continue;
                 }
-                String component = value(annotation, "component", file);
-                DstWorldModel world = world(annotation, file);
+                String component = value(annotated.annotation(), "component", file);
+                DstWorldModel world = world(annotated, file);
                 String other = names.put(world.getName(), world.getJavaType());
                 if (other != null) {
                     throw new IllegalArgumentException(
@@ -104,9 +98,14 @@ public final class DstWorldsHelper {
         return answer;
     }
 
+    /** A world class and its {@code @DstWorld}. */
+    record World(JavaSourceFile.JavaType clazz, JavaSourceFile.JavaAnnotation annotation) {
+    }
+
     /** The world declared by the annotation on its class. */
-    static DstWorldModel world(AnnotationSource<JavaClassSource> annotation, Path file) {
-        JavaClassSource clazz = annotation.getOrigin();
+    static DstWorldModel world(World annotated, Path file) {
+        JavaSourceFile.JavaType clazz = annotated.clazz();
+        JavaSourceFile.JavaAnnotation annotation = annotated.annotation();
         DstWorldModel world = new DstWorldModel();
         world.setName(clazz.getName());
         world.setJavaType(clazz.getQualifiedName());
@@ -125,36 +124,30 @@ public final class DstWorldsHelper {
      * the file than the one named after the file) would be left out of the catalog, so it fails; so does an annotation
      * named {@code DstWorld} that the build cannot tell apart from the one of camel-test-dst.
      */
-    private static AnnotationSource<JavaClassSource> annotation(String text, Path file) {
-        JavaUnit unit;
-        try {
-            unit = Roaster.parseUnit(text);
-        } catch (RuntimeException e) {
-            throw new IllegalArgumentException("Cannot parse " + file + " for @DstWorld: " + e.getMessage(), e);
+    private static World annotation(String text, Path file) {
+        JavaSourceFile unit = JavaSourceFile.parse(text);
+        if (!unit.getErrors().isEmpty()) {
+            throw new IllegalArgumentException("Cannot parse " + file + " for @DstWorld: " + unit.getErrors().get(0));
         }
-        JavaType<?> governing = unit.getGoverningType();
-        String packagePrefix = governing.getPackage() == null ? "" : governing.getPackage() + ".";
-        // Roaster resolves a type of a file with two or more on-demand imports to the file's own package
-        boolean dstStarImport = governing instanceof Importer<?> importer
-                && importer.getImports().stream()
-                        .anyMatch(i -> i.isWildcard() && !i.isStatic() && DST_PACKAGE.equals(i.getPackage()));
-        List<JavaSource<?>> annotated = new ArrayList<>();
-        for (JavaType<?> type : unit.getTopLevelTypes()) {
-            if (type instanceof JavaSource<?> source) {
-                collectAnnotated(source, packagePrefix, dstStarImport, annotated, file);
-            }
+        String packagePrefix = unit.getPackage() == null ? "" : unit.getPackage() + ".";
+        // a type of a file with two or more on-demand imports is resolved to the file's own package
+        boolean dstStarImport = unit.getWildcardImports().contains(DST_PACKAGE);
+        List<JavaSourceFile.JavaType> annotated = new ArrayList<>();
+        for (JavaSourceFile.JavaType type : unit.getTypes()) {
+            collectAnnotated(type, packagePrefix, dstStarImport, annotated, file);
         }
         if (annotated.isEmpty()) {
             return null;
         }
         String fileName = file.getFileName().toString();
         String fileType = fileName.substring(0, fileName.length() - ".java".length());
-        if (annotated.size() == 1 && annotated.get(0) instanceof JavaClassSource clazz
+        JavaSourceFile.JavaType clazz = annotated.get(0);
+        if (annotated.size() == 1 && clazz.getKind() == Tree.Kind.CLASS
                 && clazz.getQualifiedName().equals(packagePrefix + fileType)
-                && unit.getTopLevelTypes().stream().anyMatch(t -> t.getQualifiedName().equals(clazz.getQualifiedName()))) {
-            for (AnnotationSource<JavaClassSource> a : clazz.getAnnotations()) {
+                && unit.getTypes().contains(clazz)) {
+            for (JavaSourceFile.JavaAnnotation a : clazz.getAnnotations()) {
                 if (isDstWorld(a, packagePrefix, dstStarImport)) {
-                    return a;
+                    return new World(clazz, a);
                 }
             }
         }
@@ -165,8 +158,9 @@ public final class DstWorldsHelper {
     }
 
     private static void collectAnnotated(
-            JavaSource<?> type, String packagePrefix, boolean dstStarImport, List<JavaSource<?>> annotated, Path file) {
-        for (AnnotationSource<?> a : type.getAnnotations()) {
+            JavaSourceFile.JavaType type, String packagePrefix, boolean dstStarImport,
+            List<JavaSourceFile.JavaType> annotated, Path file) {
+        for (JavaSourceFile.JavaAnnotation a : type.getAnnotations()) {
             if (isDstWorld(a, packagePrefix, dstStarImport)) {
                 annotated.add(type);
                 break;
@@ -178,20 +172,18 @@ public final class DstWorldsHelper {
                                                    + ": import " + DST_WORLD + " (or " + DST_PACKAGE + ".*)");
             }
         }
-        if (type instanceof TypeHolderSource<?> holder) {
-            for (JavaSource<?> nested : holder.getNestedTypes()) {
-                collectAnnotated(nested, packagePrefix, dstStarImport, annotated, file);
-            }
+        for (JavaSourceFile.JavaType nested : type.getNestedTypes()) {
+            collectAnnotated(nested, packagePrefix, dstStarImport, annotated, file);
         }
     }
 
     /**
-     * Whether the annotation is the {@code @DstWorld} of camel-test-dst. Roaster cannot tell which of two or more
-     * on-demand imports provides a type and resolves it to the package of the file instead; an on-demand import of
-     * camel-test-dst then decides (two on-demand imports that both provide {@code DstWorld} do not compile, and a world
-     * package has no {@code DstWorld} type of its own).
+     * Whether the annotation is the {@code @DstWorld} of camel-test-dst. The source is only parsed, so with two or more
+     * on-demand imports the type is resolved to the package of the file; an on-demand import of camel-test-dst then
+     * decides (two on-demand imports that both provide {@code DstWorld} do not compile, and a world package has no
+     * {@code DstWorld} type of its own).
      */
-    private static boolean isDstWorld(AnnotationSource<?> a, String packagePrefix, boolean dstStarImport) {
+    private static boolean isDstWorld(JavaSourceFile.JavaAnnotation a, String packagePrefix, boolean dstStarImport) {
         return DST_WORLD.equals(a.getQualifiedName())
                 || dstStarImport && "DstWorld".equals(a.getName())
                         && a.getQualifiedName().equals(packagePrefix + "DstWorld");
@@ -207,7 +199,7 @@ public final class DstWorldsHelper {
     }
 
     /** A required single value, which must not be blank. */
-    private static String value(AnnotationSource<JavaClassSource> annotation, String member, Path file) {
+    private static String value(JavaSourceFile.JavaAnnotation annotation, String member, Path file) {
         List<String> answer = values(annotation, member, file);
         if (answer.size() != 1 || answer.get(0).isBlank()) {
             throw new IllegalArgumentException("@DstWorld in " + file + " needs a non-empty " + member);
@@ -215,8 +207,8 @@ public final class DstWorldsHelper {
         return answer.get(0);
     }
 
-    private static List<String> values(AnnotationSource<JavaClassSource> annotation, String member, Path file) {
-        String literal = annotation.getLiteralValue(member);
+    private static List<String> values(JavaSourceFile.JavaAnnotation annotation, String member, Path file) {
+        String literal = annotation.getSource(member);
         if (literal == null) {
             return new ArrayList<>();
         }
