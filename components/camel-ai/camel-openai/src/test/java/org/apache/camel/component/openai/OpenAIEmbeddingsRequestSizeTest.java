@@ -68,6 +68,8 @@ class OpenAIEmbeddingsRequestSizeTest {
     private static final String STUB_MODEL = "stub-embedding";
 
     private final List<List<String>> requests = new CopyOnWriteArrayList<>();
+    // the JSON of each request, for its other fields than the texts
+    private final List<JsonNode> requestBodies = new CopyOnWriteArrayList<>();
     private final AtomicInteger requestCount = new AtomicInteger();
     private HttpServer server;
     private DefaultCamelContext context;
@@ -202,20 +204,56 @@ class OpenAIEmbeddingsRequestSizeTest {
 
         assertThat(result.getException()).isNull();
         assertVectorsOf(result, texts);
+        // a full request and the remainder of one text
+        assertThat(requestBodies).hasSize(2)
+                .allSatisfy(body -> assertThat(body.path("encoding_format").asText()).isEqualTo("float"));
+    }
+
+    @Test
+    void everyRequestHasTheModelTheDimensionsAndTheEncodingOfTheCall() {
+        List<String> texts = texts(3);
+
+        Exchange byDefault = embed("&dimensions=3&maxEmbeddingInputsPerRequest=2", texts);
+        Exchange byHeaders = template.request(uri("&dimensions=3&maxEmbeddingInputsPerRequest=2"), e -> {
+            e.getIn().setBody(texts);
+            e.getIn().setHeader(OpenAIConstants.EMBEDDING_MODEL, "text-embedding-3-large");
+            e.getIn().setHeader(OpenAIConstants.EMBEDDING_DIMENSIONS, 256);
+        });
+
+        assertThat(byDefault.getException()).isNull();
+        assertThat(byHeaders.getException()).isNull();
+        assertThat(requests).containsExactly(texts.subList(0, 2), texts.subList(2, 3), texts.subList(0, 2),
+                texts.subList(2, 3));
+        assertThat(requestBodies.subList(0, 2)).allSatisfy(body -> {
+            assertThat(body.path("model").asText()).isEqualTo("text-embedding-3-small");
+            assertThat(body.path("dimensions").asInt()).isEqualTo(3);
+            assertThat(body.path("encoding_format").asText()).isEqualTo("base64");
+        });
+        assertThat(requestBodies.subList(2, 4)).allSatisfy(body -> {
+            assertThat(body.path("model").asText()).isEqualTo("text-embedding-3-large");
+            assertThat(body.path("dimensions").asInt()).isEqualTo(256);
+            assertThat(body.path("encoding_format").asText()).isEqualTo("base64");
+        });
     }
 
     @Test
     void theSimilarityIsThatOfTheFirstText() {
-        List<String> texts = texts(3);
+        // the first vector of the first response is that of the second text
+        order = size -> reversed(range(size));
+        List<String> texts = List.of("a", "a much longer text than the first one", "a third text");
+        List<Float> reference = List.of(1f, 0f, 0f);
+        double ofFirst = SimilarityUtils.cosineSimilarity(reference, vectorOf(texts.get(0)));
+        double ofSecond = SimilarityUtils.cosineSimilarity(reference, vectorOf(texts.get(1)));
+        assertThat(ofFirst).isNotCloseTo(ofSecond, within(1e-3));
 
         Exchange result = template.request(uri("&maxEmbeddingInputsPerRequest=2"), e -> {
             e.getIn().setBody(texts);
-            e.getIn().setHeader(OpenAIConstants.REFERENCE_EMBEDDING, vectorOf(texts.get(0)));
+            e.getIn().setHeader(OpenAIConstants.REFERENCE_EMBEDDING, reference);
         });
 
         assertThat(result.getException()).isNull();
         assertThat(result.getMessage().getHeader(OpenAIConstants.SIMILARITY_SCORE, Double.class))
-                .isCloseTo(1.0, within(1e-6));
+                .isCloseTo(ofFirst, within(1e-6));
     }
 
     @Test
@@ -274,6 +312,45 @@ class OpenAIEmbeddingsRequestSizeTest {
                 .hasMessageContaining(expected)
                 .hasMessageNotContaining("(request");
         assertThat(result.getMessage().getHeaders()).doesNotContainKey(OpenAIConstants.EMBEDDING_COUNT);
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = { "null", "infinite" })
+    void aVectorWithAMalformedCoordinateFails(String malformation) {
+        // as JSON numbers, as the SDK reads a JSON null as a null coordinate and 1e50 as an infinite float
+        responder = (request, texts, base64) -> {
+            Map<String, Object> response = answer(request, texts, false);
+            @SuppressWarnings("unchecked")
+            List<Map<String, Object>> data = (List<Map<String, Object>>) response.get("data");
+            if (request == 1) {
+                data.get(0).put("embedding", Arrays.asList(1f, "null".equals(malformation) ? null : 1e50, 7f));
+            }
+            return response;
+        };
+
+        Exchange result = embed("&encodingFormat=float&maxEmbeddingInputsPerRequest=1", texts(2));
+
+        assertThat(result.getException()).isInstanceOf(IllegalStateException.class)
+                .hasMessage("Embedding model 'text-embedding-3-small' returned the coordinate "
+                            + ("null".equals(malformation) ? "null" : "Infinity")
+                            + " at position 1 of the vector for the input at index 0 (request 1 of 2)");
+        assertThat(requestCount).hasValue(1);
+        assertThat(result.getMessage().getBody()).isEqualTo(texts(2));
+    }
+
+    @Test
+    void tokenTotalsBeyondTheRangeOfALongFail() {
+        responder = (request, texts, base64) -> {
+            Map<String, Object> response = answer(request, texts, base64);
+            response.put("usage", Map.of("prompt_tokens", Long.MAX_VALUE, "total_tokens", Long.MAX_VALUE));
+            return response;
+        };
+
+        Exchange result = embed("&maxEmbeddingInputsPerRequest=1", texts(2));
+
+        assertThat(result.getException()).isInstanceOf(ArithmeticException.class);
+        assertThat(result.getMessage().getHeaders()).doesNotContainKeys(
+                OpenAIConstants.PROMPT_TOKENS, OpenAIConstants.TOTAL_TOKENS);
     }
 
     @Test
@@ -482,6 +559,7 @@ class OpenAIEmbeddingsRequestSizeTest {
             texts.add(input.asText());
         }
         requests.add(texts);
+        requestBodies.add(body);
         boolean base64 = "base64".equals(body.path("encoding_format").asText("float"));
 
         int status = 200;

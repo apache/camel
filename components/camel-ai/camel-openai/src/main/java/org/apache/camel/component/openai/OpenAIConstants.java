@@ -367,21 +367,22 @@ public final class OpenAIConstants {
     public static final String IMAGE_RESPONSE = "CamelOpenAIImageResponse";
     /**
      * The complete embeddings response, kept as an exchange property (not a header) when storeFullResponse is enabled
-     * and the texts were sent in one request. An embeddings call of several requests removes it
+     * and the texts were sent in one request. With storeFullResponse, an embeddings call of several requests removes it
      */
     @Metadata(description = "The complete embeddings response, kept as an exchange property (not a header) when "
-                            + "storeFullResponse is enabled and the texts were sent in one request. An embeddings call "
-                            + "of several requests removes it",
+                            + "storeFullResponse is enabled and the texts were sent in one request. With "
+                            + "storeFullResponse, an embeddings call of several requests removes it",
               javaType = "com.openai.models.embeddings.CreateEmbeddingResponse")
     public static final String EMBEDDINGS_RESPONSE = "CamelOpenAIEmbeddingsResponse";
     /**
      * The complete embeddings responses, in the order of the requests, kept as an exchange property (not a header) when
-     * storeFullResponse is enabled and maxEmbeddingInputsPerRequest split the texts in several requests. An embeddings
-     * call of one request removes it
+     * storeFullResponse is enabled and maxEmbeddingInputsPerRequest split the texts in several requests. With
+     * storeFullResponse, an embeddings call of one request removes it
      */
     @Metadata(description = "The complete embeddings responses, in the order of the requests, kept as an exchange "
                             + "property (not a header) when storeFullResponse is enabled and maxEmbeddingInputsPerRequest "
-                            + "split the texts in several requests. An embeddings call of one request removes it",
+                            + "split the texts in several requests. With storeFullResponse, an embeddings call of one "
+                            + "request removes it",
               javaType = "java.util.List<com.openai.models.embeddings.CreateEmbeddingResponse>")
     public static final String EMBEDDINGS_RESPONSES = "CamelOpenAIEmbeddingsResponses";
     /**

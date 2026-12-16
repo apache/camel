@@ -37,6 +37,8 @@ class OpenAIEmbeddingsObservabilityTest extends CamelTestSupport {
     private static final String INPUT = "What is Apache Camel?";
     private static final String SECOND = "An integration framework";
     private static final String THIRD = "Routes and components";
+    // a vector of another size than the others
+    private static final String SMALLER = "A text with a smaller vector";
     // no expectation of the mock: a request with this text fails with HTTP 500
     private static final String UNKNOWN = "A text the mock does not know";
 
@@ -50,6 +52,9 @@ class OpenAIEmbeddingsObservabilityTest extends CamelTestSupport {
             .end()
             .whenEmbedding(THIRD)
             .replyWithEmbedding(4)
+            .end()
+            .whenEmbedding(SMALLER)
+            .replyWithEmbedding(3)
             .end()
             .build();
 
@@ -127,6 +132,19 @@ class OpenAIEmbeddingsObservabilityTest extends CamelTestSupport {
                 .containsEntry(GenAiAttributes.INPUT_TOKENS, Integer.toString(INPUT.length() + SECOND.length()));
         assertThat(spans.get(1).tags()).containsEntry(GenAiAttributes.ERROR_TYPE, "InternalServerException")
                 .doesNotContainKey(GenAiAttributes.INPUT_TOKENS);
+    }
+
+    @Test
+    void shouldRecordTheTokensAndTheErrorOfAResponseThatIsRefused() {
+        // the response of the second request is billed, but its vector has another size than those of the first
+        Exchange result = template.request("direct:embedding-split",
+                e -> e.getIn().setBody(List.of(INPUT, SECOND, SMALLER)));
+
+        assertThat(result.getException()).isInstanceOf(IllegalStateException.class);
+        List<OpenAIObservabilityTestSupport.RecordingSpan> spans = OpenAIObservabilityTestSupport.tracer(context).genAiSpans();
+        assertThat(spans).hasSize(2);
+        assertThat(spans.get(1).tags()).containsEntry(GenAiAttributes.ERROR_TYPE, "IllegalStateException")
+                .containsEntry(GenAiAttributes.INPUT_TOKENS, Integer.toString(SMALLER.length()));
     }
 
     @Test

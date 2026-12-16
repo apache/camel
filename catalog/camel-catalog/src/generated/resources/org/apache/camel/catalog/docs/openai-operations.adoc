@@ -56,8 +56,10 @@ from("direct:batch-embed")
 ----
 
 The vectors are paired with the texts by the index that the API gives each vector, not by their position in the
-response. A response that does not have exactly one vector for each text, each index once, or that has an empty vector,
-fails the exchange with an `IllegalStateException`, rather than pairing a vector with the wrong text.
+response. A response that does not have exactly one vector for each text, each index once and in range, or that has an
+empty vector or a coordinate that is `null` or not finite, fails the exchange with an `IllegalStateException`, rather
+than pairing a vector with the wrong text. A vector without its `index` fails earlier, with the
+`OpenAIInvalidDataException` of the OpenAI SDK.
 
 ==== Embedding a large List in several requests
 
@@ -278,7 +280,7 @@ The following headers are set after an embeddings request:
 
 Set `storeFullResponse=true` to keep the complete SDK response in the `CamelOpenAIEmbeddingsResponse` exchange property,
 or the `List` of the responses in the `CamelOpenAIEmbeddingsResponses` property when `maxEmbeddingInputsPerRequest`
-sends the texts in several requests. Each removes the other, left by an earlier call.
+sends the texts in several requests. With `storeFullResponse=true`, each removes the other, left by an earlier call.
 
 == Moderation Operation
 

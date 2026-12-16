@@ -92,7 +92,8 @@ public class OpenAIEmbeddingsProducer extends DefaultAsyncProducer {
         // the endpoint rejects a maxEmbeddingInputsPerRequest that is not positive when it starts
         Integer maxInputs = config.getMaxEmbeddingInputsPerRequest();
         int requestSize = maxInputs == null ? inputs.size() : Math.min(maxInputs, inputs.size());
-        int requests = (inputs.size() + requestSize - 1) / requestSize;
+        // the ceiling of the division, without the overflow of inputs.size() + requestSize - 1
+        int requests = (inputs.size() - 1) / requestSize + 1;
 
         GenAiObservationContext observationContext = GenAiObservationContext.builder()
                 .operationName(GenAiOperationName.EMBEDDINGS)
@@ -106,7 +107,7 @@ public class OpenAIEmbeddingsProducer extends DefaultAsyncProducer {
         EmbeddingsResult result = new EmbeddingsResult(inputs.size(), requests, config.isStoreFullResponse());
         for (int request = 0; request < requests; request++) {
             int from = request * requestSize;
-            List<String> requestInputs = inputs.subList(from, Math.min(from + requestSize, inputs.size()));
+            List<String> requestInputs = inputs.subList(from, from + Math.min(requestSize, inputs.size() - from));
             String where = requests == 1 ? "" : " (request " + (request + 1) + " of " + requests + ")";
             EmbeddingCreateParams params = createParams(config, model, dimensions, requestInputs);
 
@@ -114,12 +115,13 @@ public class OpenAIEmbeddingsProducer extends DefaultAsyncProducer {
             try {
                 CreateEmbeddingResponse response = getEndpoint().getClient().embeddings().create(params);
                 var usage = response.usage();
-                result.add(response, vectorsInInputOrder(response.data(), requestInputs.size(), from, model, where), where);
+                // the tokens of the response are billed also when its vectors are refused below, which records the error
                 observation.recordSuccess(GenAiUsage.of(
                         usage != null ? usage.promptTokens() : null,
                         null,
                         null,
                         response.model()));
+                result.add(response, vectorsInInputOrder(response.data(), requestInputs.size(), from, model, where), where);
             } catch (Exception e) {
                 GenAiErrorSupport.apply(exchange, e);
                 observation.recordError(e);
@@ -219,11 +221,27 @@ public class OpenAIEmbeddingsProducer extends DefaultAsyncProducer {
                         "Embedding model '" + model + "' returned an empty vector for the input at index "
                                                 + (offset + index) + where);
             }
+            checkCoordinates(vector, offset + index, model, where);
             ordered.set(index, vector);
         }
 
         // no index is missing: there are as many vectors as inputs, each with an index in range and none twice
         return ordered;
+    }
+
+    /**
+     * Fails for a coordinate that is null, which the SDK accepts in a JSON array, or not finite, such as a number of
+     * the JSON response beyond the range of a float: such a vector compares to nothing and no vector store takes it.
+     */
+    private static void checkCoordinates(List<Float> vector, int input, String model, String where) {
+        for (int i = 0; i < vector.size(); i++) {
+            Float coordinate = vector.get(i);
+            if (coordinate == null || !Float.isFinite(coordinate)) {
+                throw new IllegalStateException(
+                        "Embedding model '" + model + "' returned the coordinate " + coordinate + " at position " + i
+                                                + " of the vector for the input at index " + input + where);
+            }
+        }
     }
 
     private static List<String> extractInputs(Exchange exchange, Message in) throws Exception {
@@ -390,8 +408,9 @@ public class OpenAIEmbeddingsProducer extends DefaultAsyncProducer {
             var usage = response.usage();
             if (usage != null) {
                 usageReported = true;
-                promptTokens += usage.promptTokens();
-                totalTokens += usage.totalTokens();
+                // a total beyond the range of a long fails rather than wraps around to a negative number
+                promptTokens = Math.addExact(promptTokens, usage.promptTokens());
+                totalTokens = Math.addExact(totalTokens, usage.totalTokens());
             }
             embeddings.addAll(vectors);
             if (responses != null) {

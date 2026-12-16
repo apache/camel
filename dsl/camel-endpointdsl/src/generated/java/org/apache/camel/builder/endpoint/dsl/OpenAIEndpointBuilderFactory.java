@@ -8852,7 +8852,8 @@ public interface OpenAIEndpointBuilderFactory {
         /**
          * The complete embeddings response, kept as an exchange property (not a
          * header) when storeFullResponse is enabled and the texts were sent in
-         * one request. An embeddings call of several requests removes it.
+         * one request. With storeFullResponse, an embeddings call of several
+         * requests removes it.
          * 
          * The option is a: {@code
          * com.openai.models.embeddings.CreateEmbeddingResponse} type.
@@ -8868,7 +8869,8 @@ public interface OpenAIEndpointBuilderFactory {
          * The complete embeddings responses, in the order of the requests, kept
          * as an exchange property (not a header) when storeFullResponse is
          * enabled and maxEmbeddingInputsPerRequest split the texts in several
-         * requests. An embeddings call of one request removes it.
+         * requests. With storeFullResponse, an embeddings call of one request
+         * removes it.
          * 
          * The option is a: {@code
          * java.util.List<com.openai.models.embeddings.CreateEmbeddingResponse>}

@@ -553,14 +553,20 @@ YAML::
 
 The metadata of each chunk is stored as it is. The `CamelPgVectorMetadata` header is only the metadata of a record whose
 element of `CamelPgVectorMetadatas` is `null`, and it is not merged into the metadata of the chunks: the rows have no
-`source` key. To delete the chunks of the version of a document that was ingested before, as the route above does,
-filter on the `filename` key, with `deleteFilter=RAW(metadata::jsonb->>'filename' = ?)` and the file name that
-docling-serve gives the document, the name of the file without its directory.
+`source` key. To delete the chunks of the version of a document that was ingested before, as the `direct:ingest` route
+above does with the `source` key, filter on the `filename` key, with
+`deleteFilter=RAW(metadata::jsonb->>'filename' = ?)` and the file name in the `CamelPgVectorFilterParams` header.
 
-Otherwise each UPSERT stores the chunks as new records, with new IDs. A route that ingests the same document again can
-also set the `CamelPgVectorRecordIds` header to IDs that it computes again, of at most 36 characters, such as a
-name-based UUID of the file name and the `chunk_index` of each chunk: an UPSERT then updates the records of the chunks
-that are still there, but keeps those of a longer earlier version, which only the delete removes.
+The `filename` is the name that docling-serve got for the document: the name of the file without its directory, or a
+generated name when the body of the docling step is the content of the document rather than a file. Delete by it only
+when it names one document, and the same document every time, such as the files of one directory: otherwise the delete
+removes the chunks of another document with the same name, or none.
+
+Each UPSERT stores the chunks as new records, with new IDs. A route that ingests the same document again can also set
+the `CamelPgVectorRecordIds` header to IDs that it computes again, of at most 36 characters, such as a name-based UUID
+of an identifier of the document that the route knows, such as the absolute path of the file, and of the `chunk_index`
+of each chunk: an UPSERT then updates the records of the chunks that are still there, but keeps those of a longer
+earlier version.
 
 // component options: START
 include::partial$component-configure-options.adoc[]
