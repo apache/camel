@@ -18,6 +18,7 @@ package org.apache.camel.dsl.jbang.core.commands.test;
 
 import java.lang.reflect.Field;
 import java.util.Optional;
+import java.util.Set;
 
 import org.aesh.command.CommandException;
 import org.aesh.command.CommandResult;
@@ -26,6 +27,7 @@ import org.aesh.command.metadata.MetadataProviderRegistry;
 import org.apache.camel.catalog.VersionHelper;
 import org.apache.camel.dsl.jbang.core.commands.CamelJBangMain;
 import org.apache.camel.dsl.jbang.core.common.CamelJBangPlugin;
+import org.apache.camel.dsl.jbang.core.common.CommandMetadataRegistry;
 import org.apache.camel.dsl.jbang.core.common.CommandTree;
 import org.apache.camel.dsl.jbang.core.common.Plugin;
 import org.apache.camel.dsl.jbang.run.common.PluginExporter;
@@ -33,6 +35,7 @@ import org.apache.camel.dsl.jbang.run.common.Printer;
 import org.citrusframework.CitrusVersion;
 import org.citrusframework.jbang.cli.CitrusJBangMain;
 import org.citrusframework.jbang.cli._AeshMetadataRegistry;
+import org.citrusframework.jbang.cli.commands.Run;
 
 @CamelJBangPlugin(name = "camel-jbang-plugin-test", firstVersion = "4.14.0", appliesTo = { "export" })
 public class TestPlugin implements Plugin {
@@ -42,8 +45,11 @@ public class TestPlugin implements Plugin {
     @Override
     public void customize(CommandTree commandLine, CamelJBangMain main) {
         // the CLI tells aesh to use only its own metadata registry (no class path scan), so register the generated
-        // aesh metadata of the Citrus commands, which the commands of this plugin extend (see TestInit)
-        MetadataProviderRegistry.register(new _AeshMetadataRegistry());
+        // aesh metadata of the Citrus commands, which the commands of this plugin extend (see TestInit). TestRun has
+        // an option of its own (--json): aesh reads the annotations of TestRun and Run at run time, as for a command
+        // of the CLI that a plugin extends with options (see CommandMetadataRegistry)
+        MetadataProviderRegistry.register(new CommandMetadataRegistry(
+                new _AeshMetadataRegistry(), Set.of(Run.class.getName())));
 
         CitrusJBangMain citrus = new CitrusJBangMain();
         citrus.withPrinter(new PipedPrinter(main.getOut()));
@@ -96,6 +102,13 @@ public class TestPlugin implements Plugin {
         Field field = clazz.getDeclaredField(name);
         field.setAccessible(true);
         return (T) field.get(instance);
+    }
+
+    static void writeField(Class<?> clazz, String name, Object instance, Object value)
+            throws ReflectiveOperationException {
+        Field field = clazz.getDeclaredField(name);
+        field.setAccessible(true);
+        field.set(instance, value);
     }
 
     @FunctionalInterface
