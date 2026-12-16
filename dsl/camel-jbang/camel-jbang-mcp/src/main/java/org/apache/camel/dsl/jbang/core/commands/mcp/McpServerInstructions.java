@@ -46,7 +46,8 @@ public class McpServerInstructions implements InitialResponseInfo {
     /** The tool names the text maps questions to; a test checks that each one is an {@code @Tool} method. */
     static final List<String> MAPPED_TOOLS = List.of(
             "camel_catalog_doc", "camel_catalog_find", "camel_catalog_sample", "camel_catalog_examples",
-            "camel_dependency_for_class", "camel_validate_source", "camel_run", "camel_get_log", "camel_get_errors",
+            "camel_dependency_for_class", "camel_validate_source", "camel_run", "camel_test_run", "camel_get_log",
+            "camel_get_errors",
             "camel_project_overview");
 
     /** The text, with the Camel version as its only parameter. Kept here so the whole text reviews in one place. */
@@ -79,7 +80,7 @@ public class McpServerInstructions implements InitialResponseInfo {
             - which component for a protocol or product: camel_catalog_find
             - a validated YAML sample or a problem-level recipe index/full route: camel_catalog_sample
             - complete example projects: camel_catalog_examples
-            - a Citrus test (test/<name>.citrus.it.yaml, run with camel test run): camel_catalog_doc \
+            - a Citrus test (test/<name>.citrus.it.yaml, run with camel_test_run): camel_catalog_doc \
             name=citrus-test (its actions and a sample; docPage=http:sendRequest for one action, \
             docPage=endpoints:kafka for an endpoint), and the test/ \
             file of an example, camel_catalog_examples with filter citrus
@@ -87,8 +88,8 @@ public class McpServerInstructions implements InitialResponseInfo {
             - validate YAML/Java/XML/properties before writing: camel_validate_source
             - run an integration: camel_run; its log: camel_get_log; its errors: camel_get_errors
             - routes, endpoints and mistakes of an existing project: camel_project_overview
-            - run a Citrus test (test/<name>.citrus.it.yaml): camel test run <file> in the project directory, not \
-            camel_run
+            - run a Citrus test (test/<name>.citrus.it.yaml): camel_test_run, not camel_run (it stops and \
+            restarts the app for the test)
             """;
 
     @ConfigProperty(name = "quarkus.mcp.server.server-info.instructions")

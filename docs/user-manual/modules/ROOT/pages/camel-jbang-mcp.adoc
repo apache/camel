@@ -118,9 +118,9 @@ questions that no tool answers and that agents otherwise go hunting for:
 * Which tool answers which question, by tool name: `camel_catalog_doc`, `camel_catalog_find`,
   `camel_catalog_sample`, `camel_catalog_examples`,
   `camel_dependency_for_class`, `camel_validate_source`,
-  `camel_run`, `camel_get_log`, `camel_get_errors` and `camel_project_overview`; that the `optionsFilter` of
-  `camel_catalog_doc` checks several options in one call; and that a Citrus test runs with `camel test run` in the
-  project directory, not with `camel_run`.
+  `camel_run`, `camel_test_run`, `camel_get_log`, `camel_get_errors` and `camel_project_overview`; that the
+  `optionsFilter` of `camel_catalog_doc` checks several options in one call; and that a Citrus test runs with
+  `camel_test_run`, not with `camel_run`.
 
 The first line is self-contained, as some hosts show only that line.
 
@@ -484,8 +484,21 @@ passed as the file name, is answered with the argument the source goes in.
   same way.
   A Citrus test, such as `test/orders.citrus.it.yaml`, is not a route. With nothing but Citrus tests to run (the
   files, or a directory that holds only Citrus tests) nothing is started, and the error says to run them with
-  `camel test run` in the project directory. Citrus tests given with routes are skipped: the routes start, and
-  `skipped` in the answer lists the tests.
+  `camel_test_run`. Citrus tests given with routes are skipped: the routes start, and `skipped` in the answer
+  lists the tests.
+
+| `camel_test_run`
+| Runs a Citrus test, such as `test/orders.citrus.it.yaml`, with `camel test run --json` in a separate process in
+  the project directory, and answers with its result: `status` (`passed`, `failed`, `error` when the test could not
+  run, or `timeout`), the counts and the duration, and for a failed test the action that failed, its error and the
+  first cause of that error (see xref:camel-jbang-test.adoc[Testing plugin]). The full output of the run stays in
+  the log file that `log` names. When the test fails, `integrations` has the last 20 log lines of each integration
+  that the test started.
+  A test that starts the integration itself (a `camel: jbang: run:` action) starts it with the name and port of the
+  app the agent may run from the directory with `camel_run`: that app is stopped for the test and started again
+  after it, and `app` in the answer says so. An integration the test left running (the test failed before its own
+  stop) is stopped, and `stopped` lists it. A test that runs longer than `timeout` (default 300 seconds) is stopped
+  with what it started.
 
 | `camel_control`
 | Controls a running integration: `stop`, `kill`, `restart` (picks up edited files without dev mode),

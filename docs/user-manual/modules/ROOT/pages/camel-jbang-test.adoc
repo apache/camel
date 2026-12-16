@@ -83,6 +83,11 @@ camel test run test/orders.citrus.it.yaml --json
 The `status` is `passed`, `failed` (a test failed), or `error` when no test ran, such as for a test file that does not
 exist: then `error` says why.
 
+An AI agent runs a test with the `camel_test_run` tool of the xref:camel-jbang-mcp.adoc[Camel MCP server], `camel ask`
+and the AI panel of the TUI. The tool answers with this JSON, plus the last log lines of the integration that a failed
+test started. It stops the app that the agent runs from the project directory for a test that starts the integration
+itself, and starts it again after the test.
+
 == Project export
 
 When you export a project, the test plugin automatically includes test resources as test-scoped Maven dependencies in `src/test/java` and `src/test/resources`:

@@ -81,7 +81,8 @@ class AuthoringToolsTest {
         assertEquals(List.of("camel_catalog_doc", "camel_catalog_find", "camel_catalog_sample",
                 "camel_validate_source",
                 "camel_get_files",
-                "camel_write_file", "camel_edit_file", "camel_run", "camel_control", "camel_get_log", "camel_get_errors",
+                "camel_write_file", "camel_edit_file", "camel_run", "camel_test_run", "camel_control", "camel_get_log",
+                "camel_get_errors",
                 "camel_eval_expression", "camel_dependency_for_class", "camel_project_overview",
                 "camel_save_project_summary"), names);
         for (ToolDescriptor td : shared) {
@@ -90,7 +91,8 @@ class AuthoringToolsTest {
             assertNotNull(td.executor(), td.name());
         }
         // what changes something is not read-only, so an access filter or a permission handler can tell
-        for (String mutating : List.of("camel_write_file", "camel_run", "camel_control", "camel_save_project_summary")) {
+        for (String mutating : List.of("camel_write_file", "camel_run", "camel_test_run", "camel_control",
+                "camel_save_project_summary")) {
             assertFalse(ToolRegistry.findTool(mutating).isReadOnly(), mutating);
         }
         for (String reading : List.of("camel_catalog_doc", "camel_catalog_sample", "camel_get_files", "camel_get_log",
@@ -105,6 +107,7 @@ class AuthoringToolsTest {
         assertTrue(ToolRegistry.findTool("camel_catalog_find").isCore(), "a local model asks for mqtt, not paho-mqtt5");
         assertTrue(ToolRegistry.findTool("camel_write_file").isCore());
         assertFalse(ToolRegistry.findTool("camel_run").isCore(), "not needed by a small model");
+        assertFalse(ToolRegistry.findTool("camel_test_run").isCore(), "not needed by a small model");
     }
 
     @Test
