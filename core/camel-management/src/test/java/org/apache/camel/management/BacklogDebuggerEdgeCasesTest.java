@@ -202,14 +202,27 @@ public class BacklogDebuggerEdgeCasesTest extends ManagementTestSupport {
         awaitSuspendedAt("throwStep");
         debugger.stepBreakpoint("throwStep");
 
-        // wait for the completed (end) step after the exception
+        // After stepping from throwStep, the StepBreakpoint suspends at the throwException node
+        // (beforeProcess — the exception has not happened yet, so the message has no exception).
         await().atMost(5, TimeUnit.SECONDS)
                 .until(() -> debugger.getSuspendedBreakpointNodeIds().stream().anyMatch(id -> !id.equals("throwStep")));
-        String nodeId = debugger.getSuspendedBreakpointNodeIds().stream()
+        String throwNodeId = debugger.getSuspendedBreakpointNodeIds().stream()
                 .filter(id -> !id.equals("throwStep")).findFirst()
-                .orElseThrow(() -> new AssertionError("Expected a suspended end-step after the throw"));
+                .orElseThrow(() -> new AssertionError("Expected a step at the throwException node"));
+
+        // Step again to let throwException actually execute and trigger ExchangeFailedEvent,
+        // which causes doCompleted() to create the end-step message with the captured exception.
+        debugger.stepBreakpoint(throwNodeId);
+
+        // wait for the doCompleted end-step (keyed by route id), which carries the exception
+        await().atMost(5, TimeUnit.SECONDS)
+                .until(() -> debugger.getSuspendedBreakpointNodeIds().stream()
+                        .anyMatch(id -> !id.equals("throwStep") && !id.equals(throwNodeId)));
+        String nodeId = debugger.getSuspendedBreakpointNodeIds().stream()
+                .filter(id -> !id.equals("throwStep") && !id.equals(throwNodeId)).findFirst()
+                .orElseThrow(() -> new AssertionError("Expected a completed end-step after the throw"));
         var msg = debugger.getSuspendedBreakpointMessage(nodeId);
-        // with includeException=true, the exception MUST be captured
+        // with includeException=true, the exception MUST be captured on the end-step
         assertNotNull(msg);
         assertNotNull(msg.getExceptionAsXml(), "Exception should be captured when includeException is true");
         debugger.resumeAll();
