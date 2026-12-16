@@ -47,6 +47,7 @@ import org.apache.camel.support.KeyValueAggregationRepository;
 import org.apache.camel.support.MemoryKeyValueRepository;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Order;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.parallel.Execution;
 import org.junit.jupiter.api.parallel.ExecutionMode;
@@ -70,6 +71,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * <p>
  * Each test has its own CamelContext and records each completed group as its body and how it was completed.
  */
+@Order(1)
 @Execution(ExecutionMode.CONCURRENT)
 class AggregatorConformanceTest {
 
