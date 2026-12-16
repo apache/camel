@@ -206,6 +206,11 @@ actions:
 
 TIP: The path uses `../` because tests are in the `test` subfolder.
 
+The `camel: cli:` actions run the Camel CLI. When `camel test run` runs from the Camel CLI installer (the Camel
+launcher), they use the same launcher, so a test needs no JBang (with Citrus 5.3 or newer: older versions of Citrus
+start the integration with JBang, and install JBang when it is missing). To choose yourself, set the
+environment variable `CITRUS_CAMEL_CLI_TYPE` to `launcher` or `jbang`.
+
 See https://citrusframework.org/citrus/reference/html/#apache-camel[Camel CLI support in Citrus].
 
 === Sending and receiving messages
