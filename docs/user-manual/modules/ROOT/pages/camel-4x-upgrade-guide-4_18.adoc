@@ -168,6 +168,31 @@ of an endpoint option, no endpoint is created for each value of the header, and 
 `file:` or `http:`, is read on each exchange instead of being cached. The public `findOrCreateEndpoint` method of
 `FreemarkerEndpoint` is deprecated and no longer used.
 
+=== camel-attachments - setAttachment uses the value of its expression as the content
+
+The `setAttachment` function of the Simple language now always stores the value of its expression as the content of
+the attachment. Before, a `String` value that started with `resource:`, `file:`, `classpath:`, `http:`, `https:`,
+`ref:` or `bean:` was not stored as text: the attachment held the content that this location resolved to. Such a
+value is now stored as its text, like any other `String`.
+
+Loading the content from a file or the classpath by writing `resource:` in the function works as before, with a fixed
+location such as `+${setAttachment(mydata.xml,resource:file:/inbox/mydata.xml)}+` or with one built from a variable
+such as `+${setAttachment(mydata.xml,resource:file:${variable.fileName})}+`. A route that wrote a location without
+the `resource:` prefix, such as `+${setAttachment(mydata.xml,file:/inbox/mydata.xml)}+`, now stores that text.
+
+Note that the content of a `resource:` location is read as text and evaluated as a Simple expression, whereas the
+removed behavior read the location as raw bytes. Adding the `resource:` prefix therefore suits text content without
+`${...}` in it: a binary file (such as a PDF, an image or a zip file) can be corrupted, and a `${...}` in the file is
+evaluated. For binary content, or content to keep as it is, set a `java.io.File`, a `byte[]` or a stream as the value
+instead, for example `+${setAttachment(mydata.pdf,${variable.myFile})}+`.
+
+The `setAttachment` function of the csimple language now also stores a `String` value, such as the message body or a
+variable, as its text. A location written in the function itself is loaded as before, also without the `resource:`
+prefix (unlike in the Simple language), and csimple stores its content as it is.
+
+In both languages, the text of a `String` value is now stored in UTF-8. Before, it was stored in the default charset
+of the JVM, which is UTF-8 by default on Java 18 and later, but depends on the platform and its locale on Java 17.
+
 === camel-salesforce - REST and raw request URLs must stay on the configured instance
 
 The REST client `queryMore` operation and the raw client `makeRequest` operation now validate the request URL they
