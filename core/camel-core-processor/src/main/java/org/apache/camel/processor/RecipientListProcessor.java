@@ -16,8 +16,10 @@
  */
 package org.apache.camel.processor;
 
+import java.io.IOException;
 import java.lang.reflect.Array;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collection;
 import java.util.Iterator;
 import java.util.List;
@@ -34,10 +36,13 @@ import org.apache.camel.Exchange;
 import org.apache.camel.ExchangePattern;
 import org.apache.camel.ExchangePropertyKey;
 import org.apache.camel.Expression;
+import org.apache.camel.Message;
 import org.apache.camel.NoTypeConversionAvailableException;
 import org.apache.camel.Processor;
 import org.apache.camel.Producer;
 import org.apache.camel.Route;
+import org.apache.camel.StreamCache;
+import org.apache.camel.spi.DataTypeAware;
 import org.apache.camel.spi.NormalizedEndpointUri;
 import org.apache.camel.spi.ProducerCache;
 import org.apache.camel.support.AsyncProcessorConverterHelper;
@@ -204,6 +209,9 @@ public class RecipientListProcessor extends MulticastProcessor {
             // fallback and evaluate the expression
             recipientList = expression.evaluate(exchange, Object.class);
         }
+        if (isParallelProcessing() && exchange.getIn().getBody() instanceof StreamCache) {
+            recipientList = readRecipients(exchange, recipientList);
+        }
 
         // optimize for recipient without need for using delimiter
         // (if its list/collection/array type)
@@ -251,7 +259,7 @@ public class RecipientListProcessor extends MulticastProcessor {
 
     private int doCreateProcessorExchangePairs(
             Exchange exchange, Object recipient, List<ProcessorExchangePair> result, int index)
-            throws NoTypeConversionAvailableException {
+            throws NoTypeConversionAvailableException, IOException {
         boolean prototype = cacheSize < 0;
 
         Endpoint endpoint;
@@ -281,9 +289,89 @@ public class RecipientListProcessor extends MulticastProcessor {
             }
         }
 
+        // only an accepted recipient gets a copy, and a failing copy is not an invalid endpoint to ignore
+        StreamCache streamCacheCopy;
+        try {
+            streamCacheCopy = copyStreamCacheForParallelRecipient(exchange, index);
+        } catch (Throwable e) {
+            // the pairs created so far are not returned, so release their producers, and the producer of this recipient
+            for (ProcessorExchangePair pair : result) {
+                pair.done();
+            }
+            releaseProducer(endpoint, producer, prototype);
+            throw e;
+        }
+
         // then create the exchange pair
-        result.add(createProcessorExchangePair(index++, endpoint, producer, exchange, pattern, prototype));
+        if (streamCacheCopy == null) {
+            result.add(createProcessorExchangePair(index++, endpoint, producer, exchange, pattern, prototype));
+        } else {
+            result.add(createProcessorExchangePair(index++, endpoint, producer, exchange, pattern, prototype,
+                    streamCacheCopy));
+        }
         return index;
+    }
+
+    private void releaseProducer(Endpoint endpoint, Producer producer, boolean prototypeEndpoint) {
+        try {
+            // the producer cache gave an AsyncProducer, which the conversion returns as it is
+            producerCache.releaseProducer(endpoint, AsyncProcessorConverterHelper.convert(producer));
+            if (prototypeEndpoint) {
+                ServiceHelper.stopAndShutdownService(endpoint);
+            }
+        } catch (Exception e) {
+            LOG.debug("Error releasing producer: {}. This exception will be ignored.", producer, e);
+        }
+    }
+
+    /**
+     * In parallel processing the recipients run at the same time, and they cannot read one stream cache together: each
+     * one would read part of it, and rewind it when it begins. So, as the Multicast EIP does, the first recipient reads
+     * the stream cache of the exchange, and every other recipient reads a copy of it, with its own position
+     * (CAMEL-28410).
+     *
+     * @return the copy for the recipient with this index, or <tt>null</tt> when it reads the body of the exchange
+     */
+    private StreamCache copyStreamCacheForParallelRecipient(Exchange exchange, int index) throws IOException {
+        if (index > 0 && isParallelProcessing() && exchange.getIn().getBody() instanceof StreamCache streamCache) {
+            // the onPrepare of an earlier recipient may have read the stream cache, and some copies start where the
+            // stream cache is: no recipient has begun yet, so the stream cache can be rewound
+            streamCache.reset();
+            // the copy is registered with the exchange, not with the copy of the exchange the recipient gets, so that
+            // the resources of a spooled stream cache are released when the exchange is done, after all the recipients
+            return streamCache.copy(exchange);
+        }
+        return null;
+    }
+
+    private Iterator<?> createDelimitedIterator(Object recipientList) {
+        if (delimiter != null && delimiter.equalsIgnoreCase(IGNORE_DELIMITER_MARKER)) {
+            return ObjectHelper.createIterator(recipientList, null);
+        } else {
+            return ObjectHelper.createIterator(recipientList, delimiter);
+        }
+    }
+
+    /**
+     * Reads all the recipients before any pair is created. The stream cache body is rewound to be copied for the
+     * parallel recipients, and the recipients may be read from that body (such as a tokenized body, or a lazy
+     * collection), which would then be read again. Each recipient is prepared as it is read, as an iterator may reuse
+     * the object it returns.
+     */
+    private List<Object> readRecipients(Exchange exchange, Object recipientList) throws NoTypeConversionAvailableException {
+        Iterator<?> iter;
+        if (recipientList instanceof Collection<?> col) {
+            iter = col.iterator();
+        } else if (recipientList != null && recipientList.getClass().isArray()) {
+            iter = Arrays.asList((Object[]) recipientList).iterator();
+        } else {
+            iter = createDelimitedIterator(recipientList);
+        }
+        List<Object> answer = new ArrayList<>();
+        while (iter.hasNext()) {
+            answer.add(prepareRecipient(exchange, iter.next()));
+        }
+        return answer;
     }
 
     /**
@@ -292,8 +380,23 @@ public class RecipientListProcessor extends MulticastProcessor {
     protected ProcessorExchangePair createProcessorExchangePair(
             int index, Endpoint endpoint, Producer producer,
             Exchange exchange, ExchangePattern pattern, boolean prototypeEndpoint) {
+        return createProcessorExchangePair(index, endpoint, producer, exchange, pattern, prototypeEndpoint, null);
+    }
+
+    private ProcessorExchangePair createProcessorExchangePair(
+            int index, Endpoint endpoint, Producer producer,
+            Exchange exchange, ExchangePattern pattern, boolean prototypeEndpoint, StreamCache streamCacheCopy) {
         // copy exchange, and do not share the unit of work
         Exchange copy = processorExchangeFactory.createCorrelatedCopy(exchange, false);
+        if (streamCacheCopy != null) {
+            // keep the data type of the body, which setBody would replace with the type of the stream cache
+            Message in = copy.getIn();
+            if (in instanceof DataTypeAware dataTypeAware && dataTypeAware.hasDataType()) {
+                dataTypeAware.setBody(streamCacheCopy, dataTypeAware.getDataType());
+            } else {
+                in.setBody(streamCacheCopy);
+            }
+        }
         copy.getExchangeExtension().setTransacted(exchange.isTransacted());
         if (isParallelProcessing()) {
             // do not share JPA EntityManager in parallel mode as it is not thread-safe (CAMEL-22534)
@@ -325,6 +428,11 @@ public class RecipientListProcessor extends MulticastProcessor {
         if (onPrepare != null) {
             try {
                 onPrepare.process(copy);
+                if (streamCacheCopy != null) {
+                    // the recipient reads its body from the start anyway: rewinding the copy now closes a spool file
+                    // the onPrepare opened, which would otherwise stay open until all the recipients are prepared
+                    MessageHelper.resetStreamCache(copy.getIn());
+                }
             } catch (Exception e) {
                 copy.setException(e);
             }

@@ -16,13 +16,16 @@
  */
 package org.apache.camel.converter.stream;
 
+import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
+import java.nio.charset.StandardCharsets;
 
 import javax.xml.transform.stream.StreamSource;
 
 import org.apache.camel.ContextTestSupport;
 import org.apache.camel.Exchange;
 import org.apache.camel.support.DefaultExchange;
+import org.apache.camel.util.xml.SourceCache;
 import org.apache.camel.util.xml.StreamSourceCache;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
@@ -65,6 +68,35 @@ public class StreamSourceCacheTest extends ContextTestSupport {
         cache.writeTo(bos);
         s = context.getTypeConverter().convertTo(String.class, bos);
         assertEquals("<foo>bar</foo>", s);
+    }
+
+    @Test
+    public void testCopyKeepsTheIdentifiers() throws Exception {
+        Exchange exchange = new DefaultExchange(context);
+
+        StreamSource source = new StreamSource(
+                new ByteArrayInputStream("<foo>bar</foo>".getBytes(StandardCharsets.UTF_8)), "urn:orders:123");
+        StreamSourceCache cache = new StreamSourceCache(source, exchange);
+        cache.setPublicId("-//Orders//EN");
+        StreamSourceCache copy = (StreamSourceCache) cache.copy(exchange);
+
+        assertEquals("urn:orders:123", copy.getSystemId());
+        assertEquals("-//Orders//EN", copy.getPublicId());
+        ByteArrayOutputStream bos = new ByteArrayOutputStream();
+        copy.writeTo(bos);
+        assertEquals("<foo>bar</foo>", context.getTypeConverter().convertTo(String.class, bos));
+    }
+
+    @Test
+    public void testSourceCacheCopyKeepsTheIdentifiers() throws Exception {
+        SourceCache cache = new SourceCache("<foo>bar</foo>");
+        cache.setSystemId("urn:orders:123");
+        cache.setPublicId("-//Orders//EN");
+        SourceCache copy = (SourceCache) cache.copy(new DefaultExchange(context));
+
+        assertEquals("urn:orders:123", copy.getSystemId());
+        assertEquals("-//Orders//EN", copy.getPublicId());
+        assertEquals("<foo>bar</foo>", copy.getText());
     }
 
 }
