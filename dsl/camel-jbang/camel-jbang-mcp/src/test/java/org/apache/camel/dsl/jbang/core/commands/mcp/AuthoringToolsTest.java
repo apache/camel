@@ -159,7 +159,7 @@ class AuthoringToolsTest {
                     assertThat(answer.getString("error")).isEqualTo("test/orders.citrus.it.yaml is a Citrus test, not a"
                                                                     + " route: run it with camel test run"
                                                                     + " test/orders.citrus.it.yaml in the project"
-                                                                    + " directory");
+                                                                    + " directory, or with camel_test_run");
                     // no camel run command was started
                     assertThat(answer.containsKey("command")).isFalse();
                 });

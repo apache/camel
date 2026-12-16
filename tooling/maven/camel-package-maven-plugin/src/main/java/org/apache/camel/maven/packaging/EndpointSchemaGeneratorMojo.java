@@ -50,6 +50,7 @@ import org.apache.camel.Category;
 import org.apache.camel.maven.packaging.generics.ClassUtil;
 import org.apache.camel.maven.packaging.generics.GenericsUtil;
 import org.apache.camel.maven.packaging.generics.PackagePluginUtils;
+import org.apache.camel.maven.packaging.source.JavaSourceFile;
 import org.apache.camel.spi.ApiMethod;
 import org.apache.camel.spi.ApiParam;
 import org.apache.camel.spi.ApiParams;
@@ -83,17 +84,6 @@ import org.apache.maven.plugins.annotations.Parameter;
 import org.apache.maven.plugins.annotations.ResolutionScope;
 import org.apache.maven.project.MavenProjectHelper;
 import org.codehaus.plexus.build.BuildContext;
-import org.jboss.forge.roaster.Roaster;
-import org.jboss.forge.roaster._shade.org.eclipse.jdt.core.dom.ASTNode;
-import org.jboss.forge.roaster._shade.org.eclipse.jdt.core.dom.Javadoc;
-import org.jboss.forge.roaster.model.JavaDoc;
-import org.jboss.forge.roaster.model.JavaDocCapable;
-import org.jboss.forge.roaster.model.source.FieldHolderSource;
-import org.jboss.forge.roaster.model.source.FieldSource;
-import org.jboss.forge.roaster.model.source.JavaClassSource;
-import org.jboss.forge.roaster.model.source.JavaEnumSource;
-import org.jboss.forge.roaster.model.source.JavaSource;
-import org.jboss.forge.roaster.model.source.MethodSource;
 import org.jboss.jandex.AnnotationInstance;
 import org.jboss.jandex.AnnotationTarget;
 import org.jboss.jandex.DotName;
@@ -144,7 +134,7 @@ public class EndpointSchemaGeneratorMojo extends AbstractGeneratorMojo {
     protected Map<String, String> resources = new HashMap<>();
     protected List<Path> sourceRoots;
     protected Map<String, String> sources = new HashMap<>();
-    protected Map<String, JavaSource<?>> parsed = new HashMap<>();
+    protected Map<String, JavaSourceFile.JavaType> parsed = new HashMap<>();
     protected List<Path> testSourceRoots;
     // the fake worlds of the DST tests of the module by component scheme, and the schemes written (CAMEL-26438)
     private Map<String, List<DstWorldModel>> dstWorlds;
@@ -665,10 +655,10 @@ public class EndpointSchemaGeneratorMojo extends AbstractGeneratorMojo {
      * @return             the Javadoc of the header field if any. An empty string otherwise.
      */
     private String getHeaderFieldJavadoc(Field headerField) {
-        JavaSource<?> source;
+        JavaSourceFile.JavaType source;
         final String className = headerField.getDeclaringClass().getName();
         try {
-            source = javaSource(className, JavaSource.class);
+            source = javaSource(className);
             if (source == null) {
                 getLog().debug(String.format("The source of the class %s could not be found", className));
                 return "";
@@ -679,16 +669,12 @@ public class EndpointSchemaGeneratorMojo extends AbstractGeneratorMojo {
                     e);
             return "";
         }
-        JavaDocCapable<?> member = null;
-        if (source instanceof JavaEnumSource) {
-            member = ((JavaEnumSource) source).getEnumConstant(headerField.getName());
-        } else if (source instanceof FieldHolderSource) {
-            member = ((FieldHolderSource<?>) source).getField(headerField.getName());
-        } else {
-            getLog().debug(String.format("The header field cannot be retrieved from a source of type %s", source.getName()));
+        JavaSourceFile.JavaField member = source.isEnum() ? source.getEnumConstant(headerField.getName()) : null;
+        if (member == null) {
+            member = source.getField(headerField.getName());
         }
         if (member != null) {
-            String doc = getJavaDocText(loadJavaSource(className), member);
+            String doc = member.getJavadoc().getDescriptionSource();
             if (!Strings.isNullOrEmpty(doc)) {
                 return doc;
             }
@@ -2025,10 +2011,9 @@ public class EndpointSchemaGeneratorMojo extends AbstractGeneratorMojo {
             return false;
         }
         try {
-            JavaClassSource source = javaSource(classElement.getName(), JavaClassSource.class);
-            FieldSource<JavaClassSource> field = source != null ? source.getField(fieldElement.getName()) : null;
-            return field != null
-                    && !Strings.isNullOrEmpty(getJavaDocText(loadJavaSource(classElement.getName()), field));
+            JavaSourceFile.JavaType source = javaSource(classElement.getName());
+            JavaSourceFile.JavaField field = source != null ? source.getField(fieldElement.getName()) : null;
+            return field != null && !Strings.isNullOrEmpty(field.getJavadoc().getDescriptionSource());
         } catch (Exception e) {
             // no source of the class
             return false;
@@ -2041,39 +2026,36 @@ public class EndpointSchemaGeneratorMojo extends AbstractGeneratorMojo {
      * @param where if not {@code null}, its first element is set to where the Javadoc was found
      */
     private String findJavaDoc(String fieldName, Class<?> classElement, String[] where) {
-        JavaClassSource source;
+        JavaSourceFile.JavaType source;
         try {
-            source = javaSource(classElement.getName(), JavaClassSource.class);
+            source = javaSource(classElement.getName());
             if (source == null) {
                 return "";
             }
         } catch (Exception e) {
             return "";
         }
-        FieldSource<JavaClassSource> field = source.getField(fieldName);
+        JavaSourceFile.JavaField field = source.getField(fieldName);
         if (field != null) {
-            String doc = getJavaDocText(loadJavaSource(classElement.getName()), field);
+            String doc = field.getJavadoc().getDescriptionSource();
             if (!Strings.isNullOrEmpty(doc)) {
                 return found(doc, where, classElement, fieldName);
             }
         }
 
         String setterName = "set" + Character.toUpperCase(fieldName.charAt(0)) + fieldName.substring(1);
-        for (MethodSource<JavaClassSource> setter : source.getMethods()) {
-            if (setter.getParameters().size() == 1
-                    && setter.getName().equals(setterName)) {
-                String doc = getJavaDocText(loadJavaSource(classElement.getName()), setter);
-                if (!Strings.isNullOrEmpty(doc)) {
-                    return found(doc, where, classElement, setterName);
-                }
+        for (JavaSourceFile.JavaMethod setter : source.getMethods(setterName, 1)) {
+            String doc = setter.getJavadoc().getDescriptionSource();
+            if (!Strings.isNullOrEmpty(doc)) {
+                return found(doc, where, classElement, setterName);
             }
         }
 
         String propName = Character.toUpperCase(fieldName.charAt(0)) + fieldName.substring(1);
-        for (MethodSource<JavaClassSource> getter : source.getMethods()) {
-            if (getter.getParameters().isEmpty()
+        for (JavaSourceFile.JavaMethod getter : source.getMethods()) {
+            if (getter.getParameterTypes().isEmpty()
                     && (getter.getName().equals("get" + propName) || getter.getName().equals("is" + propName))) {
-                String doc = getJavaDocText(loadJavaSource(classElement.getName()), getter);
+                String doc = getter.getJavadoc().getDescriptionSource();
                 if (!Strings.isNullOrEmpty(doc)) {
                     return found(doc, where, classElement, getter.getName());
                 }
@@ -2090,30 +2072,13 @@ public class EndpointSchemaGeneratorMojo extends AbstractGeneratorMojo {
         return doc;
     }
 
-    static String getJavaDocText(String source, JavaDocCapable<?> member) {
-        if (member == null) {
-            return null;
-        }
-        JavaDoc<?> javaDoc = member.getJavaDoc();
-        Javadoc jd = (Javadoc) javaDoc.getInternal();
-        if (source != null && !jd.tags().isEmpty()) {
-            ASTNode n = (ASTNode) jd.tags().get(0);
-            String txt = source.substring(n.getStartPosition(), n.getStartPosition() + n.getLength());
-
-            return txt
-                    .replaceAll(" *\n *\\* *\n", "\n\n")
-                    .replaceAll(" *\n *\\* +", "\n");
-        }
-        return null;
-    }
-
     private String getDocComment(Class<?> classElement) {
-        JavaClassSource source = javaSource(classElement.getName(), JavaClassSource.class);
-        return getJavaDocText(loadJavaSource(classElement.getName()), source);
+        JavaSourceFile.JavaType source = javaSource(classElement.getName());
+        return source != null ? source.getJavadoc().getDescriptionSource() : null;
     }
 
-    private <T extends JavaSource<?>> T javaSource(String className, Class<T> targetType) {
-        return targetType.cast(parsed.computeIfAbsent(className, this::doParseJavaSource));
+    private JavaSourceFile.JavaType javaSource(String className) {
+        return parsed.computeIfAbsent(className, this::doParseJavaSource);
     }
 
     /**
@@ -2207,13 +2172,13 @@ public class EndpointSchemaGeneratorMojo extends AbstractGeneratorMojo {
         return sourceRoots;
     }
 
-    private JavaSource<?> doParseJavaSource(String className) {
+    private JavaSourceFile.JavaType doParseJavaSource(String className) {
         try {
             String source = loadJavaSource(className);
             if (source == null) {
                 return null;
             } else {
-                return (JavaSource<?>) Roaster.parse(source);
+                return JavaSourceFile.parse(source).getMainType();
             }
         } catch (Exception e) {
             throw new RuntimeException("Unable to parse java class " + className, e);

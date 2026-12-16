@@ -16,8 +16,7 @@
  */
 package org.apache.camel.maven.packaging;
 
-import org.jboss.forge.roaster.Roaster;
-import org.jboss.forge.roaster.model.JavaType;
+import org.apache.camel.maven.packaging.source.JavaSourceFile;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 
@@ -132,8 +131,7 @@ public class JavadocTest {
     }
 
     private void doTestJavadoc(String sourceClass1, String javadoc1) {
-        JavaType<?> javaType = Roaster.parse(sourceClass1);
-        String javaDoc = EndpointSchemaGeneratorMojo.getJavaDocText(sourceClass1, javaType);
+        String javaDoc = JavaSourceFile.parse(sourceClass1).getMainType().getJavadoc().getDescriptionSource();
         Assertions.assertEquals(javadoc1, javaDoc);
     }
 

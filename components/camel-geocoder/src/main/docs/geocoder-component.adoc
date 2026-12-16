@@ -38,6 +38,23 @@ geocoder:address:name[?options]
 geocoder:latlng:latitude,longitude[?options]
 ----
 
+The path is either `address:` followed by the address, or `latlng:` followed by the latitude and longitude, never both.
+The syntax `geocoder:address:latlng` in the tables below names the two path parameters, `address` and `latlng`,
+and does not mean a URI with both of them.
+
+NOTE: Always write the path, with its `address:` or `latlng:` prefix, in the URI itself, and do not set `address` or
+`latlng` as separate options. A URI built from separate options, for example from the `parameters` of an endpoint in
+the YAML DSL or by a tool, has no prefix (such as `geocoder:Paris`), and the endpoint then fails to start.
+
+[source,yaml]
+----
+- to:
+    uri: geocoder:address:Paris
+    parameters:
+      type: NOMINATIM
+      serverUrl: https://nominatim.openstreetmap.org
+----
+
 // component options: START
 include::partial$component-configure-options.adoc[]
 include::partial$component-endpoint-options.adoc[]
@@ -63,6 +80,8 @@ Camel will deliver the body as an array of
 `com.google.maps.model.GeocodingResult` (empty when there are no results). +
 If the address is `"current"` then the current location is found by geolocation, and
 the body is the array of `GeocodingResult` of that location as well.
+When the reverse lookup finds no address for the geolocated location, the `CamelGeoCoderStatus` header is
+`ZERO_RESULTS`, but the `CamelGeoCoderLatlng` header still holds the geolocated location.
 When Google denies the request, the body is left as-is and the `CamelGeoCoderStatus` header has the status.
 
 If the option `headersOnly` is set to `true` then the message body is

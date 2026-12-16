@@ -35,6 +35,10 @@ import org.springframework.ai.document.Document;
  * a key whose value is absent is left out, as a Document takes no null value. The page numbers and the headings are
  * JSON arrays, in the order of the chunk, as in the TextSegments of the langchain4j-embeddings:docling-chunks
  * transformer, whose metadata takes no List. The id of a document is a random UUID, as for any new Document.
+ * <p>
+ * The same keys and types are written by {@code DoclingChunkTextSegments} of camel-langchain4j-embeddings and by the
+ * {@code docling:chunk-texts} transformer of camel-docling ({@code DoclingChunkTextsDataTypeTransformer}): change them
+ * together.
  */
 public final class DoclingChunkDocuments {
 

@@ -27,6 +27,7 @@ import java.nio.file.LinkOption;
 import java.nio.file.Path;
 import java.nio.file.SimpleFileVisitor;
 import java.nio.file.attribute.BasicFileAttributes;
+import java.time.Duration;
 import java.time.LocalDateTime;
 import java.time.LocalTime;
 import java.time.ZoneId;
@@ -386,6 +387,23 @@ public final class AuthoringTools {
                         ctx.selectProcess(pid);
                     }
                     return result.toJson();
+                }));
+
+        registry.accept(tool("camel_test_run",
+                "Runs a Citrus test (camel test run): passed or failed, the failed action, its error and cause, and"
+                                               + " the log tail of the integration. The app of the directory is"
+                                               + " stopped during a test that starts it.")
+                .param("directory", "string", "Project directory", true)
+                .param("file", "string", "Test file, such as test/orders.citrus.it.yaml", true)
+                .param("timeout", "integer", "Seconds before the test is stopped (default 300)", false)
+                .readOnly(false)
+                .executor((ctx, args) -> {
+                    FileTarget target = fileTarget(ctx, args.get("directory"), required(args, "file"), FileAccess.READ);
+                    int timeout = integer(args, "timeout", (int) TestLauncher.DEFAULT_TIMEOUT.toSeconds());
+                    if (timeout <= 0) {
+                        throw new ToolExecutionException("timeout must be a number of seconds above 0");
+                    }
+                    return TestLauncher.run(target.directory(), target.file(), Duration.ofSeconds(timeout)).toJson();
                 }));
 
         registry.accept(tool("camel_control",

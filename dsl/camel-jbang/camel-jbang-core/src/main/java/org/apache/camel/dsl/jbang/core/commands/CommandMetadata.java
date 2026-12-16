@@ -55,6 +55,8 @@ public final class CommandMetadata {
      * The commands of the CLI, without the commands of the plugins.
      */
     public static List<Map<String, Object>> commands() throws Exception {
+        // the aesh metadata the CLI uses (see CamelJBangMain#execute)
+        CamelJBangMain.useCommandMetadata();
         return commands(new CamelJBangMain().createCommandLine(null));
     }
 
@@ -64,6 +66,10 @@ public final class CommandMetadata {
      * @param pluginClass the class of the plugin
      */
     public static List<Map<String, Object>> pluginCommands(Class<?> pluginClass) throws Exception {
+        // the aesh metadata the CLI uses (see CamelJBangMain#execute), before the plugin adds its own: not the
+        // registries that aesh would find on the class path, such as the one of the Citrus commands that the test
+        // plugin extends with options of its own (CAMEL-27522)
+        CamelJBangMain.useCommandMetadata();
         Plugin plugin = (Plugin) pluginClass.getDeclaredConstructor().newInstance();
         CamelJBangMain main = new CamelJBangMain();
         CommandTree commandLine = new CommandTree(main);

@@ -103,8 +103,12 @@ public class ManagedAggregateControllerTest extends ManagementTestSupport {
         String cor = (String) mbeanServer.getAttribute(on, "CorrelationExpression");
         assertEquals("id", cor);
 
-        Integer inflight = (Integer) mbeanServer.getAttribute(on, "InProgressCompleteExchanges");
-        assertEquals(0, inflight.intValue());
+        // the aggregated exchange is removed from in progress when it is done, which is after the mock received it
+        Awaitility.await().atMost(10, TimeUnit.SECONDS)
+                .untilAsserted(() -> {
+                    Integer inflight = (Integer) mbeanServer.getAttribute(on, "InProgressCompleteExchanges");
+                    assertEquals(0, inflight.intValue());
+                });
 
         // no repository is configured, so the aggregator keeps the groups in memory, and says so
         assertEquals("org.apache.camel.processor.aggregate.MemoryAggregationRepository",
@@ -168,8 +172,12 @@ public class ManagedAggregateControllerTest extends ManagementTestSupport {
         String cor = (String) mbeanServer.getAttribute(on, "CorrelationExpression");
         assertEquals("id", cor);
 
-        Integer inflight = (Integer) mbeanServer.getAttribute(on, "InProgressCompleteExchanges");
-        assertEquals(0, inflight.intValue());
+        // the aggregated exchange is removed from in progress when it is done, which is after the mock received it
+        Awaitility.await().atMost(10, TimeUnit.SECONDS)
+                .untilAsserted(() -> {
+                    Integer inflight = (Integer) mbeanServer.getAttribute(on, "InProgressCompleteExchanges");
+                    assertEquals(0, inflight.intValue());
+                });
 
         Integer pending2 = (Integer) mbeanServer.invoke(on, "aggregationRepositoryGroups", null, null);
         assertEquals(1, pending2.intValue());

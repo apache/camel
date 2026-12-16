@@ -355,6 +355,7 @@ public class AskTools {
                     args.get("name") != null ? args.get("name") : processName());
             case "camel_run" -> ToolConfirms.run(args.get("files") != null
                     ? args.get("files") : args.getOrDefault("directory", ctx.defaultDirectory().toString()));
+            case "camel_test_run" -> ToolConfirms.testRun(args.get("file"));
             case "write_heap_dump" -> ToolConfirms.heapDump(
                     args.get("name") != null ? args.get("name") : processName());
             case "chaos_add", "chaos_change" -> ToolConfirms.chaos(name.substring("chaos_".length()),

@@ -33,6 +33,7 @@ import java.util.stream.Stream;
 import javax.inject.Inject;
 
 import org.apache.camel.maven.packaging.generics.ClassUtil;
+import org.apache.camel.maven.packaging.source.JavaSourceFile;
 import org.apache.camel.spi.BodyTypes;
 import org.apache.camel.spi.Metadata;
 import org.apache.camel.tooling.model.DataFormatModel;
@@ -53,10 +54,6 @@ import org.apache.maven.plugins.annotations.ResolutionScope;
 import org.apache.maven.project.MavenProject;
 import org.apache.maven.project.MavenProjectHelper;
 import org.codehaus.plexus.build.BuildContext;
-import org.jboss.forge.roaster.Roaster;
-import org.jboss.forge.roaster.model.source.FieldSource;
-import org.jboss.forge.roaster.model.source.JavaClassSource;
-import org.jboss.forge.roaster.model.source.MethodSource;
 
 import static org.apache.camel.maven.packaging.MojoHelper.getType;
 
@@ -92,7 +89,7 @@ public class PackageDataFormatMojo extends AbstractGeneratorMojo {
     @Parameter(defaultValue = "${project.basedir}/src/generated/resources")
     protected File schemaOutDir;
 
-    private final Map<String, Optional<JavaClassSource>> sources = new HashMap<>();
+    private final Map<String, Optional<JavaSourceFile.JavaType>> sources = new HashMap<>();
 
     @Inject
     public PackageDataFormatMojo(MavenProjectHelper projectHelper, BuildContext buildContext) {
@@ -285,7 +282,7 @@ public class PackageDataFormatMojo extends AbstractGeneratorMojo {
 
     private void setDescriptionFromClass(Class<?> clazz, final DataFormatModel dataFormatModel) {
         javaClassSource(clazz.getName()).ifPresent(src -> {
-            String doc = src.getJavaDoc().getFullText();
+            String doc = src.getJavadoc().getFullText();
             if (doc != null) {
                 // need to sanitize the description first (we only want a
                 // summary)
@@ -562,22 +559,22 @@ public class PackageDataFormatMojo extends AbstractGeneratorMojo {
             throws IOException {
         final List<DataFormatOptionModel> answer = new ArrayList<>();
 
-        Optional<JavaClassSource> optClazz = javaClassSource(className);
+        Optional<JavaSourceFile.JavaType> optClazz = javaClassSource(className);
         if (!optClazz.isPresent()) {
             return Collections.emptyList();
         }
-        JavaClassSource clazz = optClazz.get();
-        List<FieldSource<JavaClassSource>> fields = clazz.getFields();
+        JavaSourceFile.JavaType clazz = optClazz.get();
+        List<JavaSourceFile.JavaField> fields = clazz.getFields();
         // filter out final or static fields
         fields = fields.stream().filter(f -> !f.isFinal() && !f.isStatic()).collect(Collectors.toList());
         fields.forEach(f -> {
             String name = f.getName();
-            String javaType = f.getType().getQualifiedName();
-            if (f.getType().isArray()) {
+            String javaType = f.getQualifiedType();
+            if (f.isArray()) {
                 javaType += "[]";
             }
             String setterName = "set" + Character.toUpperCase(name.charAt(0)) + name.substring(1);
-            MethodSource<?> setter = clazz.getMethod(setterName, javaType);
+            JavaSourceFile.JavaMethod setter = clazz.getMethod(setterName, javaType);
             if (setter != null) {
                 DataFormatOptionModel model = new DataFormatOptionModel();
                 model.setName(name);
@@ -594,11 +591,11 @@ public class PackageDataFormatMojo extends AbstractGeneratorMojo {
         return answer;
     }
 
-    private Optional<JavaClassSource> javaClassSource(String className) {
+    private Optional<JavaSourceFile.JavaType> javaClassSource(String className) {
         return sources.computeIfAbsent(className, this::doParseJavaClassSource);
     }
 
-    private Optional<JavaClassSource> doParseJavaClassSource(String className) {
+    private Optional<JavaSourceFile.JavaType> doParseJavaClassSource(String className) {
         try {
             Path srcDir = project.getBasedir().toPath().resolve("src/main/java");
             // Remove <.*> from className, as the string may contain generic types
@@ -606,7 +603,7 @@ public class PackageDataFormatMojo extends AbstractGeneratorMojo {
             if (!Files.isRegularFile(file)) {
                 return Optional.empty();
             }
-            return Optional.of((JavaClassSource) Roaster.parse(file.toFile()));
+            return Optional.ofNullable(JavaSourceFile.parse(file).getMainType());
         } catch (IOException e) {
             throw new RuntimeException("Unable to parse java class " + className, e);
         }

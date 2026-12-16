@@ -130,7 +130,7 @@ public final class TextReport {
             case OK -> "no counterexample within these bounds";
             case FAILED -> "counterexample below";
             case UNKNOWN -> "the state limit of " + result.stateLimit() + " states was reached, so there is no verdict";
-            case NOT_CHECKED -> "not checked: " + result.notChecked() + " (see Limits)";
+            case NOT_CHECKED -> "not checked: " + result.notCheckedReason() + " (see Limits)";
         };
     }
 }

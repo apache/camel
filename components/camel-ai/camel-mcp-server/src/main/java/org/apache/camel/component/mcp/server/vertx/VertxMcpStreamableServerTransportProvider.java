@@ -670,14 +670,44 @@ public class VertxMcpStreamableServerTransportProvider implements McpStreamableS
         if (respondBadRequest(connection, ctx, badRequestErrors)) {
             return;
         }
-        ManagedSession managed = sessions.get(sessionId);
-        if (managed == null || !isOwnedByAuthenticatedSubject(ctx, managed)) {
+        ManagedSession managed = beginSessionRequest(ctx, sessionId);
+        if (managed == null) {
             // Do not disclose whether a session exists to a different authenticated subject.
             respondError(connection, ctx, 404, McpSchema.ErrorCodes.INVALID_REQUEST, "Session not found");
             return;
         }
-        managed.touch();
+        try {
+            dispatchSessionMessage(ctx, connection, managed, sessionId, message);
+        } finally {
+            managed.endRequest();
+        }
+    }
 
+    /**
+     * Looks up the session of the request and registers the request on it, so the session is not evicted as idle while
+     * the request is served, however long it takes. The registration is made inside
+     * {@link ConcurrentHashMap#computeIfPresent}, which the idle scan also uses to decide and remove: either the
+     * request is registered before the scan decides, and the session is kept, or the scan removed the session first and
+     * the request finds none.
+     *
+     * @return the session with the request registered (to be released with {@link ManagedSession#endRequest()}), or
+     *         null when there is no such session for the caller
+     */
+    private ManagedSession beginSessionRequest(RoutingContext ctx, String sessionId) {
+        ManagedSession[] started = new ManagedSession[1];
+        sessions.computeIfPresent(sessionId, (id, managed) -> {
+            if (isOwnedByAuthenticatedSubject(ctx, managed)) {
+                managed.beginRequest();
+                started[0] = managed;
+            }
+            return managed;
+        });
+        return started[0];
+    }
+
+    private void dispatchSessionMessage(
+            RoutingContext ctx, Context connection, ManagedSession managed, String sessionId,
+            McpSchema.JSONRPCMessage message) {
         if (message instanceof McpSchema.JSONRPCResponse response) {
             managed.session.accept(response).block();
             endWithStatus(connection, ctx, 202);
@@ -915,11 +945,21 @@ public class VertxMcpStreamableServerTransportProvider implements McpStreamableS
             return;
         }
         long cutoff = System.nanoTime() - Duration.ofMillis(sessionIdleTtlMs).toNanos();
-        sessions.forEach((sessionId, managed) -> {
-            if (managed.lastActivityNanos() < cutoff) {
-                evictSession(sessionId, "idle TTL exceeded");
+        for (String sessionId : sessions.keySet()) {
+            // re-check atomically with the removal: a request may have started since the scan began
+            ManagedSession[] evicted = new ManagedSession[1];
+            sessions.computeIfPresent(sessionId, (id, managed) -> {
+                if (managed.isIdleSince(cutoff)) {
+                    evicted[0] = managed;
+                    return null;
+                }
+                return managed;
+            });
+            if (evicted[0] != null) {
+                LOG.debug("Evicting MCP session {}: idle TTL exceeded", sessionId);
+                closeSessionQuietly(evicted[0].session, sessionId);
             }
-        });
+        }
     }
 
     private void evictSession(String sessionId, String reason) {
@@ -1042,6 +1082,7 @@ public class VertxMcpStreamableServerTransportProvider implements McpStreamableS
         private final String subject;
         private volatile long lastActivityNanos;
         private final AtomicInteger consecutivePingFailures = new AtomicInteger();
+        private final AtomicInteger requestsInFlight = new AtomicInteger();
 
         private ManagedSession(McpStreamableServerSession session, String subject) {
             this.session = session;
@@ -1054,8 +1095,19 @@ public class VertxMcpStreamableServerTransportProvider implements McpStreamableS
             consecutivePingFailures.set(0);
         }
 
-        private long lastActivityNanos() {
-            return lastActivityNanos;
+        private void beginRequest() {
+            requestsInFlight.incrementAndGet();
+            touch();
+        }
+
+        private void endRequest() {
+            // the idle time counts from the end of the request
+            touch();
+            requestsInFlight.decrementAndGet();
+        }
+
+        private boolean isIdleSince(long cutoffNanos) {
+            return requestsInFlight.get() == 0 && lastActivityNanos < cutoffNanos;
         }
 
         private void resetPingFailures() {

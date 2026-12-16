@@ -272,7 +272,9 @@ public class OpenAIConfiguration implements Cloneable {
                             + "CamelOpenAIResponsesResponse for responses, responses-retrieve and responses-cancel, "
                             + "CamelOpenAIBatchResponse for batch, batch-retrieve and batch-cancel, "
                             + "CamelOpenAIModerationResponse for moderation, CamelOpenAIImageResponse for "
-                            + "image-generation and image-edit, CamelOpenAIEmbeddingsResponse for embeddings, "
+                            + "image-generation and image-edit, CamelOpenAIEmbeddingsResponse for embeddings "
+                            + "(CamelOpenAIEmbeddingsResponses, the List of the responses, when maxEmbeddingInputsPerRequest "
+                            + "splits the texts in several requests), "
                             + "CamelOpenAIAudioTranscriptionResponse for audio-transcription and "
                             + "CamelOpenAIAudioTranslationResponse for audio-translation.")
     private boolean storeFullResponse = false;
@@ -448,9 +450,19 @@ public class OpenAIConfiguration implements Cloneable {
 
     @UriParam(enums = "float,base64", defaultValue = "base64")
     @Metadata(description = "The format in which the API returns the vectors: base64 (a smaller response) or float. The "
-                            + "SDK decodes both, so the message body is a List of Float either way. Use float for an "
+                            + "SDK decodes both, so each vector is a List of Float either way. Use float for an "
                             + "OpenAI-compatible server that does not support base64.")
     private String encodingFormat = "base64";
+
+    @UriParam
+    @Metadata(description = "The most texts that the embeddings operation sends in one request. A List body with more"
+                            + " texts is sent in several requests of at most that many texts, one after the other, and"
+                            + " the result is that of one request: one vector per text, in the order of the texts, and"
+                            + " the totals of the tokens. It counts texts, not tokens: OpenAI also limits the tokens of a"
+                            + " request, so choose a number of texts that stays under that limit. When a request fails,"
+                            + " the exchange fails and the message is not changed. When not set, a List is sent in one"
+                            + " request.")
+    private Integer maxEmbeddingInputsPerRequest;
 
     // ========== AUDIO TRANSCRIPTION CONFIGURATION ==========
 
@@ -1138,8 +1150,9 @@ public class OpenAIConfiguration implements Cloneable {
      * CamelOpenAIResponse for chat-completion, which tool-execution needs, CamelOpenAIResponsesResponse for responses,
      * responses-retrieve and responses-cancel, CamelOpenAIBatchResponse for batch, batch-retrieve and batch-cancel,
      * CamelOpenAIModerationResponse for moderation, CamelOpenAIImageResponse for image-generation and image-edit,
-     * CamelOpenAIEmbeddingsResponse for embeddings, CamelOpenAIAudioTranscriptionResponse for audio-transcription and
-     * CamelOpenAIAudioTranslationResponse for audio-translation.
+     * CamelOpenAIEmbeddingsResponse for embeddings (CamelOpenAIEmbeddingsResponses, the List of the responses, when
+     * maxEmbeddingInputsPerRequest splits the texts in several requests), CamelOpenAIAudioTranscriptionResponse for
+     * audio-transcription and CamelOpenAIAudioTranslationResponse for audio-translation.
      */
     public void setStoreFullResponse(boolean storeFullResponse) {
         this.storeFullResponse = storeFullResponse;
@@ -1251,11 +1264,26 @@ public class OpenAIConfiguration implements Cloneable {
 
     /**
      * The format in which the API returns the vectors: base64 (a smaller response) or float. The SDK decodes both, so
-     * the message body is a List of Float either way. Use float for an OpenAI-compatible server that does not support
+     * each vector is a List of Float either way. Use float for an OpenAI-compatible server that does not support
      * base64.
      */
     public void setEncodingFormat(String encodingFormat) {
         this.encodingFormat = encodingFormat;
+    }
+
+    public Integer getMaxEmbeddingInputsPerRequest() {
+        return maxEmbeddingInputsPerRequest;
+    }
+
+    /**
+     * The most texts that the embeddings operation sends in one request. A List body with more texts is sent in several
+     * requests of at most that many texts, one after the other, and the result is that of one request: one vector per
+     * text, in the order of the texts, and the totals of the tokens. It counts texts, not tokens: OpenAI also limits
+     * the tokens of a request, so choose a number of texts that stays under that limit. When a request fails, the
+     * exchange fails and the message is not changed. When not set, a List is sent in one request.
+     */
+    public void setMaxEmbeddingInputsPerRequest(Integer maxEmbeddingInputsPerRequest) {
+        this.maxEmbeddingInputsPerRequest = maxEmbeddingInputsPerRequest;
     }
 
     public String getAudioModel() {

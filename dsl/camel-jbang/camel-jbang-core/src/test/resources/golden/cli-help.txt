@@ -4011,8 +4011,10 @@ Options:
                             or group
       --header              Whether to display component message headers
                             Default: false
-      --example             Prints a minimal working YAML route snippet for the
-                            component
+      --example             Prints validated YAML samples from the documentation
+                            of the EIP, component, data format or language (a
+                            component whose documentation has none gets a route
+                            generated from its endpoint syntax)
                             Default: false
       --kamelets-version=<kamelets-version>
                             Apache Camel Kamelets version (auto-detected from
@@ -4031,6 +4033,8 @@ Examples:
   camel doc jsonpath
   camel doc split
   camel doc kafka --example
+  camel doc split --example
+  camel doc jsonpath --example --json
 
 == camel doctor --help
 Checks the environment and reports potential issues

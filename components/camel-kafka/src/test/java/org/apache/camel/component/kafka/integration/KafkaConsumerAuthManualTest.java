@@ -39,7 +39,6 @@ import org.junit.jupiter.api.MethodOrderer;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.TestInstance;
 import org.junit.jupiter.api.TestMethodOrder;
-import org.junit.jupiter.api.condition.EnabledIfSystemProperties;
 import org.junit.jupiter.api.condition.EnabledIfSystemProperty;
 import org.junit.jupiter.api.extension.RegisterExtension;
 
@@ -47,12 +46,10 @@ import static org.junit.jupiter.api.Assertions.fail;
 
 @TestMethodOrder(MethodOrderer.OrderAnnotation.class)
 @TestInstance(TestInstance.Lifecycle.PER_CLASS)
-@EnabledIfSystemProperties({
-        @EnabledIfSystemProperty(named = "bootstrapServers", matches = ".*"),
-        @EnabledIfSystemProperty(named = "kafka.manual.test.topic", matches = ".*"),
-        @EnabledIfSystemProperty(named = "kafka.manual.test.username", matches = ".*"),
-        @EnabledIfSystemProperty(named = "kafka.manual.test.password", matches = ".*"),
-})
+@EnabledIfSystemProperty(named = "bootstrapServers", matches = ".*")
+@EnabledIfSystemProperty(named = "kafka.manual.test.topic", matches = ".*")
+@EnabledIfSystemProperty(named = "kafka.manual.test.username", matches = ".*")
+@EnabledIfSystemProperty(named = "kafka.manual.test.password", matches = ".*")
 public class KafkaConsumerAuthManualTest {
     private static final String TOPIC = System.getProperty("kafka.manual.test.topic");
     private static final String BOOTSTRAP_SERVERS = System.getProperty("bootstrapServers");

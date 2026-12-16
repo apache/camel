@@ -267,12 +267,7 @@ public class ProjectExporter {
     private static void verifyExportFiles(List<String> files) throws FileNotFoundException {
         for (var fn : files) {
             if (SourceScheme.getScheme(fn) == null || fn.startsWith("file:")) {
-                if (fn.startsWith("file:")) {
-                    fn = fn.substring(5);
-                    if (fn.startsWith("//")) {
-                        fn = fn.substring(2);
-                    }
-                }
+                fn = PathUtils.withoutFilePrefix(fn);
                 if (!Files.exists(Paths.get(fn))) {
                     throw new FileNotFoundException("Path does not exist: " + fn);
                 }

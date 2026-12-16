@@ -188,11 +188,15 @@ public class VerifyCommand extends CamelCommand {
         for (Input source : sources) {
             Path dir = source.path().getParent();
             try {
-                String content;
+                String content = null;
+                String why;
                 try {
                     content = Files.readString(source.path());
+                    why = utf16(content) ? NOT_UTF_8 : null;
                 } catch (IOException e) {
-                    String why = e instanceof CharacterCodingException ? NOT_UTF_8 : CANNOT_READ;
+                    why = e instanceof CharacterCodingException ? NOT_UTF_8 : CANNOT_READ;
+                }
+                if (why != null) {
                     if (givenByName(source.path())) {
                         throw CliException.failure("Cannot read " + source.name() + ": " + why);
                     }
@@ -760,6 +764,16 @@ public class VerifyCommand extends CamelCommand {
             }
         }
         return new Values(values, loaded, ignored);
+    }
+
+    /**
+     * Whether text read as UTF-8 is UTF-16 or UTF-32 without a byte order mark, which decodes as UTF-8 with NULs next
+     * to each ASCII character, and would not be read as routes, silently: its first or second character is a NUL, or
+     * both are, which no Java, XML or YAML file starts with. A NUL further on, as Java allows in a comment or a
+     * literal, is kept.
+     */
+    static boolean utf16(String content) {
+        return content.length() >= 2 && (content.charAt(0) == '\0' || content.charAt(1) == '\0');
     }
 
     /** Whether a file is one of the files given by name, not found in a directory given. */
