@@ -86,8 +86,8 @@ class XJJackson3BehaviourTest extends CamelTestSupport {
     void invalidJsonFailsWithXmlStreamException() {
         CamelExecutionException e = assertThrows(CamelExecutionException.class,
                 () -> template.requestBody("direct:j2x", "{\"a\":tru}"));
-        assertThat(e).hasRootCauseInstanceOf(StreamReadException.class);
-        assertThat(e).cause().cause().isInstanceOf(XMLStreamException.class);
+        assertThat(e).hasRootCauseInstanceOf(StreamReadException.class)
+                .cause().cause().isInstanceOf(XMLStreamException.class);
     }
 
     @Test

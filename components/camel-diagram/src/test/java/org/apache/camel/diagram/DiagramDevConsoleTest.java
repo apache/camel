@@ -68,14 +68,14 @@ class DiagramDevConsoleTest extends CamelTestSupport {
         System.setProperty("java.awt.headless", "true");
         DevConsole console = resolveConsole();
         String text = (String) console.call(DevConsole.MediaType.TEXT);
-        assertThat(text).isNotNull();
-        assertThat(text).contains("<html>");
-        assertThat(text).contains("<meta charset=\"utf-8\">");
-        assertThat(text).contains("<camel-route-diagram");
-        assertThat(text).contains("src=\"route-structure\"");
-        assertThat(text).contains("customElements.define");
-        assertThat(text).doesNotContain("src=\"/camel/diagram/");
-        assertThat(text).doesNotContain("data:image/png;base64,");
+        assertThat(text).isNotNull()
+                .contains("<html>")
+                .contains("<meta charset=\"utf-8\">")
+                .contains("<camel-route-diagram")
+                .contains("src=\"route-structure\"")
+                .contains("customElements.define")
+                .doesNotContain("src=\"/camel/diagram/")
+                .doesNotContain("data:image/png;base64,");
     }
 
     @Test
@@ -83,10 +83,10 @@ class DiagramDevConsoleTest extends CamelTestSupport {
         System.setProperty("java.awt.headless", "true");
         DevConsole console = resolveConsole();
         String text = (String) console.call(DevConsole.MediaType.TEXT, Map.of(DiagramDevConsole.FORMAT, "png"));
-        assertThat(text).isNotNull();
-        assertThat(text).contains("<html>");
-        assertThat(text).contains("data:image/png;base64,");
-        assertThat(text).doesNotContain("<camel-route-diagram");
+        assertThat(text).isNotNull()
+                .contains("<html>")
+                .contains("data:image/png;base64,")
+                .doesNotContain("<camel-route-diagram");
     }
 
     @Test
@@ -94,13 +94,13 @@ class DiagramDevConsoleTest extends CamelTestSupport {
         System.setProperty("java.awt.headless", "true");
         DevConsole console = resolveConsole();
         String text = (String) console.call(DevConsole.MediaType.TEXT, Map.of(DiagramDevConsole.MODE, "topology"));
-        assertThat(text).isNotNull();
-        assertThat(text).contains("<html>");
-        assertThat(text).contains("<meta charset=\"utf-8\">");
-        assertThat(text).contains("<camel-topology-diagram");
-        assertThat(text).contains("src=\"route-topology\"");
-        assertThat(text).contains("customElements.define");
-        assertThat(text).doesNotContain("data:image/png;base64,");
+        assertThat(text).isNotNull()
+                .contains("<html>")
+                .contains("<meta charset=\"utf-8\">")
+                .contains("<camel-topology-diagram")
+                .contains("src=\"route-topology\"")
+                .contains("customElements.define")
+                .doesNotContain("data:image/png;base64,");
     }
 
     @Test
@@ -109,9 +109,9 @@ class DiagramDevConsoleTest extends CamelTestSupport {
         DevConsole console = resolveConsole();
         String text = (String) console.call(DevConsole.MediaType.TEXT,
                 Map.of(DiagramDevConsole.MODE, "topology", DiagramDevConsole.THEME, "ascii"));
-        assertThat(text).isNotNull();
-        assertThat(text).doesNotContain("<html>");
-        assertThat(text).contains("myRoute");
+        assertThat(text).isNotNull()
+                .doesNotContain("<html>")
+                .contains("myRoute");
     }
 
     @Test
@@ -120,10 +120,10 @@ class DiagramDevConsoleTest extends CamelTestSupport {
         DevConsole console = resolveConsole();
         String text = (String) console.call(DevConsole.MediaType.TEXT,
                 Map.of(DiagramDevConsole.MODE, "topology", DiagramDevConsole.FORMAT, "png"));
-        assertThat(text).isNotNull();
-        assertThat(text).contains("<html>");
-        assertThat(text).contains("data:image/png;base64,");
-        assertThat(text).doesNotContain("<camel-topology-diagram");
+        assertThat(text).isNotNull()
+                .contains("<html>")
+                .contains("data:image/png;base64,")
+                .doesNotContain("<camel-topology-diagram");
     }
 
     @Test
@@ -131,8 +131,8 @@ class DiagramDevConsoleTest extends CamelTestSupport {
         System.setProperty("java.awt.headless", "true");
         DevConsole console = resolveConsole();
         JsonObject json = (JsonObject) console.call(DevConsole.MediaType.JSON);
-        assertThat(json).isNotNull();
-        assertThat(json).containsKey("image");
+        assertThat(json).isNotNull()
+                .containsKey("image");
 
         String image = json.getString("image");
         assertThat(image).isNotEmpty();

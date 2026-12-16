@@ -74,9 +74,9 @@ public class OpaHealthCheckRegistrationTest extends CamelTestSupport {
     void keepsEndpointsOnDifferentServersDistinct() {
         List<String> ids = registeredChecks().stream().map(HealthCheck::getId).toList();
 
-        assertThat(ids).hasSize(2).doesNotHaveDuplicates();
-        assertThat(ids).anySatisfy(id -> assertThat(id).contains("opa-primary"));
-        assertThat(ids).anySatisfy(id -> assertThat(id).contains("opa-secondary"));
+        assertThat(ids).hasSize(2).doesNotHaveDuplicates()
+                .anySatisfy(id -> assertThat(id).contains("opa-primary"))
+                .anySatisfy(id -> assertThat(id).contains("opa-secondary"));
     }
 
     @Test

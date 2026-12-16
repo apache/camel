@@ -235,9 +235,9 @@ class SourceValidatorEndpointTest {
                           badOption: xyz
                 """;
         List<String> errors = SourceValidator.validateYamlEndpoints(yaml, catalog);
-        assertThat(errors).isNotEmpty();
-        assertThat(errors).allSatisfy(e -> assertThat(e).contains("log:"));
-        assertThat(errors).noneSatisfy(e -> assertThat(e).contains("timer:"));
+        assertThat(errors).isNotEmpty()
+                .allSatisfy(e -> assertThat(e).contains("log:"))
+                .noneSatisfy(e -> assertThat(e).contains("timer:"));
     }
 
     @Test
@@ -326,8 +326,8 @@ class SourceValidatorEndpointTest {
                             message: "${body}"
                 """;
         List<String> errors = SourceValidator.validateYamlEndpoints(yaml, catalog);
-        assertThat(errors).isNotEmpty();
-        assertThat(errors).anyMatch(e -> e.contains("timer:") && e.contains("bridgeErrorHandler2"));
+        assertThat(errors).isNotEmpty()
+                .anyMatch(e -> e.contains("timer:") && e.contains("bridgeErrorHandler2"));
     }
 
     @Test
@@ -1341,8 +1341,8 @@ class SourceValidatorEndpointTest {
                 """;
         List<String> errors = SourceValidator.validateYamlEndpoints(yaml, catalog);
         assertThat(errors).anyMatch(e -> e.startsWith("Line 5: file: include has quote characters in its value")
-                && e.contains("Write the line as include: '.*\\.json'"));
-        assertThat(errors).noneMatch(e -> e.contains("matches a literal backslash"));
+                && e.contains("Write the line as include: '.*\\.json'"))
+                .noneMatch(e -> e.contains("matches a literal backslash"));
         assertThat(EndpointChecks.withoutQuoteCharacters("'.*\\.json'")).isEqualTo(".*\\.json");
         assertThat(EndpointChecks.withoutQuoteCharacters(".*\\.json")).isEqualTo(".*\\.json");
     }

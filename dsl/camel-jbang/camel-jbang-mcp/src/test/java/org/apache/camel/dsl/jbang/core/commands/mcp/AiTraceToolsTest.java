@@ -88,8 +88,8 @@ class AiTraceToolsTest {
 
         List<AiTraceTools.AiHeaderInfo> result = tools.extractAiHeaders(history);
 
-        assertThat(result).hasSize(4);
-        assertThat(result).extracting(AiTraceTools.AiHeaderInfo::header)
+        assertThat(result).hasSize(4)
+                .extracting(AiTraceTools.AiHeaderInfo::header)
                 .containsExactlyInAnyOrder(
                         "CamelAwsBedrockTokenCount",
                         "CamelAwsBedrockCompletionReason",
@@ -109,11 +109,11 @@ class AiTraceToolsTest {
 
         List<AiTraceTools.AiHeaderInfo> result = tools.extractAiHeaders(history);
 
-        assertThat(result).anyMatch(h -> "token_usage".equals(h.category()));
-        assertThat(result).anyMatch(h -> "completion".equals(h.category()));
-        assertThat(result).anyMatch(h -> "streaming".equals(h.category()));
-        assertThat(result).anyMatch(h -> "guardrail".equals(h.category()));
-        assertThat(result).anyMatch(h -> "operation".equals(h.category()));
+        assertThat(result).anyMatch(h -> "token_usage".equals(h.category()))
+                .anyMatch(h -> "completion".equals(h.category()))
+                .anyMatch(h -> "streaming".equals(h.category()))
+                .anyMatch(h -> "guardrail".equals(h.category()))
+                .anyMatch(h -> "operation".equals(h.category()));
     }
 
     @Test
@@ -194,8 +194,8 @@ class AiTraceToolsTest {
 
         List<AiTraceTools.AiHeaderInfo> result = tools.extractAiHeaders(history);
 
-        assertThat(result).hasSize(2);
-        assertThat(result).extracting(AiTraceTools.AiHeaderInfo::header)
+        assertThat(result).hasSize(2)
+                .extracting(AiTraceTools.AiHeaderInfo::header)
                 .containsExactlyInAnyOrder("CamelOpenAIModel", "CamelOpenAIFinishReason");
     }
 
@@ -213,8 +213,8 @@ class AiTraceToolsTest {
 
         List<AiTraceTools.AiComponentInfo> result = tools.extractAiComponents(route);
 
-        assertThat(result).hasSize(2);
-        assertThat(result).extracting(AiTraceTools.AiComponentInfo::scheme)
+        assertThat(result).hasSize(2)
+                .extracting(AiTraceTools.AiComponentInfo::scheme)
                 .containsExactlyInAnyOrder("langchain4j-web-search", "langchain4j-embeddingstore");
     }
 

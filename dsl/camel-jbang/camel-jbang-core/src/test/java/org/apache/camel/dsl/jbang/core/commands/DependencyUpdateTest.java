@@ -238,9 +238,9 @@ class DependencyUpdateTest extends CamelCommandBaseTestSupport {
 
         // camel-kafka should be removed (not used in routes)
         String updatedPom = Files.readString(pomFile.toPath());
-        assertThat(updatedPom).doesNotContain("camel-kafka");
-        // should still have camel-yaml-dsl (used for the route file)
-        assertThat(updatedPom).contains("camel-yaml-dsl");
+        assertThat(updatedPom).doesNotContain("camel-kafka")
+                // should still have camel-yaml-dsl (used for the route file)
+                .contains("camel-yaml-dsl");
     }
 
     @Test
@@ -272,11 +272,11 @@ class DependencyUpdateTest extends CamelCommandBaseTestSupport {
 
         String updatedPom = Files.readString(pomFile.toPath());
         // camel-kafka should be removed (not used in routes)
-        assertThat(updatedPom).doesNotContain("camel-kafka");
-        // camel-arangodb should be added (used in the route)
-        assertThat(updatedPom).contains("camel-arangodb<");
-        // should still have camel-yaml-dsl (used for the route file)
-        assertThat(updatedPom).contains("camel-yaml-dsl");
+        assertThat(updatedPom).doesNotContain("camel-kafka")
+                // camel-arangodb should be added (used in the route)
+                .contains("camel-arangodb<")
+                // should still have camel-yaml-dsl (used for the route file)
+                .contains("camel-yaml-dsl");
     }
 
     // ==================== JBang file tests (inline fixtures) ====================
@@ -310,12 +310,12 @@ class DependencyUpdateTest extends CamelCommandBaseTestSupport {
 
         String content = Files.readString(javaFile);
         // non-Camel deps should be preserved
-        assertThat(content).contains("//DEPS com.google.guava:guava:33.0.0-jre");
-        assertThat(content).contains("//DEPS io.netty:netty-all:4.1.100.Final");
-        // should have camel-bom (resolved fresh)
-        assertThat(content).contains("//DEPS org.apache.camel:camel-bom:");
-        // kafka should be removed (not used in the route definition)
-        assertThat(content).doesNotContain("camel-kafka");
+        assertThat(content).contains("//DEPS com.google.guava:guava:33.0.0-jre")
+                .contains("//DEPS io.netty:netty-all:4.1.100.Final")
+                // should have camel-bom (resolved fresh)
+                .contains("//DEPS org.apache.camel:camel-bom:")
+                // kafka should be removed (not used in the route definition)
+                .doesNotContain("camel-kafka");
     }
 
     @Test

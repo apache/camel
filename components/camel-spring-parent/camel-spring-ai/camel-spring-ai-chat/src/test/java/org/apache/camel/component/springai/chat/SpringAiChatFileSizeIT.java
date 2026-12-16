@@ -57,8 +57,8 @@ public class SpringAiChatFileSizeIT extends OllamaTestSupport {
         });
 
         String response = exchange.getMessage().getBody(String.class);
-        assertThat(response).isNotNull();
-        assertThat(response).isNotEmpty();
+        assertThat(response).isNotNull()
+                .isNotEmpty();
     }
 
     @Test
@@ -87,8 +87,8 @@ public class SpringAiChatFileSizeIT extends OllamaTestSupport {
         });
 
         String response = exchange.getMessage().getBody(String.class);
-        assertThat(response).isNotNull();
-        assertThat(response).isNotEmpty();
+        assertThat(response).isNotNull()
+                .isNotEmpty();
     }
 
     @Test
@@ -101,8 +101,8 @@ public class SpringAiChatFileSizeIT extends OllamaTestSupport {
         });
 
         String response = exchange.getMessage().getBody(String.class);
-        assertThat(response).isNotNull();
-        assertThat(response).isNotEmpty();
+        assertThat(response).isNotNull()
+                .isNotEmpty();
     }
 
     @Test

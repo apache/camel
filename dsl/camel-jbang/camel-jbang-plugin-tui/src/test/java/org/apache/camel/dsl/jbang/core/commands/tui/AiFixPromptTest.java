@@ -190,8 +190,8 @@ class AiFixPromptTest {
         }
 
         // the code block is drawn inside the quote, each row behind the quote bar
-        assertThat(rows).anySatisfy(row -> assertThat(row).startsWith("\u258e").contains("> 14 |   - to:"));
-        assertThat(rows).anySatisfy(row -> assertThat(row).startsWith("\u258e").contains("15 |       uri: direct"));
+        assertThat(rows).anySatisfy(row -> assertThat(row).startsWith("\u258e").contains("> 14 |   - to:"))
+                .anySatisfy(row -> assertThat(row).startsWith("\u258e").contains("15 |       uri: direct"));
         assertThat(rows.get(0)).startsWith("\u258e Look at this:");
         assertThat(rows.get(rows.size() - 1)).startsWith("\u258e Find the cause");
     }

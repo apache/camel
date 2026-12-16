@@ -81,8 +81,8 @@ class SimpleQuickDocTest {
         List<String> lines = List.of("    .setBody(simple(\"Created ${date:now-24h}\"))");
         List<String> doc = texts(SimpleQuickDoc.at(catalog, lines, 0, lines.get(0).indexOf("now")));
         assertThat(doc.get(0)).startsWith("date:command — Date — ");
-        assertThat(doc).anyMatch(t -> t.startsWith("Example: ${date:"));
-        assertThat(doc).anyMatch(t -> t.startsWith("command (required)"));
+        assertThat(doc).anyMatch(t -> t.startsWith("Example: ${date:"))
+                .anyMatch(t -> t.startsWith("command (required)"));
     }
 
     @Test

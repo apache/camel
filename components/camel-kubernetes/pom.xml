@@ -32,6 +32,8 @@
     <name>Camel :: Kubernetes</name>
 
     <properties>
+        <!-- the tests are mostly waiting (lease timers, delayed mock server answers), so run test classes concurrently -->
+        <camel.surefire.parallel>true</camel.surefire.parallel>
     </properties>
 
     <dependencies>

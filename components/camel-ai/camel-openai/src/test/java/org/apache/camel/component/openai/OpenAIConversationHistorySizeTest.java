@@ -88,17 +88,13 @@ class OpenAIConversationHistorySizeTest extends CamelTestSupport {
         assertThat(request).isNotNull();
 
         JsonNode messages = MAPPER.readTree(request).get("messages");
-        assertThat(messages).isNotNull();
-        assertThat(messages)
+        assertThat(messages).isNotNull()
                 .noneMatch(message -> "turn-1".equals(message.path("content").asText())
                         || "reply-1".equals(message.path("content").asText())
                         || "turn-2".equals(message.path("content").asText())
-                        || "reply-2".equals(message.path("content").asText()));
-        assertThat(messages)
-                .anyMatch(message -> "turn-3".equals(message.path("content").asText()));
-        assertThat(messages)
-                .anyMatch(message -> "reply-3".equals(message.path("content").asText()));
-        assertThat(messages)
+                        || "reply-2".equals(message.path("content").asText()))
+                .anyMatch(message -> "turn-3".equals(message.path("content").asText()))
+                .anyMatch(message -> "reply-3".equals(message.path("content").asText()))
                 .anyMatch(message -> "turn-4".equals(message.path("content").asText()));
     }
 }

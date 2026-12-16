@@ -119,8 +119,8 @@ public class SpringAiVectorStoreComponentTest extends CamelTestSupport {
 
         // Verify document IDs header is set
         List<String> documentIds = result.getHeader(SpringAiVectorStoreHeaders.DOCUMENT_IDS, List.class);
-        assertThat(documentIds).isNotNull();
-        assertThat(documentIds).hasSize(1);
+        assertThat(documentIds).isNotNull()
+                .hasSize(1);
         assertThat(documentIds.get(0)).isNotNull();
 
         // Verify document was added by performing a similarity search
@@ -260,13 +260,13 @@ public class SpringAiVectorStoreComponentTest extends CamelTestSupport {
                 .request(Message.class);
 
         List<Document> results = result.getBody(List.class);
-        assertThat(results).isNotNull();
-        assertThat(results).hasSize(2);
+        assertThat(results).isNotNull()
+                .hasSize(2);
 
         // Verify document IDs header is set
         List<String> documentIds = result.getHeader(SpringAiVectorStoreHeaders.DOCUMENT_IDS, List.class);
-        assertThat(documentIds).isNotNull();
-        assertThat(documentIds).hasSize(2);
+        assertThat(documentIds).isNotNull()
+                .hasSize(2);
 
         // Verify document IDs match the returned documents
         assertThat(documentIds.get(0)).isEqualTo(results.get(0).getId());
@@ -290,19 +290,19 @@ public class SpringAiVectorStoreComponentTest extends CamelTestSupport {
                 .request(Message.class);
 
         List<Document> results = result.getBody(List.class);
-        assertThat(results).isNotNull();
-        assertThat(results).isNotEmpty();
+        assertThat(results).isNotNull()
+                .isNotEmpty();
 
         // Verify header contains similar documents
         List<Document> similarDocuments
                 = result.getHeader(SpringAiVectorStoreHeaders.SIMILAR_DOCUMENTS, List.class);
-        assertThat(similarDocuments).isNotNull();
-        assertThat(similarDocuments).isEqualTo(results);
+        assertThat(similarDocuments).isNotNull()
+                .isEqualTo(results);
 
         // Verify document IDs header is set
         List<String> documentIds = result.getHeader(SpringAiVectorStoreHeaders.DOCUMENT_IDS, List.class);
-        assertThat(documentIds).isNotNull();
-        assertThat(documentIds).hasSize(results.size());
+        assertThat(documentIds).isNotNull()
+                .hasSize(results.size());
 
         // Verify document IDs match the returned documents
         for (int i = 0; i < results.size(); i++) {

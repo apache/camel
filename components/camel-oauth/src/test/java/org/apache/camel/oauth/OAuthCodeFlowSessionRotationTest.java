@@ -110,16 +110,16 @@ class OAuthCodeFlowSessionRotationTest {
 
         // Verify new session cookie is emitted with rotated session ID
         String setCookieHeader = callbackExchange.getMessage().getHeader("Set-Cookie", String.class);
-        assertThat(setCookieHeader).isNotNull();
-        assertThat(setCookieHeader).doesNotContain(preLoginSessionId);
+        assertThat(setCookieHeader).isNotNull()
+                .doesNotContain(preLoginSessionId);
 
         String prefix = CAMEL_OAUTH_COOKIE + "=";
         int start = setCookieHeader.indexOf(prefix) + prefix.length();
         int end = setCookieHeader.indexOf(';', start);
         String postLoginSessionId = end > 0 ? setCookieHeader.substring(start, end) : setCookieHeader.substring(start);
 
-        assertThat(postLoginSessionId).isNotEmpty();
-        assertThat(postLoginSessionId).isNotEqualTo(preLoginSessionId);
+        assertThat(postLoginSessionId).isNotEmpty()
+                .isNotEqualTo(preLoginSessionId);
 
         // Step 3: Verify the pre-login session ID cannot be reused to access protected routes
         Exchange replayExchange = new DefaultExchange(context);

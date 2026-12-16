@@ -369,8 +369,8 @@ public class URISupportTest {
         String out1 = URISupport.normalizeUri("kafka:mytopic?brokers=localhost:19092&groupId=mygroup");
         String out2 = URISupport.normalizeUri("kafka:mytopic?groupId=mygroup&brokers=localhost:19092");
 
-        assertThat(out1).isEqualTo(out2);
-        assertThat(out1).isEqualTo("kafka://mytopic?brokers=localhost:19092&groupId=mygroup");
+        assertThat(out1).isEqualTo(out2)
+                .isEqualTo("kafka://mytopic?brokers=localhost:19092&groupId=mygroup");
     }
 
     @Test
@@ -404,8 +404,8 @@ public class URISupportTest {
         String out1 = URISupport.normalizeUri("smtp://localhost?subject=Hello,World&username=davsclaus");
         String out2 = URISupport.normalizeUri("smtp://localhost?username=davsclaus&subject=Hello,World");
 
-        assertThat(out1).isEqualTo(out2);
-        assertThat(out1).isEqualTo("smtp://localhost?subject=Hello,World&username=davsclaus");
+        assertThat(out1).isEqualTo(out2)
+                .isEqualTo("smtp://localhost?subject=Hello,World&username=davsclaus");
     }
 
     @Test
@@ -419,8 +419,8 @@ public class URISupportTest {
         String out1 = URISupport.normalizeUri("foo:bar?host=http://petstore.example.com&produces=application/json");
         String out2 = URISupport.normalizeUri("foo:bar?produces=application/json&host=http://petstore.example.com");
 
-        assertThat(out1).isEqualTo(out2);
-        assertThat(out1).isEqualTo("foo://bar?host=http://petstore.example.com&produces=application/json");
+        assertThat(out1).isEqualTo(out2)
+                .isEqualTo("foo://bar?host=http://petstore.example.com&produces=application/json");
     }
 
     @Test
@@ -438,8 +438,8 @@ public class URISupportTest {
         String out1 = URISupport.normalizeUri("kafka:mytopic?password=RAW(p@ss:word)&username=scott");
         String out2 = URISupport.normalizeUri("kafka:mytopic?username=scott&password=RAW(p@ss:word)");
 
-        assertThat(out1).isEqualTo(out2);
-        assertThat(out1).isEqualTo("kafka://mytopic?password=RAW(p@ss:word)&username=scott");
+        assertThat(out1).isEqualTo(out2)
+                .isEqualTo("kafka://mytopic?password=RAW(p@ss:word)&username=scott");
     }
 
     @Test
@@ -448,8 +448,8 @@ public class URISupportTest {
         String out1 = URISupport.normalizeUri("smtp://localhost?to=foo:1&to=bar:2&from=me");
         String out2 = URISupport.normalizeUri("smtp://localhost?from=me&to=foo:1&to=bar:2");
 
-        assertThat(out1).isEqualTo(out2);
-        assertThat(out1).isEqualTo("smtp://localhost?from=me&to=foo:1&to=bar:2");
+        assertThat(out1).isEqualTo(out2)
+                .isEqualTo("smtp://localhost?from=me&to=foo:1&to=bar:2");
     }
 
     @Test

@@ -98,8 +98,8 @@ class CamelHistoryActionTest extends ActionCommandTestSupport {
 
         String out = printer.getOutput();
         assertThat(out).contains("status:success", "from[timer://tick]", "log[Hello]", "to[nested]",
-                "split[body]", "Success");
-        assertThat(out).doesNotContain("Stacktrace");
+                "split[body]", "Success")
+                .doesNotContain("Stacktrace");
     }
 
     @Test

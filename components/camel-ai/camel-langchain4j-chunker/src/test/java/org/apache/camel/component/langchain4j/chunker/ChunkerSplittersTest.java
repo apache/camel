@@ -46,8 +46,8 @@ class ChunkerSplittersTest extends CamelTestSupport {
     void recursiveRespectsTheSizeAndRepeatsWholeSentences() {
         List<String> segments = chunk("direct:recursive", FOXES);
         assertThat(segments).containsExactly(
-                "One red fox. Two red foxes.", "Two red foxes. Three red foxes.", "Four red foxes.");
-        assertThat(segments).allSatisfy(s -> assertThat(s.length()).isLessThanOrEqualTo(32));
+                "One red fox. Two red foxes.", "Two red foxes. Three red foxes.", "Four red foxes.")
+                .allSatisfy(s -> assertThat(s.length()).isLessThanOrEqualTo(32));
     }
 
     @Test

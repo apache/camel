@@ -91,8 +91,8 @@ public class TimelineDevConsolePollingTest extends ContextTestSupport {
 
         String text = (String) console.call(DevConsole.MediaType.TEXT);
         assertThat(text)
-                .containsPattern("files: 0 completed, .* \\(polled nothing since the consumer started, last poll \\S+ ago\\)");
-        assertThat(text).doesNotContainPattern("orders: .*polled");
+                .containsPattern("files: 0 completed, .* \\(polled nothing since the consumer started, last poll \\S+ ago\\)")
+                .doesNotContainPattern("orders: .*polled");
     }
 
     @Test

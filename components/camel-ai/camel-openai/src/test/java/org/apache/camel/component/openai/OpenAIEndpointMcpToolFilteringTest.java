@@ -112,8 +112,8 @@ class OpenAIEndpointMcpToolFilteringTest {
                 .map(t -> t.function().name())
                 .collect(Collectors.toSet());
 
-        assertThat(registeredNames).containsExactlyInAnyOrder("read_file", "list_directory");
-        assertThat(registeredNames).doesNotContain("write_file", "delete_file");
+        assertThat(registeredNames).containsExactlyInAnyOrder("read_file", "list_directory")
+                .doesNotContain("write_file", "delete_file");
 
         // Also verify tool-to-client and tool-to-server maps are consistent
         assertThat(state.toolClientMap()).containsOnlyKeys("read_file", "list_directory");
@@ -255,8 +255,8 @@ class OpenAIEndpointMcpToolFilteringTest {
                 .map(t -> t.function().name())
                 .collect(Collectors.toSet());
 
-        assertThat(reconnectedNames).containsExactlyInAnyOrder("read_file", "list_directory");
-        assertThat(reconnectedNames).doesNotContain("write_file", "delete_file");
+        assertThat(reconnectedNames).containsExactlyInAnyOrder("read_file", "list_directory")
+                .doesNotContain("write_file", "delete_file");
 
         endpoint.doStop();
     }

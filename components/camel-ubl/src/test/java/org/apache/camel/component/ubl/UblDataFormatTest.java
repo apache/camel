@@ -41,8 +41,8 @@ class UblDataFormatTest extends CamelTestSupport {
         mock.message(0).body().isInstanceOf(InvoiceType.class);
 
         String xml = template.requestBody("direct:marshal", invoice, String.class);
-        assertThat(xml).contains("<Invoice");
-        assertThat(xml).contains("INV-001");
+        assertThat(xml).contains("<Invoice")
+                .contains("INV-001");
 
         template.sendBody("direct:unmarshal", xml);
         mock.assertIsSatisfied();
@@ -64,8 +64,8 @@ class UblDataFormatTest extends CamelTestSupport {
         mock.message(0).body().isInstanceOf(CreditNoteType.class);
 
         String xml = template.requestBody("direct:marshal", creditNote, String.class);
-        assertThat(xml).contains("<CreditNote");
-        assertThat(xml).contains("CN-001");
+        assertThat(xml).contains("<CreditNote")
+                .contains("CN-001");
 
         template.sendBody("direct:unmarshal", xml);
         mock.assertIsSatisfied();
@@ -86,8 +86,8 @@ class UblDataFormatTest extends CamelTestSupport {
         mock.message(0).body().isInstanceOf(OrderType.class);
 
         String xml = template.requestBody("direct:marshal", order, String.class);
-        assertThat(xml).contains("<Order");
-        assertThat(xml).contains("ORD-001");
+        assertThat(xml).contains("<Order")
+                .contains("ORD-001");
 
         template.sendBody("direct:unmarshal", xml);
         mock.assertIsSatisfied();
@@ -123,9 +123,9 @@ class UblDataFormatTest extends CamelTestSupport {
         InvoiceType invoice = createTestInvoice();
 
         String xml = template.requestBody("direct:marshalPretty", invoice, String.class);
-        assertThat(xml).contains("<Invoice");
-        assertThat(xml).contains("INV-001");
-        assertThat(xml).contains("\n");
+        assertThat(xml).contains("<Invoice")
+                .contains("INV-001")
+                .contains("\n");
     }
 
     @Test

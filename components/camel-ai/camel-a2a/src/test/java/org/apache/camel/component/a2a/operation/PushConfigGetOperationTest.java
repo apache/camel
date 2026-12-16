@@ -44,8 +44,8 @@ class PushConfigGetOperationTest {
         assertThat(result).isInstanceOf(Map.class);
         @SuppressWarnings("unchecked")
         Map<String, Object> params = (Map<String, Object>) result;
-        assertThat(params).containsEntry("id", "cfg-1");
-        assertThat(params).containsEntry("taskId", "task-1");
+        assertThat(params).containsEntry("id", "cfg-1")
+                .containsEntry("taskId", "task-1");
     }
 
     @Test

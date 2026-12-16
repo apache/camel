@@ -230,8 +230,8 @@ class CamelEventJsonTest extends ContextTestSupport {
         String json = event.toJSon(0);
 
         assertThat(json)
-                .isEqualTo("{\"type\":\"Custom\",\"timestamp\":42,\"message\":\"Route \\\"my-route\\\" failed\\nline2\"}");
-        assertThat(json).doesNotContain("\"my-route\" failed");
+                .isEqualTo("{\"type\":\"Custom\",\"timestamp\":42,\"message\":\"Route \\\"my-route\\\" failed\\nline2\"}")
+                .doesNotContain("\"my-route\" failed");
     }
 
     @Test

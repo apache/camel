@@ -72,11 +72,11 @@ class AiPanelGenAiUsageTest {
         panel.render(Frame.forTesting(buffer), area);
 
         String rendered = TuiTestHelper.bufferToString(buffer);
-        assertThat(rendered).contains("AI Usage");
-        assertThat(rendered).contains("TUI:");
-        assertThat(rendered).contains("integration:");
-        assertThat(rendered).contains("[tui]");
-        assertThat(rendered).contains("[route:orders]");
+        assertThat(rendered).contains("AI Usage")
+                .contains("TUI:")
+                .contains("integration:")
+                .contains("[tui]")
+                .contains("[route:orders]");
     }
 
     @Test

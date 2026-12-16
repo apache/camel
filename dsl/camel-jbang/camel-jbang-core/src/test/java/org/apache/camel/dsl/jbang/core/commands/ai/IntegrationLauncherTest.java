@@ -160,13 +160,13 @@ class IntegrationLauncherTest {
         Files.writeString(output, out.toString());
 
         String text = IntegrationLauncher.failureOutput(output);
-        assertThat(text).contains("ERROR Failed to create route: order-generator at: >>> Bean[ref:orderNumber");
-        assertThat(text).contains("org.apache.camel.FailedToCreateRouteException: Failed to create route: order-generator");
-        assertThat(text).contains("Caused by: org.apache.camel.NoSuchBeanException: No bean could be found in the"
-                                  + " registry for: orderNumber");
-        assertThat(text).contains("at: camel.example.OrderNumber.next(OrderNumber.java:12)");
-        assertThat(text).contains("(stack frames left out)");
-        assertThat(text).doesNotContain("AbstractCamelContext.startingRoutes");
+        assertThat(text).contains("ERROR Failed to create route: order-generator at: >>> Bean[ref:orderNumber")
+                .contains("org.apache.camel.FailedToCreateRouteException: Failed to create route: order-generator")
+                .contains("Caused by: org.apache.camel.NoSuchBeanException: No bean could be found in the"
+                          + " registry for: orderNumber")
+                .contains("at: camel.example.OrderNumber.next(OrderNumber.java:12)")
+                .contains("(stack frames left out)")
+                .doesNotContain("AbstractCamelContext.startingRoutes");
         // oldest first, as the console printed it
         assertThat(text.indexOf("is starting")).isLessThan(text.indexOf("Failed to create route"));
     }
@@ -240,11 +240,11 @@ class IntegrationLauncherTest {
         Files.writeString(output, out);
 
         String text = IntegrationLauncher.failureOutput(output);
-        assertThat(text).contains("ERROR Error starting Camel: org.joor.ReflectException: Compilation error:");
-        assertThat(text).contains("/work/OrderNumber.java:12: error: cannot find symbol");
-        assertThat(text).contains("symbol:   variable counter");
-        assertThat(text).contains("(stack frames left out)");
-        assertThat(text).doesNotContain("MultiCompile.compileUnit(");
+        assertThat(text).contains("ERROR Error starting Camel: org.joor.ReflectException: Compilation error:")
+                .contains("/work/OrderNumber.java:12: error: cannot find symbol")
+                .contains("symbol:   variable counter")
+                .contains("(stack frames left out)")
+                .doesNotContain("MultiCompile.compileUnit(");
     }
 
     /**

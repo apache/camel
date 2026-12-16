@@ -136,8 +136,8 @@ class RouteDensityTest {
         }
         String all = sb.toString();
 
-        assertThat(all).contains("▶").contains("■").contains("◆ choice");
-        assertThat(all).doesNotContain("kafka:orders").doesNotContain("jms:queue");
+        assertThat(all).contains("▶").contains("■").contains("◆ choice")
+                .doesNotContain("kafka:orders").doesNotContain("jms:queue");
         assertThat(all.lines().filter(l -> !l.isBlank()).count())
                 .isLessThan(render(RouteDensity.BARE).size());
     }
@@ -145,9 +145,9 @@ class RouteDensityTest {
     @Test
     void aCompactStepIsABoxWithOneLine() {
         String all = String.join("\n", render(RouteDensity.COMPACT));
-        assertThat(all).contains("┌").contains("▼");
-        // the code of a step is not wrapped onto a second line
-        assertThat(all).doesNotContain("priority] ");
+        assertThat(all).contains("┌").contains("▼")
+                // the code of a step is not wrapped onto a second line
+                .doesNotContain("priority] ");
     }
 
     @Test
@@ -155,10 +155,10 @@ class RouteDensityTest {
         List<String> rows = render(RouteDensity.BARE);
         String all = String.join("\n", rows);
         assertThat(all).doesNotContain("└").doesNotContain("▼").doesNotContain("╌");
-        assertThat(rows).anyMatch(r -> r.contains("▶ from[kafka:orders]"));
-        assertThat(rows).anyMatch(r -> r.contains("◆ choice"));
-        assertThat(rows).anyMatch(r -> r.contains("◇ when"));
-        assertThat(rows).anyMatch(r -> r.contains("● to[kafka:orders-done]"));
+        assertThat(rows).anyMatch(r -> r.contains("▶ from[kafka:orders]"))
+                .anyMatch(r -> r.contains("◆ choice"))
+                .anyMatch(r -> r.contains("◇ when"))
+                .anyMatch(r -> r.contains("● to[kafka:orders-done]"));
     }
 
     @Test

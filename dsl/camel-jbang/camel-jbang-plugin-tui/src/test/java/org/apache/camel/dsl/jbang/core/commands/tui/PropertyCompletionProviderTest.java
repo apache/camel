@@ -72,17 +72,17 @@ class PropertyCompletionProviderTest {
     void emptyPrefixShowsGroupsNotIndividualOptions() {
         List<CompletionItem> items = provideCompletions("");
 
-        assertThat(items).isNotEmpty();
-        // should contain group entries like camel.main., camel.debug., etc.
-        assertThat(items).anyMatch(i -> i.key().equals("camel.main."));
-        assertThat(items).anyMatch(i -> i.key().equals("camel.debug."));
-        assertThat(items).anyMatch(i -> i.key().equals("camel.rest."));
-        // should also contain component/dataformat/language prefixes
-        assertThat(items).anyMatch(i -> i.key().equals("camel.component."));
-        assertThat(items).anyMatch(i -> i.key().equals("camel.dataformat."));
-        assertThat(items).anyMatch(i -> i.key().equals("camel.language."));
-        // should NOT contain individual options at this level
-        assertThat(items).noneMatch(i -> i.key().equals("camel.main.autoStartup"));
+        assertThat(items).isNotEmpty()
+                // should contain group entries like camel.main., camel.debug., etc.
+                .anyMatch(i -> i.key().equals("camel.main."))
+                .anyMatch(i -> i.key().equals("camel.debug."))
+                .anyMatch(i -> i.key().equals("camel.rest."))
+                // should also contain component/dataformat/language prefixes
+                .anyMatch(i -> i.key().equals("camel.component."))
+                .anyMatch(i -> i.key().equals("camel.dataformat."))
+                .anyMatch(i -> i.key().equals("camel.language."))
+                // should NOT contain individual options at this level
+                .noneMatch(i -> i.key().equals("camel.main.autoStartup"));
     }
 
     @Test
@@ -102,28 +102,28 @@ class PropertyCompletionProviderTest {
     void camelPrefixShowsGroups() {
         List<CompletionItem> items = provideCompletions("camel.");
 
-        assertThat(items).anyMatch(i -> i.key().equals("camel.main."));
-        assertThat(items).anyMatch(i -> i.key().equals("camel.component."));
-        // should not show individual options
-        assertThat(items).noneMatch(i -> i.key().equals("camel.main.autoStartup"));
+        assertThat(items).anyMatch(i -> i.key().equals("camel.main."))
+                .anyMatch(i -> i.key().equals("camel.component."))
+                // should not show individual options
+                .noneMatch(i -> i.key().equals("camel.main.autoStartup"));
     }
 
     @Test
     void filteringGroupsByPartialName() {
         List<CompletionItem> items = provideCompletions("camel.d");
 
-        assertThat(items).anyMatch(i -> i.key().equals("camel.debug."));
-        assertThat(items).anyMatch(i -> i.key().equals("camel.dataformat."));
-        // should not show unrelated groups
-        assertThat(items).noneMatch(i -> i.key().equals("camel.rest."));
+        assertThat(items).anyMatch(i -> i.key().equals("camel.debug."))
+                .anyMatch(i -> i.key().equals("camel.dataformat."))
+                // should not show unrelated groups
+                .noneMatch(i -> i.key().equals("camel.rest."));
     }
 
     @Test
     void vaultGroupsIncluded() {
         List<CompletionItem> items = provideCompletions("camel.vault");
 
-        assertThat(items).anyMatch(i -> i.key().equals("camel.vault.aws."));
-        assertThat(items).anyMatch(i -> i.key().equals("camel.vault.gcp."));
+        assertThat(items).anyMatch(i -> i.key().equals("camel.vault.aws."))
+                .anyMatch(i -> i.key().equals("camel.vault.gcp."));
     }
 
     // --- Option-level completions (after selecting a group) ---
@@ -132,20 +132,20 @@ class PropertyCompletionProviderTest {
     void camelMainDotShowsOptionsNotGroups() {
         List<CompletionItem> items = provideCompletions("camel.main.");
 
-        assertThat(items).isNotEmpty();
-        // should contain actual options
-        assertThat(items).anyMatch(i -> i.key().equals("camel.main.autoStartup"));
-        // should NOT contain group entries
-        assertThat(items).noneMatch(i -> i.key().endsWith(".") && !i.key().contains("="));
+        assertThat(items).isNotEmpty()
+                // should contain actual options
+                .anyMatch(i -> i.key().equals("camel.main.autoStartup"))
+                // should NOT contain group entries
+                .noneMatch(i -> i.key().endsWith(".") && !i.key().contains("="));
     }
 
     @Test
     void camelDebugDotShowsDebugOptions() {
         List<CompletionItem> items = provideCompletions("camel.debug.");
 
-        assertThat(items).isNotEmpty();
-        assertThat(items).allMatch(i -> i.key().startsWith("camel.debug."));
-        assertThat(items).anyMatch(i -> i.key().equals("camel.debug.enabled"));
+        assertThat(items).isNotEmpty()
+                .allMatch(i -> i.key().startsWith("camel.debug."))
+                .anyMatch(i -> i.key().equals("camel.debug.enabled"));
     }
 
     @Test
@@ -164,17 +164,17 @@ class PropertyCompletionProviderTest {
     void filteringOptionsWithinGroup() {
         List<CompletionItem> items = provideCompletions("camel.main.auto");
 
-        assertThat(items).isNotEmpty();
-        assertThat(items).allMatch(i -> i.key().toLowerCase().contains("auto"));
-        assertThat(items).anyMatch(i -> i.key().equals("camel.main.autoStartup"));
+        assertThat(items).isNotEmpty()
+                .allMatch(i -> i.key().toLowerCase().contains("auto"))
+                .anyMatch(i -> i.key().equals("camel.main.autoStartup"));
     }
 
     @Test
     void camelRestDotShowsRestOptions() {
         List<CompletionItem> items = provideCompletions("camel.rest.");
 
-        assertThat(items).isNotEmpty();
-        assertThat(items).allMatch(i -> i.key().startsWith("camel.rest."));
+        assertThat(items).isNotEmpty()
+                .allMatch(i -> i.key().startsWith("camel.rest."));
     }
 
     // --- Component completions ---
@@ -183,18 +183,18 @@ class PropertyCompletionProviderTest {
     void camelComponentDotShowsComponentNames() {
         List<CompletionItem> items = provideCompletions("camel.component.");
 
-        assertThat(items).isNotEmpty();
-        assertThat(items).anyMatch(i -> i.key().equals("camel.component.kafka."));
-        assertThat(items).anyMatch(i -> i.key().equals("camel.component.timer."));
+        assertThat(items).isNotEmpty()
+                .anyMatch(i -> i.key().equals("camel.component.kafka."))
+                .anyMatch(i -> i.key().equals("camel.component.timer."));
     }
 
     @Test
     void camelComponentKafkaDotShowsKafkaOptions() {
         List<CompletionItem> items = provideCompletions("camel.component.kafka.");
 
-        assertThat(items).isNotEmpty();
-        assertThat(items).allMatch(i -> i.key().startsWith("camel.component.kafka."));
-        assertThat(items).anyMatch(i -> i.key().equals("camel.component.kafka.brokers"));
+        assertThat(items).isNotEmpty()
+                .allMatch(i -> i.key().startsWith("camel.component.kafka."))
+                .anyMatch(i -> i.key().equals("camel.component.kafka.brokers"));
     }
 
     @Test
@@ -214,8 +214,8 @@ class PropertyCompletionProviderTest {
     void camelDataformatDotShowsDataformatNames() {
         List<CompletionItem> items = provideCompletions("camel.dataformat.");
 
-        assertThat(items).isNotEmpty();
-        assertThat(items).anyMatch(i -> i.key().contains("json"));
+        assertThat(items).isNotEmpty()
+                .anyMatch(i -> i.key().contains("json"));
     }
 
     // --- Language completions ---
@@ -224,18 +224,18 @@ class PropertyCompletionProviderTest {
     void camelLanguageDotShowsLanguageNames() {
         List<CompletionItem> items = provideCompletions("camel.language.");
 
-        assertThat(items).isNotEmpty();
-        assertThat(items).anyMatch(i -> i.key().equals("camel.language.quickjs."));
-        // simple has no options of its own: camel.language.simple.<option> fails at startup
-        assertThat(items).noneMatch(i -> i.key().equals("camel.language.simple."));
+        assertThat(items).isNotEmpty()
+                .anyMatch(i -> i.key().equals("camel.language.quickjs."))
+                // simple has no options of its own: camel.language.simple.<option> fails at startup
+                .noneMatch(i -> i.key().equals("camel.language.simple."));
     }
 
     @Test
     void camelLanguageShowsTheOptionsOfTheLanguageNotOfItsExpressions() {
         List<CompletionItem> items = provideCompletions("camel.language.quickjs.");
 
-        assertThat(items).anyMatch(i -> i.key().equals("camel.language.quickjs.engineMaxMemory"));
-        assertThat(items).noneMatch(i -> i.key().equals("camel.language.quickjs.resultType"));
+        assertThat(items).anyMatch(i -> i.key().equals("camel.language.quickjs.engineMaxMemory"))
+                .noneMatch(i -> i.key().equals("camel.language.quickjs.resultType"));
         assertThat(lookupOption("camel.language.quickjs.engineMaxEvaluations")).isNotNull();
         assertThat(lookupOption("camel.language.simple.trim")).isNull();
     }
@@ -246,11 +246,11 @@ class PropertyCompletionProviderTest {
     void booleanOptionReturnsValueCompletions() {
         List<CompletionItem> items = provideValueCompletions("camel.main.autoStartup");
 
-        assertThat(items).hasSize(2);
-        assertThat(items).anyMatch(i -> i.key().equals("true"));
-        assertThat(items).anyMatch(i -> i.key().equals("false"));
-        // value completions should carry the parent option's description
-        assertThat(items).allMatch(i -> i.description() != null && !i.description().isEmpty());
+        assertThat(items).hasSize(2)
+                .anyMatch(i -> i.key().equals("true"))
+                .anyMatch(i -> i.key().equals("false"))
+                // value completions should carry the parent option's description
+                .allMatch(i -> i.description() != null && !i.description().isEmpty());
     }
 
     @Test
@@ -259,8 +259,8 @@ class PropertyCompletionProviderTest {
         List<CompletionItem> items = provideValueCompletions("camel.main.startupRecorder");
 
         if (!items.isEmpty()) {
-            assertThat(items).allMatch(i -> i.description() != null && !i.description().isEmpty());
-            assertThat(items).allMatch(i -> i.group() != null || i.type() != null);
+            assertThat(items).allMatch(i -> i.description() != null && !i.description().isEmpty())
+                    .allMatch(i -> i.group() != null || i.type() != null);
         }
     }
 
@@ -269,11 +269,11 @@ class PropertyCompletionProviderTest {
         List<CompletionItem> items
                 = provideValueCompletions("camel.component.kafka.compressionCodec");
 
-        assertThat(items).isNotEmpty();
-        assertThat(items).anyMatch(i -> i.key().equals("none"));
-        assertThat(items).anyMatch(i -> i.key().equals("gzip"));
-        // each value carries the parent option's description
-        assertThat(items).allMatch(i -> i.description() != null && !i.description().isEmpty());
+        assertThat(items).isNotEmpty()
+                .anyMatch(i -> i.key().equals("none"))
+                .anyMatch(i -> i.key().equals("gzip"))
+                // each value carries the parent option's description
+                .allMatch(i -> i.description() != null && !i.description().isEmpty());
     }
 
     @Test

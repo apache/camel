@@ -79,13 +79,10 @@ public class OpenAIConversationMemoryUserMessageTest extends CamelTestSupport {
                 .isNotNull();
 
         JsonNode messages = MAPPER.readTree(request).get("messages");
-        assertThat(messages).isNotNull();
-
-        assertThat(messages)
+        assertThat(messages).isNotNull()
                 .as("The previous assistant turn must be part of the conversation history sent to the model")
                 .anyMatch(message -> "assistant".equals(message.path("role").asText())
-                        && "Nice to meet you!".equals(message.path("content").asText()));
-        assertThat(messages)
+                        && "Nice to meet you!".equals(message.path("content").asText()))
                 .as("The previous user turn must be part of the conversation history sent to the model, "
                     + "otherwise the model sees assistant answers without the questions that produced them. Request was: %s",
                         request)

@@ -460,9 +460,9 @@ class A2AProducerTest extends CamelTestSupport {
         Exchange exchange = template.request("direct:send-raw", e -> e.getIn().setBody("Hello agent"));
         assertThat(exchange.getIn().getBody()).isInstanceOf(String.class);
         String body = exchange.getIn().getBody(String.class);
-        assertThat(body).contains("task-001");
-        assertThat(body).contains("TASK_STATE_COMPLETED");
-        assertThat(body).contains("Mock response");
+        assertThat(body).contains("task-001")
+                .contains("TASK_STATE_COMPLETED")
+                .contains("Mock response");
     }
 
     @Test
@@ -584,10 +584,10 @@ class A2AProducerTest extends CamelTestSupport {
         });
 
         assertThat(exchange.getException()).isNull();
-        assertThat(lastTaskListQuery).isNotNull();
-        assertThat(lastTaskListQuery).contains("contextId=ctx-123");
-        assertThat(lastTaskListQuery).contains("pageSize=5");
-        assertThat(lastTaskListQuery).contains("status=COMPLETED");
+        assertThat(lastTaskListQuery).isNotNull()
+                .contains("contextId=ctx-123")
+                .contains("pageSize=5")
+                .contains("status=COMPLETED");
     }
 
     @Test

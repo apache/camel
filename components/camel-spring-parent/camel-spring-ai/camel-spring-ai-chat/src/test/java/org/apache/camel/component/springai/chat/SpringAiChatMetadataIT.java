@@ -62,8 +62,8 @@ public class SpringAiChatMetadataIT extends OllamaTestSupport {
         });
 
         String response = exchange.getMessage().getBody(String.class);
-        assertThat(response).isNotNull();
-        assertThat(response).isNotEmpty();
+        assertThat(response).isNotNull()
+                .isNotEmpty();
     }
 
     @Test
@@ -85,8 +85,8 @@ public class SpringAiChatMetadataIT extends OllamaTestSupport {
         });
 
         String response = exchange.getMessage().getBody(String.class);
-        assertThat(response).isNotNull();
-        assertThat(response).contains("4");
+        assertThat(response).isNotNull()
+                .contains("4");
     }
 
     @Test
@@ -133,8 +133,8 @@ public class SpringAiChatMetadataIT extends OllamaTestSupport {
         });
 
         String response = exchange.getMessage().getBody(String.class);
-        assertThat(response).isNotNull();
-        assertThat(response).contains("15");
+        assertThat(response).isNotNull()
+                .contains("15");
     }
 
     @Test
@@ -159,8 +159,8 @@ public class SpringAiChatMetadataIT extends OllamaTestSupport {
         String response = template().requestBody("direct:chat-url-params",
                 "What is 5 * 5?", String.class);
 
-        assertThat(response).isNotNull();
-        assertThat(response).contains("25");
+        assertThat(response).isNotNull()
+                .contains("25");
     }
 
     @Test

@@ -40,9 +40,9 @@ class ExchangeFailureHandledEventTextTest extends ContextTestSupport {
     void anOnExceptionWithoutIdIsTheErrorHandler() {
         template.sendBody("direct:start", "Hello");
 
-        assertThat(texts).isNotEmpty();
-        assertThat(texts).noneMatch(t -> t.contains("processor: null"));
-        assertThat(texts).anyMatch(t -> t.endsWith("exchange failed and handled by the error handler"));
+        assertThat(texts).isNotEmpty()
+                .noneMatch(t -> t.contains("processor: null"))
+                .anyMatch(t -> t.endsWith("exchange failed and handled by the error handler"));
     }
 
     @Override

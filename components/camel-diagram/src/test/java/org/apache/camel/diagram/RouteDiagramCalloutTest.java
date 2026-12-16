@@ -139,9 +139,9 @@ class RouteDiagramCalloutTest {
 
         // more than six lines: the one cut has the rest of its own text on its last line, the next is left out
         List<String> lines = engine.problemLines(List.of(first, second, third), width);
-        assertThat(lines).hasSize(6);
-        assertThat(lines).noneMatch(l -> l.contains("first") && l.contains("second"));
-        assertThat(lines).anyMatch(l -> l.startsWith("the second problem"));
+        assertThat(lines).hasSize(6)
+                .noneMatch(l -> l.contains("first") && l.contains("second"))
+                .anyMatch(l -> l.startsWith("the second problem"));
         assertThat(String.join(" ", lines)).doesNotContain("third");
         assertThat(lines.get(5)).endsWith("…");
     }

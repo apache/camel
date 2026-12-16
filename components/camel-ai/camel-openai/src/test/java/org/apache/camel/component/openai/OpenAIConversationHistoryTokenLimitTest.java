@@ -95,16 +95,12 @@ class OpenAIConversationHistoryTokenLimitTest extends CamelTestSupport {
         assertThat(request).isNotNull();
 
         JsonNode messages = MAPPER.readTree(request).get("messages");
-        assertThat(messages).isNotNull();
-        assertThat(messages)
+        assertThat(messages).isNotNull()
                 .noneMatch(message -> TURN_1.equals(message.path("content").asText())
                         || "reply-1".equals(message.path("content").asText())
-                        || TURN_2.equals(message.path("content").asText()));
-        assertThat(messages)
-                .anyMatch(message -> TURN_3.equals(message.path("content").asText()));
-        assertThat(messages)
-                .anyMatch(message -> "reply-3".equals(message.path("content").asText()));
-        assertThat(messages)
+                        || TURN_2.equals(message.path("content").asText()))
+                .anyMatch(message -> TURN_3.equals(message.path("content").asText()))
+                .anyMatch(message -> "reply-3".equals(message.path("content").asText()))
                 .anyMatch(message -> TURN_4.equals(message.path("content").asText()));
     }
 }
