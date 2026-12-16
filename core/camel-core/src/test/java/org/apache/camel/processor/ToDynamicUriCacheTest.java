@@ -100,23 +100,33 @@ class ToDynamicUriCacheTest extends ContextTestSupport {
 
     @Test
     void bypassesReuseWhenCachingIsDisabled() throws Exception {
-        assertUncached("direct:uncached", "mock:orders");
-    }
-
-    @Test
-    void bypassesReuseForLongUris() throws Exception {
-        assertUncached("direct:start", "mock:" + "x".repeat(4096));
-    }
-
-    private void assertUncached(String start, String target) throws Exception {
+        String target = "mock:orders";
         getMockEndpoint(target).expectedBodiesReceived("first", "second");
 
-        template.sendBodyAndHeader(start, "first", "target", target);
-        template.sendBodyAndHeader(start, "second", "target", target);
+        template.sendBodyAndHeader("direct:uncached", "first", "target", target);
+        template.sendBodyAndHeader("direct:uncached", "second", "target", target);
 
         assertMockEndpointsSatisfied();
         assertEquals(2, lookups.size());
         assertNotSame(lookups.get(0), lookups.get(1));
+    }
+
+    @Test
+    void oversizedUriDoesNotReplaceTheCachedEntry() throws Exception {
+        String atLimit = "mock:" + "x".repeat(4096 - "mock:".length());
+        String oversized = atLimit + "x";
+        getMockEndpoint(atLimit).expectedBodiesReceived("first", "last");
+        getMockEndpoint(oversized).expectedBodiesReceived("second", "third");
+
+        template.sendBodyAndHeader("direct:start", "first", "target", atLimit);
+        template.sendBodyAndHeader("direct:start", "second", "target", oversized);
+        template.sendBodyAndHeader("direct:start", "third", "target", oversized);
+        template.sendBodyAndHeader("direct:start", "last", "target", atLimit);
+
+        assertMockEndpointsSatisfied();
+        assertEquals(4, lookups.size());
+        assertNotSame(lookups.get(1), lookups.get(2));
+        assertSame(lookups.get(0), lookups.get(3));
     }
 
     @Test
