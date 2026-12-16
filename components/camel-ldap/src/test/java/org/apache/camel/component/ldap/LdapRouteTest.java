@@ -17,6 +17,7 @@
 package org.apache.camel.component.ldap;
 
 import java.util.Collection;
+import java.util.Set;
 
 import javax.naming.directory.Attributes;
 import javax.naming.directory.SearchResult;
@@ -29,6 +30,9 @@ import org.apache.camel.ProducerTemplate;
 import org.apache.camel.builder.RouteBuilder;
 import org.apache.camel.impl.DefaultCamelContext;
 import org.apache.camel.support.SimpleRegistry;
+import org.apache.camel.util.json.JsonArray;
+import org.apache.camel.util.json.JsonObject;
+import org.apache.camel.util.json.Jsoner;
 import org.apache.directory.server.annotations.CreateLdapServer;
 import org.apache.directory.server.annotations.CreateTransport;
 import org.apache.directory.server.core.annotations.ApplyLdifFiles;
@@ -157,6 +161,30 @@ public class LdapRouteTest extends AbstractLdapTestUnit {
         assertTrue(contains("uid=testNoOU,ou=test,ou=system", searchResults));
         assertTrue(contains("uid=tcruise,ou=actors,ou=system", searchResults));
         assertEquals("Camel", out.getMessage().getHeader("ldapTest"));
+    }
+
+    @Test
+    public void testLdapRouteToJson() throws Exception {
+        camel.addRoutes(new RouteBuilder() {
+            public void configure() {
+                from("direct:start")
+                        .to("ldap:localhost:" + port + "?base=ou=system&returnedAttributes=uid,cn,ou")
+                        .transformDataType("ldap:application-json");
+            }
+        });
+        camel.start();
+
+        Exchange out = template.request("direct:start", exchange -> exchange.getIn().setBody("(uid=tcruise)"));
+
+        // the real JNDI provider returns a name relative to the search base: the JSON must carry the full DN
+        JsonArray entries = (JsonArray) Jsoner.deserialize(out.getMessage().getBody(String.class));
+        assertEquals(1, entries.size());
+        JsonObject entry = (JsonObject) entries.get(0);
+        assertEquals("uid=tcruise,ou=actors,ou=system", entry.get("dn"));
+        assertEquals("tcruise", entry.get("uid"));
+        assertEquals("Tom Cruise", entry.get("cn"));
+        assertEquals(Set.of("drama", "adventure"), Set.copyOf((JsonArray) entry.get("ou")));
+        assertEquals("application/json", out.getMessage().getHeader(Exchange.CONTENT_TYPE));
     }
 
     @SuppressWarnings("unchecked")

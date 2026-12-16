@@ -55,6 +55,62 @@ include::partial$component-endpoint-headers.adoc[]
 
 The result is returned to Out body as a `List<javax.naming.directory.SearchResult>` object.
 
+=== JSON data type transformer
+
+The `ldap:application-json` data type transformer converts LDAP search results to JSON strings. It accepts:
+
+* A `SearchResult` body: serializes it as a JSON object.
+* A `List` or `Iterable` of `SearchResult` (what the LDAP producer returns): serializes each entry and wraps them
+  in a JSON array. A search without matches (or any empty list) gives `[]`.
+* A `String` or `byte[]` body, a list with an element that is not a `SearchResult`, or any other body: passes
+  through unchanged, and the transformer does not set a `Content-Type` header.
+
+Each entry is a JSON object with these fields:
+
+* `dn`: the full distinguished name of the entry (`SearchResult.getNameInNamespace()`, not the name relative to the
+  search base). The JDK LDAP provider always sets it. If a JNDI provider does not, `dn` falls back to
+  `SearchResult.getName()`, which is relative to the search base.
+* One field per attribute, named after the attribute ID. The shape depends on the number of values in the entry,
+  not on the schema: an attribute with one value is a simple value, and an attribute with several values is a JSON
+  array. A multi-valued attribute such as `memberOf` is therefore a simple value for an entry with one group, so
+  consumers must accept both shapes. A binary value (a `byte[]`) is encoded as a Base64 string.
+
+`dn` is always the first field. The order of the other fields, and of the values in an array, is not guaranteed.
+
+Which attributes the JNDI provider returns as `byte[]` depends on the provider. The JDK LDAP provider returns a fixed
+set of attributes as binary (such as `userCertificate`, `jpegPhoto` and `userPassword`). Other binary attributes,
+such as `objectGUID` or `objectSid` of Active Directory, come back as garbled strings unless you list them
+(separated by spaces) in the `java.naming.ldap.attributes.binary` environment property of the `DirContext`.
+
+NOTE: Without `returnedAttributes`, the LDAP server returns every attribute that the bind user may read, which can
+include `userPassword`. Set `returnedAttributes` to limit what ends up in the JSON, in particular before logging it.
+
+The transformer sets the `Content-Type` header to `application/json` when it converts a body.
+
+[source,yaml]
+----
+- route:
+    from:
+      uri: direct:search
+      steps:
+        - to:
+            uri: ldap:ldapserver
+            parameters:
+              base: ou=system
+              returnedAttributes: uid,cn,ou
+        - transformDataType:
+            toType: ldap:application-json
+        - log:
+            message: "JSON result: ${body}"
+----
+
+For example, with the LDAP filter `(uid=tcruise)` as the message body, the route produces:
+
+[source,json]
+----
+[{"dn":"uid=tcruise,ou=actors,ou=system","uid":"tcruise","cn":"Tom Cruise","ou":["drama","adventure"]}]
+----
+
 === DirContext
 
 The URI, `ldap:ldapserver`, references a bean with the ID 
