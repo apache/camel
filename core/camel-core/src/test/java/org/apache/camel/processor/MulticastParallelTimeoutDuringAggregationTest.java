@@ -25,7 +25,6 @@ import org.apache.camel.Exchange;
 import org.apache.camel.builder.RouteBuilder;
 import org.apache.camel.component.mock.MockEndpoint;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.parallel.Isolated;
 
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 
@@ -34,7 +33,6 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
  * aggregation (i.e. the aggregation lock is held). Before the fix, tryLock() in timeout() would silently return and the
  * exchange would hang forever.
  */
-@Isolated("Uses short timeouts and latches")
 public class MulticastParallelTimeoutDuringAggregationTest extends ContextTestSupport {
 
     private final CountDownLatch aggregationProceed = new CountDownLatch(1);
