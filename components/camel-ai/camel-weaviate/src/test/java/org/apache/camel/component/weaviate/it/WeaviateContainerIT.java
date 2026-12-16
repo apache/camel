@@ -35,7 +35,6 @@ import org.junit.jupiter.api.MethodOrderer;
 import org.junit.jupiter.api.Order;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.TestMethodOrder;
-import org.junit.jupiter.api.condition.DisabledIfSystemProperties;
 import org.junit.jupiter.api.condition.DisabledIfSystemProperty;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -44,9 +43,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 // by camel-test-infra-weaviate - if we want to run the integration tests against
 // a weaviate server, we should not run it.  If weaviate.apikey is specified,
 // skip this IT
-@DisabledIfSystemProperties({
-        @DisabledIfSystemProperty(named = "weaviate.apikey", matches = ".*", disabledReason = "weaviate API Key provided"),
-})
+@DisabledIfSystemProperty(named = "weaviate.apikey", matches = ".*", disabledReason = "weaviate API Key provided")
 @TestMethodOrder(MethodOrderer.OrderAnnotation.class)
 public class WeaviateContainerIT extends WeaviateTestSupport {
     private static final String COLLECTION = "WeaviateITCollection";

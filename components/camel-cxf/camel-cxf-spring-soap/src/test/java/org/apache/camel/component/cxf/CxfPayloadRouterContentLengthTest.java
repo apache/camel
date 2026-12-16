@@ -106,14 +106,16 @@ public class CxfPayloadRouterContentLengthTest extends CamelSpringTestSupport {
                 .setHandler(new HttpHandler() {
                     @Override
                     public void handleRequest(HttpServerExchange httpServerExchange) throws Exception {
-                        httpServerExchange.getResponseHeaders().put(new HttpString("Content-Type"), "text/html");
-                        // the Content-Length is correct for this response message
-                        httpServerExchange.getResponseHeaders().put(new HttpString("Content-Length"),
-                                RESPONSE_MESSAGE.length());
-                        httpServerExchange.setResponseContentLength(RESPONSE_MESSAGE.length());
-                        httpServerExchange.setStatusCode(HttpServletResponse.SC_OK);
+                        httpServerExchange.getRequestReceiver().receiveFullBytes((exchange, data) -> {
+                            exchange.getResponseHeaders().put(new HttpString("Content-Type"), "text/html");
+                            // the Content-Length is correct for this response message
+                            exchange.getResponseHeaders().put(new HttpString("Content-Length"),
+                                    RESPONSE_MESSAGE.length());
+                            exchange.setResponseContentLength(RESPONSE_MESSAGE.length());
+                            exchange.setStatusCode(HttpServletResponse.SC_OK);
 
-                        httpServerExchange.getResponseSender().send(RESPONSE_MESSAGE);
+                            exchange.getResponseSender().send(RESPONSE_MESSAGE);
+                        });
                     }
                 })
                 .build();

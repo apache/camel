@@ -21,7 +21,6 @@ import org.apache.camel.component.jms.async.MyAsyncComponent;
 import org.apache.camel.component.jms.integration.spring.AbstractSpringJMSITSupport;
 import org.apache.camel.component.mock.MockEndpoint;
 import org.junit.jupiter.api.Tag;
-import org.junit.jupiter.api.Tags;
 import org.junit.jupiter.api.Test;
 import org.springframework.context.support.AbstractXmlApplicationContext;
 import org.springframework.context.support.ClassPathXmlApplicationContext;
@@ -29,7 +28,9 @@ import org.springframework.context.support.ClassPathXmlApplicationContext;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-@Tags({ @Tag("not-parallel"), @Tag("spring"), @Tag("tx") })
+@Tag("not-parallel")
+@Tag("spring")
+@Tag("tx")
 public class AsyncEndpointJmsTXWireTapIT extends AbstractSpringJMSITSupport {
     private static String beforeThreadName;
     private static String afterThreadName;

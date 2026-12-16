@@ -26,15 +26,12 @@ import org.apache.camel.component.pinecone.PineconeVectorDbAction;
 import org.apache.camel.component.pinecone.PineconeVectorDbHeaders;
 import org.apache.camel.test.junit6.CamelTestSupport;
 import org.junit.jupiter.api.*;
-import org.junit.jupiter.api.condition.EnabledIfSystemProperties;
 import org.junit.jupiter.api.condition.EnabledIfSystemProperty;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
 // Must be manually tested. Provide your own accessKey and secretKey using -Dpinecone.token
-@EnabledIfSystemProperties({
-        @EnabledIfSystemProperty(named = "pinecone.token", matches = ".*", disabledReason = "Pinecone token not provided"),
-})
+@EnabledIfSystemProperty(named = "pinecone.token", matches = ".*", disabledReason = "Pinecone token not provided")
 @TestMethodOrder(MethodOrderer.OrderAnnotation.class)
 public class PineconeComponentIT extends CamelTestSupport {
 

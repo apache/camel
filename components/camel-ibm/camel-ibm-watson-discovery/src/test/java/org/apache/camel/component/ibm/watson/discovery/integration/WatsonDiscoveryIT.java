@@ -26,7 +26,6 @@ import org.apache.camel.component.ibm.watson.discovery.WatsonDiscoveryConstants;
 import org.apache.camel.component.mock.MockEndpoint;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.condition.EnabledIfSystemProperties;
 import org.junit.jupiter.api.condition.EnabledIfSystemProperty;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -36,14 +35,11 @@ import static org.junit.jupiter.api.Assertions.*;
 /**
  * Integration tests for Watson Discovery operations.
  */
-@EnabledIfSystemProperties({
-        @EnabledIfSystemProperty(named = "camel.ibm.watson.apiKey", matches = ".*",
-                                 disabledReason = "IBM Watson API Key not provided"),
-        @EnabledIfSystemProperty(named = "camel.ibm.watson.serviceUrl", matches = ".*",
-                                 disabledReason = "IBM Watson Discovery Service URL not provided"),
-        @EnabledIfSystemProperty(named = "camel.ibm.watson.projectId", matches = ".*",
-                                 disabledReason = "IBM Watson Discovery Project ID not provided")
-})
+@EnabledIfSystemProperty(named = "camel.ibm.watson.apiKey", matches = ".*", disabledReason = "IBM Watson API Key not provided")
+@EnabledIfSystemProperty(named = "camel.ibm.watson.serviceUrl", matches = ".*",
+                         disabledReason = "IBM Watson Discovery Service URL not provided")
+@EnabledIfSystemProperty(named = "camel.ibm.watson.projectId", matches = ".*",
+                         disabledReason = "IBM Watson Discovery Project ID not provided")
 public class WatsonDiscoveryIT extends WatsonDiscoveryTestSupport {
 
     private static final Logger LOG = LoggerFactory.getLogger(WatsonDiscoveryIT.class);

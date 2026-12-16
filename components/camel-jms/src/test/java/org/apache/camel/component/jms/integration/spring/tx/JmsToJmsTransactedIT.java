@@ -29,7 +29,6 @@ import org.apache.camel.test.spring.junit6.CamelSpringTestSupport;
 import org.junit.jupiter.api.MethodOrderer;
 import org.junit.jupiter.api.Order;
 import org.junit.jupiter.api.Tag;
-import org.junit.jupiter.api.Tags;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.TestInstance;
 import org.junit.jupiter.api.TestMethodOrder;
@@ -40,7 +39,9 @@ import org.springframework.context.support.ClassPathXmlApplicationContext;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 @TestInstance(TestInstance.Lifecycle.PER_METHOD)
-@Tags({ @Tag("not-parallel"), @Tag("spring"), @Tag("tx") })
+@Tag("not-parallel")
+@Tag("spring")
+@Tag("tx")
 @TestMethodOrder(MethodOrderer.OrderAnnotation.class)
 @Isolated("Uses an embedded VM broker")
 public final class JmsToJmsTransactedIT extends CamelSpringTestSupport {

@@ -19,14 +19,11 @@ package org.apache.camel.component.kubernetes.consumer.integration.configmaps;
 import org.apache.camel.builder.RouteBuilder;
 import org.apache.camel.component.kubernetes.consumer.integration.support.KubernetesConsumerTestSupport;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.condition.EnabledIfSystemProperties;
 import org.junit.jupiter.api.condition.EnabledIfSystemProperty;
 
-@EnabledIfSystemProperties({
-        @EnabledIfSystemProperty(named = "kubernetes.test.auth", matches = ".*", disabledReason = "Requires kubernetes"),
-        @EnabledIfSystemProperty(named = "kubernetes.test.host", matches = ".*", disabledReason = "Requires kubernetes"),
-        @EnabledIfSystemProperty(named = "kubernetes.test.host.k8s", matches = "true", disabledReason = "Requires kubernetes"),
-})
+@EnabledIfSystemProperty(named = "kubernetes.test.auth", matches = ".*", disabledReason = "Requires kubernetes")
+@EnabledIfSystemProperty(named = "kubernetes.test.host", matches = ".*", disabledReason = "Requires kubernetes")
+@EnabledIfSystemProperty(named = "kubernetes.test.host.k8s", matches = "true", disabledReason = "Requires kubernetes")
 public class KubernetesConfigMapsConsumerResourceNameIT extends KubernetesConsumerTestSupport {
     @Test
     public void resourceNameTest() throws Exception {

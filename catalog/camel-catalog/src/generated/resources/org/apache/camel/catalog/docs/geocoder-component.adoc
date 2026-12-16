@@ -48,11 +48,15 @@ the YAML DSL or by a tool, has no prefix (such as `geocoder:Paris`), and the end
 
 [source,yaml]
 ----
-- to:
-    uri: geocoder:address:Paris
-    parameters:
-      type: NOMINATIM
-      serverUrl: https://nominatim.openstreetmap.org
+- route:
+    from:
+      uri: direct:start
+      steps:
+        - to:
+            uri: geocoder:address:Paris
+            parameters:
+              type: NOMINATIM
+              serverUrl: https://nominatim.openstreetmap.org
 ----
 
 // component options: START

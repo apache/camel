@@ -21,14 +21,11 @@ import org.apache.camel.component.pinecone.PineconeTestSupport;
 import org.apache.camel.component.pinecone.PineconeVectorDbAction;
 import org.apache.camel.component.pinecone.PineconeVectorDbHeaders;
 import org.junit.jupiter.api.*;
-import org.junit.jupiter.api.condition.DisabledIfSystemProperties;
 import org.junit.jupiter.api.condition.DisabledIfSystemProperty;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-@DisabledIfSystemProperties({
-        @DisabledIfSystemProperty(named = "pinecone.token", matches = ".*", disabledReason = "Pinecone token not provided"),
-})
+@DisabledIfSystemProperty(named = "pinecone.token", matches = ".*", disabledReason = "Pinecone token not provided")
 @TestMethodOrder(MethodOrderer.OrderAnnotation.class)
 public class PineconeLocalContainerIT extends PineconeTestSupport {
 

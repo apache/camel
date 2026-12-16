@@ -32,7 +32,6 @@ import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Order;
 import org.junit.jupiter.api.Tag;
-import org.junit.jupiter.api.Tags;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.RegisterExtension;
 import org.slf4j.Logger;
@@ -45,7 +44,8 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 /**
  * Creates multiple threads
  */
-@Tags({ @Tag("exclusive"), @Tag("spring") })
+@Tag("exclusive")
+@Tag("spring")
 public class JmsRequestReplyExclusiveReplyToConcurrentTest extends AbstractJMSTest {
 
     @Order(2)

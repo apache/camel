@@ -27,7 +27,6 @@ import org.apache.camel.builder.RouteBuilder;
 import org.apache.camel.component.ibm.watsonx.ai.WatsonxAiConstants;
 import org.apache.camel.component.mock.MockEndpoint;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.condition.EnabledIfSystemProperties;
 import org.junit.jupiter.api.condition.EnabledIfSystemProperty;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -46,12 +45,10 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * model, reasoning settings, guardrails, and streaming with tools and a stream endpoint. The options are set as
  * endpoint URI options and plain headers, as YAML and XML routes set them.
  */
-@EnabledIfSystemProperties({
-        @EnabledIfSystemProperty(named = "camel.ibm.watsonx.ai.apiKey", matches = ".+",
-                                 disabledReason = "IBM watsonx.ai API Key not provided"),
-        @EnabledIfSystemProperty(named = "camel.ibm.watsonx.ai.projectId", matches = ".+",
-                                 disabledReason = "IBM watsonx.ai Project ID not provided")
-})
+@EnabledIfSystemProperty(named = "camel.ibm.watsonx.ai.apiKey", matches = ".+",
+                         disabledReason = "IBM watsonx.ai API Key not provided")
+@EnabledIfSystemProperty(named = "camel.ibm.watsonx.ai.projectId", matches = ".+",
+                         disabledReason = "IBM watsonx.ai Project ID not provided")
 public class WatsonxAiChatOptionsIT extends WatsonxAiTestSupport {
 
     private static final Logger LOG = LoggerFactory.getLogger(WatsonxAiChatOptionsIT.class);

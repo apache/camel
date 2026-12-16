@@ -30,7 +30,6 @@ import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.condition.DisabledIfEnvironmentVariable;
-import org.junit.jupiter.api.condition.DisabledIfEnvironmentVariables;
 import org.junit.jupiter.api.io.TempDir;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -127,10 +126,8 @@ class LlmClientExplicitUrlTest {
      * either variable set would send a Bearer header and make detection succeed even without an explicit key.
      */
     @Test
-    @DisabledIfEnvironmentVariables({
-            @DisabledIfEnvironmentVariable(named = "OPENAI_API_KEY", matches = ".+"),
-            @DisabledIfEnvironmentVariable(named = "LLM_API_KEY", matches = ".+")
-    })
+    @DisabledIfEnvironmentVariable(named = "OPENAI_API_KEY", matches = ".+")
+    @DisabledIfEnvironmentVariable(named = "LLM_API_KEY", matches = ".+")
     void openAiCompatibleEndpointRequiringAuthIsDetectedWhenKeyIsConfigured() throws IOException {
         // A server that replies 401 to /v1/models without an Authorization header, 200 with one.
         HttpServer authServer = HttpServer.create(new InetSocketAddress("127.0.0.1", 0), 0);

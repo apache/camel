@@ -34,7 +34,6 @@ import org.apache.camel.test.infra.artemis.services.ArtemisServiceFactory;
 import org.apache.camel.test.junit6.CamelTestSupport;
 import org.apache.camel.util.concurrent.ThreadHelper;
 import org.junit.jupiter.api.Tag;
-import org.junit.jupiter.api.Tags;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.Timeout;
 import org.junit.jupiter.api.extension.RegisterExtension;
@@ -48,7 +47,8 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * This test cannot run in parallel: running this test in parallel messes with the number of threads in the pools,
  * resulting in failures.
  */
-@Tags({ @Tag("not-parallel"), @Tag("slow") })
+@Tag("not-parallel")
+@Tag("slow")
 @Timeout(120)
 class JmsDefaultTaskExecutorTypeTest extends CamelTestSupport {
     // enough request/replies to tell a thread per task from a pool, few enough for a slow CI node (CAMEL-25233)

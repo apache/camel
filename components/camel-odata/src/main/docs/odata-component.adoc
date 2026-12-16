@@ -358,6 +358,87 @@ When an `Authorization` header is present on the message, it takes precedence ov
 
 Take care when forwarding exchanges from an upstream HTTP consumer because the incoming `Authorization` header may be forwarded to the OData service.
 
+By default each `to` step keeps the cookies the service sets for every exchange it sends, and a service may take its
+session cookie before the `Authorization` header. When exchanges carry different credentials, keep the cookies with each
+exchange, as described in <<_sessions_and_csrf_tokens,Sessions and CSRF Tokens>>.
+
+== Sessions and CSRF Tokens
+
+Some services, such as SAP Gateway, protect their writes with a CSRF token: the client asks for a token with a read that
+sends the `x-csrf-token: Fetch` header, and sends the write with the token it got back. The service ties the token to the
+session cookie it set on that read, so the write must send the same cookies.
+
+By default the cookies stay with the `to` step that received them, so the read and the write work only when they go
+through the same step. With the `cookieHandler` option set to an
+`org.apache.camel.http.base.cookie.ExchangeCookieHandler`, the cookies belong to the exchange instead: they follow it
+through every OData step it is sent to, and another exchange starts without them. An
+`org.apache.camel.http.base.cookie.InstanceCookieHandler` keeps the cookies in the handler, shared by every exchange and
+endpoint that use it.
+
+The examples below use a bean named `exchangeCookies` of type `org.apache.camel.http.base.cookie.ExchangeCookieHandler`.
+The read copies the token from the response header `x-csrf-token` to the message, so the write sends it:
+
+[tabs]
+====
+Java::
++
+[source,java]
+----
+from("direct:createProduct")
+    .setHeader("x-csrf-token", constant("Fetch"))
+    .to("odata:http://my-odata-service/odata/Products?operation=READ_SET&top=1&cookieHandler=#exchangeCookies")
+    .setBody(constant("{\"Name\": \"Tablet\", \"Price\": 299.99}"))
+    .to("odata:http://my-odata-service/odata/Products?operation=CREATE&cookieHandler=#exchangeCookies");
+----
+
+XML::
++
+[source,xml]
+----
+<route>
+  <from uri="direct:createProduct"/>
+  <setHeader name="x-csrf-token">
+    <constant>Fetch</constant>
+  </setHeader>
+  <to uri="odata:http://my-odata-service/odata/Products?operation=READ_SET&amp;top=1&amp;cookieHandler=#exchangeCookies"/>
+  <setBody>
+    <constant>{"Name": "Tablet", "Price": 299.99}</constant>
+  </setBody>
+  <to uri="odata:http://my-odata-service/odata/Products?operation=CREATE&amp;cookieHandler=#exchangeCookies"/>
+</route>
+----
+
+YAML::
++
+[source,yaml]
+----
+- route:
+    from:
+      uri: direct:createProduct
+      steps:
+        - setHeader:
+            name: x-csrf-token
+            expression:
+              constant:
+                expression: Fetch
+        - to:
+            uri: odata:http://my-odata-service/odata/Products
+            parameters:
+              operation: READ_SET
+              top: 1
+              cookieHandler: "#exchangeCookies"
+        - setBody:
+            expression:
+              constant:
+                expression: '{"Name": "Tablet", "Price": 299.99}'
+        - to:
+            uri: odata:http://my-odata-service/odata/Products
+            parameters:
+              operation: CREATE
+              cookieHandler: "#exchangeCookies"
+----
+====
+
 == ETags
 
 The component supports optimistic concurrency using OData/HTTP ETags.

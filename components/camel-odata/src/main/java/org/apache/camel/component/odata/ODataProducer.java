@@ -70,6 +70,9 @@ public class ODataProducer extends DefaultProducer {
             if (sslParams != null) {
                 httpParameters.put("sslContextParameters", sslParams);
             }
+            if (config.getCookieHandler() != null) {
+                httpParameters.put("cookieHandler", config.getCookieHandler());
+            }
         }
 
         Component http = endpoint.getCamelContext().getComponent(uri.getScheme());
@@ -176,7 +179,21 @@ public class ODataProducer extends DefaultProducer {
             httpExchange.getMessage().removeHeader(ODataConstants.ETAG);
         }
 
-        httpProducer.process(httpExchange);
+        // A cookie handler that keeps the cookies on the exchange (ExchangeCookieHandler) keeps them in this property:
+        // the HTTP exchange carries the caller's cookies to the request, and the caller's exchange keeps the cookies of
+        // the response for its next OData request, also of an error response, for which the HTTP producer throws.
+        Object cookies = exchange.getProperty(Exchange.COOKIE_HANDLER);
+        if (cookies != null) {
+            httpExchange.setProperty(Exchange.COOKIE_HANDLER, cookies);
+        }
+        try {
+            httpProducer.process(httpExchange);
+        } finally {
+            cookies = httpExchange.getProperty(Exchange.COOKIE_HANDLER);
+            if (cookies != null) {
+                exchange.setProperty(Exchange.COOKIE_HANDLER, cookies);
+            }
+        }
 
         Exception cause = httpExchange.getException();
         if (cause != null) {

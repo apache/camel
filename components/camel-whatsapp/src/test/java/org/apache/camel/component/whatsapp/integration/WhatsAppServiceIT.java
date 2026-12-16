@@ -44,17 +44,15 @@ import org.apache.camel.component.whatsapp.model.Url;
 import org.assertj.core.api.Assertions;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.condition.EnabledIfEnvironmentVariable;
-import org.junit.jupiter.api.condition.EnabledIfEnvironmentVariables;
 import tools.jackson.databind.ObjectMapper;
 import tools.jackson.databind.json.JsonMapper;
 
-@EnabledIfEnvironmentVariables({
-        @EnabledIfEnvironmentVariable(named = "WHATSAPP_AUTHORIZATION_TOKEN", matches = ".*",
-                                      disabledReason = "WhatsApp Authorization Token not provided"),
-        @EnabledIfEnvironmentVariable(named = "WHATSAPP_PHONE_NUMBER_ID", matches = ".*",
-                                      disabledReason = "WhatsApp phone number ID not provided"),
-        @EnabledIfEnvironmentVariable(named = "WHATSAPP_RECIPIENT_PHONE_NUMBER", matches = ".*",
-                                      disabledReason = "WhatsApp recipient phone number not provided") })
+@EnabledIfEnvironmentVariable(named = "WHATSAPP_AUTHORIZATION_TOKEN", matches = ".*",
+                              disabledReason = "WhatsApp Authorization Token not provided")
+@EnabledIfEnvironmentVariable(named = "WHATSAPP_PHONE_NUMBER_ID", matches = ".*",
+                              disabledReason = "WhatsApp phone number ID not provided")
+@EnabledIfEnvironmentVariable(named = "WHATSAPP_RECIPIENT_PHONE_NUMBER", matches = ".*",
+                              disabledReason = "WhatsApp recipient phone number not provided")
 public class WhatsAppServiceIT extends WhatsAppTestSupport {
 
     private static final ObjectMapper MAPPER = JsonMapper.builder().build();

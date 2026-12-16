@@ -67,7 +67,7 @@ public class ToDynamicSendDynamicAwareTest extends ContextTestSupport {
         };
     }
 
-    private static class BarEndpointUriFactory extends EndpointUriFactorySupport {
+    static class BarEndpointUriFactory extends EndpointUriFactorySupport {
 
         @Override
         public boolean isEnabled(String scheme) {
