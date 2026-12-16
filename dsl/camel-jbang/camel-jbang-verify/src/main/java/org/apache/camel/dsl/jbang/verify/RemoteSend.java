@@ -38,6 +38,14 @@ import org.apache.camel.dsl.jbang.verify.State.Exchange;
  */
 public final class RemoteSend extends Step {
 
+    /** The prefix of the options that the kafka producer gives the Kafka client as they are, after the others. */
+    public static final String ADDITIONAL = Delivery.KAFKA_ADDITIONAL;
+    /**
+     * The option that names the settings of the component in the properties that the reader cannot read as one value of
+     * an option, such as a key that is none of its options, or one option given twice with different values.
+     */
+    public static final String UNREAD = Delivery.UNREAD;
+
     private final String uri;
     private final String label;
     private final boolean idempotent;
@@ -123,7 +131,8 @@ public final class RemoteSend extends Step {
      */
     @Override
     List<Variant> variants() {
-        if (delivery.setting == null) {
+        // an idempotent remote system ignores the second write, so only a loss is left to avoid
+        if (delivery.setting == null || idempotent && delivery.lost == null) {
             return List.of();
         }
         RemoteSend other = this;
@@ -212,7 +221,7 @@ public final class RemoteSend extends Step {
 
     /** The end of a run in which the remote system lost the message after the send returned. */
     String lostAfter(VerifyMessage m) {
-        return label + " lost " + m.body() + " after the send to it returned";
+        return start() + " lost " + m.body() + " after the send to it returned";
     }
 
     /** Why the remote system can lose a message after the send returns, in words that start in lower case. */

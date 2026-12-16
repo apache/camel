@@ -51,8 +51,14 @@ class VerifyRemoteDeliveryTest {
                     }
                 }
                 """.formatted(route));
-        List<String> all = new ArrayList<>(List.of(file.toString(), "--messages=1", "--crashes=0"));
+        List<String> all = new ArrayList<>(List.of(file.toString()));
         all.addAll(List.of(args));
+        return run(all.toArray(String[]::new));
+    }
+
+    private int run(String... args) throws Exception {
+        List<String> all = new ArrayList<>(List.of(args));
+        all.addAll(List.of("--messages=1", "--crashes=0"));
         printer = new StringPrinter();
         VerifyCommand cmd = new CamelJBangMain().withPrinter(printer).command(new VerifyCommand());
         CommandLineTestHelper.parse(cmd, all.toArray(String[]::new));
@@ -130,11 +136,62 @@ class VerifyRemoteDeliveryTest {
         assertThat(verify(dir, "from(\"file:in\").to(ExchangePattern.InOut,"
                                + " \"jms:queue:orders?deliveryPersistent=false&exchangePattern=InOnly\")"))
                 .isEqualTo(1);
-        // the sjms component has no deliveryPersistent of its own, so only the URI sets it
+        // the sjms component has no deliveryPersistent of its own, so the key is not one of its options
         assertThat(verify(dir, "from(\"file:in\").to(\"sjms:queue:orders\")",
                 "--prop=camel.component.sjms.deliveryPersistent=false")).isZero();
-        assertThat(output()).contains("sjms:queue:orders deliveryPersistent=true (default): a message is kept");
+        assertThat(output()).contains("sjms:queue:orders keeps a message once the send to it returns, which verify"
+                                      + " cannot check:")
+                .contains("camel.component.sjms.deliveryPersistent in the properties: a key that is none of the options");
         assertThat(verify(dir, "from(\"file:in\").toD(\"sjms:queue:orders?deliveryMode=1\")")).isEqualTo(1);
+    }
+
+    @Test
+    void readsTheOptionsOfTheComponentInEverySpellingOfCamelMain(@TempDir Path dir) throws Exception {
+        // in the nested configuration of the component
+        assertThat(verify(dir, "from(\"file:in\").to(\"jms:queue:orders\")",
+                "--prop=camel.component.jms.configuration.delivery-persistent=false")).isEqualTo(1);
+        assertThat(output()).contains("jms:queue:orders deliveryPersistent=false: a NON_PERSISTENT message can be lost");
+        // with dots between the words, in another case, and next to an option that does not decide the delivery
+        assertThat(verify(dir, "from(\"file:in\").to(\"kafka:orders\")",
+                "--prop=camel.component.kafka.request.required.acks=1",
+                "--prop=camel.component.kafka.ENABLE-IDEMPOTENCE=false",
+                "--prop=camel.component.kafka.brokers=localhost:9092")).isEqualTo(1);
+        assertThat(output()).contains("kafka:orders requestRequiredAcks=1, enableIdempotence=false: a record can be lost");
+        // one option in two spellings with two values: which one Camel Main binds last is not read
+        assertThat(verify(dir, "from(\"file:in\").to(\"jms:queue:orders\")",
+                "--prop=camel.component.jms.deliveryPersistent=true",
+                "--prop=camel.component.jms.configuration.delivery-persistent=false")).isZero();
+        assertThat(output()).contains("which verify cannot check:")
+                .contains("camel.component.jms.configuration.delivery-persistent,")
+                .contains("camel.component.jms.deliveryPersistent in the");
+        // a key that is none of the options of the component
+        assertThat(verify(dir, "from(\"file:in\").to(\"kafka:orders?requestRequiredAcks=0&enableIdempotence=false\")",
+                "--prop=camel.component.kafka.configuration.no-such-option=1")).isZero();
+        assertThat(output()).contains("which verify cannot check:")
+                .contains("camel.component.kafka.configuration.no-such-option in the properties: a key that is none of");
+    }
+
+    @Test
+    void anExchangePatternThatDoesNotResolveIsNotRead(@TempDir Path dir) throws Exception {
+        String route
+                = "from(\"platform-http:/orders\").to(\"jms:queue:orders?deliveryPersistent=false&exchangePattern={{mep}}\")";
+        assertThat(verify(dir, route)).isZero();
+        assertThat(output()).contains("exchangePattern={{mep}} is not a value it can read");
+        assertThat(verify(dir, route, "--prop=mep=InOnly")).isEqualTo(1);
+        assertThat(output()).contains("NoLoss              FAILED");
+        // in the pattern of the to as well
+        Path xml = dir.resolve("r.xml");
+        Files.writeString(xml, """
+                <routes xmlns="http://camel.apache.org/schema/xml-io">
+                    <route>
+                        <from uri="platform-http:/orders"/>
+                        <to uri="jms:queue:orders?deliveryPersistent=false" pattern="{{mep}}"/>
+                    </route>
+                </routes>
+                """);
+        assertThat(run(xml.toString())).isZero();
+        assertThat(output()).contains("exchangePattern={{mep}} is not a value it can read");
+        assertThat(run(xml.toString(), "--prop=mep=InOnly")).isEqualTo(1);
     }
 
     @Test

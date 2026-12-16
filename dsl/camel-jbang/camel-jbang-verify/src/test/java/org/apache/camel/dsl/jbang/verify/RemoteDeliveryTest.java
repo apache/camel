@@ -216,8 +216,9 @@ class RemoteDeliveryTest {
     void aPersistentJmsMessageIsKept() {
         assertThat(text(fromFile(send("jms:queue:orders")))).contains(
                 "Assumed jms:queue:orders deliveryPersistent=true (default): a message is kept once the send returns,"
-                                                                      + " as JMS has it for a PERSISTENT"
-                                                                      + " message");
+                                                                      + " as JMS has it for a PERSISTENT message that"
+                                                                      + " the connection factory sends synchronously"
+                                                                      + " (its default)");
         // deliveryMode wins over deliveryPersistent
         assertThat(check(fromFile(send("jms:queue:orders", "deliveryPersistent", "false", "deliveryMode", "2")))
                 .verdict(Property.NO_LOSS)).isEqualTo(Verdict.OK);
@@ -275,6 +276,83 @@ class RemoteDeliveryTest {
         // and a component whose options are not read keeps the message
         Result http = check(fromFile(send("http:api", "requestRequiredAcks", "0")));
         assertThat(http.guarantee()).isEqualTo("effectively once");
+    }
+
+    @Test
+    void aPersistentJmsMessageThatCanExpireOrGoesToATopicStaysAnAssumption() {
+        // timeToLive turns explicitQosEnabled on, and the broker drops a message that is not consumed in time
+        VerifyRoute ttl = fromFile(send("jms:queue:orders", "timeToLive", "1000"));
+        assertThat(check(ttl).verdict(Property.NO_LOSS)).isEqualTo(Verdict.OK);
+        assertThat(text(ttl)).contains("Assumed jms:queue:orders keeps a message once the send to it returns, which"
+                                       + " verify cannot check: timeToLive=1000: the broker drops a message that is"
+                                       + " not consumed within that time");
+        assertThat(text(fromFile(send("sjms:queue:orders", "timeToLive", "{{ttl}}"))))
+                .contains("which verify cannot check: timeToLive={{ttl}} is not a value it can read");
+        // without explicit QoS the producer does not set it; -1 is the default, no expiry
+        assertThat(text(fromFile(send("jms:queue:orders", "timeToLive", "1000", "explicitQosEnabled", "false"))))
+                .contains("deliveryPersistent=true (default): a message is kept").doesNotContain("timeToLive");
+        assertThat(text(fromFile(send("jms:queue:orders", "timeToLive", "-1"))))
+                .contains("deliveryPersistent=true (default): a message is kept");
+        // a topic keeps a message only for its subscribers at the time of the send
+        for (String uri : List.of("jms:topic:orders", "sjms:topic:orders", "jms:temp-topic:replies")) {
+            assertThat(text(fromFile(send(uri)))).as(uri).contains(
+                    "Assumed " + uri + " keeps a message once the send to it returns, which verify cannot check: a"
+                                                                   + " message sent to a topic is kept only for the"
+                                                                   + " subscribers that the topic has at the time of the"
+                                                                   + " send");
+        }
+        // a NON_PERSISTENT message to a topic can still be lost
+        assertThat(check(fromFile(send("jms:topic:orders", "deliveryPersistent", "false"))).verdict(Property.NO_LOSS))
+                .isEqualTo(Verdict.FAILED);
+    }
+
+    @Test
+    void aJmsPatternThatCannotBeReadStaysAnAssumption() {
+        Bounds bounds = Bounds.of(new VerifyMessage("r1", "A")).withCrashes(0);
+        VerifyRoute route = VerifyRoute.of(new ExternalConsumerModel("platform-http:/orders").inOut(),
+                send("jms:queue:orders", "deliveryPersistent", "false", "exchangePattern", "{{mep}}"));
+        assertThat(Verifier.check(route, bounds).verdict(Property.NO_LOSS)).isEqualTo(Verdict.OK);
+        assertThat(TextReport.render(route, bounds).replaceAll("\\s+", " "))
+                .contains("jms:queue:orders keeps a message once the send to it returns, which verify cannot check:"
+                          + " exchangePattern={{mep}} is not a value it can read");
+        // without it, the send of an InOut exchange waits for the reply
+        VerifyRoute inOut = VerifyRoute.of(new ExternalConsumerModel("platform-http:/orders").inOut(),
+                send("jms:queue:orders", "deliveryPersistent", "false", "exchangePattern", "InOut"));
+        assertThat(TextReport.render(inOut, bounds)).contains("the send waits for the reply (InOut)");
+    }
+
+    @Test
+    void settingsThatTheReaderCannotReadStayAnAssumption() {
+        for (String uri : List.of("kafka:orders", "jms:queue:orders", "sjms:queue:orders")) {
+            VerifyRoute route = fromFile(send(uri, "requestRequiredAcks", "0", "enableIdempotence", "false",
+                    "deliveryPersistent", "false", RemoteSend.UNREAD, "camel.component.x.configuration.foo"));
+            assertThat(check(route).verdict(Property.NO_LOSS)).as(uri).isEqualTo(Verdict.OK);
+            assertThat(text(route)).as(uri).contains("which verify cannot check: camel.component.x.configuration.foo in"
+                                                     + " the properties: a key that is none of the options of the"
+                                                     + " component, or one option in two spellings with two values,"
+                                                     + " which verify does not read");
+        }
+        // a client factory of the project gets the settings of the client, and may change them
+        assertThat(text(fromFile(send("kafka:orders", "requestRequiredAcks", "0", "enableIdempotence", "false",
+                "kafkaClientFactory", "myFactory"))))
+                .contains("which verify cannot check: kafkaClientFactory=myFactory is a bean");
+        // the Kafka client reads acks in lower case only, so ALL is not a value it accepts
+        assertThat(text(fromFile(send("kafka:orders", "requestRequiredAcks", "ALL"))))
+                .contains("which verify cannot check: requestRequiredAcks=ALL is not a value it can read");
+        // a flag with white space around it is read as Camel reads the others
+        assertThat(check(fromFile(send("jms:queue:orders", "deliveryPersistent", "false", "disableReplyTo", "true ")))
+                .verdict(Property.NO_LOSS)).isEqualTo(Verdict.FAILED);
+    }
+
+    @Test
+    void aLabelledSendStartsTheSentenceOfTheLoss() {
+        VerifyRoute route = fromFile(send("kafka:orders", "requestRequiredAcks", "0", "enableIdempotence", "false")
+                .label("the broker"));
+        assertThat(text(route)).contains("The broker lost A after the send to it returned");
+        // an idempotent remote system ignores the second write, so the other setting is of no use
+        VerifyRoute idempotent = fromFile(send("kafka:orders", "enableIdempotence", "false").asIdempotent());
+        assertThat(check(idempotent).guarantee()).isEqualTo("effectively once");
+        assertThat(text(idempotent)).doesNotContain("Other settings");
     }
 
     @Test

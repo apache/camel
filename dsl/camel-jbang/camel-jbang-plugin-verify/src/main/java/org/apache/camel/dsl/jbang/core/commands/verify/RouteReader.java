@@ -26,6 +26,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
+import java.util.TreeSet;
 import java.util.function.Supplier;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
@@ -1052,50 +1053,99 @@ final class RouteReader {
 
     /**
      * A remote send, with the options that decide what a return means for its component ({@link RemoteSend}): those of
-     * the URI, and where the URI does not set them, those of the component in the properties
-     * ({@code camel.component.kafka.requestRequiredAcks}, or the relaxed {@code request-required-acks}) that the
-     * catalog lists as options of the component. For kafka, the options of {@code additionalProperties} of the
+     * the URI, and where the URI does not set them, those of the component in the properties. Camel Main binds an
+     * option of the component in any case, with dashes or dots between the words, and in the nested
+     * {@code configuration} of the component, so all of these spellings are read ({@code requestRequiredAcks},
+     * {@code request-required-acks}, {@code request.required.acks}, {@code configuration.request-required-acks}); one
+     * option given twice with different values, and a key of the component that is none of its options, are settings
+     * that verify cannot read, which the send then names. For kafka, the options of {@code additionalProperties} of the
      * component too ({@code camel.component.kafka.additionalProperties[acks]}). The pattern of the send is
      * {@code exchangePattern} on the URI, which wins, as in {@code SendProcessor}, else that of the {@code to}, else
-     * that of the exchange.
+     * that of the exchange; a pattern that is not InOut or InOnly, such as a placeholder that does not resolve, is
+     * given to the send as it is, which cannot read it.
      */
     private RemoteSend remote(Endpoint to, String uri, String pattern) {
         RemoteSend send = new RemoteSend(name(uri));
-        List<String> read = RemoteSend.deliveryOptions(to.scheme());
+        String scheme = to.scheme();
+        List<String> read = RemoteSend.deliveryOptions(scheme);
         if (read.isEmpty()) {
             return send;
         }
         Map<String, String> options = new LinkedHashMap<>(to.options());
-        Set<String> ofComponent = componentLevelOptions(to.scheme());
-        for (String name : read) {
-            String value = ofComponent.contains(name) ? property("camel.component." + to.scheme() + "." + name) : null;
-            if (value != null) {
-                options.putIfAbsent(name, value);
+        Set<String> ofComponent = componentLevelOptions(scheme);
+        Map<String, String> known = new HashMap<>();
+        ofComponent.forEach(name -> known.put(relaxed(name), name));
+        Map<String, String> fromComponent = new LinkedHashMap<>();
+        Map<String, String> spelledAs = new HashMap<>();
+        Set<String> unread = new TreeSet<>();
+        String prefix = "camel.component." + scheme + ".";
+        for (Map.Entry<String, String> property : properties.entrySet()) {
+            String key = property.getKey();
+            if (!key.toLowerCase(Locale.ROOT).startsWith(prefix)) {
+                continue;
+            }
+            String rest = key.substring(prefix.length());
+            String value = resolve(property.getValue().strip());
+            String additional = "kafka".equals(scheme) ? additionalKey(rest) : null;
+            if (additional != null) {
+                options.putIfAbsent(RemoteSend.ADDITIONAL + additional, value);
+                continue;
+            }
+            String lower = rest.toLowerCase(Locale.ROOT);
+            String nested = lower.startsWith("configuration.") ? rest.substring("configuration.".length()) : rest;
+            String name = known.get(relaxed(nested));
+            if (name == null) {
+                // not an option of the component: Camel Main may still bind it, to a field verify does not know
+                unread.add(key);
+            } else if (read.contains(name)) {
+                String before = fromComponent.putIfAbsent(name, value);
+                if (before != null && !before.equals(value)) {
+                    unread.add(spelledAs.get(name));
+                    unread.add(key);
+                }
+                spelledAs.putIfAbsent(name, key);
             }
         }
-        if ("kafka".equals(to.scheme())) {
-            String prefix = "camel.component.kafka.";
-            for (Map.Entry<String, String> property : properties.entrySet()) {
-                String option = property.getKey().startsWith(prefix)
-                        ? camelCase(property.getKey().substring(prefix.length())) : "";
-                if (option.startsWith("additionalProperties")) {
-                    String rest = option.substring("additionalProperties".length());
-                    String key = rest.startsWith("[") && rest.endsWith("]")
-                            ? rest.substring(1, rest.length() - 1) : rest.startsWith(".") ? rest.substring(1) : rest;
-                    options.putIfAbsent("additionalProperties." + key, resolve(property.getValue().strip()));
-                }
-            }
+        fromComponent.forEach(options::putIfAbsent);
+        if (!unread.isEmpty()) {
+            options.put(RemoteSend.UNREAD, String.join(", ", unread));
         }
         for (Map.Entry<String, String> option : options.entrySet()) {
             send = send.option(option.getKey(), option.getValue());
         }
-        String mep = options.getOrDefault("exchangePattern", pattern);
+        String mep = options.containsKey("exchangePattern") ? options.get("exchangePattern") : resolve(pattern);
         if ("InOut".equalsIgnoreCase(mep)) {
             send = send.pattern(true);
         } else if ("InOnly".equalsIgnoreCase(mep)) {
             send = send.pattern(false);
+        } else if (mep != null) {
+            send = send.option("exchangePattern", mep);
         }
         return send;
+    }
+
+    /**
+     * The key of the Kafka client in a property of {@code additionalProperties} of the component, after
+     * {@code camel.component.kafka.}: {@code additionalProperties[acks]}, {@code additionalProperties.acks} or
+     * {@code additional-properties.acks}; null for another option.
+     */
+    private static String additionalKey(String rest) {
+        String lower = rest.toLowerCase(Locale.ROOT);
+        String head = lower.startsWith("additionalproperties") ? "additionalproperties"
+                : lower.startsWith("additional-properties") ? "additional-properties" : null;
+        if (head == null) {
+            return null;
+        }
+        String key = rest.substring(head.length());
+        if (key.startsWith("[") && key.endsWith("]")) {
+            return key.substring(1, key.length() - 1);
+        }
+        return key.startsWith(".") ? key.substring(1) : null;
+    }
+
+    /** The name of an option as Camel Main matches it: in any case, and without dashes or dots between the words. */
+    private static String relaxed(String name) {
+        return name.replace("-", "").replace(".", "").toLowerCase(Locale.ROOT);
     }
 
     /** The names of the options of the component itself, not of its endpoints, by the catalog. */

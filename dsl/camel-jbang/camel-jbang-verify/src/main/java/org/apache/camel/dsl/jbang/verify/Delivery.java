@@ -56,14 +56,17 @@ final class Delivery {
     /** The options of the producers that decide what a return means, as the reader looks them up for the component. */
     static final Map<String, List<String>> OPTIONS = Map.of(
             "kafka", List.of("requestRequiredAcks", "enableIdempotence", "retries", "maxInFlightRequest", "transacted",
-                    "transactionalId", "exactlyOnce", "configuration"),
+                    "transactionalId", "exactlyOnce", "configuration",
+                    "kafkaClientFactory"),
             "jms", List.of("deliveryPersistent", "deliveryMode", "explicitQosEnabled", "preserveMessageQos",
-                    "transacted", "disableReplyTo", "configuration"),
+                    "transacted", "disableReplyTo", "timeToLive", "configuration"),
             "sjms", List.of("deliveryPersistent", "deliveryMode", "explicitQosEnabled", "preserveMessageQos",
-                    "transacted", "disableReplyTo"));
+                    "transacted", "disableReplyTo", "timeToLive"));
 
     /** The prefix of the options that the kafka producer gives the Kafka client as they are, after the others. */
     static final String KAFKA_ADDITIONAL = "additionalProperties.";
+    /** The option that names the settings of the component that the reader cannot read ({@link RemoteSend#UNREAD}). */
+    static final String UNREAD = "(unread settings)";
 
     /** The entry of the Assumed line, or null for a send that does not start. */
     final String assumed;
@@ -132,7 +135,8 @@ final class Delivery {
         Value idempotence = value(o, "enable.idempotence", "enableIdempotence", "true");
         Value retries = value(o, "retries", "retries", null);
         Value inFlight = value(o, "max.in.flight.requests.per.connection", "maxInFlightRequest", "5");
-        String ack = acks.text.strip().toLowerCase(Locale.ROOT);
+        // the Kafka client reads acks after a strip, in this case only
+        String ack = acks.text.strip();
         ack = "-1".equals(ack) ? "all" : ack;
         Boolean idempotent = bool(idempotence.text);
         Integer retry = retries.text == null ? Integer.valueOf(Integer.MAX_VALUE) : number(retries.text);
@@ -214,11 +218,23 @@ final class Delivery {
                             + " it can read, such as a property placeholder it does not resolve");
             }
         }
-        if (o.bool("preserveMessageQos", false)) {
+        String mep = o.get("exchangePattern", null);
+        if (mep != null && !"InOut".equalsIgnoreCase(mep.strip()) && !"InOnly".equalsIgnoreCase(mep.strip())) {
+            return kept(kept + ", which verify cannot check: exchangePattern=" + mep + " is not a value it can read,"
+                        + " such as a property placeholder it does not resolve, and the pattern decides whether the"
+                        + " send waits for the reply");
+        }
+        String ttl = o.get("timeToLive", null);
+        Integer live = ttl == null ? Integer.valueOf(-1) : number(ttl);
+        if (live == null) {
+            return kept(kept + ", which verify cannot check: timeToLive=" + ttl + " is not a value it can read, such as"
+                        + " a property placeholder it does not resolve");
+        }
+        if (flag(o, "preserveMessageQos", false)) {
             return kept(kept + ", which verify cannot check: with preserveMessageQos=true the delivery mode comes from"
                         + " the JMSDeliveryMode header of each message");
         }
-        if (o.bool("transacted", false)) {
+        if (flag(o, "transacted", false)) {
             return kept(kept + ", which verify cannot check: with transacted=true the message is kept when its JMS"
                         + " transaction commits, which may be when the exchange completes, which the model does not"
                         + " have");
@@ -234,21 +250,30 @@ final class Delivery {
             persistent = "2".equals(mode.strip());
             shown = "deliveryMode=" + mode.strip();
         } else {
-            persistent = o.bool("deliveryPersistent", true);
+            persistent = flag(o, "deliveryPersistent", true);
             shown = "deliveryPersistent=" + persistent + (o.isSet("deliveryPersistent") ? "" : " (default)");
         }
-        // setting the delivery mode turns explicitQosEnabled on, unless that is set (configuredQoS)
+        // setting the delivery mode or timeToLive turns explicitQosEnabled on, unless that is set (configuredQoS)
         boolean explicit = o.isSet("explicitQosEnabled")
-                ? o.bool("explicitQosEnabled", false) : mode != null || o.isSet("deliveryPersistent");
-        if (persistent) {
-            return kept(uri + " " + shown + ": a message is kept once the send returns, as JMS has it for a PERSISTENT"
-                        + " message");
+                ? flag(o, "explicitQosEnabled", false) : mode != null || o.isSet("deliveryPersistent") || ttl != null;
+        if (persistent || !explicit) {
+            String why = persistent
+                    ? shown : shown + ", explicitQosEnabled=false: the producer sends with the default delivery mode of"
+                              + " JMS, PERSISTENT, so";
+            String path = uri.substring(uri.indexOf(':') + 1).toLowerCase(Locale.ROOT);
+            if (path.startsWith("topic:") || path.startsWith("temp-topic:")) {
+                return kept(kept + ", which verify cannot check: a message sent to a topic is kept only for the"
+                            + " subscribers that the topic has at the time of the send, durable ones included");
+            }
+            if (explicit && live > 0) {
+                return kept(kept + ", which verify cannot check: timeToLive=" + ttl.strip() + ": the broker drops a"
+                            + " message that is not consumed within that time");
+            }
+            return kept(uri + " " + why + (persistent ? ":" : "") + " a message is kept once the send returns, as JMS"
+                        + " has it for a PERSISTENT message that the connection factory sends synchronously (its"
+                        + " default)");
         }
-        if (!explicit) {
-            return kept(uri + " " + shown + ", explicitQosEnabled=false: the producer sends with the default delivery"
-                        + " mode of JMS, PERSISTENT, so a message is kept once the send returns");
-        }
-        boolean inOnly = o.bool("disableReplyTo", false) || Boolean.FALSE.equals(inOut);
+        boolean inOnly = flag(o, "disableReplyTo", false) || Boolean.FALSE.equals(inOut);
         if (!inOnly && Boolean.TRUE.equals(inOut)) {
             return kept(uri + " " + shown + ": the send waits for the reply (InOut), which shows that the message got"
                         + " there");
@@ -267,11 +292,16 @@ final class Delivery {
      * of the send, such as a serializer, do not change what a return means.
      */
     private static String unread(Options o, String scheme) {
+        if (o.isSet(UNREAD)) {
+            return o.get(UNREAD, null) + " in the properties: a key that is none of the options of the component, or one"
+                   + " option in two spellings with two values, which verify does not read";
+        }
         for (Map.Entry<String, String> option : o.values().entrySet()) {
             String name = option.getKey();
             String value = option.getValue();
             boolean decides = OPTIONS.get(scheme).contains(name) || name.startsWith(KAFKA_ADDITIONAL);
-            if (decides && ("configuration".equals(name) || value != null && value.strip().startsWith("#"))) {
+            boolean bean = "configuration".equals(name) || "kafkaClientFactory".equals(name);
+            if (decides && (bean || value != null && value.strip().startsWith("#"))) {
                 return name + "=" + value + " is a bean, whose settings verify does not read";
             }
         }
@@ -294,6 +324,12 @@ final class Delivery {
         String shown() {
             return option + "=" + text + (byDefault ? " (default)" : "");
         }
+    }
+
+    /** A flag of the options, read as {@link #bool(String)} reads it, or its default when it is not set. */
+    private static boolean flag(Options o, String name, boolean defaultValue) {
+        Boolean value = bool(o.get(name, null));
+        return value != null ? value : defaultValue;
     }
 
     /** True or false, as Camel and the Kafka client read a flag, ignoring case; null for anything else. */

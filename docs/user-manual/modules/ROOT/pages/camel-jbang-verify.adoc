@@ -234,7 +234,10 @@ A remote send is done once it returns. For most components, verify cannot tell w
 the message, so the Assumed line says that it takes it as kept. For the producers of `kafka`, `jms` and `sjms`, it
 reads the options that decide this: on the URI, and where the URI does not set them, as options of the component in the
 properties (`camel.component.kafka.requestRequiredAcks`, `camel.component.jms.deliveryPersistent`), with their
-placeholders resolved. The Assumed line names the options it read, and what they mean for the send:
+placeholders resolved. As Camel Main does, it reads such an option in any case, with dashes or dots between the words
+(`request-required-acks`, `request.required.acks`), and in the nested configuration of the component
+(`camel.component.jms.configuration.delivery-persistent`). Environment variables and JVM system properties are not
+read, as for the other settings. The Assumed line names the options it read, and what they mean for the send:
 
 [cols="1m,3,3",options="header"]
 |===
@@ -263,8 +266,8 @@ placeholders resolved. The Assumed line names the options it read, and what they
 checked
 
 | jms, sjms
-| `deliveryPersistent=true` (the default) or `deliveryMode=2`
-| is kept, as JMS has it for a PERSISTENT message
+| `deliveryPersistent=true` (the default) or `deliveryMode=2`, to a queue
+| is kept, as JMS has it for a PERSISTENT message that the connection factory sends synchronously (its default)
 
 | jms, sjms
 | `deliveryPersistent=false` or `deliveryMode=1`, and the send does not wait for a reply
@@ -285,7 +288,10 @@ The producer of Kafka goes on only once it has the acknowledgement, in its synch
 (`additionalProperties.acks=1` on the URI, or `camel.component.kafka.additionalProperties[acks]=1`) are given to the
 Kafka client after the others, so they win. A JMS send waits for the reply when its exchange pattern is InOut: the
 `exchangePattern` on its URI, else the one of `to(ExchangePattern.InOut, ...)`, else that of the exchange, which is
-InOut for a consumer that replies, such as `platform-http`. With `disableReplyTo=true` it never waits.
+InOut for a consumer that replies, such as `platform-http`. With `disableReplyTo=true` it never waits. A connection
+factory that sends PERSISTENT messages asynchronously (`useAsyncSend` of ActiveMQ Classic, `jms.forceAsyncSend` of
+Qpid JMS, `blockOnDurableSend=false` of Artemis) returns before the broker has the message; it is a bean, which verify
+does not read, so the Assumed line says that the message is kept only with the synchronous default.
 
 A send that can lose the message, or write it twice, is one more branch of the search: the send returns and the route
 goes on, but the message is gone, or is there twice. It counts as a failed call, so `--failed-calls=0` leaves it out.
@@ -326,9 +332,15 @@ Kafka, or `deliveryPersistent=true` (`deliveryMode=2`) for JMS.
 
 When verify cannot read these options, it takes the send as kept, as for other components, and the Assumed line says
 why: a placeholder that does not resolve, a value that is a bean (`#name`) or the `configuration` of the component as
-a bean, a Kafka producer with transactions (`transacted`, `transactionalId`, `exactlyOnce`), which commits the records
-when the exchange completes, `preserveMessageQos` of JMS, which takes the delivery mode from the headers of each
-message, and a JMS producer with `transacted`. A component set up in Java code is a limit already (see above). The
+a bean, a `kafkaClientFactory`, which gets the settings of the Kafka client and may change them, a Kafka producer with
+transactions (`transacted`, `transactionalId`, `exactlyOnce`), which commits the records when the exchange completes,
+`preserveMessageQos` of JMS, which takes the delivery mode from the headers of each message, a JMS producer with
+`transacted`, and an `exchangePattern` that is not InOut or InOnly. The same holds for a key of the component in the
+properties that is none of its options, and for one option given in two spellings with two values, as verify does not
+read which one Camel Main binds. A PERSISTENT JMS message stays an assumption too when the broker may drop it after
+the send returned: with `timeToLive`, when it is not consumed in time, and when it is sent to a topic, which keeps it
+only for the subscribers it has at the time of the send. A component set up in Java code is a limit already (see
+above). The
 options of other components are not read yet, those of `activemq`, `amqp` and `sjms2` included, although these are
 JMS components too.
 
@@ -362,7 +374,8 @@ both is a usage error (exit code 2), as is a bound out of range, whatever the fi
 | --failed-calls
 | 1
 | The remote calls that fail, at most. A send that the remote system loses after it returned, or writes twice, counts
-as one (see <<Remote sends>>).
+as one (see <<Remote sends>>). With 0, such a send is still named on the Assumed line, but NoLoss and
+NoDuplicateEffect do not count it.
 
 | --state-limit
 | 100000
