@@ -376,6 +376,53 @@ class AggregatorModelTest {
     }
 
     @Test
+    void tellsAFileReadAgainIntoAGroupAfterAFailure() {
+        // no crash and no stop: the send after the direct call fails, so the file stays in the inbox while the group
+        // in memory keeps it, and the next poll adds it again
+        VerifyIntegration routes = VerifyIntegration.of(
+                VerifyRoute.of(new FileConsumerModel("in"), new DirectCallModel("group"),
+                        new RemoteSend("http:audit").label("the audit")),
+                VerifyRoute.of(new DirectConsumerModel("group"),
+                        new AggregatorModel("constant(true)", API).option("completionSize", "2")));
+        Result result = Verifier.check(routes, Bounds.of(F1).withCrashes(0).withStops(0).withFailedCalls(1));
+
+        assertThat(result.verdict(Property.NO_DUPLICATE_EFFECT)).isEqualTo(Verdict.FAILED);
+        List<String> story = result.story(Property.NO_DUPLICATE_EFFECT);
+        assertThat(String.join(" ", story).replaceAll(" +", " "))
+                .doesNotContain("crash").doesNotContain("stop")
+                .endsWith("So the API gets f1 twice, in one call with the group of f1 and f1.");
+        assertThat(result.explanation()).endsWith(
+                "a failure after a file is added to the group and before the exchange of the file completes lets the"
+                                                  + " file be read again into the group, so the API gets it twice in one"
+                                                  + " call");
+    }
+
+    @Test
+    void tellsTheFailureAndNotAnEarlierCrashThatEmptiedTheGroup() {
+        // a run by hand, as the search finds a shorter one: a crash empties the group in memory, and then a failed
+        // call after the file is added lets it be read again into the group; the crash is not why the group holds f1
+        // twice, and the group is not persistent
+        AggregatorModel aggregator = new AggregatorModel("constant(true)", API).option("completionSize", "2");
+        RemoteSend audit = new RemoteSend("http:audit").label("the audit");
+        Program program = new Program(
+                VerifyRoute.of(new FileConsumerModel("in"), aggregator, audit), Bounds.of(F1),
+                Map.of());
+        Event crash = new Event.Down(Event.Down.Kind.CRASH, List.of(), List.of(), List.of(), List.of());
+        List<List<Event>> steps = List.of(
+                List.of(new Event.Read(F1), new Event.Aggregated(F1, aggregator)),
+                List.of(crash),
+                List.of(new Event.Read(F1), new Event.Aggregated(F1, aggregator), new Event.CallFailed(audit, F1)),
+                List.of(new Event.Read(F1), new Event.Aggregated(F1, aggregator),
+                        new Event.Done(API, new VerifyMessage("f1+f1", "A"))));
+
+        String why = new Story(program).explain(new Search.Run(steps, null, new Outcome.Violation(F1, API)),
+                Property.NO_DUPLICATE_EFFECT);
+        assertThat(why).isEqualTo(
+                "a failure after a file is added to the group and before the exchange of the file completes lets the file"
+                                  + " be read again into the group, so the API gets it twice in one call");
+    }
+
+    @Test
     void readsItsDurationsAsCamelDoes() {
         assertThat(aggregator().option("completionInterval", "5s").interval()).isTrue();
         assertThat(aggregator().option("completionTimeout", "1m30s").timeout()).isTrue();

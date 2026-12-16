@@ -201,14 +201,15 @@ final class Story {
         }
         Event.Done twice = twice(run, m, effect);
         if (twice != null) {
-            Down before = downBefore(run, twice);
+            // without a crash or a stop between the two times the message is added, it was read again after its
+            // exchange failed, and the group kept it, in memory as well
+            Down before = downBetweenAdds(run, m, twice);
             String noun = program.input().noun();
-            return before == null
-                    ? "one call of " + effect.label() + " gets " + m.name() + " twice"
-                    : word(before, true) + " after " + (m.name().contains("#") ? "a record of a " : "a ") + noun
-                      + " is added to the persistent group and before the exchange of the " + noun + " completes lets"
-                      + " the " + noun + " be read again into the group, so " + effect.label()
-                      + " gets it twice in one call";
+            return (before == null ? "a failure" : word(before, true)) + " after "
+                   + (m.name().contains("#") ? "a record of a " : "a ") + noun + " is added to the "
+                   + (before == null ? "" : "persistent ") + "group and before the exchange of the " + noun
+                   + " completes lets the " + noun + " be read again into the group, so " + effect.label()
+                   + " gets it twice in one call";
         }
         Down down = null;
         Down beforeSecond = null;
@@ -289,21 +290,27 @@ final class Story {
     }
 
     /**
-     * The last crash or stop of the run before the event, or null.
+     * The last crash or stop of the run between the last two times the message is added to a group before the event, or
+     * null: a crash before the first of them, after which the group holds the message twice for another reason, is not
+     * one.
      */
-    private static Down downBefore(Run run, Event until) {
-        Down down = null;
+    private static Down downBetweenAdds(Run run, VerifyMessage m, Event until) {
+        Down between = null;
+        Down sinceAdd = null;
         for (List<Event> events : run.steps()) {
             for (Event event : events) {
                 if (event == until) {
-                    return down;
+                    return between;
                 }
                 if (event instanceof Down d) {
-                    down = d;
+                    sinceAdd = d;
+                } else if (event instanceof Event.Aggregated a && a.m().name().equals(m.name())) {
+                    between = sinceAdd;
+                    sinceAdd = null;
                 }
             }
         }
-        return down;
+        return between;
     }
 
     /**

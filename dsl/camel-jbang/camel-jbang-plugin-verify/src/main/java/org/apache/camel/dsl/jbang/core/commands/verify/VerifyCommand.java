@@ -17,7 +17,8 @@
 package org.apache.camel.dsl.jbang.core.commands.verify;
 
 import java.io.IOException;
-import java.io.Reader;
+import java.io.StringReader;
+import java.nio.ByteBuffer;
 import java.nio.charset.CharacterCodingException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.FileSystemLoopException;
@@ -188,11 +189,17 @@ public class VerifyCommand extends CamelCommand {
         for (Input source : sources) {
             Path dir = source.path().getParent();
             try {
-                String content;
+                String content = null;
+                String why;
                 try {
                     content = Files.readString(source.path());
+                    // a NUL is in no Java, XML or YAML text, but UTF-16 without a byte order mark decodes as UTF-8
+                    // with a NUL next to each ASCII character, and would not be read as routes, silently
+                    why = content.indexOf('\0') >= 0 ? NOT_UTF_8 : null;
                 } catch (IOException e) {
-                    String why = e instanceof CharacterCodingException ? NOT_UTF_8 : CANNOT_READ;
+                    why = e instanceof CharacterCodingException ? NOT_UTF_8 : CANNOT_READ;
+                }
+                if (why != null) {
                     if (givenByName(source.path())) {
                         throw CliException.failure("Cannot read " + source.name() + ": " + why);
                     }
@@ -735,10 +742,9 @@ public class VerifyCommand extends CamelCommand {
         }
         List<Path> loaded = new ArrayList<>();
         for (Path f : files) {
-            Properties props = new Properties();
-            // in ISO-8859-1, as Properties.load(InputStream) of the runtime reads it
-            try (Reader r = Files.newBufferedReader(f, StandardCharsets.ISO_8859_1)) {
-                props.load(r);
+            Properties props;
+            try {
+                props = load(f);
             } catch (IOException e) {
                 if (given.contains(f)) {
                     throw CliException.failure("Cannot read " + f);
@@ -760,6 +766,25 @@ public class VerifyCommand extends CamelCommand {
             }
         }
         return new Values(values, loaded, ignored);
+    }
+
+    /**
+     * A properties file, read as UTF-8 when it is valid UTF-8, as Quarkus reads it, and otherwise in ISO-8859-1, as
+     * Camel Main and Spring Boot read it ({@code Properties.load(InputStream)}). A file in ISO-8859-1 with a character
+     * above ASCII is seldom valid UTF-8, so each runtime reads the files written for it as it does.
+     */
+    static Properties load(Path f) throws IOException {
+        byte[] bytes = Files.readAllBytes(f);
+        String text;
+        try {
+            // the decoder of newDecoder() reports a malformed or unmappable input, where new String(...) replaces it
+            text = StandardCharsets.UTF_8.newDecoder().decode(ByteBuffer.wrap(bytes)).toString();
+        } catch (CharacterCodingException e) {
+            text = new String(bytes, StandardCharsets.ISO_8859_1);
+        }
+        Properties props = new Properties();
+        props.load(new StringReader(text));
+        return props;
     }
 
     /** Whether a file is one of the files given by name, not found in a directory given. */

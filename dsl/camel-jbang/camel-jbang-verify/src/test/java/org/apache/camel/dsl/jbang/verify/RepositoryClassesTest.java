@@ -192,10 +192,27 @@ class RepositoryClassesTest {
                 "; bean other, from its @BindToRegistry method, gives no class and is taken not to be of type"
                                                 + " IdempotentRepository: if it is, Camel finds two beans and the route"
                                                 + " does not start");
-        // a bean of a class known not to be of the type does not change the answer
+        // a bean of a class the model does not know may implement the type as well, so the Assumed line names it too
+        DeclaredBean mine = new DeclaredBean("mine", "com.acme.MyRepo", "its @BindToRegistry method");
+        Repository unknown = RepositoryClasses.repository(reference, List.of(jpa, mine));
+        assertThat(unknown.name()).isEqualTo("jpaIdempotentRepository");
+        assertThat(unknown.persistent()).isTrue();
+        assertThat(unknown.assumption()).contains(
+                "; bean mine, from its @BindToRegistry method, is of a class the model does not know (MyRepo) and is"
+                                                  + " taken not to be of type IdempotentRepository: if it is, Camel finds"
+                                                  + " two beans and the route does not start");
+        // and it names every such bean, not only the first
+        String both = "; bean other, from its @BindToRegistry method, gives no class; bean mine, from its"
+                      + " @BindToRegistry method, is of a class the model does not know (MyRepo); each is taken not to"
+                      + " be of type IdempotentRepository: if one is, Camel finds two beans and the route does not start";
+        assertThat(RepositoryClasses.repository(reference, List.of(classless, jpa, mine)).assumption()).contains(both);
+        // a bean of a class known not to be of the type, of the list or of the JDK or Jakarta EE, does not change the
+        // answer and is not named
         DeclaredBean emf = new DeclaredBean("emf", "jakarta.persistence.EntityManagerFactory", "its @Produces method");
-        assertThat(RepositoryClasses.repository(reference, List.of(jpa, emf)).name())
-                .isEqualTo("jpaIdempotentRepository");
+        DeclaredBean groups = BeanReader.xmlBean("groups", MEMORY_AGGREGATION);
+        Repository known = RepositoryClasses.repository(reference, List.of(jpa, emf, groups));
+        assertThat(known.name()).isEqualTo("jpaIdempotentRepository");
+        assertThat(known.assumption()).doesNotContain("taken not to be");
         // a #type: reference to a bean of a class the model does not know is either, as a #class: reference is
         Repository byType = RepositoryClasses.repository("#type:com.acme.MyRepo",
                 List.of(new DeclaredBean("mine", "com.acme.MyRepo", "its @BindToRegistry method")));

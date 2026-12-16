@@ -443,11 +443,12 @@ the groups survive a crash and none is sent again, and its "Assumed" line says s
 combination of their answers is a search of its own, so routes with more than four are not checked, and say so on the
 "Limits" line. A `#type:X` reference is a lookup of the one bean of type X: when exactly one bean the route files
 declare is of type X (as far as the list tells), it is that bean, by its name, so it shares its keys with a step that
-names the bean. When another declared bean gives no class, it is taken not to be of type X, and the "Assumed" line says
-so: if it is, Camel finds two beans and the route does not start, so no message is lost or sent twice. The storage of
-the one bean is known, and it keeps sharing its keys. An aggregator without a repository is an assumption too when the
-project may bind a `KeyValueRepository` bean, which the aggregator then wraps: whether a crash empties its groups
-depends on that bean.
+names the bean. Another declared bean that gives no class, or whose class is not in the list and not of the JDK or
+Jakarta EE (`com.acme.MyRepo`, but not `jakarta.persistence.EntityManagerFactory`), is taken not to be of type X, and
+the "Assumed" line names each such bean: if one is, Camel finds two beans and the route does not start, so no message
+is lost or sent twice. The storage of the one bean is known, and it keeps sharing its keys. An aggregator without a
+repository is an assumption too when the project may bind a `KeyValueRepository` bean, which the aggregator then wraps:
+whether a crash empties its groups depends on that bean.
 
 Property placeholders are resolved from the properties `camel run` reads (`application.properties`, `--properties`,
 `--prop`); one that does not resolve is an assumption. Until the command reads them, an option that a model reads as a
