@@ -57,7 +57,7 @@ final class Delivery {
     static final Map<String, List<String>> OPTIONS = Map.of(
             "kafka", List.of("requestRequiredAcks", "enableIdempotence", "retries", "maxInFlightRequest", "transacted",
                     "transactionalId", "exactlyOnce", "configuration",
-                    "kafkaClientFactory"),
+                    "kafkaClientFactory", "additionalProperties"),
             "jms", List.of("deliveryPersistent", "deliveryMode", "explicitQosEnabled", "preserveMessageQos",
                     "transacted", "disableReplyTo", "timeToLive", "configuration"),
             "sjms", List.of("deliveryPersistent", "deliveryMode", "explicitQosEnabled", "preserveMessageQos",
@@ -260,7 +260,9 @@ final class Delivery {
             String why = persistent
                     ? shown : shown + ", explicitQosEnabled=false: the producer sends with the default delivery mode of"
                               + " JMS, PERSISTENT, so";
+            // jms:topic:orders, or jms://topic:orders, which Camel reads the same
             String path = uri.substring(uri.indexOf(':') + 1).toLowerCase(Locale.ROOT);
+            path = path.startsWith("//") ? path.substring(2) : path;
             if (path.startsWith("topic:") || path.startsWith("temp-topic:")) {
                 return kept(kept + ", which verify cannot check: a message sent to a topic is kept only for the"
                             + " subscribers that the topic has at the time of the send, durable ones included");
@@ -287,9 +289,11 @@ final class Delivery {
     }
 
     /**
-     * The first of the options of the component that decide what a return means and that the model cannot read, as they
-     * are a bean of the project ({@code configuration}, or a value such as {@code #acks}), or null. The other options
-     * of the send, such as a serializer, do not change what a return means.
+     * The first of the options of the component that decide what a return means and that the model cannot read, or
+     * null: a bean of the project ({@code configuration}, {@code kafkaClientFactory}, the map of
+     * {@code additionalProperties}, or a value such as {@code #acks} or {@code #bean:acks}), or a value that is not
+     * plain text, such as a property placeholder that does not resolve or an expression of a {@code toD}. The other
+     * options of the send, such as a serializer, do not change what a return means.
      */
     private static String unread(Options o, String scheme) {
         if (o.isSet(UNREAD)) {
@@ -300,9 +304,17 @@ final class Delivery {
             String name = option.getKey();
             String value = option.getValue();
             boolean decides = OPTIONS.get(scheme).contains(name) || name.startsWith(KAFKA_ADDITIONAL);
-            boolean bean = "configuration".equals(name) || "kafkaClientFactory".equals(name);
-            if (decides && (bean || value != null && value.strip().startsWith("#"))) {
+            if (!decides) {
+                continue;
+            }
+            boolean bean = "configuration".equals(name) || "kafkaClientFactory".equals(name)
+                    || "additionalProperties".equals(name);
+            if (bean || value != null && value.strip().startsWith("#")) {
                 return name + "=" + value + " is a bean, whose settings verify does not read";
+            }
+            if (value == null || value.contains("{{") || value.contains("${") || value.contains("}}")) {
+                return name + "=" + value + " is not a value it can read, such as a property placeholder it does not"
+                       + " resolve";
             }
         }
         return null;

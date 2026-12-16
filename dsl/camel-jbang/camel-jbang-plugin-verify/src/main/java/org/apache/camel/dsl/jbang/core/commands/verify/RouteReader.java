@@ -1086,13 +1086,14 @@ final class RouteReader {
             }
             String rest = key.substring(prefix.length());
             String value = resolve(property.getValue().strip());
-            String additional = "kafka".equals(scheme) ? additionalKey(rest) : null;
+            String lower = rest.toLowerCase(Locale.ROOT);
+            String nested = lower.startsWith("configuration.") ? rest.substring("configuration.".length()) : rest;
+            // a key of the map, which the bare additionalProperties (a map bean) leaves to the options below
+            String additional = "kafka".equals(scheme) ? additionalKey(nested) : null;
             if (additional != null) {
                 options.putIfAbsent(RemoteSend.ADDITIONAL + additional, value);
                 continue;
             }
-            String lower = rest.toLowerCase(Locale.ROOT);
-            String nested = lower.startsWith("configuration.") ? rest.substring("configuration.".length()) : rest;
             String name = known.get(relaxed(nested));
             if (name == null) {
                 // not an option of the component: Camel Main may still bind it, to a field verify does not know
@@ -1126,8 +1127,9 @@ final class RouteReader {
 
     /**
      * The key of the Kafka client in a property of {@code additionalProperties} of the component, after
-     * {@code camel.component.kafka.}: {@code additionalProperties[acks]}, {@code additionalProperties.acks} or
-     * {@code additional-properties.acks}; null for another option.
+     * {@code camel.component.kafka.} and an optional {@code configuration.}: {@code additionalProperties[acks]},
+     * {@code additionalProperties.acks} or {@code additional-properties.acks}; null for another option, and for the
+     * bare {@code additionalProperties}, the map as a bean.
      */
     private static String additionalKey(String rest) {
         String lower = rest.toLowerCase(Locale.ROOT);

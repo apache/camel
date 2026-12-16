@@ -172,6 +172,29 @@ class VerifyRemoteDeliveryTest {
     }
 
     @Test
+    void theAdditionalPropertiesOfKafkaAsABeanAreNotRead(@TempDir Path dir) throws Exception {
+        String route = "from(\"file:in\").to(\"kafka:orders\")";
+        // on the URI, as an option of the component, and in its nested configuration
+        assertThat(verify(dir, "from(\"file:in\").to(\"kafka:orders?additionalProperties=#myProps\")")).isZero();
+        assertThat(output()).contains("which verify cannot check:").contains("additionalProperties=#myProps is a bean");
+        assertThat(verify(dir, route, "--prop=camel.component.kafka.additional-properties=#myProps")).isZero();
+        assertThat(output()).contains("which verify cannot check:").contains("additionalProperties=#myProps is a bean");
+        assertThat(verify(dir, route, "--prop=camel.component.kafka.configuration.additional-properties=#bean:myProps"))
+                .isZero();
+        assertThat(output()).contains("which verify cannot check:").contains("additionalProperties=#bean:myProps is a bean");
+        // a key of the map in the nested configuration is read as the others
+        assertThat(verify(dir, route, "--prop=camel.component.kafka.configuration.additionalProperties[acks]=0",
+                "--prop=camel.component.kafka.enableIdempotence=false")).isEqualTo(1);
+        assertThat(output()).contains("additionalProperties.acks=0, enableIdempotence=false: a record can be lost");
+        // a value that is a bean or a placeholder that does not resolve
+        assertThat(verify(dir, route, "--prop=camel.component.kafka.additionalProperties[acks]=#bean:acks")).isZero();
+        assertThat(output()).contains("which verify cannot check:").contains("additionalProperties.acks=#bean:acks is a bean");
+        assertThat(verify(dir, route, "--prop=camel.component.kafka.request-required-acks={{acks}}")).isZero();
+        assertThat(output()).contains("which verify cannot check:")
+                .contains("requestRequiredAcks={{acks}} is not a value it can");
+    }
+
+    @Test
     void anExchangePatternThatDoesNotResolveIsNotRead(@TempDir Path dir) throws Exception {
         String route
                 = "from(\"platform-http:/orders\").to(\"jms:queue:orders?deliveryPersistent=false&exchangePattern={{mep}}\")";

@@ -345,6 +345,44 @@ class RemoteDeliveryTest {
     }
 
     @Test
+    void aValueThatIsNotPlainTextStaysAnAssumption() {
+        // the map of additionalProperties as a bean, applied last by the client, may hold any acks
+        for (String[] options : List.of(
+                new String[] { "additionalProperties", "#myProps", "is a bean" },
+                new String[] { "additionalProperties", "myProps", "is a bean" },
+                new String[] { "additionalProperties.acks", "#bean:acks", "is a bean" },
+                new String[] { "additionalProperties.acks", "{{acks}}", "is not a value it can read" },
+                new String[] {
+                        "additionalProperties.enable.idempotence", "${header.idempotence}",
+                        "is not a value it can read" },
+                new String[] { "retries", "${header.retries}", "is not a value it can read" })) {
+            VerifyRoute route = fromFile(send("kafka:orders", options[0], options[1]));
+            assertThat(check(route).verdict(Property.NO_LOSS)).as(options[1]).isEqualTo(Verdict.OK);
+            assertThat(text(route)).as(options[1]).contains("kafka:orders keeps a record once the send to it returns,"
+                                                            + " which verify cannot check: " + options[0] + "="
+                                                            + options[1] + " " + options[2]);
+        }
+        for (String[] options : List.of(
+                new String[] { "deliveryPersistent", "#bean:persistent", "is a bean" },
+                new String[] { "deliveryMode", "${header.mode}", "is not a value it can read" },
+                new String[] { "disableReplyTo", "#reply", "is a bean" })) {
+            VerifyRoute route = fromFile(send("jms:queue:orders", "deliveryPersistent", "false", options[0], options[1]));
+            assertThat(text(route)).as(options[1]).contains("jms:queue:orders keeps a message once the send to it"
+                                                            + " returns, which verify cannot check: " + options[0]
+                                                            + "=" + options[1] + " " + options[2]);
+        }
+    }
+
+    @Test
+    void aTopicInTheFormWithSlashesStaysAnAssumption() {
+        for (String uri : List.of("jms://topic:orders", "sjms://topic:orders", "jms:TOPIC:orders")) {
+            assertThat(text(fromFile(send(uri)))).as(uri).contains("which verify cannot check: a message sent to a topic"
+                                                                   + " is kept only for the subscribers");
+        }
+        assertThat(text(fromFile(send("jms://queue:orders")))).contains("a message is kept once the send returns");
+    }
+
+    @Test
     void aLabelledSendStartsTheSentenceOfTheLoss() {
         VerifyRoute route = fromFile(send("kafka:orders", "requestRequiredAcks", "0", "enableIdempotence", "false")
                 .label("the broker"));

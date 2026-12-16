@@ -577,14 +577,14 @@ the words, and the nested `configuration.` of the component (`MainHelper.setProp
 spellings with two values, are settings it cannot read.
 
 What the remote send cannot read keeps the answer of the base model, kept, and the Assumed line says why: a value that
-does not resolve or is a bean, the `configuration` of the component as a bean, a `kafkaClientFactory`, a setting of
-the component that the reader cannot read, a Kafka producer with transactions, which commits when the exchange
-completes (a model of its own, with the transactions of phase 2), `preserveMessageQos` or `transacted` of JMS, and an
-exchange pattern that is not InOut or InOnly. A PERSISTENT JMS message is kept only if the connection factory sends it
-synchronously, its default, which the Assumed line says; with `timeToLive`, or to a topic, the broker may drop it
-after the send returned, so it stays an assumption. A component set up in Java code is a limitation rule already. Other
-components, the JMS components `activemq`, `amqp` and `sjms2` among them, keep the answer of the base model, and the
-Assumed line says that their options are not read.
+is not plain text or is a bean, the `configuration` of the component or the `additionalProperties` of Kafka as a bean, a
+`kafkaClientFactory`, a setting of the component that the reader cannot read, a Kafka producer with transactions, which
+commits when the exchange completes (a model of its own, with the transactions of phase 2), `preserveMessageQos` or
+`transacted` of JMS, and an exchange pattern that is not InOut or InOnly. A PERSISTENT JMS message is kept only if the
+connection factory sends it synchronously, its default, which the Assumed line says; with `timeToLive`, or to a topic,
+the broker may drop it after the send returned, so it stays an assumption. A component set up in Java code is a
+limitation rule already. Other components, the JMS components `activemq`, `amqp` and `sjms2` among them, keep the answer
+of the base model, and the Assumed line says that their options are not read.
 
 === Relation to Good to know
 
