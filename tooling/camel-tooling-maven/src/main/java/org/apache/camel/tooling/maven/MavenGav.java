@@ -22,6 +22,7 @@ import java.util.Objects;
  * Maven GAV model with parsing support and special rules for some names:
  * <ul>
  * <li>{@code camel:core -> org.apache.camel:camel-core}</li>
+ * <li>{@code camel@scope:core -> org.apache.camel:camel-core} with the given scope</li>
  * <li>{@code camel-xxx -> org.apache.camel:camel-xxx}</li>
  * <li>{@code camel-quarkus-xxx -> camel-xxx}</li>
  * </ul>
@@ -79,7 +80,13 @@ public final class MavenGav {
         MavenGav answer = new MavenGav();
         // abbreviated style GAV
         gav = gav.trim();
-        if (gav.startsWith("camel:")) {
+        if (gav.startsWith("camel@") && gav.indexOf(':') > 0) {
+            // camel@scope:name is the same as camel:name but with the given scope
+            int pos = gav.indexOf(':');
+            String scope = gav.substring("camel@".length(), pos);
+            answer = parseGav("camel:" + gav.substring(pos + 1), defaultVersion);
+            answer.setScope(scope);
+        } else if (gav.startsWith("camel:")) {
             answer.setGroupId("org.apache.camel");
             String a = gav.substring(6);
             // users may mistakenly use quarkus extension, but they should just refer to the vanilla component name

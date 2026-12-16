@@ -304,7 +304,7 @@ public class MavenDependencyDownloader extends ServiceSupport implements Depende
             String parentGav,
             String groupId, String artifactId, String version, boolean transitively,
             boolean hidden, String extraRepos, boolean required) {
-        MavenGav gav = prepare(groupId, artifactId, version, hidden);
+        MavenGav gav = prepare(groupId, artifactId, version, null, hidden);
         if (gav != null) {
             doDownload(parentGav, List.of(gav), transitively, extraRepos, required);
         }
@@ -314,7 +314,7 @@ public class MavenDependencyDownloader extends ServiceSupport implements Depende
     public void downloadDependencies(List<MavenGav> gavs, boolean required) {
         List<MavenGav> todo = new ArrayList<>();
         for (MavenGav gav : gavs) {
-            MavenGav prepared = prepare(gav.getGroupId(), gav.getArtifactId(), gav.getVersion(), false);
+            MavenGav prepared = prepare(gav.getGroupId(), gav.getArtifactId(), gav.getVersion(), gav.getScope(), false);
             if (prepared != null) {
                 todo.add(prepared);
             }
@@ -341,7 +341,7 @@ public class MavenDependencyDownloader extends ServiceSupport implements Depende
      * @return the dependency to download, or null when there is nothing to download (it is on the classpath, or has no
      *         version)
      */
-    private MavenGav prepare(String groupId, String artifactId, String version, boolean hidden) {
+    private MavenGav prepare(String groupId, String artifactId, String version, String scope, boolean hidden) {
         if (versionResolver != null && version != null) {
             version = versionResolver.resolve(version);
         }
@@ -349,7 +349,7 @@ public class MavenDependencyDownloader extends ServiceSupport implements Depende
         if (!hidden) {
             // trigger listener
             for (DownloadListener listener : downloadListeners) {
-                listener.onDownloadDependency(groupId, artifactId, version);
+                listener.onDownloadDependency(groupId, artifactId, version, scope);
             }
         }
 
@@ -372,12 +372,22 @@ public class MavenDependencyDownloader extends ServiceSupport implements Depende
         if (ObjectHelper.isEmpty(version)) {
             return null;
         }
-        return MavenGav.fromCoordinates(groupId, artifactId, version, null, null);
+
+        MavenGav answer = MavenGav.fromCoordinates(groupId, artifactId, version, null, null);
+        answer.setScope(scope);
+
+        return answer;
     }
 
     private void doDownload(
             String parentGav, List<MavenGav> gavs, boolean transitively, String extraRepos, boolean required) {
-        List<String> deps = gavs.stream().map(MavenGav::toString).toList();
+
+        // We must filter the "runtime" scoped dependencies
+        // as we don't need to scan them to find dependencies
+        // required at compilation time
+        List<String> deps = gavs.stream()
+                .filter(gav -> !"runtime".equals(gav.getScope()))
+                .map(MavenGav::toString).toList();
         threadPool.download(LOG, () -> {
             // include Apache snapshot to make it easy to use upcoming releases
             boolean useApacheSnapshots = gavs.stream()
@@ -439,7 +449,7 @@ public class MavenDependencyDownloader extends ServiceSupport implements Depende
             if (!artifacts.isEmpty()) {
                 for (MavenGav g : gavs) {
                     for (DownloadListener listener : downloadListeners) {
-                        listener.onDownloadedDependency(g.getGroupId(), g.getArtifactId(), g.getVersion());
+                        listener.onDownloadedDependency(g.getGroupId(), g.getArtifactId(), g.getVersion(), g.getScope());
                     }
                 }
             }
@@ -590,7 +600,7 @@ public class MavenDependencyDownloader extends ServiceSupport implements Depende
         if (bootClasspath != null && sharesBootClasspath() && bootClasspath.contains(target)) {
             if (listener) {
                 for (DownloadListener dl : downloadListeners) {
-                    dl.onDownloadDependency(groupId, artifactId, version);
+                    dl.onDownloadDependency(groupId, artifactId, version, null);
                 }
             }
             // already on classpath
@@ -610,7 +620,7 @@ public class MavenDependencyDownloader extends ServiceSupport implements Depende
                     // trigger listener
                     if (listener) {
                         for (DownloadListener dl : downloadListeners) {
-                            dl.onDownloadDependency(groupId, artifactId, version);
+                            dl.onDownloadDependency(groupId, artifactId, version, null);
                         }
                     }
                     // already on classpath
