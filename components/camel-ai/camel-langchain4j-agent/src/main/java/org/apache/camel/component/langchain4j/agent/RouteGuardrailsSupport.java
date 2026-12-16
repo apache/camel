@@ -31,7 +31,9 @@ import java.util.stream.Stream;
 
 import dev.langchain4j.service.AiServices;
 import org.apache.camel.CamelContext;
+import org.apache.camel.Exchange;
 import org.apache.camel.StartupListener;
+import org.apache.camel.component.ai.guardrail.AiGuardrailExecutor;
 import org.apache.camel.component.ai.guardrail.AiGuardrailRegistry;
 import org.apache.camel.component.ai.guardrail.AiGuardrailType;
 import org.apache.camel.component.langchain4j.agent.api.AgentConfiguration;
@@ -165,6 +167,13 @@ final class RouteGuardrailsSupport {
                 builder.outputGuardrails(List.of(current.output()));
             }
         });
+    }
+
+    /**
+     * Runs the call with the exchange as the caller of its route guardrails, so they continue its trace.
+     */
+    static <T> T withCaller(Exchange exchange, Supplier<T> call) {
+        return AiGuardrailExecutor.withCaller(exchange, call);
     }
 
     /**
