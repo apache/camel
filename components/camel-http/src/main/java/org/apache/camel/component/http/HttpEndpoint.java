@@ -174,10 +174,10 @@ public class HttpEndpoint extends HttpCommonEndpoint implements LineNumberAware 
     private long responseTimeout;
     @UriParam(label = "producer,advanced",
               description = "A custom CookieStore that keeps the cookies of the HTTP responses and sends them with the next"
-                            + " requests. By default each endpoint has its own BasicCookieStore, in memory, shared by all its"
-                            + " messages. With bridgeEndpoint or a cookieHandler, the endpoint keeps no cookies and does not use"
-                            + " it.")
-    private CookieStore cookieStore = new BasicCookieStore();
+                            + " requests. By default the endpoint uses the cookieStore of the component, or else its own"
+                            + " BasicCookieStore, in memory, shared by all its messages. With bridgeEndpoint or a cookieHandler,"
+                            + " the endpoint keeps no cookies and does not use it.")
+    private CookieStore cookieStore;
     @UriParam(label = "producer,advanced", defaultValue = "true",
               description = "Whether to remove the expired cookies from the cookieStore before each request, so that the store"
                             + " does not keep growing. Not done when the component has cookieManagementDisabled or the endpoint"
@@ -368,6 +368,9 @@ public class HttpEndpoint extends HttpCommonEndpoint implements LineNumberAware 
         ObjectHelper.notNull(clientConnectionManager, "httpConnectionManager");
 
         // setup the cookieStore
+        if (cookieStore == null) {
+            cookieStore = new BasicCookieStore();
+        }
         clientBuilder.setDefaultCookieStore(cookieStore);
         // setup the httpConnectionManager
         clientBuilder.setConnectionManager(clientConnectionManager);
@@ -656,8 +659,8 @@ public class HttpEndpoint extends HttpCommonEndpoint implements LineNumberAware 
 
     /**
      * A custom CookieStore that keeps the cookies of the HTTP responses and sends them with the next requests. By
-     * default each endpoint has its own BasicCookieStore, in memory, shared by all its messages. With bridgeEndpoint or
-     * a cookieHandler, the endpoint keeps no cookies and does not use it.
+     * default the endpoint uses the cookieStore of the component, or else its own BasicCookieStore, in memory, shared
+     * by all its messages. With bridgeEndpoint or a cookieHandler, the endpoint keeps no cookies and does not use it.
      */
     public void setCookieStore(CookieStore cookieStore) {
         this.cookieStore = cookieStore;
