@@ -469,9 +469,12 @@ channel.
 
 Some beans act on every route with no route naming them: Camel takes them from the registry by their type. Camel Main
 looks most of them up once, while it configures the `CamelContext` (`DefaultConfigurationConfigurer.afterConfigure`: an
-`InterceptStrategy`, a `RoutePolicyFactory`, a `ProcessorFactory`, an `EndpointStrategy`, an `EventNotifier`, a
-`LogListener`, the lifecycle strategies, a `UnitOfWorkFactory`, an `AsyncProcessorAwaitManager`, a `ShutdownStrategy`
-and more), and Spring Boot calls the same method over its own beans. Camel looks up others as it builds and starts the
+`InterceptStrategy`, a `RoutePolicyFactory`, a `ProcessorFactory`, an `EndpointStrategy`, an `EventNotifier` or
+`ManagementStrategy`, a `LogListener`, a `LifecycleStrategy` or `ModelLifecycleStrategy`, a `UnitOfWorkFactory`, an
+`ExchangeFactory`, a `CamelContextCustomizer`, a `MainListener`, a `RouteController`, a `ShutdownStrategy`, an
+`InflightRepository`, an `AsyncProcessorAwaitManager`, an `ExecutorServiceManager` or `ThreadPoolFactory`, a
+`ReactiveExecutor`, an `ExceptionPolicyStrategy`, a `PropertiesComponent` or `PropertiesSource`, a `ClassResolver` or
+`FactoryFinderResolver`, a `Debugger`), and Spring Boot calls the same method over its own beans. Camel looks up others as it builds and starts the
 routes: a `CamelConfiguration`, a `ComponentCustomizer` as each component is made, a `ThreadFactoryListener` as each
 thread pool is made, a `RouteBuilderLifecycleStrategy` as each route builder is configured, the `OnCamelContext...`
 handlers as the context starts, and the route builders, whose routes it adds. Any of them can stop, skip, repeat or
@@ -493,7 +496,10 @@ applies one only to a route that names it, which is a rule already), a `HeaderFi
 its name), the ids and the disabled flag of a processor, or the life cycle of a service; a repository class that `verify` models; or, with no class
 shown, a final class of the JDK. Classes are judged by their real types, not their names. Any other bean is a limitation
 rule of every route, as is a class of the files given that extends or implements a type of the list or another type of
-Camel. Two cases are assumptions on the "Assumed" line instead: a bean of a class `verify` cannot read that a step
+Camel. A type that `verify` cannot find is judged by its name only to say which type it is, so a class of the project
+named `OrderRouteController` is a limit, even when it is no `RouteController`; it would be one anyway, as its class is
+unknown. The Java files given include those that are not route builders, such as the `MyBean.java` of a bean
+`return new MyBean()`, when `verify` takes them as plain classes. Two cases are assumptions on the "Assumed" line instead: a bean of a class `verify` cannot read that a step
 names, taken to act only at that step and to leave the `CamelContext` alone, and one declared as a data source, an
 `EntityManagerFactory` or a JMS `ConnectionFactory`, or of a class whose name ends so, taken to be only that. A bean of
 a type of the list is a rule in both cases.
@@ -522,7 +528,10 @@ is a limit unless its class is known as above. A class with a `@Consume`, `@Prod
 limit of every route: Camel post-processes a route builder, so a `@Consume` method on it takes the messages of the
 endpoint it names. These checks read the source as text: code that reaches the `CamelContext` by another way, such as a
 static field of a class that is not given, is not seen, and the class is then a plain one. A class of the files given
-is matched by the name Java resolves where the bean is declared, not by its simple name.
+is matched by the name Java resolves where the bean is declared, not by its simple name: a class of the same source, a
+single type import, a class of the same package, then an import on demand. A class that only an import on demand
+gives, of the files given or of the class path, may be a class of the same package that is not given, which Java takes
+first, so it is a class `verify` cannot read.
 
 A custom processor or bean may fail, and is taken as local, as above: whether it has a side effect is an assumption,
 printed on an "Assumed" line, and in phase 1 the verdict is the one for a local step. The user can mark either one as

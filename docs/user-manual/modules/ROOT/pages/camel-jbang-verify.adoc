@@ -235,65 +235,19 @@ These are limits for now, so the routes they apply to are not checked:
   (`camel.component.http.throwExceptionOnFailure`);
 * a bean with the name of a component the routes use (a `bean` of the XML DSL, a bean of the Java source, or
   `camel.beans.http` in the properties), as Camel then uses the bean as the component;
-* a bean of the route files that Camel may take from the registry by its type and apply to every route, with no route
-  naming it. Camel does so with an `InterceptStrategy`, a `RoutePolicyFactory`, a `ProcessorFactory`, an
-  `EndpointStrategy`, a `LifecycleStrategy`, `ModelLifecycleStrategy` or `RouteBuilderLifecycleStrategy`, a
-  `ComponentCustomizer`, a `UnitOfWorkFactory`, an `ExchangeFactory`, an `EventNotifier` or `ManagementStrategy`, a
-  `LogListener`, a `CamelContextCustomizer` or `CamelConfiguration`, an `OnCamelContextStarted` handler (and the other
-  `OnCamelContext...` ones), a `MainListener`, a `RouteController`, a `ShutdownStrategy`, an `InflightRepository`, an
-  `AsyncProcessorAwaitManager`, an `ExecutorServiceManager`, `ThreadPoolFactory` or `ThreadFactoryListener`, a
-  `ReactiveExecutor`, an `ExceptionPolicyStrategy`, a `PropertiesComponent` or `PropertiesSource`, a `ClassResolver` or
-  `FactoryFinderResolver`, a `Debugger`, and a route builder or route configuration builder, whose routes Camel adds.
-  Such a bean can stop, skip, repeat or redirect a message, configure a component, or stop a route. `camel run` binds
-  the beans of an XML DSL file before Camel Main looks most of these types up, so it applies them, and it binds a
-  `@BindToRegistry` method of a Java route builder after, so it then applies only the types Camel looks up later (a
-  `ComponentCustomizer`, an `OnCamelContextStarted` handler and a `RouteBuilderLifecycleStrategy`, in a run with a 4.25
-  Camel Main). Spring Boot runs the same lookup over its own beans. So verify does not depend on how a bean is declared,
-  and keeps the routes checked only when it can tell that each bean is none of them. Any other bean is a limit: a class
-  of the project that is not in the files given, a lambda, a bean whose declaration does not show its class, and a bean
-  of the XML DSL made by a `builderClass`, a `factoryMethod`, a `factoryBean` or a script. A class is judged by
-  its real types, not its name, so `org.apache.camel.processor.InterceptSendToEndpointCallback` is an
-  `EndpointStrategy`, which can skip a send. A class of the files given that extends or implements one of these types,
-  or another type of Camel, is a limit too, whether a bean names it or not. A bean of a class verify cannot read is on
-  the Assumed line instead when a step names it, or when it is declared as a data source (see above), but a bean of a
-  type of the list stays a limit. A type that verify cannot find is judged by its name only to say which type it is, so
-  a class of the project named `OrderRouteController` is a limit, even when it is no `RouteController`. Camel applies a
-  `RoutePolicy` only to a route that names it (`routePolicy`, a limit of its own). A bean whose code can get the
-  `CamelContext` is a limit too, whether a step names it or not: with the `CamelContext` its code can add an
-  `InterceptStrategy` or an `EventNotifier` as Camel binds or starts the bean. That is a class of the files given that
-  is `CamelContextAware` (Camel calls `setCamelContext` as it binds the bean), or whose code uses the `CamelContext`, a
-  template, the registry, a route, an endpoint or a component, or has a bean injected (`@BeanInject`, `@Inject`,
-  `@Autowired`), in its own code, in the code of the classes it is nested in, or in a class of the files given that it
-  names; and a bean whose `@BindToRegistry` or `@Bean` method takes the `CamelContext` or calls `getContext()`. As
-  the code that makes a bean may call a helper method of the route builder or a class of the file, every bean of a Java
-  file is a limit when any code of that file, outside comments, strings and imports, uses the `CamelContext`,
-  `getContext()`, `getCamelContext()`, a type of the `CamelContext` (`RuntimeConfiguration`, `Model`, `Suspendable`,
-  `AutoCloseable`, `TypeConverter`), a template, the registry, `Main`, an interface `...Aware`, an injection annotation
-  (`@Inject`, `@Autowired`, `@Resource`, `@BeanInject`, `@EndpointInject`, `@Produce`) on any member, or makes a consumer or a producer by code (`endpoint(...)`, `getEndpoint`,
-  `resolveEndpoint`, `createConsumer`, `createProducer`, `createPollingConsumer`). That includes `getContext()` in
-  `configure()`, which is a limit of its own already, and `endpoint(...)` given to `from` or `to`, which is not told
-  apart. A bean made by a method with a parameter that Camel may fill with the `CamelContext`, its registry or its type
-  converter is a limit too: a parameter of a type they have, such as `Object`, `AutoCloseable`, `RuntimeConfiguration`
-  or `Model`, a type variable of the method or its class whatever its name or bound, a class of Camel that is
-  `CamelContextAware`, or a `@BeanInject` parameter. A parameter of another type gets a bean of the registry of that type, and one
-  with `@PropertyInject` a value, so `jpaRepository(EntityManagerFactory emf)` stays checked. An XML DSL bean whose
-  factory method or factory bean is given arguments is a limit as well, as an argument may be the `CamelContext`. A
-  bean with an `initMethod` or a `destroyMethod` (Java or XML DSL), or with `beanPostProcess`, is a limit unless its
-  class is one of those below. These checks read the source as text: code that gets the `CamelContext` in another way,
-  such as through a static field of a class that is not given, is not seen. A bean is known to be none of these types when its class is known, from `return new X(...)`, a
-  field `= new X(...)` or the `type` of a bean of the XML DSL that its constructor makes, and is one of these:
-** a class of the Java files given whose supertypes are all known to be none of them, or which has none, and whose
-   code cannot get the `CamelContext` as above. The class is the one Java takes for the name where the bean is
-   declared: a class of the same source, a single type import, a class of the same package, or an import on demand. A
-   class of another route file with the same simple name is not taken, and a class that only an import on demand gives
-   may be a class of the same package that is not given, so it is a class verify cannot read;
-** a class of Camel, of the JDK or of a library of the Camel CLI, which verify loads by its name without running it,
-   whose interfaces of Camel are only a `Processor`, `Predicate`, `Expression` or `AggregationStrategy`, a repository, a
-   `RoutePolicy`, a `HeaderFilterStrategy`, the ids and the disabled flag of a processor (so a `StopProcessor` is
-   one), or the life cycle of a service, `CamelContextAware` included, as such a class runs only the code of Camel with
-   the `CamelContext`. Its `initMethod` is code of Camel or of the JDK too;
-** a repository class that verify models;
-** or, when the declaration shows no class, a final class of the JDK such as `String`;
+* a bean of the route files that verify cannot tell is harmless. Camel takes some beans from the registry by their type
+  and applies them to every route with no route naming them, such as an `InterceptStrategy`, a `RoutePolicyFactory`, an
+  `EndpointStrategy` or an `EventNotifier`, and those can stop, skip, repeat or redirect a message. So a bean leaves the
+  routes checked only when verify can tell its class (`return new X(...)`, a field `= new X(...)`, or the `type` of a
+  bean of the XML DSL) and that class is known not to be such a type: a class of the Java files given, route builders
+  or not, whose code cannot get the `CamelContext`, or a class of Camel or of the JDK that only takes part in the steps
+  that name it, such as a `Processor`, a repository or a `String`. A bean whose code can get the `CamelContext` is a
+  limit too, as that code can add an `InterceptStrategy` as Camel binds the bean: for example a `CamelContextAware`
+  class, an `initMethod`, a bean method that takes the `CamelContext` or an `Object`, or any bean of a Java file whose
+  code uses the `CamelContext` or has a field injected. A bean of a class verify cannot read is on the Assumed line
+  instead when a step names it, or when it is declared as a data source. These checks read the source as text, so code
+  that gets the `CamelContext` in another way, such as through a static field of a class that is not given, is not
+  seen. The design notes of verify (`design/verify.adoc`) give the full rule;
 * a step with `disabled`, a send with `variableSend` or `variableReceive`, a `toD` with `ignoreInvalidEndpoint` or
   `allowedSchemes`, an aggregator with `ignoreInvalidCorrelationKeys`, and a route with `autoStartup`, a
   `precondition`, a route policy, `shutdownRoute` or `shutdownRunningTask`, `inputType` or `outputType`.
