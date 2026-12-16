@@ -31,6 +31,7 @@ import java.util.stream.Collectors;
 
 import javax.inject.Inject;
 
+import org.apache.camel.maven.packaging.source.JavaSourceFile;
 import org.apache.camel.spi.Metadata;
 import org.apache.camel.tooling.model.JsonMapper;
 import org.apache.camel.tooling.model.MainModel;
@@ -49,11 +50,6 @@ import org.apache.maven.plugins.annotations.ResolutionScope;
 import org.apache.maven.project.MavenProject;
 import org.apache.maven.project.MavenProjectHelper;
 import org.codehaus.plexus.build.BuildContext;
-import org.jboss.forge.roaster.Roaster;
-import org.jboss.forge.roaster.model.source.AnnotationSource;
-import org.jboss.forge.roaster.model.source.FieldSource;
-import org.jboss.forge.roaster.model.source.JavaClassSource;
-import org.jboss.forge.roaster.model.source.MethodSource;
 
 /**
  * Prepares camel-main by generating Camel Main configuration metadata for tooling support.
@@ -149,16 +145,16 @@ public class PrepareCamelMainMojo extends AbstractGeneratorMojo {
             throws IOException {
         final List<MainModel.MainOptionModel> answer = new ArrayList<>();
 
-        JavaClassSource clazz = (JavaClassSource) Roaster.parse(file);
-        List<FieldSource<JavaClassSource>> fields = clazz.getFields();
+        JavaSourceFile.JavaType clazz = JavaSourceFile.parse(file.toPath()).getMainType();
+        List<JavaSourceFile.JavaField> fields = clazz.getFields();
         // filter out final or static fields
         fields = fields.stream().filter(f -> !f.isFinal() && !f.isStatic()).collect(Collectors.toList());
         fields.forEach(f -> {
-            AnnotationSource<?> as = f.getAnnotation(Metadata.class);
+            JavaSourceFile.JavaAnnotation as = f.getAnnotation(Metadata.class.getName());
             String name = f.getName();
-            String javaType = f.getType().getQualifiedName();
+            String javaType = f.getQualifiedType();
             String sourceType = clazz.getQualifiedName();
-            String defaultValue = f.getStringInitializer();
+            String defaultValue = f.getInitializer();
             boolean secret = false;
             boolean required = false;
             String security = null;
@@ -184,10 +180,10 @@ public class PrepareCamelMainMojo extends AbstractGeneratorMojo {
 
             // the field must have a setter
             String setterName = "set" + Character.toUpperCase(name.charAt(0)) + name.substring(1);
-            MethodSource<?> setter = clazz.getMethod(setterName, javaType);
+            JavaSourceFile.JavaMethod setter = clazz.getMethod(setterName, javaType);
             if (setter != null) {
                 // the description of @Metadata, else the Javadoc of the setter (CAMEL-28308)
-                String setterDoc = setter.getJavaDoc().getFullText();
+                String setterDoc = setter.getJavadoc().getFullText();
                 String annotationDoc = metadataDescription(classes, sourceType, name, as);
                 String desc;
                 if (!Strings.isNullOrEmpty(annotationDoc)) {
@@ -198,7 +194,7 @@ public class PrepareCamelMainMojo extends AbstractGeneratorMojo {
                     if (javadoc != null) {
                         javadoc.add(sourceType, OptionJavadocWriter.Kind.SETTER, setterName, desc, true);
                         javadoc.addBuilder(sourceType, "with" + setterName.substring(3), desc,
-                                Set.of(f.getType().getName()));
+                                Set.of(f.getSimpleType()));
                     }
                 } else {
                     desc = JavadocHelper.sanitizeDescription(setterDoc, false);
@@ -207,7 +203,8 @@ public class PrepareCamelMainMojo extends AbstractGeneratorMojo {
                     }
                 }
                 boolean deprecated
-                        = clazz.getAnnotation(Deprecated.class) != null || setter.getAnnotation(Deprecated.class) != null;
+                        = clazz.getAnnotation(Deprecated.class.getName()) != null
+                                || setter.getAnnotation(Deprecated.class.getName()) != null;
                 MainModel.MainOptionModel model = new MainModel.MainOptionModel();
                 model.setName(name);
                 model.setJavaType(javaType);
@@ -251,7 +248,7 @@ public class PrepareCamelMainMojo extends AbstractGeneratorMojo {
     }
 
     private static String metadataDescription(
-            Function<String, Class<?>> classes, String className, String fieldName, AnnotationSource<?> as) {
+            Function<String, Class<?>> classes, String className, String fieldName, JavaSourceFile.JavaAnnotation as) {
         if (classes != null) {
             try {
                 Metadata md = classes.apply(className).getDeclaredField(fieldName).getAnnotation(Metadata.class);
