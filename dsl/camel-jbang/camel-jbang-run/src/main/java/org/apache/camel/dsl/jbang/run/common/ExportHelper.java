@@ -104,7 +104,7 @@ public final class ExportHelper {
         try (Stream<Path> paths = Files.list(Paths.get(dir))) {
             paths.filter(p -> {
                 try {
-                    return Files.isRegularFile(p) && !Files.isHidden(p);
+                    return Files.isRegularFile(p) && !isHidden(p);
                 } catch (IOException e) {
                     return false;
                 }
@@ -210,6 +210,14 @@ public final class ExportHelper {
     }
 
     /**
+     * Whether the file or directory is hidden: its name starts with a dot, on every operating system, or the file
+     * system says so. On Windows, {@link Files#isHidden(Path)} only checks the hidden attribute (CAMEL-28390).
+     */
+    private static boolean isHidden(Path path) throws IOException {
+        return path.getFileName().toString().startsWith(".") || Files.isHidden(path);
+    }
+
+    /**
      * Whether the directory has files or directories that are not hidden. A directory that does not exist has none.
      */
     public static boolean hasVisibleFiles(Path dir) {
@@ -219,7 +227,7 @@ public final class ExportHelper {
         try (Stream<Path> paths = Files.list(dir)) {
             return paths.anyMatch(p -> {
                 try {
-                    return !Files.isHidden(p);
+                    return !isHidden(p);
                 } catch (IOException e) {
                     return true;
                 }
@@ -242,7 +250,7 @@ public final class ExportHelper {
         try (Stream<Path> paths = Files.list(targetPath)) {
             paths.forEach(path -> {
                 try {
-                    boolean isHidden = Files.isHidden(path);
+                    boolean isHidden = isHidden(path);
                     if (Files.isDirectory(path) && (!keepHidden || !isHidden)) {
                         PathUtils.deleteDirectory(path);
                     } else if (Files.isRegularFile(path) && (!keepHidden || !isHidden)) {
