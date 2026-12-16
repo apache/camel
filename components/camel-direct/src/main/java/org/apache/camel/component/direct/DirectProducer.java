@@ -60,7 +60,7 @@ public class DirectProducer extends DefaultAsyncProducer {
 
     @Override
     public void process(Exchange exchange) throws Exception {
-        DirectConsumer consumer = getConsumer();
+        DirectConsumer consumer = getConsumer(exchange);
         if (consumer == null) {
             if (endpoint.isFailIfNoConsumers()) {
                 throw new DirectConsumerNotAvailableException(noConsumerMessage(), exchange);
@@ -81,7 +81,7 @@ public class DirectProducer extends DefaultAsyncProducer {
                 callback.done(true);
                 return true;
             }
-            DirectConsumer consumer = getConsumer();
+            DirectConsumer consumer = getConsumer(exchange);
             if (consumer == null) {
                 if (endpoint.isFailIfNoConsumers()) {
                     exchange.setException(new DirectConsumerNotAvailableException(noConsumerMessage(), exchange));
@@ -187,6 +187,19 @@ public class DirectProducer extends DefaultAsyncProducer {
     private static String name(String key) {
         // direct://foo is foo
         return StringHelper.after(key, "://", key);
+    }
+
+    /**
+     * Gets the consumer, and marks the exchange as interrupted when the wait for the consumer was cancelled by a
+     * shutdown: a cut-off, not a failure, so the error handler stops routing as for an interrupted wait.
+     */
+    private DirectConsumer getConsumer(Exchange exchange) throws InterruptedException {
+        try {
+            return getConsumer();
+        } catch (RouteStoppingException e) {
+            exchange.getExchangeExtension().setInterrupted(true);
+            throw e;
+        }
     }
 
     /**

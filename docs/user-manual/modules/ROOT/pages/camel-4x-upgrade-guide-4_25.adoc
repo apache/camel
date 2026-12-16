@@ -3095,3 +3095,18 @@ The port inside the container is still `8080`. Use the new host port to connect 
 Since Hazelcast 5.5, the CP Subsystem (`IAtomicLong`, `FencedLock`, etc.) is an Enterprise feature,
 so application code using CP structures on the same `HazelcastInstance` with Hazelcast Community Edition will now fail.
 Running cluster members of different minor versions during a rolling upgrade is also an Enterprise-only feature.
+
+=== camel-direct, camel-kamelet - a producer waiting for a consumer stops waiting on a forced shutdown
+
+A `direct` or `kamelet` producer that waits for the consumer of a stopped route (`block=true`, the default) now stops
+waiting when the shutdown of the `CamelContext` is forced, because the graceful shutdown timed out, or when the
+`direct` or `kamelet` component is stopping. The exchange fails with `RouteStoppingException` (a
+`RejectedExecutionException`) and is marked as interrupted, so the error handler does not redeliver it. Before, the
+producer kept waiting until its `timeout` passed, and then failed with `DirectConsumerNotAvailableException` or
+`KameletConsumerNotAvailableException`.
+
+With `failIfNoConsumers=false`, such an exchange now fails with `RouteStoppingException` as well. Before, it was
+dropped with a debug log when the timeout passed.
+
+Code that matches on the old exceptions during shutdown should also handle `RouteStoppingException`. Stopping,
+suspending or reloading a single route is not affected: the producer waits as before.

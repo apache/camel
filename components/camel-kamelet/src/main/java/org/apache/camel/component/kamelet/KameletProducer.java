@@ -24,6 +24,7 @@ import org.apache.camel.CamelContext;
 import org.apache.camel.Exchange;
 import org.apache.camel.Processor;
 import org.apache.camel.Route;
+import org.apache.camel.RouteStoppingException;
 import org.apache.camel.ServiceStatus;
 import org.apache.camel.processor.transformer.ByteArrayDataTypeTransformer;
 import org.apache.camel.processor.transformer.DataTypeProcessor;
@@ -77,7 +78,7 @@ final class KameletProducer extends DefaultAsyncProducer implements RouteIdAware
         // the endpoint may want to know the exchange whose call is completing when the calling route continues
         final AsyncCallback callback = endpoint.completingCallback(exchange, originalCallback);
         try {
-            final KameletConsumer consumer = getConsumer();
+            final KameletConsumer consumer = getConsumer(exchange);
             if (consumer == null) {
                 if (endpoint.isFailIfNoConsumers()) {
                     exchange.setException(new KameletConsumerNotAvailableException(noConsumerMessage(), exchange));
@@ -290,6 +291,19 @@ final class KameletProducer extends DefaultAsyncProducer implements RouteIdAware
         }
         sb.append(" (see the block, timeout and failIfNoConsumers options)");
         return sb.toString();
+    }
+
+    /**
+     * Gets the consumer, and marks the exchange as interrupted when the wait for the consumer was cancelled by a
+     * shutdown: a cut-off, not a failure, so the error handler stops routing as for an interrupted wait.
+     */
+    private KameletConsumer getConsumer(Exchange exchange) throws InterruptedException {
+        try {
+            return getConsumer();
+        } catch (RouteStoppingException e) {
+            exchange.getExchangeExtension().setInterrupted(true);
+            throw e;
+        }
     }
 
     /**

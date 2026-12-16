@@ -80,6 +80,10 @@ public class DirectConsumer extends DefaultConsumer implements ShutdownAware, Su
 
     @Override
     public void prepareShutdown(boolean suspendOnly, boolean forced) {
-        // noop
+        if (forced) {
+            // the waiting producers check again whether they may keep waiting, which they may not when the
+            // CamelContext is forced to shut down (also called when the graceful stop of a single route times out)
+            component.wakeUpWaitingProducers();
+        }
     }
 }

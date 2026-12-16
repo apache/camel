@@ -44,6 +44,7 @@ import org.apache.camel.Exchange;
 import org.apache.camel.Processor;
 import org.apache.camel.Producer;
 import org.apache.camel.Route;
+import org.apache.camel.RouteStoppingException;
 import org.apache.camel.RuntimeCamelException;
 import org.apache.camel.ServiceStatus;
 import org.apache.camel.VetoCamelContextStartException;
@@ -91,6 +92,9 @@ public class KameletComponent extends DefaultComponent {
     private volatile ScheduledExecutorService routeRemover;
     // the thread pools that the processors of each route created (such as threads()), by route id
     private final Map<String, List<ThreadPoolExecutor>> routeThreadPools = new ConcurrentHashMap<>();
+
+    // the longest a producer waits for a consumer before checking again whether the CamelContext is forced to stop
+    private static final long SHUTDOWN_CHECK_INTERVAL_MILLIS = 1000;
 
     // active consumers
     private final Map<String, KameletConsumer> consumers = new HashMap<>();
@@ -575,22 +579,50 @@ public class KameletComponent extends DefaultComponent {
         }
     }
 
+    /**
+     * Signals the producers waiting for a consumer, so they check at once whether they may keep waiting, instead of at
+     * the end of their current condition wait.
+     */
+    void wakeUpWaitingProducers() {
+        consumersLock.lock();
+        try {
+            consumersCondition.signalAll();
+        } finally {
+            consumersLock.unlock();
+        }
+    }
+
+    /**
+     * Gets the consumer of the endpoint, waiting for it up to the timeout when block is enabled and the timeout is
+     * positive. The wait is made of condition waits of at most one second, after each of which the producer checks
+     * whether the CamelContext is forced to shut down, as a forced shutdown may be blocked before it signals the
+     * waiting producers.
+     *
+     * @throws RouteStoppingException when the producer would wait, or was waiting, for the consumer while the
+     *                                CamelContext is forced to shut down or this component is no longer running
+     */
     protected KameletConsumer getConsumer(String key, boolean block, long timeout) throws InterruptedException {
         consumersLock.lock();
         try {
             KameletConsumer answer = consumers.get(key);
-            if (answer == null && block) {
+            if (answer == null && block && timeout > 0) {
                 StopWatch watch = new StopWatch();
                 for (;;) {
                     answer = consumers.get(key);
                     if (answer != null) {
                         break;
                     }
+                    // a shutdown that cuts the wait short wins over the timeout passing at the same time
+                    if (isWaitNotAllowed()) {
+                        throw new RouteStoppingException(
+                                "No consumers available on endpoint: " + key
+                                                         + " (consumer wait cancelled, as the CamelContext or the component is shutting down)");
+                    }
                     long rem = timeout - watch.taken();
                     if (rem <= 0) {
                         break;
                     }
-                    consumersCondition.await(rem, TimeUnit.MILLISECONDS);
+                    consumersCondition.await(Math.min(rem, SHUTDOWN_CHECK_INTERVAL_MILLIS), TimeUnit.MILLISECONDS);
                 }
             }
             return answer;
@@ -735,6 +767,27 @@ public class KameletComponent extends DefaultComponent {
             }
         }
         return false;
+    }
+
+    /**
+     * Whether a producer must not wait for a consumer, as no consumer is expected any more: the CamelContext is forced
+     * to shut down, or this component is stopping or stopped.
+     */
+    private boolean isWaitNotAllowed() {
+        return getCamelContext().getShutdownStrategy().isForceShutdown() || isStoppedAfterStart();
+    }
+
+    private boolean isStoppedAfterStart() {
+        // stopping, stopped, shutting down, shut down or failed (not yet started is not stopped: a producer may wait
+        // for a consumer whose route is not started yet)
+        return status >= STOPPING;
+    }
+
+    @Override
+    protected void doStop() throws Exception {
+        // the producers waiting for a consumer stop waiting, as the component is no longer running
+        wakeUpWaitingProducers();
+        super.doStop();
     }
 
     @Override
