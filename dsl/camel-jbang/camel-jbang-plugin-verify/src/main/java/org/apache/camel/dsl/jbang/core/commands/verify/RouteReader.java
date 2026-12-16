@@ -280,7 +280,7 @@ final class RouteReader {
             beans.addAll(BeanReader.readJava(content));
             fileCode = Code.of(content);
             javaCode.put(fileName, fileCode);
-            String system = fileCode.systemProperties();
+            String system = systemProperties(content);
             if (system != null) {
                 // a system property overrides application.properties for the placeholders that Camel resolves later
                 notRoutes.add(fileName + ": " + system + ": code that may change the system properties, which the"
@@ -746,6 +746,129 @@ final class RouteReader {
         }
     }
 
+    /**
+     * What in a Java source may change the system properties, or reach them by reflection, or null. The source is read
+     * as tokens, without comments and literals, and apart from the reading of the routes: {@code System} with {@code .}
+     * or {@code ::} and a member that is not one of a few reads ({@code System.out}, {@code System.getProperty}),
+     * {@code System.class}, an {@code import static} of System, the names {@code getProperties}, {@code setProperties}
+     * and {@code clearProperty} on anything, and the names of reflection. The setProperty of the DSL is no such name,
+     * and neither is setProperty on a {@code Properties} that is not reached this way.
+     */
+    static String systemProperties(String source) {
+        List<String> tokens = tokens(source);
+        for (int i = 0; i < tokens.size(); i++) {
+            String token = tokens.get(i);
+            if ("System".equals(token) && i + 2 < tokens.size()
+                    && (".".equals(tokens.get(i + 1)) || "::".equals(tokens.get(i + 1)))
+                    && !SYSTEM_READS.contains(tokens.get(i + 2))) {
+                return token + tokens.get(i + 1) + tokens.get(i + 2);
+            }
+            if ("import".equals(token) && i + 1 < tokens.size() && "static".equals(tokens.get(i + 1))) {
+                for (int j = i + 2; j < tokens.size() && !";".equals(tokens.get(j)); j++) {
+                    if ("System".equals(tokens.get(j))) {
+                        return "import static " + String.join("", tokens.subList(i + 2, j + 1));
+                    }
+                }
+            }
+            if (SYSTEM_WRITES.contains(token)) {
+                return token;
+            }
+        }
+        return null;
+    }
+
+    /** The members of System that only read. */
+    private static final Set<String> SYSTEM_READS = Set.of(
+            "out", "err", "in", "lineSeparator", "currentTimeMillis", "nanoTime", "getProperty", "getenv",
+            "identityHashCode", "arraycopy");
+    /** The names that change the system properties, or reach them, or anything, by reflection. */
+    private static final Set<String> SYSTEM_WRITES = Set.of(
+            "getProperties", "setProperties", "clearProperty", "reflect", "MethodHandles", "MethodHandle", "VarHandle",
+            "Unsafe", "setAccessible", "forName", "loadClass", "getMethod", "getMethods", "getDeclaredMethod",
+            "getDeclaredMethods", "getField", "getFields", "getDeclaredField", "getDeclaredFields", "getConstructor",
+            "getConstructors", "getDeclaredConstructor", "getDeclaredConstructors");
+
+    /**
+     * The tokens of a Java source, after its unicode escapes: names, numbers, {@code ::} and single characters other
+     * than blanks; comments, strings, text blocks and chars are left out.
+     */
+    static List<String> tokens(String source) {
+        String text = unicodeEscapes(source);
+        List<String> tokens = new ArrayList<>();
+        int i = 0;
+        int n = text.length();
+        while (i < n) {
+            char c = text.charAt(i);
+            if (Character.isWhitespace(c)) {
+                i++;
+            } else if (text.startsWith("//", i)) {
+                int end = text.indexOf('\n', i);
+                i = end < 0 ? n : end + 1;
+            } else if (text.startsWith("/*", i)) {
+                int end = text.indexOf("*/", i + 2);
+                i = end < 0 ? n : end + 2;
+            } else if (text.startsWith("\"\"\"", i)) {
+                int j = i + 3;
+                while (j < n && !text.startsWith("\"\"\"", j)) {
+                    j += text.charAt(j) == '\\' ? 2 : 1;
+                }
+                i = Math.min(n, j + 3);
+            } else if (c == '"' || c == '\'') {
+                int j = i + 1;
+                while (j < n && text.charAt(j) != c && text.charAt(j) != '\n') {
+                    j += text.charAt(j) == '\\' ? 2 : 1;
+                }
+                i = Math.min(n, j + 1);
+            } else if (Character.isJavaIdentifierStart(c) || Character.isDigit(c)) {
+                int j = i + 1;
+                while (j < n && Character.isJavaIdentifierPart(text.charAt(j))) {
+                    j++;
+                }
+                tokens.add(text.substring(i, j));
+                i = j;
+            } else if (text.startsWith("::", i)) {
+                tokens.add("::");
+                i += 2;
+            } else {
+                tokens.add(String.valueOf(c));
+                i++;
+            }
+        }
+        return tokens;
+    }
+
+    /** The source with its unicode escapes ({@code \\u0053}) replaced, as the Java compiler does before all else. */
+    private static String unicodeEscapes(String source) {
+        StringBuilder out = new StringBuilder(source.length());
+        for (int i = 0; i < source.length(); i++) {
+            char c = source.charAt(i);
+            if (c == '\\') {
+                int slashes = 1;
+                while (i + slashes < source.length() && source.charAt(i + slashes) == '\\') {
+                    slashes++;
+                }
+                if (slashes > 1) {
+                    // an even run of backslashes escapes itself
+                    int pairs = slashes - slashes % 2;
+                    out.append(source, i, i + pairs);
+                    i += pairs - 1;
+                    continue;
+                }
+                int u = i + 1;
+                while (u < source.length() && source.charAt(u) == 'u') {
+                    u++;
+                }
+                if (u > i + 1 && u + 4 <= source.length() && source.substring(u, u + 4).matches("[0-9a-fA-F]{4}")) {
+                    out.append((char) Integer.parseInt(source.substring(u, u + 4), 16));
+                    i = u + 3;
+                    continue;
+                }
+            }
+            out.append(c);
+        }
+        return out.toString();
+    }
+
     /** A lambda or a method reference, whose code runs only when a message comes. */
     private static final Pattern LAMBDA = Pattern.compile(
             "\\s*(\\(?[\\w$\\s,]*\\)?\\s*->.*|[\\w$.]+::[\\w$]+\\s*)", Pattern.DOTALL);
@@ -1164,81 +1287,6 @@ final class RouteReader {
             return found;
         }
 
-        /**
-         * What in the source may change the system properties, or null: reflection, {@code import static} of System,
-         * and a call or a method reference of {@code setProperty}, {@code clearProperty}, {@code setProperties} or
-         * {@code getProperties} on anything that may be System or a Properties. That is anything but a name that the
-         * source declares only with another type ({@code Exchange e}), or as the parameter of a lambda given to
-         * {@code process(...)}, and for {@code setProperty} of the DSL, a second argument that is an expression of the
-         * DSL or a lambda ({@code .setProperty("a", constant("b"))}).
-         */
-        String systemProperties() {
-            Matcher m = REFLECTION.matcher(text);
-            if (m.find()) {
-                return m.group().replaceAll("\\s", "");
-            }
-            m = PROPERTY_CALL.matcher(text);
-            while (m.find()) {
-                String on = m.group(1);
-                boolean dot = ".".equals(m.group(2));
-                if (dot && on != null && !propertiesType(on)) {
-                    continue;
-                }
-                if (dot && on == null && "setProperty".equals(m.group(3))) {
-                    // .setProperty(name, value) on a value: of the DSL when the value is an expression or a lambda
-                    int open = m.end() - 1;
-                    int close = text.charAt(open) == '(' ? closing(text, open, '(', ')') : -1;
-                    String arguments = close > 0 ? text.substring(open + 1, close) : "";
-                    int comma = topComma(arguments);
-                    String value = comma < 0 ? "" : arguments.substring(comma + 1).strip();
-                    if (close > 0 && (comma < 0 || LAMBDA.matcher(value).matches() || DSL_VALUE.matcher(value).lookingAt())) {
-                        continue;
-                    }
-                }
-                return m.group().replaceAll("\\s|\\($", "");
-            }
-            return null;
-        }
-
-        /**
-         * Whether a name, on which a properties method is called, may be System or a Properties: unless the source
-         * declares it only with other types ({@code Exchange e}) or as the parameter of a lambda given to process(...).
-         */
-        private boolean propertiesType(String name) {
-            String q = Pattern.quote(name);
-            long lambdas = Pattern.compile("(?<![\\w$.])" + q + "\\s*\\)?\\s*->|\\([^()]*,\\s*" + q + "\\s*\\)\\s*->")
-                    .matcher(text).results().count();
-            long processors = Pattern.compile("\\bprocess\\s*\\(\\s*\\(?\\s*" + q + "\\s*\\)?\\s*->").matcher(text)
-                    .results().count();
-            boolean other = processors > 0;
-            Matcher m = Pattern.compile("([\\w$.]+)\\s*(?:<[^<>;]*>)?\\s*(?:\\[\\s*]\\s*)*(?<=[\\w$>\\]])\\s+" + q
-                                        + "\\s*[=;,):]")
-                    .matcher(text);
-            while (m.find()) {
-                String type = m.group(1).substring(m.group(1).lastIndexOf('.') + 1);
-                if (NOT_DECLARING.contains(type)) {
-                    continue;
-                }
-                if (PROPERTIES_TYPES.contains(type) || type.length() == 1) {
-                    return true;
-                }
-                other = true;
-            }
-            return "System".equals(name) || lambdas != processors || !other;
-        }
-
-        private static int topComma(String arguments) {
-            int depth = 0;
-            for (int i = 0; i < arguments.length(); i++) {
-                char c = arguments.charAt(i);
-                depth += "([{<".indexOf(c) >= 0 ? 1 : ")]}>".indexOf(c) >= 0 ? -1 : 0;
-                if (c == ',' && depth == 0) {
-                    return i;
-                }
-            }
-            return -1;
-        }
-
         /** Whether the name is the logger of RouteBuilder, which the source does not declare. */
         boolean builderField(String name) {
             return "log".equals(name) && declarations(name).isEmpty();
@@ -1382,25 +1430,6 @@ final class RouteReader {
         private static final Pattern TYPE_WORD_NAME
                 = Pattern.compile("\\b(?:class|interface|enum|record)\\s+([\\w$]+)");
         private static final Pattern FINAL = Pattern.compile("\\bfinal\\b");
-        /** Reflection, or a way to System that the reader does not follow. */
-        private static final Pattern REFLECTION = Pattern.compile(
-                "\\bjava\\s*\\.\\s*lang\\s*\\.\\s*reflect\\b|\\b(?:MethodHandles?|VarHandle|Unsafe|setAccessible|forName"
-                                                                  + "|get(?:Declared)?(?:Method|Field|Constructor)s?)\\b"
-                                                                  + "|\\bSystem\\s*(?:\\.\\s*class\\b|::)"
-                                                                  + "|\\bimport\\s+static\\s+java\\s*\\.\\s*lang\\s*\\.\\s*System\\b");
-        /**
-         * A call or method reference of a properties method, with {@code .} or {@code ::} as group 1, the simple name
-         * it is called on as group 2 (when it is one), and the method as group 3.
-         */
-        private static final Pattern PROPERTY_CALL = Pattern.compile(
-                "(?:(?<![\\w$.])([a-zA-Z_$][\\w$]*)\\s*)?(\\.|::)?\\s*\\b(setProperty|clearProperty|setProperties|getProperties)\\b\\s*\\(?");
-        /** The types whose properties methods change the system properties, or may: of System, or unknown. */
-        private static final Set<String> PROPERTIES_TYPES = Set.of(
-                "Properties", "Hashtable", "Map", "Dictionary", "Object", "var", "System");
-        /** A value of the DSL: an expression of the builder, or a builder of expressions. */
-        private static final Pattern DSL_VALUE = Pattern.compile(
-                "(?:simple|constant|header|body|bodyAs|exchangeProperty|variable|xpath|jsonpath|method|language|"
-                                                                 + "expression|ExpressionBuilder\\s*\\.\\s*\\w+)\\s*\\(");
         /** A class of the source that extends another, as group 1. */
         private static final Pattern SUBCLASS = Pattern.compile("\\bclass\\s+([\\w$]+)[^{;]*?\\bextends\\b");
         /** {@code new X} with X as group 1, or a static call {@code X.m(} with X as group 2. */

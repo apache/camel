@@ -735,15 +735,18 @@ class is an assumption and both answers are printed.
      as a `Supplier` that `bean` calls; the reader does not match it with the source by its text, which the parser
      prints without casts, parentheses, quotes of a char or escapes;
   ** code in the file that may change the system properties is a limit of every route, as a system property
-     overrides `application.properties` for the placeholders Camel resolves after `configure()`: a call or method
-     reference of `setProperty`, `clearProperty`, `setProperties` or `getProperties` on anything that may be `System`
-     or a `Properties` (all but the exchange of a processor lambda, a name declared only with another type, and
-     `setProperty` of the DSL with an expression or a lambda), `System::`, `System.class`, an `import static` of
-     `java.lang.System`, and reflection (`java.lang.reflect`, `Class.forName`, `get(Declared)Method/Field/Constructor`,
-     `MethodHandles`, `VarHandle`, `setAccessible`, `Unsafe`);
+     overrides `application.properties` for the placeholders Camel resolves after `configure()`. This is a scan of the
+     Java tokens of the file (after unicode escapes, without comments and literals), apart from the reading of the
+     DSL, so no shape of a DSL call can hide one: `System` with `.` or `::` and a member that is not one of the reads
+     `out`, `err`, `in`, `lineSeparator`, `currentTimeMillis`, `nanoTime`, `getProperty`, `getenv`,
+     `identityHashCode`, `arraycopy` (so `System.class` and `java.lang.System.setProperty` too), an `import static`
+     of System, the names `getProperties`, `setProperties` and `clearProperty`, and the names of reflection
+     (`reflect`, `forName`, `loadClass`, `get(Declared)Method/Field/Constructor(s)`, `MethodHandle(s)`, `VarHandle`,
+     `setAccessible`, `Unsafe`). `setProperty` alone is not one, as the DSL has it;
   ** residual limit: code that verify cannot read (a class of the project or a library that an object makes or calls,
      such as `new com.acme.Tuner()` or `Factory.create(...)`, and whatever it calls, reflection included) can still
-     change system properties or other static state while the routes are built. Verify names each such class on the
+     change system properties or other static state while the routes are built, and so can `setProperty` in the file
+     on a `Properties` that such code returns (`Holder.props().setProperty(...)`). Verify names each such class on the
      Assumed line, also when a lambda of the file makes it (`s.get()`, `f.apply(...)`, `bean(s)`), but cannot rule the
      change out. The same holds for anything main already could not see;
   ** a field or local of an anonymous class of an interface that the plugin loads (`new Processor() { ... }`), whose

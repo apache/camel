@@ -1482,10 +1482,27 @@ class VerifyCommandTest {
                 "java.util.Objects.requireNonNullElseGet(null, System::getProperties).setProperty(\"nested.timeout\", \"0\")",
                 "System.class.getMethod(\"setProperty\", String.class, String.class).invoke(null, \"nested.timeout\", \"0\")",
                 "Class.forName(\"java.lang.System\").getMethod(\"getProperties\").invoke(null)",
-                "com.acme.Holder.props().setProperty(\"nested.timeout\", \"0\")")) {
+                // a qualified System, with a key or a value that looks like the setProperty of the DSL
+                "java.lang.System.setProperty(2 < 3 ? \"nested.timeout\" : \"\", \"0\")",
+                "java.lang.System.setProperty(1 > 0 ? \"nested.timeout\" : \"\", \"0\")",
+                "java.lang.System.setProperty(java.util.List.<String> of(\"nested.timeout\").get(0), \"0\")",
+                "java.lang.System.setProperty(\"nested.timeout\", constant(\"0\").toString().substring(9, 10))",
+                "java.lang.System.setProperty(\"nested.timeout\","
+                                                                                                                 + " org.apache.camel.support.builder.ExpressionBuilder.constantExpression(\"0\").toString())",
+                "java . lang . System /* a comment */ . setProperty(\"nested.timeout\", \"0\")",
+                "java.lang.\\u0053ystem.setProperty(\"nested.timeout\", \"0\")")) {
             assertThat(verify(nestedRoute(dir, ".process(new com.acme.P(" + expression + "))"), "--bodies=1",
                     "--crashes=0", "--failed-calls=0")).as(expression).isZero();
             assertThat(printer.getOutput()).as(expression).contains("code that may change the system properties")
+                    .contains("NoDeadlock          n/a");
+        }
+        for (String step : List.of(
+                ".process(java.lang.System.setProperty(2 < 3 ? \"nested.timeout\" : \"\", \"0\") == null ? e -> {\n} : e -> {\n})",
+                ".process(new org.apache.camel.support.processor.MarshalProcessor(java.lang.System.setProperty("
+                                                                                                                                    + "\"nested.timeout\", constant(\"0\").toString().substring(9, 10)) == null ? null : null))")) {
+            assertThat(verify(nestedRoute(dir, step), "--bodies=1", "--crashes=0", "--failed-calls=0")).as(step)
+                    .isZero();
+            assertThat(printer.getOutput()).as(step).contains("code that may change the system properties")
                     .contains("NoDeadlock          n/a");
         }
         for (String[] code : List.of(
@@ -1509,7 +1526,9 @@ class VerifyCommandTest {
         // the properties of the exchange and of the DSL are no system properties
         for (String step : List.of(
                 "setProperty(\"a\", constant(\"b\"))", "setProperty(\"a\").constant(\"b\")",
-                "process(e -> e.setProperty(\"a\", \"b\"))", "process(e -> e.getProperties().put(\"a\", \"b\"))")) {
+                "setProperty(\"a\", exchangeProperty(\"b\"))", "process(e -> e.setProperty(\"a\", \"b\"))",
+                "process(e -> System.out.println(System.getProperty(\"a\") + System.currentTimeMillis()))",
+                "setBody(constant(\"System.setProperty(a, b) getProperties\"))")) {
             assertThat(verify(builder(dir, "", "from(\"file:in\")." + step + ".to(\"http:api\");"))).as(step)
                     .isEqualTo(1);
             assertThat(printer.getOutput()).as(step).doesNotContain("Limits");

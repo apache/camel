@@ -221,17 +221,18 @@ These are limits for now, so the routes they apply to are not checked:
      run when a message comes; an initializer of an anonymous class is judged as the object is. An anonymous class is
      read when its base is an interface of Java or Camel, or a class of Java or Camel and its body is empty. The
      object of a `bean(...)` step is judged as a `Supplier` that `bean` calls;
-* code in a Java route file that may change the system properties: a call or a method reference of `setProperty`,
-  `clearProperty`, `setProperties` or `getProperties` on anything that may be `System` or a `Properties` (not the
-  exchange of a processor lambda, a name the file declares with another type, or `setProperty` of the DSL with an
-  expression), `System::`, `System.class`, an `import static` of `java.lang.System`, or reflection (`java.lang.reflect`,
-  `Class.forName`, `getMethod`, `MethodHandles`, `VarHandle`, `setAccessible`, `Unsafe`). A system property overrides
-  `application.properties` for the placeholders that Camel resolves after the routes are built, so any of these is a
-  limit of every route;
+* code in a Java route file that may change the system properties. Verify reads the file as Java tokens for this, without
+  comments, strings and chars, and apart from the routes: `System` followed by `.` or `::` and any member but `out`,
+  `err`, `in`, `lineSeparator`, `currentTimeMillis`, `nanoTime`, `getProperty`, `getenv`, `identityHashCode` and
+  `arraycopy` (also `java.lang.System`, and `System.class`), an `import static` of System, the names `getProperties`,
+  `setProperties` and `clearProperty` on anything, or reflection (`java.lang.reflect`, `Class.forName`, `getMethod`,
+  `MethodHandles`, `VarHandle`, `setAccessible`, `Unsafe`). A system property overrides `application.properties` for the
+  placeholders that Camel resolves after the routes are built, so any of these is a limit of every route;
 * this does not cover code that verify cannot read. A constructor or a static method of a class of the project or of
   a library that an object of a route runs (`new com.acme.Tuner()`, `Factory.create(...)`), and whatever such code
   calls, including reflection hidden in it, can still change a system property or other static state while the routes
-  are built, and change the verdict. Verify names each such class on the Assumed line ("its constructor or static
+  are built, and change the verdict; so can a call in the route file on an object such code returns
+  (`Holder.props().setProperty(...)`). Verify names each such class on the Assumed line ("its constructor or static
   methods may run while the routes are built, and are taken as changing no system property or other static state that
   the routes read"), also when a lambda of the file makes it (`s.get()`, `f.apply(...)`, `bean(s)`), but it cannot rule
   such a change out. The same holds for everything else in code that verify does not see;
