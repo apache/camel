@@ -680,6 +680,7 @@ public final class AuthoringTools {
         putKameletGuide(result, file, errors);
         putFileNotes(result, file, content);
         putDeprecationNotes(result, dir, file, content, ctx.catalog());
+        putCitrusVariableNotes(result, dir, file, content);
         // the problems whose fix is certain, as edits an agent can apply (camel_edit_file find/replace)
         JsonArray fixes = new JsonArray();
         String[] lines = content.split("\n", -1);
@@ -1655,6 +1656,20 @@ public final class AuthoringTools {
         }
     }
 
+    /**
+     * The variables of a Citrus test in a properties file, added to its notes (CAMEL-28417): the test that gives the
+     * file to its run action, whose variables Citrus then resolves, may be written after it, so they do not refuse a
+     * write. In a route they are errors.
+     */
+    private static void putCitrusVariableNotes(JsonObject result, Path dir, String file, String content) {
+        List<String> citrus = CitrusVariableChecks.notes(file, content, dir);
+        if (!citrus.isEmpty()) {
+            JsonArray notes = result.get("notes") instanceof JsonArray existing ? existing : new JsonArray();
+            notes.addAll(citrus);
+            result.put("notes", notes);
+        }
+    }
+
     private static final Pattern JAVA_PACKAGE = Pattern.compile("^\\s*package\\s+([\\w.]+)\\s*;", Pattern.MULTILINE);
 
     /** The package a Java source declares, or the empty string for none. */
@@ -1956,6 +1971,7 @@ public final class AuthoringTools {
         if (validate && !citrusTest) {
             putFileNotes(result, file, content);
             putDeprecationNotes(result, dir, file, content, ctx.catalog());
+            putCitrusVariableNotes(result, dir, file, content);
             String lower = file.toLowerCase(Locale.ROOT);
             boolean yaml = lower.endsWith(".yaml") || lower.endsWith(".yml");
             boolean kamelet = lower.endsWith(".kamelet.yaml") || lower.endsWith(".kamelet.yml");

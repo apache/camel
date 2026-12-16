@@ -101,13 +101,42 @@ actions:
         kafka: {}
 ----
 
-Connection settings are exposed as test variables (`CITRUS_CAMEL_INFRA_SERVICE_<NAME>_<PROP>` or `CITRUS_TESTCONTAINERS_<NAME>_<PROP>`) for use in `application.properties`:
+Connection settings are exposed as test variables (`CITRUS_CAMEL_INFRA_SERVICE_<NAME>_<PROP>` or
+`CITRUS_TESTCONTAINERS_<NAME>_<PROP>`). Citrus resolves them in the test, and in the system properties that the run
+action of the test gives the integration. It does not resolve them in a route or in the `application.properties` of
+the project, which Camel reads itself: there the integration gets the text `${CITRUS_...}` as is. So pass them with
+the `systemProperties` of the run action (see <<_running_the_camel_integration,Running the Camel integration>>), after
+the action that starts the service:
+
+[source,yaml]
+----
+actions:
+  - testcontainers:
+      start:
+        kafka: {}
+  - camel:
+      cli:
+        run:
+          integration:
+            file: "../orders.camel.yaml"
+            systemProperties:
+              properties:
+                - name: camel.component.kafka.brokers
+                  value: "${CITRUS_TESTCONTAINERS_KAFKA_BOOTSTRAP_SERVERS}"
+----
+
+A properties file that the run action names with `systemProperties: file:` can use them as well, as Citrus resolves
+the variables of that file:
 
 [source,properties]
 ----
-camel.database.url=${CITRUS_CAMEL_INFRA_POSTGRES_SERVICE_ADDRESS}
-camel.kafka.bootstrapServers=${CITRUS_TESTCONTAINERS_KAFKA_BOOTSTRAP_SERVERS}
+db.url=${CITRUS_CAMEL_INFRA_POSTGRES_SERVICE_ADDRESS}
+camel.component.kafka.brokers=${CITRUS_TESTCONTAINERS_KAFKA_BOOTSTRAP_SERVERS}
 ----
+
+The Camel MCP server and `camel run` point out such a variable in a route, and in a properties file that no test
+passes this way. The check of a test points out a run action that uses a variable of a container before any action
+starts one.
 
 See https://citrusframework.org/citrus/reference/html/#camel-infra[Camel infra] and https://citrusframework.org/citrus/reference/html/#testcontainers[Testcontainers] in the Citrus docs.
 
