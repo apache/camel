@@ -119,6 +119,30 @@ class ProjectDependenciesTest {
     }
 
     @Test
+    void keepsTheScopeOfTheDependencies() throws Exception {
+        ExportRequest request = request(writeRoute(dir));
+        request.camelVersion = "4.11.0";
+
+        ProjectDependencies.Result result = new ProjectDependencies(
+                new ExportContext().withPrinter(printer).withDependencyResolver(resolverWith(
+                        "camel:log",
+                        "mvn@runtime:org.apache.camel:camel-timer",
+                        "mvn@test:org.example:test-only:1.0")))
+                .resolve(request);
+
+        assertThat(result.getExitCode()).as(printer.getOutput()).isZero();
+        List<MavenGav> gavs = result.getDependencies();
+        // without a scope
+        assertThat(gavs).filteredOn(gav -> "camel-log".equals(gav.getArtifactId()))
+                .singleElement().extracting(MavenGav::getScope).isNull();
+        // with the scope of the dependency
+        assertThat(gavs).filteredOn(gav -> "camel-timer".equals(gav.getArtifactId()))
+                .singleElement().extracting(MavenGav::getScope).isEqualTo("runtime");
+        // the test scope is not a dependency of the integration
+        assertThat(gavs).noneMatch(gav -> "test-only".equals(gav.getArtifactId()));
+    }
+
+    @Test
     void failsForAFileThatDoesNotExist() throws Exception {
         ExportRequest request = request(dir.resolve("missing.camel.yaml"));
 
@@ -134,6 +158,20 @@ class ProjectDependenciesTest {
         assertThat(ProjectDependencies.isSkipped("org.apache.logging.log4j", "log4j-core")).isTrue();
         assertThat(ProjectDependencies.isSkipped("org.fusesource.jansi", "jansi")).isTrue();
         assertThat(ProjectDependencies.isSkipped("org.apache.camel", "camel-main")).isFalse();
+    }
+
+    private static DependencyResolver resolverWith(String... dependencies) {
+        return request -> {
+            String route = request.files.stream().filter(f -> f.endsWith(".yaml")).findFirst().orElseThrow();
+            Path settings = request.workDir.resolve(ExportHelper.RUN_SETTINGS_FILE);
+            Files.createDirectories(settings.getParent());
+            StringBuilder sb = new StringBuilder("camel.main.routesIncludePattern=file:" + route + "\n");
+            for (String dependency : dependencies) {
+                sb.append("dependency=").append(dependency).append("\n");
+            }
+            Files.writeString(settings, sb.toString());
+            return 0;
+        };
     }
 
     private ProjectDependencies dependencies() {
