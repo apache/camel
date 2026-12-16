@@ -1084,13 +1084,13 @@ final class RouteReader {
         if (read.isEmpty()) {
             return send;
         }
-        Map<String, String> options = new LinkedHashMap<>(to.options());
+        Set<String> unread = new TreeSet<>();
+        Map<String, String> options = uriOptions(scheme, to.options(), read, unread);
         Set<String> ofComponent = componentLevelOptions(scheme);
         Map<String, String> known = new HashMap<>();
         ofComponent.forEach(name -> known.put(relaxed(name), name));
         Map<String, String> fromComponent = new LinkedHashMap<>();
         Map<String, String> spelledAs = new HashMap<>();
-        Set<String> unread = new TreeSet<>();
         String prefix = "camel.component." + scheme + ".";
         for (Map.Entry<String, String> property : properties.entrySet()) {
             String key = property.getKey();
@@ -1104,7 +1104,10 @@ final class RouteReader {
             // a key of the map, which the bare additionalProperties (a map bean) leaves to the options below
             String additional = "kafka".equals(scheme) ? additionalKey(nested) : null;
             if (additional != null) {
-                options.putIfAbsent(RemoteSend.ADDITIONAL + additional, value);
+                // only the keys of the client that the model reads; the others, and their values, are left out
+                if (RemoteSend.ADDITIONAL_KEYS.contains(additional)) {
+                    options.putIfAbsent(RemoteSend.ADDITIONAL + additional, value);
+                }
                 continue;
             }
             String name = known.get(relaxed(nested));
@@ -1124,6 +1127,8 @@ final class RouteReader {
         if (!unread.isEmpty()) {
             options.put(RemoteSend.UNREAD, String.join(", ", unread));
         }
+        options.keySet().removeIf(name -> name.startsWith(RemoteSend.ADDITIONAL)
+                && !RemoteSend.ADDITIONAL_KEYS.contains(name.substring(RemoteSend.ADDITIONAL.length())));
         List<String> autowired = autowiredBeans(scheme);
         if (!autowired.isEmpty()) {
             options.put(RemoteSend.AUTOWIRED, String.join("; ", autowired));
@@ -1210,6 +1215,44 @@ final class RouteReader {
         while (m.find()) {
             asyncSends.add(fileName + " (" + m.group().strip() + ")");
         }
+    }
+
+    /**
+     * The options of the URI, with the options that decide what a return means, and {@code exchangePattern}, under
+     * their own names, as Camel binds the options of an endpoint ignoring case ({@code requestrequiredacks}); the
+     * options of {@code additionalProperties} under that prefix, and only the keys of the client that the model reads.
+     * One option given twice in two spellings with two values is named in {@code unread}, as verify does not read which
+     * one Camel binds.
+     */
+    private static Map<String, String> uriOptions(
+            String scheme, Map<String, String> uri, List<String> read, Set<String> unread) {
+        Map<String, String> names = new HashMap<>();
+        read.forEach(name -> names.put(name.toLowerCase(Locale.ROOT), name));
+        names.put("exchangepattern", "exchangePattern");
+        String additional = RemoteSend.ADDITIONAL.toLowerCase(Locale.ROOT);
+        Map<String, String> options = new LinkedHashMap<>();
+        Map<String, String> spelledAs = new HashMap<>();
+        for (Map.Entry<String, String> option : uri.entrySet()) {
+            String key = option.getKey();
+            String lower = key.toLowerCase(Locale.ROOT);
+            String name;
+            if ("kafka".equals(scheme) && lower.startsWith(additional)) {
+                String client = key.substring(additional.length());
+                if (!RemoteSend.ADDITIONAL_KEYS.contains(client)) {
+                    continue;
+                }
+                name = RemoteSend.ADDITIONAL + client;
+            } else {
+                name = names.getOrDefault(lower, key);
+            }
+            String before = options.putIfAbsent(name, option.getValue());
+            if (before != null && !before.equals(option.getValue())) {
+                unread.add(spelledAs.get(name));
+                unread.add(key);
+            }
+            spelledAs.putIfAbsent(name, key);
+        }
+        return options;
     }
 
     /**

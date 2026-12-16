@@ -20,6 +20,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Set;
 
 /**
  * What the return of a remote send says about the remote system, read from the options of the send: the remote system
@@ -28,17 +29,18 @@ import java.util.Map;
  * <ul>
  * <li><b>kafka</b>: the producer goes on, in both its synchronous and its asynchronous mode, only when the Kafka client
  * has the acknowledgement that {@code requestRequiredAcks} asks for ({@code acks}, {@code all} by default). With
- * {@code all} the record is kept while an in-sync replica stays alive; with {@code 1} the leader acknowledges it before
- * a follower has a copy, so a failure of the leader loses it; with {@code 0} the producer does not wait for the broker
- * at all. Camel always gives the client {@code enable.idempotence} ({@code enableIdempotence}, true by default), so the
- * client takes it as set by the user: with idempotence on, it refuses {@code acks} other than {@code all},
- * {@code retries=0} and more than 5 in-flight requests, and the producer does not start ({@code ProducerConfig} of
- * kafka-clients 4.4.0). With idempotence off, a retry after a lost acknowledgement writes the record twice, unless
- * {@code retries=0} (the client retries by default) or {@code acks=0}, which does not retry. The options of
- * {@code additionalProperties} come after the others, so {@code additionalProperties.acks} wins. A transactional
- * producer ({@code transacted}, {@code transactionalId}, {@code exactlyOnce}) commits the records when the exchange
- * completes, which the model does not have. {@code deliveryTimeoutMs}, {@code synchronous} and {@code recordMetadata}
- * do not change what a return means.</li>
+ * {@code all} the record is kept while an in-sync replica stays alive, as many as {@code min.insync.replicas} of the
+ * broker have it and no unclean leader is elected, which the Assumed line takes as given; with {@code 1} the leader
+ * acknowledges it before a follower has a copy, so a failure of the leader loses it; with {@code 0} the producer does
+ * not wait for the broker at all. Camel always gives the client {@code enable.idempotence} ({@code enableIdempotence},
+ * true by default), so the client takes it as set by the user: with idempotence on, it refuses {@code acks} other than
+ * {@code all}, {@code retries=0} and more than 5 in-flight requests, and the producer does not start
+ * ({@code ProducerConfig} of kafka-clients 4.4.0). With idempotence off, a retry after a lost acknowledgement writes
+ * the record twice, unless {@code retries=0} (the client retries by default) or {@code acks=0}, which does not retry.
+ * The options of {@code additionalProperties} come after the others, so {@code additionalProperties.acks} wins. A
+ * transactional producer ({@code transacted}, {@code transactionalId}, {@code exactlyOnce}) commits the records when
+ * the exchange completes, which the model does not have. {@code deliveryTimeoutMs}, {@code synchronous} and
+ * {@code recordMetadata} do not change what a return means.</li>
  * <li><b>jms</b> and <b>sjms</b>: the delivery mode is {@code deliveryMode} (1 or 2), else {@code deliveryPersistent}
  * (true by default). Setting either turns {@code explicitQosEnabled} on, unless that is set; with it off, the producer
  * sends with the default of JMS, PERSISTENT. A NON_PERSISTENT message is lost when the broker fails. A send that waits
@@ -65,6 +67,19 @@ final class Delivery {
 
     /** The prefix of the options that the kafka producer gives the Kafka client as they are, after the others. */
     static final String KAFKA_ADDITIONAL = "additionalProperties.";
+    /**
+     * The keys of the Kafka client in {@code additionalProperties} that decide what a return means, and that the model
+     * reads; the others, such as {@code sasl.jaas.config}, are ignored, and their values never printed.
+     */
+    static final Set<String> KAFKA_CLIENT_KEYS = Set.of(
+            "acks", "enable.idempotence", "retries", "max.in.flight.requests.per.connection", "transactional.id");
+    /**
+     * What a record that the send keeps depends on, beyond the options: settings of the broker that verify cannot read.
+     */
+    private static final String ISR = ", while an in-sync replica stays alive (taken as given: min.insync.replicas of"
+                                      + " the broker or the topic, 1 by default, sets how many replicas have it, and"
+                                      + " the broker does not elect an unclean leader, unclean.leader.election.enable"
+                                      + " being false by default)";
     /** The option that names the settings of the component that the reader cannot read ({@link RemoteSend#UNREAD}). */
     static final String UNREAD = "(unread settings)";
     /** The option that names the beans that Camel may autowire into the component ({@link RemoteSend#AUTOWIRED}). */
@@ -173,7 +188,8 @@ final class Delivery {
             if (v.text != null && (v == acks && !List.of("all", "1", "0").contains(ack)
                     || v == idempotence && idempotent == null || v == retries && (retry == null || retry < 0)
                     || v == inFlight && (flight == null || flight < 1))) {
-                return kept(kept + ", which verify cannot check: " + v.shown() + " is not a value it can read, such as"
+                return kept(kept + ", which verify cannot check: " + unreadShown(v.option, v.text) + " is not a value it"
+                            + " can read, such as"
                             + " a property placeholder it does not resolve");
             }
         }
@@ -192,8 +208,8 @@ final class Delivery {
                               + " have",
                         null, false, null, null, Map.of());
             }
-            return kept(uri + " " + shown + ": a record is kept once the send returns, while an in-sync replica stays"
-                        + " alive, and a retry does not write it twice");
+            return kept(uri + " " + shown + ": a record is kept once the send returns" + ISR + ", and a retry does not"
+                        + " write it twice");
         }
         String lost = switch (ack) {
             case "0" -> acks.shown() + ": the producer does not wait for the broker, which may never get the record";
@@ -204,14 +220,14 @@ final class Delivery {
                 ? idempotence.shown() + ": the acknowledgement of the record is lost, and the producer sends it again"
                 : null;
         if (lost == null && twice == null) {
-            return kept(uri + " " + shown + ": a record is kept once the send returns, while an in-sync replica stays"
-                        + " alive, and is not sent again");
+            return kept(uri + " " + shown + ": a record is kept once the send returns" + ISR + ", and is not sent"
+                        + " again");
         }
         List<String> what = new ArrayList<>();
         if (lost != null) {
             what.add("a record can be lost after the send returns");
         } else {
-            what.add("a record is kept once the send returns, while an in-sync replica stays alive");
+            what.add("a record is kept once the send returns" + ISR);
         }
         if (twice != null) {
             what.add("a retry after a lost acknowledgement can write it twice");
@@ -325,27 +341,36 @@ final class Delivery {
      */
     private static String unread(Options o, String scheme) {
         if (o.isSet(UNREAD)) {
-            return o.get(UNREAD, null) + " in the properties: a key that is none of the options of the component, or one"
-                   + " option in two spellings with two values, which verify does not read";
+            return o.get(UNREAD, null) + " in the properties or on the URI: a key that is none of the options of the"
+                   + " component, or one option in two spellings with two values, which verify does not read";
         }
         for (Map.Entry<String, String> option : o.values().entrySet()) {
             String name = option.getKey();
             String value = option.getValue();
-            boolean decides = OPTIONS.get(scheme).contains(name) || name.startsWith(KAFKA_ADDITIONAL);
+            boolean decides = OPTIONS.get(scheme).contains(name) || name.startsWith(KAFKA_ADDITIONAL)
+                    && KAFKA_CLIENT_KEYS.contains(name.substring(KAFKA_ADDITIONAL.length()));
             if (!decides) {
                 continue;
             }
             boolean bean = "configuration".equals(name) || "kafkaClientFactory".equals(name)
                     || "additionalProperties".equals(name);
             if (bean || value != null && value.strip().startsWith("#")) {
-                return name + "=" + value + " is a bean, whose settings verify does not read";
+                return unreadShown(name, value) + " is a bean, whose settings verify does not read";
             }
             if (value == null || value.contains("{{") || value.contains("${") || value.contains("}}")) {
-                return name + "=" + value + " is not a value it can read, such as a property placeholder it does not"
-                       + " resolve";
+                return unreadShown(name, value) + " is not a value it can read, such as a property placeholder it does"
+                       + " not resolve";
             }
         }
         return null;
+    }
+
+    /**
+     * An option whose value the model cannot read, as the Assumed line names it: with its value, but an option of
+     * {@code additionalProperties} by its key only, as the map may hold credentials.
+     */
+    private static String unreadShown(String name, String value) {
+        return name.startsWith("additionalProperties") ? name : name + "=" + value;
     }
 
     /**

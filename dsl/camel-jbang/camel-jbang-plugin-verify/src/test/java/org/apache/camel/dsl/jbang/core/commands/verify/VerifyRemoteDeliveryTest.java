@@ -128,15 +128,15 @@ class VerifyRemoteDeliveryTest {
     @Test
     void readsTheDeliveryModeAndThePatternOfAJmsSend(@TempDir Path dir) throws Exception {
         assertThat(verify(dir, "from(\"file:in\").to(\"jms:queue:orders?deliveryPersistent=false\")")).isEqualTo(1);
-        assertThat(output()).contains("jms:queue:orders deliveryPersistent=false: a NON_PERSISTENT message can be lost")
-                .contains("NoLoss              FAILED");
+        assertThat(flat()).contains("jms:queue:orders deliveryPersistent=false: a NON_PERSISTENT message can be lost")
+                .contains("NoLoss FAILED");
         // of the component
         assertThat(verify(dir, "from(\"file:in\").to(\"jms:queue:orders\")",
                 "--prop=camel.component.jms.deliveryPersistent=false")).isEqualTo(1);
         // a send InOut waits for the reply
         assertThat(verify(dir,
                 "from(\"file:in\").to(ExchangePattern.InOut, \"jms:queue:orders?deliveryPersistent=false\")")).isZero();
-        assertThat(output()).contains("the send waits for the reply (InOut)");
+        assertThat(flat()).contains("the send waits for the reply (InOut)");
         // the pattern on the URI wins, as in SendProcessor
         assertThat(verify(dir, "from(\"file:in\").to(ExchangePattern.InOut,"
                                + " \"jms:queue:orders?deliveryPersistent=false&exchangePattern=InOnly\")"))
@@ -144,9 +144,9 @@ class VerifyRemoteDeliveryTest {
         // the sjms component has no deliveryPersistent of its own, so the key is not one of its options
         assertThat(verify(dir, "from(\"file:in\").to(\"sjms:queue:orders\")",
                 "--prop=camel.component.sjms.deliveryPersistent=false")).isZero();
-        assertThat(output()).contains("sjms:queue:orders keeps a message once the send to it returns, which verify"
-                                      + " cannot check:")
-                .contains("camel.component.sjms.deliveryPersistent in the properties: a key that is none of the options");
+        assertThat(flat()).contains("sjms:queue:orders keeps a message once the send to it returns, which verify"
+                                    + " cannot check:")
+                .contains("camel.component.sjms.deliveryPersistent in the properties or on the URI: a key that is none");
         assertThat(verify(dir, "from(\"file:in\").toD(\"sjms:queue:orders?deliveryMode=1\")")).isEqualTo(1);
     }
 
@@ -155,25 +155,25 @@ class VerifyRemoteDeliveryTest {
         // in the nested configuration of the component
         assertThat(verify(dir, "from(\"file:in\").to(\"jms:queue:orders\")",
                 "--prop=camel.component.jms.configuration.delivery-persistent=false")).isEqualTo(1);
-        assertThat(output()).contains("jms:queue:orders deliveryPersistent=false: a NON_PERSISTENT message can be lost");
+        assertThat(flat()).contains("jms:queue:orders deliveryPersistent=false: a NON_PERSISTENT message can be lost");
         // with dots between the words, in another case, and next to an option that does not decide the delivery
         assertThat(verify(dir, "from(\"file:in\").to(\"kafka:orders\")",
                 "--prop=camel.component.kafka.request.required.acks=1",
                 "--prop=camel.component.kafka.ENABLE-IDEMPOTENCE=false",
                 "--prop=camel.component.kafka.brokers=localhost:9092")).isEqualTo(1);
-        assertThat(output()).contains("kafka:orders requestRequiredAcks=1, enableIdempotence=false: a record can be lost");
+        assertThat(flat()).contains("kafka:orders requestRequiredAcks=1, enableIdempotence=false: a record can be lost");
         // one option in two spellings with two values: which one Camel Main binds last is not read
         assertThat(verify(dir, "from(\"file:in\").to(\"jms:queue:orders\")",
                 "--prop=camel.component.jms.deliveryPersistent=true",
                 "--prop=camel.component.jms.configuration.delivery-persistent=false")).isZero();
-        assertThat(output()).contains("which verify cannot check:")
+        assertThat(flat()).contains("which verify cannot check:")
                 .contains("camel.component.jms.configuration.delivery-persistent,")
                 .contains("camel.component.jms.deliveryPersistent in the");
         // a key that is none of the options of the component
         assertThat(verify(dir, "from(\"file:in\").to(\"kafka:orders?requestRequiredAcks=0&enableIdempotence=false\")",
                 "--prop=camel.component.kafka.configuration.no-such-option=1")).isZero();
-        assertThat(output()).contains("which verify cannot check:")
-                .contains("camel.component.kafka.configuration.no-such-option in the properties: a key that is none of");
+        assertThat(flat()).contains("which verify cannot check:")
+                .contains("camel.component.kafka.configuration.no-such-option in the properties or on the URI: a key");
     }
 
     @Test
@@ -181,21 +181,21 @@ class VerifyRemoteDeliveryTest {
         String route = "from(\"file:in\").to(\"kafka:orders\")";
         // on the URI, as an option of the component, and in its nested configuration
         assertThat(verify(dir, "from(\"file:in\").to(\"kafka:orders?additionalProperties=#myProps\")")).isZero();
-        assertThat(output()).contains("which verify cannot check:").contains("additionalProperties=#myProps is a bean");
+        assertThat(flat()).contains("which verify cannot check:").contains("additionalProperties is a bean");
         assertThat(verify(dir, route, "--prop=camel.component.kafka.additional-properties=#myProps")).isZero();
-        assertThat(output()).contains("which verify cannot check:").contains("additionalProperties=#myProps is a bean");
+        assertThat(flat()).contains("which verify cannot check:").contains("additionalProperties is a bean");
         assertThat(verify(dir, route, "--prop=camel.component.kafka.configuration.additional-properties=#bean:myProps"))
                 .isZero();
-        assertThat(output()).contains("which verify cannot check:").contains("additionalProperties=#bean:myProps is a bean");
+        assertThat(flat()).contains("which verify cannot check:").contains("additionalProperties is a bean");
         // a key of the map in the nested configuration is read as the others
         assertThat(verify(dir, route, "--prop=camel.component.kafka.configuration.additionalProperties[acks]=0",
                 "--prop=camel.component.kafka.enableIdempotence=false")).isEqualTo(1);
-        assertThat(output()).contains("additionalProperties.acks=0, enableIdempotence=false: a record can be lost");
+        assertThat(flat()).contains("additionalProperties.acks=0, enableIdempotence=false: a record can be lost");
         // a value that is a bean or a placeholder that does not resolve
         assertThat(verify(dir, route, "--prop=camel.component.kafka.additionalProperties[acks]=#bean:acks")).isZero();
-        assertThat(output()).contains("which verify cannot check:").contains("additionalProperties.acks=#bean:acks is a bean");
+        assertThat(flat()).contains("which verify cannot check:").contains("additionalProperties.acks is a bean");
         assertThat(verify(dir, route, "--prop=camel.component.kafka.request-required-acks={{acks}}")).isZero();
-        assertThat(output()).contains("which verify cannot check:")
+        assertThat(flat()).contains("which verify cannot check:")
                 .contains("requestRequiredAcks={{acks}} is not a value it can");
     }
 
@@ -294,6 +294,47 @@ class VerifyRemoteDeliveryTest {
         Files.writeString(xml, Files.readString(xml).replace("jms:queue:orders", "jms:queue:orders?deliveryPersistent=false"));
         assertThat(run(xml.toString())).isEqualTo(1);
         assertThat(flat()).contains("; what else may happen, verify cannot check:");
+    }
+
+    @Test
+    void readsTheOptionsOfTheUriInAnyCase(@TempDir Path dir) throws Exception {
+        // Camel binds the options of an endpoint ignoring case
+        assertThat(verify(dir, "from(\"file:in\").to(\"kafka:orders?requestrequiredacks=1&ENABLEIDEMPOTENCE=false\")"))
+                .isEqualTo(1);
+        assertThat(flat()).contains("kafka:orders requestRequiredAcks=1, enableIdempotence=false: a record can be lost");
+        assertThat(verify(dir, "from(\"file:in\").to(\"jms:queue:orders?deliverypersistent=false\")")).isEqualTo(1);
+        assertThat(flat()).contains("jms:queue:orders deliveryPersistent=false: a NON_PERSISTENT message can be lost");
+        assertThat(verify(dir, "from(\"file:in\").to(\"jms:queue:orders?DeliveryMode=1\")")).isEqualTo(1);
+        assertThat(verify(dir, "from(\"file:in\").to(\"kafka:orders?AdditionalProperties.acks=0&enableidempotence=false\")"))
+                .isEqualTo(1);
+        assertThat(flat()).contains("additionalProperties.acks=0, enableIdempotence=false: a record can be lost");
+        // the pattern too: InOut from a file waits for the reply
+        assertThat(verify(dir, "from(\"file:in\").to(\"jms:queue:orders?deliveryPersistent=false&exchangepattern=InOut\")"))
+                .isZero();
+        assertThat(flat()).contains("the send waits for the reply (InOut)");
+        // one option in two spellings with two values: which one Camel binds is not read
+        assertThat(verify(dir, "from(\"file:in\").to(\"kafka:orders?requestRequiredAcks=all&requestrequiredacks=0"
+                               + "&enableIdempotence=false\")"))
+                .isZero();
+        assertThat(flat()).contains("which verify cannot check: requestRequiredAcks, requestrequiredacks in the properties or"
+                                    + " on the URI");
+    }
+
+    @Test
+    void ignoresTheKeysOfAdditionalPropertiesThatTheModelDoesNotRead(@TempDir Path dir) throws Exception {
+        String secret = "${file:/etc/kafka/jaas.properties:sasl.jaas.config}";
+        assertThat(verify(dir, "from(\"file:in\").to(\"kafka:orders?additionalProperties.sasl.jaas.config=" + secret
+                               + "\")"))
+                .isZero();
+        assertThat(flat()).contains("enableIdempotence=true (default): a record is kept").doesNotContain("jaas")
+                .doesNotContain("cannot check");
+        assertThat(verify(dir, "from(\"file:in\").to(\"kafka:orders\")",
+                "--prop=camel.component.kafka.additionalProperties[sasl.jaas.config]=" + secret)).isZero();
+        assertThat(flat()).contains("enableIdempotence=true (default): a record is kept").doesNotContain("jaas");
+        // a read key whose value is not plain text is named by its key only
+        assertThat(verify(dir, "from(\"file:in\").to(\"kafka:orders?additionalProperties.acks={{acks}}\")")).isZero();
+        assertThat(flat()).contains("which verify cannot check: additionalProperties.acks is not a value it can read")
+                .doesNotContain("{{acks}}");
     }
 
     @Test

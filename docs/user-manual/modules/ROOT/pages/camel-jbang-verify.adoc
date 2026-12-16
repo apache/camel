@@ -230,14 +230,15 @@ These are limits for now, so the routes they apply to are not checked:
 
 == Remote sends
 
-A remote send is done once it returns. For most components, verify cannot tell whether the remote system then keeps
-the message, so the Assumed line says that it takes it as kept. For the producers of `kafka`, `jms` and `sjms`, it
-reads the options that decide this: on the URI, and where the URI does not set them, as options of the component in the
-properties (`camel.component.kafka.requestRequiredAcks`, `camel.component.jms.deliveryPersistent`), with their
-placeholders resolved. As Camel Main does, it reads such an option in any case, with dashes or dots between the words
+A remote send is done once it returns. For most components, verify cannot tell whether the remote system then keeps the
+message, so the Assumed line says that it takes it as kept. For the producers of `kafka`, `jms` and `sjms`, it reads the
+options that decide this: on the URI, and where the URI does not set them, as options of the component in the properties
+(`camel.component.kafka.requestRequiredAcks`, `camel.component.jms.deliveryPersistent`), with their placeholders
+resolved. As Camel Main does, it reads such an option in any case, with dashes or dots between the words
 (`request-required-acks`, `request.required.acks`), and in the nested configuration of the component
-(`camel.component.jms.configuration.delivery-persistent`). Environment variables and JVM system properties are not
-read, as for the other settings. The Assumed line names the options it read, and what they mean for the send:
+(`camel.component.jms.configuration.delivery-persistent`). On the URI it reads them in any case (`requestrequiredacks`),
+as Camel binds the options of an endpoint ignoring case. Environment variables and JVM system properties are not read,
+as for the other settings. The Assumed line names the options it read, and what they mean for the send:
 
 [cols="1m,3,3",options="header"]
 |===
@@ -245,11 +246,13 @@ read, as for the other settings. The Assumed line names the options it read, and
 
 | kafka
 | `requestRequiredAcks=all` and `enableIdempotence=true`, the defaults
-| is kept while an in-sync replica of the topic stays alive, and a retry of the producer does not write it twice
+| is kept while an in-sync replica of the topic stays alive, and a retry of the producer does not write it twice.
+Taken as given: `min.insync.replicas` of the broker or the topic (1 by default) sets how many replicas have it, and
+the broker does not elect an unclean leader (`unclean.leader.election.enable`, false by default)
 
 | kafka
 | `enableIdempotence=false`, with `requestRequiredAcks=all`
-| is kept, but a retry after a lost acknowledgement can write it twice (not with `retries=0`)
+| is kept, as above, but a retry after a lost acknowledgement can write it twice (not with `retries=0`)
 
 | kafka
 | `requestRequiredAcks=1` and `enableIdempotence=false`
@@ -283,10 +286,14 @@ checked
 |===
 
 The producer of Kafka goes on only once it has the acknowledgement, in its synchronous and in its asynchronous mode, so
-`synchronous`, `recordMetadata` and `deliveryTimeoutMs` do not change this. Whether the topic has the replicas that
-`all` waits for is a setting of the broker, which is not in the route files. The options in `additionalProperties`
-(`additionalProperties.acks=1` on the URI, or `camel.component.kafka.additionalProperties[acks]=1`) are given to the
-Kafka client after the others, so they win. A JMS send waits for the reply when its exchange pattern is InOut: the
+`synchronous`, `recordMetadata` and `deliveryTimeoutMs` do not change this. How many replicas `all` waits for
+(`min.insync.replicas`, 1 by default) and whether the broker may elect a replica that does not have the record as leader
+(`unclean.leader.election.enable`) are settings of the broker, which are not in the route files, so the Assumed line
+names them as taken as given. The options in `additionalProperties` (`additionalProperties.acks=1` on the URI, or
+`camel.component.kafka.additionalProperties[acks]=1`) are given to the Kafka client after the others, so they win. Of
+these, verify reads only `acks`, `enable.idempotence`, `retries`, `max.in.flight.requests.per.connection` and
+`transactional.id`; it ignores the other keys, and it never prints the value of a key of `additionalProperties`, which
+may hold credentials, only its name. A JMS send waits for the reply when its exchange pattern is InOut: the
 `exchangePattern` on its URI, else the one of `to(ExchangePattern.InOut, ...)`, else that of the exchange, which is
 InOut for a consumer that replies, such as `platform-http`. With `disableReplyTo=true` it never waits. A connection
 factory that sends PERSISTENT messages asynchronously (`useAsyncSend` of ActiveMQ Classic, `jms.forceAsyncSend` of Qpid

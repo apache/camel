@@ -18,6 +18,7 @@ package org.apache.camel.dsl.jbang.verify;
 
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 import org.apache.camel.dsl.jbang.verify.State.Exchange;
 
@@ -40,6 +41,8 @@ public final class RemoteSend extends Step {
 
     /** The prefix of the options that the kafka producer gives the Kafka client as they are, after the others. */
     public static final String ADDITIONAL = Delivery.KAFKA_ADDITIONAL;
+    /** The keys of the Kafka client in {@code additionalProperties} that the model reads; the others are ignored. */
+    public static final Set<String> ADDITIONAL_KEYS = Delivery.KAFKA_CLIENT_KEYS;
     /**
      * The option that names the settings of the component in the properties that the reader cannot read as one value of
      * an option, such as a key that is none of its options, or one option given twice with different values.

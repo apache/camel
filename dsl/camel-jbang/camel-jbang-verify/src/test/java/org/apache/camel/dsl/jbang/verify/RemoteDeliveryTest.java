@@ -31,6 +31,10 @@ import static org.assertj.core.api.Assertions.assertThat;
  */
 class RemoteDeliveryTest {
 
+    /** What a record that the send keeps depends on: settings of the broker that verify takes as given. */
+    private static final String ISR
+            = "while an in-sync replica stays alive (taken as given: min.insync.replicas of the broker or the topic, 1 by default, sets how many replicas have it, and the broker does not elect an unclean leader, unclean.leader.election.enable being false by default)";
+
     private static final Bounds BOUNDS = Bounds.of(new VerifyMessage("f1", "A")).withCrashes(0);
 
     private static RemoteSend send(String uri, String... options) {
@@ -64,8 +68,8 @@ class RemoteDeliveryTest {
         assertThat(check(route).verdict(Property.NO_DUPLICATE_EFFECT)).isEqualTo(Verdict.OK);
         assertThat(text(route)).contains(
                 "Assumed kafka:orders requestRequiredAcks=all (default), enableIdempotence=true (default): a record is kept"
-                                         + " once the send returns, while an in-sync replica stays alive, and a"
-                                         + " retry does not write it twice");
+                                         + " once the send returns, " + ISR + ", and a retry does not write it"
+                                         + " twice");
         // -1 is all
         assertThat(check(fromFile(send("kafka:orders", "requestRequiredAcks", "-1"))).limitations()).isEmpty();
     }
@@ -130,8 +134,7 @@ class RemoteDeliveryTest {
         assertThat(noRetry.guarantee()).isEqualTo("effectively once");
         assertThat(text(fromFile(send("kafka:orders", "enableIdempotence", "false", "retries", "0"))))
                 .contains("kafka:orders requestRequiredAcks=all (default), enableIdempotence=false, retries=0: a record"
-                          + " is kept once the send returns, while an in-sync replica stays alive, and is not"
-                          + " sent again")
+                          + " is kept once the send returns, " + ISR + ", and is not sent again")
                 .doesNotContain("Other settings");
     }
 
@@ -328,7 +331,8 @@ class RemoteDeliveryTest {
                     "deliveryPersistent", "false", RemoteSend.UNREAD, "camel.component.x.configuration.foo"));
             assertThat(check(route).verdict(Property.NO_LOSS)).as(uri).isEqualTo(Verdict.OK);
             assertThat(text(route)).as(uri).contains("which verify cannot check: camel.component.x.configuration.foo in"
-                                                     + " the properties: a key that is none of the options of the"
+                                                     + " the properties or on the URI: a key that is none of the"
+                                                     + " options of the"
                                                      + " component, or one option in two spellings with two values,"
                                                      + " which verify does not read");
         }
@@ -358,10 +362,21 @@ class RemoteDeliveryTest {
                 new String[] { "retries", "${header.retries}", "is not a value it can read" })) {
             VerifyRoute route = fromFile(send("kafka:orders", options[0], options[1]));
             assertThat(check(route).verdict(Property.NO_LOSS)).as(options[1]).isEqualTo(Verdict.OK);
+            // a value of additionalProperties, which may hold credentials, is never printed
+            String shown = options[0].startsWith("additionalProperties") ? options[0] : options[0] + "=" + options[1];
             assertThat(text(route)).as(options[1]).contains("kafka:orders keeps a record once the send to it returns,"
-                                                            + " which verify cannot check: " + options[0] + "="
-                                                            + options[1] + " " + options[2]);
+                                                            + " which verify cannot check: " + shown + " "
+                                                            + options[2]);
+            if (options[0].startsWith("additionalProperties")) {
+                assertThat(text(route)).as(options[1]).doesNotContain(options[1]);
+            }
         }
+        // a key of additionalProperties that the model does not read is ignored, and its value never printed
+        VerifyRoute sasl = fromFile(send("kafka:orders", "additionalProperties.sasl.jaas.config",
+                "${file:/etc/kafka/jaas.properties:sasl.jaas.config}"));
+        assertThat(check(sasl).verdict(Property.NO_LOSS)).isEqualTo(Verdict.OK);
+        assertThat(text(sasl)).contains("enableIdempotence=true (default): a record is kept")
+                .doesNotContain("sasl").doesNotContain("jaas").doesNotContain("cannot check");
         for (String[] options : List.of(
                 new String[] { "deliveryPersistent", "#bean:persistent", "is a bean" },
                 new String[] { "deliveryMode", "${header.mode}", "is not a value it can read" },
