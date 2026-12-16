@@ -424,7 +424,12 @@ passed as the file name, is answered with the argument the source goes in.
   The server has the catalog, so the check works offline. An action Citrus does not have, such as `log`, and a key an
   action does not take are errors with their line, and `camel_write_file` and `camel_edit_file` refuse such a test
   as they refuse an invalid route. Where the schema cannot be had, the test is checked for its YAML syntax only, and
-  the answer says so.
+  the answer says so. A test that does not start the integration (no `camel: cli: run:` action) while it calls one,
+  or while the project has a route file to start, gets the action that starts it in the answer. The action names the
+  route file of the project (a YAML route of any name beside the test or in the project, the one named as the test
+  first) and its `application.properties`. A file is named as Citrus finds it: relative to the test for
+  `camel test run`, and relative to `src/test/resources` for a test there, which a Maven project loads from the
+  classpath.
 
 | `camel_get_files`
 | The source files of a project directory, subdirectories included (`target`, `.git` and the like skipped). The

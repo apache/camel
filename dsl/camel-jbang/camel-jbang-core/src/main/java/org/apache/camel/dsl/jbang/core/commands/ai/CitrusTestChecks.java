@@ -1575,10 +1575,16 @@ public final class CitrusTestChecks {
     }
 
     /**
-     * What is said of a test that calls an integration (an http action, or a check of what an integration logged) but
-     * does not start one: camel test run runs only the test. The action that starts it, with the route file of the
-     * project when there is one, and the name the checks of the test give the integration (no test a local model wrote
-     * for test-citrus-orders step 1 started the integration). Empty when the test starts one or calls none.
+     * What is said of a test that does not start an integration: camel test run runs only the test. The action that
+     * starts it, with the route file of the project when there is one, and the name the checks of the test give the
+     * integration (no test a local model wrote for test-citrus-orders step 1 started the integration). Empty when the
+     * test starts one, or neither calls one (an action other than echo, sleep, a container...) nor has a route file of
+     * the project to start.
+     * <p>
+     * CAMEL-27520: the route file is any YAML route beside the test or in the project, such as the
+     * kafka-sink-route.yaml of a Kamelet test, with the name of the test first; and a test below src/test/resources,
+     * which a Maven project loads from the classpath (packageScan), names its files from the root of the resources
+     * (kafka/kafka-sink-route.yaml), not from the test.
      *
      * @param content the test
      * @param dir     the project directory, or null
@@ -1603,35 +1609,40 @@ public final class CitrusTestChecks {
         }
         String name = camel.stream().map(c -> c.path(cli).path("verify").path("integration"))
                 .filter(JsonNode::isString).map(JsonNode::asString).findFirst().orElse(null);
-        if (name == null && tree.findValues("http").isEmpty()) {
+        boolean calls = name != null || !tree.findValues("http").isEmpty() || callsSomething(tree.path("actions"), s.actions());
+        Path project = dir != null ? dir.toAbsolutePath().normalize() : null;
+        Path test = project != null && file != null ? project.resolve(file).normalize() : null;
+        Path testDir = test != null ? test.getParent() : null;
+        List<Path> routes = testDir != null ? routeFiles(test, project) : List.of();
+        if (!calls && routes.isEmpty()) {
             return "";
         }
-        // the route file of the project: the one *.camel.yaml in the directory, read from the directory of the test
-        Path project = dir != null ? dir.toAbsolutePath().normalize() : null;
-        Path testDir = project != null && file != null ? project.resolve(file).normalize().getParent() : null;
-        List<Path> routes = new ArrayList<>();
-        if (testDir != null && Files.isDirectory(project)) {
-            try (Stream<Path> files = Files.list(project)) {
-                files.filter(p -> p.getFileName().toString().matches(".+\\.camel\\.ya?ml")).sorted().forEach(routes::add);
-            } catch (IOException e) {
-                routes.clear();
-            }
-        }
-        String start = "The test calls the integration but does not start it, and camel test run runs only the test:"
-                       + " start it with the first action of the test (or have it running when the test runs)";
-        if (routes.size() != 1) {
+        String start = (calls
+                ? "The test calls the integration but does not start it"
+                : "The test does not start the integration of the project")
+                       + ", and camel test run runs only the test: start it with the first action of the test (or have it"
+                       + " running when the test runs)";
+        if (routes.isEmpty()) {
             String example = name != null ? name : "my-app";
             return start + ", such as - camel: {" + cli + ": {run: {integration: {name: " + example + ", file: ../"
                    + example + ".camel.yaml}}}} for the route file " + example + ".camel.yaml in the directory above the"
                    + " test (a file is relative to the test)";
         }
-        String route = routes.get(0).getFileName().toString();
+        // the files as Citrus finds them: from the root of the resources for a test loaded from the classpath, else
+        // from the test
+        Path resources = resourcesRoot(testDir);
+        Path base = resources != null ? resources : testDir;
+        Path route = routes.get(0);
+        String routeName = route.getFileName().toString().replaceFirst("(\\.camel)?\\.ya?ml$", "");
         ObjectNode integration = JSON.createObjectNode();
-        integration.put("name", name != null ? name : route.substring(0, route.indexOf(".camel.")));
-        integration.put("file", testDir.relativize(routes.get(0)).toString().replace('\\', '/'));
-        if (Files.isRegularFile(project.resolve("application.properties"))) {
-            integration.set("systemProperties", JSON.createObjectNode().put("file",
-                    testDir.relativize(project.resolve("application.properties")).toString().replace('\\', '/')));
+        integration.put("name", name != null ? name : routeName);
+        integration.put("file", relative(base, route));
+        Path properties = route.getParent().resolve("application.properties");
+        if (!Files.isRegularFile(properties)) {
+            properties = project.resolve("application.properties");
+        }
+        if (Files.isRegularFile(properties)) {
+            integration.set("systemProperties", JSON.createObjectNode().put("file", relative(base, properties)));
         }
         ObjectNode run = JSON.createObjectNode();
         run.set("integration", integration);
@@ -1644,7 +1655,111 @@ public final class CitrusTestChecks {
         List<String> lines = new ArrayList<>();
         yaml(action, 4, lines);
         lines.set(0, "  - " + lines.get(0).substring(4));
-        return start + ":\n" + String.join("\n", lines);
+        String where = resources != null
+                ? " (a file is relative to " + relative(project, resources) + ", as the test is loaded from the classpath)"
+                : "";
+        String others = routes.size() > 1
+                ? " The project has other route files too: "
+                  + String.join(", ", routes.subList(1, routes.size()).stream().map(r -> relative(base, r)).toList())
+                  + "; start the one the test is for."
+                : "";
+        return start + where + ":\n" + String.join("\n", lines) + (others.isEmpty() ? "" : "\n" + others.strip());
+    }
+
+    /** The actions that call no integration: they write to the test log, wait, set variables or start a container. */
+    private static final Set<String> LOCAL_ACTIONS = Set.of(
+            "echo", "print", "sleep", "delay", "createVariables", "fail", "testcontainers", "traceVariables");
+
+    /**
+     * Whether one of the actions calls something: a Citrus test action other than the local ones, also a container. An
+     * action Citrus does not have is a problem of its own.
+     */
+    private static boolean callsSomething(JsonNode actions, Set<String> known) {
+        if (!actions.isArray()) {
+            return false;
+        }
+        for (JsonNode item : actions) {
+            for (String key : item.propertyNames()) {
+                JsonNode value = item.get(key);
+                if (LOCAL_ACTIONS.contains(key) || !known.contains(key)) {
+                    continue;
+                }
+                // a Camel infra service is a container of the test
+                if ("camel".equals(key) && value.isObject() && value.size() == 1 && value.has("infra")) {
+                    continue;
+                }
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /**
+     * The route files of the integration a test is for: the YAML routes beside the test and in the project directory,
+     * the one named as the test first (kafka-sink-route.yaml for kafka-sink-route.citrus.it.yaml).
+     */
+    static List<Path> routeFiles(Path test, Path project) {
+        Set<Path> found = new LinkedHashSet<>();
+        for (Path folder : List.of(test.getParent(), project)) {
+            if (folder == null || !Files.isDirectory(folder)) {
+                continue;
+            }
+            try (Stream<Path> files = Files.list(folder)) {
+                files.filter(CitrusTestChecks::isYamlRoute).map(Path::normalize).sorted().forEach(found::add);
+            } catch (IOException e) {
+                // a folder that cannot be read has none
+            }
+        }
+        String testName = test.getFileName().toString().replaceFirst("\\.citrus([.-][^/\\\\]+)?\\.ya?ml$", "");
+        List<Path> answer = new ArrayList<>(found);
+        answer.sort(Comparator.comparing(
+                (Path p) -> !p.getFileName().toString().replaceFirst("(\\.camel)?\\.ya?ml$", "").equals(testName)));
+        return answer;
+    }
+
+    /** The top-level keys of a YAML route file: a list of these. */
+    private static final Set<String> ROUTE_KEYS = Set.of(
+            "from", "route", "rest", "routeConfiguration", "routeTemplate", "templatedRoute", "beans", "errorHandler",
+            "onException", "intercept", "interceptFrom", "interceptSendToEndpoint", "onCompletion");
+
+    /** Whether the file is a YAML route: a *.camel.yaml, or a YAML list of route entries, not a test or a Kamelet. */
+    private static boolean isYamlRoute(Path file) {
+        String name = file.getFileName().toString().toLowerCase(Locale.ROOT);
+        if (!Files.isRegularFile(file) || !name.matches(".+\\.ya?ml") || SourceValidator.isCitrusTest(name)
+                || name.matches(".+\\.kamelet\\.ya?ml")) {
+            return false;
+        }
+        if (name.matches(".+\\.camel\\.ya?ml")) {
+            return true;
+        }
+        try {
+            JsonNode tree = YAML.readTree(Files.readString(file));
+            return tree != null && tree.isArray() && !tree.isEmpty() && tree.get(0).isObject()
+                    && tree.get(0).propertyNames().stream().anyMatch(ROUTE_KEYS::contains);
+        } catch (IOException | RuntimeException e) {
+            return false;
+        }
+    }
+
+    /**
+     * The root of the resources a test below src/test/resources (or src/main/resources) is in: a Maven project loads
+     * such a test from the classpath (packageScan), and Citrus reads its files from there. Null for any other test,
+     * which camel test run reads its files relative to.
+     */
+    static Path resourcesRoot(Path testDir) {
+        for (Path p = testDir; p != null && p.getParent() != null && p.getParent().getParent() != null; p = p.getParent()) {
+            Path kind = p.getParent();
+            if ("resources".equals(String.valueOf(p.getFileName()))
+                    && ("test".equals(String.valueOf(kind.getFileName())) || "main".equals(String.valueOf(kind.getFileName())))
+                    && "src".equals(String.valueOf(kind.getParent().getFileName()))) {
+                return p;
+            }
+        }
+        return null;
+    }
+
+    private static String relative(Path base, Path file) {
+        return base.relativize(file).toString().replace('\\', '/');
     }
 
     /**
