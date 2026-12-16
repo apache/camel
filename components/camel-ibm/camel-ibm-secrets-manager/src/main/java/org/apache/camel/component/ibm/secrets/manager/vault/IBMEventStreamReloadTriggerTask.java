@@ -354,11 +354,13 @@ public class IBMEventStreamReloadTriggerTask extends ServiceSupport implements C
                                         } else {
                                             failedReloads = SecretRotationRetryPolicy.increment(failedReloads);
                                             if (SecretRotationRetryPolicy.isExhausted(failedReloads,
-                                                    camelContext.getVaultConfiguration().getRefreshMaxReloadAttempts())) {
+                                                    camelContext.getVaultConfiguration().ibmSecretsManager()
+                                                            .getRefreshMaxReloadAttempts())) {
                                                 LOG.error(
                                                         "The IBM secret refresh retry limit of {} failed reload attempts was reached. "
                                                           + "Treating this record as a terminal failure; later rotations will still be processed.",
-                                                        camelContext.getVaultConfiguration().getRefreshMaxReloadAttempts());
+                                                        camelContext.getVaultConfiguration().ibmSecretsManager()
+                                                                .getRefreshMaxReloadAttempts());
                                                 failedReloads = 0;
                                                 reloadSucceeded = true;
                                             } else {

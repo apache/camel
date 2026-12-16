@@ -16,7 +16,6 @@
  */
 package org.apache.camel.vault;
 
-import org.apache.camel.spi.Metadata;
 import org.jspecify.annotations.Nullable;
 
 /**
@@ -36,10 +35,6 @@ public class VaultConfiguration {
     private @Nullable SpringCloudConfigConfiguration springConfig;
     private @Nullable CyberArkVaultConfiguration cyberark;
     private @Nullable SqlVaultConfiguration sql;
-
-    @Metadata(defaultValue = "10",
-              description = "Maximum consecutive failed full CamelContext reload attempts for automatic Vault secret refresh.")
-    private int refreshMaxReloadAttempts = 10;
 
     /**
      * AWS Vault Configuration
@@ -251,16 +246,4 @@ public class VaultConfiguration {
         this.sql = sql;
     }
 
-    /** Gets the maximum consecutive failed context reload attempts for automatic Vault secret refresh. */
-    public int getRefreshMaxReloadAttempts() {
-        return refreshMaxReloadAttempts;
-    }
-
-    /** Sets the maximum consecutive failed context reload attempts for automatic Vault secret refresh. */
-    public void setRefreshMaxReloadAttempts(int refreshMaxReloadAttempts) {
-        if (refreshMaxReloadAttempts < 1) {
-            throw new IllegalArgumentException("refreshMaxReloadAttempts must be greater than zero");
-        }
-        this.refreshMaxReloadAttempts = refreshMaxReloadAttempts;
-    }
 }

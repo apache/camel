@@ -168,10 +168,10 @@ public class CyberArkVaultReloadTriggerTask extends ServiceSupport implements Ca
         if (!succeeded) {
             failedReloads = SecretRotationRetryPolicy.increment(failedReloads);
             if (SecretRotationRetryPolicy.isExhausted(failedReloads,
-                    camelContext.getVaultConfiguration().getRefreshMaxReloadAttempts())) {
+                    camelContext.getVaultConfiguration().cyberark().getRefreshMaxReloadAttempts())) {
                 LOG.error("The CyberArk secret refresh retry limit of {} failed reload attempts was reached. "
                           + "Treating this fingerprint change as terminal; later changes will still be processed.",
-                        camelContext.getVaultConfiguration().getRefreshMaxReloadAttempts());
+                        camelContext.getVaultConfiguration().cyberark().getRefreshMaxReloadAttempts());
                 fingerprints.putAll(changed);
                 changed.forEach(function::setSecretFingerprint);
                 failedReloads = 0;

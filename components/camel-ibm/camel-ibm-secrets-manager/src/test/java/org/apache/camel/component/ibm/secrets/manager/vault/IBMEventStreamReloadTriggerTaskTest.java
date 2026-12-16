@@ -134,7 +134,7 @@ class IBMEventStreamReloadTriggerTaskTest {
     @Test
     void retryLimitTerminalizesOnlyTheCurrentKafkaRecord() throws Exception {
         try (DefaultCamelContext context = new DefaultCamelContext()) {
-            context.getVaultConfiguration().setRefreshMaxReloadAttempts(2);
+            context.getVaultConfiguration().ibmSecretsManager().setRefreshMaxReloadAttempts(2);
             AtomicInteger reloadAttempts = new AtomicInteger();
             context.addService(new DefaultContextReloadStrategy() {
                 @Override

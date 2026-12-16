@@ -530,29 +530,38 @@ stored by the refresh task. This is polling, not push notification or durable ex
 ==== Secret refresh delivery and bounded retry semantics
 
 Automatic secret refresh uses a bounded budget of consecutive failed full `CamelContext` reload attempts. The default
-is 10. Configure a different positive value with `camel.vault.refreshMaxReloadAttempts` or the environment variable
-`CAMEL_VAULT_REFRESH_MAX_RELOAD_ATTEMPTS`. The option is validated during configuration, before refresh tasks start.
-For example:
+is 10. Configure a different positive value on the provider that performs the refresh, using its Camel Main option:
 
-[source,bash]
+[source,properties]
 ----
-java -Dcamel.vault.refreshMaxReloadAttempts=20 -jar my-camel-app.jar
+camel.vault.aws.refreshMaxReloadAttempts=20
+camel.vault.azure.refreshMaxReloadAttempts=20
+camel.vault.gcp.refreshMaxReloadAttempts=20
+camel.vault.hashicorp.refreshMaxReloadAttempts=20
+camel.vault.ibm.refreshMaxReloadAttempts=20
+camel.vault.cyberark.refreshMaxReloadAttempts=20
 ----
 
+The corresponding environment variables use the provider prefix, for example
+`CAMEL_VAULT_GCP_REFRESH_MAX_RELOAD_ATTEMPTS`. The option is validated during configuration, before refresh tasks start.
 A successful reload resets the consecutive-failure count. When the limit is reached, the current update is logged and
 handled as a terminal failure according to the provider acknowledgement model. The retry budget is then reset, so later
 secret rotations continue to be processed. A terminal failure does not mean the failed secret value was applied;
 correct the cause and rotate the secret again, or reconcile the application as appropriate.
 
 * AWS Secrets Manager: the current CloudTrail event is marked as seen or its SQS notification is deleted at exhaustion.
+  Polling retries occur on the provider's configured `camel.vault.aws.refreshPeriod` cycle.
 * Azure Key Vault: pending Event Hubs notification IDs are terminalized and affected partitions can checkpoint.
-  Automatic retries are paced by `camel.vault.azure.refreshPeriod`.
-* Google Secret Manager: a failed Pub/Sub notification is NACKed no sooner than `camel.vault.gcp.refreshPeriod`;
-  at exhaustion the current notification is explicitly terminalized and acknowledged.
+  Timer-driven retries are paced by `camel.vault.azure.refreshPeriod`; a later Event Hubs delivery is a fresh opportunity.
+* Google Secret Manager: a failed Pub/Sub notification is NACKed immediately; redelivery timing is controlled by the
+  Pub/Sub subscription retry policy, not `camel.vault.gcp.refreshPeriod`. At exhaustion the current notification is
+  acknowledged and later rotations receive a fresh retry budget.
 * HashiCorp Vault: the observed version is advanced for the terminal update; later versions start a fresh retry budget.
+  Polling retries occur on the provider's configured `camel.vault.hashicorp.refreshPeriod` cycle.
 * IBM Secrets Manager: failed records remain uncommitted between retries and are retried no sooner than
   `camel.vault.ibm.refreshPeriod`; the record is committed at exhaustion.
 * CyberArk Conjur: the changed fingerprint is recorded at exhaustion; later fingerprint changes start a new retry budget.
+  Polling retries occur on the provider's configured `camel.vault.cyberark.refreshPeriod` cycle.
 
 These mechanisms preserve each provider's notification or checkpoint behavior; they do not provide a cross-provider
 exactly-once guarantee. Kubernetes Secrets, Kubernetes ConfigMaps, and Spring Cloud Config retain their existing

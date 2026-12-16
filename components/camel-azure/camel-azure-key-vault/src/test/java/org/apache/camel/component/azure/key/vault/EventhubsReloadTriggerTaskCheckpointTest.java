@@ -27,6 +27,7 @@ import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicInteger;
 
 import com.azure.messaging.eventhubs.EventData;
+import com.azure.messaging.eventhubs.EventProcessorClient;
 import com.azure.messaging.eventhubs.models.EventContext;
 import com.azure.messaging.eventhubs.models.PartitionContext;
 import org.apache.camel.impl.DefaultCamelContext;
@@ -365,7 +366,7 @@ class EventhubsReloadTriggerTaskCheckpointTest {
     @Test
     void retryLimitAppliesToCurrentRotationAndLaterRotationCanBeProcessed() throws Exception {
         DefaultCamelContext context = new DefaultCamelContext();
-        context.getVaultConfiguration().setRefreshMaxReloadAttempts(2);
+        context.getVaultConfiguration().azure().setRefreshMaxReloadAttempts(2);
         AtomicBoolean failRefresh = new AtomicBoolean(true);
         context.getRegistry().bind("criticalSecretRotation", (SecretRotationAware) source -> {
             if (failRefresh.get()) {
@@ -409,8 +410,7 @@ class EventhubsReloadTriggerTaskCheckpointTest {
     @Test
     void shutdownStopsTheEventProcessorClient() throws Exception {
         EventhubsReloadTriggerTask task = new EventhubsReloadTriggerTask();
-        com.azure.messaging.eventhubs.EventProcessorClient eventProcessorClient
-                = mock(com.azure.messaging.eventhubs.EventProcessorClient.class);
+        EventProcessorClient eventProcessorClient = mock(EventProcessorClient.class);
         task.setCamelContext(new DefaultCamelContext());
         setField(task, "eventProcessorClient", eventProcessorClient);
 

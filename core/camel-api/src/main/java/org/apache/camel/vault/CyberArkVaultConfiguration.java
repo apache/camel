@@ -68,6 +68,10 @@ public class CyberArkVaultConfiguration extends VaultConfiguration {
                             + " CyberArk Conjur secrets.")
     private long refreshPeriod = 60000;
 
+    @Metadata(defaultValue = "10",
+              description = "Maximum consecutive failed full CamelContext reload attempts for automatic secret refresh.")
+    private int refreshMaxReloadAttempts = 10;
+
     @Metadata(description = "Optional comma-separated secret-name filters. Only the latest (unversioned) values"
                             + " resolved through cyberark: placeholders are polled; this option filters which"
                             + " resolved names can trigger a reload.")
@@ -198,6 +202,25 @@ public class CyberArkVaultConfiguration extends VaultConfiguration {
             throw new IllegalArgumentException("refreshPeriod must be greater than zero");
         }
         this.refreshPeriod = refreshPeriod;
+    }
+
+    /**
+     * @since 4.25
+     */
+    public int getRefreshMaxReloadAttempts() {
+        return refreshMaxReloadAttempts;
+    }
+
+    /**
+     * Maximum consecutive failed full CamelContext reload attempts for automatic secret refresh.
+     *
+     * @since 4.25
+     */
+    public void setRefreshMaxReloadAttempts(int refreshMaxReloadAttempts) {
+        if (refreshMaxReloadAttempts < 1) {
+            throw new IllegalArgumentException("refreshMaxReloadAttempts must be greater than zero");
+        }
+        this.refreshMaxReloadAttempts = refreshMaxReloadAttempts;
     }
 
     public @Nullable String getSecrets() {

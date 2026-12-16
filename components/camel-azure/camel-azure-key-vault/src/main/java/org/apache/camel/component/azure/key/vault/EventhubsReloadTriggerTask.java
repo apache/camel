@@ -296,10 +296,10 @@ public class EventhubsReloadTriggerTask extends ServiceSupport implements CamelC
             } else {
                 failedReloads = SecretRotationRetryPolicy.increment(failedReloads);
                 if (SecretRotationRetryPolicy.isExhausted(failedReloads,
-                        camelContext.getVaultConfiguration().getRefreshMaxReloadAttempts())) {
+                        camelContext.getVaultConfiguration().azure().getRefreshMaxReloadAttempts())) {
                     LOG.error("The Azure secret refresh retry limit of {} failed reload attempts was reached. "
                               + "Treating pending Event Hubs notifications as terminal failures; later rotations will still be processed.",
-                            camelContext.getVaultConfiguration().getRefreshMaxReloadAttempts());
+                            camelContext.getVaultConfiguration().azure().getRefreshMaxReloadAttempts());
                     failedReloads = 0;
                     nextReloadAttempt = null;
                     completePendingEvents(Set.of());
@@ -435,7 +435,7 @@ public class EventhubsReloadTriggerTask extends ServiceSupport implements CamelC
                 } else {
                     failedReloads = SecretRotationRetryPolicy.increment(failedReloads);
                     if (!SecretRotationRetryPolicy.isExhausted(failedReloads,
-                            camelContext.getVaultConfiguration().getRefreshMaxReloadAttempts())) {
+                            camelContext.getVaultConfiguration().azure().getRefreshMaxReloadAttempts())) {
                         nextReloadAttempt = Instant.now().plusMillis(refreshPeriodMillis);
                         LOG.warn("Azure secret refresh failed on attempt {}; withholding checkpoint for partition {} "
                                  + "and retrying in at least {} ms",
@@ -457,10 +457,10 @@ public class EventhubsReloadTriggerTask extends ServiceSupport implements CamelC
                 }
                 partitionsWithUncheckpointedFailure.add(partitionId);
                 if (SecretRotationRetryPolicy.isExhausted(failedReloads,
-                        camelContext.getVaultConfiguration().getRefreshMaxReloadAttempts())) {
+                        camelContext.getVaultConfiguration().azure().getRefreshMaxReloadAttempts())) {
                     LOG.error("The Azure secret refresh retry limit of {} failed reload attempts was reached. "
                               + "Treating pending Event Hubs notifications as terminal failures; later rotations will still be processed.",
-                            camelContext.getVaultConfiguration().getRefreshMaxReloadAttempts());
+                            camelContext.getVaultConfiguration().azure().getRefreshMaxReloadAttempts());
                     failedReloads = 0;
                     nextReloadAttempt = null;
                     completePendingEvents(Set.of());

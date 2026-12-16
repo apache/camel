@@ -35,4 +35,8 @@ public class SecretRotationException extends RuntimeCamelException {
         super(message);
     }
 
+    public SecretRotationException(String message, Throwable cause) {
+        super(message, cause);
+    }
+
 }

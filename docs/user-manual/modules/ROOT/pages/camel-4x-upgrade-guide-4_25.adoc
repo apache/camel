@@ -2497,12 +2497,14 @@ Automatic refresh for AWS Secrets Manager, Azure Key Vault, Google Secret Manage
 and CyberArk Conjur now uses a bounded budget of consecutive failed full `CamelContext` reload attempts (10 by default).
 The current failed rotation is terminalized at the limit, and later secret rotations are still processed.
 
-Set the JVM system property `camel.vault.refreshMaxReloadAttempts` or, when it is not set, the environment variable
-`CAMEL_VAULT_REFRESH_MAX_RELOAD_ATTEMPTS` to a different positive limit. A successful reload resets the failure count.
-When the limit is reached, the current update is handled as a terminal failure using the provider's acknowledgement
-model. The retry budget is reset so that subsequent rotations continue to be processed. A terminal failure does not
-mean the failed secret value was applied; correct the cause and rotate the secret again, or reconcile the application.
-See the security guide for provider-specific notification and checkpoint behavior.
+Configure a different positive limit with the provider-specific Camel Main option, for example
+`camel.vault.aws.refreshMaxReloadAttempts=20` or `camel.vault.gcp.refreshMaxReloadAttempts=20` in the application
+properties. The corresponding environment variable uses the provider prefix, such as
+`CAMEL_VAULT_GCP_REFRESH_MAX_RELOAD_ATTEMPTS`. A successful reload resets the failure count. When the limit is reached,
+the current update is handled as a terminal failure using the provider's acknowledgement model. The retry budget is
+reset so that subsequent rotations continue to be processed. A terminal failure does not mean the failed secret value
+was applied; correct the cause and rotate the secret again, or reconcile the application. See the security guide for
+provider-specific notification and checkpoint behavior.
 
 For IBM Secrets Manager, the Event Streams refresh consumer now disables Kafka auto-commit
 (`enable.auto.commit=false`) and commits offsets manually after each successfully processed record. This replaces the

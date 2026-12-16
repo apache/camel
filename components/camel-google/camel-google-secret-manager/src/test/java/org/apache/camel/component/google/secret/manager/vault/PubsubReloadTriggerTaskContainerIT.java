@@ -36,6 +36,7 @@ import com.google.pubsub.v1.ProjectTopicName;
 import com.google.pubsub.v1.PubsubMessage;
 import io.grpc.ManagedChannelBuilder;
 import org.apache.camel.impl.DefaultCamelContext;
+import org.apache.camel.spi.PropertiesFunction;
 import org.apache.camel.spi.SecretRotationAware;
 import org.apache.camel.spi.SecretRotationException;
 import org.apache.camel.support.DefaultContextReloadStrategy;
@@ -85,6 +86,20 @@ class PubsubReloadTriggerTaskContainerIT {
         assertTrue(subscriptionResponse.statusCode() / 100 == 2, subscriptionResponse.body());
     }
 
+    private static void addStubPropertiesFunction(DefaultCamelContext context) {
+        context.getPropertiesComponent().addPropertiesFunction(new PropertiesFunction() {
+            @Override
+            public String getName() {
+                return "gcp";
+            }
+
+            @Override
+            public String apply(String remainder) {
+                return null;
+            }
+        });
+    }
+
     @Test
     void realSubscriberDeliveryAndShutdownDuringInflightRefresh() throws Exception {
         String project = System.getProperty(GooglePubSubProperties.PROJECT_ID, "test-project");
@@ -107,6 +122,7 @@ class PubsubReloadTriggerTaskContainerIT {
         DefaultContextReloadStrategy reload = new DefaultContextReloadStrategy();
         context.addService(reload);
         context.getVaultConfiguration().gcp().setSecrets("tracked-secret");
+        addStubPropertiesFunction(context);
         context.getRegistry().bind("blockingRotationProbe", (SecretRotationAware) source -> {
             notifications.incrementAndGet();
             callbackEntered.countDown();
@@ -181,6 +197,7 @@ class PubsubReloadTriggerTaskContainerIT {
         DefaultContextReloadStrategy reload = new DefaultContextReloadStrategy();
         context.addService(reload);
         context.getVaultConfiguration().gcp().setSecrets("tracked-secret");
+        addStubPropertiesFunction(context);
         context.getRegistry().bind("failingRotationProbe", (SecretRotationAware) source -> {
             throw new SecretRotationException(secretMaterial);
         });

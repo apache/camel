@@ -72,7 +72,7 @@ class PubsubReloadTriggerTaskRedeliveryTest {
     @Test
     void repeatedFailuresAreCappedAndTheNextRotationCanStillBeProcessed() throws Exception {
         DefaultCamelContext context = new DefaultCamelContext();
-        context.getVaultConfiguration().setRefreshMaxReloadAttempts(10);
+        context.getVaultConfiguration().gcp().setRefreshMaxReloadAttempts(10);
         AtomicBoolean failRefresh = new AtomicBoolean(true);
         context.getRegistry().bind("criticalSecretRotation", (SecretRotationAware) source -> {
             if (failRefresh.get()) {
@@ -91,7 +91,7 @@ class PubsubReloadTriggerTaskRedeliveryTest {
 
             for (int attempt = 1; attempt <= 10; attempt++) {
                 RecordingAck result = new RecordingAck();
-                receiver.receiveMessage(message("failed-rotation-" + attempt), result);
+                receiver.receiveMessage(message("failed-rotation"), result);
                 if (attempt < 10) {
                     assertThat(result.acked).isFalse();
                     assertThat(result.nacked).isTrue();

@@ -162,7 +162,7 @@ class HashicorpVaultReloadTriggerTaskReloadRetryTest {
 
     @Test
     void failedReloadIsBoundedAndALaterVersionCanBeProcessed() {
-        context.getVaultConfiguration().setRefreshMaxReloadAttempts(2);
+        context.getVaultConfiguration().hashicorp().setRefreshMaxReloadAttempts(2);
         VERSIONS.put("secret/api", 2);
         failStarts.set(Integer.MAX_VALUE);
         task.run();

@@ -164,12 +164,8 @@ public class HashicorpVaultReloadTriggerTask extends ServiceSupport implements C
         super.doShutdown();
 
         client = null;
-        // Keep the observed version watermark when a reload failed. The next task start compares against this
-        // last-successful version and can detect the still-pending rotation again.
-        if (failedReloads == 0) {
-            updates.clear();
-            versionsMap.clear();
-        }
+        updates.clear();
+        versionsMap.clear();
         failedReloads = 0;
     }
 
@@ -266,10 +262,10 @@ public class HashicorpVaultReloadTriggerTask extends ServiceSupport implements C
             if (!reload(reload)) {
                 failedReloads = SecretRotationRetryPolicy.increment(failedReloads);
                 if (SecretRotationRetryPolicy.isExhausted(failedReloads,
-                        camelContext.getVaultConfiguration().getRefreshMaxReloadAttempts())) {
+                        camelContext.getVaultConfiguration().hashicorp().getRefreshMaxReloadAttempts())) {
                     LOG.error("The HashiCorp Vault secret refresh retry limit of {} failed reload attempts was reached. "
                               + "Treating this version as a terminal failure; later secret versions will still be processed.",
-                            camelContext.getVaultConfiguration().getRefreshMaxReloadAttempts());
+                            camelContext.getVaultConfiguration().hashicorp().getRefreshMaxReloadAttempts());
                     versionsMap.putAll(newVersions);
                     failedReloads = 0;
                 } else {

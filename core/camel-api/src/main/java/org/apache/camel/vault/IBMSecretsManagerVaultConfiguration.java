@@ -43,6 +43,10 @@ public class IBMSecretsManagerVaultConfiguration extends VaultConfiguration {
               description = "The minimum period (millis) between retries of a failed IBM Event Streams secret refresh.")
     private long refreshPeriod = 30000;
 
+    @Metadata(defaultValue = "10",
+              description = "Maximum consecutive failed full CamelContext reload attempts for automatic secret refresh.")
+    private int refreshMaxReloadAttempts = 10;
+
     @Metadata(description = "The secrets whose updates trigger the reload, separated by comma: a secret matches when its"
                             + " name contains the value, or matches it as a wildcard or regular expression pattern. The"
                             + " secrets that the ibm: property placeholders have read are checked as well.")
@@ -105,18 +109,42 @@ public class IBMSecretsManagerVaultConfiguration extends VaultConfiguration {
         this.refreshEnabled = refreshEnabled;
     }
 
+    /**
+     * @since 4.25
+     */
     public long getRefreshPeriod() {
         return refreshPeriod;
     }
 
     /**
      * The minimum period (millis) between retries of a failed IBM Event Streams secret refresh.
+     *
+     * @since 4.25
      */
     public void setRefreshPeriod(long refreshPeriod) {
         if (refreshPeriod <= 0) {
             throw new IllegalArgumentException("refreshPeriod must be greater than zero");
         }
         this.refreshPeriod = refreshPeriod;
+    }
+
+    /**
+     * @since 4.25
+     */
+    public int getRefreshMaxReloadAttempts() {
+        return refreshMaxReloadAttempts;
+    }
+
+    /**
+     * Maximum consecutive failed full CamelContext reload attempts for automatic secret refresh.
+     *
+     * @since 4.25
+     */
+    public void setRefreshMaxReloadAttempts(int refreshMaxReloadAttempts) {
+        if (refreshMaxReloadAttempts < 1) {
+            throw new IllegalArgumentException("refreshMaxReloadAttempts must be greater than zero");
+        }
+        this.refreshMaxReloadAttempts = refreshMaxReloadAttempts;
     }
 
     public @Nullable String getSecrets() {

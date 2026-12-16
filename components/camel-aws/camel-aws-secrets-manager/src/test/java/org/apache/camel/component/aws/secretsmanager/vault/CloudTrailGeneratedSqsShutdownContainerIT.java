@@ -33,6 +33,7 @@ import org.apache.camel.test.infra.aws.common.services.AWSService;
 import org.apache.camel.test.infra.aws2.clients.AWSSDKClientUtils;
 import org.apache.camel.test.infra.aws2.services.AWSLocalContainerInfraService;
 import org.apache.camel.test.infra.aws2.services.Service;
+import org.awaitility.Awaitility;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.RegisterExtension;
 import software.amazon.awssdk.auth.credentials.AwsBasicCredentials;
@@ -130,39 +131,26 @@ class CloudTrailGeneratedSqsShutdownContainerIT {
     }
 
     private static void awaitCloudTrailEvent(CloudTrailClient cloudTrail, String secretName) throws Exception {
-        long deadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(30);
-        while (System.nanoTime() < deadline) {
-            boolean recorded = cloudTrail.lookupEvents(LookupEventsRequest.builder()
-                    .lookupAttributes(LookupAttribute.builder()
-                            .attributeKey(LookupAttributeKey.EVENT_NAME)
-                            .attributeValue("PutSecretValue")
-                            .build())
-                    .maxResults(50)
-                    .build()).events().stream()
-                    .anyMatch(event -> "secretsmanager.amazonaws.com".equalsIgnoreCase(event.eventSource())
-                            && event.cloudTrailEvent() != null
-                            && event.cloudTrailEvent().contains(secretName));
-            if (recorded) {
-                return;
-            }
-            Thread.sleep(100);
-        }
-        throw new AssertionError("CloudTrail did not record PutSecretValue for " + secretName);
+        Awaitility.await().atMost(30, TimeUnit.SECONDS).until(() -> cloudTrail.lookupEvents(LookupEventsRequest.builder()
+                .lookupAttributes(LookupAttribute.builder()
+                        .attributeKey(LookupAttributeKey.EVENT_NAME)
+                        .attributeValue("PutSecretValue")
+                        .build())
+                .maxResults(50)
+                .build()).events().stream()
+                .anyMatch(event -> "secretsmanager.amazonaws.com".equalsIgnoreCase(event.eventSource())
+                        && event.cloudTrailEvent() != null
+                        && event.cloudTrailEvent().contains(secretName)));
     }
 
     private static void awaitSqsMessage(SqsClient sqs, String queueUrl) throws Exception {
-        long deadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(30);
-        while (System.nanoTime() < deadline) {
+        Awaitility.await().atMost(30, TimeUnit.SECONDS).until(() -> {
             String visible = sqs.getQueueAttributes(GetQueueAttributesRequest.builder()
                     .queueUrl(queueUrl)
                     .attributeNames(QueueAttributeName.APPROXIMATE_NUMBER_OF_MESSAGES)
                     .build()).attributes().get(QueueAttributeName.APPROXIMATE_NUMBER_OF_MESSAGES);
-            if (visible != null && Integer.parseInt(visible) > 0) {
-                return;
-            }
-            Thread.sleep(100);
-        }
-        throw new AssertionError("EventBridge did not forward the CloudTrail notification to SQS");
+            return visible != null && Integer.parseInt(visible) > 0;
+        });
     }
 
     @Test

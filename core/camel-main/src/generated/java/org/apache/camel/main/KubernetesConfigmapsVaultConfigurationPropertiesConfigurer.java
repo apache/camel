@@ -33,7 +33,6 @@ public class KubernetesConfigmapsVaultConfigurationPropertiesConfigurer extends 
         map.put("KubernetesConfigMapVaultConfiguration", org.apache.camel.vault.KubernetesConfigMapVaultConfiguration.class);
         map.put("KubernetesVaultConfiguration", org.apache.camel.vault.KubernetesVaultConfiguration.class);
         map.put("RefreshEnabled", boolean.class);
-        map.put("RefreshMaxReloadAttempts", int.class);
         map.put("SpringCloudConfigConfiguration", org.apache.camel.vault.SpringCloudConfigConfiguration.class);
         map.put("SqlVaultConfiguration", org.apache.camel.vault.SqlVaultConfiguration.class);
         ALL_OPTIONS = map;
@@ -62,8 +61,6 @@ public class KubernetesConfigmapsVaultConfigurationPropertiesConfigurer extends 
         case "kubernetesVaultConfiguration": target.setKubernetesVaultConfiguration(property(camelContext, org.apache.camel.vault.KubernetesVaultConfiguration.class, value)); return true;
         case "refreshenabled":
         case "refreshEnabled": target.setRefreshEnabled(property(camelContext, boolean.class, value)); return true;
-        case "refreshmaxreloadattempts":
-        case "refreshMaxReloadAttempts": target.setRefreshMaxReloadAttempts(property(camelContext, int.class, value)); return true;
         case "springcloudconfigconfiguration":
         case "springCloudConfigConfiguration": target.setSpringCloudConfigConfiguration(property(camelContext, org.apache.camel.vault.SpringCloudConfigConfiguration.class, value)); return true;
         case "sqlvaultconfiguration":
@@ -99,8 +96,6 @@ public class KubernetesConfigmapsVaultConfigurationPropertiesConfigurer extends 
         case "kubernetesVaultConfiguration": return org.apache.camel.vault.KubernetesVaultConfiguration.class;
         case "refreshenabled":
         case "refreshEnabled": return boolean.class;
-        case "refreshmaxreloadattempts":
-        case "refreshMaxReloadAttempts": return int.class;
         case "springcloudconfigconfiguration":
         case "springCloudConfigConfiguration": return org.apache.camel.vault.SpringCloudConfigConfiguration.class;
         case "sqlvaultconfiguration":
@@ -132,8 +127,6 @@ public class KubernetesConfigmapsVaultConfigurationPropertiesConfigurer extends 
         case "kubernetesVaultConfiguration": return target.getKubernetesVaultConfiguration();
         case "refreshenabled":
         case "refreshEnabled": return target.isRefreshEnabled();
-        case "refreshmaxreloadattempts":
-        case "refreshMaxReloadAttempts": return target.getRefreshMaxReloadAttempts();
         case "springcloudconfigconfiguration":
         case "springCloudConfigConfiguration": return target.getSpringCloudConfigConfiguration();
         case "sqlvaultconfiguration":

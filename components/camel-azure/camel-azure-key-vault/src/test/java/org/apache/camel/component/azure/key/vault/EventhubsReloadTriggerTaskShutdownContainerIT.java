@@ -37,6 +37,7 @@ import com.azure.messaging.eventhubs.checkpointstore.blob.BlobCheckpointStore;
 import com.azure.messaging.eventhubs.models.EventPosition;
 import com.azure.storage.blob.BlobContainerAsyncClient;
 import org.apache.camel.impl.DefaultCamelContext;
+import org.apache.camel.spi.PropertiesFunction;
 import org.apache.camel.spi.SecretRotationAware;
 import org.apache.camel.support.DefaultContextReloadStrategy;
 import org.apache.camel.test.infra.azure.eventhubs.clients.AzureEventHubsClientUtils;
@@ -55,6 +56,20 @@ class EventhubsReloadTriggerTaskShutdownContainerIT {
     @RegisterExtension
     static final AzureEventHubsService service = AzureEventHubsServiceFactory.createService();
 
+    private static void addStubPropertiesFunction(DefaultCamelContext context) {
+        context.getPropertiesComponent().addPropertiesFunction(new PropertiesFunction() {
+            @Override
+            public String getName() {
+                return "azure";
+            }
+
+            @Override
+            public String apply(String remainder) {
+                return null;
+            }
+        });
+    }
+
     @Test
     void shutdownWaitsForAnInFlightEventHubRefresh() throws Exception {
         String containerName = "camel-vault-shutdown-" + Long.toHexString(System.nanoTime());
@@ -69,6 +84,7 @@ class EventhubsReloadTriggerTaskShutdownContainerIT {
         context.addService(reload);
         String secretName = "tracked-secret-shutdown-" + Long.toHexString(System.nanoTime());
         context.getVaultConfiguration().azure().setSecrets(secretName);
+        addStubPropertiesFunction(context);
         context.getRegistry().bind("blockingAzureRotationProbe", (SecretRotationAware) source -> {
             callbackEntered.countDown();
             if (!releaseCallback.await(15, TimeUnit.SECONDS)) {

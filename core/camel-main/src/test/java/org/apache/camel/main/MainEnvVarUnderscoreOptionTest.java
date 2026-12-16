@@ -46,6 +46,7 @@ public class MainEnvVarUnderscoreOptionTest {
     public void testVaultAndMainOptionsWithUnderscoresBetweenWords() {
         setEnv("CAMEL_VAULT_GCP_SERVICE_ACCOUNT_KEY", "file:/etc/gcp/sa.json");
         setEnv("CAMEL_VAULT_GCP_PROJECT_ID", "myproject");
+        setEnv("CAMEL_VAULT_GCP_REFRESH_MAX_RELOAD_ATTEMPTS", "7");
         setEnv("CAMEL_MAIN_SHUTDOWN_TIMEOUT", "7");
 
         Main main = new Main();
@@ -54,6 +55,7 @@ public class MainEnvVarUnderscoreOptionTest {
             GcpVaultConfiguration gcp = main.getCamelContext().getVaultConfiguration().gcp();
             assertEquals("file:/etc/gcp/sa.json", gcp.getServiceAccountKey());
             assertEquals("myproject", gcp.getProjectId());
+            assertEquals(7, gcp.getRefreshMaxReloadAttempts());
             assertEquals(7, main.configure().getShutdownTimeout());
         } finally {
             main.stop();

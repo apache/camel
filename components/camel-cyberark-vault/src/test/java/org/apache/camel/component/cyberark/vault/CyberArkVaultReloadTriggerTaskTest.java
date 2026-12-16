@@ -86,7 +86,7 @@ class CyberArkVaultReloadTriggerTaskTest {
     @Test
     void failedReloadAttemptsAreBoundedAndLaterFingerprintIsProcessed() throws Exception {
         try (DefaultCamelContext context = new DefaultCamelContext()) {
-            context.getVaultConfiguration().setRefreshMaxReloadAttempts(2);
+            context.getVaultConfiguration().cyberark().setRefreshMaxReloadAttempts(2);
             AtomicBoolean reloadSucceeds = new AtomicBoolean(false);
             AtomicInteger reloadAttempts = new AtomicInteger();
             context.addService(new DefaultContextReloadStrategy() {

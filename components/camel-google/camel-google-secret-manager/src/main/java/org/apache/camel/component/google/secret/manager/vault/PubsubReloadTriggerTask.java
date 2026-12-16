@@ -19,6 +19,7 @@ package org.apache.camel.component.google.secret.manager.vault;
 import java.io.InputStream;
 import java.time.Instant;
 import java.util.Collections;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.Map;
@@ -95,7 +96,7 @@ public class PubsubReloadTriggerTask extends ServiceSupport implements CamelCont
         }
     };
     private volatile boolean retryExhausted;
-    private int failedReloads;
+    private final Map<String, Integer> failedReloadsByMessageId = new HashMap<>();
 
     public PubsubReloadTriggerTask() {
     }
@@ -143,10 +144,10 @@ public class PubsubReloadTriggerTask extends ServiceSupport implements CamelCont
         return lastReloadTime;
     }
 
-    /** Number of consecutive failed context reload attempts for Pub/Sub secret updates. */
+    /** Total failed reload attempts currently tracked across pending Pub/Sub messages. */
     public int getFailedReloads() {
         synchronized (messageProcessingLock) {
-            return failedReloads;
+            return failedReloadsByMessageId.values().stream().mapToInt(Integer::intValue).sum();
         }
     }
 
@@ -155,7 +156,7 @@ public class PubsubReloadTriggerTask extends ServiceSupport implements CamelCont
         super.doStart();
         synchronized (messageProcessingLock) {
             processedMessageIds.clear();
-            failedReloads = 0;
+            failedReloadsByMessageId.clear();
             retryExhausted = false;
         }
 
@@ -228,18 +229,18 @@ public class PubsubReloadTriggerTask extends ServiceSupport implements CamelCont
         updates.clear();
         synchronized (messageProcessingLock) {
             processedMessageIds.clear();
-            failedReloads = 0;
+            failedReloadsByMessageId.clear();
             retryExhausted = false;
         }
     }
 
-    /** Stops Pub/Sub without acknowledging the failed update; a task restart makes it eligible again. */
+    /** Stops Pub/Sub without acknowledging the failed update; restart the application to resume delivery. */
     private void pauseSubscriber(String reason) {
         if (retryExhausted) {
             return;
         }
         retryExhausted = true;
-        LOG.error("{}. The Pub/Sub update is not acknowledged and remains pending; restart CamelContext "
+        LOG.error("{}. The Pub/Sub update is not acknowledged and remains pending; restart the application "
                   + "after correcting the cause to resume secret refresh.",
                 reason);
         Subscriber current = subscriber;
@@ -369,15 +370,16 @@ public class PubsubReloadTriggerTask extends ServiceSupport implements CamelCont
 
         @Override
         public void receiveMessage(PubsubMessage message, AckReplyConsumer consumer) {
-            // Pub/Sub redelivery is the durable retry mechanism. The configured limit bounds actual context reloads;
-            // failed messages are never acknowledged, including when the subscriber is paused at exhaustion.
-            // Lock order: messageProcessingLock -> ContextReloadStrategy's reload lock.
+            // Pub/Sub NACKs are immediate; redelivery timing is controlled by the subscription retry policy.
+            // Keep a separate failure budget for each Pub/Sub message ID so concurrent rotations cannot consume
+            // one another's attempts. The lock order is messageProcessingLock -> reload strategy lock.
             synchronized (messageProcessingLock) {
                 if (retryExhausted) {
                     consumer.nack();
                     return;
                 }
                 String messageId = message.getMessageId();
+                String retryKey = messageRetryKey(message);
                 if (ObjectHelper.isNotEmpty(messageId) && processedMessageIds.containsKey(messageId)) {
                     consumer.ack();
                     return;
@@ -430,18 +432,21 @@ public class PubsubReloadTriggerTask extends ServiceSupport implements CamelCont
                     succeeded = false;
                 }
                 if (succeeded) {
-                    failedReloads = 0;
+                    failedReloadsByMessageId.remove(retryKey);
                     rememberProcessedMessage(messageId);
                     consumer.ack();
                 } else {
-                    failedReloads = SecretRotationRetryPolicy.increment(failedReloads);
-                    int maxReloadAttempts = camelContext.getVaultConfiguration().getRefreshMaxReloadAttempts();
+                    int failedReloads = SecretRotationRetryPolicy.increment(
+                            failedReloadsByMessageId.getOrDefault(retryKey, 0));
+                    failedReloadsByMessageId.put(retryKey, failedReloads);
+                    int maxReloadAttempts = camelContext.getVaultConfiguration().gcp().getRefreshMaxReloadAttempts();
                     if (SecretRotationRetryPolicy.isExhausted(failedReloads, maxReloadAttempts)) {
-                        LOG.error("The GCP secret refresh retry limit of {} failed context reload attempts was reached. "
+                        LOG.error(
+                                "The GCP secret refresh retry limit of {} failed context reload attempts was reached for message {}. "
                                   + "Treating this notification as a terminal failure; later rotations will still be processed.",
-                                maxReloadAttempts);
+                                maxReloadAttempts, messageId);
+                        failedReloadsByMessageId.remove(retryKey);
                         rememberProcessedMessage(messageId);
-                        failedReloads = 0;
                         consumer.ack();
                     } else {
                         if (failedReloads == 1 || (failedReloads & (failedReloads - 1)) == 0) {
@@ -453,6 +458,18 @@ public class PubsubReloadTriggerTask extends ServiceSupport implements CamelCont
                     }
                 }
             }
+        }
+
+        private String messageRetryKey(PubsubMessage message) {
+            String messageId = message.getMessageId();
+            if (ObjectHelper.isNotEmpty(messageId)) {
+                return messageId;
+            }
+            // Pub/Sub always assigns a message ID. Keep a deterministic fallback for receiver unit tests and
+            // custom MessageReceiver callers that construct messages directly.
+            return message.getAttributesMap().getOrDefault("secretId", "") + "|"
+                   + message.getAttributesMap().getOrDefault("eventType", "") + "|"
+                   + message.getPublishTime().getSeconds() + ':' + message.getPublishTime().getNanos();
         }
 
         private void rememberProcessedMessage(String messageId) {

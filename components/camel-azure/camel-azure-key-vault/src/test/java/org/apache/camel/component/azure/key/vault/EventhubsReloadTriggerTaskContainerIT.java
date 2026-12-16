@@ -34,6 +34,7 @@ import com.azure.messaging.eventhubs.checkpointstore.blob.BlobCheckpointStore;
 import com.azure.messaging.eventhubs.models.EventPosition;
 import com.azure.storage.blob.BlobContainerAsyncClient;
 import org.apache.camel.impl.DefaultCamelContext;
+import org.apache.camel.spi.PropertiesFunction;
 import org.apache.camel.spi.SecretRotationAware;
 import org.apache.camel.spi.SecretRotationException;
 import org.apache.camel.support.DefaultContextReloadStrategy;
@@ -54,6 +55,20 @@ class EventhubsReloadTriggerTaskContainerIT {
     @RegisterExtension
     static final AzureEventHubsService service = AzureEventHubsServiceFactory.createService();
 
+    private static void addStubPropertiesFunction(DefaultCamelContext context) {
+        context.getPropertiesComponent().addPropertiesFunction(new PropertiesFunction() {
+            @Override
+            public String getName() {
+                return "azure";
+            }
+
+            @Override
+            public String apply(String remainder) {
+                return null;
+            }
+        });
+    }
+
     @Test
     void receivesAProviderEventAndReloadsTheContext() throws Exception {
         String checkpointContainerName = "camel-vault-" + Long.toHexString(System.nanoTime());
@@ -69,6 +84,7 @@ class EventhubsReloadTriggerTaskContainerIT {
                 (SecretRotationAware) source -> notifications.incrementAndGet());
         String secretName = "tracked-secret-" + Long.toHexString(System.nanoTime());
         context.getVaultConfiguration().azure().setSecrets(secretName);
+        addStubPropertiesFunction(context);
         context.start();
 
         EventhubsReloadTriggerTask task = new EventhubsReloadTriggerTask();
@@ -134,6 +150,7 @@ class EventhubsReloadTriggerTaskContainerIT {
         });
         String secretName = "tracked-secret-failure-" + Long.toHexString(System.nanoTime());
         context.getVaultConfiguration().azure().setSecrets(secretName);
+        addStubPropertiesFunction(context);
         EventhubsReloadTriggerTask task = new EventhubsReloadTriggerTask();
         task.setCamelContext(context);
         EventHubProducerAsyncClient producer = new EventHubClientBuilder()

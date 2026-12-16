@@ -279,7 +279,7 @@ class PubsubReloadTriggerTaskTest {
     @Test
     void failedReloadAttemptsAreBoundedAndOnlyTheExhaustedNotificationIsAcknowledged() throws Exception {
         DefaultCamelContext context = new DefaultCamelContext();
-        context.getVaultConfiguration().setRefreshMaxReloadAttempts(2);
+        context.getVaultConfiguration().gcp().setRefreshMaxReloadAttempts(2);
         AtomicInteger reloadAttempts = new AtomicInteger();
         context.addService(new DefaultContextReloadStrategy() {
             @Override
@@ -299,7 +299,7 @@ class PubsubReloadTriggerTaskTest {
 
             for (int i = 0; i < 2; i++) {
                 RecordingAck ack = new RecordingAck();
-                receiver.receiveMessage(versionedMessage("bounded-message-" + i, 500 + i), ack);
+                receiver.receiveMessage(versionedMessage("bounded-message", 500), ack);
                 if (i == 0) {
                     assertThat(ack.acked).isFalse();
                     assertThat(ack.nacked).isTrue();
@@ -313,6 +313,51 @@ class PubsubReloadTriggerTaskTest {
             assertThat(reloadAttempts.get()).isEqualTo(2);
             assertThat(task.getFailedReloads()).isEqualTo(0);
             assertThat(getField(task, "retryExhausted")).isEqualTo(false);
+        } finally {
+            context.stop();
+        }
+    }
+
+    @Test
+    void failedReloadBudgetsAreIndependentForDifferentNotifications() throws Exception {
+        DefaultCamelContext context = new DefaultCamelContext();
+        context.getVaultConfiguration().gcp().setRefreshMaxReloadAttempts(2);
+        AtomicInteger reloadAttempts = new AtomicInteger();
+        context.addService(new DefaultContextReloadStrategy() {
+            @Override
+            public boolean tryReload(Object source) {
+                reloadAttempts.incrementAndGet();
+                return false;
+            }
+        });
+        context.start();
+        try {
+            PubsubReloadTriggerTask task = new PubsubReloadTriggerTask();
+            task.setCamelContext(context);
+            setField(task, "secrets", "tracked");
+            PubsubReloadTriggerTask.FilteringEventMessageReceiver receiver = task.new FilteringEventMessageReceiver();
+
+            RecordingAck firstMessageAttempt1 = new RecordingAck();
+            receiver.receiveMessage(versionedMessage("message-one", 600), firstMessageAttempt1);
+            assertThat(firstMessageAttempt1.nacked).isTrue();
+
+            RecordingAck secondMessageAttempt1 = new RecordingAck();
+            receiver.receiveMessage(versionedMessage("message-two", 601), secondMessageAttempt1);
+            assertThat(secondMessageAttempt1.nacked).isTrue();
+            assertThat(task.getFailedReloads()).isEqualTo(2);
+
+            RecordingAck firstMessageAttempt2 = new RecordingAck();
+            receiver.receiveMessage(versionedMessage("message-one", 600), firstMessageAttempt2);
+            assertThat(firstMessageAttempt2.acked).isTrue();
+            assertThat(firstMessageAttempt2.nacked).isFalse();
+
+            RecordingAck secondMessageAttempt2 = new RecordingAck();
+            receiver.receiveMessage(versionedMessage("message-two", 601), secondMessageAttempt2);
+            assertThat(secondMessageAttempt2.acked).isTrue();
+            assertThat(secondMessageAttempt2.nacked).isFalse();
+
+            assertThat(reloadAttempts.get()).isEqualTo(4);
+            assertThat(task.getFailedReloads()).isZero();
         } finally {
             context.stop();
         }

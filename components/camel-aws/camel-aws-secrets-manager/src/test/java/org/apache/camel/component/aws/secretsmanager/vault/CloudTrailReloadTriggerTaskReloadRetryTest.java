@@ -176,7 +176,7 @@ class CloudTrailReloadTriggerTaskReloadRetryTest {
 
     @Test
     void retryLimitTerminalizesOnlyTheCurrentRotation() {
-        context.getVaultConfiguration().setRefreshMaxReloadAttempts(2);
+        context.getVaultConfiguration().aws().setRefreshMaxReloadAttempts(2);
         task.run();
         rotate("pw-2");
         failStarts.set(Integer.MAX_VALUE);

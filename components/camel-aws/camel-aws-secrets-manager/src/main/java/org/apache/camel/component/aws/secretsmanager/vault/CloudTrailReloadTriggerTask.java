@@ -327,14 +327,10 @@ public class CloudTrailReloadTriggerTask extends ServiceSupport implements Camel
             sqsClient = null;
         }
 
-        // Preserve the CloudTrail watermark and pending updates when the last reload failed. On a task restart,
-        // lookupEvents resumes from the last successfully marked event and sees the still-unmarked update again.
-        if (failedReloads == 0) {
-            updates.clear();
-            lastTime = null;
-            startedAt = null;
-            seenEventIds.clear();
-        }
+        updates.clear();
+        lastTime = null;
+        startedAt = null;
+        seenEventIds.clear();
         synchronized (processedSqsMessageIds) {
             processedSqsMessageIds.clear();
         }
@@ -558,10 +554,10 @@ public class CloudTrailReloadTriggerTask extends ServiceSupport implements Camel
             if (!reload(reload)) {
                 failedReloads = SecretRotationRetryPolicy.increment(failedReloads);
                 if (SecretRotationRetryPolicy.isExhausted(failedReloads,
-                        camelContext.getVaultConfiguration().getRefreshMaxReloadAttempts())) {
+                        camelContext.getVaultConfiguration().aws().getRefreshMaxReloadAttempts())) {
                     LOG.error("The AWS secret refresh retry limit of {} failed reload attempts was reached. "
                               + "Treating this notification as a terminal failure; later secret rotations will still be processed.",
-                            camelContext.getVaultConfiguration().getRefreshMaxReloadAttempts());
+                            camelContext.getVaultConfiguration().aws().getRefreshMaxReloadAttempts());
                     // Mark only this failed event batch as terminal and re-arm subsequent rotations.
                     failedReloads = 0;
                 } else {
