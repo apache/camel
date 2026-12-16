@@ -42,6 +42,15 @@ public class SmbProducer extends GenericFileProducer<FileIdBothDirectoryInformat
         return (SmbEndpoint) super.getEndpoint();
     }
 
+    /**
+     * An endpoint without a path starts in the root directory of the share, within which a name starting with / or \ is
+     * resolved.
+     */
+    @Override
+    protected boolean isStartingAtRootWithoutDirectory() {
+        return true;
+    }
+
     @Override
     public void postWriteCheck(Exchange exchange) {
         try {

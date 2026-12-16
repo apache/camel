@@ -3020,6 +3020,18 @@ set `readLockDeleteOrphanLockFiles=false` to keep them. This also deletes the ma
 that share the directory, and files that were stuck behind an old orphan marker now get consumed.
 The fileLock read lock only does this when `readLockMarkerFile=true`.
 
+=== camel-file - an absolute file name is refused when the endpoint has no directory
+
+With the default `jailStartingDirectory=true`, a `file` producer whose endpoint has no directory, and which therefore
+writes a relative file name in the working directory of the JVM, now refuses an absolute file name: a name starting
+with `/` or `\`, or with a drive such as `C:/`, `C:\` or `C:` alone, on any platform. The exchange fails with an
+`IllegalArgumentException` stating that the filename is jailed to the starting directory, as for a name that goes
+above the working directory. The `ftp`, `sftp` and `scp` producers refuse such a name in the same case since Camel 4.24.
+
+When the endpoint has a directory, an absolute name is relative to it, as before. To write files at absolute paths,
+put the directory in the endpoint uri and use a relative file name, or set `jailStartingDirectory=false` on the
+endpoint. The `smb` producer is not affected: without a path, it writes in the root directory of the share.
+
 === camel-ssh, camel-mina-sftp - the ML-KEM key exchange is proposed before sntrup761
 
 When the `kex` option of `ssh` or the `keyExchangeProtocols` option of `mina-sftp` is not set, the client now proposes
