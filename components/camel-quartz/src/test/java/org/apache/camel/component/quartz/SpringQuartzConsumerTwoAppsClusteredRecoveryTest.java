@@ -27,12 +27,15 @@ import org.apache.camel.test.spring.junit6.CamelSpringTestSupport;
 import org.apache.camel.util.IOHelper;
 import org.awaitility.Awaitility;
 import org.junit.jupiter.api.Test;
+import org.quartz.Scheduler;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.BeansException;
 import org.springframework.context.ApplicationContext;
 import org.springframework.context.ApplicationContextAware;
 import org.springframework.context.support.AbstractXmlApplicationContext;
+
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
  * Tests a Quartz based cluster setup of two Camel Apps being triggered through with recoverableJob option is true
@@ -54,6 +57,8 @@ public class SpringQuartzConsumerTwoAppsClusteredRecoveryTest {
 
             // now launch the first clustered app which will acquire the quartz database lock and become the master
             app = newAppContext("SpringQuartzConsumerRecoveryClusteredAppOne.xml");
+            CamelContext camel = app.getBean("camelContext-" + getClass().getSimpleName(), CamelContext.class);
+            camel.getShutdownStrategy().setTimeout(2);
             app.start();
 
             // wait for the first app to process the job and crash mid-flight via MyProcessor
@@ -79,6 +84,12 @@ public class SpringQuartzConsumerTwoAppsClusteredRecoveryTest {
                 mock2.expectedMessagesMatches(new ClusteringPredicate(false));
 
                 mock2.assertIsSatisfied();
+
+                boolean hasRecoveredMessage = mock2.getReceivedExchanges().stream()
+                        .anyMatch(e -> Scheduler.DEFAULT_RECOVERY_GROUP
+                                .equals(e.getIn().getHeader(QuartzConstants.TRIGGER_GROUP)));
+                assertTrue(hasRecoveredMessage,
+                        "Expected at least one recovered message with triggerGroup=" + Scheduler.DEFAULT_RECOVERY_GROUP);
             });
             // inside the logs one can then clearly see how the route of the second app ('app-two') starts consuming:
             // 2013-09-30 11:22:20,349 [main           ] WARN  erTwoAppsClusteredFailoverTest - Crashed...
@@ -115,9 +126,14 @@ public class SpringQuartzConsumerTwoAppsClusteredRecoveryTest {
         ApplicationContext applicationContext;
 
         @Override
-        public void process(Exchange exchange) {
-            // shutdown the application context asynchronously to simulate a crash without deadlocking the Quartz worker thread
-            new Thread(() -> ((AbstractXmlApplicationContext) applicationContext).close()).start();
+        public void process(Exchange exchange) throws Exception {
+            // shutdown the application context asynchronously on another thread to simulate a crash
+            new Thread(() -> ((AbstractXmlApplicationContext) applicationContext).close(), "app-one-crash").start();
+            // block in process() until applicationContext is no longer active so that the exchange
+            // remains in-flight and does not complete normally before the context is closed
+            while (((AbstractXmlApplicationContext) applicationContext).isActive()) {
+                Thread.sleep(100);
+            }
         }
 
         @Override
