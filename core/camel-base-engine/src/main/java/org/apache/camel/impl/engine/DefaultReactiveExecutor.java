@@ -117,9 +117,10 @@ public class DefaultReactiveExecutor extends ServiceSupport implements ReactiveE
 
         private final int number;
         private final DefaultReactiveExecutor executor;
-        private volatile Deque<Runnable> queue = new ArrayDeque<>();
-        private volatile Deque<Deque<Runnable>> back;
-        private volatile boolean running;
+        // The executor obtains each Worker from a ThreadLocal, so these fields are thread-confined.
+        private Deque<Runnable> queue = new ArrayDeque<>();
+        private Deque<Deque<Runnable>> back;
+        private boolean running;
 
         public Worker(int number, DefaultReactiveExecutor executor) {
             this.number = number;
