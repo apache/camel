@@ -47,9 +47,24 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  */
 public class BackgroundTaskTest extends TaskTestSupport {
 
+    /*
+     * The time the tests wait is wall-clock time, so a loaded machine can wake the waiting thread up long after the
+     * budget is over (several seconds were seen on CI). The upper bound on the elapsed time is then only there to
+     * detect a task that never returns, and the number of runs is bounded by the time that really elapsed.
+     */
+    private static final Duration MAX_ELAPSED = Duration.ofSeconds(25);
+
+    /**
+     * The most runs a task started with the given initial delay can have made once the given time elapsed, when a run
+     * is attempted at best every {@code cycleMillis}.
+     */
+    private static long maxRuns(Duration elapsed, long initialDelayMillis, long cycleMillis) {
+        return 1 + Math.max(0, elapsed.toMillis() - initialDelayMillis) / cycleMillis;
+    }
+
     @DisplayName("Test that the task does not run for more than the max duration when using a supplier with no delay")
     @Test
-    @Timeout(10)
+    @Timeout(30)
     void testRunNoMoreSupplier() {
         /*
          * It should run at most 5 times in 4 seconds because:
@@ -66,20 +81,20 @@ public class BackgroundTaskTest extends TaskTestSupport {
                 .build();
 
         boolean completed = task.run(camelContext, this::booleanSupplier);
-        assertTrue(taskCount.intValue() <= maxIterations);
-        assertFalse(completed, "The task did not complete, the return should be false");
-
         Duration duration = task.elapsed();
         assertNotNull(duration);
+        assertTrue(taskCount.intValue() <= maxRuns(duration, 0, 1000), "number of runs: " + taskCount.intValue());
+        assertFalse(completed, "The task did not complete, the return should be false");
+
         assertFalse(duration.isNegative());
         assertFalse(duration.isZero());
         assertTrue(duration.getSeconds() >= 4);
-        assertTrue(duration.getSeconds() <= 5);
+        assertTrue(duration.compareTo(MAX_ELAPSED) < 0, "The task should return once its budget is over: " + duration);
     }
 
     @DisplayName("Test that the task does not run for more than the max duration when using a supplier with delay")
     @Test
-    @Timeout(10)
+    @Timeout(30)
     void testRunNoMoreSupplierWithDelay() {
         /*
          * It should run approx most 4 times in 4 seconds because:
@@ -96,20 +111,20 @@ public class BackgroundTaskTest extends TaskTestSupport {
                 .build();
 
         boolean completed = task.run(camelContext, this::booleanSupplier);
-        assertTrue(taskCount.intValue() < maxIterations, "number of runs: " + taskCount.intValue());
-        assertFalse(completed, "The task did not complete, the return should be false");
-
         Duration duration = task.elapsed();
         assertNotNull(duration);
+        assertTrue(taskCount.intValue() <= maxRuns(duration, 1000, 1000), "number of runs: " + taskCount.intValue());
+        assertFalse(completed, "The task did not complete, the return should be false");
+
         assertFalse(duration.isNegative());
         assertFalse(duration.isZero());
         assertTrue(duration.getSeconds() >= 4);
-        assertTrue(duration.getSeconds() <= 5);
+        assertTrue(duration.compareTo(MAX_ELAPSED) < 0, "The task should return once its budget is over: " + duration);
     }
 
     @DisplayName("Test that the task does not run for more than the max duration when using a predicate and an initial delay")
     @Test
-    @Timeout(10)
+    @Timeout(30)
     void testRunNoMorePredicate() {
         /*
          * It should run at most 5 times in 4 seconds because:
@@ -126,20 +141,20 @@ public class BackgroundTaskTest extends TaskTestSupport {
                 .build();
 
         boolean completed = task.run(camelContext, this::taskPredicate, new Object());
-        assertTrue(taskCount.intValue() <= maxIterations);
-        assertFalse(completed, "The task did not complete, the return should be false");
-
         Duration duration = task.elapsed();
         assertNotNull(duration);
+        assertTrue(taskCount.intValue() <= maxRuns(duration, 0, 1000), "number of runs: " + taskCount.intValue());
+        assertFalse(completed, "The task did not complete, the return should be false");
+
         assertFalse(duration.isNegative());
         assertFalse(duration.isZero());
         assertTrue(duration.getSeconds() >= 4);
-        assertTrue(duration.getSeconds() <= 5);
+        assertTrue(duration.compareTo(MAX_ELAPSED) < 0, "The task should return once its budget is over: " + duration);
     }
 
     @DisplayName("Test that the task stops running once the predicate is true")
     @Test
-    @Timeout(10)
+    @Timeout(30)
     void testRunNoMorePredicateWithSuccess() {
         /*
          * It should run 3 times in 4 seconds because when the task return successfully, the result must be
@@ -161,7 +176,7 @@ public class BackgroundTaskTest extends TaskTestSupport {
 
     @DisplayName("Test that the task stops running once the predicate is true when the test is slow")
     @Test
-    @Timeout(10)
+    @Timeout(30)
     void testRunNoMorePredicateWithTimeout() {
         /*
          * Each execution takes 2 seconds to complete. Therefore, running the task every second means that the task
@@ -177,20 +192,21 @@ public class BackgroundTaskTest extends TaskTestSupport {
                 .build();
 
         boolean completed = task.run(camelContext, this::taskPredicateWithDeterministicStopSlow, Integer.valueOf(3));
-        assertTrue(taskCount.intValue() <= 2, "Slow task: it should not run more than 2 times in 4 seconds");
-
         Duration duration = task.elapsed();
         assertNotNull(duration);
+        // a run counts after 2 seconds and the next one starts a second after it is done, so every 3 seconds
+        assertTrue(taskCount.intValue() <= Math.max(2, maxRuns(duration, 2000, 3000)),
+                "Slow task: it should not run more than 2 times in 4 seconds");
         assertFalse(duration.isNegative());
         assertFalse(duration.isZero());
         assertTrue(duration.getSeconds() >= 4);
-        assertTrue(duration.getSeconds() <= 5);
+        assertTrue(duration.compareTo(MAX_ELAPSED) < 0, "The task should return once its budget is over: " + duration);
         assertFalse(completed, "The task did not complete because of timeout, the return should be false");
     }
 
     @DisplayName("Test that the task stops running once the predicate is true when the test is slow")
     @Test
-    @Timeout(10)
+    @Timeout(30)
     void testRunNoMorePredicateWithTimeoutAndDelay() {
         /*
          * Each execution takes 2 seconds to complete, but it has a 1-second delay. Therefore, running the task every
@@ -212,7 +228,7 @@ public class BackgroundTaskTest extends TaskTestSupport {
         assertFalse(duration.isNegative());
         assertFalse(duration.isZero());
         assertTrue(duration.getSeconds() >= 4);
-        assertTrue(duration.getSeconds() <= 5);
+        assertTrue(duration.compareTo(MAX_ELAPSED) < 0, "The task should return once its budget is over: " + duration);
         assertFalse(completed, "The task did not complete because of timeout, the return should be false");
     }
 
