@@ -350,7 +350,9 @@ public class SimpleAttachmentFunction implements SimpleLanguageFunctionFactory {
                 exp = "body";
             }
             if (ResourceHelper.hasScheme(exp)) {
+                // the content is loaded from the location written in the function
                 exp = StringQuoteHelper.doubleQuote(exp);
+                return "return setAttachmentFromResource(exchange, " + name + ", " + exp + ");";
             }
             return "Object value = " + exp + ";\n        return setAttachment(exchange, " + name + ", value);";
         }
