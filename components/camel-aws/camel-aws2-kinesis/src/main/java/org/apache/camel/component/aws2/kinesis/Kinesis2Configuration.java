@@ -452,8 +452,7 @@ public class Kinesis2Configuration implements Cloneable, AwsCommonConfiguration 
 
     /**
      * The host name of the proxy that the HTTP client of Kinesis connects through. The proxy is used only when the
-     * proxyPort option is set too. The DynamoDB and CloudWatch clients that the KCL consumer creates do not use the
-     * proxy.
+     * proxyPort option is set too. The DynamoDB and CloudWatch clients that the KCL consumer creates also use it.
      */
     public void setProxyHost(String proxyHost) {
         this.proxyHost = proxyHost;
@@ -517,7 +516,7 @@ public class Kinesis2Configuration implements Cloneable, AwsCommonConfiguration 
     /**
      * The URI of the endpoint to use instead of the endpoint of the region, for example http://localhost:4566 for a
      * local emulator. It is used only when overrideEndpoint is true. The DynamoDB and CloudWatch clients that the KCL
-     * consumer creates do not use it.
+     * consumer creates also use it.
      */
     public void setUriEndpointOverride(String uriEndpointOverride) {
         this.uriEndpointOverride = uriEndpointOverride;
@@ -556,8 +555,8 @@ public class Kinesis2Configuration implements Cloneable, AwsCommonConfiguration 
     /**
      * The name of the profile in the AWS shared credentials and config files, used when useProfileCredentialsProvider
      * is true. If not set, the AWS SDK uses its default profile, which the AWS_PROFILE environment variable can change.
-     * When accessKey and secretKey are not set, the KCL consumer also uses it for the DynamoDB and CloudWatch clients
-     * that it creates.
+     * The KCL consumer also uses it for the DynamoDB and CloudWatch clients that it creates, when
+     * useProfileCredentialsProvider is true.
      */
     public void setProfileCredentialsName(String profileCredentialsName) {
         this.profileCredentialsName = profileCredentialsName;
@@ -570,8 +569,8 @@ public class Kinesis2Configuration implements Cloneable, AwsCommonConfiguration 
     /**
      * The session token of temporary AWS credentials, for example of an assumed IAM role. The Kinesis client uses it
      * only when useSessionCredentials is true, together with the accessKey and secretKey options. All three are then
-     * required: if one of the three is missing, creating the client fails. The KCL consumer uses it, with accessKey and
-     * secretKey, for the DynamoDB and CloudWatch clients that it creates.
+     * required: if one of the three is missing, creating the client fails. The DynamoDB and CloudWatch clients that the
+     * KCL consumer creates also use it, with accessKey and secretKey, when useSessionCredentials is true.
      */
     public void setSessionToken(String sessionToken) {
         this.sessionToken = sessionToken;
@@ -597,8 +596,9 @@ public class Kinesis2Configuration implements Cloneable, AwsCommonConfiguration 
     /**
      * Whether the endpoint creates a KinesisAsyncClient instead of a KinesisClient from its options, when
      * amazonKinesisAsyncClient is not set. The polling consumer then sends its requests with the asynchronous client,
-     * and waits for each response. The KCL consumer needs an asynchronous client: this one, or the one of
-     * amazonKinesisAsyncClient. The producer does not use it: it always sends with a KinesisClient.
+     * and waits for each response. With useKclConsumers=true the endpoint creates an async client regardless of this
+     * option (unless amazonKinesisAsyncClient is set). The producer does not use it: it always sends with a
+     * KinesisClient.
      */
     public void setAsyncClient(boolean asyncClient) {
         this.asyncClient = asyncClient;
@@ -624,9 +624,9 @@ public class Kinesis2Configuration implements Cloneable, AwsCommonConfiguration 
 
     /**
      * Whether to consume with the Kinesis Client Library (KCL) instead of polling the shards. KCL reads the shards with
-     * leases and checkpoints that it keeps in a DynamoDB table, and publishes metrics to CloudWatch. It needs an
-     * asynchronous Kinesis client: set asyncClient to true, or set amazonKinesisAsyncClient. The scheduler options do
-     * not apply to the KCL consumer.
+     * leases and checkpoints that it keeps in a DynamoDB table, and publishes metrics to CloudWatch. The endpoint
+     * creates an async Kinesis client for the KCL consumer (unless amazonKinesisAsyncClient is set). The scheduler
+     * options do not apply to the KCL consumer.
      */
     public void setUseKclConsumers(boolean useKclConsumers) {
         this.useKclConsumers = useKclConsumers;
@@ -638,8 +638,8 @@ public class Kinesis2Configuration implements Cloneable, AwsCommonConfiguration 
 
     /**
      * The DynamoDB client that the KCL consumer (useKclConsumers) uses for its lease table, which holds the leases and
-     * the checkpoints of the shards. If not set, the consumer creates one with the accessKey, secretKey, sessionToken,
-     * profileCredentialsName and region options.
+     * the checkpoints of the shards. If not set, the consumer creates one from the same credentials, region, proxy,
+     * endpoint override and trustAllCertificates options as the Kinesis client.
      */
     public void setDynamoDbAsyncClient(DynamoDbAsyncClient dynamoDbAsyncClient) {
         this.dynamoDbAsyncClient = dynamoDbAsyncClient;
@@ -651,7 +651,8 @@ public class Kinesis2Configuration implements Cloneable, AwsCommonConfiguration 
 
     /**
      * The CloudWatch client that the KCL consumer (useKclConsumers) publishes its metrics with. If not set, the
-     * consumer creates one with the accessKey, secretKey, sessionToken, profileCredentialsName and region options.
+     * consumer creates one from the same credentials, region, proxy, endpoint override and trustAllCertificates options
+     * as the Kinesis client.
      */
     public void setCloudWatchAsyncClient(CloudWatchAsyncClient cloudWatchAsyncClient) {
         this.cloudWatchAsyncClient = cloudWatchAsyncClient;
