@@ -16,12 +16,11 @@
  */
 package org.apache.camel.component.ai.resource;
 
-import java.util.Arrays;
-
 import org.apache.camel.Processor;
 import org.apache.camel.Suspendable;
 import org.apache.camel.support.CamelContextHelper;
 import org.apache.camel.support.DefaultConsumer;
+import org.apache.camel.util.StringHelper;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -127,7 +126,7 @@ public class AiResourceConsumer extends DefaultConsumer implements Suspendable {
         }
 
         String tags = configuration.getTags();
-        String[] parsedTags = splitTags(tags);
+        String[] parsedTags = StringHelper.splitCommaSeparatedDistinct(tags).toArray(String[]::new);
         if (parsedTags.length > 0) {
             registeredTags = parsedTags;
             registeredInDefaultPool = false;
@@ -169,10 +168,20 @@ public class AiResourceConsumer extends DefaultConsumer implements Suspendable {
         AiResourceRegistry registry = AiResourceRegistry.getOrCreate(getEndpoint().getCamelContext());
         if (registeredTemplateSpec != null) {
             if (registeredTags != null) {
-                for (String tag : registeredTags) {
-                    LOG.debug("Registering resource template '{}' with tag '{}'",
-                            registeredTemplateSpec.getUriTemplate(), tag);
-                    registry.putTemplate(tag, registeredTemplateSpec);
+                int registered = 0;
+                try {
+                    for (String tag : registeredTags) {
+                        LOG.debug("Registering resource template '{}' with tag '{}'",
+                                registeredTemplateSpec.getUriTemplate(), tag);
+                        registry.putTemplate(tag, registeredTemplateSpec);
+                        registered++;
+                    }
+                } catch (RuntimeException e) {
+                    // roll back the tags registered so far, as for a fixed resource below
+                    for (int i = 0; i < registered; i++) {
+                        registry.removeTemplate(registeredTags[i], registeredTemplateSpec);
+                    }
+                    throw e;
                 }
             } else if (registeredInDefaultPool) {
                 LOG.debug("Registering resource template '{}' in default pool",
@@ -182,9 +191,20 @@ public class AiResourceConsumer extends DefaultConsumer implements Suspendable {
             return;
         }
         if (registeredTags != null) {
-            for (String tag : registeredTags) {
-                LOG.debug("Registering resource '{}' with tag '{}'", registeredSpec.getUri(), tag);
-                registry.put(tag, registeredSpec);
+            int registered = 0;
+            try {
+                for (String tag : registeredTags) {
+                    LOG.debug("Registering resource '{}' with tag '{}'", registeredSpec.getUri(), tag);
+                    registry.put(tag, registeredSpec);
+                    registered++;
+                }
+            } catch (RuntimeException e) {
+                // roll back the tags registered so far: a failed resume leaves the consumer failed, and stop() does
+                // not deregister a failed consumer
+                for (int i = 0; i < registered; i++) {
+                    registry.remove(registeredTags[i], registeredSpec);
+                }
+                throw e;
             }
         } else if (registeredInDefaultPool) {
             LOG.debug("Registering resource '{}' in default pool (no tags)", registeredSpec.getUri());
@@ -217,14 +237,5 @@ public class AiResourceConsumer extends DefaultConsumer implements Suspendable {
             LOG.debug("Removing resource '{}' from default pool", registeredSpec.getUri());
             registry.removeDefault(registeredSpec);
         }
-    }
-
-    private static String[] splitTags(String tags) {
-        if (tags == null || tags.isBlank()) {
-            return new String[0];
-        }
-        return Arrays.stream(tags.trim().split("\\s*,\\s*"))
-                .filter(tag -> !tag.isEmpty())
-                .toArray(String[]::new);
     }
 }

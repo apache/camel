@@ -27,6 +27,7 @@ import org.apache.camel.Processor;
 import org.apache.camel.Suspendable;
 import org.apache.camel.support.CamelContextHelper;
 import org.apache.camel.support.DefaultConsumer;
+import org.apache.camel.util.StringHelper;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -91,14 +92,9 @@ public class AiPromptConsumer extends DefaultConsumer implements Suspendable {
         List<AiPromptArgument> arguments = parseArguments(configuration.getArguments());
         registeredSpec = new AiPromptSpec(promptName, description, configuration.getTitle(), arguments, this);
 
-        String tags = configuration.getTags();
-        registeredTags = tags == null || tags.isBlank()
-                ? null
-                : Arrays.stream(tags.trim().split("\\s*,\\s*")).filter(tag -> !tag.isEmpty()).toArray(String[]::new);
-        registeredInDefaultPool = registeredTags == null || registeredTags.length == 0;
-        if (registeredInDefaultPool) {
-            registeredTags = null;
-        }
+        String[] tags = StringHelper.splitCommaSeparatedDistinct(configuration.getTags()).toArray(String[]::new);
+        registeredInDefaultPool = tags.length == 0;
+        registeredTags = registeredInDefaultPool ? null : tags;
     }
 
     static void validateArguments(Map<String, String> values) {
