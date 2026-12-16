@@ -24,11 +24,12 @@ public class ODataEndpointUriFactory extends org.apache.camel.support.component.
     private static final Set<String> ENDPOINT_IDENTITY_PROPERTY_NAMES;
     private static final Map<String, String> MULTI_VALUE_PREFIXES;
     static {
-        Set<String> props = new HashSet<>(16);
+        Set<String> props = new HashSet<>(17);
         props.add("authBearerToken");
         props.add("authMethod");
         props.add("authPassword");
         props.add("authUsername");
+        props.add("cookieHandler");
         props.add("count");
         props.add("expand");
         props.add("filter");
