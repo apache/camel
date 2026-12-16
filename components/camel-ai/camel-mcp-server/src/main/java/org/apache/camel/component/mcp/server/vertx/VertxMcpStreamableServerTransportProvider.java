@@ -676,8 +676,23 @@ public class VertxMcpStreamableServerTransportProvider implements McpStreamableS
             respondError(connection, ctx, 404, McpSchema.ErrorCodes.INVALID_REQUEST, "Session not found");
             return;
         }
-        managed.touch();
+        // the session must not be evicted as idle while this request is being served, however long it takes
+        managed.beginRequest();
+        try {
+            if (sessions.get(sessionId) != managed) {
+                // evicted between the lookup and beginRequest()
+                respondError(connection, ctx, 404, McpSchema.ErrorCodes.INVALID_REQUEST, "Session not found");
+                return;
+            }
+            dispatchSessionMessage(ctx, connection, managed, sessionId, message);
+        } finally {
+            managed.endRequest();
+        }
+    }
 
+    private void dispatchSessionMessage(
+            RoutingContext ctx, Context connection, ManagedSession managed, String sessionId,
+            McpSchema.JSONRPCMessage message) {
         if (message instanceof McpSchema.JSONRPCResponse response) {
             managed.session.accept(response).block();
             endWithStatus(connection, ctx, 202);
@@ -915,11 +930,21 @@ public class VertxMcpStreamableServerTransportProvider implements McpStreamableS
             return;
         }
         long cutoff = System.nanoTime() - Duration.ofMillis(sessionIdleTtlMs).toNanos();
-        sessions.forEach((sessionId, managed) -> {
-            if (managed.lastActivityNanos() < cutoff) {
-                evictSession(sessionId, "idle TTL exceeded");
+        for (String sessionId : sessions.keySet()) {
+            // re-check atomically with the removal: a request may have started since the scan began
+            ManagedSession[] evicted = new ManagedSession[1];
+            sessions.computeIfPresent(sessionId, (id, managed) -> {
+                if (managed.isIdleSince(cutoff)) {
+                    evicted[0] = managed;
+                    return null;
+                }
+                return managed;
+            });
+            if (evicted[0] != null) {
+                LOG.debug("Evicting MCP session {}: idle TTL exceeded", sessionId);
+                closeSessionQuietly(evicted[0].session, sessionId);
             }
-        });
+        }
     }
 
     private void evictSession(String sessionId, String reason) {
@@ -1042,6 +1067,7 @@ public class VertxMcpStreamableServerTransportProvider implements McpStreamableS
         private final String subject;
         private volatile long lastActivityNanos;
         private final AtomicInteger consecutivePingFailures = new AtomicInteger();
+        private final AtomicInteger requestsInFlight = new AtomicInteger();
 
         private ManagedSession(McpStreamableServerSession session, String subject) {
             this.session = session;
@@ -1054,8 +1080,19 @@ public class VertxMcpStreamableServerTransportProvider implements McpStreamableS
             consecutivePingFailures.set(0);
         }
 
-        private long lastActivityNanos() {
-            return lastActivityNanos;
+        private void beginRequest() {
+            requestsInFlight.incrementAndGet();
+            touch();
+        }
+
+        private void endRequest() {
+            // the idle time counts from the end of the request
+            touch();
+            requestsInFlight.decrementAndGet();
+        }
+
+        private boolean isIdleSince(long cutoffNanos) {
+            return requestsInFlight.get() == 0 && lastActivityNanos < cutoffNanos;
         }
 
         private void resetPingFailures() {
