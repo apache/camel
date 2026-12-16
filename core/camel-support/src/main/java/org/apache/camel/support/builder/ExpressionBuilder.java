@@ -2325,14 +2325,7 @@ public class ExpressionBuilder {
 
             @Override
             public Object evaluate(Exchange exchange) {
-                StringBuilder buffer = new StringBuilder(256);
-                for (Expression expression : expressions) {
-                    String text = expression.evaluate(exchange, String.class);
-                    if (text != null) {
-                        buffer.append(text);
-                    }
-                }
-                return buffer.toString();
+                return concatParts(exchange, expressions, false);
             }
 
             @Override
@@ -2371,19 +2364,8 @@ public class ExpressionBuilder {
                 if (optimizedValue != null) {
                     return optimizedValue;
                 }
-                StringBuilder buffer = new StringBuilder(256);
                 Collection<?> col = optimized != null ? optimized : expressions;
-                for (Object obj : col) {
-                    if (obj instanceof Expression expression) {
-                        String text = expression.evaluate(exchange, String.class);
-                        if (text != null) {
-                            buffer.append(text);
-                        }
-                    } else if (obj != null) {
-                        buffer.append(obj);
-                    }
-                }
-                return buffer.toString();
+                return concatParts(exchange, col, true);
             }
 
             @Override
@@ -2430,6 +2412,64 @@ public class ExpressionBuilder {
                 }
             }
         };
+    }
+
+    /**
+     * Evaluates the parts of a concatenation in order and joins their text. A part is an expression, or the text of a
+     * constant. A part without text adds nothing.
+     * <p>
+     * Up to four parts are joined by the string concatenation of the compiler, which allocates the result once with its
+     * exact length. A buffer would allocate 256 characters for every evaluation, grow for a longer text, and be copied
+     * again by {@code toString()}. More parts keep the buffer.
+     *
+     * @param nullPartAddsNothing whether a null entry in the collection adds nothing, as in the concatenation with
+     *                            constants, or fails, as in the concatenation of expressions only
+     */
+    private static String concatParts(Exchange exchange, Collection<?> parts, boolean nullPartAddsNothing) {
+        // a single iterator, as in a loop, so a collection that changes while its parts are evaluated behaves the same
+        Iterator<?> it = parts.iterator();
+        if (!it.hasNext()) {
+            return "";
+        }
+        // one statement per part, so the parts are evaluated in order, and an exception stops at the failing part
+        String first = concatPart(exchange, it.next(), nullPartAddsNothing);
+        if (!it.hasNext()) {
+            // a new String, as with more parts
+            return "" + first;
+        }
+        String second = concatPart(exchange, it.next(), nullPartAddsNothing);
+        if (!it.hasNext()) {
+            return first + second;
+        }
+        String third = concatPart(exchange, it.next(), nullPartAddsNothing);
+        if (!it.hasNext()) {
+            return first + second + third;
+        }
+        String fourth = concatPart(exchange, it.next(), nullPartAddsNothing);
+        if (!it.hasNext()) {
+            return first + second + third + fourth;
+        }
+        StringBuilder buffer = new StringBuilder(256);
+        buffer.append(first).append(second).append(third).append(fourth);
+        while (it.hasNext()) {
+            buffer.append(concatPart(exchange, it.next(), nullPartAddsNothing));
+        }
+        return buffer.toString();
+    }
+
+    private static String concatPart(Exchange exchange, Object part, boolean nullPartAddsNothing) {
+        if (part instanceof Expression expression) {
+            String text = expression.evaluate(exchange, String.class);
+            return text != null ? text : "";
+        }
+        if (part != null) {
+            // the text of a constant, prepared by init
+            return part.toString();
+        }
+        if (nullPartAddsNothing) {
+            return "";
+        }
+        throw new NullPointerException("The concatenation contains a null expression");
     }
 
     public static Expression eval(List<Expression> expressions) {
