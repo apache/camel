@@ -37,6 +37,7 @@ public class AwsVaultConfigurationPropertiesConfigurer extends org.apache.camel.
         map.put("ProfileCredentialsProvider", boolean.class);
         map.put("ProfileName", java.lang.String.class);
         map.put("RefreshEnabled", boolean.class);
+        map.put("RefreshMaxReloadAttempts", int.class);
         map.put("RefreshPeriod", long.class);
         map.put("Region", java.lang.String.class);
         map.put("SecretKey", java.lang.String.class);
@@ -81,6 +82,8 @@ public class AwsVaultConfigurationPropertiesConfigurer extends org.apache.camel.
         case "profileName": target.setProfileName(property(camelContext, java.lang.String.class, value)); return true;
         case "refreshenabled":
         case "refreshEnabled": target.setRefreshEnabled(property(camelContext, boolean.class, value)); return true;
+        case "refreshmaxreloadattempts":
+        case "refreshMaxReloadAttempts": target.setRefreshMaxReloadAttempts(property(camelContext, int.class, value)); return true;
         case "refreshperiod":
         case "refreshPeriod": target.setRefreshPeriod(property(camelContext, long.class, value)); return true;
         case "region": target.setRegion(property(camelContext, java.lang.String.class, value)); return true;
@@ -137,6 +140,8 @@ public class AwsVaultConfigurationPropertiesConfigurer extends org.apache.camel.
         case "profileName": return java.lang.String.class;
         case "refreshenabled":
         case "refreshEnabled": return boolean.class;
+        case "refreshmaxreloadattempts":
+        case "refreshMaxReloadAttempts": return int.class;
         case "refreshperiod":
         case "refreshPeriod": return long.class;
         case "region": return java.lang.String.class;
@@ -189,6 +194,8 @@ public class AwsVaultConfigurationPropertiesConfigurer extends org.apache.camel.
         case "profileName": return target.getProfileName();
         case "refreshenabled":
         case "refreshEnabled": return target.isRefreshEnabled();
+        case "refreshmaxreloadattempts":
+        case "refreshMaxReloadAttempts": return target.getRefreshMaxReloadAttempts();
         case "refreshperiod":
         case "refreshPeriod": return target.getRefreshPeriod();
         case "region": return target.getRegion();

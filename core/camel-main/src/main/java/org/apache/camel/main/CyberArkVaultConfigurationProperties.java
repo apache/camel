@@ -115,4 +115,27 @@ public class CyberArkVaultConfigurationProperties extends CyberArkVaultConfigura
         return this;
     }
 
+    public CyberArkVaultConfigurationProperties withRefreshEnabled(boolean refreshEnabled) {
+        setRefreshEnabled(refreshEnabled);
+        return this;
+    }
+
+    public CyberArkVaultConfigurationProperties withRefreshPeriod(long refreshPeriod) {
+        setRefreshPeriod(refreshPeriod);
+        return this;
+    }
+
+    /**
+     * Maximum consecutive failed full CamelContext reload attempts for automatic secret refresh.
+     */
+    public CyberArkVaultConfigurationProperties withRefreshMaxReloadAttempts(int refreshMaxReloadAttempts) {
+        setRefreshMaxReloadAttempts(refreshMaxReloadAttempts);
+        return this;
+    }
+
+    public CyberArkVaultConfigurationProperties withSecrets(String secrets) {
+        setSecrets(secrets);
+        return this;
+    }
+
 }

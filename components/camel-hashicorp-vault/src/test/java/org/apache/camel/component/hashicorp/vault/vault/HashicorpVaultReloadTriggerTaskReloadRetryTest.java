@@ -161,25 +161,33 @@ class HashicorpVaultReloadTriggerTaskReloadRetryTest {
     }
 
     @Test
-    void failedReloadIsTriedAtMostMaxAttemptsTimes() {
+    void failedReloadIsBoundedAndALaterVersionCanBeProcessed() {
+        context.getVaultConfiguration().hashicorp().setRefreshMaxReloadAttempts(2);
         VERSIONS.put("secret/api", 2);
         failStarts.set(Integer.MAX_VALUE);
-        for (int i = 0; i < HashicorpVaultReloadTriggerTask.MAX_RELOAD_ATTEMPTS + 3; i++) {
-            task.run();
-        }
-        assertEquals(HashicorpVaultReloadTriggerTask.MAX_RELOAD_ATTEMPTS, reload.getFailedCounter(),
-                "one reload per run, until the new version is marked as seen");
+        task.run();
+        task.run();
+        assertEquals(2, reload.getFailedCounter(), "the configured number of context reloads must be attempted");
+        assertEquals(0, task.getFailedReloads(), "the exhausted version is terminalized");
+        assertEquals(ServiceStatus.Stopped, routeStatus());
 
+        // The same version must not trigger another reload after its retry budget is exhausted.
         failStarts.set(0);
         task.run();
-        assertEquals(0, reload.getReloadCounter(), "the new version was marked as seen");
+        assertEquals(2, reload.getFailedCounter());
+        assertEquals(0, task.getFailedReloads());
+        assertEquals(0, reload.getReloadCounter());
+        assertEquals(ServiceStatus.Stopped, routeStatus());
 
-        // the next version reloads again
+        // A distinct later version is eligible for its own reload cycle.
         VERSIONS.put("secret/api", 3);
         task.run();
+        assertEquals(2, reload.getFailedCounter(), "previous failed reloads remain in the cumulative counter");
         assertEquals(1, reload.getReloadCounter());
+        assertEquals(0, task.getFailedReloads());
         assertEquals(ServiceStatus.Started, routeStatus());
-        assertEquals("pw-3", startedWith.get(startedWith.size() - 1));
+        assertEquals(List.of("pw-1", "pw-3"), startedWith,
+                "the route should move from the initial secret directly to the later successful version");
     }
 
     private final class FlakyComponent extends DefaultComponent {

@@ -19,10 +19,11 @@ package org.apache.camel.component.google.secret.manager.vault;
 import java.io.InputStream;
 import java.time.Instant;
 import java.util.Collections;
-import java.util.HashMap;
 import java.util.HashSet;
+import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.Set;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.TimeoutException;
 import java.util.function.Supplier;
@@ -48,6 +49,7 @@ import org.apache.camel.spi.PropertiesFunction;
 import org.apache.camel.spi.annotations.PeriodicTask;
 import org.apache.camel.support.PatternHelper;
 import org.apache.camel.support.ResourceHelper;
+import org.apache.camel.support.SecretRotationRetryPolicy;
 import org.apache.camel.support.service.ServiceSupport;
 import org.apache.camel.util.ObjectHelper;
 import org.apache.camel.vault.GcpVaultConfiguration;
@@ -73,6 +75,10 @@ public class PubsubReloadTriggerTask extends ServiceSupport implements CamelCont
     // run() runs on the timer thread that all the periodic tasks of the CamelContext share: how long it waits for the
     // subscriber it starts to be running
     private static final long SUBSCRIBER_START_TIMEOUT = 5000;
+    // Pub/Sub is at-least-once. Bound the message-ID cache used to suppress duplicate delivery; update timestamps
+    // are merged monotonically so a distinct late notification never moves diagnostics backwards.
+    private static final int MAX_PROCESSED_MESSAGE_IDS = 10_000;
+    private static final int MAX_FAILED_RELOAD_MESSAGE_IDS = 10_000;
     // builds a new subscriber with the receiver of this task: set by doStart (package-private for tests)
     Supplier<Subscriber> subscriberFactory;
     private volatile Subscriber subscriber;
@@ -81,7 +87,22 @@ public class PubsubReloadTriggerTask extends ServiceSupport implements CamelCont
     private GoogleSecretManagerPropertiesFunction propertiesFunction;
     private volatile Instant lastCheckTime;
     private volatile Instant lastReloadTime;
-    private final Map<String, Instant> updates = new HashMap<>();
+    private final Map<String, Instant> updates = new ConcurrentHashMap<>();
+    private final Object messageProcessingLock = new Object();
+    private final LinkedHashMap<String, Boolean> processedMessageIds = new LinkedHashMap<>(128, 0.75f, true) {
+        @Override
+        protected boolean removeEldestEntry(Map.Entry<String, Boolean> eldest) {
+            return size() > MAX_PROCESSED_MESSAGE_IDS;
+        }
+    };
+    private volatile boolean retryExhausted;
+    // Bound retry state for messages that are dead-lettered or expire before retry exhaustion.
+    private final LinkedHashMap<String, Integer> failedReloadsByMessageId = new LinkedHashMap<>(128, 0.75f, true) {
+        @Override
+        protected boolean removeEldestEntry(Map.Entry<String, Integer> eldest) {
+            return size() > MAX_FAILED_RELOAD_MESSAGE_IDS;
+        }
+    };
 
     public PubsubReloadTriggerTask() {
     }
@@ -129,9 +150,21 @@ public class PubsubReloadTriggerTask extends ServiceSupport implements CamelCont
         return lastReloadTime;
     }
 
+    /** Total failed reload attempts currently tracked across pending Pub/Sub messages. */
+    public int getFailedReloads() {
+        synchronized (messageProcessingLock) {
+            return failedReloadsByMessageId.values().stream().mapToInt(Integer::intValue).sum();
+        }
+    }
+
     @Override
     protected void doStart() throws Exception {
         super.doStart();
+        synchronized (messageProcessingLock) {
+            processedMessageIds.clear();
+            failedReloadsByMessageId.clear();
+            retryExhausted = false;
+        }
 
         // specific secrets
         secrets = camelContext.getVaultConfiguration().gcp().getSecrets();
@@ -148,37 +181,41 @@ public class PubsubReloadTriggerTask extends ServiceSupport implements CamelCont
             throw new IllegalArgumentException("Secrets must be configured on GCP vault configuration");
         }
 
-        String serviceAccountKey = System.getenv(CAMEL_VAULT_GCP_SERVICE_ACCOUNT_KEY);
-        boolean useDefaultInstance = Boolean.parseBoolean(System.getenv(CAMEL_VAULT_GCP_USE_DEFAULT_INSTANCE));
-        String projectId = System.getenv(CAMEL_VAULT_GCP_PROJECT_ID);
-        String subscription = System.getenv(CAMEL_VAULT_GCP_SUBSCRIPTION_NAME);
-        if (ObjectHelper.isEmpty(serviceAccountKey) && ObjectHelper.isEmpty(projectId) && ObjectHelper.isEmpty(subscription)) {
-            GcpVaultConfiguration gcpVaultConfiguration = getCamelContext().getVaultConfiguration().gcp();
-            if (ObjectHelper.isNotEmpty(gcpVaultConfiguration)) {
-                serviceAccountKey = gcpVaultConfiguration.getServiceAccountKey();
-                projectId = gcpVaultConfiguration.getProjectId();
-                useDefaultInstance = gcpVaultConfiguration.isUseDefaultInstance();
-                subscription = gcpVaultConfiguration.getSubscriptionName();
+        // Tests may inject a real emulator-backed Subscriber without requiring application-default GCP credentials.
+        if (subscriberFactory == null) {
+            String serviceAccountKey = System.getenv(CAMEL_VAULT_GCP_SERVICE_ACCOUNT_KEY);
+            boolean useDefaultInstance = Boolean.parseBoolean(System.getenv(CAMEL_VAULT_GCP_USE_DEFAULT_INSTANCE));
+            String projectId = System.getenv(CAMEL_VAULT_GCP_PROJECT_ID);
+            String subscription = System.getenv(CAMEL_VAULT_GCP_SUBSCRIPTION_NAME);
+            if (ObjectHelper.isEmpty(serviceAccountKey) && ObjectHelper.isEmpty(projectId)
+                    && ObjectHelper.isEmpty(subscription)) {
+                GcpVaultConfiguration gcpVaultConfiguration = getCamelContext().getVaultConfiguration().gcp();
+                if (ObjectHelper.isNotEmpty(gcpVaultConfiguration)) {
+                    serviceAccountKey = gcpVaultConfiguration.getServiceAccountKey();
+                    projectId = gcpVaultConfiguration.getProjectId();
+                    useDefaultInstance = gcpVaultConfiguration.isUseDefaultInstance();
+                    subscription = gcpVaultConfiguration.getSubscriptionName();
+                }
             }
+            CredentialsProvider credentialsProvider;
+            if (ObjectHelper.isNotEmpty(serviceAccountKey) && ObjectHelper.isNotEmpty(projectId)
+                    && ObjectHelper.isNotEmpty(subscription)) {
+                InputStream resolveMandatoryResourceAsInputStream
+                        = ResourceHelper.resolveMandatoryResourceAsInputStream(getCamelContext(), serviceAccountKey);
+                Credentials myCredentials = ServiceAccountCredentials
+                        .fromStream(resolveMandatoryResourceAsInputStream);
+                credentialsProvider = FixedCredentialsProvider.create(myCredentials);
+            } else if (useDefaultInstance && ObjectHelper.isNotEmpty(projectId) && ObjectHelper.isNotEmpty(subscription)) {
+                credentialsProvider = FixedCredentialsProvider.create(GoogleCredentials.getApplicationDefault());
+            } else {
+                throw new RuntimeCamelException(
+                        "Using the GCP Secret refresh task requires setting GCP service account key, project Id and Google Pubsub subscription name as application properties or environment variables");
+            }
+            ProjectSubscriptionName subscriptionName = ProjectSubscriptionName.of(projectId, subscription);
+            subscriberFactory = () -> Subscriber.newBuilder(subscriptionName, new FilteringEventMessageReceiver())
+                    .setCredentialsProvider(credentialsProvider)
+                    .build();
         }
-        CredentialsProvider credentialsProvider;
-        if (ObjectHelper.isNotEmpty(serviceAccountKey) && ObjectHelper.isNotEmpty(projectId)
-                && ObjectHelper.isNotEmpty(subscription)) {
-            InputStream resolveMandatoryResourceAsInputStream
-                    = ResourceHelper.resolveMandatoryResourceAsInputStream(getCamelContext(), serviceAccountKey);
-            Credentials myCredentials = ServiceAccountCredentials
-                    .fromStream(resolveMandatoryResourceAsInputStream);
-            credentialsProvider = FixedCredentialsProvider.create(myCredentials);
-        } else if (useDefaultInstance && ObjectHelper.isNotEmpty(projectId) && ObjectHelper.isNotEmpty(subscription)) {
-            credentialsProvider = FixedCredentialsProvider.create(GoogleCredentials.getApplicationDefault());
-        } else {
-            throw new RuntimeCamelException(
-                    "Using the GCP Secret refresh task requires setting GCP service account key, project Id and Google Pubsub subscription name as application properties or environment variables");
-        }
-        ProjectSubscriptionName subscriptionName = ProjectSubscriptionName.of(projectId, subscription);
-        subscriberFactory = () -> Subscriber.newBuilder(subscriptionName, new FilteringEventMessageReceiver())
-                .setCredentialsProvider(credentialsProvider)
-                .build();
         subscriber = subscriberFactory.get();
     }
 
@@ -196,10 +233,34 @@ public class PubsubReloadTriggerTask extends ServiceSupport implements CamelCont
         }
 
         updates.clear();
+        synchronized (messageProcessingLock) {
+            processedMessageIds.clear();
+            failedReloadsByMessageId.clear();
+            retryExhausted = false;
+        }
+    }
+
+    /** Stops Pub/Sub without acknowledging the failed update; restart the application to resume delivery. */
+    private void pauseSubscriber(String reason) {
+        if (retryExhausted) {
+            return;
+        }
+        retryExhausted = true;
+        LOG.error("{}. The Pub/Sub update is not acknowledged and remains pending; restart the application "
+                  + "after correcting the cause to resume secret refresh.",
+                reason);
+        Subscriber current = subscriber;
+        if (current != null) {
+            current.stopAsync();
+        }
     }
 
     @Override
     public void run() {
+        if (retryExhausted) {
+            lastCheckTime = Instant.now();
+            return;
+        }
         Subscriber current = subscriber;
         if (current == null) {
             lastCheckTime = Instant.now();
@@ -315,30 +376,112 @@ public class PubsubReloadTriggerTask extends ServiceSupport implements CamelCont
 
         @Override
         public void receiveMessage(PubsubMessage message, AckReplyConsumer consumer) {
-            boolean triggerReloading = false;
-            String secretId = message.getAttributesMap().get("secretId");
-            String eventType = message.getAttributesMap().get("eventType");
-            if (SECRET_UPDATE.equalsIgnoreCase(eventType) || SECRET_VERSION_ADD.equalsIgnoreCase(eventType)) {
-                if (secretId != null && matchSecret(secretId)) {
-                    int secretNameBeginInd = secretId.lastIndexOf("/") + 1;
-                    updates.put(secretId.substring(secretNameBeginInd),
-                            Instant.ofEpochSecond(message.getPublishTime().getSeconds(), message.getPublishTime().getNanos()));
-                    if (isReloadEnabled()) {
-                        LOG.info("Update for GCP secret: {} detected, triggering CamelContext reload", secretId);
-                        triggerReloading = true;
+            // Pub/Sub NACKs are immediate; redelivery timing is controlled by the subscription retry policy.
+            // Keep a separate failure budget for each Pub/Sub message ID so concurrent rotations cannot consume
+            // one another's attempts. The lock order is messageProcessingLock -> reload strategy lock.
+            synchronized (messageProcessingLock) {
+                if (retryExhausted) {
+                    consumer.nack();
+                    return;
+                }
+                String messageId = message.getMessageId();
+                String retryKey = messageRetryKey(message);
+                if (ObjectHelper.isNotEmpty(messageId) && processedMessageIds.containsKey(messageId)) {
+                    consumer.ack();
+                    return;
+                }
+
+                boolean triggerReloading = false;
+                String trackedSecretId = null;
+                String secretId = message.getAttributesMap().get("secretId");
+                String eventType = message.getAttributesMap().get("eventType");
+                if (SECRET_UPDATE.equalsIgnoreCase(eventType) || SECRET_VERSION_ADD.equalsIgnoreCase(eventType)) {
+                    if (secretId != null && matchSecret(secretId)) {
+                        trackedSecretId = secretId;
+                        Instant publishTime = Instant.ofEpochSecond(
+                                message.getPublishTime().getSeconds(), message.getPublishTime().getNanos());
+                        int secretNameBeginInd = secretId.lastIndexOf("/") + 1;
+                        String secretName = secretId.substring(secretNameBeginInd);
+                        // Distinct messages can be delivered out of order. Process each distinct message (a reload
+                        // reads the provider's current value), but never move the diagnostic update time backwards.
+                        updates.merge(secretName, publishTime,
+                                (previous, current) -> previous.isAfter(current) ? previous : current);
+                        if (isReloadEnabled()) {
+                            LOG.info("Update for GCP secret: {} detected, triggering CamelContext reload", secretId);
+                            triggerReloading = true;
+                        }
+                    }
+                }
+
+                if (!triggerReloading) {
+                    if (trackedSecretId != null) {
+                        rememberProcessedMessage(messageId);
+                    }
+                    consumer.ack();
+                    return;
+                }
+
+                ContextReloadStrategy reload = camelContext.hasService(ContextReloadStrategy.class);
+                if (reload == null) {
+                    pauseSubscriber("No ContextReloadStrategy is available for the GCP secret update");
+                    consumer.nack();
+                    return;
+                }
+
+                lastReloadTime = Instant.now();
+                boolean succeeded;
+                try {
+                    // Use the result of this invocation, not a delta of the context-wide failure counter.
+                    succeeded = reload.tryReload(this);
+                } catch (RuntimeException e) {
+                    LOG.warn("Error reloading CamelContext after a GCP secret update: {}", e.getMessage(), e);
+                    succeeded = false;
+                }
+                if (succeeded) {
+                    failedReloadsByMessageId.remove(retryKey);
+                    rememberProcessedMessage(messageId);
+                    consumer.ack();
+                } else {
+                    int failedReloads = SecretRotationRetryPolicy.increment(
+                            failedReloadsByMessageId.getOrDefault(retryKey, 0));
+                    failedReloadsByMessageId.put(retryKey, failedReloads);
+                    int maxReloadAttempts = camelContext.getVaultConfiguration().gcp().getRefreshMaxReloadAttempts();
+                    if (SecretRotationRetryPolicy.isExhausted(failedReloads, maxReloadAttempts)) {
+                        LOG.error(
+                                "The GCP secret refresh retry limit of {} failed context reload attempts was reached for message {}. "
+                                  + "Treating this notification as a terminal failure; later rotations will still be processed.",
+                                maxReloadAttempts, messageId);
+                        failedReloadsByMessageId.remove(retryKey);
+                        rememberProcessedMessage(messageId);
+                        consumer.ack();
+                    } else {
+                        if (failedReloads == 1 || (failedReloads & (failedReloads - 1)) == 0) {
+                            LOG.warn("GCP secret refresh failed for Pub/Sub message {} (context reload attempt {}); "
+                                     + "the notification remains pending",
+                                    messageId, failedReloads);
+                        }
+                        consumer.nack();
                     }
                 }
             }
-            if (triggerReloading) {
-                ContextReloadStrategy reload = camelContext.hasService(ContextReloadStrategy.class);
-                if (reload != null) {
-                    // trigger reload
-                    lastReloadTime = Instant.now();
-                    reload.onReload(this);
-                }
-            }
-            consumer.ack();
+        }
 
+        private String messageRetryKey(PubsubMessage message) {
+            String messageId = message.getMessageId();
+            if (ObjectHelper.isNotEmpty(messageId)) {
+                return messageId;
+            }
+            // Pub/Sub always assigns a message ID. Keep a deterministic fallback for receiver unit tests and
+            // custom MessageReceiver callers that construct messages directly.
+            return message.getAttributesMap().getOrDefault("secretId", "") + "|"
+                   + message.getAttributesMap().getOrDefault("eventType", "") + "|"
+                   + message.getPublishTime().getSeconds() + ':' + message.getPublishTime().getNanos();
+        }
+
+        private void rememberProcessedMessage(String messageId) {
+            if (ObjectHelper.isNotEmpty(messageId)) {
+                processedMessageIds.put(messageId, Boolean.TRUE);
+            }
         }
 
     }

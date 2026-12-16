@@ -245,4 +245,5 @@ public class VaultConfiguration {
     public void setSqlVaultConfiguration(@Nullable SqlVaultConfiguration sql) {
         this.sql = sql;
     }
+
 }

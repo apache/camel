@@ -19,8 +19,12 @@ package org.apache.camel.component.aws.secretsmanager.vault;
 import java.lang.reflect.Field;
 
 import org.apache.camel.impl.DefaultCamelContext;
+import org.apache.camel.spi.SecretRotationAware;
+import org.apache.camel.spi.SecretRotationException;
+import org.apache.camel.support.DefaultContextReloadStrategy;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.ArgumentCaptor;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.mockito.junit.jupiter.MockitoSettings;
@@ -33,6 +37,7 @@ import software.amazon.awssdk.services.sqs.model.ReceiveMessageRequest;
 import software.amazon.awssdk.services.sqs.model.ReceiveMessageResponse;
 
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
@@ -70,13 +75,15 @@ public class CloudTrailReloadTriggerTaskSqsTest {
     }
 
     private static Message message(String secretId, String receiptHandle) {
-        return Message.builder().body(event(secretId)).receiptHandle(receiptHandle).build();
+        return Message.builder().messageId("message-" + receiptHandle).body(event(secretId)).receiptHandle(receiptHandle)
+                .build();
     }
 
     @Test
-    public void drainsEveryExaminedMessageIncludingNonMatching() throws Exception {
+    public void deletesNonMatchingMessageAndKeepsMatchingMessageUntilReloadSucceeds() throws Exception {
         CloudTrailReloadTriggerTask task = task("tracked-secret");
-        // One message matches the tracked secret, one does not. Both must be deleted so the queue is drained.
+        // The non-matching message is discarded. The matching notification stays on SQS because no reload
+        // strategy is available, so the secret update must not be acknowledged prematurely.
         when(sqsClient.receiveMessage(any(ReceiveMessageRequest.class)))
                 .thenReturn(ReceiveMessageResponse.builder()
                         .messages(message("other-secret", "rh1"), message("tracked-secret", "rh2"))
@@ -84,7 +91,10 @@ public class CloudTrailReloadTriggerTaskSqsTest {
 
         task.run();
 
-        verify(sqsClient, times(2)).deleteMessage(any(DeleteMessageRequest.class));
+        ArgumentCaptor<DeleteMessageRequest> deleted = ArgumentCaptor.forClass(DeleteMessageRequest.class);
+        verify(sqsClient, times(1)).deleteMessage(deleted.capture());
+        assertEquals("rh1", deleted.getValue().receiptHandle(),
+                "only the non-matching message should be deleted before a successful reload");
     }
 
     @Test
@@ -111,9 +121,97 @@ public class CloudTrailReloadTriggerTaskSqsTest {
     }
 
     @Test
+    public void redeliveredMessageIdDoesNotTriggerASecondReload() throws Exception {
+        CloudTrailReloadTriggerTask task = task("tracked-secret");
+        DefaultCamelContext context = (DefaultCamelContext) task.getCamelContext();
+        DefaultContextReloadStrategy reload = new DefaultContextReloadStrategy();
+        context.addService(reload);
+        context.start();
+        try {
+            ReceiveMessageResponse response = ReceiveMessageResponse.builder()
+                    .messages(message("tracked-secret", "rh1"))
+                    .build();
+            when(sqsClient.receiveMessage(any(ReceiveMessageRequest.class))).thenReturn(response, response);
+
+            task.run();
+            task.run();
+
+            assertEquals(1, reload.getReloadCounter(), "a redelivery of an already applied message must be idempotent");
+            verify(sqsClient, times(2)).deleteMessage(any(DeleteMessageRequest.class));
+        } finally {
+            context.stop();
+        }
+    }
+
+    @Test
     public void matchSecretTrimsTheConfiguredNamesAndSkipsEmptyOnes() throws Exception {
         CloudTrailReloadTriggerTask task = task("alpha,, beta");
         assertTrue(task.matchSecret("beta"));
         assertFalse(task.matchSecret("other"));
+    }
+
+    @Test
+    public void shutdownClosesTheSqsClient() throws Exception {
+        CloudTrailReloadTriggerTask task = task("tracked-secret");
+
+        task.shutdown();
+
+        verify(sqsClient, times(1)).close();
+    }
+
+    @Test
+    public void failedSqsRefreshIsAcknowledgedAfterTenFailedAttempts() throws Exception {
+        CloudTrailReloadTriggerTask task = task("tracked-secret");
+        DefaultCamelContext context = (DefaultCamelContext) task.getCamelContext();
+        context.getRegistry().bind("criticalSecretRotation", (SecretRotationAware) source -> {
+            throw new SecretRotationException("simulated critical refresh failure");
+        });
+        DefaultContextReloadStrategy reload = new DefaultContextReloadStrategy();
+        context.addService(reload);
+        context.start();
+        try {
+            ReceiveMessageResponse response = ReceiveMessageResponse.builder()
+                    .messages(message("tracked-secret", "rh-retry"))
+                    .build();
+            // Returning the same notification simulates redelivery while its first processing attempt is pending.
+            when(sqsClient.receiveMessage(any(ReceiveMessageRequest.class))).thenReturn(response);
+
+            for (int attempt = 0; attempt < 10; attempt++) {
+                task.run();
+            }
+            assertEquals(10, reload.getFailedCounter());
+            // At the configured cap, the failed notification is explicitly terminalized and deleted.
+            verify(sqsClient, times(1)).deleteMessage(any(DeleteMessageRequest.class));
+
+            // A duplicate delivery is acknowledged without initiating an eleventh context reload.
+            task.run();
+            assertEquals(10, reload.getFailedCounter());
+            verify(sqsClient, times(2)).deleteMessage(any(DeleteMessageRequest.class));
+        } finally {
+            context.stop();
+        }
+    }
+
+    @Test
+    public void matchingSqsNotificationAutomaticallyTriggersContextReload() throws Exception {
+        CloudTrailReloadTriggerTask task = task("tracked-secret");
+        DefaultCamelContext context = (DefaultCamelContext) task.getCamelContext();
+        DefaultContextReloadStrategy reload = new DefaultContextReloadStrategy();
+        context.addService(reload);
+        context.start();
+        try {
+            when(sqsClient.receiveMessage(any(ReceiveMessageRequest.class)))
+                    .thenReturn(ReceiveMessageResponse.builder()
+                            .messages(message("tracked-secret", "rh-auto-reload"))
+                            .build());
+
+            task.run();
+
+            assertEquals(1, reload.getReloadCounter(),
+                    "a matching SQS notification must initiate the context reload automatically");
+            verify(sqsClient, times(1)).deleteMessage(any(DeleteMessageRequest.class));
+        } finally {
+            context.stop();
+        }
     }
 }

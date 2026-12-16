@@ -244,6 +244,19 @@ public class MainVaultTest {
     }
 
     @Test
+    public void testMainGcpRefreshMaxReloadAttempts() {
+        Main main = new Main();
+        main.addInitialProperty("camel.vault.gcp.refreshMaxReloadAttempts", "3");
+        main.start();
+        try {
+            GcpVaultConfiguration cfg = main.getCamelContext().getVaultConfiguration().gcp();
+            Assertions.assertEquals(3, cfg.getRefreshMaxReloadAttempts());
+        } finally {
+            main.stop();
+        }
+    }
+
+    @Test
     public void testMainGcpFluent() {
         Main main = new Main();
         main.configure().vault().gcp()

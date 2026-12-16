@@ -914,6 +914,24 @@ public final class DefaultConfigurationConfigurer {
             }
         }
 
+        if (vc.cyberark().isRefreshEnabled()) {
+            Optional<Runnable> task = PluginHelper.getPeriodTaskResolver(camelContext)
+                    .newInstance("cyberark-secret-refresh", Runnable.class);
+            if (task.isPresent()) {
+                long period = vc.cyberark().getRefreshPeriod();
+                Runnable r = task.get();
+                if (LOG.isDebugEnabled()) {
+                    LOG.debug("Scheduling: {} (period: {})", r, TimeUtils.printDuration(period, false));
+                }
+                if (camelContext.hasService(ContextReloadStrategy.class) == null) {
+                    ContextReloadStrategy reloader = new DefaultContextReloadStrategy();
+                    camelContext.addService(reloader);
+                }
+                PeriodTaskScheduler scheduler = PluginHelper.getPeriodTaskScheduler(camelContext);
+                scheduler.schedulePeriodTask(r, period);
+            }
+        }
+
         if (vc.hashicorp().isRefreshEnabled()) {
             Optional<Runnable> task = PluginHelper.getPeriodTaskResolver(camelContext)
                     .newInstance("hashicorp-secret-refresh", Runnable.class);

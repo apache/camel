@@ -175,26 +175,24 @@ class CloudTrailReloadTriggerTaskReloadRetryTest {
     }
 
     @Test
-    void failedReloadIsTriedAtMostMaxAttemptsTimes() {
+    void retryLimitTerminalizesOnlyTheCurrentRotation() {
+        context.getVaultConfiguration().aws().setRefreshMaxReloadAttempts(2);
         task.run();
         rotate("pw-2");
         failStarts.set(Integer.MAX_VALUE);
-        for (int i = 0; i < CloudTrailReloadTriggerTask.MAX_RELOAD_ATTEMPTS + 3; i++) {
-            task.run();
-        }
-        assertEquals(CloudTrailReloadTriggerTask.MAX_RELOAD_ATTEMPTS, reload.getFailedCounter(),
-                "one reload per run, until the update is marked as seen");
+        task.run();
+        task.run();
+        assertEquals(2, reload.getFailedCounter());
+        assertEquals(0, task.getFailedReloads());
 
         failStarts.set(0);
-        task.run();
-        assertEquals(0, reload.getReloadCounter(), "the update was marked as seen");
-
-        // the next update reloads again
         rotate("pw-3");
         task.run();
-        assertEquals(1, reload.getReloadCounter());
+        assertEquals(1, reload.getReloadCounter(), "a later rotation must trigger a fresh reload");
         assertEquals(ServiceStatus.Started, routeStatus());
-        assertEquals("pw-3", startedWith.get(startedWith.size() - 1));
+        // The pw-2 reload exhausted its budget before the consumer started; the next
+        // rotation is applied on the next successful context reload.
+        assertEquals(List.of("pw-1", "pw-3"), startedWith);
     }
 
     @Test

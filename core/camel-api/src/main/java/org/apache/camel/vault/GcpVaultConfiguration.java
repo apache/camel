@@ -53,6 +53,10 @@ public class GcpVaultConfiguration extends VaultConfiguration {
                             + " reload when they arrive.")
     private long refreshPeriod = 30000;
 
+    @Metadata(defaultValue = "10",
+              description = "Maximum consecutive failed full CamelContext reload attempts for automatic secret refresh.")
+    private int refreshMaxReloadAttempts = 10;
+
     @Metadata(description = "The secrets whose updates trigger the reload, separated by comma: a secret matches when its"
                             + " name contains the value, or matches it as a wildcard or regular expression pattern. The"
                             + " secrets that the gcp: property placeholders have read are checked as well.")
@@ -128,6 +132,25 @@ public class GcpVaultConfiguration extends VaultConfiguration {
      */
     public void setRefreshPeriod(long refreshPeriod) {
         this.refreshPeriod = refreshPeriod;
+    }
+
+    /**
+     * @since 4.25
+     */
+    public int getRefreshMaxReloadAttempts() {
+        return refreshMaxReloadAttempts;
+    }
+
+    /**
+     * Maximum consecutive failed full CamelContext reload attempts for automatic secret refresh.
+     *
+     * @since 4.25
+     */
+    public void setRefreshMaxReloadAttempts(int refreshMaxReloadAttempts) {
+        if (refreshMaxReloadAttempts < 1) {
+            throw new IllegalArgumentException("refreshMaxReloadAttempts must be greater than zero");
+        }
+        this.refreshMaxReloadAttempts = refreshMaxReloadAttempts;
     }
 
     public @Nullable String getSecrets() {

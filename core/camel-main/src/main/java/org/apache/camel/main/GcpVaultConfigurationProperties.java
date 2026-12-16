@@ -104,6 +104,14 @@ public class GcpVaultConfigurationProperties extends GcpVaultConfiguration imple
     }
 
     /**
+     * Maximum consecutive failed full CamelContext reload attempts for automatic secret refresh.
+     */
+    public GcpVaultConfigurationProperties withRefreshMaxReloadAttempts(int refreshMaxReloadAttempts) {
+        setRefreshMaxReloadAttempts(refreshMaxReloadAttempts);
+        return this;
+    }
+
+    /**
      * The secrets whose updates trigger the reload, separated by comma: a secret matches when its name contains the
      * value, or matches it as a wildcard or regular expression pattern. The secrets that the gcp: property placeholders
      * have read are checked as well.

@@ -44,6 +44,8 @@ public class GcpVaultConfigurationConfigurer extends org.apache.camel.support.co
         case "projectId": target.setProjectId(property(camelContext, java.lang.String.class, value)); return true;
         case "refreshenabled":
         case "refreshEnabled": target.setRefreshEnabled(property(camelContext, boolean.class, value)); return true;
+        case "refreshmaxreloadattempts":
+        case "refreshMaxReloadAttempts": target.setRefreshMaxReloadAttempts(property(camelContext, int.class, value)); return true;
         case "refreshperiod":
         case "refreshPeriod": target.setRefreshPeriod(property(camelContext, long.class, value)); return true;
         case "secrets": target.setSecrets(property(camelContext, java.lang.String.class, value)); return true;
@@ -84,6 +86,8 @@ public class GcpVaultConfigurationConfigurer extends org.apache.camel.support.co
         case "projectId": return java.lang.String.class;
         case "refreshenabled":
         case "refreshEnabled": return boolean.class;
+        case "refreshmaxreloadattempts":
+        case "refreshMaxReloadAttempts": return int.class;
         case "refreshperiod":
         case "refreshPeriod": return long.class;
         case "secrets": return java.lang.String.class;
@@ -125,6 +129,8 @@ public class GcpVaultConfigurationConfigurer extends org.apache.camel.support.co
         case "projectId": return target.getProjectId();
         case "refreshenabled":
         case "refreshEnabled": return target.isRefreshEnabled();
+        case "refreshmaxreloadattempts":
+        case "refreshMaxReloadAttempts": return target.getRefreshMaxReloadAttempts();
         case "refreshperiod":
         case "refreshPeriod": return target.getRefreshPeriod();
         case "secrets": return target.getSecrets();

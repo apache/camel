@@ -2632,6 +2632,26 @@ The comma-separated names of `camel.vault.aws.secrets`, `camel.vault.azure.secre
 `camel.vault.kubernetescm.configmaps` are now trimmed, and an empty entry is skipped: before, `a, b` did not match `b`,
 and an empty entry, as in `a,,b`, matched every secret, so any secret update reloaded the `CamelContext`.
 
+=== Vault refresh - failed context reloads have a bounded retry count
+
+Automatic refresh for AWS Secrets Manager, Azure Key Vault, Google Secret Manager, HashiCorp Vault, IBM Secrets Manager
+and CyberArk Conjur now uses a bounded budget of consecutive failed full `CamelContext` reload attempts (10 by default).
+The current failed rotation is terminalized at the limit, and later secret rotations are still processed.
+
+Configure a different positive limit with the provider-specific Camel Main option, for example
+`camel.vault.aws.refreshMaxReloadAttempts=20` or `camel.vault.gcp.refreshMaxReloadAttempts=20` in the application
+properties. The corresponding environment variable uses the provider prefix, such as
+`CAMEL_VAULT_GCP_REFRESH_MAX_RELOAD_ATTEMPTS`. A successful reload resets the failure count. When the limit is reached,
+the current update is handled as a terminal failure using the provider's acknowledgement model. The retry budget is
+reset so that subsequent rotations continue to be processed. A terminal failure does not mean the failed secret value
+was applied; correct the cause and rotate the secret again, or reconcile the application. See the security guide for
+provider-specific notification and checkpoint behavior.
+
+For IBM Secrets Manager, the Event Streams refresh consumer now disables Kafka auto-commit
+(`enable.auto.commit=false`) and commits offsets manually after each successfully processed record. This replaces the
+previous auto-commit behavior. When a secret refresh reload fails, the affected offset is left uncommitted and the
+consumer seeks back to that record for retry.
+
 === camel-box - the sslContextParameters option is used
 
 The `sslContextParameters` option of the box component and endpoint was never read, so the connections to Box always

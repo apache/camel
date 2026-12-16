@@ -17,6 +17,7 @@
 package org.apache.camel.component.ibm.secrets.manager.vault;
 
 import java.lang.reflect.Field;
+import java.lang.reflect.Method;
 import java.time.Duration;
 import java.util.List;
 import java.util.Map;
@@ -28,6 +29,7 @@ import java.util.concurrent.Executors;
 import java.util.concurrent.Future;
 import java.util.concurrent.LinkedBlockingQueue;
 import java.util.concurrent.TimeUnit;
+import java.util.concurrent.atomic.AtomicInteger;
 
 import org.apache.camel.impl.DefaultCamelContext;
 import org.apache.camel.support.DefaultContextReloadStrategy;
@@ -36,6 +38,7 @@ import org.apache.kafka.clients.consumer.ConsumerConfig;
 import org.apache.kafka.clients.consumer.ConsumerRecord;
 import org.apache.kafka.clients.consumer.ConsumerRecords;
 import org.apache.kafka.clients.consumer.KafkaConsumer;
+import org.apache.kafka.clients.consumer.OffsetAndMetadata;
 import org.apache.kafka.common.TopicPartition;
 import org.apache.kafka.common.errors.SaslAuthenticationException;
 import org.apache.kafka.common.serialization.StringDeserializer;
@@ -49,6 +52,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -96,6 +100,69 @@ class IBMEventStreamReloadTriggerTaskTest {
     }
 
     @Test
+    void failedReloadDoesNotCommitTheKafkaOffset() throws Exception {
+        ScriptedConsumer scripted = new ScriptedConsumer();
+        scripted.batches.add(ROTATED);
+        ScriptedConsumer result = runTask(scripted, "a failed IBM reload", false);
+        assertTrue(result.committedOffsets.isEmpty(), "a failed reload must leave the event uncommitted");
+        assertTrue(result.seekedOffsets.contains(0L), "the failed event must be retried by the live consumer");
+    }
+
+    @Test
+    void failedReloadSeekFailureDoesNotTerminateTaskThread() throws Exception {
+        ScriptedConsumer scripted = new ScriptedConsumer();
+        scripted.batches.add(ROTATED);
+        scripted.failNextSeek = new IllegalStateException("simulated seek failure");
+
+        ScriptedConsumer result = runTask(scripted, "a failed IBM reload and seek", false);
+        assertTrue(result.seekedOffsets.contains(0L));
+        assertTrue(result.committedOffsets.isEmpty());
+    }
+
+    @Test
+    void commitFailureSeekFailureDoesNotTerminateTaskThread() throws Exception {
+        ScriptedConsumer scripted = new ScriptedConsumer();
+        scripted.batches.add(ROTATED);
+        scripted.failNextCommit = new IllegalStateException("simulated commit failure");
+        scripted.failNextSeek = new IllegalStateException("simulated seek failure");
+
+        ScriptedConsumer result = runTask(scripted, "an IBM commit and seek failure");
+        assertTrue(result.committedOffsets.isEmpty());
+        assertTrue(result.seekedOffsets.contains(0L));
+    }
+
+    @Test
+    void retryLimitTerminalizesOnlyTheCurrentKafkaRecord() throws Exception {
+        try (DefaultCamelContext context = new DefaultCamelContext()) {
+            context.getVaultConfiguration().ibmSecretsManager().setRefreshMaxReloadAttempts(2);
+            AtomicInteger reloadAttempts = new AtomicInteger();
+            context.addService(new DefaultContextReloadStrategy() {
+                @Override
+                public boolean tryReload(Object source) {
+                    reloadAttempts.incrementAndGet();
+                    return false;
+                }
+            });
+            context.start();
+            IBMEventStreamReloadTriggerTask task = new IBMEventStreamReloadTriggerTask();
+            task.setCamelContext(context);
+            setField(task, "secrets", "database-password");
+            Method onRecord = IBMEventStreamReloadTriggerTask.class.getDeclaredMethod("onRecord",
+                    tools.jackson.databind.ObjectMapper.class, ConsumerRecord.class);
+            onRecord.setAccessible(true);
+            tools.jackson.databind.ObjectMapper mapper
+                    = tools.jackson.databind.json.JsonMapper.builderWithJackson2Defaults().build();
+            ConsumerRecord<String, String> record = new ConsumerRecord<>(TOPIC, 0, 0L, "key", ROTATED);
+
+            assertFalse((Boolean) onRecord.invoke(task, mapper, record));
+            assertTrue((Boolean) onRecord.invoke(task, mapper, record),
+                    "the current record is committed only after an explicit terminal-failure decision");
+            assertEquals(2, reloadAttempts.get());
+            assertEquals(0, task.getFailedReloads());
+        }
+    }
+
+    @Test
     void matchSecretTrimsTheConfiguredNamesAndSkipsEmptyOnes() throws Exception {
         IBMEventStreamReloadTriggerTask task = new IBMEventStreamReloadTriggerTask();
         Field secrets = IBMEventStreamReloadTriggerTask.class.getDeclaredField("secrets");
@@ -110,14 +177,20 @@ class IBMEventStreamReloadTriggerTaskTest {
      * scheduler runs it), and checks that the rotation in the scripted records triggers a reload and that the task is
      * still running.
      */
-    private static void runTask(ScriptedConsumer scripted, String before) throws Exception {
+    private static ScriptedConsumer runTask(ScriptedConsumer scripted, String before) throws Exception {
+        return runTask(scripted, before, true);
+    }
+
+    private static ScriptedConsumer runTask(ScriptedConsumer scripted, String before, boolean reloadSucceeds)
+            throws Exception {
         CountDownLatch reloaded = new CountDownLatch(1);
         ExecutorService executor = Executors.newSingleThreadExecutor();
         try (DefaultCamelContext context = new DefaultCamelContext()) {
             context.addService(new DefaultContextReloadStrategy() {
                 @Override
-                public void onReload(Object source) {
+                public boolean tryReload(Object source) {
                     reloaded.countDown();
+                    return reloadSucceeds;
                 }
             });
             IBMSecretsManagerVaultConfiguration ibm = context.getVaultConfiguration().ibmSecretsManager();
@@ -142,15 +215,29 @@ class IBMEventStreamReloadTriggerTaskTest {
 
             Future<?> running = executor.submit(task);
             boolean reloadTriggered = reloaded.await(10, TimeUnit.SECONDS);
+            if (reloadSucceeds) {
+                assertTrue(scripted.commitObserved.await(5, TimeUnit.SECONDS),
+                        "successful reload did not commit its Kafka offset");
+            } else {
+                assertTrue(scripted.seekObserved.await(5, TimeUnit.SECONDS),
+                        "failed reload did not seek back for immediate redelivery");
+            }
             boolean taskEnded = running.isDone();
 
             task.stop();
             assertTrue(reloadTriggered, "the rotation of a watched secret did not trigger a reload after " + before);
             assertFalse(taskEnded, "the reload trigger task ended while Camel was running");
+            return scripted;
         } finally {
             executor.shutdownNow();
             assertTrue(executor.awaitTermination(10, TimeUnit.SECONDS), "the reload trigger task did not end");
         }
+    }
+
+    private static void setField(Object target, String name, Object value) throws Exception {
+        Field field = IBMEventStreamReloadTriggerTask.class.getDeclaredField(name);
+        field.setAccessible(true);
+        field.set(target, value);
     }
 
     /**
@@ -160,7 +247,13 @@ class IBMEventStreamReloadTriggerTaskTest {
     private static final class ScriptedConsumer extends KafkaConsumer<String, String> {
 
         private final BlockingQueue<String> batches = new LinkedBlockingQueue<>();
+        private final List<Map<TopicPartition, OffsetAndMetadata>> committedOffsets = new CopyOnWriteArrayList<>();
+        private final List<Long> seekedOffsets = new CopyOnWriteArrayList<>();
+        private final CountDownLatch commitObserved = new CountDownLatch(1);
+        private final CountDownLatch seekObserved = new CountDownLatch(1);
         private volatile RuntimeException failNextPoll;
+        private volatile RuntimeException failNextCommit;
+        private volatile RuntimeException failNextSeek;
         private long offset;
 
         ScriptedConsumer() {
@@ -168,6 +261,28 @@ class IBMEventStreamReloadTriggerTaskTest {
                     ConsumerConfig.GROUP_ID_CONFIG, "camel",
                     ConsumerConfig.KEY_DESERIALIZER_CLASS_CONFIG, StringDeserializer.class,
                     ConsumerConfig.VALUE_DESERIALIZER_CLASS_CONFIG, StringDeserializer.class));
+        }
+
+        @Override
+        public void commitSync(Map<TopicPartition, OffsetAndMetadata> offsets) {
+            commitObserved.countDown();
+            RuntimeException failure = failNextCommit;
+            if (failure != null) {
+                failNextCommit = null;
+                throw failure;
+            }
+            committedOffsets.add(Map.copyOf(offsets));
+        }
+
+        @Override
+        public void seek(TopicPartition partition, long offset) {
+            seekedOffsets.add(offset);
+            seekObserved.countDown();
+            RuntimeException failure = failNextSeek;
+            if (failure != null) {
+                failNextSeek = null;
+                throw failure;
+            }
         }
 
         @Override
