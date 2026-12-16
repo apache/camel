@@ -39,6 +39,7 @@ import java.util.stream.Collectors;
 
 import javax.inject.Inject;
 
+import org.apache.camel.maven.packaging.source.JavaSourceFile;
 import org.apache.camel.tooling.model.AnnotationModel;
 import org.apache.camel.tooling.model.ArtifactModel;
 import org.apache.camel.tooling.model.BaseModel;
@@ -58,12 +59,6 @@ import org.apache.maven.plugins.annotations.Parameter;
 import org.apache.maven.project.MavenProject;
 import org.apache.maven.project.MavenProjectHelper;
 import org.codehaus.plexus.build.BuildContext;
-import org.jboss.forge.roaster.Roaster;
-import org.jboss.forge.roaster._shade.org.eclipse.jdt.core.dom.ASTNode;
-import org.jboss.forge.roaster._shade.org.eclipse.jdt.core.dom.AnnotationTypeMemberDeclaration;
-import org.jboss.forge.roaster._shade.org.eclipse.jdt.core.dom.Javadoc;
-import org.jboss.forge.roaster.model.source.AnnotationElementSource;
-import org.jboss.forge.roaster.model.source.JavaAnnotationSource;
 import org.mvel2.templates.TemplateRuntime;
 
 import static org.apache.camel.tooling.util.PackageHelper.findCamelDirectory;
@@ -828,8 +823,7 @@ public class UpdateReadmeMojo extends AbstractGeneratorMojo {
      * (CAMEL-28308).
      */
     private AnnotationModel generateAnnotationModel(Class<?> annotation) {
-        String source = loadJavaSource(annotation.getName());
-        JavaAnnotationSource annotationSource = parseAnnotationSource(source);
+        JavaSourceFile.JavaType annotationSource = JavaSourceFile.parse(loadJavaSource(annotation.getName())).getMainType();
 
         AnnotationModel model = new AnnotationModel();
         for (Method method : annotation.getDeclaredMethods()) {
@@ -841,7 +835,7 @@ public class UpdateReadmeMojo extends AbstractGeneratorMojo {
                 option.setDefaultValue(method.getDefaultValue().toString());
             }
 
-            String javadoc = findJavaDoc(source, annotationSource, method);
+            String javadoc = findJavaDoc(annotationSource, method);
             if (!Strings.isNullOrEmpty(javadoc)) {
                 option.setDescription(javadoc.trim());
             }
@@ -876,10 +870,6 @@ public class UpdateReadmeMojo extends AbstractGeneratorMojo {
         }
     }
 
-    private JavaAnnotationSource parseAnnotationSource(String source) {
-        return Roaster.parse(JavaAnnotationSource.class, source);
-    }
-
     private List<Path> getSourceRoots() {
         if (sourceRoots == null) {
             sourceRoots = project.getCompileSourceRoots().stream()
@@ -889,28 +879,16 @@ public class UpdateReadmeMojo extends AbstractGeneratorMojo {
         return sourceRoots;
     }
 
-    private String findJavaDoc(String source, JavaAnnotationSource annotationSource, Method method) {
-        AnnotationElementSource element = annotationSource.getAnnotationElement(method.getName());
-        if (element == null) {
+    /**
+     * The Javadoc of an element of an annotation as written: the lines of its description, without the leading
+     * {@code *}, an empty line between paragraphs.
+     */
+    static String findJavaDoc(JavaSourceFile.JavaType annotationSource, Method method) {
+        List<JavaSourceFile.JavaMethod> elements = annotationSource.getMethods(method.getName(), 0);
+        if (elements.isEmpty()) {
             return null;
         }
-        return getJavaDocText(source, element);
-    }
-
-    static String getJavaDocText(String source, AnnotationElementSource member) {
-        if (member == null) {
-            return null;
-        }
-        AnnotationTypeMemberDeclaration decl = (AnnotationTypeMemberDeclaration) member.getInternal();
-        Javadoc jd = decl.getJavadoc();
-        if (source == null || jd.tags().isEmpty()) {
-            return null;
-        }
-        ASTNode n = (ASTNode) jd.tags().get(0);
-        String txt = source.substring(n.getStartPosition(), n.getStartPosition() + n.getLength());
-        return txt
-                .replaceAll(" *\n *\\* *\n", "\n\n")
-                .replaceAll(" *\n *\\* +", "\n");
+        return elements.get(0).getJavadoc().getDescriptionSource();
     }
 
     private static String evaluateTemplate(final String templateName, final Object model) throws MojoExecutionException {

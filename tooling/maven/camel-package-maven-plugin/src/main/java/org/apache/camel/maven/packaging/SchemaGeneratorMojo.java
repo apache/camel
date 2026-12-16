@@ -55,6 +55,7 @@ import javax.inject.Inject;
 
 import org.apache.camel.maven.packaging.generics.GenericsUtil;
 import org.apache.camel.maven.packaging.generics.PackagePluginUtils;
+import org.apache.camel.maven.packaging.source.JavaSourceFile;
 import org.apache.camel.spi.AsPredicate;
 import org.apache.camel.spi.BodyTypes;
 import org.apache.camel.spi.Metadata;
@@ -73,9 +74,6 @@ import org.apache.maven.plugins.annotations.Parameter;
 import org.apache.maven.plugins.annotations.ResolutionScope;
 import org.apache.maven.project.MavenProjectHelper;
 import org.codehaus.plexus.build.BuildContext;
-import org.jboss.forge.roaster.Roaster;
-import org.jboss.forge.roaster.model.source.JavaClassSource;
-import org.jboss.forge.roaster.model.source.MethodSource;
 import org.jboss.jandex.AnnotationTarget.Kind;
 import org.jboss.jandex.AnnotationValue;
 import org.jboss.jandex.ClassInfo;
@@ -164,7 +162,7 @@ public class SchemaGeneratorMojo extends AbstractGeneratorMojo {
     private final OptionDocsReport optionDocs = new OptionDocsReport();
     // the Javadoc to write from the descriptions of the annotations (CAMEL-28308)
     private final OptionJavadocWriter optionJavadoc = new OptionJavadocWriter();
-    private final Map<String, JavaClassSource> sources = new HashMap<>();
+    private final Map<String, JavaSourceFile.JavaType> sources = new HashMap<>();
 
     @Inject
     public SchemaGeneratorMojo(MavenProjectHelper projectHelper, BuildContext buildContext) {
@@ -1706,7 +1704,7 @@ public class SchemaGeneratorMojo extends AbstractGeneratorMojo {
     }
 
     private String findBuilderJavaDoc(String fieldName, String name, Class<?> classElement) {
-        JavaClassSource source = javaClassSource(classElement.getName());
+        JavaSourceFile.JavaType source = javaClassSource(classElement.getName());
         if (name != null && !name.equals(fieldName)) {
             String doc = getDoc(source, name);
             if (doc != null) {
@@ -1720,42 +1718,34 @@ public class SchemaGeneratorMojo extends AbstractGeneratorMojo {
         return sources.containsKey(classElement.getName()) || Files.isRegularFile(javaSourceFile(classElement.getName()));
     }
 
-    private String getDoc(JavaClassSource source, String name) {
-        for (MethodSource<JavaClassSource> builder : source.getMethods()) {
-            if (builder.getParameters().size() == 1 && builder.getName().equals(name)) {
-                String doc = builder.getJavaDoc().getFullText();
-                if (!Strings.isNullOrEmpty(doc)) {
-                    return doc;
-                }
+    private String getDoc(JavaSourceFile.JavaType source, String name) {
+        for (JavaSourceFile.JavaMethod builder : source.getMethods(name, 1)) {
+            String doc = builder.getJavadoc().getFullText();
+            if (!Strings.isNullOrEmpty(doc)) {
+                return doc;
             }
         }
-        for (MethodSource<JavaClassSource> builder : source.getMethods()) {
-            if (builder.getParameters().isEmpty() && builder.getName().equals(name)) {
-                String doc = builder.getJavaDoc().getFullText();
-                if (!Strings.isNullOrEmpty(doc)) {
-                    return doc;
-                }
+        for (JavaSourceFile.JavaMethod builder : source.getMethods(name, 0)) {
+            String doc = builder.getJavadoc().getFullText();
+            if (!Strings.isNullOrEmpty(doc)) {
+                return doc;
             }
         }
         return null;
     }
 
     private String getDocComment(Class<?> classElement) {
-        JavaClassSource source = javaClassSource(classElement.getName());
-        return source.getJavaDoc().getFullText();
+        JavaSourceFile.JavaType source = javaClassSource(classElement.getName());
+        return source.getJavadoc().getFullText();
     }
 
-    private JavaClassSource javaClassSource(String className) {
+    private JavaSourceFile.JavaType javaClassSource(String className) {
         return sources.computeIfAbsent(className, this::doParseJavaClassSource);
     }
 
-    private JavaClassSource doParseJavaClassSource(String className) {
+    private JavaSourceFile.JavaType doParseJavaClassSource(String className) {
         try {
-            Path file = javaSourceFile(className);
-
-            String fileContent = new String(Files.readAllBytes(file));
-
-            return (JavaClassSource) Roaster.parse(fileContent);
+            return JavaSourceFile.parse(javaSourceFile(className)).getMainType();
         } catch (IOException e) {
             throw new RuntimeException("Unable to parse java class " + className, e);
         }
