@@ -339,6 +339,8 @@ public class DoclingProducer extends DefaultProducer {
         // the document status headers tell about the document of this operation only, not of an earlier docling step
         exchange.getIn().removeHeader(DoclingHeaders.DOCUMENT_STATUS);
         exchange.getIn().removeHeader(DoclingHeaders.DOCUMENT_ERRORS);
+        // the metadata of the chunks of an earlier document, which would be paired with the texts of this one
+        exchange.getIn().removeHeader(DoclingHeaders.CHUNK_METADATAS);
 
         DoclingOperations operation = getOperation(exchange);
         LOG.debug("DoclingProducer performing operation: {}", operation);

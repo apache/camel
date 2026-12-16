@@ -256,9 +256,12 @@ public final class OpenAIConstants {
               javaType = "String")
     public static final String FINISH_REASON = "CamelOpenAIFinishReason";
     /**
-     * The number of tokens used in the prompt for the latest API call
+     * The number of tokens used in the prompt for the latest API call, or the total of all the requests of an
+     * embeddings call that maxEmbeddingInputsPerRequest splits
      */
-    @Metadata(description = "The number of tokens used in the prompt for the latest API call", javaType = "Long")
+    @Metadata(description = "The number of tokens used in the prompt for the latest API call, or the total of all the"
+                            + " requests of an embeddings call that maxEmbeddingInputsPerRequest splits",
+              javaType = "Long")
     public static final String PROMPT_TOKENS = "CamelOpenAIPromptTokens";
     /**
      * The number of tokens used in the completion for the latest API call
@@ -266,9 +269,11 @@ public final class OpenAIConstants {
     @Metadata(description = "The number of tokens used in the completion for the latest API call", javaType = "Long")
     public static final String COMPLETION_TOKENS = "CamelOpenAICompletionTokens";
     /**
-     * The total number of tokens used (prompt + completion) for the latest API call
+     * The total number of tokens used (prompt + completion) for the latest API call, or the total of all the requests
+     * of an embeddings call that maxEmbeddingInputsPerRequest splits
      */
-    @Metadata(description = "The total number of tokens used (prompt + completion) for the latest API call",
+    @Metadata(description = "The total number of tokens used (prompt + completion) for the latest API call, or the"
+                            + " total of all the requests of an embeddings call that maxEmbeddingInputsPerRequest splits",
               javaType = "Long")
     public static final String TOTAL_TOKENS = "CamelOpenAITotalTokens";
     /**
@@ -362,11 +367,23 @@ public final class OpenAIConstants {
     public static final String IMAGE_RESPONSE = "CamelOpenAIImageResponse";
     /**
      * The complete embeddings response, kept as an exchange property (not a header) when storeFullResponse is enabled
+     * and the texts were sent in one request. An embeddings call of several requests removes it
      */
     @Metadata(description = "The complete embeddings response, kept as an exchange property (not a header) when "
-                            + "storeFullResponse is enabled",
+                            + "storeFullResponse is enabled and the texts were sent in one request. An embeddings call "
+                            + "of several requests removes it",
               javaType = "com.openai.models.embeddings.CreateEmbeddingResponse")
     public static final String EMBEDDINGS_RESPONSE = "CamelOpenAIEmbeddingsResponse";
+    /**
+     * The complete embeddings responses, in the order of the requests, kept as an exchange property (not a header) when
+     * storeFullResponse is enabled and maxEmbeddingInputsPerRequest split the texts in several requests. An embeddings
+     * call of one request removes it
+     */
+    @Metadata(description = "The complete embeddings responses, in the order of the requests, kept as an exchange "
+                            + "property (not a header) when storeFullResponse is enabled and maxEmbeddingInputsPerRequest "
+                            + "split the texts in several requests. An embeddings call of one request removes it",
+              javaType = "java.util.List<com.openai.models.embeddings.CreateEmbeddingResponse>")
+    public static final String EMBEDDINGS_RESPONSES = "CamelOpenAIEmbeddingsResponses";
     /**
      * The complete audio transcription response, kept as an exchange property (not a header) when storeFullResponse is
      * enabled
@@ -529,9 +546,11 @@ public final class OpenAIConstants {
               javaType = "Double")
     public static final String SIMILARITY_SCORE = "CamelOpenAISimilarityScore";
     /**
-     * The input of embeddings: the text, or the List of texts for a List body
+     * The input of embeddings: the text, also for a List body of one text, or the List of the texts for a List body of
+     * several
      */
-    @Metadata(description = "The input of embeddings: the text, or the List of texts for a List body",
+    @Metadata(description = "The input of embeddings: the text, also for a List body of one text, or the List of the "
+                            + "texts for a List body of several",
               javaType = "String or List<String>")
     public static final String ORIGINAL_TEXT = "CamelOpenAIOriginalText";
 

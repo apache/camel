@@ -7261,6 +7261,22 @@ public interface DoclingEndpointBuilderFactory {
         public String doclingDocumentErrors() {
             return "CamelDoclingDocumentErrors";
         }
+        /**
+         * The metadata of the chunks, set by the docling:chunk-texts
+         * transformer: one JSON object per text of the body, in the same order,
+         * with the filename (a string), chunk_index (a number), page_numbers
+         * and headings (JSON arrays written as strings) of the chunk, without
+         * the absent ones. Every docling operation removes it.
+         * 
+         * The option is a: {@code java.util.List<String>} type.
+         * 
+         * Group: common
+         * 
+         * @return the name of the header {@code DoclingChunkMetadatas}.
+         */
+        public String doclingChunkMetadatas() {
+            return "CamelDoclingChunkMetadatas";
+        }
     }
     static DoclingEndpointBuilder endpointBuilder(String componentName, String path) {
         class DoclingEndpointBuilderImpl extends AbstractEndpointBuilder implements DoclingEndpointBuilder, AdvancedDoclingEndpointBuilder {

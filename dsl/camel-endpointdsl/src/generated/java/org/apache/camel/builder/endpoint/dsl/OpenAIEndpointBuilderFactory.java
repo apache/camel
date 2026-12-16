@@ -787,9 +787,9 @@ public interface OpenAIEndpointBuilderFactory {
         }
         /**
          * The format in which the API returns the vectors: base64 (a smaller
-         * response) or float. The SDK decodes both, so the message body is a
-         * List of Float either way. Use float for an OpenAI-compatible server
-         * that does not support base64.
+         * response) or float. The SDK decodes both, so each vector is a List of
+         * Float either way. Use float for an OpenAI-compatible server that does
+         * not support base64.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -1210,6 +1210,49 @@ public interface OpenAIEndpointBuilderFactory {
          */
         default OpenAIEndpointConsumerBuilder maxAgenticTokens(String maxAgenticTokens) {
             doSetProperty("maxAgenticTokens", maxAgenticTokens);
+            return this;
+        }
+        /**
+         * The most texts that the embeddings operation sends in one request. A
+         * List body with more texts is sent in several requests of at most that
+         * many texts, one after the other, and the result is that of one
+         * request: one vector per text, in the order of the texts, and the
+         * totals of the tokens. It counts texts, not tokens: OpenAI also limits
+         * the tokens of a request, so choose a number of texts that stays under
+         * that limit. When a request fails, the exchange fails and the message
+         * is not changed. When not set, a List is sent in one request.
+         * 
+         * The option is a: <code>java.lang.Integer</code> type.
+         * 
+         * Group: common
+         * 
+         * @param maxEmbeddingInputsPerRequest the value to set
+         * @return the dsl builder
+         */
+        default OpenAIEndpointConsumerBuilder maxEmbeddingInputsPerRequest(Integer maxEmbeddingInputsPerRequest) {
+            doSetProperty("maxEmbeddingInputsPerRequest", maxEmbeddingInputsPerRequest);
+            return this;
+        }
+        /**
+         * The most texts that the embeddings operation sends in one request. A
+         * List body with more texts is sent in several requests of at most that
+         * many texts, one after the other, and the result is that of one
+         * request: one vector per text, in the order of the texts, and the
+         * totals of the tokens. It counts texts, not tokens: OpenAI also limits
+         * the tokens of a request, so choose a number of texts that stays under
+         * that limit. When a request fails, the exchange fails and the message
+         * is not changed. When not set, a List is sent in one request.
+         * 
+         * The option will be converted to a <code>java.lang.Integer</code>
+         * type.
+         * 
+         * Group: common
+         * 
+         * @param maxEmbeddingInputsPerRequest the value to set
+         * @return the dsl builder
+         */
+        default OpenAIEndpointConsumerBuilder maxEmbeddingInputsPerRequest(String maxEmbeddingInputsPerRequest) {
+            doSetProperty("maxEmbeddingInputsPerRequest", maxEmbeddingInputsPerRequest);
             return this;
         }
         /**
@@ -1909,7 +1952,9 @@ public interface OpenAIEndpointBuilderFactory {
          * responses-cancel, CamelOpenAIBatchResponse for batch, batch-retrieve
          * and batch-cancel, CamelOpenAIModerationResponse for moderation,
          * CamelOpenAIImageResponse for image-generation and image-edit,
-         * CamelOpenAIEmbeddingsResponse for embeddings,
+         * CamelOpenAIEmbeddingsResponse for embeddings
+         * (CamelOpenAIEmbeddingsResponses, the List of the responses, when
+         * maxEmbeddingInputsPerRequest splits the texts in several requests),
          * CamelOpenAIAudioTranscriptionResponse for audio-transcription and
          * CamelOpenAIAudioTranslationResponse for audio-translation.
          * 
@@ -1933,7 +1978,9 @@ public interface OpenAIEndpointBuilderFactory {
          * responses-cancel, CamelOpenAIBatchResponse for batch, batch-retrieve
          * and batch-cancel, CamelOpenAIModerationResponse for moderation,
          * CamelOpenAIImageResponse for image-generation and image-edit,
-         * CamelOpenAIEmbeddingsResponse for embeddings,
+         * CamelOpenAIEmbeddingsResponse for embeddings
+         * (CamelOpenAIEmbeddingsResponses, the List of the responses, when
+         * maxEmbeddingInputsPerRequest splits the texts in several requests),
          * CamelOpenAIAudioTranscriptionResponse for audio-transcription and
          * CamelOpenAIAudioTranslationResponse for audio-translation.
          * 
@@ -3557,9 +3604,9 @@ public interface OpenAIEndpointBuilderFactory {
         }
         /**
          * The format in which the API returns the vectors: base64 (a smaller
-         * response) or float. The SDK decodes both, so the message body is a
-         * List of Float either way. Use float for an OpenAI-compatible server
-         * that does not support base64.
+         * response) or float. The SDK decodes both, so each vector is a List of
+         * Float either way. Use float for an OpenAI-compatible server that does
+         * not support base64.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -3980,6 +4027,49 @@ public interface OpenAIEndpointBuilderFactory {
          */
         default OpenAIEndpointProducerBuilder maxAgenticTokens(String maxAgenticTokens) {
             doSetProperty("maxAgenticTokens", maxAgenticTokens);
+            return this;
+        }
+        /**
+         * The most texts that the embeddings operation sends in one request. A
+         * List body with more texts is sent in several requests of at most that
+         * many texts, one after the other, and the result is that of one
+         * request: one vector per text, in the order of the texts, and the
+         * totals of the tokens. It counts texts, not tokens: OpenAI also limits
+         * the tokens of a request, so choose a number of texts that stays under
+         * that limit. When a request fails, the exchange fails and the message
+         * is not changed. When not set, a List is sent in one request.
+         * 
+         * The option is a: <code>java.lang.Integer</code> type.
+         * 
+         * Group: common
+         * 
+         * @param maxEmbeddingInputsPerRequest the value to set
+         * @return the dsl builder
+         */
+        default OpenAIEndpointProducerBuilder maxEmbeddingInputsPerRequest(Integer maxEmbeddingInputsPerRequest) {
+            doSetProperty("maxEmbeddingInputsPerRequest", maxEmbeddingInputsPerRequest);
+            return this;
+        }
+        /**
+         * The most texts that the embeddings operation sends in one request. A
+         * List body with more texts is sent in several requests of at most that
+         * many texts, one after the other, and the result is that of one
+         * request: one vector per text, in the order of the texts, and the
+         * totals of the tokens. It counts texts, not tokens: OpenAI also limits
+         * the tokens of a request, so choose a number of texts that stays under
+         * that limit. When a request fails, the exchange fails and the message
+         * is not changed. When not set, a List is sent in one request.
+         * 
+         * The option will be converted to a <code>java.lang.Integer</code>
+         * type.
+         * 
+         * Group: common
+         * 
+         * @param maxEmbeddingInputsPerRequest the value to set
+         * @return the dsl builder
+         */
+        default OpenAIEndpointProducerBuilder maxEmbeddingInputsPerRequest(String maxEmbeddingInputsPerRequest) {
+            doSetProperty("maxEmbeddingInputsPerRequest", maxEmbeddingInputsPerRequest);
             return this;
         }
         /**
@@ -4679,7 +4769,9 @@ public interface OpenAIEndpointBuilderFactory {
          * responses-cancel, CamelOpenAIBatchResponse for batch, batch-retrieve
          * and batch-cancel, CamelOpenAIModerationResponse for moderation,
          * CamelOpenAIImageResponse for image-generation and image-edit,
-         * CamelOpenAIEmbeddingsResponse for embeddings,
+         * CamelOpenAIEmbeddingsResponse for embeddings
+         * (CamelOpenAIEmbeddingsResponses, the List of the responses, when
+         * maxEmbeddingInputsPerRequest splits the texts in several requests),
          * CamelOpenAIAudioTranscriptionResponse for audio-transcription and
          * CamelOpenAIAudioTranslationResponse for audio-translation.
          * 
@@ -4703,7 +4795,9 @@ public interface OpenAIEndpointBuilderFactory {
          * responses-cancel, CamelOpenAIBatchResponse for batch, batch-retrieve
          * and batch-cancel, CamelOpenAIModerationResponse for moderation,
          * CamelOpenAIImageResponse for image-generation and image-edit,
-         * CamelOpenAIEmbeddingsResponse for embeddings,
+         * CamelOpenAIEmbeddingsResponse for embeddings
+         * (CamelOpenAIEmbeddingsResponses, the List of the responses, when
+         * maxEmbeddingInputsPerRequest splits the texts in several requests),
          * CamelOpenAIAudioTranscriptionResponse for audio-transcription and
          * CamelOpenAIAudioTranslationResponse for audio-translation.
          * 
@@ -6176,9 +6270,9 @@ public interface OpenAIEndpointBuilderFactory {
         }
         /**
          * The format in which the API returns the vectors: base64 (a smaller
-         * response) or float. The SDK decodes both, so the message body is a
-         * List of Float either way. Use float for an OpenAI-compatible server
-         * that does not support base64.
+         * response) or float. The SDK decodes both, so each vector is a List of
+         * Float either way. Use float for an OpenAI-compatible server that does
+         * not support base64.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -6599,6 +6693,49 @@ public interface OpenAIEndpointBuilderFactory {
          */
         default OpenAIEndpointBuilder maxAgenticTokens(String maxAgenticTokens) {
             doSetProperty("maxAgenticTokens", maxAgenticTokens);
+            return this;
+        }
+        /**
+         * The most texts that the embeddings operation sends in one request. A
+         * List body with more texts is sent in several requests of at most that
+         * many texts, one after the other, and the result is that of one
+         * request: one vector per text, in the order of the texts, and the
+         * totals of the tokens. It counts texts, not tokens: OpenAI also limits
+         * the tokens of a request, so choose a number of texts that stays under
+         * that limit. When a request fails, the exchange fails and the message
+         * is not changed. When not set, a List is sent in one request.
+         * 
+         * The option is a: <code>java.lang.Integer</code> type.
+         * 
+         * Group: common
+         * 
+         * @param maxEmbeddingInputsPerRequest the value to set
+         * @return the dsl builder
+         */
+        default OpenAIEndpointBuilder maxEmbeddingInputsPerRequest(Integer maxEmbeddingInputsPerRequest) {
+            doSetProperty("maxEmbeddingInputsPerRequest", maxEmbeddingInputsPerRequest);
+            return this;
+        }
+        /**
+         * The most texts that the embeddings operation sends in one request. A
+         * List body with more texts is sent in several requests of at most that
+         * many texts, one after the other, and the result is that of one
+         * request: one vector per text, in the order of the texts, and the
+         * totals of the tokens. It counts texts, not tokens: OpenAI also limits
+         * the tokens of a request, so choose a number of texts that stays under
+         * that limit. When a request fails, the exchange fails and the message
+         * is not changed. When not set, a List is sent in one request.
+         * 
+         * The option will be converted to a <code>java.lang.Integer</code>
+         * type.
+         * 
+         * Group: common
+         * 
+         * @param maxEmbeddingInputsPerRequest the value to set
+         * @return the dsl builder
+         */
+        default OpenAIEndpointBuilder maxEmbeddingInputsPerRequest(String maxEmbeddingInputsPerRequest) {
+            doSetProperty("maxEmbeddingInputsPerRequest", maxEmbeddingInputsPerRequest);
             return this;
         }
         /**
@@ -7298,7 +7435,9 @@ public interface OpenAIEndpointBuilderFactory {
          * responses-cancel, CamelOpenAIBatchResponse for batch, batch-retrieve
          * and batch-cancel, CamelOpenAIModerationResponse for moderation,
          * CamelOpenAIImageResponse for image-generation and image-edit,
-         * CamelOpenAIEmbeddingsResponse for embeddings,
+         * CamelOpenAIEmbeddingsResponse for embeddings
+         * (CamelOpenAIEmbeddingsResponses, the List of the responses, when
+         * maxEmbeddingInputsPerRequest splits the texts in several requests),
          * CamelOpenAIAudioTranscriptionResponse for audio-transcription and
          * CamelOpenAIAudioTranslationResponse for audio-translation.
          * 
@@ -7322,7 +7461,9 @@ public interface OpenAIEndpointBuilderFactory {
          * responses-cancel, CamelOpenAIBatchResponse for batch, batch-retrieve
          * and batch-cancel, CamelOpenAIModerationResponse for moderation,
          * CamelOpenAIImageResponse for image-generation and image-edit,
-         * CamelOpenAIEmbeddingsResponse for embeddings,
+         * CamelOpenAIEmbeddingsResponse for embeddings
+         * (CamelOpenAIEmbeddingsResponses, the List of the responses, when
+         * maxEmbeddingInputsPerRequest splits the texts in several requests),
          * CamelOpenAIAudioTranscriptionResponse for audio-transcription and
          * CamelOpenAIAudioTranslationResponse for audio-translation.
          * 
@@ -8508,7 +8649,9 @@ public interface OpenAIEndpointBuilderFactory {
             return "CamelOpenAIFinishReason";
         }
         /**
-         * The number of tokens used in the prompt for the latest API call.
+         * The number of tokens used in the prompt for the latest API call, or
+         * the total of all the requests of an embeddings call that
+         * maxEmbeddingInputsPerRequest splits.
          * 
          * The option is a: {@code Long} type.
          * 
@@ -8533,7 +8676,8 @@ public interface OpenAIEndpointBuilderFactory {
         }
         /**
          * The total number of tokens used (prompt + completion) for the latest
-         * API call.
+         * API call, or the total of all the requests of an embeddings call that
+         * maxEmbeddingInputsPerRequest splits.
          * 
          * The option is a: {@code Long} type.
          * 
@@ -8707,7 +8851,8 @@ public interface OpenAIEndpointBuilderFactory {
         }
         /**
          * The complete embeddings response, kept as an exchange property (not a
-         * header) when storeFullResponse is enabled.
+         * header) when storeFullResponse is enabled and the texts were sent in
+         * one request. An embeddings call of several requests removes it.
          * 
          * The option is a: {@code
          * com.openai.models.embeddings.CreateEmbeddingResponse} type.
@@ -8718,6 +8863,23 @@ public interface OpenAIEndpointBuilderFactory {
          */
         public String openAIEmbeddingsResponse() {
             return "CamelOpenAIEmbeddingsResponse";
+        }
+        /**
+         * The complete embeddings responses, in the order of the requests, kept
+         * as an exchange property (not a header) when storeFullResponse is
+         * enabled and maxEmbeddingInputsPerRequest split the texts in several
+         * requests. An embeddings call of one request removes it.
+         * 
+         * The option is a: {@code
+         * java.util.List<com.openai.models.embeddings.CreateEmbeddingResponse>}
+         * type.
+         * 
+         * Group: common
+         * 
+         * @return the name of the header {@code OpenAIEmbeddingsResponses}.
+         */
+        public String openAIEmbeddingsResponses() {
+            return "CamelOpenAIEmbeddingsResponses";
         }
         /**
          * The complete audio transcription response, kept as an exchange
@@ -9017,8 +9179,8 @@ public interface OpenAIEndpointBuilderFactory {
             return "CamelOpenAISimilarityScore";
         }
         /**
-         * The input of embeddings: the text, or the List of texts for a List
-         * body.
+         * The input of embeddings: the text, also for a List body of one text,
+         * or the List of the texts for a List body of several.
          * 
          * The option is a: {@code String or List<String>} type.
          * 

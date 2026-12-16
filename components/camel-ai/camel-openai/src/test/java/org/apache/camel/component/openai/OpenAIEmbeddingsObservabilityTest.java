@@ -35,11 +35,21 @@ import static org.assertj.core.api.Assertions.assertThat;
 class OpenAIEmbeddingsObservabilityTest extends CamelTestSupport {
 
     private static final String INPUT = "What is Apache Camel?";
+    private static final String SECOND = "An integration framework";
+    private static final String THIRD = "Routes and components";
+    // no expectation of the mock: a request with this text fails with HTTP 500
+    private static final String UNKNOWN = "A text the mock does not know";
 
     @RegisterExtension
     static OpenAIMock openAIMock = new OpenAIMock().builder()
             .whenEmbedding(INPUT)
             .replyWithEmbedding(new float[] { 0.1f, 0.2f, 0.3f, 0.4f })
+            .end()
+            .whenEmbedding(SECOND)
+            .replyWithEmbedding(4)
+            .end()
+            .whenEmbedding(THIRD)
+            .replyWithEmbedding(4)
             .end()
             .build();
 
@@ -56,6 +66,10 @@ class OpenAIEmbeddingsObservabilityTest extends CamelTestSupport {
                 from("direct:embedding")
                         .to("openai:embeddings?embeddingModel=text-embedding-ada-002&apiKey=dummy&baseUrl="
                             + openAIMock.getBaseUrl() + "/v1");
+
+                from("direct:embedding-split")
+                        .to("openai:embeddings?embeddingModel=text-embedding-ada-002&apiKey=dummy&maxRetries=0"
+                            + "&maxEmbeddingInputsPerRequest=2&baseUrl=" + openAIMock.getBaseUrl() + "/v1");
             }
         };
     }
@@ -77,6 +91,54 @@ class OpenAIEmbeddingsObservabilityTest extends CamelTestSupport {
         assertThat(tags.get(GenAiAttributes.REQUEST_MODEL)).isEqualTo("text-embedding-ada-002");
         assertThat(tags.get(GenAiAttributes.CAMEL_COMPONENT)).isEqualTo("openai");
         assertThat(tags.get(GenAiAttributes.INPUT_TOKENS)).isEqualTo(Integer.toString(INPUT.length()));
+    }
+
+    @Test
+    void shouldEmitOneGenAiSpanPerRequestWithItsTokens() {
+        // CAMEL-28416: maxEmbeddingInputsPerRequest=2 sends the 3 texts in 2 requests
+        Exchange result = template.request("direct:embedding-split", e -> e.getIn().setBody(List.of(INPUT, SECOND, THIRD)));
+
+        assertThat(result.getException()).isNull();
+        assertThat(result.getMessage().getBody(List.class)).hasSize(3);
+        List<OpenAIObservabilityTestSupport.RecordingSpan> spans = OpenAIObservabilityTestSupport.tracer(context).genAiSpans();
+        assertThat(spans).hasSize(2);
+        // the mock counts one token per character
+        assertThat(spans).extracting(span -> span.tags().get(GenAiAttributes.INPUT_TOKENS)).containsExactly(
+                Integer.toString(INPUT.length() + SECOND.length()), Integer.toString(THIRD.length()));
+        assertThat(spans).allSatisfy(span -> {
+            assertThat(span.tags().get(GenAiAttributes.OPERATION_NAME)).isEqualTo("embeddings");
+            assertThat(span.tags().get(GenAiAttributes.REQUEST_MODEL)).isEqualTo("text-embedding-ada-002");
+            assertThat(span.tags()).doesNotContainKey(GenAiAttributes.ERROR_TYPE);
+        });
+        // the token headers are the totals of the two requests
+        assertThat(result.getMessage().getHeader(OpenAIConstants.PROMPT_TOKENS))
+                .isEqualTo((long) (INPUT.length() + SECOND.length() + THIRD.length()));
+    }
+
+    @Test
+    void shouldRecordTheErrorOnTheSpanOfTheFailedRequest() {
+        Exchange result = template.request("direct:embedding-split",
+                e -> e.getIn().setBody(List.of(INPUT, SECOND, UNKNOWN)));
+
+        assertThat(result.getException()).isNotNull();
+        List<OpenAIObservabilityTestSupport.RecordingSpan> spans = OpenAIObservabilityTestSupport.tracer(context).genAiSpans();
+        assertThat(spans).hasSize(2);
+        assertThat(spans.get(0).tags()).doesNotContainKey(GenAiAttributes.ERROR_TYPE)
+                .containsEntry(GenAiAttributes.INPUT_TOKENS, Integer.toString(INPUT.length() + SECOND.length()));
+        assertThat(spans.get(1).tags()).containsEntry(GenAiAttributes.ERROR_TYPE, "InternalServerException")
+                .doesNotContainKey(GenAiAttributes.INPUT_TOKENS);
+    }
+
+    @Test
+    void shouldNotEmitSpansForSeveralRequestsWhenObservabilityDisabled() {
+        Properties properties = new Properties();
+        properties.setProperty(GenAiObservabilityProperties.ENABLED, "false");
+        context.getPropertiesComponent().setOverrideProperties(properties);
+
+        Exchange result = template.request("direct:embedding-split", e -> e.getIn().setBody(List.of(INPUT, SECOND, THIRD)));
+
+        assertThat(result.getException()).isNull();
+        assertThat(OpenAIObservabilityTestSupport.tracer(context).genAiSpans()).isEmpty();
     }
 
     @Test

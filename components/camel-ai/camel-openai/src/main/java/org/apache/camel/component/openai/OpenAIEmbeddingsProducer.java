@@ -20,6 +20,7 @@ import java.io.File;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 
 import com.openai.models.embeddings.CreateEmbeddingResponse;
@@ -82,13 +83,85 @@ public class OpenAIEmbeddingsProducer extends DefaultAsyncProducer {
         Integer dimensions = resolveParameter(in, OpenAIConstants.EMBEDDING_DIMENSIONS,
                 config.getDimensions(), Integer.class);
 
-        // Get input texts
+        // Get input texts: all of them are converted and checked before the first request
         List<String> inputs = extractInputs(exchange, in);
         if (inputs.isEmpty()) {
             throw new IllegalArgumentException("No input text provided for embedding");
         }
 
-        // Build request
+        // the endpoint rejects a maxEmbeddingInputsPerRequest that is not positive when it starts
+        Integer maxInputs = config.getMaxEmbeddingInputsPerRequest();
+        int requestSize = maxInputs == null ? inputs.size() : Math.min(maxInputs, inputs.size());
+        int requests = (inputs.size() + requestSize - 1) / requestSize;
+
+        GenAiObservationContext observationContext = GenAiObservationContext.builder()
+                .operationName(GenAiOperationName.EMBEDDINGS)
+                .system("openai")
+                .requestModel(model)
+                .componentScheme("openai")
+                .tracedByFramework(OpenAIClientTracing.tracedByOpenTelemetry(exchange.getContext(), getEndpoint().getClient()))
+                .build();
+
+        // the result of all the requests is kept here, and set on the message only when every request succeeded
+        EmbeddingsResult result = new EmbeddingsResult(inputs.size(), requests, config.isStoreFullResponse());
+        for (int request = 0; request < requests; request++) {
+            int from = request * requestSize;
+            List<String> requestInputs = inputs.subList(from, Math.min(from + requestSize, inputs.size()));
+            String where = requests == 1 ? "" : " (request " + (request + 1) + " of " + requests + ")";
+            EmbeddingCreateParams params = createParams(config, model, dimensions, requestInputs);
+
+            GenAiObservation observation = GenAiObservability.start(exchange, observationContext);
+            try {
+                CreateEmbeddingResponse response = getEndpoint().getClient().embeddings().create(params);
+                var usage = response.usage();
+                result.add(response, vectorsInInputOrder(response.data(), requestInputs.size(), from, model, where), where);
+                observation.recordSuccess(GenAiUsage.of(
+                        usage != null ? usage.promptTokens() : null,
+                        null,
+                        null,
+                        response.model()));
+            } catch (Exception e) {
+                GenAiErrorSupport.apply(exchange, e);
+                observation.recordError(e);
+                throw e;
+            } finally {
+                observation.close();
+            }
+        }
+
+        List<List<Float>> embeddings = result.embeddings;
+        // before the message is changed, as it fails for a reference vector of another size
+        Double similarity = similarityIfRequested(in, embeddings);
+
+        if (config.isStoreFullResponse()) {
+            // a single request keeps the property of its response; several requests keep the List of their responses
+            if (requests == 1) {
+                exchange.setProperty(OpenAIConstants.EMBEDDINGS_RESPONSE, result.responses.get(0));
+                exchange.removeProperty(OpenAIConstants.EMBEDDINGS_RESPONSES);
+            } else {
+                exchange.setProperty(OpenAIConstants.EMBEDDINGS_RESPONSES, List.copyOf(result.responses));
+                exchange.removeProperty(OpenAIConstants.EMBEDDINGS_RESPONSE);
+            }
+        }
+
+        Message out = exchange.getMessage();
+        // the number of inputs decides the shape, not the size of the last request
+        if (inputs.size() == 1) {
+            out.setBody(embeddings.get(0));
+            out.setHeader(OpenAIConstants.ORIGINAL_TEXT, inputs.get(0));
+        } else {
+            out.setBody(embeddings);
+            out.setHeader(OpenAIConstants.ORIGINAL_TEXT, inputs);
+        }
+
+        setResponseHeaders(out, result);
+        if (similarity != null) {
+            out.setHeader(OpenAIConstants.SIMILARITY_SCORE, similarity);
+        }
+    }
+
+    private static EmbeddingCreateParams createParams(
+            OpenAIConfiguration config, String model, Integer dimensions, List<String> inputs) {
         EmbeddingCreateParams.Builder paramsBuilder = EmbeddingCreateParams.builder()
                 .model(model);
 
@@ -106,53 +179,51 @@ public class OpenAIEmbeddingsProducer extends DefaultAsyncProducer {
             paramsBuilder.encodingFormat(EncodingFormat.of(config.getEncodingFormat()));
         }
 
-        EmbeddingCreateParams params = paramsBuilder.build();
+        return paramsBuilder.build();
+    }
 
-        GenAiObservationContext observationContext = GenAiObservationContext.builder()
-                .operationName(GenAiOperationName.EMBEDDINGS)
-                .system("openai")
-                .requestModel(model)
-                .componentScheme("openai")
-                .tracedByFramework(OpenAIClientTracing.tracedByOpenTelemetry(exchange.getContext(), getEndpoint().getClient()))
-                .build();
-        GenAiObservation observation = GenAiObservability.start(exchange, observationContext);
-        CreateEmbeddingResponse response;
-        try {
-            response = getEndpoint().getClient().embeddings().create(params);
-            var usage = response.usage();
-            observation.recordSuccess(GenAiUsage.of(
-                    usage != null ? usage.promptTokens() : null,
-                    null,
-                    null,
-                    response.model()));
-        } catch (Exception e) {
-            GenAiErrorSupport.apply(exchange, e);
-            observation.recordError(e);
-            throw e;
-        } finally {
-            observation.close();
+    /**
+     * The vectors of a response in the order of the inputs of its request. The API gives the index of the input of each
+     * vector, which is used rather than the position of the vector in the response; a response that does not have
+     * exactly one vector for each input fails, rather than pairing a vector with the wrong text.
+     *
+     * @param offset the index of the first input of the request among all the inputs, for the message of a failure
+     * @param where  the request of the response, when there are several, for the message of a failure
+     */
+    static List<List<Float>> vectorsInInputOrder(
+            List<Embedding> data, int expectedSize, int offset, String model, String where) {
+        if (data == null || data.size() != expectedSize) {
+            throw new IllegalStateException(
+                    "Embedding model '" + model + "' returned " + (data == null ? "no" : data.size()) + " vectors for "
+                                            + expectedSize + " inputs" + where);
         }
 
-        if (config.isStoreFullResponse()) {
-            exchange.setProperty(OpenAIConstants.EMBEDDINGS_RESPONSE, response);
+        List<List<Float>> ordered = new ArrayList<>(Collections.nCopies(expectedSize, null));
+        for (Embedding embedding : data) {
+            long reportedIndex = embedding.index();
+            // checked on the long, before it is narrowed to an int
+            if (reportedIndex < 0 || reportedIndex >= expectedSize) {
+                throw new IllegalStateException(
+                        "Embedding model '" + model + "' returned the out-of-range embedding index " + reportedIndex
+                                                + " for " + expectedSize + " inputs" + where);
+            }
+            int index = (int) reportedIndex;
+            if (ordered.get(index) != null) {
+                throw new IllegalStateException(
+                        "Embedding model '" + model + "' returned the embedding index " + index + " twice" + where);
+            }
+            List<Float> vector = embedding.embedding();
+            if (vector == null || vector.isEmpty()) {
+                // a vector of no dimension, which compares to nothing and which no vector store takes
+                throw new IllegalStateException(
+                        "Embedding model '" + model + "' returned an empty vector for the input at index "
+                                                + (offset + index) + where);
+            }
+            ordered.set(index, vector);
         }
 
-        List<List<Float>> embeddings = new ArrayList<>();
-        for (Embedding embedding : response.data()) {
-            embeddings.add(embedding.embedding());
-        }
-
-        Message out = exchange.getMessage();
-        if (inputs.size() == 1) {
-            out.setBody(embeddings.isEmpty() ? List.of() : embeddings.get(0));
-            out.setHeader(OpenAIConstants.ORIGINAL_TEXT, inputs.get(0));
-        } else {
-            out.setBody(embeddings);
-            out.setHeader(OpenAIConstants.ORIGINAL_TEXT, inputs);
-        }
-
-        setResponseHeaders(out, response, embeddings);
-        calculateSimilarityIfRequested(exchange, embeddings);
+        // no index is missing: there are as many vectors as inputs, each with an index in range and none twice
+        return ordered;
     }
 
     private static List<String> extractInputs(Exchange exchange, Message in) throws Exception {
@@ -244,28 +315,88 @@ public class OpenAIEmbeddingsProducer extends DefaultAsyncProducer {
                 ? "" : "the element at index " + index + " of the List body is " + value.getClass().getName() + "; ";
     }
 
-    private void setResponseHeaders(Message message, CreateEmbeddingResponse response, List<List<Float>> embeddings) {
-        if (response != null) {
-            message.setHeader(OpenAIConstants.EMBEDDING_RESPONSE_MODEL, response.model());
-            if (response.usage() != null) {
-                message.setHeader(OpenAIConstants.PROMPT_TOKENS, response.usage().promptTokens());
-                message.setHeader(OpenAIConstants.TOTAL_TOKENS, response.usage().totalTokens());
-            }
+    private static void setResponseHeaders(Message message, EmbeddingsResult result) {
+        message.setHeader(OpenAIConstants.EMBEDDING_RESPONSE_MODEL, result.model);
+        if (result.usageReported) {
+            // the totals of all the requests
+            message.setHeader(OpenAIConstants.PROMPT_TOKENS, result.promptTokens);
+            message.setHeader(OpenAIConstants.TOTAL_TOKENS, result.totalTokens);
         }
-        message.setHeader(OpenAIConstants.EMBEDDING_COUNT, embeddings.size());
-        int dimensions = embeddings.isEmpty() || embeddings.get(0) == null ? 0 : embeddings.get(0).size();
-        message.setHeader(OpenAIConstants.EMBEDDING_VECTOR_SIZE, dimensions);
+        message.setHeader(OpenAIConstants.EMBEDDING_COUNT, result.embeddings.size());
+        message.setHeader(OpenAIConstants.EMBEDDING_VECTOR_SIZE, result.vectorSize);
     }
 
+    /**
+     * The cosine similarity of the vector of the first input with the CamelOpenAIReferenceEmbedding header, or null
+     * when the header is not set.
+     */
     @SuppressWarnings("unchecked")
-    private void calculateSimilarityIfRequested(Exchange exchange, List<List<Float>> embeddings) {
-        List<Float> reference = exchange.getMessage()
-                .getHeader(OpenAIConstants.REFERENCE_EMBEDDING, List.class);
+    private static Double similarityIfRequested(Message message, List<List<Float>> embeddings) {
+        List<Float> reference = message.getHeader(OpenAIConstants.REFERENCE_EMBEDDING, List.class);
 
         if (reference != null && !embeddings.isEmpty() && embeddings.get(0) != null) {
-            double similarity = SimilarityUtils.cosineSimilarity(
-                    reference, embeddings.get(0));
-            exchange.getMessage().setHeader(OpenAIConstants.SIMILARITY_SCORE, similarity);
+            return SimilarityUtils.cosineSimilarity(reference, embeddings.get(0));
+        }
+        return null;
+    }
+
+    /**
+     * The result of the requests of one call, in the order of the requests: the vectors in the order of the inputs, the
+     * responses, the totals of the tokens, and the model and the size of the vectors, which must be the same in every
+     * response.
+     */
+    private static final class EmbeddingsResult {
+
+        private final List<List<Float>> embeddings;
+        // kept only for storeFullResponse, as a response holds its vectors a second time
+        private final List<CreateEmbeddingResponse> responses;
+        private String model;
+        private int vectorSize = -1;
+        private boolean usageReported;
+        private long promptTokens;
+        private long totalTokens;
+
+        EmbeddingsResult(int inputs, int requests, boolean keepResponses) {
+            this.embeddings = new ArrayList<>(inputs);
+            this.responses = keepResponses ? new ArrayList<>(requests) : null;
+        }
+
+        /**
+         * Adds the response of the next request, with its vectors in the order of its inputs.
+         *
+         * @param where the request of the response, when there are several, for the message of a failure
+         */
+        void add(CreateEmbeddingResponse response, List<List<Float>> vectors, String where) {
+            String responseModel = response.model();
+            if (model != null && !model.equals(responseModel)) {
+                // vectors of two models cannot be compared, so they are not stored side by side
+                throw new IllegalStateException(
+                        "Embedding model '" + responseModel + "' answered" + where + ", but model '" + model
+                                                + "' answered the requests before: the vectors of two models cannot be"
+                                                + " stored side by side");
+            }
+            for (int i = 0; i < vectors.size(); i++) {
+                int size = vectors.get(i).size();
+                if (vectorSize < 0) {
+                    vectorSize = size;
+                } else if (size != vectorSize) {
+                    throw new IllegalStateException(
+                            "Embedding model '" + responseModel + "' returned a vector of " + size
+                                                    + " dimensions for the input at index " + (embeddings.size() + i)
+                                                    + where + ", but the vectors before have " + vectorSize);
+                }
+            }
+            model = responseModel;
+            var usage = response.usage();
+            if (usage != null) {
+                usageReported = true;
+                promptTokens += usage.promptTokens();
+                totalTokens += usage.totalTokens();
+            }
+            embeddings.addAll(vectors);
+            if (responses != null) {
+                responses.add(response);
+            }
         }
     }
 
