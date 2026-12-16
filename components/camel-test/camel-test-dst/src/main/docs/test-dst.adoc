@@ -57,7 +57,9 @@ test refuses to start when JUnit runs tests in parallel (`junit.jupiter.executio
 These worlds are in the Camel code base and are the examples to copy. Each world class is annotated with `@DstWorld`
 (see step 10 of the guide below), and the build lists it in the `dstWorlds` section of the component in the Camel
 catalog. This table is generated from the catalog, which also has the faults each world injects and the invariants it
-checks:
+checks. The Camel CLI answers them too: `camel doc <component>` and the `camel_catalog_doc` tool of the Camel MCP
+server list the worlds of a component, and the MCP resource `camel://testing/dst-worlds` lists all worlds and the
+consumers that have none:
 
 // dst worlds: START
 [cols="2,3,3,4,2"]
