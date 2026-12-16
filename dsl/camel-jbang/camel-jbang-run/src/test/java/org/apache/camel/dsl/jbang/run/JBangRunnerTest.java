@@ -25,6 +25,7 @@ import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.TimeUnit;
 
 import org.apache.camel.dsl.jbang.run.common.ExportHelper;
+import org.apache.camel.dsl.jbang.run.common.RuntimeUtil;
 import org.apache.camel.dsl.jbang.run.common.StringPrinter;
 import org.apache.camel.impl.DefaultCamelContext;
 import org.apache.camel.impl.event.CamelContextReloadFailureEvent;
@@ -179,9 +180,21 @@ class JBangRunnerTest {
         assertThat(configured.getMain()).isNotNull();
         assertThat(configured.getRequest()).isSameAs(request);
         assertThat(request.name).isEqualTo("hello");
-        assertThat(request.workDir.resolve(ExportHelper.RUN_SETTINGS_FILE)).content()
-                .contains("camel.main.routesIncludePattern=file\\:" + route);
+        Properties settings = new Properties();
+        RuntimeUtil.loadProperties(settings, request.workDir.resolve(ExportHelper.RUN_SETTINGS_FILE));
+        assertThat(settings).containsEntry("camel.main.routesIncludePattern", "file:" + route);
         assertThat(configured.start().waitFor()).as(printer.getOutput()).isZero();
+    }
+
+    @Test
+    void theRouteIsGivenAsAUri() throws Exception {
+        // on Windows the run failed, as /C:/ is not a path (CAMEL-28411)
+        RunRequest request = request();
+        request.files.set(0, route.toUri().toString());
+        request.maxMessages = 1;
+
+        assertThat(new ProjectRunner(context).run(request)).as(printer.getOutput()).isZero();
+        assertThat(request.files).map(Path::of).contains(route);
     }
 
     @Test

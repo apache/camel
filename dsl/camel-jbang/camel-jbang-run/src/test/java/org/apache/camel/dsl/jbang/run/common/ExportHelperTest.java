@@ -341,7 +341,7 @@ public class ExportHelperTest {
         Path b = Files.writeString(dir.resolve("b.camel.yaml"), "");
         List<String> files = new ArrayList<>(List.of(dir + "/*"));
         ExportHelper.expandWildcards(files);
-        assertThat(files).containsExactly(a.toString(), b.toString());
+        assertThat(files).map(Path::of).containsExactly(a, b);
     }
 
     @Test
@@ -350,7 +350,7 @@ public class ExportHelperTest {
         Files.writeString(dir.resolve("app.properties"), "");
         List<String> files = new ArrayList<>(List.of(dir + "/*.yaml"));
         ExportHelper.expandWildcards(files);
-        assertThat(files).containsExactly(yaml.toString());
+        assertThat(files).map(Path::of).containsExactly(yaml);
     }
 
     @Test

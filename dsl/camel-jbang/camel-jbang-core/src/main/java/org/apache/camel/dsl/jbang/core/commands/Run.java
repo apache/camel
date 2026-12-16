@@ -70,6 +70,7 @@ import org.apache.camel.dsl.jbang.run.RunSettings;
 import org.apache.camel.dsl.jbang.run.RunningIntegration;
 import org.apache.camel.dsl.jbang.run.common.ChildProcess;
 import org.apache.camel.dsl.jbang.run.common.ExportHelper;
+import org.apache.camel.dsl.jbang.run.common.PathUtils;
 import org.apache.camel.dsl.jbang.run.common.Printer;
 import org.apache.camel.dsl.jbang.run.common.RuntimeType;
 import org.apache.camel.dsl.jbang.run.common.RuntimeUtil;
@@ -575,7 +576,7 @@ public class Run extends CamelCommand implements CommandLifecycle {
     private Path folderToRun() {
         String dir = null;
         if (sourceDir != null && (files == null || files.isEmpty())) {
-            dir = sourceDir;
+            dir = PathUtils.withoutFilePrefix(sourceDir);
         } else if (sourceDir == null && files != null && files.size() == 1) {
             dir = localPath(files.get(0));
         }
@@ -591,7 +592,7 @@ public class Run extends CamelCommand implements CommandLifecycle {
      * https:) or a wildcard.
      */
     private static String localPath(String file) {
-        String path = file.startsWith("file:") ? file.substring(5) : file;
+        String path = PathUtils.withoutFilePrefix(file);
         String scheme = getScheme(path);
         if (scheme != null && scheme.length() > 1 || path.contains("*") || path.contains("?")) {
             // a single letter is a drive on Windows

@@ -110,7 +110,7 @@ class ExporterCopySourceFilesTest {
         // Build a settings file that mirrors what Run.createMainInstance() writes:
         // LOCAL_KAMELET_DIR = "file:<dir1>,file:<dir2>" and "kamelet=<name>"
         Path settings = tempDir.resolve(".camel-jbang-run.properties");
-        String localKameletDirValue = "file:" + dir1.toAbsolutePath() + ",file:" + dir2.toAbsolutePath();
+        String localKameletDirValue = "file:" + propertyPath(dir1) + ",file:" + propertyPath(dir2);
         Files.writeString(settings,
                 "camel.jbang.localKameletDir=" + localKameletDirValue + "\n"
                                     + "kamelet=" + kameletName + "\n");
@@ -145,7 +145,7 @@ class ExporterCopySourceFilesTest {
         Files.writeString(fragment, "spec:\n  replicas: 2\n");
 
         Path settings = tempDir.resolve(".camel-jbang-run.properties");
-        Files.writeString(settings, "camel.jbang.jkubeFiles=" + fragment.toAbsolutePath() + "\n");
+        Files.writeString(settings, "camel.jbang.jkubeFiles=" + propertyPath(fragment) + "\n");
 
         Path srcRoot = Files.createDirectories(tempDir.resolve("src/main/java"));
         Path srcResources = Files.createDirectories(tempDir.resolve("src/main/resources"));
@@ -177,7 +177,7 @@ class ExporterCopySourceFilesTest {
 
         Path settings = tempDir.resolve(".camel-jbang-run.properties");
         Files.writeString(settings,
-                "camel.jbang.localKameletDir=file:" + dir1.toAbsolutePath() + "\n"
+                "camel.jbang.localKameletDir=file:" + propertyPath(dir1) + "\n"
                                     + "kamelet=" + kameletName + "\n");
 
         Path srcRoot = Files.createDirectories(tempDir.resolve("src/main/java"));
@@ -366,8 +366,8 @@ class ExporterCopySourceFilesTest {
         Path my = Files.writeString(tempDir.resolve("sources/my.kamelet.yaml"), "my kamelet");
 
         Path settings = writeLocalKameletDirSettings(List.of(overrides, base), "x");
-        Files.writeString(settings, "camel.component.kamelet.location=file:" + overrides.toAbsolutePath() + ",file:"
-                                    + base.toAbsolutePath() + ",classpath:kamelets,file:" + my.toAbsolutePath() + "\n",
+        Files.writeString(settings, "camel.component.kamelet.location=file:" + propertyPath(overrides) + ",file:"
+                                    + propertyPath(base) + ",classpath:kamelets,file:" + propertyPath(my) + "\n",
                 StandardOpenOption.APPEND);
 
         Path build = tempDir.resolve("build");
@@ -382,14 +382,18 @@ class ExporterCopySourceFilesTest {
         assertThat(kamelets.resolve("my.kamelet.yaml")).hasContent("my kamelet");
     }
 
+    /** The path as the value of a properties file, where a backslash of a Windows path would be an escape. */
+    private static String propertyPath(Path path) {
+        return path.toAbsolutePath().toString().replace('\\', '/');
+    }
+
     private Path writeLocalKameletDirSettings(List<Path> dirs, String... kamelets) throws IOException {
         StringBuilder value = new StringBuilder();
         for (Path dir : dirs) {
             if (!value.isEmpty()) {
                 value.append(',');
             }
-            // a backslash of a Windows path would be an escape in the properties file
-            value.append("file:").append(dir.toAbsolutePath().toString().replace('\\', '/'));
+            value.append("file:").append(propertyPath(dir));
         }
         StringBuilder content = new StringBuilder("camel.jbang.localKameletDir=" + value + "\n");
         for (String kamelet : kamelets) {
