@@ -670,24 +670,39 @@ public class VertxMcpStreamableServerTransportProvider implements McpStreamableS
         if (respondBadRequest(connection, ctx, badRequestErrors)) {
             return;
         }
-        ManagedSession managed = sessions.get(sessionId);
-        if (managed == null || !isOwnedByAuthenticatedSubject(ctx, managed)) {
+        ManagedSession managed = beginSessionRequest(ctx, sessionId);
+        if (managed == null) {
             // Do not disclose whether a session exists to a different authenticated subject.
             respondError(connection, ctx, 404, McpSchema.ErrorCodes.INVALID_REQUEST, "Session not found");
             return;
         }
-        // the session must not be evicted as idle while this request is being served, however long it takes
-        managed.beginRequest();
         try {
-            if (sessions.get(sessionId) != managed) {
-                // evicted between the lookup and beginRequest()
-                respondError(connection, ctx, 404, McpSchema.ErrorCodes.INVALID_REQUEST, "Session not found");
-                return;
-            }
             dispatchSessionMessage(ctx, connection, managed, sessionId, message);
         } finally {
             managed.endRequest();
         }
+    }
+
+    /**
+     * Looks up the session of the request and registers the request on it, so the session is not evicted as idle while
+     * the request is served, however long it takes. The registration is made inside
+     * {@link ConcurrentHashMap#computeIfPresent}, which the idle scan also uses to decide and remove: either the
+     * request is registered before the scan decides, and the session is kept, or the scan removed the session first and
+     * the request finds none.
+     *
+     * @return the session with the request registered (to be released with {@link ManagedSession#endRequest()}), or
+     *         null when there is no such session for the caller
+     */
+    private ManagedSession beginSessionRequest(RoutingContext ctx, String sessionId) {
+        ManagedSession[] started = new ManagedSession[1];
+        sessions.computeIfPresent(sessionId, (id, managed) -> {
+            if (isOwnedByAuthenticatedSubject(ctx, managed)) {
+                managed.beginRequest();
+                started[0] = managed;
+            }
+            return managed;
+        });
+        return started[0];
     }
 
     private void dispatchSessionMessage(
