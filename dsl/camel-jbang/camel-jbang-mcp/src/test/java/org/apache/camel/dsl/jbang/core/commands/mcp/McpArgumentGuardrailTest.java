@@ -85,7 +85,8 @@ class McpArgumentGuardrailTest {
             });
         }
         // the schemas the clients get still say which argument a call needs
-        assertThat(required("camel_catalog_find")).containsExactly("term");
+        // term is optional: kind=kamelet lists without one (CAMEL-28346)
+        assertThat(required("camel_catalog_find")).isEmpty();
         assertThat(required("camel_catalog_example_file")).containsExactly("example", "file");
         assertThat(required("camel_validate_source")).containsExactly("file");
     }
@@ -168,10 +169,8 @@ class McpArgumentGuardrailTest {
 
     @Test
     void aMissingArgumentIsAnsweredWithTheArgumentsOfTheTool() throws Exception {
-        assertThatThrownBy(() -> input("camel_catalog_find", "q", "mqtt"))
-                .isInstanceOf(ToolCallException.class)
-                .hasMessage("camel_catalog_find takes term (required), kind, limit, camelVersion; got q");
         assertThatThrownBy(() -> input("camel_catalog_example_file", "name", "timer-log"))
+                .isInstanceOf(ToolCallException.class)
                 .hasMessage("camel_catalog_example_file takes example (required), file (required); got name");
         // any tool, not only the ones with aliases
         assertThatThrownBy(() -> input("camel_write_file", "file", "routes.yaml"))
@@ -201,7 +200,7 @@ class McpArgumentGuardrailTest {
         ToolResponse response = output(ToolResponse.success("{\"term\":\"mqtt\"}"));
 
         assertThat(new JsonObject(response.firstContent().asText().text()).getString(ToolArgumentAliases.NOTE_KEY))
-                .isEqualTo("ignored: bogus; camel_catalog_find takes term (required), kind, limit, camelVersion");
+                .isEqualTo("ignored: bogus; camel_catalog_find takes term, kind, type, limit, camelVersion");
     }
 
     @Test

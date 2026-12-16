@@ -24,6 +24,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
+import java.util.function.BiConsumer;
 import java.util.function.Function;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
@@ -47,7 +48,13 @@ final class PropertiesChecks {
      */
     public static List<String> validateProperties(
             String content, CamelCatalog catalog, Function<String, String> extraPropertyLine) {
-        return validatePropertiesLines(content, line -> validatePropertyLine(line, catalog, extraPropertyLine));
+        return validateProperties(content, catalog, extraPropertyLine, false);
+    }
+
+    static List<String> validateProperties(
+            String content, CamelCatalog catalog, Function<String, String> extraPropertyLine, boolean springBoot) {
+        return validatePropertiesLines(content,
+                line -> validatePropertyLine(line, catalog, extraPropertyLine, springBoot));
     }
 
     /** camel.<group>.<rest>=: the option groups of the main model (resilience4j, faulttolerance, threadpool...). */
@@ -109,11 +116,28 @@ final class PropertiesChecks {
                     Pattern.CASE_INSENSITIVE);
 
     public static String validatePropertyLine(String line, CamelCatalog catalog, Function<String, String> extra) {
+        return validatePropertyLine(line, catalog, extra, false);
+    }
+
+    static String validatePropertyLine(
+            String line, CamelCatalog catalog, Function<String, String> extra, boolean springBoot) {
+        return checkLine(line, catalog, extra, springBoot).error();
+    }
+
+    /** The problem of a line, or null, with what the catalog said of it when it was asked (or null). */
+    private record LineCheck(String error, ConfigurationPropertiesValidationResult result) {
+    }
+
+    private static LineCheck checkLine(
+            String line, CamelCatalog catalog, Function<String, String> extra, boolean springBoot) {
         Matcher rl = ROOT_LEVEL_PATTERN.matcher(line);
         if (rl.find()) {
             // the log EIP logs under the route file's name, so a root level above INFO hides the route's own output
-            return "logging.level.root=" + rl.group(1) + " also hides the route's own log steps (they log at INFO under"
-                   + " the route file's name): keep root at INFO, or add logging.level.<route-file-name>=INFO";
+            return new LineCheck(
+                    "logging.level.root=" + rl.group(1) + " also hides the route's own log steps (they log at"
+                                 + " INFO under the route file's name): keep root at INFO, or add"
+                                 + " logging.level.<route-file-name>=INFO",
+                    null);
         }
         // camel.component.logger.level: the catalog skips a component it does not know, camel run does not
         Matcher km = COMPONENT_KEY_PATTERN.matcher(line);
@@ -127,18 +151,20 @@ final class PropertiesChecks {
             };
             if (!known.contains(name)) {
                 String closest = closestName(name, known);
-                return name + "    Unknown " + kind + (closest != null ? " (did you mean " + closest + "?)" : "");
+                return new LineCheck(
+                        name + "    Unknown " + kind + (closest != null ? " (did you mean " + closest + "?)" : ""), null);
             }
         }
         // camel.resilience4j.circuitbreaker.<id>.<option>: a nested segment under a known option group (CAMEL-24856)
         String nested = nestedGroupKeyHint(line, catalog);
         if (nested != null) {
-            return nested;
+            return new LineCheck(nested, null);
         }
+        ConfigurationPropertiesValidationResult result = null;
         try {
-            ConfigurationPropertiesValidationResult result = catalog.validateConfigurationProperty(line);
+            result = catalog.validateConfigurationProperty(line);
             if (result.isAccepted()) {
-                if (!result.isSuccess()) {
+                if (!result.isSuccess() && !(springBoot && springBootStarterOption(line, result))) {
                     String msg = result.summaryErrorMessage(false);
                     if (msg != null) {
                         msg = msg.trim();
@@ -151,20 +177,20 @@ final class PropertiesChecks {
                         if (hint == null && km.reset().find() && "component".equals(km.group(1))) {
                             hint = endpointOptionHint(km.group(2), line, catalog);
                         }
-                        return hint != null ? msg + " " + hint : msg;
+                        return new LineCheck(hint != null ? msg + " " + hint : msg, result);
                     }
                 }
-                return null;
+                return new LineCheck(null, result);
             }
             // camel.tracing.enabled: a group Camel does not have, which the catalog leaves to the caller
             String unknown = unknownGroupHint(line, catalog);
             if (unknown != null) {
-                return unknown;
+                return new LineCheck(unknown, result);
             }
         } catch (Exception e) {
             // ignore validation errors
         }
-        return extra != null ? extra.apply(line) : null;
+        return new LineCheck(extra != null ? extra.apply(line) : null, result);
     }
 
     /**
@@ -496,12 +522,128 @@ final class PropertiesChecks {
     /** Runs a line validator over the key=value lines of a properties file, prefixing each message with its line. */
     public static List<String> validatePropertiesLines(String content, Function<String, String> lineValidator) {
         List<String> msgs = new ArrayList<>();
+        int[] prose = new int[1];
+        forEachLine(content, (number, line) -> {
+            String error = lineValidator.apply(line);
+            if (error != null) {
+                msgs.add("Line " + number + ": " + error);
+            }
+        }, (number, line) -> addProseMessage(msgs, ++prose[0], number, line));
+        return msgs;
+    }
+
+    /**
+     * The message of the n-th line of text that is not a property: an explanation appended after the properties.
+     * java.util.Properties reads it as keys with no value, so camel run does not fail on it, but it is not what the
+     * author meant.
+     */
+    private static void addProseMessage(List<String> msgs, int nth, int number, String line) {
+        if (nth <= 3) {
+            msgs.add("Line " + number + " is not a property (\""
+                     + (line.length() > 40 ? line.substring(0, 40) + "..." : line)
+                     + "\"): a properties file holds key=value lines; put explanations in a # comment or leave"
+                     + " them out");
+        } else if (nth == 4) {
+            msgs.add("Line " + number + " and the lines after it: more text that is not a property; the"
+                     + " file must end with its last key=value line");
+        }
+    }
+
+    /**
+     * The problems of a properties file, as {@link #validateProperties} finds them, with what the check covered: how
+     * many lines are valid, wrong or not checked, and a note for each deprecated option. One pass, each line checked
+     * once. No value of a line is in the report, as a value can be a secret.
+     */
+    static SourceValidator.PropertiesReport report(
+            String content, CamelCatalog catalog, Function<String, String> extra, boolean springBoot) {
+        List<String> problems = new ArrayList<>();
+        List<String> notes = new ArrayList<>();
+        List<String> notChecked = new ArrayList<>();
+        // valid, errors, prose lines
+        int[] count = new int[3];
+        forEachLine(content, (number, line) -> {
+            LineCheck check = checkLine(line, catalog, extra, springBoot);
+            if (check.error() != null) {
+                problems.add("Line " + number + ": " + check.error());
+                count[1]++;
+                return;
+            }
+            int sep = firstSeparator(line);
+            if (sep < 0) {
+                // an escaped separator only (my\=key): no key to check
+                notChecked.add("Line " + number + ": not a key=value line");
+                return;
+            }
+            String key = line.substring(0, sep).trim();
+            ConfigurationPropertiesValidationResult result = check.result();
+            String reason = null;
+            if (result == null || !result.isAccepted()) {
+                reason = key.startsWith("camel.") ? "not checked by the catalog" : "not a Camel property";
+            } else if (springBoot && springBootStarterOption(line, result)) {
+                reason = "Spring Boot starter option";
+            }
+            if (reason != null) {
+                notChecked.add("Line " + number + ": " + key + " (" + reason + ")");
+                return;
+            }
+            count[0]++;
+            if (result.getDeprecated() != null && !result.getDeprecated().isEmpty()) {
+                notes.add("Line " + number + ": " + key + " is deprecated");
+            }
+            if (result.getUnknownComponent() != null) {
+                notes.add("Line " + number + ": " + key + " names an unknown component");
+            }
+        }, (number, line) -> {
+            count[1]++;
+            addProseMessage(problems, ++count[2], number, line);
+        });
+        return new SourceValidator.PropertiesReport(
+                problems, notes, notChecked, count[0] + count[1] + notChecked.size(), count[0], count[1], notes.size(),
+                notChecked.size());
+    }
+
+    /**
+     * Whether the only problem of the line is an option unknown to camel-main in a group a Spring Boot starter can add
+     * options to, such as camel.metrics.uriTagEnabled of camel-micrometer-starter. The groups camel-main has in full
+     * keep the check.
+     */
+    private static boolean springBootStarterOption(String line, ConfigurationPropertiesValidationResult result) {
+        if (!result.isAccepted() || result.isSuccess()) {
+            return false;
+        }
+        String key = line.contains("=") ? line.substring(0, line.indexOf('=')).trim() : line;
+        // without dashes and in lower case, as the relaxed binding of Spring Boot (camel.thread-pool)
+        String normalized = key.replace("-", "").toLowerCase(Locale.ENGLISH);
+        if (FULLY_CHECKED_PREFIXES.stream().anyMatch(normalized::startsWith)) {
+            return false;
+        }
+        Set<String> unknown = result.getUnknown();
+        return unknown != null && !unknown.isEmpty()
+                && result.getNumberOfErrors() == unknown.size()
+                && result.getSyntaxError() == null
+                && result.getIncapable() == null
+                && result.getInvalidBoolean() == null
+                && result.getInvalidEnum() == null
+                && result.getInvalidInteger() == null
+                && result.getInvalidNumber() == null
+                && result.getInvalidDuration() == null;
+    }
+
+    private static final List<String> FULLY_CHECKED_PREFIXES = List.of("camel.component.", "camel.dataformat.",
+            "camel.language.", "camel.main.", "camel.resilience4j.", "camel.faulttolerance.", "camel.threadpool.",
+            "camel.health.", "camel.lra.", "camel.rest.");
+
+    /**
+     * Hands each key=value line of a properties file to one consumer, and each line of text that is not a property to
+     * the other, with the line number. Comments, blank lines and continuation lines are skipped.
+     */
+    private static void forEachLine(
+            String content, BiConsumer<Integer, String> property, BiConsumer<Integer, String> prose) {
         if (content == null) {
-            return msgs;
+            return;
         }
         String[] lines = content.split("\n", -1);
         boolean continued = false;
-        int prose = 0;
         for (int i = 0; i < lines.length; i++) {
             String line = lines[i].trim();
             boolean wasContinued = continued;
@@ -512,30 +654,11 @@ final class PropertiesChecks {
             int sep = firstSeparator(line);
             String key = sep < 0 ? line : line.substring(0, sep).trim();
             if (key.isEmpty() || key.contains(" ") || key.contains("\t") || sep < 0 && key.startsWith("`")) {
-                {
-                    // an explanation appended after the properties: java.util.Properties reads it as keys with no
-                    // value, so camel run does not fail on it, but it is not what the author meant
-                    if (++prose <= 3) {
-                        msgs.add("Line " + (i + 1) + " is not a property (\""
-                                 + (line.length() > 40 ? line.substring(0, 40) + "..." : line)
-                                 + "\"): a properties file holds key=value lines; put explanations in a # comment or leave"
-                                 + " them out");
-                    } else if (prose == 4) {
-                        msgs.add("Line " + (i + 1) + " and the lines after it: more text that is not a property; the"
-                                 + " file must end with its last key=value line");
-                    }
-                }
-                continue;
-            }
-            if (!line.contains("=")) {
-                continue;
-            }
-            String error = lineValidator.apply(lines[i]);
-            if (error != null) {
-                msgs.add("Line " + (i + 1) + ": " + error);
+                prose.accept(i + 1, line);
+            } else if (line.contains("=")) {
+                property.accept(i + 1, lines[i]);
             }
         }
-        return msgs;
     }
 
 }

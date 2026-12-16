@@ -33,6 +33,8 @@ import org.apache.camel.catalog.DefaultCamelCatalog;
 import org.apache.camel.dsl.jbang.core.common.ActionClient;
 import org.apache.camel.dsl.jbang.core.common.RuntimeHelper;
 import org.apache.camel.dsl.jbang.run.common.CatalogLoader;
+import org.apache.camel.dsl.jbang.run.common.MavenProjectHelper;
+import org.apache.camel.dsl.jbang.run.common.RuntimeType;
 import org.apache.camel.util.json.JsonArray;
 import org.apache.camel.util.json.JsonObject;
 import org.apache.camel.util.json.Jsoner;
@@ -219,6 +221,13 @@ public class ToolContext {
     Path projectDirectory() {
         Path dir = defaultDirectory;
         return dir != null ? dir : rootDirectory();
+    }
+
+    /** Whether the Maven project of the directory, or else of the project directory, runs on Spring Boot. */
+    boolean isSpringBoot(Path dir) {
+        Path project = dir != null ? dir : projectDirectory();
+        return project != null
+                && MavenProjectHelper.detectRuntimeFromPom(project.resolve("pom.xml")) == RuntimeType.springBoot;
     }
 
     /**
