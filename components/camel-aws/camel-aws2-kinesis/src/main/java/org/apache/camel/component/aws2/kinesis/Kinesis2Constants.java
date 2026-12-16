@@ -57,7 +57,7 @@ public interface Kinesis2Constants {
      * the second.
      */
     @Metadata(description = "Set by the consumer: the approximate arrival time of the record, in milliseconds since the"
-                            + " epoch, rounded down to the second.",
+                            + " epoch.",
               javaType = "long")
     String MESSAGE_TIMESTAMP = Exchange.MESSAGE_TIMESTAMP;
     /**
