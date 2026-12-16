@@ -30,8 +30,8 @@ import java.util.regex.Pattern;
 import java.util.stream.Stream;
 
 import com.sun.source.tree.Tree;
-import org.apache.camel.maven.packaging.source.JavaSourceFile;
 import org.apache.camel.tooling.model.DstWorldModel;
+import org.apache.camel.tooling.util.JavaSourceFile;
 
 /**
  * Finds the fake worlds of the deterministic simulation tests of a component: the classes of its test sources annotated

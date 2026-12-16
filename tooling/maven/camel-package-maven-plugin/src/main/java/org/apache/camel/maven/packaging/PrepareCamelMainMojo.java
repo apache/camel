@@ -31,11 +31,11 @@ import java.util.stream.Collectors;
 
 import javax.inject.Inject;
 
-import org.apache.camel.maven.packaging.source.JavaSourceFile;
 import org.apache.camel.spi.Metadata;
 import org.apache.camel.tooling.model.JsonMapper;
 import org.apache.camel.tooling.model.MainModel;
 import org.apache.camel.tooling.model.MainModel.MainGroupModel;
+import org.apache.camel.tooling.util.JavaSourceFile;
 import org.apache.camel.tooling.util.JavadocHelper;
 import org.apache.camel.tooling.util.PackageHelper;
 import org.apache.camel.tooling.util.Strings;
