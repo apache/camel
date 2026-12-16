@@ -46,8 +46,9 @@ public interface ClickUpEndpointBuilderFactory {
 
         /**
          * The comma-separated list of the ClickUp events that the webhook
-         * subscribes to, without spaces. Only taskTimeTrackedUpdated is
-         * supported: the endpoint cannot be created with any other event.
+         * subscribes to. Values are trimmed, so spaces around commas are
+         * accepted. Only taskTimeTrackedUpdated is supported: the endpoint
+         * cannot be created with any other event.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -69,6 +70,7 @@ public interface ClickUpEndpointBuilderFactory {
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
+         * Required: true
          * Group: security
          * 
          * @param authorizationToken the value to set
@@ -232,6 +234,7 @@ public interface ClickUpEndpointBuilderFactory {
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
+         * Default: https://api.clickup.com/api/v2
          * Group: advanced
          * 
          * @param baseUrl the value to set

@@ -51,6 +51,13 @@ public class ClickUpMockRoutes extends RouteBuilder {
         return this;
     }
 
+    public ClickUpMockRoutes addErrorEndpoint(
+            String path, String method, boolean pathExactMatch, int errorCode,
+            MockProcessorResponseBodyProvider responseBodyProvider) {
+        this.mocks.add(new MockProcessor<>(method, path, pathExactMatch, errorCode, responseBodyProvider));
+        return this;
+    }
+
     @Override
     public void configure() {
 
@@ -89,32 +96,47 @@ public class ClickUpMockRoutes extends RouteBuilder {
             this.errorCode = errorCode;
         }
 
+        public MockProcessor(String method, String path, boolean pathExactMatch, int errorCode,
+                             MockProcessorResponseBodyProvider responseBodyProvider) {
+            this.method = method;
+            this.path = path;
+            this.pathExactMatch = pathExactMatch;
+            this.returnType = String.class;
+            this.responseBodyProvider = responseBodyProvider;
+            this.errorCode = errorCode;
+        }
+
         @Override
         public void process(Exchange exchange) throws Exception {
-            assert responseBodyProvider != null;
-
             synchronized (lock) {
                 final Message m = exchange.getMessage();
                 if (errorCode > 0) {
                     m.setHeader(Exchange.HTTP_RESPONSE_CODE, errorCode);
-                } else {
-                    if (returnType == byte[].class) {
-                        recordedMessages.add((T) m.getBody(byte[].class));
-                    } else {
-                        final String rawBody = m.getBody(String.class);
-                        LOG.debug("Recording {} {} body {}", method, path, rawBody);
-                        @SuppressWarnings("unchecked")
-                        final T body
-                                = returnType != String.class
-                                        ? (T) JsonMapper.builder().build().readValue(rawBody, returnType)
-                                        : (T) rawBody;
-                        recordedMessages.add(body);
-
+                    if (responseBodyProvider != null) {
                         final byte[] bytes = responseBodyProvider.provide().getBytes(StandardCharsets.UTF_8);
                         m.setBody(bytes);
                         m.setHeader("Content-Length", bytes.length);
                         m.setHeader("Content-Type", "application/json; charset=UTF-8");
                     }
+                    return;
+                }
+                assert responseBodyProvider != null;
+                if (returnType == byte[].class) {
+                    recordedMessages.add((T) m.getBody(byte[].class));
+                } else {
+                    final String rawBody = m.getBody(String.class);
+                    LOG.debug("Recording {} {} body {}", method, path, rawBody);
+                    @SuppressWarnings("unchecked")
+                    final T body
+                            = returnType != String.class
+                                    ? (T) JsonMapper.builder().build().readValue(rawBody, returnType)
+                                    : (T) rawBody;
+                    recordedMessages.add(body);
+
+                    final byte[] bytes = responseBodyProvider.provide().getBytes(StandardCharsets.UTF_8);
+                    m.setBody(bytes);
+                    m.setHeader("Content-Length", bytes.length);
+                    m.setHeader("Content-Type", "application/json; charset=UTF-8");
                 }
             }
         }

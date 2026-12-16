@@ -27,7 +27,6 @@ import java.util.Set;
 import org.apache.camel.Endpoint;
 import org.apache.camel.builder.RouteBuilder;
 import org.apache.camel.component.clickup.model.Webhook;
-import org.apache.camel.component.clickup.model.WebhookCreationCommand;
 import org.apache.camel.component.clickup.model.WebhooksReadResult;
 import org.apache.camel.component.clickup.util.ClickUpMockRoutes;
 import org.apache.camel.component.clickup.util.ClickUpTestSupport;
@@ -57,13 +56,13 @@ class ClickUpWebhookRegistrationAlreadyExistsTest extends ClickUpTestSupport {
 
     @Test
     void testAutomaticRegistrationWhenWebhookConfigurationAlreadyExists() throws Exception {
-        ClickUpMockRoutes.MockProcessor<String> creationMockProcessor
-                = getMockRoutes().getMock("POST", "team/" + WORKSPACE_ID + "/webhook");
-        creationMockProcessor.clearRecordedMessages();
-
         ClickUpMockRoutes.MockProcessor<String> readMockProcessor
                 = getMockRoutes().getMock("GET", "team/" + WORKSPACE_ID + "/webhook");
         readMockProcessor.clearRecordedMessages();
+
+        ClickUpMockRoutes.MockProcessor<String> deleteMockProcessor
+                = getMockRoutes().getMock("DELETE", "webhook/");
+        deleteMockProcessor.clearRecordedMessages();
 
         try (DefaultCamelContext mockContext = new DefaultCamelContext()) {
             mockContext.addRoutes(getMockRoutes());
@@ -74,19 +73,15 @@ class ClickUpWebhookRegistrationAlreadyExistsTest extends ClickUpTestSupport {
 
             context().start();
 
-            List<String> creationRecordedMessages = creationMockProcessor.awaitRecordedMessages(1, 5000);
-            assertThat(creationRecordedMessages).hasSize(1);
-
-            WebhookCreationCommand command = MAPPER.readValue(creationRecordedMessages.get(0), WebhookCreationCommand.class);
-            assertThat(command).isNotNull();
-            creationMockProcessor.clearRecordedMessages();
-
             List<String> readRecordedMessages = readMockProcessor.awaitRecordedMessages(1, 5000);
             assertThat(readRecordedMessages).hasSize(1);
             assertThat(readRecordedMessages.get(0)).isEmpty();
             readMockProcessor.clearRecordedMessages();
 
             context().stop();
+
+            // The reused webhook was not created by Camel, so no DELETE should be sent
+            assertThat(deleteMockProcessor.getRecordedMessages()).isEmpty();
         }
     }
 
@@ -120,15 +115,22 @@ class ClickUpWebhookRegistrationAlreadyExistsTest extends ClickUpTestSupport {
 
             String responseBody = new String(content.readAllBytes());
 
-            clickUpMockRoutes.addEndpoint(
+            clickUpMockRoutes.addErrorEndpoint(
                     "team/" + WORKSPACE_ID + "/webhook",
                     "POST",
                     true,
-                    String.class,
+                    400,
                     () -> responseBody);
         } catch (IOException e) {
             throw new RuntimeException(e);
         }
+
+        clickUpMockRoutes.addEndpoint(
+                "webhook/",
+                "DELETE",
+                false,
+                String.class,
+                () -> "{}");
 
         clickUpMockRoutes.addEndpoint(
                 "team/" + WORKSPACE_ID + "/webhook",

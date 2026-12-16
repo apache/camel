@@ -28,6 +28,7 @@ import org.apache.camel.component.clickup.ClickUpConstants;
 import org.apache.camel.component.clickup.InvalidMessageSignatureException;
 import org.apache.camel.component.clickup.model.Webhook;
 import org.apache.camel.component.clickup.model.WebhookCreationCommand;
+import org.apache.camel.component.clickup.model.WebhookRegistrationResult;
 import org.apache.camel.component.clickup.model.errors.WebhookAlreadyExistsException;
 import org.apache.camel.component.clickup.util.Utils;
 import org.slf4j.Logger;
@@ -43,13 +44,14 @@ public class ClickUpWebhookService {
         this.clickUpService = clickUpService;
     }
 
-    public Webhook registerWebhook(Long workspaceId, String endpointUrl, Set<String> events) {
+    public WebhookRegistrationResult registerWebhook(Long workspaceId, String endpointUrl, Set<String> events) {
         try {
             WebhookCreationCommand command = new WebhookCreationCommand();
             command.setEndpoint(endpointUrl);
             command.setEvents(events);
 
-            return this.clickUpService.createWebhook(workspaceId, command);
+            Webhook webhook = this.clickUpService.createWebhook(workspaceId, command);
+            return new WebhookRegistrationResult(webhook, true);
         } catch (WebhookAlreadyExistsException e) {
             LOG.info("Another webhook with the same configuration already exists, trying to reuse it...");
 
@@ -65,7 +67,7 @@ public class ClickUpWebhookService {
 
             LOG.info("Found webhook {} with the same configuration, reusing it", matchingWebhook.get().getId());
 
-            return matchingWebhook.get();
+            return new WebhookRegistrationResult(matchingWebhook.get(), false);
         }
     }
 
