@@ -120,10 +120,15 @@ final class Delivery {
         // a bean or a setting of the sources may change what the options decide: it only adds to what is not known, so
         // a send that the options keep and write once becomes an assumption, and one that they lose or write twice
         // keeps that, with the reason on its Assumed line too
-        String why = options.isSet(ASYNC_SEND)
-                ? options.get(ASYNC_SEND, null) + " makes a connection factory send asynchronously, so the send may"
-                  + " return before the broker has the message"
-                : options.isSet(AUTOWIRED) ? options.get(AUTOWIRED, null) : null;
+        List<String> reasons = new ArrayList<>();
+        if (options.isSet(ASYNC_SEND)) {
+            reasons.add(options.get(ASYNC_SEND, null) + " makes a connection factory send asynchronously, so the send"
+                        + " may return before the broker has the message");
+        }
+        if (options.isSet(AUTOWIRED)) {
+            reasons.add(options.get(AUTOWIRED, null));
+        }
+        String why = reasons.isEmpty() ? null : String.join("; ", reasons);
         if (why == null || delivery.rule != null || delivery.assumed == null || delivery.assumed.contains(CANNOT)) {
             return delivery;
         }

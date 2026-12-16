@@ -409,14 +409,26 @@ class RemoteDeliveryTest {
                 RemoteSend.AUTOWIRED, "the bean cf"));
         assertThat(text(jms)).contains("jms:queue:orders keeps a message once the send to it returns, which verify"
                                        + " cannot check: beans.xml (useAsyncSend=true) makes a connection factory send"
-                                       + " asynchronously, so the send may return before the broker has the message");
+                                       + " asynchronously, so the send may return before the broker has the message;"
+                                       + " the bean cf");
         assertThat(text(fromFile(send("sjms:queue:orders", RemoteSend.AUTOWIRED, "the bean cf"))))
                 .contains("which verify cannot check: the bean cf");
         VerifyRoute lost = fromFile(send("jms:queue:orders", "deliveryPersistent", "false", RemoteSend.ASYNC_SEND, "x",
                 RemoteSend.AUTOWIRED, "the bean cf"));
         assertThat(check(lost).verdict(Property.NO_LOSS)).isEqualTo(Verdict.FAILED);
         assertThat(text(lost)).contains("; what else may happen, verify cannot check: x makes a connection factory send"
-                                        + " asynchronously");
+                                        + " asynchronously, so the send may return before the broker has the message;"
+                                        + " the bean cf");
+        // each reason alone keeps the loss too
+        VerifyRoute autowired = fromFile(send("jms:queue:orders", "deliveryPersistent", "false", RemoteSend.AUTOWIRED,
+                "the bean cf"));
+        assertThat(check(autowired).verdict(Property.NO_LOSS)).isEqualTo(Verdict.FAILED);
+        assertThat(text(autowired)).contains("; what else may happen, verify cannot check: the bean cf");
+        VerifyRoute async = fromFile(send("jms:queue:orders", "deliveryPersistent", "false", RemoteSend.ASYNC_SEND,
+                "jms.xml (useAsyncSend=true)"));
+        assertThat(check(async).verdict(Property.NO_LOSS)).isEqualTo(Verdict.FAILED);
+        assertThat(text(async)).contains("; what else may happen, verify cannot check: jms.xml (useAsyncSend=true) makes"
+                                         + " a connection factory send asynchronously");
     }
 
     @Test
