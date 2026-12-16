@@ -718,22 +718,22 @@ Functions to work with XML and JSON payloads.
 |`isValidJson(exp)` | `boolean` | Whether the expression is valid JSON.
 |`isValidXml(exp)` | `boolean` | Whether the expression is well-formed XML (without a DOCTYPE declaration).
 |`jq(exp)` | `Object` | When working with JSON data, then this allows using the JQ language, for example, to extract data from the message body (in JSON format). This requires having camel-jq JAR on the classpath.
-|`jq(input,exp)` | `Object` | Same as `jq(exp)` but to use the _input_ expression as the source of the JSON document.
+|`jq(input,exp)` | `Object` | Same as `jq(exp)` but to use the _input_ as the source of the JSON document, for example `${jq(header:order, '.id')}`. The _input_ is `header:name`, `exchangeProperty:name` (or `property:name`) or `variable:name`, and not `body`: see <<_input_source,Input source>>.
 |`jsonpath(exp)` | `Object` | When working with JSON data, then this allows using the JsonPath language, for example, to extract data from the message body (in JSON format). This requires having camel-jsonpath JAR on the classpath.
-|`jsonpath(input,exp)` | `Object` | Same as `jsonpath(exp)` but to use the _input_ expression as the source of the JSON document.
+|`jsonpath(input,exp)` | `Object` | Same as `jsonpath(exp)` but to use the _input_ as the source of the JSON document, for example `${jsonpath(header:order, '$.id')}`. The _input_ is `header:name`, `exchangeProperty:name` (or `property:name`) or `variable:name`, and not `body`: see <<_input_source,Input source>>.
 |`pretty(exp)` | `String` | Converts the expression to a `String`, and attempts to pretty print (if JSON or XML) otherwise return the value as-is.
 |`prettyBody` | `String` | Converts the message body to a `String`, and attempts to pretty print (if JSON or XML) otherwise return the value as-is.
 |`stripXmlComments(exp)` | `String` | Removes the comments from the expression as XML.
 |`stripXmlDeclaration(exp)` | `String` | Removes the XML declaration (`<?xml version="1.0"?>`) from the expression.
 |`stripXmlNamespaces(exp)` | `String` | Removes the namespace declarations and the namespace prefixes of elements and attributes from the expression as XML.
 |`simpleJsonpath(exp)` | `Object` | When working with JSON data, then this allows using built-in Simple JsonPath, for example, to extract data from the message body (in JSON format).
-|`simpleJsonpath(input,exp)` | `Object` | Same as `simpleJsonpath(exp)` but to use the _input_ expression as the source of the JSON document.
+|`simpleJsonpath(input,exp)` | `Object` | Same as `simpleJsonpath(exp)` but to use the _input_ as the source of the JSON document, for example `${simpleJsonpath(variable:order, 'id')}`. The _input_ is `header:name`, `exchangeProperty:name` (or `property:name`) or `variable:name`, and not `body`: see <<_input_source,Input source>>.
 |`toJson(exp)` | `String` | Converts the expression to a JSON `String` representation. String values are returned as-is, null values return null, all other types are serialized to JSON.
 |`toJsonBody` | `String` | Converts the message body to a JSON `String` representation. String values are returned as-is, null values return null, all other types are serialized to JSON.
 |`toPrettyJson(exp)` | `String` | Converts the expression to a JSON `String` representation. String values are returned as-is, null values return null, all other types are serialized to JSON in pretty mode.
 |`toPrettyJsonBody` | `String` | Converts the message body to a JSON `String` representation. String values are returned as-is, null values return null, all other types are serialized to JSON in pretty mode.
 |`xpath(exp)` | `Object` | When working with XML data, then this allows using the XPath language, for example, to extract data from the message body (in XML format). This requires having camel-xpath JAR on the classpath.
-|`xpath(input,exp)` | `Object` | When working with XML data, then this allows using the XPath language, for example, to extract data from the message body (in XML format). This requires having camel-xpath JAR on the classpath. For input you can choose `header:key`, `exchangeProperty:key` or `variable:key` to use as input for the JSON payload instead of the message body.
+|`xpath(input,exp)` | `Object` | Same as `xpath(exp)` but to use the _input_ as the source of the XML document, for example `${xpath(header:order, '/order/@id')}`. The _input_ is `header:name`, `exchangeProperty:name` (or `property:name`) or `variable:name`, and not `body`: see <<_input_source,Input source>>.
 |====
 
 The simple language has support for working with XML and JSON data by offering functions that leverage the
@@ -1157,6 +1157,27 @@ NOTE: The XML functions never process a DTD: XML with a `<!DOCTYPE>` declaration
 expanded and no file or URL is read, whoever sent the message. `isValidXml` returns `false` for it, `canonicalXml` fails,
 and `compact`, `stripXmlComments` and `stripXmlNamespaces` return it as-is.
 
+
+==== Input source
+
+The `jq`, `jsonpath`, `simpleJsonpath` and `xpath` functions use the message body by default.
+To use another source, put it first, then a comma, then the expression:
+
+[width="100%",cols="40%,60%",options="header",]
+|====
+|Input |Source of the JSON or XML document
+|`header:name` |The message header with the given name.
+|`exchangeProperty:name` or `property:name` |The exchange property with the given name.
+|`variable:name` |The variable with the given name.
+|====
+
+For example, `${jsonpath(header:order, '$.id')}` reads the `id` from the JSON in the `order` header.
+`${jq(variable:place, '.iso')}` reads the `iso` field from the JSON in the `place` variable.
+The expression after the comma can be in single or double quotes, or without quotes.
+
+There is no `body` input: to use the message body, leave out the input, as in `${jsonpath($.id)}`.
+A function such as `${jsonpath(body, '$.id')}` does not read the body: the text `body, '$.id'` is
+then used as the expression, and it fails.
 
 === Attachment Functions
 
