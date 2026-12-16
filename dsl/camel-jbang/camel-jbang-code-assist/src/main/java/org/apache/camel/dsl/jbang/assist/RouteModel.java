@@ -72,13 +72,20 @@ public final class RouteModel {
     /**
      * A bean that an XML DSL source declares with a {@code bean} element.
      *
-     * @param name the name of the bean
-     * @param type the type as the source writes it, a class name that may start with {@code #class:} or {@code #type:};
-     *             null when the bean is made by a script or a builder without a type
-     * @param made how the bean is made when it is not by a constructor of its type, so its class may be another:
-     *             {@code builderClass}, {@code factoryMethod}, {@code factoryBean} or {@code script}; null otherwise
+     * @param name          the name of the bean
+     * @param type          the type as the source writes it, a class name that may start with {@code #class:} or
+     *                      {@code #type:}; null when the bean is made by a script or a builder without a type
+     * @param made          how the bean is made when it is not by a constructor of its type, so its class may be
+     *                      another: {@code builderClass}, {@code factoryMethod}, {@code factoryBean} or {@code script};
+     *                      null otherwise
+     * @param initMethod    the method that Camel calls as it binds the bean, or null
+     * @param destroyMethod the method that Camel calls as it stops, or null
      */
-    public record Bean(String name, String type, String made) {
+    public record Bean(String name, String type, String made, String initMethod, String destroyMethod) {
+
+        public Bean(String name, String type, String made) {
+            this(name, type, made, null, null);
+        }
 
         public Bean(String name, String type) {
             this(name, type, null);
@@ -314,7 +321,7 @@ public final class RouteModel {
                         rests.addAll(beans.getRests());
                         templates = !beans.getRouteTemplates().isEmpty() || !beans.getTemplatedRoutes().isEmpty();
                         for (BeanFactoryDefinition<?> b : beans.getBeans()) {
-                            declared.add(new Bean(b.getName(), b.getType(), made(b)));
+                            declared.add(new Bean(b.getName(), b.getType(), made(b), b.getInitMethod(), b.getDestroyMethod()));
                         }
                         if (!beans.getComponentScanning().isEmpty()) {
                             notRoutes.add(new Unread(

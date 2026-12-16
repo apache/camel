@@ -90,8 +90,9 @@ The report says what it read and what it assumed:
   `@Produces`, `@Named` or `@Bean` in a Java source, or a `bean` of the XML DSL with its `type`.
   A bean of the route files whose class verify cannot read is named here when a step names it (`process("audit")`,
   `bean:audit`, a repository or an aggregation strategy): it is taken to act on messages only at that step, not on every
-  route (see the limits below). So is a bean declared as a `DataSource`, an `EntityManagerFactory` or a JMS
-  `ConnectionFactory`, of a class verify cannot read.
+  route, and to leave the `CamelContext` alone (see the limits below). So is a bean declared as a `DataSource`, an
+  `EntityManagerFactory` or a JMS `ConnectionFactory`, of a class verify cannot read, or of a class whose name ends so,
+  such as the `org.apache.commons.dbcp2.BasicDataSource` of an XML DSL `bean`.
 * *Limits*: what no model covers yet. A route with one is not checked, and its properties are `n/a`.
 * *Other settings*: the guarantee the same routes would have with another setting of an option that decides it.
 
@@ -116,6 +117,9 @@ route configuration or configure a component that the routes of all files use:
 * a Java class that is not a route builder and extends or implements a type that Camel may apply to every route as a
   bean, or another type of Camel that verify does not know to leave the messages alone (see the limits below), such as
   `class Audit extends EventNotifierSupport`, as a runtime may bind it as a bean;
+* a Java class with a `@Consume`, `@Produce` or `@EndpointInject` member, which Camel makes into a consumer or a
+  producer of its own when it post-processes the class: a route builder, or a bean with `beanPostProcess`. A `@Consume`
+  method on the endpoint of a route takes its messages from it;
 * a Java class that is not a route builder and names the `CamelContext`, its registry, a component or the beans of a
   runtime (`CamelConfiguration`, `@BindToRegistry`, `@Bean`, `@Produces` and the like) in its code, not in its comments
   or strings, as it may configure them. A main class that only creates a Camel `Main` (`new Main()`), adds route
@@ -254,13 +258,26 @@ These are limits for now, so the routes they apply to are not checked:
   the Assumed line instead when a step names it, or when it is declared as a data source (see above), but a bean of a
   type of the list stays a limit. A type that verify cannot find is judged by its name only to say which type it is, so
   a class of the project named `OrderRouteController` is a limit, even when it is no `RouteController`. Camel applies a
-  `RoutePolicy` only to a route that names it (`routePolicy`, a limit of its own). A bean is known to be none of these
-  types when its class is known, from `return new X(...)`, a field `= new X(...)` or the `type` of a bean of the XML DSL
-  that its constructor makes, and is one of these:
-** a class of the Java files given whose supertypes are all known to be none of them, or which has none;
+  `RoutePolicy` only to a route that names it (`routePolicy`, a limit of its own). A bean whose code can get the
+  `CamelContext` is a limit too, whether a step names it or not: with the `CamelContext` its code can add an
+  `InterceptStrategy` or an `EventNotifier` as Camel binds or starts the bean. That is a class of the files given that
+  is `CamelContextAware` (Camel calls `setCamelContext` as it binds the bean), or whose code uses the `CamelContext`, a
+  template, the registry, a route, an endpoint or a component, or has a bean injected (`@BeanInject`, `@Inject`,
+  `@Autowired`), in its own code, in the code of the classes it is nested in, or in a class of the files given that it
+  names; and a bean whose `@BindToRegistry` or `@Bean` method takes the `CamelContext` or calls `getContext()`. A bean
+  with an `initMethod` or a `destroyMethod` (Java or XML DSL), or with `beanPostProcess`, is a limit unless its class
+  is one of those below. A bean is known to be none of these types when its class is known, from `return new X(...)`, a
+  field `= new X(...)` or the `type` of a bean of the XML DSL that its constructor makes, and is one of these:
+** a class of the Java files given whose supertypes are all known to be none of them, or which has none, and whose
+   code cannot get the `CamelContext` as above. The class is the one Java takes for the name where the bean is
+   declared: a class of the same source, a single type import, a class of the same package, or an import on demand. A
+   class of another route file with the same simple name is not taken, and a class that only an import on demand gives
+   may be a class of the same package that is not given, so it is a class verify cannot read;
 ** a class of Camel, of the JDK or of a library of the Camel CLI, which verify loads by its name without running it,
    whose interfaces of Camel are only a `Processor`, `Predicate`, `Expression` or `AggregationStrategy`, a repository, a
-   `RoutePolicy` or the life cycle of a service;
+   `RoutePolicy`, a `HeaderFilterStrategy`, the ids and the disabled flag of a processor (so a `StopProcessor` is
+   one), or the life cycle of a service, `CamelContextAware` included, as such a class runs only the code of Camel with
+   the `CamelContext`. Its `initMethod` is code of Camel or of the JDK too;
 ** a repository class that verify models;
 ** or, when the declaration shows no class, a final class of the JDK such as `String`;
 * a step with `disabled`, a send with `variableSend` or `variableReceive`, a `toD` with `ignoreInvalidEndpoint` or

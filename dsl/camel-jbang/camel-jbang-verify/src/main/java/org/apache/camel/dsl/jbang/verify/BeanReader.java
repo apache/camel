@@ -213,6 +213,48 @@ public final class BeanReader {
     }
 
     /**
+     * What the declaration of a bean runs as Camel binds it, read by {@link #readJavaCode(String)}.
+     *
+     * @param name    the name the bean is bound with
+     * @param init    what Camel runs of the bean as it binds or stops it, as "has an initMethod (init) that Camel runs
+     *                as it binds it", or null
+     * @param context what gives the CamelContext to the code of the declaration (a parameter of the method, a call in
+     *                its body or in the initializer of the field), as written, or null
+     */
+    public record Code(String name, String init, String context) {
+    }
+
+    /**
+     * What the declarations of the beans of a Java source run as Camel binds them, in the order of
+     * {@link #readJava(String)}: the init and destroy methods and the post processing that their annotations ask for,
+     * and what gives the code of the declaration the CamelContext.
+     */
+    public static List<Code> readJavaCode(String source) {
+        if (source == null || source.isEmpty()) {
+            return List.of();
+        }
+        Scan scan = new Scan(tokenize(source), Mode.KNOWN);
+        scan.beans();
+        return scan.code;
+    }
+
+    /** What an init method, a destroy method or the post processing of a bean is, as "has an initMethod (init)". */
+    public static String init(String initMethod, String destroyMethod, boolean postProcess) {
+        List<String> runs = new ArrayList<>();
+        if (initMethod != null && !initMethod.isBlank()) {
+            runs.add("has an initMethod (" + initMethod + ") that Camel runs as it binds it");
+        }
+        if (destroyMethod != null && !destroyMethod.isBlank()) {
+            runs.add("has a destroyMethod (" + destroyMethod + ") that Camel runs as it stops");
+        }
+        if (postProcess) {
+            runs.add("has beanPostProcess, so Camel runs the annotations of its class, such as @BeanInject or"
+                     + " @Consume, as it binds it");
+        }
+        return runs.isEmpty() ? null : String.join(", ", runs);
+    }
+
+    /**
      * Which type a bean gets: the class it is found to create, else its declared type; the declared type; the class
      * only.
      */
@@ -363,6 +405,9 @@ public final class BeanReader {
         private final Map<String, String> staticImports = new HashMap<>();
         private final List<String> wildcards = new ArrayList<>();
         private final List<DeclaredBean> beans = new ArrayList<>();
+        private final List<Code> code = new ArrayList<>();
+        /** The tokens of the member being declared: the parameters and the body of a method, or a field initializer. */
+        private List<Token> memberCode = List.of();
         /** Which type each bean gets. */
         private final Mode mode;
 
@@ -498,11 +543,15 @@ public final class BeanReader {
             String memberName = at(i).text();
             i++;
             if (at(i).is("(")) {
+                int params = i;
                 i = matching(i, "(", ")") + 1;
                 while (i < tokens.size() && !at(i).is("{") && !at(i).is(";")) {
                     i++;
                 }
                 List<Token> body = at(i).is("{") ? tokens.subList(i + 1, matching(i, "{", "}")) : List.of();
+                int end = at(i).is("{") ? matching(i, "{", "}") : i;
+                // the parameters, which Camel gives the method from the registry, and the body
+                memberCode = tokens.subList(Math.min(params, end), end);
                 String type = switch (mode) {
                     case CREATED -> created(body, declared.toString());
                     case DECLARED -> declared.toString();
@@ -512,6 +561,12 @@ public final class BeanReader {
                 return i;
             } else if (at(i).is("=") || at(i).is(";")) {
                 String type = null;
+                int end = i;
+                while (end < tokens.size() && !at(end).is(";")) {
+                    end = at(end).is("{") ? matching(end, "{", "}") + 1
+                            : at(end).is("(") ? matching(end, "(", ")") + 1 : end + 1;
+                }
+                memberCode = tokens.subList(i, Math.min(end, tokens.size()));
                 if (at(i).is("=") && mode != Mode.DECLARED) {
                     // only the first of the fields of one declaration is read
                     type = newExpression(tokens, i + 1, ";", ",");
@@ -766,8 +821,28 @@ public final class BeanReader {
                 source = "its @Bean method";
             }
             String resolved = type == null ? null : resolve(type);
+            String init = null;
+            if (bind != null) {
+                List<String> initMethod = strings(bind, "initMethod");
+                List<String> destroyMethod = strings(bind, "destroyMethod");
+                init = init(initMethod == null ? "?" : String.join(",", initMethod),
+                        destroyMethod == null ? "?" : String.join(",", destroyMethod), isTrue(bind, "beanPostProcess"));
+            } else if (bean != null && source != null && source.equals("its @Bean method")) {
+                List<String> initMethod = strings(bean, "initMethod");
+                List<String> destroyMethod = strings(bean, "destroyMethod");
+                init = init(initMethod == null ? "?" : String.join(",", initMethod),
+                        destroyMethod == null ? "?" : String.join(",", destroyMethod), false);
+            }
+            StringBuilder text = new StringBuilder();
+            for (Token t : memberCode) {
+                if (t.kind() != Kind.STRING) {
+                    text.append(t.text()).append(' ');
+                }
+            }
+            String context = RegistryBeans.context(text.toString());
             for (String name : names) {
                 beans.add(new DeclaredBean(name, resolved, source));
+                code.add(new Code(name, init, context));
             }
         }
 
@@ -807,6 +882,19 @@ public final class BeanReader {
         private boolean isSpringBean(Annotation bean) {
             String qualified = qualified(bean);
             return qualified == null || qualified.equals("org.springframework.context.annotation.Bean");
+        }
+
+        /** Whether an attribute of an annotation is given, and is not {@code false}. */
+        private static boolean isTrue(Annotation a, String attribute) {
+            if (a.args() == null) {
+                return false;
+            }
+            for (List<Token> part : split(a.args())) {
+                if (part.size() >= 3 && part.get(0).isWord(attribute) && part.get(1).is("=")) {
+                    return !(part.size() == 3 && part.get(2).isWord("false"));
+                }
+            }
+            return false;
         }
 
         private static Annotation find(List<Annotation> annotations, String name) {

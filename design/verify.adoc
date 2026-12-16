@@ -486,15 +486,31 @@ that Camel looks up later apply (in a run: `ComponentCustomizer`, `OnCamelContex
 The rule is an allow-list, as the list of such types is long and grows. A bean of the route files leaves the routes
 checked only when `verify` can tell its class (from `return new X(...)`, a field `= new X(...)`, or the `type` of a bean
 of the XML DSL that its constructor makes) and the class is known not to be one: a class of the Java files given whose
-supertypes are allowed, or which has none; a class on the class path of the CLI, loaded by its name without being
-initialised, whose interfaces of Camel are only those of the steps a route names (`Processor`, `Predicate`,
-`Expression`, `AggregationStrategy`, the repositories), a `RoutePolicy` (Camel applies one only to a route that names
-it, which is a rule already) or the life cycle of a service; a repository class that `verify` models; or, with no class
+supertypes are allowed, or which has none, and whose code cannot get the `CamelContext` (below); a class on the class
+path of the CLI, loaded by its name without being initialised, whose interfaces of Camel are only those of the steps a
+route names (`Processor`, `Predicate`, `Expression`, `AggregationStrategy`, the repositories), a `RoutePolicy` (Camel
+applies one only to a route that names it, which is a rule already), a `HeaderFilterStrategy` (an option takes one by
+its name), the ids and the disabled flag of a processor, or the life cycle of a service; a repository class that `verify` models; or, with no class
 shown, a final class of the JDK. Classes are judged by their real types, not their names. Any other bean is a limitation
 rule of every route, as is a class of the files given that extends or implements a type of the list or another type of
 Camel. Two cases are assumptions on the "Assumed" line instead: a bean of a class `verify` cannot read that a step
-names, taken to act only at that step, and one declared as a data source, an `EntityManagerFactory` or a JMS
-`ConnectionFactory`, taken to be only that. A bean of a type of the list is a rule in both cases.
+names, taken to act only at that step and to leave the `CamelContext` alone, and one declared as a data source, an
+`EntityManagerFactory` or a JMS `ConnectionFactory`, or of a class whose name ends so, taken to be only that. A bean of
+a type of the list is a rule in both cases.
+
+The type of a bean is not all it can do. Camel calls `setCamelContext` on a `CamelContextAware` bean as it binds it,
+runs its `initMethod`, and with `beanPostProcess` injects its `@BeanInject` fields and makes a consumer of each
+`@Consume` method. With the `CamelContext`, such code can add an `InterceptStrategy` as the bean is bound. So a class of
+the files given leaves the routes checked only when its code cannot get the `CamelContext`: it is not
+`CamelContextAware`, and its code (with the code of the classes it is nested in, and of the classes of the files that it
+names) uses no `CamelContext`, template, registry, route, endpoint or component, and has no bean injected. The method
+that makes a bean must not take the `CamelContext` either. A class of Camel on the class path may be `CamelContextAware`
+(the repositories are), as it runs only the code of Camel. A bean with an init or destroy method, or `beanPostProcess`,
+is a limit unless its class is known as above. A class with a `@Consume`, `@Produce` or `@EndpointInject` member is a
+limit of every route: Camel post-processes a route builder, so a `@Consume` method on it takes the messages of the
+endpoint it names. These checks read the source as text: code that reaches the `CamelContext` by another way, such as a
+static field of a class that is not given, is not seen, and the class is then a plain one. A class of the files given
+is matched by the name Java resolves where the bean is declared, not by its simple name.
 
 A custom processor or bean may fail, and is taken as local, as above: whether it has a side effect is an assumption,
 printed on an "Assumed" line, and in phase 1 the verdict is the one for a local step. The user can mark either one as

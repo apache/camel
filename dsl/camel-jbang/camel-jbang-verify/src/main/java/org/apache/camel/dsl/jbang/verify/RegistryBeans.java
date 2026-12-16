@@ -17,8 +17,10 @@
 package org.apache.camel.dsl.jbang.verify;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collections;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
@@ -43,18 +45,31 @@ import java.util.regex.Pattern;
  * <p>
  * The rule is an allow-list. A bean leaves the routes checked when its class is known, and is:
  * <ul>
- * <li>a class of the Java sources given, whose supertypes are all allowed, or which has none (a plain object);</li>
+ * <li>a class of the Java sources given, whose supertypes are all allowed, or which has none (a plain object), and
+ * whose code cannot get the CamelContext: it is not {@code CamelContextAware}, and neither its code, nor the code of
+ * the classes it is nested in, nor the code of the other classes of the sources that it names, uses the CamelContext, a
+ * template, the registry, a route, an endpoint or a component, or a bean that Camel injects ({@code CONTEXT});</li>
  * <li>a class on the class path of verify (Camel, the JDK, the libraries of the CLI), looked up without initialising it
  * ({@link Lookup}), none of whose interfaces of Camel is a type of the list, or any other type of Camel than the few of
  * {@code ALLOWED} (the steps a route names, such as a {@code Processor}, the repositories, and the life cycle of a
- * service);</li>
+ * service, which for a class of Camel includes {@code CamelContextAware});</li>
  * <li>a repository class that verify models ({@link RepositoryClasses});</li>
  * <li>or a final class of the JDK, a primitive or an array, when the declaration gives no other class.</li>
  * </ul>
+ * A class of the sources is the one that Java takes for the name as the source writes it: a class the source declares,
+ * a single type import, a class of the same package, then an import on demand, which may also give a class of the same
+ * package that is not given, so that one is a class that verify cannot read.
+ * <p>
  * A bean whose class verify cannot tell (a class of the project it does not read, a lambda, a bean made by a builder, a
  * factory or a script) is a limitation rule of every route too, unless a step of the routes names it (then it is taken
- * as what that step uses), or it is declared as a data source or the like ({@code VALUES}): the Assumed line then names
- * it. A type that verify cannot resolve is judged by its simple name only to say which type of the list it is.
+ * as what that step uses, and to leave the CamelContext alone), or it is declared as a data source or the like, or is
+ * of a class whose name says so ({@code VALUES}): the Assumed line then names it. A bean whose declaration gets the
+ * CamelContext, or that has an init or a destroy method or asks for its annotations to be post-processed, is a limit
+ * whether a step names it or not, unless its class is known as above. A type that verify cannot resolve is judged by
+ * its simple name only to say which type of the list it is.
+ * <p>
+ * A class with a {@code @Consume}, {@code @Produce} or {@code @EndpointInject} member is a limitation rule of every
+ * route, as Camel makes a consumer or a producer of it when it post-processes the class: a route builder, or a bean.
  */
 public final class RegistryBeans {
 
@@ -84,9 +99,21 @@ public final class RegistryBeans {
     public record Verdict(String rule, String assumption) {
     }
 
-    /** The imports of a Java source, to resolve the names of its classes. */
-    public record Imports(String packageName, Map<String, String> single, List<String> wildcards) {
+    /**
+     * The imports of a Java source, to resolve the names of its classes.
+     *
+     * @param packageName the package of the source, empty for the default package
+     * @param single      the classes of the single type imports, by their simple name
+     * @param wildcards   the packages and classes of the imports on demand
+     * @param declared    the full names of the classes the source declares, nested ones as well, by their simple name
+     */
+    public record Imports(
+            String packageName, Map<String, String> single, List<String> wildcards, Map<String, String> declared) {
         public static final Imports NONE = new Imports("", Map.of(), List.of());
+
+        public Imports(String packageName, Map<String, String> single, List<String> wildcards) {
+            this(packageName, single, wildcards, Map.of());
+        }
     }
 
     private static final String RUNS_CODE = "runs code as the CamelContext starts or stops, which can change or stop"
@@ -101,7 +128,11 @@ public final class RegistryBeans {
                                           + " every route, such as an InterceptStrategy, an EventNotifier or a"
                                           + " LogListener, which can stop, skip, repeat or redirect a message";
     private static final String NOT_EVERY_ROUTE = "not on every route, as an InterceptStrategy or an EventNotifier"
-                                                  + " would";
+                                                  + " would, and to leave the CamelContext alone";
+    private static final String REACHES = "with the CamelContext, code can add an InterceptStrategy, an EventNotifier"
+                                          + " or a route as Camel binds or starts the bean, which can stop, skip,"
+                                          + " repeat or redirect a message";
+    private static final String CONTEXT_AWARE = "org.apache.camel.CamelContextAware";
 
     /** The types of the list, by their full name, with what a bean of each can do. */
     private static final Map<String, String> TYPES = ordered(
@@ -185,8 +216,10 @@ public final class RegistryBeans {
     /**
      * The interfaces of Camel that a bean may have and leave the routes checked: the objects that a step of a route
      * names and that the models take as they say (a processor, a predicate, an aggregation strategy, a repository), a
-     * route policy (Camel applies one only to a route that names it, which is a limitation rule of its own), and the
-     * life cycle of a service. Camel takes none of them from the registry for every route.
+     * route policy (Camel applies one only to a route that names it, which is a limitation rule of its own), a header
+     * filter strategy (an option takes one by its name), the ids and the disabled flag of a processor, and the life
+     * cycle of a service. Camel takes none of them from the registry for every route. A class of the files given that
+     * is {@code CamelContextAware} is a limit all the same ({@link #judge(String, Imports, int, boolean)}).
      */
     private static final Set<String> ALLOWED = Set.of(
             "org.apache.camel.Processor", "org.apache.camel.AsyncProcessor", "org.apache.camel.Predicate",
@@ -198,7 +231,8 @@ public final class RegistryBeans {
             "org.apache.camel.Service", "org.apache.camel.StatefulService", "org.apache.camel.SuspendableService",
             "org.apache.camel.ShutdownableService", "org.apache.camel.StaticService", "org.apache.camel.Suspendable",
             "org.apache.camel.CamelContextAware", "org.apache.camel.spi.HasCamelContext", "org.apache.camel.spi.IdAware",
-            "org.apache.camel.spi.HasId", "org.apache.camel.Ordered");
+            "org.apache.camel.spi.HasId", "org.apache.camel.spi.RouteIdAware", "org.apache.camel.spi.StepIdAware",
+            "org.apache.camel.spi.HeaderFilterStrategy", "org.apache.camel.DisabledAware", "org.apache.camel.Ordered");
 
     /**
      * The types of bean that hold a connection to a system outside Camel, and that Camel gives only to the options that
@@ -208,6 +242,15 @@ public final class RegistryBeans {
     private static final Set<String> VALUES = Set.of(
             "javax.sql.DataSource", "jakarta.persistence.EntityManagerFactory",
             "javax.persistence.EntityManagerFactory", "jakarta.jms.ConnectionFactory", "javax.jms.ConnectionFactory");
+
+    /**
+     * The ends of the names of the classes of the libraries that are of the {@code VALUES}, such as
+     * {@code BasicDataSource} of DBCP or {@code ActiveMQConnectionFactory}: a bean of such a class that verify cannot
+     * read is taken as one of them, and the Assumed line says so.
+     */
+    private static final Map<String, String> VALUE_NAMES = Map.of(
+            "DataSource", "javax.sql.DataSource", "EntityManagerFactory", "jakarta.persistence.EntityManagerFactory",
+            "ConnectionFactory", "jakarta.jms.ConnectionFactory");
 
     private static final Set<String> PRIMITIVES = Set.of(
             "boolean", "byte", "char", "short", "int", "long", "float", "double");
@@ -220,6 +263,23 @@ public final class RegistryBeans {
     private static final Pattern NAME = Pattern.compile("[A-Za-z_$][\\w$.]*");
     private static final Pattern PACKAGE = Pattern.compile("\\bpackage\\s+([\\w.]+)\\s*;");
     private static final Pattern IMPORT = Pattern.compile("\\bimport\\s+(static\\s+)?([\\w.]+?)(\\.\\*)?\\s*;");
+    /**
+     * What gives code the CamelContext: the context itself and what holds it (a route, an endpoint, a component, a
+     * template), the registry, the getters of a route builder and of an exchange, and the injection of beans by
+     * annotations, which can inject the CamelContext or a template.
+     */
+    private static final Pattern CONTEXT = Pattern.compile(
+            "(?i:\\b\\w*camelcontext\\w*\\b)"
+                                                           + "|\\b(?:getContext|ProducerTemplate|FluentProducerTemplate|ConsumerTemplate|Registry"
+                                                           + "|BeanRepository|Injector|ApplicationContext|BeanFactory|Endpoint|Component|Route|Main"
+                                                           + "|PluginHelper)\\b"
+                                                           + "|@\\s*(?:[\\w.]+\\.)?(?:BeanInject|Inject|Autowired|Resource|EndpointInject"
+                                                           + "|Produce)\\b");
+    /** The annotations that make a class a consumer or a producer of endpoints, when Camel post-processes it. */
+    private static final Pattern ENDPOINTS = Pattern.compile(
+            "@\\s*(?:[\\w.]+\\.)?(Consume|Produce|EndpointInject)\\b");
+    private static final Pattern BOUND = Pattern.compile("@\\s*(?:[\\w.]+\\.)?BindToRegistry\\b");
+    private static final Pattern IDENTIFIER = Pattern.compile("[A-Za-z_$][\\w$]*");
     private static final Pattern NOT_CODE = Pattern.compile(
             "//[^\\n]*|/\\*.*?\\*/|\"\"\"(\\\\.|[^\\\\])*?\"\"\"|\"(\\\\.|[^\"\\\\\\n])*\"|'(\\\\.|[^'\\\\\\n])*'",
             Pattern.DOTALL);
@@ -227,21 +287,45 @@ public final class RegistryBeans {
     private static final int SAFE = 0;
     private static final int UNKNOWN = 1;
     private static final int CAMEL = 2;
-    private static final int LISTED = 3;
+    private static final int CODE = 3;
+    private static final int LISTED = 4;
 
-    /** What verify tells of a class: its rank, the type of Camel that makes it so, and whether it is exact. */
-    private record Judged(int rank, String type, boolean exact) {
+    /**
+     * What verify tells of a class: its rank, the type of Camel that makes it so, whether it is exact, whether it is a
+     * {@code CamelContextAware} class of the class path, and for a class of the files given whose code can get the
+     * CamelContext, why.
+     */
+    private record Judged(int rank, String type, boolean exact, boolean aware, String reason) {
+        Judged(int rank, String type, boolean exact) {
+            this(rank, type, exact, false, null);
+        }
+
         Judged worst(Judged other) {
             return other.rank > rank ? other : this;
         }
     }
 
-    /** A class of a Java source given: its name, the supertypes as written, and the imports of its source. */
-    private record SourceClass(String name, String packageName, List<String> supertypes, Imports imports) {
+    /**
+     * A class of a Java source given: its simple and full names (with dots, nested classes too), the supertypes as
+     * written, the imports of its source, its body, and the code that it can run: its body and the code of the classes
+     * it is nested in, but for the bodies of their other nested classes.
+     */
+    private record SourceClass(
+            String name, String qualified, List<String> supertypes, Imports imports, String body, String code) {
+    }
+
+    /** A class that a source declares: its names, where its header starts, its body, and the class it is nested in. */
+    private record Declaration(
+            String name, String qualified, String header, int start, int open, int close, int parent) {
+    }
+
+    /** A class of the files given that a name stands for, and whether Java surely takes it for that name. */
+    private record Owned(List<SourceClass> classes, boolean sure) {
     }
 
     private final Lookup lookup;
     private final Map<String, List<SourceClass>> sourceClasses = new HashMap<>();
+    private final Map<String, List<SourceClass>> bySimpleName = new HashMap<>();
 
     /**
      * @param lookup finds the classes on the class path of verify
@@ -259,6 +343,15 @@ public final class RegistryBeans {
             names.add(simpleName(type));
         }
         return names;
+    }
+
+    /**
+     * What gives code the CamelContext, as written, or null: the CamelContext or what holds it, the registry, the
+     * getters of a route builder or an exchange, or a bean that Camel injects by an annotation.
+     */
+    public static String context(String code) {
+        Matcher context = CONTEXT.matcher(code);
+        return context.find() ? context.group().replaceAll("\\s+", "") : null;
     }
 
     /**
@@ -281,7 +374,61 @@ public final class RegistryBeans {
                 single.put(m.group(2).substring(m.group(2).lastIndexOf('.') + 1), m.group(2));
             }
         }
-        return new Imports(packageName, single, wildcards);
+        Map<String, String> declared = new HashMap<>();
+        for (Declaration d : declarations(code, packageName)) {
+            declared.putIfAbsent(d.name(), d.qualified());
+        }
+        return new Imports(packageName, single, wildcards, declared);
+    }
+
+    /** The classes that a source, without its comments and strings, declares, in the order of the source. */
+    private static List<Declaration> declarations(String code, String packageName) {
+        List<Declaration> found = new ArrayList<>();
+        Matcher m = CLASS.matcher(code);
+        while (m.find()) {
+            int open = m.end() - 1;
+            int parent = -1;
+            for (int i = found.size() - 1; i >= 0 && parent < 0; i--) {
+                if (found.get(i).open() < m.start() && found.get(i).close() > m.start()) {
+                    parent = i;
+                }
+            }
+            String qualified = parent >= 0
+                    ? found.get(parent).qualified() + "." + m.group(1)
+                    : packageName.isEmpty() ? m.group(1) : packageName + "." + m.group(1);
+            int start = Math.max(code.lastIndexOf(';', m.start()),
+                    Math.max(code.lastIndexOf('{', m.start()), code.lastIndexOf('}', m.start()))) + 1;
+            found.add(new Declaration(m.group(1), qualified, m.group(2), start, open, close(code, open), parent));
+        }
+        return found;
+    }
+
+    /** Where the brace that closes the one at {@code open} is, or the end of the code. */
+    private static int close(String code, int open) {
+        int depth = 0;
+        for (int i = open; i < code.length(); i++) {
+            char c = code.charAt(i);
+            if (c == '{') {
+                depth++;
+            } else if (c == '}' && --depth == 0) {
+                return i;
+            }
+        }
+        return code.length();
+    }
+
+    /** The body of a class without the classes nested in it, their annotations and headers too. */
+    private static String direct(String code, List<Declaration> declarations, int index) {
+        Declaration d = declarations.get(index);
+        StringBuilder direct = new StringBuilder();
+        int from = d.open() + 1;
+        for (Declaration child : declarations) {
+            if (child.parent() == index && child.start() >= from) {
+                direct.append(code, from, child.start()).append(' ');
+                from = Math.min(child.close() + 1, d.close());
+            }
+        }
+        return direct.append(code, Math.min(from, d.close()), d.close()).toString();
     }
 
     /**
@@ -290,10 +437,19 @@ public final class RegistryBeans {
      */
     public void add(String source) {
         Imports imports = imports(source);
-        Matcher m = CLASS.matcher(NOT_CODE.matcher(source).replaceAll(" "));
-        while (m.find()) {
-            sourceClasses.computeIfAbsent(m.group(1), n -> new ArrayList<>())
-                    .add(new SourceClass(m.group(1), imports.packageName(), supertypes(m.group(2)), imports));
+        String code = NOT_CODE.matcher(source).replaceAll(" ");
+        List<Declaration> declarations = declarations(code, imports.packageName());
+        for (int i = 0; i < declarations.size(); i++) {
+            Declaration d = declarations.get(i);
+            StringBuilder reach = new StringBuilder(code.substring(d.open() + 1, d.close()));
+            for (int p = d.parent(); p >= 0; p = declarations.get(p).parent()) {
+                reach.append(' ').append(direct(code, declarations, p));
+            }
+            SourceClass c = new SourceClass(
+                    d.name(), d.qualified(), supertypes(d.header()), imports, code.substring(d.open() + 1, d.close()),
+                    reach.toString());
+            sourceClasses.computeIfAbsent(d.qualified(), n -> new ArrayList<>()).add(c);
+            bySimpleName.computeIfAbsent(d.name(), n -> new ArrayList<>()).add(c);
         }
     }
 
@@ -312,15 +468,45 @@ public final class RegistryBeans {
      */
     public Verdict bean(
             String name, String from, String created, String declared, String why, Imports imports, boolean named) {
+        return bean(name, from, created, declared, why, imports, named, null, null);
+    }
+
+    /**
+     * How a bean that the route files declare leaves the routes, when its declaration runs code.
+     *
+     * @param init    what Camel runs of the bean as it binds it, as "has an initMethod (init)", or null: an init or a
+     *                destroy method, or the post processing of its annotations
+     * @param context what gives the CamelContext to the code that makes the bean (a parameter of the method, a call in
+     *                its body), as written, or null
+     * @see           #bean(String, String, String, String, String, Imports, boolean)
+     */
+    public Verdict bean(
+            String name, String from, String created, String declared, String why, Imports imports, boolean named,
+            String init, String context) {
         String bean = "bean " + name + ", from " + from;
-        Judged byDeclared = declared == null ? null : judge(declared, imports, 0);
-        Judged byClass = created == null ? null : judge(created, imports, 0);
+        Judged byDeclared = declared == null ? null : judge(declared, imports, 0, true);
+        Judged byClass = created == null ? null : judge(created, imports, 0, true);
         // a type of the list acts on every route, whether a step names the bean or not
         if (byDeclared != null && byDeclared.rank() == LISTED) {
             return new Verdict(rule(bean, byDeclared, declared), null);
         }
         if (byClass != null && byClass.rank() == LISTED) {
             return new Verdict(rule(bean, byClass, created), null);
+        }
+        // code that gets the CamelContext runs as the bean is bound, whether a step names the bean or not
+        if (context != null) {
+            return new Verdict(bean + ", is made by code that gets the CamelContext (" + context + "): " + REACHES, null);
+        }
+        for (Judged judged : Arrays.asList(byClass, byDeclared)) {
+            if (judged != null && judged.rank() == CODE) {
+                return new Verdict(bean + ", " + judged.reason() + ": " + REACHES, null);
+            }
+        }
+        if (init != null && (byClass == null || byClass.rank() == UNKNOWN)) {
+            return new Verdict(
+                    bean + ", " + init + ", and " + what(created, why) + ": "
+                               + REACHES,
+                    null);
         }
         // another type of Camel: what a step that names it uses, or a limit
         Judged camel = byClass != null && byClass.rank() == CAMEL ? byClass
@@ -339,9 +525,7 @@ public final class RegistryBeans {
                         && byDeclared.exact()) {
             return new Verdict(null, null);
         }
-        String what = created != null
-                ? "is of a class that verify cannot read (" + simpleName(created) + ")"
-                : "gives no class that verify can read (" + (why != null ? why : "the source does not show it") + ")";
+        String what = what(created, why);
         if (named) {
             return new Verdict(
                     null, bean + ", " + what + ", and is taken to act on messages only at the steps that"
@@ -350,12 +534,26 @@ public final class RegistryBeans {
         String value = declared == null
                 ? null : candidates(declared, imports).stream()
                         .filter(VALUES::contains).findFirst().orElse(null);
+        if (value == null && created != null) {
+            // a class of a library that verify cannot read, such as the BasicDataSource of an XML bean
+            for (Map.Entry<String, String> kind : VALUE_NAMES.entrySet()) {
+                if (simpleName(created).endsWith(kind.getKey())) {
+                    value = kind.getValue();
+                }
+            }
+        }
         if (value != null) {
             return new Verdict(
                     null, bean + ", " + what + ", and is taken to be only " + article(simpleName(value))
                           + " " + simpleName(value) + ", which acts on no message, " + NOT_EVERY_ROUTE);
         }
         return new Verdict(bean + ", " + what + ", and no step names it: " + MAY_ACT, null);
+    }
+
+    private static String what(String created, String why) {
+        return created != null
+                ? "is of a class that verify cannot read (" + simpleName(created) + ")"
+                : "gives no class that verify can read (" + (why != null ? why : "the source does not show it") + ")";
     }
 
     /**
@@ -370,20 +568,38 @@ public final class RegistryBeans {
     public List<String> classes(String source, boolean routeBuilder) {
         Imports imports = imports(source);
         List<String> found = new ArrayList<>();
-        Matcher m = CLASS.matcher(NOT_CODE.matcher(source).replaceAll(" "));
-        while (m.find()) {
+        String code = NOT_CODE.matcher(source).replaceAll(" ");
+        List<Declaration> declarations = declarations(code, imports.packageName());
+        for (int i = 0; i < declarations.size(); i++) {
+            Declaration d = declarations.get(i);
+            Matcher endpoints = ENDPOINTS.matcher(direct(code, declarations, i));
+            if (endpoints.find()) {
+                found.add(d.name() + " has " + article(endpoints.group(1)) + " @" + endpoints.group(1)
+                          + " member, which Camel makes a consumer or a producer of an endpoint of its own when the"
+                          + " class is a route builder or a bean that Camel post-processes, so the messages of a route"
+                          + " can be taken or sent where verify does not see");
+            }
+            if (BOUND.matcher(code.substring(d.start(), d.open())).find()) {
+                // a class with @BindToRegistry, which Camel binds as a bean of its own
+                Judged judged = judge(d.qualified(), imports, 0, true);
+                if (judged.rank() == CODE) {
+                    found.add(d.name() + ", which Camel binds as a bean by its @BindToRegistry, " + judged.reason()
+                              + ": " + REACHES);
+                    continue;
+                }
+            }
             Judged worst = new Judged(SAFE, null, false);
             boolean builder = false;
-            for (String supertype : supertypes(m.group(2))) {
-                Judged judged = judge(supertype, imports, 0);
+            for (String supertype : supertypes(d.header())) {
+                Judged judged = judge(supertype, imports, 0, false);
                 if (!routeBuilder && judged.rank() == LISTED && BUILDERS.contains(judged.type())) {
                     builder = true;
                 } else {
                     worst = worst.worst(judged);
                 }
             }
-            if (worst.rank() >= CAMEL && !(builder && BUILDERS.contains(worst.type()))) {
-                found.add(m.group(1) + ", when it is a bean, " + effect(worst, simpleName(worst.type())));
+            if ((worst.rank() == CAMEL || worst.rank() == LISTED) && !(builder && BUILDERS.contains(worst.type()))) {
+                found.add(d.name() + ", when it is a bean, " + effect(worst, simpleName(worst.type())));
             }
         }
         return found;
@@ -404,8 +620,12 @@ public final class RegistryBeans {
         return is + ", a type of Camel that verify does not know to leave the messages alone: " + MAY_ACT;
     }
 
-    /** What verify tells of a type as a source writes it, in a source with these imports. */
-    private Judged judge(String type, Imports imports, int depth) {
+    /**
+     * What verify tells of a type as a source writes it, in a source with these imports.
+     *
+     * @param code whether the code of a class of the files given is read too, for what gives it the CamelContext
+     */
+    private Judged judge(String type, Imports imports, int depth, boolean code) {
         String raw = raw(type);
         if (raw.isEmpty()) {
             return new Judged(UNKNOWN, null, false);
@@ -413,15 +633,31 @@ public final class RegistryBeans {
         if (raw.endsWith("[]") || PRIMITIVES.contains(raw)) {
             return new Judged(SAFE, null, true);
         }
-        List<SourceClass> own = own(raw, imports);
-        if (!own.isEmpty()) {
-            Judged worst = new Judged(SAFE, null, false);
-            for (SourceClass c : own) {
+        Owned own = own(raw, imports);
+        if (own != null) {
+            // a name that Java may take for a class that is not given, by an import on demand, may be either
+            Judged worst = new Judged(own.sure() ? SAFE : UNKNOWN, null, false);
+            for (SourceClass c : own.classes()) {
+                String reaches = code ? reaches(c, new HashSet<>(Set.of(c.qualified()))) : null;
+                if (reaches != null) {
+                    worst = worst.worst(new Judged(
+                            CODE, null, false, false,
+                            "is of " + c.name() + ", a class of the files given whose code can get the CamelContext ("
+                                                      + reaches + ")"));
+                }
                 for (String supertype : c.supertypes()) {
                     // a class of the sources that extends itself, through others, is not followed for good
-                    worst = worst.worst(depth > 16
+                    Judged judged = depth > 16
                             ? new Judged(UNKNOWN, null, false)
-                            : judge(supertype, c.imports(), depth + 1));
+                            : judge(supertype, c.imports(), depth + 1, code);
+                    if (code && judged.aware()) {
+                        judged = new Judged(
+                                CODE, null, false, false,
+                                "is of " + c.name() + ", a class of the files given that is CamelContextAware ("
+                                                          + simpleName(supertype)
+                                                          + "), so Camel gives it the CamelContext as it binds it");
+                    }
+                    worst = worst.worst(judged);
                 }
             }
             return worst;
@@ -454,23 +690,67 @@ public final class RegistryBeans {
                 return new Judged(CAMEL, type, known.exact());
             }
         }
-        return new Judged(SAFE, null, known.exact());
+        // a class of Camel that is CamelContextAware runs only the code of Camel with it, but a class of the files
+        // given that extends it does not
+        return new Judged(SAFE, null, known.exact(), known.types().contains(CONTEXT_AWARE), null);
     }
 
-    /** The classes of the sources given that a name may be, in a source with these imports. */
-    private List<SourceClass> own(String raw, Imports imports) {
-        String simple = simpleName(raw);
-        List<SourceClass> found = new ArrayList<>();
-        for (SourceClass c : sourceClasses.getOrDefault(simple, List.of())) {
-            boolean qualified = raw.indexOf('.') >= 0;
-            String imported = imports.single().get(simple);
-            if (qualified
-                    ? raw.startsWith(c.packageName() + ".") || raw.indexOf('.') == raw.lastIndexOf('.')
-                    : imported == null || imported.equals(c.packageName() + "." + simple)) {
-                found.add(c);
+    /**
+     * What gives the code of a class of the files given the CamelContext, as written, or null: in its code, or in the
+     * code of the other classes of the files given that its body names.
+     */
+    private String reaches(SourceClass c, Set<String> seen) {
+        String context = context(c.code());
+        if (context != null) {
+            return context;
+        }
+        Matcher names = IDENTIFIER.matcher(c.body());
+        while (names.find()) {
+            for (SourceClass other : bySimpleName.getOrDefault(names.group(), List.of())) {
+                if (seen.size() < 64 && seen.add(other.qualified())) {
+                    String reaches = reaches(other, seen);
+                    if (reaches != null) {
+                        return reaches;
+                    }
+                }
             }
         }
-        return found;
+        return null;
+    }
+
+    /**
+     * The classes of the files given that a name stands for, in a source with these imports, as Java resolves it: a
+     * class the source declares, a single type import, a class of the same package, then the imports on demand; a
+     * qualified name by its first name the same way, else as a full name. Null when it is none of them.
+     */
+    private Owned own(String raw, Imports imports) {
+        String name = raw.replace('$', '.');
+        int dot = name.indexOf('.');
+        String first = dot < 0 ? name : name.substring(0, dot);
+        String rest = dot < 0 ? "" : name.substring(dot);
+        String resolved = imports.declared().get(first);
+        if (resolved == null) {
+            resolved = imports.single().get(first);
+        }
+        if (resolved == null) {
+            String same = imports.packageName().isEmpty() ? first : imports.packageName() + "." + first;
+            resolved = sourceClasses.containsKey(same) ? same : null;
+        }
+        if (resolved != null) {
+            List<SourceClass> found = sourceClasses.get(resolved + rest);
+            return found == null ? null : new Owned(found, true);
+        }
+        if (dot >= 0 && sourceClasses.containsKey(name)) {
+            return new Owned(sourceClasses.get(name), true);
+        }
+        for (String wildcard : imports.wildcards()) {
+            List<SourceClass> found = sourceClasses.get(wildcard + "." + name);
+            if (found != null) {
+                // a class of the same package that is not given would be taken first
+                return new Owned(found, false);
+            }
+        }
+        return null;
     }
 
     /** The full names that a class name as written may stand for, in a source with these imports. */

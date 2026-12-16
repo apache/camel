@@ -45,7 +45,10 @@ class RegistryBeansTest {
             "java.lang.Object", "java.lang.String", "org.apache.camel.processor.InterceptSendToEndpointCallback",
             "org.apache.camel.model.ModelLifecycleStrategySupport",
             "org.apache.camel.support.processor.idempotent.MemoryIdempotentRepository",
-            "org.apache.camel.support.service.ServiceSupport");
+            "org.apache.camel.support.service.ServiceSupport", "org.apache.camel.throttling.ThrottlingInflightRoutePolicy",
+            "org.apache.camel.support.RoutePolicySupport", "org.apache.camel.processor.StopProcessor",
+            "org.apache.camel.support.DefaultHeaderFilterStrategy", "java.util.concurrent.atomic.AtomicLong",
+            "java.lang.Number");
 
     /** The classes on the class path, as the CLI would find them: the class, then its supertypes. */
     private static final Map<String, Known> CLASS_PATH = Map.ofEntries(
@@ -63,7 +66,23 @@ class RegistryBeansTest {
             known(true, "java.lang.String", "java.lang.Object", "java.lang.CharSequence"),
             known(false, "java.lang.Runnable"),
             known(false, "java.io.Serializable"),
-            known(false, "org.apache.camel.spi.ExecutorServiceManager$ThreadFactoryListener"));
+            known(false, "org.apache.camel.spi.ExecutorServiceManager$ThreadFactoryListener"),
+            known(false, "org.apache.camel.CamelContextAware", "org.apache.camel.spi.HasCamelContext"),
+            known(false, "org.apache.camel.throttling.ThrottlingInflightRoutePolicy",
+                    "org.apache.camel.support.RoutePolicySupport", "org.apache.camel.support.service.ServiceSupport",
+                    "org.apache.camel.spi.RoutePolicy", SERVICE, "org.apache.camel.CamelContextAware",
+                    "org.apache.camel.spi.HasCamelContext"),
+            known(false, "org.apache.camel.processor.StopProcessor", "java.lang.Object", "org.apache.camel.Processor",
+                    "org.apache.camel.spi.IdAware", "org.apache.camel.spi.RouteIdAware", "org.apache.camel.spi.StepIdAware",
+                    "org.apache.camel.DisabledAware"),
+            known(false, "org.apache.camel.support.DefaultHeaderFilterStrategy", "java.lang.Object",
+                    "org.apache.camel.spi.HeaderFilterStrategy"),
+            known(false, "java.util.concurrent.atomic.AtomicLong", "java.lang.Number", "java.io.Serializable"));
+
+    /** What a bean whose code can get the CamelContext can do, as the limits say it. */
+    private static final String REACHES = "with the CamelContext, code can add an InterceptStrategy, an EventNotifier or"
+                                          + " a route as Camel binds or starts the bean, which can stop, skip, repeat or"
+                                          + " redirect a message";
 
     private final RegistryBeans registry = new RegistryBeans(CLASS_PATH::get);
 
@@ -135,18 +154,18 @@ class RegistryBeansTest {
         assertThat(bean("com.acme.Hook", "org.apache.camel.Processor", true)).isEqualTo(new Verdict(
                 null, "bean audit, from its @BindToRegistry method, is of a class that verify cannot read (Hook), and is"
                       + " taken to act on messages only at the steps that name it, not on every route, as an"
-                      + " InterceptStrategy or an EventNotifier would"));
+                      + " InterceptStrategy or an EventNotifier would, and to leave the CamelContext alone"));
         // another type of Camel, named by a step
         assertThat(bean("org.apache.camel.spi.DataFormat", null, true)).isEqualTo(new Verdict(
                 null, "bean audit, from its @BindToRegistry method, is a DataFormat, and is taken to act on messages only"
                       + " at the steps that name it, not on every route, as an InterceptStrategy or an EventNotifier"
-                      + " would"));
+                      + " would, and to leave the CamelContext alone"));
         // a data source of a library
         Imports sql = new Imports("routes", Map.of("DataSource", "javax.sql.DataSource"), List.of());
         assertThat(registry.bean("ds", SOURCE, null, "DataSource", null, sql, false).assumption()).isEqualTo(
                 "bean ds, from its @BindToRegistry method, gives no class that verify can read (the source does not show"
                                                                                                              + " it), and is taken to be only a DataSource, which acts on no message, not on every route, as"
-                                                                                                             + " an InterceptStrategy or an EventNotifier would");
+                                                                                                             + " an InterceptStrategy or an EventNotifier would, and to leave the CamelContext alone");
     }
 
     @Test
@@ -277,5 +296,286 @@ class RegistryBeansTest {
                 new DeclaredBean("lambda", null, SOURCE),
                 new DeclaredBean("field", "Audit", "its @BindToRegistry field"),
                 new DeclaredBean("other", null, "its @BindToRegistry field"));
+    }
+
+    @Test
+    void aClassOfTheFilesWhoseCodeCanGetTheCamelContextIsALimit() {
+        String source = """
+                package routes;
+
+                import org.apache.camel.BeanInject;
+                import org.apache.camel.CamelContext;
+                import org.apache.camel.CamelContextAware;
+                import org.apache.camel.throttling.ThrottlingInflightRoutePolicy;
+
+                public class Hooks {
+
+                    public static class Aware implements CamelContextAware {
+                        private CamelContext context;
+
+                        public CamelContext getCamelContext() {
+                            return context;
+                        }
+
+                        public void setCamelContext(CamelContext context) {
+                            this.context = context;
+                            context.getCamelContextExtension().addInterceptStrategy((c, d, target, next) -> e -> { });
+                        }
+                    }
+
+                    public static class Injected {
+                        @BeanInject
+                        Object context;
+
+                        public void init() {
+                        }
+                    }
+
+                    public static class Policy extends ThrottlingInflightRoutePolicy {
+                    }
+
+                    public static class Caller {
+                        void go() {
+                            new Helper().install(null);
+                        }
+                    }
+
+                    static class Helper {
+                        void install(org.apache.camel.Exchange exchange) {
+                            exchange.getContext();
+                        }
+                    }
+
+                    public static class Plain {
+                        // the CamelContext in a comment, or in "a CamelContext" string, is no code
+                        String value;
+
+                        public void init() {
+                            value = "init";
+                        }
+                    }
+                }
+                """;
+        registry.add(source);
+        Imports imports = RegistryBeans.imports(source);
+        // CamelContextAware, by its code, or by a class of Camel that it extends
+        assertThat(registry.bean("audit", SOURCE, "Aware", "Object", null, imports, false)).isEqualTo(new Verdict(
+                "bean audit, from its @BindToRegistry method, is of Aware, a class of the files given whose code can get"
+                                                                                                                  + " the CamelContext (CamelContext): "
+                                                                                                                  + REACHES,
+                null));
+        assertThat(registry.bean("audit", SOURCE, "Policy", "Object", null, imports, false).rule()).isEqualTo(
+                "bean audit, from its @BindToRegistry method, is of Policy, a class of the files given that is"
+                                                                                                              + " CamelContextAware (ThrottlingInflightRoutePolicy), so Camel gives it the CamelContext as it"
+                                                                                                              + " binds it: "
+                                                                                                              + REACHES);
+        // a bean that Camel injects, or the code of another class of the files that it calls
+        assertThat(registry.bean("audit", SOURCE, "Injected", "Object", null, imports, false).rule())
+                .contains("is of Injected, a class of the files given whose code can get the CamelContext (@BeanInject)");
+        assertThat(registry.bean("audit", SOURCE, "Hooks.Caller", "Object", null, imports, false).rule())
+                .contains("is of Caller, a class of the files given whose code can get the CamelContext (getContext)");
+        // a step that names it does not change that
+        assertThat(registry.bean("audit", SOURCE, "Aware", "Object", null, imports, true).rule()).isNotNull();
+        // a class of Camel that is CamelContextAware runs only the code of Camel with it
+        assertThat(bean("org.apache.camel.throttling.ThrottlingInflightRoutePolicy", "Object", false))
+                .isEqualTo(new Verdict(null, null));
+        assertThat(registry.bean("audit", SOURCE, "Plain", "Object", null, imports, false))
+                .isEqualTo(new Verdict(null, null));
+    }
+
+    @Test
+    void aBeanWhoseDeclarationRunsCodeIsALimitUnlessItsClassIsKnown() {
+        String source = """
+                package routes;
+
+                public class Hooks {
+
+                    public static class Plain {
+                        String value;
+
+                        public void init() {
+                            value = "init";
+                        }
+                    }
+                }
+                """;
+        registry.add(source);
+        Imports imports = RegistryBeans.imports(source);
+        String init = "has an initMethod (init) that Camel runs as it binds it";
+        // a class that verify cannot read, or no class at all
+        assertThat(registry.bean("audit", SOURCE, "com.acme.Hook", "Object", null, imports, true, init, null))
+                .isEqualTo(new Verdict(
+                        "bean audit, from its @BindToRegistry method, has an initMethod (init) that Camel runs as it"
+                                       + " binds it, and is of a class that verify cannot read (Hook): " + REACHES,
+                        null));
+        assertThat(registry.bean("audit", "its bean element", null, "java.lang.Object", "it is made by its builderClass",
+                Imports.NONE, true, init, null).rule())
+                .startsWith("bean audit, from its bean element, has an initMethod (init) that Camel runs as it binds it,"
+                            + " and gives no class that verify can read (it is made by its builderClass): ");
+        // code that makes the bean with the CamelContext, whatever the class
+        assertThat(registry.bean("audit", SOURCE, "Plain", "Object", null, imports, true, null, "CamelContext"))
+                .isEqualTo(new Verdict(
+                        "bean audit, from its @BindToRegistry method, is made by code that gets the CamelContext"
+                                       + " (CamelContext): " + REACHES,
+                        null));
+        // a class of the files whose code cannot get the CamelContext, or a class of the class path
+        assertThat(registry.bean("audit", SOURCE, "Plain", "Object", null, imports, false, init, null))
+                .isEqualTo(new Verdict(null, null));
+        assertThat(registry.bean("audit", "its bean element", "java.util.concurrent.atomic.AtomicLong",
+                "java.util.concurrent.atomic.AtomicLong", null, Imports.NONE, false,
+                "has an initMethod (incrementAndGet) that Camel runs as it binds it", null))
+                .isEqualTo(new Verdict(null, null));
+    }
+
+    @Test
+    void aClassOfTheFilesIsTheOneThatJavaTakesForTheName() {
+        registry.add("""
+                package other;
+
+                public class R2 {
+                    public static class Audit implements org.apache.camel.spi.InterceptStrategy {
+                    }
+
+                    public static class Plain {
+                    }
+                }
+                """);
+        String cannot = "bean audit, from its @BindToRegistry method, is of a class that verify cannot read (Audit), and"
+                        + " no step names it: ";
+        // another package: the class of an import on demand that is not given, not the class of another file
+        Imports acme = RegistryBeans.imports("import com.acme.*;\n\npublic class R {\n}\n");
+        assertThat(registry.bean("audit", SOURCE, "Audit", "Object", null, acme, false).rule()).startsWith(cannot);
+        // the same package, its outer class imported, or the full name
+        assertThat(registry.bean("audit", SOURCE, "R2.Audit", "Object", null,
+                RegistryBeans.imports("package other;\n\nclass R {\n}\n"), false).rule())
+                .startsWith("bean audit, from its @BindToRegistry method, is an InterceptStrategy (Audit)");
+        assertThat(registry.bean("audit", SOURCE, "R2.Audit", "Object", null,
+                RegistryBeans.imports("import other.R2;\n\nclass R {\n}\n"), false).rule())
+                .startsWith("bean audit, from its @BindToRegistry method, is an InterceptStrategy (Audit)");
+        assertThat(registry.bean("audit", SOURCE, "other.R2$Audit", null, null, Imports.NONE, false).rule())
+                .startsWith("bean audit, from its @BindToRegistry method, is an InterceptStrategy");
+        // a nested class by its simple name only in its own source
+        assertThat(registry.bean("audit", SOURCE, "Audit", "Object", null,
+                RegistryBeans.imports("package other;\n\nclass R {\n}\n"), false).rule()).startsWith(cannot);
+        // an import on demand may give a class of the same package that is not given
+        assertThat(registry.bean("plain", SOURCE, "R2.Plain", "Object", null,
+                RegistryBeans.imports("package routes;\n\nimport other.*;\n\nclass R {\n}\n"), false).rule())
+                .startsWith("bean plain, from its @BindToRegistry method, is of a class that verify cannot read (Plain)");
+        assertThat(registry.bean("plain", SOURCE, "R2.Plain", "Object", null,
+                RegistryBeans.imports("package other;\n\nclass R {\n}\n"), false)).isEqualTo(new Verdict(null, null));
+        // a class the source declares hides a single type import of the same name
+        String own = "package routes;\n\nimport com.acme.Audit;\n\npublic class R {\n    static class Audit {\n    }\n}\n";
+        registry.add(own);
+        assertThat(registry.bean("audit", SOURCE, "Audit", "Object", null, RegistryBeans.imports(own), false))
+                .isEqualTo(new Verdict(null, null));
+    }
+
+    @Test
+    void aClassWithAConsumerOrAProducerOfItsOwnIsALimit() {
+        String source = """
+                import org.apache.camel.BindToRegistry;
+                import org.apache.camel.CamelContext;
+                import org.apache.camel.CamelContextAware;
+                import org.apache.camel.Consume;
+                import org.apache.camel.EndpointInject;
+                import org.apache.camel.builder.RouteBuilder;
+
+                public class R extends RouteBuilder {
+
+                    @Consume("file:in")
+                    public void take(String body) {
+                    }
+
+                    public static class Sender {
+                        @EndpointInject("direct:audit")
+                        Object template;
+                    }
+
+                    @BindToRegistry
+                    public static class Aware implements CamelContextAware {
+                        public CamelContext getCamelContext() {
+                            return null;
+                        }
+
+                        public void setCamelContext(CamelContext context) {
+                        }
+                    }
+
+                    @BindToRegistry
+                    public static class Plain {
+                    }
+
+                    public void configure() {
+                    }
+                }
+                """;
+        registry.add(source);
+        assertThat(registry.classes(source, false)).containsExactly(
+                "R has a @Consume member, which Camel makes a consumer or a producer of an endpoint of its own when the"
+                                                                    + " class is a route builder or a bean that Camel post-processes, so the messages of a route can"
+                                                                    + " be taken or sent where verify does not see",
+                "Sender has an @EndpointInject member, which Camel makes a consumer or a producer of an endpoint of its"
+                                                                                                                     + " own when the class is a route builder or a bean that Camel post-processes, so the messages of"
+                                                                                                                     + " a route can be taken or sent where verify does not see",
+                "Aware, which Camel binds as a bean by its @BindToRegistry, is of Aware, a class of the files given whose"
+                                                                                                                                                                                  + " code can get the CamelContext (CamelContext): "
+                                                                                                                                                                                  + REACHES);
+    }
+
+    @Test
+    void aClassOfCamelThatTakesNoMessageOrADataSourceLeavesTheRoutesChecked() {
+        Verdict none = new Verdict(null, null);
+        // a processor that stops the route where a step names it, and a strategy that Camel takes only by its name
+        assertThat(bean("org.apache.camel.processor.StopProcessor", null, false)).isEqualTo(none);
+        assertThat(bean("org.apache.camel.support.DefaultHeaderFilterStrategy", null, false)).isEqualTo(none);
+        // a data source of a library that verify cannot read, as the XML DSL declares it
+        String dbcp = "org.apache.commons.dbcp2.BasicDataSource";
+        assertThat(registry.bean("ds", "its bean element", dbcp, dbcp, null, Imports.NONE, false)).isEqualTo(new Verdict(
+                null, "bean ds, from its bean element, is of a class that verify cannot read (BasicDataSource), and is"
+                      + " taken to be only a DataSource, which acts on no message, not on every route, as an"
+                      + " InterceptStrategy or an EventNotifier would, and to leave the CamelContext alone"));
+    }
+
+    @Test
+    void readsWhatTheDeclarationsOfTheBeansRun() {
+        String source = """
+                import org.apache.camel.BindToRegistry;
+                import org.apache.camel.CamelContext;
+
+                public class R extends RouteBuilder {
+
+                    @BindToRegistry(initMethod = "init", beanPostProcess = true)
+                    public Audit audit() {
+                        return new Audit();
+                    }
+
+                    @BindToRegistry
+                    public Audit made(CamelContext context) {
+                        return new Audit();
+                    }
+
+                    @BindToRegistry
+                    private final Object field = new Audit(getContext());
+
+                    @BindToRegistry(beanPostProcess = false)
+                    public Object plain() {
+                        return "CamelContext";
+                    }
+
+                    @org.springframework.context.annotation.Bean(destroyMethod = "close")
+                    public Object spring() {
+                        return new Audit();
+                    }
+                }
+                """;
+        assertThat(BeanReader.readJavaCode(source)).containsExactly(
+                new BeanReader.Code(
+                        "audit", "has an initMethod (init) that Camel runs as it binds it, has beanPostProcess, so Camel"
+                                 + " runs the annotations of its class, such as @BeanInject or @Consume, as it binds it",
+                        null),
+                new BeanReader.Code("made", null, "CamelContext"),
+                new BeanReader.Code("field", null, "getContext"),
+                new BeanReader.Code("plain", null, null),
+                new BeanReader.Code("spring", "has a destroyMethod (close) that Camel runs as it stops", null));
     }
 }

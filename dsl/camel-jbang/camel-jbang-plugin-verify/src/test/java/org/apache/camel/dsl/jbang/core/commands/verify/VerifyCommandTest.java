@@ -160,7 +160,8 @@ class VerifyCommandTest {
                 LocalStep.assumption("aggregate.xml: bean myAggregationStrategy, from its bean element, is of a class"
                                      + " that verify cannot read (NumberAggregationStrategy), and is taken to act on"
                                      + " messages only at the steps that name it, not on every route, as an"
-                                     + " InterceptStrategy or an EventNotifier would"),
+                                     + " InterceptStrategy or an EventNotifier would, and to leave the CamelContext"
+                                     + " alone"),
                 new AggregatorModel(
                         "constant(true)",
                         new LocalStep("transform(The result is: ${body})"),
@@ -1825,5 +1826,147 @@ class VerifyCommandTest {
         assertThat(unwrapped()).doesNotContain("Limits").contains(
                 "Assumed  R.java: bean ds, from its @BindToRegistry method, is of a class that verify cannot read"
                                                                   + " (BasicDataSource), and is taken to be only a DataSource, which acts on no message");
+    }
+
+    @Test
+    void aBeanWhoseCodeCanGetTheCamelContextOrTakeTheMessagesIsALimit(@TempDir Path dir) throws Exception {
+        Path file = dir.resolve("R.java");
+        String reaches = ": with the CamelContext, code can add an InterceptStrategy, an EventNotifier or a route as Camel"
+                         + " binds or starts the bean, which can stop, skip, repeat or redirect a message";
+        String audit = """
+                public static class Audit %s {
+                    %s
+                    CamelContext context;
+
+                    public CamelContext getCamelContext() {
+                        return context;
+                    }
+
+                    public void %s(CamelContext context) {
+                        this.context = context;
+                        context.getCamelContextExtension().addInterceptStrategy((c, d, target, next) -> e -> { });
+                    }
+                }
+                """;
+        String imports = "import org.apache.camel.BeanInject;\nimport org.apache.camel.CamelContext;\n"
+                         + "import org.apache.camel.CamelContextAware;\n";
+        for (List<String> probe : List.of(
+                // Camel gives a CamelContextAware bean the CamelContext as it binds it
+                List.of("@BindToRegistry\npublic Audit audit() {\n    return new Audit();\n}\n\n"
+                        + audit.formatted("implements CamelContextAware", "", "setCamelContext"),
+                        "Limits   R.java: bean audit, from its @BindToRegistry method, is of Audit, a class of the files"
+                                                                                                  + " given whose code can get the CamelContext (CamelContext)"
+                                                                                                  + reaches),
+                // an init method, with the CamelContext that Camel injects
+                List.of("@BindToRegistry(initMethod = \"init\")\npublic Audit audit() {\n    return new Audit();\n}\n\n"
+                        + audit.formatted("", "@BeanInject", "init"),
+                        "Limits   R.java: bean audit, from its @BindToRegistry method, is of Audit, a class of the files"
+                                                                      + " given whose code can get the CamelContext"),
+                List.of("@BindToRegistry(initMethod = \"init\", beanPostProcess = true)\npublic Audit audit() {\n"
+                        + "    return new Audit();\n}\n\n" + audit.formatted("", "@BeanInject", "init"),
+                        "Limits   R.java: bean audit, from its @BindToRegistry method, is of Audit, a class of the files"
+                                                                                                         + " given whose code can get the CamelContext"),
+                // an init method of a class that verify cannot read
+                List.of("@BindToRegistry(initMethod = \"init\")\npublic Object audit() {\n    return new com.acme.Audit();\n}",
+                        "Limits   R.java: bean audit, from its @BindToRegistry method, has an initMethod (init) that Camel runs"
+                                                                                                                                + " as it binds it, and is of a class that verify cannot read (Audit)"
+                                                                                                                                + reaches),
+                // the method that makes the bean gets the CamelContext
+                List.of("@BindToRegistry\npublic Object audit(CamelContext context) {\n    return new String();\n}",
+                        "Limits   R.java: bean audit, from its @BindToRegistry method, is made by code that gets the"
+                                                                                                                     + " CamelContext (CamelContext)"
+                                                                                                                     + reaches),
+                // a class with @BindToRegistry that a runtime binds, with no bean method
+                List.of("@BindToRegistry\n" + audit.formatted("implements CamelContextAware", "", "setCamelContext"),
+                        "Limits   R.java: Audit, which Camel binds as a bean by its @BindToRegistry, is of Audit, a class of"
+                                                                                                                      + " the files given whose code can get the CamelContext (CamelContext)"
+                                                                                                                      + reaches))) {
+            Files.writeString(file, withMembers(probe.get(0), imports));
+            assertExit(0, file.toString());
+            assertThat(unwrapped()).as(probe.get(0)).contains(probe.get(1));
+        }
+
+        // a @Consume method takes the files of the route, on the route builder or on a bean that Camel post-processes
+        String consume = "Limits   R.java: %s has a @Consume member, which Camel makes a consumer or a producer of an"
+                         + " endpoint of its own when the class is a route builder or a bean that Camel post-processes, so"
+                         + " the messages of a route can be taken or sent where verify does not see";
+        for (List<String> probe : List.of(
+                List.of("@Consume(\"file:in\")\npublic void take(String body) {\n}", "R"),
+                List.of("@BindToRegistry(beanPostProcess = true)\npublic Taker taker() {\n    return new Taker();\n}\n\n"
+                        + "public static class Taker {\n    @Consume(\"file:in\")\n    public void take(String body) {\n"
+                        + "    }\n}",
+                        "Taker"))) {
+            Files.writeString(file, withMembers(probe.get(0), "import org.apache.camel.Consume;\n"));
+            assertExit(0, file.toString());
+            assertThat(unwrapped()).as(probe.get(0)).contains(consume.formatted(probe.get(1)));
+        }
+
+        // a class of another route file, in another package, is not the class that an import on demand gives
+        Files.writeString(file, withMembers("@BindToRegistry\npublic Object audit() {\n    return new Audit();\n}",
+                "import com.acme.*;\n"));
+        Files.writeString(dir.resolve("R2.java"), """
+                package other;
+
+                import org.apache.camel.builder.RouteBuilder;
+
+                public class R2 extends RouteBuilder {
+                    public static class Audit {
+                    }
+
+                    @Override
+                    public void configure() {
+                        from("file:in2").to("http:api2");
+                    }
+                }
+                """);
+        assertExit(0, dir.toString());
+        assertThat(unwrapped()).contains(
+                "Limits   R.java: bean audit, from its @BindToRegistry method, is of a class that verify cannot read"
+                                         + " (Audit), and no step names it");
+    }
+
+    @Test
+    void aBeanOfCamelThatTakesNoMessageADataSourceOrAnInitMethodOfTheJdkLeavesTheRoutesChecked(@TempDir Path dir)
+            throws Exception {
+        Path xml = dir.resolve("r.xml");
+        String routes = """
+                <camel>
+                    %s
+                    <route>
+                        <from uri="file:in"/>
+                        <to uri="http:api"/>
+                    </route>
+                </camel>
+                """;
+        Files.writeString(xml, routes.formatted("""
+                <bean name="repo" type="org.apache.camel.support.processor.idempotent.MemoryIdempotentRepository"/>
+                <bean name="strat" type="org.apache.camel.processor.aggregate.UseLatestAggregationStrategy"/>
+                <bean name="hfs" type="org.apache.camel.support.DefaultHeaderFilterStrategy"/>
+                <bean name="ds" type="org.apache.commons.dbcp2.BasicDataSource"/>
+                <bean name="ssl" type="org.apache.camel.support.jsse.SSLContextParameters"/>
+                <bean name="pol" type="org.apache.camel.throttling.ThrottlingInflightRoutePolicy"/>
+                <bean name="noop" type="org.apache.camel.processor.StopProcessor"/>
+                <bean name="counter" type="java.util.concurrent.atomic.AtomicLong" initMethod="incrementAndGet"/>
+                """));
+        assertExit(1, xml.toString());
+        assertThat(unwrapped()).doesNotContain("Limits").contains(
+                "Assumed  r.xml: bean ds, from its bean element, is of a class that verify cannot read (BasicDataSource),"
+                                                                  + " and is taken to be only a DataSource, which acts on no message, not on every route, as an"
+                                                                  + " InterceptStrategy or an EventNotifier would, and to leave the CamelContext alone");
+
+        // a class of the route file that extends a route policy of Camel, and whose code cannot get the CamelContext
+        Path file = dir.resolve("R.java");
+        Files.delete(xml);
+        Files.writeString(file, withMembers("""
+                @BindToRegistry
+                public Pol pol() {
+                    return new Pol();
+                }
+
+                public static class Pol extends RoutePolicySupport {
+                }
+                """, "import org.apache.camel.support.RoutePolicySupport;\n"));
+        assertExit(1, file.toString());
+        assertThat(unwrapped()).doesNotContain("Limits").doesNotContain("bean pol");
     }
 }

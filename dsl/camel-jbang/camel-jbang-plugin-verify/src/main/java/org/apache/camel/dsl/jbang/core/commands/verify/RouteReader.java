@@ -296,12 +296,14 @@ final class RouteReader {
             List<DeclaredBean> read = BeanReader.readJava(content);
             List<DeclaredBean> created = BeanReader.readJavaCreated(content);
             List<DeclaredBean> declared = BeanReader.readJavaDeclared(content);
+            List<BeanReader.Code> code = BeanReader.readJavaCode(content);
             beans.addAll(read);
             RegistryBeans.Imports imports = RegistryBeans.imports(content);
             for (int i = 0; i < read.size(); i++) {
                 registryBeans.add(new RegistryBean(
                         fileName, read.get(i), i < created.size() ? created.get(i).type() : null,
-                        i < declared.size() ? declared.get(i).type() : null, null, imports));
+                        i < declared.size() ? declared.get(i).type() : null, null, imports,
+                        i < code.size() ? code.get(i).init() : null, i < code.size() ? code.get(i).context() : null));
             }
             // its classes, such as a nested class, which a runtime may bind as a bean, or which a bean may have
             registry.add(content);
@@ -320,7 +322,8 @@ final class RouteReader {
                 // a bean made by a builder, a factory or a script may be of any class, whatever its type says
                 registryBeans.add(new RegistryBean(
                         fileName, declared, bean.made() == null ? declared.type() : null, declared.type(),
-                        bean.made() != null ? "it is made by its " + bean.made() : null, RegistryBeans.Imports.NONE));
+                        bean.made() != null ? "it is made by its " + bean.made() : null, RegistryBeans.Imports.NONE,
+                        BeanReader.init(bean.initMethod(), bean.destroyMethod(), false), null));
             }
         }
         routeConfigurations |= !model.routeConfigurations().isEmpty();
@@ -377,10 +380,12 @@ final class RouteReader {
 
     /**
      * A bean of a source, for {@link RegistryBeans}: the class its declaration shows, or null; its declared type; why
-     * the class is not shown, when that is known; and the imports of its source.
+     * the class is not shown, when that is known; the imports of its source; what Camel runs of it as it binds it; and
+     * what gives the code of its declaration the CamelContext.
      */
     private record RegistryBean(
-            String file, DeclaredBean bean, String created, String declared, String why, RegistryBeans.Imports imports) {
+            String file, DeclaredBean bean, String created, String declared, String why, RegistryBeans.Imports imports,
+            String init, String context) {
     }
 
     /**
@@ -396,7 +401,7 @@ final class RouteReader {
         for (RegistryBean b : registryBeans) {
             RegistryBeans.Verdict verdict = registry.bean(
                     b.bean().name(), b.bean().source(), b.created(), b.declared(), b.why(), b.imports(),
-                    named.contains(b.bean().name()));
+                    named.contains(b.bean().name()), b.init(), b.context());
             if (verdict.rule() != null) {
                 registryRules.add(b.file() + ": " + verdict.rule());
             }
