@@ -89,6 +89,55 @@ objects depending on the `resultSetConversionStrategy`:
 * Anything else, if `resultSetConversionStrategy` is a custom
 implementation of the `ResultSetConversionStrategy`
 
+=== JSON data type transformer
+
+The `cassandraql:application-json` data type transformer converts Cassandra query results to JSON strings.
+It accepts:
+
+* A `Row` body -- becomes a JSON object with one property per column, in the order of the selected columns.
+  If two selected columns have the same name, the last one wins.
+* A `List` or `Iterable` body, such as the `List<Row>` returned by the `ALL` and `LIMIT_[0-9]+` strategies, or a
+  `ResultSet` returned by a custom strategy -- becomes a JSON array. An empty list becomes `[]`. A `ResultSet` can
+  be read only once: the transformer reads it to the end, which fetches all its remaining pages.
+* A `null` body, for example from the `ONE` strategy when no row matches -- stays `null`.
+* A `String` or `byte[]` body -- passes through unchanged.
+* Any other body type passes through unchanged.
+
+Column values are mapped as follows:
+
+* Text, numeric and boolean values -- JSON strings, numbers and booleans. `NaN` and infinite floating point values
+  become `null`.
+* User defined type values -- JSON objects keyed by field name.
+* Tuples, lists, sets and vectors -- JSON arrays. So are the arrays returned when the `extraTypeCodecs` option
+  registers a `*_LIST_TO_ARRAY` codec.
+* Maps -- JSON objects. JSON only allows text keys, so each key is first mapped like a value and then written as a
+  string: a `map<int, text>` key `1` becomes `"1"`, and a `tuple<int, int>` key becomes `"[1,2]"`.
+* Blobs, including the `byte[]` returned with the `BLOB_TO_ARRAY` codec -- Base64 strings.
+* Inet addresses -- the IP address as a string.
+* `uuid`, `timeuuid`, `timestamp`, `date`, `time` and `duration` values -- their string representation, for
+  example `2026-01-02T03:04:05Z` for a timestamp.
+* A value of any other Java type, such as a POJO returned by a custom codec, fails the transformation with an
+  `IllegalArgumentException`.
+
+The transformer sets the `Content-Type` header to `application/json` when it converts a body. It does not set
+or remove the header when the body passes through.
+
+[source,yaml]
+----
+- route:
+    from:
+      uri: direct:findUsers
+      steps:
+        - to:
+            uri: cql://localhost/camel_ks
+            parameters:
+              cql: "select login, first_name, last_name from camel_user"
+        - transformDataType:
+            toType: cassandraql:application-json
+        - log:
+            message: "JSON result: ${body}"
+----
+
 === Repositories
 
 Cassandra can be used to store message keys or messages for the

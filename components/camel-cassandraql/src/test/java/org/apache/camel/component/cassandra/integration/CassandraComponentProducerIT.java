@@ -18,19 +18,25 @@ package org.apache.camel.component.cassandra.integration;
 
 import java.util.Arrays;
 import java.util.Collections;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
+import java.util.Set;
 
 import com.datastax.oss.driver.api.core.ConsistencyLevel;
 import com.datastax.oss.driver.api.core.cql.ResultSet;
 import com.datastax.oss.driver.api.core.cql.Row;
 import com.datastax.oss.driver.api.querybuilder.QueryBuilder;
 import com.datastax.oss.driver.api.querybuilder.update.Update;
+import org.apache.camel.Exchange;
 import org.apache.camel.Produce;
 import org.apache.camel.ProducerTemplate;
 import org.apache.camel.builder.RouteBuilder;
 import org.apache.camel.component.cassandra.CassandraConstants;
 import org.apache.camel.component.cassandra.CassandraEndpoint;
 import org.apache.camel.component.cassandra.MockLoadBalancingPolicy;
+import org.apache.camel.util.json.JsonArray;
+import org.apache.camel.util.json.Jsoner;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 
@@ -59,6 +65,9 @@ public class CassandraComponentProducerIT extends BaseCassandra {
     @Produce("direct:inputNoEndpointCql")
     ProducerTemplate producerTemplateNoEndpointCql;
 
+    @Produce("direct:inputJson")
+    ProducerTemplate jsonProducerTemplate;
+
     @Override
     protected RouteBuilder createRouteBuilder() {
         return new RouteBuilder() {
@@ -73,6 +82,9 @@ public class CassandraComponentProducerIT extends BaseCassandra {
                 from("direct:inputNotConsistent")
                         .toF("cql://%s/%s?cql=%s&consistencyLevel=ANY", getUrl(), KEYSPACE_NAME, CQL);
                 from("direct:inputNoEndpointCql").toF("cql://%s/%s", getUrl(), KEYSPACE_NAME);
+                from("direct:inputJson")
+                        .toF("cql://%s/%s?cql=%s", getUrl(), KEYSPACE_NAME, NO_PARAMETER_CQL)
+                        .transformDataType("cassandraql:application-json");
             }
         };
     }
@@ -87,6 +99,20 @@ public class CassandraComponentProducerIT extends BaseCassandra {
         assertNotNull(row);
         assertEquals("Willem", row.getString("first_name"));
         assertEquals("Jiang", row.getString("last_name"));
+    }
+
+    @Test
+    public void testRequestTransformedToJson() throws Exception {
+        Exchange exchange = jsonProducerTemplate.request("direct:inputJson", e -> {
+        });
+
+        // rows come back in token order: compare them as a set
+        JsonArray rows = (JsonArray) Jsoner.deserialize(exchange.getMessage().getBody(String.class));
+        Set<Map<String, Object>> expected = Set.of(
+                Map.of("login", "j_strachan", "first_name", "James", "last_name", "Strachan"),
+                Map.of("login", "c_ibsen", "first_name", "Claus", "last_name", "Ibsen"));
+        assertEquals(expected, new HashSet<>(rows));
+        assertEquals("application/json", exchange.getMessage().getHeader(Exchange.CONTENT_TYPE));
     }
 
     @Test
