@@ -1384,7 +1384,7 @@ public final class StringHelper {
 
     /**
      * Splits a comma-separated list into trimmed, non-blank and distinct values, in the order of their first
-     * occurrence, eg <tt>" a, b,,a "</tt> becomes <tt>[a, b]</tt>.
+     * occurrence, eg {@code " a, b,,a "} becomes {@code [a, b]}.
      *
      * @param  value the comma-separated list, may be {@code null}
      * @return       the values, never {@code null}

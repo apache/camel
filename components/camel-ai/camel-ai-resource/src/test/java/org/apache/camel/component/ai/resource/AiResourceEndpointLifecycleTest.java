@@ -16,6 +16,8 @@
  */
 package org.apache.camel.component.ai.resource;
 
+import java.lang.reflect.Field;
+import java.util.LinkedHashSet;
 import java.util.Map;
 import java.util.Set;
 
@@ -256,5 +258,57 @@ public class AiResourceEndpointLifecycleTest extends CamelTestSupport {
         assertThat(registry.getResources().get("second"))
                 .extracting(AiResourceSpec::getName)
                 .containsExactly("clash_b");
+    }
+
+    /**
+     * A tagged template resource whose resume fails on the second tag leaves no partial registration under the first
+     * tag. {@code putTemplate} checks the whole registry, so the clash is injected directly into the registry once the
+     * template is under 'first'.
+     */
+    @Test
+    void testFailedResumeRollsBackPartialTemplateRegistration() throws Exception {
+        context.addRoutes(new RouteBuilder() {
+            public void configure() {
+                from("ai-resource:clash_template?uriTemplate=clash://items/{id}&tags=first,second")
+                        .routeId("clash-template")
+                        .setBody(constant("a"));
+            }
+        });
+
+        AiResourceRegistry registry = AiResourceRegistry.getOrCreate(context);
+        context.getRouteController().suspendRoute("clash-template");
+
+        Field field = AiResourceRegistry.class.getDeclaredField("resourceTemplates");
+        field.setAccessible(true);
+        @SuppressWarnings("unchecked")
+        Map<String, Set<AiResourceTemplateSpec>> templates
+                = (Map<String, Set<AiResourceTemplateSpec>>) field.get(registry);
+        AiResourceTemplateSpec clash = new AiResourceTemplateSpec("clash", "clash://items/{id}", null, null, null, null);
+        registry.addListener(new AiResourceRegistryListener() {
+            @Override
+            public void resourceRegistered(String tag, AiResourceSpec spec) {
+            }
+
+            @Override
+            public void resourceDeregistered(String tag, AiResourceSpec spec) {
+            }
+
+            @Override
+            public void resourceTemplateRegistered(String tag, AiResourceTemplateSpec spec) {
+                if ("first".equals(tag)) {
+                    templates.put("other", new LinkedHashSet<>(Set.of(clash)));
+                }
+            }
+        });
+
+        // registers under 'first', then fails on the duplicate uriTemplate when registering under 'second'
+        assertThatThrownBy(() -> context.getRouteController().resumeRoute("clash-template"))
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessageContaining("Duplicate");
+
+        assertThat(registry.getResourceTemplates().get("first"))
+                .as("A failed resume must not leave the template registered under the earlier tag")
+                .isNull();
+        assertThat(registry.getResourceTemplates().get("second")).isNull();
     }
 }

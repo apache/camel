@@ -78,7 +78,9 @@ public final class PluginHelper {
 
     /**
      * Returns the context plugin of the given type, creating and adding it with the factory when the context does not
-     * have one yet. Concurrent callers get the same instance.
+     * have one yet. Concurrent callers of this helper get the same instance.
+     * <p/>
+     * The factory runs under a JVM-wide lock, so it must be cheap and must not wait on other threads.
      *
      * @param  camelContext the context
      * @param  type         the type of the plugin
@@ -88,9 +90,13 @@ public final class PluginHelper {
      */
     public static <T> T getOrCreateContextPlugin(CamelContext camelContext, Class<T> type, Supplier<T> factory) {
         ExtendedCamelContext ecc = camelContext.getCamelContextExtension();
+        T plugin = ecc.getContextPlugin(type);
+        if (plugin != null) {
+            return plugin;
+        }
         GET_OR_CREATE_LOCK.lock();
         try {
-            T plugin = ecc.getContextPlugin(type);
+            plugin = ecc.getContextPlugin(type);
             if (plugin == null) {
                 plugin = factory.get();
                 ecc.addContextPlugin(type, plugin);

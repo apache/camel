@@ -39,58 +39,59 @@ class PluginHelperGetOrCreateContextPluginTest {
 
     @Test
     void createsOncePerContext() throws Exception {
-        CamelContext context = new DefaultCamelContext();
-        CamelContext other = new DefaultCamelContext();
-        AtomicInteger created = new AtomicInteger();
+        try (CamelContext context = new DefaultCamelContext(); CamelContext other = new DefaultCamelContext()) {
+            AtomicInteger created = new AtomicInteger();
 
-        MyPlugin first = PluginHelper.getOrCreateContextPlugin(context, MyPlugin.class, () -> {
-            created.incrementAndGet();
-            return new MyPlugin();
-        });
+            MyPlugin first = PluginHelper.getOrCreateContextPlugin(context, MyPlugin.class, () -> {
+                created.incrementAndGet();
+                return new MyPlugin();
+            });
 
-        assertThat(PluginHelper.getOrCreateContextPlugin(context, MyPlugin.class, MyPlugin::new)).isSameAs(first);
-        assertThat(context.getCamelContextExtension().getContextPlugin(MyPlugin.class)).isSameAs(first);
-        assertThat(PluginHelper.getOrCreateContextPlugin(other, MyPlugin.class, MyPlugin::new)).isNotSameAs(first);
-        assertThat(created).hasValue(1);
+            assertThat(PluginHelper.getOrCreateContextPlugin(context, MyPlugin.class, MyPlugin::new)).isSameAs(first);
+            assertThat(context.getCamelContextExtension().getContextPlugin(MyPlugin.class)).isSameAs(first);
+            assertThat(PluginHelper.getOrCreateContextPlugin(other, MyPlugin.class, MyPlugin::new)).isNotSameAs(first);
+            assertThat(created).hasValue(1);
+        }
     }
 
     @Test
     void concurrentCallersGetTheSameInstance() throws Exception {
         int callers = 4;
-        CamelContext context = new DefaultCamelContext();
-        AtomicInteger created = new AtomicInteger();
-        CountDownLatch start = new CountDownLatch(1);
-        CountDownLatch inFactory = new CountDownLatch(callers);
-        // a slow factory: it waits until every caller is in the factory, or 1 second when the lock lets only one in
-        Supplier<MyPlugin> slowFactory = () -> {
-            created.incrementAndGet();
-            inFactory.countDown();
+        try (CamelContext context = new DefaultCamelContext()) {
+            AtomicInteger created = new AtomicInteger();
+            CountDownLatch start = new CountDownLatch(1);
+            CountDownLatch inFactory = new CountDownLatch(callers);
+            // a slow factory: it waits until every caller is in the factory, or 1 second when the lock lets only one in
+            Supplier<MyPlugin> slowFactory = () -> {
+                created.incrementAndGet();
+                inFactory.countDown();
+                try {
+                    inFactory.await(1, TimeUnit.SECONDS);
+                } catch (InterruptedException e) {
+                    Thread.currentThread().interrupt();
+                }
+                return new MyPlugin();
+            };
+
+            ExecutorService executor = Executors.newFixedThreadPool(callers);
             try {
-                inFactory.await(1, TimeUnit.SECONDS);
-            } catch (InterruptedException e) {
-                Thread.currentThread().interrupt();
-            }
-            return new MyPlugin();
-        };
+                List<Future<MyPlugin>> futures = new ArrayList<>();
+                for (int i = 0; i < callers; i++) {
+                    futures.add(executor.submit(() -> {
+                        start.await();
+                        return PluginHelper.getOrCreateContextPlugin(context, MyPlugin.class, slowFactory);
+                    }));
+                }
+                start.countDown();
 
-        ExecutorService executor = Executors.newFixedThreadPool(callers);
-        try {
-            List<Future<MyPlugin>> futures = new ArrayList<>();
-            for (int i = 0; i < callers; i++) {
-                futures.add(executor.submit(() -> {
-                    start.await();
-                    return PluginHelper.getOrCreateContextPlugin(context, MyPlugin.class, slowFactory);
-                }));
+                for (Future<MyPlugin> future : futures) {
+                    assertThat(future.get(30, TimeUnit.SECONDS))
+                            .isSameAs(context.getCamelContextExtension().getContextPlugin(MyPlugin.class));
+                }
+            } finally {
+                executor.shutdownNow();
             }
-            start.countDown();
-
-            for (Future<MyPlugin> future : futures) {
-                assertThat(future.get(30, TimeUnit.SECONDS))
-                        .isSameAs(context.getCamelContextExtension().getContextPlugin(MyPlugin.class));
-            }
-        } finally {
-            executor.shutdownNow();
+            assertThat(created).hasValue(1);
         }
-        assertThat(created).hasValue(1);
     }
 }

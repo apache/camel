@@ -168,10 +168,20 @@ public class AiResourceConsumer extends DefaultConsumer implements Suspendable {
         AiResourceRegistry registry = AiResourceRegistry.getOrCreate(getEndpoint().getCamelContext());
         if (registeredTemplateSpec != null) {
             if (registeredTags != null) {
-                for (String tag : registeredTags) {
-                    LOG.debug("Registering resource template '{}' with tag '{}'",
-                            registeredTemplateSpec.getUriTemplate(), tag);
-                    registry.putTemplate(tag, registeredTemplateSpec);
+                int registered = 0;
+                try {
+                    for (String tag : registeredTags) {
+                        LOG.debug("Registering resource template '{}' with tag '{}'",
+                                registeredTemplateSpec.getUriTemplate(), tag);
+                        registry.putTemplate(tag, registeredTemplateSpec);
+                        registered++;
+                    }
+                } catch (RuntimeException e) {
+                    // roll back the tags registered so far, as for a fixed resource below
+                    for (int i = 0; i < registered; i++) {
+                        registry.removeTemplate(registeredTags[i], registeredTemplateSpec);
+                    }
+                    throw e;
                 }
             } else if (registeredInDefaultPool) {
                 LOG.debug("Registering resource template '{}' in default pool",
