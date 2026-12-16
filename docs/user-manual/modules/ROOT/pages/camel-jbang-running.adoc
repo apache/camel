@@ -494,6 +494,8 @@ else the first route file).
 
 Limitations compared to the `jbang` runtime:
 
+- With Quarkus, `--jvm-args` and `--jfr` are only supported in dev mode (`--dev`), as the `quarkus:run` goal has no
+  option for JVM arguments. They are ignored with a warning otherwise. Use `--prop` to set a property.
 - Startup is slower, as the project must be built with Maven first (the first run also downloads
   the Maven wrapper and plugins).
 - New components cannot be auto-detected while running (stop and run again to update dependencies).

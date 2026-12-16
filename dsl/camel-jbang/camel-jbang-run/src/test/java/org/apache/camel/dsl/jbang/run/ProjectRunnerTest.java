@@ -223,6 +223,28 @@ class ProjectRunnerTest {
     }
 
     @Test
+    void anExistingQuarkusProjectRunsWithoutDevMode() throws Exception {
+        RunRequest request = existingProject(RuntimeType.quarkus);
+        request.port = 9090;
+        request.jvmArgs = "-Xmx256m";
+        request.maxSeconds = 30;
+
+        RunningIntegration integration = new ProjectRunner(context).start(request);
+        try {
+            assertThat(started).hasSize(1);
+            // quarkus:run has no jvm.args, so the options are environment variables (CAMEL-28393)
+            assertThat(started.get(0).command()).endsWith("-DskipTests", "package", "quarkus:run")
+                    .noneMatch(a -> a.startsWith("-Djvm.args="));
+            assertThat(started.get(0).environment()).containsEntry("CAMEL_MAIN_NAME", "orders")
+                    .containsEntry("QUARKUS_HTTP_PORT", "9090")
+                    .containsEntry("CAMEL_MAIN_DURATIONMAXSECONDS", "30");
+            assertThat(printer.getOutput()).contains("WARN: --jvm-args is ignored");
+        } finally {
+            integration.stop();
+        }
+    }
+
+    @Test
     void anExistingQuarkusProjectRunsWithMaven() throws Exception {
         RunRequest request = existingProject(RuntimeType.quarkus);
         request.dev = true;
@@ -418,8 +440,10 @@ class ProjectRunnerTest {
             assertThat(project.resolve("camel-jbang-run-pom.xml")).content()
                     .contains("camel-quarkus-cli-connector", "<artifactId>camel-quarkus-chaos</artifactId>");
             // quarkus:run has no Camel profile dev, so chaos is switched on by the run
-            assertThat(started.get(0).command().get(4)).startsWith("-Djvm.args=")
-                    .endsWith(" -Dcamel.chaos.enabled=true -Dcamel.chaos.reportFile=/work/target/chaos.json");
+            assertThat(started.get(0).command()).endsWith("-DskipTests", "package", "quarkus:run")
+                    .noneMatch(a -> a.startsWith("-Djvm.args="));
+            assertThat(started.get(0).environment()).containsEntry("CAMEL_CHAOS_ENABLED", "true")
+                    .containsEntry("CAMEL_CHAOS_REPORTFILE", "/work/target/chaos.json");
         } finally {
             integration.stop();
         }

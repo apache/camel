@@ -19,7 +19,9 @@ package org.apache.camel.dsl.jbang.run;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
+import java.util.Map;
 
+import org.apache.camel.dsl.jbang.run.common.RuntimeType;
 import org.apache.camel.dsl.jbang.run.common.StringPrinter;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
@@ -47,6 +49,42 @@ class RunExportedProjectTest {
         request.maxMessages = maxMessages;
         request.maxIdleSeconds = maxIdleSeconds;
         return request;
+    }
+
+    @Test
+    void quarkusHasTheFlightRecorderOnlyInDevMode() {
+        RunRequest request = new RunRequest();
+        request.jfr = true;
+        request.runtime = RuntimeType.quarkus;
+        assertThat(MavenRunSupport.runExportRequest(request, Path.of("run"), List.of()).dependencies)
+                .doesNotContain("camel:jfr");
+
+        request.dev = true;
+        assertThat(MavenRunSupport.runExportRequest(request, Path.of("run"), List.of()).dependencies)
+                .contains("camel:jfr");
+
+        request.dev = false;
+        request.runtime = RuntimeType.springBoot;
+        assertThat(MavenRunSupport.runExportRequest(request, Path.of("run"), List.of()).dependencies)
+                .contains("camel:jfr");
+    }
+
+    @Test
+    void quarkusWithoutDevModeGetsTheLimitsAndChaosAsEnvironmentVariables() {
+        RunRequest request = limits(30, 5, 10);
+        request.chaos = true;
+        request.chaosReport = "/my work/chaos.json";
+        request.jfr = true;
+
+        // quarkus:run has no parameter for JVM arguments (CAMEL-28393)
+        assertThat(MavenRunSupport.exportedQuarkusRunEnvironment(request, printer)).containsExactly(
+                Map.entry("CAMEL_MAIN_DURATIONMAXSECONDS", "30"),
+                Map.entry("CAMEL_MAIN_DURATIONMAXMESSAGES", "5"),
+                Map.entry("CAMEL_MAIN_DURATIONMAXIDLESECONDS", "10"),
+                Map.entry("CAMEL_CHAOS_ENABLED", "true"),
+                Map.entry("CAMEL_CHAOS_REPORTFILE", "/my work/chaos.json"));
+        assertThat(printer.getOutput()).contains("WARN: --jfr is ignored").doesNotContain("--jvm-args");
+        assertThat(MavenRunSupport.exportedQuarkusRunEnvironment(new RunRequest(), printer)).isEmpty();
     }
 
     @Test

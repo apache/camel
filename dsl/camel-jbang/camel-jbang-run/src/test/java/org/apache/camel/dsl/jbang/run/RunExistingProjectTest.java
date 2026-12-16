@@ -20,6 +20,8 @@ import java.net.URI;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
+import java.util.Map;
+import java.util.Set;
 
 import org.apache.camel.dsl.jbang.run.common.CamelHome;
 import org.apache.camel.dsl.jbang.run.common.StringPrinter;
@@ -166,6 +168,51 @@ class RunExistingProjectTest {
                 "-Dquarkus.http.port=9090",
                 "-Dfoo=bar",
                 "-Xmx512m");
+    }
+
+    @Test
+    void quarkusWithoutDevModeIsConfiguredWithEnvironmentVariables() {
+        String logFile = CamelHome.getCamelDir().resolve("my-app.log").toAbsolutePath().toString()
+                .replace("\\", "/");
+        RunRequest request = options();
+        request.maxSeconds = 30;
+        request.maxMessages = 5;
+        request.maxIdleSeconds = 10;
+        request.applicationProperties = new String[] { "my.list=a=1,b=2", "-Dmy-flag" };
+
+        // quarkus:run has no parameter for JVM arguments (CAMEL-28393)
+        assertThat(MavenRunSupport.existingQuarkusRunEnvironment(request, "my-app", Set.of("PATH"), printer)).containsExactly(
+                Map.entry("QUARKUS_LOG_FILE_ENABLED", "true"),
+                Map.entry("QUARKUS_LOG_FILE_PATH", logFile),
+                Map.entry("QUARKUS_LOG_FILE_FORMAT", MavenRunSupport.QUARKUS_LOG_FILE_FORMAT),
+                Map.entry("CAMEL_MAIN_PROFILE", "dev"),
+                Map.entry("CAMEL_MAIN_NAME", "my-app"),
+                Map.entry("QUARKUS_HTTP_PORT", "9090"),
+                Map.entry("CAMEL_MAIN_DURATIONMAXSECONDS", "30"),
+                Map.entry("CAMEL_MAIN_DURATIONMAXMESSAGES", "5"),
+                Map.entry("CAMEL_MAIN_DURATIONMAXIDLESECONDS", "10"),
+                Map.entry("MY_LIST", "a=1,b=2"),
+                Map.entry("MY_FLAG", "true"));
+        assertThat(printer.getOutput()).contains("WARN: --jvm-args is ignored").doesNotContain("--jfr");
+    }
+
+    @Test
+    void quarkusWithoutDevModeKeepsTheEnvironmentOfMaven() {
+        RunRequest request = new RunRequest();
+        request.port = 9090;
+        request.applicationProperties
+                = new String[] { "path=/orders", "java.home=/jdk", "maven.opts=-X", "my.greeting=hello" };
+
+        // Windows names it Path
+        Map<String, String> env = MavenRunSupport.existingQuarkusRunEnvironment(request, "my-app",
+                Set.of("Path", "QUARKUS_HTTP_PORT"), printer);
+
+        assertThat(env).doesNotContainKeys("PATH", "JAVA_HOME", "MAVEN_OPTS")
+                .containsEntry("MY_GREETING", "hello")
+                // the option takes precedence over the variable of the user
+                .containsEntry("QUARKUS_HTTP_PORT", "9090");
+        assertThat(printer.getOutput()).contains("WARN: Property path is ignored", "WARN: Property java.home is ignored",
+                "WARN: Property maven.opts is ignored");
     }
 
     @Test

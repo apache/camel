@@ -24,8 +24,12 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Locale;
+import java.util.Map;
 import java.util.Properties;
+import java.util.Set;
 import java.util.concurrent.atomic.AtomicBoolean;
 
 import org.apache.camel.dsl.jbang.run.common.CamelHome;
@@ -33,7 +37,9 @@ import org.apache.camel.dsl.jbang.run.common.ChildProcess;
 import org.apache.camel.dsl.jbang.run.common.LogFileReader;
 import org.apache.camel.dsl.jbang.run.common.PreviousRun;
 import org.apache.camel.dsl.jbang.run.common.Printer;
+import org.apache.camel.dsl.jbang.run.common.RuntimeType;
 import org.apache.camel.dsl.jbang.run.export.ExportRequest;
+import org.apache.camel.util.StringHelper;
 import org.apache.camel.util.json.JsonObject;
 import org.apache.maven.model.Dependency;
 import org.apache.maven.model.Model;
@@ -58,6 +64,8 @@ final class MavenRunSupport {
      */
     static final String QUARKUS_LOG_FILE_FORMAT
             = "%d{yyyy-MM-dd HH:mm:ss.SSS} %5p %i --- [%15.15t] %-40.40c{3.} : %s%e%n";
+
+    private static final Set<String> JVM_VARIABLES = Set.of("JAVA_HOME", "JAVA_TOOL_OPTIONS", "JDK_JAVA_OPTIONS");
 
     /**
      * At most this many records at the end of the log are looked at for why a run failed.
@@ -103,6 +111,14 @@ final class MavenRunSupport {
             name = projectDir.getFileName().toString();
         }
         return name;
+    }
+
+    /**
+     * Whether the project is run with a flight recording: it needs a JVM argument, which Quarkus only has with
+     * {@code --dev} (CAMEL-28393).
+     */
+    static boolean jfrSupported(RunRequest request) {
+        return request.jfrEnabled() && (request.dev || request.runtime != RuntimeType.quarkus);
     }
 
     /**
@@ -398,7 +414,7 @@ final class MavenRunSupport {
         }
         eq.dependencies = new ArrayList<>(request.dependencies);
         eq.dependencies.add("camel:cli-connector");
-        if (request.jfrEnabled()) {
+        if (jfrSupported(request)) {
             eq.dependencies.add("camel:jfr");
         }
         if (request.chaos) {
@@ -497,14 +513,93 @@ final class MavenRunSupport {
         return args;
     }
 
-    private static List<String> existingProjectJvmArgs(
-            RunRequest request, String appName, String portKey, Printer printer) {
+    /**
+     * The environment variables the exported Quarkus project is run with, without {@code --dev}: the execution limits
+     * and chaos (see {@link #quarkusRunEnvironment(RunRequest, List, Set, Printer)}).
+     */
+    static Map<String, String> exportedQuarkusRunEnvironment(RunRequest request, Printer printer) {
+        List<String> properties = new ArrayList<>(durationLimitArgs(request));
+        properties.addAll(projectChaosJvmArgs(request));
+        return quarkusRunEnvironment(request, properties, Set.of(), printer);
+    }
+
+    /**
+     * The environment variables an existing Quarkus project is run with, without {@code --dev}: logging to file, the
+     * profile, the name, the port and properties, the execution limits and chaos (see
+     * {@link #quarkusRunEnvironment(RunRequest, List, Set, Printer)}).
+     *
+     * @param inherited the names of the environment variables that the process inherits
+     */
+    static Map<String, String> existingQuarkusRunEnvironment(
+            RunRequest request, String appName, Set<String> inherited, Printer printer) {
+        List<String> properties = new ArrayList<>(quarkusLogFileJvmArgs(appName));
+        properties.addAll(existingProjectProperties(request, appName, "quarkus.http.port"));
+        properties.addAll(projectChaosJvmArgs(request));
+        return quarkusRunEnvironment(request, properties, inherited, printer);
+    }
+
+    /**
+     * The given {@code -D} system properties as environment variables, which the application that {@code quarkus:run}
+     * starts inherits, and Quarkus reads as configuration: {@code camel.main.name} is {@code CAMEL_MAIN_NAME}. The goal
+     * has no parameter for JVM arguments, only {@code quarkus:dev} has ({@code jvm.args}), so {@code --jvm-args} and
+     * {@code --jfr} are warned about (CAMEL-28393).
+     * <p>
+     * Maven runs with these variables too, so a property that would replace one it needs is skipped with a warning.
+     */
+    private static Map<String, String> quarkusRunEnvironment(
+            RunRequest request, List<String> properties, Set<String> inherited, Printer printer) {
+        if (request.jvmArgs != null && !request.jvmArgs.isBlank()) {
+            printer.printWarn("--jvm-args is ignored, as Quarkus only supports it with --dev");
+        }
+        if (request.jfrEnabled()) {
+            printer.printWarn("--jfr is ignored, as Quarkus only supports it with --dev");
+        }
+        Map<String, String> env = new LinkedHashMap<>();
+        for (String property : properties) {
+            String key = StringHelper.before(property, "=", property).substring("-D".length()).trim();
+            // a property without a value is true, as with -D of Maven
+            String value = StringHelper.after(property, "=", "true");
+            String name = key.replaceAll("[^A-Za-z0-9]", "_").toUpperCase(Locale.ENGLISH);
+            if (isReservedVariable(name, inherited)) {
+                printer.printWarn("Property " + key + " is ignored, as it would replace the environment variable " + name
+                                  + " (Quarkus only supports it with --dev)");
+                continue;
+            }
+            env.put(name, StringHelper.removeLeadingAndEndingQuotes(value));
+        }
+        return env;
+    }
+
+    /**
+     * Whether a property must not set the environment variable: it is already set (ignoring case, as Windows does),
+     * such as PATH and HOME, or Java or Maven read it. The variables of Camel and Quarkus can be replaced, as an option
+     * of the command line takes precedence.
+     */
+    private static boolean isReservedVariable(String name, Set<String> inherited) {
+        if (name.startsWith("CAMEL_") || name.startsWith("QUARKUS_")) {
+            return false;
+        }
+        return JVM_VARIABLES.contains(name) || name.startsWith("MAVEN_") || name.startsWith("MVNW_")
+                || inherited.stream().anyMatch(name::equalsIgnoreCase);
+    }
+
+    /**
+     * The {@code -D} system properties an existing Quarkus or Spring Boot project is run with: the profile, the name,
+     * and those of {@link #existingProjectSystemProperties(RunRequest, String)}.
+     */
+    private static List<String> existingProjectProperties(RunRequest request, String appName, String portKey) {
         List<String> args = new ArrayList<>();
         if (request.profile != null && !"prod".equals(request.profile)) {
             args.add("-Dcamel.main.profile=" + request.profile);
         }
         args.add("-Dcamel.main.name=" + appName);
         args.addAll(existingProjectSystemProperties(request, portKey));
+        return args;
+    }
+
+    private static List<String> existingProjectJvmArgs(
+            RunRequest request, String appName, String portKey, Printer printer) {
+        List<String> args = new ArrayList<>(existingProjectProperties(request, appName, portKey));
         String jfrArg = jfrJvmArgs(request, printer);
         if (jfrArg != null) {
             args.add(jfrArg);
