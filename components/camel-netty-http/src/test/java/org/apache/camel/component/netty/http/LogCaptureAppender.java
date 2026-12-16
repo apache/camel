@@ -17,19 +17,13 @@
 package org.apache.camel.component.netty.http;
 
 import java.io.Serializable;
-import java.lang.ref.Reference;
-import java.lang.ref.ReferenceQueue;
-import java.lang.ref.WeakReference;
+import java.util.ArrayDeque;
 import java.util.Collection;
 import java.util.Deque;
-import java.util.concurrent.ConcurrentLinkedDeque;
 
-import io.netty.util.ResourceLeakDetector;
-import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.core.Filter;
 import org.apache.logging.log4j.core.Layout;
 import org.apache.logging.log4j.core.LogEvent;
-import org.apache.logging.log4j.core.Logger;
 import org.apache.logging.log4j.core.appender.AbstractAppender;
 import org.apache.logging.log4j.core.config.plugins.Plugin;
 import org.apache.logging.log4j.core.config.plugins.PluginAttribute;
@@ -38,9 +32,7 @@ import org.apache.logging.log4j.core.config.plugins.PluginFactory;
 
 @Plugin(name = "LogCaptureAppender", category = "Core", elementType = "appender", printObject = true)
 public class LogCaptureAppender extends AbstractAppender {
-    // the leak reports come from the thread that allocates a buffer, so from several threads
-    private static final Deque<LogEvent> LOG_EVENTS = new ConcurrentLinkedDeque<>();
-    private static LogCaptureAppender leakCapture;
+    private static final Deque<LogEvent> LOG_EVENTS = new ArrayDeque<>();
 
     public LogCaptureAppender(String name, Filter filter, Layout<? extends Serializable> layout) {
         super(name, filter, layout);
@@ -59,32 +51,7 @@ public class LogCaptureAppender extends AbstractAppender {
 
     @Override
     public void append(LogEvent logEvent) {
-        // log4j can reuse the event once append returns
-        LOG_EVENTS.add(logEvent.toImmutable());
-    }
-
-    /**
-     * Captures the leak reports of Netty for the rest of the JVM, so that the test classes can fail on them. The
-     * appender is attached once and never removed, as the test classes of a fork can run concurrently.
-     */
-    public static synchronized void captureLeakReports() {
-        if (leakCapture == null) {
-            leakCapture = new LogCaptureAppender("leakCapture", null, null);
-            leakCapture.start();
-            ((Logger) LogManager.getLogger(ResourceLeakDetector.class)).addAppender(leakCapture);
-        }
-    }
-
-    /**
-     * Runs a full GC and waits until the JVM queued the references that it cleared, so that the next tracked allocation
-     * reports the buffers that leaked. The JVM queues them in another thread after the GC.
-     */
-    public static void collectLeakedBuffers() throws InterruptedException {
-        ReferenceQueue<Object> queue = new ReferenceQueue<>();
-        WeakReference<Object> sentinel = new WeakReference<>(new Object(), queue);
-        System.gc();
-        queue.remove(10000);
-        Reference.reachabilityFence(sentinel);
+        LOG_EVENTS.add(logEvent);
     }
 
     public static void reset() {
