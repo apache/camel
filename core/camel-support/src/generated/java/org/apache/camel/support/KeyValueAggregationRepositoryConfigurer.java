@@ -22,17 +22,58 @@ public class KeyValueAggregationRepositoryConfigurer extends org.apache.camel.su
 
     @Override
     public boolean configure(CamelContext camelContext, Object obj, String name, Object value, boolean ignoreCase) {
-        return false;
+        org.apache.camel.support.KeyValueAggregationRepository target = (org.apache.camel.support.KeyValueAggregationRepository) obj;
+        switch (ignoreCase ? name.toLowerCase(Locale.ROOT) : name) {
+        case "allowserializedheaders":
+        case "allowSerializedHeaders": target.setAllowSerializedHeaders(property(camelContext, boolean.class, value)); return true;
+        case "deadletteruri":
+        case "deadLetterUri": target.setDeadLetterUri(property(camelContext, java.lang.String.class, value)); return true;
+        case "maximumredeliveries":
+        case "maximumRedeliveries": target.setMaximumRedeliveries(property(camelContext, int.class, value)); return true;
+        case "recoveryinterval":
+        case "recoveryInterval": target.setRecoveryInterval(property(camelContext, long.class, value)); return true;
+        case "repository": target.setRepository(property(camelContext, org.apache.camel.spi.KeyValueRepository.class, value)); return true;
+        case "userecovery":
+        case "useRecovery": target.setUseRecovery(property(camelContext, boolean.class, value)); return true;
+        default: return false;
+        }
     }
 
     @Override
     public Class<?> getOptionType(String name, boolean ignoreCase) {
-        return null;
+        switch (ignoreCase ? name.toLowerCase(Locale.ROOT) : name) {
+        case "allowserializedheaders":
+        case "allowSerializedHeaders": return boolean.class;
+        case "deadletteruri":
+        case "deadLetterUri": return java.lang.String.class;
+        case "maximumredeliveries":
+        case "maximumRedeliveries": return int.class;
+        case "recoveryinterval":
+        case "recoveryInterval": return long.class;
+        case "repository": return org.apache.camel.spi.KeyValueRepository.class;
+        case "userecovery":
+        case "useRecovery": return boolean.class;
+        default: return null;
+        }
     }
 
     @Override
     public Object getOptionValue(Object obj, String name, boolean ignoreCase) {
-        return null;
+        org.apache.camel.support.KeyValueAggregationRepository target = (org.apache.camel.support.KeyValueAggregationRepository) obj;
+        switch (ignoreCase ? name.toLowerCase(Locale.ROOT) : name) {
+        case "allowserializedheaders":
+        case "allowSerializedHeaders": return target.isAllowSerializedHeaders();
+        case "deadletteruri":
+        case "deadLetterUri": return target.getDeadLetterUri();
+        case "maximumredeliveries":
+        case "maximumRedeliveries": return target.getMaximumRedeliveries();
+        case "recoveryinterval":
+        case "recoveryInterval": return target.getRecoveryInterval();
+        case "repository": return target.getRepository();
+        case "userecovery":
+        case "useRecovery": return target.isUseRecovery();
+        default: return null;
+        }
     }
 }
 

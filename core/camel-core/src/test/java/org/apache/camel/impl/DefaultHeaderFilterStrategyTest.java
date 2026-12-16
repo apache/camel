@@ -243,6 +243,34 @@ public class DefaultHeaderFilterStrategyTest extends ContextTestSupport {
     }
 
     @Test
+    public void testSetInFilterFromStringWithTrimAndDuplicates() {
+        DefaultHeaderFilterStrategy comp = new DefaultHeaderFilterStrategy();
+        // duplicates must not throw, whitespace around names must be trimmed
+        comp.setInFilter("foo , bar, foo, baz ");
+
+        Exchange exchange = new DefaultExchange(context);
+        assertTrue(comp.applyFilterToExternalHeaders("foo", "v", exchange));
+        assertTrue(comp.applyFilterToExternalHeaders("bar", "v", exchange));
+        assertTrue(comp.applyFilterToExternalHeaders("baz", "v", exchange));
+        assertFalse(comp.applyFilterToExternalHeaders(" foo", "v", exchange));
+        assertFalse(comp.applyFilterToExternalHeaders("other", "v", exchange));
+    }
+
+    @Test
+    public void testSetOutFilterFromStringWithTrimAndDuplicates() {
+        DefaultHeaderFilterStrategy comp = new DefaultHeaderFilterStrategy();
+        // duplicates must not throw, whitespace around names must be trimmed
+        comp.setOutFilter("foo , bar, foo, baz ");
+
+        Exchange exchange = new DefaultExchange(context);
+        assertTrue(comp.applyFilterToCamelHeaders("foo", "v", exchange));
+        assertTrue(comp.applyFilterToCamelHeaders("bar", "v", exchange));
+        assertTrue(comp.applyFilterToCamelHeaders("baz", "v", exchange));
+        assertFalse(comp.applyFilterToCamelHeaders(" foo", "v", exchange));
+        assertFalse(comp.applyFilterToCamelHeaders("other", "v", exchange));
+    }
+
+    @Test
     public void testInStartsWithLowerCase() {
         DefaultHeaderFilterStrategy comp = new DefaultHeaderFilterStrategy();
         comp.setLowerCase(true);

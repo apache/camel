@@ -24,7 +24,7 @@ public class SedaEndpointUriFactory extends org.apache.camel.support.component.E
     private static final Set<String> ENDPOINT_IDENTITY_PROPERTY_NAMES;
     private static final Map<String, String> MULTI_VALUE_PREFIXES;
     static {
-        Set<String> props = new HashSet<>(21);
+        Set<String> props = new HashSet<>(22);
         props.add("blockWhenFull");
         props.add("bridgeErrorHandler");
         props.add("browseLimit");
@@ -42,6 +42,7 @@ public class SedaEndpointUriFactory extends org.apache.camel.support.component.E
         props.add("pollTimeout");
         props.add("purgeWhenStopping");
         props.add("queue");
+        props.add("queueFactory");
         props.add("size");
         props.add("timeout");
         props.add("virtualThreadPerTask");

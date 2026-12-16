@@ -48,8 +48,11 @@ import org.apache.camel.util.ObjectHelper;
 @Configurer(metadataOnly = true)
 public class NamespacedKeyValueRepository extends ServiceSupport implements KeyValueRepository, InMemoryStrategy {
 
+    @Metadata(description = "The underlying KeyValueRepository to delegate to. Must be set before starting.")
     private KeyValueRepository delegate;
-    private String prefix;
+    @Metadata(description = "The namespace prefix prepended to every key to isolate entries. If the value does not end"
+                            + " with ':', a trailing colon is added automatically. Must be set before starting.")
+    private String namespace;
 
     /**
      * Creates an uninitialized namespaced repository adapter. The delegate repository and namespace should be set
@@ -117,7 +120,7 @@ public class NamespacedKeyValueRepository extends ServiceSupport implements KeyV
      * Returns the namespace applied to all keys.
      */
     public String getNamespace() {
-        return prefix;
+        return namespace;
     }
 
     /**
@@ -125,61 +128,61 @@ public class NamespacedKeyValueRepository extends ServiceSupport implements KeyV
      */
     public void setNamespace(String namespace) {
         ObjectHelper.notNull(namespace, "namespace");
-        this.prefix = namespace.endsWith(":") ? namespace : namespace + ":";
+        this.namespace = namespace.endsWith(":") ? namespace : namespace + ":";
     }
 
     @Override
     public Object get(String key) {
         ObjectHelper.notNull(delegate, "delegate");
-        ObjectHelper.notNull(prefix, "prefix");
+        ObjectHelper.notNull(namespace, "namespace");
         ObjectHelper.notNull(key, "key");
-        return delegate.get(prefix + key);
+        return delegate.get(namespace + key);
     }
 
     @Override
     public Object put(String key, Object value) {
         ObjectHelper.notNull(delegate, "delegate");
-        ObjectHelper.notNull(prefix, "prefix");
+        ObjectHelper.notNull(namespace, "namespace");
         ObjectHelper.notNull(key, "key");
-        return delegate.put(prefix + key, value);
+        return delegate.put(namespace + key, value);
     }
 
     @Override
     public Object put(String key, Object value, Duration ttl) {
         ObjectHelper.notNull(delegate, "delegate");
-        ObjectHelper.notNull(prefix, "prefix");
+        ObjectHelper.notNull(namespace, "namespace");
         ObjectHelper.notNull(key, "key");
-        return delegate.put(prefix + key, value, ttl);
+        return delegate.put(namespace + key, value, ttl);
     }
 
     @Override
     public Object delete(String key) {
         ObjectHelper.notNull(delegate, "delegate");
-        ObjectHelper.notNull(prefix, "prefix");
+        ObjectHelper.notNull(namespace, "namespace");
         ObjectHelper.notNull(key, "key");
-        return delegate.delete(prefix + key);
+        return delegate.delete(namespace + key);
     }
 
     @Override
     public boolean contains(String key) {
         ObjectHelper.notNull(delegate, "delegate");
-        ObjectHelper.notNull(prefix, "prefix");
+        ObjectHelper.notNull(namespace, "namespace");
         ObjectHelper.notNull(key, "key");
-        return delegate.contains(prefix + key);
+        return delegate.contains(namespace + key);
     }
 
     @Override
     public Set<String> keys() {
         ObjectHelper.notNull(delegate, "delegate");
-        ObjectHelper.notNull(prefix, "prefix");
+        ObjectHelper.notNull(namespace, "namespace");
         Set<String> allKeys = delegate.keys();
         if (allKeys == null || allKeys.isEmpty()) {
             return Collections.emptySet();
         }
         Set<String> filtered = new LinkedHashSet<>();
         for (String k : allKeys) {
-            if (k != null && k.startsWith(prefix)) {
-                filtered.add(k.substring(prefix.length()));
+            if (k != null && k.startsWith(namespace)) {
+                filtered.add(k.substring(namespace.length()));
             }
         }
         return Collections.unmodifiableSet(filtered);
@@ -193,12 +196,12 @@ public class NamespacedKeyValueRepository extends ServiceSupport implements KeyV
     @Override
     public void clear() {
         ObjectHelper.notNull(delegate, "delegate");
-        ObjectHelper.notNull(prefix, "prefix");
+        ObjectHelper.notNull(namespace, "namespace");
         Set<String> allKeys = delegate.keys();
         if (allKeys != null && !allKeys.isEmpty()) {
             List<String> toDelete = new ArrayList<>();
             for (String k : allKeys) {
-                if (k != null && k.startsWith(prefix)) {
+                if (k != null && k.startsWith(namespace)) {
                     toDelete.add(k);
                 }
             }
@@ -211,46 +214,46 @@ public class NamespacedKeyValueRepository extends ServiceSupport implements KeyV
     @Override
     public Object putIfAbsent(String key, Object value) {
         ObjectHelper.notNull(delegate, "delegate");
-        ObjectHelper.notNull(prefix, "prefix");
+        ObjectHelper.notNull(namespace, "namespace");
         ObjectHelper.notNull(key, "key");
-        return delegate.putIfAbsent(prefix + key, value);
+        return delegate.putIfAbsent(namespace + key, value);
     }
 
     @Override
     public Object putIfAbsent(String key, Object value, Duration ttl) {
         ObjectHelper.notNull(delegate, "delegate");
-        ObjectHelper.notNull(prefix, "prefix");
+        ObjectHelper.notNull(namespace, "namespace");
         ObjectHelper.notNull(key, "key");
-        return delegate.putIfAbsent(prefix + key, value, ttl);
+        return delegate.putIfAbsent(namespace + key, value, ttl);
     }
 
     @Override
     public boolean replace(String key, Object expectedOldValue, Object newValue, Duration ttl) {
         ObjectHelper.notNull(delegate, "delegate");
-        ObjectHelper.notNull(prefix, "prefix");
+        ObjectHelper.notNull(namespace, "namespace");
         ObjectHelper.notNull(key, "key");
-        return delegate.replace(prefix + key, expectedOldValue, newValue, ttl);
+        return delegate.replace(namespace + key, expectedOldValue, newValue, ttl);
     }
 
     @Override
     public boolean delete(String key, Object expectedValue) {
         ObjectHelper.notNull(delegate, "delegate");
-        ObjectHelper.notNull(prefix, "prefix");
+        ObjectHelper.notNull(namespace, "namespace");
         ObjectHelper.notNull(key, "key");
-        return delegate.delete(prefix + key, expectedValue);
+        return delegate.delete(namespace + key, expectedValue);
     }
 
     @Override
     public int size() {
         ObjectHelper.notNull(delegate, "delegate");
-        ObjectHelper.notNull(prefix, "prefix");
+        ObjectHelper.notNull(namespace, "namespace");
         Set<String> allKeys = delegate.keys();
         if (allKeys == null || allKeys.isEmpty()) {
             return 0;
         }
         int count = 0;
         for (String k : allKeys) {
-            if (k != null && k.startsWith(prefix)) {
+            if (k != null && k.startsWith(namespace)) {
                 count++;
             }
         }
@@ -260,7 +263,7 @@ public class NamespacedKeyValueRepository extends ServiceSupport implements KeyV
     @Override
     protected void doStart() throws Exception {
         ObjectHelper.notNull(delegate, "delegate");
-        ObjectHelper.notNull(prefix, "prefix");
+        ObjectHelper.notNull(namespace, "namespace");
         ServiceHelper.startService(delegate);
     }
 
@@ -276,6 +279,6 @@ public class NamespacedKeyValueRepository extends ServiceSupport implements KeyV
 
     @Override
     public String toString() {
-        return "NamespacedKeyValueRepository[" + prefix + " -> " + delegate + "]";
+        return "NamespacedKeyValueRepository[" + namespace + " -> " + delegate + "]";
     }
 }
