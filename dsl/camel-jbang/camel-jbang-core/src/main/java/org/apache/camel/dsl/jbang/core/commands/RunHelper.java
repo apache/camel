@@ -32,6 +32,7 @@ import java.util.stream.Stream;
 import org.apache.camel.catalog.CamelCatalog;
 import org.apache.camel.catalog.DefaultCamelCatalog;
 import org.apache.camel.dsl.jbang.core.common.LauncherHelper;
+import org.apache.camel.dsl.jbang.core.common.PathUtils;
 import org.apache.camel.dsl.jbang.core.common.RuntimeType;
 import org.apache.camel.main.download.MavenDependencyDownloader;
 import org.apache.camel.tooling.maven.MavenArtifact;
@@ -313,7 +314,7 @@ public final class RunHelper {
         try (Stream<Path> paths = Files.list(Paths.get(dir))) {
             paths.filter(p -> {
                 try {
-                    return Files.isRegularFile(p) && !Files.isHidden(p);
+                    return Files.isRegularFile(p) && !PathUtils.isHidden(p);
                 } catch (IOException e) {
                     return false;
                 }
