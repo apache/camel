@@ -387,6 +387,46 @@ public interface ODataEndpointBuilderFactory {
         }
 
         /**
+         * To use a custom CookieHandler for the HTTP session cookies of the
+         * OData service. By default each producer keeps the cookies of every
+         * exchange it sends. With
+         * org.apache.camel.http.base.cookie.ExchangeCookieHandler the cookies
+         * belong to the exchange, so a CSRF token fetched through one OData
+         * endpoint can be sent with a write through another.
+         * 
+         * The option is a:
+         * <code>org.apache.camel.http.base.cookie.CookieHandler</code> type.
+         * 
+         * Group: producer (advanced)
+         * 
+         * @param cookieHandler the value to set
+         * @return the dsl builder
+         */
+        default AdvancedODataEndpointBuilder cookieHandler(org.apache.camel.http.base.cookie.CookieHandler cookieHandler) {
+            doSetProperty("cookieHandler", cookieHandler);
+            return this;
+        }
+        /**
+         * To use a custom CookieHandler for the HTTP session cookies of the
+         * OData service. By default each producer keeps the cookies of every
+         * exchange it sends. With
+         * org.apache.camel.http.base.cookie.ExchangeCookieHandler the cookies
+         * belong to the exchange, so a CSRF token fetched through one OData
+         * endpoint can be sent with a write through another.
+         * 
+         * The option will be converted to a
+         * <code>org.apache.camel.http.base.cookie.CookieHandler</code> type.
+         * 
+         * Group: producer (advanced)
+         * 
+         * @param cookieHandler the value to set
+         * @return the dsl builder
+         */
+        default AdvancedODataEndpointBuilder cookieHandler(String cookieHandler) {
+            doSetProperty("cookieHandler", cookieHandler);
+            return this;
+        }
+        /**
          * Whether the producer should be started lazy (on the first message).
          * By starting lazy you can use this to allow CamelContext and routes to
          * startup in situations where a producer may otherwise fail during
