@@ -90,17 +90,19 @@ public class KeyValueAggregationRepository extends ServiceSupport
     private boolean useRecovery = true;
     @Metadata(label = "advanced",
               description = "An endpoint URI to route failed exchanges to once the maximum number of redeliveries has"
-                            + " been reached. If this option is not set, failed exchanges are silently discarded.")
+                            + " been reached. If not set, recovered exchanges are redelivered indefinitely until they succeed.")
     private String deadLetterUri;
     @Metadata(label = "advanced", defaultValue = "5000", javaType = "java.time.Duration",
               description = "The interval in milliseconds between recovery scans.")
     private long recoveryInterval = 5000;
     @Metadata(label = "advanced", defaultValue = "3",
               description = "The maximum number of times a failed exchange is re-sent by the recovery task before it"
-                            + " is routed to the dead letter channel (if configured).")
+                            + " is routed to the dead letter channel. This option has no effect when deadLetterUri is not set.")
     private int maximumRedeliveries = 3;
     @Metadata(label = "advanced", defaultValue = "false",
-              description = "Whether to include headers when serializing the exchange into the repository.")
+              description = "Whether to also keep headers whose values are byte arrays, collections, or maps"
+                            + " (in addition to the standard types that are always kept). When false, only headers"
+                            + " with String, number, boolean, Character, or Date values are stored.")
     private boolean allowSerializedHeaders;
 
     /**

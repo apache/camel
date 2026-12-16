@@ -32,6 +32,7 @@ import org.junit.jupiter.api.condition.OS;
 import static org.awaitility.Awaitility.await;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertInstanceOf;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -168,6 +169,52 @@ public class BacklogDebuggerEdgeCasesTest extends ManagementTestSupport {
         }
     }
 
+    @Test
+    public void testIncludeExceptionFalseWithThrowingRoute() throws Exception {
+        debugger.setSingleStepIncludeStartEnd(true);
+        debugger.setIncludeException(false);
+        debugger.addBreakpoint("throwStep");
+
+        template.asyncSendBody("seda:throw-start", "Boom");
+        awaitSuspendedAt("throwStep");
+        debugger.stepBreakpoint("throwStep");
+
+        // wait for the completed (end) step after the exception
+        await().atMost(5, TimeUnit.SECONDS).until(() -> debugger.getSuspendedBreakpointNodeIds().isEmpty()
+                || debugger.getSuspendedBreakpointNodeIds().stream().anyMatch(id -> !id.equals("throwStep")));
+        if (!debugger.getSuspendedBreakpointNodeIds().isEmpty()) {
+            String nodeId = debugger.getSuspendedBreakpointNodeIds().iterator().next();
+            var msg = debugger.getSuspendedBreakpointMessage(nodeId);
+            // with includeException=false, the exception must NOT be captured even when the route throws
+            assertNotNull(msg);
+            assertNull(msg.getExceptionAsXml(), "Exception should not be captured when includeException is false");
+            debugger.resumeAll();
+        }
+    }
+
+    @Test
+    public void testIncludeExceptionTrueWithThrowingRoute() throws Exception {
+        debugger.setSingleStepIncludeStartEnd(true);
+        debugger.setIncludeException(true);
+        debugger.addBreakpoint("throwStep");
+
+        template.asyncSendBody("seda:throw-start", "Boom");
+        awaitSuspendedAt("throwStep");
+        debugger.stepBreakpoint("throwStep");
+
+        // wait for the completed (end) step after the exception
+        await().atMost(5, TimeUnit.SECONDS).until(() -> debugger.getSuspendedBreakpointNodeIds().isEmpty()
+                || debugger.getSuspendedBreakpointNodeIds().stream().anyMatch(id -> !id.equals("throwStep")));
+        if (!debugger.getSuspendedBreakpointNodeIds().isEmpty()) {
+            String nodeId = debugger.getSuspendedBreakpointNodeIds().iterator().next();
+            var msg = debugger.getSuspendedBreakpointMessage(nodeId);
+            // with includeException=true, the exception MUST be captured
+            assertNotNull(msg);
+            assertNotNull(msg.getExceptionAsXml(), "Exception should be captured when includeException is true");
+            debugger.resumeAll();
+        }
+    }
+
     @Override
     protected RouteBuilder createRouteBuilder() {
         return new RouteBuilder() {
@@ -181,6 +228,10 @@ public class BacklogDebuggerEdgeCasesTest extends ManagementTestSupport {
                         .to("log:foo").id("foo")
                         .to("log:bar").id("bar")
                         .to("mock:result");
+
+                from("seda:throw-start")
+                        .to("log:throwStep").id("throwStep")
+                        .throwException(new IllegalArgumentException("Forced"));
             }
         };
     }
