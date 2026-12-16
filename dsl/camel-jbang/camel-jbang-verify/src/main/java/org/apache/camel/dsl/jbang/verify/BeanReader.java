@@ -121,7 +121,19 @@ public final class BeanReader {
         if (source == null || source.isEmpty()) {
             return List.of();
         }
-        return new Scan(tokenize(source)).beans();
+        return new Scan(tokenize(source), false).beans();
+    }
+
+    /**
+     * The beans a Java source declares, in source order, as {@link #readJava(String)} reads them, but each with the
+     * type its declaration gives (the return type of the method, the type of the field), not the class it is found to
+     * create: an object of any class of that type may be bound, such as a lambda for an interface.
+     */
+    public static List<DeclaredBean> readJavaDeclared(String source) {
+        if (source == null || source.isEmpty()) {
+            return List.of();
+        }
+        return new Scan(tokenize(source), true).beans();
     }
 
     /**
@@ -329,9 +341,12 @@ public final class BeanReader {
         private final Map<String, String> staticImports = new HashMap<>();
         private final List<String> wildcards = new ArrayList<>();
         private final List<DeclaredBean> beans = new ArrayList<>();
+        /** Whether each bean gets the type its declaration gives, rather than the class it is found to create. */
+        private final boolean declaredTypes;
 
-        Scan(List<Token> tokens) {
+        Scan(List<Token> tokens, boolean declaredTypes) {
             this.tokens = tokens;
+            this.declaredTypes = declaredTypes;
         }
 
         private Token at(int i) {
@@ -466,11 +481,12 @@ public final class BeanReader {
                     i++;
                 }
                 List<Token> body = at(i).is("{") ? tokens.subList(i + 1, matching(i, "{", "}")) : List.of();
-                declare(annotations, true, memberName, declared.toString(), created(body, declared.toString()));
+                declare(annotations, true, memberName, declared.toString(),
+                        declaredTypes ? declared.toString() : created(body, declared.toString()));
                 return i;
             } else if (at(i).is("=") || at(i).is(";")) {
                 String type = null;
-                if (at(i).is("=")) {
+                if (at(i).is("=") && !declaredTypes) {
                     // only the first of the fields of one declaration is read
                     type = newExpression(tokens, i + 1, ";", ",");
                 }

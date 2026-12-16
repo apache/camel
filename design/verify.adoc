@@ -467,6 +467,27 @@ parameters where the files give them (a templated route), and is outside the mod
 `onCompletion` and route configurations are outside the model, apart from the default error handler and the dead letter
 channel.
 
+Some beans act on every route with no route naming them: Camel takes them from the registry by their type. Camel Main
+looks most of them up once, while it configures the `CamelContext` (`DefaultConfigurationConfigurer.afterConfigure`: an
+`InterceptStrategy`, a `RoutePolicyFactory`, a `ProcessorFactory`, an `EndpointStrategy`, an `EventNotifier`, the
+lifecycle strategies, a `UnitOfWorkFactory`, a `ShutdownStrategy` and more), and Spring Boot calls the same method over
+its own beans. Camel looks up others as it builds and starts the routes: a `ComponentCustomizer` as each component is
+made, a `RouteBuilderLifecycleStrategy` as each route builder is configured, the `OnCamelContext...` handlers as the
+context starts, and the route builders, whose routes it adds. Any of them may skip, repeat or replace a step, send to
+another endpoint, configure a component or stop a route, which no model has, so a bean of one of these types in the
+route files is a limitation rule of every route. When it is bound depends on the runtime and the DSL. Camel Main binds
+the beans of an XML DSL file while it reads the route files for their modelines, before the lookup, so `camel run`
+applies them. It binds the `@BindToRegistry` methods of a Java route builder when it loads the routes, after the lookup,
+so there only the types that Camel looks up later apply (`ComponentCustomizer`, `RouteBuilderLifecycleStrategy`,
+`OnCamelContextStarted`). `verify` does not know the runtime, so the rule holds however the bean is declared. A bean is
+of such a type when its class or the type it is declared with is (the return type of a method, which may return a
+lambda), by the name of the type, a class whose name ends with it, or a base class of Camel for it
+(`EventNotifierSupport`). So is a class of the files given that extends or implements one, which a runtime may bind. A
+bean whose class `verify` does not know (a class of the project it does not read, `Object`, or no class) is taken not to
+be one, and the "Assumed" line names it. A `RoutePolicy` bean is not such a bean: Camel applies it only to a route that
+names it, which is a rule already. Neither is a bean that only converts or observes (`TypeConverters`, `LogListener`, a
+tracer, the health checks), nor a vault configuration.
+
 A custom processor or bean may fail, and is taken as local, as above: whether it has a side effect is an assumption,
 printed on an "Assumed" line, and in phase 1 the verdict is the one for a local step. The user can mark either one as
 local or as a side effect, and a side effect as idempotent (see <<Open questions>> for where).

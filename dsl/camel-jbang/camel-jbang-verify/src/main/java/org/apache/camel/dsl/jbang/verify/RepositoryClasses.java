@@ -334,7 +334,7 @@ public final class RepositoryClasses {
      * {@code jakarta.} ({@code jakarta.persistence.EntityManagerFactory}), a class of {@code java.lang} by its simple
      * name ({@code String}), which needs no import, a primitive type or an array.
      */
-    private static boolean platform(String type) {
+    static boolean platform(String type) {
         String raw = type.contains("<") ? type.substring(0, type.indexOf('<')).strip() : type.strip();
         if (raw.endsWith("]") || raw.startsWith("java.") || raw.startsWith("javax.") || raw.startsWith("jakarta.")) {
             return true;

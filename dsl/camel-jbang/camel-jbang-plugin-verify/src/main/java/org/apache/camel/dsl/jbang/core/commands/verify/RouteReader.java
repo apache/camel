@@ -44,6 +44,7 @@ import org.apache.camel.dsl.jbang.verify.FileConsumerModel;
 import org.apache.camel.dsl.jbang.verify.FilterModel;
 import org.apache.camel.dsl.jbang.verify.IdempotentConsumerModel;
 import org.apache.camel.dsl.jbang.verify.LocalStep;
+import org.apache.camel.dsl.jbang.verify.RegistryBeans;
 import org.apache.camel.dsl.jbang.verify.RemoteSend;
 import org.apache.camel.dsl.jbang.verify.RepositoryClasses;
 import org.apache.camel.dsl.jbang.verify.SedaConsumerModel;
@@ -88,7 +89,8 @@ import org.apache.camel.util.URISupport;
  * direct, a send to a component without a model as a remote send, and the steps that only change the message as local
  * steps. A step that no model covers is a step outside the model, so the routes that have it are not checked. The bean
  * classes are read where the sources declare the beans ({@link BeanReader}), and the property placeholders are resolved
- * from the properties given.
+ * from the properties given. A bean of a type that Camel takes from the registry for every route, such as an
+ * {@code InterceptStrategy}, is a limitation rule of every route ({@link RegistryBeans}).
  * <p/>
  * The routes become one integration per route that reads messages from outside (a file consumer, or a consumer without
  * a model), with every route it reaches through {@code direct} and {@code seda}, so each is checked with its own
@@ -217,6 +219,13 @@ final class RouteReader {
     private final List<String> skipped = new ArrayList<>();
     private boolean routeConfigurations;
     private final List<String> notRead = new ArrayList<>();
+    /**
+     * The beans and classes of the sources that Camel may take from the registry for every route
+     * ({@link RegistryBeans}), as limitation rules of every route, and the beans that may be such a bean as far as
+     * verify can tell, as assumptions of every route.
+     */
+    private final Set<String> registryRules = new LinkedHashSet<>();
+    private final Set<String> registryAssumptions = new LinkedHashSet<>();
     /** The texts of the objects of the route being read that a model takes as they are, such as a strategy. */
     private final Set<String> explained = new LinkedHashSet<>();
     /** The methods each Java source imports by name ({@code import static ...Repo.memoryIdempotentRepository;}). */
@@ -279,7 +288,16 @@ final class RouteReader {
             }
         }
         if (model.dsl() == RouteModel.Dsl.JAVA) {
-            beans.addAll(BeanReader.readJava(content));
+            List<DeclaredBean> created = BeanReader.readJava(content);
+            List<DeclaredBean> declared = BeanReader.readJavaDeclared(content);
+            beans.addAll(created);
+            for (int i = 0; i < created.size(); i++) {
+                registry(fileName, created.get(i), i < declared.size() ? declared.get(i).type() : null);
+            }
+            // a class of the source, such as a nested class, that a runtime may bind as a bean
+            for (String type : RegistryBeans.classes(content, false)) {
+                registryRules.add(fileName + ": " + type);
+            }
             Set<String> methods = new HashSet<>();
             Matcher m = STATIC_IMPORT.matcher(content);
             while (m.find()) {
@@ -289,7 +307,9 @@ final class RouteReader {
             declaredMethods.put(fileName, declaredMethods(content));
         } else {
             for (RouteModel.Bean bean : model.beans()) {
-                beans.add(BeanReader.xmlBean(bean.name(), bean.type()));
+                DeclaredBean declared = BeanReader.xmlBean(bean.name(), bean.type());
+                beans.add(declared);
+                registry(fileName, declared, null);
             }
         }
         routeConfigurations |= !model.routeConfigurations().isEmpty();
@@ -342,6 +362,22 @@ final class RouteReader {
             }
         }
         return true;
+    }
+
+    /**
+     * Keeps the rule of a bean of a type that Camel takes from the registry for every route, or the assumption of a
+     * bean that may be one.
+     */
+    private void registry(String fileName, DeclaredBean bean, String declared) {
+        String rule = RegistryBeans.rule(bean, declared);
+        if (rule != null) {
+            registryRules.add(fileName + ": " + rule);
+        } else {
+            String assumption = RegistryBeans.assumption(bean, declared);
+            if (assumption != null) {
+                registryAssumptions.add(fileName + ": " + assumption);
+            }
+        }
     }
 
     /**
@@ -444,6 +480,13 @@ final class RouteReader {
         }
         for (String setting : settingRules()) {
             steps.add(LocalStep.rule(setting));
+        }
+        // the registry is the one of all the routes
+        for (String rule : registryRules) {
+            steps.add(LocalStep.rule(rule));
+        }
+        for (String assumption : registryAssumptions) {
+            steps.add(LocalStep.assumption(assumption));
         }
         for (String statement : notRoutes) {
             steps.add(LocalStep.rule(statement + "; it may change the routes, of its file or, through the CamelContext,"

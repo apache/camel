@@ -88,6 +88,9 @@ The report says what it read and what it assumed:
   such as `requestRequiredAcks=0` of Kafka or `deliveryPersistent=false` of JMS, is not checked yet.
   A repository is read from the bean that the route files declare: a method or field with `@BindToRegistry`,
   `@Produces`, `@Named` or `@Bean` in a Java source, or a `bean` of the XML DSL with its `type`.
+  A bean of the route files whose class verify does not know (`com.acme.Audit`, a bean declared as `Object`, or a bean
+  of the XML DSL without a `type`) is taken not to be one that Camel applies to every route (see the limits below), and
+  this line names it.
 * *Limits*: what no model covers yet. A route with one is not checked, and its properties are `n/a`.
 * *Other settings*: the guarantee the same routes would have with another setting of an option that decides it.
 
@@ -109,6 +112,9 @@ route configuration or configure a component that the routes of all files use:
 * every YAML file, as YAML routes are not read yet. Only the `application.yaml` (or `application-dev.yml` and the
   like) of a runtime is left out, when it has no `camel` keys; Camel settings in YAML are not read, so give them in a
   properties file with `--properties`;
+* a Java class that is not a route builder and extends or implements a type that Camel takes from the registry for
+  every route (see the limits below), such as `class Audit extends EventNotifierSupport`, as a runtime may bind it as
+  a bean;
 * a Java class that is not a route builder and names the `CamelContext`, its registry, a component or the beans of a
   runtime (`CamelConfiguration`, `@BindToRegistry`, `@Bean`, `@Produces` and the like) in its code, not in its comments
   or strings, as it may configure them. A main class that only creates a Camel `Main` (`new Main()`), adds route
@@ -224,6 +230,26 @@ These are limits for now, so the routes they apply to are not checked:
   (`camel.component.http.throwExceptionOnFailure`);
 * a bean with the name of a component the routes use (a `bean` of the XML DSL, a bean of the Java source, or
   `camel.beans.http` in the properties), as Camel then uses the bean as the component;
+* a bean of the route files that Camel takes from the registry by its type and applies to every route, with no route
+  naming it: an `InterceptStrategy`, a `RoutePolicyFactory`, a `ProcessorFactory`, an `EndpointStrategy`, a
+  `LifecycleStrategy`, `ModelLifecycleStrategy` or `RouteBuilderLifecycleStrategy`, a `ComponentCustomizer`, a
+  `UnitOfWorkFactory`, an `ExchangeFactory`, an `EventNotifier` or `ManagementStrategy`, a `CamelContextCustomizer`, an
+  `OnCamelContextStarted` handler (and the other `OnCamelContext...` ones), a `MainListener`, a `RouteController`, a
+  `ShutdownStrategy`, an `InflightRepository`, an `ExecutorServiceManager` or `ThreadPoolFactory`, a `ReactiveExecutor`,
+  a `PropertiesComponent` or `PropertiesSource`, a `ClassResolver` or `FactoryFinderResolver`, a `Debugger`, and a route
+  builder or route configuration builder, whose routes Camel adds. Such a bean may skip, repeat or replace a step, send
+  to another endpoint, configure a component, or stop a route, so it is a limit of every route. A bean is one when its
+  class or the type it is declared with is (a `@BindToRegistry` method that returns an `InterceptStrategy` lambda, a
+  bean of the XML DSL of class `com.acme.AuditInterceptStrategy`, whose name ends with the type), or when a class of a
+  route file extends or implements one (a nested `class Audit implements InterceptStrategy`), whether or not a bean
+  names it. Another class of Camel, the JDK or Jakarta EE is taken by its name not to be one (the tracers of Camel are
+  `RoutePolicyFactory` beans, but they only record spans). It is a limit however it is declared: `camel run` binds the
+  beans of an XML DSL file before Camel Main looks these types up, so it applies them, while it binds a
+  `@BindToRegistry` method of a Java route builder after, so it then applies only a `ComponentCustomizer`, a
+  `RouteBuilderLifecycleStrategy`, the `OnCamelContext...` handlers and a route builder, which Camel looks up later.
+  Spring Boot runs the same lookup over its own beans. A `RoutePolicy` bean is not a limit, as Camel applies it only to
+  a route that names it (`routePolicy`, a limit of its own), and neither is a bean that only converts, logs or traces
+  (`TypeConverters`, `LogListener`, a tracer);
 * a step with `disabled`, a send with `variableSend` or `variableReceive`, a `toD` with `ignoreInvalidEndpoint` or
   `allowedSchemes`, an aggregator with `ignoreInvalidCorrelationKeys`, and a route with `autoStartup`, a
   `precondition`, a route policy, `shutdownRoute` or `shutdownRunningTask`, `inputType` or `outputType`.
