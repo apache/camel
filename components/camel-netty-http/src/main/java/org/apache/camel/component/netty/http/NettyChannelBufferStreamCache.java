@@ -21,6 +21,7 @@ import java.io.InputStream;
 import java.io.OutputStream;
 
 import io.netty.buffer.ByteBuf;
+import io.netty.buffer.Unpooled;
 import org.apache.camel.Exchange;
 import org.apache.camel.StreamCache;
 import org.apache.camel.util.IOHelper;
@@ -37,10 +38,12 @@ import org.apache.camel.util.IOHelper;
 public final class NettyChannelBufferStreamCache extends InputStream implements StreamCache {
 
     private final ByteBuf buffer;
+    private final int start;
 
     public NettyChannelBufferStreamCache(ByteBuf buffer) {
         // retain the buffer so we keep it in use until we release it when we are done
         this.buffer = buffer.retain();
+        this.start = this.buffer.readerIndex();
         this.buffer.markReaderIndex();
     }
 
@@ -92,9 +95,20 @@ public final class NettyChannelBufferStreamCache extends InputStream implements 
         }
     }
 
+    /**
+     * A copy of the whole body, whatever has been read of this cache, in a heap buffer: it needs no release, so it
+     * stays readable whoever reads it last (a parallel branch of a Multicast or a Recipient List can become the result
+     * of the EIP, or be read by an onCompletion), and it is reset to the start of the body as this cache is.
+     */
     @Override
     public StreamCache copy(Exchange exchange) {
-        return new NettyChannelBufferStreamCache(buffer.copy());
+        byte[] data = new byte[buffer.writerIndex() - start];
+        buffer.getBytes(start, data);
+        ByteBuf heapBuffer = Unpooled.wrappedBuffer(data);
+        NettyChannelBufferStreamCache answer = new NettyChannelBufferStreamCache(heapBuffer);
+        // the copy retains the heap buffer and holds the only reference to it, which the garbage collector frees
+        heapBuffer.release();
+        return answer;
     }
 
     @Override
