@@ -19,6 +19,7 @@ package org.apache.camel.dsl.jbang.core.commands.ai;
 import java.util.List;
 
 import org.apache.camel.catalog.CamelCatalog;
+import org.apache.camel.catalog.ConfigurationPropertiesValidationResult;
 import org.apache.camel.catalog.DefaultCamelCatalog;
 import org.junit.jupiter.api.Test;
 
@@ -344,6 +345,43 @@ public class SourceValidatorPropertiesTest {
         }
         assertThat(SourceValidator.validatePropertyLine("camel.main.streamCachngEnabled=true", catalog, null, false))
                 .contains("streamCachingEnabled");
+    }
+
+    /**
+     * camel_validate_source takes the errors of a .properties file from the report, so the report must find the same
+     * problems as validate, the lines of text that are not properties included.
+     */
+    @Test
+    void theReportHasTheProblemsThatValidateFinds() {
+        String content = "camel.main.name=demo\ncamel.main.streamCachngEnabled=true\ncamel.component.logger.level=INFO\n"
+                         + "server.port=8080\nthis is an explanation\nand another one\nand a third\nand a fourth\n"
+                         + "and a fifth\n";
+
+        SourceValidator.PropertiesReport r = SourceValidator.propertiesReport(content, catalog, null, false);
+
+        assertThat(r.problems()).isNotEmpty()
+                .isEqualTo(SourceValidator.validate("application.properties", content, catalog, null, null, null,
+                        false, false));
+        assertThat(r.errors()).isEqualTo(7);
+    }
+
+    /** One pass: the catalog checks each line once, not once for the errors and again for the summary. */
+    @Test
+    void theReportAsksTheCatalogOncePerLine() {
+        int[] calls = new int[1];
+        CamelCatalog counting = new DefaultCamelCatalog() {
+            @Override
+            public ConfigurationPropertiesValidationResult validateConfigurationProperty(String line) {
+                calls[0]++;
+                return super.validateConfigurationProperty(line);
+            }
+        };
+
+        SourceValidator.PropertiesReport r = SourceValidator.propertiesReport(
+                "camel.main.name=demo\ncamel.main.streamCachingEnabled=true\nserver.port=8080\n", counting, null, false);
+
+        assertThat(r.total()).isEqualTo(3);
+        assertThat(calls[0]).isEqualTo(3);
     }
 
     /** A line whose only separator is escaped has no key to check: the report counts it, it does not fail. */

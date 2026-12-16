@@ -31,6 +31,7 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 import java.util.TreeMap;
+import java.util.function.Function;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
@@ -753,7 +754,7 @@ public final class CatalogDocs {
 
     /**
      * As {@link #listKamelets}, from the index in the camel-kamelets JAR; null when there is none. A term keeps the
-     * Kamelets with it in the name or the description.
+     * Kamelets as {@link #kameletsMatching} does with the catalog, so the answer is the same offline.
      */
     private static JsonObject listKameletsFromIndex(int max, String kameletsVersion, String type, String term) {
         String version = KameletDefinitions.catalogVersion(kameletsVersion);
@@ -763,15 +764,17 @@ public final class CatalogDocs {
 
     static JsonObject listKameletsFromIndex(
             List<KameletModel> index, int max, String version, String type, String term) {
-        String lowerTerm = term == null ? null : term.trim().toLowerCase(Locale.ROOT);
-        String dashed = lowerTerm == null ? null : lowerTerm.replace(' ', '-');
-        List<KameletModel> all = index.stream()
+        List<KameletModel> sorted = index.stream()
                 .filter(k -> type == null || type.equalsIgnoreCase(k.type))
-                .filter(k -> lowerTerm == null
-                        || k.name.toLowerCase(Locale.ROOT).contains(dashed)
-                        || k.description != null && k.description.toLowerCase(Locale.ROOT).contains(lowerTerm))
                 .sorted((a, b) -> a.name.compareToIgnoreCase(b.name))
                 .toList();
+        List<KameletModel> all = sorted;
+        if (term != null) {
+            List<List<KameletModel>> found
+                    = kameletsMatching(sorted, k -> k.name, k -> k.description, term.toLowerCase(Locale.ROOT));
+            all = new ArrayList<>(found.get(0));
+            all.addAll(found.get(1));
+        }
         JsonObject result = new JsonObject();
         result.put("total", all.size());
         JsonArray matches = new JsonArray();
@@ -803,19 +806,30 @@ public final class CatalogDocs {
      * @return the Kamelets found by name, and those found by their description only
      */
     private static List<List<KameletDefinitions.Definition>> kameletsMatching(String lowerTerm, String kameletsVersion) {
-        List<KameletDefinitions.Definition> byName = new ArrayList<>();
-        List<KameletDefinitions.Definition> byDescription = new ArrayList<>();
+        return kameletsMatching(KameletDefinitions.catalog(kameletsVersion).values(),
+                KameletDefinitions.Definition::name, KameletDefinitions.Definition::description, lowerTerm);
+    }
+
+    /**
+     * As {@link #kameletsMatching(String, String)}, over the Kamelets of the catalog or of the index of the
+     * camel-kamelets JAR, so that a search finds the same Kamelets offline as online.
+     */
+    private static <T> List<List<T>> kameletsMatching(
+            Collection<T> kamelets, Function<T, String> name, Function<T, String> description, String lowerTerm) {
+        List<T> byName = new ArrayList<>();
+        List<T> byDescription = new ArrayList<>();
         String trimmed = lowerTerm.trim();
         String dashed = trimmed.replace(' ', '-');
         Pattern words = Pattern.compile("(?<![\\p{L}\\p{N}])" + Pattern.quote(trimmed) + "(?![\\p{L}\\p{N}])");
-        for (KameletDefinitions.Definition def : KameletDefinitions.catalog(kameletsVersion).values()) {
-            if (def.name().contains(dashed)) {
-                byName.add(def);
-            } else if (def.description() != null && words.matcher(def.description().toLowerCase(Locale.ROOT)).find()) {
-                byDescription.add(def);
+        for (T kamelet : kamelets) {
+            String text = description.apply(kamelet);
+            if (name.apply(kamelet).toLowerCase(Locale.ROOT).contains(dashed)) {
+                byName.add(kamelet);
+            } else if (text != null && words.matcher(text.toLowerCase(Locale.ROOT)).find()) {
+                byDescription.add(kamelet);
             }
         }
-        byName.sort((a, b) -> Integer.compare(a.name().length(), b.name().length()));
+        byName.sort((a, b) -> Integer.compare(name.apply(a).length(), name.apply(b).length()));
         return List.of(byName, byDescription);
     }
 

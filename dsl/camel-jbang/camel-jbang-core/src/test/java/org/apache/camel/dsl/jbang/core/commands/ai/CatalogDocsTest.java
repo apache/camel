@@ -1233,6 +1233,24 @@ class CatalogDocsTest {
         assertTrue(sinks.contains("jira-add-comment-sink"), sinks);
     }
 
+    /**
+     * Offline, a term matches the description as whole words and lists the name matches first, as the search of the
+     * downloaded catalog does: the same search gives the same Kamelets with or without the network.
+     */
+    @Test
+    void theIndexIsSearchedAsTheCatalogIs() {
+        List<KameletModel> index = List.of(
+                indexed("a-jira-sink", "sink", "Logs in with an account, then adds a comment."),
+                indexed("b-sink", "sink", "Sends the data to the log."),
+                indexed("log-sink", "sink", "Logs the data."));
+
+        String found = CatalogDocs.listKameletsFromIndex(index, 50, "9.9.9", null, "log").toJson();
+
+        assertTrue(found.contains("\"total\":2"), found);
+        assertFalse(found.contains("a-jira-sink"), found);
+        assertTrue(found.indexOf("log-sink") < found.indexOf("b-sink"), found);
+    }
+
     private static KameletModel indexed(String name, String type, String description) {
         KameletModel k = new KameletModel();
         k.name = name;

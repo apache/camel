@@ -714,11 +714,18 @@ public final class AuthoringTools {
                     "No validation for " + file + ": YAML routes, .properties, .java, .xsl and .xml files are validated");
         }
         // only the options of a .properties file differ by runtime: do not read the pom for the other sources
-        boolean springBoot = file.toLowerCase(Locale.ROOT).endsWith(".properties")
+        boolean properties = file.toLowerCase(Locale.ROOT).endsWith(".properties");
+        boolean springBoot = properties
                 && (runtime != null && !runtime.isBlank()
                         ? "spring-boot".equalsIgnoreCase(runtime.trim()) : ctx.isSpringBoot(dir));
-        List<String> errors = SourceValidator.validate(file, content, ctx.catalog(), ctx.propertyLineValidator(), dir,
-                null, true, springBoot);
+        // a .properties file: its problems and what the check covered, from one pass over its lines
+        SourceValidator.PropertiesReport report = properties
+                ? SourceValidator.propertiesReport(content, ctx.catalog(), ctx.propertyLineValidator(), springBoot)
+                : null;
+        List<String> errors = report != null
+                ? report.problems()
+                : SourceValidator.validate(file, content, ctx.catalog(), ctx.propertyLineValidator(), dir, null, true,
+                        false);
         JsonObject result = new JsonObject();
         result.put("valid", errors.isEmpty());
         result.put("file", file);
@@ -758,8 +765,8 @@ public final class AuthoringTools {
         if (!fixes.isEmpty()) {
             result.put("fixes", fixes);
         }
-        if (file.toLowerCase(Locale.ROOT).endsWith(".properties")) {
-            putPropertiesReport(result, ctx, content, springBoot);
+        if (report != null) {
+            putPropertiesReport(result, report);
         }
         if (RouteAssist.supports(file, content)) {
             // the parts of a Java or XML route the parser could not read, so the checks did not see (CAMEL-25208)
@@ -857,9 +864,7 @@ public final class AuthoringTools {
     }
 
     /** What of a .properties file was checked, so that "valid" is not read as "every line was checked". */
-    private static void putPropertiesReport(JsonObject result, ToolContext ctx, String content, boolean springBoot) {
-        SourceValidator.PropertiesReport report = SourceValidator.propertiesReport(content, ctx.catalog(),
-                ctx.propertyLineValidator(), springBoot);
+    private static void putPropertiesReport(JsonObject result, SourceValidator.PropertiesReport report) {
         if (!report.notChecked().isEmpty()) {
             result.put("notChecked", new JsonArray(report.notChecked()));
         }

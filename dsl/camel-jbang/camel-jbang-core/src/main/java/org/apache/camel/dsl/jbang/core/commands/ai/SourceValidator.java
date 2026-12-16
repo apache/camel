@@ -787,9 +787,13 @@ public final class SourceValidator {
         return PropertiesChecks.validatePropertyLine(line, catalog, extra, springBoot);
     }
 
-    /** What the check of a properties file covered; the errors themselves come from validate. */
+    /**
+     * The problems of a properties file, the same as {@link #validate} gives for it, and what the check covered, from
+     * one pass over the lines.
+     */
     public record PropertiesReport(
-            List<String> notes, List<String> notChecked, int total, int valid, int errors, int warnings, int unchecked) {
+            List<String> problems, List<String> notes, List<String> notChecked, int total, int valid, int errors, int warnings,
+            int unchecked) {
     }
 
     public static PropertiesReport propertiesReport(
