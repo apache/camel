@@ -59,6 +59,39 @@ class CitrusTestChecksTest {
                                               + " receives the response (receiveResponse), so the request and the"
                                               + " response it expects are two http actions.";
 
+    /**
+     * CAMEL-28417: Citrus sets the variables of a container when the container starts, so a run action that uses one
+     * before any action starts a container gets a variable that Citrus does not know.
+     */
+    @Test
+    void aContainerVariableBeforeTheContainerStartsIsAProblem() {
+        String run = """
+                  - camel:
+                      cli:
+                        run:
+                          integration:
+                            name: orders
+                            file: ../orders.camel.yaml
+                            systemProperties:
+                              properties:
+                                - name: camel.component.kafka.brokers
+                                  value: "${CITRUS_TESTCONTAINERS_KAFKA_BOOTSTRAP_SERVERS}"
+                """;
+        String start = """
+                  - testcontainers:
+                      start:
+                        kafka: {}
+                """;
+        List<String> problems = CitrusTestChecks.validate("name: orders-test\nactions:\n" + run + start);
+        assertThat(problems).containsExactly("Line 12: ${CITRUS_TESTCONTAINERS_KAFKA_BOOTSTRAP_SERVERS} is set when the"
+                                             + " container starts, and no action before this one starts it, so Citrus"
+                                             + " does not know the variable here: start the container with an action"
+                                             + " before this one (testcontainers: start:)");
+
+        // the container first, as it should be
+        assertThat(CitrusTestChecks.validate("name: orders-test\nactions:\n" + start + run)).isEmpty();
+    }
+
     @Test
     void theSchemaIsOnTheClasspath() {
         assertThat(CitrusTestChecks.hasSchema()).as(CitrusTestChecks.schemaProblem()).isTrue();

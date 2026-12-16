@@ -356,4 +356,98 @@ public final class RunFiles {
     public static String citrusTestSkipMessage(String test) {
         return "Skipping " + test + ": a Citrus test, not a route (run it with camel test run " + test + ")";
     }
+
+    /** A variable of a Citrus test, such as ${CITRUS_TESTCONTAINERS_KAFKA_BOOTSTRAP_SERVERS}. */
+    private static final Pattern CITRUS_VARIABLE = Pattern.compile("\\$\\{(CITRUS_[A-Za-z0-9_]+)}");
+
+    /**
+     * A variable of a Citrus test in a file that the integration loads itself (CAMEL-28417), such as
+     * <tt>camel.component.kafka.brokers=${CITRUS_TESTCONTAINERS_KAFKA_BOOTSTRAP_SERVERS}</tt>: Citrus resolves its
+     * variables in the test, and in the system properties its run action gives the integration, never in a file Camel
+     * reads, so the integration gets the text as is.
+     *
+     * @param line     the line of the file, from 1
+     * @param variable the variable, such as <tt>CITRUS_TESTCONTAINERS_KAFKA_BOOTSTRAP_SERVERS</tt>
+     * @param key      the key of the property it is the value of, in a properties file; null in a route
+     */
+    public record CitrusVariable(int line, String variable, String key) {
+
+        /** What is wrong, and what to do: set the value from the test, with the run action of the test. */
+        public String message() {
+            String name = key != null ? key : citrusPropertyName(variable);
+            String start = "${" + variable + "} is a variable of a Citrus test, which Camel does not resolve in a "
+                           + (key != null ? "properties file it loads itself" : "route")
+                           + ", so the integration gets the text as is. ";
+            String set = "in the systemProperties of the run action of the test (camel: cli: run:), after the action that"
+                         + " starts the container: properties: [{name: " + name + ", value: \"${" + variable + "}\"}]";
+            return key != null
+                    ? start + "Set " + key + " from the test instead, " + set
+                      + " (or file: with this file, whose variables Citrus resolves)"
+                    : start + "Use the property placeholder {{" + name + "}} here, and set " + name + " from the test, "
+                      + set;
+        }
+    }
+
+    /**
+     * The variables of a Citrus test in a route or properties file, which Camel does not resolve.
+     *
+     * @param fileName the file name: a .properties file has keys, any other file is a route
+     * @param content  the content of the file
+     */
+    public static List<CitrusVariable> citrusVariables(String fileName, String content) {
+        List<CitrusVariable> answer = new ArrayList<>();
+        if (content == null || !content.contains("${CITRUS_")) {
+            return answer;
+        }
+        boolean properties = fileName != null && fileName.toLowerCase(Locale.ROOT).endsWith(".properties");
+        String[] lines = content.split("\\R", -1);
+        for (int i = 0; i < lines.length; i++) {
+            String line = lines[i];
+            String trimmed = line.strip();
+            if (trimmed.startsWith("#") || properties && trimmed.startsWith("!")) {
+                continue;
+            }
+            String key = null;
+            if (properties) {
+                int sep = indexOfSeparator(line);
+                if (sep < 0) {
+                    continue;
+                }
+                key = line.substring(0, sep).strip();
+            }
+            var m = CITRUS_VARIABLE.matcher(line);
+            while (m.find()) {
+                answer.add(new CitrusVariable(i + 1, m.group(1), key));
+            }
+        }
+        return answer;
+    }
+
+    /**
+     * The name of a property for a variable of a Citrus test: <tt>CITRUS_TESTCONTAINERS_KAFKA_BOOTSTRAP_SERVERS</tt> is
+     * <tt>kafka.bootstrap.servers</tt>.
+     */
+    public static String citrusPropertyName(String variable) {
+        String name = variable;
+        for (String prefix : List.of("CITRUS_TESTCONTAINERS_", "CITRUS_CAMEL_INFRA_", "CITRUS_")) {
+            if (name.startsWith(prefix) && name.length() > prefix.length()) {
+                name = name.substring(prefix.length());
+                break;
+            }
+        }
+        return name.toLowerCase(Locale.ROOT).replace('_', '.');
+    }
+
+    // the first = or : of a properties line, which ends its key
+    private static int indexOfSeparator(String line) {
+        for (int i = 0; i < line.length(); i++) {
+            char c = line.charAt(i);
+            if (c == '\\') {
+                i++;
+            } else if (c == '=' || c == ':') {
+                return i;
+            }
+        }
+        return -1;
+    }
 }

@@ -20,6 +20,7 @@ package org.apache.camel.dsl.jbang.core.commands;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Properties;
+import java.util.UUID;
 
 import org.apache.camel.FailedToStartRouteException;
 import org.apache.camel.dsl.jbang.core.common.CliException;
@@ -194,6 +195,61 @@ class RunTest extends CamelCommandBaseTestSupport {
                                                   + ": a Citrus test, not a route (run it with camel test run " + feature
                                                   + ")");
         assertThat(printer.getStdout()).isEmpty();
+    }
+
+    /** CAMEL-28417: camel run warns of a variable of a Citrus test, which Camel does not resolve. */
+    @Test
+    void aCitrusVariableInAFileToRunIsWarnedOf(@TempDir Path dir) throws Exception {
+        String key = "orders.servers." + UUID.randomUUID();
+        Files.writeString(dir.resolve("orders.camel.yaml"),
+                "- from:\n    uri: kafka:orders?brokers=${CITRUS_TESTCONTAINERS_KAFKA_BOOTSTRAP_SERVERS}\n");
+        Files.writeString(dir.resolve("application.properties"),
+                key + "=${CITRUS_TESTCONTAINERS_KAFKA_BOOTSTRAP_SERVERS}\n");
+
+        Run command = new CamelJBangMain().withPrinter(printer).command(new Run());
+        CommandLineTestHelper.parse(command, dir.toString());
+        command.warnCitrusVariables();
+
+        assertThat(printer.getStderr().lines()).containsExactly(
+                "WARN: " + dir.resolve("application.properties") + " line 1: ${CITRUS_TESTCONTAINERS_KAFKA_BOOTSTRAP_SERVERS}"
+                                                                + " is a variable of a Citrus test, which Camel does not"
+                                                                + " resolve in a properties file it loads itself, so the"
+                                                                + " integration gets the text as is. Set " + key
+                                                                + " from the test instead, in the systemProperties of the"
+                                                                + " run action of the test (camel: cli: run:), after the"
+                                                                + " action that starts the container: properties: [{name: "
+                                                                + key + ", value:"
+                                                                + " \"${CITRUS_TESTCONTAINERS_KAFKA_BOOTSTRAP_SERVERS}\"}]"
+                                                                + " (or file: with this file, whose variables Citrus"
+                                                                + " resolves)",
+                "WARN: " + dir.resolve("orders.camel.yaml") + " line 2: ${CITRUS_TESTCONTAINERS_KAFKA_BOOTSTRAP_SERVERS}"
+                                                                                + " is a variable of a Citrus test, which Camel does not resolve"
+                                                                                + " in a route, so the integration gets the text as is. Use the"
+                                                                                + " property placeholder {{kafka.bootstrap.servers}} here, and"
+                                                                                + " set kafka.bootstrap.servers from the test, in the"
+                                                                                + " systemProperties of the run action of the test (camel: cli:"
+                                                                                + " run:), after the action that starts the container:"
+                                                                                + " properties: [{name: kafka.bootstrap.servers, value:"
+                                                                                + " \"${CITRUS_TESTCONTAINERS_KAFKA_BOOTSTRAP_SERVERS}\"}]");
+    }
+
+    /** The run action of a Citrus test gives the property, resolved, as a system property: no warning for it. */
+    @Test
+    void aCitrusVariableThatTheTestGivesResolvedIsFine(@TempDir Path dir) throws Exception {
+        String key = "orders.servers." + UUID.randomUUID();
+        Files.writeString(dir.resolve("orders.camel.yaml"), "- from:\n    uri: kafka:orders?brokers={{" + key + "}}\n");
+        Files.writeString(dir.resolve("application.properties"),
+                key + "=${CITRUS_TESTCONTAINERS_KAFKA_BOOTSTRAP_SERVERS}\n");
+        System.setProperty(key, "localhost:9092");
+        try {
+            Run command = new CamelJBangMain().withPrinter(printer).command(new Run());
+            CommandLineTestHelper.parse(command, dir.toString());
+            command.warnCitrusVariables();
+
+            assertThat(printer.getStderr()).isEmpty();
+        } finally {
+            System.clearProperty(key);
+        }
     }
 
     @Test
