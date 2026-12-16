@@ -180,7 +180,7 @@ public class RecipientListProcessor extends MulticastProcessor {
             if (originalPattern != null) {
                 exchange.setPattern(originalPattern);
             }
-            releaseProducer();
+            releaseProducer(producerCache, endpoint, producer, prototypeEndpoint);
         }
 
         /**
@@ -191,20 +191,7 @@ public class RecipientListProcessor extends MulticastProcessor {
         void releaseIfNotBegun() {
             if (state.compareAndSet(NEW, RELEASED)) {
                 LOG.trace("RecipientProcessorExchangePair #{} released as not sent: {}", index, exchange);
-                releaseProducer();
-            }
-        }
-
-        private void releaseProducer() {
-            try {
-                // when we are done we should release back in pool
-                producerCache.releaseProducer(endpoint, producer);
-                // and stop prototype endpoints
-                if (prototypeEndpoint) {
-                    ServiceHelper.stopAndShutdownService(endpoint);
-                }
-            } catch (Exception e) {
-                LOG.debug("Error releasing producer: {}. This exception will be ignored.", producer, e);
+                releaseProducer(producerCache, endpoint, producer, prototypeEndpoint);
             }
         }
 
@@ -364,7 +351,8 @@ public class RecipientListProcessor extends MulticastProcessor {
         try {
             streamCacheCopy = copyStreamCacheForParallelRecipient(exchange, index);
         } catch (Throwable e) {
-            releaseProducer(endpoint, producer, prototype);
+            // the producer cache gave an AsyncProducer, which the conversion returns as it is
+            releaseProducer(producerCache, endpoint, AsyncProcessorConverterHelper.convert(producer), prototype);
             throw e;
         }
 
@@ -374,10 +362,12 @@ public class RecipientListProcessor extends MulticastProcessor {
         return index;
     }
 
-    private void releaseProducer(Endpoint endpoint, Producer producer, boolean prototypeEndpoint) {
+    private static void releaseProducer(
+            ProducerCache producerCache, Endpoint endpoint, AsyncProducer producer, boolean prototypeEndpoint) {
         try {
-            // the producer cache gave an AsyncProducer, which the conversion returns as it is
-            producerCache.releaseProducer(endpoint, AsyncProcessorConverterHelper.convert(producer));
+            // when we are done we should release back in pool
+            producerCache.releaseProducer(endpoint, producer);
+            // and stop prototype endpoints
             if (prototypeEndpoint) {
                 ServiceHelper.stopAndShutdownService(endpoint);
             }
