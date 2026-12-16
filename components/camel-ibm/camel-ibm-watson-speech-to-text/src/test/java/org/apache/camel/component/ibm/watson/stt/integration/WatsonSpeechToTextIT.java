@@ -46,7 +46,6 @@ import org.apache.camel.component.mock.MockEndpoint;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.condition.EnabledIfSystemProperties;
 import org.junit.jupiter.api.condition.EnabledIfSystemProperty;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -61,12 +60,10 @@ import static org.junit.jupiter.api.Assertions.*;
  * To run these tests, execute: mvn verify -Dcamel.ibm.watson.stt.apiKey=YOUR_API_KEY
  * -Dcamel.ibm.watson.stt.serviceUrl=YOUR_SERVICE_URL
  */
-@EnabledIfSystemProperties({
-        @EnabledIfSystemProperty(named = "camel.ibm.watson.stt.apiKey", matches = ".+",
-                                 disabledReason = "IBM Watson STT API Key not provided"),
-        @EnabledIfSystemProperty(named = "camel.ibm.watson.stt.serviceUrl", matches = ".+",
-                                 disabledReason = "IBM Watson STT Service URL not provided")
-})
+@EnabledIfSystemProperty(named = "camel.ibm.watson.stt.apiKey", matches = ".+",
+                         disabledReason = "IBM Watson STT API Key not provided")
+@EnabledIfSystemProperty(named = "camel.ibm.watson.stt.serviceUrl", matches = ".+",
+                         disabledReason = "IBM Watson STT Service URL not provided")
 public class WatsonSpeechToTextIT extends WatsonSpeechToTextTestSupport {
 
     private static final Logger LOG = LoggerFactory.getLogger(WatsonSpeechToTextIT.class);

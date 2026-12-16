@@ -21,19 +21,14 @@ import org.apache.camel.builder.RouteBuilder;
 import org.apache.camel.component.mock.MockEndpoint;
 import org.apache.camel.test.junit6.CamelTestSupport;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.condition.EnabledIfSystemProperties;
 import org.junit.jupiter.api.condition.EnabledIfSystemProperty;
 
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
 // Must be manually tested. Provide your own accessKey and secretKey using -Dcamel.vault.aws.accessKey, -Dcamel.vault.aws.secretKey and -Dcamel.vault.aws.region
-@EnabledIfSystemProperties({
-        @EnabledIfSystemProperty(named = "camel.vault.aws.accessKey", matches = ".*",
-                                 disabledReason = "Access key not provided"),
-        @EnabledIfSystemProperty(named = "camel.vault.aws.secretKey", matches = ".*",
-                                 disabledReason = "Secret key not provided"),
-        @EnabledIfSystemProperty(named = "camel.vault.aws.region", matches = ".*", disabledReason = "Region not provided"),
-})
+@EnabledIfSystemProperty(named = "camel.vault.aws.accessKey", matches = ".*", disabledReason = "Access key not provided")
+@EnabledIfSystemProperty(named = "camel.vault.aws.secretKey", matches = ".*", disabledReason = "Secret key not provided")
+@EnabledIfSystemProperty(named = "camel.vault.aws.region", matches = ".*", disabledReason = "Region not provided")
 public class SecretsManagerNoEnvPropertiesSourceTestIT extends CamelTestSupport {
 
     @Test

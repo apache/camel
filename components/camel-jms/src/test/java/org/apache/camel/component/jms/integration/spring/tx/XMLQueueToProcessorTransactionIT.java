@@ -18,7 +18,6 @@ package org.apache.camel.component.jms.integration.spring.tx;
 
 import org.apache.xbean.spring.context.ClassPathXmlApplicationContext;
 import org.junit.jupiter.api.Tag;
-import org.junit.jupiter.api.Tags;
 import org.junit.jupiter.api.Test;
 import org.springframework.context.support.AbstractXmlApplicationContext;
 
@@ -28,7 +27,9 @@ import org.springframework.context.support.AbstractXmlApplicationContext;
  * classes as I was unable to fully tear down and isolate the test cases, I'm not sure why, but as soon as we know the
  * Transaction classes can be joined into one.
  */
-@Tags({ @Tag("not-parallel"), @Tag("spring"), @Tag("tx") })
+@Tag("not-parallel")
+@Tag("spring")
+@Tag("tx")
 public class XMLQueueToProcessorTransactionIT extends AbstractTransactionIT {
 
     @Override

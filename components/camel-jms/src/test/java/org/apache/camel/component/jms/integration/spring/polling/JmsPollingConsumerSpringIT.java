@@ -25,14 +25,14 @@ import org.apache.camel.ProducerTemplate;
 import org.apache.camel.component.jms.integration.spring.SpringJMSBasic;
 import org.apache.camel.component.mock.MockEndpoint;
 import org.junit.jupiter.api.Tag;
-import org.junit.jupiter.api.Tags;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.BeansException;
 import org.springframework.context.ApplicationContext;
 import org.springframework.context.ApplicationContextAware;
 import org.springframework.context.support.ClassPathXmlApplicationContext;
 
-@Tags({ @Tag("not-parallel"), @Tag("spring") })
+@Tag("not-parallel")
+@Tag("spring")
 public class JmsPollingConsumerSpringIT extends SpringJMSBasic {
 
     @Produce("jms:JmsPollingConsumerSpringITStartConsumer")

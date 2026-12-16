@@ -33,7 +33,6 @@ import org.apache.camel.component.vertx.websocket.VertxWebsocketConstants;
 import org.apache.camel.test.AvailablePortFinder;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.condition.EnabledIfSystemProperties;
 import org.junit.jupiter.api.condition.EnabledIfSystemProperty;
 import org.junit.jupiter.api.extension.RegisterExtension;
 import org.slf4j.Logger;
@@ -55,12 +54,10 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * mvn verify -Dcamel.ibm.watsonx.ai.apiKey=YOUR_API_KEY -Dcamel.ibm.watsonx.ai.projectId=YOUR_PROJECT_ID
  * </pre>
  */
-@EnabledIfSystemProperties({
-        @EnabledIfSystemProperty(named = "camel.ibm.watsonx.ai.apiKey", matches = ".+",
-                                 disabledReason = "IBM watsonx.ai API Key not provided"),
-        @EnabledIfSystemProperty(named = "camel.ibm.watsonx.ai.projectId", matches = ".+",
-                                 disabledReason = "IBM watsonx.ai Project ID not provided")
-})
+@EnabledIfSystemProperty(named = "camel.ibm.watsonx.ai.apiKey", matches = ".+",
+                         disabledReason = "IBM watsonx.ai API Key not provided")
+@EnabledIfSystemProperty(named = "camel.ibm.watsonx.ai.projectId", matches = ".+",
+                         disabledReason = "IBM watsonx.ai Project ID not provided")
 public class WatsonxAiWebSocketStreamingIT extends WatsonxAiTestSupport {
 
     private static final Logger LOG = LoggerFactory.getLogger(WatsonxAiWebSocketStreamingIT.class);

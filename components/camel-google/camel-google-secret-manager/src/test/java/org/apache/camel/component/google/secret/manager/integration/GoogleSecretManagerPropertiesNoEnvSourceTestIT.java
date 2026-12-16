@@ -21,18 +21,14 @@ import org.apache.camel.builder.RouteBuilder;
 import org.apache.camel.component.mock.MockEndpoint;
 import org.apache.camel.test.junit6.CamelTestSupport;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.condition.EnabledIfSystemProperties;
 import org.junit.jupiter.api.condition.EnabledIfSystemProperty;
 
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
 // Must be manually tested. Provide your own accessKey and secretKey using -Dcamel.vault.gcp.serviceAccountKey and -Dcamel.vault.gcp.projectId
-@EnabledIfSystemProperties({
-        @EnabledIfSystemProperty(named = "camel.vault.gcp.serviceAccountKey", matches = ".*",
-                                 disabledReason = "Service Account Key not provided"),
-        @EnabledIfSystemProperty(named = "camel.vault.gcp.projectId", matches = ".*",
-                                 disabledReason = "Project Id not provided")
-})
+@EnabledIfSystemProperty(named = "camel.vault.gcp.serviceAccountKey", matches = ".*",
+                         disabledReason = "Service Account Key not provided")
+@EnabledIfSystemProperty(named = "camel.vault.gcp.projectId", matches = ".*", disabledReason = "Project Id not provided")
 public class GoogleSecretManagerPropertiesNoEnvSourceTestIT extends CamelTestSupport {
 
     @Test

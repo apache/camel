@@ -28,7 +28,6 @@ import org.apache.camel.component.ibm.watsonx.ai.WatsonxAiConstants;
 import org.apache.camel.component.mock.MockEndpoint;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.condition.EnabledIfSystemProperties;
 import org.junit.jupiter.api.condition.EnabledIfSystemProperty;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -43,14 +42,12 @@ import static org.junit.jupiter.api.Assertions.*;
  * <li>camel.ibm.watsonx.ai.wxUrl - The wx.ai platform URL (e.g., https://api.dataplatform.cloud.ibm.com/wx)</li>
  * </ul>
  */
-@EnabledIfSystemProperties({
-        @EnabledIfSystemProperty(named = "camel.ibm.watsonx.ai.apiKey", matches = ".+",
-                                 disabledReason = "IBM watsonx.ai API Key not provided"),
-        @EnabledIfSystemProperty(named = "camel.ibm.watsonx.ai.projectId", matches = ".+",
-                                 disabledReason = "IBM watsonx.ai Project ID not provided"),
-        @EnabledIfSystemProperty(named = "camel.ibm.watsonx.ai.wxUrl", matches = ".+",
-                                 disabledReason = "IBM watsonx.ai WX URL not provided")
-})
+@EnabledIfSystemProperty(named = "camel.ibm.watsonx.ai.apiKey", matches = ".+",
+                         disabledReason = "IBM watsonx.ai API Key not provided")
+@EnabledIfSystemProperty(named = "camel.ibm.watsonx.ai.projectId", matches = ".+",
+                         disabledReason = "IBM watsonx.ai Project ID not provided")
+@EnabledIfSystemProperty(named = "camel.ibm.watsonx.ai.wxUrl", matches = ".+",
+                         disabledReason = "IBM watsonx.ai WX URL not provided")
 public class WatsonxAiToolIT extends WatsonxAiTestSupport {
 
     private static final Logger LOG = LoggerFactory.getLogger(WatsonxAiToolIT.class);
