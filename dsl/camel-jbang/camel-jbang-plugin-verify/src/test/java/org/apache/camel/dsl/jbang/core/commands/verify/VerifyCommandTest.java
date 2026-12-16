@@ -1260,6 +1260,7 @@ class VerifyCommandTest {
     private static String builder(Path dir, String members, String configure) throws Exception {
         Path file = dir.resolve("R.java");
         Files.writeString(file, """
+                import java.util.Optional;
                 import java.util.function.Function;
                 import java.util.function.Supplier;
 
@@ -1279,89 +1280,109 @@ class VerifyCommandTest {
         return file.toString();
     }
 
+    /** A lambda of the file that changes the first route while the routes are built, when it is called. */
+    private static final String CHANGES_ROUTES = """
+            private final Supplier<Processor> bad = () -> {
+                getRouteCollection().getRoutes().get(0).errorHandler(deadLetterChannel("log:dead"));
+                return e -> {
+                };
+            };
+            """;
+
     @Test
-    void aLambdaOfTheFileCalledWhileTheRoutesAreBuiltIsRead(@TempDir Path dir) throws Exception {
+    void aLambdaOrFieldOfTheFileThatOnlyMakesAnObjectIsRead(@TempDir Path dir) throws Exception {
         for (String[] code : List.of(
+                // limits before: this.p and this.s only read a field of the file
+                new String[] { "private final Processor p = e -> {\n};", "this.p" },
+                new String[] { "private final Supplier<Processor> s = () -> e -> {\n};", "this.s.get()" },
+                // read before, and still
+                new String[] { "private final Supplier<Processor> s = () -> e -> e.getIn().setBody(\"x\");", "s.get()" },
                 new String[] {
-                        "private final Supplier<Processor> s = () -> e -> e.getIn().setBody(\"x\");",
-                        "from(\"file:in\").process(s.get()).to(\"http:api\");" },
-                new String[] {
-                        "private final Function<String, Processor> f = n -> new com.acme.HeaderProcessor(n);",
-                        "from(\"file:in\").process(f.apply(\"a\")).to(\"http:api\");" },
-                new String[] {
-                        "",
-                        "final Supplier<Processor> s = () -> e -> {\n};\nfrom(\"file:in\").process(s.get()).to(\"http:api\");" },
-                // this.p and this.s only read a field of the file
-                new String[] {
-                        "private final Processor p = e -> {\n};", "from(\"file:in\").process(this.p).to(\"http:api\");" },
-                new String[] {
-                        "private final Supplier<Processor> s = () -> e -> {\n};",
-                        "from(\"file:in\").process(this.s.get()).to(\"http:api\");" },
-                // as new com.acme.Factory().make() is: code of another class, not given the builder
-                new String[] {
-                        "private final com.acme.Factory f = new com.acme.Factory();",
-                        "from(\"file:in\").process(f.make()).to(\"http:api\");" },
-                // a constant of the JDK, the logger of RouteBuilder and a parameter of a lambda
-                new String[] {
-                        "", "from(\"file:in\").process(new com.acme.Delay(java.util.concurrent.TimeUnit.SECONDS.toMillis(1)))"
-                            + ".to(\"http:api\");" },
-                new String[] {
-                        "", "from(\"file:in\").process(new com.acme.Wrapper(e -> log.info(\"{}\", e.getIn().getBody())))"
-                            + ".to(\"http:api\");" })) {
-            assertThat(verify(builder(dir, code[0], code[1]))).as(code[0] + code[1]).isEqualTo(1);
-            assertThat(printer.getOutput()).as(code[0] + code[1]).doesNotContain("Limits")
-                    .contains("Assumed  process(");
+                        "private final Function<String, Processor> f = n -> new com.acme.HeaderProcessor(n, \"a\");",
+                        "f.apply(\"b\")" },
+                new String[] { "", "new com.acme.Delay(java.util.concurrent.TimeUnit.SECONDS.toMillis(1))" },
+                new String[] { "", "new com.acme.Wrapper(e -> log.info(\"{}\", e.getIn().getBody()))" })) {
+            assertThat(verify(builder(dir, code[0], "from(\"file:in\").process(" + code[1] + ").to(\"http:api\");")))
+                    .as(code[0] + code[1]).isEqualTo(1);
+            assertThat(printer.getOutput()).as(code[0] + code[1]).doesNotContain("Limits").contains("Assumed  process(");
         }
+        // a local of configure()
+        assertThat(verify(builder(dir, "", """
+                final Supplier<Processor> s = () -> e -> {
+                };
+                from("file:in").process(s.get()).to("http:api");"""))).isEqualTo(1);
+        assertThat(printer.getOutput()).doesNotContain("Limits");
     }
 
     @Test
-    void aLambdaThatRunsCodeOrIsNotOfTheFileStaysALimit(@TempDir Path dir) throws Exception {
+    void aLambdaOfTheFileThatRunsCodeOrIsReachedThroughAValueStaysALimit(@TempDir Path dir) throws Exception {
         for (String[] code : List.of(
-                // the body runs code of the builder, or changes a value, while the routes are built
+                // the lambda runs while the routes are built, and changes them
+                new String[] { "", "bad.get()" },
+                new String[] { "", "this.bad.get()" },
+                new String[] { "", "bad.<Processor> get()" },
+                new String[] { "private final Processor p = e -> {\n};", "p != null ? p : bad.get()" },
+                // the lambda given to a call of the JDK or of another lambda, which may run it
+                new String[] { "", "Optional.of(bad).get().get()" },
+                new String[] { "", "java.util.Objects.requireNonNull(bad).get()" },
+                new String[] { "", "java.util.List.of(bad).get(0).get()" },
+                new String[] { "", "Optional.ofNullable(bad).map(Supplier::get).orElse(null)" },
+                new String[] { "", "Function.<Supplier<Processor>> identity().apply(bad).get()" },
+                new String[] { "", "new com.acme.Wrap(bad)" },
+                new String[] { "private final Function<Supplier<Processor>, Processor> f = x -> x.get();", "f.apply(bad)" },
+                new String[] { "private final Supplier<Supplier<Processor>> ss = () -> bad;", "ss.get().get()" },
+                new String[] { "private final Supplier<Processor> s = () -> Optional.of(bad).get().get();", "s.get()" },
+                // a pattern variable of the same name as a field that only makes an object: either may be the one called
                 new String[] {
-                        "private final Supplier<Processor> s = () -> {\n    onException(Exception.class).handled(true);\n"
-                               + "    return e -> {\n    };\n};",
-                        "s.get()" },
+                        "private final Supplier<Processor> s = () -> e -> {\n};\nprivate final Object o = bad;",
+                        "o instanceof Supplier<?> s ? (Processor) s.get() : null" },
                 new String[] {
-                        "private final Supplier<Processor> s = () -> helper();\n\nProcessor helper() {\n"
-                               + "    onException(Exception.class).handled(true);\n    return e -> {\n    };\n}",
-                        "s.get()" },
+                        "private final Supplier<Processor> s = () -> e -> {\n};\nprivate final Object o = bad;\n"
+                               + "private final Supplier<Processor> t = () -> o instanceof Supplier<?> s"
+                               + " ? (Processor) s.get() : null;",
+                        "t.get()" },
+                // a lambda that is not only making an object, a field that is not final, a value from elsewhere
                 new String[] {
                         "private int count;\nprivate final Supplier<Processor> s = () -> new com.acme.Counted(count++);",
                         "s.get()" },
                 new String[] {
-                        "private final Supplier<Processor> s = this::make;\n\nProcessor make() {\n    return e -> {\n    };\n}",
-                        "s.get()" },
-                // a field that is not final may hold another lambda when configure() runs
+                        "private final Supplier<Processor> s = () -> new com.acme.Builder().with(1).build();", "s.get()" },
                 new String[] { "private Supplier<Processor> s = () -> e -> {\n};", "s.get()" },
-                // a lambda of another file
                 new String[] { "private final Supplier<Processor> s = com.acme.Procs.SUPPLIER;", "s.get()" },
                 new String[] { "", "com.acme.Procs.SUPPLIER.get()" },
-                new String[] { "", "Procs.INSTANCE.make()" },
+                new String[] { "", "org.apache.camel.example.Procs.SUPPLIER.get()" },
+                new String[] { "", "((Supplier<Processor>) (Object) bad).get()" },
+                // a field of the route builder that the source does not declare
+                new String[] { "", "this.routeCollection" },
+                // a field of the source named as the logger of the route builder
+                new String[] { "private final Supplier<Processor> log = bad;", "new com.acme.Wrap(log.get())" },
                 // a method of a class of the file, which may call the builder
                 new String[] {
-                        "class Inner {\n    Processor make() {\n        onException(Exception.class);\n"
-                               + "        return e -> {\n        };\n    }\n}",
-                        "new Inner().make()" },
-                // a value verify cannot name
-                new String[] {
-                        "private final Object o = (Supplier<Processor>) () -> e -> {\n};",
-                        "((Supplier<Processor>) o).get()" })) {
-            String file = builder(dir, code[0], "from(\"file:in\").process(" + code[1] + ").to(\"http:api\");");
+                        "class Inner {\n    Processor make() {\n        return e -> {\n        };\n    }\n}",
+                        "new Inner().make()" })) {
+            String file
+                    = builder(dir, CHANGES_ROUTES + code[0], "from(\"file:in\").process(" + code[1] + ").to(\"http:api\");");
             assertThat(verify(file)).as(code[0] + code[1]).isZero();
             assertThat(printer.getOutput()).as(code[0] + code[1])
-                    .contains("Limits   R.java: ").contains("code of the route builder that runs");
+                    .contains("Limits   R.java: ").contains("code of the route builder");
         }
-        // a field imported by name is of another file
-        Path file = Path.of(builder(dir, "", "from(\"file:in\").process(SUPPLIER.get()).to(\"http:api\");"));
-        Files.writeString(file, "import static com.acme.Procs.SUPPLIER;\n" + Files.readString(file));
-        assertThat(verify(file.toString())).isZero();
-        assertThat(printer.getOutput()).contains("Limits   R.java: SUPPLIER.get() (line ");
-        // a local of configure() of the same name as the field: either may be the one called
-        assertThat(verify(builder(dir, "private final Supplier<Processor> s = () -> e -> {\n};", """
-                final Supplier<Processor> s = () -> helper();
-                from("file:in").process(s.get()).to("http:api");"""))).isZero();
-        assertThat(printer.getOutput()).contains("Limits   R.java: s.get() (line ");
+        // a field of another file imported by name or with *, or a class of the project in a package of Camel
+        for (String[] code : List.of(
+                new String[] { "import static com.acme.Procs.SUPPLIER;\n", "", "SUPPLIER.get()" },
+                new String[] { "import static com.acme.Procs.*;\n", "", "SUPPLIER.get()" },
+                new String[] {
+                        "import static com.acme.Procs.*;\n", "private final Supplier<Processor> s = () -> SUPPLIER.get();",
+                        "s.get()" },
+                new String[] { "import org.apache.camel.example.Procs;\n", "", "Procs.SUPPLIER.get()" },
+                // the name of a parameter of a lambda is that parameter only in the lambda
+                new String[] {
+                        "import static com.acme.Procs.S;\n", "",
+                        "Optional.of(1).map(S -> (Processor) e -> {\n}).isPresent() ? S.get() : null" })) {
+            Path file = Path.of(builder(dir, code[1], "from(\"file:in\").process(" + code[2] + ").to(\"http:api\");"));
+            Files.writeString(file, code[0] + Files.readString(file));
+            assertThat(verify(file.toString())).as(code[0] + code[2]).isZero();
+            assertThat(printer.getOutput()).as(code[0] + code[2]).contains("Limits   R.java: ");
+        }
     }
 
     @Test
@@ -1369,7 +1390,7 @@ class VerifyCommandTest {
         String process = "public void process(Exchange e) {\n    e.getIn().setHeader(\"sep\", sep);\n}";
         for (String[] code : List.of(
                 new String[] {
-                        "private final Processor p = new Processor() {\n    private final String sep = \",\";\n\n"
+                        "private final Processor p = new Processor() {\n    private final String sep = \"}{\";\n\n"
                                + "    @Override\n" + process.indent(4) + "};",
                         "from(\"file:in\").process(p).to(\"http:api\");" },
                 new String[] {
@@ -1384,27 +1405,28 @@ class VerifyCommandTest {
             assertThat(verify(builder(dir, code[0], code[1]))).as(code[0] + code[1]).isEqualTo(1);
             assertThat(printer.getOutput()).as(code[0] + code[1]).doesNotContain("Limits");
         }
-        for (String field : List.of(
+        for (String[] code : List.of(
                 // the constructor of a class of the project runs, and may call a method of the anonymous class
-                "private final Processor p = new com.acme.BaseProcessor() {\n" + process.indent(4) + "};",
-                "private final Object o = new org.apache.camel.support.service.ServiceSupport() {\n};",
-                // code that runs when the object is made
-                "private final Processor p = new Processor() {\n    {\n        onException(Exception.class);\n    }\n\n"
-                                                                                                        + process.indent(4)
-                                                                                                        + "};",
-                "private final Processor p = new Processor() {\n    static {\n        System.setProperty(\"a\", \"b\");\n"
-                                                                                                                + "    }\n\n"
-                                                                                                                + process
-                                                                                                                        .indent(4)
-                                                                                                                + "};",
-                "private final Processor p = new Processor() {\n    private final Object sep = helper();\n\n"
-                                                                                                                        + process
-                                                                                                                                .indent(4)
-                                                                                                                        + "};\n\n"
-                                                                                                                        + "Object helper() {\n    return null;\n}",
-                "private final Processor p = new Processor() {\n    class Inner {\n    }\n\n" + process.indent(4) + "};")) {
+                new String[] { "", "com.acme.BaseProcessor", "" },
+                new String[] { "", "org.apache.camel.support.service.ServiceSupport", "" },
+                // code that runs when the object is made: an initializer, or a field whose value is not a literal
+                new String[] { "", "Processor", "{\n    onException(Exception.class);\n}" },
+                new String[] { "", "Processor", "static {\n    System.setProperty(\"a\", \"b\");\n}" },
+                new String[] {
+                        CHANGES_ROUTES + "private final Supplier<Supplier<Processor>> ss = () -> bad;", "Processor",
+                        "final Processor q = ss.get().get();" },
+                new String[] { CHANGES_ROUTES, "Processor", "final Processor q = Optional.of(bad).get().get();" },
+                new String[] { "private int count;", "Processor", "final int n = count++;" },
+                new String[] {
+                        "", "Processor", "final Object o = java.util.concurrent.Executors.newSingleThreadExecutor()"
+                                         + ".submit(() -> System.out.println(\"x\"));" },
+                // a class in the anonymous class
+                new String[] { "", "Processor", "record X(int a) {\n    X {\n        System.out.println(\"x\");\n    }\n}" },
+                new String[] { "", "Processor", "class Inner {\n}" })) {
+            String field = code[0] + "\nprivate final Processor p = new " + code[1] + "() {\n" + code[2].indent(4)
+                           + "\n    public void process(Exchange e) {\n    }\n};";
             assertThat(verify(builder(dir, field, "from(\"file:in\").to(\"http:api\");"))).as(field).isZero();
-            assertThat(printer.getOutput()).as(field).contains("Limits   R.java: private final ")
+            assertThat(printer.getOutput()).as(field).contains("Limits   R.java: private final Processor p")
                     .contains("a statement");
         }
         // a method of the anonymous class called while the routes are built
