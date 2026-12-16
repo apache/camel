@@ -714,10 +714,10 @@ class CamelBatDiscoveryTest {
         Path launcher = launcherHome.resolve("camel.bat");
         String source = Files.readString(launcher, StandardCharsets.UTF_8);
         String newline = source.contains("\r\n") ? "\r\n" : "\n";
-        String launchBlock = "call \"%JAVACMD%\" %JAVA_OPTS% %CDS_OPTS% -jar \"%LAUNCHER_JAR%\" %*" + newline
+        String launchBlock = "call \"%JAVACMD%\" %JAVA_OPTS% %JIT_OPTS% %CDS_OPTS% -jar \"%LAUNCHER_JAR%\" %*" + newline
                              + "set ERROR_CODE=%ERRORLEVEL%" + newline
                              + "goto javaExecuted";
-        String instrumentedBlock = "call \"%JAVACMD%\" %JAVA_OPTS% %CDS_OPTS% -jar \"%LAUNCHER_JAR%\" %*" + newline
+        String instrumentedBlock = "call \"%JAVACMD%\" %JAVA_OPTS% %JIT_OPTS% %CDS_OPTS% -jar \"%LAUNCHER_JAR%\" %*" + newline
                                    + "set ERROR_CODE=%ERRORLEVEL%" + newline
                                    + "echo LAUNCHER-RESUMED>\"" + sentinel + "\"" + newline
                                    + "goto javaExecuted";
