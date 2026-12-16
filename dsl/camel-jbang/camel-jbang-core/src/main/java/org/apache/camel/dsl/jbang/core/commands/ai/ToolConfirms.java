@@ -391,6 +391,14 @@ public final class ToolConfirms {
         return new Call("run an integration", what, "It starts an integration on this machine with the project's code");
     }
 
+    /** Running a Citrus test on this machine. */
+    public static Call testRun(String file) {
+        return new Call(
+                "run a test", file,
+                "It runs a Citrus test on this machine, which may start the integration and stop the one that runs"
+                                    + " from the project until the test ends");
+    }
+
     /** A heap dump of the integration. */
     public static Call heapDump(String target) {
         return new Call("write a heap dump", target, "It writes a file as big as the heap of the integration");

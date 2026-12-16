@@ -381,6 +381,21 @@ public class AuthoringTools {
     }
 
     @ToolGuardrails(input = McpArgumentGuardrail.class, output = McpArgumentGuardrail.class)
+    @Tool(annotations = @Tool.Annotations(readOnlyHint = false, destructiveHint = false, openWorldHint = true),
+          description = "Runs a Citrus test with camel test run, and answers whether it passed: for a failed test the"
+                        + " action that failed, its error and first cause, and the last log lines of the integration"
+                        + " the test started. The app that runs from the directory is stopped for a test that starts"
+                        + " the integration itself, and started again after it.")
+    public JsonObject camel_test_run(
+            @ToolArg(description = "Project directory to run the test in (absolute path)", required = true) String directory,
+            @ToolArg(description = "The test file, relative to the directory, such as test/orders.citrus.it.yaml",
+                     required = true) String file,
+            @ToolArg(description = "Seconds the test may run before it is stopped (default 300)",
+                     required = false) Integer timeout) {
+        return call("camel_test_run", args("directory", directory, "file", file, "timeout", timeout));
+    }
+
+    @ToolGuardrails(input = McpArgumentGuardrail.class, output = McpArgumentGuardrail.class)
     @Tool(annotations = @Tool.Annotations(readOnlyHint = false, destructiveHint = true, openWorldHint = false),
           description = "Controls a running integration: stop (graceful), kill, restart (picks up edited files "
                         + "without dev mode), stop-routes, start-routes, reset-stats (clears statistics, routes "
