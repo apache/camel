@@ -30,6 +30,7 @@ import java.util.Set;
 import java.util.regex.Pattern;
 import java.util.stream.Stream;
 
+import org.apache.camel.dsl.jbang.run.common.PathUtils;
 import org.apache.camel.dsl.jbang.run.common.Source;
 import org.apache.camel.dsl.jbang.run.common.SourceHelper;
 import org.apache.camel.dsl.jbang.run.common.SourceScheme;
@@ -147,6 +148,9 @@ public final class RunFiles {
                 || name.startsWith("https://gist.github.com/")) {
             return false;
         }
+
+        // Windows does not allow the colon of the prefix in a path
+        name = PathUtils.withoutFilePrefix(name);
 
         // the path as given, for an exclude with a folder such as routes/** (CAMEL-26930)
         String given = name.replace('\\', '/');
