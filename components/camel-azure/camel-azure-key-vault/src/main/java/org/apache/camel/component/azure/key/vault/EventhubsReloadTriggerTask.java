@@ -69,6 +69,7 @@ public class EventhubsReloadTriggerTask extends ServiceSupport implements CamelC
     private static final String SECRET_VERSION_ADD = "Microsoft.KeyVault.SecretNewVersionCreated";
     private static final int MAX_PROCESSED_EVENT_IDS = 10_000;
     private static final int MAX_PENDING_EVENT_IDS_PER_PARTITION = 10_000;
+    private static final String EVENT_WITHOUT_ID_PREFIX = "__camel_event_without_id__:";
     private static final long SHUTDOWN_CALLBACK_TIMEOUT_MILLIS = 30_000;
 
     private static final ObjectMapper MAPPER = JsonMapper.builderWithJackson2Defaults().build();
@@ -92,6 +93,9 @@ public class EventhubsReloadTriggerTask extends ServiceSupport implements CamelC
     // Event Grid event IDs are globally unique; the completed cache is shared across partitions. Failed IDs are
     // retained separately per partition until a successful context-wide refresh allows those partitions to advance.
     private final Object eventDeduplicationLock = new Object();
+    // Guarded by eventDeduplicationLock: callbacks only enqueue events while a context reload is in flight.
+    private boolean reloadInProgress;
+    private long anonymousEventSequence;
     private final LinkedHashMap<String, Boolean> processedEventIds = new LinkedHashMap<>(128, 0.75f, true) {
         @Override
         protected boolean removeEldestEntry(Map.Entry<String, Boolean> eldest) {
@@ -162,6 +166,8 @@ public class EventhubsReloadTriggerTask extends ServiceSupport implements CamelC
             stopping = false;
         }
         synchronized (eventDeduplicationLock) {
+            reloadInProgress = false;
+            anonymousEventSequence = 0;
             processedEventIds.clear();
             pendingEventIdsByPartition.clear();
         }
@@ -272,54 +278,52 @@ public class EventhubsReloadTriggerTask extends ServiceSupport implements CamelC
     @Override
     public void run() {
         lastCheckTime = Instant.now();
+
+        ContextReloadStrategy reload;
+        Map<String, Set<String>> pendingSnapshot;
         synchronized (eventDeduplicationLock) {
-            if (pendingEventIdsByPartition.isEmpty()
+            if (pendingEventIdsByPartition.isEmpty() || reloadInProgress
                     || (nextReloadAttempt != null && Instant.now().isBefore(nextReloadAttempt))) {
                 return;
             }
-            ContextReloadStrategy reload = camelContext.hasService(ContextReloadStrategy.class);
+            reload = camelContext.hasService(ContextReloadStrategy.class);
             if (reload == null) {
                 return;
             }
+            // Snapshot only the notifications this reload is responsible for. Event callbacks can continue to
+            // record later notifications while the full CamelContext reload runs outside the deduplication lock.
+            reloadInProgress = true;
+            pendingSnapshot = snapshotPendingEvents();
             lastReloadTime = Instant.now();
-            boolean succeeded;
-            try {
-                succeeded = reload.tryReload(this);
-            } catch (RuntimeException e) {
-                LOG.warn("Error reloading CamelContext after an Azure secret update: {}", e.getMessage(), e);
-                succeeded = false;
-            }
-            if (succeeded) {
-                failedReloads = 0;
-                nextReloadAttempt = null;
-                completePendingEvents(Set.of());
-            } else {
-                failedReloads = SecretRotationRetryPolicy.increment(failedReloads);
-                if (SecretRotationRetryPolicy.isExhausted(failedReloads,
-                        camelContext.getVaultConfiguration().azure().getRefreshMaxReloadAttempts())) {
-                    LOG.error("The Azure secret refresh retry limit of {} failed reload attempts was reached. "
-                              + "Treating pending Event Hubs notifications as terminal failures; later rotations will still be processed.",
-                            camelContext.getVaultConfiguration().azure().getRefreshMaxReloadAttempts());
-                    failedReloads = 0;
-                    nextReloadAttempt = null;
-                    completePendingEvents(Set.of());
-                } else {
-                    nextReloadAttempt = Instant.now().plusMillis(refreshPeriodMillis);
-                    LOG.warn("Azure secret refresh reload failed on attempt {}; retrying no sooner than {} ms",
-                            failedReloads, refreshPeriodMillis);
-                }
+        }
+
+        boolean succeeded = false;
+        try {
+            succeeded = tryReload(reload);
+        } finally {
+            synchronized (eventDeduplicationLock) {
+                reloadInProgress = false;
+                finishReload(succeeded, pendingSnapshot);
             }
         }
     }
 
     /** Must be called while holding eventDeduplicationLock. */
-    private void completePendingEvents(Set<String> currentEventIds) {
-        for (Map.Entry<String, Set<String>> entry : pendingEventIdsByPartition.entrySet()) {
-            rememberProcessedEventIds(entry.getValue());
+    private void completePendingEvents(Map<String, Set<String>> completedSnapshot) {
+        Set<String> completedIds = new HashSet<>();
+        for (Set<String> eventIds : completedSnapshot.values()) {
+            completedIds.addAll(eventIds);
         }
-        pendingEventIdsByPartition.clear();
-        rememberProcessedEventIds(currentEventIds);
+        rememberProcessedEventIds(completedIds);
+
+        // Remove only notifications covered by this reload. Events received while tryReload() was running remain
+        // pending, including events from partitions that were already part of the snapshot.
+        for (Set<String> pending : pendingEventIdsByPartition.values()) {
+            pending.removeAll(completedIds);
+        }
+        pendingEventIdsByPartition.entrySet().removeIf(entry -> entry.getValue().isEmpty());
         partitionsWithUncheckpointedFailure.clear();
+        partitionsWithUncheckpointedFailure.addAll(pendingEventIdsByPartition.keySet());
     }
 
     protected boolean matchSecret(String name) {
@@ -369,18 +373,64 @@ public class EventhubsReloadTriggerTask extends ServiceSupport implements CamelC
     }
 
     private void processEvent(final EventContext eventContext) {
-        // Event Grid callbacks can run concurrently for different partitions. Serialize ID check, refresh and cache
-        // promotion so the same event ID cannot cause two reloads while the first delivery is still in progress.
+        String partitionId = eventContext.getPartitionContext().getPartitionId();
+        Set<String> eventIdsToRemember = new LinkedHashSet<>();
+        ContextReloadStrategy reload = null;
+        Map<String, Set<String>> pendingSnapshot = null;
+
         synchronized (eventDeduplicationLock) {
-            processEventLocked(eventContext);
+            boolean triggerReloading = collectEventIds(eventContext, eventIdsToRemember);
+            if (triggerReloading) {
+                Set<String> pending = pendingEventIdsByPartition.computeIfAbsent(partitionId,
+                        ignored -> new LinkedHashSet<>());
+                pending.addAll(eventIdsToRemember);
+                while (pending.size() > MAX_PENDING_EVENT_IDS_PER_PARTITION) {
+                    pending.remove(pending.iterator().next());
+                }
+                partitionsWithUncheckpointedFailure.add(partitionId);
+
+                // Only one reload is in flight. Other Event Hubs callbacks record their notifications and return
+                // without waiting for a route restart; the timer or a later callback will process the remainder.
+                if (!reloadInProgress) {
+                    reload = camelContext.hasService(ContextReloadStrategy.class);
+                    if (reload != null) {
+                        reloadInProgress = true;
+                        pendingSnapshot = snapshotPendingEvents();
+                        lastReloadTime = Instant.now();
+                    } else {
+                        LOG.warn(
+                                "No ContextReloadStrategy is available for Azure secret refresh; "
+                                 + "withholding checkpoint for partition {}",
+                                partitionId);
+                    }
+                }
+            }
+        }
+
+        if (reload != null) {
+            boolean succeeded = false;
+            try {
+                succeeded = tryReload(reload);
+            } finally {
+                synchronized (eventDeduplicationLock) {
+                    reloadInProgress = false;
+                    finishReload(succeeded, pendingSnapshot);
+                }
+            }
+        }
+
+        boolean checkpoint;
+        synchronized (eventDeduplicationLock) {
+            checkpoint = !partitionsWithUncheckpointedFailure.contains(partitionId);
+        }
+        if (checkpoint) {
+            eventContext.updateCheckpoint();
         }
     }
 
-    private void processEventLocked(final EventContext eventContext) {
+    /** Must be called while holding eventDeduplicationLock. */
+    private boolean collectEventIds(final EventContext eventContext, Set<String> eventIdsToRemember) {
         boolean triggerReloading = false;
-        String partitionId = eventContext.getPartitionContext().getPartitionId();
-        Set<String> eventIdsToRemember = new LinkedHashSet<>();
-
         final JsonNode actualObj = retrieveEventData(eventContext);
 
         for (int i = 0; i < actualObj.size(); i++) {
@@ -397,11 +447,14 @@ public class EventhubsReloadTriggerTask extends ServiceSupport implements CamelC
             String eventId = eventIdNode != null ? eventIdNode.stringValue(null) : null;
             if (ObjectHelper.isNotEmpty(secret) && ObjectHelper.isNotEmpty(eventType)
                     && eventType.equalsIgnoreCase(SECRET_VERSION_ADD) && matchSecret(secret)) {
-                // Event Grid IDs are globally unique, so a completed delivery is suppressed even if it is observed
-                // again on another Event Hubs partition. IDs are cached only after a successful refresh.
-                if (ObjectHelper.isNotEmpty(eventId)
-                        && (isEventIdProcessed(eventId) || !eventIdsToRemember.add(eventId))) {
-                    continue;
+                // Event Grid IDs are globally unique; cache them only after a successful or terminal refresh.
+                if (ObjectHelper.isNotEmpty(eventId)) {
+                    if (isEventIdProcessed(eventId) || !eventIdsToRemember.add(eventId)) {
+                        continue;
+                    }
+                } else {
+                    // Keep an uncheckpointed marker even for synthetic/test events without an Event Grid ID.
+                    eventIdsToRemember.add(EVENT_WITHOUT_ID_PREFIX + (++anonymousEventSequence));
                 }
                 Instant enqueuedTime = eventContext.getEventData().getEnqueuedTime();
                 if (ObjectHelper.isNotEmpty(enqueuedTime)) {
@@ -415,63 +468,49 @@ public class EventhubsReloadTriggerTask extends ServiceSupport implements CamelC
                 }
             }
         }
-        if (triggerReloading) {
-            ContextReloadStrategy reload = camelContext.hasService(ContextReloadStrategy.class);
-            boolean reloadSucceeded = false;
-            // A new Event Hubs callback is a fresh opportunity to refresh the current vault values.
-            // nextReloadAttempt paces timer-driven retries in run(), but must not block a later partition
-            // or a replayed event from resolving pending checkpoints.
-            if (reload != null) {
-                lastReloadTime = Instant.now();
-                try {
-                    reloadSucceeded = reload.tryReload(this);
-                } catch (RuntimeException e) {
-                    LOG.warn("Error reloading CamelContext after an Azure secret update: {}", e.getMessage(), e);
-                    reloadSucceeded = false;
-                }
-                if (reloadSucceeded) {
-                    failedReloads = 0;
-                    nextReloadAttempt = null;
-                } else {
-                    failedReloads = SecretRotationRetryPolicy.increment(failedReloads);
-                    if (!SecretRotationRetryPolicy.isExhausted(failedReloads,
-                            camelContext.getVaultConfiguration().azure().getRefreshMaxReloadAttempts())) {
-                        nextReloadAttempt = Instant.now().plusMillis(refreshPeriodMillis);
-                        LOG.warn("Azure secret refresh failed on attempt {}; withholding checkpoint for partition {} "
-                                 + "and retrying in at least {} ms",
-                                failedReloads, partitionId, refreshPeriodMillis);
-                    }
-                }
-            } else if (reload == null) {
-                LOG.warn(
-                        "No ContextReloadStrategy is available for Azure secret refresh; withholding checkpoint for partition {}",
-                        partitionId);
-            }
+        return triggerReloading;
+    }
 
-            if (!reloadSucceeded) {
-                Set<String> pending = pendingEventIdsByPartition.computeIfAbsent(partitionId,
-                        ignored -> new LinkedHashSet<>());
-                pending.addAll(eventIdsToRemember);
-                while (pending.size() > MAX_PENDING_EVENT_IDS_PER_PARTITION) {
-                    pending.remove(pending.iterator().next());
-                }
-                partitionsWithUncheckpointedFailure.add(partitionId);
-                if (SecretRotationRetryPolicy.isExhausted(failedReloads,
-                        camelContext.getVaultConfiguration().azure().getRefreshMaxReloadAttempts())) {
-                    LOG.error("The Azure secret refresh retry limit of {} failed reload attempts was reached. "
-                              + "Treating pending Event Hubs notifications as terminal failures; later rotations will still be processed.",
-                            camelContext.getVaultConfiguration().azure().getRefreshMaxReloadAttempts());
-                    failedReloads = 0;
-                    nextReloadAttempt = null;
-                    completePendingEvents(Set.of());
-                }
-            } else {
-                completePendingEvents(eventIdsToRemember);
-            }
+    /** Must be called while holding eventDeduplicationLock. */
+    private Map<String, Set<String>> snapshotPendingEvents() {
+        Map<String, Set<String>> snapshot = new HashMap<>();
+        pendingEventIdsByPartition.forEach((partition, eventIds) -> snapshot.put(partition, new LinkedHashSet<>(eventIds)));
+        return snapshot;
+    }
+
+    /** Performs the context reload without holding eventDeduplicationLock. */
+    private boolean tryReload(ContextReloadStrategy reload) {
+        try {
+            return reload.tryReload(this);
+        } catch (RuntimeException e) {
+            LOG.warn("Error reloading CamelContext after an Azure secret update: {}", e.getMessage(), e);
+            return false;
         }
-        // Checkpoint after processing so that after a restart the processor resumes from the next event.
-        if (!partitionsWithUncheckpointedFailure.contains(partitionId)) {
-            eventContext.updateCheckpoint();
+    }
+
+    /** Must be called while holding eventDeduplicationLock. */
+    private void finishReload(boolean succeeded, Map<String, Set<String>> pendingSnapshot) {
+        if (succeeded) {
+            failedReloads = 0;
+            nextReloadAttempt = null;
+            completePendingEvents(pendingSnapshot);
+            return;
+        }
+
+        failedReloads = SecretRotationRetryPolicy.increment(failedReloads);
+        int maxReloadAttempts = camelContext.getVaultConfiguration().azure().getRefreshMaxReloadAttempts();
+        if (SecretRotationRetryPolicy.isExhausted(failedReloads, maxReloadAttempts)) {
+            LOG.error("The Azure secret refresh retry limit of {} failed reload attempts was reached. "
+                      + "Treating notifications included in this reload as terminal failures; "
+                      + "later rotations will still be processed.",
+                    maxReloadAttempts);
+            failedReloads = 0;
+            nextReloadAttempt = null;
+            completePendingEvents(pendingSnapshot);
+        } else {
+            nextReloadAttempt = Instant.now().plusMillis(refreshPeriodMillis);
+            LOG.warn("Azure secret refresh reload failed on attempt {}; retrying no sooner than {} ms",
+                    failedReloads, refreshPeriodMillis);
         }
     }
 
@@ -482,7 +521,7 @@ public class EventhubsReloadTriggerTask extends ServiceSupport implements CamelC
 
     private void rememberProcessedEventIds(Set<String> eventIds) {
         for (String eventId : eventIds) {
-            if (ObjectHelper.isNotEmpty(eventId)) {
+            if (ObjectHelper.isNotEmpty(eventId) && !eventId.startsWith(EVENT_WITHOUT_ID_PREFIX)) {
                 processedEventIds.put(eventId, Boolean.TRUE);
             }
         }

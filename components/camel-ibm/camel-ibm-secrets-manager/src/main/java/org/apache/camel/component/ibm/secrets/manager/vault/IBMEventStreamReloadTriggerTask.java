@@ -83,7 +83,7 @@ public class IBMEventStreamReloadTriggerTask extends ServiceSupport implements C
     private volatile int failedReloads;
     volatile KafkaConsumer<String, String> kafkaConsumer;
     private static final String IBM_SECRETS_MANAGER_SECRET_ROTATED_EVENT = "secret_rotated";
-    // the wait before polling again after a failed poll, doubled after each failure in a row up to the maximum
+    // Backoff for Kafka poll() failures; reload failures are paced by the configured refreshPeriodMillis.
     private static final long POLL_RETRY_DELAY = 1000;
     private static final long MAX_POLL_RETRY_DELAY = 60000;
     private long refreshPeriodMillis = 30000;

@@ -310,23 +310,26 @@ class EventhubsReloadTriggerTaskCheckpointTest {
     }
 
     @Test
-    void concurrentPartitionCallbacksUseTheirOwnReloadOutcome() throws Exception {
+    void callbacksDoNotBlockWhileTimerReloadIsInProgressAndConcurrentEventsRemainPending() throws Exception {
         DefaultCamelContext context = new DefaultCamelContext();
-        CountDownLatch firstRefreshEntered = new CountDownLatch(1);
-        CountDownLatch releaseFirstRefresh = new CountDownLatch(1);
-        AtomicBoolean failFirstRefresh = new AtomicBoolean(true);
+        CountDownLatch timerRefreshEntered = new CountDownLatch(1);
+        CountDownLatch releaseTimerRefresh = new CountDownLatch(1);
+        AtomicInteger refreshAttempts = new AtomicInteger();
         context.getRegistry().bind("criticalSecretRotation", (SecretRotationAware) source -> {
-            if (failFirstRefresh.compareAndSet(true, false)) {
-                firstRefreshEntered.countDown();
+            int attempt = refreshAttempts.incrementAndGet();
+            if (attempt == 1) {
+                throw new SecretRotationException("simulated initial refresh failure");
+            }
+            if (attempt == 2) {
+                timerRefreshEntered.countDown();
                 try {
-                    if (!releaseFirstRefresh.await(5, TimeUnit.SECONDS)) {
-                        throw new IllegalStateException("timed out waiting to release the first refresh");
+                    if (!releaseTimerRefresh.await(5, TimeUnit.SECONDS)) {
+                        throw new IllegalStateException("timed out waiting to release the timer refresh");
                     }
                 } catch (InterruptedException e) {
                     Thread.currentThread().interrupt();
-                    throw new IllegalStateException("interrupted while holding the first refresh", e);
+                    throw new IllegalStateException("interrupted while holding the timer refresh", e);
                 }
-                throw new SecretRotationException("simulated first-partition refresh failure");
             }
         });
         DefaultContextReloadStrategy reload = new DefaultContextReloadStrategy();
@@ -338,27 +341,50 @@ class EventhubsReloadTriggerTaskCheckpointTest {
             EventhubsReloadTriggerTask task = new EventhubsReloadTriggerTask();
             task.setCamelContext(context);
             setField(task, "secrets", "tracked");
-            String payload = "[{\"subject\":\"/subscriptions/s/secrets/tracked/version\","
-                             + "\"eventType\":\"Microsoft.KeyVault.SecretNewVersionCreated\"}]";
-            EventContext failedPartition = eventContext(payload, "0");
-            EventContext healthyPartition = eventContext(payload, "1");
+            String firstPayload = "[{\"id\":\"event-grid-inflight-1\","
+                                  + "\"subject\":\"/subscriptions/s/secrets/tracked/version\","
+                                  + "\"eventType\":\"Microsoft.KeyVault.SecretNewVersionCreated\"}]";
+            String secondPayload = "[{\"id\":\"event-grid-inflight-2\","
+                                   + "\"subject\":\"/subscriptions/s/secrets/tracked/version\","
+                                   + "\"eventType\":\"Microsoft.KeyVault.SecretNewVersionCreated\"}]";
+            EventContext firstEvent = eventContext(firstPayload, "0");
+            EventContext secondEvent = eventContext(secondPayload, "1");
 
-            Future<?> first = executor.submit(() -> task.onEventListener(failedPartition));
-            assertTrue(firstRefreshEntered.await(5, TimeUnit.SECONDS),
-                    "the first partition must enter the serialized refresh before the second starts");
-            Future<?> second = executor.submit(() -> task.onEventListener(healthyPartition));
-            releaseFirstRefresh.countDown();
+            // First callback fails and leaves its partition pending for the scheduled retry.
+            task.onEventListener(firstEvent);
+            verify(firstEvent, never()).updateCheckpoint();
+            assertEquals(1, task.getFailedReloads());
 
-            first.get(10, TimeUnit.SECONDS);
-            second.get(10, TimeUnit.SECONDS);
+            setField(task, "nextReloadAttempt", Instant.EPOCH);
+            Future<?> timer = executor.submit(task::run);
+            assertTrue(timerRefreshEntered.await(5, TimeUnit.SECONDS),
+                    "the scheduled retry must enter the context reload");
 
-            verify(failedPartition, never()).updateCheckpoint();
-            verify(healthyPartition).updateCheckpoint();
-            assertEquals(1, reload.getFailedCounter());
-            assertEquals(1, reload.getReloadCounter());
+            Future<?> second = executor.submit(() -> task.onEventListener(secondEvent));
+            // The callback must return while the timer thread is still blocked in tryReload().
+            second.get(2, TimeUnit.SECONDS);
+            verify(secondEvent, never()).updateCheckpoint();
+
+            releaseTimerRefresh.countDown();
+            timer.get(10, TimeUnit.SECONDS);
+            assertEquals(0, task.getFailedReloads());
+
+            // The timer snapshot covered only partition 0. Partition 1 arrived during the reload and must remain
+            // pending for a subsequent scheduled attempt rather than being cleared by the first completion.
+            task.run();
+            assertEquals(0, task.getFailedReloads());
+
+            EventContext firstReplay = eventContext(firstPayload, "0");
+            EventContext secondReplay = eventContext(secondPayload, "1");
+            task.onEventListener(firstReplay);
+            task.onEventListener(secondReplay);
+            verify(firstReplay).updateCheckpoint();
+            verify(secondReplay).updateCheckpoint();
+            assertEquals(2, reload.getReloadCounter());
         } finally {
-            releaseFirstRefresh.countDown();
+            releaseTimerRefresh.countDown();
             executor.shutdownNow();
+            assertTrue(executor.awaitTermination(10, TimeUnit.SECONDS), "callback executor did not stop");
             context.stop();
         }
     }
