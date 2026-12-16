@@ -289,6 +289,10 @@ installed CLI, with `camel run --camel-version=X.Y.Z` or a persistent `camel ver
 xref:camel-jbang-projects.adoc[Camel CLI - Projects]). This does not change the installed CLI
 version, and `camel self-update` and the installers described here do not affect it.
 
+IMPORTANT: Use the same Camel version as the Camel CLI. An older Camel version with `--camel-version` is supported on a
+best-effort basis only: not everything works with it, and such problems are not always fixed. For an older Camel
+version, install the Camel CLI of that version.
+
 == Detecting conflicting installations
 
 If a machine has more than one Camel CLI installation (for example, both `install.sh` and Homebrew),

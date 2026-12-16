@@ -25,7 +25,7 @@ camel debug [options]
 | `--backlog-trace` | Enables backlog tracing of the routed messages | false | boolean
 | `--breakpoint` | To set breakpoint at the given node id (Multiple ids can be separated by comma). If no breakpoint is set, then the first route is automatic selected. |  | String
 | `--camel-spring-boot-version` | To run using a different Camel Spring Boot version than the default version. |  | String
-| `--camel-version` | To run using a different Camel version than the default version. |  | String
+| `--camel-version` | To run using a different Camel version than the default version (the version of the CLI). An older Camel version is supported on a best-effort basis only: for an older Camel version, use the Camel CLI of that version. |  | String
 | `--chaos` | Add camel-chaos, to turn on faults while running (camel cmd chaos-add); on with profile dev, never with prod. With a scenario file (such as --chaos=test/chaos/outage.chaos) its rules are added at startup. A run with chaos ends with exit code 1 when the chaos verdict is FAIL. With Quarkus it needs Camel Quarkus on Camel 4.24 or newer | false | String
 | `--chaos-report` | Write the chaos report as JSON to this file when the run ends (with --chaos) |  | String
 | `--code` | Run the given text or file as Java DSL routes |  | String

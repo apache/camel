@@ -25,7 +25,7 @@ camel kubernetes run [options]
 | `--base-image` | The base image that is used to build the container image from (default is mirror.gcr.io/library/eclipse-temurin:<java-version>). |  | String
 | `--build-property` | Maven properties, ex. --build-property=prop1=foo |  | List
 | `--camel-spring-boot-version` | Camel version to use with Spring Boot |  | String
-| `--camel-version` | To export using a different Camel version than the default version. |  | String
+| `--camel-version` | To export using a different Camel version than the default version (the version of the CLI). An older Camel version is supported on a best-effort basis only: for an older Camel version, use the Camel CLI of that version. |  | String
 | `--cleanup` | Automatically removes deployment when process is stopped. Only in combination with --dev, --reload option. | true | boolean
 | `--cluster-type` | The target cluster type (kubernetes, openshift, kind, k3s, minikube). Special configurations may be applied to different cluster types such as Kind or Minikube. |  | String
 | `--config` | Add a runtime configuration from a ConfigMap or a Secret (syntax: [configmap\|secret]:name[/key], where name represents the configmap/secret name and key optionally represents the configmap/secret key to be filtered). |  | String[]

@@ -98,7 +98,10 @@ public class ExportOptions {
             defaultValue = "21", completer = JavaVersionCompletionCandidates.class)
     public String javaVersion = "21";
 
-    @Option(name = "camel-version", description = "To export using a different Camel version than the default version.")
+    @Option(name = "camel-version",
+            description = "To export using a different Camel version than the default version (the version of the CLI)."
+                          + " An older Camel version is supported on a best-effort basis only:"
+                          + " for an older Camel version, use the Camel CLI of that version.")
     public String camelVersion;
 
     @Option(name = "kamelets-version", description = "Apache Camel Kamelets version (auto-detected from classpath if not set)")

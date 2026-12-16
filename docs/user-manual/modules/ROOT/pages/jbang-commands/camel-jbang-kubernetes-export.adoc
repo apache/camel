@@ -25,7 +25,7 @@ camel kubernetes export [options]
 | `--base-image` | The base image used to build the container image. The default is mirror.gcr.io/library/eclipse-temurin:21-jdk:<java-version>, or mirror.gcr.io/library/tomcat:<tomcat-version>-jdk<java-version>-temurin for Spring Boot WAR packaging. |  | String
 | `--build-property` | Maven build properties, ex. --build-property=prop1=foo |  | List
 | `--camel-spring-boot-version` | Camel version to use with Spring Boot |  | String
-| `--camel-version` | To export using a different Camel version than the default version. |  | String
+| `--camel-version` | To export using a different Camel version than the default version (the version of the CLI). An older Camel version is supported on a best-effort basis only: for an older Camel version, use the Camel CLI of that version. |  | String
 | `--camel-wrapper` | Include Camel Wrapper scripts in exported project for version pinning | false | boolean
 | `--clean-dir` | If exporting to current directory (default) then all existing files are preserved. Enabling this option will force cleaning current directory including all sub dirs (use this with care) | false | boolean
 | `--cluster-type` | The target cluster type (kubernetes, openshift, kind, k3s, minikube). Special configurations may be applied to different cluster types such as Kind or Minikube. |  | String
