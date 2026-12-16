@@ -19,6 +19,7 @@ package org.apache.camel.processor;
 import java.util.HashSet;
 import java.util.Map;
 import java.util.Set;
+import java.util.concurrent.atomic.AtomicReference;
 
 import org.apache.camel.AsyncCallback;
 import org.apache.camel.CamelContext;
@@ -85,7 +86,9 @@ public class SendDynamicProcessor extends BaseProcessorSupport
     protected String allowedSchemes;
     private Set<String> allowedSchemesSet;
     private DynamicUriTemplate uriTemplate;
-    private volatile NormalizedUri lastNormalizedUri;
+    // The last normalized uri of the current start. A send uses the holder it read when it began, and stopping the
+    // processor detaches the holder, so a send that is still running then cannot keep its uri on the processor.
+    private volatile AtomicReference<NormalizedUri> lastNormalizedUri;
 
     public SendDynamicProcessor(String uri, Expression expression) {
         this.uri = uri;
@@ -129,6 +132,8 @@ public class SendDynamicProcessor extends BaseProcessorSupport
 
     @Override
     public boolean process(Exchange exchange, final AsyncCallback callback) {
+        // read before the started check, so a send that began before a restart cannot use the holder of a later start
+        final AtomicReference<NormalizedUri> uriCache = lastNormalizedUri;
         if (!isStarted()) {
             exchange.setException(new IllegalStateException("SendProcessor has not been started: " + this));
             callback.done(true);
@@ -176,8 +181,17 @@ public class SendDynamicProcessor extends BaseProcessorSupport
                 }
             }
             Object targetRecipient = staticUri != null ? staticUri : recipient;
-            if (!prototype && targetRecipient instanceof String text && text.length() <= MAX_CACHED_URI_LENGTH) {
-                targetRecipient = normalizeCachedUri(text.trim());
+            NormalizedUri newNormalizedUri = null;
+            if (!prototype && uriCache != null && targetRecipient instanceof String text
+                    && text.length() <= MAX_CACHED_URI_LENGTH) {
+                String trimmed = text.trim();
+                NormalizedUri last = uriCache.get();
+                if (last != null && trimmed.equals(last.getRawUri())) {
+                    targetRecipient = last;
+                } else {
+                    newNormalizedUri = normalizeRecipientUri(trimmed);
+                    targetRecipient = newNormalizedUri;
+                }
             } else {
                 targetRecipient = prepareRecipient(exchange, targetRecipient);
             }
@@ -210,6 +224,10 @@ public class SendDynamicProcessor extends BaseProcessorSupport
                 prototype = false;
             }
             destinationExchangePattern = EndpointHelper.resolveExchangePatternFromUrl(endpoint.getEndpointUri());
+            if (newNormalizedUri != null) {
+                // keep only a uri that passed the allowed schemes and resolved to an endpoint
+                uriCache.set(newNormalizedUri);
+            }
         } catch (Exception e) {
             if (isIgnoreInvalidEndpoint()) {
                 if (LOG.isDebugEnabled()) {
@@ -319,17 +337,6 @@ public class SendDynamicProcessor extends BaseProcessorSupport
         return ExchangeHelper.resolveScheme(uri);
     }
 
-    private NormalizedUri normalizeCachedUri(String uri) {
-        // Read once so concurrent sends always compare and return the same immutable entry.
-        NormalizedUri last = lastNormalizedUri;
-        if (last != null && uri.equals(last.getRawUri())) {
-            return last;
-        }
-        NormalizedUri normalized = normalizeRecipientUri(uri);
-        lastNormalizedUri = normalized;
-        return normalized;
-    }
-
     protected static Object prepareRecipient(Exchange exchange, Object recipient) throws NoTypeConversionAvailableException {
         if (recipient == null || recipient instanceof Endpoint || recipient instanceof NormalizedEndpointUri) {
             return recipient;
@@ -419,6 +426,8 @@ public class SendDynamicProcessor extends BaseProcessorSupport
 
     @Override
     protected void doStart() throws Exception {
+        lastNormalizedUri = new AtomicReference<>();
+
         // ensure the component is started
         if (autoStartupComponents && scheme != null && uri != null) {
             OptimisedComponentResolver resolver

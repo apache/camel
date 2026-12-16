@@ -16,11 +16,15 @@
  */
 package org.apache.camel.processor;
 
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.concurrent.CopyOnWriteArrayList;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.Future;
+import java.util.concurrent.TimeUnit;
 
 import org.apache.camel.CamelContext;
+import org.apache.camel.CamelExecutionException;
 import org.apache.camel.ContextTestSupport;
 import org.apache.camel.Endpoint;
 import org.apache.camel.builder.RouteBuilder;
@@ -33,13 +37,16 @@ import org.apache.camel.spi.NormalizedEndpointUri;
 import org.apache.camel.support.NormalizedUri;
 import org.junit.jupiter.api.Test;
 
+import static org.awaitility.Awaitility.await;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotSame;
 import static org.junit.jupiter.api.Assertions.assertSame;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class ToDynamicUriCacheTest extends ContextTestSupport {
 
-    private final List<NormalizedUri> lookups = new ArrayList<>();
+    private final List<NormalizedUri> lookups = new CopyOnWriteArrayList<>();
 
     @Override
     protected CamelContext createCamelContext() throws Exception {
@@ -144,6 +151,77 @@ class ToDynamicUriCacheTest extends ContextTestSupport {
         assertNotSame(lookups.get(0), lookups.get(1));
     }
 
+    @Test
+    void rejectedSchemeDoesNotReplaceTheCachedEntry() throws Exception {
+        String target = "mock:orders";
+        getMockEndpoint(target).expectedBodiesReceived("first", "last");
+
+        template.sendBodyAndHeader("direct:allowed", "first", "target", target);
+        assertThrows(CamelExecutionException.class,
+                () -> template.sendBodyAndHeader("direct:allowed", "rejected", "target", "seda:other?size=5"));
+        template.sendBodyAndHeader("direct:allowed", "last", "target", target);
+
+        assertMockEndpointsSatisfied();
+        // the rejected uri is not looked up
+        assertEquals(2, lookups.size());
+        assertSame(lookups.get(0), lookups.get(1));
+    }
+
+    @Test
+    void unresolvedUriDoesNotReplaceTheCachedEntry() throws Exception {
+        String target = "mock:orders";
+        getMockEndpoint(target).expectedBodiesReceived("first", "last");
+
+        template.sendBodyAndHeader("direct:start", "first", "target", target);
+        assertThrows(CamelExecutionException.class,
+                () -> template.sendBodyAndHeader("direct:start", "unresolved", "target", "unknown:other"));
+        template.sendBodyAndHeader("direct:start", "last", "target", target);
+
+        assertMockEndpointsSatisfied();
+        assertEquals(3, lookups.size());
+        assertSame(lookups.get(0), lookups.get(2));
+    }
+
+    @Test
+    void sendRunningDuringStopDoesNotKeepItsUri() throws Exception {
+        BlockingTarget target = new BlockingTarget("mock:orders");
+        getMockEndpoint("mock:orders");
+
+        Future<Object> late = template.asyncSendBody("direct:slow", target);
+        try {
+            assertTrue(target.reached.await(20, TimeUnit.SECONDS));
+            // the send waits in the expression, so the stop times out and stops the route anyway
+            context.getRouteController().stopRoute("slow", 100, TimeUnit.MILLISECONDS);
+        } finally {
+            target.release.countDown();
+            await().atMost(20, TimeUnit.SECONDS).until(late::isDone);
+        }
+
+        context.getRouteController().startRoute("slow");
+        template.sendBody("direct:slow", target);
+
+        assertEquals(2, lookups.size());
+        assertNotSame(lookups.get(0), lookups.get(1));
+    }
+
+    public static final class BlockingTarget {
+        private final String uri;
+        private final CountDownLatch reached = new CountDownLatch(1);
+        private final CountDownLatch release = new CountDownLatch(1);
+
+        BlockingTarget(String uri) {
+            this.uri = uri;
+        }
+
+        public String getUri() throws InterruptedException {
+            reached.countDown();
+            if (!release.await(20, TimeUnit.SECONDS)) {
+                throw new IllegalStateException("The test did not release the send");
+            }
+            return uri;
+        }
+    }
+
     @Override
     protected RouteBuilder createRouteBuilder() {
         return new RouteBuilder() {
@@ -152,6 +230,8 @@ class ToDynamicUriCacheTest extends ContextTestSupport {
                 from("direct:start").routeId("orders").toD("${header.target}");
                 from("direct:order").toD("bar:order?drink=${header.drink}").to("mock:result");
                 from("direct:uncached").toD("${header.target}", -1);
+                from("direct:allowed").toD().allowedSchemes("mock").uri("${header.target}");
+                from("direct:slow").routeId("slow").toD("${body.uri}");
             }
         };
     }
