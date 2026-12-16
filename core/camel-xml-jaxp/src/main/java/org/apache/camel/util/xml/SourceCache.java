@@ -57,7 +57,11 @@ public final class SourceCache extends StringSource implements StreamCache {
 
     @Override
     public StreamCache copy(Exchange exchange) throws IOException {
-        return new SourceCache(getText());
+        SourceCache answer = new SourceCache(getText());
+        // the copy keeps the identifiers of the XML (the system id is its base URI)
+        answer.setSystemId(getSystemId());
+        answer.setPublicId(getPublicId());
+        return answer;
     }
 
     @Override
