@@ -585,9 +585,9 @@ public class MulticastProcessor extends BaseProcessorSupport
 
         /**
          * There are no more pairs to send, even though the last pair sent was not known to be the last one (some
-         * iterators return true from hasNext() and then null from next()). In parallel mode the exchanges sent may
-         * still be in progress, so mark all as sent, and only be done when they are all aggregated (the transacted task
-         * handles the same case since CAMEL-21114).
+         * iterators return true from hasNext() and then null from next()). In parallel or transacted mode the exchanges
+         * sent may still be in progress or queued on the reactive executor, so mark all as sent, and only be done when
+         * they are all aggregated.
          */
         private void doDoneNoMorePairs() {
             Lock lock = this.lock;
@@ -951,7 +951,7 @@ public class MulticastProcessor extends BaseProcessorSupport
             // of an item before queuing the run.
             // or some iterators may return true for hasNext() but then null in next()
             if (!iterator.hasNext()) {
-                doDone(result.get(), true);
+                super.doDoneNoMorePairs();
                 return false;
             }
 
