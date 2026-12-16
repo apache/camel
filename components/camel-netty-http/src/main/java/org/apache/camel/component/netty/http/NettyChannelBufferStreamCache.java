@@ -39,6 +39,7 @@ public final class NettyChannelBufferStreamCache extends InputStream implements 
 
     private final ByteBuf buffer;
     private final int start;
+    private byte[] copyData;
 
     public NettyChannelBufferStreamCache(ByteBuf buffer) {
         // retain the buffer so we keep it in use until we release it when we are done
@@ -102,8 +103,15 @@ public final class NettyChannelBufferStreamCache extends InputStream implements 
      */
     @Override
     public StreamCache copy(Exchange exchange) {
-        byte[] data = new byte[buffer.writerIndex() - start];
-        buffer.getBytes(start, data);
+        byte[] data;
+        synchronized (this) {
+            if (copyData == null) {
+                // the copies only read the body, so they all share one array, as the copies of a ByteArrayInputStreamCache do
+                copyData = new byte[buffer.writerIndex() - start];
+                buffer.getBytes(start, copyData);
+            }
+            data = copyData;
+        }
         ByteBuf heapBuffer = Unpooled.wrappedBuffer(data);
         NettyChannelBufferStreamCache answer = new NettyChannelBufferStreamCache(heapBuffer);
         // the copy retains the heap buffer and holds the only reference to it, which the garbage collector frees

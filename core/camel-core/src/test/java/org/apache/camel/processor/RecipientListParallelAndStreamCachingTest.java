@@ -47,6 +47,8 @@ import org.junit.jupiter.api.Test;
 
 import static org.awaitility.Awaitility.await;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertInstanceOf;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 
 /**
  * The recipients of a parallel recipient list read a stream cache body at the same time: each one must read all of it
@@ -168,6 +170,36 @@ public class RecipientListParallelAndStreamCachingTest extends ContextTestSuppor
         template.sendBody("direct:invalid", new UncopyableStreamCache("Hello World".getBytes(StandardCharsets.US_ASCII)));
 
         assertMockEndpointsSatisfied();
+    }
+
+    @Test
+    public void testFailingCopyFailsTheExchange() throws Exception {
+        // the second recipient needs a copy, which fails: ignoreInvalidEndpoints does not ignore that, and no recipient
+        // gets the exchange
+        getMockEndpoint("mock:x").expectedMessageCount(0);
+        getMockEndpoint("mock:y").expectedMessageCount(0);
+
+        Exception e = assertThrows(Exception.class, () -> template.sendBody("direct:uncopyable",
+                new UncopyableStreamCache("Hello World".getBytes(StandardCharsets.US_ASCII))));
+        assertInstanceOf(IOException.class, e.getCause());
+        assertEquals("This stream cache cannot be copied", e.getCause().getMessage());
+
+        assertMockEndpointsSatisfied();
+    }
+
+    @Test
+    public void testCopyOfARecipientThatIsNeverSentIsReleased() throws Exception {
+        // recipient y gets a copy of the spooled body, then recipient z cannot be resolved, so y is never sent: as its copy
+        // is registered with the exchange, the spool file is still deleted when the exchange is done
+        getMockEndpoint("mock:x").expectedMessageCount(0);
+        getMockEndpoint("mock:y").expectedMessageCount(0);
+
+        String body = text(SPOOL_THRESHOLD * 10);
+        assertThrows(Exception.class, () -> template.sendBody("direct:neverSent",
+                new BufferedInputStream(new ByteArrayInputStream(body.getBytes(StandardCharsets.US_ASCII)))));
+
+        assertMockEndpointsSatisfied();
+        await().atMost(10, TimeUnit.SECONDS).until(() -> spoolFiles() == 0);
     }
 
     private void sendAndExpectTheWholeBodyInBothRecipients(
@@ -308,6 +340,12 @@ public class RecipientListParallelAndStreamCachingTest extends ContextTestSuppor
                 from("direct:dataType")
                         .process(e -> ((DataTypeAware) e.getIn()).setDataType(new DataType("xml:Order")))
                         .recipientList(constant("direct:x,direct:y")).parallelProcessing();
+
+                from("direct:uncopyable")
+                        .recipientList(constant("direct:x,direct:y")).parallelProcessing().ignoreInvalidEndpoints();
+
+                from("direct:neverSent")
+                        .recipientList(constant("direct:x,direct:y,unknownxyz:z")).parallelProcessing();
 
                 from("direct:invalid")
                         .recipientList(constant("direct:x,unknownxyz:y")).parallelProcessing().ignoreInvalidEndpoints();
