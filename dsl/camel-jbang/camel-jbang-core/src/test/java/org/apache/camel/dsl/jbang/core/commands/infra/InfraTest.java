@@ -52,9 +52,9 @@ public class InfraTest extends CamelCommandBaseTestSupport {
 
         Awaitility.await().untilAsserted(() -> {
             List<String> lines = printer.getLines();
-            Assertions.assertThat(lines).anyMatch(l -> l.startsWith("Starting service ftp"));
-            // because we run headless unit test then you would see this message instead of press ENTER to stop
-            Assertions.assertThat(lines).contains("Running (use camel infra stop ftp to stop the execution)");
+            Assertions.assertThat(lines).anyMatch(l -> l.startsWith("Starting service ftp"))
+                    // because we run headless unit test then you would see this message instead of press ENTER to stop
+                    .contains("Running (use camel infra stop ftp to stop the execution)");
         });
 
         thread.interrupt();
@@ -68,10 +68,10 @@ public class InfraTest extends CamelCommandBaseTestSupport {
 
         List<String> lines = printer.getLines();
         String output = lines.stream().collect(Collectors.joining(" "));
-        Assertions.assertThat(output).contains("ALIAS");
-        Assertions.assertThat(output).contains("artemis");
-        Assertions.assertThat(output).contains("amqp");
-        Assertions.assertThat(output).contains("minio");
+        Assertions.assertThat(output).contains("ALIAS")
+                .contains("artemis")
+                .contains("amqp")
+                .contains("minio");
     }
 
     @Test
@@ -83,9 +83,9 @@ public class InfraTest extends CamelCommandBaseTestSupport {
         String json = Jsoner.serialize(List.of(dto.toMap()));
 
         // serviceData is embedded as a nested JSON object (so --json is machine-parseable), not a string-escaped blob
-        Assertions.assertThat(json).contains("\"serviceData\":{");
-        Assertions.assertThat(json).contains("\"host\":\"localhost\"");
-        Assertions.assertThat(json).doesNotContain("\\\"host\\\"");
+        Assertions.assertThat(json).contains("\"serviceData\":{")
+                .contains("\"host\":\"localhost\"")
+                .doesNotContain("\\\"host\\\"");
     }
 
     @Test
@@ -98,7 +98,7 @@ public class InfraTest extends CamelCommandBaseTestSupport {
         InfraBaseDTO dto = new InfraBaseDTO("artemis", "amqp", "AMQP broker", serviceData, true);
         String json = Jsoner.serialize(List.of(dto.toMap()));
 
-        Assertions.assertThat(json).contains("\"alias\":\"artemis\"");
-        Assertions.assertThat(json).doesNotContain("serviceData");
+        Assertions.assertThat(json).contains("\"alias\":\"artemis\"")
+                .doesNotContain("serviceData");
     }
 }

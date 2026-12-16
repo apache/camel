@@ -135,9 +135,9 @@ public class LangChain4jEmbeddingsComponentWeaviateTargetIT extends CamelTestSup
 
         WeaviateObject<Map<String, Object>> wo = res.get();
         Map<String, Object> props = wo.properties();
-        assertThat(props).containsKey("sky");
-        assertThat(props).containsKey("age");
-        assertThat(props).containsKey("dog");
+        assertThat(props).containsKey("sky")
+                .containsKey("age")
+                .containsKey("dog");
     }
 
     @Test

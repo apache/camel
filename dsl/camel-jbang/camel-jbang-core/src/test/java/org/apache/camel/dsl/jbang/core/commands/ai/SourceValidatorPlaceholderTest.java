@@ -74,9 +74,9 @@ class SourceValidatorPlaceholderTest {
                 """;
         List<String> errors = SourceValidator.validateYamlEndpoints(yaml, catalog);
         assertThat(errors).anyMatch(e -> e.startsWith("Line 6: timer: period=${welcome.period} is a Simple expression")
-                && e.endsWith("so period: \"{{welcome.period}}\""));
-        assertThat(errors).anyMatch(e -> e.startsWith("Line 9: log: level=${properties:log.level} is a Simple expression")
-                && e.endsWith("so level: \"{{log.level}}\""));
+                && e.endsWith("so period: \"{{welcome.period}}\""))
+                .anyMatch(e -> e.startsWith("Line 9: log: level=${properties:log.level} is a Simple expression")
+                        && e.endsWith("so level: \"{{log.level}}\""));
     }
 
     @Test
@@ -142,9 +142,9 @@ class SourceValidatorPlaceholderTest {
                               destinationTyp: queue
                 """;
         List<String> errors = SourceValidator.validateYamlEndpoints(keyBetween, catalog);
-        assertThat(errors).noneMatch(e -> e.contains("required option"));
-        // the options behind the other key are checked as well: a misspelled one is reported on its own line
-        assertThat(errors).anyMatch(e -> e.startsWith("Line 18:") && e.contains("destinationTyp"));
+        assertThat(errors).noneMatch(e -> e.contains("required option"))
+                // the options behind the other key are checked as well: a misspelled one is reported on its own line
+                .anyMatch(e -> e.startsWith("Line 18:") && e.contains("destinationTyp"));
 
         String paramsFirst = """
                 - route:

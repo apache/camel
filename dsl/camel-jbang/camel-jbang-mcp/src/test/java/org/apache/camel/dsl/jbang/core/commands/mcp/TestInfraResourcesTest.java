@@ -67,8 +67,8 @@ class TestInfraResourcesTest {
 
         assertThat(artemis).isNotNull();
         JsonArray schemes = artemis.getCollection("schemes");
-        assertThat(schemes).contains("jms", "activemq");
-        assertThat(schemes).hasSizeGreaterThanOrEqualTo(3);
+        assertThat(schemes).contains("jms", "activemq")
+                .hasSizeGreaterThanOrEqualTo(3);
     }
 
     @Test

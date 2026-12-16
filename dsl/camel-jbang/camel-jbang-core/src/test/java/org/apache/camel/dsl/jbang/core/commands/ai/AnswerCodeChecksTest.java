@@ -238,9 +238,9 @@ class AnswerCodeChecksTest {
 
         String marked = AnswerChecks.withMarks(answer, marks);
         // the first block is as it was, and the mark of the second is under it, indented as its fence
-        assertThat(marked).startsWith(answer.substring(0, answer.indexOf("2. Retry")));
-        assertThat(marked).endsWith("     multiplier: 2\n   ```\n\n"
-                                    + "   ✗ line 2: `multiplier` is not an option of `redeliveryPolicy`\n\nThat is all.");
+        assertThat(marked).startsWith(answer.substring(0, answer.indexOf("2. Retry")))
+                .endsWith("     multiplier: 2\n   ```\n\n"
+                          + "   ✗ line 2: `multiplier` is not an option of `redeliveryPolicy`\n\nThat is all.");
         assertThat(AnswerChecks.withMarks(answer, List.of())).isEqualTo(answer);
     }
 

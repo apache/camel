@@ -101,14 +101,13 @@ class ChaosAdvisorTest extends ChaosTestSupport {
                         "endpoint=http://pay/charge error rate=burst:10s/1m until=10m expect=pay:failed<=0")
                 .containsEntry("inbox poll-error consumer",
                         "endpoint=testpoll://inbox error at=poll rate=0.5 until=10m expect=inbox:failed<=0")
-                .containsEntry("inbox stall lifecycle", "route=inbox stall duration=20s expect=inbox:failed<=0");
-        // no HTTP error without a breaker for the call inside the breaker, and the query is left out
-        assertThat(rules).doesNotContainKey("pay http-error errors");
+                .containsEntry("inbox stall lifecycle", "route=inbox stall duration=20s expect=inbox:failed<=0")
+                // no HTTP error without a breaker for the call inside the breaker, and the query is left out
+                .doesNotContainKey("pay http-error errors");
         assertThat(rules.values()).noneMatch(r -> r.contains("throwExceptionOnFailure"));
         // an internal input (direct) is not a consumer to fail
-        assertThat(rules).doesNotContainKey("orders route-error consumer");
-        // a local file has no connection to refuse, but the write can fail
-        assertThat(rules)
+        assertThat(rules).doesNotContainKey("orders route-error consumer")
+                // a local file has no connection to refuse, but the write can fail
                 .containsEntry("archive write-error errors",
                         "endpoint=file://target/chaos-archive error exception=java.io.IOException rate=0.25 until=10m"
                                                              + " expect=archive:failed<=0")

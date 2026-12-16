@@ -83,40 +83,40 @@ public class SpringAiChatWrappedFileIT extends OllamaTestSupport {
     public void testWrappedFileWithAutoDetectedMimeType() throws Exception {
         String response = template().requestBody("direct:auto-detect", null, String.class);
         LOG.info("LLM Response (auto-detected MIME): {}", response);
-        assertThat(response).isNotNull();
-        assertThat(response).isNotEmpty();
+        assertThat(response).isNotNull()
+                .isNotEmpty();
     }
 
     @Test
     public void testWrappedFileWithHeaderSpecifiedMimeType() throws Exception {
         String response = template().requestBody("direct:header-mime", null, String.class);
         LOG.info("LLM Response (header-specified MIME): {}", response);
-        assertThat(response).isNotNull();
-        assertThat(response).isNotEmpty();
+        assertThat(response).isNotNull()
+                .isNotEmpty();
     }
 
     @Test
     public void testWrappedFileWithConfiguredUserMessage() throws Exception {
         String response = template().requestBody("direct:configured", null, String.class);
         LOG.info("LLM Response (configured user message): {}", response);
-        assertThat(response).isNotNull();
-        assertThat(response).isNotEmpty();
+        assertThat(response).isNotNull()
+                .isNotEmpty();
     }
 
     @Test
     public void testWrappedFileWithUserMessageHeader() throws Exception {
         String response = template().requestBody("direct:header-msg", null, String.class);
         LOG.info("LLM Response (user message header): {}", response);
-        assertThat(response).isNotNull();
-        assertThat(response).isNotEmpty();
+        assertThat(response).isNotNull()
+                .isNotEmpty();
     }
 
     @Test
     public void testWrappedFileWithFileContentTypeHeader() throws Exception {
         String response = template().requestBody("direct:content-type", null, String.class);
         LOG.info("LLM Response (FILE_CONTENT_TYPE header): {}", response);
-        assertThat(response).isNotNull();
-        assertThat(response).isNotEmpty();
+        assertThat(response).isNotNull()
+                .isNotEmpty();
     }
 
     @Override

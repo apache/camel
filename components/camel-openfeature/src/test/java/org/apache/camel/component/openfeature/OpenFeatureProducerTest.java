@@ -191,8 +191,8 @@ class OpenFeatureProducerTest extends CamelTestSupport {
     @Test
     void testIsEnabledEvaluationType() {
         Object result = template.requestBody("direct:is-enabled", "ignored");
-        assertThat(result).isInstanceOf(Boolean.class);
-        assertThat(result).isEqualTo(true);
+        assertThat(result).isInstanceOf(Boolean.class)
+                .isEqualTo(true);
     }
 
     @Test
@@ -206,8 +206,8 @@ class OpenFeatureProducerTest extends CamelTestSupport {
             }
         });
         Object result = template.requestBody("direct:is-enabled-disabled", "ignored");
-        assertThat(result).isInstanceOf(Boolean.class);
-        assertThat(result).isEqualTo(false);
+        assertThat(result).isInstanceOf(Boolean.class)
+                .isEqualTo(false);
     }
 
     @Test
@@ -242,8 +242,8 @@ class OpenFeatureProducerTest extends CamelTestSupport {
             e.getMessage().setHeader(OpenFeatureConstants.TARGETING_KEY, "user-123");
         });
         Object result = exchange.getMessage().getBody();
-        assertThat(result).isInstanceOf(Boolean.class);
-        assertThat(result).isEqualTo(true);
+        assertThat(result).isInstanceOf(Boolean.class)
+                .isEqualTo(true);
     }
 
     @Test
@@ -253,24 +253,24 @@ class OpenFeatureProducerTest extends CamelTestSupport {
             e.getMessage().setHeader(OpenFeatureConstants.TARGETING_KEY, "user-456");
         });
         Object result = exchange.getMessage().getBody();
-        assertThat(result).isInstanceOf(Boolean.class);
-        assertThat(result).isEqualTo(false);
+        assertThat(result).isInstanceOf(Boolean.class)
+                .isEqualTo(false);
     }
 
     @Test
     void testBooleanFlagWithMapBodyReturnsBoolean() {
         Object result = template.requestBody("direct:targeted-boolean",
                 Map.of("targetingKey", "user-789", "customer_tier", "VIP"));
-        assertThat(result).isInstanceOf(Boolean.class);
-        assertThat(result).isEqualTo(true);
+        assertThat(result).isInstanceOf(Boolean.class)
+                .isEqualTo(true);
     }
 
     @Test
     void testMapBodyNotUsedAsContextByDefault() {
         Object result = template.requestBody("direct:targeted-boolean-header",
                 Map.of("targetingKey", "user-789", "customer_tier", "ENTERPRISE"));
-        assertThat(result).isInstanceOf(Boolean.class);
-        assertThat(result).isEqualTo(false);
+        assertThat(result).isInstanceOf(Boolean.class)
+                .isEqualTo(false);
     }
 
     @Test

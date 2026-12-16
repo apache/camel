@@ -577,8 +577,8 @@ public class YamlValidatorPropertyHintTest {
                         - log:
                             message: "hi"
                 """);
-        assertThat(errors).isNotEmpty();
-        assertThat(errors).anyMatch(e -> e.getMessage().contains("'onException' is a top-level entry"));
+        assertThat(errors).isNotEmpty()
+                .anyMatch(e -> e.getMessage().contains("'onException' is a top-level entry"));
     }
 
     @Test
@@ -698,8 +698,8 @@ public class YamlValidatorPropertyHintTest {
                         fileStore: orders.dat
                 """);
         assertThat(errors).anyMatch(e -> e.getMessage().contains("property 'parameters' is not defined")
-                && e.getMessage().contains("goes under properties:"));
-        assertThat(errors).noneMatch(e -> e.getMessage().contains("a bean item is written as"));
+                && e.getMessage().contains("goes under properties:"))
+                .noneMatch(e -> e.getMessage().contains("a bean item is written as"));
 
         errors = validator.validate("""
                 - beans:
@@ -707,8 +707,8 @@ public class YamlValidatorPropertyHintTest {
                       type: org.apache.camel.processor.idempotent.FileIdempotentRepository
                       fileStore: orders.dat
                 """);
-        assertThat(errors).anyMatch(e -> e.getMessage().contains("property 'fileStore' is not defined"));
-        assertThat(errors).noneMatch(e -> e.getMessage().contains("a bean item is written as"));
+        assertThat(errors).anyMatch(e -> e.getMessage().contains("property 'fileStore' is not defined"))
+                .noneMatch(e -> e.getMessage().contains("a bean item is written as"));
     }
 
     @Test
@@ -895,10 +895,10 @@ public class YamlValidatorPropertyHintTest {
                           bean: myProcessor
                 """);
         assertThat(errors).anySatisfy(e -> assertThat(e.getMessage()).contains("property 'bean' is not defined")
-                .contains("the bean language is written as method:"));
-        // the strict schema's oneOf and per-language required errors at the same node are dropped
-        assertThat(errors).noneSatisfy(e -> assertThat(e.getMessage()).contains("0 are valid"));
-        assertThat(errors).hasSize(1);
+                .contains("the bean language is written as method:"))
+                // the strict schema's oneOf and per-language required errors at the same node are dropped
+                .noneSatisfy(e -> assertThat(e.getMessage()).contains("0 are valid"))
+                .hasSize(1);
     }
 
     @Test
@@ -916,9 +916,9 @@ public class YamlValidatorPropertyHintTest {
                 """);
         assertThat(errors).anySatisfy(e -> assertThat(e.getMessage()).contains("property 'CamelNumberA' is not defined")
                 .contains(
-                        "the name is a property: setHeader: {name: CamelNumberA, expression: {simple: {expression: \"...\"}}}"));
-        assertThat(errors).anySatisfy(e -> assertThat(e.getMessage()).contains("property 'parameters' is not defined")
-                .contains("arguments are written in the method call"));
+                        "the name is a property: setHeader: {name: CamelNumberA, expression: {simple: {expression: \"...\"}}}"))
+                .anySatisfy(e -> assertThat(e.getMessage()).contains("property 'parameters' is not defined")
+                        .contains("arguments are written in the method call"));
     }
 
     @Test
@@ -1025,9 +1025,9 @@ public class YamlValidatorPropertyHintTest {
                             log: "b"
                 """);
         assertThat(errors).anySatisfy(e -> assertThat(e.getMessage()).contains("property 'log' is not defined")
-                .contains("the steps of otherwise go under steps: (otherwise: {steps: [- log: ...]})"));
-        assertThat(errors).anySatisfy(e -> assertThat(e.getMessage()).contains("property 'log' is not defined")
-                .contains("the steps of when go under steps:"));
+                .contains("the steps of otherwise go under steps: (otherwise: {steps: [- log: ...]})"))
+                .anySatisfy(e -> assertThat(e.getMessage()).contains("property 'log' is not defined")
+                        .contains("the steps of when go under steps:"));
     }
 
     @Test
@@ -1041,9 +1041,9 @@ public class YamlValidatorPropertyHintTest {
                       - log: "a"
                 """);
         assertThat(errors).anySatisfy(e -> assertThat(e.getMessage()).contains("property 'steps' is not defined")
-                .contains("steps: goes under from:"));
-        assertThat(errors).anySatisfy(e -> assertThat(e.getMessage()).contains("required property 'steps' not found")
-                .contains("indented under from:"));
+                .contains("steps: goes under from:"))
+                .anySatisfy(e -> assertThat(e.getMessage()).contains("required property 'steps' not found")
+                        .contains("indented under from:"));
     }
 
     @Test
@@ -1074,9 +1074,9 @@ public class YamlValidatorPropertyHintTest {
                 """);
         assertThat(errors).anySatisfy(e -> assertThat(e.getMessage()).contains("property 'showHeaders' is not defined")
                 .contains("is an option of the log component, not of the log EIP")
-                .contains("log:com.example?showHeaders=..."));
-        assertThat(errors).anySatisfy(e -> assertThat(e.getMessage()).contains("property 'level' is not defined")
-                .contains("did you mean 'loggingLevel'?"));
+                .contains("log:com.example?showHeaders=..."))
+                .anySatisfy(e -> assertThat(e.getMessage()).contains("property 'level' is not defined")
+                        .contains("did you mean 'loggingLevel'?"));
     }
 
     @Test
@@ -1218,9 +1218,9 @@ public class YamlValidatorPropertyHintTest {
                             - to: "http://example.com"
                 """);
         assertThat(errors).anySatisfy(e -> assertThat(e.getMessage()).contains("property 'name' is not defined")
-                .contains("the circuit breaker's name is its id"));
-        assertThat(errors).anySatisfy(e -> assertThat(e.getMessage()).contains("property 'failureThreshold' is not defined")
-                .contains("resilience4jConfiguration: {failureRateThreshold: ...}"));
+                .contains("the circuit breaker's name is its id"))
+                .anySatisfy(e -> assertThat(e.getMessage()).contains("property 'failureThreshold' is not defined")
+                        .contains("resilience4jConfiguration: {failureRateThreshold: ...}"));
     }
 
     @Test

@@ -301,9 +301,9 @@ class SourceRefactoringsTest {
                 "              steps:",
                 "                - to: log:info");
         String result = SourceRefactorings.buildExtractedRouteYaml("check-body", block, 6);
-        assertThat(result).startsWith("- route:\n    from:\n      uri: direct:check-body\n    steps:\n");
-        assertThat(result).contains("      - choice:\n");
-        assertThat(result).contains("          when:\n");
+        assertThat(result).startsWith("- route:\n    from:\n      uri: direct:check-body\n    steps:\n")
+                .contains("      - choice:\n")
+                .contains("          when:\n");
     }
 
     // ---- sanitizeFileName ----

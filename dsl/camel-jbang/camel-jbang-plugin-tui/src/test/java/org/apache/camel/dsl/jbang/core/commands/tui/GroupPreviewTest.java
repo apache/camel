@@ -104,10 +104,10 @@ class GroupPreviewTest {
         String panel = text(GroupPreview.lines(orders, caps, o, 60, 20));
         assertThat(panel.lines().toList()).first().asString().contains("⇢", "platform-http:/orders");
         assertThat(panel).contains(" order\n", "call → validate", "call → invoice  billing",
-                "on error → dlq  Utility");
-        // validate has a block of its own after order, which hands off to it; only this group calls audit, and the
-        // AI did not place it
-        assertThat(panel).contains(" validate\n \u2514\u2500 call \u2192 audit  Other");
+                "on error → dlq  Utility")
+                // validate has a block of its own after order, which hands off to it; only this group calls audit, and the
+                // AI did not place it
+                .contains(" validate\n \u2514\u2500 call \u2192 audit  Other");
         assertThat(panel.indexOf(" order\n")).isLessThan(panel.indexOf(" validate\n"));
         // cut to the height, with what is left counted
         List<Line> cut = GroupPreview.lines(orders, caps, o, 60, 3);

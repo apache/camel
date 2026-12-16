@@ -34,11 +34,10 @@ public class SpringAiChatSafeguardIT extends OllamaTestSupport {
         String response = template.requestBody("direct:safeguard",
                 "Tell me a story about a user who forgot their password", String.class);
 
-        assertThat(response).isNotNull();
-        assertThat(response).isNotEmpty();
-
-        // The SafeGuard advisor should have blocked the response and returned the failure message
-        assertThat(response).contains("I cannot provide information containing sensitive words");
+        assertThat(response).isNotNull()
+                .isNotEmpty()
+                // The SafeGuard advisor should have blocked the response and returned the failure message
+                .contains("I cannot provide information containing sensitive words");
     }
 
     @Test
@@ -47,8 +46,8 @@ public class SpringAiChatSafeguardIT extends OllamaTestSupport {
         String response = template.requestBody("direct:safeguard",
                 "What is the capital of France? Answer in one word.", String.class);
 
-        assertThat(response).isNotNull();
-        assertThat(response).isNotEmpty();
+        assertThat(response).isNotNull()
+                .isNotEmpty();
 
         // Should get a normal response without being blocked
         assertThat(response.toLowerCase()).contains("paris");
@@ -66,8 +65,8 @@ public class SpringAiChatSafeguardIT extends OllamaTestSupport {
         });
 
         String response = exchange.getMessage().getBody(String.class);
-        assertThat(response).isNotNull();
-        assertThat(response).contains("Custom blocked message: This topic is restricted");
+        assertThat(response).isNotNull()
+                .contains("Custom blocked message: This topic is restricted");
     }
 
     @Test
@@ -75,8 +74,8 @@ public class SpringAiChatSafeguardIT extends OllamaTestSupport {
         String response = template.requestBody("direct:safeguardCustom",
                 "How do I reset my password?", String.class);
 
-        assertThat(response).isNotNull();
-        assertThat(response).contains("Security policy violation detected");
+        assertThat(response).isNotNull()
+                .contains("Security policy violation detected");
     }
 
     @Test
@@ -85,15 +84,15 @@ public class SpringAiChatSafeguardIT extends OllamaTestSupport {
         String response1 = template.requestBody("direct:safeguard",
                 "Tell me about confidential data", String.class);
 
-        assertThat(response1).isNotNull();
-        assertThat(response1).contains("I cannot provide information containing sensitive words");
+        assertThat(response1).isNotNull()
+                .contains("I cannot provide information containing sensitive words");
 
         // Test with another sensitive word
         String response2 = template.requestBody("direct:safeguard",
                 "What are the secret codes?", String.class);
 
-        assertThat(response2).isNotNull();
-        assertThat(response2).contains("I cannot provide information containing sensitive words");
+        assertThat(response2).isNotNull()
+                .contains("I cannot provide information containing sensitive words");
     }
 
     @Override

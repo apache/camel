@@ -368,9 +368,9 @@ class ProjectOverviewTest {
         JsonObject json = ProjectOverview.toJson(o, summary);
         String text = json.toJson();
         assertThat(text).contains("\"aiDescription\":\"Keeps an audit trail of orders.\"", "\"aiOverview\"",
-                "\"upToDate\":true");
-        // the source description wins and is not marked
-        assertThat(text).contains("\"description\":\"Accepts new orders over HTTP\"");
+                "\"upToDate\":true")
+                // the source description wins and is not marked
+                .contains("\"description\":\"Accepts new orders over HTTP\"");
     }
 
     @Test

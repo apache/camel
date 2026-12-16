@@ -532,12 +532,12 @@ class KameletChecksTest {
                 """;
         List<String> errors = SourceValidator.validate("tag-order-action.kamelet.yaml", content, catalog, null, dir);
         assertThat(errors).anySatisfy(e -> assertThat(e).startsWith("Line 10: ").contains("spec.properties is not a key")
-                .contains("spec.definition"));
-        assertThat(errors).anySatisfy(e -> assertThat(e).startsWith("Line 15: ").contains("spec.do is not a key")
-                .contains("template: {from: {uri: kamelet:source"));
-        assertThat(errors).anySatisfy(e -> assertThat(e).contains("has no spec.template"));
-        assertThat(errors).anySatisfy(e -> assertThat(e).contains("Unknown function: properties.tag")
-                .contains("the placeholder {{tag}}"));
+                .contains("spec.definition"))
+                .anySatisfy(e -> assertThat(e).startsWith("Line 15: ").contains("spec.do is not a key")
+                        .contains("template: {from: {uri: kamelet:source"))
+                .anySatisfy(e -> assertThat(e).contains("has no spec.template"))
+                .anySatisfy(e -> assertThat(e).contains("Unknown function: properties.tag")
+                        .contains("the placeholder {{tag}}"));
     }
 
     @Test
@@ -564,9 +564,9 @@ class KameletChecksTest {
                         - to: kamelet:sink
                 """;
         List<String> errors = KameletChecks.validateKameletFile(content);
-        assertThat(errors).anySatisfy(e -> assertThat(e).contains("properties.tag.required"));
-        assertThat(errors).anySatisfy(e -> assertThat(e).contains("lists other, which is not under"));
-        assertThat(errors).anySatisfy(e -> assertThat(e).contains("an action Kamelet starts from: {uri: kamelet:source}"));
+        assertThat(errors).anySatisfy(e -> assertThat(e).contains("properties.tag.required"))
+                .anySatisfy(e -> assertThat(e).contains("lists other, which is not under"))
+                .anySatisfy(e -> assertThat(e).contains("an action Kamelet starts from: {uri: kamelet:source}"));
     }
 
     @Test

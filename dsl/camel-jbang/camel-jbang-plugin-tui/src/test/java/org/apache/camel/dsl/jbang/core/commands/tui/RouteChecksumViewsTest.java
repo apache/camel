@@ -74,10 +74,10 @@ class RouteChecksumViewsTest {
 
         String rendered = TuiTestHelper.renderToString(new RoutesTab(ctx), 160, 30);
 
-        assertThat(rendered).contains("orders (rev 3)");
-        assertThat(rendered).doesNotContain("stock (rev");
-        // not a column of hex
-        assertThat(rendered).doesNotContain("aa4535cb1725");
+        assertThat(rendered).contains("orders (rev 3)")
+                .doesNotContain("stock (rev")
+                // not a column of hex
+                .doesNotContain("aa4535cb1725");
     }
 
     @Test

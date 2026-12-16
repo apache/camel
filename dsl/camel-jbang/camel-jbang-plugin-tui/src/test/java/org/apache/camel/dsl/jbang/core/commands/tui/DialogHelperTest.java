@@ -70,10 +70,10 @@ class DialogHelperTest {
         Rect popup = DialogHelper.renderConfirm(frame, AREA, "Confirm Quit", "Quit the TUI?", false);
 
         String rendered = HealthTabRenderTest.bufferToString(buffer);
-        assertThat(rendered).contains(" Confirm Quit ");
-        assertThat(rendered).contains("Quit the TUI?");
-        assertThat(rendered).contains(" Enter  confirm");
-        assertThat(rendered).contains(" Esc  cancel");
+        assertThat(rendered).contains(" Confirm Quit ")
+                .contains("Quit the TUI?")
+                .contains(" Enter  confirm")
+                .contains(" Esc  cancel");
         assertThat(popup.height()).isEqualTo(DialogHelper.CONFIRM_HEIGHT);
         assertThat(popup.width()).isGreaterThanOrEqualTo(34);
     }
@@ -86,9 +86,9 @@ class DialogHelperTest {
         DialogHelper.renderConfirm(frame, AREA, "Delete file?", "Delete foo.yaml?", true, "y", "delete");
 
         String rendered = HealthTabRenderTest.bufferToString(buffer);
-        assertThat(rendered).contains(" y  delete");
-        assertThat(rendered).contains(" Esc  cancel");
-        assertThat(rendered).doesNotContain("Enter");
+        assertThat(rendered).contains(" y  delete")
+                .contains(" Esc  cancel")
+                .doesNotContain("Enter");
     }
 
     @Test
@@ -100,11 +100,11 @@ class DialogHelperTest {
                 "2 integrations started here keep running", "s", "stop them and quit");
 
         String rendered = HealthTabRenderTest.bufferToString(buffer);
-        assertThat(rendered).contains("Quit the TUI?");
-        assertThat(rendered).contains("2 integrations started here keep running");
-        assertThat(rendered).contains(" Enter  confirm");
-        assertThat(rendered).contains(" s  stop them and quit");
-        assertThat(rendered).contains(" Esc  cancel");
+        assertThat(rendered).contains("Quit the TUI?")
+                .contains("2 integrations started here keep running")
+                .contains(" Enter  confirm")
+                .contains(" s  stop them and quit")
+                .contains(" Esc  cancel");
         assertThat(popup.height()).isEqualTo(DialogHelper.CONFIRM_HEIGHT + 1);
     }
 
@@ -116,8 +116,8 @@ class DialogHelperTest {
         Rect popup = DialogHelper.renderInputDialog(frame, AREA, "New File", new TextInputState(), "name");
 
         String rendered = HealthTabRenderTest.bufferToString(buffer);
-        assertThat(rendered).contains(" New File ");
-        assertThat(rendered).contains("name");
+        assertThat(rendered).contains(" New File ")
+                .contains("name");
         assertThat(popup.height()).isEqualTo(DialogHelper.INPUT_HEIGHT);
     }
 

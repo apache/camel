@@ -392,9 +392,9 @@ class SourceValidatorSimpleTest {
                           steps:
                             - log: accepted
                 """, catalog);
-        assertThat(msgs).hasSize(2);
-        assertThat(msgs).allSatisfy(msg -> assertThat(msg)
-                .contains("Simple syntax error", "Semantic requires one quoted evaluation name"));
+        assertThat(msgs).hasSize(2)
+                .allSatisfy(msg -> assertThat(msg)
+                        .contains("Simple syntax error", "Semantic requires one quoted evaluation name"));
     }
 
     @Test

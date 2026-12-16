@@ -123,16 +123,16 @@ class PomSanitizerTest {
     @Test
     void detectsPropertyStyleNames() {
         List<String> findings = PomSanitizer.detectSensitiveContent(POM_WITH_CREDENTIALS);
-        assertThat(findings).anyMatch(f -> f.equals("db.password"));
-        assertThat(findings).anyMatch(f -> f.equals("api.token"));
+        assertThat(findings).anyMatch(f -> f.equals("db.password"))
+                .anyMatch(f -> f.equals("api.token"));
     }
 
     @Test
     void ignoresPropertyPlaceholders() {
         List<String> findings = PomSanitizer.detectSensitiveContent(POM_WITH_PLACEHOLDERS);
         // Property placeholders should not be flagged as sensitive
-        assertThat(findings).noneMatch(f -> f.equals("db.password"));
-        assertThat(findings).noneMatch(f -> f.equals("api.token"));
+        assertThat(findings).noneMatch(f -> f.equals("db.password"))
+                .noneMatch(f -> f.equals("api.token"));
     }
 
     @Test

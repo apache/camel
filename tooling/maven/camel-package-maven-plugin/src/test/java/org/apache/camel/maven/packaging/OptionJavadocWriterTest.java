@@ -140,37 +140,37 @@ class OptionJavadocWriterTest {
                      */
                     @Metadata
                     public static final String HEADER = "CamelFoo";
-                """);
-        assertThat(out).contains("""
-                    /**
-                     * If enabled then processing each split message occurs concurrently.
-                     *
-                     * @return the builder
-                     */
-                    public FooDefinition parallelProcessing() {
-                """);
-        assertThat(out).contains("""
-                    /**
-                     * If enabled then processing each split message occurs concurrently.
-                     *
-                     * @param  parallelProcessing whether to process in parallel
-                     * @return                    the builder
-                     */
-                    public FooDefinition parallelProcessing(boolean parallelProcessing) {
-                """);
-        assertThat(out).contains("""
-                    /**
-                     * The size of the foo.
-                     */
-                    public void setSize(String size) {
-                """);
-        // not an option: left alone
-        assertThat(out).contains("A builder with two parameters is not an option.");
-        assertThat(out).doesNotContain("Old text of the header").doesNotContain("Old text that says")
+                """)
+                .contains("""
+                            /**
+                             * If enabled then processing each split message occurs concurrently.
+                             *
+                             * @return the builder
+                             */
+                            public FooDefinition parallelProcessing() {
+                        """)
+                .contains("""
+                            /**
+                             * If enabled then processing each split message occurs concurrently.
+                             *
+                             * @param  parallelProcessing whether to process in parallel
+                             * @return                    the builder
+                             */
+                            public FooDefinition parallelProcessing(boolean parallelProcessing) {
+                        """)
+                .contains("""
+                            /**
+                             * The size of the foo.
+                             */
+                            public void setSize(String size) {
+                        """)
+                // not an option: left alone
+                .contains("A builder with two parameters is not an option.")
+                .doesNotContain("Old text of the header").doesNotContain("Old text that says")
                 .doesNotContain("more old text")
-                .doesNotContain("Old single line");
-        // the getter has no Javadoc, and none is added
-        assertThat(out).contains("    }\n\n    public String getSize() {");
+                .doesNotContain("Old single line")
+                // the getter has no Javadoc, and none is added
+                .contains("    }\n\n    public String getSize() {");
     }
 
     @Test
@@ -292,36 +292,36 @@ class OptionJavadocWriterTest {
         // longer aligned with @return)
         assertThat(out).doesNotContain("The old text of the getter").doesNotContain("@return the name")
                 .doesNotContain("Whether it is enabled.").doesNotContain("The old size")
-                .doesNotContain("use something else");
-        assertThat(out).contains("""
-                    private String other;
+                .doesNotContain("use something else")
+                .contains("""
+                            private String other;
 
-                    /**
-                     * @since 4.23
-                     */
-                    public String getName() {
-                """);
-        assertThat(out).contains("""
-                    }
+                            /**
+                             * @since 4.23
+                             */
+                            public String getName() {
+                        """)
+                .contains("""
+                            }
 
-                    @Deprecated
-                    public boolean isEnabled() {
-                """);
-        // the reason of the deprecation is in the deprecationNote of the option
-        assertThat(out).contains("""
-                    }
+                            @Deprecated
+                            public boolean isEnabled() {
+                        """)
+                // the reason of the deprecation is in the deprecationNote of the option
+                .contains("""
+                            }
 
-                    @Deprecated
-                    public int getSize() {
-                """);
-        // or it would be lost: the getter keeps its Javadoc, which strict mode reports
-        assertThat(out).contains("""
-                    /**
-                     * @deprecated use the new one
-                     */
-                    @Deprecated
-                    public String getOld() {
-                """);
+                            @Deprecated
+                            public int getSize() {
+                        """)
+                // or it would be lost: the getter keeps its Javadoc, which strict mode reports
+                .contains("""
+                            /**
+                             * @deprecated use the new one
+                             */
+                            @Deprecated
+                            public String getOld() {
+                        """);
         assertThat(writer.deprecatedWithoutNote()).containsExactly("org.foo.FooConfiguration#getOld");
         // a getter deprecated in favour of another, while the option is not deprecated, keeps its Javadoc
         assertThat(out).contains("""
@@ -330,14 +330,14 @@ class OptionJavadocWriterTest {
                      */
                     @Deprecated
                     public boolean getAuto() {
-                """);
-        assertThat(out).contains("""
-                    /**
-                     * The name.
-                     */
-                    public void setName(String name) {
-                """);
-        assertThat(out).contains("An option without a setter keeps it.").contains("Not a getter.")
+                """)
+                .contains("""
+                            /**
+                             * The name.
+                             */
+                            public void setName(String name) {
+                        """)
+                .contains("An option without a setter keeps it.").contains("Not a getter.")
                 .contains("Computed from the option, not its getter.");
         // a second run changes nothing
         assertThat(writer.update(out)).isEqualTo(out);

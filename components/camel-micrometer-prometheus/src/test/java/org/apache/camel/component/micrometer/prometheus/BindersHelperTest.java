@@ -57,9 +57,9 @@ class BindersHelperTest {
         List<String> result = BindersHelper.discoverBinders(classResolver, "jvm-memory,does-not-exist");
 
         // known binder resolves to a fully-qualified class name
-        assertThat(result).anyMatch(fqn -> fqn.contains("JvmMemoryMetrics"));
-        // The result must have exactly 1 entry — the unknown name must not appear
-        assertThat(result).hasSize(1);
+        assertThat(result).anyMatch(fqn -> fqn.contains("JvmMemoryMetrics"))
+                // The result must have exactly 1 entry — the unknown name must not appear
+                .hasSize(1);
     }
 
     @Test
@@ -67,9 +67,9 @@ class BindersHelperTest {
         // empty entry produced by "a,,b" split must not cause a warning or appear in results
         List<String> result = BindersHelper.discoverBinders(classResolver, "jvm-memory,,processor");
 
-        assertThat(result).hasSize(2);
-        assertThat(result).anyMatch(fqn -> fqn.contains("JvmMemoryMetrics"));
-        assertThat(result).anyMatch(fqn -> fqn.contains("ProcessorMetrics"));
+        assertThat(result).hasSize(2)
+                .anyMatch(fqn -> fqn.contains("JvmMemoryMetrics"))
+                .anyMatch(fqn -> fqn.contains("ProcessorMetrics"));
     }
 
     @Test

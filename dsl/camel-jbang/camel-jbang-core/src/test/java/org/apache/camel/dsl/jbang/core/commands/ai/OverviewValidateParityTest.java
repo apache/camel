@@ -245,9 +245,9 @@ class OverviewValidateParityTest {
             }
         }
 
-        assertThat(validate).hasSize(2);
-        assertThat(validate).anyMatch(m -> m.startsWith("route getStock: jsonpath reads the message body"));
-        assertThat(validate).anyMatch(m -> m.startsWith("route buildReport: unmarshal works on the message body"));
+        assertThat(validate).hasSize(2)
+                .anyMatch(m -> m.startsWith("route getStock: jsonpath reads the message body"))
+                .anyMatch(m -> m.startsWith("route buildReport: unmarshal works on the message body"));
         assertThat(overview).isEqualTo(validate);
     }
 

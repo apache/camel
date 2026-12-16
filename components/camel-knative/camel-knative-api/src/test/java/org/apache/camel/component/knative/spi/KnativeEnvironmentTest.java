@@ -53,15 +53,15 @@ public class KnativeEnvironmentTest {
         KnativeEnvironment env = KnativeEnvironment.mandatoryLoadFromSerializedString(content);
         List<KnativeResource> res = env.lookup(Knative.Type.endpoint, "knative3").toList();
 
-        assertThat(res).hasSize(1);
-        assertThat(res).first().satisfies(resource -> {
-            assertThat(resource.getName()).isEqualTo("knative3");
-            assertThat(resource.getEndpointKind()).isEqualTo(Knative.EndpointKind.source);
-            assertThat(resource.getObjectApiVersion()).isEqualTo("serving.knative.dev/v1");
-            assertThat(resource.getObjectKind()).isEqualTo("Service");
-            assertThat(resource.getPath()).isEqualTo("/");
-            assertThat(resource.getMetadata()).isNotEmpty();
-        });
+        assertThat(res).hasSize(1)
+                .first().satisfies(resource -> {
+                    assertThat(resource.getName()).isEqualTo("knative3");
+                    assertThat(resource.getEndpointKind()).isEqualTo(Knative.EndpointKind.source);
+                    assertThat(resource.getObjectApiVersion()).isEqualTo("serving.knative.dev/v1");
+                    assertThat(resource.getObjectKind()).isEqualTo("Service");
+                    assertThat(resource.getPath()).isEqualTo("/");
+                    assertThat(resource.getMetadata()).isNotEmpty();
+                });
     }
 
     @ParameterizedTest
@@ -95,14 +95,14 @@ public class KnativeEnvironmentTest {
         KnativeEnvironment env = KnativeEnvironment.mandatoryLoadFromProperties(context, properties);
         List<KnativeResource> res = env.lookup(Knative.Type.endpoint, "knative3").collect(Collectors.toList());
 
-        assertThat(res).hasSize(1);
-        assertThat(res).first().satisfies(resource -> {
-            assertThat(resource.getName()).isEqualTo("knative3");
-            assertThat(resource.getEndpointKind()).isEqualTo(Knative.EndpointKind.source);
-            assertThat(resource.getObjectApiVersion()).isEqualTo("serving.knative.dev/v1");
-            assertThat(resource.getObjectKind()).isEqualTo("Service");
-            assertThat(resource.getPath()).isEqualTo("/");
-            assertThat(resource.getMetadata()).isEmpty();
-        });
+        assertThat(res).hasSize(1)
+                .first().satisfies(resource -> {
+                    assertThat(resource.getName()).isEqualTo("knative3");
+                    assertThat(resource.getEndpointKind()).isEqualTo(Knative.EndpointKind.source);
+                    assertThat(resource.getObjectApiVersion()).isEqualTo("serving.knative.dev/v1");
+                    assertThat(resource.getObjectKind()).isEqualTo("Service");
+                    assertThat(resource.getPath()).isEqualTo("/");
+                    assertThat(resource.getMetadata()).isEmpty();
+                });
     }
 }

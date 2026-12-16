@@ -131,8 +131,8 @@ class CamelTraceActionTest extends ActionCommandTestSupport {
 
         String out = printer.getOutput();
         assertThat(out).contains("Created", "route1/*-->", "route1/log1", "Processed", "Completed (success)",
-                "Hello Camel", "orderId");
-        assertThat(out).as("the elapsed time of a step").contains(" (5ms)");
+                "Hello Camel", "orderId")
+                .as("the elapsed time of a step").contains(" (5ms)");
     }
 
     @Test

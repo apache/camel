@@ -61,10 +61,10 @@ class LwJavaParserSecurityTest {
             Files.writeString(SURFACE, now, StandardCharsets.UTF_8);
         }
         assertThat(now).as("the DSL a parse can call changed: review the new methods, then regenerate %s", SURFACE)
-                .isEqualTo(Files.readString(SURFACE, StandardCharsets.UTF_8));
-        assertThat(now).doesNotContain(".setCamelContext(", ".setContext(", ".getContext(", ".configure(",
-                ".addRoutesToCamelContext(", ".includeRoutes(", "CamelContext", ".populate", ".prepareModel(",
-                ".initializeCamelContext(", ".bindToRegistry(", ".propertyInject(", ".endpoint(");
+                .isEqualTo(Files.readString(SURFACE, StandardCharsets.UTF_8))
+                .doesNotContain(".setCamelContext(", ".setContext(", ".getContext(", ".configure(",
+                        ".addRoutesToCamelContext(", ".includeRoutes(", "CamelContext", ".populate", ".prepareModel(",
+                        ".initializeCamelContext(", ".bindToRegistry(", ".propertyInject(", ".endpoint(");
     }
 
     @Test

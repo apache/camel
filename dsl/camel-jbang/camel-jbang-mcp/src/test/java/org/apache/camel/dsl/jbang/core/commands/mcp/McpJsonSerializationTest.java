@@ -57,9 +57,9 @@ class McpJsonSerializationTest {
 
         String json = mapper.writeValueAsString(result);
 
-        assertThat(json).contains("\"fromFormat\":\"xml\"");
-        assertThat(json).contains("\"supported\":true");
-        assertThat(json).doesNotContain("\"note\"");
+        assertThat(json).contains("\"fromFormat\":\"xml\"")
+                .contains("\"supported\":true")
+                .doesNotContain("\"note\"");
     }
 
     private static ObjectMapper newConfiguredObjectMapper() {

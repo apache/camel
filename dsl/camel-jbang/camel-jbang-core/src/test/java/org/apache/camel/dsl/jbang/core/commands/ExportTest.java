@@ -293,13 +293,13 @@ class ExportTest extends ExportBaseTestSupport {
                 "Missing .camel/camel-wrapper.properties");
 
         String properties = Files.readString(workingDir.toPath().resolve(".camel/camel-wrapper.properties"));
-        assertThat(properties).contains("camel.version=");
-        assertThat(properties).contains("distributionUrl=");
-        assertThat(properties).contains("camel-launcher-");
+        assertThat(properties).contains("camel.version=")
+                .contains("distributionUrl=")
+                .contains("camel-launcher-");
 
         String camelScript = Files.readString(workingDir.toPath().resolve("camel"));
-        assertThat(camelScript).startsWith("#!/bin/sh");
-        assertThat(camelScript).contains("camel-wrapper.properties");
+        assertThat(camelScript).startsWith("#!/bin/sh")
+                .contains("camel-wrapper.properties");
     }
 
     @ParameterizedTest

@@ -174,8 +174,8 @@ class CatalogServiceTest {
         String requestedVersion = "4.10.0";
         String version = version(createService(null), "main", requestedVersion, null);
 
-        assertThat(version).isEqualTo(requestedVersion);
-        assertThat(version).isNotEqualTo(BUILTIN_VERSION);
+        assertThat(version).isEqualTo(requestedVersion)
+                .isNotEqualTo(BUILTIN_VERSION);
     }
 
     @Test
@@ -186,8 +186,8 @@ class CatalogServiceTest {
         String bom = "org.apache.camel:camel-catalog:" + requestedVersion;
         String version = version(createService(null), "main", null, bom);
 
-        assertThat(version).isEqualTo(requestedVersion);
-        assertThat(version).isNotEqualTo(BUILTIN_VERSION);
+        assertThat(version).isEqualTo(requestedVersion)
+                .isNotEqualTo(BUILTIN_VERSION);
     }
 
     /**

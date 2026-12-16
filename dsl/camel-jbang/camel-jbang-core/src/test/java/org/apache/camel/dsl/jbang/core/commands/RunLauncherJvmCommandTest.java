@@ -39,17 +39,17 @@ class RunLauncherJvmCommandTest {
         // the arguments of the command line follow, without --jvm-debug (here without run, which a test does not give)
         assertThat(cmd).containsExactly("/jdk/bin/java", "-Xmx512m",
                 "-agentlib:jdwp=transport=dt_socket,server=y,suspend=y,address=localhost:5005",
-                "-jar", "/opt/camel/lib/launcher.jar", "route.camel.yaml");
-        assertThat(cmd).doesNotContain("jbang");
+                "-jar", "/opt/camel/lib/launcher.jar", "route.camel.yaml")
+                .doesNotContain("jbang");
     }
 
     @Test
     void jvmArgsGoToTheLauncherJvm() {
         List<String> cmd = command("route.camel.yaml", "--jvm-args=-Xmx1g -Dfoo=bar");
 
-        assertThat(cmd).containsSequence("-Xmx1g", "-Dfoo=bar", "-jar");
-        assertThat(cmd).noneMatch(arg -> arg.startsWith("--jvm-args"));
-        assertThat(cmd).endsWith("/opt/camel/lib/launcher.jar", "route.camel.yaml");
+        assertThat(cmd).containsSequence("-Xmx1g", "-Dfoo=bar", "-jar")
+                .noneMatch(arg -> arg.startsWith("--jvm-args"))
+                .endsWith("/opt/camel/lib/launcher.jar", "route.camel.yaml");
     }
 
     @Test
