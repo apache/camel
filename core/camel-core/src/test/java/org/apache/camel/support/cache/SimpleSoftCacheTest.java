@@ -35,6 +35,8 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  */
 class SimpleSoftCacheTest {
 
+    private static final int MAX_OBJECT_SIZE = 100 * 1024 * 1024; // 100 MB
+
     private final SimpleSoftCache<Integer, Object> cache = new SimpleSoftCache<>(new ConcurrentHashMap<>());
 
     @Test
@@ -292,24 +294,34 @@ class SimpleSoftCacheTest {
     void testSimpleSoftCacheNotRunOutOfMemory() {
         // we should not run out of memory using the soft cache
         // if you run this test with a regular cache then you will run out of memory
-        int maximumCacheSize = 1024;
-        for (int i = 0; i < maximumCacheSize; i++) {
-            Object data = new LargeObject();
-            Integer key = Integer.valueOf(i);
-            cache.put(key, data);
+        long maxMemory = Runtime.getRuntime().maxMemory();
+        // large objects, but small enough to have many of them in the heap
+        int objectSize = (int) Math.min(MAX_OBJECT_SIZE, maxMemory / 16);
+        // twice the heap: a regular cache would run out of memory long before
+        int maximumCacheSize = (int) (2 * maxMemory / objectSize) + 1;
+
+        int count = 0;
+        // no need to fill the heap once the garbage collector cleared a soft reference
+        while (count < maximumCacheSize && !hasClearedReference()) {
+            cache.put(count, new LargeObject(objectSize));
+            count++;
         }
 
         Map<Integer, Object> tmp = new HashMap<>(cache);
         int size = tmp.size();
-        assertTrue(size < maximumCacheSize, "Cache size should not be max, was: " + size);
+        assertTrue(size < count, "Cache size should be lower than the number of entries added (" + count + "), was: " + size);
+    }
+
+    private boolean hasClearedReference() {
+        return cache.getInnerCache().values().stream().anyMatch(ref -> ref.get() == null);
     }
 
     public static class LargeObject {
 
         final byte[] data;
 
-        public LargeObject() {
-            this.data = new byte[100 * 1024 * 1024]; // 100 MB
+        public LargeObject(int size) {
+            this.data = new byte[size];
         }
     }
 }
