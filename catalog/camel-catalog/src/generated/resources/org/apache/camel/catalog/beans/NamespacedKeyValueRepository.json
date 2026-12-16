@@ -10,31 +10,7 @@
     "groupId": "org.apache.camel",
     "artifactId": "camel-support",
     "version": "4.25.0-SNAPSHOT",
-    "properties": {
-      "delegate": {
-        "index": 0,
-        "kind": "property",
-        "displayName": "Delegate",
-        "required": false,
-        "type": "object",
-        "javaType": "org.apache.camel.spi.KeyValueRepository",
-        "deprecated": false,
-        "autowired": false,
-        "secret": false,
-        "description": "The underlying KeyValueRepository to delegate to. Must be set before starting."
-      },
-      "namespace": {
-        "index": 1,
-        "kind": "property",
-        "displayName": "Namespace",
-        "required": false,
-        "type": "string",
-        "javaType": "java.lang.String",
-        "deprecated": false,
-        "autowired": false,
-        "secret": false,
-        "description": "The namespace prefix prepended to every key to isolate entries. If the value does not end with ':', a trailing colon is added automatically. Must be set before starting."
-      }
-    }
+    "properties": { "delegate": { "index": 0, "kind": "property", "displayName": "Delegate", "required": false, "type": "object", "javaType": "org.apache.camel.spi.KeyValueRepository", "deprecated": false, "autowired": false, "secret": false, "description": "The underlying KeyValueRepository to delegate to. Must be set before starting." }, "namespace": { "index": 1, "kind": "property", "displayName": "Namespace", "required": false, "type": "string", "javaType": "java.lang.String", "deprecated": false, "autowired": false, "secret": false, "description": "The namespace prefix prepended to every key to isolate entries. If the value does not end with ':', a trailing colon is added automatically. Must be set before starting." } }
   }
 }
+
