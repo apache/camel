@@ -43,6 +43,11 @@ public class JqSimpleTransformVariableTest extends JqTestSupport {
                                   "fullname": "${jq(.name)}"
                                 }""")
                         .to("mock:result");
+
+                from("direct:quoted")
+                        .setVariable("place", constant("{ \"name\": \"sweden\", \"iso\": \"se\" }"))
+                        .setBody(simple("${jq(variable:place, '.iso')}"))
+                        .to("mock:quoted");
             }
         };
     }
@@ -52,6 +57,15 @@ public class JqSimpleTransformVariableTest extends JqTestSupport {
         getMockEndpoint("mock:result").expectedBodiesReceived(EXPECTED);
 
         template.sendBody("direct:start", "{\"id\": 123, \"age\": 42, \"name\": \"scott\"}");
+
+        MockEndpoint.assertIsSatisfied(context);
+    }
+
+    @Test
+    public void testQuotedExpressionAfterInputSource() throws Exception {
+        getMockEndpoint("mock:quoted").expectedBodiesReceived("se");
+
+        template.sendBody("direct:quoted", "{}");
 
         MockEndpoint.assertIsSatisfied(context);
     }
