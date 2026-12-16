@@ -150,7 +150,7 @@ class ToolArgumentAliasesTest {
 
         assertThat(resolved.missing()).isEmpty();
         assertThat(resolved.note())
-                .isEqualTo("ignored: bogus; camel_catalog_find takes term, kind, type, limit, kameletsVersion, camelVersion");
+                .isEqualTo("ignored: bogus; camel_catalog_find takes term, kind, type, limit, camelVersion");
     }
 
     @Test

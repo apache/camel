@@ -200,7 +200,7 @@ class McpArgumentGuardrailTest {
         ToolResponse response = output(ToolResponse.success("{\"term\":\"mqtt\"}"));
 
         assertThat(new JsonObject(response.firstContent().asText().text()).getString(ToolArgumentAliases.NOTE_KEY))
-                .isEqualTo("ignored: bogus; camel_catalog_find takes term, kind, type, limit, kameletsVersion, camelVersion");
+                .isEqualTo("ignored: bogus; camel_catalog_find takes term, kind, type, limit, camelVersion");
     }
 
     @Test

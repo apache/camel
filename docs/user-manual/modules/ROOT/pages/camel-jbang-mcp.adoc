@@ -647,8 +647,8 @@ The catalog tools also answer for the Kamelets of the Kamelet Catalog:
   and how to write it. For a Kamelet with data types, each data type with its data type transformer and the body it
   takes or gives (see xref:body-types.adoc[Message Body Types]).
 
-Both use the Kamelets release of the Camel CLI unless they are given a `kameletsVersion`. A project that
-runs with another release sets it in `application.properties`, as `camel run` reads it:
+Neither takes a Kamelets version: the release is the one of the Camel CLI. A project that runs with another
+release sets it in `application.properties`, as `camel run` reads it:
 
 [source,properties]
 ----

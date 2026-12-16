@@ -120,13 +120,11 @@ public class AuthoringTools {
                      required = false) String optionsFilter,
             @ToolArg(description = CatalogDocs.OPTIONS_LIMIT_DESC,
                      required = false) Integer limit,
-            @ToolArg(description = "Kamelets release (default: the project's)",
-                     required = false) String kameletsVersion,
             @ToolArg(description = VERSION_DESC, required = false) String camelVersion) {
         return callDeterministic(connection, "camel_catalog_doc", args("name", name, "endpoint", endpoint, "kind", kind,
                 "includeOptions", includeOptions, "includeHeaders", includeHeaders, "includeDoc", includeDoc,
                 "docPage", docPage,
-                "optionsFilter", optionsFilter, "limit", limit, "kameletsVersion", kameletsVersion,
+                "optionsFilter", optionsFilter, "limit", limit,
                 "camelVersion", camelVersion));
     }
 
@@ -144,11 +142,9 @@ public class AuthoringTools {
                      required = false) String kind,
             @ToolArg(description = "Kamelets only: source, sink or action", required = false) String type,
             @ToolArg(description = "Maximum matches per kind (default 10, listing 50)", required = false) Integer limit,
-            @ToolArg(description = "Kamelets release (default: the project's)",
-                     required = false) String kameletsVersion,
             @ToolArg(description = VERSION_DESC, required = false) String camelVersion) {
         return callDeterministic(connection, "camel_catalog_find", args("term", term, "kind", kind, "type", type,
-                "limit", limit, "kameletsVersion", kameletsVersion, "camelVersion", camelVersion));
+                "limit", limit, "camelVersion", camelVersion));
     }
 
     @ToolGuardrails(input = McpArgumentGuardrail.class, output = McpArgumentGuardrail.class)

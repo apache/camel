@@ -28,6 +28,7 @@ import java.util.List;
 import java.util.Map;
 
 import org.apache.camel.catalog.DefaultCamelCatalog;
+import org.apache.camel.dsl.jbang.assist.KameletDefinitions;
 import org.apache.camel.dsl.jbang.core.common.CommandLineHelper;
 import org.apache.camel.util.json.JsonArray;
 import org.apache.camel.util.json.JsonObject;
@@ -647,6 +648,23 @@ class AuthoringToolsTest {
         assertEquals("component", first.getString("kind"));
         assertTrue(first.getString("name").contains("mqtt"), first.toJson());
         assertNotNull(first.get("syntax"));
+    }
+
+    @Test
+    void theKameletsReleaseIsTheProjectsAndNotAnArgument(@TempDir Path dir) throws IOException {
+        // no argument for it: a model makes versions up (CAMEL-28346)
+        Files.writeString(dir.resolve("application.properties"), "camel.jbang.kameletsVersion=9.9.6-test\n");
+        KameletDefinitions.setTestCatalog("9.9.6-test", Map.of(
+                "a-source", new KameletDefinitions.Definition("a-source", "source", null, "A", "test", List.of())));
+        try {
+            ToolContext ctx = new ToolContext();
+            ctx.setDefaultDirectory(dir);
+            JsonObject result = call("camel_catalog_doc", ctx,
+                    Map.of("name", "no-such-sink", "kind", "kamelet", "kameletsVersion", "1.0.0"));
+            assertEquals("9.9.6-test", result.getString("kameletsVersion"), result.toJson());
+        } finally {
+            KameletDefinitions.setTestCatalog("9.9.6-test", null);
+        }
     }
 
     @Test

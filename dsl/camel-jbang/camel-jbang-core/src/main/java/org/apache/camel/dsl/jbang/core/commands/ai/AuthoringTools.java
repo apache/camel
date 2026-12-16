@@ -121,13 +121,6 @@ public final class AuthoringTools {
     private AuthoringTools() {
     }
 
-    /** The Kamelets release asked for, or the one the project runs with. */
-    private static String kameletsVersion(ToolContext ctx, Map<String, String> args) {
-        String version = args.get("kameletsVersion");
-        return version != null && !version.isBlank()
-                ? version : KameletDefinitions.projectVersion(ctx.projectDirectory());
-    }
-
     /** Registers the authoring tools; called once by the {@link ToolRegistry}. */
     static void register(Consumer<ToolDescriptor> registry) {
         registry.accept(tool("camel_catalog_doc",
@@ -146,7 +139,6 @@ public final class AuthoringTools {
                 .param("docPage", "string", CatalogDocs.DOC_PAGE_DESC, false)
                 .param("optionsFilter", "string", CatalogDocs.OPTIONS_FILTER_DESC, false)
                 .param("limit", "integer", CatalogDocs.OPTIONS_LIMIT_DESC, false)
-                .param("kameletsVersion", "string", "Default: the project's", false)
                 .param("camelVersion", "string", VERSION_DESC, false)
                 .core(true)
                 .deterministic(true)
@@ -168,7 +160,8 @@ public final class AuthoringTools {
                     return withVersionNote(CatalogDocs.catalogDoc(catalog, args.get("name"), args.get("endpoint"),
                             args.get("kind"), args.get("optionsFilter"), args.get("includeOptions"),
                             bool(args, "includeHeaders", false), bool(args, "includeDoc", false),
-                            args.get("docPage"), integer(args, "limit", -1), kameletsVersion(ctx, args)),
+                            args.get("docPage"), integer(args, "limit", -1),
+                            KameletDefinitions.projectVersion(ctx.projectDirectory())),
                             versionNote).toJson();
                 }));
 
@@ -182,7 +175,6 @@ public final class AuthoringTools {
                         false)
                 .param("type", "string", "Kamelets only: source, sink or action", false)
                 .param("limit", "integer", "Maximum matches (default 10, listing 50)", false)
-                .param("kameletsVersion", "string", "Default: the project's", false)
                 .param("camelVersion", "string", VERSION_DESC, false)
                 .core(true)
                 .deterministic(true)
@@ -191,7 +183,8 @@ public final class AuthoringTools {
                 .executor((ctx, args) -> {
                     String versionNote = applyVersion(ctx, args);
                     return withVersionNote(CatalogDocs.find(ctx.catalog(), args.get("term"), args.get("kind"),
-                            integer(args, "limit", 0), kameletsVersion(ctx, args), args.get("type")),
+                            integer(args, "limit", 0), KameletDefinitions.projectVersion(ctx.projectDirectory()),
+                            args.get("type")),
                             versionNote).toJson();
                 }));
 
