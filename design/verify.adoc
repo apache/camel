@@ -469,24 +469,32 @@ channel.
 
 Some beans act on every route with no route naming them: Camel takes them from the registry by their type. Camel Main
 looks most of them up once, while it configures the `CamelContext` (`DefaultConfigurationConfigurer.afterConfigure`: an
-`InterceptStrategy`, a `RoutePolicyFactory`, a `ProcessorFactory`, an `EndpointStrategy`, an `EventNotifier`, the
-lifecycle strategies, a `UnitOfWorkFactory`, a `ShutdownStrategy` and more), and Spring Boot calls the same method over
-its own beans. Camel looks up others as it builds and starts the routes: a `ComponentCustomizer` as each component is
-made, a `RouteBuilderLifecycleStrategy` as each route builder is configured, the `OnCamelContext...` handlers as the
-context starts, and the route builders, whose routes it adds. Any of them may skip, repeat or replace a step, send to
-another endpoint, configure a component or stop a route, which no model has, so a bean of one of these types in the
-route files is a limitation rule of every route. When it is bound depends on the runtime and the DSL. Camel Main binds
-the beans of an XML DSL file while it reads the route files for their modelines, before the lookup, so `camel run`
-applies them. It binds the `@BindToRegistry` methods of a Java route builder when it loads the routes, after the lookup,
-so there only the types that Camel looks up later apply (`ComponentCustomizer`, `RouteBuilderLifecycleStrategy`,
-`OnCamelContextStarted`). `verify` does not know the runtime, so the rule holds however the bean is declared. A bean is
-of such a type when its class or the type it is declared with is (the return type of a method, which may return a
-lambda), by the name of the type, a class whose name ends with it, or a base class of Camel for it
-(`EventNotifierSupport`). So is a class of the files given that extends or implements one, which a runtime may bind. A
-bean whose class `verify` does not know (a class of the project it does not read, `Object`, or no class) is taken not to
-be one, and the "Assumed" line names it. A `RoutePolicy` bean is not such a bean: Camel applies it only to a route that
-names it, which is a rule already. Neither is a bean that only converts or observes (`TypeConverters`, `LogListener`, a
-tracer, the health checks), nor a vault configuration.
+`InterceptStrategy`, a `RoutePolicyFactory`, a `ProcessorFactory`, an `EndpointStrategy`, an `EventNotifier`, a
+`LogListener`, the lifecycle strategies, a `UnitOfWorkFactory`, an `AsyncProcessorAwaitManager`, a `ShutdownStrategy`
+and more), and Spring Boot calls the same method over its own beans. Camel looks up others as it builds and starts the
+routes: a `CamelConfiguration`, a `ComponentCustomizer` as each component is made, a `ThreadFactoryListener` as each
+thread pool is made, a `RouteBuilderLifecycleStrategy` as each route builder is configured, the `OnCamelContext...`
+handlers as the context starts, and the route builders, whose routes it adds. Any of them can stop, skip, repeat or
+redirect a message, configure a component or stop a route, which no model has. When such a bean is bound depends on the
+runtime and the DSL. Camel Main binds the beans of an XML DSL file while it reads the route files for their modelines,
+before the lookup, so `camel run` applies them; a 4.25 Camel Main given an XML DSL `bean` of class
+`InterceptSendToEndpointCallback` with `skip` set skipped a failing send and moved the file to `.camel`. It binds the
+`@BindToRegistry` methods of a Java route builder when it loads the routes, after the lookup, so there only the types
+that Camel looks up later apply (in a run: `ComponentCustomizer`, `OnCamelContextStarted`,
+`RouteBuilderLifecycleStrategy`). `verify` does not know the runtime, so its rule holds however the bean is declared.
+
+The rule is an allow-list, as the list of such types is long and grows. A bean of the route files leaves the routes
+checked only when `verify` can tell its class (from `return new X(...)`, a field `= new X(...)`, or the `type` of a bean
+of the XML DSL that its constructor makes) and the class is known not to be one: a class of the Java files given whose
+supertypes are allowed, or which has none; a class on the class path of the CLI, loaded by its name without being
+initialised, whose interfaces of Camel are only those of the steps a route names (`Processor`, `Predicate`,
+`Expression`, `AggregationStrategy`, the repositories), a `RoutePolicy` (Camel applies one only to a route that names
+it, which is a rule already) or the life cycle of a service; a repository class that `verify` models; or, with no class
+shown, a final class of the JDK. Classes are judged by their real types, not their names. Any other bean is a limitation
+rule of every route, as is a class of the files given that extends or implements a type of the list or another type of
+Camel. Two cases are assumptions on the "Assumed" line instead: a bean of a class `verify` cannot read that a step
+names, taken to act only at that step, and one declared as a data source, an `EntityManagerFactory` or a JMS
+`ConnectionFactory`, taken to be only that. A bean of a type of the list is a rule in both cases.
 
 A custom processor or bean may fail, and is taken as local, as above: whether it has a side effect is an assumption,
 printed on an "Assumed" line, and in phase 1 the verdict is the one for a local step. The user can mark either one as

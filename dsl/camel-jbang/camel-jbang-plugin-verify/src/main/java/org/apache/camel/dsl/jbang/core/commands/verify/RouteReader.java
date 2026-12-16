@@ -89,8 +89,9 @@ import org.apache.camel.util.URISupport;
  * direct, a send to a component without a model as a remote send, and the steps that only change the message as local
  * steps. A step that no model covers is a step outside the model, so the routes that have it are not checked. The bean
  * classes are read where the sources declare the beans ({@link BeanReader}), and the property placeholders are resolved
- * from the properties given. A bean of a type that Camel takes from the registry for every route, such as an
- * {@code InterceptStrategy}, is a limitation rule of every route ({@link RegistryBeans}).
+ * from the properties given. A bean that Camel may take from the registry for every route, such as an
+ * {@code InterceptStrategy}, or whose class verify cannot tell, is a limitation rule of every route
+ * ({@link RegistryBeans}).
  * <p/>
  * The routes become one integration per route that reads messages from outside (a file consumer, or a consumer without
  * a model), with every route it reaches through {@code direct} and {@code seda}, so each is checked with its own
@@ -221,11 +222,15 @@ final class RouteReader {
     private final List<String> notRead = new ArrayList<>();
     /**
      * The beans and classes of the sources that Camel may take from the registry for every route
-     * ({@link RegistryBeans}), as limitation rules of every route, and the beans that may be such a bean as far as
-     * verify can tell, as assumptions of every route.
+     * ({@link RegistryBeans}), as limitation rules of every route, and the beans taken not to be one, as assumptions of
+     * every route. They are judged once all the sources are added, as a class of one may extend a class of another, and
+     * a bean that a step names is taken as what the step uses.
      */
     private final Set<String> registryRules = new LinkedHashSet<>();
     private final Set<String> registryAssumptions = new LinkedHashSet<>();
+    private final RegistryBeans registry = new RegistryBeans(new ClassPathLookup());
+    private final List<RegistryBean> registryBeans = new ArrayList<>();
+    private final Map<String, String> registrySources = new LinkedHashMap<>();
     /** The texts of the objects of the route being read that a model takes as they are, such as a strategy. */
     private final Set<String> explained = new LinkedHashSet<>();
     /** The methods each Java source imports by name ({@code import static ...Repo.memoryIdempotentRepository;}). */
@@ -288,16 +293,19 @@ final class RouteReader {
             }
         }
         if (model.dsl() == RouteModel.Dsl.JAVA) {
-            List<DeclaredBean> created = BeanReader.readJava(content);
+            List<DeclaredBean> read = BeanReader.readJava(content);
+            List<DeclaredBean> created = BeanReader.readJavaCreated(content);
             List<DeclaredBean> declared = BeanReader.readJavaDeclared(content);
-            beans.addAll(created);
-            for (int i = 0; i < created.size(); i++) {
-                registry(fileName, created.get(i), i < declared.size() ? declared.get(i).type() : null);
+            beans.addAll(read);
+            RegistryBeans.Imports imports = RegistryBeans.imports(content);
+            for (int i = 0; i < read.size(); i++) {
+                registryBeans.add(new RegistryBean(
+                        fileName, read.get(i), i < created.size() ? created.get(i).type() : null,
+                        i < declared.size() ? declared.get(i).type() : null, null, imports));
             }
-            // a class of the source, such as a nested class, that a runtime may bind as a bean
-            for (String type : RegistryBeans.classes(content, false)) {
-                registryRules.add(fileName + ": " + type);
-            }
+            // its classes, such as a nested class, which a runtime may bind as a bean, or which a bean may have
+            registry.add(content);
+            registrySources.put(fileName, content);
             Set<String> methods = new HashSet<>();
             Matcher m = STATIC_IMPORT.matcher(content);
             while (m.find()) {
@@ -309,7 +317,10 @@ final class RouteReader {
             for (RouteModel.Bean bean : model.beans()) {
                 DeclaredBean declared = BeanReader.xmlBean(bean.name(), bean.type());
                 beans.add(declared);
-                registry(fileName, declared, null);
+                // a bean made by a builder, a factory or a script may be of any class, whatever its type says
+                registryBeans.add(new RegistryBean(
+                        fileName, declared, bean.made() == null ? declared.type() : null, declared.type(),
+                        bean.made() != null ? "it is made by its " + bean.made() : null, RegistryBeans.Imports.NONE));
             }
         }
         routeConfigurations |= !model.routeConfigurations().isEmpty();
@@ -365,19 +376,96 @@ final class RouteReader {
     }
 
     /**
-     * Keeps the rule of a bean of a type that Camel takes from the registry for every route, or the assumption of a
-     * bean that may be one.
+     * A bean of a source, for {@link RegistryBeans}: the class its declaration shows, or null; its declared type; why
+     * the class is not shown, when that is known; and the imports of its source.
      */
-    private void registry(String fileName, DeclaredBean bean, String declared) {
-        String rule = RegistryBeans.rule(bean, declared);
-        if (rule != null) {
-            registryRules.add(fileName + ": " + rule);
-        } else {
-            String assumption = RegistryBeans.assumption(bean, declared);
-            if (assumption != null) {
-                registryAssumptions.add(fileName + ": " + assumption);
+    private record RegistryBean(
+            String file, DeclaredBean bean, String created, String declared, String why, RegistryBeans.Imports imports) {
+    }
+
+    /**
+     * Judges the beans and the classes of the sources ({@link RegistryBeans}), once all of them are added.
+     */
+    private void registry() {
+        Set<String> named = new HashSet<>();
+        for (Source source : sources) {
+            names(from(source.route()), named);
+            name(source.route().getErrorHandlerRef(), named);
+            names(source.route().getOutputs(), named);
+        }
+        for (RegistryBean b : registryBeans) {
+            RegistryBeans.Verdict verdict = registry.bean(
+                    b.bean().name(), b.bean().source(), b.created(), b.declared(), b.why(), b.imports(),
+                    named.contains(b.bean().name()));
+            if (verdict.rule() != null) {
+                registryRules.add(b.file() + ": " + verdict.rule());
+            }
+            if (verdict.assumption() != null) {
+                registryAssumptions.add(b.file() + ": " + verdict.assumption());
             }
         }
+        for (Map.Entry<String, String> source : registrySources.entrySet()) {
+            for (String type : registry.classes(source.getValue(), false)) {
+                registryRules.add(source.getKey() + ": " + type);
+            }
+        }
+    }
+
+    /**
+     * The names of the beans that the steps name: the processor of a process, the bean of a bean step or a
+     * {@code bean:} endpoint, the repositories and the aggregation strategy, and the {@code #} references of the
+     * endpoint options. The error handler of a route is named too.
+     */
+    private void names(List<ProcessorDefinition<?>> outputs, Set<String> named) {
+        for (ProcessorDefinition<?> p : outputs) {
+            if (p instanceof ProcessDefinition pr) {
+                name(pr.getRef(), named);
+            } else if (p instanceof BeanDefinition b) {
+                name(b.getRef(), named);
+            } else if (p instanceof IdempotentConsumerDefinition i) {
+                name(i.getIdempotentRepository(), named);
+            } else if (p instanceof AggregateDefinition a) {
+                name(a.getAggregationRepository(), named);
+                name(a.getAggregationStrategy(), named);
+            } else if (p instanceof ToDefinition to) {
+                names(to.getEndpointUri(), named);
+            } else if (p instanceof ToDynamicDefinition to) {
+                names(to.getUri(), named);
+            }
+            names(p.getOutputs(), named);
+        }
+    }
+
+    private void names(String uri, Set<String> named) {
+        if (uri == null) {
+            return;
+        }
+        String resolved = resolve(uri);
+        int query = resolved.indexOf('?');
+        if (resolved.startsWith("bean:")) {
+            name(query > 0 ? resolved.substring(5, query) : resolved.substring(5), named);
+        }
+        if (query > 0) {
+            for (String option : resolved.substring(query + 1).split("&")) {
+                int eq = option.indexOf('=');
+                if (eq > 0 && option.startsWith("#", eq + 1)) {
+                    name(option.substring(eq + 1), named);
+                }
+            }
+        }
+    }
+
+    private static void name(String reference, Set<String> named) {
+        if (reference == null || reference.isBlank()) {
+            return;
+        }
+        String name = reference.strip();
+        if (name.startsWith("#bean:")) {
+            name = name.substring("#bean:".length());
+        } else if (name.startsWith("#")) {
+            name = name.substring(1);
+        }
+        named.add(name);
     }
 
     /**
@@ -395,6 +483,7 @@ final class RouteReader {
      * The integrations of the sources added.
      */
     Read read() {
+        registry();
         for (Source source : sources) {
             collect(source.route().getOutputs());
         }

@@ -18,7 +18,9 @@ package org.apache.camel.dsl.jbang.verify;
 
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.HashMap;
 import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -26,108 +28,189 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /**
- * The types of bean that Camel takes from the registry by their type, with no route naming them, and applies to every
- * route, with what each may do to a message that the models do not have.
+ * The beans of the route files that may act on every route: Camel takes some beans from the registry by their type,
+ * with no route naming them, and applies them to every route. The models do not have what such a bean does, so a bean
+ * leaves the routes checked only when verify can tell that it is not one.
  * <p>
- * Camel Main looks most of them up once, while it configures the {@code CamelContext}
+ * Camel Main looks most of these types up once, while it configures the {@code CamelContext}
  * ({@code DefaultConfigurationConfigurer.afterConfigure}): an {@code InterceptStrategy}, a {@code RoutePolicyFactory},
- * an {@code EventNotifier}, a {@code LifecycleStrategy}, a {@code ProcessorFactory} and the like. Spring Boot calls the
- * same method with its beans. Camel itself looks up the others as it builds and starts the routes: a
- * {@code ComponentCustomizer} as each component is made, a {@code RouteBuilderLifecycleStrategy} as each route builder
- * is configured, the {@code OnCamelContextStarted} handlers and the like as the {@code CamelContext} starts, and the
- * route builders, whose routes it adds. Whether a bean of a route file is bound before Camel Main looks the first ones
- * up depends on the runtime and the DSL ({@code camel run} binds the beans of an XML DSL file before, and those of a
- * {@code @BindToRegistry} method of a Java route builder after), so each of these types is a limitation rule of every
- * route, however the bean is declared.
+ * an {@code EventNotifier}, a {@code LogListener}, a {@code LifecycleStrategy}, a {@code ProcessorFactory} and the
+ * like. Spring Boot calls the same method with its beans. Camel looks up others as it builds and starts the routes: a
+ * {@code CamelConfiguration}, a {@code ComponentCustomizer}, a {@code RouteBuilderLifecycleStrategy}, the
+ * {@code OnCamelContextStarted} handlers and the like, and the route builders. Whether a bean of a route file is bound
+ * before Camel Main looks the first ones up depends on the runtime and the DSL, so the rule holds however the bean is
+ * declared.
  * <p>
- * A bean is of one of these types when its class, or the type its declaration gives (the return type of a
- * {@code @BindToRegistry} method, which may return a lambda), is named as one: the type itself, a class whose simple
- * name ends with the name of the type ({@code AuditInterceptStrategy}, {@code DefaultShutdownStrategy}), or a base
- * class of Camel for it ({@code EventNotifierSupport}). A class of Camel, of the JDK or of Jakarta EE that is not named
- * as one is taken not to be one, as Camel names its classes so; the tracers are the exception ({@code Tracer} of
- * camel-tracing is a {@code RoutePolicyFactory}), and they only record what happens. A bean of any other class, or of a
- * type that any bean has ({@code Object}, {@code Service}), or that gives no class, is taken not to be one either, and
- * the Assumed line says so.
- * <p>
- * Not in the list, as they only observe or name what happens, or act only through an option or a step that is a
- * limitation rule of its own: {@code TypeConverters}, {@code LogListener}, {@code Tracer}, {@code BacklogTracer},
- * {@code MessageHistoryFactory}, {@code NodeIdFactory}, {@code UuidGenerator}, {@code StartupStepRecorder},
- * {@code EventFactory}, {@code ManagementObjectNameStrategy}, {@code RuntimeEndpointRegistry},
- * {@code EndpointServiceRegistry}, the health checks and dev consoles, the vault configurations, the
- * {@code ThreadPoolProfile}s, {@code DataFormatCustomizer}, {@code LanguageCustomizer}, {@code CamelClusterService}
- * (which a master consumer or a clustered route policy uses), {@code VariableRepositoryFactory}, and a
- * {@code RoutePolicy}, which Camel applies only to a route that names it ({@code routePolicy}, a limitation rule).
+ * The rule is an allow-list. A bean leaves the routes checked when its class is known, and is:
+ * <ul>
+ * <li>a class of the Java sources given, whose supertypes are all allowed, or which has none (a plain object);</li>
+ * <li>a class on the class path of verify (Camel, the JDK, the libraries of the CLI), looked up without initialising it
+ * ({@link Lookup}), none of whose interfaces of Camel is a type of the list, or any other type of Camel than the few of
+ * {@code ALLOWED} (the steps a route names, such as a {@code Processor}, the repositories, and the life cycle of a
+ * service);</li>
+ * <li>a repository class that verify models ({@link RepositoryClasses});</li>
+ * <li>or a final class of the JDK, a primitive or an array, when the declaration gives no other class.</li>
+ * </ul>
+ * A bean whose class verify cannot tell (a class of the project it does not read, a lambda, a bean made by a builder, a
+ * factory or a script) is a limitation rule of every route too, unless a step of the routes names it (then it is taken
+ * as what that step uses), or it is declared as a data source or the like ({@code VALUES}): the Assumed line then names
+ * it. A type that verify cannot resolve is judged by its simple name only to say which type of the list it is.
  */
 public final class RegistryBeans {
 
-    private static final String RUNS_CODE = "runs code as the CamelContext starts or stops, which may change or stop"
-                                            + " the routes";
-    private static final String THREADS = "makes the thread pools of the routes, such as those of seda, which may reject"
-                                          + " their tasks";
-    private static final String PLACEHOLDERS = "gives the values of the property placeholders, which verify reads from"
-                                               + " the properties files";
-    private static final String CLASSES = "finds the classes of the components and languages by their name, and may give"
-                                          + " others";
-    private static final String ROUTES = "adds routes or route configurations that verify does not read";
+    /**
+     * What verify can tell of a class on its class path.
+     *
+     * @param types      the full names of the class and of all its supertypes, the class first (nested classes with
+     *                   {@code $})
+     * @param interfaces the full names of the interfaces among them
+     * @param exact      whether no other class can have this type: a final class, a primitive or an array
+     */
+    public record Known(List<String> types, Set<String> interfaces, boolean exact) {
+    }
 
-    /** The types, by their simple name, with what a bean of each may do. */
+    /**
+     * Finds a class on the class path of verify by its full name, without initialising it; null when it is not there.
+     */
+    @FunctionalInterface
+    public interface Lookup {
+        Known find(String className);
+    }
+
+    /**
+     * How a bean leaves the routes: a limitation rule of every route, an assumption of every route, or neither (both
+     * null).
+     */
+    public record Verdict(String rule, String assumption) {
+    }
+
+    /** The imports of a Java source, to resolve the names of its classes. */
+    public record Imports(String packageName, Map<String, String> single, List<String> wildcards) {
+        public static final Imports NONE = new Imports("", Map.of(), List.of());
+    }
+
+    private static final String RUNS_CODE = "runs code as the CamelContext starts or stops, which can change or stop"
+                                            + " the routes";
+    private static final String THREADS = "makes or wraps the threads of the routes, such as those of seda, and can"
+                                          + " reject or delay their tasks";
+    private static final String PLACEHOLDERS = "gives the values of the property placeholders, so the routes can differ"
+                                               + " from those that verify reads";
+    private static final String CLASSES = "finds the classes of the components and languages, and can give others";
+    private static final String ROUTES = "adds routes or route configurations that verify does not read";
+    private static final String MAY_ACT = "Camel takes some beans of the registry by their type and applies them to"
+                                          + " every route, such as an InterceptStrategy, an EventNotifier or a"
+                                          + " LogListener, which can stop, skip, repeat or redirect a message";
+    private static final String NOT_EVERY_ROUTE = "not on every route, as an InterceptStrategy or an EventNotifier"
+                                                  + " would";
+
+    /** The types of the list, by their full name, with what a bean of each can do. */
     private static final Map<String, String> TYPES = ordered(
-            "InterceptStrategy", "wraps every step of every route, and may skip, repeat or replace it",
-            "RoutePolicyFactory", "gives every route a route policy, which may stop or suspend it",
-            "ProcessorFactory", "may replace the processor of any step",
-            "EndpointStrategy", "may replace any endpoint that the routes use",
-            "ModelLifecycleStrategy", "may change any route before it is built",
-            "RouteBuilderLifecycleStrategy", "may change the routes of every route builder",
-            "LifecycleStrategy", "is called as the routes and their consumers are added, and may change or stop them",
-            "ComponentCustomizer", "configures every component, such as file and seda, in ways the models do not read",
-            "UnitOfWorkFactory", "makes the unit of work of every exchange, which runs what is done when the exchange"
-                                 + " completes, such as the commit of a file",
-            "ExchangeFactory", "makes the exchanges of every consumer",
-            "EventNotifier", "is told of every exchange and route event, and may act on them",
-            "ManagementStrategy", "holds the event notifiers, and is told of every event as they are",
-            "CamelContextCustomizer", "may change anything in the CamelContext",
-            "OnCamelContextInitializing", RUNS_CODE,
-            "OnCamelContextInitialized", RUNS_CODE,
-            "OnCamelContextStarting", RUNS_CODE,
-            "OnCamelContextStarted", RUNS_CODE,
-            "OnCamelContextStopping", RUNS_CODE,
-            "OnCamelContextStopped", RUNS_CODE,
-            "MainListener", "runs code as Camel Main configures and starts Camel, which may change the routes",
-            "RouteController", "decides when the routes start and stop",
-            "ShutdownStrategy", "decides how the routes stop, and what happens to the exchanges in flight",
-            "InflightRepository", "counts the exchanges in flight that a graceful stop waits for",
-            "ExecutorServiceManager", THREADS,
-            "ThreadPoolFactory", THREADS,
-            "ReactiveExecutor", "runs the asynchronous work of every exchange",
-            "PropertiesComponent", PLACEHOLDERS,
-            "PropertiesSource", PLACEHOLDERS,
-            "ClassResolver", CLASSES,
-            "FactoryFinderResolver", CLASSES,
-            "Debugger", "may stop or change an exchange at a breakpoint",
-            "RoutesBuilder", ROUTES,
-            "RouteBuilder", ROUTES,
-            "RouteConfigurationsBuilder", ROUTES,
-            "RouteConfigurationBuilder", ROUTES);
+            "org.apache.camel.spi.InterceptStrategy",
+            "wraps every step of every route, and can skip, repeat or replace it, so a message can be dropped,"
+                                                      + " redirected or sent twice",
+            "org.apache.camel.spi.RoutePolicyFactory",
+            "gives every route a route policy, which can stop or suspend the route, and acts on every exchange as it"
+                                                       + " starts and completes",
+            "org.apache.camel.spi.ProcessorFactory",
+            "can replace the processor of any step, so a send can be skipped or redirected",
+            "org.apache.camel.spi.EndpointStrategy",
+            "can replace any endpoint that the routes use, so a send can be skipped or redirected",
+            "org.apache.camel.model.ModelLifecycleStrategy", "can change any route before it is built",
+            "org.apache.camel.builder.RouteBuilderLifecycleStrategy", "can change the routes of every route builder",
+            "org.apache.camel.spi.LifecycleStrategy",
+            "is called as the routes and their consumers are added, and can change or stop them",
+            "org.apache.camel.spi.ComponentCustomizer",
+            "configures every component, such as file and seda, in ways the models do not read",
+            "org.apache.camel.spi.UnitOfWorkFactory",
+            "makes the unit of work of every exchange, which runs what is done when the exchange completes, such as"
+                                                      + " the commit of a file",
+            "org.apache.camel.spi.ExchangeFactory", "makes the exchanges of every consumer",
+            "org.apache.camel.spi.EventNotifier",
+            "is called with every exchange and route event, and can change the exchange or stop the route",
+            "org.apache.camel.spi.ManagementStrategy", "holds the event notifiers, and is called with every event",
+            "org.apache.camel.spi.LogListener",
+            "is called with the exchange of every log step, and can change it or stop the route",
+            "org.apache.camel.spi.CamelContextCustomizer", "can change anything in the CamelContext, its routes as well",
+            "org.apache.camel.CamelConfiguration",
+            "runs code with the CamelContext at startup, which can change the routes",
+            "org.apache.camel.spi.OnCamelContextInitializing", RUNS_CODE,
+            "org.apache.camel.spi.OnCamelContextInitialized", RUNS_CODE,
+            "org.apache.camel.spi.OnCamelContextStarting", RUNS_CODE,
+            "org.apache.camel.spi.OnCamelContextStarted", RUNS_CODE,
+            "org.apache.camel.spi.OnCamelContextStopping", RUNS_CODE,
+            "org.apache.camel.spi.OnCamelContextStopped", RUNS_CODE,
+            "org.apache.camel.main.MainListener",
+            "runs code as Camel Main configures and starts Camel, which can change the routes",
+            "org.apache.camel.spi.RouteController", "decides when the routes start and stop",
+            "org.apache.camel.spi.ShutdownStrategy",
+            "decides how the routes stop, and what happens to the exchanges in flight",
+            "org.apache.camel.spi.InflightRepository", "counts the exchanges in flight that a graceful stop waits for",
+            "org.apache.camel.spi.AsyncProcessorAwaitManager",
+            "runs every wait of a step that processes an exchange synchronously, and can give up on it",
+            "org.apache.camel.spi.ExecutorServiceManager", THREADS,
+            "org.apache.camel.spi.ThreadPoolFactory", THREADS,
+            "org.apache.camel.spi.ExecutorServiceManager$ThreadFactoryListener", THREADS,
+            "org.apache.camel.spi.ReactiveExecutor", "runs the asynchronous work of every exchange",
+            "org.apache.camel.processor.errorhandler.ExceptionPolicyStrategy",
+            "picks the onException clause of every failure",
+            "org.apache.camel.spi.PropertiesComponent", PLACEHOLDERS,
+            "org.apache.camel.spi.PropertiesSource", PLACEHOLDERS,
+            "org.apache.camel.spi.ClassResolver", CLASSES,
+            "org.apache.camel.spi.FactoryFinderResolver", CLASSES,
+            "org.apache.camel.spi.Debugger", "can stop or change an exchange at a breakpoint",
+            "org.apache.camel.RoutesBuilder", ROUTES,
+            "org.apache.camel.builder.RouteBuilder", ROUTES,
+            "org.apache.camel.builder.LambdaRouteBuilder", ROUTES,
+            "org.apache.camel.RouteConfigurationsBuilder", ROUTES,
+            "org.apache.camel.builder.RouteConfigurationBuilder", ROUTES);
 
     /** The route builders, which a route file is: as the class of a route file, they are read. */
     private static final Set<String> BUILDERS = Set.of(
-            "RoutesBuilder", "RouteBuilder", "RouteConfigurationsBuilder", "RouteConfigurationBuilder");
+            "org.apache.camel.RoutesBuilder", "org.apache.camel.builder.RouteBuilder",
+            "org.apache.camel.builder.LambdaRouteBuilder", "org.apache.camel.RouteConfigurationsBuilder",
+            "org.apache.camel.builder.RouteConfigurationBuilder");
 
-    /** The base classes of Camel for the types, whose name does not end with the name of the type. */
+    /**
+     * The base classes of Camel for the types, whose name does not end with the name of the type, to name a type that
+     * verify cannot resolve.
+     */
     private static final Map<String, String> BASES = Map.of(
-            "EventNotifierSupport", "EventNotifier",
-            "SimpleEventNotifierSupport", "EventNotifier",
-            "LifecycleStrategySupport", "LifecycleStrategy",
-            "MainListenerSupport", "MainListener");
+            "EventNotifierSupport", "org.apache.camel.spi.EventNotifier",
+            "SimpleEventNotifierSupport", "org.apache.camel.spi.EventNotifier",
+            "LifecycleStrategySupport", "org.apache.camel.spi.LifecycleStrategy",
+            "MainListenerSupport", "org.apache.camel.main.MainListener",
+            "ModelLifecycleStrategySupport", "org.apache.camel.model.ModelLifecycleStrategy",
+            "ThreadFactoryListener", "org.apache.camel.spi.ExecutorServiceManager$ThreadFactoryListener");
 
-    /** The types that any bean may have, such as {@code Object}: a bean of one may be of any type of the list. */
-    private static final Set<String> GENERAL = Set.of(
-            "Object", "AutoCloseable", "Closeable", "Serializable", "Cloneable", "EventListener", "Service",
-            "StaticService", "ShutdownableService", "SuspendableService", "StatefulService", "Ordered",
-            "CamelContextAware", "ServiceSupport", "BaseService");
+    /**
+     * The interfaces of Camel that a bean may have and leave the routes checked: the objects that a step of a route
+     * names and that the models take as they say (a processor, a predicate, an aggregation strategy, a repository), a
+     * route policy (Camel applies one only to a route that names it, which is a limitation rule of its own), and the
+     * life cycle of a service. Camel takes none of them from the registry for every route.
+     */
+    private static final Set<String> ALLOWED = Set.of(
+            "org.apache.camel.Processor", "org.apache.camel.AsyncProcessor", "org.apache.camel.Predicate",
+            "org.apache.camel.Expression", "org.apache.camel.AggregationStrategy",
+            "org.apache.camel.spi.IdempotentRepository", "org.apache.camel.spi.AggregationRepository",
+            "org.apache.camel.spi.OptimisticLockingAggregationRepository",
+            "org.apache.camel.spi.RecoverableAggregationRepository", "org.apache.camel.spi.StateRepository",
+            "org.apache.camel.spi.RoutePolicy", "org.apache.camel.spi.InMemoryStrategy",
+            "org.apache.camel.Service", "org.apache.camel.StatefulService", "org.apache.camel.SuspendableService",
+            "org.apache.camel.ShutdownableService", "org.apache.camel.StaticService", "org.apache.camel.Suspendable",
+            "org.apache.camel.CamelContextAware", "org.apache.camel.spi.HasCamelContext", "org.apache.camel.spi.IdAware",
+            "org.apache.camel.spi.HasId", "org.apache.camel.Ordered");
 
-    /** The packages whose classes are judged by their name. */
-    private static final List<String> NAMED = List.of("org.apache.camel.", "java.", "javax.", "jakarta.");
+    /**
+     * The types of bean that hold a connection to a system outside Camel, and that Camel gives only to the options that
+     * name them or to a component that uses them: a bean declared as one, of a class that verify cannot read, is taken
+     * as one, and the Assumed line says so.
+     */
+    private static final Set<String> VALUES = Set.of(
+            "javax.sql.DataSource", "jakarta.persistence.EntityManagerFactory",
+            "javax.persistence.EntityManagerFactory", "jakarta.jms.ConnectionFactory", "javax.jms.ConnectionFactory");
+
+    private static final Set<String> PRIMITIVES = Set.of(
+            "boolean", "byte", "char", "short", "int", "long", "float", "double");
 
     /** The header of a class: its kind, its name, and what follows up to its body. */
     private static final Pattern CLASS = Pattern.compile(
@@ -135,146 +218,346 @@ public final class RegistryBeans {
     private static final Pattern SUPERTYPES = Pattern.compile("\\b(?:extends|implements)\\b(.*?)(?=\\bpermits\\b|$)");
     private static final Pattern TYPE_ARGUMENTS = Pattern.compile("<[^<>]*>");
     private static final Pattern NAME = Pattern.compile("[A-Za-z_$][\\w$.]*");
+    private static final Pattern PACKAGE = Pattern.compile("\\bpackage\\s+([\\w.]+)\\s*;");
+    private static final Pattern IMPORT = Pattern.compile("\\bimport\\s+(static\\s+)?([\\w.]+?)(\\.\\*)?\\s*;");
     private static final Pattern NOT_CODE = Pattern.compile(
             "//[^\\n]*|/\\*.*?\\*/|\"\"\"(\\\\.|[^\\\\])*?\"\"\"|\"(\\\\.|[^\"\\\\\\n])*\"|'(\\\\.|[^'\\\\\\n])*'",
             Pattern.DOTALL);
 
-    private RegistryBeans() {
+    private static final int SAFE = 0;
+    private static final int UNKNOWN = 1;
+    private static final int CAMEL = 2;
+    private static final int LISTED = 3;
+
+    /** What verify tells of a class: its rank, the type of Camel that makes it so, and whether it is exact. */
+    private record Judged(int rank, String type, boolean exact) {
+        Judged worst(Judged other) {
+            return other.rank > rank ? other : this;
+        }
+    }
+
+    /** A class of a Java source given: its name, the supertypes as written, and the imports of its source. */
+    private record SourceClass(String name, String packageName, List<String> supertypes, Imports imports) {
+    }
+
+    private final Lookup lookup;
+    private final Map<String, List<SourceClass>> sourceClasses = new HashMap<>();
+
+    /**
+     * @param lookup finds the classes on the class path of verify
+     */
+    public RegistryBeans(Lookup lookup) {
+        this.lookup = lookup;
     }
 
     /**
      * The simple names of the types of the list, in order.
      */
     public static Set<String> types() {
-        return TYPES.keySet();
+        Set<String> names = new LinkedHashSet<>();
+        for (String type : TYPES.keySet()) {
+            names.add(simpleName(type));
+        }
+        return names;
     }
 
     /**
-     * The type of the list that a class or interface is named as, by its simple name: the type, the longest type its
-     * name ends with, or the type of a base class of Camel; null when it is none of them.
-     *
-     * @param type a class as written or as a {@link DeclaredBean} gives it ({@code com.acme.Hooks$Audit},
-     *             {@code List<String>}), or null
+     * The imports of a Java source.
      */
-    public static String typeOf(String type) {
-        String simple = simpleName(type);
-        if (simple == null) {
-            return null;
-        }
-        if (BASES.containsKey(simple)) {
-            return BASES.get(simple);
-        }
-        String found = null;
-        for (String name : TYPES.keySet()) {
-            if (simple.endsWith(name) && (found == null || name.length() > found.length())) {
-                found = name;
+    public static Imports imports(String source) {
+        String code = NOT_CODE.matcher(source).replaceAll(" ");
+        Matcher p = PACKAGE.matcher(code);
+        String packageName = p.find() ? p.group(1) : "";
+        Map<String, String> single = new HashMap<>();
+        List<String> wildcards = new ArrayList<>();
+        Matcher m = IMPORT.matcher(code);
+        while (m.find()) {
+            if (m.group(1) != null) {
+                continue;
+            }
+            if (m.group(3) != null) {
+                wildcards.add(m.group(2));
+            } else {
+                single.put(m.group(2).substring(m.group(2).lastIndexOf('.') + 1), m.group(2));
             }
         }
-        return found;
+        return new Imports(packageName, single, wildcards);
     }
 
     /**
-     * The limitation rule of a bean that the route files declare when it is of a type of the list, by its class or by
-     * the type its declaration gives; null otherwise.
-     *
-     * @param bean     the bean, with its class
-     * @param declared the type its declaration gives, which may differ from its class (a method that returns a
-     *                 {@code new X()} of a subclass), or null
+     * Adds the classes of a Java source given, so a bean of one of them, or a class that extends one, is judged by what
+     * it extends and implements.
      */
-    public static String rule(DeclaredBean bean, String declared) {
-        String type = typeOf(bean.type());
-        String written = bean.simpleType();
-        if (type == null) {
-            type = typeOf(declared);
-            written = simpleName(declared);
+    public void add(String source) {
+        Imports imports = imports(source);
+        Matcher m = CLASS.matcher(NOT_CODE.matcher(source).replaceAll(" "));
+        while (m.find()) {
+            sourceClasses.computeIfAbsent(m.group(1), n -> new ArrayList<>())
+                    .add(new SourceClass(m.group(1), imports.packageName(), supertypes(m.group(2)), imports));
         }
-        if (type == null) {
-            return null;
-        }
-        return "bean " + bean.name() + ", from " + bean.source() + ", is " + article(type) + " " + type
-               + (type.equals(written) ? "" : " (" + written + ")") + ", which Camel takes from the registry for every"
-               + " route: it " + TYPES.get(type) + ", which the models do not have";
     }
 
     /**
-     * The assumption of a bean that the route files declare and that may be of a type of the list as far as verify can
-     * tell: it gives no class, or its class is not of Camel, of the JDK or of Jakarta EE, or is a type that any bean
-     * has ({@code Object}); null for a bean of the list ({@link #rule}) or a bean known not to be of it.
+     * How a bean that the route files declare leaves the routes.
      *
-     * @param bean     the bean, with its class
-     * @param declared the type its declaration gives, or null
+     * @param name     the name of the bean
+     * @param from     where it is declared, as {@link DeclaredBean#source()} gives it
+     * @param created  the class of the bean when the declaration shows it ({@code return new X(...)}, the type of a
+     *                 bean of the XML DSL that its constructor makes), else null
+     * @param declared the type the declaration gives (the return type of a method, the type of a field), or null
+     * @param why      why the declaration does not show the class, when created is null and it is known (a builder of
+     *                 the XML DSL), or null
+     * @param imports  the imports of its source
+     * @param named    whether a step of the routes names the bean, such as {@code bean("audit")}
      */
-    public static String assumption(DeclaredBean bean, String declared) {
-        if (rule(bean, declared) != null || named(bean.type()) || named(declared)) {
-            return null;
+    public Verdict bean(
+            String name, String from, String created, String declared, String why, Imports imports, boolean named) {
+        String bean = "bean " + name + ", from " + from;
+        Judged byDeclared = declared == null ? null : judge(declared, imports, 0);
+        Judged byClass = created == null ? null : judge(created, imports, 0);
+        // a type of the list acts on every route, whether a step names the bean or not
+        if (byDeclared != null && byDeclared.rank() == LISTED) {
+            return new Verdict(rule(bean, byDeclared, declared), null);
         }
-        return "bean " + bean.name() + ", from " + bean.source()
-               + (bean.type() == null
-                       ? ", gives no class" : ", is of a class the model does not know (" + bean.simpleType() + ")")
-               + " and is taken not to be of a type that Camel takes from the registry for every route, such as an"
-               + " InterceptStrategy, a RoutePolicyFactory or an EventNotifier";
+        if (byClass != null && byClass.rank() == LISTED) {
+            return new Verdict(rule(bean, byClass, created), null);
+        }
+        // another type of Camel: what a step that names it uses, or a limit
+        Judged camel = byClass != null && byClass.rank() == CAMEL ? byClass
+                : byDeclared != null && byDeclared.rank() == CAMEL ? byDeclared : null;
+        if (camel != null) {
+            String rule = rule(bean, camel, camel == byClass ? created : declared);
+            return named
+                    ? new Verdict(
+                            null, bean + ", is " + article(simpleName(camel.type())) + " "
+                                  + simpleName(camel.type()) + ", and is taken to act on messages only at the"
+                                  + " steps that name it, " + NOT_EVERY_ROUTE)
+                    : new Verdict(rule, null);
+        }
+        if (byClass != null && byClass.rank() == SAFE
+                || byClass == null && why == null && byDeclared != null && byDeclared.rank() == SAFE
+                        && byDeclared.exact()) {
+            return new Verdict(null, null);
+        }
+        String what = created != null
+                ? "is of a class that verify cannot read (" + simpleName(created) + ")"
+                : "gives no class that verify can read (" + (why != null ? why : "the source does not show it") + ")";
+        if (named) {
+            return new Verdict(
+                    null, bean + ", " + what + ", and is taken to act on messages only at the steps that"
+                          + " name it, " + NOT_EVERY_ROUTE);
+        }
+        String value = declared == null
+                ? null : candidates(declared, imports).stream()
+                        .filter(VALUES::contains).findFirst().orElse(null);
+        if (value != null) {
+            return new Verdict(
+                    null, bean + ", " + what + ", and is taken to be only " + article(simpleName(value))
+                          + " " + simpleName(value) + ", which acts on no message, " + NOT_EVERY_ROUTE);
+        }
+        return new Verdict(bean + ", " + what + ", and no step names it: " + MAY_ACT, null);
     }
 
     /**
-     * The classes a Java source declares that are of a type of the list, by the types they extend or implement, as
-     * "Name is an InterceptStrategy: ...". A route builder, which the class of a route file is, is left out.
+     * The classes of a Java source that Camel may apply to every route when they are beans, by the types they extend or
+     * implement, as "Name, when it is a bean, is an InterceptStrategy: ...". The source must be added first
+     * ({@link #add}). A route builder, which the class of a route file is, is left out.
      *
      * @param source       the Java source
      * @param routeBuilder whether a class that is a route builder is of the list: false for a route file, whose route
      *                     builders verify reads
      */
-    public static List<String> classes(String source, boolean routeBuilder) {
+    public List<String> classes(String source, boolean routeBuilder) {
+        Imports imports = imports(source);
         List<String> found = new ArrayList<>();
         Matcher m = CLASS.matcher(NOT_CODE.matcher(source).replaceAll(" "));
         while (m.find()) {
-            // without the type parameters and arguments, so a bound (<T extends X>) is not a supertype
-            String header = m.group(2);
-            for (String before = ""; !before.equals(header);) {
-                before = header;
-                header = TYPE_ARGUMENTS.matcher(header).replaceAll(" ");
-            }
-            Matcher supertypes = SUPERTYPES.matcher(header);
-            if (!supertypes.find()) {
-                continue;
-            }
-            Matcher name = NAME.matcher(supertypes.group(1));
-            while (name.find()) {
-                String type = typeOf(name.group());
-                if (type != null && (routeBuilder || !BUILDERS.contains(type))) {
-                    found.add(m.group(1) + " is " + article(type) + " " + type + ", which Camel takes from the registry"
-                              + " for every route when it is a bean: it " + TYPES.get(type)
-                              + ", which the models do not have");
-                    break;
+            Judged worst = new Judged(SAFE, null, false);
+            boolean builder = false;
+            for (String supertype : supertypes(m.group(2))) {
+                Judged judged = judge(supertype, imports, 0);
+                if (!routeBuilder && judged.rank() == LISTED && BUILDERS.contains(judged.type())) {
+                    builder = true;
+                } else {
+                    worst = worst.worst(judged);
                 }
+            }
+            if (worst.rank() >= CAMEL && !(builder && BUILDERS.contains(worst.type()))) {
+                found.add(m.group(1) + ", when it is a bean, " + effect(worst, simpleName(worst.type())));
             }
         }
         return found;
     }
 
-    /**
-     * Whether a type is judged by its name: of Camel, of the JDK or of Jakarta EE (with its package, or a class of
-     * {@code java.lang} or a primitive by its simple name), and not a type that any bean has.
-     */
-    private static boolean named(String type) {
-        String simple = simpleName(type);
-        if (simple == null || GENERAL.contains(simple)) {
-            return false;
-        }
-        String raw = type.contains("<") ? type.substring(0, type.indexOf('<')).strip() : type.strip();
-        return NAMED.stream().anyMatch(raw::startsWith) || RepositoryClasses.platform(raw)
-                || RepositoryClasses.find(raw).isPresent();
+    private static String rule(String bean, Judged judged, String written) {
+        return bean + ", " + effect(judged, simpleName(written));
     }
 
-    /** The simple name of a class as written: without its package, its outer class, its type arguments or brackets. */
-    private static String simpleName(String type) {
-        if (type == null || type.isBlank()) {
-            return null;
+    /** What a class of the list, or of another type of Camel, is, and what it can do. */
+    private static String effect(Judged judged, String written) {
+        String type = simpleName(judged.type());
+        String is = "is " + article(type) + " " + type + (type.equals(written) ? "" : " (" + written + ")");
+        if (judged.rank() == LISTED) {
+            return is + ", which Camel takes from the registry by its type and applies to every route: it "
+                   + TYPES.get(judged.type());
         }
+        return is + ", a type of Camel that verify does not know to leave the messages alone: " + MAY_ACT;
+    }
+
+    /** What verify tells of a type as a source writes it, in a source with these imports. */
+    private Judged judge(String type, Imports imports, int depth) {
+        String raw = raw(type);
+        if (raw.isEmpty()) {
+            return new Judged(UNKNOWN, null, false);
+        }
+        if (raw.endsWith("[]") || PRIMITIVES.contains(raw)) {
+            return new Judged(SAFE, null, true);
+        }
+        List<SourceClass> own = own(raw, imports);
+        if (!own.isEmpty()) {
+            Judged worst = new Judged(SAFE, null, false);
+            for (SourceClass c : own) {
+                for (String supertype : c.supertypes()) {
+                    // a class of the sources that extends itself, through others, is not followed for good
+                    worst = worst.worst(depth > 16
+                            ? new Judged(UNKNOWN, null, false)
+                            : judge(supertype, c.imports(), depth + 1));
+                }
+            }
+            return worst;
+        }
+        for (String candidate : candidates(raw, imports)) {
+            Known known = lookup.find(candidate);
+            if (known != null) {
+                return judge(known);
+            }
+            if (candidate.indexOf('.') >= 0 && RepositoryClasses.find(candidate).isPresent()) {
+                return new Judged(SAFE, null, false);
+            }
+        }
+        if (raw.indexOf('.') < 0 && RepositoryClasses.find(raw).isPresent()) {
+            return new Judged(SAFE, null, false);
+        }
+        String byName = typeOf(raw);
+        return byName != null ? new Judged(LISTED, byName, false) : new Judged(UNKNOWN, null, false);
+    }
+
+    private static Judged judge(Known known) {
+        // the closest type of the list: a RouteBuilder is one, not only a RoutesBuilder
+        for (String type : known.types()) {
+            if (TYPES.containsKey(type)) {
+                return new Judged(LISTED, type, known.exact());
+            }
+        }
+        for (String type : known.types()) {
+            if (known.interfaces().contains(type) && type.startsWith("org.apache.camel.") && !ALLOWED.contains(type)) {
+                return new Judged(CAMEL, type, known.exact());
+            }
+        }
+        return new Judged(SAFE, null, known.exact());
+    }
+
+    /** The classes of the sources given that a name may be, in a source with these imports. */
+    private List<SourceClass> own(String raw, Imports imports) {
+        String simple = simpleName(raw);
+        List<SourceClass> found = new ArrayList<>();
+        for (SourceClass c : sourceClasses.getOrDefault(simple, List.of())) {
+            boolean qualified = raw.indexOf('.') >= 0;
+            String imported = imports.single().get(simple);
+            if (qualified
+                    ? raw.startsWith(c.packageName() + ".") || raw.indexOf('.') == raw.lastIndexOf('.')
+                    : imported == null || imported.equals(c.packageName() + "." + simple)) {
+                found.add(c);
+            }
+        }
+        return found;
+    }
+
+    /** The full names that a class name as written may stand for, in a source with these imports. */
+    private static List<String> candidates(String raw, Imports imports) {
+        List<String> names = new ArrayList<>();
+        int dot = raw.indexOf('.');
+        if (dot >= 0) {
+            String first = raw.substring(0, dot);
+            if (imports.single().containsKey(first)) {
+                nested(imports.single().get(first) + raw.substring(dot), names);
+            }
+            nested(raw, names);
+        } else if (imports.single().containsKey(raw)) {
+            nested(imports.single().get(raw), names);
+        } else {
+            if (!imports.packageName().isEmpty()) {
+                names.add(imports.packageName() + "." + raw);
+            }
+            for (String wildcard : imports.wildcards()) {
+                nested(wildcard + "." + raw, names);
+            }
+            names.add("java.lang." + raw);
+        }
+        return names;
+    }
+
+    /**
+     * A full name, then the same with the last dots as the {@code $} of nested classes ({@code a.B.C}, {@code a.B$C}).
+     */
+    private static void nested(String name, List<String> names) {
+        String n = name;
+        names.add(n);
+        for (int i = n.lastIndexOf('.'); i > 0; i = n.lastIndexOf('.', i - 1)) {
+            if (!Character.isUpperCase(n.charAt(i + 1)) || n.lastIndexOf('.', i - 1) < 0) {
+                break;
+            }
+            n = n.substring(0, i) + "$" + n.substring(i + 1);
+            names.add(n);
+        }
+    }
+
+    /** The type of the list that a simple name is named as: the type, the longest it ends with, or a base of Camel. */
+    private static String typeOf(String raw) {
+        String simple = simpleName(raw);
+        if (BASES.containsKey(simple)) {
+            return BASES.get(simple);
+        }
+        String found = null;
+        for (String type : TYPES.keySet()) {
+            String name = simpleName(type);
+            if (simple.endsWith(name) && (found == null || name.length() > simpleName(found).length())) {
+                found = type;
+            }
+        }
+        return found;
+    }
+
+    /** The supertypes of a class header, as written, without type arguments. */
+    private static List<String> supertypes(String header) {
+        // without the type parameters and arguments, so a bound (<T extends X>) is not a supertype
+        String h = header;
+        for (String before = ""; !before.equals(h);) {
+            before = h;
+            h = TYPE_ARGUMENTS.matcher(h).replaceAll(" ");
+        }
+        List<String> names = new ArrayList<>();
+        Matcher supertypes = SUPERTYPES.matcher(h);
+        if (supertypes.find()) {
+            Matcher name = NAME.matcher(supertypes.group(1).replaceAll("\\b(?:extends|implements)\\b", " "));
+            while (name.find()) {
+                names.add(name.group());
+            }
+        }
+        return names;
+    }
+
+    /** A class name as written, without its type arguments or white space. */
+    private static String raw(String type) {
         String raw = type.contains("<") ? type.substring(0, type.indexOf('<')) : type;
-        raw = raw.replace("[]", "").strip();
+        return raw.strip();
+    }
+
+    /** The simple name of a class: without its package, its outer class, its type arguments or brackets. */
+    private static String simpleName(String type) {
+        String raw = raw(type).replace("[]", "");
         raw = raw.substring(raw.lastIndexOf('.') + 1);
-        raw = raw.substring(raw.lastIndexOf('$') + 1);
-        return raw.isEmpty() ? null : raw;
+        return raw.substring(raw.lastIndexOf('$') + 1);
     }
 
     private static String article(String type) {

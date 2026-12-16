@@ -121,7 +121,7 @@ public final class BeanReader {
         if (source == null || source.isEmpty()) {
             return List.of();
         }
-        return new Scan(tokenize(source), false).beans();
+        return new Scan(tokenize(source), Mode.CREATED).beans();
     }
 
     /**
@@ -133,7 +133,19 @@ public final class BeanReader {
         if (source == null || source.isEmpty()) {
             return List.of();
         }
-        return new Scan(tokenize(source), true).beans();
+        return new Scan(tokenize(source), Mode.DECLARED).beans();
+    }
+
+    /**
+     * The beans a Java source declares, in source order, as {@link #readJava(String)} reads them, but each with the
+     * class it is found to create only, and a null type when the declaration does not show it (a lambda, a builder, any
+     * body but the shapes that {@link #readJava(String)} reads), rather than the declared type.
+     */
+    public static List<DeclaredBean> readJavaCreated(String source) {
+        if (source == null || source.isEmpty()) {
+            return List.of();
+        }
+        return new Scan(tokenize(source), Mode.KNOWN).beans();
     }
 
     /**
@@ -198,6 +210,16 @@ public final class BeanReader {
         }
         name = name.strip();
         return name.isEmpty() ? null : name;
+    }
+
+    /**
+     * Which type a bean gets: the class it is found to create, else its declared type; the declared type; the class
+     * only.
+     */
+    private enum Mode {
+        CREATED,
+        DECLARED,
+        KNOWN
     }
 
     private enum Kind {
@@ -341,12 +363,12 @@ public final class BeanReader {
         private final Map<String, String> staticImports = new HashMap<>();
         private final List<String> wildcards = new ArrayList<>();
         private final List<DeclaredBean> beans = new ArrayList<>();
-        /** Whether each bean gets the type its declaration gives, rather than the class it is found to create. */
-        private final boolean declaredTypes;
+        /** Which type each bean gets. */
+        private final Mode mode;
 
-        Scan(List<Token> tokens, boolean declaredTypes) {
+        Scan(List<Token> tokens, Mode mode) {
             this.tokens = tokens;
-            this.declaredTypes = declaredTypes;
+            this.mode = mode;
         }
 
         private Token at(int i) {
@@ -481,16 +503,21 @@ public final class BeanReader {
                     i++;
                 }
                 List<Token> body = at(i).is("{") ? tokens.subList(i + 1, matching(i, "{", "}")) : List.of();
-                declare(annotations, true, memberName, declared.toString(),
-                        declaredTypes ? declared.toString() : created(body, declared.toString()));
+                String type = switch (mode) {
+                    case CREATED -> created(body, declared.toString());
+                    case DECLARED -> declared.toString();
+                    case KNOWN -> created(body, null);
+                };
+                declare(annotations, true, memberName, declared.toString(), type);
                 return i;
             } else if (at(i).is("=") || at(i).is(";")) {
                 String type = null;
-                if (at(i).is("=") && !declaredTypes) {
+                if (at(i).is("=") && mode != Mode.DECLARED) {
                     // only the first of the fields of one declaration is read
                     type = newExpression(tokens, i + 1, ";", ",");
                 }
-                declare(annotations, false, memberName, declared.toString(), type != null ? type : declared.toString());
+                declare(annotations, false, memberName, declared.toString(),
+                        type != null || mode == Mode.KNOWN ? type : declared.toString());
             }
             return i;
         }
@@ -738,7 +765,7 @@ public final class BeanReader {
                     && names(names, strings(bean, "value", "name"), List.of(memberName)) && source == null) {
                 source = "its @Bean method";
             }
-            String resolved = resolve(type);
+            String resolved = type == null ? null : resolve(type);
             for (String name : names) {
                 beans.add(new DeclaredBean(name, resolved, source));
             }

@@ -88,9 +88,10 @@ The report says what it read and what it assumed:
   such as `requestRequiredAcks=0` of Kafka or `deliveryPersistent=false` of JMS, is not checked yet.
   A repository is read from the bean that the route files declare: a method or field with `@BindToRegistry`,
   `@Produces`, `@Named` or `@Bean` in a Java source, or a `bean` of the XML DSL with its `type`.
-  A bean of the route files whose class verify does not know (`com.acme.Audit`, a bean declared as `Object`, or a bean
-  of the XML DSL without a `type`) is taken not to be one that Camel applies to every route (see the limits below), and
-  this line names it.
+  A bean of the route files whose class verify cannot read is named here when a step names it (`process("audit")`,
+  `bean:audit`, a repository or an aggregation strategy): it is taken to act on messages only at that step, not on every
+  route (see the limits below). So is a bean declared as a `DataSource`, an `EntityManagerFactory` or a JMS
+  `ConnectionFactory`, of a class verify cannot read.
 * *Limits*: what no model covers yet. A route with one is not checked, and its properties are `n/a`.
 * *Other settings*: the guarantee the same routes would have with another setting of an option that decides it.
 
@@ -112,9 +113,9 @@ route configuration or configure a component that the routes of all files use:
 * every YAML file, as YAML routes are not read yet. Only the `application.yaml` (or `application-dev.yml` and the
   like) of a runtime is left out, when it has no `camel` keys; Camel settings in YAML are not read, so give them in a
   properties file with `--properties`;
-* a Java class that is not a route builder and extends or implements a type that Camel takes from the registry for
-  every route (see the limits below), such as `class Audit extends EventNotifierSupport`, as a runtime may bind it as
-  a bean;
+* a Java class that is not a route builder and extends or implements a type that Camel may apply to every route as a
+  bean, or another type of Camel that verify does not know to leave the messages alone (see the limits below), such as
+  `class Audit extends EventNotifierSupport`, as a runtime may bind it as a bean;
 * a Java class that is not a route builder and names the `CamelContext`, its registry, a component or the beans of a
   runtime (`CamelConfiguration`, `@BindToRegistry`, `@Bean`, `@Produces` and the like) in its code, not in its comments
   or strings, as it may configure them. A main class that only creates a Camel `Main` (`new Main()`), adds route
@@ -230,26 +231,38 @@ These are limits for now, so the routes they apply to are not checked:
   (`camel.component.http.throwExceptionOnFailure`);
 * a bean with the name of a component the routes use (a `bean` of the XML DSL, a bean of the Java source, or
   `camel.beans.http` in the properties), as Camel then uses the bean as the component;
-* a bean of the route files that Camel takes from the registry by its type and applies to every route, with no route
-  naming it: an `InterceptStrategy`, a `RoutePolicyFactory`, a `ProcessorFactory`, an `EndpointStrategy`, a
-  `LifecycleStrategy`, `ModelLifecycleStrategy` or `RouteBuilderLifecycleStrategy`, a `ComponentCustomizer`, a
-  `UnitOfWorkFactory`, an `ExchangeFactory`, an `EventNotifier` or `ManagementStrategy`, a `CamelContextCustomizer`, an
-  `OnCamelContextStarted` handler (and the other `OnCamelContext...` ones), a `MainListener`, a `RouteController`, a
-  `ShutdownStrategy`, an `InflightRepository`, an `ExecutorServiceManager` or `ThreadPoolFactory`, a `ReactiveExecutor`,
-  a `PropertiesComponent` or `PropertiesSource`, a `ClassResolver` or `FactoryFinderResolver`, a `Debugger`, and a route
-  builder or route configuration builder, whose routes Camel adds. Such a bean may skip, repeat or replace a step, send
-  to another endpoint, configure a component, or stop a route, so it is a limit of every route. A bean is one when its
-  class or the type it is declared with is (a `@BindToRegistry` method that returns an `InterceptStrategy` lambda, a
-  bean of the XML DSL of class `com.acme.AuditInterceptStrategy`, whose name ends with the type), or when a class of a
-  route file extends or implements one (a nested `class Audit implements InterceptStrategy`), whether or not a bean
-  names it. Another class of Camel, the JDK or Jakarta EE is taken by its name not to be one (the tracers of Camel are
-  `RoutePolicyFactory` beans, but they only record spans). It is a limit however it is declared: `camel run` binds the
-  beans of an XML DSL file before Camel Main looks these types up, so it applies them, while it binds a
-  `@BindToRegistry` method of a Java route builder after, so it then applies only a `ComponentCustomizer`, a
-  `RouteBuilderLifecycleStrategy`, the `OnCamelContext...` handlers and a route builder, which Camel looks up later.
-  Spring Boot runs the same lookup over its own beans. A `RoutePolicy` bean is not a limit, as Camel applies it only to
-  a route that names it (`routePolicy`, a limit of its own), and neither is a bean that only converts, logs or traces
-  (`TypeConverters`, `LogListener`, a tracer);
+* a bean of the route files that Camel may take from the registry by its type and apply to every route, with no route
+  naming it. Camel does so with an `InterceptStrategy`, a `RoutePolicyFactory`, a `ProcessorFactory`, an
+  `EndpointStrategy`, a `LifecycleStrategy`, `ModelLifecycleStrategy` or `RouteBuilderLifecycleStrategy`, a
+  `ComponentCustomizer`, a `UnitOfWorkFactory`, an `ExchangeFactory`, an `EventNotifier` or `ManagementStrategy`, a
+  `LogListener`, a `CamelContextCustomizer` or `CamelConfiguration`, an `OnCamelContextStarted` handler (and the other
+  `OnCamelContext...` ones), a `MainListener`, a `RouteController`, a `ShutdownStrategy`, an `InflightRepository`, an
+  `AsyncProcessorAwaitManager`, an `ExecutorServiceManager`, `ThreadPoolFactory` or `ThreadFactoryListener`, a
+  `ReactiveExecutor`, an `ExceptionPolicyStrategy`, a `PropertiesComponent` or `PropertiesSource`, a `ClassResolver` or
+  `FactoryFinderResolver`, a `Debugger`, and a route builder or route configuration builder, whose routes Camel adds.
+  Such a bean can stop, skip, repeat or redirect a message, configure a component, or stop a route. `camel run` binds
+  the beans of an XML DSL file before Camel Main looks most of these types up, so it applies them, and it binds a
+  `@BindToRegistry` method of a Java route builder after, so it then applies only the types Camel looks up later (a
+  `ComponentCustomizer`, an `OnCamelContextStarted` handler and a `RouteBuilderLifecycleStrategy`, in a run with a 4.25
+  Camel Main). Spring Boot runs the same lookup over its own beans. So verify does not depend on how a bean is declared,
+  and keeps the routes checked only when it can tell that each bean is none of them. Any other bean is a limit: a class
+  of the project that is not in the files given, a lambda, a bean whose declaration does not show its class, and a bean
+  of the XML DSL made by a `builderClass`, a `factoryMethod`, a `factoryBean` or a script. A class is judged by
+  its real types, not its name, so `org.apache.camel.processor.InterceptSendToEndpointCallback` is an
+  `EndpointStrategy`, which can skip a send. A class of the files given that extends or implements one of these types,
+  or another type of Camel, is a limit too, whether a bean names it or not. A bean of a class verify cannot read is on
+  the Assumed line instead when a step names it, or when it is declared as a data source (see above), but a bean of a
+  type of the list stays a limit. A type that verify cannot find is judged by its name only to say which type it is, so
+  a class of the project named `OrderRouteController` is a limit, even when it is no `RouteController`. Camel applies a
+  `RoutePolicy` only to a route that names it (`routePolicy`, a limit of its own). A bean is known to be none of these
+  types when its class is known, from `return new X(...)`, a field `= new X(...)` or the `type` of a bean of the XML DSL
+  that its constructor makes, and is one of these:
+** a class of the Java files given whose supertypes are all known to be none of them, or which has none;
+** a class of Camel, of the JDK or of a library of the Camel CLI, which verify loads by its name without running it,
+   whose interfaces of Camel are only a `Processor`, `Predicate`, `Expression` or `AggregationStrategy`, a repository, a
+   `RoutePolicy` or the life cycle of a service;
+** a repository class that verify models;
+** or, when the declaration shows no class, a final class of the JDK such as `String`;
 * a step with `disabled`, a send with `variableSend` or `variableReceive`, a `toD` with `ignoreInvalidEndpoint` or
   `allowedSchemes`, an aggregator with `ignoreInvalidCorrelationKeys`, and a route with `autoStartup`, a
   `precondition`, a route policy, `shutdownRoute` or `shutdownRunningTask`, `inputType` or `outputType`.

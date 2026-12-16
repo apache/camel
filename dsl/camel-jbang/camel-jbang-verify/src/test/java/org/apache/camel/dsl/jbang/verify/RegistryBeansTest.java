@@ -16,93 +16,166 @@
  */
 package org.apache.camel.dsl.jbang.verify;
 
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Map;
+import java.util.Set;
 
+import org.apache.camel.dsl.jbang.verify.RegistryBeans.Imports;
+import org.apache.camel.dsl.jbang.verify.RegistryBeans.Known;
+import org.apache.camel.dsl.jbang.verify.RegistryBeans.Verdict;
 import org.junit.jupiter.api.Test;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
 /**
- * The beans that Camel takes from the registry for every route ({@link RegistryBeans}): by the name of their class or
- * of their declared type, and the classes of a source that extend or implement one.
+ * The beans that Camel may apply to every route ({@link RegistryBeans}): a bean leaves the routes checked only when
+ * verify can tell its class, and the class is known not to be one.
  */
 class RegistryBeansTest {
 
     private static final String SOURCE = "its @BindToRegistry method";
+    private static final String INTERCEPT = "org.apache.camel.spi.InterceptStrategy";
+    private static final String SERVICE = "org.apache.camel.Service";
 
-    @Test
-    void aClassIsOfTheTypeItIsNamedAs() {
-        assertThat(RegistryBeans.typeOf("org.apache.camel.spi.InterceptStrategy")).isEqualTo("InterceptStrategy");
-        assertThat(RegistryBeans.typeOf("com.acme.AuditInterceptStrategy")).isEqualTo("InterceptStrategy");
-        assertThat(RegistryBeans.typeOf("com.acme.Hooks$AuditEventNotifier")).isEqualTo("EventNotifier");
-        assertThat(RegistryBeans.typeOf("org.apache.camel.impl.engine.DefaultShutdownStrategy"))
-                .isEqualTo("ShutdownStrategy");
-        // the longest name it ends with
-        assertThat(RegistryBeans.typeOf("RouteBuilderLifecycleStrategy")).isEqualTo("RouteBuilderLifecycleStrategy");
-        assertThat(RegistryBeans.typeOf("ModelLifecycleStrategy")).isEqualTo("ModelLifecycleStrategy");
-        assertThat(RegistryBeans.typeOf("org.apache.camel.builder.endpoint.EndpointRouteBuilder"))
-                .isEqualTo("RouteBuilder");
-        // a base class of Camel, whose name does not end with the type
-        assertThat(RegistryBeans.typeOf("org.apache.camel.support.EventNotifierSupport")).isEqualTo("EventNotifier");
-        assertThat(RegistryBeans.typeOf("LifecycleStrategySupport")).isEqualTo("LifecycleStrategy");
-        // none of them
-        assertThat(RegistryBeans.typeOf("org.apache.camel.spi.RoutePolicy")).isNull();
-        assertThat(RegistryBeans.typeOf("org.apache.camel.spi.TypeConverters")).isNull();
-        assertThat(RegistryBeans.typeOf("org.apache.camel.spi.LogListener")).isNull();
-        assertThat(RegistryBeans.typeOf("java.util.List<InterceptStrategy>")).isNull();
-        assertThat(RegistryBeans.typeOf(null)).isNull();
+    /** The classes, rather than interfaces, of the class path below. */
+    private static final Set<String> CLASSES = Set.of(
+            "java.lang.Object", "java.lang.String", "org.apache.camel.processor.InterceptSendToEndpointCallback",
+            "org.apache.camel.model.ModelLifecycleStrategySupport",
+            "org.apache.camel.support.processor.idempotent.MemoryIdempotentRepository",
+            "org.apache.camel.support.service.ServiceSupport");
+
+    /** The classes on the class path, as the CLI would find them: the class, then its supertypes. */
+    private static final Map<String, Known> CLASS_PATH = Map.ofEntries(
+            known(false, INTERCEPT),
+            known(false, "org.apache.camel.spi.EndpointStrategy"),
+            known(false, "org.apache.camel.processor.InterceptSendToEndpointCallback", "java.lang.Object",
+                    "org.apache.camel.spi.EndpointStrategy"),
+            known(false, "org.apache.camel.model.ModelLifecycleStrategySupport", "java.lang.Object",
+                    "org.apache.camel.model.ModelLifecycleStrategy"),
+            known(false, "org.apache.camel.support.processor.idempotent.MemoryIdempotentRepository",
+                    "org.apache.camel.support.service.ServiceSupport", "org.apache.camel.spi.IdempotentRepository",
+                    SERVICE),
+            known(false, "org.apache.camel.spi.DataFormat", SERVICE),
+            known(false, "org.apache.camel.Processor"),
+            known(true, "java.lang.String", "java.lang.Object", "java.lang.CharSequence"),
+            known(false, "java.lang.Runnable"),
+            known(false, "java.io.Serializable"),
+            known(false, "org.apache.camel.spi.ExecutorServiceManager$ThreadFactoryListener"));
+
+    private final RegistryBeans registry = new RegistryBeans(CLASS_PATH::get);
+
+    /** A class on the class path, by its name: the class, then its supertypes. */
+    private static Map.Entry<String, Known> known(boolean exact, String... types) {
+        Set<String> interfaces = new LinkedHashSet<>(Arrays.asList(types));
+        interfaces.removeAll(CLASSES);
+        return Map.entry(types[0], new Known(List.of(types), interfaces, exact));
+    }
+
+    private Verdict bean(String created, String declared, boolean named) {
+        return registry.bean("audit", SOURCE, created, declared, null, Imports.NONE, named);
     }
 
     @Test
-    void aBeanOfATypeOfTheListIsARuleByItsClassOrItsDeclaredType() {
-        DeclaredBean lambda = new DeclaredBean("audit", "org.apache.camel.spi.InterceptStrategy", SOURCE);
-        assertThat(RegistryBeans.rule(lambda, "org.apache.camel.spi.InterceptStrategy")).isEqualTo(
+    void aBeanOfATypeOfTheListIsALimitByItsClassOrItsDeclaredType() {
+        // a lambda: the declaration shows no class, its declared type is one
+        assertThat(bean(null, INTERCEPT, false)).isEqualTo(new Verdict(
                 "bean audit, from its @BindToRegistry method, is an InterceptStrategy, which Camel takes from the"
-                                                                                                   + " registry for every route: it wraps every step of every route, and may skip, repeat or replace"
-                                                                                                   + " it, which the models do not have");
-        // a method that returns new Audit() of a class the model does not know, declared as a RoutePolicyFactory
-        DeclaredBean audit = new DeclaredBean("audit", "com.acme.Audit", SOURCE);
-        assertThat(RegistryBeans.rule(audit, "org.apache.camel.spi.RoutePolicyFactory"))
-                .startsWith("bean audit, from its @BindToRegistry method, is a RoutePolicyFactory, which Camel");
-        assertThat(RegistryBeans.assumption(audit, "org.apache.camel.spi.RoutePolicyFactory")).isNull();
-        DeclaredBean named = BeanReader.xmlBean("audit", "com.acme.AuditInterceptStrategy");
-        assertThat(RegistryBeans.rule(named, null))
-                .startsWith("bean audit, from its bean element, is an InterceptStrategy (AuditInterceptStrategy), which");
+                                                                       + " registry by its type and applies to every route: it wraps every step of every route, and can skip,"
+                                                                       + " repeat or replace it, so a message can be dropped, redirected or sent twice",
+                null));
+        // a class of Camel is judged by its supertypes, not by its name
+        assertThat(bean("org.apache.camel.processor.InterceptSendToEndpointCallback", null, false).rule()).isEqualTo(
+                "bean audit, from its @BindToRegistry method, is an EndpointStrategy (InterceptSendToEndpointCallback),"
+                                                                                                                     + " which Camel takes from the registry by its type and applies to every route: it can replace any"
+                                                                                                                     + " endpoint that the routes use, so a send can be skipped or redirected");
+        // a nested type, as the source writes it
+        assertThat(bean(null, "org.apache.camel.spi.ExecutorServiceManager.ThreadFactoryListener", false).rule())
+                .contains("is a ThreadFactoryListener, which Camel takes");
+        // a class that verify cannot find, named as one of the list
+        assertThat(bean("com.acme.AuditInterceptStrategy", "Object", false).rule())
+                .startsWith("bean audit, from its @BindToRegistry method, is an InterceptStrategy"
+                            + " (AuditInterceptStrategy), which Camel takes");
+        // a step that names it does not change that
+        assertThat(bean(null, INTERCEPT, true).rule()).isNotNull();
     }
 
     @Test
-    void aBeanWhoseClassVerifyDoesNotKnowIsAnAssumption() {
-        DeclaredBean audit = new DeclaredBean("audit", "com.acme.Audit", SOURCE);
-        assertThat(RegistryBeans.rule(audit, "com.acme.Audit")).isNull();
-        assertThat(RegistryBeans.assumption(audit, "com.acme.Audit")).isEqualTo(
-                "bean audit, from its @BindToRegistry method, is of a class the model does not know (Audit) and is taken"
-                                                                                + " not to be of a type that Camel takes from the registry for every route, such as an"
-                                                                                + " InterceptStrategy, a RoutePolicyFactory or an EventNotifier");
-        assertThat(RegistryBeans.assumption(BeanReader.xmlBean("script", null), null))
-                .startsWith("bean script, from its bean element, gives no class and is taken not to be");
-        // a type that any bean has says nothing
-        assertThat(RegistryBeans.assumption(new DeclaredBean("any", "Object", SOURCE), "Object")).isNotNull();
-        assertThat(RegistryBeans.assumption(
-                new DeclaredBean("service", "org.apache.camel.Service", SOURCE), "org.apache.camel.Service")).isNotNull();
-        // a class of Camel, of the JDK or of Jakarta EE is judged by its name
-        for (String type : List.of(
-                "org.apache.camel.support.processor.idempotent.MemoryIdempotentRepository", "String", "int",
-                "java.util.List<String>", "jakarta.persistence.EntityManagerFactory", "String[]",
-                "MemoryIdempotentRepository", "org.apache.camel.spi.RoutePolicy")) {
-            assertThat(RegistryBeans.assumption(new DeclaredBean("b", type, SOURCE), type)).as(type).isNull();
+    void anotherTypeOfCamelIsALimit() {
+        assertThat(bean("org.apache.camel.spi.DataFormat", null, false).rule()).isEqualTo(
+                "bean audit, from its @BindToRegistry method, is a DataFormat, a type of Camel that verify does not know"
+                                                                                          + " to leave the messages alone: Camel takes some beans of the registry by their type and applies them"
+                                                                                          + " to every route, such as an InterceptStrategy, an EventNotifier or a LogListener, which can stop,"
+                                                                                          + " skip, repeat or redirect a message");
+    }
+
+    @Test
+    void aBeanWhoseClassVerifyCannotTellIsALimitUnlessAStepNamesIt() {
+        // a class of the project that is not in the files given, declared with a type that any bean may have
+        for (String declared : Arrays.asList(
+                "org.apache.camel.Processor", "java.lang.Runnable", "Object", "org.apache.camel.spi.RoutePolicy", null)) {
+            assertThat(bean("com.acme.Hook", declared, false)).as(declared).isEqualTo(new Verdict(
+                    "bean audit, from its @BindToRegistry method, is of a class that verify cannot read (Hook), and no"
+                                                                                                  + " step names it: Camel takes some beans of the registry by their type and applies them to every"
+                                                                                                  + " route, such as an InterceptStrategy, an EventNotifier or a LogListener, which can stop, skip,"
+                                                                                                  + " repeat or redirect a message",
+                    null));
         }
-        // new MemoryIdempotentRepository() returned as an Object: the class is known
-        assertThat(RegistryBeans.assumption(new DeclaredBean(
-                "keys", "org.apache.camel.support.processor.idempotent.MemoryIdempotentRepository", SOURCE), "Object"))
-                .isNull();
+        // the declaration does not show the class
+        assertThat(bean(null, "org.apache.camel.Processor", false).rule()).startsWith(
+                "bean audit, from its @BindToRegistry method, gives no class that verify can read (the source does not"
+                                                                                      + " show it), and no step names it");
+        assertThat(registry.bean("audit", "its bean element", null, "java.lang.String", "it is made by its factoryMethod",
+                Imports.NONE, false).rule())
+                .startsWith("bean audit, from its bean element, gives no class that verify can read (it is made by its"
+                            + " factoryMethod), and no step names it");
+        // a step that names it takes it as what it uses
+        assertThat(bean("com.acme.Hook", "org.apache.camel.Processor", true)).isEqualTo(new Verdict(
+                null, "bean audit, from its @BindToRegistry method, is of a class that verify cannot read (Hook), and is"
+                      + " taken to act on messages only at the steps that name it, not on every route, as an"
+                      + " InterceptStrategy or an EventNotifier would"));
+        // another type of Camel, named by a step
+        assertThat(bean("org.apache.camel.spi.DataFormat", null, true)).isEqualTo(new Verdict(
+                null, "bean audit, from its @BindToRegistry method, is a DataFormat, and is taken to act on messages only"
+                      + " at the steps that name it, not on every route, as an InterceptStrategy or an EventNotifier"
+                      + " would"));
+        // a data source of a library
+        Imports sql = new Imports("routes", Map.of("DataSource", "javax.sql.DataSource"), List.of());
+        assertThat(registry.bean("ds", SOURCE, null, "DataSource", null, sql, false).assumption()).isEqualTo(
+                "bean ds, from its @BindToRegistry method, gives no class that verify can read (the source does not show"
+                                                                                                             + " it), and is taken to be only a DataSource, which acts on no message, not on every route, as"
+                                                                                                             + " an InterceptStrategy or an EventNotifier would");
+    }
+
+    @Test
+    void aBeanOfAClassKnownNotToActOnMessagesLeavesTheRoutesChecked() {
+        Verdict none = new Verdict(null, null);
+        // a repository class, on the class path or modelled by verify
+        assertThat(bean("org.apache.camel.support.processor.idempotent.MemoryIdempotentRepository", "Object", false))
+                .isEqualTo(none);
+        assertThat(bean("org.apache.camel.processor.idempotent.jpa.JpaMessageIdRepository", null, false))
+                .isEqualTo(none);
+        assertThat(bean("MemoryIdempotentRepository", null, false)).isEqualTo(none);
+        // a final class, a primitive or an array, when the declaration shows no class
+        for (String declared : List.of("String", "java.lang.String", "int", "String[]")) {
+            assertThat(bean(null, declared, false)).as(declared).isEqualTo(none);
+        }
+        // a plain class of the sources given
+        registry.add("package routes;\n\npublic class Keys {\n}\n");
+        Imports routes = new Imports("routes", Map.of(), List.of());
+        assertThat(registry.bean("keys", SOURCE, "Keys", "Object", null, routes, false)).isEqualTo(none);
     }
 
     @Test
     void theClassesOfASourceAreReadByWhatTheyExtendOrImplement() {
         String source = """
+                package routes;
+
                 import org.apache.camel.builder.RouteBuilder;
                 import org.apache.camel.spi.InterceptStrategy;
-                import org.apache.camel.support.EventNotifierSupport;
+                import org.apache.camel.model.*;
 
                 public class R extends RouteBuilder {
 
@@ -110,7 +183,7 @@ class RegistryBeansTest {
                     static class Audit implements org.apache.camel.Processor, InterceptStrategy {
                     }
 
-                    static final class Events extends EventNotifierSupport {
+                    static final class Models extends ModelLifecycleStrategySupport {
                         String text = "class X implements InterceptStrategy {";
                     }
 
@@ -120,22 +193,48 @@ class RegistryBeansTest {
                     record Pair(String a, String b) implements java.io.Serializable {
                     }
 
+                    interface MyHook extends InterceptStrategy {
+                    }
+
+                    static class Child extends Models {
+                    }
+
+                    static class Format implements org.apache.camel.spi.DataFormat {
+                    }
+
                     public void configure() {
                     }
                 }
                 """;
-        assertThat(RegistryBeans.classes(source, false)).containsExactly(
-                "Audit is an InterceptStrategy, which Camel takes from the registry for every route when it is a bean:"
-                                                                         + " it wraps every step of every route, and may skip, repeat or replace it, which the"
-                                                                         + " models do not have",
-                "Events is an EventNotifier, which Camel takes from the registry for every route when it is a bean: it"
-                                                                                                  + " is told of every exchange and route event, and may act on them, which the models do not have");
+        registry.add(source);
+        List<String> classes = new ArrayList<>(registry.classes(source, false));
+        assertThat(classes).hasSize(5);
+        assertThat(classes.get(0)).isEqualTo(
+                "Audit, when it is a bean, is an InterceptStrategy, which Camel takes from the registry by its type and"
+                                             + " applies to every route: it wraps every step of every route, and can skip, repeat or replace it, so"
+                                             + " a message can be dropped, redirected or sent twice");
+        assertThat(classes.get(1)).startsWith("Models, when it is a bean, is a ModelLifecycleStrategy, which Camel takes");
+        assertThat(classes.get(2)).startsWith("MyHook, when it is a bean, is an InterceptStrategy, which Camel takes");
+        assertThat(classes.get(3)).startsWith("Child, when it is a bean, is a ModelLifecycleStrategy, which Camel");
+        assertThat(classes.get(4)).startsWith("Format, when it is a bean, is a DataFormat, a type of Camel that verify");
+        // a bean of a class of the source, or declared with an interface of the source, is judged by it
+        Imports imports = RegistryBeans.imports(source);
+        assertThat(registry.bean("audit", SOURCE, null, "MyHook", null, imports, false).rule())
+                .startsWith("bean audit, from its @BindToRegistry method, is an InterceptStrategy (MyHook)");
+        assertThat(registry.bean("pair", SOURCE, "Pair", "Object", null, imports, false)).isEqualTo(new Verdict(null, null));
         // a route builder is one only where it is not read as routes
-        assertThat(RegistryBeans.classes("public class R extends RouteBuilder {\n}\n", false)).isEmpty();
-        assertThat(RegistryBeans.classes("public class R extends RouteBuilder {\n}\n", true))
-                .containsExactly("R is a RouteBuilder, which Camel takes from the registry for every route when it is a"
-                                 + " bean: it adds routes or route configurations that verify does not read, which the"
-                                 + " models do not have");
+        String builder = "import org.apache.camel.builder.RouteBuilder;\n\npublic class R extends RouteBuilder {\n}\n";
+        RegistryBeans other = new RegistryBeans(
+                name -> name.equals("org.apache.camel.builder.RouteBuilder")
+                        ? new Known(
+                                List.of(name, "org.apache.camel.RoutesBuilder"), Set.of("org.apache.camel.RoutesBuilder"),
+                                false)
+                        : null);
+        other.add(builder);
+        assertThat(other.classes(builder, false)).isEmpty();
+        assertThat(other.classes(builder, true)).containsExactly(
+                "R, when it is a bean, is a RouteBuilder, which Camel takes from the registry by its type and applies"
+                                                                 + " to every route: it adds routes or route configurations that verify does not read");
     }
 
     @Test
@@ -158,15 +257,25 @@ class RegistryBeansTest {
 
                     @BindToRegistry
                     private final Object field = new Audit();
+
+                    @BindToRegistry
+                    private final Object other = Audit.create();
                 }
                 """;
         assertThat(BeanReader.readJava(source)).containsExactly(
                 new DeclaredBean("audit", "Audit", SOURCE),
                 new DeclaredBean("lambda", "org.apache.camel.spi.InterceptStrategy", SOURCE),
-                new DeclaredBean("field", "Audit", "its @BindToRegistry field"));
+                new DeclaredBean("field", "Audit", "its @BindToRegistry field"),
+                new DeclaredBean("other", "Object", "its @BindToRegistry field"));
         assertThat(BeanReader.readJavaDeclared(source)).containsExactly(
                 new DeclaredBean("audit", "org.apache.camel.spi.InterceptStrategy", SOURCE),
                 new DeclaredBean("lambda", "org.apache.camel.spi.InterceptStrategy", SOURCE),
-                new DeclaredBean("field", "Object", "its @BindToRegistry field"));
+                new DeclaredBean("field", "Object", "its @BindToRegistry field"),
+                new DeclaredBean("other", "Object", "its @BindToRegistry field"));
+        assertThat(BeanReader.readJavaCreated(source)).containsExactly(
+                new DeclaredBean("audit", "Audit", SOURCE),
+                new DeclaredBean("lambda", null, SOURCE),
+                new DeclaredBean("field", "Audit", "its @BindToRegistry field"),
+                new DeclaredBean("other", null, "its @BindToRegistry field"));
     }
 }
