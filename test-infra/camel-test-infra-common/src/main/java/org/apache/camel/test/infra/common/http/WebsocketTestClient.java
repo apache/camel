@@ -24,6 +24,7 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 import java.util.concurrent.CompletionStage;
+import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.TimeUnit;
 
@@ -72,7 +73,7 @@ public class WebsocketTestClient {
      * @param builder a builder used to configure the client
      */
     public WebsocketTestClient(String url, int count, HttpClient.Builder builder) {
-        this.received = new ArrayList<>();
+        this.received = new CopyOnWriteArrayList<>();
         this.latch = new CountDownLatch(count);
         this.modernClient = builder.build();
         this.url = url;
@@ -87,7 +88,7 @@ public class WebsocketTestClient {
      */
 
     public WebsocketTestClient(String url, int count, SSLContext context) {
-        this.received = new ArrayList<>();
+        this.received = new CopyOnWriteArrayList<>();
         this.latch = new CountDownLatch(count);
         this.modernClient = HttpClient.newBuilder().sslContext(context).build();
         this.url = url;
