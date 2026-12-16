@@ -17,7 +17,7 @@ import org.apache.camel.spi.EndpointUriFactory;
 @Generated("org.apache.camel.maven.packaging.GenerateEndpointUriFactoryMojo")
 public class GeoCoderEndpointUriFactory extends org.apache.camel.support.component.EndpointUriFactorySupport implements EndpointUriFactory {
 
-    private static final String BASE = ":address:latlng";
+    private static final String BASE = ":operation:value";
 
     private static final Set<String> PROPERTY_NAMES;
     private static final Set<String> SECRET_PROPERTY_NAMES;
@@ -25,14 +25,13 @@ public class GeoCoderEndpointUriFactory extends org.apache.camel.support.compone
     private static final Map<String, String> MULTI_VALUE_PREFIXES;
     static {
         Set<String> props = new HashSet<>(17);
-        props.add("address");
         props.add("apiKey");
         props.add("clientId");
         props.add("clientKey");
         props.add("headersOnly");
         props.add("language");
-        props.add("latlng");
         props.add("lazyStartProducer");
+        props.add("operation");
         props.add("proxyAuthDomain");
         props.add("proxyAuthHost");
         props.add("proxyAuthMethod");
@@ -42,6 +41,7 @@ public class GeoCoderEndpointUriFactory extends org.apache.camel.support.compone
         props.add("proxyPort");
         props.add("serverUrl");
         props.add("type");
+        props.add("value");
         PROPERTY_NAMES = Collections.unmodifiableSet(props);
         Set<String> secretProps = new HashSet<>(4);
         secretProps.add("apiKey");
@@ -65,8 +65,8 @@ public class GeoCoderEndpointUriFactory extends org.apache.camel.support.compone
 
         Map<String, Object> copy = copyParameters(properties);
 
-        uri = buildPathParameter(syntax, uri, "address", null, false, copy);
-        uri = buildPathParameter(syntax, uri, "latlng", null, false, copy);
+        uri = buildPathParameter(syntax, uri, "operation", null, true, copy);
+        uri = buildPathParameter(syntax, uri, "value", null, true, copy);
         uri = buildQueryParameters(uri, copy, encode);
         return uri;
     }

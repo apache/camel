@@ -23,6 +23,7 @@ import org.apache.camel.Endpoint;
 import org.apache.camel.spi.Metadata;
 import org.apache.camel.spi.annotations.Component;
 import org.apache.camel.support.DefaultComponent;
+import org.apache.camel.util.StringHelper;
 
 /**
  * Represents the component that manages {@link GeoCoderEndpoint}.
@@ -42,16 +43,14 @@ public class GeoCoderComponent extends DefaultComponent {
     protected Endpoint createEndpoint(String uri, String remaining, Map<String, Object> parameters) throws Exception {
         GeoCoderEndpoint endpoint = new GeoCoderEndpoint(uri, this);
 
-        // remaining can either be address or latlng
-        if (remaining.startsWith("address:")) {
-            String adr = remaining.substring(8);
-            endpoint.setAddress(adr);
-        } else if (remaining.startsWith("latlng:")) {
-            String latlng = remaining.substring(7);
-            endpoint.setLatlng(latlng);
-        } else {
+        // the path is the operation (address or latlng), a colon, and the value, which is all the rest and may itself
+        // contain colons
+        String operation = StringHelper.before(remaining, ":");
+        if (!GeoCoderEndpoint.OPERATION_ADDRESS.equals(operation) && !GeoCoderEndpoint.OPERATION_LATLNG.equals(operation)) {
             throw new IllegalArgumentException("URI context path should be either address: or latlng:, was: " + remaining);
         }
+        endpoint.setOperation(operation);
+        endpoint.setValue(StringHelper.after(remaining, ":"));
 
         setProperties(endpoint, parameters);
         return endpoint;

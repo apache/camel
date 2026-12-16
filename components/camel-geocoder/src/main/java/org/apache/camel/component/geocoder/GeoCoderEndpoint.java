@@ -39,7 +39,7 @@ import org.apache.camel.support.DefaultEndpoint;
  * Look up the latitude and longitude of an address, or the address of a latitude and longitude, with Google or a
  * Nominatim server.
  */
-@UriEndpoint(firstVersion = "2.12.0", scheme = "geocoder", title = "Geocoder", syntax = "geocoder:address:latlng",
+@UriEndpoint(firstVersion = "2.12.0", scheme = "geocoder", title = "Geocoder", syntax = "geocoder:operation:value",
              producerOnly = true, category = { Category.API, Category.SEARCH }, headersClass = GeoCoderConstants.class)
 @BodyTypes(producerIn = @BodyType(value = Carrier.ANY,
                                   description = "The body is not read: the address or the latitude and longitude come from the"
@@ -57,15 +57,22 @@ import org.apache.camel.support.DefaultEndpoint;
                                                  + " for a latitude and longitude. The first result is also in the headers"))
 public class GeoCoderEndpoint extends DefaultEndpoint implements EndpointServiceLocation {
 
-    @UriPath(description = "The address to look up the latitude and longitude of, such as Paris, France, written after"
-                           + " address: in the URI. With Google, the address current looks up the location of the IP address"
-                           + " that the request comes from. The CamelGeoCoderAddress header replaces this option.")
-    private String address;
-    @UriPath(description = "The latitude and longitude to look up the address of, written after latlng: in the URI as two"
-                           + " decimal numbers separated by a comma, such as 48.8566,2.3522. The CamelGeoCoderLatlng header"
-                           + " replaces this option. A latitude and longitude, from this option or the header, takes"
-                           + " precedence over an address.")
-    private String latlng;
+    static final String OPERATION_ADDRESS = "address";
+    static final String OPERATION_LATLNG = "latlng";
+
+    @UriPath(enums = "address,latlng",
+             description = "What the value is: address to look up the latitude and longitude of an address (geocoding), or"
+                           + " latlng to look up the address of a latitude and longitude (reverse geocoding). It is the"
+                           + " first part of the path, such as address in geocoder:address:Paris.")
+    @Metadata(required = true)
+    private String operation;
+    @UriPath(description = "The address, such as Paris, France, or the latitude and longitude as two decimal numbers separated"
+                           + " by a comma, such as 48.8566,2.3522, after operation in the path. With Google, the address current"
+                           + " looks up the location of the IP address that the request comes from. The CamelGeoCoderAddress"
+                           + " and CamelGeoCoderLatlng headers replace this option, and a latitude and longitude, from the"
+                           + " endpoint or the header, takes precedence over an address.")
+    @Metadata(required = true)
+    private String value;
     @UriParam(defaultValue = "en",
               description = "The language of the answer (such as the address, the country and the city), as a language code"
                             + " such as en, de or fr. It is sent as the accept-language parameter to Nominatim and as the language"
@@ -179,30 +186,62 @@ public class GeoCoderEndpoint extends DefaultEndpoint implements EndpointService
         this.language = language;
     }
 
-    public String getAddress() {
-        return address;
+    public String getOperation() {
+        return operation;
     }
 
     /**
-     * The address to look up the latitude and longitude of, such as Paris, France, written after address: in the URI.
-     * With Google, the address current looks up the location of the IP address that the request comes from. The
-     * CamelGeoCoderAddress header replaces this option.
+     * What the value is: address to look up the latitude and longitude of an address (geocoding), or latlng to look up
+     * the address of a latitude and longitude (reverse geocoding). It is the first part of the path, such as address in
+     * geocoder:address:Paris.
+     */
+    public void setOperation(String operation) {
+        this.operation = operation;
+    }
+
+    public String getValue() {
+        return value;
+    }
+
+    /**
+     * The address, such as Paris, France, or the latitude and longitude as two decimal numbers separated by a comma,
+     * such as 48.8566,2.3522, after operation in the path. With Google, the address current looks up the location of
+     * the IP address that the request comes from. The CamelGeoCoderAddress and CamelGeoCoderLatlng headers replace this
+     * option, and a latitude and longitude, from the endpoint or the header, takes precedence over an address.
+     */
+    public void setValue(String value) {
+        this.value = value;
+    }
+
+    /**
+     * The address to look up, which is the value when the operation is address, or else null.
+     */
+    public String getAddress() {
+        return OPERATION_ADDRESS.equals(operation) ? value : null;
+    }
+
+    /**
+     * Sets the address to look up: the operation to address and the value to the given address.
      */
     public void setAddress(String address) {
-        this.address = address;
-    }
-
-    public String getLatlng() {
-        return latlng;
+        this.operation = OPERATION_ADDRESS;
+        this.value = address;
     }
 
     /**
-     * The latitude and longitude to look up the address of, written after latlng: in the URI as two decimal numbers
-     * separated by a comma, such as 48.8566,2.3522. The CamelGeoCoderLatlng header replaces this option. A latitude and
-     * longitude, from this option or the header, takes precedence over an address.
+     * The latitude and longitude to look up, which is the value when the operation is latlng, or else null.
+     */
+    public String getLatlng() {
+        return OPERATION_LATLNG.equals(operation) ? value : null;
+    }
+
+    /**
+     * Sets the latitude and longitude to look up: the operation to latlng and the value to the given latitude and
+     * longitude.
      */
     public void setLatlng(String latlng) {
-        this.latlng = latlng;
+        this.operation = OPERATION_LATLNG;
+        this.value = latlng;
     }
 
     public boolean isHeadersOnly() {

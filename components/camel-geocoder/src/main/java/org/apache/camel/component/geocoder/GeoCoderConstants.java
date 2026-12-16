@@ -21,21 +21,21 @@ import org.apache.camel.spi.Metadata;
 public final class GeoCoderConstants {
 
     /**
-     * The address. The producer reads it as the address to look up, which replaces the address of the endpoint, and
-     * sets it to the formatted address of the first result.
+     * The address. The producer reads it as the address to look up, which replaces the value of the endpoint, and sets
+     * it to the formatted address of the first result.
      */
-    @Metadata(description = "The address. The producer reads it as the address to look up, which replaces the address of"
+    @Metadata(description = "The address. The producer reads it as the address to look up, which replaces the value of"
                             + " the endpoint, and sets it to the formatted address of the first result.",
               javaType = "String")
     public static final String ADDRESS = "CamelGeoCoderAddress";
     /**
      * The latitude and longitude, separated by a comma. The producer reads it as the location to look up, which
-     * replaces the latlng of the endpoint and takes precedence over an address, and sets it to the location of the
-     * first result. For Nominatim, it sets a space after the comma. For the address current, it holds the geolocated
-     * location also when the reverse lookup of the address finds nothing (status ZERO_RESULTS).
+     * replaces the value of the endpoint and takes precedence over an address, and sets it to the location of the first
+     * result. For Nominatim, it sets a space after the comma. For the address current, it holds the geolocated location
+     * also when the reverse lookup of the address finds nothing (status ZERO_RESULTS).
      */
     @Metadata(description = "The latitude and longitude, separated by a comma. The producer reads it as the location to look"
-                            + " up, which replaces the latlng of the endpoint and takes precedence over an address, and sets it"
+                            + " up, which replaces the value of the endpoint and takes precedence over an address, and sets it"
                             + " to the location of the first result. For Nominatim, it sets a space after the comma. For the"
                             + " address current, it holds the geolocated location also when the reverse lookup of the"
                             + " address finds nothing (status ZERO_RESULTS).",

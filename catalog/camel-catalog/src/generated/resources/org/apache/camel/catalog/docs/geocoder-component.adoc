@@ -38,23 +38,33 @@ geocoder:address:name[?options]
 geocoder:latlng:latitude,longitude[?options]
 ----
 
-The path is either `address:` followed by the address, or `latlng:` followed by the latitude and longitude, never both.
-The syntax `geocoder:address:latlng` in the tables below names the two path parameters, `address` and `latlng`,
-and does not mean a URI with both of them.
+The path has two parts, the `operation` and the `value`, as in the syntax `geocoder:operation:value` in the tables
+below. The `operation` is `address` to look up the latitude and longitude of an address, or `latlng` to look up the
+address of a latitude and longitude. The `value` is the address, or the latitude and longitude.
 
-NOTE: Always write the path, with its `address:` or `latlng:` prefix, in the URI itself, and do not set `address` or
-`latlng` as separate options. A URI built from separate options, for example from the `parameters` of an endpoint in
-the YAML DSL or by a tool, has no prefix (such as `geocoder:Paris`), and the endpoint then fails to start.
+You can write the path in the URI, or set `operation` and `value` as separate options, for example in the
+`parameters` of an endpoint in the YAML DSL. These two endpoints are the same:
 
 [source,yaml]
 ----
 - route:
     from:
-      uri: direct:start
+      uri: direct:path
       steps:
         - to:
             uri: geocoder:address:Paris
             parameters:
+              type: NOMINATIM
+              serverUrl: https://nominatim.openstreetmap.org
+- route:
+    from:
+      uri: direct:options
+      steps:
+        - to:
+            uri: geocoder
+            parameters:
+              operation: address
+              value: Paris
               type: NOMINATIM
               serverUrl: https://nominatim.openstreetmap.org
 ----

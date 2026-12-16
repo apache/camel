@@ -200,6 +200,13 @@ The `camel-fhir` component has the following behavior changes in Camel 4.25:
 * The options `proxyAuthDomain` and `proxyAuthHost` are deprecated. They were meant for NTLM proxy authentication,
   which the component does not support, and never had any effect. Remove them from your endpoints.
 
+* The two path options of the endpoint are now `operation` (`address` or `latlng`) and `value`, with the syntax
+  `geocoder:operation:value`, instead of `address` and `latlng`. URIs written as text, such as
+  `geocoder:address:Paris` or `geocoder:latlng:48.8566,2.3522`, are unchanged. An endpoint that sets the path as
+  separate options, such as in the `parameters` of the YAML DSL, must now use `operation` and `value`: before, a URI
+  built from `address` or `latlng` lost its prefix and failed to start, unless the value carried it
+  (`address: "address:Paris"`). Tools that read the options from the catalog show the new names.
+
 === camel-core - intercept no longer intercepts the steps of onCompletion and of other intercepts
 
 The xref:components:eips:intercept.adoc[intercept] is for the main route path. The `onCompletion` and the steps inside an
