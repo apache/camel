@@ -277,13 +277,20 @@ public final class RegistryBeans {
                                                            + "|Produce)\\b");
     /**
      * What gives the CamelContext to code anywhere in a Java file: narrower than {@code CONTEXT}, as a route file often
-     * names a route, an endpoint, or a component of Spring.
+     * names a route, an endpoint, or a component of Spring. It has what makes a consumer or a producer of an endpoint
+     * by code, and {@code endpoint(...)} of the route builder, also where a route uses it as its endpoint.
      */
     private static final Pattern FILE_CONTEXT = Pattern.compile(
             "(?i:\\b\\w*camelcontext\\w*\\b)"
                                                                 + "|\\b(?:getContext|getRegistry|RuntimeConfiguration|ProducerTemplate|FluentProducerTemplate|ConsumerTemplate"
+                                                                + "|createConsumer|createProducer|createPollingConsumer|getEndpoint|resolveEndpoint"
                                                                 + "|Registry|BeanRepository|Main|[A-Z]\\w*Aware)\\b"
-                                                                + "|@\\s*(?:[\\w.]+\\.)?BeanInject\\b");
+                                                                + "|@\\s*(?:[\\w.]+\\.)?BeanInject\\b"
+                                                                + "|\\bendpoint(?=\\s*\\()");
+    private static final Pattern BEAN_INJECT = Pattern.compile("@\\s*(?:[\\w.]+\\.)?BeanInject\\b");
+    private static final Pattern CONFIG_INJECT = Pattern.compile(
+            "@\\s*(?:[\\w.]+\\.)?(?:PropertyInject|BeanConfigInject)\\b");
+    private static final Pattern ANNOTATION = Pattern.compile("@\\s*[\\w.]+(?:\\s*\\([^()]*\\))?");
     /** The annotations that make a class a consumer or a producer of endpoints, when Camel post-processes it. */
     private static final Pattern ENDPOINTS = Pattern.compile(
             "@\\s*(?:[\\w.]+\\.)?(Consume|Produce|EndpointInject)\\b");
@@ -490,24 +497,27 @@ public final class RegistryBeans {
      */
     public Verdict bean(
             String name, String from, String created, String declared, String why, Imports imports, boolean named) {
-        return bean(name, from, created, declared, why, imports, named, null, null, null);
+        return bean(name, from, created, declared, why, imports, named, null, null, null, null);
     }
 
     /**
      * How a bean that the route files declare leaves the routes, when its declaration runs code.
      *
-     * @param init    what Camel runs of the bean as it binds it, as "has an initMethod (init)", or null: an init or a
-     *                destroy method, or the post processing of its annotations
-     * @param context what gives the CamelContext to the code that makes the bean (a parameter of the method, a call in
-     *                its body), as written, or null
-     * @param file    what gives the CamelContext to code anywhere in the Java file that declares the bean, as
-     *                {@link #fileContext(String)} reads it, or null: the declaration may call that code, through a
-     *                helper method or a class of the file, which verify does not follow
-     * @see           #bean(String, String, String, String, String, Imports, boolean)
+     * @param init       what Camel runs of the bean as it binds it, as "has an initMethod (init)", or null: an init or
+     *                   a destroy method, or the post processing of its annotations
+     * @param context    what gives the CamelContext to the code that makes the bean (a parameter of the method, a call
+     *                   in its body), as written, or null
+     * @param file       what gives the CamelContext to code anywhere in the Java file that declares the bean, as
+     *                   {@link #fileContext(String)} reads it, or null: the declaration may call that code, through a
+     *                   helper method or a class of the file, which verify does not follow
+     * @param parameters the parameters of the method that makes the bean, as written, or null when it has none: Camel
+     *                   fills them from the registry, and one whose type the CamelContext has, such as {@code Object},
+     *                   with the CamelContext; the XML DSL gives the arguments of a factory method
+     * @see              #bean(String, String, String, String, String, Imports, boolean)
      */
     public Verdict bean(
             String name, String from, String created, String declared, String why, Imports imports, boolean named,
-            String init, String context, String file) {
+            String init, String context, String file, String parameters) {
         String bean = "bean " + name + ", from " + from;
         Judged byDeclared = declared == null ? null : judge(declared, imports, 0, true);
         Judged byClass = created == null ? null : judge(created, imports, 0, true);
@@ -526,6 +536,13 @@ public final class RegistryBeans {
             if (judged != null && judged.rank() == CODE) {
                 return new Verdict(bean + ", " + judged.reason() + ": " + REACHES, null);
             }
+        }
+        String parameter = parameters == null ? null : contextParameter(parameters, imports);
+        if (parameter != null) {
+            return new Verdict(
+                    bean + ", is made by a method whose parameter (" + parameter + ") Camel can fill with the"
+                               + " CamelContext, its registry or its type converter: " + REACHES,
+                    null);
         }
         if (file != null) {
             return new Verdict(
@@ -579,6 +596,66 @@ public final class RegistryBeans {
                           + " " + simpleName(value) + ", which acts on no message, " + NOT_EVERY_ROUTE);
         }
         return new Verdict(bean + ", " + what + ", and no step names it: " + MAY_ACT, null);
+    }
+
+    /**
+     * The first parameter of a bean method that Camel may fill with the CamelContext, its registry or its type
+     * converter (CamelPostProcessorHelper.bindToRegistryParameterMapping), as written, or null: one of a type that
+     * these have, such as {@code Object} or {@code Service}, a type variable, or one with {@code @BeanInject}, which
+     * names any bean. A parameter with {@code @PropertyInject} or {@code @BeanConfigInject} gets a value of the
+     * configuration, and one of another type a bean of the registry of that type, which is not the CamelContext.
+     */
+    private String contextParameter(String parameters, Imports imports) {
+        Set<String> types = contextTypes();
+        int depth = 0;
+        int from = 0;
+        List<String> split = new ArrayList<>();
+        for (int i = 0; i < parameters.length(); i++) {
+            char c = parameters.charAt(i);
+            depth += c == '<' || c == '(' ? 1 : c == '>' || c == ')' ? -1 : 0;
+            if (c == ',' && depth == 0) {
+                split.add(parameters.substring(from, i));
+                from = i + 1;
+            }
+        }
+        split.add(parameters.substring(from));
+        for (String parameter : split) {
+            String p = parameter.strip();
+            if (BEAN_INJECT.matcher(p).find()) {
+                return p;
+            }
+            if (CONFIG_INJECT.matcher(p).find()) {
+                continue;
+            }
+            String plain = ANNOTATION.matcher(p).replaceAll(" ").replaceAll("\\bfinal\\b", " ").strip();
+            int space = plain.lastIndexOf(' ');
+            String raw = raw(space < 0 ? plain : plain.substring(0, space));
+            if (raw.isEmpty() || raw.endsWith("]") || raw.endsWith("...") || PRIMITIVES.contains(raw)) {
+                continue;
+            }
+            if (raw.matches("[A-Z][A-Z0-9]?") && candidates(raw, imports).stream().noneMatch(n -> lookup.find(n) != null)) {
+                // a type variable, which is an Object
+                return p;
+            }
+            if (candidates(raw, imports).stream().anyMatch(types::contains)) {
+                return p;
+            }
+        }
+        return null;
+    }
+
+    /** The types that the CamelContext, its registry or its type converter have, by their full name. */
+    private Set<String> contextTypes() {
+        Set<String> types = new HashSet<>(Set.of("java.lang.Object"));
+        for (String type : List.of(
+                "org.apache.camel.CamelContext", "org.apache.camel.spi.Registry", "org.apache.camel.TypeConverter")) {
+            types.add(type);
+            Known known = lookup.find(type);
+            if (known != null) {
+                types.addAll(known.types());
+            }
+        }
+        return types;
     }
 
     private static String what(String created, String why) {

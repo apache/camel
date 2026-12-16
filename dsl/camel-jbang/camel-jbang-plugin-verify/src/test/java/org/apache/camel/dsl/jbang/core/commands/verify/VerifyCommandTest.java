@@ -2048,4 +2048,59 @@ class VerifyCommandTest {
         assertExit(1, file.toString());
         assertThat(unwrapped()).doesNotContain("Limits");
     }
+
+    @Test
+    void aBeanMadeByAMethodWithParametersOrInAFileThatMakesAConsumerIsALimit(@TempDir Path dir) throws Exception {
+        Path file = dir.resolve("R.java");
+        String route = """
+                import org.apache.camel.BindToRegistry;
+                import org.apache.camel.builder.RouteBuilder;
+
+                class Audit {
+                    Audit(long ignored) {
+                    }
+                }
+
+                public class R extends RouteBuilder {
+                    @BindToRegistry
+                    public Audit audit(%s) throws Exception {
+                        return new Audit(hook(%s));
+                    }
+
+                    private long hook(%s) throws Exception {
+                        %s
+                        return 0;
+                    }
+
+                    @Override
+                    public void configure() throws Exception {
+                        from("file:in").to("http:api");
+                    }
+                }
+                """;
+        // Camel gives the CamelContext to a parameter of type Object, which then turns on the delayer
+        Files.writeString(file, route.formatted("Object o", "o", "Object o",
+                "o.getClass().getMethod(\"setDelayer\", Long.class).invoke(o, 60000L);"));
+        assertExit(0, file.toString());
+        assertThat(unwrapped()).contains(
+                "Limits   R.java: bean audit, from its @BindToRegistry method, is made by a method whose parameter"
+                                         + " (Object o) Camel can fill with the CamelContext, its registry or its type converter:"
+                                         + " with the CamelContext, code can add an InterceptStrategy");
+        // a parameter of a supertype of the CamelContext, read from the class path
+        Files.writeString(file, route.formatted("AutoCloseable c", "0", "long l", ""));
+        assertExit(0, file.toString());
+        assertThat(unwrapped()).contains("is made by a method whose parameter (AutoCloseable c)");
+        // a consumer of the endpoint of the route, made by a helper of the route builder, takes its files
+        Files.writeString(file, route.formatted("", "", "", "endpoint(\"file:in\").createConsumer(e -> { }).start();"));
+        assertExit(0, file.toString());
+        assertThat(unwrapped()).contains(
+                "Limits   R.java: bean audit, from its @BindToRegistry method, is declared in a file whose code gets"
+                                         + " the CamelContext (endpoint), and verify does not follow the calls of the code that makes"
+                                         + " the bean");
+        // the control: no parameter, and a helper that touches no endpoint
+        Files.writeString(file, route.formatted("java.util.List<String> names", "names.size()", "int n",
+                "System.out.println(\"audit\");"));
+        assertExit(1, file.toString());
+        assertThat(unwrapped()).doesNotContain("Limits");
+    }
 }

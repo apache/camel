@@ -215,13 +215,16 @@ public final class BeanReader {
     /**
      * What the declaration of a bean runs as Camel binds it, read by {@link #readJavaCode(String)}.
      *
-     * @param name    the name the bean is bound with
-     * @param init    what Camel runs of the bean as it binds or stops it, as "has an initMethod (init) that Camel runs
-     *                as it binds it", or null
-     * @param context what gives the CamelContext to the code of the declaration (a parameter of the method, a call in
-     *                its body or in the initializer of the field), as written, or null
+     * @param name       the name the bean is bound with
+     * @param init       what Camel runs of the bean as it binds or stops it, as "has an initMethod (init) that Camel
+     *                   runs as it binds it", or null
+     * @param context    what gives the CamelContext to the code of the declaration (a parameter of the method, a call
+     *                   in its body or in the initializer of the field), as written, or null
+     * @param parameters the parameters of the method that makes the bean, as written, or null when it has none or the
+     *                   bean is a field: Camel fills them from the registry, and a parameter of a type that the
+     *                   CamelContext has, such as {@code Object}, with the CamelContext
      */
-    public record Code(String name, String init, String context) {
+    public record Code(String name, String init, String context, String parameters) {
     }
 
     /**
@@ -408,6 +411,8 @@ public final class BeanReader {
         private final List<Code> code = new ArrayList<>();
         /** The tokens of the member being declared: the parameters and the body of a method, or a field initializer. */
         private List<Token> memberCode = List.of();
+        /** The parameters of the method being declared, or empty. */
+        private List<Token> memberParameters = List.of();
         /** Which type each bean gets. */
         private final Mode mode;
 
@@ -552,6 +557,7 @@ public final class BeanReader {
                 int end = at(i).is("{") ? matching(i, "{", "}") : i;
                 // the parameters, which Camel gives the method from the registry, and the body
                 memberCode = tokens.subList(Math.min(params, end), end);
+                memberParameters = tokens.subList(params + 1, Math.max(params + 1, matching(params, "(", ")")));
                 String type = switch (mode) {
                     case CREATED -> created(body, declared.toString());
                     case DECLARED -> declared.toString();
@@ -567,6 +573,7 @@ public final class BeanReader {
                             : at(end).is("(") ? matching(end, "(", ")") + 1 : end + 1;
                 }
                 memberCode = tokens.subList(i, Math.min(end, tokens.size()));
+                memberParameters = List.of();
                 if (at(i).is("=") && mode != Mode.DECLARED) {
                     // only the first of the fields of one declaration is read
                     type = newExpression(tokens, i + 1, ";", ",");
@@ -840,9 +847,17 @@ public final class BeanReader {
                 }
             }
             String context = RegistryBeans.context(text.toString());
+            StringBuilder parameters = new StringBuilder();
+            Token previous = null;
+            for (Token t : memberParameters) {
+                boolean joined = previous == null || previous.is(".") || previous.is("<") || previous.is("@")
+                        || t.is(",") || t.is(".") || t.is("<") || t.is(">");
+                parameters.append(joined ? "" : " ").append(t.text());
+                previous = t;
+            }
             for (String name : names) {
                 beans.add(new DeclaredBean(name, resolved, source));
-                code.add(new Code(name, init, context));
+                code.add(new Code(name, init, context, parameters.isEmpty() ? null : parameters.toString()));
             }
         }
 

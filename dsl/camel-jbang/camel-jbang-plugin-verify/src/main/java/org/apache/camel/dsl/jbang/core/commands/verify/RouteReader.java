@@ -306,7 +306,7 @@ final class RouteReader {
                         fileName, read.get(i), i < created.size() ? created.get(i).type() : null,
                         i < declared.size() ? declared.get(i).type() : null, null, imports,
                         i < code.size() ? code.get(i).init() : null, i < code.size() ? code.get(i).context() : null,
-                        file));
+                        file, i < code.size() ? code.get(i).parameters() : null));
             }
             // its classes, such as a nested class, which a runtime may bind as a bean, or which a bean may have
             registry.add(content);
@@ -326,7 +326,7 @@ final class RouteReader {
                 registryBeans.add(new RegistryBean(
                         fileName, declared, bean.made() == null ? declared.type() : null, declared.type(),
                         bean.made() != null ? "it is made by its " + bean.made() : null, RegistryBeans.Imports.NONE,
-                        BeanReader.init(bean.initMethod(), bean.destroyMethod(), false), null, null));
+                        init(bean), null, null, null));
             }
         }
         routeConfigurations |= !model.routeConfigurations().isEmpty();
@@ -384,11 +384,25 @@ final class RouteReader {
     /**
      * A bean of a source, for {@link RegistryBeans}: the class its declaration shows, or null; its declared type; why
      * the class is not shown, when that is known; the imports of its source; what Camel runs of it as it binds it; what
-     * gives the code of its declaration the CamelContext; and what gives it to code anywhere in its Java file.
+     * gives the code of its declaration the CamelContext; what gives it to code anywhere in its Java file; and the
+     * parameters of the method that makes it.
      */
     private record RegistryBean(
             String file, DeclaredBean bean, String created, String declared, String why, RegistryBeans.Imports imports,
-            String init, String context, String fileContext) {
+            String init, String context, String fileContext, String parameters) {
+    }
+
+    /**
+     * What Camel runs of a bean of the XML DSL as it binds it: its init and destroy methods, and a factory method or a
+     * factory bean given arguments, which may be the CamelContext.
+     */
+    private static String init(RouteModel.Bean bean) {
+        String init = BeanReader.init(bean.initMethod(), bean.destroyMethod(), false);
+        if (bean.arguments()) {
+            String arguments = "has a " + bean.made() + " given arguments, which may be the CamelContext";
+            return init == null ? arguments : init + ", " + arguments;
+        }
+        return init;
     }
 
     /**
@@ -404,7 +418,7 @@ final class RouteReader {
         for (RegistryBean b : registryBeans) {
             RegistryBeans.Verdict verdict = registry.bean(
                     b.bean().name(), b.bean().source(), b.created(), b.declared(), b.why(), b.imports(),
-                    named.contains(b.bean().name()), b.init(), b.context(), b.fileContext());
+                    named.contains(b.bean().name()), b.init(), b.context(), b.fileContext(), b.parameters());
             if (verdict.rule() != null) {
                 registryRules.add(b.file() + ": " + verdict.rule());
             }

@@ -80,11 +80,13 @@ public final class RouteModel {
      *                      null otherwise
      * @param initMethod    the method that Camel calls as it binds the bean, or null
      * @param destroyMethod the method that Camel calls as it stops, or null
+     * @param arguments     whether a factory method or a factory bean is given arguments, which may be the CamelContext
      */
-    public record Bean(String name, String type, String made, String initMethod, String destroyMethod) {
+    public record Bean(
+            String name, String type, String made, String initMethod, String destroyMethod, boolean arguments) {
 
         public Bean(String name, String type, String made) {
-            this(name, type, made, null, null);
+            this(name, type, made, null, null, false);
         }
 
         public Bean(String name, String type) {
@@ -321,7 +323,10 @@ public final class RouteModel {
                         rests.addAll(beans.getRests());
                         templates = !beans.getRouteTemplates().isEmpty() || !beans.getTemplatedRoutes().isEmpty();
                         for (BeanFactoryDefinition<?> b : beans.getBeans()) {
-                            declared.add(new Bean(b.getName(), b.getType(), made(b), b.getInitMethod(), b.getDestroyMethod()));
+                            declared.add(new Bean(
+                                    b.getName(), b.getType(), made(b), b.getInitMethod(), b.getDestroyMethod(),
+                                    (b.getFactoryMethod() != null || b.getFactoryBean() != null)
+                                            && b.getConstructors() != null && !b.getConstructors().isEmpty()));
                         }
                         if (!beans.getComponentScanning().isEmpty()) {
                             notRoutes.add(new Unread(
