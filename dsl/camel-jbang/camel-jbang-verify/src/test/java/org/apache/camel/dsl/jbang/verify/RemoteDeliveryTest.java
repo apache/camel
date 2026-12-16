@@ -390,9 +390,21 @@ class RemoteDeliveryTest {
         assertThat(text(kafka)).contains("Assumed kafka:orders keeps a record once the send to it returns, which verify"
                                          + " cannot check: " + bean)
                 .doesNotContain("(default)");
-        // a send whose options lose the message still does
-        assertThat(check(fromFile(send("kafka:orders", "requestRequiredAcks", "0", "enableIdempotence", "false",
-                RemoteSend.AUTOWIRED, bean))).verdict(Property.NO_LOSS)).isEqualTo(Verdict.FAILED);
+        // a bean only adds to what is not known: a send that the options lose, write twice, or both, still does, and
+        // the Assumed line names the bean as well
+        for (String[] options : List.of(
+                new String[] { "0", "false", "FAILED", "OK" },
+                new String[] { "all", "false", "OK", "FAILED" },
+                new String[] { "1", "false", "FAILED", "FAILED" })) {
+            VerifyRoute route = fromFile(send("kafka:orders", "requestRequiredAcks", options[0], "enableIdempotence",
+                    options[1], RemoteSend.AUTOWIRED, bean));
+            Result result = check(route);
+            assertThat(result.verdict(Property.NO_LOSS)).as(options[0]).isEqualTo(Verdict.valueOf(options[2]));
+            assertThat(result.verdict(Property.NO_DUPLICATE_EFFECT)).as(options[0])
+                    .isEqualTo(Verdict.valueOf(options[3]));
+            assertThat(text(route)).as(options[0]).contains("; what else may happen, verify cannot check: " + bean)
+                    .contains("Other settings");
+        }
         VerifyRoute jms = fromFile(send("jms:queue:orders", RemoteSend.ASYNC_SEND, "beans.xml (useAsyncSend=true)",
                 RemoteSend.AUTOWIRED, "the bean cf"));
         assertThat(text(jms)).contains("jms:queue:orders keeps a message once the send to it returns, which verify"
@@ -400,8 +412,11 @@ class RemoteDeliveryTest {
                                        + " asynchronously, so the send may return before the broker has the message");
         assertThat(text(fromFile(send("sjms:queue:orders", RemoteSend.AUTOWIRED, "the bean cf"))))
                 .contains("which verify cannot check: the bean cf");
-        assertThat(check(fromFile(send("jms:queue:orders", "deliveryPersistent", "false", RemoteSend.ASYNC_SEND, "x")))
-                .verdict(Property.NO_LOSS)).isEqualTo(Verdict.FAILED);
+        VerifyRoute lost = fromFile(send("jms:queue:orders", "deliveryPersistent", "false", RemoteSend.ASYNC_SEND, "x",
+                RemoteSend.AUTOWIRED, "the bean cf"));
+        assertThat(check(lost).verdict(Property.NO_LOSS)).isEqualTo(Verdict.FAILED);
+        assertThat(text(lost)).contains("; what else may happen, verify cannot check: x makes a connection factory send"
+                                        + " asynchronously");
     }
 
     @Test

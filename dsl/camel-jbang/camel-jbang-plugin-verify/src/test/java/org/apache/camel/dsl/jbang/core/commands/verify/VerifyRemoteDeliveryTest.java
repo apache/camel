@@ -274,14 +274,26 @@ class VerifyRemoteDeliveryTest {
         assertThat(flat()).contains("the bean cf (org.apache.activemq.ActiveMQConnectionFactory) may be the")
                 .contains("ConnectionFactory that Camel autowires into the jms component");
         // without that lookup, verify cannot tell the class from a DestinationResolver, which jms looks up too
+        // jms looks it up whatever autowiring says
+        assertThat(run(xml.toString(), "--prop=camel.main.autowired-enabled=false",
+                "--prop=camel.component.jms.autowired-enabled=false")).isZero();
+        assertThat(flat()).contains("the bean cf (org.apache.activemq.ActiveMQConnectionFactory) may be the");
         assertThat(run(xml.toString(), "--prop=camel.component.jms.allow-auto-wired-connection-factory=false")).isZero();
         assertThat(flat()).contains("may be a DestinationResolver that Camel autowires into the jms component");
         assertThat(run(xml.toString(), "--prop=camel.component.jms.allow-auto-wired-connection-factory=false",
                 "--prop=camel.component.jms.allow-auto-wired-destination-resolver=false")).isZero();
         assertThat(flat()).contains("deliveryPersistent=true (default): a message is kept");
-        // a NON_PERSISTENT send is still a loss
+        // in the properties, with dashes, or as a placeholder that may resolve to true
+        assertThat(run(xml.toString(), "--prop=broker.use-async-send=true")).isZero();
+        assertThat(flat()).contains("broker.use-async-send makes a connection factory send asynchronously");
+        Files.writeString(xml, Files.readString(xml).replace("<property key=\"brokerURL\"",
+                "<property key=\"useAsyncSend\" value=\"{{async}}\"/><property key=\"brokerURL\""));
+        assertThat(run(xml.toString())).isZero();
+        assertThat(flat()).contains("(useAsyncSend\" value=\"{{async}}) makes a connection factory send asynchronously");
+        // a NON_PERSISTENT send is still a loss, and names the setting too
         Files.writeString(xml, Files.readString(xml).replace("jms:queue:orders", "jms:queue:orders?deliveryPersistent=false"));
         assertThat(run(xml.toString())).isEqualTo(1);
+        assertThat(flat()).contains("; what else may happen, verify cannot check:");
     }
 
     @Test

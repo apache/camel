@@ -220,8 +220,9 @@ final class RouteReader {
             "LinkedHashMap", "List", "ArrayList", "Set", "HashSet", "Properties", "DataSource");
     /** A setting that makes a JMS connection factory send asynchronously ({@link #asyncSends(String, String)}). */
     private static final Pattern ASYNC_SEND = Pattern.compile(
-            "(?i)(?:use|force)AsyncSend[\\s\"'=:(]{0,30}(?:value\\s*=\\s*[\"'])?true\\b"
-                                                              + "|blockOnDurableSend[\\s\"'=:(]{0,30}(?:value\\s*=\\s*[\"'])?false\\b");
+            "(?i)(?:use|force)-?async-?send[\\s\"'=:(]{0,30}(?:value\\s*=\\s*[\"'])?(?:true\\b|\\{\\{[^}]*}})"
+                                                              + "|block-?on-?durable-?send[\\s\"'=:(]{0,30}"
+                                                              + "(?:value\\s*=\\s*[\"'])?(?:false\\b|\\{\\{[^}]*}})");
 
     private final List<DeclaredBean> beans = new ArrayList<>();
     /** The settings of the sources that make a JMS connection factory send asynchronously, by the source. */
@@ -1129,7 +1130,7 @@ final class RouteReader {
         }
         Set<String> async = new TreeSet<>(asyncSends);
         properties.forEach((key, value) -> {
-            if (ASYNC_SEND.matcher(value).find()) {
+            if (ASYNC_SEND.matcher(key + "=" + value).find()) {
                 async.add(key);
             }
         });
@@ -1153,16 +1154,16 @@ final class RouteReader {
     /**
      * The beans of the sources that Camel may autowire into the component, as their type is that of an autowired option
      * of the component (by the catalog; for jms, the connection factory and destination resolver that it looks up), or
-     * a type verify cannot rule out. None when autowiring is off, for Camel Main or for the component.
+     * a type verify cannot rule out. The autowired options are left out when autowiring is off, for Camel Main or for
+     * the component; jms looks up its connection factory and destination resolver in {@code doInit} whatever autowiring
+     * says, unless {@code allowAutoWiredConnectionFactory} or {@code allowAutoWiredDestinationResolver} is false.
      */
     private List<String> autowiredBeans(String scheme) {
-        if ("false".equalsIgnoreCase(property("camel.main.autowiredEnabled"))
-                || "false".equalsIgnoreCase(property("camel.component." + scheme + ".autowiredEnabled"))) {
-            return List.of();
-        }
+        boolean off = "false".equalsIgnoreCase(property("camel.main.autowiredEnabled"))
+                || "false".equalsIgnoreCase(property("camel.component." + scheme + ".autowiredEnabled"));
         Set<String> types = new LinkedHashSet<>();
         ComponentModel model = catalog.componentModel(scheme);
-        if (model != null) {
+        if (model != null && !off) {
             model.getComponentOptions().stream().filter(o -> o.isAutowired())
                     .forEach(o -> types.add(o.getJavaType().substring(o.getJavaType().lastIndexOf('.') + 1)));
         }
@@ -1201,7 +1202,8 @@ final class RouteReader {
     /**
      * The settings of a source that make a JMS connection factory send asynchronously, so that a send returns before
      * the broker has the message: {@code useAsyncSend} of ActiveMQ Classic (also {@code jms.useAsyncSend=true} in its
-     * broker URL), {@code forceAsyncSend} of Qpid JMS, and {@code blockOnDurableSend=false} of Artemis.
+     * broker URL), {@code forceAsyncSend} of Qpid JMS, and {@code blockOnDurableSend=false} of Artemis, in camel case
+     * or with dashes, and with a property placeholder as the value, which may resolve to either.
      */
     private void asyncSends(String fileName, String content) {
         Matcher m = ASYNC_SEND.matcher(content);

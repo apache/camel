@@ -584,10 +584,13 @@ commits when the exchange completes (a model of its own, with the transactions o
 connection factory sends it synchronously, its default, which the Assumed line says; with `timeToLive`, or to a topic,
 the broker may drop it after the send returned, so it stays an assumption. A bean of the route files that Camel may
 autowire into the component (by the type of an `autowired` option in the catalog, the lookups of jms, or a type the
-reader cannot rule out) can replace the client or the connection factory, so a send that the options keep stays an
-assumption that names the bean; so does a JMS send when a file sets a connection factory to send asynchronously. A
-component set up in Java code is a limitation rule already. Other components, the JMS components `activemq`, `amqp` and
-`sjms2` among them, keep the answer of the base model, and the Assumed line says that their options are not read.
+reader cannot rule out) can replace the client or the connection factory, so a send that the options keep and write once
+stays an assumption that names the bean; so does a JMS send when a file sets a connection factory to send
+asynchronously. This only adds to what is not known: a send that the options lose or write twice keeps that, and its
+Assumed line names the bean too. jms looks up its connection factory and destination resolver whatever
+`autowiredEnabled` says (`JmsComponent.doInit`), so for these only `allowAutoWired*` counts. A component set up in Java
+code is a limitation rule already. Other components, the JMS components `activemq`, `amqp` and `sjms2` among them, keep
+the answer of the base model, and the Assumed line says that their options are not read.
 
 === Relation to Good to know
 

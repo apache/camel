@@ -344,11 +344,14 @@ and when it is sent to a topic (`jms:topic:orders` or `jms://topic:orders`), whi
 has at the time of the send. A send that its options keep stays an assumption as well when the route files declare a
 bean that Camel may autowire into the component, which the Assumed line names: a bean whose type is that of an autowired
 option of the component (the `KafkaClientFactory` of Kafka, the `ConnectionFactory` of sjms, and the `ConnectionFactory`
-and `DestinationResolver` that jms looks up), or whose type verify cannot rule out, such as a class of the project. This
-does not apply with `camel.main.autowired-enabled=false`, `camel.component.<name>.autowired-enabled=false`, or for jms
-with `allow-auto-wired-connection-factory=false` and `allow-auto-wired-destination-resolver=false`. The same holds for
-JMS when a file sets a connection factory to send asynchronously (`useAsyncSend` or `jms.useAsyncSend=true` in a broker
-URL, `forceAsyncSend`, `blockOnDurableSend=false`). A send whose options can lose the message is still reported. A
+and `DestinationResolver` that jms looks up), or whose type verify cannot rule out, such as a class of the project. The
+autowired options do not count with `camel.main.autowired-enabled=false` or
+`camel.component.<name>.autowired-enabled=false`; jms looks up its connection factory and destination resolver whatever
+autowiring says, unless `allow-auto-wired-connection-factory=false` or `allow-auto-wired-destination-resolver=false`.
+The same holds for JMS when a file sets a connection factory to send asynchronously (`useAsyncSend` or
+`jms.useAsyncSend=true` in a broker URL, `forceAsyncSend`, `blockOnDurableSend=false`, also with dashes, or with a
+placeholder as the value). Such a bean or setting only adds to what verify cannot tell: a send whose options can lose
+the message, or write it twice, is still reported so, and its Assumed line names the bean or setting as well. A
 component set up in Java code is a limit already (see above). The options of other components are not read yet, those of
 `activemq`, `amqp` and `sjms2` included, although these are JMS components too.
 

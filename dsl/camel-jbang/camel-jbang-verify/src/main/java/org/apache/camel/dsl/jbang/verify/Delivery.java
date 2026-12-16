@@ -117,17 +117,23 @@ final class Delivery {
             default -> kept(uri + " keeps a message once the send to it returns (the options that decide this are read"
                             + " for kafka, jms and sjms only)");
         };
-        // a send that the options keep stays an assumption when a bean or a setting of the sources may change that
+        // a bean or a setting of the sources may change what the options decide: it only adds to what is not known, so
+        // a send that the options keep and write once becomes an assumption, and one that they lose or write twice
+        // keeps that, with the reason on its Assumed line too
         String why = options.isSet(ASYNC_SEND)
                 ? options.get(ASYNC_SEND, null) + " makes a connection factory send asynchronously, so the send may"
                   + " return before the broker has the message"
                 : options.isSet(AUTOWIRED) ? options.get(AUTOWIRED, null) : null;
-        if (why != null && delivery.lost == null && delivery.rule == null && delivery.assumed != null
-                && !delivery.assumed.contains(CANNOT)) {
+        if (why == null || delivery.rule != null || delivery.assumed == null || delivery.assumed.contains(CANNOT)) {
+            return delivery;
+        }
+        if (delivery.lost == null && delivery.twice == null) {
             return kept(uri + ("kafka".equals(scheme) ? " keeps a record" : " keeps a message")
                         + " once the send to it returns" + CANNOT + why);
         }
-        return delivery;
+        return new Delivery(
+                delivery.assumed + "; what else may happen, verify cannot check: " + why, null, delivery.lost,
+                delivery.lostInOnly, delivery.twice, delivery.setting, delivery.settingOptions);
     }
 
     private static final String CANNOT = ", which verify cannot check: ";
