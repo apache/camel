@@ -43,8 +43,8 @@ class PushConfigDeleteOperationTest {
         assertThat(result).isInstanceOf(Map.class);
         @SuppressWarnings("unchecked")
         Map<String, Object> params = (Map<String, Object>) result;
-        assertThat(params).containsEntry("id", "cfg-del-1");
-        assertThat(params).containsEntry("taskId", "task-del-1");
+        assertThat(params).containsEntry("id", "cfg-del-1")
+                .containsEntry("taskId", "task-del-1");
     }
 
     @Test

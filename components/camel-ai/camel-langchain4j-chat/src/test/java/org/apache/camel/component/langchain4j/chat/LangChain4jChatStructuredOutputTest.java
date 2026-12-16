@@ -119,12 +119,12 @@ class LangChain4jChatStructuredOutputTest extends CamelTestSupport {
         conversation.add(new UserMessage("Describe Camel."));
         template.requestBody("direct:multiple", conversation, String.class);
 
-        assertThat(chatModel.requests).hasSize(3);
-        assertThat(chatModel.requests).allSatisfy(request -> {
-            assertThat(request.responseFormat()).isEqualTo(responseFormat);
-            // The format must be merged with, not replace, the model's defaults.
-            assertThat(request.temperature()).isEqualTo(0.2);
-        });
+        assertThat(chatModel.requests).hasSize(3)
+                .allSatisfy(request -> {
+                    assertThat(request.responseFormat()).isEqualTo(responseFormat);
+                    // The format must be merged with, not replace, the model's defaults.
+                    assertThat(request.temperature()).isEqualTo(0.2);
+                });
         assertThat(chatModel.requests.get(0).messages()).hasSize(1);
         assertThat(chatModel.requests.get(1).messages()).hasSize(1);
         assertThat(chatModel.requests.get(2).messages()).hasSize(2);

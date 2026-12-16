@@ -106,11 +106,10 @@ class RunExistingProjectTest {
         assertThat(logFile).doesNotExist();
         assertThat(CamelHome.getCamelDir().resolve("my-app-previous.log")).hasContent("stale output of a previous run");
         String content = Files.readString(logConfig);
-        assertThat(content).contains("appender.file.fileName = " + logFile.toAbsolutePath().toString().replace("\\", "/"));
-        assertThat(content).contains("rootLogger.level = debug");
-        assertThat(content).doesNotContain("{{");
-
-        assertThat(content).contains("shutdownHook = disable");
+        assertThat(content).contains("appender.file.fileName = " + logFile.toAbsolutePath().toString().replace("\\", "/"))
+                .contains("rootLogger.level = debug")
+                .doesNotContain("{{")
+                .contains("shutdownHook = disable");
 
         RunRequest request = request();
         request.port = 9090;

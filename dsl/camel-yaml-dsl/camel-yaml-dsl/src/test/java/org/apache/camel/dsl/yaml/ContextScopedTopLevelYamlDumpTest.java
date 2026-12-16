@@ -248,8 +248,8 @@ class ContextScopedTopLevelYamlDumpTest extends YamlTestSupport {
         // written once as top-level, not inside any route
         assertThat(yaml).startsWith("- errorHandler:");
         assertThat(yaml.split("errorHandler:", -1)).hasSize(2);
-        assertThat(yaml).contains("deadLetterUri: log:dead");
-        assertThat(yaml).contains("id: first").contains("id: second");
+        assertThat(yaml).contains("deadLetterUri: log:dead")
+                .contains("id: first").contains("id: second");
 
         // the dump is valid for the YAML DSL schema and the deadLetter channel is active
         context.removeRouteDefinitions(List.copyOf(context.getRouteDefinitions()));
@@ -290,8 +290,8 @@ class ContextScopedTopLevelYamlDumpTest extends YamlTestSupport {
 
         // when dumping only routes, the route configuration's intercept must NOT be hoisted to a top-level
         // entry — it belongs to the named routeConfiguration, not to the top-level route scope
-        assertThat(yaml).doesNotContain("- intercept:");
-        assertThat(yaml).contains("id: first");
+        assertThat(yaml).doesNotContain("- intercept:")
+                .contains("id: first");
     }
 
     @ParameterizedTest
@@ -325,8 +325,8 @@ class ContextScopedTopLevelYamlDumpTest extends YamlTestSupport {
 
         // when dumping only routes, the route configuration's onCompletion must NOT be hoisted to a top-level
         // entry — it belongs to the named routeConfiguration, not to the top-level route scope
-        assertThat(yaml).doesNotContain("- onCompletion:");
-        assertThat(yaml).contains("id: first");
+        assertThat(yaml).doesNotContain("- onCompletion:")
+                .contains("id: first");
     }
 
     @Test

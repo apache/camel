@@ -45,10 +45,10 @@ public class SpringAiChatMultipleMessagesIT extends OllamaTestSupport {
 
         String response = template().requestBody("direct:conversation", conversation, String.class);
 
-        assertThat(response).isNotNull();
-        assertThat(response).isNotEmpty();
-        // The assistant should understand "its" refers to Rome from context
-        assertThat(response).containsAnyOf("2", "3", "4", "million");
+        assertThat(response).isNotNull()
+                .isNotEmpty()
+                // The assistant should understand "its" refers to Rome from context
+                .containsAnyOf("2", "3", "4", "million");
     }
 
     @Test

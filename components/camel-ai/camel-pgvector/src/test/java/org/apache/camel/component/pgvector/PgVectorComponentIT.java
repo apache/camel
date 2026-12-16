@@ -157,9 +157,9 @@ public class PgVectorComponentIT extends CamelTestSupport {
         assertThat(result).isNotNull();
         assertThat(result.getException()).isNull();
         String autoId = result.getMessage().getBody(String.class);
-        assertThat(autoId).isNotNull();
-        // Verify it's a valid UUID format
-        assertThat(autoId).matches("[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}");
+        assertThat(autoId).isNotNull()
+                // Verify it's a valid UUID format
+                .matches("[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}");
     }
 
     @Test
@@ -178,8 +178,8 @@ public class PgVectorComponentIT extends CamelTestSupport {
         assertThat(result.getException()).isNull();
 
         List<Map<String, Object>> results = result.getMessage().getBody(List.class);
-        assertThat(results).isNotEmpty();
-        assertThat(results).hasSizeLessThanOrEqualTo(2);
+        assertThat(results).isNotEmpty()
+                .hasSizeLessThanOrEqualTo(2);
 
         // The closest vector should be test-1 (updated by upsertUpdate test)
         assertThat(results.get(0).get("id")).isEqualTo("test-1");
@@ -262,9 +262,9 @@ public class PgVectorComponentIT extends CamelTestSupport {
         assertThat(result.getException()).isNull();
 
         List<Map<String, Object>> results = result.getMessage().getBody(List.class);
-        assertThat(results).hasSize(2);
-        // test-1 was deleted, so results should be test-2 and auto-ID record
-        assertThat(results).extracting(r -> r.get("id")).doesNotContain("test-1");
+        assertThat(results).hasSize(2)
+                // test-1 was deleted, so results should be test-2 and auto-ID record
+                .extracting(r -> r.get("id")).doesNotContain("test-1");
     }
 
     @Test

@@ -401,8 +401,8 @@ public class CamelSendActionInfraTest extends CamelCommandBaseTestSupport {
 
         String decoded = buildAndDecode("kafka:myTopic", "kafka", json);
 
-        assertThat(decoded).contains("brokers=localhost:9092");
-        assertThat(decoded).doesNotContain("getBootstrapServers");
+        assertThat(decoded).contains("brokers=localhost:9092")
+                .doesNotContain("getBootstrapServers");
     }
 
     @Test
@@ -475,8 +475,8 @@ public class CamelSendActionInfraTest extends CamelCommandBaseTestSupport {
 
         String decoded = buildAndDecode(null, "kafka", json);
 
-        assertThat(decoded).startsWith("kafka:default");
-        assertThat(decoded).contains("brokers=localhost:9092");
+        assertThat(decoded).startsWith("kafka:default")
+                .contains("brokers=localhost:9092");
     }
 
     @Test
@@ -499,9 +499,9 @@ public class CamelSendActionInfraTest extends CamelCommandBaseTestSupport {
         String result = sendAction.updateEndpointWithConnectionDetails(
                 "spring-redis:COMMAND", "redis", json);
 
-        assertThat(result).contains("localhost");
-        assertThat(result).contains("6379");
-        assertThat(result).startsWith("spring-redis:");
+        assertThat(result).contains("localhost")
+                .contains("6379")
+                .startsWith("spring-redis:");
     }
 
     @Test
@@ -514,9 +514,9 @@ public class CamelSendActionInfraTest extends CamelCommandBaseTestSupport {
         String result = sendAction.updateEndpointWithConnectionDetails(
                 "xmpp:room", "xmpp", json);
 
-        assertThat(result).contains("localhost");
-        assertThat(result).contains("5222");
-        assertThat(result).startsWith("xmpp:");
+        assertThat(result).contains("localhost")
+                .contains("5222")
+                .startsWith("xmpp:");
     }
 
     @Test
@@ -551,8 +551,8 @@ public class CamelSendActionInfraTest extends CamelCommandBaseTestSupport {
         String result = sendAction.updateEndpointWithConnectionDetails(
                 "cql:cassandra-session:localhost:9042/mykeyspace", "cassandra", json);
 
-        assertThat(result).contains("localhost");
-        assertThat(result).startsWith("cql:");
+        assertThat(result).contains("localhost")
+                .startsWith("cql:");
     }
 
     @Test
@@ -567,10 +567,10 @@ public class CamelSendActionInfraTest extends CamelCommandBaseTestSupport {
         String result = sendAction.updateEndpointWithConnectionDetails(
                 "ftp:mydir", "ftp", json);
 
-        assertThat(result).contains("localhost");
-        assertThat(result).contains("21");
-        assertThat(result).contains("username=admin");
-        assertThat(result).startsWith("ftp:");
+        assertThat(result).contains("localhost")
+                .contains("21")
+                .contains("username=admin")
+                .startsWith("ftp:");
     }
 
     @Test
@@ -592,8 +592,8 @@ public class CamelSendActionInfraTest extends CamelCommandBaseTestSupport {
         String result = sendAction.updateEndpointWithConnectionDetails(
                 "solr:localhost:8983/solr", "solr", json);
 
-        assertThat(result).contains("localhost");
-        assertThat(result).startsWith("solr:");
+        assertThat(result).contains("localhost")
+                .startsWith("solr:");
     }
 
     @Test

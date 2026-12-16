@@ -216,12 +216,12 @@ class SourceViewerEditorOpsTest {
         viewer.renderFooter(spans);
         String footer = spansToString(spans);
 
-        assertThat(footer).contains("Ctrl+Z");
-        assertThat(footer).contains("Ctrl+Y");
-        assertThat(footer).contains("Alt+↑/↓");
-        assertThat(footer).contains("Ctrl+D");
-        assertThat(footer).contains("Ctrl+K");
-        assertThat(footer).contains("Ctrl+/");
+        assertThat(footer).contains("Ctrl+Z")
+                .contains("Ctrl+Y")
+                .contains("Alt+↑/↓")
+                .contains("Ctrl+D")
+                .contains("Ctrl+K")
+                .contains("Ctrl+/");
     }
 
     @Test

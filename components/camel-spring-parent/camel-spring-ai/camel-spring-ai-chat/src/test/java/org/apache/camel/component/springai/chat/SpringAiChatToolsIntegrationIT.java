@@ -50,9 +50,9 @@ public class SpringAiChatToolsIntegrationIT extends OllamaTestSupport {
         await().atMost(10, TimeUnit.SECONDS).untilAsserted(() -> {
             var tools = registry.getTools();
 
-            assertThat(tools).isNotEmpty();
-            assertThat(tools).containsKey("weather");
-            assertThat(tools).containsKey("math");
+            assertThat(tools).isNotEmpty()
+                    .containsKey("weather")
+                    .containsKey("math");
             assertThat(tools.get("weather")).hasSize(1);
             assertThat(tools.get("math")).hasSize(1);
         });
@@ -104,8 +104,8 @@ public class SpringAiChatToolsIntegrationIT extends OllamaTestSupport {
         String mathResponse = template().requestBody("direct:multiToolChat",
                 "What is 5 plus 3?", String.class);
 
-        assertThat(mathResponse).isNotNull();
-        assertThat(mathResponse).containsAnyOf("8", "eight");
+        assertThat(mathResponse).isNotNull()
+                .containsAnyOf("8", "eight");
 
         // Verify the calculator tool was actually invoked
         calculatorMock.assertIsSatisfied();
@@ -158,8 +158,8 @@ public class SpringAiChatToolsIntegrationIT extends OllamaTestSupport {
 
         String mathResponse = template().requestBody("direct:mathChat",
                 "Calculate the following mathematical expression 5 plus 3", String.class);
-        assertThat(mathResponse).isNotNull();
-        assertThat(mathResponse).containsAnyOf("8", "eight");
+        assertThat(mathResponse).isNotNull()
+                .containsAnyOf("8", "eight");
 
         calculatorMock.assertIsSatisfied();
     }

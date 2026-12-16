@@ -193,8 +193,8 @@ class CamelReceiveActionTest extends ActionCommandTestSupport {
         assertThat(callWithSingleProcess(command("myApp", "--mask"))).isZero();
 
         String out = printer.getOutput();
-        assertThat(out).contains("myApp", "Enabled", "seda:orders", "jms:payments");
-        assertThat(out).as("--mask hides the password").doesNotContain("secret");
+        assertThat(out).contains("myApp", "Enabled", "seda:orders", "jms:payments")
+                .as("--mask hides the password").doesNotContain("secret");
     }
 
     @Test
@@ -282,8 +282,8 @@ class CamelReceiveActionTest extends ActionCommandTestSupport {
         assertThat(callWithSingleProcess(command("myApp", "--action=dump", "--output=json"))).isZero();
 
         List<String> lines = printer.getLines();
-        assertThat(lines).hasSize(2);
-        assertThat(lines).extracting(l -> Jsoner.deserialize(l, (JsonObject) null).getLong("uid")).containsExactly(1L, 2L);
+        assertThat(lines).hasSize(2)
+                .extracting(l -> Jsoner.deserialize(l, (JsonObject) null).getLong("uid")).containsExactly(1L, 2L);
         assertThat(lines.get(0)).contains("Hello Camel").doesNotContain("Bye Camel");
     }
 

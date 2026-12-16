@@ -66,8 +66,8 @@ class ObjectDecoderDeserializationFilterTest {
     @Test
     void explicitFilterCanAllowOtherwiseDeniedClass() {
         Object result = decode(encode(URI.create("http://example.com/")), "java.**;!*");
-        assertThat(result).isInstanceOf(URI.class);
-        assertThat(result).hasToString("http://example.com/");
+        assertThat(result).isInstanceOf(URI.class)
+                .hasToString("http://example.com/");
     }
 
     private static ByteBuf encode(Object value) {

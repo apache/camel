@@ -208,12 +208,12 @@ public class OcsfEventExampleTest extends CamelTestSupport {
         String json = mock.getExchanges().get(0).getIn().getBody(String.class);
 
         // Verify the JSON output
-        assertThat(json).contains("\"class_uid\":2004");
-        assertThat(json).contains("\"is_alert\":true");
-        assertThat(json).contains("SQL Injection Attempt");
-        assertThat(json).contains("T1190");
-        assertThat(json).contains("TA0001");
-        assertThat(json).contains("203.0.113.50");
+        assertThat(json).contains("\"class_uid\":2004")
+                .contains("\"is_alert\":true")
+                .contains("SQL Injection Attempt")
+                .contains("T1190")
+                .contains("TA0001")
+                .contains("203.0.113.50");
     }
 
     /**

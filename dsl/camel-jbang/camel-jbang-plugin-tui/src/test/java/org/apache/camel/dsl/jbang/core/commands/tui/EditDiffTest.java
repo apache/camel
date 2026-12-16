@@ -91,11 +91,11 @@ class EditDiffTest {
 
         List<EditDiff.DiffEntry> diff = EditDiff.unifiedDiff(original, current, 1);
 
-        assertThat(diff).anyMatch(e -> e.type() == '-' && e.text().equals("b") && e.lineNum() == 2);
-        assertThat(diff).anyMatch(e -> e.type() == '+' && e.text().equals("B") && e.lineNum() == 2);
-        assertThat(diff).anyMatch(e -> e.type() == ' ' && e.text().equals("a"));
-        assertThat(diff).anyMatch(e -> e.type() == ' ' && e.text().equals("c"));
-        assertThat(diff).noneMatch(e -> e.text().equals("e"));
+        assertThat(diff).anyMatch(e -> e.type() == '-' && e.text().equals("b") && e.lineNum() == 2)
+                .anyMatch(e -> e.type() == '+' && e.text().equals("B") && e.lineNum() == 2)
+                .anyMatch(e -> e.type() == ' ' && e.text().equals("a"))
+                .anyMatch(e -> e.type() == ' ' && e.text().equals("c"))
+                .noneMatch(e -> e.text().equals("e"));
     }
 
     @Test
@@ -105,9 +105,9 @@ class EditDiffTest {
 
         List<EditDiff.DiffEntry> diff = EditDiff.unifiedDiff(original, current, 1);
 
-        assertThat(diff).anyMatch(e -> e.type() == '+' && e.text().equals("b") && e.lineNum() == 2);
-        assertThat(diff).anyMatch(e -> e.type() == ' ' && e.text().equals("a"));
-        assertThat(diff).anyMatch(e -> e.type() == ' ' && e.text().equals("c"));
+        assertThat(diff).anyMatch(e -> e.type() == '+' && e.text().equals("b") && e.lineNum() == 2)
+                .anyMatch(e -> e.type() == ' ' && e.text().equals("a"))
+                .anyMatch(e -> e.type() == ' ' && e.text().equals("c"));
     }
 
     @Test

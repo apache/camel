@@ -164,17 +164,17 @@ class IntegrationSummaryTest {
         String text = IntegrationSummary.render(o, ai, o.fingerprint(), "llama3.2", "2026-09-29");
 
         assertThat(text).startsWith("<!-- camel-summary fingerprint=\"" + o.fingerprint()
-                                    + "\" model=\"llama3.2\" date=\"2026-09-29\" -->");
-        assertThat(text).contains("## Overview " + IntegrationSummary.AI_MARK, "## Capabilities " + IntegrationSummary.AI_MARK,
-                IntegrationSummary.AI_BEGIN, "| `audit` | `seda:audit` | " + IntegrationSummary.AI_PREFIX
-                                             + "Writes each order to the audit log. |",
-                "| `intake` | `direct:intake` | Accepts new orders over HTTP |",
-                "- HTTP: `POST /api/orders` → `intake`",
-                "- `intake` hands off to `audit` over `seda:audit`",
-                "  - Kafka `kafka:orders`, read by `process-order`, written by `intake`",
-                "## Findings");
-        // facts sections are not marked as AI
-        assertThat(text).doesNotContain("## Routes " + IntegrationSummary.AI_MARK);
+                                    + "\" model=\"llama3.2\" date=\"2026-09-29\" -->")
+                .contains("## Overview " + IntegrationSummary.AI_MARK, "## Capabilities " + IntegrationSummary.AI_MARK,
+                        IntegrationSummary.AI_BEGIN, "| `audit` | `seda:audit` | " + IntegrationSummary.AI_PREFIX
+                                                     + "Writes each order to the audit log. |",
+                        "| `intake` | `direct:intake` | Accepts new orders over HTTP |",
+                        "- HTTP: `POST /api/orders` → `intake`",
+                        "- `intake` hands off to `audit` over `seda:audit`",
+                        "  - Kafka `kafka:orders`, read by `process-order`, written by `intake`",
+                        "## Findings")
+                // facts sections are not marked as AI
+                .doesNotContain("## Routes " + IntegrationSummary.AI_MARK);
 
         Summary back = IntegrationSummary.parse(text);
         assertThat(back.fingerprint()).isEqualTo(o.fingerprint());
@@ -486,8 +486,8 @@ class IntegrationSummaryTest {
         Overview o = ProjectOverviewTest.overview();
         String prompt = IntegrationSummary.userPrompt(o, ProjectOverviewTest.sources());
         assertThat(prompt).contains("Project: orders-app", "- intake from direct:intake to kafka:orders, seda:audit",
-                "described as: Accepts new orders over HTTP", "Routes needing a description: ", "audit (intake.camel.yaml):");
-        assertThat(prompt).doesNotContain("saslJaasConfig=secret", "apiKey=abc");
+                "described as: Accepts new orders over HTTP", "Routes needing a description: ", "audit (intake.camel.yaml):")
+                .doesNotContain("saslJaasConfig=secret", "apiKey=abc");
         assertThat(IntegrationSummary.systemPrompt()).contains("OVERVIEW:", "CAPABILITIES:", "DESCRIPTIONS:");
     }
 
@@ -520,10 +520,10 @@ class IntegrationSummaryTest {
 
         String json = ToolRegistry.execute("camel_project_overview", ctx, Map.of("directory", dir.toString())).toString();
         assertThat(json).contains("\"upToDate\":true", "\"aiDescription\":\"Audits orders.\"")
-                .doesNotContain("\"hint\"");
-        // the summary file is not a route file, so writing it does not make the summary out of date
-        assertThat(json).contains(
-                "\"routeFiles\":[\"intake.camel.yaml\",\"processing.camel.yaml\",\"Report.java\",\"urgent.camel.xml\"]");
+                .doesNotContain("\"hint\"")
+                // the summary file is not a route file, so writing it does not make the summary out of date
+                .contains(
+                        "\"routeFiles\":[\"intake.camel.yaml\",\"processing.camel.yaml\",\"Report.java\",\"urgent.camel.xml\"]");
         // the model of the first save is kept when the second does not name one
         assertThat(summary.model()).isEqualTo("test-model");
 

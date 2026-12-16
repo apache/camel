@@ -70,8 +70,8 @@ class OpaInputDocumentTest extends CamelTestSupport {
         });
 
         assertThat(headersOf(input)).containsEntry("user", "alice");
-        assertThat(input).doesNotContainKey("body");
-        assertThat(input).containsKey("exchangeId");
+        assertThat(input).doesNotContainKey("body")
+                .containsKey("exchangeId");
     }
 
     @Test

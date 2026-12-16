@@ -172,8 +172,8 @@ class SourceViewerEditTest {
         assertThat(viewer.isEditMode()).isFalse();
         assertThat(viewer.isVisible()).isTrue();
         String saved = Files.readString(sourceFile, StandardCharsets.UTF_8);
-        assertThat(saved).contains("# edited");
-        assertThat(saved).contains("timer:tick");
+        assertThat(saved).contains("# edited")
+                .contains("timer:tick");
     }
 
     @Test
@@ -238,8 +238,8 @@ class SourceViewerEditTest {
         viewer.renderFooter(spans);
 
         String footer = spansToString(spans);
-        assertThat(footer).contains("e");
-        assertThat(footer).containsIgnoringCase("edit");
+        assertThat(footer).contains("e")
+                .containsIgnoringCase("edit");
     }
 
     @Test
@@ -250,10 +250,10 @@ class SourceViewerEditTest {
         viewer.renderFooter(spans);
 
         String footer = spansToString(spans);
-        assertThat(footer).contains("F5");
-        assertThat(footer).containsIgnoringCase("save");
-        assertThat(footer).contains("Esc");
-        assertThat(footer).containsIgnoringCase("cancel");
+        assertThat(footer).contains("F5")
+                .containsIgnoringCase("save")
+                .contains("Esc")
+                .containsIgnoringCase("cancel");
     }
 
     @Test
@@ -267,8 +267,8 @@ class SourceViewerEditTest {
         viewer.render(frame, area);
 
         String rendered = TuiTestHelper.bufferToString(buffer);
-        assertThat(rendered).contains("Edit");
-        assertThat(rendered).contains("route.camel.yaml");
+        assertThat(rendered).contains("Edit")
+                .contains("route.camel.yaml");
     }
 
     @Test

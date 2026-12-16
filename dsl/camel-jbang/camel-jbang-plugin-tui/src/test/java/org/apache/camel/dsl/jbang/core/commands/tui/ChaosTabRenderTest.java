@@ -124,16 +124,16 @@ class ChaosTabRenderTest {
 
         assertThat(screen).contains("FAIL").contains("expectations 0 met · 1 unmet · 0 pending")
                 .contains("faults 13 in the last minute").contains("rules 2 active · 1 waiting")
-                .contains("route orders: 2 exchanges handled by the error handler");
-        // the rules: target, fault, observed rate next to the rate, effect, note
-        assertThat(screen).contains("http://localhost:8765/stock*").contains("error status=503")
-                .contains("24% of 25%").contains("33↩").contains("2⇩").contains("ends in 7m12s");
-        assertThat(screen).contains("r2 v2").contains("waiting").contains("starts in 25s");
-        assertThat(screen).contains("round 1 of 3").contains("route poller").contains("down, back in 8s");
-        // the routes
-        assertThat(screen).contains("ROUTE").contains("orders").contains("141");
-        // a route whose consumer is a stub (camel run --stub) says so
-        assertThat(screen).contains("stock (stub)");
+                .contains("route orders: 2 exchanges handled by the error handler")
+                // the rules: target, fault, observed rate next to the rate, effect, note
+                .contains("http://localhost:8765/stock*").contains("error status=503")
+                .contains("24% of 25%").contains("33↩").contains("2⇩").contains("ends in 7m12s")
+                .contains("r2 v2").contains("waiting").contains("starts in 25s")
+                .contains("round 1 of 3").contains("route poller").contains("down, back in 8s")
+                // the routes
+                .contains("ROUTE").contains("orders").contains("141")
+                // a route whose consumer is a stub (camel run --stub) says so
+                .contains("stock (stub)");
     }
 
     @Test
@@ -142,9 +142,9 @@ class ChaosTabRenderTest {
         String screen = TuiTestHelper.renderToString(new ChaosTab(ctx), 160, 40);
 
         assertThat(screen).contains("33 recovered by redelivery").contains("2 handled by the error handler")
-                .contains("3 in flight").contains("38 exchanges");
-        assertThat(screen).contains("orders:handled<=0").contains("UNMET");
-        assertThat(screen).contains("error status 503 at send http://localhost:8765/stock").contains("3F2A-1E");
+                .contains("3 in flight").contains("38 exchanges")
+                .contains("orders:handled<=0").contains("UNMET")
+                .contains("error status 503 at send http://localhost:8765/stock").contains("3F2A-1E");
     }
 
     @Test
@@ -253,14 +253,14 @@ class ChaosTabRenderTest {
         String screen = TuiTestHelper.renderToString(tab, 160, 44);
 
         assertThat(screen).contains("Let there be chaos").contains("exploring 5m of 10m").contains("focus refunds")
-                .contains("1 pass").contains("1 fail").contains("1 inconclusive").contains("1 running");
-        assertThat(screen).contains("Experiments [4]").contains("0:26").contains("PASS").contains("FAIL")
+                .contains("1 pass").contains("1 fail").contains("1 inconclusive").contains("1 running")
+                .contains("Experiments [4]").contains("0:26").contains("PASS").contains("FAIL")
                 .contains("INCONCLUSIVE").contains("running").contains("refunds should handle errors")
                 .contains("5 failed in refunds").contains("the faults never fired")
-                .contains("12 lost at the dead letter channel");
-        assertThat(screen).containsPattern("│ 0 {100,}10m");
-        // the latest experiment is selected, in detail
-        assertThat(screen).contains("Experiment 4").contains("endpoint=direct:parked error at=dlq")
+                .contains("12 lost at the dead letter channel")
+                .containsPattern("│ 0 {100,}10m")
+                // the latest experiment is selected, in detail
+                .contains("Experiment 4").contains("endpoint=direct:parked error at=dlq")
                 .contains("12 messages at the dead letter channel, handled there without being delivered");
         // the rules again
         tab.toggleExplore();

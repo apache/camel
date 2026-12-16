@@ -78,9 +78,9 @@ class SubViewBarTest {
                 true);
         String line = render(bar, spec, 0);
 
-        assertThat(line).contains(" b  business ", " +/-  compact 2/3 ").doesNotContain(":");
-        // an on/off setting needs its name
-        assertThat(line).contains(" m   ●");
+        assertThat(line).contains(" b  business ", " +/-  compact 2/3 ").doesNotContain(":")
+                // an on/off setting needs its name
+                .contains(" m   ●");
     }
 
     @Test

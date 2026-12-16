@@ -332,8 +332,8 @@ class YamlCompletionTest {
     void keyCompletionReturnsKafkaEndpointOptions() {
         List<CompletionItem> items = provideKeyCompletions("kafka", "producer");
 
-        assertThat(items).isNotEmpty();
-        assertThat(items).anyMatch(i -> i.key().equals("brokers"));
+        assertThat(items).isNotEmpty()
+                .anyMatch(i -> i.key().equals("brokers"));
         // should have descriptions and types
         var brokers = items.stream().filter(i -> i.key().equals("brokers")).findFirst();
         assertThat(brokers).isPresent();
@@ -413,16 +413,16 @@ class YamlCompletionTest {
     void valueCompletionReturnsBooleanValues() {
         List<CompletionItem> items = provideValueCompletions("kafka", "autoCommitEnable");
 
-        assertThat(items).anyMatch(i -> i.key().equals("true"));
-        assertThat(items).anyMatch(i -> i.key().equals("false"));
+        assertThat(items).anyMatch(i -> i.key().equals("true"))
+                .anyMatch(i -> i.key().equals("false"));
     }
 
     @Test
     void valueCompletionReturnsEnumValues() {
         List<CompletionItem> items = provideValueCompletions("kafka", "compressionCodec");
 
-        assertThat(items).anyMatch(i -> i.key().equals("none"));
-        assertThat(items).anyMatch(i -> i.key().equals("gzip"));
+        assertThat(items).anyMatch(i -> i.key().equals("none"))
+                .anyMatch(i -> i.key().equals("gzip"));
     }
 
     @Test
@@ -449,10 +449,10 @@ class YamlCompletionTest {
 
         List<CompletionItem> items = loadPlaceholders(tempDir);
 
-        assertThat(items).hasSize(3);
-        assertThat(items).anyMatch(i -> i.key().equals("{{kafka.brokers}}"));
-        assertThat(items).anyMatch(i -> i.key().equals("{{kafka.topic}}"));
-        assertThat(items).anyMatch(i -> i.key().equals("{{myapp.timeout}}"));
+        assertThat(items).hasSize(3)
+                .anyMatch(i -> i.key().equals("{{kafka.brokers}}"))
+                .anyMatch(i -> i.key().equals("{{kafka.topic}}"))
+                .anyMatch(i -> i.key().equals("{{myapp.timeout}}"));
 
         // descriptions should show the property values
         var brokers = items.stream().filter(i -> i.key().equals("{{kafka.brokers}}")).findFirst();
@@ -616,9 +616,9 @@ class YamlCompletionTest {
         List<CompletionItem> items = provideComponentCompletions("consumer");
 
         // timer is consumer-only — should be in the list
-        assertThat(items).anyMatch(i -> i.key().equals("timer"));
-        // log is producer-only — should NOT be in the list
-        assertThat(items).noneMatch(i -> i.key().equals("log"));
+        assertThat(items).anyMatch(i -> i.key().equals("timer"))
+                // log is producer-only — should NOT be in the list
+                .noneMatch(i -> i.key().equals("log"));
     }
 
     @Test
@@ -626,9 +626,9 @@ class YamlCompletionTest {
         List<CompletionItem> items = provideComponentCompletions("producer");
 
         // log is producer-only — should be in the list
-        assertThat(items).anyMatch(i -> i.key().equals("log"));
-        // timer is consumer-only — should NOT be in the list
-        assertThat(items).noneMatch(i -> i.key().equals("timer"));
+        assertThat(items).anyMatch(i -> i.key().equals("log"))
+                // timer is consumer-only — should NOT be in the list
+                .noneMatch(i -> i.key().equals("timer"));
     }
 
     @Test
@@ -751,10 +751,10 @@ class YamlCompletionTest {
         Set<String> existing = Set.of("brokers", "topic");
         List<CompletionItem> items = provideKeyCompletions("kafka", "producer", existing);
 
-        assertThat(items).noneMatch(i -> i.key().equals("brokers"));
-        assertThat(items).noneMatch(i -> i.key().equals("topic"));
-        // other options should still be present
-        assertThat(items).isNotEmpty();
+        assertThat(items).noneMatch(i -> i.key().equals("brokers"))
+                .noneMatch(i -> i.key().equals("topic"))
+                // other options should still be present
+                .isNotEmpty();
     }
 
     // --- EIP context detection ---
@@ -1360,8 +1360,8 @@ class YamlCompletionTest {
         viewer.completion().insertYamlCompletion(item, false, "          ");
 
         String result = viewer.editState().text();
-        assertThat(result).contains("streaming: ");
-        assertThat(result).doesNotContain("streaming:\n");
+        assertThat(result).contains("streaming: ")
+                .doesNotContain("streaming:\n");
     }
 
     @Test
@@ -1395,9 +1395,9 @@ class YamlCompletionTest {
 
         String result = viewer.editState().text();
         // steps: should be at same indent as resilience4jConfiguration (child of circuitBreaker)
-        assertThat(result).contains("            steps:");
-        // NOT at deeper indent under resilience4jConfiguration
-        assertThat(result).doesNotContain("              steps:");
+        assertThat(result).contains("            steps:")
+                // NOT at deeper indent under resilience4jConfiguration
+                .doesNotContain("              steps:");
     }
 
     @Test
@@ -1554,8 +1554,8 @@ class YamlCompletionTest {
         viewer.completion().insertYamlCompletion(beanItem, false, currentLine, true, viewer.editState().cursorCol());
 
         String result = viewer.editState().text();
-        assertThat(result).contains("      - bean:");
-        assertThat(result).doesNotContain("            - bean:");
+        assertThat(result).contains("      - bean:")
+                .doesNotContain("            - bean:");
     }
 
     @Test
@@ -1590,8 +1590,8 @@ class YamlCompletionTest {
                 dev.tamboui.tui.event.KeyCode.TAB, dev.tamboui.tui.event.KeyModifiers.NONE));
 
         String result = viewer.editState().text();
-        assertThat(result).contains("            uri: file:xxx\n            parameters:");
-        assertThat(result).doesNotContain("              parameters:");
+        assertThat(result).contains("            uri: file:xxx\n            parameters:")
+                .doesNotContain("              parameters:");
     }
 
     @Test

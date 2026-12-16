@@ -59,9 +59,9 @@ class BodyTypesViewsTest {
 
         String rendered = TuiTestHelper.renderToString(new RoutesTab(ctx), 160, 30);
 
-        assertThat(rendered).contains("BODY TYPES");
-        assertThat(rendered).contains(TuiIcons.WARN + " 1 mixed · 2 varied");
-        assertThat(rendered).contains("1 varied");
+        assertThat(rendered).contains("BODY TYPES")
+                .contains(TuiIcons.WARN + " 1 mixed · 2 varied")
+                .contains("1 varied");
         assertThat(RoutesTab.bodyTypesLabel(stock)).isEmpty();
     }
 
@@ -89,8 +89,8 @@ class BodyTypesViewsTest {
         String rendered = TuiTestHelper.renderToString(new RoutesTab(ctx), 160, 40);
 
         // the format of the payload, from its Content-Type (CAMEL-27468)
-        assertThat(rendered).contains("ByteArrayInputStreamCache · json");
-        assertThat(rendered).contains(TuiIcons.WARN + " byte[] | LinkedHashMap");
+        assertThat(rendered).contains("ByteArrayInputStreamCache · json")
+                .contains(TuiIcons.WARN + " byte[] | LinkedHashMap");
     }
 
     @Test

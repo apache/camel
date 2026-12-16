@@ -50,8 +50,8 @@ public class SpringAiChatMcpSseIT extends OllamaTestSupport {
         String response = template().requestBody("direct:mcpSseChat",
                 "Use the add tool to add 17 and 25.", String.class);
 
-        assertThat(response).isNotNull();
-        assertThat(response).containsAnyOf("42", "forty-two", "forty two");
+        assertThat(response).isNotNull()
+                .containsAnyOf("42", "forty-two", "forty two");
     }
 
     @Override

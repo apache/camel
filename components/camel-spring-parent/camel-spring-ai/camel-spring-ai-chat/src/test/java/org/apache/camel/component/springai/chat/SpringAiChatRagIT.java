@@ -46,8 +46,8 @@ public class SpringAiChatRagIT extends OllamaTestSupport {
         });
 
         String response = exchange.getMessage().getBody(String.class);
-        assertThat(response).isNotNull();
-        assertThat(response).contains("2007");
+        assertThat(response).isNotNull()
+                .contains("2007");
     }
 
     @Test
@@ -72,8 +72,8 @@ public class SpringAiChatRagIT extends OllamaTestSupport {
         });
 
         String response = exchange.getMessage().getBody(String.class);
-        assertThat(response).isNotNull();
-        assertThat(response).containsAnyOf("99", "$");
+        assertThat(response).isNotNull()
+                .containsAnyOf("99", "$");
     }
 
     @Override

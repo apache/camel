@@ -119,8 +119,8 @@ class DefaultStreamEmitterTest {
 
         String sse = emitter.toSseResponse();
 
-        assertThat(sse).contains("data: ");
-        assertThat(sse).contains("\n\n");
+        assertThat(sse).contains("data: ")
+                .contains("\n\n");
 
         List<StreamResponse> decoded = SseCodec.decodeAll(sse);
         assertThat(decoded).hasSize(2);

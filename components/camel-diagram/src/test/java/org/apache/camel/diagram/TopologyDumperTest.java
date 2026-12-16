@@ -62,11 +62,11 @@ class TopologyDumperTest extends CamelTestSupport {
         RouteDiagramDumper dumper = PluginHelper.getRouteDiagramDumper(context);
         String ascii = dumper.dumpTopologyAsAsciiArt(180, false);
 
-        assertThat(ascii).isNotEmpty();
-        assertThat(ascii).contains("generator");
-        assertThat(ascii).contains("processor");
-        assertThat(ascii).contains("validator");
-        assertThat(ascii).contains("isolated");
+        assertThat(ascii).isNotEmpty()
+                .contains("generator")
+                .contains("processor")
+                .contains("validator")
+                .contains("isolated");
     }
 
     @Test
@@ -74,9 +74,9 @@ class TopologyDumperTest extends CamelTestSupport {
         RouteDiagramDumper dumper = PluginHelper.getRouteDiagramDumper(context);
         String unicode = dumper.dumpTopologyAsAsciiArt(180, true);
 
-        assertThat(unicode).isNotEmpty();
-        assertThat(unicode).contains("generator");
-        assertThat(unicode).contains("┌");
+        assertThat(unicode).isNotEmpty()
+                .contains("generator")
+                .contains("┌");
     }
 
     @Test

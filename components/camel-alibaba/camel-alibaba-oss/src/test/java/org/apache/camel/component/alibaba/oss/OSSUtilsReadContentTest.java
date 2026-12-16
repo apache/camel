@@ -43,9 +43,9 @@ class OSSUtilsReadContentTest {
 
         byte[] content = OSSUtils.readContent("a.bin", result(stream, "4"));
 
-        assertThat(content).containsExactly(CONTENT);
-        // the array that the stream filled is the result, so the read made no second copy
-        assertThat(content).isSameAs(stream.lastArray());
+        assertThat(content).containsExactly(CONTENT)
+                // the array that the stream filled is the result, so the read made no second copy
+                .isSameAs(stream.lastArray());
         assertThat(stream.calls()).containsExactly("close");
     }
 

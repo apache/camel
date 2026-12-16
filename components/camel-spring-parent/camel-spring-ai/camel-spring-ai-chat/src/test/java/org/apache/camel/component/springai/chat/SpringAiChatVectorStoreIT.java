@@ -69,8 +69,8 @@ public class SpringAiChatVectorStoreIT extends OllamaTestSupport {
         String response = template().requestBody("direct:vector-rag",
                 "When was Apache Camel created? Answer with just the year.", String.class);
 
-        assertThat(response).isNotNull();
-        assertThat(response).contains("2007");
+        assertThat(response).isNotNull()
+                .contains("2007");
     }
 
     @Test

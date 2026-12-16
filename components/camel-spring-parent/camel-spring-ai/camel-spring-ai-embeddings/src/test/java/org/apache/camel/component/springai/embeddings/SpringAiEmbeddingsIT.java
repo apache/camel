@@ -38,8 +38,8 @@ public class SpringAiEmbeddingsIT extends OllamaTestSupport {
 
         float[] embeddingVector = exchange.getMessage().getBody(float[].class);
 
-        assertThat(embeddingVector).isNotNull();
-        assertThat(embeddingVector).isNotEmpty();
+        assertThat(embeddingVector).isNotNull()
+                .isNotEmpty();
         assertThat(embeddingVector.length).isGreaterThan(0);
     }
 
@@ -86,8 +86,8 @@ public class SpringAiEmbeddingsIT extends OllamaTestSupport {
         });
 
         Integer embeddingIndex = exchange.getMessage().getHeader(SpringAiEmbeddingsHeaders.EMBEDDING_INDEX, Integer.class);
-        assertThat(embeddingIndex).isNotNull();
-        assertThat(embeddingIndex).isEqualTo(0);
+        assertThat(embeddingIndex).isNotNull()
+                .isEqualTo(0);
     }
 
     @Test
@@ -99,8 +99,8 @@ public class SpringAiEmbeddingsIT extends OllamaTestSupport {
         });
 
         List<float[]> vectors = exchange.getMessage().getBody(List.class);
-        assertThat(vectors).isNotNull();
-        assertThat(vectors).hasSize(3);
+        assertThat(vectors).isNotNull()
+                .hasSize(3);
 
         List<String> inputTexts = exchange.getMessage().getHeader(SpringAiEmbeddingsHeaders.INPUT_TEXTS, List.class);
         assertThat(inputTexts).isEqualTo(texts);

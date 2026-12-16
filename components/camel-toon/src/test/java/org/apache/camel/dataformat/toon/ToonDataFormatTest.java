@@ -119,8 +119,8 @@ class ToonDataFormatTest extends CamelTestSupport {
         String json = "{\"id\":1,\"name\":\"Ada\"}";
 
         String toon = template.requestBody("direct:marshal", json, String.class);
-        assertThat(toon).doesNotStartWith("\"");
-        assertThat(toon).contains("Ada");
+        assertThat(toon).doesNotStartWith("\"")
+                .contains("Ada");
 
         Object result = template.requestBody("direct:unmarshal", toon);
         assertThat(result).isInstanceOf(Map.class);
