@@ -298,6 +298,18 @@ public final class DoclingHeaders {
               javaType = "List<String>")
     public static final String DOCUMENT_ERRORS = "CamelDoclingDocumentErrors";
 
+    /**
+     * The metadata of the chunks, set by the docling:chunk-texts transformer: one JSON object per text of the body, in
+     * the same order, with the filename (a string), chunk_index (a number), page_numbers and headings (JSON arrays
+     * written as strings) of the chunk, without the absent ones. Every docling operation removes it
+     */
+    @Metadata(description = "The metadata of the chunks, set by the docling:chunk-texts transformer: one JSON object per"
+                            + " text of the body, in the same order, with the filename (a string), chunk_index (a"
+                            + " number), page_numbers and headings (JSON arrays written as strings) of the chunk, without"
+                            + " the absent ones. Every docling operation removes it",
+              javaType = "List<String>")
+    public static final String CHUNK_METADATAS = "CamelDoclingChunkMetadatas";
+
     private DoclingHeaders() {
     }
 

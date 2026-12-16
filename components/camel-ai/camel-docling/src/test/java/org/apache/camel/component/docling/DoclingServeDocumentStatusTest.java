@@ -35,6 +35,8 @@ import ai.docling.serve.api.convert.response.ErrorItem;
 import ai.docling.serve.api.convert.response.InBodyConvertDocumentResponse;
 import com.sun.net.httpserver.HttpServer;
 import org.apache.camel.Exchange;
+import org.apache.camel.builder.RouteBuilder;
+import org.apache.camel.spi.DataType;
 import org.apache.camel.test.junit6.CamelTestSupport;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
@@ -295,6 +297,46 @@ class DoclingServeDocumentStatusTest extends CamelTestSupport {
         assertThat(exchange.getMessage().getBody(ChunkDocumentResponse.class).getChunks()).hasSize(1);
         assertThat(exchange.getMessage().getHeader(DoclingHeaders.DOCUMENT_STATUS)).isNull();
         assertThat(exchange.getMessage().getHeader(DoclingHeaders.DOCUMENT_ERRORS)).isNull();
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {
+            "CHUNK_HYBRID&contentInBody=true", "CHUNK_HYBRID&contentInBody=false",
+            "CHUNK_HIERARCHICAL&contentInBody=true", "CHUNK_HIERARCHICAL&contentInBody=false" })
+    void aPartialDocumentGivesNoChunkTexts(String operationAndOptions) throws Exception {
+        // CAMEL-28416: the route filters the empty List out, or sets failOnPartialSuccess, as embeddings fail without text
+        startStubServer(request -> PARTIAL_CHUNKING);
+        String route = "chunk-texts-" + operationAndOptions.replaceAll("\\W", "-");
+        context.addRoutes(new RouteBuilder() {
+            @Override
+            public void configure() {
+                from("direct:" + route)
+                        .to(uri(operationAndOptions))
+                        .transformDataType(new DataType("docling:chunk-texts"));
+            }
+        });
+
+        Exchange exchange = template.send("direct:" + route, e -> e.getIn().setBody(SOURCE));
+
+        assertThat(exchange.getException()).isNull();
+        assertThat(exchange.getMessage().getBody(List.class)).isEmpty();
+        assertThat(exchange.getMessage().getHeader(DoclingHeaders.CHUNK_METADATAS, List.class)).isEmpty();
+        assertThat(exchange.getMessage().getHeader(DoclingHeaders.DOCUMENT_STATUS)).isEqualTo("partial_success");
+    }
+
+    @Test
+    void aChunkingRemovesTheChunkMetadataOfAnEarlierStep() throws Exception {
+        startStubServer(request -> SUCCESSFUL_CHUNKING);
+
+        Exchange exchange = template.send(uri("CHUNK_HYBRID&contentInBody=true"), e -> {
+            e.getIn().setBody(SOURCE);
+            // left by the docling:chunk-texts transformer of an earlier step, about another document
+            e.getIn().setHeader(DoclingHeaders.CHUNK_METADATAS, List.of("{\"chunk_index\":0}", "{\"chunk_index\":1}"));
+        });
+
+        assertThat(exchange.getException()).isNull();
+        assertThat(exchange.getMessage().getBody(List.class)).hasSize(1);
+        assertThat(exchange.getMessage().getHeader(DoclingHeaders.CHUNK_METADATAS)).isNull();
     }
 
     @ParameterizedTest

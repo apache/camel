@@ -1153,7 +1153,8 @@ the exchange with an `InvalidPayloadException`. Before, it was embedded as that 
 chunking step, which gave vectors of no use. Marshal such a body before the endpoint, to JSON for example, or, when its
 `toString()` is the text to embed, add `convertBodyTo(String.class)`. For a `List` of such objects, set the body to a
 `List` of the texts to embed, or split it and set the body to the text of each element (for a camel-docling chunk,
-`${body.text}`). A class of your own with a type converter to `String` fails too when the text the converter gives is
+`${body.text}`). For the `List` of the chunks of camel-docling, the `docling:chunk-texts` data type transformer gives the
+`List` of their texts. A class of your own with a type converter to `String` fails too when the text the converter gives is
 its `toString()`, or when the converter gives no text (`null`). A `Set` and an array of texts are not a batch: they are
 read as one value, and fail unless a type converter gives them a text other than their `toString()`.
 
@@ -1163,6 +1164,16 @@ A number, a `UUID`, a `URI`, a `Date`, and a `java.time` value that is a `Tempor
 
 A `null` element of a `List` body now fails with an `IllegalArgumentException` that names its index. Before, it was
 embedded as the text `null`.
+
+=== camel-openai - embeddings pairs the vectors with the texts by their index
+
+The `embeddings` operation now pairs each vector of the response with its text by the `index` that the API gives the
+vector, rather than by the position of the vector in the response. A response that does not have exactly one vector per
+text, each index once and in range, or that has an empty vector, a coordinate that is `null` or not finite, or vectors
+of different sizes, now fails the exchange with an `IllegalStateException`, and a vector without its `index` fails with
+the `OpenAIInvalidDataException` of the SDK. Before, the vectors were paired with the texts in the order of the
+response, and a response without a vector for a single text gave an empty `List` body. OpenAI and OpenAI-compatible servers such as Ollama give one vector per text with
+its index: a server that does not, now fails the exchange rather than pairing a vector with the wrong text.
 
 === camel-docling - the OAuth token of oauthProfile is resolved per request
 
