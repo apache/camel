@@ -751,7 +751,7 @@ final class RouteReader {
      * as tokens, without comments and literals, and apart from the reading of the routes: {@code System} with {@code .}
      * or {@code ::} and a member that is not one of a few reads ({@code System.out}, {@code System.getProperty}),
      * {@code System.class}, an {@code import static} of System, a name of the packages that reflect or run code by name
-     * ({@code java.beans}, {@code java.lang.invoke}, {@code javax.script}), in an import or in full, and the names of
+     * ({@code java.beans}, {@code javax.management}, {@code javax.script}), in an import or in full, and the names of
      * reflection. The setProperty of the DSL is no such name, and neither is a properties method on anything but
      * System, such as {@code exchange.getProperties()}.
      */
@@ -800,8 +800,8 @@ final class RouteReader {
             "getDeclaredConstructors", "ScriptEngine", "ScriptEngineManager", "JShell", "XMLDecoder");
     /** The packages of the JDK that reflect, or run code, by a name or a text given at run time. */
     private static final Set<String> REFLECTING_PACKAGES = Set.of(
-            "java.beans", "java.lang.invoke", "java.lang.reflect", "javax.script", "jdk.jshell", "sun.misc",
-            "jdk.internal", "sun.reflect");
+            "java.beans", "java.lang.invoke", "java.lang.reflect", "javax.management", "javax.script", "jdk.jshell",
+            "sun.misc", "jdk.internal", "sun.reflect");
 
     /**
      * The tokens of a Java source, after its unicode escapes: names, numbers, {@code ::} and single characters other

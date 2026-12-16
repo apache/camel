@@ -741,19 +741,20 @@ class is an assumption and both answers are printed.
      `out`, `err`, `in`, `lineSeparator`, `currentTimeMillis`, `nanoTime`, `getProperty`, `getenv`,
      `identityHashCode`, `arraycopy` (so `System.class` and `java.lang.System.setProperty` too), an `import static`
      of System, the packages of the JDK that reflect or run code by a name or a text (`java.beans`,
-     `java.lang.invoke`, `java.lang.reflect`, `javax.script`, `jdk.jshell`, `sun.misc`, `jdk.internal`,
-     `sun.reflect`) as a qualified name, in an import (a wildcard too) or in full, and the names of reflection
-     (`reflect`, `forName`, `loadClass`, `get(Declared)Method/Field/Constructor(s)`, `MethodHandle(s)`, `VarHandle`,
-     `setAccessible`, `Unsafe`, `ScriptEngine(Manager)`, `JShell`, `XMLDecoder`). `setProperty` alone is not one, as
-     the DSL has it, and a properties method on anything but System (`exchange.getProperties()`) is not one either.
-     This list is the reflection the scan knows: any other way is under the residual limit;
+     `java.lang.invoke`, `java.lang.reflect`, `javax.management`, `javax.script`, `jdk.jshell`, `sun.misc`,
+     `jdk.internal`, `sun.reflect`) as a qualified name, in an import (a wildcard too) or in full, and the names of
+     reflection (`reflect`, `forName`, `loadClass`, `get(Declared)Method/Field/Constructor(s)`, `MethodHandle(s)`,
+     `VarHandle`, `setAccessible`, `Unsafe`, `ScriptEngine(Manager)`, `JShell`, `XMLDecoder`). `setProperty` alone is
+     not one, as the DSL has it, and a properties method on anything but System (`exchange.getProperties()`) is not
+     one either. This list is the reflection the scan knows: any other way is under the residual limit;
   ** residual limit: code that verify cannot read (a class of the project or a library that an object makes or calls,
      such as `new com.acme.Tuner()` or `Factory.create(...)`, and whatever it calls, reflection included) can still
      change system properties or other static state while the routes are built, and so can `setProperty` in the file
      on a `Properties` that such code returns (`Holder.props().setProperty(...)`), or reflection of the JDK that the
-     scan above does not know. Verify names each such class on the
-     Assumed line, also when a lambda of the file makes it (`s.get()`, `f.apply(...)`, `bean(s)`), but cannot rule the
-     change out. The same holds for anything main already could not see;
+     scan above does not know. Verify names each class of the project or a library on the Assumed line, also when a
+     lambda of the file makes it (`s.get()`, `f.apply(...)`, `bean(s)`), but cannot rule the change out; a class of
+     Java or Camel is not named, so reflection of the JDK the scan does not know gets no Assumed line. The same holds
+     for anything main already could not see;
   ** a field or local of an anonymous class of an interface that the plugin loads (`new Processor() { ... }`), whose
      body has only methods and fields of literal values.
 * A remote send that returns is taken as kept by the remote system, which the Assumed line says: the options that make

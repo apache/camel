@@ -1494,7 +1494,20 @@ class VerifyCommandTest {
                 // reflection that takes the class and the method as strings
                 "new java.beans.Expression(new java.beans.Expression(Class.class, \"forName\", new Object[] {"
                                                                                  + " \"java.lang.System\" }).getValue(), \"setProperty\", new Object[] {"
-                                                                                 + " \"nested.timeout\", \"0\" }).getValue()")) {
+                                                                                 + " \"nested.timeout\", \"0\" }).getValue()",
+                // a model MBean that calls System.setProperty by its names
+                "new javax.management.modelmbean.RequiredModelMBean(new javax.management.modelmbean.ModelMBeanInfoSupport("
+                                                                                                                               + "\"java.lang.Object\", \"d\", null, null, new javax.management.modelmbean.ModelMBeanOperationInfo[] {"
+                                                                                                                               + " new javax.management.modelmbean.ModelMBeanOperationInfo(\"setProperty\", \"d\","
+                                                                                                                               + " new javax.management.MBeanParameterInfo[] {"
+                                                                                                                               + " new javax.management.MBeanParameterInfo(\"k\", \"java.lang.String\", \"d\"),"
+                                                                                                                               + " new javax.management.MBeanParameterInfo(\"v\", \"java.lang.String\", \"d\") },"
+                                                                                                                               + " \"java.lang.String\", javax.management.MBeanOperationInfo.ACTION,"
+                                                                                                                               + " new javax.management.modelmbean.DescriptorSupport(new String[] { \"name\", \"descriptorType\","
+                                                                                                                               + " \"role\", \"class\", \"targetObject\", \"targetType\" }, new Object[] { \"setProperty\","
+                                                                                                                               + " \"operation\", \"operation\", \"java.lang.System\", new Object(), \"ObjectReference\" })) },"
+                                                                                                                               + " null)).invoke(\"setProperty\", new Object[] { \"nested.timeout\", \"0\" },"
+                                                                                                                               + " new String[] { \"java.lang.String\", \"java.lang.String\" })")) {
             assertThat(verify(nestedRoute(dir, ".process(new com.acme.P(" + expression + "))"), "--bodies=1",
                     "--crashes=0", "--failed-calls=0")).as(expression).isZero();
             assertThat(printer.getOutput()).as(expression).contains("code that may change the system properties")
@@ -1519,6 +1532,7 @@ class VerifyCommandTest {
                 new String[] { "", "System.getProperties().setProperty(\"a\", \"b\");", "to(\"http:api\")" },
                 new String[] { "import java.beans.*;\n", "", "to(\"http:api\")" },
                 new String[] { "import javax.script.ScriptEngineManager;\n", "", "to(\"http:api\")" },
+                new String[] { "import javax.management.*;\n", "", "to(\"http:api\")" },
                 new String[] { "import java.lang.invoke.MethodType;\n", "", "to(\"http:api\")" },
                 new String[] { "", "System.clearProperty(\"a\");", "to(\"http:api\")" },
                 new String[] { "", "java.lang.System.setProperties(new java.util.Properties());", "to(\"http:api\")" },

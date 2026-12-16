@@ -225,12 +225,14 @@ These are limits for now, so the routes they apply to are not checked:
   without comments, strings and chars, and apart from the routes: `System` followed by `.` or `::` and any member but
   `out`, `err`, `in`, `lineSeparator`, `currentTimeMillis`, `nanoTime`, `getProperty`, `getenv`, `identityHashCode` and
   `arraycopy` (also `java.lang.System`, and `System.class`), an `import static` of System, a package of the JDK that
-  reflects or runs code by a name or a text (`java.beans`, `java.lang.invoke`, `java.lang.reflect`, `javax.script`,
-  `jdk.jshell`, `sun.misc`, `jdk.internal`), in an import or in full, or a name of reflection (`Class.forName`,
-  `getMethod`, `MethodHandles`, `VarHandle`, `setAccessible`, `Unsafe`, `ScriptEngineManager`). A system property
+  reflects or runs code by a name or a text (`java.beans`, `java.lang.invoke`, `java.lang.reflect`,
+  `javax.management`, `javax.script`, `jdk.jshell`, `sun.misc`, `jdk.internal`), in an import or in full, or a name
+  of reflection (`Class.forName`, `getMethod`, `MethodHandles`, `VarHandle`, `setAccessible`, `Unsafe`,
+  `ScriptEngineManager`). A system property
   overrides `application.properties` for the placeholders that Camel resolves after the routes are built, so any of
-  these is a limit of every route. These are the ways of reflection the scan knows; any other is under the limit below.
-  The properties of the exchange (`exchange.getProperties()`) are no system properties and stay read;
+  these is a limit of every route, also when it is safe, such as `System.exit(1)` or `Charset.forName("UTF-8")`. These
+  are the ways of reflection the scan knows; any other is under the limit below. The properties of the exchange
+  (`exchange.getProperties()`) are no system properties and stay read;
 * this does not cover code that verify cannot read. A constructor or a static method of a class of the project or of
   a library that an object of a route runs (`new com.acme.Tuner()`, `Factory.create(...)`), and whatever such code
   calls, including reflection hidden in it, can still change a system property or other static state while the routes
@@ -238,8 +240,9 @@ These are limits for now, so the routes they apply to are not checked:
   (`Holder.props().setProperty(...)`). Verify names each such class on the Assumed line ("its constructor or static
   methods may run while the routes are built, and are taken, with the objects they return, as changing no system
   property or other static state that the routes read"), also when a lambda of the file makes it (`s.get()`,
-  `f.apply(...)`, `bean(s)`), but it cannot rule such a change out. The same holds for everything else in code that
-  verify does not see;
+  `f.apply(...)`, `bean(s)`), but it cannot rule such a change out. A class of Java or Camel gets no Assumed line, so
+  reflection of the JDK that the scan above does not know is not named at all. The same holds for everything else in
+  code that verify does not see;
 * a send to a component that hands the message to routes of the same Camel or changes them, rather than to a system
   outside: `kamelet`, `ref`, `controlbus`, `dynamic-router`, `stub`, `browse` and the in-memory queues between routes
   (`disruptor`, `spring-event`, `reactive-streams`, `vertx`), and a route that reads from one of them
