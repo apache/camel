@@ -44,47 +44,52 @@ public class SpringQuartzConsumerTwoAppsClusteredRecoveryTest {
 
     @Test
     public void testQuartzPersistentStoreClusteredApp() throws Exception {
-        // boot up the database the two apps are going to share inside a clustered quartz setup
-        AbstractXmlApplicationContext db = newAppContext("SpringQuartzConsumerClusteredAppDatabase.xml");
+        AbstractXmlApplicationContext db = null;
+        AbstractXmlApplicationContext app = null;
+        AbstractXmlApplicationContext app2 = null;
 
-        // now launch the first clustered app which will acquire the quartz database lock and become the master
-        AbstractXmlApplicationContext app = newAppContext("SpringQuartzConsumerRecoveryClusteredAppOne.xml");
+        try {
+            // boot up the database the two apps are going to share inside a clustered quartz setup
+            db = newAppContext("SpringQuartzConsumerClusteredAppDatabase.xml");
 
-        // now let's simulate a crash of the first app (the quartz instance 'app-one')
-        log.warn("The first app is going to crash NOW!");
-        IOHelper.close(app);
+            // now launch the first clustered app which will acquire the quartz database lock and become the master
+            app = newAppContext("SpringQuartzConsumerRecoveryClusteredAppOne.xml");
+            app.start();
 
-        log.warn("Crashed...");
-        log.warn("Crashed...");
-        log.warn("Crashed...");
+            // wait for the first app to process the job and crash mid-flight via MyProcessor
+            final AbstractXmlApplicationContext appOne = app;
+            Awaitility.await().atMost(10, TimeUnit.SECONDS).until(() -> !appOne.isActive());
 
-        Thread.sleep(2000);
+            log.warn("Crashed...");
+            log.warn("Crashed...");
+            log.warn("Crashed...");
 
-        // as well as the second one which will run in slave mode as it will not be able to acquire the same lock
-        AbstractXmlApplicationContext app2 = newAppContext("SpringQuartzConsumerRecoveryClusteredAppTwo.xml");
-        app2.start();
+            // launch the second app which will recover the failed in-progress job and take over
+            app2 = newAppContext("SpringQuartzConsumerRecoveryClusteredAppTwo.xml");
+            app2.start();
 
-        // Quartz only declares app-one failed after its check-in interval plus a fixed 7.5s grace period, so the
-        // recovery alone takes most of Awaitility's 10s default; allow enough time on a loaded CI machine
-        Awaitility.await().atMost(30, TimeUnit.SECONDS).untilAsserted(() -> {
-            CamelContext camel2 = app2.getBean("camelContext2-" + getClass().getSimpleName(), CamelContext.class);
+            // Quartz only declares app-one failed after its check-in interval plus a fixed 7.5s grace period, so the
+            // recovery alone takes most of Awaitility's 10s default; allow enough time on a loaded CI machine
+            final AbstractXmlApplicationContext appTwo = app2;
+            Awaitility.await().atMost(30, TimeUnit.SECONDS).untilAsserted(() -> {
+                CamelContext camel2 = appTwo.getBean("camelContext2-" + getClass().getSimpleName(), CamelContext.class);
 
-            MockEndpoint mock2 = camel2.getEndpoint("mock:result", MockEndpoint.class);
-            mock2.expectedMinimumMessageCount(2);
-            mock2.expectedMessagesMatches(new ClusteringPredicate(false));
+                MockEndpoint mock2 = camel2.getEndpoint("mock:result", MockEndpoint.class);
+                mock2.expectedMinimumMessageCount(2);
+                mock2.expectedMessagesMatches(new ClusteringPredicate(false));
 
-            mock2.assertIsSatisfied();
-        });
-        // inside the logs one can then clearly see how the route of the second app ('app-two') starts consuming:
-        // 2013-09-30 11:22:20,349 [main           ] WARN  erTwoAppsClusteredFailoverTest - Crashed...
-        // 2013-09-30 11:22:20,349 [main           ] WARN  erTwoAppsClusteredFailoverTest - Crashed...
-        // 2013-09-30 11:22:20,349 [main           ] WARN  erTwoAppsClusteredFailoverTest - Crashed...
-        // 2013-09-30 11:22:35,340 [_ClusterManager] INFO  LocalDataSourceJobStore        - ClusterManager: detected 1 failed or restarted instances.
-        // 2013-09-30 11:22:35,340 [_ClusterManager] INFO  LocalDataSourceJobStore        - ClusterManager: Scanning for instance "app-one"'s failed in-progress jobs.
-        // 2013-09-30 11:22:35,369 [eduler_Worker-1] INFO  triggered                      - Exchange[ExchangePattern: InOnly, BodyType: String, Body: clustering PONGS!]
-
-        // and as the last step shutdown the second app as well as the database
-        IOHelper.close(app2, db);
+                mock2.assertIsSatisfied();
+            });
+            // inside the logs one can then clearly see how the route of the second app ('app-two') starts consuming:
+            // 2013-09-30 11:22:20,349 [main           ] WARN  erTwoAppsClusteredFailoverTest - Crashed...
+            // 2013-09-30 11:22:20,349 [main           ] WARN  erTwoAppsClusteredFailoverTest - Crashed...
+            // 2013-09-30 11:22:20,349 [main           ] WARN  erTwoAppsClusteredFailoverTest - Crashed...
+            // 2013-09-30 11:22:35,340 [_ClusterManager] INFO  LocalDataSourceJobStore        - ClusterManager: detected 1 failed or restarted instances.
+            // 2013-09-30 11:22:35,340 [_ClusterManager] INFO  LocalDataSourceJobStore        - ClusterManager: Scanning for instance "app-one"'s failed in-progress jobs.
+            // 2013-09-30 11:22:35,369 [eduler_Worker-1] INFO  triggered                      - Exchange[ExchangePattern: InOnly, BodyType: String, Body: clustering PONGS!]
+        } finally {
+            IOHelper.close(app, app2, db);
+        }
     }
 
     private AbstractXmlApplicationContext newAppContext(String config) {
@@ -111,8 +116,8 @@ public class SpringQuartzConsumerTwoAppsClusteredRecoveryTest {
 
         @Override
         public void process(Exchange exchange) {
-            // shutdown the application context;
-            ((AbstractXmlApplicationContext) applicationContext).close();
+            // shutdown the application context asynchronously to simulate a crash without deadlocking the Quartz worker thread
+            new Thread(() -> ((AbstractXmlApplicationContext) applicationContext).close()).start();
         }
 
         @Override
