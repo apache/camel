@@ -492,8 +492,8 @@ passed as the file name, is answered with the argument the source goes in.
   the project directory, and answers with its result: `status` (`passed`, `failed`, `error` when the test could not
   run, or `timeout`), the counts and the duration, and for a failed test the action that failed, its error and the
   first cause of that error (see xref:camel-jbang-test.adoc[Testing plugin]). The full output of the run stays in
-  the log file that `log` names. When the test fails, `integrations` has the last 20 log lines of each integration
-  that the test started.
+  the log file that `log` names. When the test fails, the result of the test has `integrations`: the last 20 log
+  lines of each integration that the test started (for a test that timed out, the answer has them).
   A test that starts the integration itself (a `camel: jbang: run:` action) starts it with the name and port of the
   app the agent may run from the directory with `camel_run`: that app is stopped for the test and started again
   after it, and `app` in the answer says so. An integration the test left running (the test failed before its own

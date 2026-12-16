@@ -67,6 +67,9 @@ final class TestRunReport implements TestReporter, TestActionListener, TestListe
     private final List<TestResult> ordered = Collections.synchronizedList(new ArrayList<>());
     private final Map<String, FailedAction> failedActions = new ConcurrentHashMap<>();
     private final Map<String, Place> places = new ConcurrentHashMap<>();
+    // the integrations a test started, and the end of their log when an action of the test failed (CAMEL-28439)
+    private final TestIntegrations integrations;
+    private final Map<String, JsonArray> integrationLogs = new ConcurrentHashMap<>();
     private final CitrusInstanceProcessor processor = instance -> {
         instance.addTestReporter(this);
         instance.addTestListener(this);
@@ -96,6 +99,14 @@ final class TestRunReport implements TestReporter, TestActionListener, TestListe
         String currentPath;
     }
 
+    TestRunReport() {
+        this(new TestIntegrations());
+    }
+
+    TestRunReport(TestIntegrations integrations) {
+        this.integrations = integrations;
+    }
+
     /**
      * Listens to the Citrus instance of the run: the one that Citrus creates for it, and one that is there already (a
      * run before in the same JVM, such as in camel shell).
@@ -103,11 +114,13 @@ final class TestRunReport implements TestReporter, TestActionListener, TestListe
     void register() {
         CitrusInstanceManager.addInstanceProcessor(processor);
         CitrusInstanceManager.get().ifPresent(processor::process);
+        integrations.start();
     }
 
     /** Stops listening to new Citrus instances, after the run, and closes the progress file. */
     void unregister() {
         CitrusInstanceManager.removeInstanceProcessor(processor);
+        integrations.stop();
         synchronized (this) {
             if (progress != null) {
                 try {
@@ -170,23 +183,33 @@ final class TestRunReport implements TestReporter, TestActionListener, TestListe
     public void onTestStart(TestCase testCase) {
         if (testCase != null && testCase.getName() != null) {
             places.put(testCase.getName(), new Place());
+            integrations.testStarted(testCase.getName());
         }
         event("test-started", testCase, null, null, null);
     }
 
     @Override
     public void onTestSuccess(TestCase testCase) {
+        ended(testCase);
         event("test-passed", testCase, null, null, null);
     }
 
     @Override
     public void onTestFailure(TestCase testCase, Throwable cause) {
+        ended(testCase);
         event("test-failed", testCase, null, null, cause);
     }
 
     @Override
     public void onTestSkipped(TestCase testCase) {
+        ended(testCase);
         event("test-skipped", testCase, null, null, null);
+    }
+
+    private void ended(TestCase testCase) {
+        if (testCase != null && testCase.getName() != null) {
+            integrations.testEnded(testCase.getName());
+        }
     }
 
     @Override
@@ -239,6 +262,7 @@ final class TestRunReport implements TestReporter, TestActionListener, TestListe
         if (path != null) {
             event("action-started", testCase, name, path, null);
         }
+        integrations.sample(testCase.getName());
     }
 
     @Override
@@ -261,7 +285,13 @@ final class TestRunReport implements TestReporter, TestActionListener, TestListe
             where = place.depth > 0 ? place.currentPath : null;
         }
         // the first one: an action inside a container (repeat, sequential) fails before the container does
-        failedActions.putIfAbsent(testCase.getName(), new FailedAction(actionName(testAction), where, cause));
+        if (failedActions.putIfAbsent(testCase.getName(), new FailedAction(actionName(testAction), where, cause)) == null) {
+            // the log of the integrations it started, before the finally actions of the test stop them
+            JsonArray logs = integrations.logs(testCase.getName());
+            if (!logs.isEmpty()) {
+                integrationLogs.put(testCase.getName(), logs);
+            }
+        }
         String path = end(testCase, testAction);
         if (path != null) {
             event("action-failed", testCase, actionName(testAction), path, cause);
@@ -415,6 +445,10 @@ final class TestRunReport implements TestReporter, TestActionListener, TestListe
                 String cause = cause(result);
                 if (cause != null) {
                     jo.put("cause", cause);
+                }
+                JsonArray logs = integrationLogs.get(result.getTestName());
+                if (logs != null) {
+                    jo.put("integrations", TestIntegrations.kept(logs));
                 }
             }
             arr.add(jo);
