@@ -280,13 +280,11 @@ public final class ObjectHelper {
             return new BigDecimal(bigInteger);
         } else if (isIntegral(number)) {
             return BigDecimal.valueOf(number.longValue());
-        } else if (number instanceof Double || number instanceof Float) {
-            double value = number.doubleValue();
-            if (Double.isNaN(value) || Double.isInfinite(value)) {
-                return null;
-            }
-            // use the decimal representation, so 0.1f is 0.1 and not 0.100000001490116...
-            return new BigDecimal(number.toString());
+        } else if (number instanceof Double d) {
+            return Double.isFinite(d) ? BigDecimal.valueOf(d) : null;
+        } else if (number instanceof Float f) {
+            // Widening 0.1f to double would change its decimal representation.
+            return Float.isFinite(f) ? new BigDecimal(f.toString()) : null;
         }
         try {
             // other types of numbers (such as LongAdder) usually print their exact value
