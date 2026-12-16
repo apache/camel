@@ -472,7 +472,7 @@ final class RouteReader {
         // a class of the project that an object of the route makes or calls, whose code verify does not read
         explained.stream().flatMap(object -> code.unreadClasses(object).stream()).distinct()
                 .map(type -> LocalStep.assumption(type + ": its constructor or static methods may run while the routes"
-                                                  + " are built, and are taken as changing no system property or other"
+                                                  + " are built, and are taken, with the objects they return, as changing no system property or other"
                                                   + " static state that the routes read"))
                 .forEach(steps::add);
         for (RouteModel.Unread object : source.outside()) {
@@ -750,9 +750,10 @@ final class RouteReader {
      * What in a Java source may change the system properties, or reach them by reflection, or null. The source is read
      * as tokens, without comments and literals, and apart from the reading of the routes: {@code System} with {@code .}
      * or {@code ::} and a member that is not one of a few reads ({@code System.out}, {@code System.getProperty}),
-     * {@code System.class}, an {@code import static} of System, the names {@code getProperties}, {@code setProperties}
-     * and {@code clearProperty} on anything, and the names of reflection. The setProperty of the DSL is no such name,
-     * and neither is setProperty on a {@code Properties} that is not reached this way.
+     * {@code System.class}, an {@code import static} of System, a name of the packages that reflect or run code by name
+     * ({@code java.beans}, {@code java.lang.invoke}, {@code javax.script}), in an import or in full, and the names of
+     * reflection. The setProperty of the DSL is no such name, and neither is a properties method on anything but
+     * System, such as {@code exchange.getProperties()}.
      */
     static String systemProperties(String source) {
         List<String> tokens = tokens(source);
@@ -773,6 +774,16 @@ final class RouteReader {
             if (SYSTEM_WRITES.contains(token)) {
                 return token;
             }
+            if (i == 0 || !".".equals(tokens.get(i - 1))) {
+                // a qualified name, as in an import or in full: java.beans.Expression
+                StringBuilder name = new StringBuilder(token);
+                for (int j = i + 1; j + 1 < tokens.size() && ".".equals(tokens.get(j)); j += 2) {
+                    name.append('.').append(tokens.get(j + 1));
+                    if (REFLECTING_PACKAGES.contains(name.toString())) {
+                        return name.toString();
+                    }
+                }
+            }
         }
         return null;
     }
@@ -781,12 +792,16 @@ final class RouteReader {
     private static final Set<String> SYSTEM_READS = Set.of(
             "out", "err", "in", "lineSeparator", "currentTimeMillis", "nanoTime", "getProperty", "getenv",
             "identityHashCode", "arraycopy");
-    /** The names that change the system properties, or reach them, or anything, by reflection. */
+    /** The names that reach the system properties, or anything, by reflection or by running code given as text. */
     private static final Set<String> SYSTEM_WRITES = Set.of(
-            "getProperties", "setProperties", "clearProperty", "reflect", "MethodHandles", "MethodHandle", "VarHandle",
-            "Unsafe", "setAccessible", "forName", "loadClass", "getMethod", "getMethods", "getDeclaredMethod",
-            "getDeclaredMethods", "getField", "getFields", "getDeclaredField", "getDeclaredFields", "getConstructor",
-            "getConstructors", "getDeclaredConstructor", "getDeclaredConstructors");
+            "reflect", "MethodHandles", "MethodHandle", "VarHandle", "Unsafe", "setAccessible", "forName", "loadClass",
+            "getMethod", "getMethods", "getDeclaredMethod", "getDeclaredMethods", "getField", "getFields",
+            "getDeclaredField", "getDeclaredFields", "getConstructor", "getConstructors", "getDeclaredConstructor",
+            "getDeclaredConstructors", "ScriptEngine", "ScriptEngineManager", "JShell", "XMLDecoder");
+    /** The packages of the JDK that reflect, or run code, by a name or a text given at run time. */
+    private static final Set<String> REFLECTING_PACKAGES = Set.of(
+            "java.beans", "java.lang.invoke", "java.lang.reflect", "javax.script", "jdk.jshell", "sun.misc",
+            "jdk.internal", "sun.reflect");
 
     /**
      * The tokens of a Java source, after its unicode escapes: names, numbers, {@code ::} and single characters other

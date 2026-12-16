@@ -132,7 +132,7 @@ class VerifyCommandTest {
                 VerifyRoute.of(new DirectConsumerModel("aggregateBooks"), LocalStep.setHeader("BookGenre"), aggregator,
                         // new BookStrategy() of the route, a class of the project
                         LocalStep.assumption("BookStrategy: its constructor or static methods may run while the routes"
-                                             + " are built, and are taken as changing no system property or other"
+                                             + " are built, and are taken, with the objects they return, as changing no system property or other"
                                              + " static state that the routes read")),
                 VerifyRoute.of(
                         new SedaConsumerModel("processed"),
@@ -1490,7 +1490,11 @@ class VerifyCommandTest {
                 "java.lang.System.setProperty(\"nested.timeout\","
                                                                                                                  + " org.apache.camel.support.builder.ExpressionBuilder.constantExpression(\"0\").toString())",
                 "java . lang . System /* a comment */ . setProperty(\"nested.timeout\", \"0\")",
-                "java.lang.\\u0053ystem.setProperty(\"nested.timeout\", \"0\")")) {
+                "java.lang.\\u0053ystem.setProperty(\"nested.timeout\", \"0\")",
+                // reflection that takes the class and the method as strings
+                "new java.beans.Expression(new java.beans.Expression(Class.class, \"forName\", new Object[] {"
+                                                                                 + " \"java.lang.System\" }).getValue(), \"setProperty\", new Object[] {"
+                                                                                 + " \"nested.timeout\", \"0\" }).getValue()")) {
             assertThat(verify(nestedRoute(dir, ".process(new com.acme.P(" + expression + "))"), "--bodies=1",
                     "--crashes=0", "--failed-calls=0")).as(expression).isZero();
             assertThat(printer.getOutput()).as(expression).contains("code that may change the system properties")
@@ -1512,6 +1516,10 @@ class VerifyCommandTest {
                                 + "\n    }\n})" },
                 new String[] { "", "", "bean(() -> new com.acme.MyBean(System.setProperty(\"a\", \"b\")))" },
                 new String[] { "", "System.getProperties().put(\"a\", \"b\");", "to(\"http:api\")" },
+                new String[] { "", "System.getProperties().setProperty(\"a\", \"b\");", "to(\"http:api\")" },
+                new String[] { "import java.beans.*;\n", "", "to(\"http:api\")" },
+                new String[] { "import javax.script.ScriptEngineManager;\n", "", "to(\"http:api\")" },
+                new String[] { "import java.lang.invoke.MethodType;\n", "", "to(\"http:api\")" },
                 new String[] { "", "System.clearProperty(\"a\");", "to(\"http:api\")" },
                 new String[] { "", "java.lang.System.setProperties(new java.util.Properties());", "to(\"http:api\")" },
                 new String[] {
@@ -1527,6 +1535,9 @@ class VerifyCommandTest {
         for (String step : List.of(
                 "setProperty(\"a\", constant(\"b\"))", "setProperty(\"a\").constant(\"b\")",
                 "setProperty(\"a\", exchangeProperty(\"b\"))", "process(e -> e.setProperty(\"a\", \"b\"))",
+                "process(e -> e.getProperties().put(\"a\", \"b\"))",
+                "process(new Processor() {\n    public void process(Exchange exchange) {\n"
+                                                                     + "        exchange.getProperties().clear();\n    }\n})",
                 "process(e -> System.out.println(System.getProperty(\"a\") + System.currentTimeMillis()))",
                 "setBody(constant(\"System.setProperty(a, b) getProperties\"))")) {
             assertThat(verify(builder(dir, "", "from(\"file:in\")." + step + ".to(\"http:api\");"))).as(step)
