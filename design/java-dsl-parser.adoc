@@ -54,8 +54,32 @@ A small tokenizer and parser read the package, the imports (static ones too), th
 names it declares and extends, and the statements of each `configure()` (or `configuration()`), each builder lambda
 (`rb -> rb.from(...)`), or the whole source when it is a snippet. Each statement starting with a DSL call is a chain of
 calls with arguments: literals, text blocks, constants, `+` and arithmetic, class literals, nested calls, `new`,
-lambdas. Control statements (`for`, `if`, `try`) are stepped into: a route built in a loop is read once, with the loop
-variable unresolved.
+lambdas. Control statements (`for`, `if`, `try`, `switch`) are stepped into: a route built in a loop is read once, with
+the loop variable unresolved.
+
+The other statements are kept in the `ignored` list of the result, with their line and text, as running them could
+change the routes all the same: a call of a helper method or class given the builder (`configureErrors()`,
+`ErrorConfig.apply(this)`), `super.configure()`, a setting of the `CamelContext` on a variable, a local variable made by
+a call, a condition that calls a method, a field of a class of the source whose value runs code when the builder is
+made (`Helper h = new Helper(this);`), a constructor or an initializer block (static or not) that does more than call
+`super(...)` or `this(...)` and assign plain values, and, as `extends Name`, the superclass of a route builder other
+than `RouteBuilder`, `EndpointRouteBuilder` and the route configuration builders, whose constructor, fields and methods
+are not read (reason `NOT_A_BUILDER`). Only the shapes known to leave the routes as read are not: a route chain, a local
+variable or field of plain values (literals, names, lambdas, `new` without a class body, expressions of the DSL that the
+source does not declare a method of the same name for, JDK collections, a logger from `getLogger`, `getClass()`), a
+control statement whose header calls nothing, a switch label, `break`, `continue`, `return` or `throw` of a plain
+value, and a logging call of plain values other than a lambda on `System.out`, `System.err`, the `log` of
+`RouteBuilder` (when the source declares no other `log`), or a field or local whose declared type is
+`org.slf4j.Logger`, `java.util.logging.Logger`, `org.apache.logging.log4j.Logger` or `System.Logger` (imported by name
+or with `*`, unless the source declares a class of that name), or a `var` made by `getLogger`. A tool that shows routes
+can pass over them; one that must know everything a route builder does, such as `camel verify`, cannot.
+
+An ignored statement that has `from(` or `rest(` may hold a route that is not read
+(`ProcessorDefinition<?> p = from("file:a").to("http:a");`), so it is in `unresolved()` as well ("not a route chain")
+and the result is not complete, as before the list of ignored statements. With the allowlist two things are read that
+were not: the routes after a `case` or `default` label of a `switch` (the label used to swallow the statement after
+it), and a local variable of a qualified, generic or array type made of plain values
+(`org.apache.camel.Predicate p = header("a").isEqualTo("b");`), which a route then uses as `filter(p)`.
 
 === Replay rather than a mapping table
 

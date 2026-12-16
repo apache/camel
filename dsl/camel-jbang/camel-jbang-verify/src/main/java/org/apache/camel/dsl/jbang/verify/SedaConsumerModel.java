@@ -38,8 +38,9 @@ import java.util.Objects;
  * the queue after that is not taken.</li>
  * <li><b>restart</b>: the queue starts empty.</li>
  * </ul>
- * Its options {@code multipleConsumers} and {@code virtualThreadPerTask} are outside the model. Its conformance tests
- * are {@code SedaConformanceTest} in the camel-seda tests.
+ * Its options {@code multipleConsumers} and {@code virtualThreadPerTask}, and a {@code queueFactory} or {@code queue}
+ * of the endpoint, are outside the model. Its conformance tests are {@code SedaConformanceTest} in the camel-seda
+ * tests.
  */
 public final class SedaConsumerModel extends ConsumerModel {
 
@@ -103,6 +104,7 @@ public final class SedaConsumerModel extends ConsumerModel {
             rules.add("virtualThreadPerTask: a task per message in place of concurrentConsumers threads is not in the"
                       + " seda model");
         }
+        rules.addAll(SedaProducerModel.queueRules(options));
         return rules;
     }
 }

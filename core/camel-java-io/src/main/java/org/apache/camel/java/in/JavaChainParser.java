@@ -16,7 +16,10 @@
  */
 package org.apache.camel.java.in;
 
+import java.util.ArrayDeque;
 import java.util.ArrayList;
+import java.util.Deque;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
@@ -113,7 +116,7 @@ final class JavaChainParser {
     record Source(
             String packageName, Map<String, String> imports, Map<String, Node> constants, List<List<Node>> builders,
             boolean endpointDsl, Map<String, String> staticImports, List<String> staticWildcards, Set<String> classes,
-            List<String> builderParameters, List<String> superclasses) {
+            List<String> builderParameters, List<String> superclasses, List<Opaque> ignored) {
     }
 
     private final List<Token> tokens;
@@ -134,7 +137,7 @@ final class JavaChainParser {
         boolean endpointDsl = false;
         Map<String, String> staticImports = new LinkedHashMap<>();
         List<String> staticWildcards = new ArrayList<>();
-        Map<String, String> imports = new LinkedHashMap<>();
+        Map<String, String> imports = this.imports;
         Map<String, Node> constants = new LinkedHashMap<>();
         // package and imports
         while (peek().kind() != Kind.EOF) {
@@ -153,7 +156,9 @@ final class JavaChainParser {
                 if (name.startsWith("org.apache.camel.builder.endpoint.")) {
                     endpointDsl = true;
                 }
-                if (!isStatic && !name.endsWith(".*")) {
+                if (!isStatic && name.endsWith(".*")) {
+                    wildcardImports.add(name.substring(0, name.length() - 2));
+                } else if (!isStatic) {
                     imports.put(name.substring(name.lastIndexOf('.') + 1), name);
                 } else if (isStatic && name.endsWith(".*")) {
                     // import static com.acme.Constants.*: its constants by simple name
@@ -167,6 +172,7 @@ final class JavaChainParser {
             }
         }
         int start = pos;
+        declarations();
         List<int[]> bodies = findMethodBodies(constants);
         List<List<Node>> builders = new ArrayList<>();
         // the parameter of each builder lambda, null for configure()
@@ -184,6 +190,7 @@ final class JavaChainParser {
                 alias = body[2] >= 0 ? aliases.get(body[2]) : null;
                 // the locals of one configure() are not those of the next, as the replay has them
                 routeLocals.clear();
+                localTypes.clear();
                 List<Node> statements = new ArrayList<>();
                 statements(body[1], statements, constants);
                 builders.add(statements);
@@ -217,7 +224,215 @@ final class JavaChainParser {
         }
         return new Source(
                 pkg, imports, constants, builders, endpointDsl, staticImports, staticWildcards, classes, parameters,
-                superclasses);
+                superclasses, List.copyOf(ignored));
+    }
+
+    /** The imports of the source, by simple name. */
+    private final Map<String, String> imports = new LinkedHashMap<>();
+    /** The packages the source imports with {@code *}. */
+    private final List<String> wildcardImports = new ArrayList<>();
+    /** The names of the classes and of the methods the source declares. */
+    private final Set<String> declaredClasses = new HashSet<>();
+    private final Set<String> methods = new HashSet<>();
+
+    /** Words a parenthesis may follow that do not declare a method. */
+    private static final Set<String> NOT_METHODS = Set.of(
+            "if", "for", "while", "switch", "catch", "synchronized", "try", "new", "return", "throw", "else", "case",
+            "yield");
+
+    /** Collects the names of the classes and the methods the source declares: {@code String helper() {}. */
+    private void declarations() {
+        for (int i = 1; i < tokens.size() - 2; i++) {
+            Token t = tokens.get(i);
+            Token before = tokens.get(i - 1);
+            if ((before.isIdent("class") || before.isIdent("interface") || before.isIdent("enum")
+                    || before.isIdent("record")) && t.kind() == Kind.IDENT && (i < 2 || !tokens.get(i - 2).is("."))) {
+                declaredClasses.add(t.text());
+            }
+            if (t.kind() == Kind.IDENT && !NOT_METHODS.contains(t.text()) && tokens.get(i + 1).is("(")
+                    && (before.kind() == Kind.IDENT && !NOT_METHODS.contains(before.text()) || before.is(">")
+                            || before.is("]"))) {
+                int close = matching(i + 1);
+                Token after = tokens.get(Math.min(close + 1, tokens.size() - 1));
+                if (after.is("{") || after.isIdent("throws")) {
+                    methods.add(t.text());
+                }
+            }
+        }
+    }
+
+    /** The declared types of the fields of the classes of the source, by name. */
+    private final Map<String, String> fieldTypes = new HashMap<>();
+    /** The declared types of the locals of the route builder being read, by name. */
+    private final Map<String, String> localTypes = new HashMap<>();
+
+    private static final Set<String> MODIFIERS = Set.of(
+            "public", "protected", "private", "static", "final", "transient", "volatile");
+
+    /**
+     * A field of a class of the source at the position, {@code [modifiers] Type name [= value];}: its type is kept, and
+     * one whose value runs code ({@code Helper h = new Helper(this);}) is {@link #ignored}, as it runs when the route
+     * builder is made. Returns false, with the position as it was, when it is not a field.
+     */
+    private boolean field(Map<String, Node> constants) {
+        int start = pos;
+        boolean isFinal = false;
+        while (true) {
+            if (peek().is("@") && at(1).kind() == Kind.IDENT) {
+                pos++;
+                qualifiedName();
+                if (peek().is("(")) {
+                    pos = matching(pos) + 1;
+                }
+            } else if (peek().kind() == Kind.IDENT && MODIFIERS.contains(peek().text())) {
+                isFinal |= peek().isIdent("final");
+                pos++;
+            } else {
+                break;
+            }
+        }
+        int typeStart = pos;
+        if (peek().kind() != Kind.IDENT || peek().isIdent("class") || peek().isIdent("interface")
+                || peek().isIdent("enum") || peek().isIdent("record")) {
+            pos = start;
+            return false;
+        }
+        skipType();
+        if (pos == typeStart || peek().kind() != Kind.IDENT
+                || !(at(1).is("=") || at(1).is(";") || at(1).is(","))) {
+            pos = start;
+            return false;
+        }
+        fieldTypes.put(peek().text(), text(typeStart, pos));
+        pos = typeStart;
+        Node value = constant(isFinal ? constants : new HashMap<>());
+        if (value == null || !inert(value)) {
+            // a value that runs code, or more than one field: skipped as a statement that is not read
+            ignore(start, tokens.size() - 1);
+        } else {
+            skipStatement(tokens.size() - 1);
+        }
+        return true;
+    }
+
+    /** The classes of Camel a route builder extends, whose code verify knows. */
+    private static final Set<String> BUILDER_CLASSES = Set.of(
+            "org.apache.camel.builder.RouteBuilder", "org.apache.camel.builder.endpoint.EndpointRouteBuilder",
+            "org.apache.camel.builder.RouteConfigurationBuilder",
+            "org.apache.camel.builder.endpoint.EndpointRouteConfigurationBuilder");
+
+    /** Whether a superclass, as the source names it, is one of {@link #BUILDER_CLASSES}. */
+    private boolean isBuilderClass(String name) {
+        if (name.contains(".")) {
+            return BUILDER_CLASSES.contains(name);
+        }
+        String imported = imports.get(name);
+        return imported != null
+                ? BUILDER_CLASSES.contains(imported)
+                : BUILDER_CLASSES.stream().anyMatch(c -> c.endsWith("." + name));
+    }
+
+    /**
+     * A constructor or an initializer block (static or not) of a class of the source at the position: kept as
+     * {@link #ignored} unless it only calls {@code super(...)} or {@code this(...)} and assigns fields, with values
+     * that run nothing, as it runs when the route builder is made and may change the routes ({@code public R() {
+     * errorHandler(...); }}). Returns false, with the position as it was, for any other member.
+     */
+    private boolean codeMember() {
+        int start = pos;
+        if (peek().isIdent("static") && at(1).is("{")) {
+            pos++;
+        }
+        if (peek().is("{")) {
+            int close = matching(pos);
+            keepUnlessPlain(start, pos + 1, close);
+            pos = close + 1;
+            return true;
+        }
+        while (peek().is("@") && at(1).kind() == Kind.IDENT
+                || peek().kind() == Kind.IDENT && MODIFIERS.contains(peek().text())) {
+            if (peek().is("@")) {
+                pos++;
+                qualifiedName();
+                if (peek().is("(")) {
+                    pos = matching(pos) + 1;
+                }
+            } else {
+                pos++;
+            }
+        }
+        if (peek().is("<")) {
+            skipGenerics();
+        }
+        if (peek().kind() == Kind.IDENT && at(1).is("(")) {
+            int p = matching(pos + 1) + 1;
+            while (tokens.get(p).kind() != Kind.EOF && !tokens.get(p).is("{") && !tokens.get(p).is(";")) {
+                p++;
+            }
+            if (tokens.get(p).is("{")) {
+                int end = matching(p);
+                keepUnlessPlain(start, p + 1, end);
+                pos = end + 1;
+                return true;
+            }
+        }
+        pos = start;
+        return false;
+    }
+
+    private void keepUnlessPlain(int start, int from, int to) {
+        if (!plainBody(from, to)) {
+            ignored.add(new Opaque(text(start, to + 1), tokens.get(start).line()));
+        }
+    }
+
+    /** Whether the statements from {@code from} to {@code to} only call super or this and assign plain values. */
+    private boolean plainBody(int from, int to) {
+        int save = pos;
+        pos = from;
+        try {
+            while (pos < to) {
+                if (peek().is(";")) {
+                    pos++;
+                    continue;
+                }
+                if ((peek().isIdent("super") || peek().isIdent("this")) && at(1).is("(")) {
+                    pos++;
+                    int close = matching(pos);
+                    pos++;
+                    while (pos < close) {
+                        Node arg = expression();
+                        if (!inert(arg)) {
+                            return false;
+                        }
+                        if (peek().is(",")) {
+                            pos++;
+                        } else if (pos != close) {
+                            return false;
+                        }
+                    }
+                    pos = close + 1;
+                } else {
+                    if (peek().isIdent("this") && at(1).is(".")) {
+                        pos += 2;
+                    }
+                    if (peek().kind() != Kind.IDENT || !at(1).is("=")) {
+                        return false;
+                    }
+                    pos += 2;
+                    if (!inert(expression())) {
+                        return false;
+                    }
+                }
+                if (!peek().is(";")) {
+                    return false;
+                }
+                pos++;
+            }
+            return true;
+        } finally {
+            pos = save;
+        }
     }
 
     /** What a route builder is called with: the chains of its lambdas start on their parameter. */
@@ -243,14 +458,40 @@ final class JavaChainParser {
     private List<int[]> findMethodBodies(Map<String, Node> constants) {
         List<int[]> bodies = new ArrayList<>();
         int depth = 0;
+        // the classes being read, innermost first: the depth of the members of each, what it extends, and whether that
+        // was checked, which is done once a configure() is found in it
+        Deque<Object[]> classes = new ArrayDeque<>();
         while (peek().kind() != Kind.EOF) {
             Token t = peek();
-            if (t.is("{")) {
+            boolean member = !classes.isEmpty() && depth == (int) classes.peek()[0] && pos > 0
+                    && (tokens.get(pos - 1).is("{") || tokens.get(pos - 1).is("}") || tokens.get(pos - 1).is(";"));
+            if ((t.isIdent("class") || t.isIdent("enum") || t.isIdent("record") || t.isIdent("interface"))
+                    && at(1).kind() == Kind.IDENT && (pos == 0 || !tokens.get(pos - 1).is("."))) {
+                String superclass = null;
+                int p = pos + 2;
+                for (; tokens.get(p).kind() != Kind.EOF && !tokens.get(p).is("{"); p++) {
+                    if (superclass == null && t.isIdent("class") && tokens.get(p).isIdent("extends")) {
+                        int save = pos;
+                        pos = p + 1;
+                        superclass = qualifiedName();
+                        p = pos - 1;
+                        pos = save;
+                    }
+                }
+                classes.push(new Object[] { depth + 1, superclass, t.line(), false });
+                pos = p;
+            } else if (member && codeMember()) {
+                // a constructor or an initializer: kept when it runs code
+                continue;
+            } else if (t.is("{")) {
                 depth++;
                 pos++;
             } else if (t.is("}")) {
                 depth--;
                 pos++;
+                if (!classes.isEmpty() && depth < (int) classes.peek()[0]) {
+                    classes.pop();
+                }
             } else if ((t.isIdent("configure") || t.isIdent("configuration")) && at(1).is("(") && at(2).is(")")
                     && (at(3).is("{") || at(3).isIdent("throws"))) {
                 // the declaration of configure(), not a call such as camel.configure().addRoutesBuilder(...), whose
@@ -263,6 +504,14 @@ final class JavaChainParser {
                 if (tokens.get(p).is("{")) {
                     int end = matching(p);
                     bodies.add(new int[] { p + 1, end, -1 });
+                    Object[] owner = classes.peek();
+                    if (owner != null && depth == (int) owner[0] && !(boolean) owner[3]) {
+                        owner[3] = true;
+                        if (owner[1] != null && !isBuilderClass((String) owner[1])) {
+                            // its constructor, fields, initializers and own methods are not read
+                            ignored.add(new Opaque("extends " + owner[1], (int) owner[2]));
+                        }
+                    }
                     pos = end + 1;
                 } else {
                     pos = p + 1;
@@ -282,6 +531,9 @@ final class JavaChainParser {
                     bodies.add(new int[] { start, end, aliases.size() - 1 });
                 }
                 pos = end + 1;
+            } else if (member && field(constants)) {
+                // a field: its type, and whether its value runs code
+                continue;
             } else if (t.isIdent("final") && depth >= 1) {
                 // a field or local constant: final Type NAME = value;
                 pos++;
@@ -293,8 +545,11 @@ final class JavaChainParser {
         return bodies;
     }
 
-    /** After {@code final}: {@code Type NAME = value;} into the constants, or nothing. */
-    private void constant(Map<String, Node> constants) {
+    /**
+     * After {@code final}: {@code Type NAME = value;} into the constants; returns the value, a {@link Null} for a
+     * declaration without one ({@code Type name;}), or null for anything else.
+     */
+    private Node constant(Map<String, Node> constants) {
         int save = pos;
         skipType();
         if (peek().kind() == Kind.IDENT && at(1).is("=")) {
@@ -303,16 +558,34 @@ final class JavaChainParser {
             Node value = expression();
             if (peek().is(";")) {
                 constants.put(name, value);
-                return;
+                return value;
             }
+        } else if (peek().kind() == Kind.IDENT && at(1).is(";")) {
+            return new Null(peek().line());
         }
         pos = save;
+        return null;
     }
 
     /** Statements with a block: the chains in the block are read, the loop or condition is not evaluated. */
     private static final Set<String> CONTROL = Set.of(
             "for", "while", "if", "else", "try", "catch", "finally", "do", "switch", "synchronized");
 
+    /**
+     * The statements of a route builder that are not read: neither a route chain nor a statement the parser knows to
+     * leave the routes as they are. Running them could change the routes all the same (a helper class given the
+     * builder, {@code super.configure()}, a setting of the CamelContext), so they are kept for a caller that must not
+     * miss anything.
+     */
+    private final List<Opaque> ignored = new ArrayList<>();
+
+    /**
+     * The statements of a route builder. Only these shapes are read: a chain of calls on the builder (or on a route
+     * kept in a local variable), a local variable of values that run nothing ({@link #inert(Node)}), a block of a
+     * control statement whose header runs nothing, a switch label, {@code break}, {@code continue}, and {@code return}
+     * or {@code throw} of such a value. Any other statement is {@link #ignored}; one with {@code from(} or
+     * {@code rest(} is an {@link Opaque} statement as well, for a route that was not read.
+     */
     private void statements(int end, List<Node> out, Map<String, Node> constants) {
         while (pos < end && peek().kind() != Kind.EOF) {
             int stmtStart = pos;
@@ -325,7 +598,12 @@ final class JavaChainParser {
                 // for (...) { from(...)...; }: the routes inside, once; a loop variable stays unresolved
                 pos++;
                 if (peek().is("(")) {
-                    pos = matching(pos) + 1;
+                    int close = matching(pos);
+                    if (callsSomething(pos + 1, close)) {
+                        // if (helper()): the call runs code the parser does not read
+                        ignored.add(new Opaque(text(stmtStart, close + 1), t.line()));
+                    }
+                    pos = close + 1;
                 }
                 if (peek().is("{")) {
                     int close = matching(pos);
@@ -335,8 +613,31 @@ final class JavaChainParser {
                 }
                 continue;
             }
-            if (t.isIdent("return") || t.isIdent("throw") || t.isIdent("case") || t.isIdent("default")) {
+            if (t.isIdent("case") || t.isIdent("default") && (at(1).is(":") || at(1).is("->"))) {
+                // a switch label: the statements after it are read
+                while (pos < end && !peek().is(":") && !peek().is("->") && peek().kind() != Kind.EOF) {
+                    pos = peek().is("(") ? matching(pos) + 1 : pos + 1;
+                }
+                pos++;
+                continue;
+            }
+            if ((t.isIdent("break") || t.isIdent("continue"))
+                    && (at(1).is(";") || at(1).kind() == Kind.IDENT && at(2).is(";"))) {
                 skipStatement(end);
+                continue;
+            }
+            if (t.isIdent("return") || t.isIdent("throw")) {
+                pos++;
+                if (peek().is(";")) {
+                    pos++;
+                    continue;
+                }
+                Node value = expression();
+                if (peek().is(";") && inert(value)) {
+                    pos++;
+                    continue;
+                }
+                ignoreStatement(stmtStart, end, out);
                 continue;
             }
             Local local = routeLocal();
@@ -348,8 +649,24 @@ final class JavaChainParser {
                 if (t.isIdent("final")) {
                     pos++;
                 }
-                constant(constants);
-                skipStatement(end);
+                int typeStart = pos;
+                skipType();
+                if (peek().kind() == Kind.IDENT) {
+                    localTypes.put(peek().text(), text(typeStart, pos));
+                }
+                pos = typeStart;
+                Node value = constant(constants);
+                String name = tokens.get(typeStart + 1).text();
+                if (tokens.get(typeStart).isIdent("var") && value != null && loggerOf(value) != null) {
+                    // var log = LoggerFactory.getLogger(R.class): a logger
+                    localTypes.put(name, loggerOf(value));
+                }
+                if (value == null || !inert(value)) {
+                    // Foo foo = helper(this): its initializer runs code the parser does not read
+                    ignoreStatement(stmtStart, end, out);
+                } else {
+                    skipStatement(end);
+                }
                 continue;
             }
             if ((t.isIdent("this") || alias != null && t.isIdent(alias)) && at(1).is(".")) {
@@ -365,18 +682,179 @@ final class JavaChainParser {
                     continue;
                 }
             }
-            // not a chain we read: keep its text so a caller can tell something was skipped
             pos = stmtStart;
-            int line = peek().line();
-            String text = skipStatement(end);
-            if (pos == stmtStart) {
-                // never stand still
-                pos++;
+            if (isLogging()) {
+                // log.info("starting"): it only writes to the log
+                skipStatement(end);
+                continue;
             }
-            if (text.contains("from(") || text.contains("rest(")) {
-                out.add(new Opaque(text, line));
+            // not a chain we read: keep its text so a caller can tell something was skipped
+            ignoreStatement(stmtStart, end, out);
+        }
+    }
+
+    /**
+     * Skips the statement at {@code start} as {@link #ignored}. One with {@code from(} or {@code rest(} may hold a
+     * route that is not read ({@code ProcessorDefinition<?> p = from("file:a").to("http:a");}), so it is an
+     * {@link Opaque} statement as well, which leaves the result incomplete.
+     */
+    private void ignoreStatement(int start, int end, List<Node> out) {
+        String text = ignore(start, end);
+        if (text.contains("from(") || text.contains("rest(")) {
+            out.add(new Opaque(text, tokens.get(start).line()));
+        }
+    }
+
+    /** Skips the statement at {@code start} as {@link #ignored}; returns its text. */
+    private String ignore(int start, int end) {
+        pos = start;
+        String text = skipStatement(end);
+        if (pos == start) {
+            // never stand still
+            pos++;
+        }
+        if (!text.isBlank()) {
+            ignored.add(new Opaque(text, tokens.get(start).line()));
+        }
+        return text;
+    }
+
+    /** The types of a logger, whose calls below only write text. */
+    private static final Set<String> LOGGER_TYPES = Set.of(
+            "org.slf4j.Logger", "java.util.logging.Logger", "org.apache.logging.log4j.Logger", "System.Logger",
+            "java.lang.System.Logger");
+    private static final Set<String> LOG_METHODS = Set.of(
+            "trace", "debug", "info", "warn", "error", "print", "println", "printf", "format");
+
+    /**
+     * Whether the statement at the position is a call of a logger, or of {@code System.out} or {@code System.err}, with
+     * values that run nothing: {@code log.info("uri {}", uri);}. A logger is the {@code log} the route builder
+     * inherits, when the source declares no other, or a field or local whose declared type is a logger
+     * ({@link #LOGGER_TYPES}). A lambda is not taken, as a logger may call it at once. The position is left where it
+     * was.
+     */
+    private boolean isLogging() {
+        if (peek().kind() != Kind.IDENT || !at(1).is(".")) {
+            return false;
+        }
+        int save = pos;
+        try {
+            Node value = expression();
+            return peek().is(";") && value instanceof Chain c && c.qualifier() != null && isLogger(c.qualifier())
+                    && c.calls().size() == 1 && LOG_METHODS.contains(c.calls().get(0).name())
+                    && c.calls().get(0).args().stream().allMatch(a -> inert(a) && !(a instanceof Lambda));
+        } finally {
+            pos = save;
+        }
+    }
+
+    private boolean isLogger(String name) {
+        if (name.equals("System.out") || name.equals("System.err")) {
+            return !fieldTypes.containsKey("System") && !localTypes.containsKey("System");
+        }
+        String type = localTypes.containsKey(name) ? localTypes.get(name) : fieldTypes.get(name);
+        if (type == null) {
+            // the log field of RouteBuilder
+            return name.equals("log");
+        }
+        return resolve(type, LOGGER_TYPES) != null;
+    }
+
+    /** Whether the tokens from {@code start} to {@code end} call a method or a constructor: {@code name(}. */
+    private boolean callsSomething(int start, int end) {
+        for (int i = start; i < end; i++) {
+            if (tokens.get(i).kind() == Kind.IDENT && tokens.get(i + 1).is("(")) {
+                return true;
             }
         }
+        return false;
+    }
+
+    /** Calls of the builder that only make an expression or a predicate: {@code header("type").isEqualTo("a")}. */
+    private static final Set<String> EXPRESSIONS = Set.of(
+            "simple", "constant", "header", "body", "bodyAs", "exchangeProperty", "variable", "xpath", "jsonpath",
+            "method", "language");
+
+    /** JDK classes whose static methods a local variable may call: they only compute a value. */
+    private static final Set<String> VALUE_CLASSES = Set.of(
+            "String", "java.lang.String", "Map", "java.util.Map", "List", "java.util.List", "Set", "java.util.Set",
+            "Arrays", "java.util.Arrays", "Collections", "java.util.Collections");
+
+    /** The classes whose getLogger only makes a logger, and the type of that logger. */
+    private static final Map<String, String> LOGGER_FACTORIES = Map.of(
+            "org.slf4j.LoggerFactory", "org.slf4j.Logger", "java.util.logging.Logger", "java.util.logging.Logger",
+            "org.apache.logging.log4j.LogManager", "org.apache.logging.log4j.Logger", "java.lang.System",
+            "java.lang.System.Logger");
+
+    /**
+     * The type of the logger a value makes, when it is a call of getLogger of a logger factory
+     * ({@code LoggerFactory.getLogger(R.class)}); null for any other value.
+     */
+    private String loggerOf(Node node) {
+        if (node instanceof Chain c && c.qualifier() != null && c.calls().size() == 1
+                && c.calls().get(0).name().equals("getLogger")) {
+            String factory = resolve(c.qualifier(), LOGGER_FACTORIES.keySet());
+            return factory != null ? LOGGER_FACTORIES.get(factory) : null;
+        }
+        return null;
+    }
+
+    /**
+     * The class a name of the source stands for, among {@code known}: a qualified name as it is, else the one an import
+     * names, else one of a package imported with {@code *} (unless the source declares a class of that name), else a
+     * class of {@code java.lang}; null when it is none of {@code known}.
+     */
+    private String resolve(String name, Set<String> known) {
+        if (name.contains(".")) {
+            return known.contains(name) ? name : null;
+        }
+        if (fieldTypes.containsKey(name) || localTypes.containsKey(name)) {
+            // a field or a local of that name, not a class
+            return null;
+        }
+        String imported = imports.get(name);
+        if (imported != null) {
+            return known.contains(imported) ? imported : null;
+        }
+        if (declaredClasses.contains(name)) {
+            return null;
+        }
+        for (String pkg : wildcardImports) {
+            if (known.contains(pkg + "." + name)) {
+                return pkg + "." + name;
+            }
+        }
+        return known.contains("java.lang." + name) ? "java.lang." + name : null;
+    }
+
+    /**
+     * Whether a value runs nothing of the project when it is made: a literal, a name, a lambda (which runs only when a
+     * route calls it), a {@code new} without a class body whose arguments run nothing, an expression of the DSL, a
+     * value of a JDK collection, or a logger ({@code LoggerFactory.getLogger(R.class)}). {@code this} given to anything
+     * may run DSL methods on the builder.
+     */
+    boolean inert(Node node) {
+        return switch (node) {
+            case Str s -> true;
+            case Num n -> true;
+            case Chr c -> true;
+            case Bool b -> true;
+            case Null n -> true;
+            case ClassLit c -> true;
+            case ClassName c -> true;
+            case Lambda l -> true;
+            case Ref r -> !r.name().equals("this") && !r.name().equals("super");
+            case Concat c -> c.parts().stream().allMatch(this::inert);
+            case BinOp b -> inert(b.left()) && inert(b.right());
+            case New n -> !n.anonymous() && n.args().stream().allMatch(this::inert);
+            case Chain c -> (c.qualifier() == null && !c.calls().isEmpty()
+                    && EXPRESSIONS.contains(c.calls().get(0).name()) && !methods.contains(c.calls().get(0).name())
+                    || c.qualifier() == null && c.calls().size() == 1 && c.calls().get(0).name().equals("getClass")
+                    || c.qualifier() != null && VALUE_CLASSES.contains(c.qualifier()) && c.calls().size() == 1
+                    || loggerOf(c) != null)
+                    && c.calls().stream().allMatch(call -> call.args().stream().allMatch(this::inert));
+            default -> false;
+        };
     }
 
     /** The local variables holding a route (or a part of one) in the builder being read. */
@@ -416,7 +894,15 @@ final class JavaChainParser {
 
     /** Whether the statement is {@code Type name = ...;} with a simple type, a local variable. */
     private boolean isLocalDeclaration() {
-        return peek().kind() == Kind.IDENT && at(1).kind() == Kind.IDENT && at(2).is("=");
+        if (peek().kind() != Kind.IDENT) {
+            return false;
+        }
+        // Type name = ..., Map<String, String> headers = ..., String[] names = ..., int count;
+        int save = pos;
+        skipType();
+        boolean declaration = pos > save && peek().kind() == Kind.IDENT && (at(1).is("=") || at(1).is(";"));
+        pos = save;
+        return declaration;
     }
 
     // ---- expressions ----

@@ -450,4 +450,35 @@ class SedaModelTest {
                 .isEqualTo("aggregate(constant(true)): in a route that more than one send reaches, as seda:a is, which"
                            + " the model does not have");
     }
+
+    @Test
+    void thePatternOfTheSendDecidesWhetherItWaits() {
+        Bounds bounds = Bounds.of(new VerifyMessage("r1", "A")).withCrashes(0).withStops(0).withFailedCalls(0);
+        ConsumerModel request = new ExternalConsumerModel("mina:tcp://localhost:9876?sync=true").inOut();
+        // to(InOnly, "seda:a") in a route of a request does not wait, so the nested send is no deadlock
+        for (boolean inOnly : List.of(false, true)) {
+            SedaProducerModel nested = new SedaProducerModel("a").option("timeout", "0");
+            VerifyIntegration routes = VerifyIntegration.of(
+                    VerifyRoute.of(request, new SedaProducerModel("a")),
+                    VerifyRoute.of(new SedaConsumerModel("a"),
+                            FilterModel.headerAbsent("nested", LocalStep.setHeader("nested"),
+                                    inOnly ? nested.inOnly() : nested),
+                            API));
+            assertThat(Verifier.check(routes, bounds).verdict(Property.NO_DEADLOCK))
+                    .isEqualTo(inOnly ? Verdict.OK : Verdict.FAILED);
+        }
+        assertThat(new SedaProducerModel("a").inOnly().text()).isEqualTo("seda:a (InOnly)");
+        assertThat(new SedaProducerModel("a").inOut().text()).isEqualTo("seda:a (InOut)");
+        assertThat(new SedaProducerModel("a").text()).isEqualTo("seda:a");
+    }
+
+    @Test
+    void aQueueTheEndpointDoesNotMakeIsALimitation() {
+        String rule = "a queue the endpoint does not make itself, which may be unbounded or not in order, is not in the"
+                      + " seda model";
+        assertThat(new SedaProducerModel("a").option("queueFactory", "#priority").limitations())
+                .containsExactly("queueFactory=#priority: " + rule);
+        assertThat(new SedaConsumerModel("a").option("queue", "#myQueue").limitations())
+                .containsExactly("queue=#myQueue: " + rule);
+    }
 }

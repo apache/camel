@@ -25,29 +25,47 @@ import org.apache.camel.dsl.jbang.verify.State.Exchange;
  * {@code setHeader}, {@code marshal}, {@code to("log:...")} and the like). It has no effect and keeps nothing, so it is
  * not a step of the search: the exchange passes it at once. A {@code setHeader} step gives the exchange the header, so
  * that a {@link FilterModel} on that header can be decided. A bean is taken as local too, which is printed on the
- * Assumed line, as it may write to a database or call a service.
+ * Assumed line, as it may write to a database or call a service. A step that no model covers is a local step with a
+ * limitation rule ({@link #outside}), so the routes that have it are not checked.
  */
 public final class LocalStep extends Step {
 
     private final String text;
     private final String header;
     private final boolean bean;
+    private final String rule;
 
     public LocalStep(String text) {
-        this(text, null, false);
+        this(text, null, false, null);
     }
 
-    private LocalStep(String text, String header, boolean bean) {
+    private LocalStep(String text, String header, boolean bean, String rule) {
         this.text = text;
         this.header = header;
         this.bean = bean;
+        this.rule = rule;
+    }
+
+    /**
+     * A step that no model covers, such as an EIP of phase 2: its rule says why, and the routes are not checked.
+     */
+    public static LocalStep outside(String text, String rule) {
+        return new LocalStep(text, null, false, rule);
+    }
+
+    /**
+     * A limitation rule of the route that is not a step of it, such as the error handler of its route builder: the
+     * route line does not show it, and the rule says what it is about.
+     */
+    public static LocalStep rule(String rule) {
+        return new LocalStep("", null, false, rule);
     }
 
     /**
      * A bean or a custom processor, such as {@code bean:processInput}, taken as a local step without a side effect.
      */
     public static LocalStep bean(String text) {
-        return new LocalStep(text, null, true);
+        return new LocalStep(text, null, true, null);
     }
 
     public static LocalStep log() {
@@ -58,7 +76,7 @@ public final class LocalStep extends Step {
      * A {@code setHeader} step, which sets the header of the given name.
      */
     public static LocalStep setHeader(String name) {
-        return new LocalStep("setHeader(" + name + ")", name, false);
+        return new LocalStep("setHeader(" + name + ")", name, false, null);
     }
 
     /**
@@ -71,6 +89,11 @@ public final class LocalStep extends Step {
     @Override
     public String text() {
         return text;
+    }
+
+    @Override
+    List<String> limitations() {
+        return rule != null ? List.of(rule) : List.of();
     }
 
     @Override

@@ -68,6 +68,8 @@ class E4AcceptanceTest {
                                  in order and one at a time, and not again after a restart (a consumer without a model)
                                  the aggregation strategy of aggregate(constant(true)) does not pre-complete
                                  aggregate completeAllOnStop=false (default), forceCompletionOnStop=false (default)
+                                 stream:out keeps a message once the send to it returns (options that make a send return before that, such as
+                                 requestRequiredAcks=0 of kafka or deliveryPersistent=false of jms, are not checked)
                         Bounds   3 messages, at most 1 graceful stop
 
                         NoLoss              FAILED   counterexample below

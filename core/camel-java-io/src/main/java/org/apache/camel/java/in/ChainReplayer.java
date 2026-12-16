@@ -29,6 +29,7 @@ import java.lang.reflect.Proxy;
 import java.lang.reflect.Type;
 import java.lang.reflect.WildcardType;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.IllegalFormatException;
@@ -157,6 +158,8 @@ final class ChainReplayer {
     private final EndpointDslResolver endpointDsl;
     private final ConstantResolver constants;
     private final List<JavaParseResult.Unresolved> unresolved = new ArrayList<>();
+    /** The statements that are not a route: {@link JavaParseResult#ignored()}. */
+    private final List<JavaParseResult.Unresolved> ignored = new ArrayList<>();
     /** The routes (or parts of one) kept in local variables of the builder being replayed, by name. */
     private final Map<String, Object> locals = new HashMap<>();
     private final Set<String> resolving = new HashSet<>();
@@ -196,9 +199,20 @@ final class ChainReplayer {
                     // getContext().getComponent("sql", SqlComponent.class).setDataSource(ds): not a route
                     report(chain, CONFIGURES_THE_CONTEXT);
                 } else if (statement instanceof Chain chain) {
+                    if (chain.qualifier() == null && !chain.calls().isEmpty()
+                            && chain.calls().get(0).name().equals("templatedRoute")) {
+                        // a route made from a template when the context starts: the result has no place for it
+                        ignored.add(new JavaParseResult.Unresolved(
+                                chain.line(), text(chain), "a route made from a route template, which is not read"));
+                    }
                     Object value = evaluate(chain);
                     if (value instanceof Unknown u) {
                         report(u.node(), u.reason());
+                        if (u.node() == chain || !chain.calls().isEmpty() && u.node() == chain.calls().get(0)) {
+                            // configureErrors(): a statement whose first call is not the DSL is no route at all, and
+                            // may do anything to the builder
+                            ignored.add(new JavaParseResult.Unresolved(chain.line(), text(chain), u.reason()));
+                        }
                     }
                 } else if (statement instanceof Local local) {
                     // RouteDefinition route = from("direct:a"): built here, continued by route.to(...) later
@@ -243,7 +257,15 @@ final class ChainReplayer {
             templates = builder.getRouteTemplateCollection();
             configurations = builder.getRouteConfigurationCollection();
         }
-        return new JavaParseResult(routes, rests, templates, configurations, List.copyOf(unresolved));
+        for (JavaChainParser.Opaque o : source.ignored()) {
+            // a superclass the parser does not know is kept as extends Name, which no statement is
+            ignored.add(new JavaParseResult.Unresolved(
+                    o.line(), o.text(),
+                    o.text().startsWith("extends ") ? JavaParseResult.NOT_A_BUILDER : JavaParseResult.NOT_A_ROUTE));
+        }
+        ignored.sort(Comparator.comparingInt(JavaParseResult.Unresolved::line));
+        return new JavaParseResult(
+                routes, rests, templates, configurations, List.copyOf(unresolved), List.copyOf(ignored));
     }
 
     /** The constants of the source that are data (Strings, numbers, booleans), by name. */

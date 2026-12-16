@@ -661,4 +661,197 @@ class LwJavaParserTest {
         assertThat(((ToDefinition) result.routes().getRoutes().get(0).getOutputs().get(0)).getUri())
                 .isEqualTo("cql://localhost/camel_ks");
     }
+
+    @Test
+    void statementsThatAreNotRoutesAreKeptAsIgnored() {
+        JavaParseResult result = new LwJavaParser().parse("""
+                import java.util.Map;
+                import org.apache.camel.builder.RouteBuilder;
+
+                public class R extends RouteBuilder {
+                    public void configure() throws Exception {
+                        super.configure();
+                        ErrorConfig.apply(this);
+                        org.acme.ErrorConfig.apply(this);
+                        errors.apply(this);
+                        new ErrorConfig().apply(this);
+                        configureErrors();
+                        int retries = helper(this);
+                        context.addComponent("acme", null);
+                        String uri = "file:" + "in";
+                        Map<String, String> headers = Map.of("a", "b");
+                        int count;
+                        log.info("uri {}", uri);
+                        System.out.println("read");
+                        switch (uri) {
+                            case "x":
+                                from("direct:x").to("mock:x");
+                                break;
+                            default:
+                                from(uri).to("mock:in");
+                        }
+                        if (count > 1) {
+                            from("direct:c").to("mock:c");
+                        }
+                        return;
+                    }
+                }
+                """);
+        // every route is read, inside a switch too, and the statements of plain values and logging are no reason to
+        // stop
+        assertThat(result.routes().getRoutes()).hasSize(3);
+        assertThat(result.ignored()).extracting(JavaParseResult.Unresolved::text).containsExactly(
+                "super.configure();", "ErrorConfig.apply(this);", "org.acme.ErrorConfig.apply(this);",
+                "errors.apply(this);", "new ErrorConfig().apply(this);", "configureErrors()", "int retries=helper(this);",
+                "context.addComponent(\"acme\",null);");
+        assertThat(result.ignored().get(0).reason()).isEqualTo(JavaParseResult.NOT_A_ROUTE);
+        assertThat(result.ignored().get(0).line()).isEqualTo(6);
+        // a call of a helper method of the builder is unresolved as before, and ignored as a statement too
+        assertThat(result.unresolved()).extracting(JavaParseResult.Unresolved::text).containsExactly("configureErrors()");
+    }
+
+    @Test
+    void aRouteKeptInAStatementTheParserDoesNotReadLeavesTheResultIncomplete() {
+        // a generic or array local, and return or throw of a route: the route is not read, which must show
+        for (String statement : new String[] {
+                "ProcessorDefinition<?> p = from(\"file:b\").to(\"http:b\");",
+                "RouteDefinition[] rs = { from(\"file:b\").to(\"http:b\") };",
+                "if (true) { return from(\"file:b\").to(\"http:b\"); }",
+                "if (true) { throw fail(from(\"file:b\")); }" }) {
+            JavaParseResult result = new LwJavaParser().parse("""
+                    import org.apache.camel.builder.RouteBuilder;
+                    import org.apache.camel.model.*;
+
+                    public class R extends RouteBuilder {
+                        public void configure() throws Exception {
+                            %s
+                            from("file:a").to("http:a");
+                        }
+                    }
+                    """.formatted(statement));
+            assertThat(result.routes().getRoutes()).as(statement).hasSize(1);
+            assertThat(result.isComplete()).as(statement).isFalse();
+            assertThat(result.unresolved()).as(statement).extracting(JavaParseResult.Unresolved::reason)
+                    .contains("not a route chain");
+            assertThat(result.ignored()).as(statement).hasSize(1);
+            assertThat(result.ignored().get(0).line()).as(statement).isEqualTo(6);
+        }
+    }
+
+    @Test
+    void aPredicateInALocalVariableOfAQualifiedTypeIsRead() {
+        JavaParseResult result = new LwJavaParser().parse("""
+                import org.apache.camel.builder.RouteBuilder;
+
+                public class R extends RouteBuilder {
+                    public void configure() throws Exception {
+                        org.apache.camel.Predicate p = header("x").isEqualTo("a");
+                        from("file:a").filter(p).to("http:a");
+                    }
+                }
+                """);
+        assertThat(result.isComplete()).isTrue();
+        assertThat(result.ignored()).isEmpty();
+        assertThat(result.routes().getRoutes()).hasSize(1);
+    }
+
+    @Test
+    void aFieldThatRunsCodeAndALoggingCallOnSomethingElseThanALoggerAreIgnored() {
+        JavaParseResult result = new LwJavaParser().parse("""
+                import org.apache.camel.builder.RouteBuilder;
+                import org.slf4j.Logger;
+                import org.slf4j.LoggerFactory;
+
+                public class R extends RouteBuilder {
+                    private static final Logger LOGGER = LoggerFactory.getLogger(R.class);
+                    private final Helper helper = new Helper(this);
+                    private final java.util.List<String> names = java.util.List.of("a");
+                    private int count;
+
+                    public void configure() throws Exception {
+                        LOGGER.info("starting {}", count);
+                        log.debug("names {}", names);
+                        System.out.println("starting");
+                        helper.info("starting");
+                        LOGGER.info("x {}", () -> 1);
+                        from("file:a").to("http:a");
+                    }
+                }
+                """);
+        assertThat(result.routes().getRoutes()).hasSize(1);
+        assertThat(result.ignored()).extracting(JavaParseResult.Unresolved::text).containsExactly(
+                "private final Helper helper=new Helper(this);", "helper.info(\"starting\");",
+                "LOGGER.info(\"x {}\",()->1);");
+    }
+
+    @Test
+    void aConstructorOrAnInitializerThatRunsCodeAndASuperclassOutsideCamelAreIgnored() {
+        JavaParseResult result = new LwJavaParser().parse("""
+                import org.apache.camel.builder.RouteBuilder;
+
+                public class R extends RouteBuilder {
+                    private final String name;
+                    static {
+                        System.setProperty("a", "b");
+                    }
+                    {
+                        onException(Exception.class).handled(true);
+                    }
+                    public R() {
+                        this("r");
+                    }
+                    public R(String name) {
+                        super();
+                        this.name = name;
+                    }
+                    R(int n) {
+                        errorHandler(deadLetterChannel("log:dead"));
+                    }
+
+                    public void configure() throws Exception {
+                        from("file:a").to("http:a");
+                    }
+
+                    static class Other extends MyBase {
+                        public void configure() throws Exception {
+                            from("file:b").to("http:b");
+                        }
+                    }
+                }
+                """);
+        assertThat(result.routes().getRoutes()).hasSize(2);
+        assertThat(result.ignored()).extracting(JavaParseResult.Unresolved::text).containsExactly(
+                "static{System.setProperty(\"a\",\"b\");}", "{onException(Exception.class).handled(true);}",
+                "R(int n){errorHandler(deadLetterChannel(\"log:dead\"));}", "extends MyBase");
+        assertThat(result.ignored().get(3).reason()).isEqualTo(JavaParseResult.NOT_A_BUILDER);
+    }
+
+    @Test
+    void aLoggerOfAPackageImportedWithAStarOrOfAVarIsALoggerButAMethodOfTheSourceIsNoExpression() {
+        JavaParseResult result = new LwJavaParser().parse("""
+                import org.apache.camel.builder.RouteBuilder;
+                import org.slf4j.*;
+
+                public class R extends RouteBuilder {
+                    private static final Logger LOGGER = LoggerFactory.getLogger(R.class);
+                    private final Logger other = LoggerFactory.getLogger(getClass());
+                    private final Object type = header(1);
+
+                    public void configure() throws Exception {
+                        var log2 = LoggerFactory.getLogger("r");
+                        LOGGER.info("starting");
+                        other.info("starting");
+                        log2.info("starting");
+                        from("file:a").to("http:a");
+                    }
+
+                    Object header(int n) {
+                        return null;
+                    }
+                }
+                """);
+        assertThat(result.routes().getRoutes()).hasSize(1);
+        assertThat(result.ignored()).extracting(JavaParseResult.Unresolved::text).containsExactly(
+                "private final Object type=header(1);");
+    }
 }

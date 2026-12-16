@@ -47,7 +47,10 @@ public record VerifyRoute(ConsumerModel input, List<Step> steps) {
 
     private static void flatten(List<Step> steps, List<String> parts) {
         for (Step step : steps) {
-            parts.add(step.text());
+            if (!step.text().isEmpty()) {
+                // a rule of the route, which is not a step of it
+                parts.add(step.text());
+            }
             flatten(step.block(), parts);
         }
     }

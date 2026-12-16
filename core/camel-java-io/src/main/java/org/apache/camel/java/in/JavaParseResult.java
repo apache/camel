@@ -33,10 +33,30 @@ import org.apache.camel.model.rest.RestsDefinition;
  * @param routeTemplates      the route templates
  * @param routeConfigurations the route configurations
  * @param unresolved          what was not understood, in source order
+ * @param ignored             the statements of a route builder that are not a route and were not read, in source order:
+ *                            a helper class given the builder, {@code super.configure()}, a setting of the CamelContext
+ *                            ({@link #NOT_A_ROUTE}), and a call of a helper method of the builder, which is in
+ *                            {@code unresolved} too, as is a statement with {@code from(} or {@code rest(}, which may
+ *                            hold a route that was not read. Otherwise the routes read are as written, so the result
+ *                            can be complete all the same; a caller that must know everything a route builder does must
+ *                            not pass over them, as running them could change the routes (an error handler for all of
+ *                            them).
  */
 public record JavaParseResult(
         RoutesDefinition routes, RestsDefinition rests, RouteTemplatesDefinition routeTemplates,
-        RouteConfigurationsDefinition routeConfigurations, List<Unresolved> unresolved) {
+        RouteConfigurationsDefinition routeConfigurations, List<Unresolved> unresolved, List<Unresolved> ignored) {
+
+    /** Why a statement is {@link #ignored()}. */
+    public static final String NOT_A_ROUTE = "a statement that is not a route, which the parser does not read";
+    /** Why a superclass is {@link #ignored()}: one other than a route builder of Camel. */
+    public static final String NOT_A_BUILDER = "a superclass that is not a route builder of Camel, whose constructor,"
+                                               + " fields and methods the parser does not read";
+
+    /** A result without ignored statements. */
+    public JavaParseResult(RoutesDefinition routes, RestsDefinition rests, RouteTemplatesDefinition routeTemplates,
+                           RouteConfigurationsDefinition routeConfigurations, List<Unresolved> unresolved) {
+        this(routes, rests, routeTemplates, routeConfigurations, unresolved, List.of());
+    }
 
     /**
      * A part of the source the parser could not turn into the model.

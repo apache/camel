@@ -21,6 +21,7 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -101,7 +102,13 @@ public final class RouteAssist {
         for (String msg : ModelChecks.check(model, nodes, content, catalog, consumed)) {
             answer.add(Diagnostic.parse(msg, Severity.ERROR, ROUTE));
         }
-        for (RouteModel.Unread u : model.unread()) {
+        // the parts of the routes not read, and the statements of a Java route builder that are not routes and that the
+        // parser does not resolve either, such as a call of a helper method
+        List<RouteModel.Unread> notChecked = new ArrayList<>(model.unread());
+        notChecked.addAll(model.unresolvedNotRoutes());
+        // in source order, as the parser reported them
+        notChecked.sort(Comparator.comparingInt(RouteModel.Unread::line));
+        for (RouteModel.Unread u : notChecked) {
             if (!u.error() && !CODE.contains(u.reason())) {
                 answer.add(new Diagnostic(u.line(), Severity.INFO, NOT_CHECKED, "not checked: " + describe(u)));
             }

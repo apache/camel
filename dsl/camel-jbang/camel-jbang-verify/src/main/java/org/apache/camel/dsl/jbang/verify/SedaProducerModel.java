@@ -46,20 +46,23 @@ import org.apache.camel.dsl.jbang.verify.State.Exchange;
  * <li><b>crash and stop</b>: a crash takes the queue. See {@link SedaConsumerModel} for the stop.</li>
  * </ul>
  * A queue that no route consumes is outside the model, as is {@code failIfNoConsumers} and
- * {@code discardIfNoConsumers}, which act only then. Its conformance tests are {@code SedaConformanceTest} in the
- * camel-seda tests; the hand-over of the completions of a send that does not wait is read from the code.
+ * {@code discardIfNoConsumers}, which act only then, and a {@code queueFactory} or {@code queue} of the endpoint. The
+ * exchange pattern of a send ({@code to(ExchangePattern.InOnly, "seda:name")}, or {@code exchangePattern} on the URI,
+ * which wins, as in {@code SendProcessor}) is the pattern of the copy, and decides whether the send waits with
+ * {@code IfReplyExpected}. Its conformance tests are {@code SedaConformanceTest} in the camel-seda tests; the hand-over
+ * of the completions of a send that does not wait is read from the code.
  */
 public final class SedaProducerModel extends Step {
 
     private final String name;
     private final Options options;
-    private final boolean inOut;
+    private final Boolean inOut;
 
     public SedaProducerModel(String name) {
-        this(name, Options.NONE, false);
+        this(name, Options.NONE, null);
     }
 
-    private SedaProducerModel(String name, Options options, boolean inOut) {
+    private SedaProducerModel(String name, Options options, Boolean inOut) {
         this.name = name;
         this.options = options;
         this.inOut = inOut;
@@ -80,10 +83,26 @@ public final class SedaProducerModel extends Step {
     }
 
     /**
+     * This producer, sending with the exchange pattern InOnly, as {@code to(ExchangePattern.InOnly, "seda:name")}: the
+     * copy is InOnly, and with {@code IfReplyExpected} the send does not wait, whatever the pattern of the exchange.
+     */
+    public SedaProducerModel inOnly() {
+        return new SedaProducerModel(name, options, false);
+    }
+
+    /**
      * Whether this producer sends with the exchange pattern InOut, whatever the pattern of the exchange.
      */
     boolean sendsInOut() {
-        return inOut;
+        return Boolean.TRUE.equals(inOut);
+    }
+
+    /**
+     * The exchange pattern of the copy, InOut when true, for an exchange that is InOut when {@code exchangeInOut}: the
+     * pattern of the send when it has one, else that of the exchange.
+     */
+    boolean copyInOut(boolean exchangeInOut) {
+        return inOut != null ? inOut : exchangeInOut;
     }
 
     String endpoint() {
@@ -107,7 +126,7 @@ public final class SedaProducerModel extends Step {
      */
     boolean waits(boolean exchangeInOut) {
         String wait = options.get("waitForTaskToComplete", "IfReplyExpected").trim();
-        return "Always".equalsIgnoreCase(wait) || "IfReplyExpected".equalsIgnoreCase(wait) && (inOut || exchangeInOut);
+        return "Always".equalsIgnoreCase(wait) || "IfReplyExpected".equalsIgnoreCase(wait) && copyInOut(exchangeInOut);
     }
 
     /**
@@ -144,7 +163,7 @@ public final class SedaProducerModel extends Step {
     @Override
     public String text() {
         String text = "seda:" + name + options.query();
-        return inOut ? text + " (InOut)" : text;
+        return inOut == null ? text : text + (inOut ? " (InOut)" : " (InOnly)");
     }
 
     @Override
@@ -170,6 +189,23 @@ public final class SedaProducerModel extends Step {
         }
         if (options.bool("blockWhenFull", false) && options.bool("discardWhenFull", false)) {
             rules.add("blockWhenFull with discardWhenFull: the endpoint does not start");
+        }
+        rules.addAll(queueRules(options));
+        return rules;
+    }
+
+    /**
+     * The rules for a queue that the endpoint does not make itself: a {@code queueFactory} or a {@code queue} of its
+     * own, such as a {@code PriorityBlockingQueueFactory}, may be unbounded and not in order, which the model does not
+     * have.
+     */
+    static List<String> queueRules(Options options) {
+        List<String> rules = new ArrayList<>();
+        for (String option : List.of("queueFactory", "queue")) {
+            if (options.isSet(option)) {
+                rules.add(option + "=" + options.get(option, "") + ": a queue the endpoint does not make itself, which"
+                          + " may be unbounded or not in order, is not in the seda model");
+            }
         }
         return rules;
     }

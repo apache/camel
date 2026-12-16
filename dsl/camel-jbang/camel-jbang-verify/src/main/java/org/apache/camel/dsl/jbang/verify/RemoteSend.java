@@ -16,6 +16,8 @@
  */
 package org.apache.camel.dsl.jbang.verify;
 
+import java.util.List;
+
 import org.apache.camel.dsl.jbang.verify.State.Exchange;
 
 /**
@@ -23,7 +25,8 @@ import org.apache.camel.dsl.jbang.verify.State.Exchange;
  * {@code http:costly-api-call}. The send is an effect of the message, taken as not idempotent unless the user says
  * otherwise. It can fail, up to the bound of failed calls; the default error handler does not redeliver, so the
  * exchange fails. A failed call is taken as one that had no effect: a call that fails after the remote system acted,
- * such as one that times out, is not in the model.
+ * such as one that times out, is not in the model. A send that returns is taken as kept by the remote system, which the
+ * Assumed line says.
  * <p>
  * The phrases are the words of the story about the call, without a full stop.
  */
@@ -64,6 +67,17 @@ public final class RemoteSend extends Step {
 
     boolean idempotent() {
         return idempotent;
+    }
+
+    /**
+     * A send that returns is taken as kept by the remote system: an option that makes a send return before that, such
+     * as requestRequiredAcks=0 of kafka or deliveryPersistent=false of jms, is not checked.
+     */
+    @Override
+    List<String> assumptions() {
+        return List.of(uri + " keeps a message once the send to it returns (options that make a send return before"
+                       + " that, such as requestRequiredAcks=0 of kafka or deliveryPersistent=false of jms, are not"
+                       + " checked)");
     }
 
     @Override
@@ -109,7 +123,8 @@ public final class RemoteSend extends Step {
     }
 
     String before() {
-        return label + " call";
+        // "the API call", and for a send without a label, which the story names by its URI, "the call to http:api"
+        return label.equals(uri) ? "the call to " + uri : label + " call";
     }
 
     String twice() {
