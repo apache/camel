@@ -784,6 +784,9 @@ final class RouteReader {
      */
     static boolean runsBuilderCode(String source, Code code) {
         String object = source.strip();
+        if (code.beanArguments().contains(STRING.matcher(object).replaceAll("\"\"").replaceAll("\\s", ""))) {
+            return runsAsBean(object, code);
+        }
         Matcher name = WHOLE_NAME.matcher(object);
         if (LAMBDA.matcher(object).matches()
                 || name.matches() && (name.group(1) == null || !code.declarations(name.group(1)).isEmpty())) {
@@ -815,8 +818,15 @@ final class RouteReader {
         name = NAME_CHAIN.matcher(text);
         while (name.find()) {
             int at = name.start();
-            if (in(skipped, at) || lambdas.stream().anyMatch(l -> l.start() <= at && at < l.arrow())
-                    || NOT_A_NAME.matcher(text).region(0, at).find()) {
+            if (in(skipped, at) || lambdas.stream().anyMatch(l -> l.start() <= at && at < l.arrow())) {
+                continue;
+            }
+            if (NOT_A_NAME.matcher(text).region(0, at).find()) {
+                // new X(...): X may be a class of the source whose superclass calls its methods as it is made, and
+                // new X() { ... } of a class whose constructor may
+                if (!code.plainNew(name.group(), text, name.end())) {
+                    return true;
+                }
                 continue;
             }
             String[] chain = name.group().replaceAll("\\s|<[^<>]*>", "").split("\\.");
@@ -836,6 +846,25 @@ final class RouteReader {
             }
         }
         return false;
+    }
+
+    /**
+     * Whether the object of {@code bean(...)} runs code of the route builder while it is built. Java takes a lambda, a
+     * method reference or a {@code Supplier} for {@code bean(Supplier)}, which calls {@code get()} at once, so the
+     * object is read as its {@code get()}: a name only when it is a lambda of the source that makes a
+     * {@code new X(...)}, a lambda by its body, a method reference never, and else {@code (object).get()}.
+     */
+    private static boolean runsAsBean(String object, Code code) {
+        Matcher name = WHOLE_NAME.matcher(object);
+        if (name.matches()) {
+            String variable = name.group(1) != null ? name.group(1) : object;
+            return variable.contains(".") || !code.makesObject(variable, false);
+        }
+        if (LAMBDA.matcher(object).matches()) {
+            String body = object.contains("::") ? "{" : object.substring(object.indexOf("->") + 2).strip();
+            return body.startsWith("{") || runsBuilderCode(body, code);
+        }
+        return runsBuilderCode("(" + object + ").get()", code);
     }
 
     /** Whether a call by its name and what it is called on (the last of the chain is the method) runs nothing. */
@@ -1008,9 +1037,9 @@ final class RouteReader {
      * blanked, at their positions.
      */
     record Code(Set<String> staticImports, boolean staticWildcard, Set<String> methods, Map<String, String> imports,
-            Set<String> classes, String text) {
+            Set<String> classes, Set<String> subclasses, Set<String> beanArguments, String text) {
 
-        static final Code NONE = new Code(Set.of(), false, Set.of(), Map.of(), Set.of(), "");
+        static final Code NONE = new Code(Set.of(), false, Set.of(), Map.of(), Set.of(), Set.of(), Set.of(), "");
 
         static Code of(String content) {
             String text = blank(content);
@@ -1033,7 +1062,23 @@ final class RouteReader {
             while (m.find()) {
                 classes.add(m.group(1));
             }
-            return new Code(staticImports, wildcard, declaredMethods(content), imports, classes, text);
+            Set<String> subclasses = new HashSet<>();
+            m = SUBCLASS.matcher(text);
+            while (m.find()) {
+                subclasses.add(m.group(1));
+            }
+            // the first argument of each bean(...), without blanks
+            Set<String> beanArguments = new HashSet<>();
+            m = BEAN.matcher(text);
+            while (m.find()) {
+                int end = m.end();
+                for (int depth = 0; end < text.length() && (depth > 0 || ",)".indexOf(text.charAt(end)) < 0); end++) {
+                    depth += "([{".indexOf(text.charAt(end)) >= 0 ? 1 : ")]}".indexOf(text.charAt(end)) >= 0 ? -1 : 0;
+                }
+                beanArguments.add(text.substring(m.end(), end).replaceAll("\\s", ""));
+            }
+            return new Code(
+                    staticImports, wildcard, declaredMethods(content), imports, classes, subclasses, beanArguments, text);
         }
 
         /**
@@ -1101,17 +1146,44 @@ final class RouteReader {
          * ({@code () -> e -> ...}) or {@code new X(...)} of literals and the parameter ({@code n -> new X(n, "a")}).
          */
         boolean makesObject(String name) {
+            return makesObject(name, true);
+        }
+
+        /** As {@link #makesObject(String)}, with a body that is a lambda only when {@code lambda}. */
+        boolean makesObject(String name, boolean lambda) {
             String value = finalValue(name);
-            Matcher lambda = value != null ? MAKES_OBJECT.matcher(value) : null;
-            if (lambda == null || !lambda.matches()) {
+            Matcher m = value != null ? MAKES_OBJECT.matcher(value) : null;
+            if (m == null || !m.matches()) {
                 return false;
             }
-            if (lambda.group(2) != null) {
+            if (m.group(2) != null) {
+                return lambda;
+            }
+            String parameter = m.group(1);
+            return !subclasses.contains(m.group(3).substring(m.group(3).lastIndexOf('.') + 1))
+                    && Arrays.stream(m.group(4).split(",")).map(String::strip)
+                            .allMatch(a -> a.isEmpty() || a.equals(parameter) || LITERAL.matcher(a).matches());
+        }
+
+        /**
+         * Whether {@code new X(...)}, with the class ending at {@code end} in the text, makes no class of the source
+         * that extends another, and no anonymous class but of an interface that verify loads from Java or Camel, or an
+         * empty one of a class it loads: a superclass, as its constructor runs, may call a method that the class
+         * overrides.
+         */
+        boolean plainNew(String type, String text, int end) {
+            String name = type.replaceAll("\\s|<[^<>]*>", "");
+            if (subclasses.contains(name.substring(name.lastIndexOf('.') + 1))) {
+                return false;
+            }
+            Matcher arguments = NEW_ARGUMENTS.matcher(text).region(end, text.length());
+            int close = arguments.lookingAt() ? closing(text, arguments.end() - 1, '(', ')') : -1;
+            Matcher body = close < 0 ? null : ANONYMOUS_BODY.matcher(text).region(close + 1, text.length());
+            if (body == null || !body.lookingAt()) {
                 return true;
             }
-            String parameter = lambda.group(1);
-            return Arrays.stream(lambda.group(3).split(",")).map(String::strip)
-                    .allMatch(a -> a.isEmpty() || a.equals(parameter) || LITERAL.matcher(a).matches());
+            String resolved = name.contains(".") ? name : imports.getOrDefault(name, "java.lang." + name);
+            return loadsInterface(name) || body.group(1) != null && loads(resolved);
         }
 
         /** Whether the arguments of a call are literals only. */
@@ -1173,6 +1245,14 @@ final class RouteReader {
         private static final Pattern TYPE_WORD_NAME
                 = Pattern.compile("\\b(?:class|interface|enum|record)\\s+([\\w$]+)");
         private static final Pattern FINAL = Pattern.compile("\\bfinal\\b");
+        /** A class of the source that extends another, as group 1. */
+        private static final Pattern SUBCLASS = Pattern.compile("\\bclass\\s+([\\w$]+)[^{;]*?\\bextends\\b");
+        /** A call of bean(, to its first argument. */
+        private static final Pattern BEAN = Pattern.compile("(?<![\\w$])bean\\s*\\(");
+        /** The body of an anonymous class, with group 1 when it is empty. */
+        private static final Pattern ANONYMOUS_BODY = Pattern.compile("\\s*\\{(\\s*})?");
+        /** The type arguments of a new and its opening parenthesis. */
+        private static final Pattern NEW_ARGUMENTS = Pattern.compile("\\s*(?:<[^(){}]*>)?\\s*\\(");
         private static final Pattern VALUE = Pattern.compile("\\s*=(?!=)([^;]*);");
         /** The words before a name that do not declare it. */
         private static final Set<String> NOT_DECLARING = Set.of(
@@ -1184,7 +1264,7 @@ final class RouteReader {
         private static final Pattern MAKES_OBJECT = Pattern.compile(
                 "(?:\\(\\s*\\)|\\(?\\s*(?:[\\w$.<>\\[\\]]+\\s+)?([a-zA-Z_$][\\w$]*)\\s*\\)?)\\s*->\\s*(?:"
                                                                     + "(\\(?[\\w$\\s,]*\\)?\\s*->.*)"
-                                                                    + "|new\\s+[\\w$.]+\\s*(?:<[^<>(){}]*>)?"
+                                                                    + "|new\\s+([\\w$.]+)\\s*(?:<[^<>(){}]*>)?"
                                                                     + "\\s*\\(([^(){}]*)\\))",
                 Pattern.DOTALL);
     }

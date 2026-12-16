@@ -199,10 +199,16 @@ These are limits for now, so the routes they apply to are not checked:
   given to another call (`Optional.of(s).get().get()`), a field that is not `final` or of another class
   (`Procs.SUPPLIER.get()`, also when imported with `import static`), a name that the file declares twice (a field and
   a local or pattern variable of the same name), a call on a logger field (`LOG.isDebugEnabled() ? a : b`) or on a map
-  of processors (`procs.get("a")`), and a method of a class of the file (`new Inner().make()`, `Helpers.upper()`).
+  of processors (`procs.get("a")`), a method of a class of the file (`new Inner().make()`, `Helpers.upper()`), a class
+  of the file that extends another (`new Inner()` with `class Inner extends Base`) and an anonymous class of a class
+  (`new BaseProcessor() { ... }`), as the constructor of the superclass may call a method that the class overrides.
   The objects read are:
   ** a lambda or a method reference (`process(e -> helper(e))`), and a name (`process(p)`, and `process(this.p)` when
-     the route file declares `p`), whose code runs when a message comes;
+     the route file declares `p`), whose code runs when a message comes. The object of `bean(...)` is the exception:
+     Java gives a lambda, a method reference or a `Supplier` to `bean(Supplier)`, which calls `get()` while the routes
+     are built. So `bean(s)` is read only when `s` is a lambda of the file as below whose body is `new X(...)`,
+     `bean(() -> new MyBean())` by its body, and `bean(this::make)`, `bean(sup)` of an anonymous `Supplier` or a lambda
+     with a block as its body are limits;
   ** a call on a lambda of the route file with literal arguments (`process(s.get())`, `process(f.apply("a"))`), when
      the file declares the name once, `final`, and its value is a lambda of at most one parameter whose body is a
      lambda or `new X(...)` of literals and that parameter: `final Supplier<Processor> s = () -> e -> { ... };` or
@@ -212,7 +218,10 @@ These are limits for now, so the routes they apply to are not checked:
      `RouteBuilder`, and every call is on one of these or on what a call returns, or is a method imported by name
      (`import static ...`) or an expression of the DSL (`new X(header("a"))`), and is no method that the route file
      declares. The methods of an anonymous class in it (`new Processor() { public void process(Exchange e) { ... } }`)
-     run when a message comes; an initializer of an anonymous class is judged as the object is;
+     run when a message comes; an initializer of an anonymous class is judged as the object is. An anonymous class is
+     read when its base is an interface of Java or Camel, or a class of Java or Camel and its body is empty. A
+     constructor or a static method of a class (`Factory.create(...)`, `System.setProperty(...)`) runs code that
+     verify does not read, which cannot reach the routes unless it is given the builder or its context;
 * a send to a component that hands the message to routes of the same Camel or changes them, rather than to a system
   outside: `kamelet`, `ref`, `controlbus`, `dynamic-router`, `stub`, `browse` and the in-memory queues between routes
   (`disruptor`, `spring-event`, `reactive-streams`, `vertx`), and a route that reads from one of them

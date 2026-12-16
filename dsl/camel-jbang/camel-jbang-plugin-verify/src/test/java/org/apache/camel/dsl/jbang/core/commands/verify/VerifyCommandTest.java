@@ -1239,8 +1239,7 @@ class VerifyCommandTest {
         for (String object : List.of(
                 "new org.apache.camel.Processor() {\n    public void process(org.apache.camel.Exchange e) throws"
                                      + " Exception {\n        e.getIn().setBody(\"x\");\n    }\n}",
-                "new com.acme.MyProcessor(header(\"x\"))",
-                "new com.acme.Names() {\n    java.util.List<String>names() {\n        return null;\n    }\n}")) {
+                "new com.acme.MyProcessor(header(\"x\"))")) {
             assertThat(verify(route(dir, "from(\"file:in\").process(" + object + ").to(\"http:api\");")))
                     .as(object).isEqualTo(1);
             assertThat(printer.getOutput()).as(object).doesNotContain("Limits");
@@ -1249,7 +1248,10 @@ class VerifyCommandTest {
                 "new com.acme.MyProcessor(getContext())", "new com.acme.MyProcessor(this)",
                 "new org.apache.camel.Processor() {\n    { helper(); }\n    public void process(org.apache.camel.Exchange"
                                                                                             + " e) {\n    }\n}",
-                "new com.acme.Init() {\n    public void init() {\n    }\n}.init()")) {
+                "new com.acme.Init() {\n    public void init() {\n    }\n}.init()",
+                // an anonymous class of a class (or of an interface verify does not load): its constructor may call a
+                // method the anonymous class overrides
+                "new com.acme.Names() {\n    void names() {\n    }\n}")) {
             assertThat(verify(route(dir, "from(\"file:in\").process(" + object + ").to(\"http:api\");")))
                     .as(object).isZero();
             assertThat(printer.getOutput()).as(object).contains("code of the route builder that runs");
@@ -1436,11 +1438,56 @@ class VerifyCommandTest {
                 "from(\"file:in\").process(new com.acme.Wrapper(p.toString())).to(\"http:api\");");
         assertThat(verify(file)).isZero();
         assertThat(printer.getOutput()).contains("Limits   R.java: new com.acme.Wrapper(p.toString()) (line ");
-        // an anonymous subclass of a class of the project as the object of a step stays an assumption, as before
-        assertThat(verify(builder(dir, "", "from(\"file:in\").process(new com.acme.BaseProcessor() {\n"
-                                           + "    public void process(Exchange e) {\n    }\n}).to(\"http:api\");")))
-                .isEqualTo(1);
-        assertThat(printer.getOutput()).doesNotContain("Limits").contains("Assumed  process(new com.acme.BaseProcessor()");
+    }
+
+    @Test
+    void aBeanOrAClassThatRunsCodeAsItIsMadeStaysALimit(@TempDir Path dir) throws Exception {
+        String bad = "private final Supplier<Object> bad = () -> {\n"
+                     + "    getRouteCollection().getRoutes().get(0).errorHandler(deadLetterChannel(\"log:dead\"));\n"
+                     + "    return new Object();\n};";
+        String make = "Object make() {\n    return bad.get();\n}";
+        String inner = "class Inner extends com.acme.Base implements Processor {\n    @Override\n    protected void init() {\n"
+                       + "        getRouteCollection().getRoutes().get(0).errorHandler(deadLetterChannel(\"log:dead\"));\n"
+                       + "    }\n\n    public void process(Exchange e) {\n    }\n}";
+        for (String[] code : List.of(
+                // bean(Supplier) calls get() while the routes are built
+                new String[] { bad, "bean(bad)" },
+                new String[] { bad, "bean(this.bad)" },
+                new String[] { bad, "bean(bad, \"run\")" },
+                new String[] { bad + "\n" + make, "bean(this::make)" },
+                new String[] { bad + "\n" + make, "bean(this::make, \"run\")" },
+                new String[] {
+                        "", "bean(() -> {\n    getRouteCollection().getRoutes().get(0).errorHandler("
+                            + "deadLetterChannel(\"log:dead\"));\n    return new Object();\n})" },
+                new String[] {
+                        bad.replace("Supplier<Object> bad = ", "Supplier<Supplier<Object>> ss = () -> "),
+                        "bean(ss.get())" },
+                new String[] {
+                        "private final Supplier<Object> sup = new Supplier<Object>() {\n    public Object get() {\n"
+                               + "        return new Object();\n    }\n};",
+                        "bean(sup)" },
+                // a class whose superclass may call a method it overrides as it is made
+                new String[] { inner, "process(new Inner())" },
+                new String[] { inner + "\nprivate final Supplier<Processor> s = () -> new Inner();", "process(s.get())" },
+                new String[] {
+                        "", "process(new com.acme.BaseProcessor() {\n    @Override\n    protected void init() {\n"
+                            + "        getRouteCollection().getRoutes().get(0).errorHandler(deadLetterChannel("
+                            + "\"log:dead\"));\n    }\n\n    public void process(Exchange e) {\n    }\n})" })) {
+            String file = builder(dir, code[0], "from(\"file:in\")." + code[1] + ".to(\"http:api\");");
+            assertThat(verify(file)).as(code[0] + code[1]).isZero();
+            assertThat(printer.getOutput()).as(code[0] + code[1]).contains("Limits   R.java: ");
+        }
+        // read: a bean made by new, or by a lambda of the file that makes it, and a class of the file that extends none
+        for (String[] code : List.of(
+                new String[] { "", "bean(new com.acme.MyBean())" },
+                new String[] { "private final Supplier<Object> s = () -> new com.acme.MyBean(\"a\");", "bean(s)" },
+                new String[] {
+                        "class Inner implements Processor {\n    public void process(Exchange e) {\n    }\n}",
+                        "process(new Inner())" })) {
+            String file = builder(dir, code[0], "from(\"file:in\")." + code[1] + ".to(\"http:api\");");
+            assertThat(verify(file)).as(code[0] + code[1]).isEqualTo(1);
+            assertThat(printer.getOutput()).as(code[0] + code[1]).doesNotContain("Limits");
+        }
     }
 
     @Test

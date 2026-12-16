@@ -716,7 +716,10 @@ class is an assumption and both answers are printed.
 * The objects of a Java route that the reader takes as running no code of the route builder while the routes are built
   are a short list; anything else is code of the builder, a limit of every route:
   ** a lambda or a method reference of names (`e -> ...`, `bean::process`), and a name (`p`, `Procs.P`, and `this.p`
-     when the file declares `p`), as their code runs when a message comes;
+     when the file declares `p`), as their code runs when a message comes. Not so for the object of `bean(...)`: Java
+     gives a lambda, a method reference or a `Supplier` to `bean(Supplier)`, which calls `get()` at once, so that object
+     is read as its `get()`: a name only under the next rule with a body `new X(...)`, a lambda by its body (not a
+     block), a method reference never, and anything else as `(object).get()`;
   ** `s.get()`, `this.s.get()` or `f.apply("a")`, with literal arguments, when the file declares `s` once (no other
      field, local, parameter, pattern variable or lambda parameter of that name), `final`, and its value is a lambda of
      at most one parameter whose body is a lambda (`() -> e -> ...`) or `new X(...)` of literals and that parameter;
@@ -725,6 +728,9 @@ class is an assumption and both answers are printed.
      `log` of `RouteBuilder`, or a method imported by name or an expression of the DSL, and calls on what a call or
      `new` returns, unless the file declares a method of that name; the methods of an anonymous class in it are
      skipped, as they run when they are called;
+  ** in all of these, `new X(...)` makes no class of the file that extends another, and an anonymous class only of an
+     interface that the plugin loads, or with an empty body of a class it loads: the constructor of a superclass may
+     call a method that the class overrides, while the routes are built;
   ** a field or local of an anonymous class of an interface that the plugin loads (`new Processor() { ... }`), whose
      body has only methods and fields of literal values.
 * A remote send that returns is taken as kept by the remote system, which the Assumed line says: the options that make
