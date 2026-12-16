@@ -46,13 +46,19 @@ public class TestRun extends Run {
     /** The file with the output of a run with --json, in the working directory of Citrus. */
     static final String JSON_RUN_LOG = "test-run.log";
 
+    /**
+     * The progress of a run with --json, as JSON lines (CAMEL-28438), in the working directory of Citrus: what a tool
+     * that shows the run while it runs reads, instead of the log.
+     */
+    static final String JSON_RUN_PROGRESS = "test-run-progress.jsonl";
+
     /** The logging configuration of a run with --json, which logs to {@link #JSON_RUN_LOG}. */
     static final String JSON_RUN_LOGGING = "test-run-log4j2.properties";
 
     @Option(name = "json", hasValue = false,
             description = "Prints only the result as JSON: whether the tests passed, and for a failed test the action"
-                          + " that failed, its error and the first cause. The output of the run goes to a log file,"
-                          + " which the JSON names")
+                          + " that failed, where it is in the test, its error and the first cause. The output of the"
+                          + " run goes to a log file, and its progress to a file of JSON lines, which the JSON names")
     boolean jsonOutput;
 
     // the printer of the Citrus commands during a run with --json, which writes to the log file
@@ -96,10 +102,11 @@ public class TestRun extends Run {
     private CommandResult runJson(CommandInvocation invocation) throws CommandException, InterruptedException {
         Path log;
         Path logging;
+        Path work;
         try {
             // no colours in a file
             TestPlugin.writeField(Run.class, "loggingColor", this, false);
-            Path work = Path.of(CitrusJBangMain.Settings.getWorkDir()).toAbsolutePath();
+            work = Path.of(CitrusJBangMain.Settings.getWorkDir()).toAbsolutePath();
             if (TestPlugin.<Boolean> readField(Run.class, "clear", this)) {
                 // cleared now, or the run would remove the log file it writes to
                 FileUtil.removeDir(work.toFile());
@@ -115,6 +122,11 @@ public class TestRun extends Run {
         }
 
         TestRunReport report = new TestRunReport();
+        try {
+            report.progressTo(work.resolve(JSON_RUN_PROGRESS));
+        } catch (Exception e) {
+            // the progress is an aid: the run goes on without it
+        }
         List<String> errors = new ArrayList<>();
         PrintStream out = System.out;
         PrintStream err = System.err;
