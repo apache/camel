@@ -531,12 +531,20 @@ xref:camel-jbang-projects.adoc#_checking_for_outdated_dependencies[Checking for 
 The Tests tab (under More > Project) has the xref:camel-jbang-test.adoc[Citrus tests] run from the run options form,
 as the Chaos tab has the reports of chaos: each run with its outcome (passed, failed, error when no test ran, or
 timeout), how long it took and the action that failed. The tab is listed once a test was run, also next to Overview
-and Source of an opened project (key *0*). Below the table, the selected run has the error of the failed action and its
-cause, the end of the log of the integration the test started, and the end of the log of the test. The detail follows
-the end of the log while the test runs and when it passed, and starts at the error when it failed; scrolling up stops
-following it, and *End* follows it again.
+and Source of an opened project (key *0*).
 
-image::jbang/camel-tui-tests.png[The Tests tab of an opened project: the Citrus test of the REST API example failed, with the action that failed and the text it expected against the text the API answered]
+Below the table, the selected run starts with the steps of the test, the actions it runs, on one line: a green arrow
+into an action that passed, a red one into the action that failed, and a dotted one into the actions still to come
+(skipped after a failure). The finally actions follow, such as the `camel:cli:stop` with which Citrus stops the
+integration. When the steps do not fit the line, the first ones fall out on the left, so the action that runs or failed
+stays in sight. The steps come from the test log as the actions end; the names of those to come are read from the test
+file, or from the report of an earlier run of the test.
+
+Under the steps are the error of the failed action and its cause, the end of the log of the integration the test
+started, and the end of the log of the test. The detail follows the end of the log while the test runs and when it
+passed, and starts at the error when it failed; scrolling up stops following it, and *End* follows it again.
+
+image::jbang/camel-tui-tests.png[The Tests tab of an opened project: the Citrus test of the REST API example failed, with its steps on top, a red arrow into the action that failed, and the text it expected against the text the API answered]
 
 A test runs with `camel test run <file> --json` in the folder of the project, the folder, or a folder of its own with
 the files of the example, and starts the integration itself: the integration shows up and is selected as usual, and

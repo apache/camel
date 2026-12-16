@@ -254,11 +254,18 @@ class TestsTab extends AbstractTableTab {
         Style borderStyle = detailFocused ? Style.EMPTY.fg(Theme.accent()) : Theme.muted();
         Style titleStyle = detailFocused ? Theme.title() : Style.EMPTY.fg(Theme.accent());
         List<Line> lines = run != null ? detailLines(run) : List.of(Line.from(Span.styled(" Select a test", Theme.muted())));
-        int visible = Math.max(1, area.height() - 2);
+        // the steps of the test stay on top, above the lines that scroll
+        Line bar = run != null ? CitrusTestSteps.line(run.steps(), area.width() - 2) : null;
+        int visible = Math.max(1, area.height() - 2 - (bar != null ? 2 : 0));
         int last = Math.max(0, lines.size() - visible);
         followRun(run);
         detailScroll = follow ? last : Math.min(detailScroll, last);
-        List<Line> shown = lines.subList(detailScroll, Math.min(lines.size(), detailScroll + visible));
+        List<Line> shown = new ArrayList<>();
+        if (bar != null) {
+            shown.add(bar);
+            shown.add(Line.from(""));
+        }
+        shown.addAll(lines.subList(detailScroll, Math.min(lines.size(), detailScroll + visible)));
         String title = run != null ? " " + run.file + " " : " Test ";
         frame.renderWidget(
                 Paragraph.builder()
@@ -455,6 +462,7 @@ class TestsTab extends AbstractTableTab {
             row.put("file", run.file);
             row.put("of", run.source);
             row.put("status", run.status());
+            row.put("steps", run.stepTracker.toJson(run.isEnded(), run.isPassed()));
             if (run.startedAt > 0) {
                 row.put("durationMillis", run.durationMillis());
             }

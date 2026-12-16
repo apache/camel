@@ -154,6 +154,7 @@ class CitrusTestRuns {
             run.dir = run.folder.call();
             Path test = run.dir.resolve(run.file);
             run.integration = integrationName(test);
+            run.stepTracker.plan(test, run.startedAt);
             notifier.accept("Testing: " + run.label() + (run.integration != null
                     ? " (starts " + run.integration + ")" : ""), false);
             if (run.integration != null) {
@@ -165,7 +166,10 @@ class CitrusTestRuns {
             result.put("status", "error");
             result.put("error", "Cannot run the test: " + e.getMessage());
         }
-        run.log = run.dir != null ? tail(logOf(run, result), LOG_LINES) : List.of();
+        if (run.dir != null) {
+            run.log = tail(logOf(run, result), LOG_LINES);
+            run.stepTracker.read(logOf(run, result));
+        }
         run.result = result;
         run.endedAt = System.currentTimeMillis();
         run.running = false;
@@ -216,7 +220,19 @@ class CitrusTestRuns {
 
     /** The last lines of a file, without colours; empty when it cannot be read. */
     static List<String> tail(Path file, int max) {
+        return tail(file, max, 0);
+    }
+
+    /** The last lines of a file written since the given time: not the log an earlier run of the test left. */
+    static List<String> tail(Path file, int max, long notBefore) {
         if (file == null || !Files.isRegularFile(file)) {
+            return List.of();
+        }
+        try {
+            if (notBefore > 0 && Files.getLastModifiedTime(file).toMillis() < notBefore) {
+                return List.of();
+            }
+        } catch (IOException e) {
             return List.of();
         }
         try (RandomAccessFile raf = new RandomAccessFile(file.toFile(), "r")) {
@@ -253,6 +269,8 @@ class CitrusTestRuns {
         volatile long endedAt;
         volatile JsonObject result;
         volatile List<String> log = List.of();
+        // the steps of the test: planned when it starts, then read from its log as they end
+        final CitrusTestSteps stepTracker = new CitrusTestSteps();
         // the log of a running test, read again now and then
         private volatile List<String> liveLog = List.of();
         private volatile long liveLogAt;
@@ -345,9 +363,16 @@ class CitrusTestRuns {
             long now = System.currentTimeMillis();
             if (now - liveLogAt >= LIVE_LOG_MILLIS) {
                 liveLogAt = now;
-                liveLog = tail(dir.resolve(RUN_LOG), LOG_LINES);
+                liveLog = tail(dir.resolve(RUN_LOG), LOG_LINES, startedAt);
+                stepTracker.read(dir.resolve(RUN_LOG));
             }
             return liveLog;
+        }
+
+        /** The steps of the test: those that ran, the one that runs, and those to come. */
+        List<CitrusTestSteps.Step> steps() {
+            logTail();
+            return stepTracker.steps(isEnded(), isPassed());
         }
     }
 }

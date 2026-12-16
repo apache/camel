@@ -10,6 +10,26 @@ the log while the test runs and when it passed; a failed run starts at
 its error. An opened project lists Tests next to Overview and Source
 (key 0).
 
+## Steps
+
+The detail starts with the steps of the test, the actions it runs, on
+one line:
+
+```
+✔ camel:cli:run ━▶ ✔ http:send-request ━▶ ✘ http:receive-response ┄▶ ○ echo ━▶ ✔ camel:cli:stop
+```
+
+- **✔** green arrow — the action passed
+- **✘** red arrow — the action failed
+- **●** — the action that runs
+- **○** dotted arrow — an action to come, or skipped after a failure
+
+The finally actions follow, such as the `camel:cli:stop` with which
+Citrus stops the integration. When the steps do not fit, the first ones
+fall out on the left (…), so the action that runs or failed stays in
+sight. The names of the actions to come are read from the test file
+(or the report of an earlier run) until they ran.
+
 ## Running a test
 
 When an example or folder has Citrus tests, the run options form starts

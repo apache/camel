@@ -18,6 +18,7 @@ package org.apache.camel.dsl.jbang.core.commands.tui;
 
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.nio.file.attribute.FileTime;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.Executor;
@@ -226,6 +227,10 @@ class CitrusTestRunsTest {
         List<String> tail = CitrusTestRuns.tail(log, 3);
         assertThat(tail).containsExactly("line 4998", "line 4999", "line 5000");
         assertThat(CitrusTestRuns.tail(dir.resolve("none.log"), 3)).isEmpty();
+        // the log of an earlier run, older than the run: not shown
+        Files.setLastModifiedTime(log, FileTime.fromMillis(System.currentTimeMillis() - 60_000));
+        assertThat(CitrusTestRuns.tail(log, 3, System.currentTimeMillis())).isEmpty();
+        assertThat(CitrusTestRuns.tail(log, 3, System.currentTimeMillis() - 120_000)).hasSize(3);
     }
 
     @Test
