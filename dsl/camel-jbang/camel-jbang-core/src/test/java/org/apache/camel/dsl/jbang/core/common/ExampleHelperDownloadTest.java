@@ -112,6 +112,31 @@ class ExampleHelperDownloadTest {
     }
 
     @Test
+    void downloadsTheCitrusTest() throws Exception {
+        // the catalog leaves the test out of the files of the example (CAMEL-28441)
+        Path dir = ExampleHelper.downloadGithubExample(exampleWithTest(), false, rawUrl, Duration.ofSeconds(10));
+        try {
+            assertThat(dir.resolve("route.yaml")).hasContent(marker);
+            assertThat(dir.resolve("test/hello.citrus.it.yaml")).hasContent("content of test/hello.citrus.it.yaml");
+        } finally {
+            FileUtil.removeDir(dir.toFile());
+        }
+    }
+
+    @Test
+    void aCitrusTestThatIsNotThereDoesNotFailTheDownload() throws Exception {
+        status.put("test/hello.citrus.it.yaml", 404);
+
+        Path dir = ExampleHelper.downloadGithubExample(exampleWithTest(), false, rawUrl, Duration.ofSeconds(10));
+        try {
+            assertThat(dir.resolve("route.yaml")).hasContent(marker);
+            assertThat(dir.resolve("test/hello.citrus.it.yaml")).doesNotExist();
+        } finally {
+            FileUtil.removeDir(dir.toFile());
+        }
+    }
+
+    @Test
     void aFileThatIsNotThereFailsTheDownload() throws Exception {
         status.put("input/order.xml", 404);
 
@@ -143,6 +168,12 @@ class ExampleHelperDownloadTest {
                 .hasMessageContaining("timed out");
         assertThat(Duration.ofNanos(System.nanoTime() - start)).isLessThan(Duration.ofSeconds(10));
         assertThat(foldersWithTheFirstFile()).isEmpty();
+    }
+
+    private static JsonObject exampleWithTest() {
+        JsonObject entry = example();
+        entry.put("hasCitrusTests", true);
+        return entry;
     }
 
     private static JsonObject example() {
