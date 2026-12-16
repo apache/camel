@@ -84,7 +84,8 @@ The *More* menu (key *0*) opens a popup with tabs organized into groups:
 * *AI* -- Semantic (definitions, expert contracts, relationships, sample evaluation, Audit and Monitoring), Ollama (listed when an Ollama server is detected)
 * *Data* -- JDBC DataSource, Kafka, Secrets, SQL Query, SQL Trace
 * *JVM* -- Classpath, Heap Memory Histogram, Memory Usage, Memory Leak, Process, Startup, Threads
-* *Project* -- Beans, Catalog, Configuration, CVE Audit, Maven Dependencies, Type Converters, Data Type Transformers
+* *Project* -- Beans, Catalog, Configuration, CVE Audit, Maven Dependencies, Tests (listed once a Citrus test was run
+from the run options form), Type Converters, Data Type Transformers
 
 Tabs appear dynamically based on what the integration uses. For example, the Kafka tab appears
 when a Kafka component is in use, SQL tabs when a DataSource is present, Chaos when the integration has

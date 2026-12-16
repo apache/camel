@@ -39,6 +39,7 @@ import dev.tamboui.widgets.block.BorderType;
 import dev.tamboui.widgets.block.Borders;
 import dev.tamboui.widgets.input.TextInputState;
 import dev.tamboui.widgets.paragraph.Paragraph;
+import org.apache.camel.dsl.jbang.core.commands.ai.SourceValidator;
 
 import static org.apache.camel.dsl.jbang.core.commands.tui.TuiHelper.hint;
 import static org.apache.camel.dsl.jbang.core.commands.tui.TuiHelper.hintLast;
@@ -48,29 +49,30 @@ class RunOptionsForm {
     private static final int PAGE_OPTIONS = 0;
     private static final int PAGE_PROPERTIES = 1;
 
-    // Row indices for page 0
-    private static final int ROW_NAME = 0;
-    private static final int ROW_RUNTIME = 1;
-    private static final int ROW_PROFILE = 2;
-    private static final int ROW_PORT = 3;
-    private static final int ROW_INIT_HEAP = 4;
-    private static final int ROW_MAX_HEAP = 5;
-    private static final int ROW_MAX = 6;
-    private static final int ROW_CONSOLE = 7;
-    private static final int ROW_DEV = 8;
-    private static final int ROW_OBSERVE = 9;
-    private static final int ROW_TRACE = 10;
-    private static final int ROW_STUB = 11;
-    private static final int ROW_OTEL_AGENT = 12;
-    private static final int ROW_JFR = 13;
-    private static final int ROW_CHAOS = 14;
-    private static final int ROW_COUNT = 15;
+    // Row indices for page 0; the launch row is there only when the example or folder has Citrus tests
+    private static final int ROW_LAUNCH = 0;
+    private static final int ROW_NAME = 1;
+    private static final int ROW_RUNTIME = 2;
+    private static final int ROW_PROFILE = 3;
+    private static final int ROW_PORT = 4;
+    private static final int ROW_INIT_HEAP = 5;
+    private static final int ROW_MAX_HEAP = 6;
+    private static final int ROW_MAX = 7;
+    private static final int ROW_CONSOLE = 8;
+    private static final int ROW_DEV = 9;
+    private static final int ROW_OBSERVE = 10;
+    private static final int ROW_TRACE = 11;
+    private static final int ROW_STUB = 12;
+    private static final int ROW_OTEL_AGENT = 13;
+    private static final int ROW_JFR = 14;
+    private static final int ROW_CHAOS = 15;
+    private static final int ROW_COUNT = 16;
     /** The last row of the options page: Down and Tab go on from it to the properties page. */
     private static final int ROW_LAST = ROW_CHAOS;
-    /** Height of the options page: a row per option plus the border; the properties page is aligned to it. */
-    private static final int PAGE1_HEIGHT = ROW_COUNT + 2;
     // the folder of the chaos scenarios of an example or project
     private static final String CHAOS_SCENARIOS = "test/chaos";
+    // the folder of the Citrus tests of an example or project
+    private static final String CITRUS_TESTS = "test";
 
     private boolean visible;
     private int page;
@@ -133,6 +135,10 @@ class RunOptionsForm {
     private List<String> chaosScenarios = List.of();
     private int chaosScenario;
     private boolean webConsole;
+    // the Citrus tests of the example or folder (test/*.citrus.it.yaml), and what Enter launches: 0 runs the
+    // integration, 1..n runs that test, n+1 runs all of them (when there are several)
+    private List<String> citrusTests = List.of();
+    private int launchMode;
 
     private String exampleTitle;
 
@@ -179,6 +185,8 @@ class RunOptionsForm {
         chaosScenarios = List.of();
         chaosScenario = 0;
         webConsole = false;
+        citrusTests = List.of();
+        launchMode = 0;
         selectedRow = ROW_NAME;
         page = PAGE_OPTIONS;
         selectedProperty = 0;
@@ -284,6 +292,97 @@ class RunOptionsForm {
         return chaos && !isProdProfile() && !chaosScenarios.isEmpty();
     }
 
+    /**
+     * The Citrus tests to offer instead of running the integration, as camel test run takes them: a path relative to
+     * the folder the test runs in, such as {@code test/orders.citrus.it.yaml}. With tests the form starts on the launch
+     * row, so it is seen.
+     */
+    void setCitrusTests(List<String> tests) {
+        citrusTests = tests != null ? List.copyOf(tests) : List.of();
+        launchMode = 0;
+        if (!citrusTests.isEmpty()) {
+            selectedRow = ROW_LAUNCH;
+        }
+    }
+
+    /** The Citrus tests of an example, from the files of its catalog entry, as paths relative to the example. */
+    static List<String> citrusTests(Collection<String> files) {
+        return files.stream()
+                .filter(f -> f.startsWith(CITRUS_TESTS + "/") && f.indexOf('/', CITRUS_TESTS.length() + 1) < 0)
+                .filter(SourceValidator::isCitrusTest)
+                .sorted().toList();
+    }
+
+    /** The Citrus tests of a folder (its test/*.citrus.it.yaml files), as paths relative to the folder. */
+    static List<String> citrusTests(Path folder) {
+        Path dir = folder.resolve(CITRUS_TESTS);
+        if (!Files.isDirectory(dir)) {
+            return List.of();
+        }
+        try (Stream<Path> files = Files.list(dir)) {
+            return files.filter(Files::isRegularFile)
+                    .map(f -> f.getFileName().toString())
+                    .filter(SourceValidator::isCitrusTest)
+                    .map(f -> CITRUS_TESTS + "/" + f)
+                    .sorted().toList();
+        } catch (IOException e) {
+            return List.of();
+        }
+    }
+
+    private boolean hasCitrusTests() {
+        return !citrusTests.isEmpty();
+    }
+
+    /** The choices of the launch row: run the integration, each test, and all tests when there are several. */
+    private int launchChoices() {
+        return 1 + citrusTests.size() + (citrusTests.size() > 1 ? 1 : 0);
+    }
+
+    /** Enter runs Citrus tests instead of the integration: the test starts the integration itself. */
+    boolean isTestMode() {
+        return launchMode > 0 && hasCitrusTests();
+    }
+
+    /** The Citrus tests that Enter runs, in order; empty when it runs the integration. */
+    List<String> testsToRun() {
+        if (!isTestMode()) {
+            return List.of();
+        }
+        return launchMode <= citrusTests.size() ? List.of(citrusTests.get(launchMode - 1)) : citrusTests;
+    }
+
+    private String launchLabel() {
+        if (!isTestMode()) {
+            return "◂ run the integration ▸";
+        }
+        if (launchMode > citrusTests.size()) {
+            return "◂ all " + citrusTests.size() + " Citrus tests ▸";
+        }
+        String test = citrusTests.get(launchMode - 1);
+        return "◂ Citrus test " + test.substring(test.lastIndexOf('/') + 1) + " ▸";
+    }
+
+    /** The first row of the options page: the launch row when there are Citrus tests, the name otherwise. */
+    private int firstRow() {
+        return hasCitrusTests() ? ROW_LAUNCH : ROW_NAME;
+    }
+
+    /** Height of the options page: a row per option plus the border; the properties page is aligned to it. */
+    private int optionsPageHeight() {
+        return ROW_COUNT - firstRow() + 2 + (isTestMode() ? 1 : 0);
+    }
+
+    /** The row before or after the selected one, round the rows of the page; in test mode only the launch row. */
+    private int moveRow(int delta) {
+        if (isTestMode()) {
+            return ROW_LAUNCH;
+        }
+        int first = firstRow();
+        int count = ROW_COUNT - first;
+        return first + ((selectedRow - first + delta) % count + count) % count;
+    }
+
     /** Chaos is asked for, and the profile is not prod (where camel-chaos stays off). */
     boolean isChaosEnabled() {
         return chaos && !isProdProfile();
@@ -325,12 +424,15 @@ class RunOptionsForm {
     }
 
     void renderFooter(List<Span> spans) {
-        if (page == PAGE_OPTIONS) {
-            if (hasProperties()) {
-                hint(spans, "Tab", "next");
-            } else {
-                hint(spans, "Tab", "next");
+        if (page == PAGE_OPTIONS && isTestMode()) {
+            hint(spans, TuiIcons.KEY_LEFT + TuiIcons.KEY_RIGHT, "run or test");
+            hint(spans, "Enter", "test");
+            hintLast(spans, "Esc", "back");
+        } else if (page == PAGE_OPTIONS) {
+            if (selectedRow == ROW_LAUNCH) {
+                hint(spans, TuiIcons.KEY_LEFT + TuiIcons.KEY_RIGHT, "run or test");
             }
+            hint(spans, "Tab", "next");
             if (selectedRow == ROW_RUNTIME || selectedRow == ROW_PROFILE || selectedRow == ROW_MAX) {
                 hint(spans, "Space", "cycle");
             } else if (selectedRow >= ROW_CONSOLE) {
@@ -431,29 +533,29 @@ class RunOptionsForm {
     private boolean handleOptionsPage(KeyEvent ke) {
         errorMessage = null;
         if (ke.isUp()) {
-            selectedRow = (selectedRow - 1 + ROW_COUNT) % ROW_COUNT;
+            selectedRow = moveRow(-1);
             return true;
         }
-        if (ke.isDown()) {
+        if (ke.isDown() || ke.isFocusNext()) {
             if (selectedRow == ROW_LAST && hasProperties()) {
                 page = PAGE_PROPERTIES;
                 selectedProperty = 0;
             } else {
-                selectedRow = (selectedRow + 1) % ROW_COUNT;
-            }
-            return true;
-        }
-        if (ke.isFocusNext()) {
-            if (selectedRow == ROW_LAST && hasProperties()) {
-                page = PAGE_PROPERTIES;
-                selectedProperty = 0;
-            } else {
-                selectedRow = (selectedRow + 1) % ROW_COUNT;
+                selectedRow = moveRow(1);
             }
             return true;
         }
         if (ke.isFocusPrevious()) {
-            selectedRow = (selectedRow - 1 + ROW_COUNT) % ROW_COUNT;
+            selectedRow = moveRow(-1);
+            return true;
+        }
+        // run the integration, or one of its Citrus tests, or all of them
+        if (selectedRow == ROW_LAUNCH && hasCitrusTests()) {
+            if (ke.isRight() || ke.isChar(' ')) {
+                launchMode = (launchMode + 1) % launchChoices();
+            } else if (ke.isLeft()) {
+                launchMode = (launchMode - 1 + launchChoices()) % launchChoices();
+            }
             return true;
         }
         // a chaos scenario next to Chaos testing: none, or one of them
@@ -647,12 +749,12 @@ class RunOptionsForm {
         // wide enough for the runtime cycler to show all runtimes (Camel Main, Spring Boot, Quarkus, JBang)
         int popupW = Math.min(80, area.width() - 4);
         String warning = portWarning(MonotonicClock.millis());
-        int popupH = PAGE1_HEIGHT + (errorMessage != null ? 1 : 0) + (warning != null ? 1 : 0);
+        int popupH = optionsPageHeight() + (errorMessage != null ? 1 : 0) + (warning != null ? 1 : 0);
         Rect popup = DialogHelper.centered(area, popupW, popupH);
 
         frame.renderWidget(Clear.INSTANCE, popup);
 
-        String title = " Run: " + exampleTitle;
+        String title = (isTestMode() ? " Test: " : " Run: ") + exampleTitle;
         if (hasProperties()) {
             title += " (1/2) ";
         } else {
@@ -670,6 +772,12 @@ class RunOptionsForm {
         int labelW = 18;
         int fieldW = innerW - labelW;
         int rowY = popup.top() + 1;
+
+        if (hasCitrusTests()) {
+            renderLaunchRow(frame, innerX, rowY, labelW, fieldW);
+            rowY++;
+        }
+        int optionsY = rowY;
 
         renderLabel(frame, innerX, rowY, labelW, "Name:", selectedRow == ROW_NAME);
         renderTextInput(frame, innerX + labelW, rowY, fieldW, nameInput, selectedRow == ROW_NAME);
@@ -762,6 +870,10 @@ class RunOptionsForm {
             renderCheckbox(frame, innerX, rowY, innerW, "Chaos testing (inject faults with camel-chaos)", chaos,
                     selectedRow == ROW_CHAOS);
         }
+        if (isTestMode()) {
+            greyOutForTest(frame, new Rect(innerX, optionsY, innerW, rowY - optionsY + 1));
+            rowY++;
+        }
 
         if (warning != null) {
             rowY++;
@@ -777,12 +889,31 @@ class RunOptionsForm {
         }
     }
 
+    private void renderLaunchRow(Frame frame, int x, int y, int labelW, int fieldW) {
+        renderLabel(frame, x, y, labelW, "Launch:", selectedRow == ROW_LAUNCH);
+        frame.renderWidget(
+                Paragraph.from(Line.from(Span.styled(launchLabel(),
+                        selectedRow == ROW_LAUNCH ? Style.EMPTY.bold() : Style.EMPTY))),
+                new Rect(x + labelW, y, fieldW, 1));
+    }
+
+    /**
+     * Greys out the options, which do not apply to a test: it starts the integration itself, as its camel: cli: run:
+     * action says. The line below them says so.
+     */
+    private static void greyOutForTest(Frame frame, Rect options) {
+        frame.buffer().setStyle(options, Style.EMPTY.dim());
+        frame.renderWidget(Paragraph.from(Line.from(Span.styled(
+                TuiIcons.CITRUS + " The test starts the integration itself (its camel: cli: run: action)",
+                Theme.muted()))), new Rect(options.x(), options.y() + options.height(), options.width(), 1));
+    }
+
     private void renderPropertiesPage(Frame frame, Rect area) {
         int popupW = Math.min(100, area.width() - 4);
         int propCount = properties != null ? properties.size() : 0;
         int popupH = Math.min(propCount + 2, Math.min(20, area.height() - 4));
         // use the same y-offset as page 1 (based on page 1's fixed height) so both pages align
-        Rect page1 = DialogHelper.centered(area, popupW, PAGE1_HEIGHT);
+        Rect page1 = DialogHelper.centered(area, popupW, optionsPageHeight());
         Rect popup = new Rect(page1.x(), page1.y(), page1.width(), Math.min(popupH, area.height()));
 
         frame.renderWidget(Clear.INSTANCE, popup);
@@ -930,6 +1061,10 @@ class RunOptionsForm {
     }
 
     String validate() {
+        if (isTestMode()) {
+            // the options of the form do not apply to a test
+            return null;
+        }
         String port = portInput.text().trim();
         if (!port.isEmpty()) {
             try {

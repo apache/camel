@@ -23,6 +23,7 @@ import java.util.List;
 
 import dev.tamboui.buffer.Buffer;
 import dev.tamboui.layout.Rect;
+import dev.tamboui.style.Modifier;
 import dev.tamboui.terminal.Frame;
 import dev.tamboui.text.Span;
 import dev.tamboui.tui.event.KeyCode;
@@ -232,6 +233,99 @@ class RunOptionsFormTest {
         // Name .. Chaos: one row each, nothing left empty below the last checkbox
         assertThat(inner).hasSize(15 + (form.portWarning(MonotonicClock.millis()) != null ? 1 : 0))
                 .noneMatch(String::isBlank);
+    }
+
+    @Test
+    void theLaunchRowRunsACitrusTestInsteadOfTheIntegration() {
+        RunOptionsForm form = openForm();
+        form.setIntegrations(List::of);
+        form.setCitrusTests(List.of("test/orders.citrus.it.yaml", "test/refunds.citrus.it.yaml"));
+
+        // the form starts on the launch row, which runs the integration
+        assertThat(form.isTestMode()).isFalse();
+        assertThat(form.testsToRun()).isEmpty();
+        assertThat(renderPopupRows(form).get(0)).contains("Launch:", "◂ run the integration ▸");
+
+        // → one test, the other, all of them, and round to the integration again
+        form.handleKeyEvent(key(KeyCode.RIGHT));
+        assertThat(form.isTestMode()).isTrue();
+        assertThat(form.testsToRun()).containsExactly("test/orders.citrus.it.yaml");
+        assertThat(renderPopupRows(form).get(0)).contains("◂ Citrus test orders.citrus.it.yaml ▸");
+        form.handleKeyEvent(key(KeyCode.RIGHT));
+        assertThat(form.testsToRun()).containsExactly("test/refunds.citrus.it.yaml");
+        form.handleKeyEvent(key(KeyCode.RIGHT));
+        assertThat(form.testsToRun()).containsExactly("test/orders.citrus.it.yaml", "test/refunds.citrus.it.yaml");
+        assertThat(renderPopupRows(form).get(0)).contains("◂ all 2 Citrus tests ▸");
+        form.handleKeyEvent(key(KeyCode.RIGHT));
+        assertThat(form.isTestMode()).isFalse();
+        // ← goes back: all of them
+        form.handleKeyEvent(key(KeyCode.LEFT));
+        assertThat(form.testsToRun()).hasSize(2);
+    }
+
+    @Test
+    void theOptionsDoNotApplyToATest() {
+        RunOptionsForm form = openForm();
+        form.setIntegrations(List::of);
+        form.setCitrusTests(List.of("test/orders.citrus.it.yaml"));
+        form.handleKeyEvent(key(KeyCode.RIGHT));
+
+        // the keys stay on the launch row: the options cannot be changed
+        form.handleKeyEvent(key(KeyCode.DOWN));
+        form.handleKeyEvent(key(KeyCode.TAB));
+        assertThat(form.testsToRun()).containsExactly("test/orders.citrus.it.yaml");
+        assertThat(form.validate()).isNull();
+
+        Rect area = new Rect(0, 0, 100, 40);
+        Buffer buffer = Buffer.empty(area);
+        Theme.resetForTesting();
+        form.render(Frame.forTesting(buffer), area);
+        String[] lines = HealthTabRenderTest.bufferToString(buffer).split("\n");
+        int nameRow = -1;
+        for (int y = 0; y < lines.length; y++) {
+            if (lines[y].contains("Name:")) {
+                nameRow = y;
+            }
+        }
+        assertThat(nameRow).isPositive();
+        int x = lines[nameRow].indexOf("Name:");
+        assertThat(buffer.get(x, nameRow).style().effectiveModifiers()).contains(Modifier.DIM);
+        assertThat(String.join("\n", lines)).contains(" Test: ", "The test starts the integration itself");
+
+        List<Span> footer = new ArrayList<>();
+        form.renderFooter(footer);
+        assertThat(footer.stream().map(Span::content).reduce("", String::concat)).contains("run or test");
+    }
+
+    @Test
+    void noLaunchRowWithoutCitrusTests() {
+        RunOptionsForm form = openForm();
+        form.setIntegrations(List::of);
+        form.setCitrusTests(List.of());
+
+        assertThat(renderPopupRows(form)).noneMatch(row -> row.contains("Launch:"));
+        // up from the name wraps to the last row, not to a launch row
+        form.handleKeyEvent(key(KeyCode.UP));
+        form.handleKeyEvent(KeyEvent.ofChar(' '));
+        assertThat(form.isChaosEnabled()).isTrue();
+    }
+
+    @Test
+    void theCitrusTestsOfAnExampleAndAFolder(@TempDir Path dir) throws Exception {
+        assertThat(RunOptionsForm.citrusTests(List.of(
+                "README.md", "orders.camel.yaml", "test/orders.citrus.it.yaml", "test/chaos/outage.chaos",
+                "test/data/orders.citrus.it.yaml")))
+                .containsExactly("test/orders.citrus.it.yaml");
+
+        Files.createDirectories(dir.resolve("test/chaos"));
+        Files.writeString(dir.resolve("test/refunds.citrus.it.yaml"), "name: refunds\n");
+        Files.writeString(dir.resolve("test/orders.citrus.it.yaml"), "name: orders\n");
+        Files.writeString(dir.resolve("test/orders.json"), "{}\n");
+        Files.writeString(dir.resolve("orders.camel.yaml"), "- from: {}\n");
+
+        assertThat(RunOptionsForm.citrusTests(dir))
+                .containsExactly("test/orders.citrus.it.yaml", "test/refunds.citrus.it.yaml");
+        assertThat(RunOptionsForm.citrusTests(dir.resolve("test"))).isEmpty();
     }
 
     /** The rows inside the popup border (between the top and bottom edge), with the side borders cut off. */

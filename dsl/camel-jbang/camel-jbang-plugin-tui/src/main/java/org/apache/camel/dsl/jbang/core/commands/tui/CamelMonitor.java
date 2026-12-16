@@ -1367,6 +1367,8 @@ public class CamelMonitor extends CamelCommand {
                 if (ke.isChar('0')) {
                     return tabRegistry.handleTabKey(TAB_MORE);
                 }
+            } else if (ke.isChar('0') && !ctx.citrusTestRuns.isEmpty()) {
+                return tabRegistry.selectTests();
             }
         }
         return false;
@@ -1578,8 +1580,7 @@ public class CamelMonitor extends CamelCommand {
                         int realTab = clickedTab == 1 ? TAB_LOG : TAB_OVERVIEW;
                         tabsState.select(realTab);
                     } else if (isPhantomSelected()) {
-                        int realTab = clickedTab == 1 ? TAB_SOURCE : TAB_OVERVIEW;
-                        tabRegistry.handleTabKey(realTab);
+                        tabRegistry.selectOpenedProjectTab(clickedTab);
                     } else {
                         tabRegistry.handleTabKey(clickedTab);
                     }
@@ -1775,7 +1776,7 @@ public class CamelMonitor extends CamelCommand {
         } else {
             if (isPhantomSelected()) {
                 int t = tabRegistry.selectedTabIndex();
-                if (t != TAB_OVERVIEW && t != TAB_SOURCE) {
+                if (t != TAB_OVERVIEW && t != TAB_SOURCE && !tabRegistry.isTestsSelected()) {
                     tabsState.select(TAB_OVERVIEW);
                 }
             }
@@ -2010,12 +2011,8 @@ public class CamelMonitor extends CamelCommand {
         }
 
         if (isPhantomSelected()) {
-            Line[] labels = {
-                    Line.from(TuiIcons.primaryTabHeader(TuiIcons.TAB_OVERVIEW, "1", "Overview")),
-                    Line.from(TuiIcons.primaryTabHeader(TuiIcons.TAB_SOURCE, "2", "Source"))
-            };
-
-            int phantomTabIdx = tabsState.selected() == TAB_SOURCE ? 1 : 0;
+            Line[] labels = TabRegistry.openedProjectTabLabels(!ctx.citrusTestRuns.isEmpty());
+            int phantomTabIdx = tabRegistry.isTestsSelected() ? 2 : tabsState.selected() == TAB_SOURCE ? 1 : 0;
             TabsState phantomTabsState = new TabsState(phantomTabIdx);
 
             Tabs tabs = Tabs.builder()

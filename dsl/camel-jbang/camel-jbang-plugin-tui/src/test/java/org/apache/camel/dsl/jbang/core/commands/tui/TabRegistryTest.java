@@ -101,6 +101,40 @@ class TabRegistryTest {
     }
 
     @Test
+    void theTestsTabIsKnownAsSelectedSoAnOpenedProjectCanShowIt() {
+        registry.setCallbacks(new TabRegistry.TabCallbacks() {
+            @Override
+            public void openMorePopup() {
+            }
+
+            @Override
+            public void closeMorePopup() {
+            }
+
+            @Override
+            public void selectMorePopupEntry(int index) {
+            }
+        });
+        assertFalse(registry.isTestsSelected());
+
+        registry.selectTests();
+        assertTrue(registry.isTestsSelected());
+        assertEquals(TabRegistry.TAB_MORE, registry.selectedTabIndex());
+        assertEquals(registry.moreTabs().get(registry.moreTabIndex("Tests")).tab(), registry.getActiveMoreTab());
+
+        registry.handleTabKey(TabRegistry.TAB_SOURCE);
+        assertFalse(registry.isTestsSelected());
+
+        // an opened project: Overview and Source, and Tests once a test ran; a click on its label shows it
+        assertEquals(2, TabRegistry.openedProjectTabLabels(false).length);
+        assertTrue(TabRegistry.openedProjectTabLabels(true)[2].toString().contains("Tests"));
+        registry.selectOpenedProjectTab(2);
+        assertTrue(registry.isTestsSelected());
+        registry.selectOpenedProjectTab(1);
+        assertEquals(TabRegistry.TAB_SOURCE, registry.selectedTabIndex());
+    }
+
+    @Test
     void ollamaTabIsListedOnlyWhileTheMonitorSeesAServer() {
         TabRegistry.MoreTab ollama = registry.moreTabs().stream()
                 .filter(mt -> "Ollama".equals(mt.name())).findFirst().orElseThrow();
@@ -210,8 +244,10 @@ class TabRegistryTest {
     @Test
     void allTabEntriesExposeDigitsIconsAndMoreShortcuts() {
         List<TabRegistry.TabEntry> entries = registry.allTabEntries();
-        // the Ollama tab is listed only while a server answers, and this registry has no monitor
-        assertEquals(registry.moreTabs().size() - 1, registry.activeMoreTabs(null).size());
+        // the Ollama tab is listed only while a server answers, and this registry has no monitor; the Tests tab once a
+        // Citrus test was run, and none was
+        assertEquals(registry.moreTabs().size() - 2, registry.activeMoreTabs(null).size());
+        assertTrue(registry.activeMoreTabs(null).stream().noneMatch(t -> "Tests".equals(t.name())));
         assertEquals(9 + registry.activeMoreTabs(null).size(), entries.size());
 
         // Primary tabs: digit shortcuts 1-9, moreIndex -1, icon indexed by tabIndex.

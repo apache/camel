@@ -526,6 +526,28 @@ image::jbang/camel-tui-observe-maven-dependencies.png[The Maven Dependencies tab
 The same check is a command, `camel dependency outdated` (see
 xref:camel-jbang-projects.adoc#_checking_for_outdated_dependencies[Checking for outdated dependencies]).
 
+=== Tests
+
+The Tests tab (under More > Project) has the xref:camel-jbang-test.adoc[Citrus tests] run from the run options form,
+as the Chaos tab has the reports of chaos: each run with its outcome (passed, failed, error when no test ran, or
+timeout), how long it took and the action that failed. The tab is listed once a test was run, also next to Overview
+and Source of an opened project (key *0*). Below the table, the selected run has the error of the failed action and its
+cause, the end of the log of the integration the test started, and the end of the log of the test. The detail follows
+the end of the log while the test runs and when it passed, and starts at the error when it failed; scrolling up stops
+following it, and *End* follows it again.
+
+image::jbang/camel-tui-tests.png[The Tests tab of an opened project: the Citrus test of the REST API example failed, with the action that failed and the text it expected against the text the API answered]
+
+A test runs with `camel test run <file> --json` in the folder of the project, the folder, or a folder of its own with
+the files of the example, and starts the integration itself: the integration shows up and is selected as usual, and
+the test stops it when it ends. The tests run one at a time, as two tests of a folder would start the same integration
+on the same port: a test asked for while another runs waits its turn (`queued`). To stop a test early, stop the
+integration it started.
+
+* *r* runs the test of the selected run again, as a new run
+* *c* clears the runs that have ended
+* *Tab* moves between the table and the detail, which *PgUp*/*PgDn* scroll
+
 === Kafka
 
 The Kafka tab (under More > Data) provides a dedicated view for Kafka consumers and their connectivity

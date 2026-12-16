@@ -185,6 +185,9 @@ class ActionsPopup {
 
     void setContext(MonitorContext ctx) {
         this.ctx = ctx;
+        // a Citrus test says when it starts and ends, and the integration it starts is selected once it is up
+        ctx.citrusTestRuns.setNotifier(this::setNotification);
+        ctx.citrusTestRuns.setAutoSelect(launchManager::autoSelect);
         ctx.onProjectOpened = docViewerPopup::closeFailureLog;
         docViewerPopup.setContext(ctx);
         folderInputPopup.setContext(ctx);
@@ -585,6 +588,8 @@ class ActionsPopup {
                 String error = runOptionsForm.validate();
                 if (error != null) {
                     runOptionsForm.setError(error);
+                } else if (runOptionsForm.isTestMode()) {
+                    launchCitrusTests();
                 } else if (pendingPhantomRun != null) {
                     launchFromPhantom();
                 } else if (folderInputPopup.getSelectedFolder() != null) {
@@ -1340,6 +1345,7 @@ class ActionsPopup {
             runOptionsForm.open(displayName, displayName, false, true);
         }
         runOptionsForm.setChaosScenarios(RunOptionsForm.chaosScenarios(Path.of(folder)));
+        runOptionsForm.setCitrusTests(RunOptionsForm.citrusTests(Path.of(folder)));
     }
 
     private void launchFromFolder() {
@@ -1370,6 +1376,44 @@ class ActionsPopup {
         }
         if (phantom.sourceDir != null) {
             runOptionsForm.setChaosScenarios(RunOptionsForm.chaosScenarios(Path.of(phantom.sourceDir)));
+            runOptionsForm.setCitrusTests(RunOptionsForm.citrusTests(Path.of(phantom.sourceDir)));
+        }
+    }
+
+    /**
+     * Runs the Citrus tests picked in the run options form, in the folder of the project, the folder, or a folder of
+     * its own with the files of the example. A test starts the integration itself; the Tests screen has the outcome.
+     */
+    private void launchCitrusTests() {
+        List<String> tests = runOptionsForm.testsToRun();
+        runOptionsForm.close();
+        IntegrationInfo phantom = pendingPhantomRun;
+        pendingPhantomRun = null;
+        if (ctx == null || tests.isEmpty()) {
+            return;
+        }
+        // the tests run one at a time: these wait for the one that runs
+        boolean waits = ctx.citrusTestRuns.isBusy();
+        String folder = folderInputPopup.getSelectedFolder();
+        if (phantom != null && phantom.sourceDir != null) {
+            Path dir = Path.of(phantom.sourceDir);
+            ctx.citrusTestRuns.run(phantom.name != null ? phantom.name : dir.getFileName().toString(), tests, () -> dir);
+        } else if (folder != null) {
+            folderInputPopup.clearSelection();
+            Path dir = Path.of(folder);
+            ctx.citrusTestRuns.run(dir.getFileName().toString(), tests, () -> dir);
+        } else {
+            JsonObject example = exampleBrowserPopup.getSelectedExample();
+            if (example == null) {
+                return;
+            }
+            String name = TuiHelper.stripCategory(example.getStringOrDefault("name", ""));
+            ctx.citrusTestRuns.run(name, tests, () -> LaunchManager.exampleFolder(example, true));
+        }
+        if (waits) {
+            setNotification("Queued " + (tests.size() == 1 ? "1 Citrus test" : tests.size() + " Citrus tests")
+                            + " after the test that runs: see More " + TuiIcons.KEY_RIGHT + " Tests",
+                    false);
         }
     }
 
@@ -1407,6 +1451,7 @@ class ActionsPopup {
         runOptionsForm.open(autoName, baseName, ExampleHelper.isBundled(example));
         // the example runs in a folder of its own, with its files: --chaos=test/chaos/<name>.chaos
         runOptionsForm.setChaosScenarios(RunOptionsForm.chaosScenarios(ExampleHelper.getFiles(example)));
+        runOptionsForm.setCitrusTests(RunOptionsForm.citrusTests(ExampleHelper.getTestFiles(example)));
     }
 
     private String generateUniqueName(String baseName) {
