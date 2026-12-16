@@ -514,20 +514,31 @@ class VerifyCommandTest {
         Files.writeString(app, "camel.component.properties.encoding=UTF-8 \nin=caf\u00e9\n", StandardCharsets.UTF_8);
         assertThat(verify(routes)).isEqualTo(1);
         assertThat(printer.getOutput()).contains("Route    file:caf\u00e9 -> http:api");
+        // the runtime trims spaces only: a tab stays, and is not a charset
+        Files.writeString(app, "camel.component.properties.encoding=UTF-8\t\nin=cafe\n");
+        assertThatThrownBy(() -> verify(routes)).isInstanceOf(CliException.class)
+                .hasMessageContaining("camel.component.properties.encoding=UTF-8\t is not a charset of this JVM");
     }
 
     @Test
     void anEncodingThatCamelRunDoesNotReadTheFilesInIsNotFollowed(@TempDir Path dir) throws Exception {
         // no properties file: camel run starts with any encoding, as it reads no file in it
-        String routes = route(dir, "from(\"file:in\").to(\"http:api\");");
-        assertThat(verify(routes, "--prop=camel.component.properties.encoding=NOPE-1")).isEqualTo(1);
+        String file = route(dir, "from(\"file:in\").to(\"http:api\");");
+        assertThat(verify(file, "--prop=camel.component.properties.encoding=NOPE-1")).isEqualTo(1);
         assertThat(printer.getOutput()).contains("Route    file:in -> http:api").doesNotContain("Limits");
+        // but not with an empty or blank one, which Camel Main refuses before it reads any file
+        assertThatThrownBy(() -> verify(file, "--prop=camel.component.properties.encoding="))
+                .isInstanceOf(CliException.class)
+                .hasMessageContaining("camel.component.properties.encoding is empty, and camel run does not start");
+        assertThatThrownBy(() -> verify(file, "--prop=camel.component.properties.encoding=   "))
+                .isInstanceOf(CliException.class)
+                .hasMessageContaining("camel.component.properties.encoding is empty, and camel run does not start");
 
         // a placeholder, which the runtime resolves and verify does not: the files stay in ISO-8859-1, and the setting
         // is a limit
         Files.writeString(dir.resolve("application.properties"),
                 "camel.component.properties.encoding={{enc}}\nenc=UTF-8\nin=caf\u00e9\n", StandardCharsets.UTF_8);
-        routes = route(dir, "from(\"file:{{in}}\").to(\"http:api\");");
+        String routes = route(dir, "from(\"file:{{in}}\").to(\"http:api\");");
         verify(routes);
         assertThat(printer.getOutput()).contains("Route    file:caf\u00c3\u00a9 -> http:api")
                 .contains("camel.component.properties.encoding: a setting of Camel that verify does not read");

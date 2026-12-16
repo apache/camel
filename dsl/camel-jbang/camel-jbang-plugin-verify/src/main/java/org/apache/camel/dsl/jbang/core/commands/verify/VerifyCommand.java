@@ -745,11 +745,15 @@ public class VerifyCommand extends CamelCommand {
         List<Path> loaded = load(files, given, StandardCharsets.ISO_8859_1, values, unreadable);
         putProps(values);
         String encoding = values.get(ENCODING);
+        if (encoding != null && encoding.isBlank()) {
+            // Camel Main refuses an empty value before it reads any properties file
+            throw CliException.failure(ENCODING + " is empty, and camel run does not start with it");
+        }
         if (encoding != null && !loaded.isEmpty() && !placeholder(encoding)) {
             // camel run sets the encoding of the properties component, which reads its properties files again in it
-            // (with none, nothing is read in it). The runtime trims the trailing blanks of a value in a file, and not
+            // (with none, nothing is read in it). The runtime trims the trailing spaces of a value in a file, and not
             // of one given by --prop
-            Charset charset = charset(prop(ENCODING) ? encoding : encoding.stripTrailing());
+            Charset charset = charset(prop(ENCODING) ? encoding : trailingSpacesTrimmed(encoding));
             values.clear();
             loaded = load(loaded, given, charset, values, unreadable);
             putProps(values);
@@ -819,14 +823,20 @@ public class VerifyCommand extends CamelCommand {
         }
     }
 
+    /** A value without its trailing spaces (not tabs), as the runtime trims a value of a properties file. */
+    static String trailingSpacesTrimmed(String value) {
+        int end = value.length();
+        while (end > 0 && value.charAt(end - 1) == ' ') {
+            end--;
+        }
+        return value.substring(0, end);
+    }
+
     /**
-     * The charset of {@code camel.component.properties.encoding}. An empty or unknown one fails, as camel run cannot
-     * read its properties files in it either.
+     * The charset of {@code camel.component.properties.encoding}. An unknown one fails, as camel run cannot read its
+     * properties files in it either.
      */
     static Charset charset(String encoding) {
-        if (encoding.isBlank()) {
-            throw CliException.failure(ENCODING + " is empty, and camel run cannot read its properties files with it");
-        }
         try {
             return Charset.forName(encoding);
         } catch (IllegalArgumentException e) {
