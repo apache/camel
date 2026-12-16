@@ -82,6 +82,7 @@ import org.apache.camel.model.UnmarshalDefinition;
 import org.apache.camel.model.WireTapDefinition;
 import org.apache.camel.model.language.ExpressionDefinition;
 import org.apache.camel.tooling.model.ComponentModel;
+import org.apache.camel.util.StringHelper;
 import org.apache.camel.util.URISupport;
 
 /**
@@ -1219,31 +1220,32 @@ final class RouteReader {
 
     /**
      * The options of the URI, with the options that decide what a return means, and {@code exchangePattern}, under
-     * their own names, as Camel binds the options of an endpoint ignoring case ({@code requestrequiredacks}); the
-     * options of {@code additionalProperties} under that prefix, and only the keys of the client that the model reads.
-     * One option given twice in two spellings with two values is named in {@code unread}, as verify does not read which
-     * one Camel binds.
+     * their own names, as Camel binds the options of an endpoint without dashes and ignoring case
+     * ({@code request-required-acks}, {@code requestrequiredacks}); the options of {@code additionalProperties}
+     * ({@code additionalProperties.acks}, {@code additional-properties.acks}, {@code additionalProperties[acks]}) under
+     * that prefix, and only the keys of the client that the model reads. One option given twice in two spellings with
+     * two values is named in {@code unread}, as verify does not read which one Camel binds.
      */
     private static Map<String, String> uriOptions(
             String scheme, Map<String, String> uri, List<String> read, Set<String> unread) {
         Map<String, String> names = new HashMap<>();
         read.forEach(name -> names.put(name.toLowerCase(Locale.ROOT), name));
         names.put("exchangepattern", "exchangePattern");
-        String additional = RemoteSend.ADDITIONAL.toLowerCase(Locale.ROOT);
         Map<String, String> options = new LinkedHashMap<>();
         Map<String, String> spelledAs = new HashMap<>();
         for (Map.Entry<String, String> option : uri.entrySet()) {
             String key = option.getKey();
-            String lower = key.toLowerCase(Locale.ROOT);
+            // the key of the client stays as it is given, as the Kafka client reads it case-sensitive
+            String client = "kafka".equals(scheme) ? additionalKey(key) : null;
             String name;
-            if ("kafka".equals(scheme) && lower.startsWith(additional)) {
-                String client = key.substring(additional.length());
+            if (client != null) {
                 if (!RemoteSend.ADDITIONAL_KEYS.contains(client)) {
                     continue;
                 }
                 name = RemoteSend.ADDITIONAL + client;
             } else {
-                name = names.getOrDefault(lower, key);
+                // as PropertyBindingSupport binds it: without dashes, then in any case
+                name = names.getOrDefault(StringHelper.dashToCamelCase(key).toLowerCase(Locale.ROOT), key);
             }
             String before = options.putIfAbsent(name, option.getValue());
             if (before != null && !before.equals(option.getValue())) {

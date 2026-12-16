@@ -321,6 +321,46 @@ class VerifyRemoteDeliveryTest {
     }
 
     @Test
+    void readsTheOptionsOfTheUriInEverySpellingThatCamelBinds(@TempDir Path dir) throws Exception {
+        // Camel binds the options of an endpoint without dashes, and the map of additionalProperties also in brackets
+        for (String[] spelling : List.of(
+                new String[] { "request-required-acks=1&enable-idempotence=false", "requestRequiredAcks=1" },
+                new String[] { "Request-Required-ACKS=1&enableIdempotence=false", "requestRequiredAcks=1" },
+                new String[] { "additional-properties.acks=1&enableIdempotence=false", "additionalProperties.acks=1" },
+                new String[] { "additionalProperties[acks]=1&enableIdempotence=false", "additionalProperties.acks=1" })) {
+            assertThat(verify(dir, "from(\"file:in\").to(\"kafka:orders?" + spelling[0] + "\")")).as(spelling[0])
+                    .isEqualTo(1);
+            assertThat(flat()).as(spelling[0]).contains(spelling[1]).contains("a record can be lost")
+                    .contains("NoLoss FAILED");
+        }
+        // a transactional producer in dashes stays an assumption
+        assertThat(verify(dir, "from(\"file:in\").to(\"kafka:orders?transactional-id=tx1&request-required-acks=0"
+                               + "&enable-idempotence=false\")"))
+                .isZero();
+        assertThat(flat()).contains("which verify cannot check: with transactionalId=tx1 the records are kept");
+        // the key of the client keeps its case, as the Kafka client reads it: ACKS is not acks
+        assertThat(verify(dir, "from(\"file:in\").to(\"kafka:orders?additionalProperties.ACKS=0\")")).isZero();
+        assertThat(flat()).contains("requestRequiredAcks=all (default)").doesNotContain("ACKS");
+        for (String[] spelling : List.of(
+                new String[] { "delivery-persistent=false", "deliveryPersistent=false" },
+                new String[] { "delivery-mode=1", "deliveryMode=1" })) {
+            assertThat(verify(dir, "from(\"file:in\").to(\"jms:queue:orders?" + spelling[0] + "\")")).as(spelling[0])
+                    .isEqualTo(1);
+            assertThat(flat()).as(spelling[0]).contains(spelling[1]).contains("message can be lost");
+        }
+        // an InOut send that does not wait for the reply, in dashes
+        assertThat(verify(dir, "from(\"file:in\").to(\"jms:queue:orders?exchange-pattern=InOut"
+                               + "&delivery-persistent=false&disable-reply-to=true\")"))
+                .isEqualTo(1);
+        assertThat(flat()).contains("NoLoss FAILED");
+        // and one that does
+        assertThat(verify(dir, "from(\"file:in\").to(\"jms:queue:orders?exchange-pattern=InOut"
+                               + "&delivery-persistent=false\")"))
+                .isZero();
+        assertThat(flat()).contains("the send waits for the reply (InOut)");
+    }
+
+    @Test
     void ignoresTheKeysOfAdditionalPropertiesThatTheModelDoesNotRead(@TempDir Path dir) throws Exception {
         String secret = "${file:/etc/kafka/jaas.properties:sasl.jaas.config}";
         assertThat(verify(dir, "from(\"file:in\").to(\"kafka:orders?additionalProperties.sasl.jaas.config=" + secret

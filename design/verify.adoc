@@ -559,12 +559,16 @@ read from the code on main and from `ProducerConfig` of kafka-clients 4.4.0:
   limitation rule. With it off, a retry after a lost acknowledgement writes the record again, unless `retries=0` or
   `acks=0`. The idempotence of the producer covers its own retries only: a send again after a crash is a new producer,
   so the remote send stays a side effect that is not idempotent across a crash, as before.
-* The options in `additionalProperties` are given to the client after the others, so they win. Only the keys that
-  decide the delivery are read (`acks`, `enable.idempotence`, `retries`, `max.in.flight.requests.per.connection`,
-  `transactional.id`); the others are ignored, and the value of a key is never printed, as the map may hold
-  credentials.
-* Camel binds the options of an endpoint ignoring case (`DefaultComponent.setProperties`), so the options of the URI
-  are matched to the names of the model in any case.
+* The options in `additionalProperties` are given to the client after the others, so they win. Only the keys that decide
+  the delivery are read (`acks`, `enable.idempotence`, `retries`, `max.in.flight.requests.per.connection`,
+  `transactional.id`); the others are ignored. The value of a read key is printed only when it is plain text (`acks=1`);
+  the value of another key, and a value that cannot be read (a placeholder or a bean), are never printed, as they may
+  hold credentials, only the name of the key.
+* Camel binds the options of an endpoint without dashes and ignoring case (`DefaultComponent.setProperties`,
+  `PropertyBindingSupport` with `StringHelper.dashToCamelCase`), so the options of the URI are matched to the names of
+  the model in every such spelling (`request-required-acks`, `requestrequiredacks`), and `additionalProperties[acks]`
+  and `additional-properties.acks` as `additionalProperties.acks`. The key of the client keeps its case, as the Kafka
+  client reads it.
 * A JMS producer sends with `deliveryMode`, else `deliveryPersistent` (true by default). Setting either turns
   `explicitQosEnabled` on unless that is set (`configuredQoS`); with it off, the producer sends with the default of
   JMS, PERSISTENT. A NON_PERSISTENT message is lost when the broker fails. A send that waits for the reply (InOut,

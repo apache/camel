@@ -236,9 +236,10 @@ options that decide this: on the URI, and where the URI does not set them, as op
 (`camel.component.kafka.requestRequiredAcks`, `camel.component.jms.deliveryPersistent`), with their placeholders
 resolved. As Camel Main does, it reads such an option in any case, with dashes or dots between the words
 (`request-required-acks`, `request.required.acks`), and in the nested configuration of the component
-(`camel.component.jms.configuration.delivery-persistent`). On the URI it reads them in any case (`requestrequiredacks`),
-as Camel binds the options of an endpoint ignoring case. Environment variables and JVM system properties are not read,
-as for the other settings. The Assumed line names the options it read, and what they mean for the send:
+(`camel.component.jms.configuration.delivery-persistent`). On the URI it reads them in every spelling that Camel binds:
+in any case and with dashes (`requestrequiredacks`, `request-required-acks`), and `additionalProperties[acks]` or
+`additional-properties.acks`. Environment variables and JVM system properties are not read, as for the other settings.
+The Assumed line names the options it read, and what they mean for the send:
 
 [cols="1m,3,3",options="header"]
 |===
@@ -292,15 +293,16 @@ The producer of Kafka goes on only once it has the acknowledgement, in its synch
 names them as taken as given. The options in `additionalProperties` (`additionalProperties.acks=1` on the URI, or
 `camel.component.kafka.additionalProperties[acks]=1`) are given to the Kafka client after the others, so they win. Of
 these, verify reads only `acks`, `enable.idempotence`, `retries`, `max.in.flight.requests.per.connection` and
-`transactional.id`; it ignores the other keys, and it never prints the value of a key of `additionalProperties`, which
-may hold credentials, only its name. A JMS send waits for the reply when its exchange pattern is InOut: the
-`exchangePattern` on its URI, else the one of `to(ExchangePattern.InOut, ...)`, else that of the exchange, which is
-InOut for a consumer that replies, such as `platform-http`. With `disableReplyTo=true` it never waits. A connection
-factory that sends PERSISTENT messages asynchronously (`useAsyncSend` of ActiveMQ Classic, `jms.forceAsyncSend` of Qpid
-JMS, `blockOnDurableSend=false` of Artemis) returns before the broker has the message; verify does not read the settings
-of a bean, so the Assumed line says that the message is kept only with the synchronous default, and it names a
-connection factory that the route files declare, or a setting of the files that makes one send asynchronously (see
-below).
+`transactional.id`; it ignores the other keys, and it prints the value of one of these keys only when it reads it as
+plain text (such as `additionalProperties.acks=1`), and never the value of another key, nor a value it cannot read (a
+placeholder or a bean), which may hold credentials: of those only the name. A JMS send waits for the reply when its
+exchange pattern is InOut: the `exchangePattern` on its URI, else the one of `to(ExchangePattern.InOut, ...)`, else that
+of the exchange, which is InOut for a consumer that replies, such as `platform-http`. With `disableReplyTo=true` it
+never waits. A connection factory that sends PERSISTENT messages asynchronously (`useAsyncSend` of ActiveMQ Classic,
+`jms.forceAsyncSend` of Qpid JMS, `blockOnDurableSend=false` of Artemis) returns before the broker has the message;
+verify does not read the settings of a bean, so the Assumed line says that the message is kept only with the synchronous
+default, and it names a connection factory that the route files declare, or a setting of the files that makes one send
+asynchronously (see below).
 
 A send that can lose the message, or write it twice, is one more branch of the search: the send returns and the route
 goes on, but the message is gone, or is there twice. It counts as a failed call, so `--failed-calls=0` leaves it out.

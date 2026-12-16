@@ -69,7 +69,8 @@ final class Delivery {
     static final String KAFKA_ADDITIONAL = "additionalProperties.";
     /**
      * The keys of the Kafka client in {@code additionalProperties} that decide what a return means, and that the model
-     * reads; the others, such as {@code sasl.jaas.config}, are ignored, and their values never printed.
+     * reads; the others, such as {@code sasl.jaas.config}, are ignored, and their values never printed. A value of
+     * these keys is printed only when it is plain text; one that is not, a placeholder or a bean, by its key only.
      */
     static final Set<String> KAFKA_CLIENT_KEYS = Set.of(
             "acks", "enable.idempotence", "retries", "max.in.flight.requests.per.connection", "transactional.id");
