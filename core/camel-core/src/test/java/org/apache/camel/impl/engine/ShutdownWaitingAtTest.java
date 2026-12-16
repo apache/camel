@@ -36,6 +36,7 @@ import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.core.LoggerContext;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.parallel.ResourceLock;
 
 import static org.awaitility.Awaitility.await;
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -47,6 +48,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * CAMEL-25365: a route stopped while its exchanges wait for a direct consumer, as a dev mode reload that adds the
  * consumer in the same edit does. The shutdown says where they wait, and an interrupted exchange says why it failed.
  */
+@ResourceLock(DefaultShutdownStrategyBlockedConsumerTest.SHUTDOWN_STRATEGY_LOGGER_LOCK)
 public class ShutdownWaitingAtTest extends ContextTestSupport {
 
     private static final String SHUTDOWN_LOGGER = DefaultShutdownStrategy.class.getName();
