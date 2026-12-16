@@ -62,6 +62,9 @@ public class SendDynamicProcessor extends BaseProcessorSupport
 
     private static final Logger LOG = LoggerFactory.getLogger(SendDynamicProcessor.class);
 
+    // A computed URI can contain arbitrary message data. Limit how much a processor retains between sends.
+    private static final int MAX_CACHED_URI_LENGTH = 4096;
+
     protected SendDynamicAware dynamicAware;
     protected volatile String scheme;
     protected CamelContext camelContext;
@@ -82,6 +85,7 @@ public class SendDynamicProcessor extends BaseProcessorSupport
     protected String allowedSchemes;
     private Set<String> allowedSchemesSet;
     private DynamicUriTemplate uriTemplate;
+    private volatile NormalizedUri lastNormalizedUri;
 
     public SendDynamicProcessor(String uri, Expression expression) {
         this.uri = uri;
@@ -172,7 +176,11 @@ public class SendDynamicProcessor extends BaseProcessorSupport
                 }
             }
             Object targetRecipient = staticUri != null ? staticUri : recipient;
-            targetRecipient = prepareRecipient(exchange, targetRecipient);
+            if (!prototype && targetRecipient instanceof String text && text.length() <= MAX_CACHED_URI_LENGTH) {
+                targetRecipient = normalizeCachedUri(text.trim());
+            } else {
+                targetRecipient = prepareRecipient(exchange, targetRecipient);
+            }
             if (targetRecipient == null) {
                 if (LOG.isDebugEnabled()) {
                     LOG.debug("Send dynamic evaluated as null so cannot send to any endpoint");
@@ -311,34 +319,32 @@ public class SendDynamicProcessor extends BaseProcessorSupport
         return ExchangeHelper.resolveScheme(uri);
     }
 
+    private NormalizedUri normalizeCachedUri(String uri) {
+        // Read once so concurrent sends always compare and return the same immutable entry.
+        NormalizedUri last = lastNormalizedUri;
+        if (last != null && uri.equals(last.getRawUri())) {
+            return last;
+        }
+        NormalizedUri normalized = normalizeRecipientUri(uri);
+        lastNormalizedUri = normalized;
+        return normalized;
+    }
+
     protected static Object prepareRecipient(Exchange exchange, Object recipient) throws NoTypeConversionAvailableException {
-        if (recipient instanceof Endpoint || recipient instanceof NormalizedEndpointUri) {
+        if (recipient == null || recipient instanceof Endpoint || recipient instanceof NormalizedEndpointUri) {
             return recipient;
-        } else if (recipient instanceof String string) {
-            // trim strings as end users might have added spaces between separators
-            recipient = string.trim();
         }
-        if (recipient != null) {
-            CamelContext ecc = exchange.getContext();
-            String uri;
-            if (recipient instanceof String string) {
-                uri = string;
-            } else {
-                // convert to a string type we can work with
-                uri = ecc.getTypeConverter().mandatoryConvertTo(String.class, exchange, recipient);
-            }
-            // make sure the uri has a scheme and a path
-            int colon = uri.indexOf(':');
-            if (colon == -1 || colon == uri.length() - 1) {
-                throw new ResolveEndpointFailedException(uri, "Endpoint should include scheme:path");
-            }
-            // optimize and normalize endpoint without re-resolving property placeholders on the
-            // per-message evaluated recipient (see resolveUri and CAMEL-24282). The per-message recipient
-            // comes from the message, so its option values are bound as literal text as well: no property
-            // placeholders, #class: or #property: (#bean: and #type: still resolve) - CAMEL-27160
-            return NormalizedUri.newNormalizedUri(uri, false, true);
+        return normalizeRecipientUri(resolveUri(exchange, recipient));
+    }
+
+    private static NormalizedUri normalizeRecipientUri(String uri) {
+        // make sure the uri has a scheme and a path
+        int colon = uri.indexOf(':');
+        if (colon == -1 || colon == uri.length() - 1) {
+            throw new ResolveEndpointFailedException(uri, "Endpoint should include scheme:path");
         }
-        return null;
+        // Keep computed placeholders and option values literal (CAMEL-24282, CAMEL-27160).
+        return NormalizedUri.newNormalizedUri(uri, false, true);
     }
 
     protected static Endpoint getExistingEndpoint(Exchange exchange, Object recipient) {
@@ -435,6 +441,7 @@ public class SendDynamicProcessor extends BaseProcessorSupport
 
     @Override
     protected void doStop() throws Exception {
+        lastNormalizedUri = null;
         ServiceHelper.stopService(producerCache, dynamicAware);
     }
 
