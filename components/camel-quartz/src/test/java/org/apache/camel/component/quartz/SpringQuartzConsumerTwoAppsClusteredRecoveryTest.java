@@ -128,12 +128,10 @@ public class SpringQuartzConsumerTwoAppsClusteredRecoveryTest {
         @Override
         public void process(Exchange exchange) throws Exception {
             // shutdown the application context asynchronously on another thread to simulate a crash
-            new Thread(() -> ((AbstractXmlApplicationContext) applicationContext).close(), "app-one-crash").start();
-            // block in process() until applicationContext is no longer active so that the exchange
-            // remains in-flight and does not complete normally before the context is closed
-            while (((AbstractXmlApplicationContext) applicationContext).isActive()) {
-                Thread.sleep(100);
-            }
+            Thread crash = new Thread(() -> ((AbstractXmlApplicationContext) applicationContext).close(), "app-one-crash");
+            crash.start();
+            // keep the exchange in flight until app-one is down, so the job is recovered rather than completed
+            crash.join(TimeUnit.SECONDS.toMillis(30));
         }
 
         @Override
