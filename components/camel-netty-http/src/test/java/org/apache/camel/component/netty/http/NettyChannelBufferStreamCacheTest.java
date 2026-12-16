@@ -35,18 +35,22 @@ class NettyChannelBufferStreamCacheTest {
         byte[] data = "Hello World".getBytes(StandardCharsets.UTF_8);
         NettyChannelBufferStreamCache cache = new NettyChannelBufferStreamCache(Unpooled.wrappedBuffer(data));
         NettyChannelBufferStreamCache copy;
-        try {
+        NettyChannelBufferStreamCache another;
+        try (DefaultCamelContext context = new DefaultCamelContext()) {
             // the copy has the whole body, even when a part of it has been read already
             assertEquals(5, cache.read(new byte[5]));
-            copy = (NettyChannelBufferStreamCache) cache.copy(new DefaultExchange(new DefaultCamelContext()));
+            copy = (NettyChannelBufferStreamCache) cache.copy(new DefaultExchange(context));
+            another = (NettyChannelBufferStreamCache) cache.copy(new DefaultExchange(context));
         } finally {
             release(cache);
         }
 
-        // the copy does not depend on the buffer of the cache, which has been released
+        // the copies do not depend on the buffer of the cache, which has been released, nor on each other
         ByteArrayOutputStream out = new ByteArrayOutputStream();
         copy.writeTo(out);
         assertArrayEquals(data, out.toByteArray());
+        assertEquals(4, another.read(new byte[4]));
+        assertArrayEquals("o World".getBytes(StandardCharsets.UTF_8), another.readAllBytes());
 
         // and a reader cannot change where a reset of the copy goes back to
         assertEquals(3, copy.read(new byte[3]));
