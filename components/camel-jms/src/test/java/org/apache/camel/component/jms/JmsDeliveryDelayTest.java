@@ -26,7 +26,6 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.MethodOrderer;
 import org.junit.jupiter.api.Order;
 import org.junit.jupiter.api.Tag;
-import org.junit.jupiter.api.Tags;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.TestMethodOrder;
 import org.slf4j.Logger;
@@ -43,7 +42,7 @@ import static org.junit.jupiter.api.Assertions.fail;
  * taking a long time to handle this test workload. Nonetheless, it can still be useful for investigating
  * bugs which is why we keep them here.
  */
-@Tags({ @Tag("not-parallel") })
+@Tag("not-parallel")
 @TestMethodOrder(MethodOrderer.OrderAnnotation.class)
 public class JmsDeliveryDelayTest extends AbstractPersistentJMSTest {
     private static final Logger LOG = LoggerFactory.getLogger(JmsDeliveryDelayTest.class);

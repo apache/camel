@@ -164,9 +164,13 @@ public class ObjectConverterTest {
         // the decimal text of the value, not the exact binary value of the double or float
         assertEquals(new BigDecimal("0.1"), ObjectConverter.toBigDecimal(0.1d));
         assertEquals(new BigDecimal("0.1"), ObjectConverter.toBigDecimal(0.1f));
+        assertEquals(new BigDecimal("0.0"), ObjectConverter.toBigDecimal(-0.0d));
+        assertEquals(new BigDecimal("1.0E+7"), ObjectConverter.toBigDecimal(1.0e7d));
         assertNull(ObjectConverter.toBigDecimal(new Date()));
         assertNull(ObjectConverter.toBigDecimal(Double.NaN));
         assertNull(ObjectConverter.toBigDecimal(Float.NaN));
+        assertThrows(NumberFormatException.class, () -> ObjectConverter.toBigDecimal(Double.POSITIVE_INFINITY));
+        assertThrows(NumberFormatException.class, () -> ObjectConverter.toBigDecimal(Float.NEGATIVE_INFINITY));
         assertThrows(NumberFormatException.class, () -> ObjectConverter.toBigDecimal("abc"));
     }
 

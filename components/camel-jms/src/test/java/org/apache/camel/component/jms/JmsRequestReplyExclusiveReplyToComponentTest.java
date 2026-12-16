@@ -27,7 +27,6 @@ import org.apache.camel.util.StopWatch;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Order;
 import org.junit.jupiter.api.Tag;
-import org.junit.jupiter.api.Tags;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.RegisterExtension;
 
@@ -37,7 +36,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 /**
  * Using exclusive fixed replyTo queues should be faster as there is no need for JMSMessage selectors.
  */
-@Tags({ @Tag("exclusive") })
+@Tag("exclusive")
 public class JmsRequestReplyExclusiveReplyToComponentTest extends AbstractJMSTest {
 
     @Order(2)

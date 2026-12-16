@@ -29,7 +29,6 @@ import org.apache.camel.component.mock.MockEndpoint;
 import org.apache.camel.util.IOHelper;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.condition.EnabledIfSystemProperties;
 import org.junit.jupiter.api.condition.EnabledIfSystemProperty;
 
 import static org.awaitility.Awaitility.await;
@@ -38,14 +37,11 @@ import static org.junit.jupiter.api.Assertions.*;
 /**
  * Integration test for IBM COS Consumer.
  */
-@EnabledIfSystemProperties({
-        @EnabledIfSystemProperty(named = "camel.ibm.cos.apiKey", matches = ".*",
-                                 disabledReason = "IBM COS API Key not provided"),
-        @EnabledIfSystemProperty(named = "camel.ibm.cos.serviceInstanceId", matches = ".*",
-                                 disabledReason = "IBM COS Service Instance ID not provided"),
-        @EnabledIfSystemProperty(named = "camel.ibm.cos.endpointUrl", matches = ".*",
-                                 disabledReason = "IBM COS Endpoint URL not provided")
-})
+@EnabledIfSystemProperty(named = "camel.ibm.cos.apiKey", matches = ".*", disabledReason = "IBM COS API Key not provided")
+@EnabledIfSystemProperty(named = "camel.ibm.cos.serviceInstanceId", matches = ".*",
+                         disabledReason = "IBM COS Service Instance ID not provided")
+@EnabledIfSystemProperty(named = "camel.ibm.cos.endpointUrl", matches = ".*",
+                         disabledReason = "IBM COS Endpoint URL not provided")
 public class IBMCOSConsumerIT extends IBMCOSTestSupport {
 
     @EndpointInject("mock:result")

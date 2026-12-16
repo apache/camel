@@ -19,7 +19,6 @@ package org.apache.camel.component.jms.integration.spring.tx;
 import org.apache.camel.component.jms.integration.spring.AbstractSpringJMSITSupport;
 import org.apache.camel.component.mock.MockEndpoint;
 import org.junit.jupiter.api.Tag;
-import org.junit.jupiter.api.Tags;
 import org.junit.jupiter.api.Test;
 import org.springframework.context.support.ClassPathXmlApplicationContext;
 
@@ -27,7 +26,9 @@ import org.springframework.context.support.ClassPathXmlApplicationContext;
  * End user on forum issue
  */
 
-@Tags({ @Tag("not-parallel"), @Tag("spring"), @Tag("tx") })
+@Tag("not-parallel")
+@Tag("spring")
+@Tag("tx")
 public class TransactionInterceptSendToEndpointIT extends AbstractSpringJMSITSupport {
 
     @Override

@@ -44,7 +44,6 @@ import org.awaitility.Awaitility;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Tag;
-import org.junit.jupiter.api.Tags;
 import org.junit.jupiter.api.extension.RegisterExtension;
 import org.junitpioneer.jupiter.SetSystemProperty;
 import org.slf4j.Logger;
@@ -53,7 +52,7 @@ import org.slf4j.LoggerFactory;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 
-@Tags({ @Tag("not-parallel") })
+@Tag("not-parallel")
 @SetSystemProperty(key = "io.opentelemetry.context.enableStrictContext", value = "true")
 @Deprecated(since = "4.19.0")
 class CamelOpenTelemetryTestSupport extends CamelTestSupport {

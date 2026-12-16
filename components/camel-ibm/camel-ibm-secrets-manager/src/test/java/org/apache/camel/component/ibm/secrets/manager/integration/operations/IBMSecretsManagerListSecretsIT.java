@@ -26,19 +26,15 @@ import org.apache.camel.component.ibm.secrets.manager.IBMSecretsManagerConstants
 import org.apache.camel.component.mock.MockEndpoint;
 import org.apache.camel.test.junit6.CamelTestSupport;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.condition.EnabledIfSystemProperties;
 import org.junit.jupiter.api.condition.EnabledIfSystemProperty;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 
 // Must be manually tested. Provide your own accessKey and secretKey using -Dsecrets-manager and -Dcamel.ibm.sm.serviceurl
-@EnabledIfSystemProperties({
-        @EnabledIfSystemProperty(named = "camel.ibm.sm.token", matches = ".*",
-                                 disabledReason = "Secrets Manager Token not provided"),
-        @EnabledIfSystemProperty(named = "camel.ibm.sm.serviceurl", matches = ".*",
-                                 disabledReason = "Secrets Manager Service URL not provided")
-})
+@EnabledIfSystemProperty(named = "camel.ibm.sm.token", matches = ".*", disabledReason = "Secrets Manager Token not provided")
+@EnabledIfSystemProperty(named = "camel.ibm.sm.serviceurl", matches = ".*",
+                         disabledReason = "Secrets Manager Service URL not provided")
 public class IBMSecretsManagerListSecretsIT extends CamelTestSupport {
 
     @EndpointInject("mock:result-write")
