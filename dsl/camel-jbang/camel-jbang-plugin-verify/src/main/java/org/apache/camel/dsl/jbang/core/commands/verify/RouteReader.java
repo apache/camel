@@ -80,6 +80,7 @@ import org.apache.camel.model.TransformDefinition;
 import org.apache.camel.model.UnmarshalDefinition;
 import org.apache.camel.model.WireTapDefinition;
 import org.apache.camel.model.language.ExpressionDefinition;
+import org.apache.camel.tooling.model.ComponentModel;
 import org.apache.camel.util.URISupport;
 
 /**
@@ -681,7 +682,7 @@ final class RouteReader {
                     return new LocalStep(uri);
                 }
                 String failure = failureRule(to);
-                return failure != null ? LocalStep.outside(name(uri), failure) : new RemoteSend(name(uri));
+                return failure != null ? LocalStep.outside(name(uri), failure) : remote(to, uri, pattern);
             }
         }
     }
@@ -898,7 +899,7 @@ final class RouteReader {
             return LocalStep.outside(text, String.join("; ", rules));
         }
         String failure = failureRule(to);
-        return failure != null ? LocalStep.outside(name(uri), failure) : new RemoteSend(name(uri));
+        return failure != null ? LocalStep.outside(name(uri), failure) : remote(to, uri, d.getPattern());
     }
 
     private Step filter(FilterDefinition f, int route, Set<String> sends) {
@@ -1047,6 +1048,65 @@ final class RouteReader {
                    + " have";
         }
         return null;
+    }
+
+    /**
+     * A remote send, with the options that decide what a return means for its component ({@link RemoteSend}): those of
+     * the URI, and where the URI does not set them, those of the component in the properties
+     * ({@code camel.component.kafka.requestRequiredAcks}, or the relaxed {@code request-required-acks}) that the
+     * catalog lists as options of the component. For kafka, the options of {@code additionalProperties} of the
+     * component too ({@code camel.component.kafka.additionalProperties[acks]}). The pattern of the send is
+     * {@code exchangePattern} on the URI, which wins, as in {@code SendProcessor}, else that of the {@code to}, else
+     * that of the exchange.
+     */
+    private RemoteSend remote(Endpoint to, String uri, String pattern) {
+        RemoteSend send = new RemoteSend(name(uri));
+        List<String> read = RemoteSend.deliveryOptions(to.scheme());
+        if (read.isEmpty()) {
+            return send;
+        }
+        Map<String, String> options = new LinkedHashMap<>(to.options());
+        Set<String> ofComponent = componentLevelOptions(to.scheme());
+        for (String name : read) {
+            String value = ofComponent.contains(name) ? property("camel.component." + to.scheme() + "." + name) : null;
+            if (value != null) {
+                options.putIfAbsent(name, value);
+            }
+        }
+        if ("kafka".equals(to.scheme())) {
+            String prefix = "camel.component.kafka.";
+            for (Map.Entry<String, String> property : properties.entrySet()) {
+                String option = property.getKey().startsWith(prefix)
+                        ? camelCase(property.getKey().substring(prefix.length())) : "";
+                if (option.startsWith("additionalProperties")) {
+                    String rest = option.substring("additionalProperties".length());
+                    String key = rest.startsWith("[") && rest.endsWith("]")
+                            ? rest.substring(1, rest.length() - 1) : rest.startsWith(".") ? rest.substring(1) : rest;
+                    options.putIfAbsent("additionalProperties." + key, resolve(property.getValue().strip()));
+                }
+            }
+        }
+        for (Map.Entry<String, String> option : options.entrySet()) {
+            send = send.option(option.getKey(), option.getValue());
+        }
+        String mep = options.getOrDefault("exchangePattern", pattern);
+        if ("InOut".equalsIgnoreCase(mep)) {
+            send = send.pattern(true);
+        } else if ("InOnly".equalsIgnoreCase(mep)) {
+            send = send.pattern(false);
+        }
+        return send;
+    }
+
+    /** The names of the options of the component itself, not of its endpoints, by the catalog. */
+    private Set<String> componentLevelOptions(String scheme) {
+        ComponentModel model = catalog.componentModel(scheme);
+        if (model == null) {
+            return Set.of();
+        }
+        Set<String> names = new HashSet<>();
+        model.getComponentOptions().forEach(o -> names.add(o.getName()));
+        return names;
     }
 
     /**

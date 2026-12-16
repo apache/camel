@@ -5,7 +5,7 @@ authors:
 reviewers: ["@davsclaus"]
 approvers: []
 creation-date: 2026-12-10
-last-updated: 2026-12-15
+last-updated: 2026-12-17
 status: proposed
 see-also:
   - "CAMEL-28215"
@@ -19,6 +19,7 @@ see-also:
   - "CAMEL-27006"
   - "CAMEL-27913"
   - "CAMEL-28274"
+  - "CAMEL-28431"
 replaces: []
 superseded-by: []
 ---
@@ -383,7 +384,8 @@ Four, the ones the spike routes E1, E2, E4 and E7 need:
 `setHeader`, `marshal`, `unmarshal` and the like), a `timer` input (it makes its own messages, so it has none to lose),
 `filter`, `choice` and `stop()`, a remote send (a producer that is not local, as a side effect), the default error
 handler and the dead letter channel are part of the base, as every route needs them. Kafka, JMS, transactions, the SQL
-and JDBC repositories and two instances sharing a repository come in phase 2.
+and JDBC repositories and two instances sharing a repository come in phase 2. What the return of a send to Kafka or
+JMS means is read from its options already (see <<Remote sends: what a return means>>).
 
 The code leaves some choices of these models open, and phase 1 makes them so:
 
@@ -535,6 +537,46 @@ suspended or deferred (`DefaultShutdownStrategy` keeps both in one list), otherw
 consumers stop.
 
 The stop part of every model has two more, given above: a custom `ShutdownStrategy`, and `shutdownNowOnTimeout=false`.
+
+=== Remote sends: what a return means
+
+The base model takes a remote send that returns as kept by the remote system. For Kafka and JMS that depends on the
+options of the producer, so for the producers of `kafka`, `jms` and `sjms` the remote send reads them (CAMEL-28431), from
+the URI and from the options of the component in the properties, and decides one of four answers: the message is kept
+once the send returns; it may be lost after that; it may be written twice; or the producer does not start. The facts,
+read from the code on main and from `ProducerConfig` of kafka-clients 4.4.0:
+
+* The Kafka producer goes on with the exchange only when the client has the acknowledgement that
+  `requestRequiredAcks` asks for, in the synchronous mode (`Future.get()`) and in the asynchronous one (the callback),
+  so `synchronous` does not change what a return means, nor do `recordMetadata` and `deliveryTimeoutMs`. With `all`,
+  the default, the record is kept while an in-sync replica stays alive. With `1` the leader acknowledges it before a
+  follower has a copy. With `0` the producer does not wait for the broker, and does not retry.
+* Camel always gives the client `enable.idempotence` (`enableIdempotence`, true by default), so the client takes it as
+  set by the user: with it on, it refuses `acks` other than `all`, `retries=0` and more than 5 requests in flight with a
+  `ConfigException`, and the producer does not start (or each send fails, with `lazyStartProducer`). That is a
+  limitation rule. With it off, a retry after a lost acknowledgement writes the record again, unless `retries=0` or
+  `acks=0`. The idempotence of the producer covers its own retries only: a send again after a crash is a new producer,
+  so the remote send stays a side effect that is not idempotent across a crash, as before.
+* The options in `additionalProperties` are given to the client after the others, so they win.
+* A JMS producer sends with `deliveryMode`, else `deliveryPersistent` (true by default). Setting either turns
+  `explicitQosEnabled` on unless that is set (`configuredQoS`); with it off, the producer sends with the default of
+  JMS, PERSISTENT. A NON_PERSISTENT message is lost when the broker fails. A send that waits for the reply (InOut,
+  without `disableReplyTo`) returns with the reply, which shows that the message got there. The pattern of the send
+  is that of `SendProcessor`: `exchangePattern` on the URI, else the pattern of the `to`, else that of the exchange.
+
+A send that may lose the message has one more branch: the send returns and the exchange goes on, without the effect.
+One that may write it twice has a branch in which the effect counts twice. Both are faults of the remote system, so
+each counts as a failed call, within that bound, which also keeps the partial order reduction for the sends once no
+failure is left. NoLoss and NoDuplicateEffect then find them as they find any other run, and the story says which
+option allows it. The setting that keeps the message and writes it once (the defaults of Kafka, or a PERSISTENT
+delivery) is an other setting of the step, so the report gives its guarantee too.
+
+What the remote send cannot read keeps the answer of the base model, kept, and the Assumed line says why: a value that
+does not resolve or is a bean, the `configuration` of the component as a bean, a Kafka producer with transactions,
+which commits when the exchange completes (a model of its own, with the transactions of phase 2), and
+`preserveMessageQos` or `transacted` of JMS. A component set up in Java code is a limitation rule already. Other
+components, the JMS components `activemq`, `amqp` and `sjms2` among them, keep the answer of the base model, and the
+Assumed line says that their options are not read.
 
 === Relation to Good to know
 

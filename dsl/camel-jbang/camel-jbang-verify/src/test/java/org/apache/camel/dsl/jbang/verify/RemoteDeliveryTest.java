@@ -1,0 +1,290 @@
+/*
+ * Licensed to the Apache Software Foundation (ASF) under one or more
+ * contributor license agreements.  See the NOTICE file distributed with
+ * this work for additional information regarding copyright ownership.
+ * The ASF licenses this file to You under the Apache License, Version 2.0
+ * (the "License"); you may not use this file except in compliance with
+ * the License.  You may obtain a copy of the License at
+ *
+ *      http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+package org.apache.camel.dsl.jbang.verify;
+
+import java.util.List;
+import java.util.Map;
+
+import org.apache.camel.dsl.jbang.verify.Result.Verdict;
+import org.junit.jupiter.api.Test;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+/**
+ * What the return of a remote send means, read from the options of the kafka, jms and sjms producers: kept by the
+ * remote system, lost after it, written twice, a producer that does not start, or an assumption when the options cannot
+ * be read. The bounds have no crash, so a verdict that fails comes from the options of the send.
+ */
+class RemoteDeliveryTest {
+
+    private static final Bounds BOUNDS = Bounds.of(new VerifyMessage("f1", "A")).withCrashes(0);
+
+    private static RemoteSend send(String uri, String... options) {
+        RemoteSend send = new RemoteSend(uri);
+        for (int i = 0; i < options.length; i += 2) {
+            send = send.option(options[i], options[i + 1]);
+        }
+        return send;
+    }
+
+    private static VerifyRoute fromFile(RemoteSend send) {
+        return VerifyRoute.of(new FileConsumerModel("in"), send);
+    }
+
+    private static Result check(VerifyRoute route) {
+        return Verifier.check(route, BOUNDS);
+    }
+
+    /**
+     * The text report with every run of white space as one space, so that a sentence is found as it is, however the
+     * report wraps it.
+     */
+    private static String text(VerifyRoute route) {
+        return TextReport.render(route, BOUNDS).replaceAll("\\s+", " ");
+    }
+
+    @Test
+    void kafkaWithTheDefaultsKeepsARecordAndWritesItOnce() {
+        VerifyRoute route = fromFile(send("kafka:orders"));
+        assertThat(check(route).verdict(Property.NO_LOSS)).isEqualTo(Verdict.OK);
+        assertThat(check(route).verdict(Property.NO_DUPLICATE_EFFECT)).isEqualTo(Verdict.OK);
+        assertThat(text(route)).contains(
+                "Assumed kafka:orders requestRequiredAcks=all (default), enableIdempotence=true (default): a record is kept"
+                                         + " once the send returns, while an in-sync replica stays alive, and a"
+                                         + " retry does not write it twice");
+        // -1 is all
+        assertThat(check(fromFile(send("kafka:orders", "requestRequiredAcks", "-1"))).limitations()).isEmpty();
+    }
+
+    @Test
+    void kafkaWithAcksOneLosesARecordAfterTheSendReturnsAndARetryWritesItTwice() {
+        VerifyRoute route = fromFile(send("kafka:orders", "requestRequiredAcks", "1", "enableIdempotence", "false"));
+        Result result = check(route);
+        assertThat(result.verdict(Property.NO_LOSS)).isEqualTo(Verdict.FAILED);
+        assertThat(result.verdict(Property.NO_DUPLICATE_EFFECT)).isEqualTo(Verdict.FAILED);
+        assertThat(result.guarantee()).isEqualTo("none");
+        // the defaults keep the record and write it once, which the other settings show
+        assertThat(TextReport.render(route, BOUNDS)).isEqualTo(
+                """
+                        Route    file:in -> kafka:orders
+                        Models   file (Camel 4.25.0); kafka:orders is a remote send
+                        Assumed  kafka:orders requestRequiredAcks=1, enableIdempotence=false: a record can be lost after the send returns, and
+                                 a retry after a lost acknowledgement can write it twice
+                        Bounds   1 file, at most 1 failed call
+
+                        NoLoss              FAILED   counterexample below
+                        NoDuplicateEffect   FAILED   counterexample below
+
+                        Guarantee: none. kafka:orders can lose a message after the send to it returns (requestRequiredAcks=1: the leader
+                        acknowledges the record before a follower has a copy, and fails), and kafka:orders can write a message twice for one
+                        send (enableIdempotence=false: the acknowledgement of the record is lost, and the producer sends it again).
+
+                        How NoLoss fails:
+                          1. f1 (body A) is read. kafka:orders is called with A, and the send returns, but A is lost (requestRequiredAcks=1:
+                             the leader acknowledges the record before a follower has a copy, and fails). f1 is moved to .camel.
+                          kafka:orders lost A after the send to it returned, and no step meant to drop it. No error was logged.
+
+                        How NoDuplicateEffect fails:
+                          1. f1 (body A) is read. kafka:orders is called with A, and A is written twice (enableIdempotence=false: the
+                             acknowledgement of the record is lost, and the producer sends it again).
+                          So kafka:orders has A twice.
+
+                        Other settings, same bounds:
+                          requestRequiredAcks=all, enableIdempotence=true effectively once: no counterexample within these bounds
+                        """);
+    }
+
+    @Test
+    void kafkaWithAcksZeroLosesARecordAndDoesNotRetry() {
+        Result result = check(fromFile(send("kafka:orders", "requestRequiredAcks", "0", "enableIdempotence", "false")));
+        assertThat(result.verdict(Property.NO_LOSS)).isEqualTo(Verdict.FAILED);
+        assertThat(result.verdict(Property.NO_DUPLICATE_EFFECT)).isEqualTo(Verdict.OK);
+        assertThat(result.guarantee()).isEqualTo("at most once");
+    }
+
+    @Test
+    void kafkaWithoutIdempotenceKeepsARecordButARetryWritesItTwice() {
+        VerifyRoute route = fromFile(send("kafka:orders", "enableIdempotence", "false"));
+        Result result = check(route);
+        assertThat(result.verdict(Property.NO_LOSS)).isEqualTo(Verdict.OK);
+        assertThat(result.verdict(Property.NO_DUPLICATE_EFFECT)).isEqualTo(Verdict.FAILED);
+        assertThat(text(route)).contains("Guarantee: at least once. kafka:orders can write a message twice for one"
+                                         + " send (enableIdempotence=false:")
+                .contains(" enableIdempotence=true effectively once");
+        // without retries, the record is not sent again
+        Result noRetry = check(fromFile(send("kafka:orders", "enableIdempotence", "false", "retries", "0")));
+        assertThat(noRetry.guarantee()).isEqualTo("effectively once");
+        assertThat(text(fromFile(send("kafka:orders", "enableIdempotence", "false", "retries", "0"))))
+                .contains("kafka:orders requestRequiredAcks=all (default), enableIdempotence=false, retries=0: a record"
+                          + " is kept once the send returns, while an in-sync replica stays alive, and is not"
+                          + " sent again")
+                .doesNotContain("Other settings");
+    }
+
+    @Test
+    void kafkaRefusesIdempotenceWithOtherAcksNoRetriesOrManyRequestsInFlight() {
+        for (String[] options : List.of(
+                new String[] { "requestRequiredAcks", "1" },
+                new String[] { "retries", "0" },
+                new String[] { "maxInFlightRequest", "6" },
+                new String[] { "requestRequiredAcks", "0", "enableIdempotence", "true" })) {
+            Result result = check(fromFile(send("kafka:orders", options)));
+            assertThat(result.verdict(Property.NO_LOSS)).as(options[0]).isEqualTo(Verdict.NOT_CHECKED);
+            assertThat(result.limitations()).as(options[0]).singleElement().asString()
+                    .startsWith("kafka:orders: " + options[0] + "=" + options[1] + " with enableIdempotence=true")
+                    .contains("the Kafka client refuses it, so the producer does not start");
+        }
+    }
+
+    @Test
+    void kafkaAdditionalPropertiesComeLast() {
+        Result result = check(fromFile(send("kafka:orders", "requestRequiredAcks", "all", "enableIdempotence", "false",
+                "additionalProperties.acks", "0")));
+        assertThat(result.verdict(Property.NO_LOSS)).isEqualTo(Verdict.FAILED);
+        assertThat(text(fromFile(send("kafka:orders", "additionalProperties.enable.idempotence", "false"))))
+                .contains("kafka:orders requestRequiredAcks=all (default), additionalProperties.enable.idempotence=false:")
+                .doesNotContain("enableIdempotence=");
+    }
+
+    @Test
+    void kafkaOptionsThatCannotBeReadStayAnAssumption() {
+        for (String[] options : List.of(
+                new String[] { "requestRequiredAcks", "{{acks}}" },
+                new String[] { "enableIdempotence", "{{idempotent}}" },
+                new String[] { "retries", "many" },
+                new String[] { "configuration", "#kafkaConfiguration" },
+                new String[] { "requestRequiredAcks", "#acks" })) {
+            VerifyRoute route = fromFile(send("kafka:orders", "enableIdempotence", "false", options[0], options[1]));
+            Result result = check(route);
+            assertThat(result.limitations()).as(options[1]).isEmpty();
+            assertThat(result.verdict(Property.NO_LOSS)).as(options[1]).isEqualTo(Verdict.OK);
+            assertThat(text(route)).as(options[1])
+                    .contains("Assumed kafka:orders keeps a record once the send to it returns, which verify cannot"
+                              + " check: " + options[0] + "=" + options[1]);
+        }
+    }
+
+    @Test
+    void aTransactionalKafkaProducerStaysAnAssumption() {
+        for (String[] options : List.of(
+                new String[] { "transacted", "true" },
+                new String[] { "transactionalId", "tx" },
+                new String[] { "exactlyOnce", "true" },
+                new String[] { "additionalProperties.transactional.id", "tx" })) {
+            VerifyRoute route = fromFile(send("kafka:orders", "requestRequiredAcks", "0", "enableIdempotence", "false",
+                    options[0], options[1]));
+            assertThat(check(route).verdict(Property.NO_LOSS)).as(options[0]).isEqualTo(Verdict.OK);
+            assertThat(text(route)).as(options[0]).contains("which verify cannot check: with " + options[0] + "="
+                                                            + options[1] + " the records are kept when the Kafka");
+        }
+        assertThat(check(fromFile(send("kafka:orders", "requestRequiredAcks", "0", "enableIdempotence", "false",
+                "transacted", "false"))).verdict(Property.NO_LOSS)).isEqualTo(Verdict.FAILED);
+    }
+
+    @Test
+    void aNonPersistentJmsMessageSentInOnlyCanBeLost() {
+        for (String scheme : List.of("jms", "sjms")) {
+            VerifyRoute route = fromFile(send(scheme + ":queue:orders", "deliveryPersistent", "false"));
+            Result result = check(route);
+            assertThat(result.verdict(Property.NO_LOSS)).as(scheme).isEqualTo(Verdict.FAILED);
+            assertThat(result.verdict(Property.NO_DUPLICATE_EFFECT)).as(scheme).isEqualTo(Verdict.OK);
+            assertThat(text(route)).as(scheme)
+                    .contains(scheme + ":queue:orders is called with A, and the send returns, but A is lost"
+                              + " (deliveryPersistent=false: the")
+                    .contains(" deliveryPersistent=true effectively once");
+        }
+        assertThat(check(fromFile(send("jms:queue:orders", "deliveryMode", "1"))).verdict(Property.NO_LOSS))
+                .isEqualTo(Verdict.FAILED);
+        assertThat(text(fromFile(send("jms:queue:orders", "deliveryMode", "1")))).contains(" deliveryMode=2 ");
+    }
+
+    @Test
+    void aPersistentJmsMessageIsKept() {
+        assertThat(text(fromFile(send("jms:queue:orders")))).contains(
+                "Assumed jms:queue:orders deliveryPersistent=true (default): a message is kept once the send returns,"
+                                                                      + " as JMS has it for a PERSISTENT"
+                                                                      + " message");
+        // deliveryMode wins over deliveryPersistent
+        assertThat(check(fromFile(send("jms:queue:orders", "deliveryPersistent", "false", "deliveryMode", "2")))
+                .verdict(Property.NO_LOSS)).isEqualTo(Verdict.OK);
+        // without explicitQosEnabled the producer does not use the delivery mode of the endpoint
+        VerifyRoute route = fromFile(send("jms:queue:orders", "deliveryPersistent", "false", "explicitQosEnabled", "false"));
+        assertThat(check(route).verdict(Property.NO_LOSS)).isEqualTo(Verdict.OK);
+        assertThat(text(route)).contains("explicitQosEnabled=false: the producer sends with the default delivery mode"
+                                         + " of JMS, PERSISTENT");
+    }
+
+    @Test
+    void aJmsSendThatWaitsForTheReplyIsNotLost() {
+        // a consumer that replies makes the exchange InOut, and so the send
+        VerifyRoute inOut = VerifyRoute.of(new ExternalConsumerModel("platform-http:/orders").inOut(),
+                send("jms:queue:orders", "deliveryPersistent", "false"));
+        Bounds bounds = Bounds.of(new VerifyMessage("r1", "A")).withCrashes(0);
+        assertThat(Verifier.check(inOut, bounds).verdict(Property.NO_LOSS)).isEqualTo(Verdict.OK);
+        // unless it does not wait for a reply
+        VerifyRoute disabled = VerifyRoute.of(new ExternalConsumerModel("platform-http:/orders").inOut(),
+                send("jms:queue:orders", "deliveryPersistent", "false", "disableReplyTo", "true"));
+        assertThat(Verifier.check(disabled, bounds).verdict(Property.NO_LOSS)).isEqualTo(Verdict.FAILED);
+        // or the send is InOnly
+        VerifyRoute inOnly = VerifyRoute.of(new ExternalConsumerModel("platform-http:/orders").inOut(),
+                send("jms:queue:orders", "deliveryPersistent", "false").pattern(false));
+        assertThat(Verifier.check(inOnly, bounds).verdict(Property.NO_LOSS)).isEqualTo(Verdict.FAILED);
+        // and a send InOut from a file waits for the reply
+        VerifyRoute fromFile = fromFile(send("jms:queue:orders", "deliveryPersistent", "false").pattern(true));
+        assertThat(check(fromFile).verdict(Property.NO_LOSS)).isEqualTo(Verdict.OK);
+        assertThat(text(fromFile)).contains("deliveryPersistent=false: the send waits for the reply (InOut), which"
+                                            + " shows that the message got");
+    }
+
+    @Test
+    void jmsOptionsThatCannotBeReadStayAnAssumption() {
+        for (String[] options : List.of(
+                new String[] { "preserveMessageQos", "true" },
+                new String[] { "transacted", "true" },
+                new String[] { "deliveryMode", "{{mode}}" },
+                new String[] { "explicitQosEnabled", "{{qos}}" },
+                new String[] { "configuration", "#jmsConfiguration" })) {
+            VerifyRoute route = fromFile(send("jms:queue:orders", "deliveryPersistent", "false", options[0], options[1]));
+            assertThat(check(route).verdict(Property.NO_LOSS)).as(options[0]).isEqualTo(Verdict.OK);
+            assertThat(text(route)).as(options[0])
+                    .contains("Assumed jms:queue:orders keeps a message once the send to it returns, which verify"
+                              + " cannot check:");
+        }
+    }
+
+    @Test
+    void aLossOrASecondWriteIsAFailedCall() {
+        RemoteSend kafka = send("kafka:orders", "requestRequiredAcks", "1", "enableIdempotence", "false");
+        assertThat(Verifier.check(fromFile(kafka), BOUNDS.withFailedCalls(1)).guarantee()).isEqualTo("none");
+        Result none = Verifier.check(fromFile(kafka), BOUNDS.withFailedCalls(0));
+        assertThat(none.guarantee()).isEqualTo("effectively once");
+        // and a component whose options are not read keeps the message
+        Result http = check(fromFile(send("http:api", "requestRequiredAcks", "0")));
+        assertThat(http.guarantee()).isEqualTo("effectively once");
+    }
+
+    @Test
+    void theReductionKeepsTheVerdictsOfASendThatLosesOrWritesTwice() {
+        VerifyRoute route = fromFile(send("kafka:orders", "requestRequiredAcks", "1", "enableIdempotence", "false"));
+        Bounds bounds = Bounds.of(new VerifyMessage("f1", "A"), new VerifyMessage("f2", "B"));
+        Program program = new Program(VerifyIntegration.of(route), bounds, Map.of());
+        Search.Explored reduced = new Search(program, bounds, true).run();
+        Search.Explored full = new Search(program, bounds, false).run();
+        assertThat(reduced.runs().keySet()).isEqualTo(full.runs().keySet())
+                .contains(Property.NO_LOSS, Property.NO_DUPLICATE_EFFECT);
+    }
+}

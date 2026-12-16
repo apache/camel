@@ -78,8 +78,8 @@ class E1AcceptanceTest {
                         Assumed  jpaIdempotentRepository is persistent (class JpaMessageIdRepository, from its @Produces method; its database
                                  is not in the route files)
                                  idempotentConsumer eager=true (default), removeOnFailure=true (default)
-                                 http:costly-api-call keeps a message once the send to it returns (options that make a send return before
-                                 that, such as requestRequiredAcks=0 of kafka or deliveryPersistent=false of jms, are not checked)
+                                 http:costly-api-call keeps a message once the send to it returns (the options that decide this are read for
+                                 kafka, jms and sjms only)
                         Bounds   3 files (2 with the same body), at most 1 crash, at most 1 failed call
 
                         NoLoss              FAILED   counterexample below
@@ -142,8 +142,8 @@ class E1AcceptanceTest {
                                  @BindToRegistry method; a crash empties it when this JVM is the only Hazelcast member that holds its data,
                                  without a map store or persistence)
                                  idempotentConsumer eager=true (default), removeOnFailure=true (default)
-                                 http:costly-api-call keeps a message once the send to it returns (options that make a send return before
-                                 that, such as requestRequiredAcks=0 of kafka or deliveryPersistent=false of jms, are not checked)
+                                 http:costly-api-call keeps a message once the send to it returns (the options that decide this are read for
+                                 kafka, jms and sjms only)
                         Bounds   3 files (2 with the same body), at most 1 crash, at most 1 failed call
 
                         NoLoss              FAILED   counterexample below

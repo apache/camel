@@ -117,8 +117,7 @@ class E2AcceptanceTest {
                                  the aggregation strategy of aggregate(${body.genre}) does not pre-complete
                                  aggregate completeAllOnStop=false (default), forceCompletionOnStop=false (default)
                                  sftp://{{ftp.username}}@{{ftp.host}}:{{ftp.port}}/uploads/books keeps a message once the send to it returns
-                                 (options that make a send return before that, such as requestRequiredAcks=0 of kafka or
-                                 deliveryPersistent=false of jms, are not checked)
+                                 (the options that decide this are read for kafka, jms and sjms only)
                         Bounds   1 file of 2 records, at most 1 graceful stop
 
                         NoLoss              FAILED   counterexample below

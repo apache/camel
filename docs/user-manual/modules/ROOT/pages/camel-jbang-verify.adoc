@@ -49,8 +49,8 @@ Models   file, idempotentConsumer (Camel 4.25.0); http:costly-api-call is a remo
 Assumed  jpaIdempotentRepository is persistent (class JpaMessageIdRepository, from its @Produces method; its database
          is not in the route files)
          idempotentConsumer eager=true (default), removeOnFailure=true (default)
-         http:costly-api-call keeps a message once the send to it returns (options that make a send return before
-         that, such as requestRequiredAcks=0 of kafka or deliveryPersistent=false of jms, are not checked)
+         http:costly-api-call keeps a message once the send to it returns (the options that decide this are read for
+         kafka, jms and sjms only)
 Bounds   3 files (2 with the same body), at most 1 crash, at most 1 failed call
 
 NoLoss              FAILED   counterexample below
@@ -84,8 +84,8 @@ The report says what it read and what it assumed:
   a call that can fail, and that has an effect outside Camel. It is named by its URI without the options, or with them
   when two sends differ only there, and with the values that Camel masks in its logs, such as a password, masked.
 * *Assumed*: what the files do not say, such as whether a repository is persistent, and the defaults of the options.
-  A remote send that returns is taken as kept by the remote system: an option that makes a send return before that,
-  such as `requestRequiredAcks=0` of Kafka or `deliveryPersistent=false` of JMS, is not checked yet.
+  A remote send that returns is taken as kept by the remote system, unless the options of a Kafka or JMS send say
+  otherwise (see <<Remote sends>>).
   A repository is read from the bean that the route files declare: a method or field with `@BindToRegistry`,
   `@Produces`, `@Named` or `@Bean` in a Java source, or a `bean` of the XML DSL with its `type`.
 * *Limits*: what no model covers yet. A route with one is not checked, and its properties are `n/a`.
@@ -228,6 +228,110 @@ These are limits for now, so the routes they apply to are not checked:
   `allowedSchemes`, an aggregator with `ignoreInvalidCorrelationKeys`, and a route with `autoStartup`, a
   `precondition`, a route policy, `shutdownRoute` or `shutdownRunningTask`, `inputType` or `outputType`.
 
+== Remote sends
+
+A remote send is done once it returns. For most components, verify cannot tell whether the remote system then keeps
+the message, so the Assumed line says that it takes it as kept. For the producers of `kafka`, `jms` and `sjms`, it
+reads the options that decide this: on the URI, and where the URI does not set them, as options of the component in the
+properties (`camel.component.kafka.requestRequiredAcks`, `camel.component.jms.deliveryPersistent`), with their
+placeholders resolved. The Assumed line names the options it read, and what they mean for the send:
+
+[cols="1m,3,3",options="header"]
+|===
+| Send | Options | Once the send returns, the message
+
+| kafka
+| `requestRequiredAcks=all` and `enableIdempotence=true`, the defaults
+| is kept while an in-sync replica of the topic stays alive, and a retry of the producer does not write it twice
+
+| kafka
+| `enableIdempotence=false`, with `requestRequiredAcks=all`
+| is kept, but a retry after a lost acknowledgement can write it twice (not with `retries=0`)
+
+| kafka
+| `requestRequiredAcks=1` and `enableIdempotence=false`
+| can be lost, when the leader fails before a follower has a copy, and a retry can write it twice (not with
+`retries=0`)
+
+| kafka
+| `requestRequiredAcks=0` and `enableIdempotence=false`
+| can be lost, as the producer does not wait for the broker; it is not sent again
+
+| kafka
+| `requestRequiredAcks` other than `all`, `retries=0`, or `maxInFlightRequest` above 5, with `enableIdempotence=true`
+| none: the Kafka client refuses these settings, so the producer does not start. This is a limit, and the route is not
+checked
+
+| jms, sjms
+| `deliveryPersistent=true` (the default) or `deliveryMode=2`
+| is kept, as JMS has it for a PERSISTENT message
+
+| jms, sjms
+| `deliveryPersistent=false` or `deliveryMode=1`, and the send does not wait for a reply
+| can be lost, when the broker fails, as the message is NON_PERSISTENT
+
+| jms, sjms
+| the same, and the send waits for the reply (InOut)
+| got there, as the reply shows
+
+| jms, sjms
+| `explicitQosEnabled=false`
+| is kept, as the producer then sends with the default delivery mode of JMS, PERSISTENT
+|===
+
+The producer of Kafka goes on only once it has the acknowledgement, in its synchronous and in its asynchronous mode, so
+`synchronous`, `recordMetadata` and `deliveryTimeoutMs` do not change this. Whether the topic has the replicas that
+`all` waits for is a setting of the broker, which is not in the route files. The options in `additionalProperties`
+(`additionalProperties.acks=1` on the URI, or `camel.component.kafka.additionalProperties[acks]=1`) are given to the
+Kafka client after the others, so they win. A JMS send waits for the reply when its exchange pattern is InOut: the
+`exchangePattern` on its URI, else the one of `to(ExchangePattern.InOut, ...)`, else that of the exchange, which is
+InOut for a consumer that replies, such as `platform-http`. With `disableReplyTo=true` it never waits.
+
+A send that can lose the message, or write it twice, is one more branch of the search: the send returns and the route
+goes on, but the message is gone, or is there twice. It counts as a failed call, so `--failed-calls=0` leaves it out.
+NoLoss or NoDuplicateEffect then fails. For a route that reads files and sends them with
+`to("kafka:orders?requestRequiredAcks=1&enableIdempotence=false")`:
+
+[source,bash]
+----
+$ camel verify OrdersRoute.java --messages=1 --crashes=0
+
+Route    file:in -> kafka:orders
+Models   file (Camel 4.25.0); kafka:orders is a remote send
+Assumed  kafka:orders requestRequiredAcks=1, enableIdempotence=false: a record can be lost after the send returns, and
+         a retry after a lost acknowledgement can write it twice
+Bounds   1 file, at most 1 failed call
+
+NoLoss              FAILED   counterexample below
+NoDuplicateEffect   FAILED   counterexample below
+
+...
+
+How NoLoss fails:
+  1. f1 (body A) is read. kafka:orders is called with A, and the send returns, but A is lost (requestRequiredAcks=1:
+     the leader acknowledges the record before a follower has a copy, and fails). f1 is moved to .camel.
+  kafka:orders lost A after the send to it returned, and no step meant to drop it. No error was logged.
+
+How NoDuplicateEffect fails:
+  1. f1 (body A) is read. kafka:orders is called with A, and A is written twice (enableIdempotence=false: the
+     acknowledgement of the record is lost, and the producer sends it again).
+  So kafka:orders has A twice.
+
+Other settings, same bounds:
+  requestRequiredAcks=all, enableIdempotence=true effectively once: no counterexample within these bounds
+----
+
+*Other settings* gives the guarantee with the setting that keeps the message and writes it once: the defaults of
+Kafka, or `deliveryPersistent=true` (`deliveryMode=2`) for JMS.
+
+When verify cannot read these options, it takes the send as kept, as for other components, and the Assumed line says
+why: a placeholder that does not resolve, a value that is a bean (`#name`) or the `configuration` of the component as
+a bean, a Kafka producer with transactions (`transacted`, `transactionalId`, `exactlyOnce`), which commits the records
+when the exchange completes, `preserveMessageQos` of JMS, which takes the delivery mode from the headers of each
+message, and a JMS producer with `transacted`. A component set up in Java code is a limit already (see above). The
+options of other components are not read yet, those of `activemq`, `amqp` and `sjms2` included, although these are
+JMS components too.
+
 == Bounds
 
 [cols="1m,1,3",options="header"]
@@ -257,7 +361,8 @@ both is a usage error (exit code 2), as is a bound out of range, whatever the fi
 
 | --failed-calls
 | 1
-| The remote calls that fail, at most.
+| The remote calls that fail, at most. A send that the remote system loses after it returned, or writes twice, counts
+as one (see <<Remote sends>>).
 
 | --state-limit
 | 100000
@@ -369,5 +474,6 @@ $ camel verify JpaIdempotentRoute.java --json
   configuration of Spring Boot and Quarkus, a `Main` that does more than add route builders), a component of the project
   that the catalog does not know, and any setting that names Camel but the few above, such as tracing or JMX. Give the
   route files only, as above, to check routes that such code does not change.
-* The models of Kafka, JMS, transactions and the SQL and JDBC repositories follow, with the options of a send that
-  make it return before the remote system keeps the message, as does the choice of the Camel version of the models.
+* The models of the Kafka and JMS consumers, transactions and the SQL and JDBC repositories follow, as do the options
+  that decide what the return of a send means for components other than Kafka and JMS, and the choice of the Camel
+  version of the models.
