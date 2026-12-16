@@ -289,9 +289,11 @@ The producer of Kafka goes on only once it has the acknowledgement, in its synch
 Kafka client after the others, so they win. A JMS send waits for the reply when its exchange pattern is InOut: the
 `exchangePattern` on its URI, else the one of `to(ExchangePattern.InOut, ...)`, else that of the exchange, which is
 InOut for a consumer that replies, such as `platform-http`. With `disableReplyTo=true` it never waits. A connection
-factory that sends PERSISTENT messages asynchronously (`useAsyncSend` of ActiveMQ Classic, `jms.forceAsyncSend` of
-Qpid JMS, `blockOnDurableSend=false` of Artemis) returns before the broker has the message; it is a bean, which verify
-does not read, so the Assumed line says that the message is kept only with the synchronous default.
+factory that sends PERSISTENT messages asynchronously (`useAsyncSend` of ActiveMQ Classic, `jms.forceAsyncSend` of Qpid
+JMS, `blockOnDurableSend=false` of Artemis) returns before the broker has the message; verify does not read the settings
+of a bean, so the Assumed line says that the message is kept only with the synchronous default, and it names a
+connection factory that the route files declare, or a setting of the files that makes one send asynchronously (see
+below).
 
 A send that can lose the message, or write it twice, is one more branch of the search: the send returns and the route
 goes on, but the message is gone, or is there twice. It counts as a failed call, so `--failed-calls=0` leaves it out.
