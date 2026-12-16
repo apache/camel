@@ -443,19 +443,23 @@ the groups survive a crash and none is sent again, and its "Assumed" line says s
 combination of their answers is a search of its own, so routes with more than four are not checked, and say so on the
 "Limits" line. A `#type:X` reference is a lookup of the one bean of type X: when exactly one bean the route files
 declare is of type X (as far as the list tells), it is that bean, by its name, so it shares its keys with a step that
-names the bean. When another declared bean gives no class, it is taken not to be of type X, and the "Assumed" line says
-so: if it is, Camel finds two beans and the route does not start, so no message is lost or sent twice. The storage of
-the one bean is known, and it keeps sharing its keys. An aggregator without a repository is an assumption too when the
-project may bind a `KeyValueRepository` bean, which the aggregator then wraps: whether a crash empties its groups
-depends on that bean.
+names the bean. Another declared bean may be of type X too when it gives no class. So may a bean whose class is not in
+the list and not of the JDK or Jakarta EE, such as `com.acme.MyRepo` (but not `String` or
+`jakarta.persistence.EntityManagerFactory`). Each such bean is taken not to be of type X, and the "Assumed" line names
+it. If one is of type X, Camel finds two beans and the route does not start, so no message is lost or sent twice. The
+storage of the one bean is known, and it keeps sharing its keys. An aggregator without a repository is an assumption too
+when the project may bind a `KeyValueRepository` bean, which the aggregator then wraps: whether a crash empties its
+groups depends on that bean.
 
 Property placeholders are resolved from the properties `camel run` reads (`application.properties`, `--properties`,
-`--prop`); one that does not resolve is an assumption. Until the command reads them, an option that a model reads as a
-number, a duration or a flag (the `completionSize`, `completionInterval` or `completeAllOnStop` of an aggregator, for
-instance) and that holds a placeholder is a limitation rule. Durations are read as Camel reads them (`5s`, `1m30s` or
-milliseconds). A route from a route template or a Kamelet is checked with its parameters where the files give them (a
-templated route), and is outside the model otherwise. In phase 1, `onException`, `onCompletion` and route configurations
-are outside the model, apart from the default error handler and the dead letter channel.
+`--prop`); one that does not resolve is an assumption. Properties files are read in ISO-8859-1, as `camel run` (Camel
+Main) and Spring Boot read them unless an encoding is set. Quarkus reads UTF-8, so a value with a character above ASCII,
+written in UTF-8, can differ there. Until the command reads them, an option that a model reads as a number, a duration
+or a flag (the `completionSize`, `completionInterval` or `completeAllOnStop` of an aggregator, for instance) and that
+holds a placeholder is a limitation rule. Durations are read as Camel reads them (`5s`, `1m30s` or milliseconds). A
+route from a route template or a Kamelet is checked with its parameters where the files give them (a templated route),
+and is outside the model otherwise. In phase 1, `onException`, `onCompletion` and route configurations are outside the
+model, apart from the default error handler and the dead letter channel.
 
 A custom processor or bean may fail, and is taken as local, as above: whether it has a side effect is an assumption,
 printed on an "Assumed" line, and in phase 1 the verdict is the one for a local step. The user can mark either one as

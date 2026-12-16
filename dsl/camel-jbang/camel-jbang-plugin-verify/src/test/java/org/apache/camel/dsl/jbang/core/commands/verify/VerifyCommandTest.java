@@ -423,15 +423,35 @@ class VerifyCommandTest {
         } finally {
             file.toFile().setReadable(true, false);
         }
+
+        // a link to a directory without read access is a limit, as the directory is
+        Files.delete(file);
+        Files.delete(locked);
+        Path closed = Files.createDirectories(dir.resolve("closed"));
+        route(closed, "from(\"file:closed\").to(\"http:api\");");
+        link(app.resolve("shut"), Path.of("../closed"));
+        assumeTrue(closed.toFile().setReadable(false, false) && !Files.isReadable(closed),
+                "read access cannot be taken away (another file system, or run as root)");
+        try {
+            assertThat(verify(app.toString())).isZero();
+            assertThat(printer.getOutput()).contains("shut: a file or directory that cannot be read")
+                    .doesNotContain("file:closed");
+        } finally {
+            closed.toFile().setReadable(true, false);
+        }
     }
 
     @Test
     void propertiesAreReadInLatin1AndARouteFileThatIsNotUtf8IsNotRead(@TempDir Path dir) throws Exception {
-        // application.properties in ISO-8859-1, as the runtime reads it: caf\u00e9 is one byte, not UTF-8
+        // application.properties in ISO-8859-1, as Camel Main and Spring Boot read it: caf\u00e9 is one byte, not UTF-8
         Files.writeString(dir.resolve("application.properties"), "in=caf\u00e9\n", StandardCharsets.ISO_8859_1);
         String routes = route(dir, "from(\"file:{{in}}\").to(\"http:api\");");
         assertThat(verify(routes)).isEqualTo(1);
         assertThat(printer.getOutput()).contains("Route    file:caf\u00e9 -> http:api").doesNotContain("Limits");
+        // and in UTF-8 still in ISO-8859-1, as camel run reads it: the two bytes of \u00e9 are two characters
+        Files.writeString(dir.resolve("application.properties"), "in=caf\u00e9\n", StandardCharsets.UTF_8);
+        assertThat(verify(routes)).isEqualTo(1);
+        assertThat(printer.getOutput()).contains("Route    file:caf\u00c3\u00a9 -> http:api").doesNotContain("Limits");
 
         // a route file that is not UTF-8: a limit when found in a directory, a failure when given by name
         Path other = dir.resolve("Other.java");
@@ -440,6 +460,46 @@ class VerifyCommandTest {
         assertThat(printer.getOutput()).contains("Other.java: a file that is not UTF-8, which verify does not read");
         assertThatThrownBy(() -> verify(other.toString())).isInstanceOf(CliException.class)
                 .hasMessageContaining("Cannot read Other.java: a file that is not UTF-8");
+    }
+
+    @Test
+    void aRouteFileInUtf16WithoutAByteOrderMarkIsNotUtf8(@TempDir Path dir) throws Exception {
+        // UTF-16LE without a byte order mark is valid UTF-8, with a NUL after each ASCII character, so it was read as a file
+        // without routes and was left out silently
+        route(dir, "from(\"file:in\").to(\"http:api\");");
+        Path xml = dir.resolve("routes.xml");
+        Files.writeString(xml, """
+                <routes xmlns="http://camel.apache.org/schema/xml-io">
+                    <route>
+                        <from uri="file:other"/>
+                        <to uri="http:api"/>
+                    </route>
+                </routes>
+                """, StandardCharsets.UTF_16LE);
+
+        assertThat(verify(dir.toString())).isZero();
+        assertThat(printer.getOutput()).contains("routes.xml: a file that is not UTF-8, which verify does not read");
+        assertThatThrownBy(() -> verify(xml.toString())).isInstanceOf(CliException.class)
+                .hasMessageContaining("Cannot read routes.xml: a file that is not UTF-8");
+
+        // UTF-16BE without a byte order mark, with the NUL first, and a file that starts with two NULs (UTF-32BE)
+        Files.writeString(xml, "<routes/>\n", StandardCharsets.UTF_16BE);
+        assertThat(verify(dir.toString())).isZero();
+        assertThat(printer.getOutput()).contains("routes.xml: a file that is not UTF-8, which verify does not read");
+        Files.writeString(xml, "\0\0\0<routes/>\n", StandardCharsets.UTF_8);
+        assertThat(verify(dir.toString())).isZero();
+        assertThat(printer.getOutput()).contains("routes.xml: a file that is not UTF-8, which verify does not read");
+        assertThat(VerifyCommand.utf16("\0\0")).isTrue();
+        assertThat(VerifyCommand.utf16("\0<")).isTrue();
+        assertThat(VerifyCommand.utf16("<\0")).isTrue();
+        assertThat(VerifyCommand.utf16("<r")).isFalse();
+        assertThat(VerifyCommand.utf16("\0")).isFalse();
+
+        // a NUL further on, which Java allows in a comment, is UTF-8 and is read
+        Files.delete(xml);
+        String nul = route(dir, "// a\0b\nfrom(\"file:in\").to(\"http:api\");");
+        assertThat(verify(nul)).isEqualTo(1);
+        assertThat(printer.getOutput()).contains("Route    file:in -> http:api").doesNotContain("not UTF-8");
     }
 
     private static boolean link(Path link, Path target) {

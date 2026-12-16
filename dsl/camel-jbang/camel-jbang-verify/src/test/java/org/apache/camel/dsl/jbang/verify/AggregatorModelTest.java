@@ -34,6 +34,9 @@ class AggregatorModelTest {
     private static final VerifyMessage F1 = new VerifyMessage("f1", "A");
     private static final VerifyMessage F2 = new VerifyMessage("f2", "B");
     private static final Bounds TWO = Bounds.of(F1, F2).withCrashes(0).withFailedCalls(0);
+    private static final String FAILED_EXCHANGE
+            = "the exchange of a file fails and the group keeps it, so the file is read again into the group, and the"
+              + " API gets it twice in one call";
 
     private static AggregatorModel aggregator() {
         return new AggregatorModel("constant(true)", API);
@@ -373,6 +376,85 @@ class AggregatorModelTest {
                 "a crash after a file is added to the persistent group and before the exchange of the file completes"
                                                    + " lets the file be read again into the group, so the API gets it"
                                                    + " twice in one call");
+    }
+
+    @Test
+    void tellsAFileReadAgainIntoAGroupAfterAFailure() {
+        // no crash and no stop: the send after the direct call fails, so the file stays in the inbox while the group
+        // in memory keeps it, and the next poll adds it again
+        VerifyIntegration routes = VerifyIntegration.of(
+                VerifyRoute.of(new FileConsumerModel("in"), new DirectCallModel("group"),
+                        new RemoteSend("http:audit").label("the audit")),
+                VerifyRoute.of(new DirectConsumerModel("group"),
+                        new AggregatorModel("constant(true)", API).option("completionSize", "2")));
+        Result result = Verifier.check(routes, Bounds.of(F1).withCrashes(0).withStops(0).withFailedCalls(1));
+
+        assertThat(result.verdict(Property.NO_DUPLICATE_EFFECT)).isEqualTo(Verdict.FAILED);
+        assertThat(String.join(" ", result.story(Property.NO_DUPLICATE_EFFECT)).replaceAll(" +", " "))
+                .contains("The call to the audit with A fails.")
+                .endsWith("So the API gets f1 twice, in one call with the group of f1 and f1.");
+        assertThat(result.explanation()).endsWith(FAILED_EXCHANGE);
+
+        // the exchange can also fail before the file is added: the wait for seda times out, the file stays in the
+        // inbox, and the consumer of the queue still adds the message it took
+        VerifyIntegration seda = VerifyIntegration.of(
+                VerifyRoute.of(new FileConsumerModel("in"),
+                        new SedaProducerModel("a").option("waitForTaskToComplete", "Always").option("timeout", "1000")),
+                VerifyRoute.of(new SedaConsumerModel("a"),
+                        new AggregatorModel("constant(true)", API).option("completionSize", "2")));
+        Result timedOut = Verifier.check(seda, Bounds.of(F1).withCrashes(0).withStops(0).withFailedCalls(0));
+
+        assertThat(timedOut.verdict(Property.NO_DUPLICATE_EFFECT)).isEqualTo(Verdict.FAILED);
+        assertThat(String.join(" ", timedOut.story(Property.NO_DUPLICATE_EFFECT))).contains("runs out after 1000 ms");
+        assertThat(timedOut.explanation()).endsWith(FAILED_EXCHANGE);
+    }
+
+    @Test
+    void tellsTheCrashBetweenTheAddsToTheGroupOfTheCall() {
+        // f1 goes through a memory aggregator before the persistent one whose group the API gets: the crash between
+        // the two adds to the persistent group is the reason, whatever the other aggregator does
+        VerifyIntegration routes = VerifyIntegration.of(
+                VerifyRoute.of(new FileConsumerModel("in"), new DirectCallModel("b"), new DirectCallModel("a")),
+                VerifyRoute.of(new DirectConsumerModel("b"),
+                        new AggregatorModel("constant(true)", new RemoteSend("http:other").label("the other"))
+                                .option("completionSize", "5")),
+                VerifyRoute.of(new DirectConsumerModel("a"),
+                        new AggregatorModel("constant(true)", API).option("completionSize", "2")
+                                .repository(Repository.persistent("groups"))));
+        Result result = Verifier.check(routes, Bounds.of(F1).withCrashes(1).withStops(0).withFailedCalls(0));
+
+        assertThat(result.verdict(Property.NO_DUPLICATE_EFFECT)).isEqualTo(Verdict.FAILED);
+        assertThat(result.explanation()).endsWith(
+                "a crash after a file is added to the persistent group and before the exchange of the file completes"
+                                                  + " lets the file be read again into the group, so the API gets it"
+                                                  + " twice in one call");
+    }
+
+    @Test
+    void tellsTheFailureAndNotAnEarlierCrashThatEmptiedTheGroup() {
+        // a run by hand, as the search finds a shorter one: a crash empties the group in memory, and then a failed
+        // call after the file is added lets it be read again into the group; the crash is not why the group holds f1
+        // twice, and the group is not persistent
+        AggregatorModel aggregator = new AggregatorModel("constant(true)", API).option("completionSize", "2");
+        RemoteSend audit = new RemoteSend("http:audit").label("the audit");
+        Program program = new Program(
+                VerifyRoute.of(new FileConsumerModel("in"), aggregator, audit), Bounds.of(F1), Map.of());
+        VerifyMessage group = new VerifyMessage("f1+f1", "A");
+        List<List<Event>> steps = List.of(
+                List.of(new Event.Read(F1), new Event.Aggregated(F1, aggregator)),
+                List.of(new Event.Down(
+                        Event.Down.Kind.CRASH, List.of(), List.of(),
+                        List.of(new Event.Gone(aggregator.text(), List.of(F1))), List.of())),
+                List.of(new Event.Restart()),
+                List.of(new Event.Read(F1), new Event.Aggregated(F1, aggregator), new Event.CallFailed(audit, F1),
+                        new Event.Stays(F1, "")),
+                List.of(new Event.Read(F1), new Event.Aggregated(F1, aggregator),
+                        new Event.GroupCompleted(group, aggregator, "completionSize"),
+                        new Event.GroupTaken(group, aggregator), new Event.Done(API, group)));
+
+        String why = new Story(program).explain(new Search.Run(steps, null, new Outcome.Violation(F1, API)),
+                Property.NO_DUPLICATE_EFFECT);
+        assertThat(why).isEqualTo(FAILED_EXCHANGE);
     }
 
     @Test
