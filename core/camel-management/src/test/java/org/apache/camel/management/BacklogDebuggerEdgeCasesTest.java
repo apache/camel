@@ -179,13 +179,18 @@ public class BacklogDebuggerEdgeCasesTest extends ManagementTestSupport {
         awaitSuspendedAt("throwStep");
         debugger.stepBreakpoint("throwStep");
 
-        // wait for the completed (end) step after the exception
+        // After stepping from throwStep, the StepBreakpoint suspends beforeProcess at the throwException node
+        // (the exception has not happened yet). Step through it to reach the doCompleted end-step.
         await().atMost(5, TimeUnit.SECONDS)
                 .until(() -> debugger.getSuspendedBreakpointNodeIds().stream().anyMatch(id -> !id.equals("throwStep")));
-        String nodeId = debugger.getSuspendedBreakpointNodeIds().stream()
+        String throwNodeId = debugger.getSuspendedBreakpointNodeIds().stream()
                 .filter(id -> !id.equals("throwStep")).findFirst()
-                .orElseThrow(() -> new AssertionError("Expected a suspended end-step after the throw"));
-        var msg = debugger.getSuspendedBreakpointMessage(nodeId);
+                .orElseThrow(() -> new AssertionError("Expected a step at the throwException node"));
+        debugger.stepBreakpoint(throwNodeId);
+
+        // The doCompleted end-step is keyed by the route id ("throwRoute"); wait for it specifically.
+        awaitSuspendedAt("throwRoute");
+        var msg = debugger.getSuspendedBreakpointMessage("throwRoute");
         // with includeException=false, the exception must NOT be captured even when the route throws
         assertNotNull(msg);
         assertNull(msg.getExceptionAsXml(), "Exception should not be captured when includeException is false");
@@ -202,8 +207,8 @@ public class BacklogDebuggerEdgeCasesTest extends ManagementTestSupport {
         awaitSuspendedAt("throwStep");
         debugger.stepBreakpoint("throwStep");
 
-        // After stepping from throwStep, the StepBreakpoint suspends at the throwException node
-        // (beforeProcess — the exception has not happened yet, so the message has no exception).
+        // After stepping from throwStep, the StepBreakpoint suspends beforeProcess at the throwException node
+        // (the exception has not happened yet, so the message has no exception).
         await().atMost(5, TimeUnit.SECONDS)
                 .until(() -> debugger.getSuspendedBreakpointNodeIds().stream().anyMatch(id -> !id.equals("throwStep")));
         String throwNodeId = debugger.getSuspendedBreakpointNodeIds().stream()
@@ -214,14 +219,9 @@ public class BacklogDebuggerEdgeCasesTest extends ManagementTestSupport {
         // which causes doCompleted() to create the end-step message with the captured exception.
         debugger.stepBreakpoint(throwNodeId);
 
-        // wait for the doCompleted end-step (keyed by route id), which carries the exception
-        await().atMost(5, TimeUnit.SECONDS)
-                .until(() -> debugger.getSuspendedBreakpointNodeIds().stream()
-                        .anyMatch(id -> !id.equals("throwStep") && !id.equals(throwNodeId)));
-        String nodeId = debugger.getSuspendedBreakpointNodeIds().stream()
-                .filter(id -> !id.equals("throwStep") && !id.equals(throwNodeId)).findFirst()
-                .orElseThrow(() -> new AssertionError("Expected a completed end-step after the throw"));
-        var msg = debugger.getSuspendedBreakpointMessage(nodeId);
+        // The doCompleted end-step is keyed by the route id ("throwRoute"); wait for it specifically.
+        awaitSuspendedAt("throwRoute");
+        var msg = debugger.getSuspendedBreakpointMessage("throwRoute");
         // with includeException=true, the exception MUST be captured on the end-step
         assertNotNull(msg);
         assertNotNull(msg.getExceptionAsXml(), "Exception should be captured when includeException is true");
@@ -242,7 +242,7 @@ public class BacklogDebuggerEdgeCasesTest extends ManagementTestSupport {
                         .to("log:bar").id("bar")
                         .to("mock:result");
 
-                from("seda:throw-start")
+                from("seda:throw-start").routeId("throwRoute")
                         .to("log:throwStep").id("throwStep")
                         .throwException(new IllegalArgumentException("Forced"));
             }
