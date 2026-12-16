@@ -28,7 +28,6 @@ import java.nio.file.InvalidPathException;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.util.*;
-import java.util.List;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import java.util.stream.Stream;
@@ -210,7 +209,11 @@ public class Run extends CamelCommand implements CommandLifecycle {
             inherited = true, completer = ProfileCompletionCandidates.class)
     String profile = "dev";
 
-    @OptionList(name = "dep", aliases = { "dependency" }, valueSeparator = ',', description = "Add additional dependencies")
+    @OptionList(name = "dep", aliases = { "dependency" }, valueSeparator = ',',
+                description = "Add Maven dependencies or Camel components identified by their artifact. " +
+                              "Syntax: mvn<@scope>:g:a:<v>|camel<@scope>:artifact-name|artifact-id. Non compile scopes are ignored when you don't "
+                              +
+                              "provide the --runtime parameter")
     List<String> dependencies = new ArrayList<>();
 
     @Option(name = "gav", description = "The Maven group:artifact:version (used during exporting)")
