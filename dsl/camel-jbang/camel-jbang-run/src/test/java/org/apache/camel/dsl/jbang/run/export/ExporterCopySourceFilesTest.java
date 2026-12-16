@@ -17,6 +17,7 @@
 package org.apache.camel.dsl.jbang.run.export;
 
 import java.io.IOException;
+import java.nio.file.FileSystemException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardOpenOption;
@@ -24,6 +25,7 @@ import java.util.List;
 import java.util.stream.Stream;
 
 import org.apache.camel.dsl.jbang.run.common.PathUtils;
+import org.apache.camel.dsl.jbang.run.common.StringPrinter;
 import org.apache.camel.util.FileUtil;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -51,7 +53,11 @@ class ExporterCopySourceFilesTest {
         }
 
         TestableExport(boolean symbolicLink) {
-            super(request(symbolicLink), new ExportContext());
+            this(symbolicLink, new ExportContext());
+        }
+
+        TestableExport(boolean symbolicLink, ExportContext context) {
+            super(request(symbolicLink), context);
         }
 
         private static ExportRequest request(boolean symbolicLink) {
@@ -277,6 +283,75 @@ class ExporterCopySourceFilesTest {
     }
 
     /**
+     * Where symbolic links cannot be created, such as on Windows without the privilege for it, the files of the project
+     * stay copies of the sources, and the user is told once (CAMEL-28391).
+     */
+    @Test
+    void shouldKeepTheCopiesWhenSymbolicLinksCannotBeCreatedInDevMode() throws Exception {
+        Path dir = Files.createDirectories(tempDir.resolve("sources/demo-1.0"));
+        Files.writeString(dir.resolve("a.kamelet.yaml"), "from a");
+        Files.writeString(dir.resolve("b.kamelet.yaml"), "from b");
+
+        Path build = tempDir.resolve("build");
+        Path export = tempDir.resolve("export");
+        StringPrinter printer = new StringPrinter();
+        TestableExport cmd = new TestableExport(true, new ExportContext().withPrinter(printer)) {
+            @Override
+            void createSymbolicLink(Path link, Path source) throws IOException {
+                throw new FileSystemException(link.toString(), null, "A required privilege is not held by the client");
+            }
+        };
+        // as camel run exports
+        cmd.request.quiet = true;
+        runCopySourceFiles(cmd, writeLocalKameletDirSettings(List.of(dir), "a", "b"), build);
+        PathUtils.copyDirectory(build, export);
+        cmd.createDeferredSymlinks(build, export);
+
+        Path kamelets = export.resolve("src/main/resources/kamelets");
+        Path a = kamelets.resolve("a.kamelet.yaml");
+        Path b = kamelets.resolve("b.kamelet.yaml");
+        try (var files = Files.list(kamelets)) {
+            assertThat(files).containsExactlyInAnyOrder(a, b);
+        }
+        assertThat(a).hasSameTextualContentAs(dir.resolve("a.kamelet.yaml"));
+        assertThat(b).hasSameTextualContentAs(dir.resolve("b.kamelet.yaml"));
+        assertThat(printer.getOutput()).containsOnlyOnce("WARN: Cannot create symbolic links")
+                .contains("A required privilege is not held by the client");
+    }
+
+    /**
+     * A link that an export left behind when it was stopped does not make the next one keep the copies.
+     */
+    @Test
+    void shouldReplaceALeftoverLinkInDevMode() throws Exception {
+        Path dir = Files.createDirectories(tempDir.resolve("sources/demo-1.0"));
+        Files.writeString(dir.resolve("a.kamelet.yaml"), "from a");
+
+        Path build = tempDir.resolve("build");
+        Path export = tempDir.resolve("export");
+        StringPrinter printer = new StringPrinter();
+        TestableExport cmd = new TestableExport(true, new ExportContext().withPrinter(printer)) {
+            @Override
+            void createSymbolicLink(Path link, Path source) throws IOException {
+                // a file instead of a link, as Windows may not allow links: it also fails when the link exists
+                Files.writeString(link, "link to " + source.getFileName(), StandardOpenOption.CREATE_NEW);
+            }
+        };
+        runCopySourceFiles(cmd, writeLocalKameletDirSettings(List.of(dir), "a"), build);
+        PathUtils.copyDirectory(build, export);
+        Path kamelets = export.resolve("src/main/resources/kamelets");
+        Files.writeString(kamelets.resolve(".a.kamelet.yaml.link"), "leftover");
+        cmd.createDeferredSymlinks(build, export);
+
+        Path a = kamelets.resolve("a.kamelet.yaml");
+        try (var files = Files.list(kamelets)) {
+            assertThat(files).containsExactly(a);
+        }
+        assertThat(a).hasContent("link to a.kamelet.yaml");
+        assertThat(printer.getOutput()).doesNotContain("Cannot create symbolic links");
+    }
+
+    /**
      * CAMEL-28290: the local Kamelet directories also start {@code camel.component.kamelet.location}, written to the
      * settings with a Kamelet file given to run. They are not copied from there either, so a shadowed Kamelet is still
      * exported from the first directory that has it.
@@ -313,7 +388,8 @@ class ExporterCopySourceFilesTest {
             if (!value.isEmpty()) {
                 value.append(',');
             }
-            value.append("file:").append(dir.toAbsolutePath());
+            // a backslash of a Windows path would be an escape in the properties file
+            value.append("file:").append(dir.toAbsolutePath().toString().replace('\\', '/'));
         }
         StringBuilder content = new StringBuilder("camel.jbang.localKameletDir=" + value + "\n");
         for (String kamelet : kamelets) {

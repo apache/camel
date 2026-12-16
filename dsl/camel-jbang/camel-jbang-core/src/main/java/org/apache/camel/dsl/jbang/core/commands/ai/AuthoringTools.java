@@ -27,6 +27,7 @@ import java.nio.file.LinkOption;
 import java.nio.file.Path;
 import java.nio.file.SimpleFileVisitor;
 import java.nio.file.attribute.BasicFileAttributes;
+import java.time.Duration;
 import java.time.LocalDateTime;
 import java.time.LocalTime;
 import java.time.ZoneId;
@@ -388,6 +389,23 @@ public final class AuthoringTools {
                     return result.toJson();
                 }));
 
+        registry.accept(tool("camel_test_run",
+                "Runs a Citrus test (camel test run): passed or failed, the failed action, its error and cause, and"
+                                               + " the log tail of the integration. The app of the directory is"
+                                               + " stopped during a test that starts it.")
+                .param("directory", "string", "Project directory", true)
+                .param("file", "string", "Test file, such as test/orders.citrus.it.yaml", true)
+                .param("timeout", "integer", "Seconds before the test is stopped (default 300)", false)
+                .readOnly(false)
+                .executor((ctx, args) -> {
+                    FileTarget target = fileTarget(ctx, args.get("directory"), required(args, "file"), FileAccess.READ);
+                    int timeout = integer(args, "timeout", (int) TestLauncher.DEFAULT_TIMEOUT.toSeconds());
+                    if (timeout <= 0) {
+                        throw new ToolExecutionException("timeout must be a number of seconds above 0");
+                    }
+                    return TestLauncher.run(target.directory(), target.file(), Duration.ofSeconds(timeout)).toJson();
+                }));
+
         registry.accept(tool("camel_control",
                 "Controls a running integration: stop (graceful), kill, restart (picks up edited files without dev "
                                               + "mode), reload (loads the routes again without a restart, e.g. after a changed "
@@ -680,6 +698,7 @@ public final class AuthoringTools {
         putKameletGuide(result, file, errors);
         putFileNotes(result, file, content);
         putDeprecationNotes(result, dir, file, content, ctx.catalog());
+        putCitrusVariableNotes(result, dir, file, content);
         // the problems whose fix is certain, as edits an agent can apply (camel_edit_file find/replace)
         JsonArray fixes = new JsonArray();
         String[] lines = content.split("\n", -1);
@@ -1655,6 +1674,20 @@ public final class AuthoringTools {
         }
     }
 
+    /**
+     * The variables of a Citrus test in a properties file, added to its notes (CAMEL-28417): the test that gives the
+     * file to its run action, whose variables Citrus then resolves, may be written after it, so they do not refuse a
+     * write. In a route they are errors.
+     */
+    private static void putCitrusVariableNotes(JsonObject result, Path dir, String file, String content) {
+        List<String> citrus = CitrusVariableChecks.notes(file, content, dir);
+        if (!citrus.isEmpty()) {
+            JsonArray notes = result.get("notes") instanceof JsonArray existing ? existing : new JsonArray();
+            notes.addAll(citrus);
+            result.put("notes", notes);
+        }
+    }
+
     private static final Pattern JAVA_PACKAGE = Pattern.compile("^\\s*package\\s+([\\w.]+)\\s*;", Pattern.MULTILINE);
 
     /** The package a Java source declares, or the empty string for none. */
@@ -1956,6 +1989,7 @@ public final class AuthoringTools {
         if (validate && !citrusTest) {
             putFileNotes(result, file, content);
             putDeprecationNotes(result, dir, file, content, ctx.catalog());
+            putCitrusVariableNotes(result, dir, file, content);
             String lower = file.toLowerCase(Locale.ROOT);
             boolean yaml = lower.endsWith(".yaml") || lower.endsWith(".yml");
             boolean kamelet = lower.endsWith(".kamelet.yaml") || lower.endsWith(".kamelet.yml");

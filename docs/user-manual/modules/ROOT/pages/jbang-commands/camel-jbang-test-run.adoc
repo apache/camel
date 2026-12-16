@@ -26,6 +26,7 @@ camel test run [options]
 | `--engine` | Name of the test engine that is used to run tests. One of junit, junit-jupiter, junit4, testng, cucumber |  | String
 | `--includes` | Includes test name pattern. |  | List
 | `--inspect-code` | When enabled the source code gets analyzed for required modules and dependencies that are added to the classpath. | true | boolean
+| `--json` | Prints only the result as JSON: whether the tests passed, and for a failed test the action that failed, its error and the first cause. The output of the run goes to a log file, which the JSON names |  | boolean
 | `--logging` | Can be used to turn off logging | true | boolean
 | `--logging-color` | Use colored logging | true | boolean
 | `--logging-level` | Logging level | info | String

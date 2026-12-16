@@ -26,7 +26,7 @@ src/main/resources/camel/hello.camel.yaml
 
 # pom.xml
 org.example.project:CamelJBang:1.0-SNAPSHOT
-properties: [compiler-plugin.version, failsafe.useModulePath, maven.compiler.release, project.build.outputTimestamp, project.build.sourceEncoding, project.reporting.outputEncoding, quarkus.package.jar.type, quarkus.platform.group-id, quarkus.platform.version, skipITs, surefire-plugin.version]
+properties: [compiler-plugin.version, failsafe.useModulePath, maven.compiler.release, project.build.outputTimestamp, project.build.sourceEncoding, project.reporting.outputEncoding, quarkus.package.jar.type, quarkus.platform.group-id, quarkus.platform.version, resources-plugin.version, skipITs, surefire-plugin.version]
 dependency org.apache.camel.quarkus:camel-quarkus-core
 dependency org.apache.camel.quarkus:camel-quarkus-cli-connector
 dependency org.apache.camel.quarkus:camel-quarkus-log
@@ -35,6 +35,7 @@ dependency org.apache.camel.quarkus:camel-quarkus-yaml-dsl
 dependency io.quarkus:quarkus-junit (test)
 plugin ${quarkus.platform.group-id}:quarkus-maven-plugin
 plugin org.apache.maven.plugins:maven-compiler-plugin
+plugin org.apache.maven.plugins:maven-resources-plugin
 plugin org.apache.maven.plugins:maven-surefire-plugin
 plugin org.apache.maven.plugins:maven-failsafe-plugin
 

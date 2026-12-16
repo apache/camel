@@ -43,8 +43,10 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * work of its own, so the stop does not count it. Only an aggregator with {@code forceCompletionOnStop} or
  * {@code completeAllOnStop} waits for the groups in progress ({@code doForceCompletionOnStop}); otherwise the shutdown
  * of the aggregator interrupts its thread ({@code shutdownNow} in {@code doShutdown}). The block of the route records
- * whether it was released or interrupted, so the tests need no timing. When one of the tests fails after a change to
- * the aggregator or to the shutdown strategy, the aggregator model needs the same change.
+ * whether it was released or interrupted, and the tests check what it recorded. The one time window is in the
+ * {@code forceCompletionOnStop} test: for two seconds the stop must still be waiting and the block not interrupted,
+ * which is far longer than a stop that does not wait takes to interrupt it. When one of the tests fails after a change
+ * to the aggregator or to the shutdown strategy, the aggregator model needs the same change.
  */
 class AggregatorStopConformanceTest {
 

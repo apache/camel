@@ -25,7 +25,6 @@ import org.apache.camel.builder.RouteBuilder;
 import org.apache.camel.component.mock.MockEndpoint;
 import org.apache.camel.test.junit6.CamelTestSupport;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.condition.EnabledIfSystemProperties;
 import org.junit.jupiter.api.condition.EnabledIfSystemProperty;
 
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -34,10 +33,8 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * Integration test that synthesizes speech and saves the audio file to the target directory. Must be manually tested.
  * Provide your own accessKey and secretKey using -Daws.access.key and -Daws.secret.key
  */
-@EnabledIfSystemProperties({
-        @EnabledIfSystemProperty(named = "aws.access.key", matches = ".*", disabledReason = "Access key not provided"),
-        @EnabledIfSystemProperty(named = "aws.secret.key", matches = ".*", disabledReason = "Secret key not provided")
-})
+@EnabledIfSystemProperty(named = "aws.access.key", matches = ".*", disabledReason = "Access key not provided")
+@EnabledIfSystemProperty(named = "aws.secret.key", matches = ".*", disabledReason = "Secret key not provided")
 public class Polly2SpeechToFileManualIT extends CamelTestSupport {
 
     private static final String OUTPUT_DIR = "target/polly-output";

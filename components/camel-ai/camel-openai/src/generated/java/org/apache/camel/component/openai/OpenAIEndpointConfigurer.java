@@ -130,6 +130,8 @@ public class OpenAIEndpointConfigurer extends PropertyConfigurerSupport implemen
         case "lazyStartProducer": target.setLazyStartProducer(property(camelContext, boolean.class, value)); return true;
         case "maxagentictokens":
         case "maxAgenticTokens": target.getConfiguration().setMaxAgenticTokens(property(camelContext, long.class, value)); return true;
+        case "maxembeddinginputsperrequest":
+        case "maxEmbeddingInputsPerRequest": target.getConfiguration().setMaxEmbeddingInputsPerRequest(property(camelContext, java.lang.Integer.class, value)); return true;
         case "maxhistorymessages":
         case "maxHistoryMessages": target.getConfiguration().setMaxHistoryMessages(property(camelContext, int.class, value)); return true;
         case "maxhistorytokens":
@@ -345,6 +347,8 @@ public class OpenAIEndpointConfigurer extends PropertyConfigurerSupport implemen
         case "lazyStartProducer": return boolean.class;
         case "maxagentictokens":
         case "maxAgenticTokens": return long.class;
+        case "maxembeddinginputsperrequest":
+        case "maxEmbeddingInputsPerRequest": return java.lang.Integer.class;
         case "maxhistorymessages":
         case "maxHistoryMessages": return int.class;
         case "maxhistorytokens":
@@ -561,6 +565,8 @@ public class OpenAIEndpointConfigurer extends PropertyConfigurerSupport implemen
         case "lazyStartProducer": return target.isLazyStartProducer();
         case "maxagentictokens":
         case "maxAgenticTokens": return target.getConfiguration().getMaxAgenticTokens();
+        case "maxembeddinginputsperrequest":
+        case "maxEmbeddingInputsPerRequest": return target.getConfiguration().getMaxEmbeddingInputsPerRequest();
         case "maxhistorymessages":
         case "maxHistoryMessages": return target.getConfiguration().getMaxHistoryMessages();
         case "maxhistorytokens":

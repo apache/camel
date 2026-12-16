@@ -62,6 +62,10 @@ class RunFilesTest {
         // a pattern without a folder matches the file name, in any folder, as before
         assertThat(RunFiles.skipFile("sub/skip.camel.yaml", List.of("skip.camel.yaml"), "")).isTrue();
         assertThat(RunFiles.skipFile("a.camel.yaml", List.of("*.xml"), "")).isFalse();
+        // with the file: prefix, which Windows does not allow in a path (CAMEL-28394)
+        assertThat(RunFiles.skipFile("file:sub/skip.camel.yaml", List.of("sub/**"), "")).isTrue();
+        assertThat(RunFiles.skipFile("file:a.camel.yaml", List.of("*.xml"), "")).isFalse();
+        assertThat(RunFiles.skipFile("file:src", List.of(), "")).isTrue();
     }
 
     @ParameterizedTest
@@ -141,5 +145,46 @@ class RunFilesTest {
         assertThat(RunFiles.citrusTestsOnly(dir)).isEmpty();
         assertThat(RunFiles.citrusTestsOnly(Files.createDirectories(dir.resolve("empty")))).isEmpty();
         assertThat(RunFiles.citrusTestsOnly(dir.resolve("missing"))).isEmpty();
+    }
+
+    /**
+     * CAMEL-28417: in both Kafka tests of a benchmark Camel got ${CITRUS_TESTCONTAINERS_REDPANDA_BOOTSTRAP_SERVERS} as
+     * is, and failed with "Invalid url in bootstrap.servers": Citrus resolves its variables only in the test.
+     */
+    @Test
+    void aCitrusVariableInAPropertiesFileOrRouteIsFound() {
+        List<RunFiles.CitrusVariable> found = RunFiles.citrusVariables("application.properties", """
+                # camel.component.kafka.brokers=${CITRUS_TESTCONTAINERS_KAFKA_BOOTSTRAP_SERVERS}
+                camel.component.kafka.brokers = ${CITRUS_TESTCONTAINERS_REDPANDA_BOOTSTRAP_SERVERS}
+                greeting=${body}
+                """);
+        assertThat(found).containsExactly(new RunFiles.CitrusVariable(
+                2, "CITRUS_TESTCONTAINERS_REDPANDA_BOOTSTRAP_SERVERS", "camel.component.kafka.brokers"));
+        assertThat(found.get(0).message()).isEqualTo(
+                "${CITRUS_TESTCONTAINERS_REDPANDA_BOOTSTRAP_SERVERS} is a variable of a Citrus test, which Camel does not"
+                                                     + " resolve in a properties file it loads itself, so the integration gets"
+                                                     + " the text as is. Set camel.component.kafka.brokers from the test instead, in the"
+                                                     + " systemProperties of the run action of the test (camel: cli: run:),"
+                                                     + " after the action that starts the container: properties: [{name:"
+                                                     + " camel.component.kafka.brokers, value:"
+                                                     + " \"${CITRUS_TESTCONTAINERS_REDPANDA_BOOTSTRAP_SERVERS}\"}] (or file:"
+                                                     + " with this file, whose variables Citrus resolves)");
+
+        found = RunFiles.citrusVariables("orders.camel.yaml", """
+                - from:
+                    uri: kafka:orders
+                    parameters:
+                      brokers: "${CITRUS_TESTCONTAINERS_REDPANDA_BOOTSTRAP_SERVERS}"
+                """);
+        assertThat(found).containsExactly(new RunFiles.CitrusVariable(
+                4, "CITRUS_TESTCONTAINERS_REDPANDA_BOOTSTRAP_SERVERS", null));
+        assertThat(found.get(0).message()).contains(
+                "which Camel does not resolve in a route, so the integration gets the text as is. Use the property"
+                                                    + " placeholder {{redpanda.bootstrap.servers}} here, and set"
+                                                    + " redpanda.bootstrap.servers from the test");
+
+        assertThat(RunFiles.citrusVariables("orders.camel.yaml", "- from:\n    uri: kafka:{{brokers}}\n")).isEmpty();
+        assertThat(RunFiles.citrusPropertyName("CITRUS_CAMEL_INFRA_POSTGRES_SERVICE_ADDRESS"))
+                .isEqualTo("postgres.service.address");
     }
 }

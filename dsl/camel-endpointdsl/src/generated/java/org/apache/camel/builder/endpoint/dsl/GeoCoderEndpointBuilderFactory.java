@@ -124,6 +124,7 @@ public interface GeoCoderEndpointBuilderFactory {
          * The option is a:
          * <code>org.apache.camel.component.geocoder.GeoCoderType</code> type.
          * 
+         * Default: GOOGLE
          * Group: producer
          * 
          * @param type the value to set
@@ -141,6 +142,7 @@ public interface GeoCoderEndpointBuilderFactory {
          * The option will be converted to a
          * <code>org.apache.camel.component.geocoder.GeoCoderType</code> type.
          * 
+         * Default: GOOGLE
          * Group: producer
          * 
          * @param type the value to set
@@ -152,7 +154,9 @@ public interface GeoCoderEndpointBuilderFactory {
         }
         /**
          * The domain for NTLM proxy authentication. The component does not use
-         * this option, as proxyAuthMethod accepts only Basic.
+         * this option, as proxyAuthMethod accepts only Basic. Deprecation note:
+         * NTLM proxy authentication is not supported: proxyAuthMethod accepts
+         * only Basic, and this option has no effect.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -161,13 +165,16 @@ public interface GeoCoderEndpointBuilderFactory {
          * @param proxyAuthDomain the value to set
          * @return the dsl builder
          */
+        @Deprecated
         default GeoCoderEndpointBuilder proxyAuthDomain(String proxyAuthDomain) {
             doSetProperty("proxyAuthDomain", proxyAuthDomain);
             return this;
         }
         /**
          * The host for NTLM proxy authentication. The component does not use
-         * this option, as proxyAuthMethod accepts only Basic.
+         * this option, as proxyAuthMethod accepts only Basic. Deprecation note:
+         * NTLM proxy authentication is not supported: proxyAuthMethod accepts
+         * only Basic, and this option has no effect.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -176,6 +183,7 @@ public interface GeoCoderEndpointBuilderFactory {
          * @param proxyAuthHost the value to set
          * @return the dsl builder
          */
+        @Deprecated
         default GeoCoderEndpointBuilder proxyAuthHost(String proxyAuthHost) {
             doSetProperty("proxyAuthHost", proxyAuthHost);
             return this;
@@ -229,8 +237,8 @@ public interface GeoCoderEndpointBuilderFactory {
             return this;
         }
         /**
-         * The host name of the HTTP proxy for the requests to Google. The proxy
-         * is used only when proxyPort is also set, and not for Nominatim.
+         * The host name of the HTTP proxy for the requests to Google or
+         * Nominatim. The proxy is used only when proxyPort is also set.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -244,8 +252,8 @@ public interface GeoCoderEndpointBuilderFactory {
             return this;
         }
         /**
-         * The port of the HTTP proxy for the requests to Google. The proxy is
-         * used only when proxyHost is also set.
+         * The port of the HTTP proxy for the requests to Google or Nominatim.
+         * The proxy is used only when proxyHost is also set.
          * 
          * The option is a: <code>java.lang.Integer</code> type.
          * 
@@ -259,8 +267,8 @@ public interface GeoCoderEndpointBuilderFactory {
             return this;
         }
         /**
-         * The port of the HTTP proxy for the requests to Google. The proxy is
-         * used only when proxyHost is also set.
+         * The port of the HTTP proxy for the requests to Google or Nominatim.
+         * The proxy is used only when proxyHost is also set.
          * 
          * The option will be converted to a <code>java.lang.Integer</code>
          * type.
@@ -490,7 +498,9 @@ public interface GeoCoderEndpointBuilderFactory {
          * it as the location to look up, which replaces the latlng of the
          * endpoint and takes precedence over an address, and sets it to the
          * location of the first result. For Nominatim, it sets a space after
-         * the comma.
+         * the comma. For the address current, it holds the geolocated location
+         * also when the reverse lookup of the address finds nothing (status
+         * ZERO_RESULTS).
          * 
          * The option is a: {@code String} type.
          * 
@@ -537,7 +547,6 @@ public interface GeoCoderEndpointBuilderFactory {
          * The option is a: {@code
          * org.apache.camel.component.geocoder.GeocoderStatus} type.
          * 
-         * Required: true
          * Group: producer
          * 
          * @return the name of the header {@code GeoCoderStatus}.
@@ -548,8 +557,9 @@ public interface GeoCoderEndpointBuilderFactory {
         /**
          * The code of the first-level administrative area, such as a state.
          * With Google, the short name of the administrative_area_level_1
-         * address component, and with Nominatim the state_code of the address
-         * in upper case.
+         * address component, such as CA. With Nominatim, the ISO 3166-2 code
+         * (ISO3166-2-lvl4) of the address, which starts with the country code,
+         * such as ES-AN.
          * 
          * The option is a: {@code String} type.
          * 

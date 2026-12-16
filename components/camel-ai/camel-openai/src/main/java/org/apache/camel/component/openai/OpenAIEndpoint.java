@@ -166,8 +166,9 @@ import org.slf4j.LoggerFactory;
                                                  + " With streaming, an Iterator of the chunks (text when tools run in"
                                                  + " a loop). With autoToolExecution=false, the tool calls the model asks"
                                                  + " for: an Optional of the List of tool calls, or a List of the function"
-                                                 + " calls for responses. embeddings gives a vector (a List of Float), or a"
-                                                 + " List of vectors for a List of texts; image-generation and image-edit"
+                                                 + " calls for responses. embeddings gives a vector (a List of Float) for"
+                                                 + " one text, also in a List, or a List of vectors for a List of several"
+                                                 + " texts; image-generation and image-edit"
                                                  + " the image as bytes or its URL as text, a List for several; batch-results"
                                                  + " an Iterator of the result lines as Maps. batch and moderation keep the"
                                                  + " body and set headers, and tool-execution clears it when it runs tool"
@@ -272,6 +273,11 @@ public class OpenAIEndpoint extends DefaultEndpoint {
     @Override
     protected void doStart() throws Exception {
         super.doStart();
+        Integer maxEmbeddingInputs = configuration.getMaxEmbeddingInputsPerRequest();
+        if (maxEmbeddingInputs != null && maxEmbeddingInputs <= 0) {
+            throw new IllegalArgumentException(
+                    "maxEmbeddingInputsPerRequest must be a positive number of texts, but is " + maxEmbeddingInputs);
+        }
         if (operation == OpenAIOperations.batch) {
             // fail at startup, before any client or MCP session exists, for the options a batch cannot honour
             OpenAIBatchSupport.validateConfiguration(configuration);

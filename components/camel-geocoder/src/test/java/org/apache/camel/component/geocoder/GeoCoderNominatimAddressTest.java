@@ -31,6 +31,7 @@ public class GeoCoderNominatimAddressTest extends GeoCoderNominatimTestSupport {
         mock.expectedHeaderReceived(GeoCoderConstants.STATUS, GeocoderStatus.OK);
         mock.expectedHeaderReceived(GeoCoderConstants.COUNTRY_SHORT, "ES");
         mock.expectedHeaderReceived(GeoCoderConstants.REGION_NAME, "Andalucía");
+        mock.expectedHeaderReceived(GeoCoderConstants.REGION_CODE, "ES-AN");
         mock.expectedHeaderReceived(GeoCoderConstants.POSTAL_CODE, "41092");
 
         template.sendBody("direct:start", "Test");

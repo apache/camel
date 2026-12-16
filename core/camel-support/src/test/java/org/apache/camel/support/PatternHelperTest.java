@@ -53,6 +53,19 @@ class PatternHelperTest {
         assertTrue(PatternHelper.matchSimplePattern("crm-tools", "crm*"));
         assertTrue(PatternHelper.matchSimplePattern("CRM-Tools", "crm*"));
         assertFalse(PatternHelper.matchSimplePattern("erp-tools", "crm*"));
+        assertTrue(PatternHelper.matchSimplePattern("CrM", "cRm*"));
+        assertFalse(PatternHelper.matchSimplePattern("Cr", "cRm*"));
+        assertFalse(PatternHelper.matchSimplePattern("foo{bar", "foo[*"));
+    }
+
+    @Test
+    void testWildcardUsesEnglishLowercaseForUnicode() {
+        // Dotted I expands to two characters, so even a longer prefix can match.
+        assertTrue(PatternHelper.matchSimplePattern("A\u0130", "ai\u0307*"));
+        assertTrue(PatternHelper.matchPattern("ai\u0307d", "A\u0130*"));
+        // Dotless i and final sigma distinguish lowercasing from equalsIgnoreCase.
+        assertFalse(PatternHelper.matchSimplePattern("a\u0131d", "AI*"));
+        assertFalse(PatternHelper.matchSimplePattern("aΣΣ", "aΣ*"));
     }
 
     @Test

@@ -59,6 +59,8 @@ import org.apache.camel.util.ObjectHelper;
  */
 abstract class AbstractExchange implements Exchange, ExchangeExtension {
 
+    private static final ExchangePropertyKey[] INTERNAL_PROPERTY_KEYS = ExchangePropertyKey.values();
+
     private final CamelContext context;
 
     // created when needed, as the map is sized for all the keys. TO_ENDPOINT is set on every send, so it has its own field
@@ -365,7 +367,7 @@ abstract class AbstractExchange implements Exchange, ExchangeExtension {
         }
 
         boolean matches = false;
-        for (ExchangePropertyKey epk : ExchangePropertyKey.values()) {
+        for (ExchangePropertyKey epk : INTERNAL_PROPERTY_KEYS) {
             String key = epk.getName();
             if (PatternHelper.matchPattern(key, pattern)) {
                 if (excludePatterns != null && PatternHelper.isExcludePatternMatch(key, excludePatterns)) {
@@ -1168,7 +1170,7 @@ abstract class AbstractExchange implements Exchange, ExchangeExtension {
     @Override
     public Map<String, Object> getInternalProperties() {
         Map<String, Object> map = new HashMap<>();
-        for (ExchangePropertyKey key : ExchangePropertyKey.values()) {
+        for (ExchangePropertyKey key : INTERNAL_PROPERTY_KEYS) {
             Object value = getProperty(key);
             if (value != null) {
                 map.put(key.getName(), value);

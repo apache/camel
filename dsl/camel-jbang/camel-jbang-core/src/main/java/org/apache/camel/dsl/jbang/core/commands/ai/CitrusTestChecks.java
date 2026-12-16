@@ -115,6 +115,11 @@ public final class CitrusTestChecks {
      */
     private static final Pattern REGEX_ESCAPE = Pattern.compile("\\\\([\\\\()\\[\\]{}.*+?^$|])");
     /** A line of a test that names Maven artifacts for camel test run, as Citrus reads it: # deps: g:a:v,g:a:v. */
+    /** A variable that Citrus sets when it starts a container, by Testcontainers or as a Camel infra service. */
+    private static final Pattern CONTAINER_VARIABLE
+            = Pattern.compile("\\$\\{(CITRUS_(TESTCONTAINERS|CAMEL_INFRA)_[A-Za-z0-9_]+)}");
+    private static final Pattern TESTCONTAINERS_START = Pattern.compile("\\btestcontainers:\\s*\\n\\s*start:");
+    private static final Pattern INFRA_RUN = Pattern.compile("\\binfra:\\s*\\n\\s*run:");
     private static final Pattern DEPS_LINE = Pattern.compile("^#\\s*deps:\\s*(.+?)\\s*$");
 
     private static volatile TestSchema schema;
@@ -464,6 +469,7 @@ public final class CitrusTestChecks {
             }
             describe(schema.test().validate(tree), "");
             checkBeans();
+            checkContainerVariables();
             List<String> answer = new ArrayList<>();
             problems.stream()
                     .sorted(Comparator.comparingInt(Problem::line))
@@ -780,6 +786,47 @@ public final class CitrusTestChecks {
                 }
             }
             return null;
+        }
+
+        /**
+         * A variable of a container, such as ${CITRUS_TESTCONTAINERS_KAFKA_BOOTSTRAP_SERVERS}, in an action before any
+         * action starts a container (CAMEL-28417): Citrus sets the variable when the container starts, so the run
+         * action of a test that starts the integration first does not know it yet.
+         */
+        private void checkContainerVariables() {
+            if (!(root instanceof MappingNode map) || !(valueOf(map, "actions") instanceof SequenceNode actions)) {
+                return;
+            }
+            boolean testcontainers = false;
+            boolean infra = false;
+            List<Node> items = actions.getValue();
+            for (int i = 0; i < items.size(); i++) {
+                Node item = items.get(i);
+                int first = line(item);
+                // the end of a block item is where the next one starts
+                int last = i + 1 < items.size()
+                        ? line(items.get(i + 1)) - 1 : item.getEndMark().map(mark -> mark.getLine() + 1).orElse(first);
+                if (first <= 0) {
+                    continue;
+                }
+                StringBuilder text = new StringBuilder();
+                for (int n = first; n <= Math.min(last, lines.length); n++) {
+                    String line = lines[n - 1];
+                    text.append(line).append('\n');
+                    Matcher m = CONTAINER_VARIABLE.matcher(line);
+                    while (m.find()) {
+                        boolean tc = "TESTCONTAINERS".equals(m.group(2));
+                        if (tc ? !testcontainers : !infra) {
+                            add(n, "${" + m.group(1) + "} is set when the container starts, and no action before this"
+                                   + " one starts it, so Citrus does not know the variable here: start the container"
+                                   + " with an action before this one ("
+                                   + (tc ? "testcontainers: start:" : "camel: infra: run:") + ")");
+                        }
+                    }
+                }
+                testcontainers |= TESTCONTAINERS_START.matcher(text).find();
+                infra |= INFRA_RUN.matcher(text).find();
+            }
         }
 
         private static Node valueOf(MappingNode map, String key) {

@@ -31,6 +31,7 @@ import java.util.*;
 import java.util.List;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
+import java.util.stream.Stream;
 
 import org.aesh.command.CommandDefinition;
 import org.aesh.command.CommandLifecycle;
@@ -407,6 +408,7 @@ public class Run extends CamelCommand implements CommandLifecycle {
         expandWildcards();
         checkFilesExist();
         skipCitrusTests();
+        warnCitrusVariables();
         printRunConfiguration();
         // run
         return run();
@@ -500,6 +502,71 @@ public class Run extends CamelCommand implements CommandLifecycle {
             printer().printDiagnostic(RunFiles.citrusTestSkipMessage(test));
         }
         files.removeAll(given);
+    }
+
+    /**
+     * Warns of a variable of a Citrus test, such as ${CITRUS_TESTCONTAINERS_KAFKA_BOOTSTRAP_SERVERS}, in a route or
+     * properties file to run (CAMEL-28417): Camel does not resolve it, and the integration fails with the text as the
+     * value, such as "Invalid url in bootstrap.servers: ${CITRUS_TESTCONTAINERS_KAFKA_BOOTSTRAP_SERVERS}". A property
+     * that the run action of the test gives as a system property, which Citrus resolved, is fine.
+     */
+    void warnCitrusVariables() {
+        List<Path> candidates = new ArrayList<>();
+        Path folder = folderToRun();
+        if (folder != null) {
+            try (Stream<Path> list = Files.list(folder)) {
+                list.filter(Files::isRegularFile).sorted().forEach(candidates::add);
+            } catch (IOException e) {
+                return;
+            }
+        } else {
+            if (files != null) {
+                for (String file : files) {
+                    String path = localPath(file);
+                    try {
+                        if (path != null && Files.isRegularFile(Paths.get(path))) {
+                            candidates.add(Paths.get(path));
+                        }
+                    } catch (InvalidPathException e) {
+                        // not a file name of this file system
+                    }
+                }
+            }
+            // the run loads the application.properties of the current directory too
+            Path properties = Paths.get("application.properties");
+            if (Files.isRegularFile(properties) && candidates.stream().noneMatch(p -> isSameFile(p, properties))) {
+                candidates.add(properties);
+            }
+        }
+        for (Path file : candidates) {
+            String name = file.getFileName().toString().toLowerCase(Locale.ROOT);
+            if (RunFiles.isCitrusTest(file) || !CITRUS_VARIABLE_FILES.matcher(name).matches()) {
+                continue;
+            }
+            String content;
+            try {
+                content = Files.readString(file);
+            } catch (IOException e) {
+                continue;
+            }
+            for (RunFiles.CitrusVariable v : RunFiles.citrusVariables(name, content)) {
+                String given = v.key() != null ? System.getProperty(v.key()) : null;
+                if (given == null || given.contains("${")) {
+                    printer().printDiagnostic("WARN: " + file + " line " + v.line() + ": " + v.message());
+                }
+            }
+        }
+    }
+
+    /** The files a variable of a Citrus test is looked for in: routes and properties. */
+    private static final Pattern CITRUS_VARIABLE_FILES = Pattern.compile(".+\\.(ya?ml|xml|java|properties)");
+
+    private static boolean isSameFile(Path a, Path b) {
+        try {
+            return Files.isSameFile(a, b);
+        } catch (IOException e) {
+            return a.toAbsolutePath().normalize().equals(b.toAbsolutePath().normalize());
+        }
     }
 
     /**

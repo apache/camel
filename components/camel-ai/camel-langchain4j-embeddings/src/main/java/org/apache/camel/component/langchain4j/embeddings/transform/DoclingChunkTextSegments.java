@@ -35,6 +35,10 @@ import org.apache.camel.util.StringQuoteHelper;
  * The text of a segment is the text of the chunk as it is ({@link Chunk#getText()}). Its metadata has the keys below; a
  * key whose value is absent is left out. LangChain4j {@link Metadata} takes no List, so the page numbers and the
  * headings are JSON arrays, in the order of the chunk.
+ * <p>
+ * The same keys and types are written by {@code DoclingChunkDocuments} of camel-spring-ai-vector-store and by the
+ * {@code docling:chunk-texts} transformer of camel-docling ({@code DoclingChunkTextsDataTypeTransformer}), so that a
+ * document gets the same metadata whatever the path that stores it: change them together.
  */
 public final class DoclingChunkTextSegments {
 

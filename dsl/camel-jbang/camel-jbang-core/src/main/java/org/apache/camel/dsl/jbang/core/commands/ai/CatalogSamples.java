@@ -927,7 +927,14 @@ public final class CatalogSamples {
         return samples != null && !samples.isEmpty();
     }
 
-    static String placement(CamelCatalog catalog, String kind, String name) {
+    /**
+     * Where a building block of the kind goes in a route file.
+     *
+     * @param catalog the catalog
+     * @param kind    eip, component, dataformat or language
+     * @param name    the name
+     */
+    public static String placement(CamelCatalog catalog, String kind, String name) {
         switch (kind) {
             case "component": {
                 ComponentModel model = componentModel(catalog, name);

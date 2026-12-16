@@ -88,7 +88,7 @@ class IntegrationLauncherTest {
             assertThat(result.getString("status")).isEqualTo("failed");
             assertThat(result.getString("error")).isEqualTo("test/orders.citrus.it.yaml is a Citrus test, not a route:"
                                                             + " run it with camel test run test/orders.citrus.it.yaml in"
-                                                            + " the project directory");
+                                                            + " the project directory, or with camel_test_run");
             assertThat(result.containsKey("command")).isFalse();
             assertThat(result.containsKey("pid")).isFalse();
 
@@ -97,7 +97,7 @@ class IntegrationLauncherTest {
             assertThat(result.getString("status")).isEqualTo("failed");
             assertThat(result.getString("error")).isEqualTo("orders.citrus.it.yaml is a Citrus test, not a route: run it"
                                                             + " with camel test run orders.citrus.it.yaml in the project"
-                                                            + " directory");
+                                                            + " directory, or with camel_test_run");
         } finally {
             IntegrationLauncher.camelCommand = previous;
         }
@@ -128,7 +128,8 @@ class IntegrationLauncherTest {
             assertThat((JsonArray) result.get("skipped")).containsExactly("test/orders.citrus.it.yaml");
             assertThat(result.getString("message")).endsWith("Skipped: test/orders.citrus.it.yaml is a Citrus test, not a"
                                                              + " route: run it with camel test run"
-                                                             + " test/orders.citrus.it.yaml in the project directory.");
+                                                             + " test/orders.citrus.it.yaml in the project directory,"
+                                                             + " or with camel_test_run.");
         } finally {
             IntegrationLauncher.camelCommand = previous;
             CommandLineHelper.useHomeDir(previousHome.toString());

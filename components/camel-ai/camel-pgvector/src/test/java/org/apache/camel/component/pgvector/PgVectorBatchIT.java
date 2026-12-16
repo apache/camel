@@ -27,6 +27,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 
+import ai.docling.serve.api.chunk.response.Chunk;
 import dev.langchain4j.data.document.Metadata;
 import dev.langchain4j.data.embedding.Embedding;
 import dev.langchain4j.data.segment.TextSegment;
@@ -35,6 +36,7 @@ import org.apache.camel.Exchange;
 import org.apache.camel.RoutesBuilder;
 import org.apache.camel.ai.CamelLangchain4jAttributes;
 import org.apache.camel.builder.RouteBuilder;
+import org.apache.camel.component.docling.DoclingHeaders;
 import org.apache.camel.spi.DataType;
 import org.apache.camel.test.infra.postgres.services.PostgresService;
 import org.apache.camel.test.infra.postgres.services.PostgresVectorServiceFactory;
@@ -129,6 +131,15 @@ class PgVectorBatchIT extends CamelTestSupport {
                         .setHeader(PgVectorHeaders.ACTION).constant(PgVectorAction.UPSERT)
                         .setHeader(PgVectorHeaders.METADATA)
                         .simple("{\"source\":\"${escape(json,${header.CamelFileName})}\"}")
+                        .to("pgvector:" + table);
+
+                // CAMEL-28416: the chunks of camel-docling with their metadata, after the openai transformer
+                from("direct:docling")
+                        .transformDataType(new DataType("docling:chunk-texts"))
+                        .process(PgVectorBatchIT::embed)
+                        .transformDataType(new DataType("pgvector:batch-embeddings"))
+                        .setHeader(PgVectorHeaders.METADATAS, header(DoclingHeaders.CHUNK_METADATAS))
+                        .setHeader(PgVectorHeaders.ACTION).constant(PgVectorAction.UPSERT)
                         .to("pgvector:" + table);
             }
         };
@@ -306,6 +317,38 @@ class PgVectorBatchIT extends CamelTestSupport {
         assertThat(rows("metadata::jsonb->>'source' = 'report \"Q1\".pdf'")).singleElement().asString()
                 .endsWith("|only|{\"source\":\"report \\\"Q1\\\".pdf\"}");
         assertThat(rows("metadata::jsonb->>'source' = 'other.pdf'")).singleElement().asString().contains("|other|");
+    }
+
+    @Test
+    void theMetadataOfDoclingChunksIsJsonb() throws SQLException {
+        createTable();
+        String filename = "report \"Q1\" \\ é 中\t.pdf";
+        List<Chunk> chunks = List.of(
+                Chunk.builder().filename(filename).chunkIndex(0).text("first")
+                        .heading("A \"quoted\" \\ heading\nwith a line break\u0001").heading("nul\u0000inside")
+                        .pageNumber(1).pageNumber(2).build(),
+                Chunk.builder().chunkIndex(1).text("second").build());
+
+        Exchange result = fluentTemplate.to("direct:docling").withBody(chunks).request(Exchange.class);
+
+        assertThat(result.getException()).isNull();
+        // every row is read as jsonb, which fails on metadata that PostgreSQL does not accept
+        List<String> rows = new ArrayList<>();
+        try (Connection conn = dataSource.getConnection();
+             Statement stmt = conn.createStatement();
+             ResultSet rs = stmt.executeQuery("SELECT text_content, metadata::jsonb->>'filename',"
+                                              + " (metadata::jsonb->>'chunk_index')::int, metadata::jsonb->>'page_numbers',"
+                                              + " metadata::jsonb->>'headings' FROM " + table + " ORDER BY 3")) {
+            while (rs.next()) {
+                rows.add(rs.getString(1) + "|" + rs.getString(2) + "|" + rs.getInt(3) + "|" + rs.getString(4) + "|"
+                         + rs.getString(5));
+            }
+        }
+        assertThat(rows).containsExactly(
+                "first|" + filename + "|0|[1,2]|[\"A \\\"quoted\\\" \\\\ heading\\nwith a line break\\u0001\","
+                                         + "\"nul\\u0000inside\"]",
+                "second|null|1|null|null");
+        assertThat(count("(metadata::jsonb->>'page_numbers')::jsonb @> '[2]'")).isEqualTo(1);
     }
 
     private Exchange ingest(String fileName, List<String> chunks) {

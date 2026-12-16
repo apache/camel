@@ -330,6 +330,25 @@ public class DefaultExchangeTest extends ExchangeTestSupport {
     }
 
     @Test
+    public void testRemovePropertiesWildcardAcrossInternalAndUserProperties() {
+        exchange.setProperty(ExchangePropertyKey.TO_ENDPOINT, "direct:orders");
+        exchange.setProperty(ExchangePropertyKey.AGGREGATED_SIZE, 2);
+        exchange.setProperty("CamelCustom", "remove");
+        exchange.setProperty("CamelCustomKeep", "keep");
+
+        assertTrue(exchange.removeProperties("cAmEl*", "camelAggregated*", "CAMELCUSTOMKEEP"));
+        assertNull(exchange.getProperty(ExchangePropertyKey.TO_ENDPOINT));
+        assertNull(exchange.getProperty("CamelCustom"));
+        assertEquals(2, exchange.getProperty(ExchangePropertyKey.AGGREGATED_SIZE));
+        assertEquals("keep", exchange.getProperty("CamelCustomKeep"));
+
+        // An internal key can match even when the exchange has no value for it.
+        assertTrue(exchange.removeProperties("camelToEndpoint*"));
+        assertFalse(exchange.removeProperties("camelToEndpoint*", "CamelTo*"));
+        assertFalse(exchange.removeProperties("MyProp*"));
+    }
+
+    @Test
     public void testAllProperties() {
         exchange.removeProperties("*");
         exchange.setProperty("foo", 123);

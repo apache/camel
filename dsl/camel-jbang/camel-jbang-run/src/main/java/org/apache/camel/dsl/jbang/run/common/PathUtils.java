@@ -119,23 +119,44 @@ public final class PathUtils {
     }
 
     /**
-     * The directory that is given as the only file, such as camel run . or camel run dirName.
+     * The directory that is given as the only file, such as camel run . or camel run dirName, also with the file:
+     * prefix.
      *
      * @param  files the files, as given by the user
-     * @return       the directory without trailing separators (but the root of a drive on Windows keeps one, as C: is
-     *               the current directory of that drive), or null when the files are not a single local directory
+     * @return       the directory without the prefix and trailing separators (but the root of a drive on Windows keeps
+     *               one, as C: is the current directory of that drive), or null when the files are not a single local
+     *               directory
      */
     public static String singleDirectory(List<String> files) {
         if (files == null || files.size() != 1) {
             return null;
         }
-        String name = withoutTrailingSeparator(files.get(0));
+        String name = withoutTrailingSeparator(withoutFilePrefix(files.get(0)));
         try {
             return SourceScheme.getScheme(name) == null && Files.isDirectory(Path.of(name)) ? name : null;
         } catch (InvalidPathException e) {
             // such as a wildcard on Windows
             return null;
         }
+    }
+
+    /**
+     * The path of a local file that is given with the file: prefix, such as file:routes, file:C:/work/routes or
+     * file:///work/routes. A name without the prefix, or with nothing after it, is returned as given.
+     */
+    public static String withoutFilePrefix(String name) {
+        if (!name.startsWith("file:")) {
+            return name;
+        }
+        String path = name.substring("file:".length());
+        if (path.startsWith("//")) {
+            path = path.substring(2);
+        }
+        if (FileUtil.isWindows() && path.matches("/[A-Za-z]:.*")) {
+            // file:///C:/work
+            path = path.substring(1);
+        }
+        return path.isEmpty() ? name : path;
     }
 
     static String withoutTrailingSeparator(String dir) {
