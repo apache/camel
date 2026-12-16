@@ -481,6 +481,12 @@ class VerifyCommandTest {
         assertThat(printer.getOutput()).contains("routes.xml: a file that is not UTF-8, which verify does not read");
         assertThatThrownBy(() -> verify(xml.toString())).isInstanceOf(CliException.class)
                 .hasMessageContaining("Cannot read routes.xml: a file that is not UTF-8");
+
+        // a NUL further on, which Java allows in a comment, is UTF-8 and is read
+        Files.delete(xml);
+        String nul = route(dir, "// a\0b\nfrom(\"file:in\").to(\"http:api\");");
+        assertThat(verify(nul)).isEqualTo(1);
+        assertThat(printer.getOutput()).contains("Route    file:in -> http:api").doesNotContain("not UTF-8");
     }
 
     private static boolean link(Path link, Path target) {

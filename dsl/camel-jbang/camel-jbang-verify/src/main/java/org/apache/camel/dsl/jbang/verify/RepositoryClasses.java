@@ -20,6 +20,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 
 /**
  * The idempotent and aggregation repository classes Camel ships, with whether a crash of the JVM empties them, and the
@@ -69,6 +70,8 @@ public final class RepositoryClasses {
         }
     }
 
+    private static final Set<String> PRIMITIVES
+            = Set.of("boolean", "byte", "char", "short", "int", "long", "float", "double", "void");
     private static final String IDEMPOTENT_REPOSITORY = "org.apache.camel.spi.IdempotentRepository";
     private static final String AGGREGATION_REPOSITORY = "org.apache.camel.spi.AggregationRepository";
     private static final String DATABASE = "its database is not in the route files";
@@ -313,9 +316,9 @@ public final class RepositoryClasses {
     /**
      * The declared beans other than the one named that may be of any type as far as the model tells, in the order they
      * were declared: a bean that gives no class, or one whose class is not in the list and not of the JDK or Jakarta EE
-     * ({@code java.}, {@code javax.}, {@code jakarta.}), such as {@code com.acme.MyRepo}, which may implement the type.
-     * A bean of a class of the list is known not to be of the type, as {@link #single} would count it. A later bean
-     * with the same name replaces an earlier one.
+     * (see {@link #platform}), such as {@code com.acme.MyRepo}, which may implement the type. A bean of a class of the
+     * list is counted by {@link #single} as the list tells, not here. A later bean with the same name replaces an
+     * earlier one.
      */
     private static List<DeclaredBean> unknown(String name, List<DeclaredBean> beans) {
         Map<String, DeclaredBean> byName = new LinkedHashMap<>();
@@ -326,9 +329,28 @@ public final class RepositoryClasses {
                 .toList();
     }
 
-    /** Whether a class is of the JDK or Jakarta EE, such as {@code jakarta.persistence.EntityManagerFactory}. */
+    /**
+     * Whether a type is of the JDK or Jakarta EE, so it is no repository: a class of {@code java.}, {@code javax.} or
+     * {@code jakarta.} ({@code jakarta.persistence.EntityManagerFactory}), a class of {@code java.lang} by its simple
+     * name ({@code String}), which needs no import, a primitive type or an array.
+     */
     private static boolean platform(String type) {
-        return type.startsWith("java.") || type.startsWith("javax.") || type.startsWith("jakarta.");
+        String raw = type.contains("<") ? type.substring(0, type.indexOf('<')).strip() : type.strip();
+        if (raw.endsWith("]") || raw.startsWith("java.") || raw.startsWith("javax.") || raw.startsWith("jakarta.")) {
+            return true;
+        }
+        if (raw.indexOf('.') >= 0) {
+            return false;
+        }
+        if (PRIMITIVES.contains(raw)) {
+            return true;
+        }
+        try {
+            Class.forName("java.lang." + raw, false, RepositoryClasses.class.getClassLoader());
+            return true;
+        } catch (ClassNotFoundException | LinkageError e) {
+            return false;
+        }
     }
 
     private static boolean isOfType(String beanType, String type) {

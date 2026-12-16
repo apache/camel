@@ -193,9 +193,7 @@ public class VerifyCommand extends CamelCommand {
                 String why;
                 try {
                     content = Files.readString(source.path());
-                    // a NUL is in no Java, XML or YAML text, but UTF-16 without a byte order mark decodes as UTF-8
-                    // with a NUL next to each ASCII character, and would not be read as routes, silently
-                    why = content.indexOf('\0') >= 0 ? NOT_UTF_8 : null;
+                    why = utf16(content) ? NOT_UTF_8 : null;
                 } catch (IOException e) {
                     why = e instanceof CharacterCodingException ? NOT_UTF_8 : CANNOT_READ;
                 }
@@ -769,9 +767,19 @@ public class VerifyCommand extends CamelCommand {
     }
 
     /**
-     * A properties file, read as UTF-8 when it is valid UTF-8, as Quarkus reads it, and otherwise in ISO-8859-1, as
-     * Camel Main and Spring Boot read it ({@code Properties.load(InputStream)}). A file in ISO-8859-1 with a character
-     * above ASCII is seldom valid UTF-8, so each runtime reads the files written for it as it does.
+     * Whether text read as UTF-8 is UTF-16 without a byte order mark, which decodes as UTF-8 with a NUL next to each
+     * ASCII character, and would not be read as routes, silently: one of its first two characters is a NUL, which no
+     * Java, XML or YAML file starts with. A NUL further on, as Java allows in a comment or a literal, is kept.
+     */
+    static boolean utf16(String content) {
+        return content.length() >= 2 && (content.charAt(0) == '\0') != (content.charAt(1) == '\0');
+    }
+
+    /**
+     * A properties file, read as UTF-8 when it is valid UTF-8, as Quarkus reads it, and otherwise in ISO-8859-1. Camel
+     * Main and Spring Boot read every properties file in ISO-8859-1 unless an encoding is set, so for them a value with
+     * a character above ASCII in a UTF-8 file is read here as written, where the runtime reads two or more characters.
+     * A file in ISO-8859-1 with a character above ASCII is seldom valid UTF-8, so it is read as all three read it.
      */
     static Properties load(Path f) throws IOException {
         byte[] bytes = Files.readAllBytes(f);

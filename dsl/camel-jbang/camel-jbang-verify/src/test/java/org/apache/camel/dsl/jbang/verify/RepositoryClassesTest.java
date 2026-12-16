@@ -210,7 +210,12 @@ class RepositoryClassesTest {
         // answer and is not named
         DeclaredBean emf = new DeclaredBean("emf", "jakarta.persistence.EntityManagerFactory", "its @Produces method");
         DeclaredBean groups = BeanReader.xmlBean("groups", MEMORY_AGGREGATION);
-        Repository known = RepositoryClasses.repository(reference, List.of(jpa, emf, groups));
+        // java.lang classes by their simple names, primitives and arrays cannot be repositories either
+        Repository known = RepositoryClasses.repository(reference, List.of(jpa, emf, groups,
+                new DeclaredBean("name", "String", "its @BindToRegistry method"),
+                new DeclaredBean("size", "int", "its @BindToRegistry method"),
+                new DeclaredBean("names", "String[]", "its @BindToRegistry method"),
+                new DeclaredBean("list", "java.util.List<String>", "its @BindToRegistry method")));
         assertThat(known.name()).isEqualTo("jpaIdempotentRepository");
         assertThat(known.assumption()).doesNotContain("taken not to be");
         // a #type: reference to a bean of a class the model does not know is either, as a #class: reference is

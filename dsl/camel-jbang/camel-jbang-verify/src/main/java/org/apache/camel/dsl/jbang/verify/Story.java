@@ -201,15 +201,19 @@ final class Story {
         }
         Event.Done twice = twice(run, m, effect);
         if (twice != null) {
-            // without a crash or a stop between the two times the message is added, it was read again after its
-            // exchange failed, and the group kept it, in memory as well
             Down before = downBetweenAdds(run, m, twice);
             String noun = program.input().noun();
-            return (before == null ? "a failure" : word(before, true)) + " after "
-                   + (m.name().contains("#") ? "a record of a " : "a ") + noun + " is added to the "
-                   + (before == null ? "" : "persistent ") + "group and before the exchange of the " + noun
-                   + " completes lets the " + noun + " be read again into the group, so " + effect.label()
-                   + " gets it twice in one call";
+            if (before == null) {
+                // without a crash or a stop between the two times the message is added to the group, it was read
+                // again after its exchange failed, which may be before or after the first add (a wait for seda that
+                // times out), and the group kept it, in memory as well
+                return "the exchange of a " + noun + " fails while the group keeps "
+                       + (m.name().contains("#") ? "a record of it" : "it") + ", so the " + noun
+                       + " is read again into the group, and " + effect.label() + " gets it twice in one call";
+            }
+            return word(before, true) + " after " + (m.name().contains("#") ? "a record of a " : "a ") + noun
+                   + " is added to the persistent group and before the exchange of the " + noun + " completes lets the "
+                   + noun + " be read again into the group, so " + effect.label() + " gets it twice in one call";
         }
         Down down = null;
         Down beforeSecond = null;
@@ -292,9 +296,10 @@ final class Story {
     /**
      * The last crash or stop of the run between the last two times the message is added to a group before the event, or
      * null: a crash before the first of them, after which the group holds the message twice for another reason, is not
-     * one.
+     * one. Only the adds to the aggregator whose group the call has count, as the message may go through others.
      */
-    private static Down downBetweenAdds(Run run, VerifyMessage m, Event until) {
+    private static Down downBetweenAdds(Run run, VerifyMessage m, Event.Done until) {
+        AggregatorModel owner = owner(run, until);
         Down between = null;
         Down sinceAdd = null;
         for (List<Event> events : run.steps()) {
@@ -304,13 +309,32 @@ final class Story {
                 }
                 if (event instanceof Down d) {
                     sinceAdd = d;
-                } else if (event instanceof Event.Aggregated a && a.m().name().equals(m.name())) {
+                } else if (event instanceof Event.Aggregated a && a.m().name().equals(m.name())
+                        && (owner == null || a.aggregator() == owner)) {
                     between = sinceAdd;
                     sinceAdd = null;
                 }
             }
         }
         return between;
+    }
+
+    /**
+     * The aggregator of the last group completed before the call with the messages of the call, or null.
+     */
+    private static AggregatorModel owner(Run run, Event.Done call) {
+        AggregatorModel owner = null;
+        for (List<Event> events : run.steps()) {
+            for (Event event : events) {
+                if (event == call) {
+                    return owner;
+                }
+                if (event instanceof Event.GroupCompleted g && g.group().name().equals(call.m().name())) {
+                    owner = g.aggregator();
+                }
+            }
+        }
+        return owner;
     }
 
     /**
