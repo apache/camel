@@ -244,7 +244,9 @@ These are limits for now, so the routes they apply to are not checked:
   that name it, such as a `Processor`, a repository or a `String`. A bean whose code can get the `CamelContext` is a
   limit too, as that code can add an `InterceptStrategy` as Camel binds the bean: for example a `CamelContextAware`
   class, an `initMethod`, a bean method that takes the `CamelContext` or an `Object`, or any bean of a Java file whose
-  code uses the `CamelContext` or has a field injected. A bean of a class verify cannot read is on the Assumed line
+  code uses the `CamelContext` or has a field injected. A class that `camel run` binds by an annotation of the class
+  (`@Component`, `@Service`, `@ApplicationScoped`, `@Singleton`) is such a bean, and a Java file given that is not a
+  route builder is a limit when its code uses the `CamelContext` or has a field injected. A bean of a class verify cannot read is on the Assumed line
   instead when a step names it, or when it is declared as a data source. These checks read the source as text, so code
   that gets the `CamelContext` in another way, such as through a static field of a class that is not given, is not
   seen. The design notes of verify (`design/verify.adoc`) give the full rule;

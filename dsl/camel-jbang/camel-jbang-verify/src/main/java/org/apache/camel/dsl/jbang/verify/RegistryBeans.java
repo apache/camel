@@ -546,11 +546,15 @@ public final class RegistryBeans {
         String bean = "bean " + name + ", from " + b.java().bean().source();
         Judged byDeclared = declared == null ? null : judge(declared, imports, 0, true);
         Judged byClass = created == null ? null : judge(created, imports, 0, true);
+        // the route builder of a route file that a runtime also binds by an annotation of its class, such as
+        // @ApplicationScoped: verify reads its routes
+        boolean builder = b.java().bean().source().endsWith(" class") && byClass != null && byClass.rank() == LISTED
+                && BUILDERS.contains(byClass.type());
         // a type of the list acts on every route, whether a step names the bean or not
-        if (byDeclared != null && byDeclared.rank() == LISTED) {
+        if (!builder && byDeclared != null && byDeclared.rank() == LISTED) {
             return new Verdict(rule(bean, byDeclared, declared), null);
         }
-        if (byClass != null && byClass.rank() == LISTED) {
+        if (!builder && byClass != null && byClass.rank() == LISTED) {
             return new Verdict(rule(bean, byClass, created), null);
         }
         // code that gets the CamelContext runs as the bean is bound, whether a step names the bean or not
@@ -575,6 +579,9 @@ public final class RegistryBeans {
                     bean + ", is declared in a file whose code gets the CamelContext (" + file + "), and verify does"
                                + " not follow the calls of the code that makes the bean: " + REACHES,
                     null);
+        }
+        if (builder) {
+            return new Verdict(null, null);
         }
         if (init != null && (byClass == null || byClass.rank() == UNKNOWN)) {
             return new Verdict(

@@ -499,7 +499,12 @@ rule of every route, as is a class of the files given that extends or implements
 Camel. A type that `verify` cannot find is judged by its name only to say which type it is, so a class of the project
 named `OrderRouteController` is a limit, even when it is no `RouteController`; it would be one anyway, as its class is
 unknown. The Java files given include those that are not route builders, such as the `MyBean.java` of a bean
-`return new MyBean()`, when `verify` takes them as plain classes. Two cases are assumptions on the "Assumed" line instead: a bean of a class `verify` cannot read that a step
+`return new MyBean()`, when `verify` takes them as plain classes. A Java file given that is not a route builder is a
+limitation rule when the word scan below finds code that gets the `CamelContext` in it, as for the beans of a route
+file: `camel run` binds a Spring `@Component` or `@Service` class and a CDI `@ApplicationScoped` or `@Singleton` class
+as a bean, with no `@BindToRegistry`, and injects its `@Inject` and `@Autowired` fields. Such a class, in any Java
+file, is a bean of the rule above, named as `camel run` names it; the route builder of a route file that is one is
+read as routes. Two cases are assumptions on the "Assumed" line instead: a bean of a class `verify` cannot read that a step
 names, taken to act only at that step and to leave the `CamelContext` alone, and one declared as a data source, an
 `EntityManagerFactory` or a JMS `ConnectionFactory`, or of a class whose name ends so, taken to be only that. A bean of
 a type of the list is a rule in both cases.

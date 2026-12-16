@@ -2201,7 +2201,7 @@ class VerifyCommandTest {
         assertThat(unwrapped()).doesNotContain("Limits");
         assertExit(1, route.toString(), bean.toString());
         assertThat(unwrapped()).doesNotContain("Limits");
-        // a class whose code gets the CamelContext through an injected field is still a limit
+        // a file whose code gets the CamelContext through an injected field is a limit, as for a route file
         Files.writeString(bean, """
                 public class MyBean {
                     @jakarta.inject.Inject
@@ -2214,7 +2214,103 @@ class VerifyCommandTest {
                 """);
         assertExit(0, dir.toString());
         assertThat(unwrapped()).contains(
-                "Limits   R.java: bean myBean, from its @BindToRegistry method, is of MyBean, a class of the files given"
+                "Limits   MyBean.java: a Java class that is not a route builder, whose code gets the CamelContext"
+                                         + " (@jakarta.inject.Inject)");
+    }
+
+    @Test
+    void aClassThatARuntimeBindsByAnAnnotationIsABean(@TempDir Path dir) throws Exception {
+        Path route = dir.resolve("R.java");
+        Files.writeString(route, """
+                import org.apache.camel.builder.RouteBuilder;
+
+                public class R extends RouteBuilder {
+                    @Override
+                    public void configure() throws Exception {
+                        from("file:in").to("http:api");
+                    }
+                }
+                """);
+        // camel run binds a Spring @Service class and injects the CamelContext, whose model then skips every route
+        Path other = dir.resolve("Other.java");
+        Files.writeString(other, """
+                import org.apache.camel.PropertyInject;
+
+                @org.springframework.stereotype.Service
+                public class Other {
+                    @jakarta.inject.Inject
+                    org.apache.camel.model.Model model;
+
+                    @PropertyInject(value = "other.x", defaultValue = "1")
+                    public void setX(String x) {
+                        if (model != null) {
+                            model.setRouteFilterPattern("nothing", null);
+                        }
+                    }
+                }
+                """);
+        assertExit(0, dir.toString());
+        assertThat(unwrapped()).contains(
+                "Limits   Other.java: a Java class that is not a route builder, whose code gets the CamelContext"
+                                         + " (@jakarta.inject.Inject)");
+        // a plain @Service class is a bean of a class of the files given, which leaves the route checked
+        Files.writeString(other, """
+                @org.springframework.stereotype.Service
+                public class Other {
+                    public String hello(String name) {
+                        return "Hello " + name;
+                    }
+                }
+                """);
+        assertExit(1, dir.toString());
+        assertThat(unwrapped()).doesNotContain("Limits");
+        Files.delete(other);
+        // a CDI class of a route file, which camel run binds by @ApplicationScoped and injects
+        Files.writeString(route, """
+                import org.apache.camel.builder.RouteBuilder;
+
+                @jakarta.enterprise.context.ApplicationScoped
+                class Hook {
+                    @jakarta.inject.Inject
+                    org.apache.camel.model.Model model;
+
+                    @jakarta.annotation.PostConstruct
+                    void init() {
+                        model.setRouteFilterPattern("nothing", null);
+                    }
+                }
+
+                public class R extends RouteBuilder {
+                    @Override
+                    public void configure() throws Exception {
+                        from("file:in").to("http:api");
+                    }
+                }
+                """);
+        assertExit(0, route.toString());
+        assertThat(unwrapped()).contains(
+                "Limits   R.java: bean hook, from its @ApplicationScoped class, is of Hook, a class of the files given"
                                          + " whose code can get the CamelContext (@jakarta.inject.Inject)");
+        // the same class without the CamelContext is a bean that leaves the route checked
+        Files.writeString(route, """
+                import org.apache.camel.builder.RouteBuilder;
+
+                @jakarta.enterprise.context.ApplicationScoped
+                class Hook {
+                    @jakarta.annotation.PostConstruct
+                    void init() {
+                        System.out.println("hook");
+                    }
+                }
+
+                public class R extends RouteBuilder {
+                    @Override
+                    public void configure() throws Exception {
+                        from("file:in").to("http:api");
+                    }
+                }
+                """);
+        assertExit(1, route.toString());
+        assertThat(unwrapped()).doesNotContain("Limits");
     }
 }

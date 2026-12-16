@@ -449,7 +449,10 @@ public final class BeanReader {
                 } else if (t.kind() == Kind.IDENT && MODIFIERS.contains(t.text())) {
                     i++;
                 } else if (t.kind() == Kind.IDENT && TYPE_KEYWORDS.contains(t.text())) {
-                    // annotations of a type, not of a member
+                    // annotations of a type, not of a member: some make the runtime bind the class as a bean
+                    if (!t.isWord("interface") && at(i + 1).kind() == Kind.IDENT) {
+                        declareClass(pending, at(i + 1).text());
+                    }
                     pending.clear();
                     if (at(i + 1).kind() == Kind.IDENT && at(i + 2).is("<")) {
                         // the type variables of a class, which a method of it may take a parameter of
@@ -983,6 +986,39 @@ public final class BeanReader {
                 }
             }
             return null;
+        }
+
+        /**
+         * Adds the bean of a class that the runtime binds by an annotation of the class, with no
+         * {@code @BindToRegistry}: camel run binds a Spring {@code @Component} or {@code @Service}, and a CDI
+         * {@code @ApplicationScoped} or {@code @Singleton} class (by its {@code @Named}), by the name the annotation
+         * gives or the class name with a lower case first letter, and post-processes it.
+         */
+        private void declareClass(List<Annotation> annotations, String className) {
+            String source = null;
+            List<String> given = null;
+            for (String kind : List.of("Component", "Service")) {
+                Annotation a = find(annotations, kind);
+                if (a != null && source == null) {
+                    source = "its @" + kind + " class";
+                    given = strings(a, "value");
+                }
+            }
+            for (String kind : List.of("ApplicationScoped", "Singleton")) {
+                if (find(annotations, kind) != null && source == null) {
+                    source = "its @" + kind + " class";
+                    Annotation named = find(annotations, "Named");
+                    given = named == null ? List.of() : strings(named, "value");
+                }
+            }
+            if (source == null) {
+                return;
+            }
+            String name = given != null && !given.isEmpty()
+                    ? given.get(0) : Character.toLowerCase(className.charAt(0)) + className.substring(1);
+            String type = resolve(className);
+            Code code = new Code(name, init(null, null, true), null, null, null);
+            beans.add(new JavaBean(new DeclaredBean(name, type, source), type, type, code));
         }
 
         private static Annotation find(List<Annotation> annotations, String name) {
