@@ -1379,7 +1379,8 @@ abstract class Exporter {
                 // left by an export that was stopped before the move
                 Files.deleteIfExists(newLink);
                 createSymbolicLink(newLink, originalSource.toAbsolutePath());
-                Files.move(newLink, linkInExportDir, StandardCopyOption.REPLACE_EXISTING);
+                // in one step, as otherwise the copy is deleted first, and lost when the move fails
+                Files.move(newLink, linkInExportDir, StandardCopyOption.ATOMIC_MOVE);
             } catch (IOException e) {
                 Files.deleteIfExists(newLink);
                 failure = e;
