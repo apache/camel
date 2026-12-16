@@ -77,10 +77,10 @@ class ProjectExporterTest {
         Path settings = request.workDir.resolve(ExportHelper.RUN_SETTINGS_FILE);
         Files.createDirectories(settings.getParent());
         Files.writeString(settings, """
-                camel.main.routesIncludePattern=file:%s
+                %s
                 dependency=camel:timer
                 dependency=camel:log
-                """.formatted(request.files.get(0)));
+                """.formatted(ExportHelper.propertyLine("camel.main.routesIncludePattern", "file:" + request.files.get(0))));
         return 0;
     };
 
@@ -706,10 +706,10 @@ class ProjectExporterTest {
             Files.createDirectories(settings.getParent());
             String pattern = Stream.of(files).map(f -> "file:" + f).collect(Collectors.joining(","));
             Files.writeString(settings, """
-                    camel.main.routesIncludePattern=%s
+                    %s
                     dependency=camel:timer
                     dependency=camel:log
-                    """.formatted(pattern));
+                    """.formatted(ExportHelper.propertyLine("camel.main.routesIncludePattern", pattern)));
             return 0;
         };
     }
@@ -733,6 +733,8 @@ class ProjectExporterTest {
         ExportRequest request = new ExportRequest();
         request.files.add(dir.resolve("missing.camel.yaml").toString());
         request.runtime = RuntimeType.main;
+        request.exportDir = dir.resolve("export").toString();
+        request.workDir = dir.resolve("export-work");
 
         StringPrinter printer = new StringPrinter();
         int exit = new ProjectExporter(new ExportContext().withPrinter(printer).withDependencyResolver(resolver))
@@ -743,6 +745,54 @@ class ProjectExporterTest {
         assertThat(printer.getStderr()).contains("Path does not exist");
         assertThat(printer.getStdout()).isEmpty();
         assertThat(resolved).isEmpty();
+        assertThat(dir.resolve("export")).doesNotExist();
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {
+            "C:\\camel-28392-missing\\hello.camel.yaml", "C:/camel-28392-missing/hello.camel.yaml",
+            "file:C:\\camel-28392-missing\\hello.camel.yaml" })
+    void failsOnMissingFileWithADriveLetter(String file) throws Exception {
+        // the colon of the drive was taken for a scheme: the export was successful, without the file (CAMEL-28392)
+        ExportRequest request = request(Path.of("hello.camel.yaml"), dir.resolve("export"));
+        request.files.set(0, file);
+
+        StringPrinter printer = new StringPrinter();
+        int exit = new ProjectExporter(new ExportContext().withPrinter(printer).withDependencyResolver(resolver))
+                .export(request);
+
+        assertThat(exit).isEqualTo(RunPipeline.FILE_NOT_FOUND);
+        assertThat(printer.getStderr()).contains("Path does not exist: C:");
+        assertThat(resolved).isEmpty();
+        assertThat(dir.resolve("export")).doesNotExist();
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = { "", "/" })
+    void exportsTheFilesOfAnAbsoluteDirectory(String trailing) throws Exception {
+        // on Windows the route was missing from the project, as C: was taken for a scheme (CAMEL-28392)
+        Path routes = Files.createDirectories(dir.resolve("routes"));
+        // sorted before application.properties, as the resolver takes the first file as the route
+        Path route = writeRoute(routes, "a-route", "hello");
+        Files.writeString(routes.resolve("application.properties"), "camel.jbang.gav=com.acme:demo:2.0\ngreeting=hi\n");
+        Path exportDir = dir.resolve("export");
+        ExportRequest request = request(routes, exportDir);
+        request.files.set(0, routes + trailing);
+
+        StringPrinter printer = new StringPrinter();
+        ProjectExporter exporter
+                = new ProjectExporter(new ExportContext().withPrinter(printer).withDependencyResolver(resolver));
+        Path baseDir = exporter.prepare(request);
+
+        assertThat(baseDir).isEqualTo(routes);
+        assertThat(request.files).map(Path::of).containsOnly(route, routes.resolve("application.properties"));
+        // of the application.properties of the directory
+        assertThat(request.gav).isEqualTo("com.acme:demo:2.0");
+
+        assertThat(exporter.export(baseDir, request)).as(printer.getOutput()).isZero();
+        assertThat(exportDir.resolve("src/main/resources/camel/a-route.camel.yaml")).hasSameTextualContentAs(route);
+        assertThat(exportDir.resolve("src/main/resources/application.properties")).content()
+                .containsOnlyOnce("greeting=hi");
     }
 
     @Test
@@ -752,6 +802,8 @@ class ProjectExporterTest {
         ExportRequest request = new ExportRequest();
         request.files.add(empty + "/*");
         request.runtime = RuntimeType.main;
+        request.exportDir = dir.resolve("export").toString();
+        request.workDir = dir.resolve("export-work");
 
         StringPrinter printer = new StringPrinter();
         int exit = new ProjectExporter(new ExportContext().withPrinter(printer).withDependencyResolver(resolver))
@@ -761,6 +813,7 @@ class ProjectExporterTest {
         assertThat(printer.getStderr()).contains("No file matches");
         assertThat(printer.getStdout()).isEmpty();
         assertThat(resolved).isEmpty();
+        assertThat(dir.resolve("export")).doesNotExist();
     }
 
     @Test
@@ -771,6 +824,8 @@ class ProjectExporterTest {
         ExportRequest request = new ExportRequest();
         request.files.add(xyz + "/*");
         request.runtime = RuntimeType.main;
+        request.exportDir = dir.resolve("export").toString();
+        request.workDir = dir.resolve("export-work");
 
         StringPrinter printer = new StringPrinter();
         int exit = new ProjectExporter(new ExportContext().withPrinter(printer).withDependencyResolver(resolver))
@@ -780,6 +835,7 @@ class ProjectExporterTest {
         assertThat(printer.getStderr()).contains("No file matches");
         assertThat(printer.getStdout()).isEmpty();
         assertThat(resolved).isEmpty();
+        assertThat(dir.resolve("export")).doesNotExist();
     }
 
     @Test
@@ -810,6 +866,8 @@ class ProjectExporterTest {
         ExportRequest request = new ExportRequest();
         request.files.add(empty.toString());
         request.runtime = RuntimeType.main;
+        request.exportDir = dir.resolve("export").toString();
+        request.workDir = dir.resolve("export-work");
 
         StringPrinter printer = new StringPrinter();
         int exit = new ProjectExporter(new ExportContext().withPrinter(printer).withDependencyResolver(resolver))
@@ -819,6 +877,7 @@ class ProjectExporterTest {
         assertThat(printer.getStderr()).contains("No files found in directory");
         assertThat(printer.getStdout()).isEmpty();
         assertThat(resolved).isEmpty();
+        assertThat(dir.resolve("export")).doesNotExist();
     }
 
     private ExportContext exportContext() {

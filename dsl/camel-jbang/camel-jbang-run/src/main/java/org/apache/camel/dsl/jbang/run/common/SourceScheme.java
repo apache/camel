@@ -70,6 +70,18 @@ public enum SourceScheme {
     }
 
     /**
+     * The scheme of a file, such as classpath or github, or null for a file without scheme. A single letter is the
+     * drive of a path on Windows (C:\work\route.camel.yaml), not a scheme (CAMEL-26912).
+     *
+     * @param  name the file, as given by the user
+     * @return      the scheme without the colon, or null for a path on the file system
+     */
+    public static String getScheme(String name) {
+        int pos = name.indexOf(':');
+        return pos > 1 ? name.substring(0, pos) : null;
+    }
+
+    /**
      * If any strip scheme prefix from given name.
      *
      * @param  name

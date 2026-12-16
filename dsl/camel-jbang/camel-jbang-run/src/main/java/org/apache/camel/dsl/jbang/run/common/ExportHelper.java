@@ -136,8 +136,7 @@ public final class ExportHelper {
         List<String> answer = new ArrayList<>();
         for (String file : files) {
             // a local file, not file: (a resource pattern) nor a remote one; a single letter is a drive on Windows
-            int pos = file.indexOf(':');
-            boolean local = pos < 2;
+            boolean local = SourceScheme.getScheme(file) == null;
             String name = FileUtil.stripPath(file);
             String dir = FileUtil.onlyPath(file);
             boolean wildcard = local && (name.contains("*") || name.contains("?"))

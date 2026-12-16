@@ -16,6 +16,7 @@
  */
 package org.apache.camel.dsl.jbang.run;
 
+import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Properties;
 
@@ -23,6 +24,8 @@ import org.apache.camel.main.KameletMain;
 import org.apache.camel.main.Main;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
@@ -323,5 +326,30 @@ class RunPipelineTest {
         assertThat(RunPipeline.isMcpStdioEnabled(false, profile)).isTrue();
         assertThat(RunPipeline.isMcpStdioEnabled(true, null)).isTrue();
         assertThat(RunPipeline.isMcpStdioEnabled(false, null)).isFalse();
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = { "", "/" })
+    void anAbsoluteDirectoryIsRunAsTheSourceDirectory(String trailing) throws Exception {
+        // on Windows it was no directory, as C: was taken for a scheme (CAMEL-28392)
+        Path routes = Files.createDirectories(dir.resolve("routes"));
+        RunRequest request = request();
+        request.files.set(0, routes + trailing);
+
+        assertThat(RunPipeline.detectDirectory(request)).isEqualTo(routes);
+        assertThat(request.sourceDir).isEqualTo(routes.toString());
+        assertThat(request.files).isEmpty();
+    }
+
+    @Test
+    void anAbsoluteDirectoryOfAMavenProjectRunsItsFiles() throws Exception {
+        Path project = Files.createDirectories(dir.resolve("project"));
+        Path pom = Files.writeString(project.resolve("pom.xml"), "<project/>");
+        RunRequest request = request();
+        request.files.set(0, project.toString());
+
+        assertThat(RunPipeline.detectDirectory(request)).isEqualTo(project);
+        assertThat(request.sourceDir).isNull();
+        assertThat(request.files).map(Path::of).containsExactly(pom);
     }
 }
