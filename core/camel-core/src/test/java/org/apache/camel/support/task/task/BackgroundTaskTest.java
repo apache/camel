@@ -196,7 +196,7 @@ public class BackgroundTaskTest extends TaskTestSupport {
         assertNotNull(duration);
         // a run counts after 2 seconds and the next one starts a second after it is done, so every 3 seconds
         assertTrue(taskCount.intValue() <= Math.max(2, maxRuns(duration, 2000, 3000)),
-                "Slow task: it should not run more than 2 times in 4 seconds");
+                "Slow task, number of runs: " + taskCount.intValue());
         assertFalse(duration.isNegative());
         assertFalse(duration.isZero());
         assertTrue(duration.getSeconds() >= 4);
