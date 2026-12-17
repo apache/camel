@@ -892,7 +892,13 @@ public class Run extends CamelCommand implements CommandLifecycle {
         prepareChaos();
         RunRequest request = toRunRequest(exportBaseDir != null ? exportBaseDir : Path.of("."));
         // special if user type: camel run . or camel run dirName
-        Path dir = RunPipeline.detectDirectory(request);
+        Path dir;
+        try {
+            dir = RunPipeline.detectDirectory(request);
+        } catch (FileNotFoundException e) {
+            // as camel export: the plain message, and exit 66
+            throw CliException.fileNotFound(e.getMessage());
+        }
         if (dir != null) {
             // the directory has the application properties of a run in this JVM (a run with Maven exports its files)
             request.baseDir = dir;

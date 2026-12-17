@@ -16,15 +16,18 @@
  */
 package org.apache.camel.dsl.jbang.run;
 
+import java.io.FileNotFoundException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Properties;
 
+import org.apache.camel.dsl.jbang.run.common.RuntimeType;
 import org.apache.camel.main.KameletMain;
 import org.apache.camel.main.Main;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.EnumSource;
 import org.junit.jupiter.params.provider.ValueSource;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -363,5 +366,48 @@ class RunPipelineTest {
         assertThat(RunPipeline.detectDirectory(request)).isEqualTo(project);
         assertThat(request.sourceDir).isNull();
         assertThat(request.files).map(Path::of).containsExactly(pom);
+    }
+
+    @ParameterizedTest
+    @EnumSource(value = RuntimeType.class, names = { "springBoot", "quarkus" })
+    void anEmptyDirectoryDoesNotRunWithAnExportedRuntime(RuntimeType runtime) throws Exception {
+        // with no files, the run exported and ran the settings and routes of the previous integration (CAMEL-28409)
+        Path empty = Files.createDirectories(dir.resolve("empty"));
+        RunRequest request = request();
+        request.runtime = runtime;
+        request.files.set(0, empty + "/");
+
+        assertThatThrownBy(() -> RunPipeline.detectDirectory(request))
+                .isInstanceOf(FileNotFoundException.class)
+                .hasMessage("No files found in directory: " + empty);
+    }
+
+    @ParameterizedTest
+    @EnumSource(value = RuntimeType.class, names = { "springBoot", "quarkus" })
+    void aDirectoryOfOnlyHiddenFilesDoesNotRunWithAnExportedRuntime(RuntimeType runtime) throws Exception {
+        // the files of a directory are its files that are not hidden, as in an export (CAMEL-28409)
+        Path hidden = Files.createDirectories(dir.resolve("hidden"));
+        Files.writeString(hidden.resolve(".route.camel.yaml"), "- route:");
+        RunRequest request = request();
+        request.runtime = runtime;
+        request.files.set(0, hidden.toString());
+
+        assertThatThrownBy(() -> RunPipeline.detectDirectory(request))
+                .isInstanceOf(FileNotFoundException.class)
+                .hasMessage("No files found in directory: " + hidden);
+    }
+
+    @ParameterizedTest
+    @EnumSource(value = RuntimeType.class, names = { "springBoot", "quarkus" })
+    void aDirectoryWithFilesRunsItsFilesWithAnExportedRuntime(RuntimeType runtime) throws Exception {
+        Path routes = Files.createDirectories(dir.resolve("routes"));
+        Path route = Files.writeString(routes.resolve("route.camel.yaml"), "- route:");
+        RunRequest request = request();
+        request.runtime = runtime;
+        request.files.set(0, routes.toString());
+
+        assertThat(RunPipeline.detectDirectory(request)).isEqualTo(routes);
+        assertThat(request.sourceDir).isNull();
+        assertThat(request.files).map(Path::of).containsExactly(route);
     }
 }
