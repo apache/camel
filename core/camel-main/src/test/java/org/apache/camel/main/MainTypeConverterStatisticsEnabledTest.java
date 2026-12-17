@@ -170,6 +170,38 @@ public class MainTypeConverterStatisticsEnabledTest {
     }
 
     @Test
+    public void testAlreadyBuiltContextKeepsDisabledWhenPropertyEnables() throws Exception {
+        // when the context is already built before Camel Main receives it (e.g. camel-spring-main),
+        // the type converter registry is already created without statistics
+        Main main = new Main() {
+            @Override
+            protected CamelContext createCamelContext() {
+                CamelContext context = super.createCamelContext();
+                context.build();
+                return context;
+            }
+        };
+        main.addInitialProperty("camel.main.typeConverterStatisticsEnabled", "true");
+        assertStatisticsDisabled(main);
+    }
+
+    @Test
+    public void testAlreadyBuiltContextKeepsEnabledWhenPropertyDisables() throws Exception {
+        // when the context is already built with statistics enabled, a property set afterwards cannot disable them
+        Main main = new Main() {
+            @Override
+            protected CamelContext createCamelContext() {
+                CamelContext context = super.createCamelContext();
+                context.setTypeConverterStatisticsEnabled(true);
+                context.build();
+                return context;
+            }
+        };
+        main.addInitialProperty("camel.main.typeConverterStatisticsEnabled", "false");
+        assertStatisticsEnabled(main);
+    }
+
+    @Test
     public void testSystemPropertyIgnoredWhenSystemPropertiesDisabled() throws Exception {
         // the JVM system properties are disabled in the properties, so the early lookup must not use them either
         System.setProperty("camel.main.typeConverterStatisticsEnabled", "true");

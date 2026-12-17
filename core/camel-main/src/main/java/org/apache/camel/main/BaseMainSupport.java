@@ -980,6 +980,10 @@ public abstract class BaseMainSupport extends BaseService {
      */
     private void configureTypeConverterStatisticsEarly(
             CamelContext camelContext, OrderedLocationProperties earlyProperties) {
+        if (camelContext instanceof BaseService bs && !bs.isNew()) {
+            // the context is already built (e.g. camel-spring-main), so the type converter registry is already created
+            return;
+        }
         // Check programmatic configuration first (main.configure().withTypeConverterStatisticsEnabled(true))
         boolean enabled = mainConfigurationProperties.isTypeConverterStatisticsEnabled();
 
