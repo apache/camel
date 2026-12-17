@@ -424,7 +424,13 @@ passed as the file name, is answered with the argument the source goes in.
   The server has the catalog, so the check works offline. An action Citrus does not have, such as `log`, and a key an
   action does not take are errors with their line, and `camel_write_file` and `camel_edit_file` refuse such a test
   as they refuse an invalid route. Where the schema cannot be had, the test is checked for its YAML syntax only, and
-  the answer says so.
+  the answer says so. The check also catches mistakes the schema lets through and that fail only when the test
+  runs: an operator a condition of `repeat`, `iterate` or `conditional` does not have (`==` for `=`, `&&` for `and`),
+  an endpoint URI whose type Citrus does not have (`httpClient:`), a `${CITRUS_TESTCONTAINERS_...}` variable the
+  started container does not set (the action catalog of Citrus lists them), a value of `variables:` that names a
+  variable the test sets only later (Citrus resolves `variables:` when the test starts), and `${a.b}` for a property
+  of the integration, which Citrus reads as the key `b` of a variable `a`. A test that checks nothing (it only
+  writes to the log, waits, starts or sends) passes whatever the integration does, and the answer says so.
 
 | `camel_get_files`
 | The source files of a project directory, subdirectories included (`target`, `.git` and the like skipped). The

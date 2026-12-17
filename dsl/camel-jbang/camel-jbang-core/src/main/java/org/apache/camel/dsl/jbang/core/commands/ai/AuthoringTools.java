@@ -878,11 +878,16 @@ public final class AuthoringTools {
     /**
      * What is said of a Citrus test that calls the integration but does not start it, with a space before it, or
      * nothing: no test a local model wrote for test-citrus-orders of the local-model benchmark started the integration,
-     * and camel test run runs only the test.
+     * and camel test run runs only the test. And of a test that checks nothing, which passes whatever the integration
+     * does (CAMEL-27521).
      */
     private static String startNote(Path dir, String file, String content) {
-        String note = SourceValidator.isCitrusTest(file) ? CitrusTestChecks.startNote(content, dir, file) : "";
-        return note.isEmpty() ? "" : " " + note;
+        if (!SourceValidator.isCitrusTest(file)) {
+            return "";
+        }
+        String note = CitrusTestChecks.startNote(content, dir, file);
+        String nothing = CitrusTestChecks.checksNothingNote(content);
+        return (note.isEmpty() ? "" : " " + note) + (nothing.isEmpty() ? "" : (note.isEmpty() ? " " : "\n") + nothing);
     }
 
     /**
