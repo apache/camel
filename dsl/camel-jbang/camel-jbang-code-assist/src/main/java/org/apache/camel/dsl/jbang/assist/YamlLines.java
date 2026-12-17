@@ -35,10 +35,11 @@ public final class YamlLines {
     }
 
     /** The key of a YAML line whose value is an endpoint uri: uri: of a step, or the compact form of from:, to:... */
-    public static final Pattern YAML_ENDPOINT_KEY = Pattern.compile(
+    private static final Pattern YAML_ENDPOINT_KEY = Pattern.compile(
             "^\\s*-?\\s*(?:uri|from|to|toD|poll|wireTap|enrich|pollEnrich|deadLetterChannel):\\s*");
 
-    private static final Pattern URI_SCHEME = Pattern.compile("^[a-zA-Z][a-zA-Z0-9+.-]*(?::|$)");
+    /** A scheme, with what follows its colon: timer?period=10 is the endpoint timer, as the catalog reads it. */
+    private static final Pattern URI_PREFIX = Pattern.compile("(?s)[a-zA-Z][a-zA-Z0-9+.-]*(?::.*)?");
 
     /**
      * The endpoint uri of a YAML line (uri:, or the compact from:, to:, toD:, poll:...) as YAML reads it, or null when
@@ -63,11 +64,12 @@ public final class YamlLines {
         } else {
             uri = firstWord(value, '"');
         }
-        return URI_SCHEME.matcher(uri).find() ? uri : null;
+        Matcher scheme = URI_PREFIX.matcher(uri);
+        return scheme.lookingAt() ? scheme.group() : null;
     }
 
     /** Whether the value is a quoted scalar that closes on the line: "..." or '...', with what may follow it. */
-    public static boolean isQuoted(String value) {
+    static boolean isQuoted(String value) {
         return value != null && !value.isEmpty() && (value.charAt(0) == '"' || value.charAt(0) == '\'')
                 && closingQuote(value) > 0;
     }

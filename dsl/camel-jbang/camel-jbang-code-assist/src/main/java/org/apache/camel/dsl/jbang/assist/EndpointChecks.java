@@ -118,15 +118,18 @@ public final class EndpointChecks {
             if (uri == null) {
                 continue;
             }
+            // {{?dir}} is an optional property placeholder, resolved before the uri is read: its ? starts no query,
+            // which the catalog would take it for
+            uri = uri.replace("{{?", "{{");
             // the endpoints of a list are in its first word: a uri in quotes is read whole, and the statement of a sql
             // endpoint can have a,b: in it (select a,b::int from t)
-            int space = uri.indexOf(' ');
-            Matcher several = SEVERAL_ENDPOINTS_PATTERN.matcher(space > 0 ? uri.substring(0, space) : uri);
+            String word = firstWord(uri);
+            Matcher several = SEVERAL_ENDPOINTS_PATTERN.matcher(word);
             if (several.find()) {
                 // to: direct:a,direct:b : one endpoint per to:, several go through multicast or recipientList
-                errors.add(linePrefix(i) + "a to: takes one endpoint; \"" + uri + "\" names several: send to each with"
+                errors.add(linePrefix(i) + "a to: takes one endpoint; \"" + word + "\" names several: send to each with"
                            + " multicast: {to: [...]} (all of them) or recipientList: {expression: {constant: {expression: \""
-                           + uri + "\"}}}"
+                           + word + "\"}}}"
                            + " (a list evaluated at runtime), or write one - to: step per endpoint");
                 continue;
             }
@@ -179,7 +182,8 @@ public final class EndpointChecks {
             // the parameters: block is a key of the same mapping as uri:, after it or before it, and other keys of the
             // step (id:, variableReceive:) may stand in between (CAMEL-25761)
             StringBuilder uriBuilder = new StringBuilder(uri);
-            boolean hasParams = uri.contains("?");
+            int queryStart = queryStart(uri);
+            boolean hasParams = queryStart >= 0;
             Map<String, Integer> optionLineMap = new LinkedHashMap<>();
             int paramsBefore = keyBefore(lines, i, lineIndent, "parameters:");
             for (int j = paramsBefore >= 0 ? paramsBefore : i + 1; j < lines.length; j++) {
@@ -197,7 +201,7 @@ public final class EndpointChecks {
                         // to: {uri: "file:inbox?fileExist=Override", parameters: {fileName: x}}: the YAML DSL refuses
                         // options in both places at startup ("Uri should not contains query parameters"), the schema
                         // does not see it (CAMEL-24842); say it here, with what to write
-                        String query = uri.substring(uri.indexOf('?') + 1);
+                        String query = uri.substring(queryStart + 1);
                         String first = query.contains("&") ? query.substring(0, query.indexOf('&')) : query;
                         String asYaml = first.contains("=")
                                 ? first.substring(0, first.indexOf('=')) + ": " + first.substring(first.indexOf('=') + 1)
@@ -516,6 +520,38 @@ public final class EndpointChecks {
 
     public static final Set<String> FILE_SCHEMES = Set.of("file", "ftp", "ftps", "sftp", "file-watch", "smb");
 
+    /** The text up to its first whitespace. */
+    static String firstWord(String text) {
+        for (int i = 0; i < text.length(); i++) {
+            if (Character.isWhitespace(text.charAt(i))) {
+                return text.substring(0, i);
+            }
+        }
+        return text;
+    }
+
+    /**
+     * The index of the ? that starts the query of a uri, or -1 when it has none: the ? of an optional property
+     * placeholder ({{?dir}}) is part of the placeholder, as the YAML DSL reads it (YamlSupport.hasQuery).
+     */
+    static int queryStart(String uri) {
+        int i = 0;
+        while (i < uri.length()) {
+            if (uri.startsWith("{{", i)) {
+                int end = uri.indexOf("}}", i + 2);
+                if (end < 0) {
+                    return uri.indexOf('?', i);
+                }
+                i = end + 2;
+            } else if (uri.charAt(i) == '?') {
+                return i;
+            } else {
+                i++;
+            }
+        }
+        return -1;
+    }
+
     /** The options of the file components that are an expression of the file language when they have ${...}. */
     static final Set<String> FILE_LANGUAGE_OPTIONS = Set.of(
             "fileName", "move", "moveFailed", "preMove", "moveExisting", "tempFileName", "idempotentKey");
@@ -613,25 +649,22 @@ public final class EndpointChecks {
     static void checkRegexOptions(
             List<String> errors, String fullUri, int uriLineIdx, Map<String, Integer> optionLineMap, boolean uriForm) {
         int colon = fullUri.indexOf(':');
-        int q = fullUri.indexOf('?');
+        int q = queryStart(fullUri);
         if (colon < 0 || q < 0 || !FILE_SCHEMES.contains(fullUri.substring(0, colon))) {
             return;
         }
-        for (String pair : fullUri.substring(q + 1).split("&")) {
-            int eq = pair.indexOf('=');
-            if (eq < 0) {
-                continue;
-            }
-            String name = pair.substring(0, eq);
-            String value = withoutRaw(pair.substring(eq + 1));
+        for (Map.Entry<String, String> option : rawOptions(fullUri.substring(q + 1))) {
+            String name = option.getKey();
+            String written = option.getValue();
+            String value = withoutRaw(written);
             if (!name.equals("include") && !name.equals("exclude") || value.contains("{{")) {
                 // a value with a property placeholder, such as RAW({{?include}}) in a Kamelet, is only known at
                 // runtime, and {{ is no regex (CAMEL-27365)
                 continue;
             }
             // the fix is written where the option is: under parameters: of a YAML route as a YAML value, or in the
-            // uri, where quotes around a value are part of it (CAMEL-28477); ModelChecks also gives the line of an
-            // option of a Java uri, so a Java or XML option is one of the uri
+            // uri, where quotes around a value are part of it, and in RAW(...) when it was (CAMEL-28477); ModelChecks
+            // also gives the line of an option of a Java uri, so a Java or XML option is one of the uri
             boolean parameters = !uriForm && optionLineMap.containsKey(name);
             String prefix = linePrefix(optionLineMap.getOrDefault(name, uriLineIdx)) + fullUri.substring(0, colon) + ": ";
             String unquoted = withoutQuoteCharacters(value);
@@ -645,14 +678,14 @@ public final class EndpointChecks {
                                      + " of the regex. Write the line as " + name + ": '" + fixed
                                      + "' (single quotes, one backslash before the dot)"
                                    : "in a uri the quotes are part of the value, so they become part of the regex. Write "
-                                     + name + "=" + fixed + ", without quotes" + oneBackslash(uriForm)));
+                                     + name + "=" + inRaw(written, fixed) + ", without quotes" + oneBackslash(uriForm)));
                 continue;
             }
             if (DOUBLED_BACKSLASH_ESCAPE.matcher(value).find()) {
                 // '.*\\.json$' in single quotes: YAML keeps both backslashes, and in a regex \\ is one literal
                 // backslash, so the pattern matches a file name with a backslash in it: no file matches and the route
                 // runs in silence (CAMEL-24854)
-                String fixed = value.replace("\\\\", "\\");
+                String fixed = inRaw(written, value.replace("\\\\", "\\"));
                 errors.add(prefix + name + "=" + value + " matches a literal backslash in the file name (in a regex \\\\ is"
                            + " one backslash and \\. is a dot): write "
                            + (parameters ? name + ": " + YamlLines.quoted(fixed) : name + "=" + fixed + oneBackslash(uriForm)));
@@ -662,12 +695,48 @@ public final class EndpointChecks {
                 Pattern.compile(value);
             } catch (java.util.regex.PatternSyntaxException e) {
                 String ant = name.equals("include") ? "antInclude" : "antExclude";
-                errors.add(linePrefix(optionLineMap.getOrDefault(name, uriLineIdx)) + fullUri.substring(0, colon) + ": "
-                           + name + "=" + value + " is not a regular expression (" + e.getDescription() + "): " + name
-                           + " is a regex, write " + name + "=" + toRegex(value) + ", or use the wildcard option " + ant
-                           + "=" + value);
+                String regex = inRaw(written, toRegex(value));
+                errors.add(prefix + name + "=" + value + " is not a regular expression (" + e.getDescription() + "): " + name
+                           + " is a regex, write "
+                           + (parameters
+                                   ? name + ": " + YamlLines.quoted(regex) + ", or use the wildcard option " + ant + ": "
+                                     + YamlLines.quoted(value)
+                                   : name + "=" + regex + (regex.indexOf('\\') >= 0 ? oneBackslash(uriForm) : "")
+                                     + ", or use the wildcard option " + ant + "=" + value));
             }
         }
+    }
+
+    /**
+     * The options of a query as name and value, as written: a value in RAW(...) or RAW{...} is kept whole, with the &
+     * in it, as Camel reads it.
+     */
+    private static List<Map.Entry<String, String>> rawOptions(String query) {
+        List<Map.Entry<String, String>> answer = new ArrayList<>();
+        try {
+            for (Map.Entry<String, Object> option : URISupport.parseQuery(query, true, true).entrySet()) {
+                Object value = option.getValue();
+                for (Object v : value instanceof List<?> list ? list : List.of(value != null ? value : "")) {
+                    answer.add(Map.entry(option.getKey(), String.valueOf(v)));
+                }
+            }
+        } catch (URISyntaxException | RuntimeException e) {
+            // a query Camel cannot parse: the options as the & split them
+            answer.clear();
+            for (String pair : query.split("&")) {
+                int eq = pair.indexOf('=');
+                if (eq > 0) {
+                    answer.add(Map.entry(pair.substring(0, eq), pair.substring(eq + 1)));
+                }
+            }
+        }
+        return answer;
+    }
+
+    /** The fixed value in the RAW(...) or RAW{...} the value was written in; the fixed value when it was in none. */
+    private static String inRaw(String written, String fixed) {
+        return withoutRaw(written).equals(written)
+                ? fixed : written.substring(0, 4) + fixed + written.substring(written.length() - 1);
     }
 
     /** How a regex with one backslash is written in the uri of the route. */
@@ -1038,6 +1107,10 @@ public final class EndpointChecks {
             // the options of a kamelet: endpoint are the parameters of its template, which the catalog does not know
             for (String name : result.getUnknown()) {
                 if (isMapKey(catalog, scheme, name)) {
+                    continue;
+                }
+                if (name.contains("${") && eipName != null && DYNAMIC_URI_EIPS.contains(eipName)) {
+                    // toD: file:out?${header.option}=Override: the name is known only when the message is sent
                     continue;
                 }
                 StringBuilder sb = new StringBuilder(scheme).append(": Unknown option '").append(name).append("'");

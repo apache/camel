@@ -19,6 +19,7 @@ package org.apache.camel.dsl.jbang.core.commands.ai;
 import java.io.InputStream;
 import java.net.URL;
 import java.nio.file.Files;
+import java.nio.file.InvalidPathException;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.Enumeration;
@@ -594,12 +595,22 @@ final class BeanRefChecks {
             } else if (path.contains(":") || path.startsWith("{{") || path.isBlank()) {
                 continue; // http:, ref:, bean:, a placeholder
             }
-            if (Files.exists(directory.resolve(path))) {
+            String base = path.substring(path.lastIndexOf('/') + 1);
+            boolean exists;
+            boolean baseExists;
+            try {
+                exists = Files.exists(directory.resolve(path));
+                baseExists = !base.isEmpty() && Files.exists(directory.resolve(base));
+            } catch (InvalidPathException e) {
+                // a name with a character no file name can have (a NUL written as an escape in a uri in double
+                // quotes): the check of the file is left out rather than the whole validation
                 continue;
             }
-            String base = path.substring(path.lastIndexOf('/') + 1);
+            if (exists) {
+                continue;
+            }
             String hint;
-            if (!base.isEmpty() && Files.exists(directory.resolve(base))) {
+            if (baseExists) {
                 hint = " (the directory has " + base + ": the files next to the route are found by name, write "
                        + scheme + ":" + base + ")";
             } else {

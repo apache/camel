@@ -1473,6 +1473,62 @@ class SourceValidatorEndpointTest {
                 """, catalog)).singleElement(STRING).startsWith("Line 5: file: Unknown option 'fooBar'");
     }
 
+    /**
+     * CAMEL-28477: a uri in quotes is read past its first space, so what is after it is read as the runtime reads it: a
+     * RAW value with an &, an optional placeholder, an option name a toD resolves per message.
+     */
+    @Test
+    void whatAUriInQuotesHasAfterASpaceIsReadAsTheRuntimeReadsIt() {
+        // RAW(...) keeps its &, in quotes as without them
+        assertThat(fromUri("uri: \"file:incoming reports?include=RAW(R&D-.*\\\\.csv)\"")).isEmpty();
+        assertThat(fromUri("uri: 'file:in?include=RAW(.*R&D.*)'")).isEmpty();
+        // the ? of {{?dir}} does not start a query, so the options under parameters: are the only ones
+        assertThat(SourceValidator.validateYamlEndpoints("""
+                - route:
+                    from:
+                      uri: timer:tick
+                      steps:
+                        - to:
+                            uri: "file:incoming reports/{{?dir}}"
+                            parameters:
+                              fileExist: Override
+                """, catalog)).isEmpty();
+        // the name of an option of a toD can be an expression
+        assertThat(step("- toD: \"file:out?fileName=my report.txt&${header.option}=Override\"")).isEmpty();
+        // a sql statement with a tab before a,b: is no list of endpoints either
+        assertThat(step("- to: \"sql:select\ta,b::int from t\"")).noneMatch(e -> e.contains("takes one endpoint"));
+        // several endpoints are reported with the first word only, not with the options after it
+        assertThat(step("- to: \"direct:a,sftp:host/out files?password=secret\"")).singleElement(STRING)
+                .startsWith("Line 5: a to: takes one endpoint; \"direct:a,sftp:host/out\" names several")
+                .doesNotContain("secret");
+        // a scheme followed by a query, without quotes, is still the endpoint of its scheme
+        assertThat(fromUri("uri: timer?period=10")).isNotEmpty().allMatch(e -> e.startsWith("Line 3: timer"));
+    }
+
+    /** CAMEL-28477: the regex hints keep the RAW(...) of the value, and say how to write it where it is written. */
+    @Test
+    void theRegexHintsKeepRawAndThePlaceOfTheOption() {
+        // in RAW(...) a + stays a +, so the fix keeps it
+        assertThat(fromUri("uri: 'file:in?include=RAW(\\\\d+\\\\.xml)'")).singleElement(STRING)
+                .contains("write include=RAW(\\d+\\.xml) (one backslash in a uri in single quotes");
+        // a wildcard in a uri in double quotes: the regex has a backslash, which is two there
+        assertThat(fromUri("uri: \"file:my inbox?include=*.xml\"")).singleElement(STRING)
+                .contains("write include=.*\\.xml (one backslash in a uri in single quotes or without quotes, two in a uri"
+                          + " in double quotes), or use the wildcard option antInclude=*.xml");
+        // under parameters: the fix is a line of YAML
+        assertThat(SourceValidator.validateYamlEndpoints("""
+                - route:
+                    from:
+                      uri: 'file:in'
+                      parameters:
+                        include: '*.xml'
+                      steps:
+                        - to: file:out
+                """, catalog)).singleElement(STRING)
+                .startsWith("Line 5: file: include=*.xml is not a regular expression")
+                .endsWith("write include: '.*\\.xml', or use the wildcard option antInclude: \"*.xml\"");
+    }
+
     /** CAMEL-28477: in a Java route the regex is written in the uri, without quotes. */
     @Test
     void theRegexHintOfAJavaRouteIsAboutTheUri() {
