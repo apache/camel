@@ -21,7 +21,6 @@ import java.util.concurrent.TimeUnit;
 import io.netty.channel.EventLoopGroup;
 import org.apache.camel.BindToRegistry;
 import org.apache.camel.builder.RouteBuilder;
-import org.apache.camel.test.AvailablePortFinder;
 import org.junit.jupiter.api.Test;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -31,13 +30,13 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 public class NettyUseSharedWorkerThreadPoolManyRoutesTest extends BaseNettyTest {
 
     private static final Logger LOG = LoggerFactory.getLogger(NettyUseSharedWorkerThreadPoolManyRoutesTest.class);
+    private static final int ROUTES = 60;
 
     @BindToRegistry("sharedWorker")
     private EventLoopGroup sharedBoosGroup = new NettyWorkerPoolBuilder().withWorkerCount(10).build();
     @BindToRegistry("sharedBoss")
     private EventLoopGroup sharedWorkerGroup = new NettyServerBossPoolBuilder().withBossCount(20).build();
     private int before;
-    private AvailablePortFinder.Port[] ports;
 
     @Override
     protected boolean useJmx() {
@@ -47,10 +46,6 @@ public class NettyUseSharedWorkerThreadPoolManyRoutesTest extends BaseNettyTest 
     @Override
     protected void setupResources() {
         before = Thread.activeCount();
-        ports = new AvailablePortFinder.Port[60];
-        for (int i = 0; i < ports.length; i++) {
-            ports[i] = AvailablePortFinder.find();
-        }
     }
 
     @Test
@@ -63,9 +58,6 @@ public class NettyUseSharedWorkerThreadPoolManyRoutesTest extends BaseNettyTest 
 
     @Override
     protected void cleanupResources() throws Exception {
-        for (AvailablePortFinder.Port port : ports) {
-            port.release();
-        }
         // cleanupResources runs before the CamelContext is stopped: stop it first, as its consumers use these event
         // loops until then (the later stop of the context does nothing)
         context.stop();
@@ -80,9 +72,11 @@ public class NettyUseSharedWorkerThreadPoolManyRoutesTest extends BaseNettyTest 
             @Override
             public void configure() {
 
-                for (AvailablePortFinder.Port port : ports) {
-                    from("netty:tcp://localhost:" + port.getPort() + "?textline=true&sync=true&usingExecutorService=false"
-                         + "&bossGroup=#sharedBoss&workerGroup=#sharedWorker")
+                for (int i = 0; i < ROUTES; i++) {
+                    // port 0: the OS picks a free port when the route binds, so it cannot be taken by another test in
+                    // between. The test sends no message. The backlog differs per route to get 60 distinct endpoints
+                    from("netty:tcp://localhost:0?textline=true&sync=true&usingExecutorService=false"
+                         + "&bossGroup=#sharedBoss&workerGroup=#sharedWorker&backlog=" + (128 + i))
                             .validate(body().isInstanceOf(String.class)).to("log:result").to("mock:result")
                             .transform(body().regexReplaceAll("Hello", "Bye"));
                 }
