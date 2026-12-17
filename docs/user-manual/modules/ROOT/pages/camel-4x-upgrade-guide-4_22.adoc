@@ -52,7 +52,7 @@ the registry has for the Camel version:
 * `io.quarkus:quarkus-core`, for `jakarta.inject.Inject`, `jakarta.inject.Named`, `jakarta.inject.Singleton`,
   `jakarta.enterprise.context.ApplicationScoped` and `jakarta.enterprise.inject.Produces`: when a source imports one of
   them, or when one of them is loaded at runtime;
-* the `io.quarkus:quarkus-jdbc-*` driver of a `quarkus.datasource.db-kind` property.
+* the `+io.quarkus:quarkus-jdbc-*+` driver of a `quarkus.datasource.db-kind` property.
 
 This is also the version of these dependencies in the `pom.xml` of an export to Camel Main or Spring Boot. With
 `camel run` and `camel export`, `--quarkus-version` (or `camel.jbang.quarkusVersion`) still sets it.
@@ -65,7 +65,10 @@ The export to Quarkus now leaves the version of the `io.quarkus` dependencies th
 Platform BOM, as for the Camel Quarkus extensions that the BOM manages. Before, the `pom.xml` had them with the version
 of the run, which can be another one than the platform of the export, for example when the export reuses the data of
 an earlier `camel run`. An `io.quarkus` dependency that is given with its version (`--dep` or
-`camel.jbang.dependencies`) keeps that version. Nothing else changes for the Quarkus runtime.
+`camel.jbang.dependencies`) keeps that version.
+
+When the daily refresh of the Quarkus Platforms from the registry fails, the copy cached on an earlier day is now used,
+with a warning, except with `--fresh`. Before, the command failed.
 
 === Rest DSL - CORS credentials require a configured origin
 
