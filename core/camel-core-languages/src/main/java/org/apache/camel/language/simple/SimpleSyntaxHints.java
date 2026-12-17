@@ -288,6 +288,10 @@ public final class SimpleSyntaxHints {
      * CAMEL-24921). An operator counts only when whitespace surrounds it outside quotes, brackets and parentheses,
      * which is what keeps {@code ${header.Content-Length}} and {@code ${date:now:yyyy-MM-dd}} a plain function, and an
      * operator in an index or an argument, as in {@code ${iif(header.a > 0, 'x', 'y')}}, where it is.
+     * <p>
+     * A part in parentheses that is a whole operand of {@code &&} or {@code ||}, as in
+     * {@code (header.a == 'x' || header.b == 'x') && header.c == 'x'}, is a group, and its predicate is wrapped the
+     * same way (CAMEL-28468).
      */
     public static String wrapFunctions(String text) {
         StringBuilder answer = new StringBuilder();
@@ -332,8 +336,59 @@ public final class SimpleSyntaxHints {
         return -1;
     }
 
+    /**
+     * Whether the predicate written inside {@code ${ }} is a group in parentheses, or a negated one, as in
+     * {@code ${(header.a == 'x' || header.b == 'x')}} or {@code ${!(header.a == 'x' || header.b == 'x')}}, which is a
+     * predicate even though no operator is outside the parentheses (CAMEL-28468).
+     */
+    public static boolean isGroup(String text) {
+        String trimmed = text.trim();
+        if (trimmed.startsWith("!")) {
+            trimmed = trimmed.substring(1);
+        }
+        String inside = groupInside(trimmed);
+        return inside != null && operatorsOutside(inside) != null;
+    }
+
+    /**
+     * The text inside the parentheses when the whole text is one group, as in {@code (a == 'x' || b == 'x')}, else
+     * null. A parenthesis inside quotes is text, and one that closes before the end, as in {@code (a) == b}, means the
+     * text is not one group.
+     */
+    private static String groupInside(String text) {
+        if (text.length() < 2 || text.charAt(0) != '(') {
+            return null;
+        }
+        boolean single = false;
+        boolean dubble = false;
+        int depth = 0;
+        for (int i = 0; i < text.length(); i++) {
+            char c = text.charAt(i);
+            if (c == '\'' && !dubble) {
+                single = !single;
+            } else if (c == '"' && !single) {
+                dubble = !dubble;
+            } else if (!single && !dubble && c == '(') {
+                depth++;
+            } else if (!single && !dubble && c == ')') {
+                depth--;
+                if (depth == 0) {
+                    return i == text.length() - 1 ? text.substring(1, i) : null;
+                }
+            }
+        }
+        return null;
+    }
+
     /** Wraps the left hand side of one comparison with {@code ${ }} when it is a function reference. */
     private static String wrapComparison(String text) {
+        // a group in parentheses, or a negated one, holds a predicate of its own, which is wrapped the same way, so
+        // ${(header.a == 'x' || header.b == 'x') && header.c == 'x'} is grouped as it is outside ${ } (CAMEL-28468)
+        String negation = text.startsWith("!") ? "!" : "";
+        String inside = groupInside(text.substring(negation.length()));
+        if (inside != null && !inside.isBlank()) {
+            return negation + "(" + wrapFunctions(inside.trim()) + ")";
+        }
         // the first operator outside quotes, so ${body == 'a > b'} is compared with ==
         String first = null;
         int firstAt = -1;

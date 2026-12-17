@@ -354,20 +354,27 @@ public class SimpleTokenizer {
     }
 
     /**
-     * A ( starts a group where a predicate may start: first, or after a space, a ( or a !. A ) ends a group where a
-     * predicate may end: last, or before a space or a ). So a parenthesis in text, such as ${body.substring(1)}, is not
-     * one (CAMEL-28468).
+     * A ( starts a group where a predicate may start: first, or after whitespace, a ( or a !. A ) ends a group where a
+     * predicate may end: last, or before whitespace or a ). Whitespace is a space, a tab or a line break, as a
+     * predicate in XML or YAML is often split over lines. So a parenthesis in text, such as ${body.substring(1)}, is
+     * not one (CAMEL-28468).
      */
     private static boolean evalGroup(SimpleTokenType token, String text, String expression, int index) {
         if (!text.startsWith(token.getValue())) {
             return false;
         }
         if (token.isGroupStart()) {
-            String before = index > 0 ? expression.substring(index - 1, index) : "";
-            return before.isEmpty() || " ".equals(before) || "(".equals(before) || "!".equals(before);
+            if (index == 0) {
+                return true;
+            }
+            char before = expression.charAt(index - 1);
+            return Character.isWhitespace(before) || before == '(' || before == '!';
         }
-        String after = text.length() > 1 ? text.substring(1, 2) : "";
-        return after.isEmpty() || " ".equals(after) || ")".equals(after);
+        if (text.length() == 1) {
+            return true;
+        }
+        char after = text.charAt(1);
+        return Character.isWhitespace(after) || after == ')';
     }
 
     private static boolean evalUnary(SimpleTokenType token, String text, String expression, int index) {
@@ -375,13 +382,17 @@ public class SimpleTokenizer {
 
         if (NOT_OPERATOR.equals(token.getValue())) {
             // ! is written before what it negates, so the rule is the mirror of ++ and --: the next must be a
-            // function or a group, and the previous must be nothing, a space or an opening parenthesis, which keeps
+            // function or a group, and the previous must be nothing, whitespace or an opening parenthesis, which keeps
             // a ! that belongs to text ("Hello!", "Warning!${body}") out of it
             if (!text.startsWith("!${") && !text.startsWith("!(")) {
                 return false;
             }
-            String before = index > 0 ? expression.substring(index - 1, index) : "";
-            return before.isEmpty() || " ".equals(before) || "(".equals(before);
+            if (index == 0) {
+                return true;
+            }
+            // whitespace is a space, a tab or a line break (CAMEL-28468)
+            char before = expression.charAt(index - 1);
+            return Character.isWhitespace(before) || before == '(';
         }
 
         // special check for unary as the previous must be a function end, and the next a whitespace

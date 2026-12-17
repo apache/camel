@@ -296,8 +296,18 @@ simple("(${header.level} == 'gold' || ${header.level} == 'silver') && ${header.c
 simple("${body} != null && !(${header.country} == 'DK' || ${header.country} == 'SE')")
 ----
 
+The same works in a predicate written inside one `${ }`, and in the condition of a ternary:
+
+[source,java]
+----
+simple("${(header.level == 'gold' || header.level == 'silver') && header.country == 'DK'}")
+simple("${!(header.country == 'DK' || header.country == 'SE')}")
+simple("${(header.level == 'gold' || header.level == 'silver') && header.country == 'DK' ? 'yes' : 'no'}")
+----
+
 A `(` starts a group where a predicate may start, and a `)` ends it where a predicate may end, so a parenthesis in a
-literal or a function, such as `'(x)'` or `$\{body.substring(1)}`, is unaffected.
+literal or a function, such as `'(x)'` or `$\{body.substring(1)}`, is unaffected. Whitespace next to a parenthesis
+may be a space, a tab or a line break, so a predicate can be split over lines, as is common in XML and YAML routes.
 
 NOTE: Before Camel 4.25, `&&` and `||` were evaluated from left to right, so `a || b && c` was `(a || b) && c`, and
 parentheses were not supported.

@@ -210,14 +210,20 @@ In a `simple` predicate that mixes `&&` and `||`, the `&&` now binds tighter, as
 `(a || b) && c`. A predicate that uses only `&&`, or only `||`, is unchanged, as is one where every `&&` comes before
 the first `||`, such as `a && b || c`.
 
-To keep the old answer of a predicate such as `a || b && c`, write the parentheses, which are now supported:
+The same applies to a predicate written inside one `${ }`, and to the condition of a ternary, such as
+`${header.a == 'x' || header.b == 'x' && header.c == 'x' ? 'yes' : 'no'}`.
+
+To keep the old answer of a predicate such as `a || b && c`, write the parentheses, which are now supported, both
+around the functions and inside one `${ }`:
 
 [source,java]
 ----
 // before 4.25: (a || b) && c
 simple("${header.a} == 'x' || ${header.b} == 'x' && ${header.c} == 'x'")
+simple("${header.a == 'x' || header.b == 'x' && header.c == 'x' ? 'yes' : 'no'}")
 // the same in 4.25
 simple("(${header.a} == 'x' || ${header.b} == 'x') && ${header.c} == 'x'")
+simple("${(header.a == 'x' || header.b == 'x') && header.c == 'x' ? 'yes' : 'no'}")
 ----
 
 === camel-core - intercept no longer intercepts the steps of onCompletion and of other intercepts
