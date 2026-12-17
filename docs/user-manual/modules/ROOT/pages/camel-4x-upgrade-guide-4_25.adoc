@@ -200,7 +200,10 @@ The `camel-fhir` component has the following behavior changes in Camel 4.25:
 * The options `proxyAuthDomain` and `proxyAuthHost` are deprecated. They were meant for NTLM proxy authentication,
   which the component does not support, and never had any effect. Remove them from your endpoints.
 
-=== camel-core - simple language: && binds tighter than ||, and parentheses group
+=== camel-core - simple language: && binds tighter than ||, and parentheses group (Breaking change)
+
+IMPORTANT: A predicate that has a `||` before an `&&`, without parentheses, can give a different answer without any
+error. Check such predicates, and add parentheses where the old answer was the one you meant.
 
 In a `simple` predicate that mixes `&&` and `||`, the `&&` now binds tighter, as in Java, JavaScript and SQL:
 `a || b && c` is `a || (b && c)`. Before, the operators were evaluated from left to right, so it was
