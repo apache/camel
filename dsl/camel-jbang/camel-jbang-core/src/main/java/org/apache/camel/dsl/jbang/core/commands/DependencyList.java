@@ -120,7 +120,7 @@ public class DependencyList extends CamelCommand {
     protected void outputGav(MavenGav gav, int index, int total) {
         if ("gav".equals(output)) {
             String val = String.valueOf(gav);
-            if (gav.getScope() != null && !gav.getScope().equals("compile")) {
+            if (!gav.isCompileScope()) {
                 val += " (" + gav.getScope() + ")";
             }
             outPrinter().println(val);

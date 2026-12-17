@@ -299,4 +299,8 @@ public final class MavenGav {
         result.append(':').append(Objects.requireNonNull(version, "version"));
         return result.toString();
     }
+
+    public boolean isCompileScope() {
+        return this.getScope() == null || "compile".equals(this.getScope());
+    }
 }
