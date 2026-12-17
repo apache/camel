@@ -33,6 +33,7 @@ import org.apache.camel.dsl.jbang.core.common.ActionClient;
 import org.apache.camel.dsl.jbang.core.common.ChaosExperimentRun;
 import org.apache.camel.dsl.jbang.core.common.CliException;
 import org.apache.camel.dsl.jbang.core.common.ExampleHelper;
+import org.apache.camel.dsl.jbang.core.common.HeaderText;
 import org.apache.camel.dsl.jbang.core.common.ProcessFinder;
 import org.apache.camel.dsl.jbang.core.common.RuntimeHelper;
 import org.apache.camel.tooling.model.BaseOptionModel;
@@ -418,7 +419,7 @@ public final class ToolRegistry {
                 .param("body", "string", "Message body to send (file:<path> for a file, file:<folder> for its files)",
                         false)
                 .param("headers", "string",
-                        "Message headers as key=value pairs separated by newlines", false)
+                        HeaderText.DESC, false)
                 .param("repeat", "string",
                         "How many messages to send in all (at most 10000), going round the files of a folder", false)
                 .param("interval", "string",
@@ -567,7 +568,7 @@ public final class ToolRegistry {
                                       + "refused.")
                 .param("method", "string", "GET (default), POST, PUT, PATCH, DELETE, HEAD or OPTIONS", false)
                 .param("path", "string", "The path with query, e.g. /api/orders?status=open", true)
-                .param("headers", "string", "Headers as a JSON object or one 'name: value' per line", false)
+                .param("headers", "string", HeaderText.DESC, false)
                 .param("body", "string", "The request body", false)
                 .param("timeoutSeconds", "integer", "How long to wait for the answer (default 30)", false)
                 .param("name", "string", "Name or PID of the integration (default: the selected or only one)", false)
@@ -971,7 +972,7 @@ public final class ToolRegistry {
                         false)
                 .param("body", "string", "The body of the messages (file:<path>, or file:<folder> for a message per file)",
                         false)
-                .param("headers", "string", "The headers of the messages as key=value pairs separated by newlines", false)
+                .param("headers", "string", HeaderText.DESC, false)
                 .param("repeat", "string", "How many messages to send in all (at most 10000)", false)
                 .param("interval", "string",
                         "The pause between two messages in millis, or a range such as 100..500 (at most 60000)", false)

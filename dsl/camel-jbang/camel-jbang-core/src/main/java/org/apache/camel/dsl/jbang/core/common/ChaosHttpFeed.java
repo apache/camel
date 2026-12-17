@@ -222,13 +222,9 @@ public final class ChaosHttpFeed {
     /** The headers of the feed, as key=value (or key: value) lines, as HTTP headers. */
     static Map<String, String> headers(String headers, String body) {
         Map<String, String> answer = new LinkedHashMap<>();
-        if (headers != null) {
-            for (String line : headers.split("\n")) {
-                int sep = indexOfSeparator(line);
-                if (sep > 0) {
-                    answer.put(line.substring(0, sep).strip(), line.substring(sep + 1).strip());
-                }
-            }
+        Map<String, Object> parsed = HeaderText.parse("headers", headers);
+        if (parsed != null) {
+            parsed.forEach((k, v) -> answer.put(k, String.valueOf(v)));
         }
         boolean typed = answer.keySet().stream().anyMatch(k -> k.equalsIgnoreCase("Content-Type"));
         String b = body != null ? body.stripLeading() : "";
@@ -236,15 +232,6 @@ public final class ChaosHttpFeed {
             answer.put("Content-Type", "application/json");
         }
         return answer;
-    }
-
-    private static int indexOfSeparator(String line) {
-        int eq = line.indexOf('=');
-        int colon = line.indexOf(':');
-        if (eq < 0) {
-            return colon;
-        }
-        return colon < 0 ? eq : Math.min(eq, colon);
     }
 
     /**

@@ -23,6 +23,7 @@ import java.util.Map;
 import java.util.Set;
 
 import org.apache.camel.dsl.jbang.core.common.CommandLineHelper;
+import org.apache.camel.dsl.jbang.core.common.HeaderText;
 import org.apache.camel.util.json.JsonArray;
 import org.apache.camel.util.json.JsonObject;
 import org.apache.camel.util.json.Jsoner;
@@ -44,6 +45,21 @@ class ToolRegistryTest {
                 .map(ToolDescriptor::name).toList();
         Set<String> unique = new HashSet<>(names);
         assertEquals(unique.size(), names.size(), "Duplicate tool names found");
+    }
+
+    @Test
+    void everyHeadersArgumentSaysTheSameFormat() {
+        int seen = 0;
+        for (ToolDescriptor t : ToolRegistry.allTools()) {
+            for (ToolDescriptor.Param p : t.params()) {
+                if ("headers".equals(p.name())) {
+                    seen++;
+                    assertEquals(HeaderText.DESC, p.description(), t.name());
+                }
+            }
+        }
+        assertTrue(seen >= 3, "send_message, http_request and chaos_experiment take headers, saw " + seen);
+        assertEquals(HeaderText.DESC, AuthoringTools.EVAL_HEADERS_DESC);
     }
 
     @Test

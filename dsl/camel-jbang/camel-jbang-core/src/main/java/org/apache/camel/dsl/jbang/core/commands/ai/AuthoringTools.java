@@ -57,6 +57,7 @@ import org.apache.camel.dsl.jbang.assist.Diagnostic;
 import org.apache.camel.dsl.jbang.assist.KameletDefinitions;
 import org.apache.camel.dsl.jbang.assist.RouteOutline;
 import org.apache.camel.dsl.jbang.assist.YamlLines;
+import org.apache.camel.dsl.jbang.core.common.HeaderText;
 import org.apache.camel.dsl.jbang.core.common.RuntimeHelper;
 import org.apache.camel.dsl.jbang.run.common.LogFileReader;
 import org.apache.camel.dsl.jbang.run.common.PreviousRun;
@@ -92,7 +93,7 @@ public final class AuthoringTools {
     static final String DIRECTORY_DESC = "Project directory with the source files (default: the selected integration's)";
     static final String DEFAULT_SOURCE_FILE = "routes.camel.yaml";
     // the arguments of camel_eval_expression for the message it is evaluated against, and how (CAMEL-26400)
-    public static final String EVAL_HEADERS_DESC = "Message headers: a JSON object, or key=value lines";
+    public static final String EVAL_HEADERS_DESC = HeaderText.DESC;
     public static final String EVAL_VARIABLES_DESC = "Exchange variables: a JSON object, or key=value lines";
     public static final String EVAL_PREDICATE_DESC = "Evaluate as a predicate (default: guessed for simple, else false)";
     public static final String EVAL_RESULT_TYPE_DESC

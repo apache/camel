@@ -26,6 +26,7 @@ import java.util.concurrent.Executors;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicReference;
 
+import org.apache.camel.util.json.JsonArray;
 import org.apache.camel.util.json.JsonObject;
 import org.apache.camel.util.json.Jsoner;
 import org.junit.jupiter.api.AfterEach;
@@ -182,5 +183,16 @@ class RuntimeHelperTest {
         assertEquals(10_000 + 2 * 1000, RuntimeHelper.sendTimeout("file:" + feed, 0, 0));
         // a folder of the integration that is not here: 100 messages assumed
         assertEquals(10_000 + 100 * 1000, RuntimeHelper.sendTimeout("file:" + feed.resolve("elsewhere"), 0, 0));
+    }
+
+    @Test
+    void sendHeadersTakeJsonAndColonLinesLikeKeyValueLines() {
+        JsonArray fromLines = RuntimeHelper.parseHeaders("a=1\nb: two");
+        assertEquals(2, fromLines.size());
+        assertEquals("a", ((JsonObject) fromLines.get(0)).getString("key"));
+        assertEquals("two", ((JsonObject) fromLines.get(1)).getString("value"));
+        JsonArray fromJson = RuntimeHelper.parseHeaders("{\"a\": 1, \"b\": \"two\"}");
+        assertEquals(fromLines.toString(), fromJson.toString());
+        assertThrows(IllegalArgumentException.class, () -> RuntimeHelper.parseHeaders("nonsense"));
     }
 }

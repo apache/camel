@@ -22,6 +22,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import java.util.function.Consumer;
 
 import org.apache.camel.cli.connector.RepeatedSend;
@@ -304,32 +305,15 @@ public final class RuntimeHelper {
      * The headers as the send action of the CLI connector reads them: a key and a value for each header.
      */
     static JsonArray parseHeaders(String headers) {
-        return parseKeyValues(headers, "Header");
-    }
-
-    /**
-     * Lines of {@code key=value} as the actions of the CLI connector read them (the headers of the send action, the
-     * headers and variables of the eval action): a key and a value for each line.
-     *
-     * @param  text                     the lines
-     * @param  what                     what a line holds, for the error, such as Header
-     * @throws IllegalArgumentException when a line is not in the {@code key=value} form
-     */
-    public static JsonArray parseKeyValues(String text, String what) {
         JsonArray list = new JsonArray();
-        for (String line : text.split("\\R")) {
-            String entry = line.strip();
-            if (entry.isEmpty()) {
-                continue;
-            }
-            int pos = entry.indexOf('=');
-            if (pos <= 0) {
-                throw new IllegalArgumentException(what + " must be in key=value format, was: " + entry);
-            }
-            JsonObject jo = new JsonObject();
-            jo.put("key", entry.substring(0, pos).strip());
-            jo.put("value", entry.substring(pos + 1));
-            list.add(jo);
+        Map<String, Object> parsed = HeaderText.parse("headers", headers);
+        if (parsed != null) {
+            parsed.forEach((k, v) -> {
+                JsonObject jo = new JsonObject();
+                jo.put("key", k);
+                jo.put("value", String.valueOf(v));
+                list.add(jo);
+            });
         }
         return list;
     }

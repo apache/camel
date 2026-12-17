@@ -33,6 +33,7 @@ import io.quarkiverse.mcp.server.ToolGuardrails;
 import org.apache.camel.dsl.jbang.core.commands.ai.ToolContext;
 import org.apache.camel.dsl.jbang.core.commands.ai.ToolExecutionException;
 import org.apache.camel.dsl.jbang.core.commands.ai.ToolRegistry;
+import org.apache.camel.dsl.jbang.core.common.HeaderText;
 import org.apache.camel.util.json.JsonObject;
 import org.apache.camel.util.json.Jsoner;
 
@@ -392,7 +393,7 @@ public class RuntimeTools {
             @ToolArg(description = "GET (default), POST, PUT, PATCH, DELETE, HEAD or OPTIONS",
                      required = false) String method,
             @ToolArg(description = "The path with query, e.g. /api/orders?status=open") String path,
-            @ToolArg(description = "Headers as a JSON object or one 'name: value' per line",
+            @ToolArg(description = HeaderText.DESC,
                      required = false) String headers,
             @ToolArg(description = "The request body", required = false) String body,
             @ToolArg(description = "How long to wait for the answer in seconds (default 30, at most 120)",
@@ -494,7 +495,7 @@ public class RuntimeTools {
             @ToolArg(description = "Endpoint URI to send to (e.g., direct:myRoute, seda:queue)") String endpoint,
             @ToolArg(description = "Message body to send (file:<path> for a file, file:<folder> for its files)",
                      required = false) String body,
-            @ToolArg(description = "Message headers as key=value pairs separated by newlines",
+            @ToolArg(description = HeaderText.DESC,
                      required = false) String headers,
             @ToolArg(description = "How many messages to send in all (at most 10000), going round the files of a folder",
                      required = false) Integer repeat,
@@ -1033,7 +1034,7 @@ public class RuntimeTools {
                      required = false) String feed,
             @ToolArg(description = "The body of the messages (file:<path>, or file:<folder> for a message per file)",
                      required = false) String body,
-            @ToolArg(description = "The headers of the messages as key=value pairs separated by newlines",
+            @ToolArg(description = HeaderText.DESC,
                      required = false) String headers,
             @ToolArg(description = "How many messages to send in all (at most 10000)", required = false) Integer repeat,
             @ToolArg(description = "The pause between two messages in millis, or a range such as 100..500",
