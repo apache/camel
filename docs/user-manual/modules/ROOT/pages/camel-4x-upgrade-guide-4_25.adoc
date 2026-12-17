@@ -220,10 +220,14 @@ simple("${header.a} == 'x' || ${header.b} == 'x' && ${header.c} == 'x'")
 simple("(${header.a} == 'x' || ${header.b} == 'x') && ${header.c} == 'x'")
 ----
 
-=== camel-core - simple language: =~ is a regular expression, as in Groovy and Perl
+=== camel-core - simple language: =~ is a regular expression, as in Groovy and Perl (Breaking change)
 
 The operators of the `simple` language now work as they do in Groovy, Perl and Python, which is how people and AI
-models write them:
+models write them.
+
+IMPORTANT: `=~` and `!=~` change meaning. A predicate that uses them to compare for equals ignoring case still
+parses, but now matches a regular expression, so it can give a different answer without any error. Replace them
+with `equalsIgnoreCase` and `!equalsIgnoreCase`.
 
 * `=~` is now a regular expression that matches a part of the value, as `=~` is in Groovy, Perl, Ruby and Bash, and
   `!=~` (also written `!~`) is its negation. Before, `=~` and `!=~` compared for equals ignoring case, which is now
