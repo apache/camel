@@ -18,6 +18,7 @@ package org.apache.camel.dsl.jbang.core.commands.ai;
 
 import java.io.IOException;
 import java.io.InputStream;
+import java.io.Reader;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.InvalidPathException;
@@ -31,8 +32,10 @@ import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Properties;
 import java.util.Set;
 import java.util.StringJoiner;
+import java.util.TreeSet;
 import java.util.function.BiConsumer;
 import java.util.function.Predicate;
 import java.util.regex.Matcher;
@@ -121,6 +124,26 @@ public final class CitrusTestChecks {
     private static final Pattern TESTCONTAINERS_START = Pattern.compile("\\btestcontainers:\\s*\\n\\s*start:");
     private static final Pattern INFRA_RUN = Pattern.compile("\\binfra:\\s*\\n\\s*run:");
     private static final Pattern DEPS_LINE = Pattern.compile("^#\\s*deps:\\s*(.+?)\\s*$");
+    /** The key of the condition of each container that has one, as Citrus evaluates it (BooleanExpressionParser). */
+    private static final Map<String, String> CONDITION_KEYS
+            = Map.of("repeat", "until", "repeatOnError", "until", "iterate", "condition", "conditional", "when");
+    /** The operators of other languages, which a Citrus condition does not have ("Unknown operator '=='"). */
+    private static final Pattern FOREIGN_OPERATOR = Pattern.compile("===?|!==?|&&|\\|\\|");
+    /**
+     * The schemes of the endpoint URIs of Citrus, the components of its endpoint modules
+     * (META-INF/citrus/endpoint/component), for those that are not an endpoint type of the test schema (https, ws...).
+     */
+    private static final Set<String> ENDPOINT_SCHEMES = Set.of(
+            "camel", "channel", "direct", "eventbus", "ftp", "graphql", "graphqls", "grpc", "http", "https", "jms", "jmx",
+            "k8s", "kafka", "mail", "message-store", "playwright", "rmi", "selenium", "sftp", "smtp", "soap", "ssh",
+            "vertx", "websocket", "ws");
+    /**
+     * The containers that also set a variable per service they run (CITRUS_TESTCONTAINERS_LOCALSTACK_S3_URL), which the
+     * catalog does not list: of their variables only the container is checked.
+     */
+    private static final Set<String> SERVICE_CONTAINERS = Set.of("localstack", "floci");
+    /** A variable of the test in a value: ${name}, or ${a.b}, which Citrus reads as the key b of the variable a. */
+    private static final Pattern TEST_VARIABLE = Pattern.compile("\\$\\{([A-Za-z_][\\w-]*(?:\\.[\\w-]+)*)}");
 
     private static volatile TestSchema schema;
 
@@ -470,6 +493,7 @@ public final class CitrusTestChecks {
             describe(schema.test().validate(tree), "");
             checkBeans();
             checkContainerVariables();
+            checkTestVariables();
             List<String> answer = new ArrayList<>();
             problems.stream()
                     .sorted(Comparator.comparingInt(Problem::line))
@@ -552,6 +576,9 @@ public final class CitrusTestChecks {
             if ("openapi".equals(name)) {
                 checkOpenApiEndpoint(keys.get(0));
             }
+            if (CONDITION_KEYS.containsKey(name)) {
+                checkCondition(keys.get(0).getValueNode(), CONDITION_KEYS.get(name));
+            }
             if ("send".equals(name) || "receive".equals(name)) {
                 checkEndpoint(keys.get(0).getValueNode(), "send".equals(name));
             }
@@ -589,6 +616,9 @@ public final class CitrusTestChecks {
             int colon = uri.indexOf(':');
             if (colon > 0 && !uri.contains("${")) {
                 type = CitrusTestDocs.endpointType(uri.substring(0, colon).trim());
+                if (type == null) {
+                    checkEndpointScheme(endpoint, uri, uri.substring(0, colon).trim());
+                }
                 int query = uri.indexOf('?');
                 // http://host: the URL of a request; camel:direct:x: a Camel endpoint URI, whose options are Camel's
                 if (type != null && query > colon && !"http".equals(type) && !"camel".equals(type)) {
@@ -789,6 +819,60 @@ public final class CitrusTestChecks {
         }
 
         /**
+         * The condition of a repeat, iterate or conditional, which Citrus evaluates with operators of its own: == (and
+         * &&, ||, !=) failed at run time with "Unknown operator '=='" (a test a local model wrote for the ftp Kamelet,
+         * CAMEL-27521).
+         */
+        private void checkCondition(Node container, String key) {
+            if (!(container instanceof MappingNode map) || !(valueOf(map, key) instanceof ScalarNode value)) {
+                return;
+            }
+            String condition = value.getValue();
+            // @greaterThan(3)@: a validation matcher, which has operators of its own
+            if (condition == null || condition.contains("@")) {
+                return;
+            }
+            Matcher m = FOREIGN_OPERATOR.matcher(condition);
+            Set<String> found = new LinkedHashSet<>();
+            while (m.find()) {
+                found.add(m.group());
+            }
+            if (found.isEmpty()) {
+                return;
+            }
+            String fixed = condition.replaceAll("===?", "=").replace("&&", "and").replace("||", "or");
+            add(line(value), key + ": " + condition + " uses " + and(new ArrayList<>(found)) + ", which a Citrus"
+                             + " condition does not have (Unknown operator when the test runs): it takes lt, lt=, gt,"
+                             + " gt=, <, <=, >, >=, = (equal), and, or"
+                             + (fixed.contains("!=")
+                                     ? "; for not equal, write lt or gt" : ", such as " + key + ": \""
+                                                                           + fixed + "\""));
+        }
+
+        /**
+         * The scheme of an endpoint URI: the type of endpoint Citrus creates for it. One it does not have failed at run
+         * time with "Unable to create endpoint component with name 'httpClient'" (a test a local model wrote for the
+         * solr Kamelet, CAMEL-27521).
+         */
+        private void checkEndpointScheme(Node endpoint, String uri, String scheme) {
+            String lower = scheme.toLowerCase(Locale.ROOT);
+            if (!scheme.matches("[A-Za-z][\\w.+-]*") || ENDPOINT_SCHEMES.contains(lower)) {
+                return;
+            }
+            Set<String> known = new TreeSet<>(ENDPOINT_SCHEMES);
+            CitrusTestDocs.endpointTypes().forEach(t -> known.add(t.toLowerCase(Locale.ROOT)));
+            // httpClient: the type the model meant is the start of the word
+            String closest = known.stream().filter(lower::startsWith).max(Comparator.comparingInt(String::length))
+                    .orElseGet(() -> QuickFixes.closest(scheme, new ArrayList<>(known)));
+            add(line(endpoint), scheme + " is not an endpoint type of Citrus"
+                                + (closest != null ? " (did you mean " + closest + "?)" : "") + ", so Citrus cannot"
+                                + " create the endpoint " + uri + " (Unable to create endpoint component with name '"
+                                + scheme + "' when the test runs): an endpoint URI starts with its type, such as"
+                                + " http://localhost:8080/orders, kafka:orders or jms:queue:orders, or is the name of"
+                                + " an endpoint of endpoints:. The types are " + String.join(", ", known));
+        }
+
+        /**
          * A variable of a container, such as ${CITRUS_TESTCONTAINERS_KAFKA_BOOTSTRAP_SERVERS}, in an action before any
          * action starts a container (CAMEL-28417): Citrus sets the variable when the container starts, so the run
          * action of a test that starts the integration first does not know it yet.
@@ -799,6 +883,8 @@ public final class CitrusTestChecks {
             }
             boolean testcontainers = false;
             boolean infra = false;
+            // the containers started so far: the prefix of their variables, and the variables (null: not checked)
+            Map<String, StartedContainer> started = new LinkedHashMap<>();
             List<Node> items = actions.getValue();
             for (int i = 0; i < items.size(); i++) {
                 Node item = items.get(i);
@@ -821,12 +907,199 @@ public final class CitrusTestChecks {
                                    + " one starts it, so Citrus does not know the variable here: start the container"
                                    + " with an action before this one ("
                                    + (tc ? "testcontainers: start:" : "camel: infra: run:") + ")");
+                        } else if (tc) {
+                            checkContainerVariable(n, m.group(1), started);
                         }
                     }
                 }
                 testcontainers |= TESTCONTAINERS_START.matcher(text).find();
                 infra |= INFRA_RUN.matcher(text).find();
+                for (JsonNode tcs : tree.path("actions").path(i).findValues("testcontainers")) {
+                    for (Map.Entry<String, JsonNode> e : tcs.path("start").properties()) {
+                        StartedContainer c = StartedContainer.of(e.getKey(), e.getValue());
+                        if (c != null) {
+                            started.putIfAbsent(c.prefix(), c);
+                        }
+                    }
+                }
             }
+        }
+
+        /**
+         * A container the test starts with testcontainers: start:, and the variables it sets, as the action catalog of
+         * Citrus lists them. The variables of a container: start are named by its name (CITRUS_TESTCONTAINERS_MY_DB_
+         * for my-db); the others by their type, whatever their name.
+         *
+         * @param type      the type (kafka, postgresql, container...)
+         * @param prefix    CITRUS_TESTCONTAINERS_KAFKA_
+         * @param variables the variables it sets, or null when they are not checked (not in the catalog, or a container
+         *                  with a variable per service)
+         */
+        private record StartedContainer(String type, String prefix, List<String> variables) {
+
+            static StartedContainer of(String type, JsonNode config) {
+                List<String> catalog = CitrusTestDocs.containerVariables(type);
+                String generic = "CITRUS_TESTCONTAINERS_{containerType}_";
+                if ("container".equals(type)) {
+                    String name = config.path("name").asString(null);
+                    if (name == null || catalog == null) {
+                        // a container without a name sets no variables
+                        return null;
+                    }
+                    String prefix = "CITRUS_TESTCONTAINERS_" + name.toUpperCase(Locale.ROOT).replaceAll("[-.]", "_")
+                                    + "_";
+                    return new StartedContainer(
+                            name, prefix, catalog.stream()
+                                    .map(v -> v.startsWith(generic) ? prefix + v.substring(generic.length()) : v).toList());
+                }
+                String prefix = "CITRUS_TESTCONTAINERS_" + type.toUpperCase(Locale.ROOT).replaceAll("[-.]", "_") + "_";
+                return new StartedContainer(type, prefix, SERVICE_CONTAINERS.contains(type) ? null : catalog);
+            }
+        }
+
+        /**
+         * A variable of a container the test started: one the container sets. A model wrote variables Citrus does not
+         * set, and the test failed at run time with "Unknown variable" (CAMEL-27521).
+         */
+        private void checkContainerVariable(int line, String variable, Map<String, StartedContainer> started) {
+            for (StartedContainer c : started.values()) {
+                if (variable.startsWith(c.prefix())) {
+                    if (c.variables() != null && !c.variables().isEmpty() && !c.variables().contains(variable)) {
+                        List<String> suffixes = c.variables().stream()
+                                .map(v -> v.startsWith(c.prefix()) ? v.substring(c.prefix().length()) : v).toList();
+                        String closest = QuickFixes.closest(variable.substring(c.prefix().length()), suffixes);
+                        add(line, "${" + variable + "} is not a variable of the " + c.type() + " container"
+                                  + (closest != null ? " (did you mean ${" + c.prefix() + closest + "}?)" : "")
+                                  + ", so Citrus does not know it when the test runs (Unknown variable): it sets "
+                                  + c.prefix() + " with " + String.join(", ", suffixes));
+                    }
+                    return;
+                }
+            }
+            if (started.values().stream().anyMatch(c -> c.variables() == null && !SERVICE_CONTAINERS.contains(c.type()))
+                    || started.isEmpty()) {
+                // a container type the catalog does not have: its variables are not known
+                return;
+            }
+            add(line, "${" + variable + "} is not a variable of a container the test starts before this action, so"
+                      + " Citrus does not know it when the test runs (Unknown variable): the containers started set "
+                      + String.join(", ", started.values().stream().map(c -> c.prefix() + "*").toList())
+                      + (started.values().stream().anyMatch(c -> "container".equals(c.type()))
+                              ? ""
+                              : "; the variables of a container are named by its type, not by its name"));
+        }
+
+        /**
+         * The variables of the test: Citrus resolves variables: when the test starts, before any action, so a value
+         * there that names a variable an action sets (a container, createVariables, an extract) or one given later in
+         * the list is not known yet; and ${a.b} is the key b of the variable a, not a property of the integration (a
+         * test a local model wrote for the header Kamelets failed at run time with "Unknown segment-value for segment
+         * 'http' of variable expression 'http.server.port'", CAMEL-27521).
+         */
+        private void checkTestVariables() {
+            Set<String> defined = definedVariables();
+            if (root instanceof MappingNode map && valueOf(map, "variables") instanceof SequenceNode variables) {
+                Set<String> before = new HashSet<>();
+                for (Node item : variables.getValue()) {
+                    if (!(item instanceof MappingNode entry)) {
+                        continue;
+                    }
+                    Node value = valueOf(entry, "value");
+                    String text = value instanceof ScalarNode sv ? sv.getValue() : null;
+                    if (text != null) {
+                        Matcher m = TEST_VARIABLE.matcher(text);
+                        while (m.find()) {
+                            String name = m.group(1);
+                            String first = name.contains(".") ? name.substring(0, name.indexOf('.')) : name;
+                            if (CONTAINER_VARIABLE.matcher(m.group()).matches()) {
+                                add(line(value), "${" + name + "} is set when the container starts, and Citrus resolves"
+                                                 + " the variables: of the test when the test starts, before any"
+                                                 + " action: use ${" + name + "} in the actions after the one that"
+                                                 + " starts the container, not in variables:");
+                            } else if (!before.contains(first) && defined.contains(first)) {
+                                add(line(value), "${" + name + "} is set only later in the test, and Citrus resolves"
+                                                 + " the variables: of the test in order when the test starts, before"
+                                                 + " any action: give " + first + " before this variable, or use ${"
+                                                 + name + "} in the actions after the one that sets it");
+                            }
+                        }
+                    }
+                    if (valueOf(entry, "name") instanceof ScalarNode n) {
+                        before.add(n.getValue());
+                    }
+                }
+            }
+            // ${a.b} anywhere: the key b of a variable a the test does not have
+            for (int n = 1; n <= lines.length; n++) {
+                String line = lines[n - 1];
+                if (line.stripLeading().startsWith("#")) {
+                    continue;
+                }
+                Matcher m = TEST_VARIABLE.matcher(line);
+                while (m.find()) {
+                    String name = m.group(1);
+                    if (!name.contains(".")) {
+                        continue;
+                    }
+                    String first = name.substring(0, name.indexOf('.'));
+                    // citrus.test.name: a variable Citrus sets for each test
+                    if ("citrus".equals(first) || defined.contains(first)) {
+                        continue;
+                    }
+                    String property = propertyValue(name);
+                    add(n, "${" + name + "} is not a variable of the test: Citrus reads it as the key "
+                           + name.substring(first.length() + 1) + " of a variable " + first + ", which the test does not"
+                           + " have (Unknown segment-value when the test runs). ${...} in a test names a variable of"
+                           + " the test (variables:, createVariables), not a property of the integration"
+                           + (property != null
+                                   ? "; " + name + " is " + property + " in application.properties: write the value, or"
+                                     + " give it as a variable of the test in variables:"
+                                   : ": write the value, or give it as a variable of the test in variables:"));
+                }
+            }
+        }
+
+        /**
+         * The names of the variables the test gives or sets: variables:, createVariables, the variable of an extract,
+         * the index of a repeat or iterate (i when not given).
+         */
+        private Set<String> definedVariables() {
+            Set<String> answer = new HashSet<>();
+            answer.add("i");
+            for (JsonNode list : tree.findValues("variables")) {
+                for (JsonNode v : list) {
+                    if (v.path("name").isString()) {
+                        answer.add(v.path("name").asString());
+                    }
+                }
+            }
+            for (String key : List.of("variable", "index")) {
+                for (JsonNode v : tree.findValues(key)) {
+                    if (v.isString()) {
+                        answer.add(v.asString());
+                    }
+                }
+            }
+            return answer;
+        }
+
+        /** The value of a property in the application.properties of the project, or null. */
+        private String propertyValue(String key) {
+            for (Path dir : new Path[] { testDir, project }) {
+                Path file = dir != null ? dir.resolve("application.properties") : null;
+                if (file != null && Files.isRegularFile(file)) {
+                    Properties p = new Properties();
+                    try (Reader r = Files.newBufferedReader(file)) {
+                        p.load(r);
+                    } catch (IOException e) {
+                        continue;
+                    }
+                    if (p.getProperty(key) != null) {
+                        return p.getProperty(key);
+                    }
+                }
+            }
+            return null;
         }
 
         private static Node valueOf(MappingNode map, String key) {
@@ -1574,11 +1847,116 @@ public final class CitrusTestChecks {
         return answer;
     }
 
+    /** The actions that check nothing: they write to the test log, wait, set variables or start a container. */
+    private static final Set<String> SILENT_ACTIONS = Set.of(
+            "echo", "print", "sleep", "delay", "createVariables", "traceVariables", "testcontainers", "send", "purge",
+            "stopTime", "stopTimer", "load");
+    /** The containers that only group actions; the others (assert, waitFor...) check something of their own. */
+    private static final Set<String> GROUPING_CONTAINERS = Set.of(
+            "sequential", "parallel", "async", "repeat", "repeatOnError", "iterate", "conditional", "doFinally",
+            "catch");
+
     /**
-     * What is said of a test that calls an integration (an http action, or a check of what an integration logged) but
-     * does not start one: camel test run runs only the test. The action that starts it, with the route file of the
-     * project when there is one, and the name the checks of the test give the integration (no test a local model wrote
-     * for test-citrus-orders step 1 started the integration). Empty when the test starts one or calls none.
+     * What is said of a test that checks nothing: all its actions write to the log, wait, start something or send, so
+     * it passes whatever the integration does (an echo-only test a local model wrote passed, CAMEL-27521). Empty for a
+     * test with an action that checks a result, or one that cannot be read.
+     */
+    static String checksNothingNote(String content) {
+        TestSchema s = schema();
+        JsonNode tree;
+        try {
+            tree = s.model() != null && content != null && !content.isBlank() ? YAML.readTree(content) : null;
+        } catch (JacksonException e) {
+            tree = null;
+        }
+        if (tree == null || !tree.isObject() || !tree.path("actions").isArray() || tree.path("actions").isEmpty()) {
+            return "";
+        }
+        for (List<String> path : s.lists()) {
+            if (checksSomething(s, tree, path, 0)) {
+                return "";
+            }
+        }
+        String cli = s.model().at("/definitions/TestActions/properties/camel/properties/cli").isMissingNode()
+                ? "jbang" : "cli";
+        return "The test checks nothing: its actions only write to the log, wait, start or send, so it passes whatever"
+               + " the integration does. Add an action that checks a result, such as camel: {" + cli + ": {verify:"
+               + " {integration: \"<name>\", logMessage: \"...\"}}} (a line the integration logs), receive: (a"
+               + " message the integration sends) or http: receiveResponse: (the answer to a call)";
+    }
+
+    /** Whether an action of the lists the path leads to checks a result, also in a container. */
+    private static boolean checksSomething(TestSchema s, JsonNode node, List<String> path, int index) {
+        if (index == path.size()) {
+            if (!node.isObject()) {
+                return false;
+            }
+            for (Map.Entry<String, JsonNode> e : node.properties()) {
+                String name = e.getKey();
+                JsonNode value = e.getValue();
+                List<List<String>> nested = s.nested().get(name);
+                if (nested != null && !GROUPING_CONTAINERS.contains(name)) {
+                    return true;
+                } else if (nested != null) {
+                    for (List<String> p : nested) {
+                        if (checksSomething(s, value, p, 0)) {
+                            return true;
+                        }
+                    }
+                } else if (!silent(name, value)) {
+                    return true;
+                }
+            }
+            return false;
+        }
+        String key = path.get(index);
+        if ("[]".equals(key)) {
+            for (JsonNode item : node) {
+                if (checksSomething(s, item, path, index + 1)) {
+                    return true;
+                }
+            }
+            return false;
+        }
+        return node.has(key) && checksSomething(s, node.get(key), path, index + 1);
+    }
+
+    /** Whether an action checks nothing: a silent one, a camel run, stop or infra, or an http request alone. */
+    private static boolean silent(String name, JsonNode value) {
+        if (SILENT_ACTIONS.contains(name)) {
+            return true;
+        }
+        if ("camel".equals(name)) {
+            for (Map.Entry<String, JsonNode> e : value.properties()) {
+                boolean cli = "cli".equals(e.getKey()) || "jbang".equals(e.getKey());
+                if (!cli && !"infra".equals(e.getKey())) {
+                    return false;
+                }
+                for (String op : e.getValue().propertyNames()) {
+                    if (!"run".equals(op) && !"stop".equals(op)) {
+                        return false;
+                    }
+                }
+            }
+            return true;
+        }
+        if ("http".equals(name)) {
+            return !value.has("receiveResponse") && !value.has("receiveRequest");
+        }
+        return false;
+    }
+
+    /**
+     * What is said of a test that does not start an integration: camel test run runs only the test. The action that
+     * starts it, with the route file of the project when there is one, and the name the checks of the test give the
+     * integration (no test a local model wrote for test-citrus-orders step 1 started the integration). Empty when the
+     * test starts one, or neither calls one (an action other than echo, sleep, a container...) nor has a route file of
+     * the project to start.
+     * <p>
+     * CAMEL-27520: the route file is any YAML route beside the test or in the project, such as the
+     * kafka-sink-route.yaml of a Kamelet test, with the name of the test first; and a test below src/test/resources,
+     * which a Maven project loads from the classpath (packageScan), names its files from the root of the resources
+     * (kafka/kafka-sink-route.yaml), not from the test.
      *
      * @param content the test
      * @param dir     the project directory, or null
@@ -1603,35 +1981,40 @@ public final class CitrusTestChecks {
         }
         String name = camel.stream().map(c -> c.path(cli).path("verify").path("integration"))
                 .filter(JsonNode::isString).map(JsonNode::asString).findFirst().orElse(null);
-        if (name == null && tree.findValues("http").isEmpty()) {
+        boolean calls = name != null || !tree.findValues("http").isEmpty() || callsSomething(tree.path("actions"), s.actions());
+        Path project = dir != null ? dir.toAbsolutePath().normalize() : null;
+        Path test = project != null && file != null ? project.resolve(file).normalize() : null;
+        Path testDir = test != null ? test.getParent() : null;
+        List<Path> routes = testDir != null ? routeFiles(test, project) : List.of();
+        if (!calls && routes.isEmpty()) {
             return "";
         }
-        // the route file of the project: the one *.camel.yaml in the directory, read from the directory of the test
-        Path project = dir != null ? dir.toAbsolutePath().normalize() : null;
-        Path testDir = project != null && file != null ? project.resolve(file).normalize().getParent() : null;
-        List<Path> routes = new ArrayList<>();
-        if (testDir != null && Files.isDirectory(project)) {
-            try (Stream<Path> files = Files.list(project)) {
-                files.filter(p -> p.getFileName().toString().matches(".+\\.camel\\.ya?ml")).sorted().forEach(routes::add);
-            } catch (IOException e) {
-                routes.clear();
-            }
-        }
-        String start = "The test calls the integration but does not start it, and camel test run runs only the test:"
-                       + " start it with the first action of the test (or have it running when the test runs)";
-        if (routes.size() != 1) {
+        String start = (calls
+                ? "The test calls the integration but does not start it"
+                : "The test does not start the integration of the project")
+                       + ", and camel test run runs only the test: start it with the first action of the test (or have it"
+                       + " running when the test runs)";
+        if (routes.isEmpty()) {
             String example = name != null ? name : "my-app";
             return start + ", such as - camel: {" + cli + ": {run: {integration: {name: " + example + ", file: ../"
                    + example + ".camel.yaml}}}} for the route file " + example + ".camel.yaml in the directory above the"
                    + " test (a file is relative to the test)";
         }
-        String route = routes.get(0).getFileName().toString();
+        // the files as Citrus finds them: from the root of the resources for a test loaded from the classpath, else
+        // from the test
+        Path resources = resourcesRoot(testDir);
+        Path base = resources != null ? resources : testDir;
+        Path route = routes.get(0);
+        String routeName = route.getFileName().toString().replaceFirst("(\\.camel)?\\.ya?ml$", "");
         ObjectNode integration = JSON.createObjectNode();
-        integration.put("name", name != null ? name : route.substring(0, route.indexOf(".camel.")));
-        integration.put("file", testDir.relativize(routes.get(0)).toString().replace('\\', '/'));
-        if (Files.isRegularFile(project.resolve("application.properties"))) {
-            integration.set("systemProperties", JSON.createObjectNode().put("file",
-                    testDir.relativize(project.resolve("application.properties")).toString().replace('\\', '/')));
+        integration.put("name", name != null ? name : routeName);
+        integration.put("file", relative(base, route));
+        Path properties = route.getParent().resolve("application.properties");
+        if (!Files.isRegularFile(properties)) {
+            properties = project.resolve("application.properties");
+        }
+        if (Files.isRegularFile(properties)) {
+            integration.set("systemProperties", JSON.createObjectNode().put("file", relative(base, properties)));
         }
         ObjectNode run = JSON.createObjectNode();
         run.set("integration", integration);
@@ -1644,7 +2027,111 @@ public final class CitrusTestChecks {
         List<String> lines = new ArrayList<>();
         yaml(action, 4, lines);
         lines.set(0, "  - " + lines.get(0).substring(4));
-        return start + ":\n" + String.join("\n", lines);
+        String where = resources != null
+                ? " (a file is relative to " + relative(project, resources) + ", as the test is loaded from the classpath)"
+                : "";
+        String others = routes.size() > 1
+                ? " The project has other route files too: "
+                  + String.join(", ", routes.subList(1, routes.size()).stream().map(r -> relative(base, r)).toList())
+                  + "; start the one the test is for."
+                : "";
+        return start + where + ":\n" + String.join("\n", lines) + (others.isEmpty() ? "" : "\n" + others.strip());
+    }
+
+    /** The actions that call no integration: they write to the test log, wait, set variables or start a container. */
+    private static final Set<String> LOCAL_ACTIONS = Set.of(
+            "echo", "print", "sleep", "delay", "createVariables", "fail", "testcontainers", "traceVariables");
+
+    /**
+     * Whether one of the actions calls something: a Citrus test action other than the local ones, also a container. An
+     * action Citrus does not have is a problem of its own.
+     */
+    private static boolean callsSomething(JsonNode actions, Set<String> known) {
+        if (!actions.isArray()) {
+            return false;
+        }
+        for (JsonNode item : actions) {
+            for (String key : item.propertyNames()) {
+                JsonNode value = item.get(key);
+                if (LOCAL_ACTIONS.contains(key) || !known.contains(key)) {
+                    continue;
+                }
+                // a Camel infra service is a container of the test
+                if ("camel".equals(key) && value.isObject() && value.size() == 1 && value.has("infra")) {
+                    continue;
+                }
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /**
+     * The route files of the integration a test is for: the YAML routes beside the test and in the project directory,
+     * the one named as the test first (kafka-sink-route.yaml for kafka-sink-route.citrus.it.yaml).
+     */
+    static List<Path> routeFiles(Path test, Path project) {
+        Set<Path> found = new LinkedHashSet<>();
+        for (Path folder : List.of(test.getParent(), project)) {
+            if (folder == null || !Files.isDirectory(folder)) {
+                continue;
+            }
+            try (Stream<Path> files = Files.list(folder)) {
+                files.filter(CitrusTestChecks::isYamlRoute).map(Path::normalize).sorted().forEach(found::add);
+            } catch (IOException e) {
+                // a folder that cannot be read has none
+            }
+        }
+        String testName = test.getFileName().toString().replaceFirst("\\.citrus([.-][^/\\\\]+)?\\.ya?ml$", "");
+        List<Path> answer = new ArrayList<>(found);
+        answer.sort(Comparator.comparing(
+                (Path p) -> !p.getFileName().toString().replaceFirst("(\\.camel)?\\.ya?ml$", "").equals(testName)));
+        return answer;
+    }
+
+    /** The top-level keys of a YAML route file: a list of these. */
+    private static final Set<String> ROUTE_KEYS = Set.of(
+            "from", "route", "rest", "routeConfiguration", "routeTemplate", "templatedRoute", "beans", "errorHandler",
+            "onException", "intercept", "interceptFrom", "interceptSendToEndpoint", "onCompletion");
+
+    /** Whether the file is a YAML route: a *.camel.yaml, or a YAML list of route entries, not a test or a Kamelet. */
+    private static boolean isYamlRoute(Path file) {
+        String name = file.getFileName().toString().toLowerCase(Locale.ROOT);
+        if (!Files.isRegularFile(file) || !name.matches(".+\\.ya?ml") || SourceValidator.isCitrusTest(name)
+                || name.matches(".+\\.kamelet\\.ya?ml")) {
+            return false;
+        }
+        if (name.matches(".+\\.camel\\.ya?ml")) {
+            return true;
+        }
+        try {
+            JsonNode tree = YAML.readTree(Files.readString(file));
+            return tree != null && tree.isArray() && !tree.isEmpty() && tree.get(0).isObject()
+                    && tree.get(0).propertyNames().stream().anyMatch(ROUTE_KEYS::contains);
+        } catch (IOException | RuntimeException e) {
+            return false;
+        }
+    }
+
+    /**
+     * The root of the resources a test below src/test/resources (or src/main/resources) is in: a Maven project loads
+     * such a test from the classpath (packageScan), and Citrus reads its files from there. Null for any other test,
+     * which camel test run reads its files relative to.
+     */
+    static Path resourcesRoot(Path testDir) {
+        for (Path p = testDir; p != null && p.getParent() != null && p.getParent().getParent() != null; p = p.getParent()) {
+            Path kind = p.getParent();
+            if ("resources".equals(String.valueOf(p.getFileName()))
+                    && ("test".equals(String.valueOf(kind.getFileName())) || "main".equals(String.valueOf(kind.getFileName())))
+                    && "src".equals(String.valueOf(kind.getParent().getFileName()))) {
+                return p;
+            }
+        }
+        return null;
+    }
+
+    private static String relative(Path base, Path file) {
+        return base.relativize(file).toString().replace('\\', '/');
     }
 
     /**

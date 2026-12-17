@@ -189,6 +189,7 @@ public final class CitrusTestDocs {
     private static volatile String sample;
     private static volatile Set<String> actionNames;
     private static volatile JsonNode endpointCatalog;
+    private static volatile JsonNode actionCatalogTree;
 
     private CitrusTestDocs() {
     }
@@ -850,6 +851,36 @@ public final class CitrusTestDocs {
             actionNames = names;
         }
         return names;
+    }
+
+    /**
+     * The test variables a testcontainers start action sets, as the action catalog of Citrus lists them
+     * (CITRUS_TESTCONTAINERS_KAFKA_BOOTSTRAP_SERVERS for kafka; CITRUS_TESTCONTAINERS_{containerType}_HOST for
+     * container, whose name gives the type); null when the catalog does not have the action or cannot be read.
+     */
+    static List<String> containerVariables(String type) {
+        JsonNode catalog = actionCatalogTree;
+        if (catalog == null) {
+            try {
+                catalog = JSON.readTree(CitrusTestChecks.read(CitrusTestChecks.version(), ACTION_CATALOG));
+            } catch (Exception e) {
+                // without it, the variables of a container are not checked
+                catalog = JSON.createObjectNode();
+            }
+            actionCatalogTree = catalog;
+        }
+        JsonNode variables = catalog.path("testcontainers:start:" + type).path("testVariables");
+        if (!variables.isArray()) {
+            return null;
+        }
+        List<String> answer = new ArrayList<>();
+        for (JsonNode v : variables) {
+            String name = v.path("name").asString(null);
+            if (name != null) {
+                answer.add(name);
+            }
+        }
+        return answer;
     }
 
     /** The properties of a node, through its references and branches (the methods of sendRequest are in a branch). */

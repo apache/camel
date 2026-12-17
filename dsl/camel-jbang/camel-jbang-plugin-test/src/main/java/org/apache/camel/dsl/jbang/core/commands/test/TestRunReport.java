@@ -16,7 +16,12 @@
  */
 package org.apache.camel.dsl.jbang.core.commands.test;
 
+import java.io.BufferedWriter;
+import java.io.IOException;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
 import java.nio.file.Path;
+import java.nio.file.StandardOpenOption;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.IdentityHashMap;
@@ -27,6 +32,7 @@ import java.util.concurrent.ConcurrentHashMap;
 
 import org.apache.camel.util.json.JsonArray;
 import org.apache.camel.util.json.JsonObject;
+import org.apache.camel.util.json.Jsoner;
 import org.citrusframework.CitrusInstanceManager;
 import org.citrusframework.CitrusInstanceProcessor;
 import org.citrusframework.TestAction;
@@ -34,6 +40,7 @@ import org.citrusframework.TestCase;
 import org.citrusframework.TestResult;
 import org.citrusframework.exceptions.TestCaseFailedException;
 import org.citrusframework.report.TestActionListener;
+import org.citrusframework.report.TestListener;
 import org.citrusframework.report.TestReporter;
 import org.citrusframework.report.TestResults;
 
@@ -43,10 +50,15 @@ import org.citrusframework.report.TestResults;
  * failure at the end of the output, and the answer of {@code --json}, so neither a person nor a model has to read the
  * log of the run (thousands of lines for a Kafka test) to find why a test failed.
  * <p>
- * It listens to Citrus as the Citrus Run command does for its exit status: a reporter and an action listener that
- * {@link CitrusInstanceManager} adds to the Citrus instance.
+ * It listens to Citrus as the Citrus Run command does for its exit status: a reporter, a test listener and an action
+ * listener that {@link CitrusInstanceManager} adds to the Citrus instance.
+ * <p>
+ * It knows where each action is in its test, as the flow report of Citrus writes it:
+ * {@code actions.5.http:receive-response} is the sixth action of the test, {@code finally.0.camel:cli:stop} the first
+ * of its finally actions (CAMEL-28437). With {@link #progressTo(Path)} it writes the progress of the run as JSON lines,
+ * one per event, while the tests run (CAMEL-28438).
  */
-final class TestRunReport implements TestReporter, TestActionListener {
+final class TestRunReport implements TestReporter, TestActionListener, TestListener {
 
     /** The longest error or cause in the report: a validation error can print a whole message. */
     static final int MAX_TEXT = 500;
@@ -54,13 +66,45 @@ final class TestRunReport implements TestReporter, TestActionListener {
     private final Set<TestResult> results = Collections.newSetFromMap(Collections.synchronizedMap(new IdentityHashMap<>()));
     private final List<TestResult> ordered = Collections.synchronizedList(new ArrayList<>());
     private final Map<String, FailedAction> failedActions = new ConcurrentHashMap<>();
+    private final Map<String, Place> places = new ConcurrentHashMap<>();
+    // the integrations a test started, and the end of their log when an action of the test failed (CAMEL-28439)
+    private final TestIntegrations integrations;
+    private final Map<String, JsonArray> integrationLogs = new ConcurrentHashMap<>();
     private final CitrusInstanceProcessor processor = instance -> {
         instance.addTestReporter(this);
+        instance.addTestListener(this);
         instance.addTestActionListener(this);
     };
+    private Path progressFile;
+    private BufferedWriter progress;
 
-    /** The first action of a test that failed, and its error. */
-    record FailedAction(String action, Throwable error) {
+    /**
+     * The first action of a test that failed, its error, and where it is in the test: the path of the action, or of the
+     * action it is in (such as a sequential), as the flow report of Citrus writes it; null when it is not known.
+     */
+    record FailedAction(String action, String path, Throwable error) {
+    }
+
+    /**
+     * Where a test is: whether in its finally actions, how deep in containers, and the action of the test (not in a
+     * container) that runs, with its path.
+     */
+    private static final class Place {
+        int depth;
+        boolean inFinally;
+        int actions;
+        int finalActions;
+        TestAction current;
+        String currentName;
+        String currentPath;
+    }
+
+    TestRunReport() {
+        this(new TestIntegrations());
+    }
+
+    TestRunReport(TestIntegrations integrations) {
+        this.integrations = integrations;
     }
 
     /**
@@ -70,11 +114,116 @@ final class TestRunReport implements TestReporter, TestActionListener {
     void register() {
         CitrusInstanceManager.addInstanceProcessor(processor);
         CitrusInstanceManager.get().ifPresent(processor::process);
+        integrations.start();
     }
 
-    /** Stops listening to new Citrus instances, after the run. */
+    /** Stops listening to new Citrus instances, after the run, and closes the progress file. */
     void unregister() {
         CitrusInstanceManager.removeInstanceProcessor(processor);
+        integrations.stop();
+        synchronized (this) {
+            if (progress != null) {
+                try {
+                    progress.close();
+                } catch (IOException e) {
+                    // ignore
+                }
+                progress = null;
+            }
+        }
+    }
+
+    /**
+     * Writes the progress of the run to a file as JSON lines, one per event: a test started, passed, failed or was
+     * skipped, and an action of a test (not one in a container) started, passed, failed or was skipped. A tool that
+     * shows a run while it runs (the steps of a test in the TUI) reads it instead of the log.
+     */
+    synchronized void progressTo(Path file) throws IOException {
+        progress = Files.newBufferedWriter(file, StandardCharsets.UTF_8, StandardOpenOption.CREATE,
+                StandardOpenOption.TRUNCATE_EXISTING, StandardOpenOption.WRITE);
+        progressFile = file;
+    }
+
+    private void event(String event, TestCase testCase, String action, String path, Throwable error) {
+        if (progress == null) {
+            return;
+        }
+        JsonObject jo = new JsonObject();
+        jo.put("event", event);
+        jo.put("test", testCase != null ? testCase.getName() : null);
+        if (action != null) {
+            jo.put("action", action);
+        }
+        if (path != null) {
+            jo.put("path", path);
+        }
+        if (error != null) {
+            jo.put("error", describe(error));
+        }
+        jo.put("time", System.currentTimeMillis());
+        synchronized (this) {
+            if (progress != null) {
+                try {
+                    progress.write(Jsoner.serialize(jo));
+                    progress.newLine();
+                    // read while the test runs
+                    progress.flush();
+                } catch (IOException e) {
+                    // the progress is an aid: the run goes on without it
+                }
+            }
+        }
+    }
+
+    private Place placeOf(TestCase testCase) {
+        return places.computeIfAbsent(testCase.getName(), k -> new Place());
+    }
+
+    @Override
+    public void onTestStart(TestCase testCase) {
+        if (testCase != null && testCase.getName() != null) {
+            places.put(testCase.getName(), new Place());
+            integrations.testStarted(testCase.getName());
+        }
+        event("test-started", testCase, null, null, null);
+    }
+
+    @Override
+    public void onTestSuccess(TestCase testCase) {
+        ended(testCase);
+        event("test-passed", testCase, null, null, null);
+    }
+
+    @Override
+    public void onTestFailure(TestCase testCase, Throwable cause) {
+        ended(testCase);
+        event("test-failed", testCase, null, null, cause);
+    }
+
+    @Override
+    public void onTestSkipped(TestCase testCase) {
+        ended(testCase);
+        event("test-skipped", testCase, null, null, null);
+    }
+
+    private void ended(TestCase testCase) {
+        if (testCase != null && testCase.getName() != null) {
+            integrations.testEnded(testCase.getName());
+        }
+    }
+
+    @Override
+    public void onFinalActionsStart(TestCase testCase) {
+        if (testCase != null && testCase.getName() != null) {
+            placeOf(testCase).inFinally = true;
+        }
+    }
+
+    @Override
+    public void onFinalActionsEnd(TestCase testCase) {
+        if (testCase != null && testCase.getName() != null) {
+            placeOf(testCase).inFinally = false;
+        }
     }
 
     @Override
@@ -89,25 +238,100 @@ final class TestRunReport implements TestReporter, TestActionListener {
 
     @Override
     public void onTestActionStart(TestCase testCase, TestAction testAction) {
-        // not needed
+        if (testCase == null || testCase.getName() == null) {
+            return;
+        }
+        Place place = placeOf(testCase);
+        String path = null;
+        String name = actionName(testAction);
+        synchronized (place) {
+            if (place.depth++ == 0) {
+                // an action of the test, not one in a container
+                if (place.inFinally) {
+                    path = "finally." + place.finalActions++ + "." + name;
+                } else {
+                    int index = indexOf(testCase, testAction);
+                    path = "actions." + (index >= 0 ? index : place.actions) + "." + name;
+                    place.actions = (index >= 0 ? index : place.actions) + 1;
+                }
+                place.current = testAction;
+                place.currentName = name;
+                place.currentPath = path;
+            }
+        }
+        if (path != null) {
+            event("action-started", testCase, name, path, null);
+        }
+        integrations.sample(testCase.getName());
     }
 
     @Override
     public void onTestActionFinish(TestCase testCase, TestAction testAction) {
-        // not needed
+        String path = end(testCase, testAction);
+        if (path != null) {
+            event("action-passed", testCase, actionName(testAction), path, null);
+        }
     }
 
     @Override
     public void onTestActionFailed(TestCase testCase, TestAction testAction, Throwable cause) {
+        if (testCase == null || testCase.getName() == null) {
+            return;
+        }
+        // where it is: the action itself, or the action of the test that it is in (when in a container)
+        Place place = placeOf(testCase);
+        String where;
+        synchronized (place) {
+            where = place.depth > 0 ? place.currentPath : null;
+        }
         // the first one: an action inside a container (repeat, sequential) fails before the container does
-        if (testCase != null && testCase.getName() != null) {
-            failedActions.putIfAbsent(testCase.getName(), new FailedAction(actionName(testAction), cause));
+        if (failedActions.putIfAbsent(testCase.getName(), new FailedAction(actionName(testAction), where, cause)) == null) {
+            // the log of the integrations it started, before the finally actions of the test stop them
+            JsonArray logs = integrations.logs(testCase.getName());
+            if (!logs.isEmpty()) {
+                integrationLogs.put(testCase.getName(), logs);
+            }
+        }
+        String path = end(testCase, testAction);
+        if (path != null) {
+            event("action-failed", testCase, actionName(testAction), path, cause);
         }
     }
 
     @Override
     public void onTestActionSkipped(TestCase testCase, TestAction testAction) {
-        // not needed
+        if (testCase == null || testCase.getName() == null) {
+            return;
+        }
+        int index = indexOf(testCase, testAction);
+        if (index >= 0) {
+            String name = actionName(testAction);
+            event("action-skipped", testCase, name, "actions." + index + "." + name, null);
+        }
+    }
+
+    /**
+     * An action ended: the path of the action when it is an action of the test (not one in a container), else null.
+     */
+    private String end(TestCase testCase, TestAction testAction) {
+        if (testCase == null || testCase.getName() == null) {
+            return null;
+        }
+        Place place = placeOf(testCase);
+        synchronized (place) {
+            if (place.depth > 0) {
+                place.depth--;
+            }
+            return place.depth == 0 && place.current == testAction ? place.currentPath : null;
+        }
+    }
+
+    private static int indexOf(TestCase testCase, TestAction testAction) {
+        try {
+            return testCase.getActionIndex(testAction);
+        } catch (RuntimeException e) {
+            return -1;
+        }
     }
 
     List<TestResult> results() {
@@ -130,6 +354,10 @@ final class TestRunReport implements TestReporter, TestActionListener {
         FailedAction action = failedActions.get(first.getTestName());
         if (action != null) {
             sb.append(": ").append(action.action()).append(" failed");
+            String at = at(action);
+            if (at != null) {
+                sb.append(" at ").append(at);
+            }
         }
         String error = error(first);
         if (error != null) {
@@ -194,6 +422,21 @@ final class TestRunReport implements TestReporter, TestActionListener {
                 FailedAction action = failedActions.get(result.getTestName());
                 if (action != null) {
                     jo.put("action", action.action());
+                    if (action.path() != null) {
+                        // where it is in the test, as the flow report of Citrus has it (CAMEL-28437)
+                        jo.put("path", action.path());
+                    }
+                } else {
+                    // no action failed (such as a test that timed out): the action it was at
+                    Place place = places.get(result.getTestName());
+                    if (place != null) {
+                        synchronized (place) {
+                            if (place.currentPath != null) {
+                                jo.put("action", place.currentName);
+                                jo.put("path", place.currentPath);
+                            }
+                        }
+                    }
                 }
                 String e = error(result);
                 if (e != null) {
@@ -203,6 +446,10 @@ final class TestRunReport implements TestReporter, TestActionListener {
                 if (cause != null) {
                     jo.put("cause", cause);
                 }
+                JsonArray logs = integrationLogs.get(result.getTestName());
+                if (logs != null) {
+                    jo.put("integrations", TestIntegrations.kept(logs));
+                }
             }
             arr.add(jo);
         }
@@ -210,7 +457,28 @@ final class TestRunReport implements TestReporter, TestActionListener {
         if (log != null) {
             answer.put("log", log.toString());
         }
+        if (progressFile != null) {
+            answer.put("progress", progressFile.toString());
+        }
         return answer;
+    }
+
+    /**
+     * Where a failed action is, for the first failure line: actions.5 for the sixth action of the test, and the action
+     * it is in when in a container (actions.2 (sequential)).
+     */
+    private static String at(FailedAction action) {
+        String path = action.path();
+        if (path == null) {
+            return null;
+        }
+        int second = path.indexOf('.', path.indexOf('.') + 1);
+        if (second < 0) {
+            return path;
+        }
+        String place = path.substring(0, second);
+        String name = path.substring(second + 1);
+        return name.equals(action.action()) ? place : place + " (" + name + ")";
     }
 
     /** The error of a failed test: the one of the action that failed, else the one of the test. */

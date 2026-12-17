@@ -49,6 +49,14 @@ version than the version to update to, as the LTS recipes set the Camel version 
 `--download=false`, the Camel CLI no longer downloads the recipes, and runs Maven with `--offline`. `--runtime=quarkus`
 still needs the version.
 
+=== Camel CLI - the short commands run with the C1 compiler only
+
+`bin/camel.sh` and `bin/camel.bat` run the short commands (`ps`, `get`, `doc`, `log`, `cmd`, `version`, `validate`,
+`stop` and `catalog`) with `-XX:TieredStopAtLevel=1`, which makes them start faster with less CPU. A JIT option in
+`JAVA_OPTS` (such as `-XX:TieredStopAtLevel=4`) turns it off. A process that the CLI starts, such as an integration
+of `camel run --background`, no longer inherits this option nor the class data sharing options of the command; it
+still inherits the other `-D` and `-X` options, such as `-Xmx`.
+
 === camel-jcr - numeric headers and consumer filters
 
 The insert operation now stores `Integer` and `Long` headers as JCR `LONG` properties, `Double` as `DOUBLE`, and
@@ -1313,6 +1321,30 @@ and `detectedDependencies`: get them from `camel_dependency_check`.
 `camel ask` and the MCP server of `camel run --mcp` no longer offer the tools behind `camel_runtime_route_analysis`,
 `camel_runtime_eip_stats` and `camel_runtime_config_drift`, which are `get_route_analysis`, `get_eip_stats` and
 `detect_config_drift`.
+
+=== Camel CLI - camel run --mcp no longer offers the tools that the camel_* tools replaced
+
+The MCP server of `camel run --mcp` no longer offers ten tools that the shared `camel_*` tools replaced. `camel ask`
+already did not offer them. Other tools that `camel run --mcp` no longer offers are in the section above. Call the
+`camel_*` tool instead:
+
+* `get_errors`: call `camel_get_errors`. It also returns the bodies unescaped, and takes an optional `name` to pick
+  another integration (for one that is not running, it says how its previous run ended).
+* `eval_expression`: call `camel_eval_expression` with the same `language` and `expression` arguments (`language` is
+  now optional, `simple` by default). A `simple` expression with a comparison or logical operator is evaluated as a
+  predicate and returns `true` or `false`: pass `predicate=false` to evaluate it as an expression, as before. The
+  answer has `"status":"ok"` where the old tool returned `"status":"success"`, and a failure has `"status":"error"`
+  with the message in `error`.
+* `catalog_components`, `catalog_eips`, `catalog_dataformats` and `catalog_languages`: call `camel_catalog_find` with
+  the search as `term` (before `filter`) and `kind` (`component`, `eip`, `dataformat` or `language`) to limit it to
+  one kind. `term` is required: the tool no longer lists all the entries of a kind. The matches are in `matches`,
+  best match first, and the default `limit` is 10 (before 20). The `label` argument of `catalog_components` is not
+  available.
+* `catalog_component_doc`, `catalog_eip_doc`, `catalog_dataformat_doc` and `catalog_language_doc`: call
+  `camel_catalog_doc` with the name as `name` (before `component`, `eip`, `dataformat` or `language`). Add
+  `kind=eip`, `kind=dataformat` or `kind=language` when the name is also a component's, such as `log` or `bean`:
+  without `kind`, the component is answered. The options leave out the advanced ones by default; `includeOptions=all`
+  lists them.
 
 === Camel CLI - camel mcp runs the MCP server without JBang
 

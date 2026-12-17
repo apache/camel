@@ -102,18 +102,6 @@
             <artifactId>commons-lang3</artifactId>
         </dependency>
 
-        <!-- roaster to create java sources for Spring Boot autoconfiguration support -->
-        <dependency>
-            <groupId>org.jboss.forge.roaster</groupId>
-            <artifactId>roaster-api</artifactId>
-            <version>${roaster-version}</version>
-        </dependency>
-        <dependency>
-            <groupId>org.jboss.forge.roaster</groupId>
-            <artifactId>roaster-jdt</artifactId>
-            <version>${roaster-version}</version>
-        </dependency>
-
         <!-- jandex for annotation processing -->
         <dependency>
             <groupId>io.smallrye</groupId>

@@ -34,16 +34,22 @@ public final class LocalStep extends Step {
     private final String header;
     private final boolean bean;
     private final String rule;
+    private final String assumption;
 
     public LocalStep(String text) {
         this(text, null, false, null);
     }
 
     private LocalStep(String text, String header, boolean bean, String rule) {
+        this(text, header, bean, rule, null);
+    }
+
+    private LocalStep(String text, String header, boolean bean, String rule, String assumption) {
         this.text = text;
         this.header = header;
         this.bean = bean;
         this.rule = rule;
+        this.assumption = assumption;
     }
 
     /**
@@ -59,6 +65,14 @@ public final class LocalStep extends Step {
      */
     public static LocalStep rule(String rule) {
         return new LocalStep("", null, false, rule);
+    }
+
+    /**
+     * An assumption of the route that is not a step of it, such as about code that runs while the routes are built: the
+     * route line does not show it, and the Assumed line says it.
+     */
+    public static LocalStep assumption(String assumption) {
+        return new LocalStep("", null, false, null, assumption);
     }
 
     /**
@@ -98,6 +112,9 @@ public final class LocalStep extends Step {
 
     @Override
     List<String> assumptions() {
+        if (assumption != null) {
+            return List.of(assumption);
+        }
         return bean ? List.of(text + " is taken as local, without a side effect") : List.of();
     }
 

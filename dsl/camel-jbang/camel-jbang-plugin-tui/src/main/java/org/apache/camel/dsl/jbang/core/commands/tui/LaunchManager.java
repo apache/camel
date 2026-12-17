@@ -86,6 +86,28 @@ class LaunchManager {
         pendingAutoSelect = null;
     }
 
+    /** Selects the integration of the given name once it is up, as for a launch: one that a Citrus test starts. */
+    void autoSelect(String name) {
+        pendingAutoSelect = name;
+    }
+
+    /**
+     * A folder of its own with the files of an example: a bundled example is extracted, a GitHub example downloaded.
+     * With its Citrus tests too, which the catalog leaves out of the files an example runs with.
+     */
+    static Path exampleFolder(JsonObject example, boolean withTests) throws Exception {
+        JsonObject entry = example;
+        if (withTests) {
+            entry = new JsonObject(example);
+            List<String> files = new ArrayList<>(ExampleHelper.getFiles(example));
+            files.addAll(ExampleHelper.getTestFiles(example));
+            entry.put("files", files);
+        }
+        return ExampleHelper.isBundled(entry)
+                ? ExampleHelper.extractBundledExample(entry, false)
+                : ExampleHelper.downloadGithubExample(entry, false);
+    }
+
     /**
      * Launches {@code camel <extraArgs>} as a detached background process and registers it as a pending launch so it is
      * tracked and monitored like an example started from the F2 Actions menu. Output is redirected to a temporary log
@@ -130,9 +152,7 @@ class LaunchManager {
             try {
                 // the example keeps running when the TUI quits, so its folder is not deleted on exit (CAMEL-25425):
                 // deleteExampleDirs removes it once the example has stopped
-                Path dir = ExampleHelper.isBundled(example)
-                        ? ExampleHelper.extractBundledExample(example, false)
-                        : ExampleHelper.downloadGithubExample(example, false);
+                Path dir = exampleFolder(example, false);
                 start(displayName, exampleArgs(extraArgs, example), dir, cleanupSource);
             } catch (Exception e) {
                 deleteTemporarySource(cleanupSource);

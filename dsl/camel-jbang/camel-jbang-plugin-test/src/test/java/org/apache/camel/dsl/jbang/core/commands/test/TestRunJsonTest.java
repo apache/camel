@@ -19,6 +19,7 @@ package org.apache.camel.dsl.jbang.core.commands.test;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.Duration;
+import java.util.List;
 
 import org.apache.camel.dsl.jbang.core.commands.CamelJBangMain;
 import org.apache.camel.dsl.jbang.core.common.CommandLineHelper;
@@ -42,6 +43,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -105,6 +107,11 @@ class TestRunJsonTest {
         Path log = Path.of(answer.getString("log"));
         assertTrue(log.startsWith(dir.resolve("work")), log.toString());
         assertTrue(Files.readString(log).contains("Citrus rocks!"), Files.readString(log));
+        // without the banner of Citrus and the Maven resolution of its modules (CAMEL-28440)
+        String text = Files.readString(log);
+        assertFalse(text.contains("C I T R U S"), text);
+        assertFalse(text.contains("Resolving Maven dependency"), text);
+        assertNull(System.getProperty(TestRun.PRINT_BANNER));
     }
 
     @Test
@@ -121,10 +128,86 @@ class TestRunJsonTest {
         assertEquals("failing.citrus.it", result.getString("name"));
         assertEquals("failed", result.getString("status"));
         assertEquals("fail", result.getString("action"));
+        // where it is in the test, as the flow report of Citrus has it (CAMEL-28437)
+        assertEquals("actions.1.fail", result.getString("path"));
         assertTrue(result.getString("error").contains("The order ORD-1 was not accepted"), result.toJson());
         String first = answer.getString("firstFailure");
-        assertTrue(first.startsWith("First failure: failing.citrus.it: fail failed: "), first);
+        assertTrue(first.startsWith("First failure: failing.citrus.it: fail failed at actions.1: "), first);
         assertTrue(first.contains("The order ORD-1 was not accepted"), first);
+    }
+
+    @Test
+    void writesTheProgressAsJsonLines() throws Exception {
+        Path test = Files.writeString(dir.resolve("failing.citrus.it.yaml"), FAILING_TEST);
+
+        createCamelJBangMain().execute("test", "run", test.toString(), "--json");
+
+        // CAMEL-28438: the progress of the run, one JSON object per line
+        Path progress = Path.of(json().getString("progress"));
+        assertTrue(progress.startsWith(dir.resolve("work")), progress.toString());
+        List<String> events = events(progress);
+        assertEquals(List.of(
+                "test-started",
+                "action-started actions.0.echo", "action-passed actions.0.echo",
+                "action-started actions.1.fail", "action-failed actions.1.fail",
+                "test-failed"), events);
+        JsonObject failed = Files.readAllLines(progress).stream().map(TestRunJsonTest::parse)
+                .filter(e -> "action-failed".equals(e.getString("event"))).findFirst().orElseThrow();
+        assertEquals("failing.citrus.it", failed.getString("test"));
+        assertTrue(failed.getString("error").contains("The order ORD-1 was not accepted"), failed.toJson());
+        assertNotNull(failed.getLong("time"));
+    }
+
+    @Test
+    void saysWhereAFailedContainerIsAndHasTheFinallyActions() throws Exception {
+        Path test = Files.writeString(dir.resolve("nested.citrus.it.yaml"), """
+                name: nested.citrus.it
+                actions:
+                  - echo:
+                      message: "first"
+                  - sequential:
+                      actions:
+                        - echo:
+                            message: "inside"
+                        - fail:
+                            message: "Nested failure"
+                finally:
+                  - echo:
+                      message: "cleanup"
+                """);
+
+        createCamelJBangMain().execute("test", "run", test.toString(), "--json");
+
+        JsonObject answer = json();
+        JsonObject result = (JsonObject) ((JsonArray) answer.get("results")).get(0);
+        // Citrus reports the container that failed, not the action in it; its error says which one
+        assertEquals("sequential", result.getString("action"));
+        assertEquals("actions.1.sequential", result.getString("path"));
+        assertTrue(result.getString("error").contains("Nested failure"), result.toJson());
+        String first = answer.getString("firstFailure");
+        assertTrue(first.startsWith("First failure: nested.citrus.it: sequential failed at actions.1: "), first);
+        // the steps of the test: its actions and its finally actions
+        assertEquals(List.of(
+                "test-started",
+                "action-started actions.0.echo", "action-passed actions.0.echo",
+                "action-started actions.1.sequential", "action-failed actions.1.sequential",
+                "action-started finally.0.echo", "action-passed finally.0.echo",
+                "test-failed"), events(Path.of(answer.getString("progress"))));
+    }
+
+    private static List<String> events(Path progress) throws Exception {
+        return Files.readAllLines(progress).stream().map(TestRunJsonTest::parse)
+                .map(e -> e.getString("path") != null
+                        ? e.getString("event") + " " + e.getString("path") : e.getString("event"))
+                .toList();
+    }
+
+    private static JsonObject parse(String line) {
+        try {
+            return (JsonObject) Jsoner.deserialize(line);
+        } catch (Exception e) {
+            throw new IllegalStateException(line, e);
+        }
     }
 
     @Test
@@ -135,7 +218,7 @@ class TestRunJsonTest {
 
         assertEquals(1, exitCode);
         String last = printer.getOutput().strip().lines().reduce((a, b) -> b).orElse("");
-        assertTrue(last.startsWith("First failure: failing.citrus.it: fail failed: "), printer.getOutput());
+        assertTrue(last.startsWith("First failure: failing.citrus.it: fail failed at actions.1: "), printer.getOutput());
         assertTrue(last.contains("The order ORD-1 was not accepted"), last);
     }
 
@@ -149,6 +232,35 @@ class TestRunJsonTest {
         assertEquals(0, answer.getInteger("tests"));
         String error = answer.getString("error");
         assertTrue(error.startsWith("Failed to resolve tests") && error.contains("no-such.citrus.it.yaml"), error);
+    }
+
+    @Test
+    void namesTheActionATestThatTimedOutWasAt() {
+        // the test failed (such as on the timeout of the test), but no action failed: the action it was at
+        TestRunReport report = new TestRunReport();
+        DefaultTestCase testCase = new DefaultTestCase();
+        testCase.setName("slow-test");
+        TestAction receive = new TestAction() {
+            @Override
+            public void execute(TestContext context) {
+                // not run
+            }
+
+            @Override
+            public String getName() {
+                return "http:receive-response";
+            }
+        };
+        report.onTestStart(testCase);
+        report.onTestActionStart(testCase, receive);
+        TestResults results = new TestResults();
+        results.addResult(TestResult.failed("slow-test", "SlowTest", new CitrusRuntimeException("Test timed out")));
+        report.generateReport(results);
+
+        JsonObject result = (JsonObject) ((JsonArray) report.toJson(1, null, null, 1000).get("results")).get(0);
+
+        assertEquals("http:receive-response", result.getString("action"));
+        assertEquals("actions.0.http:receive-response", result.getString("path"));
     }
 
     @Test

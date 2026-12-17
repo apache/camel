@@ -362,8 +362,10 @@ passed as the file name, is answered with the argument the source goes in.
   its group of `application.properties` keys, the key first. A component, data format or language that
   declares its body types has them in `bodyTypes`, a line per side: what a `from:` gives the route
   (`consumerOut`), what a `to:` can send (`producerIn`) and the body after it (`producerOut`), and so on (see
-  xref:body-types.adoc[Message Body Types]). An answer is cut at 18 000
-  characters, with a marker that says what was left out.
+  xref:body-types.adoc[Message Body Types]). A component whose consumer has fake worlds of
+  xref:next@components:others:test-dst.adoc[camel-test-dst] has them in `dstWorlds`: the world class, the fake, what it
+  covers, the faults it injects, the invariants its tests check, the issues it reproduces and its tests. An answer
+  is cut at 18 000 characters, with a marker that says what was left out.
   `includeOptions` picks the options listed: `common` (the default) leaves out the deprecated and advanced
   ones and says how many with `omittedOptions`, `required` lists the required ones, `all` everything, `false`
   none; `optionsFilter` matches a keyword in the option names, descriptions and groups and searches all
@@ -424,7 +426,19 @@ passed as the file name, is answered with the argument the source goes in.
   The server has the catalog, so the check works offline. An action Citrus does not have, such as `log`, and a key an
   action does not take are errors with their line, and `camel_write_file` and `camel_edit_file` refuse such a test
   as they refuse an invalid route. Where the schema cannot be had, the test is checked for its YAML syntax only, and
-  the answer says so.
+  the answer says so. A test that does not start the integration (no `camel: cli: run:` action) while it calls one,
+  or while the project has a route file to start, gets the action that starts it in the answer. The action names the
+  route file of the project (a YAML route of any name beside the test or in the project, the one named as the test
+  first) and its `application.properties`. A file is named as Citrus finds it: relative to the test for
+  `camel test run`, and relative to `src/test/resources` for a test there, which a Maven project loads from the
+  classpath.
+  The check also catches mistakes the schema lets through and that fail only when the test
+  runs: an operator a condition of `repeat`, `iterate` or `conditional` does not have (`==` for `=`, `&&` for `and`),
+  an endpoint URI whose type Citrus does not have (`httpClient:`), a `${CITRUS_TESTCONTAINERS_...}` variable the
+  started container does not set (the action catalog of Citrus lists them), a value of `variables:` that names a
+  variable the test sets only later (Citrus resolves `variables:` when the test starts), and `${a.b}` for a property
+  of the integration, which Citrus reads as the key `b` of a variable `a`. A test that checks nothing (it only
+  writes to the log, waits, starts or sends) passes whatever the integration does, and the answer says so.
 
 | `camel_get_files`
 | The source files of a project directory, subdirectories included (`target`, `.git` and the like skipped). The
@@ -492,8 +506,8 @@ passed as the file name, is answered with the argument the source goes in.
   the project directory, and answers with its result: `status` (`passed`, `failed`, `error` when the test could not
   run, or `timeout`), the counts and the duration, and for a failed test the action that failed, its error and the
   first cause of that error (see xref:camel-jbang-test.adoc[Testing plugin]). The full output of the run stays in
-  the log file that `log` names. When the test fails, `integrations` has the last 20 log lines of each integration
-  that the test started.
+  the log file that `log` names. When the test fails, the result of the test has `integrations`: the last 20 log
+  lines of each integration that the test started (for a test that timed out, the answer has them).
   A test that starts the integration itself (a `camel: jbang: run:` action) starts it with the name and port of the
   app the agent may run from the directory with `camel_run`: that app is stopped for the test and started again
   after it, and `app` in the answer says so. An integration the test left running (the test failed before its own
@@ -687,6 +701,18 @@ only root. A Kamelet that the release does not have is reported with the version
 steps, and the components and EIPs they use, with their catalog descriptions. `file` names the content, and its
 extension (`.yaml`, `.xml` or `.java`) picks the DSL; without a known extension the DSL is taken from the content (XML,
 Java, else YAML). Without `content` it gives the overview of the project directory.
+
+=== Testing resources
+
+Besides the tools, the server has MCP resources for writing tests of routes and components:
+
+* `camel://testing/infra-services`, and `camel://testing/infra-service/\{scheme}` for one component scheme: the
+  Testcontainers-based services of camel-test-infra, with their service and factory classes, Maven artifact and a
+  usage snippet.
+* `camel://testing/dst-worlds`: the fake worlds of xref:next@components:others:test-dst.adoc[camel-test-dst] by
+  component (the same as `dstWorlds` of `camel_catalog_doc`), and the components with a consumer that have no
+  world yet. A test of a consumer extends or copies the world of a component that is alike, following the guide
+  "Writing a fake world" of the camel-test-dst page.
 
 === Security Analysis
 

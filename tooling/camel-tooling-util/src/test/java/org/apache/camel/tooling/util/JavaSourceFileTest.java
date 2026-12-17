@@ -14,9 +14,8 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-package org.apache.camel.maven.packaging.source;
+package org.apache.camel.tooling.util;
 
-import org.apache.camel.tooling.util.JavadocHelper;
 import org.junit.jupiter.api.Test;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -90,6 +89,7 @@ class JavaSourceFileTest {
         assertThat(type.getSuperType()).isEqualTo("org.example.Base");
         assertThat(type.getNestedTypes()).extracting(JavaSourceFile.JavaType::getQualifiedName)
                 .containsExactly("org.example.Sample.Builder");
+        assertThat(type.getNestedType("Builder").getBinaryName()).isEqualTo("org.example.Sample$Builder");
     }
 
     @Test
@@ -176,5 +176,36 @@ class JavaSourceFileTest {
         assertThat(kind.getFields()).extracting(JavaSourceFile.JavaField::getName).containsExactly("value");
         assertThat(kind.getEnumConstant("FIRST").getJavadoc().getFullText()).isEqualTo("The first.");
         assertThat(kind.getEnumConstant("FIRST").getAnnotation("java.lang.Deprecated")).isNotNull();
+    }
+
+    @Test
+    void readsImportsAndAnnotationNames() {
+        JavaSourceFile file = JavaSourceFile.parse("""
+                package org.example;
+
+                import static java.util.Objects.*;
+                import java.util.*;
+                import org.apache.camel.spi.Metadata;
+
+                @Metadata
+                @Deprecated
+                @Other
+                public class Sample {
+                }
+                """);
+        assertThat(file.getErrors()).isEmpty();
+        // a static on-demand import brings members, not types
+        assertThat(file.getWildcardImports()).containsExactly("java.util");
+        assertThat(file.getMainType().getAnnotations()).extracting(JavaSourceFile.JavaAnnotation::getQualifiedName)
+                .containsExactly("org.apache.camel.spi.Metadata", "java.lang.Deprecated", "java.util.Other");
+    }
+
+    @Test
+    void keepsTheSyntaxErrors() {
+        JavaSourceFile file = JavaSourceFile.parse("package org.example;\n@Metadata(description = \"x\")\n");
+        assertThat(file.getErrors()).hasSize(1);
+        assertThat(file.getErrors().get(0)).startsWith("line 3: ");
+        assertThat(file.getTypes()).isEmpty();
+        assertThat(JavaSourceFile.parse(SOURCE).getErrors()).isEmpty();
     }
 }

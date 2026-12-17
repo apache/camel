@@ -46,13 +46,19 @@ public class TestRun extends Run {
     /** The file with the output of a run with --json, in the working directory of Citrus. */
     static final String JSON_RUN_LOG = "test-run.log";
 
+    /**
+     * The progress of a run with --json, as JSON lines (CAMEL-28438), in the working directory of Citrus: what a tool
+     * that shows the run while it runs reads, instead of the log.
+     */
+    static final String JSON_RUN_PROGRESS = "test-run-progress.jsonl";
+
     /** The logging configuration of a run with --json, which logs to {@link #JSON_RUN_LOG}. */
     static final String JSON_RUN_LOGGING = "test-run-log4j2.properties";
 
     @Option(name = "json", hasValue = false,
             description = "Prints only the result as JSON: whether the tests passed, and for a failed test the action"
-                          + " that failed, its error and the first cause. The output of the run goes to a log file,"
-                          + " which the JSON names")
+                          + " that failed, where it is in the test, its error and the first cause. The output of the"
+                          + " run goes to a log file, and its progress to a file of JSON lines, which the JSON names")
     boolean jsonOutput;
 
     // the printer of the Citrus commands during a run with --json, which writes to the log file
@@ -64,7 +70,34 @@ public class TestRun extends Run {
 
     @Override
     public CommandResult execute(CommandInvocation invocation) throws CommandException, InterruptedException {
-        return TestPlugin.withClassLoader(inv -> jsonOutput ? runJson(inv) : runText(inv), invocation);
+        return TestPlugin.withClassLoader(inv -> jsonOutput ? withoutBanner(() -> runJson(inv)) : runText(inv),
+                invocation);
+    }
+
+    /** Whether Citrus prints its banner: the system property and environment variable of Citrus. */
+    static final String PRINT_BANNER = "citrus.print.banner";
+    static final String PRINT_BANNER_ENV = "CITRUS_PRINT_BANNER";
+
+    @FunctionalInterface
+    interface RunAction<T> {
+        T run() throws CommandException, InterruptedException;
+    }
+
+    /**
+     * Runs without the banner of Citrus, unless the user asks for it: in the log of a run with --json, which a person
+     * or a model reads for why a test failed, it is a dozen lines of no use (CAMEL-28440).
+     */
+    static <T> T withoutBanner(RunAction<T> run) throws CommandException, InterruptedException {
+        if (System.getProperty(PRINT_BANNER) != null || System.getenv(PRINT_BANNER_ENV) != null) {
+            return run.run();
+        }
+        System.setProperty(PRINT_BANNER, "false");
+        try {
+            return run.run();
+        } finally {
+            // camel shell runs more commands in this JVM
+            System.clearProperty(PRINT_BANNER);
+        }
     }
 
     @Override
@@ -96,10 +129,11 @@ public class TestRun extends Run {
     private CommandResult runJson(CommandInvocation invocation) throws CommandException, InterruptedException {
         Path log;
         Path logging;
+        Path work;
         try {
             // no colours in a file
             TestPlugin.writeField(Run.class, "loggingColor", this, false);
-            Path work = Path.of(CitrusJBangMain.Settings.getWorkDir()).toAbsolutePath();
+            work = Path.of(CitrusJBangMain.Settings.getWorkDir()).toAbsolutePath();
             if (TestPlugin.<Boolean> readField(Run.class, "clear", this)) {
                 // cleared now, or the run would remove the log file it writes to
                 FileUtil.removeDir(work.toFile());
@@ -115,6 +149,11 @@ public class TestRun extends Run {
         }
 
         TestRunReport report = new TestRunReport();
+        try {
+            report.progressTo(work.resolve(JSON_RUN_PROGRESS));
+        } catch (Exception e) {
+            // the progress is an aid: the run goes on without it
+        }
         List<String> errors = new ArrayList<>();
         PrintStream out = System.out;
         PrintStream err = System.err;
@@ -166,6 +205,11 @@ public class TestRun extends Run {
                 appender.file.layout.pattern = %%d{yyyy-MM-dd HH:mm:ss.SSS} %%5p %%pid --- [%%15.15t] %%-35.35c : %%m%%n
                 rootLogger = INFO,file
                 rootLogger.level = INFO
+                # the Maven resolution of the Citrus modules of the test: of no use to find why a test failed
+                logger.maven.name = org.citrusframework.jbang.cli.maven
+                logger.maven.level = WARN
+                logger.aether.name = org.eclipse.aether
+                logger.aether.level = WARN
                 """.formatted(file);
     }
 

@@ -138,6 +138,27 @@ class CatalogDocsTest {
     }
 
     @Test
+    void theFakeWorldsOfAComponent() throws Exception {
+        // CAMEL-27257: the fake worlds of camel-test-dst for the consumer, as the catalog has them
+        JsonObject sqs = catalogDoc(Map.of("name", "aws2-sqs", "kind", "component", "includeOptions", false));
+        JsonArray worlds = (JsonArray) sqs.get("dstWorlds");
+        assertNotNull(worlds, sqs.toJson());
+        JsonObject world = (JsonObject) worlds.get(0);
+        assertEquals("SqsWorld", world.getString("name"));
+        assertEquals("org.apache.camel.component.aws2.sqs.dst.SqsWorld", world.getString("javaType"));
+        assertTrue(world.getString("fake").startsWith("FakeSqs"), world.getString("fake"));
+        assertTrue(((JsonArray) world.get("faults")).contains("ReceiveMessage fails"), world.toJson());
+        assertTrue(((JsonArray) world.get("tests")).contains("SqsVisibilityDstTest"), world.toJson());
+        assertTrue(sqs.getString("dstWorldsHint").contains("-Ddst.seed=<seed>"));
+        assertTrue(sqs.getString("dstWorldsHint").contains("camel_catalog_doc name=test-dst"));
+
+        // a component without a world says nothing of them
+        JsonObject timer = catalogDoc(Map.of("name", "timer", "kind", "component", "includeOptions", false));
+        assertNull(timer.get("dstWorlds"));
+        assertNull(timer.get("dstWorldsHint"));
+    }
+
+    @Test
     void theBodyTypesSayWhatTheBodyIsAfterAStep() throws Exception {
         // CAMEL-24961: what the options of a component do not say, a line per side
         JsonObject xslt = catalogDoc(Map.of("name", "xslt", "kind", "component", "includeOptions", false));

@@ -20,8 +20,6 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
-import java.security.KeyPair;
-import java.security.PublicKey;
 import java.util.List;
 
 import org.apache.camel.CamelExecutionException;
@@ -30,10 +28,8 @@ import org.apache.camel.builder.RouteBuilder;
 import org.apache.camel.component.file.GenericFileOperationFailedException;
 import org.apache.camel.component.mock.MockEndpoint;
 import org.apache.sshd.common.NamedFactory;
-import org.apache.sshd.common.config.keys.OpenSshCertificate;
-import org.apache.sshd.common.config.keys.PublicKeyEntry;
+import org.apache.sshd.common.keyprovider.FileHostKeyCertificateProvider;
 import org.apache.sshd.common.keyprovider.FileKeyPairProvider;
-import org.apache.sshd.common.keyprovider.KeyPairProvider;
 import org.apache.sshd.common.signature.BuiltinSignatures;
 import org.apache.sshd.common.signature.Signature;
 import org.junit.jupiter.api.Test;
@@ -75,8 +71,10 @@ public class ScpCertHostVerificationIT extends ScpServerTestSupport {
         // Don't auto-generate known_hosts — we provide our own @cert-authority entries
         super(false);
         this.serverConfigurer = sshd -> {
-            // Present host certificate during SSH handshake
-            sshd.setKeyPairProvider(createHostCertKeyPairProvider());
+            // Plain host key, plus the host certificate offered as the *-cert-v01@openssh.com host key algorithms,
+            // like an OpenSSH server configured with HostCertificate
+            sshd.setKeyPairProvider(new FileKeyPairProvider(HOST_KEY_PATH));
+            sshd.setHostKeyCertificateProvider(new FileHostKeyCertificateProvider(HOST_CERT_PATH));
 
             // Add certificate signature factories
             List<NamedFactory<Signature>> signatureFactories = sshd.getSignatureFactories();
@@ -86,30 +84,6 @@ public class ScpCertHostVerificationIT extends ScpServerTestSupport {
             signatureFactories.add(BuiltinSignatures.ed25519_cert);
             sshd.setSignatureFactories(signatureFactories);
         };
-    }
-
-    /**
-     * Creates a KeyPairProvider that wraps the host private key with the OpenSSH host certificate. When MINA SSHD sees
-     * an OpenSshCertificate as the public key, it will present the certificate during the SSH handshake.
-     */
-    private static KeyPairProvider createHostCertKeyPairProvider() {
-        try {
-            FileKeyPairProvider keyProvider = new FileKeyPairProvider(HOST_KEY_PATH);
-            KeyPair originalKeyPair = keyProvider.loadKeys(null).iterator().next();
-
-            String certLine = Files.readString(HOST_CERT_PATH).trim();
-            PublicKey certKey = PublicKeyEntry.parsePublicKeyEntry(certLine).resolvePublicKey(null, null, null);
-
-            if (!(certKey instanceof OpenSshCertificate)) {
-                throw new IllegalStateException("Host certificate file does not contain an OpenSSH certificate");
-            }
-
-            KeyPair certKeyPair = new KeyPair(certKey, originalKeyPair.getPrivate());
-            return KeyPairProvider.wrap(certKeyPair);
-
-        } catch (Exception e) {
-            throw new RuntimeException("Failed to load host certificate key pair", e);
-        }
     }
 
     /**

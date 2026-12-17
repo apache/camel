@@ -59,6 +59,78 @@ class CitrusTestChecksTest {
                                               + " receives the response (receiveResponse), so the request and the"
                                               + " response it expects are two http actions.";
 
+    private static final String KAFKA_ROUTE = "- route:\n    from:\n      uri: kamelet:kafka-sink\n      steps:\n"
+                                              + "        - log: hi\n";
+    private static final String SEND_TO_KAFKA = """
+            name: kafka-sink-test
+            actions:
+              - send:
+                  endpoint: "kafka:orders?server=localhost:9092"
+                  message:
+                    body:
+                      data: "hello"
+            """;
+
+    /**
+     * CAMEL-27520: a Kamelet test of camel-kamelets is loaded from the classpath (packageScan), and its route file is a
+     * kafka-sink-route.yaml beside it: the note names it from the root of the resources, kafka/kafka-sink-route.yaml.
+     * The test only sends to Kafka (no http action, no verify), and still never starts the integration.
+     */
+    @Test
+    void theStartNoteOfATestLoadedFromTheClasspath(@TempDir Path project) throws Exception {
+        Path kafka = Files.createDirectories(project.resolve("src/test/resources/kafka"));
+        Files.writeString(kafka.resolve("kafka-source-route.yaml"), KAFKA_ROUTE);
+        Files.writeString(kafka.resolve("kafka-sink-route.yaml"), KAFKA_ROUTE);
+        Files.writeString(kafka.resolve("application.properties"), "kafka.topic=orders\n");
+        Files.writeString(kafka.resolve("kafka-sink-route.citrus.it.yaml"), SEND_TO_KAFKA);
+
+        assertThat(CitrusTestChecks.startNote(SEND_TO_KAFKA, project,
+                "src/test/resources/kafka/kafka-sink-route.citrus.it.yaml"))
+                .isEqualTo("The test calls the integration but does not start it, and camel test run runs only the test:"
+                           + " start it with the first action of the test (or have it running when the test runs) (a"
+                           + " file is relative to src/test/resources, as the test is loaded from the classpath):\n"
+                           + """
+                                     - camel:
+                                         cli:
+                                           run:
+                                             integration:
+                                               name: "kafka-sink-route"
+                                               file: "kafka/kafka-sink-route.yaml"
+                                               systemProperties:
+                                                 file: "kafka/application.properties"
+                                   The project has other route files too: kafka/kafka-source-route.yaml; start the one the\
+                                    test is for.""");
+    }
+
+    /** A route file with no .camel. in its name, in the project above the test folder of camel test run. */
+    @Test
+    void theStartNoteFindsARouteFileOfAnyName(@TempDir Path project) throws Exception {
+        Files.createDirectories(project.resolve("test"));
+        Files.writeString(project.resolve("orders-route.yaml"), KAFKA_ROUTE);
+        Files.writeString(project.resolve("orders.kamelet.yaml"), "apiVersion: camel.apache.org/v1\nkind: Kamelet\n");
+        Files.writeString(project.resolve("data.yaml"), "orders:\n  - id: 1\n");
+
+        assertThat(CitrusTestChecks.startNote(SEND_TO_KAFKA, project, "test/orders.citrus.it.yaml"))
+                .endsWith(":\n  - camel:\n      cli:\n        run:\n          integration:\n"
+                          + "            name: \"orders-route\"\n            file: \"../orders-route.yaml\"");
+    }
+
+    /** A test that calls nothing but does not start the integration of the project either. */
+    @Test
+    void theStartNoteOfATestThatCallsNothing(@TempDir Path project) throws Exception {
+        String echo = "name: echo-test\nactions:\n  - echo:\n      message: hello\n";
+        Files.createDirectories(project.resolve("test"));
+
+        // no route file: nothing to start
+        assertThat(CitrusTestChecks.startNote(echo, project, "test/echo.citrus.it.yaml")).isEmpty();
+
+        Files.writeString(project.resolve("orders.camel.yaml"), KAFKA_ROUTE);
+        assertThat(CitrusTestChecks.startNote(echo, project, "test/echo.citrus.it.yaml"))
+                .startsWith("The test does not start the integration of the project, and camel test run runs only the"
+                            + " test: start it with the first action of the test")
+                .contains("file: \"../orders.camel.yaml\"");
+    }
+
     /**
      * CAMEL-28417: Citrus sets the variables of a container when the container starts, so a run action that uses one
      * before any action starts a container gets a variable that Citrus does not know.

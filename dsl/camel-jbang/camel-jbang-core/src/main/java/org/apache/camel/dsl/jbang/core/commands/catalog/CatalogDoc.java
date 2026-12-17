@@ -58,6 +58,7 @@ import org.apache.camel.tooling.model.BaseOptionModel;
 import org.apache.camel.tooling.model.BodyTypeModel;
 import org.apache.camel.tooling.model.ComponentModel;
 import org.apache.camel.tooling.model.DataFormatModel;
+import org.apache.camel.tooling.model.DstWorldModel;
 import org.apache.camel.tooling.model.EipModel;
 import org.apache.camel.tooling.model.JsonMapper;
 import org.apache.camel.tooling.model.LanguageModel;
@@ -755,6 +756,7 @@ public class CatalogDoc extends CamelCommand {
             printer().println("");
         }
         printBodyTypes(cm.getBodyTypes());
+        printDstWorlds(cm.getDstWorlds());
 
         if (link != null) {
             printer().println(link);
@@ -975,6 +977,38 @@ public class CatalogDoc extends CamelCommand {
                         .maxWidth(bodyWidth, OverflowBehaviour.NEWLINE)
                         .with(e -> String.valueOf(e.getValue())))));
         printer().println("");
+    }
+
+    /**
+     * The fake worlds of camel-test-dst for the consumer of the component (CAMEL-27257): what each covers, the faults
+     * it injects, the invariants its tests check, and its tests. Nothing when the component has none.
+     */
+    private void printDstWorlds(List<DstWorldModel> worlds) {
+        if (worlds.isEmpty()) {
+            return;
+        }
+        printer().println("Deterministic simulation tests (fake worlds of camel-test-dst, see: camel doc test-dst):");
+        for (DstWorldModel w : worlds) {
+            printer().printf("  %s%s%n", w.getName(),
+                    w.getTests().isEmpty() ? "" : " (tests: " + String.join(", ", w.getTests()) + ")");
+            printer().printf("    fake: %s%n", w.getFake());
+            printList("covers", w.getCovers());
+            printList("faults", w.getFaults());
+            printList("invariants", w.getInvariants());
+            printList("issues", w.getIssues());
+        }
+        printer().println("  Replay a failing seed with -Ddst.seed=<seed>.");
+        printer().println("");
+    }
+
+    private void printList(String label, List<String> values) {
+        if (values.isEmpty()) {
+            return;
+        }
+        printer().printf("    %s:%n", label);
+        for (String v : values) {
+            printer().printf("      - %s%n", v);
+        }
     }
 
     private String optionTable(List<? extends BaseOptionModel> options) {
