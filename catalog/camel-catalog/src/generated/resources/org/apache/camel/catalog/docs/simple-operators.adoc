@@ -279,8 +279,38 @@ And the following boolean operators can be used to group expressions:
 |Operator |Description
 |`&&` | The `and` operator is used to group two expressions if both operands evaluates to `true`.
 |`\|\|` | The `or` operator is used to group two expressions if any operand evaluates to `true`.
-|`!` | The `not` operator negates the function that follows it, answering the opposite of what that function answers as a predicate.
+|`!` | The `not` operator negates the function, or the group in parentheses, that follows it, answering the opposite of what that function answers as a predicate.
 |====
+
+`&&` binds tighter than `||`, as in Java, JavaScript and SQL, and parentheses group a part of a predicate:
+
+[source,java]
+----
+// a || (b && c): true for a gold customer, and for a silver customer in DK
+simple("${header.level} == 'gold' || ${header.level} == 'silver' && ${header.country} == 'DK'")
+
+// parentheses decide the order: a gold or silver customer, in DK
+simple("(${header.level} == 'gold' || ${header.level} == 'silver') && ${header.country} == 'DK'")
+
+// ! negates a group
+simple("${body} != null && !(${header.country} == 'DK' || ${header.country} == 'SE')")
+----
+
+The same works in a predicate written inside one `${ }`, and in the condition of a ternary:
+
+[source,java]
+----
+simple("${(header.level == 'gold' || header.level == 'silver') && header.country == 'DK'}")
+simple("${!(header.country == 'DK' || header.country == 'SE')}")
+simple("${(header.level == 'gold' || header.level == 'silver') && header.country == 'DK' ? 'yes' : 'no'}")
+----
+
+A `(` starts a group where a predicate may start, and a `)` ends it where a predicate may end, so a parenthesis in a
+literal or a function, such as `'(x)'` or `$\{body.substring(1)}`, is unaffected. Whitespace next to a parenthesis
+may be a space, a tab or a line break, so a predicate can be split over lines, as is common in XML and YAML routes.
+
+NOTE: Before Camel 4.25, `&&` and `||` were evaluated from left to right, so `a || b && c` was `(a || b) && c`, and
+parentheses were not supported.
 
 The `!` operator is written directly in front of the function it negates, and only in a predicate:
 
@@ -313,7 +343,7 @@ already uses: a value that is not null and not `false` is true, and null is fals
 ==== Where it does not work
 
 * *A `!` must be directly in front of the function.* `! $\{body.isEmpty()}` with a space is not the operator.
-* *`!` negates a function, not a comparison.* `!$\{body} == 'x'` is refused: negate the operator instead and write
+* *`!` negates a function or a group, not a comparison.* `!$\{body} == 'x'` is refused: write `!($\{body} == 'x')`, or negate the operator instead and write
   `$\{body} != 'x'`, or one of `!contains`, `!startsWith`, `!endsWith`, `!in`, `!is`, `!range`, `!regex`, which are
   unchanged.
 * *It cannot be the right hand side of a comparison.* `$\{body} == !$\{header.foo}` is refused.

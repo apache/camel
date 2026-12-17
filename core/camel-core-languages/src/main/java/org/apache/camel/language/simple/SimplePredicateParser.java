@@ -34,6 +34,8 @@ import org.apache.camel.language.simple.ast.BooleanExpression;
 import org.apache.camel.language.simple.ast.ChainExpression;
 import org.apache.camel.language.simple.ast.DoubleQuoteEnd;
 import org.apache.camel.language.simple.ast.DoubleQuoteStart;
+import org.apache.camel.language.simple.ast.GroupEnd;
+import org.apache.camel.language.simple.ast.GroupExpression;
 import org.apache.camel.language.simple.ast.LiteralExpression;
 import org.apache.camel.language.simple.ast.LiteralNode;
 import org.apache.camel.language.simple.ast.LogicalExpression;
@@ -55,6 +57,7 @@ import org.apache.camel.language.simple.types.SimpleIllegalSyntaxException;
 import org.apache.camel.language.simple.types.SimpleParserException;
 import org.apache.camel.language.simple.types.SimpleToken;
 import org.apache.camel.language.simple.types.TokenType;
+import org.apache.camel.language.simple.types.UnaryOperatorType;
 import org.apache.camel.support.ExpressionToPredicateAdapter;
 import org.apache.camel.support.builder.PredicateBuilder;
 
@@ -132,6 +135,7 @@ public class SimplePredicateParser extends BaseSimpleParser {
                     && !chainOperator()
                     && !otherOperator()
                     && !logicalOperator()
+                    && !groupOperator()
                     && !isBooleanValue()
                     && !token.getType().isWhitespace()
                     && !token.getType().isEol()) {
@@ -151,8 +155,17 @@ public class SimplePredicateParser extends BaseSimpleParser {
         removeIgnorableWhiteSpaceTokens();
         // turn the tokens into the ast model
         parseTokensAndCreateNodes();
-        // compact and stack blocks (eg function start/end, quotes start/end, etc.)
+        // compact and stack blocks (eg function start/end, quotes start/end, groups, etc.)
         prepareBlocks(nodes);
+        // compact and stack the operators, in the groups first and then around them
+        prepareExpressions(nodes);
+
+        return nodes;
+    }
+
+    private void prepareExpressions(List<SimpleNode> nodes) {
+        // what is in parentheses becomes one predicate first (CAMEL-28468)
+        prepareGroups(nodes);
         // compact and stack unary expressions
         prepareUnaryExpressions(nodes);
         // compact and stack chain expressions
@@ -165,8 +178,32 @@ public class SimplePredicateParser extends BaseSimpleParser {
         prepareOtherExpressions(nodes);
         // compact and stack logical expressions
         prepareLogicalExpressions(nodes);
+    }
 
-        return nodes;
+    /**
+     * Prepares each group, the part of a predicate in parentheses, into the one predicate it holds.
+     */
+    private void prepareGroups(List<SimpleNode> nodes) {
+        for (SimpleNode node : nodes) {
+            if (node instanceof GroupExpression group) {
+                List<SimpleNode> inner = new ArrayList<>(group.getNodes());
+                prepareExpressions(inner);
+                if (inner.size() != 1 || !isPredicate(inner.get(0))) {
+                    throw new SimpleParserException(
+                            "( ) must hold one predicate, such as (${header.a} == 'x' || ${header.b} == 'x')",
+                            group.getToken().getIndex());
+                }
+                group.setNode(inner.get(0));
+            }
+        }
+    }
+
+    private static boolean isPredicate(SimpleNode node) {
+        return node instanceof BinaryExpression
+                || node instanceof LogicalExpression
+                || node instanceof GroupExpression
+                || node instanceof SimpleFunctionStart
+                || node instanceof UnaryExpression unary && unary.getOperator() == UnaryOperatorType.NOT;
     }
 
     /**
@@ -204,6 +241,8 @@ public class SimplePredicateParser extends BaseSimpleParser {
         AtomicBoolean startSingle = new AtomicBoolean();
         AtomicBoolean startDouble = new AtomicBoolean();
         AtomicInteger startFunction = new AtomicInteger();
+        AtomicInteger startGroup = new AtomicInteger();
+        SimpleNode lastGroup = null;
 
         LiteralNode imageToken = null;
         for (SimpleToken token : tokens) {
@@ -213,7 +252,7 @@ public class SimplePredicateParser extends BaseSimpleParser {
             }
 
             // create a node from the token
-            SimpleNode node = createNode(token, startSingle, startDouble, startFunction);
+            SimpleNode node = createNode(token, startSingle, startDouble, startFunction, startGroup);
             if (node != null) {
                 // keep state of last single/double
                 if (node instanceof SingleQuoteStart) {
@@ -222,6 +261,8 @@ public class SimplePredicateParser extends BaseSimpleParser {
                     lastDouble = node;
                 } else if (node instanceof SimpleFunctionStart) {
                     lastFunction = node;
+                } else if (node instanceof GroupExpression) {
+                    lastGroup = node;
                 }
 
                 // a new token was created so the current image token need to be added first
@@ -261,6 +302,10 @@ public class SimplePredicateParser extends BaseSimpleParser {
             // we have a start function, but no ending function
             int index = evalIndex(lastFunction);
             throw new SimpleParserException("function has no ending token: missing } to close ${...}", index);
+        }
+        if (startGroup.get() > 0) {
+            int index = evalIndex(lastGroup);
+            throw new SimpleParserException("( has no ending ) to close it", index);
         }
     }
 
@@ -303,7 +348,7 @@ public class SimplePredicateParser extends BaseSimpleParser {
      */
     private SimpleNode createNode(
             SimpleToken token, AtomicBoolean startSingle, AtomicBoolean startDouble,
-            AtomicInteger startFunction) {
+            AtomicInteger startFunction, AtomicInteger startGroup) {
         if (token.getType().isFunctionStart()) {
             startFunction.incrementAndGet();
             return new SimpleFunctionStart(token, cacheExpression, skipFileFunctions);
@@ -351,6 +396,15 @@ public class SimplePredicateParser extends BaseSimpleParser {
             return new NullExpression(token);
         } else if (token.getType().isBooleanValue()) {
             return new BooleanExpression(token);
+        } else if (token.getType().isGroupStart()) {
+            startGroup.incrementAndGet();
+            return new GroupExpression(token);
+        } else if (token.getType().isGroupEnd()) {
+            if (startGroup.get() == 0) {
+                throw new SimpleParserException(") has no ( to close", token.getIndex());
+            }
+            startGroup.decrementAndGet();
+            return new GroupEnd(token);
         }
 
         // by returning null, we will let the parser determine what to do
@@ -489,10 +543,18 @@ public class SimplePredicateParser extends BaseSimpleParser {
      * This process prepares the logical expressions in the AST. This is done by linking the logical operator with both
      * the right and left hand side nodes, to have the AST graph updated and prepared properly.
      * <p>
+     * {@code &&} binds tighter than {@code ||}, as in Java: {@code a || b && c} is {@code a || (b && c)}. So the
+     * {@code &&} operators are linked first, and then the {@code ||} operators, each from left to right (CAMEL-28468).
+     * <p>
      * So when the AST node is later used to create the {@link Predicate}s to be used by Camel then the AST graph has a
      * linked and prepared graph of nodes which represent the input expression.
      */
     private void prepareLogicalExpressions(List<SimpleNode> nodes) {
+        prepareLogicalExpressions(nodes, LogicalOperatorType.AND);
+        prepareLogicalExpressions(nodes, LogicalOperatorType.OR);
+    }
+
+    private void prepareLogicalExpressions(List<SimpleNode> nodes, LogicalOperatorType type) {
         Deque<SimpleNode> stack = new ArrayDeque<>();
 
         SimpleNode left = null;
@@ -503,7 +565,7 @@ public class SimplePredicateParser extends BaseSimpleParser {
             SimpleNode token = nodes.get(i);
             SimpleNode right = i < nodes.size() - 1 ? nodes.get(i + 1) : null;
 
-            if (token instanceof LogicalExpression logical) {
+            if (token instanceof LogicalExpression logical && logical.getOperator() == type) {
                 // remember the logical operator
                 String operator = logical.getOperator().toString();
 
@@ -526,7 +588,7 @@ public class SimplePredicateParser extends BaseSimpleParser {
                             token.getToken().getIndex());
                 }
 
-                // pop previous as we need to replace it with this binary operator
+                // pop previous as we need to replace it with this logical operator
                 stack.pop();
                 stack.push(token);
                 // advantage after the right hand side
@@ -737,7 +799,7 @@ public class SimplePredicateParser extends BaseSimpleParser {
                     || (minusSupported && minusValue())) {
                 // then after the right hand side value, there should be a whitespace if there is more tokens
                 nextToken();
-                if (!token.getType().isEol()) {
+                if (!token.getType().isEol() && !token.getType().isGroupEnd()) {
                     expect(TokenType.whiteSpace);
                 }
             } else {
@@ -765,7 +827,7 @@ public class SimplePredicateParser extends BaseSimpleParser {
                     || nullValue()) {
                 // then after the right hand side value, there should be a whitespace if there is more tokens
                 nextToken();
-                if (!token.getType().isEol()) {
+                if (!token.getType().isEol() && !token.getType().isGroupEnd()) {
                     expect(TokenType.whiteSpace);
                 }
             } else {
@@ -795,7 +857,7 @@ public class SimplePredicateParser extends BaseSimpleParser {
                     || nullValue()) {
                 // then after the right hand side value, there should be a whitespace if there is more tokens
                 nextToken();
-                if (!token.getType().isEol()) {
+                if (!token.getType().isEol() && !token.getType().isGroupEnd()) {
                     expect(TokenType.whiteSpace);
                 }
             } else {
@@ -827,7 +889,7 @@ public class SimplePredicateParser extends BaseSimpleParser {
                 // then after the right hand side value, there should be a whitespace if there is more tokens
                 // (do not accept more, as the token after the whitespace, such as an operator, is parsed next)
                 nextToken();
-                if (!token.getType().isEol()) {
+                if (!token.getType().isEol() && !token.getType().isGroupEnd()) {
                     expect(TokenType.whiteSpace);
                 }
             } else {
@@ -853,6 +915,10 @@ public class SimplePredicateParser extends BaseSimpleParser {
             if (accept(TokenType.unaryOperator) && "!".equals(token.getText())) {
                 nextToken();
             }
+            // or it is a group, which the grammar takes from here (CAMEL-28468)
+            if (accept(TokenType.groupStart)) {
+                return true;
+            }
 
             // then we expect either some quoted text, another function, or a numeric, boolean or null value
             if (singleQuotedLiteralWithFunctionsText()
@@ -863,13 +929,28 @@ public class SimplePredicateParser extends BaseSimpleParser {
                     || nullValue()) {
                 // then after the right hand side value, there should be a whitespace if there is more tokens
                 nextToken();
-                if (!token.getType().isEol()) {
+                if (!token.getType().isEol() && !token.getType().isGroupEnd()) {
                     expect(TokenType.whiteSpace);
                 }
             } else {
                 throw new SimpleParserException(
                         SimpleSyntaxHints.unsupportedOperand("Logical", operatorType, expression, token.getIndex()),
                         token.getIndex());
+            }
+            return true;
+        }
+        return false;
+    }
+
+    protected boolean groupOperator() {
+        // a ( or ) of a group; the parser checks that they come in pairs, and the AST what is in them (CAMEL-28468)
+        if (accept(TokenType.groupStart)) {
+            return true;
+        }
+        if (accept(TokenType.groupEnd)) {
+            nextToken();
+            if (!token.getType().isEol() && !token.getType().isGroupEnd()) {
+                expect(TokenType.whiteSpace);
             }
             return true;
         }

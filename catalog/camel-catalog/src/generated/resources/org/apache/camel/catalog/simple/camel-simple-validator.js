@@ -199,8 +199,8 @@ const OPERATORS = {
   '!equals': { kind: 'binary', description: 'Tests whether the left operand string does not equal the right operand string, compared as text without numeric coercion.' },
   '++': { kind: 'unary', description: 'Increments the numeric value by one. Must immediately follow a function closing brace.' },
   '--': { kind: 'unary', description: 'Decrements the numeric value by one. Must immediately follow a function closing brace.' },
-  '!': { kind: 'logical', description: 'Logical NOT. Negates the function that follows it, answering the opposite of what that function answers as a predicate: a value that is not null and not false is true. Written directly in front of the function, in a predicate only: in an expression a ! is text, as in Hello ${body}!' },
-  '&&': { kind: 'logical', description: 'Logical AND. Both left and right predicates must evaluate to true.' },
+  '!': { kind: 'logical', description: 'Logical NOT. Negates the function, or the group in parentheses, that follows it, answering the opposite of what that function answers as a predicate: a value that is not null and not false is true. Written directly in front of the function, in a predicate only: in an expression a ! is text, as in Hello ${body}!' },
+  '&&': { kind: 'logical', description: 'Logical AND. Both left and right predicates must evaluate to true. && binds tighter than ||, and parentheses group: a || b && c is a || (b && c).' },
   '||': { kind: 'logical', description: 'Logical OR. At least one of the left or right predicates must evaluate to true.' },
   '? :': { kind: 'ternary', description: 'Ternary conditional operator. Evaluates the predicate and returns trueValue if true, falseValue if false. Requires spaces around both ? and : tokens.' },
   '~>': { kind: 'chain', description: 'Pipes the result of the left expression as input body to the right expression. Use $param in the right expression to reference the piped value explicitly.' },
@@ -489,8 +489,12 @@ function validate(input, mode) {
 }
 
 function validateFunction(content, blockStart, blockEnd, diagnostics) {
+  // A predicate inside ${ } may start with a ! that negates it, or with a ( that groups a part of it,
+  // as in ${!body.isEmpty()} or ${(header.a == 'x' || header.b == 'x') && header.c == 'x'}:
+  // the function name comes after them
+  const name = content.replace(/^[\s!(]+/, '');
   // Handle nested functions — only validate the outermost name
-  const baseName = extractBaseName(content);
+  const baseName = extractBaseName(name);
 
   if (!baseName || baseName.length === 0) {
     diagnostics.push({
@@ -802,6 +806,13 @@ if (typeof require !== 'undefined' && require.main === module) {
   test('case-insensitive contains', "${header.title} ~~ 'camel'", 'predicate', true);
   test('greater or equal', '${header.count} >= 10', 'predicate', true);
   test('less or equal', '${header.count} <= 100', 'predicate', true);
+  test('negated function inside braces', '${!body.isEmpty()}', 'predicate', true);
+  test('group', "(${header.a} == 'x' || ${header.b} == 'x') && ${header.c} == 'x'", 'predicate', true);
+  test('group over lines', "(${header.a} == 'x' || ${header.b} == 'x')\n  && ${header.c} == 'x'", 'predicate', true);
+  test('group inside braces', "${(header.a == 'x' || header.b == 'x') && header.c == 'x'}", 'predicate', true);
+  test('negated group inside braces', "${!(header.a == 'x' || header.b == 'x')}", 'predicate', true);
+  test('group in ternary', "${(header.a == 'x' || header.b == 'x') && header.c == 'x' ? 'yes' : 'no'}", 'expression', true);
+  test('unknown function in group', "${(headr.a == 'x' || header.b == 'x')}", 'predicate', false, "did you mean 'header'");
 
   // === Invalid expressions ===
   test('unclosed function', '${body', 'expression', false, "no closing '}'");
@@ -809,6 +820,7 @@ if (typeof require !== 'undefined' && require.main === module) {
   test('unknown function', '${boddy}', 'expression', false, "Unknown function 'boddy'");
   test('unknown function with suggestion', '${headr.foo}', 'expression', false, "did you mean 'header'");
   test('empty function', '${}', 'expression', false, "Empty function");
+  test('empty group function', '${(}', 'expression', false, "Empty function");
   test('unclosed single quote', "Hello '${body}", 'expression', false, "Single quote has no closing");
   test('unclosed double quote', 'Hello "${body}', 'expression', false, "Double quote has no closing");
   test('unknown function trim typo', '${trm()}', 'expression', false, "did you mean 'trim'");

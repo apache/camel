@@ -31,7 +31,7 @@ public class SimpleTokenizer {
     private boolean notOperator;
 
     // keep this number in sync with tokens list
-    private static final int NUMBER_OF_TOKENS = 57;
+    private static final int NUMBER_OF_TOKENS = 59;
 
     private static final SimpleTokenType[] KNOWN_TOKENS = new SimpleTokenType[NUMBER_OF_TOKENS];
 
@@ -118,6 +118,10 @@ public class SimpleTokenizer {
         // the ! that negates a predicate, last so every operator that starts with one (!=, !contains, ...)
         // is matched first, and only offered to a predicate (CAMEL-24984)
         KNOWN_TOKENS[56] = new SimpleTokenType(TokenType.unaryOperator, "!");
+
+        // the parentheses that group a part of a predicate, only offered to a predicate (CAMEL-28468)
+        KNOWN_TOKENS[57] = new SimpleTokenType(TokenType.groupStart, "(");
+        KNOWN_TOKENS[58] = new SimpleTokenType(TokenType.groupEnd, ")");
     }
 
     /**
@@ -204,8 +208,9 @@ public class SimpleTokenizer {
         String text = expression.substring(index);
         for (int i = 0; i < NUMBER_OF_TOKENS; i++) {
             SimpleTokenType token = KNOWN_TOKENS[i];
-            if (NOT_OPERATOR.equals(token.getValue()) && !notOperator) {
-                // a predicate parser enables it; in an expression a ! is text, as in "Hello World!"
+            if (!notOperator && (NOT_OPERATOR.equals(token.getValue()) || token.getType() == TokenType.groupStart
+                    || token.getType() == TokenType.groupEnd)) {
+                // a predicate parser enables them; in an expression a ! or a parenthesis is text, as in "Hello World!"
                 continue;
             }
             if (acceptType(token.getType(), filters)
@@ -315,6 +320,9 @@ public class SimpleTokenizer {
             // like the other infix operators, so text such as A~>B is not a chain
             return evalSurroundedBySpace(token, text, expression, index);
         }
+        if (token.isGroupStart() || token.isGroupEnd()) {
+            return evalGroup(token, text, expression, index);
+        }
 
         return text.startsWith(token.getValue());
     }
@@ -345,18 +353,46 @@ public class SimpleTokenizer {
         return " ".equals(previousOne) && " ".equals(afterOne) && text.substring(0, len).equals(token.getValue());
     }
 
+    /**
+     * A ( starts a group where a predicate may start: first, or after whitespace, a ( or a !. A ) ends a group where a
+     * predicate may end: last, or before whitespace or a ). Whitespace is a space, a tab or a line break, as a
+     * predicate in XML or YAML is often split over lines. So a parenthesis in text, such as ${body.substring(1)}, is
+     * not one (CAMEL-28468).
+     */
+    private static boolean evalGroup(SimpleTokenType token, String text, String expression, int index) {
+        if (!text.startsWith(token.getValue())) {
+            return false;
+        }
+        if (token.isGroupStart()) {
+            if (index == 0) {
+                return true;
+            }
+            char before = expression.charAt(index - 1);
+            return Character.isWhitespace(before) || before == '(' || before == '!';
+        }
+        if (text.length() == 1) {
+            return true;
+        }
+        char after = text.charAt(1);
+        return Character.isWhitespace(after) || after == ')';
+    }
+
     private static boolean evalUnary(SimpleTokenType token, String text, String expression, int index) {
         int endLen = 1;
 
         if (NOT_OPERATOR.equals(token.getValue())) {
             // ! is written before what it negates, so the rule is the mirror of ++ and --: the next must be a
-            // function, and the previous must be nothing, a space or an opening parenthesis, which keeps a ! that
-            // belongs to text ("Hello!", "Warning!${body}") out of it
-            if (!text.startsWith("!${")) {
+            // function or a group, and the previous must be nothing, whitespace or an opening parenthesis, which keeps
+            // a ! that belongs to text ("Hello!", "Warning!${body}") out of it
+            if (!text.startsWith("!${") && !text.startsWith("!(")) {
                 return false;
             }
-            String before = index > 0 ? expression.substring(index - 1, index) : "";
-            return before.isEmpty() || " ".equals(before) || "(".equals(before);
+            if (index == 0) {
+                return true;
+            }
+            // whitespace is a space, a tab or a line break (CAMEL-28468)
+            char before = expression.charAt(index - 1);
+            return Character.isWhitespace(before) || before == '(';
         }
 
         // special check for unary as the previous must be a function end, and the next a whitespace

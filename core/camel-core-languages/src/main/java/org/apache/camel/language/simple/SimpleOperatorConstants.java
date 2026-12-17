@@ -281,28 +281,33 @@ public final class SimpleOperatorConstants {
     // --- Logical operators (precedence 30) ---
 
     /**
-     * Logical NOT. Negates the function that follows it, answering the opposite of what that function answers as a
-     * predicate: a value that is not null and not false is true. Written directly in front of the function, in a
-     * predicate only: in an expression a ! is text, as in Hello ${body}!
+     * Logical NOT. Negates the function, or the group in parentheses, that follows it, answering the opposite of what
+     * that function answers as a predicate: a value that is not null and not false is true. Written directly in front
+     * of the function, in a predicate only: in an expression a ! is text, as in Hello ${body}!
      */
-    @Metadata(description = "Logical NOT. Negates the function that follows it, answering the opposite of what that"
-                            + " function answers as a predicate: a value that is not null and not false is true."
-                            + " Written directly in front of the function, in a predicate only: in an expression a !"
-                            + " is text, as in Hello ${body}!",
+    @Metadata(description = "Logical NOT. Negates the function, or the group in parentheses, that follows it, answering"
+                            + " the opposite of what that function answers as a predicate: a value that is not null"
+                            + " and not false is true. Written directly in front of the function, in a predicate only:"
+                            + " in an expression a ! is text, as in Hello ${body}!",
               label = "logical",
               examples = {
                       "!${body.isEmpty()}", "${!body.isEmpty()}",
-                      "!${body.isEmpty()} && ${header.foo} == 'bar'" },
+                      "!${body.isEmpty()} && ${header.foo} == 'bar'",
+                      "!(${header.a} == 'x' || ${header.b} == 'x')" },
               annotations = { "kind=logical", "syntax=!${fn}", "precedence=10" })
     public static final String NOT = "!";
 
     /**
-     * Logical AND. Both left and right predicates must evaluate to true.
+     * Logical AND. Both left and right predicates must evaluate to true. &amp;&amp; binds tighter than ||, and
+     * parentheses group: a || b &amp;&amp; c is a || (b &amp;&amp; c).
      */
-    @Metadata(description = "Logical AND. Both left and right predicates must evaluate to true.",
+    @Metadata(description = "Logical AND. Both left and right predicates must evaluate to true. && binds tighter than"
+                            + " ||, and parentheses group: a || b && c is a || (b && c).",
               label = "logical",
-              examples = { "${header.title} contains 'Camel' && ${header.type} == 'gold'" },
-              annotations = { "kind=logical", "syntax=predicate && predicate", "precedence=30" })
+              examples = {
+                      "${header.title} contains 'Camel' && ${header.type} == 'gold'",
+                      "(${header.type} == 'gold' || ${header.type} == 'silver') && ${header.country} == 'DK'" },
+              annotations = { "kind=logical", "syntax=predicate && predicate", "precedence=20" })
     public static final String AND = "&&";
 
     /**

@@ -200,6 +200,32 @@ The `camel-fhir` component has the following behavior changes in Camel 4.25:
 * The options `proxyAuthDomain` and `proxyAuthHost` are deprecated. They were meant for NTLM proxy authentication,
   which the component does not support, and never had any effect. Remove them from your endpoints.
 
+=== camel-core - simple language: && binds tighter than ||, and parentheses group (Breaking change)
+
+IMPORTANT: A predicate that has a `||` before an `&&`, without parentheses, can give a different answer without any
+error. Check such predicates, and add parentheses where the old answer was the one you meant.
+
+In a `simple` predicate that mixes `&&` and `||`, the `&&` now binds tighter, as in Java, JavaScript and SQL:
+`a || b && c` is `a || (b && c)`. Before, the operators were evaluated from left to right, so it was
+`(a || b) && c`. A predicate that uses only `&&`, or only `||`, is unchanged, as is one where every `&&` comes before
+the first `||`, such as `a && b || c`.
+
+The same applies to a predicate written inside one `${ }`, and to the condition of a ternary, such as
+`${header.a == 'x' || header.b == 'x' && header.c == 'x' ? 'yes' : 'no'}`.
+
+To keep the old answer of a predicate such as `a || b && c`, write the parentheses, which are now supported, both
+around the functions and inside one `${ }`:
+
+[source,java]
+----
+// before 4.25: (a || b) && c
+simple("${header.a} == 'x' || ${header.b} == 'x' && ${header.c} == 'x'")
+simple("${header.a == 'x' || header.b == 'x' && header.c == 'x' ? 'yes' : 'no'}")
+// the same in 4.25
+simple("(${header.a} == 'x' || ${header.b} == 'x') && ${header.c} == 'x'")
+simple("${(header.a == 'x' || header.b == 'x') && header.c == 'x' ? 'yes' : 'no'}")
+----
+
 === camel-core - intercept no longer intercepts the steps of onCompletion and of other intercepts
 
 The xref:components:eips:intercept.adoc[intercept] is for the main route path. The `onCompletion` and the steps inside an

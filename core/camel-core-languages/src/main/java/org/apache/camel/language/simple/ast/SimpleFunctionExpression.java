@@ -114,7 +114,7 @@ public class SimpleFunctionExpression extends LiteralExpression {
      * {@code ${date:now:yyyy-MM-dd}} are names, not arithmetic.
      */
     private Expression createPredicateExpression(CamelContext camelContext, String function) {
-        if (SimpleSyntaxHints.operatorsOutside(function) == null) {
+        if (SimpleSyntaxHints.operatorsOutside(function) == null && !SimpleSyntaxHints.isGroup(function)) {
             return null;
         }
         String text = SimpleSyntaxHints.wrapFunctions(function);
