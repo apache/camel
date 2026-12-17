@@ -235,10 +235,6 @@ public class ResponseBuilder {
         return choice;
     }
 
-    private Map<String, Object> createBaseChatCompletion(Map<String, Object> choice) {
-        return createBaseChatCompletion(choice, DEFAULT_PROMPT_TOKENS, DEFAULT_COMPLETION_TOKENS);
-    }
-
     private Map<String, Object> createBaseChatCompletion(
             Map<String, Object> choice, int promptTokens, int completionTokens) {
         Map<String, Object> chatCompletion = new HashMap<>();

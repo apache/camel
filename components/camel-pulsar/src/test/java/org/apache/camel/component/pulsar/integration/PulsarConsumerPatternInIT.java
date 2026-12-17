@@ -23,7 +23,6 @@ import org.apache.camel.EndpointInject;
 import org.apache.camel.builder.RouteBuilder;
 import org.apache.camel.component.mock.MockEndpoint;
 import org.apache.camel.spi.Registry;
-import org.apache.pulsar.client.admin.PulsarAdmin;
 import org.apache.pulsar.client.api.Producer;
 import org.apache.pulsar.client.api.PulsarClient;
 import org.apache.pulsar.client.api.PulsarClientException;
@@ -73,10 +72,6 @@ public class PulsarConsumerPatternInIT extends PulsarITSupport {
 
     private PulsarClient givenPulsarClient() throws PulsarClientException {
         return PulsarClient.builder().serviceUrl(getPulsarBrokerUrl()).ioThreads(1).listenerThreads(1).build();
-    }
-
-    private PulsarAdmin givenPulsarAdmin() throws PulsarClientException {
-        return PulsarAdmin.builder().serviceHttpUrl(getPulsarAdminUrl()).build();
     }
 
     @Test

@@ -1910,10 +1910,6 @@ public class Run extends CamelCommand implements CommandLifecycle {
         return ExportHelper.walkResourceDir(dirPath);
     }
 
-    private String openApiGeneratedFile() {
-        return RunPipeline.openApiGeneratedFile(workDir);
-    }
-
     private void writeSettings(String key, String value) {
         new RunSettings(workDir).write(key, value);
     }
