@@ -712,12 +712,21 @@ public final class RegistryBeans {
         return raw.startsWith("org.apache.camel.") || imported != null && imported.startsWith("org.apache.camel.");
     }
 
+    /** What an injected member may get, by its type. */
+    private enum Reach {
+        /** The bean of its type, which cannot be the CamelContext. */
+        BEAN,
+        /** The CamelContext, or a bean that gives it. */
+        CONTEXT,
+        /** A type verify cannot read, which is assumed to get a bean of its type. */
+        UNREAD
+    }
+
     /**
      * The first member of a Java source that Camel or the runtime injects ({@code @Inject}, {@code @Autowired},
      * {@code @Resource} or {@code @BeanInject}, with or without arguments, on a field, a method or a constructor) with
-     * a type that may get the CamelContext, as "@Inject Model model", or null. Camel injects the route builders, and
-     * the runtime the classes it binds, by the type of the member. Verify takes a member to get the bean of its type
-     * only when it can show that the type cannot be one the CamelContext has ({@link #mayGetContext(String, Imports)}).
+     * a type that gets the CamelContext or may, as "@Inject Model model", or null. Camel injects the route builders,
+     * and the runtime the classes it binds, by the type of the member ({@link #reach(BeanReader.Injection, Imports)}).
      */
     public String injected(String source) {
         return injected(BeanReader.readJavaInjections(source), imports(source));
@@ -725,7 +734,7 @@ public final class RegistryBeans {
 
     private String injected(List<BeanReader.Injection> injections, Imports imports) {
         for (BeanReader.Injection injection : injections) {
-            if (mayGetContext(injection.type(), imports)) {
+            if (reach(injection, imports) == Reach.CONTEXT) {
                 return injection.annotation() + " " + injection.text();
             }
         }
@@ -733,33 +742,64 @@ public final class RegistryBeans {
     }
 
     /**
-     * Whether a member of this type, as written, may get the CamelContext, or a bean that gives it, when Camel or the
-     * runtime injects it. It does not only when verify can show it: a primitive or an array; a class of the files given
-     * that is not {@code CamelContextAware}; or a class on the class path, found by a name that is sure, that is none
-     * of the types of the CamelContext Camel runs (with all its superclasses, such as {@code BaseService}), its
-     * registry, its type converter or its templates, and is not {@code CamelContextAware}. A type variable, or a class
-     * that verify cannot find or that only an import on demand gives, may.
+     * The members of a Java source that Camel or the runtime injects with a type that verify cannot read, as
+     * assumptions: each is taken to get a bean of its type, which does not reach the CamelContext.
      */
-    private boolean mayGetContext(String type, Imports imports) {
-        String raw = raw(type);
+    public List<String> injectedAssumptions(String source) {
+        Imports imports = imports(source);
+        List<String> assumed = new ArrayList<>();
+        for (BeanReader.Injection injection : BeanReader.readJavaInjections(source)) {
+            if (reach(injection, imports) == Reach.UNREAD) {
+                assumed.add(simpleName(injection.type()) + " (" + injection.annotation() + " " + injection.text()
+                            + "), which Camel injects, is of a class that verify cannot read, and is assumed not to"
+                            + " reach the CamelContext");
+            }
+        }
+        return assumed;
+    }
+
+    /**
+     * What a member of this type may get when Camel or the runtime injects it. A primitive or an array, a class of the
+     * files given that is not {@code CamelContextAware}, and a class on the class path, found by a name that is sure,
+     * that is none of the types of the CamelContext Camel runs (with all its superclasses, such as
+     * {@code BaseService}), its registry, its type converter or its templates, and is not {@code CamelContextAware},
+     * get the bean of their type. Such a type, a {@code CamelContextAware} class, or a type variable, whose erasure may
+     * be {@code Object}, get the CamelContext or may. A class that verify cannot read, or that only an import on demand
+     * gives, is unread.
+     */
+    private Reach reach(BeanReader.Injection injection, Imports imports) {
+        String raw = raw(injection.type());
         if (raw.isEmpty() || raw.endsWith("]") || PRIMITIVES.contains(raw)) {
-            return false;
+            return Reach.BEAN;
+        }
+        if (injection.variable()) {
+            return Reach.CONTEXT;
         }
         Owned owned = own(raw, imports);
         if (owned != null) {
-            return !owned.sure() || judge(raw, imports, 0, false).aware();
+            return !owned.sure() ? Reach.UNREAD : judge(raw, imports, 0, false).aware() ? Reach.CONTEXT : Reach.BEAN;
         }
         Set<String> onDemand = onDemand(raw, imports);
         Set<String> exposing = contextExposing();
+        if (candidates(raw, imports).stream().anyMatch(exposing::contains)) {
+            // a type of the CamelContext, even when the class path of the CLI does not have it
+            return Reach.CONTEXT;
+        }
         for (String candidate : candidates(raw, imports)) {
             Known known = lookup.find(candidate);
             if (known != null) {
-                return onDemand.contains(candidate) || exposing.contains(candidate)
-                        || known.types().contains(CONTEXT_AWARE)
-                        || known.types().contains("org.apache.camel.spi.HasCamelContext");
+                if (known.types().contains(CONTEXT_AWARE)
+                        || known.types().contains("org.apache.camel.spi.HasCamelContext")) {
+                    return Reach.CONTEXT;
+                }
+                return onDemand.contains(candidate) ? Reach.UNREAD : Reach.BEAN;
             }
         }
-        return true;
+        if (raw.matches("[A-Z][A-Z0-9]?")) {
+            // a type variable that the source does not show, such as one of an outer class
+            return Reach.CONTEXT;
+        }
+        return Reach.UNREAD;
     }
 
     /**

@@ -250,8 +250,9 @@ public final class BeanReader {
      * @param annotation the annotation that injects it, as written, such as {@code @Autowired(required=false)}
      * @param type       the type of the field or the parameter, as written, with its type arguments
      * @param text       the type and the name of the field or the parameter
+     * @param variable   whether the type is a type variable of the method or of a class of the source
      */
-    public record Injection(String annotation, String type, String text) {
+    public record Injection(String annotation, String type, String text, boolean variable) {
     }
 
     /**
@@ -1083,7 +1084,7 @@ public final class BeanReader {
             Annotation member = injection(annotations);
             if (field != null) {
                 if (member != null) {
-                    injections.add(new Injection(text(member), field, field + " " + name));
+                    injections.add(new Injection(text(member), field, field + " " + name, variable(field)));
                 }
                 return;
             }
@@ -1123,9 +1124,16 @@ public final class BeanReader {
                         type.append(t.text());
                     }
                     injections.add(new Injection(
-                            text(by), type.toString(), type + " " + part.get(part.size() - 1).text()));
+                            text(by), type.toString(), type + " " + part.get(part.size() - 1).text(),
+                            variable(type.toString())));
                 }
             }
+        }
+
+        /** Whether a type as written is a type variable of the method being read or of a class of the source. */
+        private boolean variable(String type) {
+            String raw = type.contains("<") ? type.substring(0, type.indexOf('<')) : type;
+            return methodTypeVariables.contains(raw) || classTypeVariables.contains(raw);
         }
 
         /** The annotation that makes Camel or the runtime inject the member, of any form, or null. */

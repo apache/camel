@@ -2366,10 +2366,27 @@ class VerifyCommandTest {
                 assertThat(unwrapped()).as(annotation + " " + inject).contains(
                         "Limits   MyRoute.java: a member that Camel injects as it configures the route builder (@");
             }
-            // a class that verify cannot read may be one the CamelContext has
-            Files.writeString(file, route.formatted(annotation, "@jakarta.inject.Inject", "com.acme.Unknown", "unknown"));
-            assertExit(0, dir.toString());
-            assertThat(unwrapped()).as(annotation).contains("(@jakarta.inject.Inject com.acme.Unknown unknown)");
+            // a class that verify cannot read is assumed to get a bean of its class, which leaves the routes checked
+            for (String type : List.of("com.acme.Unknown", "BaseService")) {
+                Files.writeString(file, route.formatted(annotation, "@jakarta.inject.Inject", type, "unknown"));
+                assertExit(1, dir.toString());
+                assertThat(unwrapped()).as(annotation + " " + type).doesNotContain("Limits").contains(
+                        "Assumed  MyRoute.java: " + type.substring(type.lastIndexOf('.') + 1) + " (@jakarta.inject.Inject "
+                                                                                                      + type
+                                                                                                      + " unknown), which Camel injects, is of a class that verify cannot read, and is"
+                                                                                                      + " assumed not to reach the CamelContext");
+            }
+        }
+        // the shape of a Spring Boot route builder, with its service not given
+        Files.delete(dir.resolve("MyService.java"));
+        for (String annotation : List.of("@org.springframework.stereotype.Component",
+                "@jakarta.enterprise.context.ApplicationScoped")) {
+            Files.writeString(file, route.formatted(annotation, "@org.springframework.beans.factory.annotation.Autowired",
+                    "MyService", "service"));
+            assertExit(1, file.toString());
+            assertThat(unwrapped()).as(annotation).doesNotContain("Limits").contains(
+                    "Assumed  MyRoute.java: MyService (@org.springframework.beans.factory.annotation.Autowired MyService"
+                                                                                     + " service), which Camel injects, is of a class that verify cannot read");
         }
     }
 }

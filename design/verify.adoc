@@ -530,9 +530,12 @@ any superclass or interface of `DefaultCamelContext` (read from the class path, 
 registry, the type converter or a template gets the `CamelContext` or one that gives it. A route file with an injected
 member is a limitation rule of every route unless `verify` can show that the type of the member cannot get it: a
 primitive or an array, a class of the files given that is not `CamelContextAware`, or a class on the class path, by a
-name that is sure, that is none of those types and not `CamelContextAware`. A type variable, or a class that `verify`
-cannot read, is a limit. So `@Autowired MyService service` leaves the routes checked when `MyService.java` is given and
-is a plain class; it then gets the bean of that class, which is judged on its own. A route builder that calls `getContext()` in `configure()` is a limit already, so
+name that is sure, that is none of those types and not `CamelContextAware`. A type variable is a limit, as its erasure
+may be `Object`. A class that `verify` cannot read, or that only an import on demand gives, leaves the routes checked
+and goes on the "Assumed" line: `verify` assumes what it cannot see, so it takes the member to get a bean of that class,
+which does not reach the `CamelContext`. So `@Autowired MyService service` leaves the routes checked: with a plain
+`MyService.java` given it gets the bean of that class, which is judged on its own, and without it the member is an
+assumption. A route builder that calls `getContext()` in `configure()` is a limit already, so
 this costs little more; `endpoint(...)` given to `from` or `to` is not told apart and blocks too. Camel fills the
 parameters of a bean method: one whose type the `CamelContext`, its registry or its type converter has (`Object`
 included) with them, and one of another type with the bean of the registry of that type. So a bean method with a

@@ -436,6 +436,10 @@ final class RouteReader {
             if (member != null) {
                 injected.put(source.getKey(), member);
             }
+            // a member of a class that verify cannot read gets a bean of that class, taken not to reach the context
+            for (String assumed : registry.injectedAssumptions(source.getValue())) {
+                registryAssumptions.add(source.getKey() + ": " + assumed);
+            }
         }
         for (FileBean b : registryBeans) {
             RegistryBeans.RegistryBean bean = b.bean();

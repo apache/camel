@@ -532,18 +532,23 @@ class RegistryBeansTest {
         assertThat(registry.injected("class R<T> {\n    void set(@jakarta.inject.Inject T t) {\n    }\n}\n")).isNull();
         assertThat(registry.injected("class R<T> {\n    @jakarta.inject.Inject\n    void set(T t) {\n    }\n}\n"))
                 .isEqualTo("@jakarta.inject.Inject T t");
-        assertThat(registry.injected("import org.apache.camel.spi.Unknown;\n\nclass R {\n    @BeanInject\n    Unknown u;\n}\n"))
-                .isEqualTo("@BeanInject Unknown u");
+        // a class that verify cannot read is assumed to get a bean of its class
+        String unknown = "import org.apache.camel.spi.Unknown;\n\nclass R {\n    @BeanInject\n    Unknown u;\n}\n";
+        assertThat(registry.injected(unknown)).isNull();
+        assertThat(registry.injectedAssumptions(unknown)).containsExactly(
+                "Unknown (@BeanInject Unknown u), which Camel injects, is of a class that verify cannot read, and is"
+                                                                          + " assumed not to reach the CamelContext");
         // an annotation of any form: with arguments, empty ones, or a qualified name
         assertThat(registry.injected("class R {\n    @Autowired(required = false)\n    Object ctx;\n}\n"))
                 .isEqualTo("@Autowired(required=false) Object ctx");
         assertThat(registry.injected("class R {\n    @org.apache.camel.BeanInject()\n    Object ctx;\n}\n"))
                 .isEqualTo("@org.apache.camel.BeanInject() Object ctx");
-        // a class that the CamelContext extends, or that verify cannot find
+        // a class that the CamelContext extends
         assertThat(registry.injected("class R {\n    @Inject\n    org.apache.camel.support.service.BaseService s;\n}\n"))
                 .isEqualTo("@Inject org.apache.camel.support.service.BaseService s");
-        assertThat(registry.injected("class R {\n    @Inject\n    com.acme.MyService service;\n}\n"))
-                .isEqualTo("@Inject com.acme.MyService service");
+        assertThat(registry.injected("class R {\n    @Inject\n    com.acme.MyService service;\n}\n")).isNull();
+        assertThat(registry.injectedAssumptions("class R {\n    @Inject\n    com.acme.MyService service;\n}\n"))
+                .hasSize(1);
         // a class of the files given, or of the class path that the CamelContext is not, gets the bean of that class
         registry.add("package com.acme;\n\npublic class MyService {\n}\n");
         assertThat(registry.injected("class R {\n    @Autowired\n    com.acme.MyService service;\n    @Inject\n"
