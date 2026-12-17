@@ -49,7 +49,7 @@ class StdioMcpServerProcessIT {
         McpSyncClient client = null;
         try {
             client = createClient();
-            client.initialize();
+            initializeAndAwaitRoutes(client);
 
             List<McpSchema.Tool> tools = client.listTools().tools();
             assertThat(tools).extracting(McpSchema.Tool::name)
@@ -72,7 +72,7 @@ class StdioMcpServerProcessIT {
         McpSyncClient client = null;
         try {
             client = createClient();
-            client.initialize();
+            initializeAndAwaitRoutes(client);
 
             List<McpSchema.Resource> resources = client.listResources().resources();
             assertThat(resources).extracting(McpSchema.Resource::uri)
@@ -120,7 +120,7 @@ class StdioMcpServerProcessIT {
         McpSyncClient client = null;
         try {
             client = createClient("default", resources -> notifications.incrementAndGet());
-            client.initialize();
+            initializeAndAwaitRoutes(client);
 
             assertThat(client.listResourceTemplates().resourceTemplates())
                     .extracting(McpSchema.ResourceTemplate::uriTemplate)
@@ -159,7 +159,7 @@ class StdioMcpServerProcessIT {
         McpSyncClient client = null;
         try {
             client = createClient();
-            client.initialize();
+            initializeAndAwaitRoutes(client);
 
             // harness does not expose fail_tool; add a quick inline check via missing required arg
             McpSchema.CallToolResult result = client.callTool(new McpSchema.CallToolRequest("say_hello", Map.of()));
@@ -177,7 +177,7 @@ class StdioMcpServerProcessIT {
         McpSyncClient client = null;
         try {
             client = createClient();
-            client.initialize();
+            initializeAndAwaitRoutes(client);
 
             McpSchema.CallToolResult result = client.callTool(new McpSchema.CallToolRequest("order_costs", Map.of()));
             assertThat(result.isError()).isEqualTo(Boolean.TRUE);
@@ -196,7 +196,7 @@ class StdioMcpServerProcessIT {
         McpSyncClient client = null;
         try {
             client = createClient("cli");
-            client.initialize();
+            initializeAndAwaitRoutes(client);
 
             McpSchema.CallToolResult result
                     = client.callTool(new McpSchema.CallToolRequest("say_hello", Map.of("name", "Camel")));
@@ -213,7 +213,7 @@ class StdioMcpServerProcessIT {
         McpSyncClient client = null;
         try {
             client = createClient();
-            client.initialize();
+            initializeAndAwaitRoutes(client);
 
             McpSchema.CallToolResult printed = client.callTool(new McpSchema.CallToolRequest("print_tool", Map.of()));
             assertThat(textOf(printed)).isEqualTo("printed");
@@ -241,6 +241,19 @@ class StdioMcpServerProcessIT {
         } finally {
             process.destroyForcibly();
         }
+    }
+
+    /**
+     * The server reads stdin as soon as the MCP server starts, which is before Camel starts the routes, so a request
+     * sent right after the initialization can be answered before the tools and resources are registered (an empty list,
+     * or an unknown tool). The routes start in the order they are defined: when the last tagged tool is listed, all the
+     * tagged tools, resources and resource templates are registered.
+     */
+    private static void initializeAndAwaitRoutes(McpSyncClient client) {
+        client.initialize();
+        await().atMost(30, TimeUnit.SECONDS)
+                .until(() -> client.listTools().tools().stream()
+                        .anyMatch(tool -> "start_customer_template".equals(tool.name())));
     }
 
     private static McpSyncClient createClient() {
