@@ -341,15 +341,19 @@ public class RuntimeTools {
             @ToolArg(description = "The SQL statement to execute") String query,
             @ToolArg(description = "Name of the DataSource bean (auto-detected if only one exists)",
                      required = false) String datasource,
-            @ToolArg(description = "Maximum number of rows to return (default 100)", required = false) String maxRows) {
+            @ToolArg(description = "Maximum number of rows to return (default 100)", required = false) Integer maxRows) {
         if (query == null || query.isBlank()) {
             throw new ToolCallException("query is required", null);
         }
+        return delegateToRegistry("execute_sql", nameOrPid, sqlArgs(query, datasource, maxRows));
+    }
+
+    static Map<String, String> sqlArgs(String query, String datasource, Integer maxRows) {
         Map<String, String> args = new HashMap<>();
         args.put("query", query);
         putIfNotBlank(args, "datasource", datasource);
-        putIfNotBlank(args, "maxRows", maxRows);
-        return delegateToRegistry("execute_sql", nameOrPid, args);
+        putIfSet(args, "maxRows", maxRows);
+        return args;
     }
 
     @ToolGuardrails(input = McpArgumentGuardrail.class, output = McpArgumentGuardrail.class)
@@ -461,10 +465,14 @@ public class RuntimeTools {
                   route IDs and status. Requires tracing (run with --observe).""")
     public JsonObject camel_runtime_spans(
             @ToolArg(description = NAME_OR_PID_DESC, required = false) String nameOrPid,
-            @ToolArg(description = "Maximum number of spans to return (default 100)", required = false) String limit) {
+            @ToolArg(description = "Maximum number of spans to return (default 100)", required = false) Integer limit) {
+        return delegateToRegistry("get_spans", nameOrPid, spansArgs(limit));
+    }
+
+    static Map<String, String> spansArgs(Integer limit) {
         Map<String, String> args = new HashMap<>();
-        putIfNotBlank(args, "limit", limit);
-        return delegateToRegistry("get_spans", nameOrPid, args);
+        putIfSet(args, "limit", limit);
+        return args;
     }
 
     @ToolGuardrails(input = McpArgumentGuardrail.class, output = McpArgumentGuardrail.class)
@@ -634,11 +642,15 @@ public class RuntimeTools {
                                    + "Defaults to heap-dump-<timestamp>",
                      required = false) String file,
             @ToolArg(description = "Whether to dump only live objects (default true). Live dumps trigger a GC first",
-                     required = false) String live) {
+                     required = false) Boolean live) {
+        return delegateToRegistry("write_heap_dump", nameOrPid, heapDumpArgs(file, live));
+    }
+
+    static Map<String, String> heapDumpArgs(String file, Boolean live) {
         Map<String, String> args = new HashMap<>();
         putIfNotBlank(args, "name", file);
-        putIfNotBlank(args, "live", live);
-        return delegateToRegistry("write_heap_dump", nameOrPid, args);
+        putIfSet(args, "live", live);
+        return args;
     }
 
     @ToolGuardrails(input = McpArgumentGuardrail.class, output = McpArgumentGuardrail.class)
@@ -662,14 +674,14 @@ public class RuntimeTools {
             @ToolArg(description = "Command: start, stop, status, query, or compare") String command,
             @ToolArg(description = "Recording duration in seconds, for start (default 60, use 0 to stop it manually; "
                                    + "in dual mode default 30, the second recording takes twice as long)",
-                     required = false) String duration,
+                     required = false) Integer duration,
             @ToolArg(description = "Recording mode: single (default, start returns at once) or dual "
                                    + "(two recordings at Xs and 2Xs with trend comparison, the call blocks until done)",
                      required = false) String mode,
             @ToolArg(description = "Include allocation stack traces in results (default false, set true for detailed analysis)",
-                     required = false) String stacktrace,
+                     required = false) Boolean stacktrace,
             @ToolArg(description = "Minimum total size in bytes to include a sample (e.g. 1024 for 1KB). Filters out small allocations to reduce noise. Default 1024 (1KB) in dual mode",
-                     required = false) String minSize) {
+                     required = false) Long minSize) {
         String cmd = command != null ? command.trim().toLowerCase(Locale.ROOT) : "";
         if (!MEMORY_LEAK_COMMANDS.contains(cmd)) {
             throw new ToolCallException("command is required: start, stop, status, query, or compare", null);
@@ -691,45 +703,27 @@ public class RuntimeTools {
             if ("start".equals(cmd)) {
                 root.put("duration", String.valueOf(seconds != null ? seconds : SINGLE_DEFAULT_DURATION));
             }
-            if (stacktrace != null) {
-                root.put("stacktrace", stacktrace);
-            }
-            if (minSize != null && !minSize.isBlank()) {
-                root.put("minSize", minSize);
-            }
+            putJfrOptions(root, stacktrace, minSize);
         });
     }
 
-    static Integer parseDuration(String duration) {
-        if (duration == null || duration.isBlank()) {
-            return null;
-        }
-        try {
-            int seconds = Integer.parseInt(duration.trim());
-            if (seconds < 0) {
-                throw new NumberFormatException();
-            }
-            return seconds;
-        } catch (NumberFormatException e) {
+    static Integer parseDuration(Integer duration) {
+        if (duration != null && duration < 0) {
             throw new ToolCallException(
                     "duration must be a whole number of seconds (0 or more), got: " + duration,
                     null);
         }
+        return duration;
     }
 
-    private JsonObject doDualJfrRecording(long pid, int dur1, String stacktrace, String minSize) {
+    private JsonObject doDualJfrRecording(long pid, int dur1, Boolean stacktrace, Long minSize) {
         int dur2 = dur1 * 2;
 
         // run 1
         JsonObject r1 = runtimeService.executeAction(pid, "jfr-memory-leak", root -> {
             root.put("command", "start");
             root.put("duration", String.valueOf(dur1));
-            if (stacktrace != null) {
-                root.put("stacktrace", stacktrace);
-            }
-            if (minSize != null && !minSize.isBlank()) {
-                root.put("minSize", minSize);
-            }
+            putJfrOptions(root, stacktrace, minSize);
         });
         if (r1 == null || !"recording".equals(r1.getString("status"))) {
             throw new ToolCallException("Failed to start recording 1", null);
@@ -739,12 +733,7 @@ public class RuntimeTools {
 
         JsonObject s1 = runtimeService.executeAction(pid, "jfr-memory-leak", root -> {
             root.put("command", "stop");
-            if (stacktrace != null) {
-                root.put("stacktrace", stacktrace);
-            }
-            if (minSize != null && !minSize.isBlank()) {
-                root.put("minSize", minSize);
-            }
+            putJfrOptions(root, stacktrace, minSize);
         });
         if (s1 == null || !"completed".equals(s1.getString("status"))) {
             throw new ToolCallException("Recording 1 did not complete", null);
@@ -754,12 +743,7 @@ public class RuntimeTools {
         JsonObject r2 = runtimeService.executeAction(pid, "jfr-memory-leak", root -> {
             root.put("command", "start");
             root.put("duration", String.valueOf(dur2));
-            if (stacktrace != null) {
-                root.put("stacktrace", stacktrace);
-            }
-            if (minSize != null && !minSize.isBlank()) {
-                root.put("minSize", minSize);
-            }
+            putJfrOptions(root, stacktrace, minSize);
         });
         if (r2 == null || !"recording".equals(r2.getString("status"))) {
             throw new ToolCallException("Failed to start recording 2", null);
@@ -769,12 +753,7 @@ public class RuntimeTools {
 
         JsonObject s2 = runtimeService.executeAction(pid, "jfr-memory-leak", root -> {
             root.put("command", "stop");
-            if (stacktrace != null) {
-                root.put("stacktrace", stacktrace);
-            }
-            if (minSize != null && !minSize.isBlank()) {
-                root.put("minSize", minSize);
-            }
+            putJfrOptions(root, stacktrace, minSize);
         });
         if (s2 == null || !"completed".equals(s2.getString("status"))) {
             throw new ToolCallException("Recording 2 did not complete", null);
@@ -783,12 +762,7 @@ public class RuntimeTools {
         // compare
         return runtimeService.executeAction(pid, "jfr-memory-leak", root -> {
             root.put("command", "compare");
-            if (stacktrace != null) {
-                root.put("stacktrace", stacktrace);
-            }
-            if (minSize != null && !minSize.isBlank()) {
-                root.put("minSize", minSize);
-            }
+            putJfrOptions(root, stacktrace, minSize);
         });
     }
 
@@ -1071,9 +1045,18 @@ public class RuntimeTools {
         return delegateChaos("chaos_explore_finish", nameOrPid, Map.of());
     }
 
-    private static void putIfSet(Map<String, String> args, String key, String value) {
-        if (value != null && !value.isBlank()) {
-            args.put(key, value);
+    private static void putIfSet(Map<String, String> args, String key, Object value) {
+        if (value != null && !(value instanceof String text && text.isBlank())) {
+            args.put(key, String.valueOf(value));
+        }
+    }
+
+    private static void putJfrOptions(JsonObject root, Boolean stacktrace, Long minSize) {
+        if (stacktrace != null) {
+            root.put("stacktrace", String.valueOf(stacktrace));
+        }
+        if (minSize != null) {
+            root.put("minSize", String.valueOf(minSize));
         }
     }
 

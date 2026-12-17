@@ -80,13 +80,51 @@ class RuntimeToolsWiringTest {
 
     @Test
     void memoryLeakRefusesABadDurationOrMode() {
-        assertThatThrownBy(() -> tools.camel_runtime_memory_leak(null, "start", "1m", null, null, null))
+        assertThatThrownBy(() -> tools.camel_runtime_memory_leak(null, "start", -1, null, null, null))
                 .isInstanceOf(ToolCallException.class)
                 .hasMessageContaining("whole number of seconds");
-        assertThatThrownBy(() -> tools.camel_runtime_memory_leak(null, "start", "30", "triple", null, null))
+        assertThatThrownBy(() -> tools.camel_runtime_memory_leak(null, "start", 30, "triple", null, null))
                 .isInstanceOf(ToolCallException.class)
                 .hasMessageContaining("single or dual");
         assertThat(runtime.actions).isEmpty();
+    }
+
+    @Test
+    void memoryLeakKeepsAZeroDurationForAManualStop() {
+        tools.camel_runtime_memory_leak(null, "start", 0, null, true, 2048L);
+
+        JsonObject request = runtime.actions.get(0);
+        assertThat(request.getString("duration")).isEqualTo("0");
+        assertThat(request.getString("stacktrace")).isEqualTo("true");
+        assertThat(request.getString("minSize")).isEqualTo("2048");
+    }
+
+    @Test
+    void registryArgumentsKeepTheTypedValuesAsText() {
+        assertThat(RuntimeTools.heapDumpArgs("before", false)).containsEntry("name", "before")
+                .containsEntry("live", "false");
+        assertThat(RuntimeTools.heapDumpArgs(null, null)).isEmpty();
+        assertThat(RuntimeTools.sqlArgs("select 1", null, 5)).containsEntry("query", "select 1")
+                .containsEntry("maxRows", "5").doesNotContainKey("datasource");
+        assertThat(RuntimeTools.spansArgs(7)).containsEntry("limit", "7");
+        assertThat(RuntimeTools.spansArgs(null)).isEmpty();
+    }
+
+    @Test
+    void numbersAndFlagsAreTypedInTheToolSchema() throws Exception {
+        assertThat(argTypes("camel_runtime_sql", String.class, String.class, String.class, Integer.class))
+                .containsExactly(String.class, String.class, String.class, Integer.class);
+        assertThat(argTypes("camel_runtime_spans", String.class, Integer.class))
+                .containsExactly(String.class, Integer.class);
+        assertThat(argTypes("camel_runtime_heap_dump", String.class, String.class, Boolean.class))
+                .containsExactly(String.class, String.class, Boolean.class);
+        assertThat(argTypes("camel_runtime_memory_leak", String.class, String.class, Integer.class, String.class,
+                Boolean.class, Long.class))
+                .containsExactly(String.class, String.class, Integer.class, String.class, Boolean.class, Long.class);
+    }
+
+    private static List<Class<?>> argTypes(String tool, Class<?>... types) throws Exception {
+        return List.of(RuntimeTools.class.getMethod(tool, types).getParameterTypes());
     }
 
     @Test
