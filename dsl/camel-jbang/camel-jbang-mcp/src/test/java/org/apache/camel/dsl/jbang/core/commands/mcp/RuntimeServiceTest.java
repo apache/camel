@@ -18,36 +18,54 @@ package org.apache.camel.dsl.jbang.core.commands.mcp;
 
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.util.List;
 
 import io.quarkiverse.mcp.server.ToolCallException;
 import org.apache.camel.dsl.jbang.core.common.CommandLineHelper;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
+import org.junit.jupiter.api.parallel.Isolated;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
+/**
+ * Isolated, with a home of its own, because the processes are found by the status files in the Camel directory of the
+ * home, which is global: the integrations that other tests or builds of the machine run must not be seen, and another
+ * test must not change the home meanwhile.
+ */
+@Isolated
 class RuntimeServiceTest {
+
+    @TempDir
+    Path home;
+
+    private Path previousHome;
+
+    @BeforeEach
+    void useTempHome() {
+        previousHome = CommandLineHelper.getHomeDir();
+        CommandLineHelper.useHomeDir(home.toString());
+    }
+
+    @AfterEach
+    void restoreHome() {
+        CommandLineHelper.useHomeDir(previousHome.toString());
+    }
 
     @Test
     void discoverProcessesReturnsEmptyWhenNoneRunning() {
         RuntimeService service = new RuntimeService();
-        List<RuntimeService.ProcessInfo> processes = service.discoverProcesses();
-        // may or may not find processes depending on environment,
-        // but should not throw
-        assertThat(processes).isNotNull();
+        assertThat(service.discoverProcesses()).isEmpty();
     }
 
     @Test
     void findSingleProcessThrowsWhenNoneRunning() {
         RuntimeService service = new RuntimeService();
-        List<RuntimeService.ProcessInfo> processes = service.discoverProcesses();
-        if (processes.isEmpty()) {
-            assertThatThrownBy(() -> service.findSingleProcess(null))
-                    .isInstanceOf(ToolCallException.class)
-                    .hasMessageContaining("No running Camel processes found");
-        }
+        assertThatThrownBy(() -> service.findSingleProcess(null))
+                .isInstanceOf(ToolCallException.class)
+                .hasMessageContaining("No running Camel processes found");
     }
 
     @Test
@@ -63,26 +81,20 @@ class RuntimeServiceTest {
      * integration.
      */
     @Test
-    void theServerIsNeverAProcessOfItsOwn(@TempDir Path home) throws Exception {
-        Path previous = CommandLineHelper.getHomeDir();
-        CommandLineHelper.useHomeDir(home.toString());
-        try {
-            long pid = ProcessHandle.current().pid();
-            Files.createDirectories(CommandLineHelper.getCamelDir());
-            Files.writeString(CommandLineHelper.getCamelDir().resolve(pid + "-status.json"),
-                    "{\"context\":{\"name\":\"camel-14\",\"phase\":4,\"state\":\"Starting\"}}");
-            RuntimeService service = new RuntimeService();
+    void theServerIsNeverAProcessOfItsOwn() throws Exception {
+        long pid = ProcessHandle.current().pid();
+        Files.createDirectories(CommandLineHelper.getCamelDir());
+        Files.writeString(CommandLineHelper.getCamelDir().resolve(pid + "-status.json"),
+                "{\"context\":{\"name\":\"camel-14\",\"phase\":4,\"state\":\"Starting\"}}");
+        RuntimeService service = new RuntimeService();
 
-            assertThat(service.discoverProcesses()).isEmpty();
-            assertThatThrownBy(() -> service.findSingleProcess(null))
-                    .isInstanceOf(ToolCallException.class)
-                    .hasMessage("No running Camel processes found");
-            assertThatThrownBy(() -> service.findSingleProcess(String.valueOf(pid)))
-                    .isInstanceOf(ToolCallException.class)
-                    .hasMessageStartingWith("pid " + pid + " is this MCP server");
-        } finally {
-            CommandLineHelper.useHomeDir(previous.toString());
-        }
+        assertThat(service.discoverProcesses()).isEmpty();
+        assertThatThrownBy(() -> service.findSingleProcess(null))
+                .isInstanceOf(ToolCallException.class)
+                .hasMessage("No running Camel processes found");
+        assertThatThrownBy(() -> service.findSingleProcess(String.valueOf(pid)))
+                .isInstanceOf(ToolCallException.class)
+                .hasMessageStartingWith("pid " + pid + " is this MCP server");
     }
 
     @Test
