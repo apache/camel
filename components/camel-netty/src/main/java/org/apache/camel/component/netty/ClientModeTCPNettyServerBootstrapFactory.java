@@ -34,7 +34,6 @@ import io.netty.channel.ChannelInitializer;
 import io.netty.channel.ChannelOption;
 import io.netty.channel.EventLoop;
 import io.netty.channel.EventLoopGroup;
-import io.netty.channel.epoll.EpollSocketChannel;
 import io.netty.channel.socket.nio.NioSocketChannel;
 import io.netty.util.concurrent.ScheduledFuture;
 import org.apache.camel.CamelContext;
@@ -134,7 +133,7 @@ public class ClientModeTCPNettyServerBootstrapFactory extends ServiceSupport imp
 
         clientBootstrap = new Bootstrap();
         if (configuration.isNativeTransport()) {
-            clientBootstrap.channel(EpollSocketChannel.class);
+            clientBootstrap.channel(NettyNativeTransport.socketChannel());
         } else {
             clientBootstrap.channel(NioSocketChannel.class);
         }

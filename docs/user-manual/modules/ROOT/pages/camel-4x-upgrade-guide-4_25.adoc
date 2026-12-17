@@ -3272,3 +3272,47 @@ prefix of the subclass:
 A subclass written in the application, and a component registered with a name of its own, are still configured by
 the starter of their class, as are the schemes that share a class (`camel.component.http` still configures the
 `https` component).
+
+=== camel-netty, camel-netty-http - the Netty native transports are optional dependencies
+
+`camel-netty` no longer passes `netty-transport-native-epoll` and `netty-transport-native-kqueue` (and the
+`netty-transport-classes-epoll` and `netty-transport-classes-kqueue` jars that come with them) to the applications
+that depend on it: both are now optional dependencies. `camel-netty-http` does not depend on
+`netty-transport-native-epoll` at all any more.
+
+Only `nativeTransport=true` and `unixDomainSocketPath` use a native transport, so an application that uses neither
+needs no change, and an application that follows the "Native transport" section of the
+xref:components::netty-component.adoc[Netty component documentation] does not either: the dependency it tells you to
+add, with the classifier of your platform, brings the classes jar along. An application that relied on those jars
+arriving transitively through `camel-netty` or `camel-netty-http` has to declare them itself, epoll on Linux and
+Unix:
+
+[source,xml]
+----
+<dependency>
+    <groupId>io.netty</groupId>
+    <artifactId>netty-transport-native-epoll</artifactId>
+    <classifier>${os.detected.classifier}</classifier>
+</dependency>
+----
+
+and kqueue on macOS and BSD:
+
+[source,xml]
+----
+<dependency>
+    <groupId>io.netty</groupId>
+    <artifactId>netty-transport-native-kqueue</artifactId>
+    <classifier>${os.detected.classifier}</classifier>
+</dependency>
+----
+
+Without them, `nativeTransport=true` and `unixDomainSocketPath` fail with
+`Unable to use native transport - both Epoll and KQueue are not available` (respectively
+`Unable to use unix domain sockets - ...`), as they already did when the jar of the platform was missing.
+
+=== camel-netty - nativeTransport uses the native transport of the platform for UDP and for clientMode
+
+A UDP endpoint (`netty:udp:`) and a TCP consumer with `clientMode=true` used the epoll channels on every platform,
+while the event loops they run on are kqueue ones on macOS and BSD. Such an endpoint could not start there. They now
+select the transport the way the rest of the component does: kqueue when it is available, epoll otherwise.
