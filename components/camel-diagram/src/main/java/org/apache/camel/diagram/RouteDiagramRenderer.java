@@ -657,10 +657,6 @@ public class RouteDiagramRenderer {
         }
     }
 
-    private void drawArrowFromMerge(Graphics2D g, LayoutNode to, DiagramColors colors) {
-        drawArrowFromMerge(g, to, colors, false, null);
-    }
-
     /**
      * A step as a card: a card with a soft shadow, the icon of its kind in a circle of the color of the kind, its title
      * in bold and its detail below (laid out by {@link RouteDiagramLayoutEngine#setCardStyle}).
@@ -831,10 +827,6 @@ public class RouteDiagramRenderer {
             int width = g.getFontMetrics().stringWidth("" + failed);
             g.drawString("" + failed, toCx - 2 - fontSizeNode - width, toTy - 2 - fontSizeNode);
         }
-    }
-
-    private void drawArrow(Graphics2D g, LayoutNode from, LayoutNode to, DiagramColors colors) {
-        drawArrow(g, from, to, colors, false, null);
     }
 
     private void drawArrowHead(Graphics2D g, int x, int y) {

@@ -892,26 +892,6 @@ class RoutesTab extends AbstractDiagramTab {
 
     // ---- Diagram open/close ----
 
-    private void openTopology() {
-        topologyMode = true;
-        drillDownRouteId = null;
-        routeNavigationStack.clear();
-        diagram.setTopologyMode(true);
-
-        // Pre-select the currently highlighted route from the table
-        String selectedId = selectedRouteId();
-        if (selectedId != null) {
-            diagram.setPendingSelectionRouteId(selectedId);
-        }
-
-        if (diagram.hasCachedData(ctx.selectedPid)) {
-            diagram.showCached();
-            diagram.applyPendingSelection();
-        } else {
-            loadDiagram(true);
-        }
-    }
-
     private void openRouteDiagram() {
         String selectedId = selectedRouteId();
         if (selectedId == null) {

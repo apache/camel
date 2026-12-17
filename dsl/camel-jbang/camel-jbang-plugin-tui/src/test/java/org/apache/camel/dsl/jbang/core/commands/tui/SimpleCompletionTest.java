@@ -31,7 +31,6 @@ import dev.tamboui.tui.event.KeyModifiers;
 import org.apache.camel.catalog.CamelCatalog;
 import org.apache.camel.catalog.DefaultCamelCatalog;
 import org.apache.camel.dsl.jbang.assist.CompletionItem;
-import org.apache.camel.dsl.jbang.assist.SimpleCompletionContext;
 import org.apache.camel.dsl.jbang.assist.SimpleCompletions;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
@@ -58,21 +57,6 @@ class SimpleCompletionTest {
     @BeforeEach
     void setUp() {
         Theme.resetForTesting();
-    }
-
-    private static SimpleCompletionContext at(String line) {
-        return SimpleCompletionContext.at(List.of(line), 0, line.length());
-    }
-
-    private static boolean predicate(List<String> lines) {
-        int row = lines.size() - 1;
-        SimpleCompletionContext c = SimpleCompletionContext.at(lines, row, lines.get(row).length());
-        List<String> ops = SimpleCompletions.provide(catalog, c, lines).stream()
-                .map(CompletionItem::key).toList();
-        boolean predicate = ops.contains("==");
-        // the operators of an expression are never mixed with the ones of a predicate
-        assertThat(ops.contains("~>")).isNotEqualTo(predicate);
-        return predicate;
     }
 
     private SourceViewer viewer(String fileName, String src) throws Exception {

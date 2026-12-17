@@ -485,11 +485,6 @@ class CoverageResultsProcessorTest {
         return Paths.get(temporaryDirectory.getPath(), TARGET, CAMEL_ROUTE_COVERAGE, "html").toFile();
     }
 
-    private File xlsxPath() {
-
-        return Paths.get(temporaryDirectory.getPath(), TARGET, CAMEL_ROUTE_COVERAGE, "xlsx").toFile();
-    }
-
     private File indexPath() {
 
         return Paths.get(temporaryDirectory.getPath(), TARGET, CAMEL_ROUTE_COVERAGE, "html", INDEX_HTML).toFile();

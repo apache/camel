@@ -99,18 +99,6 @@ public class WebsocketRoute3Test extends WebsocketCamelRouterTestSupport {
         }
     }
 
-    private static void checkEventsResendingDisabled(Exchange exchange) {
-        Object eventType = exchange.getIn().getHeader(WebsocketConstants.EVENT_TYPE);
-
-        if (eventType instanceof Integer) {
-            if (eventType.equals(WebsocketConstants.ONOPEN_EVENT_TYPE)
-                    || eventType.equals(WebsocketConstants.ONCLOSE_EVENT_TYPE)
-                    || eventType.equals(WebsocketConstants.ONERROR_EVENT_TYPE)) {
-                exchange.getIn().setBody("Error. This place should never be reached.");
-            }
-        }
-    }
-
     private static byte[] createByteResponse(byte[] req) {
         byte[] resp = new byte[req.length + RESPONSE_GREETING_BYTES.length];
         System.arraycopy(RESPONSE_GREETING_BYTES, 0, resp, 0, RESPONSE_GREETING_BYTES.length);

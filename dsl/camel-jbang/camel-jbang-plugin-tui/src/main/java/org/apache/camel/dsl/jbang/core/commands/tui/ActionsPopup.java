@@ -1325,29 +1325,6 @@ class ActionsPopup {
 
     // ---- Folder Input ----
 
-    private void openFolderRunOptionsForm() {
-        String folder = folderInputPopup.getSelectedFolder();
-        if (folder == null) {
-            return;
-        }
-        String displayName = Path.of(folder).getFileName().toString();
-        String pomPath = folderInputPopup.getDetectedPomPath();
-        if (pomPath != null) {
-            String runtime = TuiHelper.detectPomRuntime(Path.of(pomPath));
-            int lockedRuntime = 0;
-            if ("spring-boot".equals(runtime)) {
-                lockedRuntime = 1;
-            } else if ("quarkus".equals(runtime)) {
-                lockedRuntime = 2;
-            }
-            runOptionsForm.open(displayName, displayName, false, true, lockedRuntime);
-        } else {
-            runOptionsForm.open(displayName, displayName, false, true);
-        }
-        runOptionsForm.setChaosScenarios(RunOptionsForm.chaosScenarios(Path.of(folder)));
-        runOptionsForm.setCitrusTests(RunOptionsForm.citrusTests(Path.of(folder)));
-    }
-
     private void launchFromFolder() {
         String displayName = runOptionsForm.name();
         if (displayName.isEmpty()) {
