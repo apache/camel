@@ -35,6 +35,7 @@ import org.apache.camel.catalog.EndpointValidationResult;
 import org.apache.camel.catalog.LanguageValidationResult;
 import org.apache.camel.catalog.RuntimeProvider;
 import org.apache.camel.tooling.model.EipModel;
+import org.apache.camel.util.Pair;
 import org.apache.camel.util.StringHelper;
 import org.apache.camel.util.URISupport;
 
@@ -118,15 +119,14 @@ public final class EndpointChecks {
             if (uri == null) {
                 continue;
             }
-            // {{?dir}} is an optional property placeholder, resolved before the uri is read: its ? starts no query,
-            // which the catalog would take it for
-            uri = uri.replace("{{?", "{{");
             // the endpoints of a list are in its first word: a uri in quotes is read whole, and the statement of a sql
             // endpoint can have a,b: in it (select a,b::int from t)
             String word = firstWord(uri);
             Matcher several = SEVERAL_ENDPOINTS_PATTERN.matcher(word);
             if (several.find()) {
-                // to: direct:a,direct:b : one endpoint per to:, several go through multicast or recipientList
+                // to: direct:a,direct:b : one endpoint per to:, several go through multicast or recipientList; a
+                // password in the uri is not repeated
+                word = URISupport.sanitizeUri(word);
                 errors.add(linePrefix(i) + "a to: takes one endpoint; \"" + word + "\" names several: send to each with"
                            + " multicast: {to: [...]} (all of them) or recipientList: {expression: {constant: {expression: \""
                            + word + "\"}}}"
@@ -201,7 +201,9 @@ public final class EndpointChecks {
                         // to: {uri: "file:inbox?fileExist=Override", parameters: {fileName: x}}: the YAML DSL refuses
                         // options in both places at startup ("Uri should not contains query parameters"), the schema
                         // does not see it (CAMEL-24842); say it here, with what to write
-                        String query = uri.substring(queryStart + 1);
+                        // a password in the uri is not repeated
+                        String safe = URISupport.sanitizeUri(uri);
+                        String query = safe.substring(queryStart(safe) + 1);
                         String first = query.contains("&") ? query.substring(0, query.indexOf('&')) : query;
                         String asYaml = first.contains("=")
                                 ? first.substring(0, first.indexOf('=')) + ": " + first.substring(first.indexOf('=') + 1)
@@ -417,7 +419,7 @@ public final class EndpointChecks {
             boolean uriForm) {
         try {
             EndpointValidationResult result
-                    = catalog.validateEndpointProperties(fullUri, false, consumerOnly, producerOnly);
+                    = catalog.validateEndpointProperties(catalogUri(fullUri), false, consumerOnly, producerOnly);
             String scheme = fullUri.contains(":") ? fullUri.substring(0, fullUri.indexOf(':')) : fullUri;
             if (result.getUnknownComponent() != null) {
                 // a warning to the catalog, an error when the runtime is what lacks the component
@@ -429,7 +431,7 @@ public final class EndpointChecks {
             if (!result.isSuccess()) {
                 collectEndpointErrors(errors, result, scheme, catalog, lineIdx, optionLineMap, eipName, fullUri, uriForm);
             }
-            checkRegexOptions(errors, fullUri, lineIdx, optionLineMap, uriForm);
+            checkRegexOptions(errors, fullUri, lineIdx, optionLineMap, uriForm, eipName);
             checkFileLanguageOptions(errors, catalog, fullUri, rawLine, lineIdx, optionLineMap);
             checkDynamicDirectory(errors, fullUri, lineIdx, eipName);
             checkSimplePlaceholders(errors, fullUri, lineIdx, optionLineMap, eipName, uriForm);
@@ -531,18 +533,22 @@ public final class EndpointChecks {
     }
 
     /**
-     * The index of the ? that starts the query of a uri, or -1 when it has none: the ? of an optional property
-     * placeholder ({{?dir}}) is part of the placeholder, as the YAML DSL reads it (YamlSupport.hasQuery).
+     * The index of the ? that starts the query of a uri, or -1 when it has none. The ? of an optional property
+     * placeholder ({{?dir}}) is part of the placeholder, as the YAML DSL reads it (YamlSupport.hasQuery), and a ? in a
+     * Simple function (${header.dir ?: 'in'}) is part of the function, as a toD reads it.
      */
     static int queryStart(String uri) {
         int i = 0;
         while (i < uri.length()) {
+            int end = -1;
             if (uri.startsWith("{{", i)) {
-                int end = uri.indexOf("}}", i + 2);
-                if (end < 0) {
-                    return uri.indexOf('?', i);
-                }
-                i = end + 2;
+                end = uri.indexOf("}}", i + 2);
+                end = end < 0 ? -1 : end + 2;
+            } else if (uri.startsWith("${", i) || uri.startsWith("$simple{", i)) {
+                end = closingBrace(uri, uri.indexOf('{', i));
+            }
+            if (end > i) {
+                i = end;
             } else if (uri.charAt(i) == '?') {
                 return i;
             } else {
@@ -550,6 +556,38 @@ public final class EndpointChecks {
             }
         }
         return -1;
+    }
+
+    /** The index after the } that closes the { at the given index, or -1 when it does not close. */
+    private static int closingBrace(String text, int open) {
+        int depth = 0;
+        for (int i = open; i < text.length(); i++) {
+            if (text.charAt(i) == '{') {
+                depth++;
+            } else if (text.charAt(i) == '}' && --depth == 0) {
+                return i + 1;
+            }
+        }
+        return -1;
+    }
+
+    /**
+     * The uri as the catalog is to read it: a ? before the query (of {{?dir}}, or in a Simple function) is left out of
+     * the path, as the catalog would take it for the start of the query (and it decodes %3F back to a ?); the catalog
+     * checks the options, which a ? in the path is not part of.
+     */
+    static String catalogUri(String uri) {
+        int q = queryStart(uri);
+        String path = q >= 0 ? uri.substring(0, q) : uri;
+        return path.indexOf('?') < 0 ? uri : path.replace('?', '_') + (q >= 0 ? uri.substring(q) : "");
+    }
+
+    /** A Simple function, ${...} or $simple{...}, closed. */
+    private static final Pattern SIMPLE_FUNCTION = Pattern.compile("\\$(?:simple)?\\{[^{}]+}");
+
+    /** Whether the uri of the EIP is a Simple expression evaluated for each message: toD and poll. */
+    private static boolean isExpressionUri(String eipName) {
+        return "toD".equals(eipName) || "to-d".equals(eipName) || "poll".equals(eipName);
     }
 
     /** The options of the file components that are an expression of the file language when they have ${...}. */
@@ -571,7 +609,7 @@ public final class EndpointChecks {
             List<String> errors, CamelCatalog catalog, String fullUri, String rawLine, int uriLineIdx,
             Map<String, Integer> optionLineMap) {
         int colon = fullUri.indexOf(':');
-        int q = fullUri.indexOf('?');
+        int q = queryStart(fullUri);
         if (colon < 0 || q < 0 || !FILE_SCHEMES.contains(fullUri.substring(0, colon))) {
             return;
         }
@@ -645,9 +683,11 @@ public final class EndpointChecks {
      * PatternSyntaxException wrapped in a binding error. Says to write .*\\.txt or use antInclude.
      *
      * @param uriForm whether the options are written in the uri of a Java or XML route rather than in a YAML route
+     * @param eipName the EIP of the uri: the uri of a toD or a poll is a Simple expression
      */
     static void checkRegexOptions(
-            List<String> errors, String fullUri, int uriLineIdx, Map<String, Integer> optionLineMap, boolean uriForm) {
+            List<String> errors, String fullUri, int uriLineIdx, Map<String, Integer> optionLineMap, boolean uriForm,
+            String eipName) {
         int colon = fullUri.indexOf(':');
         int q = queryStart(fullUri);
         if (colon < 0 || q < 0 || !FILE_SCHEMES.contains(fullUri.substring(0, colon))) {
@@ -657,9 +697,11 @@ public final class EndpointChecks {
             String name = option.getKey();
             String written = option.getValue();
             String value = withoutRaw(written);
-            if (!name.equals("include") && !name.equals("exclude") || value.contains("{{")) {
+            if (!name.equals("include") && !name.equals("exclude") || value.contains("{{") || value.contains("$simple{")
+                    || isExpressionUri(eipName) && value.contains("${")) {
                 // a value with a property placeholder, such as RAW({{?include}}) in a Kamelet, is only known at
-                // runtime, and {{ is no regex (CAMEL-27365)
+                // runtime, and {{ is no regex (CAMEL-27365); so is RAW($simple{...}), which Camel evaluates when it
+                // creates the endpoint, and ${...} in the uri of a toD or a poll
                 continue;
             }
             // the fix is written where the option is: under parameters: of a YAML route as a YAML value, or in the
@@ -700,34 +742,29 @@ public final class EndpointChecks {
                            + " is a regex, write "
                            + (parameters
                                    ? name + ": " + YamlLines.quoted(regex) + ", or use the wildcard option " + ant + ": "
-                                     + YamlLines.quoted(value)
+                                     + YamlLines.quoted(inRaw(written, value))
                                    : name + "=" + regex + (regex.indexOf('\\') >= 0 ? oneBackslash(uriForm) : "")
-                                     + ", or use the wildcard option " + ant + "=" + value));
+                                     + ", or use the wildcard option " + ant + "=" + inRaw(written, value)));
             }
         }
     }
 
     /**
-     * The options of a query as name and value, as written: a value in RAW(...) or RAW{...} is kept whole, with the &
-     * in it, as Camel reads it.
+     * The options of a query as name and value, as written and in their order: a value in RAW(...) or RAW{...} is kept
+     * whole, with the & in it, as Camel reads it.
      */
     private static List<Map.Entry<String, String>> rawOptions(String query) {
         List<Map.Entry<String, String>> answer = new ArrayList<>();
-        try {
-            for (Map.Entry<String, Object> option : URISupport.parseQuery(query, true, true).entrySet()) {
-                Object value = option.getValue();
-                for (Object v : value instanceof List<?> list ? list : List.of(value != null ? value : "")) {
-                    answer.add(Map.entry(option.getKey(), String.valueOf(v)));
-                }
-            }
-        } catch (URISyntaxException | RuntimeException e) {
-            // a query Camel cannot parse: the options as the & split them
-            answer.clear();
-            for (String pair : query.split("&")) {
+        List<Pair<Integer>> raw = URISupport.scanRaw(query);
+        int start = 0;
+        for (int i = 0; i <= query.length(); i++) {
+            if (i == query.length() || query.charAt(i) == '&' && !URISupport.isRaw(i, raw)) {
+                String pair = query.substring(start, i);
                 int eq = pair.indexOf('=');
                 if (eq > 0) {
                     answer.add(Map.entry(pair.substring(0, eq), pair.substring(eq + 1)));
                 }
+                start = i + 1;
             }
         }
         return answer;
@@ -942,7 +979,8 @@ public final class EndpointChecks {
     }
 
     /** The EIPs whose uri is a Simple expression evaluated per message: ${...} is right there. */
-    private static final Set<String> DYNAMIC_URI_EIPS = Set.of("toD", "to-d", "wireTap", "wire-tap", "enrich", "pollEnrich",
+    private static final Set<String> DYNAMIC_URI_EIPS = Set.of("toD", "to-d", "poll", "wireTap", "wire-tap", "enrich",
+            "pollEnrich",
             "poll-enrich", "recipientList", "recipient-list", "routingSlip", "routing-slip", "dynamicRouter", "dynamic-router");
 
     /**
@@ -957,18 +995,14 @@ public final class EndpointChecks {
         if (eipName != null && DYNAMIC_URI_EIPS.contains(eipName)) {
             return;
         }
-        int q = fullUri.indexOf('?');
+        int q = queryStart(fullUri);
         if (q < 0) {
             return;
         }
         String scheme = fullUri.substring(0, Math.max(0, fullUri.indexOf(':')));
-        for (String pair : fullUri.substring(q + 1).split("&")) {
-            int eq = pair.indexOf('=');
-            if (eq < 0) {
-                continue;
-            }
-            String name = pair.substring(0, eq);
-            String value = pair.substring(eq + 1);
+        for (Map.Entry<String, String> option : rawOptions(fullUri.substring(q + 1))) {
+            String name = option.getKey();
+            String value = option.getValue();
             if (!YamlLines.isPropertyKeyInSimpleSyntax(value)) {
                 continue;
             }
@@ -1109,7 +1143,7 @@ public final class EndpointChecks {
                 if (isMapKey(catalog, scheme, name)) {
                     continue;
                 }
-                if (name.contains("${") && eipName != null && DYNAMIC_URI_EIPS.contains(eipName)) {
+                if (isExpressionUri(eipName) && SIMPLE_FUNCTION.matcher(name).find()) {
                     // toD: file:out?${header.option}=Override: the name is known only when the message is sent
                     continue;
                 }
@@ -1212,14 +1246,15 @@ public final class EndpointChecks {
             return name + " is an option of the " + eip + ", not of the " + scheme + " endpoint: set it on the " + eip
                    + ", not in the uri";
         }
-        String uri = fullUri.contains("?") ? fullUri.substring(0, fullUri.indexOf('?')) : fullUri;
+        int q = queryStart(fullUri);
+        String uri = q >= 0 ? fullUri.substring(0, q) : fullUri;
         if (uri.endsWith(":")) {
             uri = uri.substring(0, uri.length() - 1);
         }
         Matcher value = Pattern.compile("[?&]" + Pattern.quote(name) + "=([^&]*)").matcher(fullUri);
         String written = value.find() && !value.group(1).isEmpty() ? value.group(1) : "...";
         return name + " is a key of the " + eip + ":, next to uri:, not an option of the " + scheme + " endpoint: "
-               + eip + ": {uri: " + (underParameters ? uri + ", parameters: {...}" : "\"" + uri + "\"") + ", " + name
+               + eip + ": {uri: " + (underParameters ? uri + ", parameters: {...}" : YamlLines.quoted(uri)) + ", " + name
                + ": " + written + "}";
     }
 

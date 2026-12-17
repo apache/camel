@@ -342,6 +342,7 @@ public class SourceValidatorBeanRefsTest {
                           uri: 'xslt:missing.xsl'
                       - toD: 'xslt:${header.template}.xsl'
                       - toD: xslt:${header.template}.xsl
+                      - toD: 'xslt:$simple{header.style}.xsl'
                       - to: 'xslt:invoice.xsl'
                 """, dir);
         assertThat(msgs).hasSize(1);

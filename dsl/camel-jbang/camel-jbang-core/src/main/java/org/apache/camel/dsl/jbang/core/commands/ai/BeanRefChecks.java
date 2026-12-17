@@ -585,7 +585,7 @@ final class BeanRefChecks {
                     continue;
                 }
             }
-            if (path.contains("${") || path.contains("{{")) {
+            if (path.contains("${") || path.contains("$simple{") || path.contains("{{")) {
                 continue; // a toD: xslt:${header.name}.xsl is resolved for each message, a {{placeholder}} at startup
             }
             if (path.startsWith("file:")) {

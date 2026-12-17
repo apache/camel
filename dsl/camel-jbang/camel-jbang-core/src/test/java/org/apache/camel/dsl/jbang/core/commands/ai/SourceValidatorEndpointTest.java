@@ -554,7 +554,9 @@ class SourceValidatorEndpointTest {
                       - log: "${body}"
                 """, catalog);
         assertThat(raw).hasSize(1);
-        assertThat(raw.get(0)).contains("include=*.txt is not a regular expression").contains("antInclude=*.txt");
+        // the fixes keep the RAW() the value is written in (CAMEL-28477)
+        assertThat(raw.get(0)).contains("include=*.txt is not a regular expression")
+                .contains("write include=RAW(.*\\.txt)").contains("antInclude=RAW(*.txt)");
     }
 
     @Test
@@ -1527,6 +1529,52 @@ class SourceValidatorEndpointTest {
                 """, catalog)).singleElement(STRING)
                 .startsWith("Line 5: file: include=*.xml is not a regular expression")
                 .endsWith("write include: '.*\\.xml', or use the wildcard option antInclude: \"*.xml\"");
+    }
+
+    /**
+     * CAMEL-28477: what a uri in quotes has after its first space is read as Camel reads it when it creates the
+     * endpoint: a ? in a Simple function, the RAW of a regex, $simple{...} in RAW, the Simple of a poll, and a
+     * password, which a message does not repeat.
+     */
+    @Test
+    void aUriReadWholeIsReadAsCamelReadsIt() {
+        // the ? of ${... ?: ...} in a toD is part of the function
+        assertThat(step("- toD: \"file:out/${header.customer ?: 'anonymous'}?fileExist=Override\"")).isEmpty();
+        // the uri of a poll is a Simple expression too
+        assertThat(step("- poll: file:in?${header.option}=true")).isEmpty();
+        assertThat(step("- poll: \"file:incoming reports?include=${header.regex}\"")).isEmpty();
+        // $simple{...} in RAW is evaluated when the endpoint is created
+        assertThat(fromUri("uri: \"file:incoming reports?include=RAW($simple{properties:my.include:orders.*})\""))
+                .isEmpty();
+        // an option name that is not a whole Simple function is reported, and $simple{...} is one
+        assertThat(step("- toD: file:out?${header.option=Override")).isNotEmpty();
+        assertThat(step("- toD: \"file:out?fileName=my report.txt&$simple{header.option}=Override\"")).isEmpty();
+        // RAW(...) keeps its & and its = in the check of Simple placeholders too
+        assertThat(fromUri("uri: 'file:my inbox?include=RAW(\\Qtest&foo=${foo.bar}&x\\E)'")).isEmpty();
+        // the wildcard alternative keeps the RAW as well
+        assertThat(fromUri("uri: \"file:my inbox?include=RAW(*R&D+*.xml)\"")).singleElement(STRING)
+                .endsWith("antInclude=RAW(*R&D+*.xml)");
+        // the options in their order: the first wrong one is the first message
+        assertThat(fromUri("uri: file:in?include=&exclude=*.txt&include=*.xml")).hasSize(2).first(STRING)
+                .contains("exclude=*.txt is not a regular expression");
+        // a password is not repeated in a message
+        assertThat(step("- to: 'direct:a,sftp:host/out?password=secret'")).singleElement(STRING)
+                .startsWith("Line 5: a to: takes one endpoint").doesNotContain("secret");
+        assertThat(SourceValidator.validateYamlEndpoints("""
+                - route:
+                    from:
+                      uri: timer:tick
+                      steps:
+                        - to:
+                            uri: "sftp:host/my files?password=secret"
+                            parameters:
+                              fileExist: Override
+                """, catalog)).anyMatch(e -> e.contains("the uri has query options")).noneMatch(e -> e.contains("secret"));
+        // the uri an EIP option suggests is valid YAML: a backslash is not an escape in single quotes
+        assertThat(step("- to: \"file:C:\\\\docs?variableReceive=x\"")).singleElement(STRING)
+                .contains("to: {uri: 'file:C:\\docs', variableReceive: x}");
+        // the optional placeholder stays optional in the checks of the file language
+        assertThat(fromUri("uri: file:in?exclude=RAW({{?exclude}})&filterFile=RAW(${file:name} contains 'R&D')")).isEmpty();
     }
 
     /** CAMEL-28477: in a Java route the regex is written in the uri, without quotes. */
