@@ -63,18 +63,19 @@ public class SqlConsumerOutputTypeSelectOneTest {
 
     @Test
     public void testSelectOneWithClass() throws Exception {
+        MockEndpoint mock = camel1.getEndpoint("mock:result", MockEndpoint.class);
+        mock.expectedMessageCount(1);
+
         camel1.addRoutes(new RouteBuilder() {
             @Override
             public void configure() {
-                from("sql:select * from projects where id=3?outputType=SelectOne&outputClass=org.apache.camel.component.sql.ProjectModel&initialDelay=0&delay=50")
+                from("sql:select * from projects where id=3?outputType=SelectOne&outputClass=org.apache.camel.component.sql.ProjectModel&initialDelay=0&delay=50&repeatCount=1")
                         .to("mock:result");
             }
         });
         camel1.start();
 
-        MockEndpoint mock = (MockEndpoint) camel1.getEndpoint("mock:result");
-        mock.expectedMessageCount(1);
-        mock.assertIsSatisfied(2000);
+        MockEndpoint.assertIsSatisfied(camel1);
 
         List<Exchange> exchanges = mock.getReceivedExchanges();
         assertThat(exchanges.size(), CoreMatchers.is(1));
@@ -87,18 +88,19 @@ public class SqlConsumerOutputTypeSelectOneTest {
 
     @Test
     public void testSelectOneWithoutClass() throws Exception {
+        MockEndpoint mock = camel1.getEndpoint("mock:result", MockEndpoint.class);
+        mock.expectedMessageCount(1);
+
         camel1.addRoutes(new RouteBuilder() {
             @Override
             public void configure() {
-                from("sql:select * from projects where id=3?outputType=SelectOne&initialDelay=0&delay=50")
+                from("sql:select * from projects where id=3?outputType=SelectOne&initialDelay=0&delay=50&repeatCount=1")
                         .to("mock:result");
             }
         });
         camel1.start();
 
-        MockEndpoint mock = (MockEndpoint) camel1.getEndpoint("mock:result");
-        mock.expectedMessageCount(1);
-        mock.assertIsSatisfied(2000);
+        MockEndpoint.assertIsSatisfied(camel1);
 
         List<Exchange> exchanges = mock.getReceivedExchanges();
         assertThat(exchanges.size(), CoreMatchers.is(1));
@@ -111,18 +113,19 @@ public class SqlConsumerOutputTypeSelectOneTest {
 
     @Test
     public void testSelectOneSingleColumn() throws Exception {
+        MockEndpoint mock = camel1.getEndpoint("mock:result", MockEndpoint.class);
+        mock.expectedMessageCount(1);
+
         camel1.addRoutes(new RouteBuilder() {
             @Override
             public void configure() {
-                from("sql:select project from projects where id=3?outputType=SelectOne&initialDelay=0&delay=50")
+                from("sql:select project from projects where id=3?outputType=SelectOne&initialDelay=0&delay=50&repeatCount=1")
                         .to("mock:result");
             }
         });
         camel1.start();
 
-        MockEndpoint mock = (MockEndpoint) camel1.getEndpoint("mock:result");
-        mock.expectedMessageCount(1);
-        mock.assertIsSatisfied(2000);
+        MockEndpoint.assertIsSatisfied(camel1);
 
         List<Exchange> exchanges = mock.getReceivedExchanges();
         assertThat(exchanges.size(), CoreMatchers.is(1));
@@ -133,18 +136,19 @@ public class SqlConsumerOutputTypeSelectOneTest {
 
     @Test
     public void testSelectOneSingleColumnCount() throws Exception {
+        MockEndpoint mock = camel1.getEndpoint("mock:result", MockEndpoint.class);
+        mock.expectedMessageCount(1);
+
         camel1.addRoutes(new RouteBuilder() {
             @Override
             public void configure() {
-                from("sql:select count(*) from projects?outputType=SelectOne&initialDelay=0&delay=50")
+                from("sql:select count(*) from projects?outputType=SelectOne&initialDelay=0&delay=50&repeatCount=1")
                         .to("mock:result");
             }
         });
         camel1.start();
 
-        MockEndpoint mock = (MockEndpoint) camel1.getEndpoint("mock:result");
-        mock.expectedMessageCount(1);
-        mock.assertIsSatisfied(2000);
+        MockEndpoint.assertIsSatisfied(camel1);
 
         List<Exchange> exchanges = mock.getReceivedExchanges();
         assertThat(exchanges.size(), CoreMatchers.is(1));
