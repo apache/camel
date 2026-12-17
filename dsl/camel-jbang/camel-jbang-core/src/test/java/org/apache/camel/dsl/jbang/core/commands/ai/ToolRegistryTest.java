@@ -90,9 +90,9 @@ class ToolRegistryTest {
 
     @Test
     void findToolReturnsRegisteredTool() {
-        ToolDescriptor tool = ToolRegistry.findTool("catalog_components");
+        ToolDescriptor tool = ToolRegistry.findTool("get_routes");
         assertNotNull(tool);
-        assertEquals("catalog_components", tool.name());
+        assertEquals("get_routes", tool.name());
     }
 
     @Test
@@ -109,24 +109,18 @@ class ToolRegistryTest {
     }
 
     @Test
-    void catalogToolsWorkWithoutProcess() {
-        // Catalog tools should not require a running process
-        ToolContext ctx = new ToolContext();
-        Object result = ToolRegistry.execute("catalog_components",
-                ctx, Map.of("filter", "timer"));
-        assertNotNull(result);
-        String json = result.toString();
-        assertTrue(json.contains("timer"), "Should find timer component");
-    }
-
-    @Test
-    void catalogEipToolsWorkWithoutProcess() {
-        ToolContext ctx = new ToolContext();
-        Object result = ToolRegistry.execute("catalog_eips",
-                ctx, Map.of("filter", "split"));
-        assertNotNull(result);
-        String json = result.toString();
-        assertTrue(json.contains("split"), "Should find split EIP");
+    void replacedToolsStayRemoved() {
+        // CAMEL-25687: the camel_* tools replaced them (camel_get_errors, camel_eval_expression, camel_catalog_find,
+        // camel_catalog_doc); a model given both names for one tool picks either, so only one may be registered
+        for (String name : List.of("get_errors", "eval_expression", "catalog_components", "catalog_eips",
+                "catalog_dataformats", "catalog_languages", "catalog_component_doc", "catalog_eip_doc",
+                "catalog_dataformat_doc", "catalog_language_doc")) {
+            assertNull(ToolRegistry.findTool(name), name + " was replaced and should not be registered");
+        }
+        for (String name : List.of("camel_get_errors", "camel_eval_expression", "camel_catalog_find",
+                "camel_catalog_doc")) {
+            assertNotNull(ToolRegistry.findTool(name), name + " replaces a removed tool and should be registered");
+        }
     }
 
     @Test
@@ -165,19 +159,9 @@ class ToolRegistryTest {
 
     @Test
     void registryContainsExpectedToolCount() {
-        // Should have at least 50 tools (process + status + actions + DevConsole + catalog + examples)
+        // Should have at least 50 tools across all groups
         assertTrue(ToolRegistry.allTools().size() >= 50,
                 "Expected at least 50 tools, got " + ToolRegistry.allTools().size());
-    }
-
-    @Test
-    void newCatalogToolsPresent() {
-        // Verify the new catalog tools that were MCP-only are now registered
-        assertNotNull(ToolRegistry.findTool("catalog_dataformats"), "catalog_dataformats should be registered");
-        assertNotNull(ToolRegistry.findTool("catalog_dataformat_doc"), "catalog_dataformat_doc should be registered");
-        assertNotNull(ToolRegistry.findTool("catalog_languages"), "catalog_languages should be registered");
-        assertNotNull(ToolRegistry.findTool("catalog_language_doc"), "catalog_language_doc should be registered");
-        assertNotNull(ToolRegistry.findTool("catalog_eip_doc"), "catalog_eip_doc should be registered");
     }
 
     @Test

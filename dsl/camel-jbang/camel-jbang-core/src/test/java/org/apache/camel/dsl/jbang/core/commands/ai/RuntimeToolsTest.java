@@ -321,11 +321,11 @@ class RuntimeToolsTest {
 
     @Test
     void theErrorsAndTheHistory() throws Exception {
-        assertThat(call("get_errors", Map.of())).isEqualTo("No errors captured.");
+        assertThat(call("camel_get_errors", Map.of())).isEqualTo("No errors captured.");
         assertThat(call("get_history", Map.of())).isEqualTo("No message history available.");
 
         Files.writeString(CommandLineHelper.getCamelDir().resolve(PID + "-error.json"), "{\"errors\":[]}");
-        assertThat(call("get_errors", Map.of())).isEqualTo("{\"errors\":[]}");
+        assertThat(call("camel_get_errors", Map.of())).isEqualTo("{\"errors\":[]}");
     }
 
     private static Object call(String tool, Map<String, String> args) {

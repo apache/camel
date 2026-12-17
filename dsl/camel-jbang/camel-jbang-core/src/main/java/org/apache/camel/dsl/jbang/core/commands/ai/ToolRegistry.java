@@ -23,7 +23,6 @@ import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.Objects;
 import java.util.function.Consumer;
 import java.util.stream.Collectors;
 
@@ -66,7 +65,6 @@ public final class ToolRegistry {
         registerRuntimeActionTools();
         registerDevConsoleTools();
         registerChaosTools();
-        registerCatalogTools();
         registerExampleTools();
         AuthoringTools.register(ToolRegistry::register);
     }
@@ -253,13 +251,6 @@ public final class ToolRegistry {
     // ---- Runtime action tools (with parameters) ----
 
     private static void registerRuntimeActionTools() {
-        register(tool("get_errors",
-                "Get captured routing errors from the running Camel application.")
-                .executor((ctx, args) -> {
-                    JsonObject errors = ctx.readErrorFile();
-                    return errors != null ? errors.toJson() : "No errors captured.";
-                }));
-
         register(tool("get_history",
                 "Get the message history trace of the last completed exchange: every step with the message as it was"
                                      + " there. With summary=true only the steps, each with route, node, elapsed, and the"
@@ -451,28 +442,6 @@ public final class ToolRegistry {
                     }
                     return ctx.sendMessage(endpoint, args.get("body"), args.get("headers"), repeat,
                             args.get("interval")).toJson();
-                }));
-
-        register(tool("eval_expression",
-                "Evaluate a Camel expression in the given language against the running context.")
-                .param("language", "string",
-                        "Expression language (e.g., simple, jsonpath, xpath, jq)", true)
-                .param("expression", "string", "Expression to evaluate", true)
-                .executor((ctx, args) -> {
-                    String language = args.get("language");
-                    String expression = args.get("expression");
-                    if (language == null || language.isBlank()) {
-                        throw new ToolExecutionException("language is required");
-                    }
-                    if (expression == null || expression.isBlank()) {
-                        throw new ToolExecutionException("expression is required");
-                    }
-                    return ctx.executeAction("eval", root -> {
-                        root.put("language", language);
-                        root.put("predicate", "false");
-                        // as it is: the action file is JSON, and the integration does not unescape it
-                        root.put("template", expression);
-                    });
                 }));
 
         register(tool("browse_endpoint",
@@ -1226,282 +1195,6 @@ public final class ToolRegistry {
         return !name.contains("/") && !name.contains("\\") && !".".equals(name) && !"..".equals(name);
     }
 
-    // ---- Catalog tools ----
-
-    private static void registerCatalogTools() {
-        register(tool("catalog_components",
-                "Search the Camel component catalog by name or label.")
-                .param("filter", "string",
-                        "Filter by name, title, or description (case-insensitive substring)", false)
-                .param("label", "string",
-                        "Filter by category label (e.g., cloud, messaging, database, file)", false)
-                .executor((ctx, args) -> {
-                    String filter = args.get("filter");
-                    String label = args.get("label");
-                    CamelCatalog cat = ctx.catalog();
-                    List<JsonObject> results = cat.findComponentNames().stream()
-                            .map(cat::componentModel)
-                            .filter(Objects::nonNull)
-                            .filter(m -> matchesFilter(m.getScheme(), m.getTitle(), m.getDescription(), filter))
-                            .filter(m -> label == null || label.isBlank()
-                                    || (m.getLabel() != null
-                                            && m.getLabel().toLowerCase().contains(label.toLowerCase())))
-                            .limit(20)
-                            .map(m -> {
-                                JsonObject jo = new JsonObject();
-                                jo.put("name", m.getScheme());
-                                jo.put("title", m.getTitle());
-                                jo.put("description", m.getDescription());
-                                jo.put("label", m.getLabel());
-                                return jo;
-                            })
-                            .collect(Collectors.toList());
-                    JsonObject response = new JsonObject();
-                    response.put("count", results.size());
-                    response.put("components", results);
-                    return response.toJson();
-                }));
-
-        register(tool("catalog_component_doc",
-                "Get detailed documentation for a Camel component: URI syntax and endpoint options.")
-                .param("component", "string",
-                        "Component name (e.g., kafka, http, file, timer)", true)
-                .executor((ctx, args) -> {
-                    String component = args.get("component");
-                    if (component == null || component.isBlank()) {
-                        throw new ToolExecutionException("component name is required");
-                    }
-                    CamelCatalog cat = ctx.catalog();
-                    ComponentModel model = cat.componentModel(component);
-                    if (model == null) {
-                        return "Component not found: " + component;
-                    }
-                    JsonObject response = new JsonObject();
-                    response.put("name", model.getScheme());
-                    response.put("title", model.getTitle());
-                    response.put("description", model.getDescription());
-                    response.put("syntax", model.getSyntax());
-                    response.put("consumerOnly", model.isConsumerOnly());
-                    response.put("producerOnly", model.isProducerOnly());
-                    List<JsonObject> options = new ArrayList<>();
-                    if (model.getEndpointOptions() != null) {
-                        model.getEndpointOptions().stream()
-                                .filter(opt -> !opt.isDeprecated())
-                                .forEach(opt -> {
-                                    JsonObject jo = new JsonObject();
-                                    jo.put("name", opt.getName());
-                                    jo.put("description", opt.getDescription());
-                                    jo.put("type", opt.getType());
-                                    jo.put("required", opt.isRequired());
-                                    if (opt.getDefaultValue() != null) {
-                                        jo.put("defaultValue", opt.getDefaultValue().toString());
-                                    }
-                                    options.add(jo);
-                                });
-                    }
-                    response.put("options", options);
-                    return response.toJson();
-                }));
-
-        register(tool("catalog_eips",
-                "Search EIPs (Enterprise Integration Patterns) like split, aggregate, filter, choice, switch, multicast.")
-                .param("filter", "string",
-                        "Filter by name, title, or description (case-insensitive substring)", false)
-                .executor((ctx, args) -> {
-                    String filter = args.get("filter");
-                    CamelCatalog cat = ctx.catalog();
-                    List<JsonObject> results = cat.findModelNames().stream()
-                            .map(cat::eipModel)
-                            .filter(Objects::nonNull)
-                            .filter(m -> matchesFilter(m.getName(), m.getTitle(), m.getDescription(), filter))
-                            .limit(20)
-                            .map(m -> {
-                                JsonObject jo = new JsonObject();
-                                jo.put("name", m.getName());
-                                jo.put("title", m.getTitle());
-                                jo.put("description", m.getDescription());
-                                jo.put("label", m.getLabel());
-                                return jo;
-                            })
-                            .collect(Collectors.toList());
-                    JsonObject response = new JsonObject();
-                    response.put("count", results.size());
-                    response.put("eips", results);
-                    return response.toJson();
-                }));
-
-        // New catalog tools (previously MCP-only)
-
-        register(tool("catalog_dataformats",
-                "List available Camel data formats (e.g., json, xml, csv, avro).")
-                .param("filter", "string", "Filter by name or description", false)
-                .executor((ctx, args) -> {
-                    String filter = args.get("filter");
-                    CamelCatalog cat = ctx.catalog();
-                    List<JsonObject> results = cat.findDataFormatNames().stream()
-                            .map(cat::dataFormatModel)
-                            .filter(Objects::nonNull)
-                            .filter(m -> matchesFilter(m.getName(), m.getTitle(), m.getDescription(), filter))
-                            .limit(20)
-                            .map(m -> {
-                                JsonObject jo = new JsonObject();
-                                jo.put("name", m.getName());
-                                jo.put("title", m.getTitle());
-                                jo.put("description", m.getDescription());
-                                return jo;
-                            })
-                            .collect(Collectors.toList());
-                    JsonObject response = new JsonObject();
-                    response.put("count", results.size());
-                    response.put("dataformats", results);
-                    return response.toJson();
-                }));
-
-        register(tool("catalog_dataformat_doc",
-                "Get detailed documentation for a Camel data format.")
-                .param("dataformat", "string",
-                        "Data format name (e.g., jackson, jaxb, csv)", true)
-                .executor((ctx, args) -> {
-                    String name = args.get("dataformat");
-                    if (name == null || name.isBlank()) {
-                        throw new ToolExecutionException("dataformat name is required");
-                    }
-                    CamelCatalog cat = ctx.catalog();
-                    var model = cat.dataFormatModel(name);
-                    if (model == null) {
-                        return "Data format not found: " + name;
-                    }
-                    JsonObject response = new JsonObject();
-                    response.put("name", model.getName());
-                    response.put("title", model.getTitle());
-                    response.put("description", model.getDescription());
-                    response.put("modelJavaType", model.getModelJavaType());
-                    if (model.getOptions() != null) {
-                        List<JsonObject> options = model.getOptions().stream()
-                                .filter(opt -> !opt.isDeprecated())
-                                .map(opt -> {
-                                    JsonObject jo = new JsonObject();
-                                    jo.put("name", opt.getName());
-                                    jo.put("description", opt.getDescription());
-                                    jo.put("type", opt.getType());
-                                    jo.put("required", opt.isRequired());
-                                    if (opt.getDefaultValue() != null) {
-                                        jo.put("defaultValue", opt.getDefaultValue().toString());
-                                    }
-                                    return jo;
-                                })
-                                .collect(Collectors.toList());
-                        response.put("options", options);
-                    }
-                    return response.toJson();
-                }));
-
-        register(tool("catalog_languages",
-                "List available Camel expression languages (e.g., simple, jsonpath, xpath, jq).")
-                .param("filter", "string", "Filter by name or description", false)
-                .executor((ctx, args) -> {
-                    String filter = args.get("filter");
-                    CamelCatalog cat = ctx.catalog();
-                    List<JsonObject> results = cat.findLanguageNames().stream()
-                            .map(cat::languageModel)
-                            .filter(Objects::nonNull)
-                            .filter(m -> matchesFilter(m.getName(), m.getTitle(), m.getDescription(), filter))
-                            .limit(20)
-                            .map(m -> {
-                                JsonObject jo = new JsonObject();
-                                jo.put("name", m.getName());
-                                jo.put("title", m.getTitle());
-                                jo.put("description", m.getDescription());
-                                return jo;
-                            })
-                            .collect(Collectors.toList());
-                    JsonObject response = new JsonObject();
-                    response.put("count", results.size());
-                    response.put("languages", results);
-                    return response.toJson();
-                }));
-
-        register(tool("catalog_language_doc",
-                "Get detailed documentation for a Camel expression language.")
-                .param("language", "string",
-                        "Language name (e.g., simple, jsonpath, xpath, jq)", true)
-                .executor((ctx, args) -> {
-                    String name = args.get("language");
-                    if (name == null || name.isBlank()) {
-                        throw new ToolExecutionException("language name is required");
-                    }
-                    CamelCatalog cat = ctx.catalog();
-                    var model = cat.languageModel(name);
-                    if (model == null) {
-                        return "Language not found: " + name;
-                    }
-                    JsonObject response = new JsonObject();
-                    response.put("name", model.getName());
-                    response.put("title", model.getTitle());
-                    response.put("description", model.getDescription());
-                    response.put("modelJavaType", model.getModelJavaType());
-                    if (model.getOptions() != null) {
-                        List<JsonObject> options = model.getOptions().stream()
-                                .filter(opt -> !opt.isDeprecated())
-                                .map(opt -> {
-                                    JsonObject jo = new JsonObject();
-                                    jo.put("name", opt.getName());
-                                    jo.put("description", opt.getDescription());
-                                    jo.put("type", opt.getType());
-                                    jo.put("required", opt.isRequired());
-                                    if (opt.getDefaultValue() != null) {
-                                        jo.put("defaultValue", opt.getDefaultValue().toString());
-                                    }
-                                    return jo;
-                                })
-                                .collect(Collectors.toList());
-                        response.put("options", options);
-                    }
-                    return response.toJson();
-                }));
-
-        register(tool("catalog_eip_doc",
-                "Get detailed documentation for a Camel EIP (Enterprise Integration Pattern).")
-                .param("eip", "string",
-                        "EIP name (e.g., split, aggregate, filter, choice, switch)", true)
-                .executor((ctx, args) -> {
-                    String name = args.get("eip");
-                    if (name == null || name.isBlank()) {
-                        throw new ToolExecutionException("EIP name is required");
-                    }
-                    CamelCatalog cat = ctx.catalog();
-                    var model = cat.eipModel(name);
-                    if (model == null) {
-                        return "EIP not found: " + name;
-                    }
-                    JsonObject response = new JsonObject();
-                    response.put("name", model.getName());
-                    response.put("title", model.getTitle());
-                    response.put("description", model.getDescription());
-                    response.put("label", model.getLabel());
-                    response.put("input", model.isInput());
-                    response.put("output", model.isOutput());
-                    if (model.getOptions() != null) {
-                        List<JsonObject> options = model.getOptions().stream()
-                                .filter(opt -> !opt.isDeprecated())
-                                .map(opt -> {
-                                    JsonObject jo = new JsonObject();
-                                    jo.put("name", opt.getName());
-                                    jo.put("description", opt.getDescription());
-                                    jo.put("type", opt.getType());
-                                    jo.put("required", opt.isRequired());
-                                    if (opt.getDefaultValue() != null) {
-                                        jo.put("defaultValue", opt.getDefaultValue().toString());
-                                    }
-                                    return jo;
-                                })
-                                .collect(Collectors.toList());
-                        response.put("options", options);
-                    }
-                    return response.toJson();
-                }));
-    }
-
     // ---- Example tools ----
 
     /** Argument descriptions of the example tools, shared with the MCP server (CAMEL-25535). */
@@ -1800,16 +1493,6 @@ public final class ToolRegistry {
     }
 
     // ---- Utility ----
-
-    static boolean matchesFilter(String name, String title, String description, String filter) {
-        if (filter == null || filter.isBlank()) {
-            return true;
-        }
-        String lf = filter.toLowerCase();
-        return (name != null && name.toLowerCase().contains(lf))
-                || (title != null && title.toLowerCase().contains(lf))
-                || (description != null && description.toLowerCase().contains(lf));
-    }
 
     /**
      * The steps of the last completed exchange, one line each: route, node, elapsed, and the body's type and size as it

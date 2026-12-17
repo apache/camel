@@ -32,7 +32,7 @@ class ChaosExplorePlaybookTest {
 
         assertThat(text).contains("explore how the integration shop copes with faults, by yourself, for 30m",
                 "The exploration is running (30m): do not start another one.", "Focus on refunds",
-                "chaos_report", "chaos_suggest", "chaos_experiment", "chaos_explore_finish", "get_errors")
+                "chaos_report", "chaos_suggest", "chaos_experiment", "chaos_explore_finish", "camel_get_errors")
                 .doesNotContain("camel_runtime_", "chaos_explore_start");
     }
 
