@@ -31,51 +31,56 @@ import static org.apache.camel.test.junit6.TestSupport.assertStringContains;
 
 public class NettyProducerHangTest extends CamelTestSupport {
 
-    private static final int PORT = 4093;
-
     private static final Logger LOG = LoggerFactory.getLogger(NettyProducerHangTest.class);
 
     @Test
-    public void nettyProducerHangsOnTheSecondRequestToTheSocketWhichIsClosed() {
-        new Thread(new Runnable() {
-            @Override
-            public void run() {
+    public void nettyProducerHangsOnTheSecondRequestToTheSocketWhichIsClosed() throws Exception {
+        // the server socket is bound (to a free port) before the first request and kept open for both rounds, so that
+        // a client never reaches it while it is not listening or about to be closed
+        Thread server;
+        int port;
+        try (ServerSocket serverSocket = new ServerSocket(0)) {
+            port = serverSocket.getLocalPort();
+            server = new Thread(() -> {
                 try {
-                    acceptReplyAcceptClose();
-                    acceptReplyAcceptClose();
+                    acceptReplyAcceptClose(serverSocket);
+                    acceptReplyAcceptClose(serverSocket);
                 } catch (IOException e) {
                     LOG.error("Exception occurred: {}", e.getMessage(), e);
                 }
+            });
+            server.start();
+
+            String response1
+                    = template.requestBody("netty:tcp://localhost:" + port + "?textline=true&sync=true", "request1",
+                            String.class);
+            LOG.info("Received first response <{}>", response1);
+
+            try {
+                // our test server will close the socket now so we should get an error
+                template.requestBody("netty:tcp://localhost:" + port + "?textline=true&sync=true", "request2", String.class);
+            } catch (Exception e) {
+                assertStringContains(e.getCause().getMessage(), "No response received from remote server");
             }
-        }).start();
 
-        String response1
-                = template.requestBody("netty:tcp://localhost:" + PORT + "?textline=true&sync=true", "request1", String.class);
-        LOG.info("Received first response <{}>", response1);
+            String response2
+                    = template.requestBody("netty:tcp://localhost:" + port + "?textline=true&sync=true", "request3",
+                            String.class);
+            LOG.info("Received 2nd response <{}>", response2);
 
-        try {
-            // our test server will close the socket now so we should get an error
-            template.requestBody("netty:tcp://localhost:" + PORT + "?textline=true&sync=true", "request2", String.class);
-        } catch (Exception e) {
-            assertStringContains(e.getCause().getMessage(), "No response received from remote server");
+            try {
+                // our test server will close the socket now so we should get an error
+                template.requestBody("netty:tcp://localhost:" + port + "?textline=true&sync=true", "request4", String.class);
+            } catch (Exception e) {
+                assertStringContains(e.getCause().getMessage(), "No response received from remote server");
+            }
         }
-
-        String response2
-                = template.requestBody("netty:tcp://localhost:" + PORT + "?textline=true&sync=true", "request3", String.class);
-        LOG.info("Received 2nd response <{}>", response2);
-
-        try {
-            // our test server will close the socket now so we should get an error
-            template.requestBody("netty:tcp://localhost:" + PORT + "?textline=true&sync=true", "request4", String.class);
-        } catch (Exception e) {
-            assertStringContains(e.getCause().getMessage(), "No response received from remote server");
-        }
+        server.join(10000);
     }
 
-    private void acceptReplyAcceptClose() throws IOException {
+    private void acceptReplyAcceptClose(ServerSocket serverSocket) throws IOException {
         byte buf[] = new byte[128];
 
-        ServerSocket serverSocket = new ServerSocket(PORT);
         Socket soc = serverSocket.accept();
 
         LOG.info("Open socket and accept data");
@@ -93,7 +98,6 @@ public class NettyProducerHangTest extends CamelTestSupport {
             // do not reply, just close socket (emulate network problem)
         } finally {
             soc.close();
-            serverSocket.close();
         }
         LOG.info("Close socket");
     }
