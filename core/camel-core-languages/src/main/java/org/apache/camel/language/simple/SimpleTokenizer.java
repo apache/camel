@@ -32,7 +32,7 @@ public class SimpleTokenizer {
     private boolean notOperator;
 
     // keep this number in sync with tokens list
-    private static final int NUMBER_OF_TOKENS = 68;
+    private static final int NUMBER_OF_TOKENS = 70;
 
     private static final SimpleTokenType[] KNOWN_TOKENS = new SimpleTokenType[NUMBER_OF_TOKENS];
 
@@ -135,6 +135,9 @@ public class SimpleTokenizer {
         // the parentheses that group a part of a predicate, only offered to a predicate (CAMEL-28468)
         KNOWN_TOKENS[66] = new SimpleTokenType(TokenType.groupStart, "(");
         KNOWN_TOKENS[67] = new SimpleTokenType(TokenType.groupEnd, ")");
+        // the brackets of a list after in and !in, as Groovy and Python write it: in ['DK', 'SE'] (CAMEL-28474)
+        KNOWN_TOKENS[68] = new SimpleTokenType(TokenType.groupStart, "[");
+        KNOWN_TOKENS[69] = new SimpleTokenType(TokenType.groupEnd, "]");
     }
 
     /**
@@ -372,7 +375,7 @@ public class SimpleTokenizer {
     /**
      * A ( starts a group where a predicate may start: first, or after a space, a ( or a !. A ) ends a group where a
      * predicate may end: last, or before a space or a ). So a parenthesis in text, such as ${body.substring(1)}, is not
-     * one (CAMEL-28468).
+     * one (CAMEL-28468). The [ and ] of a list follow the same rules, so ${body[country]} is not a list (CAMEL-28474).
      */
     private static boolean evalGroup(SimpleTokenType token, String text, String expression, int index) {
         if (!text.startsWith(token.getValue())) {
@@ -383,7 +386,7 @@ public class SimpleTokenizer {
             return before.isEmpty() || " ".equals(before) || "(".equals(before) || "!".equals(before);
         }
         String after = text.length() > 1 ? text.substring(1, 2) : "";
-        return after.isEmpty() || " ".equals(after) || ")".equals(after);
+        return after.isEmpty() || " ".equals(after) || ")".equals(after) || "]".equals(after);
     }
 
     /**

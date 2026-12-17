@@ -197,21 +197,24 @@ public final class SimpleOperatorConstants {
 
     /**
      * Tests whether the left operand is in a set of values: a comma-separated text, or a list in parentheses as in
-     * Python and SQL.
+     * Python and SQL, or in brackets as in Groovy and Python. Text values in a list are quoted.
      */
     @Metadata(description = "Tests whether the left operand is in a set of values: a comma-separated text, or a list in"
-                            + " parentheses as in Python and SQL.",
+                            + " parentheses as in Python and SQL, or in brackets as in Groovy and Python. Text values in"
+                            + " a list are quoted.",
               label = "binary",
-              examples = { "${header.type} in 'gold,silver'", "${header.type} in ('gold', 'silver')" },
+              examples = { "${header.type} in 'gold,silver'", "${header.type} in ('gold', 'silver')",
+                      "${header.type} in ['gold', 'silver']" },
               annotations = { "kind=binary", "syntax=LHS in ('val1', 'val2', ...)", "precedence=10" })
     public static final String IN = "in";
 
     /**
      * Tests whether the left operand is not in a set of values: a comma-separated text, or a list in parentheses as in
-     * Python and SQL. Also written as not in.
+     * Python and SQL, or in brackets as in Groovy and Python. Also written as not in.
      */
     @Metadata(description = "Tests whether the left operand is not in a set of values: a comma-separated text, or a"
-                            + " list in parentheses as in Python and SQL. Also written as not in.",
+                            + " list in parentheses as in Python and SQL, or in brackets as in Groovy and Python."
+                            + " Also written as not in.",
               label = "binary",
               examples = { "${header.type} !in 'gold,silver'", "${header.type} not in ('gold', 'silver')" },
               annotations = { "kind=binary", "syntax=LHS !in ('val1', 'val2', ...)", "precedence=10" })

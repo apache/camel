@@ -23,6 +23,7 @@ import java.util.Deque;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
+import java.util.StringJoiner;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicInteger;
 
@@ -966,10 +967,12 @@ public class SimplePredicateParser extends BaseSimpleParser {
             return false;
         }
         int start = token.getIndex();
+        String open = token.getText();
+        String close = "[".equals(open) ? "]" : ")";
         nextToken();
         while (!token.getType().isGroupEnd()) {
             if (token.getType().isEol()) {
-                throw new SimpleParserException("( has no ending ) to close the list", start);
+                throw new SimpleParserException(open + " has no ending " + close + " to close the list", start);
             }
             boolean value = singleQuotedLiteralWithFunctionsText()
                     || doubleQuotedLiteralWithFunctionsText()
@@ -980,17 +983,52 @@ public class SimplePredicateParser extends BaseSimpleParser {
                     || token.getType().isWhitespace()
                     || ",".equals(token.getText());
             if (!value) {
-                throw new SimpleParserException(
-                        "A list in ( ) holds values separated by commas, such as ('DK', 'SE'), (1, 2) or (${header.a}, 'b')",
-                        token.getIndex());
+                throw new SimpleParserException(listHint(start, open, close), token.getIndex());
             }
             nextToken();
+        }
+        if (!close.equals(token.getText())) {
+            throw new SimpleParserException(open + " has no ending " + close + " to close the list", start);
         }
         return true;
     }
 
+    /**
+     * The message for a list with a value that is not one: when the list holds text without quotes, as in (DK, SE), it
+     * shows the list with the text quoted, as Python, SQL and Groovy write it.
+     */
+    private String listHint(int start, String open, String close) {
+        String hint = "A list in " + open + " " + close
+                      + " holds values separated by commas, such as ('DK', 'SE'), ['DK', 'SE'], (1, 2) or (${header.a}, 'b')";
+        int end = expression.indexOf(close, start);
+        if (end < 0) {
+            return hint;
+        }
+        StringJoiner quoted = new StringJoiner(", ", open, close);
+        boolean unquoted = false;
+        for (String part : expression.substring(start + 1, end).split(",")) {
+            String value = part.trim();
+            if (value.isEmpty() || value.startsWith("'") || value.startsWith("\"") || value.startsWith("${")
+                    || value.matches("-?\\d+(\\.\\d+)?") || "true".equals(value) || "false".equals(value)
+                    || "null".equals(value)) {
+                quoted.add(value);
+            } else {
+                quoted.add("'" + value + "'");
+                unquoted = true;
+            }
+        }
+        return unquoted ? "Text values in a list must be quoted, as in Python, SQL and Groovy: write " + quoted : hint;
+    }
+
     protected boolean groupOperator() {
         // a ( or ) of a group; the parser checks that they come in pairs, and the AST what is in them (CAMEL-28468)
+        if ((accept(TokenType.groupStart) || accept(TokenType.groupEnd))
+                && ("[".equals(token.getText()) || "]".equals(token.getText()))) {
+            // the brackets of a list after in and !in are read by listValue, so these are somewhere else (CAMEL-28474)
+            throw new SimpleParserException(
+                    "[ ] holds the list of in or !in, such as ${header.country} in ['DK', 'SE']: group a predicate with ( )",
+                    token.getIndex());
+        }
         if (accept(TokenType.groupStart)) {
             return true;
         }

@@ -188,8 +188,8 @@ const OPERATORS = {
   '!containsIgnoreCase': { kind: 'binary', description: 'Tests whether the left operand string does not contain the right operand string, ignoring case.' },
   'regex': { kind: 'binary', description: 'Tests whether the left operand matches the right operand as a regular expression. The whole value must match, as with Java\'s String.matches; =~ matches a part of it.' },
   '!regex': { kind: 'binary', description: 'Tests whether the left operand does not match the right operand as a regular expression.' },
-  'in': { kind: 'binary', description: 'Tests whether the left operand is in a set of values: a comma-separated text, or a list in parentheses as in Python and SQL.' },
-  '!in': { kind: 'binary', description: 'Tests whether the left operand is not in a set of values: a comma-separated text, or a list in parentheses as in Python and SQL. Also written as not in.' },
+  'in': { kind: 'binary', description: 'Tests whether the left operand is in a set of values: a comma-separated text, or a list in parentheses as in Python and SQL, or in brackets as in Groovy and Python. Text values in a list are quoted.' },
+  '!in': { kind: 'binary', description: 'Tests whether the left operand is not in a set of values: a comma-separated text, or a list in parentheses as in Python and SQL, or in brackets as in Groovy and Python. Also written as not in.' },
   'not in': { kind: 'binary', description: 'The same as !in, written as in Python and SQL.' },
   'is': { kind: 'binary', description: 'Tests whether the left operand is an instance of the right operand type (Java classname or short name).' },
   '!is': { kind: 'binary', description: 'Tests whether the left operand is not an instance of the right operand type.' },
@@ -811,6 +811,7 @@ if (typeof require !== 'undefined' && require.main === module) {
   test('regex find', "${header.country} =~ 'DK|SE'", 'predicate', true);
   test('in list', "${header.country} in ('DK', 'SE')", 'predicate', true);
   test('not in list', "${header.country} not in ('DK', 'SE')", 'predicate', true);
+  test('in list in brackets', "${header.country} in ['DK', 'SE']", 'predicate', true);
   test('is null', "${header.country} is null", 'predicate', true);
   test('and, or', "${header.a} == 'x' and ${header.b} == 'y' or ${header.c} == 'z'", 'predicate', true);
   test('parentheses', "(${header.a} == 'x' || ${header.b} == 'y') && ${header.c} == 'z'", 'predicate', true);

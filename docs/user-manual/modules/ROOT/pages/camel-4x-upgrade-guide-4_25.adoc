@@ -246,7 +246,7 @@ simple("${header.foo} equalsIgnoreCase 'bar'")
   true for `SE`.
 
 These are new, and were refused before: `==~` (the whole value matches a regular expression, the same as `regex`),
-a list in parentheses for `in` and `!in`, such as `in ('DK', 'SE')`, `is null` and `!is null`, and the words `and`,
+a list in parentheses or brackets for `in` and `!in`, such as `in ('DK', 'SE')` or `in ['DK', 'SE']`, `is null` and `!is null`, and the words `and`,
 `or` and `not` for `&&`, `||` and `!`. `not in` is no longer deprecated.
 
 === camel-core - intercept no longer intercepts the steps of onCompletion and of other intercepts

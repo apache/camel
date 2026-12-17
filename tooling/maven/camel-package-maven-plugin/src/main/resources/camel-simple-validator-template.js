@@ -622,6 +622,7 @@ if (typeof require !== 'undefined' && require.main === module) {
   test('regex find', "${header.country} =~ 'DK|SE'", 'predicate', true);
   test('in list', "${header.country} in ('DK', 'SE')", 'predicate', true);
   test('not in list', "${header.country} not in ('DK', 'SE')", 'predicate', true);
+  test('in list in brackets', "${header.country} in ['DK', 'SE']", 'predicate', true);
   test('is null', "${header.country} is null", 'predicate', true);
   test('and, or', "${header.a} == 'x' and ${header.b} == 'y' or ${header.c} == 'z'", 'predicate', true);
   test('parentheses', "(${header.a} == 'x' || ${header.b} == 'y') && ${header.c} == 'z'", 'predicate', true);

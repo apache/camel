@@ -628,6 +628,42 @@ public class SimpleOperatorTest extends LanguageTestSupport {
     }
 
     @Test
+    public void testInBracketList() {
+        // CAMEL-28474: a list in brackets, as Groovy and Python write it
+        exchange.getIn().setHeader("country", "SE");
+        assertPredicate("${in.header.country} in ['DK', 'SE', 'NO', 'DE']", true);
+        assertPredicate("${in.header.country} in ['DK','NO']", false);
+        assertPredicate("${in.header.country} not in ['DK', 'NO']", true);
+        assertPredicate("${in.header.country} !in ['DK', 'SE']", false);
+        assertPredicate("${in.header.bar} in [100, 123, 200]", true);
+        assertPredicate("${in.header.country} in ['DK', 'SE'] && ${in.header.foo} == 'abc'", true);
+        assertPredicate("(${in.header.country} in ['DK', 'SE'] || ${in.header.foo} == 'x')", true);
+        // brackets in text, and in a function, are not a list
+        exchange.getIn().setHeader("text", "[a] b");
+        assertPredicate("${in.header.text} == '[a] b'", true);
+        assertPredicate("${in.header.text} contains '[a]'", true);
+        exchange.getIn().setBody(java.util.Map.of("country", "SE"));
+        assertPredicate("${body[country]} in ['DK', 'SE']", true);
+        assertPredicate("${body[country]} in ('DK', 'SE')", true);
+    }
+
+    @Test
+    public void testListMustQuoteText() {
+        // CAMEL-28474: text in a list is quoted, as in Python, SQL and Groovy; the message shows the list quoted
+        exchange.getIn().setHeader("country", "SE");
+        SimpleIllegalSyntaxException e = assertThrows(SimpleIllegalSyntaxException.class,
+                () -> assertPredicate("${in.header.country} in (DK, SE, NO)", true));
+        assertTrue(e.getMessage().contains("write ('DK', 'SE', 'NO')"), e.getMessage());
+        e = assertThrows(SimpleIllegalSyntaxException.class,
+                () -> assertPredicate("${in.header.country} in [DK, 'SE', 3]", true));
+        assertTrue(e.getMessage().contains("write ['DK', 'SE', 3]"), e.getMessage());
+        // the brackets do not close a list in parentheses, and are not a group
+        assertThrows(SimpleIllegalSyntaxException.class, () -> assertPredicate("${in.header.country} in ('DK', 'SE']", true));
+        assertThrows(SimpleIllegalSyntaxException.class,
+                () -> assertPredicate("[${in.header.country} == 'SE']", true));
+    }
+
+    @Test
     public void testInTextTrimsTheValues() {
         // CAMEL-28474: 'DK, SE' is DK and SE, so the space after a comma is not part of a value
         exchange.getIn().setHeader("country", "SE");
