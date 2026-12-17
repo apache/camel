@@ -255,6 +255,9 @@ public class DefaultJolokiaPlatformHttpPlugin extends ServiceSupport implements 
         for (String name : params.names()) {
             response.put(name, params.getAll(name).toArray(new String[0]));
         }
+        // this handler always answers with JSON, so raw responses (Jolokia 2.7) are not supported
+        response.remove(ConfigKey.RAW_DATA.getKeyValue());
+        response.remove(ConfigKey.RAW_DATA_FILENAME.getKeyValue());
         return response;
     }
 

@@ -36,6 +36,7 @@ import io.vertx.ext.web.handler.BodyHandler;
 import org.apache.camel.ContextTestSupport;
 import org.apache.camel.component.platform.http.spi.PlatformHttpPluginRegistry;
 import org.apache.camel.support.ResolverHelper;
+import org.jolokia.json.JSONArray;
 import org.jolokia.json.JSONObject;
 import org.jolokia.json.JSONStructure;
 import org.jolokia.json.parser.JSONParser;
@@ -143,6 +144,35 @@ public class DefaultJolokiaPlatformHttpPluginTest extends ContextTestSupport {
                 body = parse(response.body());
                 assertEquals(200, ((Number) body.get("status")).intValue(), response.body());
                 assertEquals("version", ((JSONObject) body.get("request")).get("type"));
+                assertNotNull(((JSONObject) body.get("value")).get("agent"));
+
+                // raw responses are not supported: rawResponse is ignored and the answer is the normal JSON
+                response = client.send(
+                        HttpRequest.newBuilder(URI.create(base + "/read/java.lang:type=Memory/HeapMemoryUsage?"
+                                                          + ConfigKey.RAW_DATA.getKeyValue() + "=true"))
+                                .timeout(Duration.ofSeconds(30)).build(),
+                        HttpResponse.BodyHandlers.ofString());
+                assertEquals(200, response.statusCode());
+                body = parse(response.body());
+                assertEquals(200, ((Number) body.get("status")).intValue(), response.body());
+                JSONObject value = (JSONObject) body.get("value");
+                assertFalse(value.containsKey(".error"), response.body());
+                assertNotNull(value.get("used"), response.body());
+                assertNotNull(value.get("max"), response.body());
+
+                // a bulk POST request with rawResponse is answered with the bulk result
+                response = client.send(
+                        HttpRequest.newBuilder(URI.create(base + "/?" + ConfigKey.RAW_DATA.getKeyValue() + "=true"))
+                                .timeout(Duration.ofSeconds(30))
+                                .header("Content-Type", "application/json")
+                                .POST(HttpRequest.BodyPublishers.ofString("[{\"type\":\"version\"}]"))
+                                .build(),
+                        HttpResponse.BodyHandlers.ofString());
+                assertEquals(200, response.statusCode(), response.body());
+                JSONArray bulk = (JSONArray) new JSONParser().parse(response.body());
+                assertEquals(1, bulk.size(), response.body());
+                body = (JSONObject) bulk.get(0);
+                assertEquals(200, ((Number) body.get("status")).intValue(), response.body());
                 assertNotNull(((JSONObject) body.get("value")).get("agent"));
             }
         } finally {
