@@ -16,6 +16,8 @@
  */
 package org.apache.camel.management;
 
+import java.util.concurrent.TimeUnit;
+
 import javax.management.MBeanServer;
 import javax.management.ObjectName;
 
@@ -26,6 +28,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.condition.DisabledOnOs;
 import org.junit.jupiter.api.condition.OS;
 
+import static org.awaitility.Awaitility.await;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -45,11 +48,15 @@ public class ManagedCamelContextDumpRoutesCoverageAsXmlTest extends ManagementTe
         template.asyncSendBody("direct:bar", "Bye World");
         assertMockEndpointsSatisfied();
 
+        // the statistics are updated when the exchanges complete, which can happen after the mocks received the messages
+        await().atMost(20, TimeUnit.SECONDS).untilAsserted(() -> {
+            String xml = (String) mbeanServer.invoke(on, "dumpRoutesCoverageAsXml", null, null);
+            assertTrue(xml.contains("exchangesTotal=\"3\""));
+            assertTrue(xml.contains("exchangesTotal=\"2\""));
+        });
+
         String xml = (String) mbeanServer.invoke(on, "dumpRoutesCoverageAsXml", null, null);
         log.info(xml);
-
-        assertTrue(xml.contains("exchangesTotal=\"3\""));
-        assertTrue(xml.contains("exchangesTotal=\"2\""));
 
         // should be valid XML
         Document doc = context.getTypeConverter().convertTo(Document.class, xml);
