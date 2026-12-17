@@ -450,16 +450,8 @@ public final class RegistryBeans {
 
     /** Where the brace that closes the one at {@code open} is, or the end of the code. */
     private static int close(String code, int open) {
-        int depth = 0;
-        for (int i = open; i < code.length(); i++) {
-            char c = code.charAt(i);
-            if (c == '{') {
-                depth++;
-            } else if (c == '}' && --depth == 0) {
-                return i;
-            }
-        }
-        return code.length();
+        int close = JavaSource.closing(code, open, '{', '}');
+        return close < 0 ? code.length() : close;
     }
 
     /** The body of a class without the classes nested in it, their annotations and headers too. */
