@@ -27,7 +27,6 @@ import dev.tamboui.tui.event.KeyEvent;
 import dev.tamboui.tui.event.KeyModifiers;
 import org.apache.camel.catalog.CamelCatalog;
 import org.apache.camel.catalog.DefaultCamelCatalog;
-import org.apache.camel.dsl.jbang.assist.XmlCompletionContext;
 import org.apache.camel.dsl.jbang.assist.XmlCompletions;
 import org.apache.camel.dsl.jbang.assist.XmlSchemaModel;
 import org.junit.jupiter.api.BeforeAll;
@@ -57,11 +56,6 @@ class XmlCompletionTest {
     @BeforeEach
     void setUp() {
         Theme.resetForTesting();
-    }
-
-    private static XmlCompletionContext at(String... lines) {
-        int row = lines.length - 1;
-        return XmlCompletionContext.at(List.of(lines), row, lines[row].length());
     }
 
     private SourceViewer viewer(String src) throws Exception {

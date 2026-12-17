@@ -23,8 +23,6 @@ import org.apache.camel.Produce;
 import org.apache.camel.ProducerTemplate;
 import org.apache.camel.builder.RouteBuilder;
 import org.apache.camel.component.mock.MockEndpoint;
-import org.apache.pulsar.client.api.PulsarClient;
-import org.apache.pulsar.client.api.PulsarClientException;
 import org.junit.jupiter.api.Test;
 
 public class PulsarProducerURIClientIT extends PulsarITSupport {
@@ -55,10 +53,6 @@ public class PulsarProducerURIClientIT extends PulsarITSupport {
                 from(URI_ENDPOINT).to(to);
             }
         };
-    }
-
-    private PulsarClient givenPulsarClient() throws PulsarClientException {
-        return PulsarClient.builder().serviceUrl(getPulsarBrokerUrl()).ioThreads(1).listenerThreads(1).build();
     }
 
     @Test

@@ -24,7 +24,7 @@ import io.dapr.workflows.client.WorkflowState;
 import org.apache.camel.component.dapr.DaprConstants;
 
 public class DaprOperationResponse {
-    private Object body;
+    private final Object body;
     private Map<String, Object> headers = new HashMap<>();;
 
     private DaprOperationResponse(final Object body) {
@@ -74,10 +74,6 @@ public class DaprOperationResponse {
 
     public Object getBody() {
         return body;
-    }
-
-    private void setBody(Object body) {
-        this.body = body;
     }
 
     public Map<String, Object> getHeaders() {

@@ -737,19 +737,6 @@ public class AWS2EC2Producer extends DefaultProducer {
     }
 
     /**
-     * Executes an EC2 operation with POJO request support.
-     */
-    private <REQ, RES> void executeOperation(
-            Exchange exchange,
-            Class<REQ> requestClass,
-            Function<REQ, RES> pojoExecutor,
-            Supplier<RES> headerExecutor,
-            String operationName)
-            throws InvalidPayloadException {
-        executeOperation(exchange, requestClass, pojoExecutor, headerExecutor, operationName, null);
-    }
-
-    /**
      * Executes an EC2 operation with POJO request support and optional response post-processing.
      */
     private <REQ, RES> void executeOperation(

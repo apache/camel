@@ -1204,18 +1204,6 @@ class OverviewTab extends AbstractTab {
         frame.renderWidget(Paragraph.builder().text(Text.from(lines)).build(), inner);
     }
 
-    private static int countInfraLines(InfraInfo infra) {
-        int count = 2; // "Service: ..." + blank line
-        for (Map.Entry<String, Object> e : infra.properties.entrySet()) {
-            if (e.getValue() instanceof Map<?, ?> map) {
-                count += 1 + map.size();
-            } else {
-                count++;
-            }
-        }
-        return count;
-    }
-
     private void renderInfraInfoPanel(Frame frame, Rect area, InfraInfo infra) {
         Block infoBlock = Block.builder().borderType(BorderType.ROUNDED).borders(Borders.ALL).build();
         frame.renderWidget(infoBlock, area);

@@ -155,9 +155,5 @@ public class JdbcLoopTransactedSplitterStackSizeTest extends AbstractJdbcAggrega
             // HSQLDB in-memory databases are automatically cleaned up
             // when all connections are closed
         }
-
-        private static void deleteDatabaseFiles(String dbName) {
-            // No files to delete for in-memory HSQLDB
-        }
     }
 }

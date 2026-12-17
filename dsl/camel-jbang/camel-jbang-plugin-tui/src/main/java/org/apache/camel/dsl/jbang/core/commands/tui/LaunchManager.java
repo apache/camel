@@ -163,10 +163,6 @@ class LaunchManager {
         t.start();
     }
 
-    private void start(String displayName, List<String> args, Path dir) throws IOException {
-        start(displayName, args, dir, null);
-    }
-
     private void start(String displayName, List<String> args, Path dir, Path cleanupSource) throws IOException {
         List<String> cmd = new ArrayList<>(LauncherHelper.getCamelCommand());
         cmd.addAll(args);
