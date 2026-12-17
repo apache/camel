@@ -3071,6 +3071,14 @@ To keep a parameter inside a segment, use the Camel syntax: `/foo\{bar}` matches
 A typed parameter of Vert.x, such as `/foo/:id::integer`, works as before, but cannot be used in a path that also has
 a literal colon: such a route fails to start.
 
+=== camel-platform-http-jolokia - Jolokia 2.7 calls the MBean server as the principal jolokia
+
+Camel now uses Jolokia 2.7.0. Jolokia runs its own calls to the MBean server as a JAAS subject with a principal of
+the class `org.jolokia.server.core.auth.JolokiaAgentPrincipal`. Before, the name of this principal was
+`JolokiaAgentPrincipal`; now it is `jolokia`, which Jolokia takes from its new `jaasInternalRoleNames` option
+(default `jolokia`). A deployment that authorizes JMX operations by the name of the principal must now allow
+`jolokia`, or set the system property `-Djolokia.jaasInternalRoleNames=JolokiaAgentPrincipal` to keep the old name.
+
 === camel-odata - response headers CamelODataNextLink, CamelODataCount and CamelODataETag are cleared before each response
 
 The `CamelODataNextLink`, `CamelODataCount` and `CamelODataETag` headers are now removed before reading each OData
