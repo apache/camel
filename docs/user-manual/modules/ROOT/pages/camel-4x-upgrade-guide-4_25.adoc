@@ -3203,3 +3203,40 @@ dropped with a debug log when the timeout passed.
 
 Code that matches on the old exceptions during shutdown should also handle `RouteStoppingException`. Stopping,
 suspending or reloading a single route is not affected: the producer waits as before.
+
+=== camel-spring-boot - starter options are no longer applied to components that extend another component
+
+The options of a starter were applied to every instance of its class, including the instances of subclasses that
+are Camel components of their own. For example `AMQPComponent`, and the `ActiveMQComponent` of `camel-activemq` and
+`camel-activemq6`, extend `JmsComponent`, so the options under `camel.component.jms` were also applied to the
+`amqp`, `activemq` and `activemq6` components. When the same option was set under both prefixes, which value the
+subclass ended up with changed from one start to the next.
+
+A subclass that is a component, data format or language of its own is now configured by its own starter only. An
+application that relied on the options of the parent to configure one of the following has to set them under the
+prefix of the subclass:
+
+[options="header"]
+|===
+| Options under | No longer applied to
+| `camel.component.jms` | `amqp`, `activemq`, `activemq6`
+| `camel.component.xslt` | `xslt-saxon`, `xj`
+| `camel.component.xslt-saxon` | `xj`
+| `camel.component.netty` | `netty-http`
+| `camel.component.servlet` | `atmosphere-websocket`
+| `camel.component.ftp` | `ftps`
+| `camel.component.sjms` | `sjms2`
+| `camel.component.jdbc` | `spring-jdbc`
+| `camel.component.seda` | `stub`
+| `camel.component.mock` | `dataset`, `dataset-test`
+| `camel.component.bean` | `class`
+| `camel.component.disruptor` | `disruptor-vm`
+| `camel.component.mybatis` | `mybatis-bean`
+| `camel.dataformat.jackson` | `protobuf-jackson`
+| `camel.dataformat.jaxb` | `soap`
+| `camel.language.simple` | `file`
+|===
+
+A subclass written in the application, and a component registered with a name of its own, are still configured by
+the starter of their class, as are the schemes that share a class (`camel.component.http` still configures the
+`https` component).
