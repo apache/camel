@@ -65,6 +65,8 @@ import org.apache.camel.util.json.JsonArray;
 import org.apache.camel.util.json.JsonObject;
 import org.apache.camel.util.json.Jsoner;
 import org.apache.maven.artifact.versioning.ComparableVersion;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 import static org.apache.camel.dsl.jbang.core.common.CamelJBangConstants.QUARKUS_EXTENSION_REGISTRY_BASE_URI;
 import static org.apache.camel.dsl.jbang.core.common.CamelJBangConstants.QUARKUS_GROUP_ID;
@@ -76,6 +78,8 @@ import static org.apache.camel.dsl.jbang.core.common.CamelJBangConstants.QUARKUS
 public final class QuarkusHelper {
 
     public static final String QUARKUS_PLATFORM_URL_PROPERTY = "camel.jbang.quarkus.platform.url";
+
+    private static final Logger LOG = LoggerFactory.getLogger(QuarkusHelper.class);
 
     private QuarkusHelper() {
     }
@@ -208,11 +212,21 @@ public final class QuarkusHelper {
             }
 
             HttpClient hc = HttpClient.newBuilder().proxy(ProxySelector.getDefault()).build();
-            HttpResponse<String> res = hc.send(
-                    HttpRequest.newBuilder(uri)
-                            .timeout(Duration.ofSeconds(20))
-                            .build(),
-                    HttpResponse.BodyHandlers.ofString());
+            HttpResponse<String> res;
+            try {
+                res = hc.send(
+                        HttpRequest.newBuilder(uri)
+                                .timeout(Duration.ofSeconds(20))
+                                .build(),
+                        HttpResponse.BodyHandlers.ofString());
+            } catch (IOException e) {
+                // offline, or the registry does not answer: the document of an earlier day is better than none
+                JsonArray stale = staleCache(uri, registriesDir, fresh, e.getMessage());
+                if (stale != null) {
+                    return stale;
+                }
+                throw e;
+            }
 
             if (res.statusCode() == 200) {
                 final String jsonBody = res.body();
@@ -224,6 +238,10 @@ public final class QuarkusHelper {
 
                 return deserialize(jsonBody);
             } else {
+                JsonArray stale = staleCache(uri, registriesDir, fresh, "HTTP " + res.statusCode());
+                if (stale != null) {
+                    return stale;
+                }
                 throw new RuntimeException(
                         "Could not get " + uri + ": " + res.statusCode() + " to determine the Quarkus Platform version."
                                            + " You may want to pass --download=false to use the cached resource if available"
@@ -239,6 +257,26 @@ public final class QuarkusHelper {
         } catch (DeserializationException e) {
             throw new RuntimeException("Invalid JSON input from " + quarkusPlatformUrl, e);
         }
+    }
+
+    /**
+     * The document of the registry cached on an earlier day, when the daily refresh failed. Not with --fresh, which
+     * asks for the registry and nothing else.
+     *
+     * @return the platform streams of the cached document, or null when there is none
+     */
+    private static JsonArray staleCache(URI uri, Path registriesDir, boolean fresh, String reason)
+            throws IOException, DeserializationException {
+        if (fresh) {
+            return null;
+        }
+        Path cacheFile = cacheFile(uri, registriesDir);
+        if (!Files.isRegularFile(cacheFile)) {
+            return null;
+        }
+        LOG.warn("Could not refresh the Quarkus platforms from {} ({}): using the copy cached on {}", uri, reason,
+                LocalDate.ofInstant(Files.getLastModifiedTime(cacheFile).toInstant(), ZoneId.systemDefault()));
+        return deserialize(Files.readString(cacheFile));
     }
 
     private static boolean updatedToday(Path cacheFile) {

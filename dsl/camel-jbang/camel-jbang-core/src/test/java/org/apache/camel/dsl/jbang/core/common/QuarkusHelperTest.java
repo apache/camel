@@ -19,6 +19,9 @@ package org.apache.camel.dsl.jbang.core.common;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.nio.file.attribute.FileTime;
+import java.time.Duration;
+import java.time.Instant;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
@@ -26,6 +29,7 @@ import java.util.stream.Stream;
 
 import com.github.tomakehurst.wiremock.client.WireMock;
 import com.github.tomakehurst.wiremock.core.WireMockConfiguration;
+import com.github.tomakehurst.wiremock.http.Fault;
 import com.github.tomakehurst.wiremock.junit5.WireMockExtension;
 import org.apache.camel.dsl.jbang.core.common.QuarkusHelper.CamelVersionInPlatformRelease;
 import org.apache.camel.dsl.jbang.core.common.QuarkusHelper.MajorMinor;
@@ -166,5 +170,89 @@ public class QuarkusHelperTest {
         /* Another call should hit the cache instead of getting from the server */
         JsonArray arr2 = QuarkusHelper.fetchPlatformStreams(wireMock.baseUrl(), true, false, registriesDir);
         Assertions.assertThat(arr2).isEqualTo(arr);
+    }
+
+    // CAMEL-28399: the daily refresh of the registry document failed the command, although it had the document
+
+    @Test
+    void staleCacheIsUsedWhenTheRegistryFails() throws Exception {
+        stubRegistry();
+        Path registriesDir = newRegistriesDir();
+        JsonArray cached = QuarkusHelper.fetchPlatformStreams(wireMock.baseUrl(), true, false, registriesDir);
+        backdate(registryCacheFile(registriesDir));
+
+        wireMock.stubFor(WireMock.get(WireMock.urlEqualTo("/client/platforms/all"))
+                .willReturn(WireMock.serverError()));
+        JsonArray streams = QuarkusHelper.fetchPlatformStreams(wireMock.baseUrl(), true, false, registriesDir);
+
+        Assertions.assertThat(streams).isNotNull().isEqualTo(cached);
+    }
+
+    @Test
+    void staleCacheIsUsedWhenTheRegistryCannotBeReached() throws Exception {
+        stubRegistry();
+        Path registriesDir = newRegistriesDir();
+        JsonArray cached = QuarkusHelper.fetchPlatformStreams(wireMock.baseUrl(), true, false, registriesDir);
+        backdate(registryCacheFile(registriesDir));
+
+        // the connection is reset, as when offline or behind a proxy that refuses it
+        wireMock.stubFor(WireMock.get(WireMock.urlEqualTo("/client/platforms/all"))
+                .willReturn(WireMock.aResponse().withFault(Fault.CONNECTION_RESET_BY_PEER)));
+        JsonArray streams = QuarkusHelper.fetchPlatformStreams(wireMock.baseUrl(), true, false, registriesDir);
+
+        Assertions.assertThat(streams).isNotNull().isEqualTo(cached);
+    }
+
+    @Test
+    void withoutACacheAFailingRegistryStillFails() throws Exception {
+        wireMock.resetAll();
+        wireMock.stubFor(WireMock.get(WireMock.urlEqualTo("/client/platforms/all"))
+                .willReturn(WireMock.serverError()));
+        Path registriesDir = newRegistriesDir();
+
+        Assertions.assertThatThrownBy(
+                () -> QuarkusHelper.fetchPlatformStreams(wireMock.baseUrl(), true, false, registriesDir))
+                .isInstanceOf(RuntimeException.class)
+                .hasMessageContaining("500");
+    }
+
+    @Test
+    void freshDoesNotUseTheStaleCache() throws Exception {
+        stubRegistry();
+        Path registriesDir = newRegistriesDir();
+        QuarkusHelper.fetchPlatformStreams(wireMock.baseUrl(), true, false, registriesDir);
+
+        wireMock.stubFor(WireMock.get(WireMock.urlEqualTo("/client/platforms/all"))
+                .willReturn(WireMock.serverError()));
+
+        Assertions.assertThatThrownBy(
+                () -> QuarkusHelper.fetchPlatformStreams(wireMock.baseUrl(), true, true, registriesDir))
+                .isInstanceOf(RuntimeException.class)
+                .hasMessageContaining("500");
+    }
+
+    private static Path newRegistriesDir() throws IOException {
+        Path registriesDir
+                = Path.of("target/" + QuarkusHelperTest.class.getSimpleName() + "-" + UUID.randomUUID() + "/registries");
+        Files.createDirectories(registriesDir);
+        return registriesDir;
+    }
+
+    private static Path registryCacheFile(Path registriesDir) {
+        return registriesDir.resolve("localhost/client/platforms/all.json");
+    }
+
+    private static void stubRegistry() throws IOException {
+        wireMock.resetAll();
+        wireMock.stubFor(WireMock.get(WireMock.urlEqualTo("/client/platforms/all"))
+                .willReturn(WireMock.ok()
+                        .withHeader("Content-Type", "application/json")
+                        .withBody(Files.readString(
+                                Path.of("target/test-classes/registry.quarkus.io/client/platforms/all.json")))));
+    }
+
+    /** A cache file of an earlier day, which is refreshed */
+    private static void backdate(Path file) throws IOException {
+        Files.setLastModifiedTime(file, FileTime.from(Instant.now().minus(Duration.ofDays(2))));
     }
 }
