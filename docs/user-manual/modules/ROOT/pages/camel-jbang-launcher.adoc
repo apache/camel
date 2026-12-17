@@ -57,6 +57,17 @@ CAMEL_CDS=false camel version
 CDS or AOT options in `JAVA_OPTS` (such as `-Xshare:off` or `-XX:AOTCache`) turn it off too. A JVM without class
 data sharing (such as OpenJ9) ignores the options.
 
+=== The compiler of the short commands
+
+The short commands, which read or send a little and end (`ps`, `get`, `doc`, `log`, `cmd`, `version`, `validate`,
+`stop` and `catalog`), run with the C1 compiler of the JVM only (`-XX:TieredStopAtLevel=1`): they end before the
+optimizing C2 compiler pays off, and start faster with half the CPU. The other commands, such as `run`, `dev`, the
+TUI, `shell`, the MCP server and `export`, keep both compilers, and an integration that a command starts does not
+inherit the option (nor the class data sharing archive of the command).
+
+A JIT option in `JAVA_OPTS` (such as `-XX:TieredStopAtLevel=4`, `-XX:-TieredCompilation` or `-Xint`) is used as given
+instead. A JVM without the option (such as OpenJ9) ignores it.
+
 == Benefits
 
 - No JBang installation required
