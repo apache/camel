@@ -112,11 +112,13 @@ public final class BackgroundLog {
     }
 
     /**
-     * Names the log after the pid of the process that writes to it.
+     * Names the log after the pid of the integration that writes to it: the process that was started, or one it started
+     * (such as the integration that camel run starts with Maven), as camel stop removes the log by the pid of the
+     * integration.
      *
      * @return the log, which keeps its first name when it cannot be renamed while the process writes to it (Windows)
      */
-    static Path started(Path log, long pid) {
+    public static Path started(Path log, long pid) {
         try {
             return Files.move(log, of(pid), StandardCopyOption.REPLACE_EXISTING);
         } catch (IOException e) {

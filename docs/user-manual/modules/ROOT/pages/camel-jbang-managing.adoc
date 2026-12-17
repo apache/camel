@@ -55,6 +55,10 @@ Log: ~/.camel/63010.log
 of the new integration (its output, the warnings and errors and what it prints otherwise, is in
 `~/.camel/<pid>-run.log`). When the new integration stops right away, it prints the end of the log
 and exits with code `1`; when it is still starting after `--timeout`, it exits with code `124` and leaves it running.
+An integration that `camel run` exports to run with `--runtime=camel-main`, `quarkus` or `spring-boot` is restarted by
+running its `camel run` again, which exports and builds the project again: give a longer `--timeout` when that takes
+more than a minute. When that `camel run` keeps running once the integration has stopped, as in `camel shell`, the
+integration itself is relaunched after 10 seconds.
 
 Without a name, `camel stop` stops the integration that runs. When several run, it stops none and lists them (exit
 code `2`): give the name or PID of the one to stop, or stop them all with `--all`:
