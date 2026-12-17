@@ -34,6 +34,7 @@ import org.junit.jupiter.api.condition.DisabledOnOs;
 import org.junit.jupiter.api.condition.OS;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 /**
  * Unit tests for {@link Exporter#copySourceFiles} focusing on the multi-directory {@code --local-kamelet-dir} handling
@@ -422,8 +423,8 @@ class ExporterCopySourceFilesTest {
     @Test
     @DisabledOnOs(OS.WINDOWS)
     void shouldNotLinkGeneratedApplicationPropertiesInDevMode() throws Exception {
+        // no application.properties in the base directory: the one of the user is in another directory
         Path profile = tempDir.resolve("application.properties");
-        Files.writeString(profile, "");
         Path other = Files.createDirectories(tempDir.resolve("other"));
         Path userProps = other.resolve("application.properties");
         Files.writeString(userProps, "greeting=hey\n");
@@ -449,12 +450,42 @@ class ExporterCopySourceFilesTest {
         Path appProps = export.resolve("src/main/resources/application.properties");
         assertThat(appProps).isRegularFile();
         assertThat(Files.isSymbolicLink(appProps)).as("%s should not be a symbolic link", appProps).isFalse();
+        // the properties of the user are in the application.properties that the export writes
+        assertThat(appProps).content().contains("greeting=hey");
         Files.writeString(appProps, "\n# logging to file\n", StandardOpenOption.APPEND);
         assertThat(userProps).hasContent("greeting=hey");
 
         Path link = export.resolve("src/main/resources/camel/hello.camel.yaml");
         assertThat(Files.isSymbolicLink(link)).as("%s should be a symbolic link", link).isTrue();
         assertThat(Files.readSymbolicLink(link)).isEqualTo(route.toAbsolutePath());
+    }
+
+    /**
+     * CAMEL-28407: an application.properties from another directory, next to the profile, would also be the
+     * application.properties of the project: the export fails, rather than losing the keys of one of them.
+     */
+    @Test
+    void shouldFailWithApplicationPropertiesBesideProfile() throws Exception {
+        Path profile = tempDir.resolve("application.properties");
+        Files.writeString(profile, "greeting=hey\n");
+        Path other = Files.createDirectories(tempDir.resolve("camel")).resolve("application.properties");
+        Files.writeString(other, "farewell=bye\n");
+        Path settings = tempDir.resolve(".camel-jbang-run.properties");
+        Files.writeString(settings,
+                "camel.component.properties.location=file:" + propertyPath(profile) + ",file:" + propertyPath(other)
+                                    + "\n");
+
+        Path build = tempDir.resolve("build");
+        Path srcRoot = Files.createDirectories(build.resolve("src/main/java"));
+        Path srcResources = Files.createDirectories(build.resolve("src/main/resources"));
+        Path srcCamel = Files.createDirectories(srcResources.resolve("camel"));
+        Path srcKamelets = Files.createDirectories(srcResources.resolve("kamelets"));
+        TestableExport cmd = new TestableExport();
+
+        assertThatThrownBy(
+                () -> cmd.runCopySourceFiles(settings, profile, srcRoot, srcRoot, srcResources, srcCamel, srcKamelets))
+                .isInstanceOf(ExportException.class)
+                .hasMessageContaining("src/main/resources/application.properties");
     }
 
     /** The path as the value of a properties file, where a backslash of a Windows path would be an escape. */

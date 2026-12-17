@@ -406,6 +406,11 @@ final class MavenRunSupport {
         eq.files = files;
         eq.mavenWrapper = true;
         eq.exportDir = runDir.toString();
+        // the directory of the application.properties of the run (see RunProfileProperties), which the export writes
+        // the application.properties of the project from (CAMEL-28407)
+        if (request.sourceDir != null) {
+            eq.baseDir = Path.of(request.sourceDir);
+        }
         if (eq.gav == null) {
             if (eq.name == null) {
                 eq.name = "jbang-run-dummy";

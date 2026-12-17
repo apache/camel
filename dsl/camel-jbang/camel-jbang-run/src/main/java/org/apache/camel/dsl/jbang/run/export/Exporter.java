@@ -22,6 +22,7 @@ import java.io.InputStream;
 import java.io.OutputStream;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
+import java.nio.file.InvalidPathException;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.nio.file.StandardCopyOption;
@@ -107,6 +108,9 @@ abstract class Exporter {
     private Map<Path, Path> deferredSymlinks = new HashMap<>();
     // the files of the project that the export writes itself, which are never replaced by symbolic links
     private final Set<Path> generatedFiles = new HashSet<>();
+    // an application.properties given as a source file, which is not the profile: the export writes the
+    // application.properties of the project from it, as from the profile
+    private Path sourceApplicationProperties;
 
     protected final ExportRequest request;
     protected final ExportContext exportContext;
@@ -726,6 +730,13 @@ abstract class Exporter {
         Set<String> resourceReferenced = resourceReferencedFiles(prop.getProperty("camel.main.routesIncludePattern"));
         // the file of the project that each file of the export is copied to: two files must not end up as one
         Map<Path, Path> copied = new HashMap<>();
+        // the application.properties of the project is written from the profile (see copySettingsAndProfile), so
+        // another application.properties given as a source file cannot be exported beside it
+        Path generatedApplicationProperties = srcResourcesDir.resolve("application.properties");
+        sourceApplicationProperties = null;
+        if (profile != null && Files.isRegularFile(profile)) {
+            claim(copied, Map.of(generatedApplicationProperties, profile));
+        }
 
         for (String k : SETTINGS_PROP_SOURCE_KEYS) {
             String files;
@@ -744,10 +755,6 @@ abstract class Exporter {
                     if (scheme != null) {
                         f = f.substring(scheme.length() + 1);
                     }
-                    if (isProfile(profile, f)) {
-                        // skip copying profile
-                        continue;
-                    }
                     if ("github".equals(scheme)) {
                         continue;
                     }
@@ -761,6 +768,10 @@ abstract class Exporter {
                     String ext = FileUtil.onlyExt(f, true);
                     String ext2 = FileUtil.onlyExt(f, false);
                     if (!"kamelet".equals(k) && ext == null) {
+                        continue;
+                    }
+                    if (isProfile(profile, f)) {
+                        // skip copying profile
                         continue;
                     }
                     boolean java = "java".equals(ext);
@@ -835,6 +846,14 @@ abstract class Exporter {
                             Files.createDirectories(out.getParent());
                             ExportHelper.safeCopy(source, out, true);
                             deferSymlinks(copies);
+                        } else if ((scheme == null || "file".equals(scheme)) && out.toAbsolutePath().normalize()
+                                .equals(generatedApplicationProperties.toAbsolutePath().normalize())
+                                && Files.isRegularFile(source)) {
+                            // an application.properties from another directory is the profile of the project: it is
+                            // not copied (nor linked in dev mode), as the export writes the application.properties of
+                            // the project from it (CAMEL-28407)
+                            claim(copied, copiesOf(out, source));
+                            sourceApplicationProperties = source;
                         } else {
                             Map<Path, Path> copies = copiesOf(out, source);
                             claim(copied, copies);
@@ -962,11 +981,17 @@ abstract class Exporter {
         if (profile == null || profile.getFileName() == null) {
             return false;
         }
-        Path path = Paths.get(file);
-        if (path.getParent() == null) {
-            return profile.getFileName().toString().equals(file);
+        if (profile.getFileName().toString().equals(file)) {
+            return true;
         }
-        return path.toAbsolutePath().normalize().equals(profile.toAbsolutePath().normalize());
+        try {
+            Path path = Paths.get(file);
+            return path.getParent() != null
+                    && path.toAbsolutePath().normalize().equals(profile.toAbsolutePath().normalize());
+        } catch (InvalidPathException e) {
+            // not a path of a file, such as a pattern with a wildcard on Windows
+            return false;
+        }
     }
 
     /**
@@ -1012,6 +1037,9 @@ abstract class Exporter {
         Properties profileProps = new CamelCaseOrderedProperties();
         if (Files.exists(profile)) {
             RuntimeUtil.loadProperties(profileProps, profile);
+        } else if (sourceApplicationProperties != null) {
+            // an application.properties given as a source file, from another directory than the profile
+            RuntimeUtil.loadProperties(profileProps, sourceApplicationProperties);
         }
         // the run settings repeat some keys of the application.properties, such as camel.server.port
         Properties appProps = new CamelCaseOrderedProperties();

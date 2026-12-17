@@ -67,6 +67,7 @@ plugin org.apache.maven.plugins:maven-dependency-plugin
 plugin org.apache.camel:camel-repackager-maven-plugin
 
 # application.properties
-camel.main.name=Greeter
+camel.main.name=mixed
+greeting=hello
 camel.main.basePackageScan=org.example.project.cameljbang
 camel.main.profile=dev
