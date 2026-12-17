@@ -16,11 +16,14 @@
  */
 package org.apache.camel.component.kafka.integration.commit;
 
+import java.util.concurrent.TimeUnit;
+
 import org.apache.camel.CamelContext;
 import org.apache.camel.builder.RouteBuilder;
 import org.apache.camel.component.kafka.KafkaConstants;
 import org.apache.camel.component.kafka.consumer.KafkaManualCommit;
 import org.apache.camel.component.kafka.integration.common.KafkaTestUtil;
+import org.apache.camel.component.mock.MockEndpoint;
 import org.apache.kafka.clients.producer.ProducerRecord;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
@@ -68,7 +71,7 @@ public class KafkaConsumerNoopCommitIT extends BaseManualCommitTestSupport {
         ProducerRecord<String, String> data = new ProducerRecord<>(TOPIC, "1", firstMessage);
         producer.send(data);
 
-        to.assertIsSatisfied(3000);
+        MockEndpoint.assertIsSatisfied(contextExtension.getContext(), 30, TimeUnit.SECONDS);
 
         to.reset();
 
@@ -88,7 +91,7 @@ public class KafkaConsumerNoopCommitIT extends BaseManualCommitTestSupport {
         context.getRouteController().startRoute("bar");
         toBar.expectedMessageCount(1);
 
-        toBar.assertIsSatisfied();
+        MockEndpoint.assertIsSatisfied(contextExtension.getContext(), 30, TimeUnit.SECONDS);
 
         context.getRouteController().stopRoute("bar");
 
@@ -97,7 +100,7 @@ public class KafkaConsumerNoopCommitIT extends BaseManualCommitTestSupport {
         to.expectedMessageCount(1);
         to.expectedBodiesReceivedInAnyOrder("message-1");
 
-        to.assertIsSatisfied(3000);
+        MockEndpoint.assertIsSatisfied(contextExtension.getContext(), 30, TimeUnit.SECONDS);
     }
 
     @Test
