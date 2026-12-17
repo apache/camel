@@ -24,9 +24,18 @@ import org.junit.jupiter.api.Test;
 
 public class OnceBodyFileTest extends CamelTestSupport {
 
+    @Override
+    public boolean isUseAdviceWith() {
+        // defer the start of the context, so the mock expectations are set before the route fires
+        return true;
+    }
+
     @Test
     public void testOnce() throws Exception {
         getMockEndpoint("mock:result").expectedBodiesReceived("1,jack", "2,moe");
+
+        // the route fires once at once when the context starts: start it only now that the expectations are set
+        context.start();
 
         MockEndpoint.assertIsSatisfied(context);
     }

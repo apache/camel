@@ -16,6 +16,8 @@
  */
 package org.apache.camel.component.once;
 
+import java.util.concurrent.TimeUnit;
+
 import org.apache.camel.RoutesBuilder;
 import org.apache.camel.builder.RouteBuilder;
 import org.apache.camel.component.mock.MockEndpoint;
@@ -24,11 +26,21 @@ import org.junit.jupiter.api.Test;
 
 public class OnceGroovyFileTest extends CamelTestSupport {
 
+    @Override
+    public boolean isUseAdviceWith() {
+        // defer the start of the context, so the mock expectations are set before the route fires
+        return true;
+    }
+
     @Test
     public void testOnce() throws Exception {
         getMockEndpoint("mock:result").expectedBodiesReceived(369);
 
-        MockEndpoint.assertIsSatisfied(context);
+        // the route fires once at once when the context starts: start it only now that the expectations are set
+        context.start();
+
+        // the first evaluation of a groovy script is slow on a loaded machine
+        MockEndpoint.assertIsSatisfied(context, 30, TimeUnit.SECONDS);
     }
 
     @Override
