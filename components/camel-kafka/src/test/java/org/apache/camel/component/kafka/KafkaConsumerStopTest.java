@@ -19,6 +19,7 @@ package org.apache.camel.component.kafka;
 import java.time.Duration;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Properties;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.TimeUnit;
@@ -28,6 +29,7 @@ import org.apache.camel.builder.RouteBuilder;
 import org.apache.camel.component.mock.MockEndpoint;
 import org.apache.camel.test.junit6.CamelTestSupport;
 import org.apache.camel.test.junit6.TestExecutionConfiguration;
+import org.apache.kafka.clients.consumer.CloseOptions;
 import org.apache.kafka.clients.consumer.Consumer;
 import org.apache.kafka.clients.consumer.ConsumerRecord;
 import org.apache.kafka.clients.consumer.ConsumerRecords;
@@ -37,6 +39,7 @@ import org.apache.kafka.common.TopicPartition;
 import org.junit.jupiter.api.Test;
 
 import static org.awaitility.Awaitility.await;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
@@ -48,6 +51,7 @@ class KafkaConsumerStopTest extends CamelTestSupport {
 
     private static final String TOPIC = "stop";
     private static final TopicPartition PARTITION = new TopicPartition(TOPIC, 0);
+    private static final long COMMIT_TIMEOUT_MS = 1234;
 
     private final BlockingMockConsumer mockConsumer = new BlockingMockConsumer();
     private final CountDownLatch processing = new CountDownLatch(1);
@@ -89,17 +93,19 @@ class KafkaConsumerStopTest extends CamelTestSupport {
     }
 
     @Test
-    void testStopWhileWaitingInPollUnsubscribesBeforeClose() throws Exception {
+    void testStopWhileWaitingInPollClosesWithAssignmentAndBoundedTimeout() throws Exception {
         startRoute(0);
         await().atMost(20, TimeUnit.SECONDS).until(mockConsumer::isWaiting);
 
         context.getRouteController().stopRoute("kafka");
 
-        // a consumer that still has its partitions makes a last auto-commit when it is closed, which waits up to the
-        // close timeout (30 s) for a broker that is gone (CAMEL-28444)
+        // the consumer keeps its partitions until it is closed, so the close makes the last auto-commit (or finishes
+        // the pending async commits); the close waits at most commitTimeoutMs, not the 30 s default of the Kafka client,
+        // for a broker that is gone (CAMEL-28444)
         await().atMost(20, TimeUnit.SECONDS).until(mockConsumer::isClosed);
-        assertTrue(mockConsumer.isUnsubscribedWhenClosed(),
-                "The consumer was closed with its partitions assigned, it should unsubscribe first");
+        assertTrue(mockConsumer.isAssignedWhenClosed(),
+                "The consumer was closed without its partitions, the close would not commit the consumed offsets");
+        assertEquals(Optional.of(Duration.ofMillis(COMMIT_TIMEOUT_MS)), mockConsumer.getCloseTimeout());
     }
 
     @Test
@@ -127,7 +133,8 @@ class KafkaConsumerStopTest extends CamelTestSupport {
             @Override
             public void configure() {
                 from("kafka:" + TOPIC
-                     + "?brokers=localhost:9092&kafkaClientFactory=#mockFactory&groupId=test&pollTimeoutMs=10000")
+                     + "?brokers=localhost:9092&kafkaClientFactory=#mockFactory&groupId=test&pollTimeoutMs=10000&commitTimeoutMs="
+                     + COMMIT_TIMEOUT_MS)
                         .routeId("kafka")
                         .process(e -> {
                             processing.countDown();
@@ -148,7 +155,8 @@ class KafkaConsumerStopTest extends CamelTestSupport {
         private boolean wokenUp;
         private boolean waiting;
         private volatile boolean closed;
-        private volatile boolean unsubscribedWhenClosed;
+        private volatile boolean assignedWhenClosed;
+        private volatile Optional<Duration> closeTimeout;
 
         BlockingMockConsumer() {
             super("earliest");
@@ -210,14 +218,24 @@ class KafkaConsumerStopTest extends CamelTestSupport {
             return closed;
         }
 
-        boolean isUnsubscribedWhenClosed() {
-            return unsubscribedWhenClosed;
+        boolean isAssignedWhenClosed() {
+            return assignedWhenClosed;
+        }
+
+        Optional<Duration> getCloseTimeout() {
+            return closeTimeout;
         }
 
         @Override
-        public synchronized void close() {
+        public void close() {
+            close(CloseOptions.timeout(Duration.ofSeconds(30)));
+        }
+
+        @Override
+        public synchronized void close(CloseOptions options) {
             // keep the mock usable: a stopped route closes the consumer
-            unsubscribedWhenClosed = subscription().isEmpty() && assignment().isEmpty();
+            assignedWhenClosed = assignment().contains(PARTITION);
+            closeTimeout = options.timeout();
             closed = true;
         }
     }

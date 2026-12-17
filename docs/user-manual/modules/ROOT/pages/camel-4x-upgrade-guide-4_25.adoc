@@ -568,6 +568,13 @@ The ftp and ftps consumer cannot use `streamDownload=true` together with `stepwi
 `localWorkDirectory` is set. The consumer now fails at start with a message that says to set `stepwise=false`. Before,
 the route started, and each poll logged a WARN that the file could not be retrieved, so the route never processed a file.
 
+=== camel-kafka - closing the consumer waits at most commitTimeoutMs
+
+When the Kafka consumer is stopped, it is closed with a timeout of `commitTimeoutMs` (5 seconds by default) instead of
+the 30 seconds that the Kafka client waits by default. The close makes the last auto-commit and completes the pending
+async commits of the consumer: when the broker is gone, the stop of each consumer now waits at most `commitTimeoutMs`.
+Set a higher `commitTimeoutMs` when the last commit needs more time.
+
 === camel-core - bean constructor and factory method arguments resolve #name
 
 A constructor or factory method argument of a bean (`constructors` in the YAML and XML DSL, or the arguments of a

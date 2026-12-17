@@ -30,6 +30,7 @@ import org.apache.camel.BindToRegistry;
 import org.apache.camel.builder.RouteBuilder;
 import org.apache.camel.health.HealthCheck;
 import org.apache.camel.test.junit6.CamelTestSupport;
+import org.apache.kafka.clients.consumer.CloseOptions;
 import org.apache.kafka.clients.consumer.Consumer;
 import org.apache.kafka.clients.consumer.ConsumerRecord;
 import org.apache.kafka.clients.consumer.ConsumerRecords;
@@ -149,7 +150,7 @@ class KafkaConsumerPollErrorTerminatesTest extends CamelTestSupport {
         }
 
         @Override
-        public synchronized void close() {
+        public synchronized void close(CloseOptions options) {
             closed.set(true);
             // keep the mock usable: a stopped route closes the consumer
         }

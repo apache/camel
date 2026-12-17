@@ -31,6 +31,7 @@ import org.apache.camel.component.mock.MockEndpoint;
 import org.apache.camel.test.junit6.CamelTestSupport;
 import org.apache.camel.test.junit6.TestExecutionConfiguration;
 import org.apache.camel.throttling.ThrottlingExceptionRoutePolicy;
+import org.apache.kafka.clients.consumer.CloseOptions;
 import org.apache.kafka.clients.consumer.Consumer;
 import org.apache.kafka.clients.consumer.ConsumerRecord;
 import org.apache.kafka.clients.consumer.ConsumerRecords;
@@ -200,7 +201,7 @@ class KafkaPausableConsumerSuspendTest extends CamelTestSupport {
         }
 
         @Override
-        public synchronized void close() {
+        public synchronized void close(CloseOptions options) {
             // keep the mock usable: a stopped route closes the consumer
         }
     }

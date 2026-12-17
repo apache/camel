@@ -48,10 +48,10 @@ import org.apache.camel.component.kafka.consumer.support.subcription.TopicInfo;
 import org.apache.camel.support.BridgeExceptionHandlerToErrorHandler;
 import org.apache.camel.support.task.BackgroundTask;
 import org.apache.camel.support.task.TaskRunFailureException;
-import org.apache.camel.util.IOHelper;
 import org.apache.camel.util.ReflectionHelper;
 import org.apache.camel.util.TimeUtils;
 import org.apache.kafka.clients.CommonClientConfigs;
+import org.apache.kafka.clients.consumer.CloseOptions;
 import org.apache.kafka.clients.consumer.Consumer;
 import org.apache.kafka.clients.consumer.ConsumerRebalanceListener;
 import org.apache.kafka.clients.consumer.ConsumerRecords;
@@ -78,6 +78,8 @@ public class KafkaFetchRecords implements Runnable {
     }
 
     private static final Logger LOG = LoggerFactory.getLogger(KafkaFetchRecords.class);
+    // the default of commitTimeoutMs
+    private static final long DEFAULT_CLOSE_TIMEOUT_MS = 5000L;
 
     // There are a few of volatile fields here because they are usually read from other threads,
     // like from the health check thread. They are usually only read on those contexts.
@@ -451,9 +453,6 @@ public class KafkaFetchRecords implements Runnable {
             if (LOG.isTraceEnabled()) {
                 LOG.trace("The kafka consumer was woken up while polling on thread {} for {}", threadId, getPrintableTopic());
             }
-            // unsubscribe as a poll that was not woken up does: a consumer closed with its partitions still assigned
-            // makes a last auto-commit, which waits up to the close timeout for a broker that is gone (CAMEL-28444)
-            safeUnsubscribe();
         } catch (Exception e) {
             if (LOG.isDebugEnabled()) {
                 LOG.warn("Exception {} caught by thread {} while polling {} from kafka: {}",
@@ -525,16 +524,26 @@ public class KafkaFetchRecords implements Runnable {
     }
 
     private void safeConsumerClose() {
-        /*
-         IOHelper.close only catches IOExceptions, thus other Kafka exceptions may leak from the fetcher causing
-         unspecified behavior.
-         */
+        // catch all exceptions: a Kafka exception that leaks from the fetcher causes unspecified behavior
+        if (consumer == null) {
+            return;
+        }
         try {
             LOG.debug("Closing consumer {}", threadId);
-            IOHelper.close(consumer, "Kafka consumer (thread ID " + threadId + ")", LOG);
+            /*
+             * A consumer that still has its partitions (stop() woke it up in poll) makes a last auto-commit or waits
+             * for its pending async commits in close. Bound that by the commit timeout, instead of the 30 s default of
+             * the Kafka client, so a broker that is gone does not hold the stop (CAMEL-28444)
+             */
+            consumer.close(CloseOptions.timeout(Duration.ofMillis(getCloseTimeoutMs())));
         } catch (Exception e) {
             LOG.error("Error closing the Kafka consumer: {} (this error will be ignored)", e.getMessage(), e);
         }
+    }
+
+    private long getCloseTimeoutMs() {
+        Long timeout = kafkaConsumer.getEndpoint().getConfiguration().getCommitTimeoutMs();
+        return timeout != null && timeout >= 0 ? timeout : DEFAULT_CLOSE_TIMEOUT_MS;
     }
 
     private void safeUnsubscribe() {
