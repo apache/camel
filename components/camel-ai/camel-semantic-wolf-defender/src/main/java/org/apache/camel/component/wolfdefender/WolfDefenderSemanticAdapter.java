@@ -202,6 +202,12 @@ public class WolfDefenderSemanticAdapter extends ServiceSupport implements Seman
                     .orElse(null);
         }
         WolfDefenderInference inference = null;
+        // DJL finds its native tokenizer library through the thread context class loader. Use the class loader
+        // of this module, as the context class loader can be another one (such as when camel run creates beans
+        // while it parses YAML routes). The worker thread is created here and inherits it.
+        Thread thread = Thread.currentThread();
+        ClassLoader contextClassLoader = thread.getContextClassLoader();
+        thread.setContextClassLoader(WolfDefenderSemanticAdapter.class.getClassLoader());
         try {
             inference = createInference();
             worker = new Worker(inference, maxCharacters, maxTokens, timeoutMillis);
@@ -215,7 +221,11 @@ public class WolfDefenderSemanticAdapter extends ServiceSupport implements Seman
             if (failure instanceof WolfDefenderException known) {
                 throw known;
             }
-            throw new WolfDefenderException("Model loading failed (" + failure.getClass().getSimpleName() + ")");
+            // loading reads only the model files, never submitted text, so the cause can be kept
+            throw new WolfDefenderException(
+                    "Model loading failed (" + failure.getClass().getSimpleName() + ")", failure);
+        } finally {
+            thread.setContextClassLoader(contextClassLoader);
         }
     }
 

@@ -89,6 +89,46 @@ class WolfDefenderSemanticAdapterTest {
     }
 
     @Test
+    void loadsTheModelWithTheModuleClassLoader() throws Exception {
+        var inference = mock(WolfDefenderInference.class);
+        var loaders = new ClassLoader[1];
+        var expert = new WolfDefenderSemanticAdapter() {
+            @Override
+            WolfDefenderInference createInference() {
+                loaders[0] = Thread.currentThread().getContextClassLoader();
+                return inference;
+            }
+        };
+        Thread thread = Thread.currentThread();
+        ClassLoader original = thread.getContextClassLoader();
+        ClassLoader other = new ClassLoader(null) {
+        };
+        thread.setContextClassLoader(other);
+        try {
+            expert.start();
+            assertThat(loaders[0]).isSameAs(WolfDefenderSemanticAdapter.class.getClassLoader());
+            assertThat(thread.getContextClassLoader()).isSameAs(other);
+        } finally {
+            thread.setContextClassLoader(original);
+            expert.stop();
+        }
+    }
+
+    @Test
+    void modelLoadingFailureKeepsItsCause() {
+        var failure = new NoClassDefFoundError("ai/djl/huggingface/tokenizers/jni/LibUtils");
+        var expert = new WolfDefenderSemanticAdapter() {
+            @Override
+            WolfDefenderInference createInference() {
+                throw failure;
+            }
+        };
+        assertThatThrownBy(expert::start)
+                .hasMessageContaining("Model loading failed (NoClassDefFoundError)")
+                .hasRootCause(failure);
+    }
+
+    @Test
     void appliesExpertDecisionPolicyAndPreservesProbability() throws Exception {
         var inference = mock(WolfDefenderInference.class);
         when(inference.evaluate(anyString(), anyInt(), any())).thenReturn(0.03, 0.5, 0.5);
