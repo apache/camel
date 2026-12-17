@@ -1300,6 +1300,13 @@ also those that were processed before the error.
 A batch that always fails is now consumed again and again, and the consumer does not go past it. Handle such records in
 the route, for example send them to a dead letter topic, so the batch can complete.
 
+=== camel-kafka-share - maxPartitionFetchBytes is deprecated
+
+The `maxPartitionFetchBytes` option is deprecated. It has no effect: the share consumer of kafka-clients 4.4 reads
+`max.partition.fetch.bytes`, but does not send it in its fetch requests. A fetch is limited by `fetchMaxBytes` and
+`maxPollRecords` only. Remove the option, and use these two options to limit a fetch. Camel still passes the
+value to the Kafka client, so nothing changes at runtime.
+
 === camel-iggy - sslContextParameters fails the endpoint
 
 The `sslContextParameters` option of `iggy`, and `useGlobalSslContextParameters` of its component, never had an

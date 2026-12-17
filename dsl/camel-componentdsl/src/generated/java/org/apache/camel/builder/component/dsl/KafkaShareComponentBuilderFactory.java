@@ -621,11 +621,14 @@ public interface KafkaShareComponentBuilderFactory {
     
         
         /**
-         * The maximum amount of data per partition that the broker returns
+         * Deprecated: this option has no effect on the share consumer. The
+         * maximum amount of data per partition that the broker returns
          * (max.partition.fetch.bytes). The share consumer of the Kafka client
          * in use (4.4) reads this setting but does not send it in its fetch
          * requests, so a fetch is limited by fetchMaxBytes and maxPollRecords
-         * only.
+         * only. Deprecation note: The share consumer of the Kafka client does
+         * not use max.partition.fetch.bytes: it is not sent in the fetch
+         * requests. Use fetchMaxBytes and maxPollRecords instead.
          * 
          * The option is a: &lt;code&gt;java.lang.Integer&lt;/code&gt; type.
          * 
@@ -635,6 +638,7 @@ public interface KafkaShareComponentBuilderFactory {
          * &#64;param maxPartitionFetchBytes the value to set
          * &#64;return the dsl builder
          */
+        @Deprecated
         default KafkaShareComponentBuilder maxPartitionFetchBytes(java.lang.Integer maxPartitionFetchBytes) {
             doSetProperty("maxPartitionFetchBytes", maxPartitionFetchBytes);
             return this;
