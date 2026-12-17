@@ -251,6 +251,12 @@ public class MllpTcpServerConsumer extends DefaultConsumer {
 
     public void validateConsumer(Socket clientSocket) {
         MllpSocketBuffer mllpBuffer = new MllpSocketBuffer(getEndpoint());
+        ExecutorService executor = this.validationExecutor;
+        if (!isRunAllowed() || executor == null) {
+            mllpBuffer.resetSocket(clientSocket, "Consumer is stopped");
+            return;
+        }
+
         // the consumer executor of this start: when the consumer stops and starts again during the validation read, the
         // connection is submitted to this executor, which doStop shut down, so it is reset and not served next to the
         // connections of the new start
@@ -259,9 +265,13 @@ public class MllpTcpServerConsumer extends DefaultConsumer {
 
         try {
             log.debug("validateConsumer({}) - submitting client for validation", clientSocket);
-            validationExecutor.submit(client);
+            executor.submit(client);
         } catch (RejectedExecutionException rejectedExecutionEx) {
-            log.warn("validateConsumer({}) - cannot validate client - max validations already active", clientSocket);
+            if (executor.isShutdown()) {
+                log.debug("validateConsumer({}) - cannot validate client - the consumer was stopped", clientSocket);
+            } else {
+                log.warn("validateConsumer({}) - cannot validate client - max validations already active", clientSocket);
+            }
             mllpBuffer.resetSocket(clientSocket);
         }
     }
@@ -301,7 +311,8 @@ public class MllpTcpServerConsumer extends DefaultConsumer {
      * configured with port 0 to let the OS assign a port atomically.
      */
     public int getLocalPort() {
-        return acceptThread != null ? acceptThread.getLocalPort() : -1;
+        TcpServerAcceptThread thread = this.acceptThread;
+        return thread != null ? thread.getLocalPort() : -1;
     }
 
     public void startConsumer(Socket clientSocket, MllpSocketBuffer mllpBuffer) {
@@ -321,7 +332,7 @@ public class MllpTcpServerConsumer extends DefaultConsumer {
                 this, clientSocket, mllpBuffer, hl7Util, logPhi);
 
         consumerRunnables.put(client, System.currentTimeMillis());
-        if (!isRunAllowed()) {
+        if (!isRunAllowed() || executor == null) {
             // the consumer is stopping or stopped (the connection was accepted just before): do not serve it. The check
             // comes after the put, so the runnable is either seen by the loop of doStop, or not started here
             consumerRunnables.remove(client);

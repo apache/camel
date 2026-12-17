@@ -20,6 +20,7 @@ import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
+import java.net.ServerSocket;
 import java.net.Socket;
 import java.nio.charset.StandardCharsets;
 import java.util.concurrent.CountDownLatch;
@@ -37,6 +38,7 @@ import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.RegisterExtension;
 
+import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -172,6 +174,23 @@ class MllpTcpServerConsumerStopTest extends CamelTestSupport {
             consumer.shutdown();
             assertTrue(interrupted.await(5, TimeUnit.SECONDS),
                     "the shutdown must interrupt the runnable that serves the connection");
+        }
+    }
+
+    @Test
+    void testValidateConsumerAfterShutdownResetsSocketWithoutNpe() throws Exception {
+        consumer = new HeldConsumer(endpoint(), exchange -> {
+        });
+        consumer.start();
+        consumer.stop();
+        consumer.shutdown();
+
+        try (ServerSocket server = new ServerSocket(0);
+             Socket client = new Socket("localhost", server.getLocalPort());
+             Socket acceptedSocket = server.accept()) {
+            assertDoesNotThrow(() -> consumer.validateConsumer(acceptedSocket),
+                    "validateConsumer after shutdown must not throw NullPointerException");
+            assertTrue(acceptedSocket.isClosed());
         }
     }
 
