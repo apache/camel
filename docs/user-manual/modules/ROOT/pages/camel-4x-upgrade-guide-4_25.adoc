@@ -3024,9 +3024,11 @@ The fileLock read lock only does this when `readLockMarkerFile=true`.
 
 With the default `jailStartingDirectory=true`, a `file` producer whose endpoint has no directory, and which therefore
 writes a relative file name in the working directory of the JVM, now refuses an absolute file name: a name starting
-with `/` or `\`, or with a drive such as `C:/`, `C:\` or `C:` alone, on any platform. The exchange fails with an
-`IllegalArgumentException` stating that the filename is jailed to the starting directory, as for a name that goes
-above the working directory. The `ftp`, `sftp` and `scp` producers refuse such a name in the same case since Camel 4.24.
+with `/` or `\`, or with a drive such as `C:/`, `C:\` or `C:` alone, on any platform. On Windows, any other name with
+a drive, such as `C:report.txt`, is refused too, as it is relative to the current directory of that drive. The exchange
+fails with an `IllegalArgumentException` stating that the filename is jailed to the starting directory, as for a name
+that goes above the working directory. The remote file producers (`ftp`, `ftps`, `sftp`, `mina-sftp`, `scp` and
+`azure-files`) refuse such a name in the same case since Camel 4.24.
 
 When the endpoint has a directory, an absolute name is relative to it, as before. To write files at absolute paths,
 put the directory in the endpoint uri and use a relative file name, or set `jailStartingDirectory=false` on the
