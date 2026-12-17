@@ -16,22 +16,40 @@
  */
 package org.apache.camel.component.platform.http.plugin;
 
+import java.net.URI;
+import java.net.http.HttpClient;
+import java.net.http.HttpRequest;
+import java.net.http.HttpResponse;
+import java.time.Duration;
 import java.util.HashMap;
 import java.util.Optional;
+import java.util.concurrent.TimeUnit;
 
+import io.vertx.core.Handler;
+import io.vertx.core.Vertx;
+import io.vertx.core.http.HttpMethod;
+import io.vertx.core.http.HttpServer;
+import io.vertx.ext.web.Route;
+import io.vertx.ext.web.Router;
+import io.vertx.ext.web.RoutingContext;
+import io.vertx.ext.web.handler.BodyHandler;
 import org.apache.camel.ContextTestSupport;
 import org.apache.camel.component.platform.http.spi.PlatformHttpPluginRegistry;
 import org.apache.camel.support.ResolverHelper;
 import org.jolokia.json.JSONObject;
 import org.jolokia.json.JSONStructure;
 import org.jolokia.json.parser.JSONParser;
+import org.jolokia.server.core.config.ConfigKey;
 import org.jolokia.server.core.http.HttpRequestHandler;
+import org.jolokia.server.core.request.ProcessingParameters;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 public class DefaultJolokiaPlatformHttpPluginTest extends ContextTestSupport {
 
@@ -44,7 +62,7 @@ public class DefaultJolokiaPlatformHttpPluginTest extends ContextTestSupport {
         Assertions.assertNotNull(plugin);
         HttpRequestHandler handler = plugin.getJolokiaRequestHandler();
 
-        JSONStructure json = handler.handleGetRequest("", "/", new HashMap<>());
+        JSONStructure json = handler.handleGetRequest("", "/", new ProcessingParameters(new HashMap<>()));
 
         JSONParser parser = new JSONParser();
         JSONObject responseBody = (JSONObject) parser.parse(json.toJSONString());
@@ -68,6 +86,72 @@ public class DefaultJolokiaPlatformHttpPluginTest extends ContextTestSupport {
 
         assertDoesNotThrow(
                 () -> handler.checkAccess("http", "localhost", new String[] { "127.0.0.1" }, null, null));
+    }
+
+    @Test
+    void jolokiaPlatformHttpPluginVertxHandlerTest() throws Exception {
+        PlatformHttpPluginRegistry registry = resolvePlatformHttpPluginRegistry();
+        DefaultJolokiaPlatformHttpPlugin plugin = registry
+                .resolvePluginById("jolokia", DefaultJolokiaPlatformHttpPlugin.class).orElseThrow();
+
+        Vertx vertx = Vertx.vertx();
+        try {
+            // mount the handler as the management server of Camel Main does
+            Router router = Router.router(vertx);
+            Route jolokia = router.route("/observe/jolokia/*");
+            jolokia.method(HttpMethod.GET).method(HttpMethod.POST).handler(BodyHandler.create(false));
+            @SuppressWarnings("unchecked")
+            Handler<RoutingContext> handler = (Handler<RoutingContext>) plugin.getHandler();
+            jolokia.blockingHandler(handler);
+
+            HttpServer server = vertx.createHttpServer().requestHandler(router).listen(0)
+                    .toCompletionStage().toCompletableFuture().get(30, TimeUnit.SECONDS);
+            String base = "http://localhost:" + server.actualPort() + "/observe/jolokia";
+
+            try (HttpClient client = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(30)).build()) {
+                // a GET request
+                HttpResponse<String> response = client.send(
+                        HttpRequest.newBuilder(URI.create(base + "/version")).timeout(Duration.ofSeconds(30)).build(),
+                        HttpResponse.BodyHandlers.ofString());
+                assertEquals(200, response.statusCode());
+                JSONObject body = parse(response.body());
+                assertEquals(200, ((Number) body.get("status")).intValue(), response.body());
+                assertEquals("version", ((JSONObject) body.get("request")).get("type"));
+                assertNotNull(((JSONObject) body.get("value")).get("agent"));
+
+                // a GET request with a processing parameter, which must reach Jolokia
+                response = client.send(
+                        HttpRequest.newBuilder(URI.create(base + "/version?" + ConfigKey.INCLUDE_REQUEST.getKeyValue()
+                                                          + "=false"))
+                                .timeout(Duration.ofSeconds(30)).build(),
+                        HttpResponse.BodyHandlers.ofString());
+                assertEquals(200, response.statusCode());
+                body = parse(response.body());
+                assertEquals(200, ((Number) body.get("status")).intValue(), response.body());
+                assertFalse(body.containsKey("request"), "The request should not be included: " + response.body());
+                assertTrue(body.containsKey("value"), response.body());
+
+                // a POST request
+                response = client.send(
+                        HttpRequest.newBuilder(URI.create(base + "/"))
+                                .timeout(Duration.ofSeconds(30))
+                                .header("Content-Type", "application/json")
+                                .POST(HttpRequest.BodyPublishers.ofString("{\"type\":\"version\"}"))
+                                .build(),
+                        HttpResponse.BodyHandlers.ofString());
+                assertEquals(200, response.statusCode());
+                body = parse(response.body());
+                assertEquals(200, ((Number) body.get("status")).intValue(), response.body());
+                assertEquals("version", ((JSONObject) body.get("request")).get("type"));
+                assertNotNull(((JSONObject) body.get("value")).get("agent"));
+            }
+        } finally {
+            vertx.close().toCompletionStage().toCompletableFuture().get(30, TimeUnit.SECONDS);
+        }
+    }
+
+    private static JSONObject parse(String json) throws Exception {
+        return (JSONObject) new JSONParser().parse(json);
     }
 
     private PlatformHttpPluginRegistry resolvePlatformHttpPluginRegistry() {

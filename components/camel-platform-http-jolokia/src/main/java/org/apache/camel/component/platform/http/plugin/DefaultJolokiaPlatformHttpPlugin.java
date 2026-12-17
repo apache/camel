@@ -43,10 +43,13 @@ import org.jolokia.server.core.config.ConfigKey;
 import org.jolokia.server.core.config.Configuration;
 import org.jolokia.server.core.config.StaticConfiguration;
 import org.jolokia.server.core.http.HttpRequestHandler;
+import org.jolokia.server.core.request.BaseRequestHandler;
+import org.jolokia.server.core.request.ProcessingParameters;
 import org.jolokia.server.core.restrictor.AllowAllRestrictor;
 import org.jolokia.server.core.restrictor.DenyAllRestrictor;
 import org.jolokia.server.core.restrictor.RestrictorFactory;
 import org.jolokia.server.core.service.JolokiaServiceManagerFactory;
+import org.jolokia.server.core.service.api.JolokiaContext;
 import org.jolokia.server.core.service.api.JolokiaServiceManager;
 import org.jolokia.server.core.service.api.Restrictor;
 import org.jolokia.server.core.util.NetworkUtil;
@@ -65,6 +68,7 @@ public class DefaultJolokiaPlatformHttpPlugin extends ServiceSupport implements 
     private final LogHandler jolokiaLogHandler;
     private final Configuration config;
     private final Restrictor restrictor;
+    private JolokiaContext jolokiaContext;
     private HttpRequestHandler requestHandler;
     private Handler<RoutingContext> handler;
 
@@ -85,7 +89,7 @@ public class DefaultJolokiaPlatformHttpPlugin extends ServiceSupport implements 
 
     @Override
     public void doStart() {
-        var jolokiaContext = serviceManager.start();
+        jolokiaContext = serviceManager.start();
         requestHandler
                 = new HttpRequestHandler(jolokiaContext, restrictor, config.getSecurityDetails().isAuthenticationEnabled());
         handler = createVertxHandler();
@@ -181,12 +185,13 @@ public class DefaultJolokiaPlatformHttpPlugin extends ServiceSupport implements 
             try {
                 requestHandler.checkAccess(req.scheme(), req.remoteAddress().host(),
                         new String[] { req.remoteAddress().host() }, getOriginOrReferer(req), null);
+                ProcessingParameters parameters
+                        = BaseRequestHandler.getProcessingParameter(jolokiaContext, getParams(req.params()));
                 if (req.method() == HttpMethod.GET) {
                     Method m = ReflectionHelper.findMethod(requestHandler.getClass(), "handleGetRequest", String.class,
-                            String.class, Map.class);
+                            String.class, ProcessingParameters.class);
                     if (m != null) {
-                        json = ObjectHelper.invokeMethodSafe(m, requestHandler, req.uri(), remainingPath,
-                                getParams(req.params()));
+                        json = ObjectHelper.invokeMethodSafe(m, requestHandler, req.uri(), remainingPath, parameters);
                     }
                 } else {
                     if (routingContext.body() == null) {
@@ -194,10 +199,10 @@ public class DefaultJolokiaPlatformHttpPlugin extends ServiceSupport implements 
                     }
                     InputStream inputStream = new ByteArrayInputStream(routingContext.body().buffer().getBytes());
                     Method m = ReflectionHelper.findMethod(requestHandler.getClass(), "handlePostRequest", String.class,
-                            InputStream.class, String.class, Map.class);
+                            InputStream.class, String.class, ProcessingParameters.class);
                     if (m != null) {
                         json = ObjectHelper.invokeMethodSafe(m, requestHandler, req.uri(), inputStream,
-                                StandardCharsets.UTF_8.name(), getParams(req.params()));
+                                StandardCharsets.UTF_8.name(), parameters);
                     }
                 }
             } catch (Throwable exp) {
