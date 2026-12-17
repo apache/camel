@@ -177,10 +177,18 @@ public final class SimpleSyntaxHints {
                 return "Unknown operator " + word + ": use || or or (in lower case) for or, and && or and for and";
             case "not":
             case "!":
+                String negatedOperator = negatedOperator(nextWord(expression, index));
+                if (negatedOperator != null) {
+                    return "Unknown operator " + word + " " + nextWord(expression, index) + ": " + negatedOperator;
+                }
                 return "Unknown operator " + word + ": ! (or not) negates a function or a group in parentheses and is "
                        + "written in front of it, e.g. !${body.isEmpty()} or not (${header.a} == 'x'); a comparison "
                        + "negates its operator instead, e.g. != or !contains";
             default:
+        }
+        String foreign = foreignOperator(word);
+        if (foreign != null) {
+            return "Unknown operator " + word + ": " + foreign;
         }
         String name = functionName(word);
         if (isKnownFunction(name)) {
@@ -305,6 +313,10 @@ public final class SimpleSyntaxHints {
         if (negated != null) {
             return "! negates a function, which is written as ${ }: " + word + " is written as " + negated;
         }
+        String foreign = foreignValue(String.valueOf(operator), word);
+        if (foreign != null) {
+            return kind + " operator " + operator + " does not accept " + word + " on the right hand side: " + foreign;
+        }
         if ("Logical".equals(kind)) {
             return kind + " operator " + operator + " needs a predicate on the right hand side, e.g. ${header.foo} == 'bar'"
                    + (word.isEmpty() ? "" : "; was: " + word);
@@ -314,6 +326,129 @@ public final class SimpleSyntaxHints {
         }
         return kind + " operator " + operator + " does not accept " + word + " on the right hand side: write it as "
                + forms + (isKnownFunction(functionName(word)) ? ", e.g. ${" + word + "}" : ", e.g. '" + word + "'");
+    }
+
+    /** The word after the word at the given index, or an empty text. */
+    static String nextWord(String expression, int index) {
+        if (expression == null) {
+            return "";
+        }
+        int i = Math.min(Math.max(index, 0), expression.length());
+        while (i < expression.length() && !Character.isWhitespace(expression.charAt(i))) {
+            i++;
+        }
+        while (i < expression.length() && Character.isWhitespace(expression.charAt(i))) {
+            i++;
+        }
+        return wordAt(expression, i);
+    }
+
+    /**
+     * What to write for not followed by an operator, as Python and SQL write not in: not startsWith is !startsWith
+     * (CAMEL-28481). Null when the word is no operator.
+     */
+    private static String negatedOperator(String word) {
+        if (word.isEmpty()) {
+            return null;
+        }
+        String foreign = FOREIGN_NEGATED.get(word.toLowerCase(Locale.ROOT));
+        if (foreign != null) {
+            return foreign;
+        }
+        String operator = operatorIgnoringCase(word);
+        if (operator != null && Character.isLetter(operator.charAt(0))) {
+            return "a comparison is negated with ! in front of its operator: write !" + operator;
+        }
+        return null;
+    }
+
+    /** The operator word of Simple that the word is, ignoring case and underscores: startswith is startsWith. */
+    private static String operatorIgnoringCase(String word) {
+        String normalized = word.replace("_", "").toLowerCase(Locale.ROOT);
+        for (String op : OPERATOR_WORDS) {
+            if (op.toLowerCase(Locale.ROOT).equals(normalized)) {
+                return op;
+            }
+        }
+        return null;
+    }
+
+    /** The operators of Groovy, Perl, Python, SQL and Java a model writes, and what Simple writes (CAMEL-28481). */
+    private static final Map<String, String> FOREIGN_OPERATORS = Map.ofEntries(
+            Map.entry("matches", "Simple writes matches as regex (the whole value matches) or =~ (a part of the value"
+                                 + " matches): write ${...} regex 'DK|SE'"),
+            Map.entry("!matches", "Simple writes it as !regex (the whole value) or !~ (a part of the value): write"
+                                  + " ${...} !regex 'DK|SE'"),
+            Map.entry("like", "Simple has no like with % and _: write regex 'DK.*', startsWith 'DK', endsWith 'DK' or"
+                              + " contains 'DK'"),
+            Map.entry("!like", "Simple has no like with % and _: write !regex 'DK.*', !startsWith 'DK', !endsWith 'DK'"
+                               + " or !contains 'DK'"),
+            Map.entry("ilike", "Simple has no like with % and _: write =~ '(?i)^DK' or containsIgnoreCase 'dk'"),
+            Map.entry("eq", "write == (eq is Perl's)"),
+            Map.entry("ne", "write != (ne is Perl's)"),
+            Map.entry("lt", "write < (lt is Perl's)"),
+            Map.entry("le", "write <= (le is Perl's)"),
+            Map.entry("gt", "write > (gt is Perl's)"),
+            Map.entry("ge", "write >= (ge is Perl's)"),
+            Map.entry("between", "write range: ${header.n} range '1..5' is between 1 and 5, both included"),
+            Map.entry("isnull", "write is null: ${header.a} is null"),
+            Map.entry("isnotnull", "write !is null: ${header.a} !is null"),
+            Map.entry("isempty", "write ${header.a.isEmpty()}, or ${header.a} == ''"));
+
+    /** The operators that not may come before in other languages, and what Simple writes (CAMEL-28481). */
+    private static final Map<String, String> FOREIGN_NEGATED = Map.ofEntries(
+            Map.entry("matches", "Simple writes not matches as !regex (the whole value) or !~ (a part of the value):"
+                                 + " write ${...} !regex 'DK|SE'"),
+            Map.entry("like", "Simple has no like with % and _: write !regex 'DK.*', !startsWith 'DK', !endsWith 'DK'"
+                              + " or !contains 'DK'"),
+            Map.entry("between", "write !range: ${header.n} !range '1..5'"));
+
+    /**
+     * What to write for an operator of another language, or for a Simple operator in the wrong case. Null when the word
+     * is neither.
+     */
+    private static String foreignOperator(String word) {
+        String lower = word.toLowerCase(Locale.ROOT);
+        String foreign = FOREIGN_OPERATORS.get(lower.replace("_", ""));
+        if (foreign != null) {
+            return foreign;
+        }
+        String operator = operatorIgnoringCase(word);
+        if (operator != null && !operator.equals(word)) {
+            return "operators are case sensitive: write " + operator;
+        }
+        return null;
+    }
+
+    /** The values of other languages a model writes, and what Simple writes (CAMEL-28481). */
+    private static String foreignValue(String operator, String word) {
+        switch (word) {
+            case "None":
+            case "nil":
+            case "undefined":
+            case "NULL":
+            case "Null":
+                return "write null";
+            case "True":
+            case "TRUE":
+                return "write true";
+            case "False":
+            case "FALSE":
+                return "write false";
+            case "not":
+                if ("is".equals(operator)) {
+                    return "write !is null, as Python writes is not None and SQL is not null";
+                }
+                return null;
+            default:
+        }
+        if (word.length() > 2 && word.startsWith("/") && word.endsWith("/")) {
+            return "a regular expression is quoted: write '" + word.substring(1, word.length() - 1) + "'";
+        }
+        if (word.startsWith("{") && ("in".equals(operator) || "!in".equals(operator) || "not in".equals(operator))) {
+            return "a list is written in ( ) or [ ]: write ('DK', 'SE') or ['DK', 'SE']";
+        }
+        return null;
     }
 
     /** The comparison operators, with the spaces they must be surrounded by. */

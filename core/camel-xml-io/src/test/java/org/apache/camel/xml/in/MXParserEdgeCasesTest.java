@@ -22,6 +22,7 @@ import org.apache.camel.xml.io.MXParser;
 import org.junit.jupiter.api.Test;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 public class MXParserEdgeCasesTest {
 
@@ -49,5 +50,13 @@ public class MXParserEdgeCasesTest {
         MXParser parser = new BaseParser(new StringReader("<a b=\"&#x1F600;\"/>")).parser;
         assertThat(parser.next()).isEqualTo(MXParser.START_TAG);
         assertThat(parser.getAttributeValue(0)).isEqualTo("😀");
+    }
+
+    @Test
+    public void testBareAmpersandSaysHowXmlWritesIt() throws Exception {
+        // CAMEL-28481: && in a simple predicate must be &amp;&amp; inside XML
+        MXParser parser = new BaseParser(new StringReader("<simple>${header.a} == 'x' && ${header.b} == 'y'</simple>")).parser;
+        assertThat(parser.next()).isEqualTo(MXParser.START_TAG);
+        assertThatThrownBy(parser::next).hasMessageContaining("so && is &amp;&amp;");
     }
 }
