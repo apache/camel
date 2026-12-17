@@ -593,14 +593,32 @@ function validatePredicate(input, tokens, diagnostics) {
         }
       }
 
+      let opKind = opMatch ? OPERATORS[opMatch].kind : null;
+      let opLength = opMatch ? opMatch.length : 0;
+      if (opMatch === 'not') {
+        // not followed by a comparison is one operator, the deprecated form of its ! version:
+        // not contains, not regex, not range, not is
+        const after = rest.substring(3);
+        const afterOp = after.trimStart();
+        for (const op of allOps) {
+          if (OPERATORS[op].kind === 'binary' && /^[a-zA-Z]/.test(op)
+              && afterOp.startsWith(op) && (afterOp.length === op.length || afterOp[op.length] === ' ')) {
+            opMatch = 'not ' + op;
+            opKind = 'binary';
+            opLength = 3 + (after.length - afterOp.length) + op.length;
+            break;
+          }
+        }
+      }
+
       if (opMatch && (ch === ' ' || current.trim().length === 0)) {
         // Found an operator — save the left segment
         if (current.trim().length > 0) {
           segments.push({ type: 'operand', value: current.trim(), start: currentStart });
         }
         const opStart = i + skipWs;
-        segments.push({ type: 'operator', value: opMatch, start: opStart, kind: OPERATORS[opMatch].kind });
-        i = opStart + opMatch.length;
+        segments.push({ type: 'operator', value: opMatch, start: opStart, kind: opKind });
+        i = opStart + opLength;
         current = '';
         currentStart = i;
         continue;
@@ -643,11 +661,10 @@ function validatePredicate(input, tokens, diagnostics) {
   for (let s = 0; s < segments.length; s++) {
     const seg = segments[s];
     if (seg.type === 'operator') {
-      const opInfo = OPERATORS[seg.value];
-      if (opInfo && (opInfo.kind === 'binary' || opInfo.kind === 'logical')) {
+      if (seg.kind === 'binary' || seg.kind === 'logical') {
         // Check for LHS (not and ! negate what follows them, and have none)
         const prev = s > 0 ? segments[s - 1] : null;
-        const prefix = seg.value === 'not' || seg.value === '!';
+        const prefix = isNegation(seg);
         if (!prefix && (!prev || prev.type !== 'operand')) {
           diagnostics.push({
             severity: 'error',
@@ -656,9 +673,10 @@ function validatePredicate(input, tokens, diagnostics) {
             end: seg.start + seg.value.length
           });
         }
-        // Check for RHS
+        // Check for RHS: the right side of a logical operator may start with not or !, as in a and not b
         const next = s + 1 < segments.length ? segments[s + 1] : null;
-        if (!next || next.type !== 'operand') {
+        const negated = seg.kind === 'logical' && next && isNegation(next);
+        if (!negated && (!next || next.type !== 'operand')) {
           diagnostics.push({
             severity: 'error',
             message: `Operator '${seg.value}' has no right-hand side operand`,
@@ -669,6 +687,10 @@ function validatePredicate(input, tokens, diagnostics) {
       }
     }
   }
+}
+
+function isNegation(seg) {
+  return seg.type === 'operator' && (seg.value === 'not' || seg.value === '!');
 }
 
 // ========================================================================
@@ -816,6 +838,16 @@ if (typeof require !== 'undefined' && require.main === module) {
   test('and, or', "${header.a} == 'x' and ${header.b} == 'y' or ${header.c} == 'z'", 'predicate', true);
   test('parentheses', "(${header.a} == 'x' || ${header.b} == 'y') && ${header.c} == 'z'", 'predicate', true);
   test('not', "not (${header.a} == 'x')", 'predicate', true);
+  test('and not', "${header.a} == 'x' and not ${header.b}", 'predicate', true);
+  test('&& not', "${header.a} == 'x' && not ${header.b}", 'predicate', true);
+  test('or not group', "${header.a} == 'x' or not (${header.b} == 'y')", 'predicate', true);
+  test('deprecated not contains', "${header.foo} not contains 'ab'", 'predicate', true);
+  test('deprecated not regex', "${header.foo} not regex 'a.*'", 'predicate', true);
+  test('deprecated not range', "${header.foo} not range '1..5'", 'predicate', true);
+  test('deprecated not is', "${header.foo} not is 'String'", 'predicate', true);
+  test('regex no match', "${header.foo} !~ 'a.*'", 'predicate', true);
+  test('regex whole value', "${header.foo} ==~ 'a.*'", 'predicate', true);
+  test('equalsIgnoreCase', "${header.foo} equalsIgnoreCase 'ABC'", 'predicate', true);
   test('greater or equal', '${header.count} >= 10', 'predicate', true);
   test('less or equal', '${header.count} <= 100', 'predicate', true);
 
@@ -832,6 +864,9 @@ if (typeof require !== 'undefined' && require.main === module) {
   // === Invalid predicates ===
   test('operator no RHS', "${body} ==", 'predicate', false, "no right-hand side");
   test('operator no LHS', "== 'foo'", 'predicate', false, "no left-hand side");
+  test('and no RHS', "${body} == 'foo' and", 'predicate', false, "no right-hand side");
+  test('not no RHS', "${body} == 'foo' and not", 'predicate', false, "no right-hand side");
+  test('not contains no RHS', "${header.foo} not contains", 'predicate', false, "no right-hand side");
 
   // === Predicate warnings ===
   test('misspelled operator', "${header.foo} contans 'bar'", 'predicate', true, "did you mean 'contains'");

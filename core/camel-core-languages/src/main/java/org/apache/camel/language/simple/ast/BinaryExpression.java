@@ -22,6 +22,7 @@ import java.util.List;
 import java.util.Set;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
+import java.util.regex.PatternSyntaxException;
 
 import org.apache.camel.CamelContext;
 import org.apache.camel.Exchange;
@@ -224,6 +225,15 @@ public class BinaryExpression extends BaseSimpleNode {
 
     private Expression createRegexExpression(
             final CamelContext camelContext, final Expression leftExp, final Expression rightExp) {
+        // a quoted literal is compiled once, here, so a bad one fails when the predicate is created (CAMEL-28474)
+        final Pattern literal = compileLiteralPattern();
+        if (literal != null) {
+            Predicate predicate = PredicateBuilder.regex(leftExp, literal);
+            if (operator == BinaryOperatorType.NOT_REGEX) {
+                predicate = PredicateBuilder.not(predicate);
+            }
+            return createExpression(camelContext, leftExp, rightExp, predicate);
+        }
         return new Expression() {
             @Override
             public <T> T evaluate(Exchange exchange, Class<T> type) {
@@ -252,13 +262,19 @@ public class BinaryExpression extends BaseSimpleNode {
      */
     private Expression createRegexFindExpression(
             final CamelContext camelContext, final Expression leftExp, final Expression rightExp) {
+        // a quoted literal is compiled once, here, so a bad one fails when the predicate is created
+        final Pattern literal = compileLiteralPattern();
         return new Expression() {
             @Override
             public <T> T evaluate(Exchange exchange, Class<T> type) {
-                String pattern = rightExp.evaluate(exchange, String.class);
+                Pattern pattern = literal;
+                if (pattern == null) {
+                    String text = rightExp.evaluate(exchange, String.class);
+                    pattern = text != null ? Pattern.compile(text) : null;
+                }
                 String value = leftExp.evaluate(exchange, String.class);
                 // no pattern (such as a missing header), or no value, matches nothing
-                boolean answer = pattern != null && value != null && Pattern.compile(pattern).matcher(value).find();
+                boolean answer = pattern != null && value != null && pattern.matcher(value).find();
                 if (operator == BinaryOperatorType.NOT_REGEX_FIND) {
                     answer = !answer;
                 }
@@ -270,6 +286,49 @@ public class BinaryExpression extends BaseSimpleNode {
                 return left + " " + token.getText() + " " + right;
             }
         };
+    }
+
+    /**
+     * The regex of the right hand side when it is a quoted literal, compiled; null when it is a function, which is
+     * evaluated for each message.
+     */
+    private Pattern compileLiteralPattern() {
+        String text = literalText(right);
+        if (text == null) {
+            return null;
+        }
+        try {
+            return Pattern.compile(text);
+        } catch (PatternSyntaxException e) {
+            String message = token.getText() + " needs a valid regular expression on the right hand side: "
+                             + e.getDescription() + " near index " + e.getIndex() + " of " + text;
+            if (text.contains("${")) {
+                // the literal of a regex is text as written, so a function in it is not evaluated
+                message += ". The regular expression is the quoted text as written, where ${...} is not a function:"
+                           + " write a function on its own, such as " + token.getText() + " ${header.pattern}";
+            }
+            throw new SimpleParserException(message, right.getToken().getIndex());
+        }
+    }
+
+    /** The text of a quoted literal that holds no function, or null. */
+    private static String literalText(SimpleNode node) {
+        CompositeNodes block;
+        if (node instanceof SingleQuoteStart single) {
+            block = single.getBlock();
+        } else if (node instanceof DoubleQuoteStart dubble) {
+            block = dubble.getBlock();
+        } else {
+            return null;
+        }
+        StringBuilder sb = new StringBuilder();
+        for (SimpleNode child : block.getChildren()) {
+            if (!(child instanceof LiteralNode literal)) {
+                return null;
+            }
+            sb.append(literal.getText());
+        }
+        return sb.toString();
     }
 
     private Expression createInExpression(
@@ -285,8 +344,12 @@ public class BinaryExpression extends BaseSimpleNode {
                 List<Object> values = new ArrayList<>();
                 while (it.hasNext()) {
                     Object value = it.next();
-                    // 'DK, SE' is DK and SE: the space after a comma is not part of the value (CAMEL-28474)
-                    values.add(rightValue instanceof String && value instanceof String text ? text.trim() : value);
+                    // 'DK, SE' is DK and SE: the space after a comma is not part of the value, any other space is, so
+                    // ' SE ' is the value ' SE ' as before (CAMEL-28474)
+                    if (rightValue instanceof String && value instanceof String text && !values.isEmpty()) {
+                        value = text.stripLeading();
+                    }
+                    values.add(value);
                 }
                 // then reuse value builder to create the in predicate with the list of values
                 ValueBuilder vb = new ValueBuilder(leftExp);

@@ -16,6 +16,7 @@
  */
 package org.apache.camel.language.simple;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -97,11 +98,16 @@ public final class SimpleSyntaxHints {
                                                       + " ${file:name.noext}, ${file:onlyname}, ${file:onlyname.noext},"
                                                       + " ${file:ext}, ${file:parent}, ${file:size} and ${file:modified}";
 
+    /**
+     * The operators that make a function a predicate, as in ${body == 'x'}. The words and, or are not among them: they
+     * are operators only once a predicate is parsed, so ${header.foo and bar} stays a header named foo and bar
+     * (CAMEL-28474).
+     */
     private static final String[] OPERATOR_WORDS = {
             "==", "!=", ">=", "<=", ">", "<", "=~", "!=~", "!~", "==~", "~~", "!~~", "contains",
             "!contains", "containsIgnoreCase", "!containsIgnoreCase", "regex", "!regex", "in", "!in", "is", "!is",
             "range", "!range", "startsWith", "!startsWith", "endsWith", "!endsWith", "equals", "!equals",
-            "equalsIgnoreCase", "!equalsIgnoreCase", "&&", "||", "and", "or" };
+            "equalsIgnoreCase", "!equalsIgnoreCase", "&&", "||" };
 
     private SimpleSyntaxHints() {
     }
@@ -260,8 +266,40 @@ public final class SimpleSyntaxHints {
         return -1;
     }
 
+    /**
+     * The value forms an operator accepts, such as {@code a quoted literal 'x' or a function ${...}} for =~
+     * (CAMEL-28474).
+     */
+    public static String valueForms(boolean literal, boolean number, boolean bool, boolean nul, boolean function) {
+        List<String> forms = new ArrayList<>();
+        if (literal) {
+            forms.add("a quoted literal 'x'");
+        }
+        if (number) {
+            forms.add("a number");
+        }
+        if (bool) {
+            forms.add("true, false");
+        }
+        if (nul) {
+            forms.add("null");
+        }
+        if (function) {
+            forms.add("a function ${...}");
+        }
+        if (forms.size() <= 2) {
+            return String.join(" or ", forms);
+        }
+        return String.join(", ", forms.subList(0, forms.size() - 1)) + ", or " + forms.get(forms.size() - 1);
+    }
+
     /** The message when an operator has no usable value next to it. */
     public static String unsupportedOperand(String kind, Object operator, String expression, int index) {
+        return unsupportedOperand(kind, operator, expression, index, VALUE_FORMS);
+    }
+
+    /** The message when an operator has no usable value next to it, with the value forms the operator accepts. */
+    public static String unsupportedOperand(String kind, Object operator, String expression, int index, String forms) {
         String word = wordAt(expression, index);
         String negated = negatedFunction(word);
         if (negated != null) {
@@ -272,10 +310,10 @@ public final class SimpleSyntaxHints {
                    + (word.isEmpty() ? "" : "; was: " + word);
         }
         if (word.isEmpty() || word.equals(String.valueOf(operator))) {
-            return kind + " operator " + operator + " needs a value on the right hand side: " + VALUE_FORMS;
+            return kind + " operator " + operator + " needs a value on the right hand side: " + forms;
         }
         return kind + " operator " + operator + " does not accept " + word + " on the right hand side: write it as "
-               + VALUE_FORMS + (isKnownFunction(functionName(word)) ? ", e.g. ${" + word + "}" : ", e.g. '" + word + "'");
+               + forms + (isKnownFunction(functionName(word)) ? ", e.g. ${" + word + "}" : ", e.g. '" + word + "'");
     }
 
     /** The comparison operators, with the spaces they must be surrounded by. */
@@ -310,8 +348,8 @@ public final class SimpleSyntaxHints {
     }
 
     /**
-     * The index of the next logical operator ({@code &&} or {@code ||}) outside quotes, or -1. Simple has no word
-     * forms: {@code and} and {@code or} are refused by the parser with a message that says so.
+     * The index of the next logical operator ({@code &&}, {@code ||}, {@code and} or {@code or}) outside quotes, or -1.
+     * It is only called for a function that holds a predicate, as the words alone do not make one.
      */
     private static int logicalOperator(String text, int from) {
         boolean single = false;

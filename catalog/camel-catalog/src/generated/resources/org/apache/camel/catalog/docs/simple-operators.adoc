@@ -55,7 +55,7 @@ The following comparison operators are supported:
 |`<` | less than
 |`+<=+` | less than or equals
 |`!=` | not equals
-|`=~` | For testing if the regular expression on the right-hand side matches a part of the left-hand side, as `=~` does in Groovy, Perl, Ruby and Bash: `$\{header.country} =~ 'DK\|SE'`.
+|`=~` | For testing if the regular expression on the right-hand side matches a part of the left-hand side, as `=~` does in Groovy, Perl, Ruby and Bash: `$\{header.country} =~ 'DK\|SE'`. The right-hand side is a quoted literal, which is the regular expression as written (a `$\{...}` in it is text, not a function), or a function such as `$\{header.pattern}`. A quoted literal is checked when the route starts.
 |`!=~` | For testing if the regular expression on the right-hand side matches no part of the left-hand side. Also written as `!~`, as in Perl and Ruby.
 |`==~` | For testing if the regular expression on the right-hand side matches the whole left-hand side, as in Groovy. The same as `regex`.
 |`equalsIgnoreCase` | equals, ignoring case when comparing String values
@@ -68,7 +68,7 @@ The following comparison operators are supported:
 |`!endsWith` | For testing if the left-hand side string does not end with the right-hand string.
 |`equals` | For testing if the left-hand side string is equal to the right-hand string, compared as text only.
 |`!equals` | For testing if the left-hand side string is not equal to the right-hand string, compared as text only.
-|`in` | For matching if in a set of values: a list in parentheses, as in Python and SQL, such as `('gold', 'silver')`, or in brackets, as in Groovy and Python, such as `['gold', 'silver']`, or a text with the values separated by comma, such as `'gold, silver'`. The space after a comma is not part of a value. If you want to include an empty value in the text, then it must be defined using double comma, e.g. `",,bronze,silver,gold"`, which is a set of four values with an empty value and then the three medals.
+|`in` | For matching if in a set of values: a list in parentheses, as in Python and SQL, such as `('gold', 'silver')`, or in brackets, as in Groovy and Python, such as `['gold', 'silver']`, or a text with the values separated by comma, such as `'gold, silver'`. The values of a list are separated by commas, and numbers may be negative, such as `(-1, 0)`. In a text, the spaces after a comma are not part of a value, and any other space is. If you want to include an empty value in the text, then it must be defined using double comma, e.g. `",,bronze,silver,gold"`, which is a set of four values with an empty value and then the three medals.
 |`!in` | For matching if not in a set of values, written as for `in`. Also written as `not in`, as in Python and SQL.
 |`is` | For matching if the left-hand side type is an instance of the value, or with `is null` if it is null.
 |`!is` | For matching if the left-hand side type is not an instance of the value, or with `!is null` if it is not null.
@@ -451,9 +451,10 @@ simple("${header.number} regex '\\d{4}'")
 
 And finally an example if the header equals any of the values in the
 list, written in parentheses as in Python and SQL, in brackets as in Groovy
-and Python, or as a text with the values separated by comma (the space after
-a comma is not part of a value). As in those languages, text values in a list
-are quoted: `('gold', 'silver')`, not `(gold, silver)`.
+and Python, or as a text with the values separated by comma (the spaces after
+a comma are not part of a value). As in those languages, text values in a list
+are quoted: `('gold', 'silver')`, not `(gold, silver)`, and the values are separated
+by commas: `(1 2)` is an error, not a list.
 This also works for numbers etc., as Camel will convert each element
 into the type of the left-hand side. When the left-hand side is a number,
 each element is compared by its numeric value, so an `Integer` header

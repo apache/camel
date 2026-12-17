@@ -26,6 +26,7 @@ import java.util.Map;
 import java.util.StringJoiner;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicInteger;
+import java.util.regex.Pattern;
 
 import org.apache.camel.CamelContext;
 import org.apache.camel.Expression;
@@ -68,6 +69,12 @@ import org.apache.camel.support.builder.PredicateBuilder;
  */
 public class SimplePredicateParser extends BaseSimpleParser {
 
+    private static final String BRACKETS_HINT
+            = "[ ] holds the list of in or !in, such as ${header.country} in ['DK', 'SE']: group a predicate with ( )";
+
+    /** A number in a list: digits, with a decimal part. */
+    private static final Pattern LIST_NUMBER = Pattern.compile("\\d+(\\.\\d+)?");
+
     {
         // a ! in front of a function negates it, in a predicate only (CAMEL-24984)
         tokenizer.setNotOperator(true);
@@ -75,6 +82,8 @@ public class SimplePredicateParser extends BaseSimpleParser {
 
     // use caches to avoid re-parsing the same expressions over and over again
     private final Map<String, Expression> cacheExpression;
+    // the ( or [ of the groups that are open while the nodes are created
+    private final Deque<String> groupOpenings = new ArrayDeque<>();
     private boolean skipFileFunctions;
 
     public SimplePredicateParser(CamelContext camelContext, String expression,
@@ -194,6 +203,10 @@ public class SimplePredicateParser extends BaseSimpleParser {
                 // the values of in and !in, as in ('DK', 'SE') (CAMEL-28474)
                 nodes.set(i, new ListExpression(group));
             } else if (node instanceof GroupExpression group) {
+                if (!"(".equals(group.getToken().getText())) {
+                    // [ ] is only the list of in and !in (CAMEL-28474)
+                    throw new SimpleParserException(BRACKETS_HINT, group.getToken().getIndex());
+                }
                 List<SimpleNode> inner = new ArrayList<>(group.getNodes());
                 prepareExpressions(inner);
                 if (inner.size() != 1 || !isPredicate(inner.get(0))) {
@@ -251,6 +264,7 @@ public class SimplePredicateParser extends BaseSimpleParser {
         AtomicInteger startFunction = new AtomicInteger();
         AtomicInteger startGroup = new AtomicInteger();
         SimpleNode lastGroup = null;
+        groupOpenings.clear();
 
         LiteralNode imageToken = null;
         for (SimpleToken token : tokens) {
@@ -406,12 +420,23 @@ public class SimplePredicateParser extends BaseSimpleParser {
             return new BooleanExpression(token);
         } else if (token.getType().isGroupStart()) {
             startGroup.incrementAndGet();
+            groupOpenings.push(token.getText());
             return new GroupExpression(token);
         } else if (token.getType().isGroupEnd()) {
             if (startGroup.get() == 0) {
-                throw new SimpleParserException(") has no ( to close", token.getIndex());
+                throw new SimpleParserException(
+                        token.getText() + " has no " + ("]".equals(token.getText()) ? "[" : "(")
+                                                + " to close",
+                        token.getIndex());
             }
             startGroup.decrementAndGet();
+            // ( is closed by ) and [ by ] (CAMEL-28474)
+            String open = groupOpenings.pop();
+            String close = "[".equals(open) ? "]" : ")";
+            if (!close.equals(token.getText())) {
+                throw new SimpleParserException(
+                        open + " is closed by " + token.getText() + ": ( is closed by ) and [ by ]", token.getIndex());
+            }
             return new GroupEnd(token);
         }
 
@@ -815,8 +840,11 @@ public class SimplePredicateParser extends BaseSimpleParser {
                     expect(TokenType.whiteSpace);
                 }
             } else {
+                // say only the values this operator accepts, so =~ does not offer a number or null (CAMEL-28474)
+                String forms = SimpleSyntaxHints.valueForms(literalSupported || literalWithFunctionsSupported,
+                        numericSupported, booleanSupported, nullSupported, functionSupported);
                 throw new SimpleParserException(
-                        SimpleSyntaxHints.unsupportedOperand("Binary", operatorType, expression, token.getIndex()),
+                        SimpleSyntaxHints.unsupportedOperand("Binary", operatorType, expression, token.getIndex(), forms),
                         token.getIndex());
             }
             return true;
@@ -931,8 +959,12 @@ public class SimplePredicateParser extends BaseSimpleParser {
                 nextToken();
                 expectAndAcceptMore(TokenType.whiteSpace);
             }
-            // or it is a group, which the grammar takes from here (CAMEL-28468)
+            // or it is a group, which the grammar takes from here (CAMEL-28468); only ( opens one, as [ ] is the list
+            // of in and !in (CAMEL-28474)
             if (accept(TokenType.groupStart)) {
+                if (!"(".equals(token.getText())) {
+                    throw new SimpleParserException(BRACKETS_HINT, token.getIndex());
+                }
                 return true;
             }
 
@@ -959,8 +991,9 @@ public class SimplePredicateParser extends BaseSimpleParser {
     }
 
     /**
-     * A list of values in parentheses, separated by commas: {@code ('DK', 'SE')}, {@code (1, 2, 3)} or
-     * {@code (${header.a}, 'b')}.
+     * A list of values in parentheses or brackets, separated by commas: {@code ('DK', 'SE')}, {@code [1, -2, 3]} or
+     * {@code (${header.a}, 'b')}. Each value is followed by a comma or by the end of the list, so a missing comma, as
+     * in {@code (1 2)}, is an error and not another list.
      */
     protected boolean listValue() {
         if (!accept(TokenType.groupStart)) {
@@ -970,27 +1003,95 @@ public class SimplePredicateParser extends BaseSimpleParser {
         String open = token.getText();
         String close = "[".equals(open) ? "]" : ")";
         nextToken();
-        while (!token.getType().isGroupEnd()) {
+        skipWhiteSpace();
+        if (token.getType().isGroupEnd()) {
+            // an empty list
+            return listEnd(start, open, close);
+        }
+        while (true) {
+            // a number holds the comma that follows it, as in 1,2, so it says whether one was taken
+            boolean comma = listItem(start, open, close);
+            nextToken();
+            skipWhiteSpace();
+            if (!comma && token.getType().isGroupEnd()) {
+                return listEnd(start, open, close);
+            } else if (!comma && ",".equals(token.getText())) {
+                comma = true;
+                nextToken();
+                skipWhiteSpace();
+            } else if (!comma && !token.getType().isEol()) {
+                throw new SimpleParserException(
+                        "The values in a list are separated by commas, such as ('DK', 'SE') or (1, 2): a comma is missing",
+                        token.getIndex());
+            }
             if (token.getType().isEol()) {
                 throw new SimpleParserException(open + " has no ending " + close + " to close the list", start);
             }
-            boolean value = singleQuotedLiteralWithFunctionsText()
-                    || doubleQuotedLiteralWithFunctionsText()
-                    || functionText()
-                    || numericValue()
-                    || booleanValue()
-                    || nullValue()
-                    || token.getType().isWhitespace()
-                    || ",".equals(token.getText());
-            if (!value) {
-                throw new SimpleParserException(listHint(start, open, close), token.getIndex());
+            if (comma && (token.getType().isGroupEnd() || ",".equals(token.getText()))) {
+                throw new SimpleParserException("A comma in a list must be followed by a value", token.getIndex());
             }
+        }
+    }
+
+    private void skipWhiteSpace() {
+        while (token.getType().isWhitespace()) {
             nextToken();
         }
+    }
+
+    private boolean listEnd(int start, String open, String close) {
         if (!close.equals(token.getText())) {
             throw new SimpleParserException(open + " has no ending " + close + " to close the list", start);
         }
         return true;
+    }
+
+    /**
+     * One value of a list: a quoted literal, a function, a number (which may be negative), a boolean or null. Returns
+     * whether the value took the comma after it, which a number does.
+     */
+    private boolean listItem(int start, String open, String close) {
+        if (accept(TokenType.minusValue)) {
+            // a negative number: the minus sign is written directly in front of the digits
+            nextToken();
+            if (!accept(TokenType.numericValue)) {
+                throw new SimpleParserException(listHint(start, open, close), token.getIndex());
+            }
+            return listNumber();
+        }
+        if (accept(TokenType.numericValue)) {
+            return listNumber();
+        }
+        if (singleQuotedLiteralWithFunctionsText()
+                || doubleQuotedLiteralWithFunctionsText()
+                || functionText()
+                || booleanValue()
+                || nullValue()) {
+            return false;
+        }
+        if (token.getType().isEol()) {
+            throw new SimpleParserException(open + " has no ending " + close + " to close the list", start);
+        }
+        throw new SimpleParserException(listHint(start, open, close), token.getIndex());
+    }
+
+    /**
+     * The tokenizer reads 1,2,3 as one number, as a comma may be a decimal separator: in a list the commas separate the
+     * numbers. Returns whether the token ends with a comma.
+     */
+    private boolean listNumber() {
+        String text = token.getText();
+        String[] parts = text.split(",", -1);
+        for (int i = 0; i < parts.length; i++) {
+            boolean last = i == parts.length - 1;
+            if (parts[i].isEmpty() && !last) {
+                throw new SimpleParserException("A comma in a list must be followed by a value", token.getIndex());
+            }
+            if (!parts[i].isEmpty() && !LIST_NUMBER.matcher(parts[i]).matches()) {
+                throw new SimpleParserException(parts[i] + " in a list is not a number", token.getIndex());
+            }
+        }
+        return text.endsWith(",");
     }
 
     /**
@@ -1025,9 +1126,7 @@ public class SimplePredicateParser extends BaseSimpleParser {
         if ((accept(TokenType.groupStart) || accept(TokenType.groupEnd))
                 && ("[".equals(token.getText()) || "]".equals(token.getText()))) {
             // the brackets of a list after in and !in are read by listValue, so these are somewhere else (CAMEL-28474)
-            throw new SimpleParserException(
-                    "[ ] holds the list of in or !in, such as ${header.country} in ['DK', 'SE']: group a predicate with ( )",
-                    token.getIndex());
+            throw new SimpleParserException(BRACKETS_HINT, token.getIndex());
         }
         if (accept(TokenType.groupStart)) {
             return true;

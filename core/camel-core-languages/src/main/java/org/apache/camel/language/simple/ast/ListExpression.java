@@ -38,13 +38,21 @@ public class ListExpression extends BaseSimpleNode {
         for (SimpleNode node : group.getNodes()) {
             if (node instanceof LiteralNode literal) {
                 // the commas, and the numbers between them, which the parser keeps as text: 1,2,3
-                for (String part : literal.getText().split(",")) {
-                    if (!part.isBlank()) {
-                        texts.add(part.trim());
-                    }
-                }
+                addTexts(literal.getText());
+            } else if (node instanceof NumericExpression numeric) {
+                // a list of one number: as text too, so it compares as the numbers of a longer list do, and
+                // (2.0000000000000001) is not read as the double 2.0
+                addTexts(numeric.getText());
             } else {
                 values.add(node);
+            }
+        }
+    }
+
+    private void addTexts(String text) {
+        for (String part : text.split(",")) {
+            if (!part.isBlank()) {
+                texts.add(part.trim());
             }
         }
     }
