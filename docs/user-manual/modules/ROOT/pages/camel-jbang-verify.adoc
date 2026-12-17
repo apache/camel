@@ -186,17 +186,51 @@ These are limits for now, so the routes they apply to are not checked:
   `break`, `continue`, `return` and `throw`, and a logging call of plain values (not a lambda) on `System.out`,
   `System.err`, the `log` of `RouteBuilder`, or a field or local whose type is `org.slf4j.Logger`,
   `java.util.logging.Logger`, `org.apache.logging.log4j.Logger` or `System.Logger`, as imported by name or with `*`, or
-  a `var` made by `getLogger`. Anything else may change the routes, of its file or, through the `CamelContext`, of all
-  files, so it is a limit of every route;
-* an object of a step that runs code of the route builder while the routes are built: a call of a method of the builder
-  (`process(helper())`), or the builder or its context given to an object (`new X(this)`, `new X(getContext())`,
-  `Helper.make(this)`), or a call on an anonymous class as it is made (`new X() { ... }.init()`). It may change any
-  route, so it is a limit of every route. These are not: a lambda or a method reference (`process(e -> helper(e))`), a
-  method imported by name (`import static ...`) unless the class or `RouteBuilder` has a method of that name, an
-  expression of the DSL (`new X(header("a"))`) unless the class declares a method of that name, `new X(...)` or a
-  static factory with plain values, and the methods of an anonymous class
-  (`new Processor() { public void process(Exchange e) { ... } }`), which run when a message comes. An initializer of
-  an anonymous class is judged as the object is;
+  a `var` made by `getLogger`. A field or local of an anonymous class is read when its base is an interface of Java or
+  Camel (`Processor p = new Processor() { ... }`) and its body has only methods and fields of literal values: no
+  initializer block, no class, no field made by a call. Its methods run when they are called. An anonymous subclass of
+  a class, such as a class of the project, stays a limit, as the constructor of that class may call a method of the
+  anonymous class. Anything else may change the routes, of its file or, through the `CamelContext`, of all files, so
+  it is a limit of every route;
+* an object of a step that may run code of the route builder while the routes are built, as it may change any route.
+  Verify reads only the objects listed below, and any other is a limit of every route, such as a method of the builder
+  (`process(helper())`), the builder or its context given to an object (`new X(this)`, `new X(getContext())`), a call
+  on an anonymous class as it is made (`new X() { ... }.init()`), a lambda of the file with a block as its body, or
+  given to another call (`Optional.of(s).get().get()`), a field that is not `final` or of another class
+  (`Procs.SUPPLIER.get()`, also when imported with `import static`), a name that the file declares twice (a field and
+  a local or pattern variable of the same name), a call on a logger field (`LOG.isDebugEnabled() ? a : b`) or on a map
+  of processors (`procs.get("a")`), a method of a class of the file (`new Inner().make()`, `Helpers.upper()`), a class
+  of the file that extends another (`new Inner()` with `class Inner extends Base`) and an anonymous class of a class
+  (`new BaseProcessor() { ... }`), as the constructor of the superclass may call a method that the class overrides.
+  The objects read are:
+  ** a lambda or a method reference (`process(e -> helper(e))`), and a name (`process(p)`, and `process(this.p)` when
+     the route file declares `p`), whose code runs when a message comes. The object of `bean(...)` is the exception:
+     Java gives a lambda, a method reference or a `Supplier` to `bean(Supplier)`, which calls `get()` while the routes
+     are built. So `bean(s)` is read only when `s` is a lambda of the file as below whose body is `new X(...)`,
+     `bean(() -> new MyBean())` by its body, and `bean(this::make)`, `bean(sup)` of an anonymous `Supplier` or a lambda
+     with a block as its body are limits;
+  ** a call on a lambda of the route file with literal arguments (`process(s.get())`, `process(f.apply("a"))`), when
+     the file declares the name once, `final`, and its value is a lambda of at most one parameter whose body is a
+     lambda or `new X(...)` of literals and that parameter: `final Supplier<Processor> s = () -> e -> { ... };` or
+     `n -> new MyProcessor(n, "a")`;
+  ** an object such as `new X(...)` or a static factory in which every name is a parameter of a lambda in it, a class,
+     a constant of a class of Java or Camel (`TimeUnit.SECONDS`), a `final` field or local of a literal, or the `log` of
+     `RouteBuilder`, and every call is on one of these or on what a call returns, or is a method imported by name
+     (`import static ...`) or an expression of the DSL (`new X(header("a"))`), and is no method that the route file
+     declares. The methods of an anonymous class in it (`new Processor() { public void process(Exchange e) { ... } }`)
+     run when a message comes; an initializer of an anonymous class is judged as the object is. An anonymous class is
+     read when its base is an interface of Java or Camel, or a class of Java or Camel and its body is empty. The
+     object of a `bean(...)` step is judged as a `Supplier` that `bean` calls;
+* a change of the system properties in a Java route file (`System.setProperty`, `System.clearProperty`,
+  `System.setProperties`, `System.getProperties()` and their static imports): a system property overrides
+  `application.properties` for the placeholders that Camel resolves after the routes are built. The properties of the
+  exchange and the `setProperty` of the DSL are not system properties and stay read;
+* this does not cover code that verify cannot read. The authors of the routes are trusted, and verify assumes what it
+  cannot see: a constructor or a static method of a class of the project or of a library that an object of a route
+  runs (`new com.acme.Tuner()`, `Factory.create(...)`) can change a system property or other static state while the
+  routes are built. Verify names each such class on the Assumed line ("its constructor or static methods may run while
+  the routes are built, and are taken, with the objects they return, as changing no system property or other static
+  state that the routes read"), also when a lambda of the file makes it (`s.get()`, `f.apply(...)`, `bean(s)`);
 * a send to a component that hands the message to routes of the same Camel or changes them, rather than to a system
   outside: `kamelet`, `ref`, `controlbus`, `dynamic-router`, `stub`, `browse` and the in-memory queues between routes
   (`disruptor`, `spring-event`, `reactive-streams`, `vertx`), and a route that reads from one of them
@@ -364,10 +398,12 @@ $ camel verify JpaIdempotentRoute.java --json
 * YAML routes, Camel settings in YAML, the rest DSL, route templates and the routes made from them are not read yet.
 * Some code and settings that leave the routes as they are are still limits, as verify does not read what they do: a
   call of a method or class in `configure()` other than logging on a logger, a constructor or an initializer that
-  calls a method, a superclass of the project (`class R extends MyBase`), a field of an anonymous class or a logger not
-  made by `getLogger`, a Java class that names the `CamelContext` or a component in its code (the beans and
-  configuration of Spring Boot and Quarkus, a `Main` that does more than add route builders), a component of the project
-  that the catalog does not know, and any setting that names Camel but the few above, such as tracing or JMX. Give the
-  route files only, as above, to check routes that such code does not change.
+  calls a method, a superclass of the project (`class R extends MyBase`), a field of an anonymous subclass of a class,
+  a logger not made by `getLogger`, an object of a step outside the short list above (such as a lambda with a block as
+  its body called while the routes are built, or a call on a logger field), a Java class that names the `CamelContext`
+  or a component in its code (the beans and configuration of Spring Boot and Quarkus, a `Main` that does more than add
+  route builders), a component of the project that the catalog does not know, and any setting that names Camel but the
+  few above, such as tracing or JMX. Give the route files only, as above, to check routes that such code does not
+  change.
 * The models of Kafka, JMS, transactions and the SQL and JDBC repositories follow, with the options of a send that
   make it return before the remote system keeps the message, as does the choice of the Camel version of the models.

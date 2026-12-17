@@ -697,11 +697,12 @@ class is an assumption and both answers are printed.
   not checked. The reader denies by default: what it does not know to leave the routes as the models have them is a
   limitation rule, so the routes it applies to are not checked. That is an EIP that no model covers, an object of the
   route that the parser does not create (an aggregation strategy, a processor or a bean are assumptions instead, and a
-  repository is read by its class) or that a method of the route builder makes, a statement of the route builder that is
-  not a route chain, a local variable of plain values or a call of a logger (a helper method or class given the builder,
-  `super.configure()`, a setting of the CamelContext, a field whose value runs code, a constructor or initializer that
-  runs code, a superclass other than the route builders of Camel, which `LwJavaParser` keeps as the ignored statements
-  of its result), an error handler, an `onException`, `onCompletion` or interceptor of the route
+  repository is read by its class) or that code of the route builder may make while the routes are built (only the
+  objects of the list below are read), a statement of the route builder that is not a route chain, a local variable of
+  plain values or a call of a logger (a helper method or class given the builder, `super.configure()`, a setting of
+  the CamelContext, a field whose value runs code, but for an anonymous class of the list below, a constructor or
+  initializer that runs code, a superclass other than the route builders of Camel, which `LwJavaParser` keeps as the
+  ignored statements of its result), an error handler, an `onException`, `onCompletion` or interceptor of the route
   builder, a route configuration, an endpoint whose scheme is not a literal, an option of a file, seda or direct
   endpoint or component that the model does not read, a send to or a route from a component that hands messages between
   routes of the same Camel (`kamelet`, `ref`, `controlbus`, `stub`, `browse`), a component the catalog does not know, a
@@ -712,6 +713,46 @@ class is an assumption and both answers are printed.
   the set that verify does not read and that may change the routes (any YAML file but the configuration of a runtime
   without Camel keys, a Java class that may configure the CamelContext in its code, other than a main class that only
   runs Camel Main with the route builders read, Spring XML, a properties file that is not read).
+* The objects of a Java route that the reader takes as running no code of the route builder while the routes are built
+  are a short list; anything else is code of the builder, a limit of every route:
+  ** a lambda or a method reference of names (`e -> ...`, `bean::process`), and a name (`p`, `Procs.P`, and `this.p`
+     when the file declares `p`), as their code runs when a message comes. Not so for the object of `bean(...)`: Java
+     gives a lambda, a method reference or a `Supplier` to `bean(Supplier)`, which calls `get()` at once, so that object
+     is read as its `get()`: a name only under the next rule with a body `new X(...)`, a lambda by its body (not a
+     block), a method reference never, and anything else as `(object).get()`;
+  ** `s.get()`, `this.s.get()` or `f.apply("a")`, with literal arguments, when the file declares `s` once (no other
+     field, local, parameter, pattern variable or lambda parameter of that name), `final`, and its value is a lambda of
+     at most one parameter whose body is a lambda (`() -> e -> ...`) or `new X(...)` of literals and that parameter;
+  ** an object (`new X(...)`, a static method of a class) in which every name is a lambda parameter in its lambda, a
+     class, a constant of a class that the plugin loads (`TimeUnit.SECONDS`), a `final` field or local of a literal, the
+     `log` of `RouteBuilder`, or a method imported by name or an expression of the DSL, and calls on what a call or
+     `new` returns, unless the file declares a method of that name; the methods of an anonymous class in it are
+     skipped, as they run when they are called;
+  ** in all of these, `new X(...)` makes no class of the file that extends another, and an anonymous class only of an
+     interface that the plugin loads, or with an empty body of a class it loads: the constructor of a superclass may
+     call a method that the class overrides, while the routes are built;
+  ** the object of a `bean(...)` step is taken from the parsed `BeanDefinition` (its bean or its reference) and judged
+     as a `Supplier` that `bean` calls; the reader does not match it with the source by its text, which the parser
+     prints without casts, parentheses, quotes of a char or escapes;
+  ** a write on System in the file is a limit of every route, as a system property overrides
+     `application.properties` for the placeholders Camel resolves after `configure()`. The file is read as Java
+     tokens, without comments, strings and chars, and apart from the reading of the DSL, so the shape of a DSL call
+     (`java.lang.System.setProperty(2 < 3 ? "a" : "", "0")`) cannot hide one: `System` with `.` or `::` and
+     `setProperty`, `setProperties`, `clearProperty` or `getProperties` (also `java.lang.System`), and an
+     `import static` of one of these or of `java.lang.System.*`. Any other member of System (`System.out`,
+     `System.exit`) and a properties method on anything else (`exchange.getProperties()`, the `setProperty` of the DSL)
+     is no write;
+  ** residual limit: route authors are trusted, as in the security model of Camel, and verify assumes what it cannot
+     see. So the scan does not look for writes that hide themselves: reflection (`Class.forName`, `getMethod`,
+     `java.beans.Expression`, method handles), a JMX model MBean, a script engine, or a unicode escape in the name.
+     Code that verify cannot read (a class of the project or a library that an object makes or calls, such as
+     `new com.acme.Tuner()` or `Factory.create(...)`, and whatever it calls) can change system properties or other
+     static state while the routes are built, and so can `setProperty` in the file on a `Properties` that such code
+     returns (`Holder.props().setProperty(...)`). Verify names each class of the project or a library on the Assumed
+     line, also when a lambda of the file makes it (`s.get()`, `f.apply(...)`, `bean(s)`), but cannot rule the change
+     out; a class of Java or Camel is not named. The same holds for anything main already could not see;
+  ** a field or local of an anonymous class of an interface that the plugin loads (`new Processor() { ... }`), whose
+     body has only methods and fields of literal values.
 * A remote send that returns is taken as kept by the remote system, which the Assumed line says: the options that make
   a send return before that (`requestRequiredAcks=0` of Kafka, `deliveryPersistent=false` of JMS) come with the models
   of those components.
