@@ -28,7 +28,6 @@ import org.apache.camel.Exchange;
 import org.apache.camel.builder.RouteBuilder;
 import org.apache.camel.spi.ExceptionHandler;
 import org.apache.camel.test.junit6.CamelTestSupport;
-import org.apache.kafka.clients.consumer.CloseOptions;
 import org.apache.kafka.clients.consumer.Consumer;
 import org.apache.kafka.clients.consumer.ConsumerRecord;
 import org.apache.kafka.clients.consumer.MockConsumer;
@@ -51,7 +50,7 @@ class KafkaBatchingConsumerProcessErrorTest extends CamelTestSupport {
 
     private final MockConsumer<Object, Object> mockConsumer = new MockConsumer<>("earliest") {
         @Override
-        public synchronized void close(CloseOptions options) {
+        public synchronized void close() {
             // keep the mock usable: a stopped route closes the consumer
         }
     };

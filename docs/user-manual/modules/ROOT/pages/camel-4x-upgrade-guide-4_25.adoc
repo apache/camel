@@ -575,6 +575,15 @@ the 30 seconds that the Kafka client waits by default. The close makes the last 
 async commits of the consumer: when the broker is gone, the stop of each consumer now waits at most `commitTimeoutMs`.
 Set a higher `commitTimeoutMs` when the last commit needs more time.
 
+Only the stop is bounded: when the consumer reconnects (`pollOnError=RECONNECT` or `breakOnFirstError`) or terminates
+on an error, the Kafka consumer is closed with `close()` as before.
+
+The bounded close calls `close(CloseOptions)` of the Kafka consumer. A consumer that a custom `KafkaClientFactory`
+returns is closed with `close()` instead (without the bound) when it overrides `close()` but not `close(CloseOptions)`,
+such as a `KafkaConsumer` subclass that releases its own resources in `close()`, or when it does not implement
+`close(CloseOptions)`, such as a wrapper built against a Kafka client older than 4.1. Override `close(CloseOptions)` as
+well to have the stop of such a consumer bounded.
+
 === camel-core - bean constructor and factory method arguments resolve #name
 
 A constructor or factory method argument of a bean (`constructors` in the YAML and XML DSL, or the arguments of a
