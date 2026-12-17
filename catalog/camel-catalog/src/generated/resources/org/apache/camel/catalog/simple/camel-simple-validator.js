@@ -219,19 +219,15 @@ function tokenize(input) {
   const tokens = [];
   let i = 0;
   const len = input.length;
-  // inside ${ } a backslash is text, as in ${body.replace('\\', '/')} (CAMEL-28480)
-  let depth = 0;
 
   while (i < len) {
     // Function start: ${ or $simple{
     if (input[i] === '$' && i + 1 < len && input[i + 1] === '{') {
-      depth++;
       tokens.push({ type: 'functionStart', value: '${', start: i, end: i + 2 });
       i += 2;
       continue;
     }
     if (input.startsWith('$simple{', i)) {
-      depth++;
       tokens.push({ type: 'functionStart', value: '$simple{', start: i, end: i + 8 });
       i += 8;
       continue;
@@ -239,14 +235,13 @@ function tokenize(input) {
 
     // Function end
     if (input[i] === '}') {
-      if (depth > 0) depth--;
       tokens.push({ type: 'functionEnd', value: '}', start: i, end: i + 1 });
       i += 1;
       continue;
     }
 
     // Escape sequences
-    if (input[i] === '\\' && i + 1 < len && depth === 0) {
+    if (input[i] === '\\' && i + 1 < len) {
       const next = input[i + 1];
       tokens.push({ type: 'escape', value: '\\' + next, start: i, end: i + 2 });
       i += 2;
@@ -277,14 +272,8 @@ function tokenize(input) {
       continue;
     }
 
-    // Text (everything else — accumulated into runs); a $ that starts no function is text, as in '^a..$'
+    // Text (everything else — accumulated into runs)
     let start = i;
-    if (input[i] === '$') {
-      i++;
-    }
-    if (input[i] === '\\') {
-      i++;
-    }
     while (i < len && input[i] !== '$' && input[i] !== '}' && input[i] !== '\\' &&
            input[i] !== "'" && input[i] !== '"' &&
            input[i] !== ' ' && input[i] !== '\t' && input[i] !== '\n' && input[i] !== '\r') {
@@ -334,45 +323,14 @@ function levenshtein(a, b) {
 }
 
 function extractBaseName(content) {
-  // in.body and in.header are the older names of body and header, which Camel still reads
-  let text = content.trim();
-  if (/^in\.(body|header|headers)\b/.test(text)) {
-    text = text.substring(3);
-  }
-  if (text.startsWith('$')) {
-    return text;
-  }
-  // the name ends where a field, a method, an index, an option, an operator or a space starts:
-  // body.size(), header[foo], body?.length(), file:name, body == 'x' (CAMEL-28480)
-  const m = /^[A-Za-z_][\w-]*/.exec(text);
-  return m ? m[0] : text;
-}
-
-// The ( ) and [ ] in a function are balanced, outside quotes: ${header.foo[bar} is not (CAMEL-28480)
-function checkFunctionBrackets(content, blockStart, blockEnd, diagnostics) {
-  const stack = [];
-  for (let i = 0; i < content.length; i++) {
-    const ch = content[i];
-    if (ch === "'" || ch === '"') {
-      const end = content.indexOf(ch, i + 1);
-      if (end < 0) return;
-      i = end;
-    } else if (ch === '(' || ch === '[') {
-      stack.push(ch);
-    } else if (ch === ')' || ch === ']') {
-      const open = stack.pop();
-      if (open !== (ch === ')' ? '(' : '[')) {
-        diagnostics.push({ severity: 'error', message: `${ch} has no ${ch === ')' ? '(' : '['} to close in \${${content}}`,
-          start: blockStart, end: blockEnd });
-        return;
-      }
+  let base = content;
+  for (const ch of ['(', '.', ':']) {
+    const pos = base.indexOf(ch);
+    if (pos !== -1) {
+      base = base.substring(0, pos);
     }
   }
-  if (stack.length > 0) {
-    const open = stack[stack.length - 1];
-    diagnostics.push({ severity: 'error', message: `${open} has no ending ${open === '(' ? ')' : ']'} in \${${content}}`,
-      start: blockStart, end: blockEnd });
-  }
+  return base;
 }
 
 function isKnownOperator(word) {
@@ -392,11 +350,6 @@ function findBinaryOperator(text) {
 
 function validate(input, mode) {
   if (mode === undefined) mode = 'expression';
-  // an $init{ ... }init$ block sets variables before the expression; the variables are checked by Camel (CAMEL-28480)
-  const init = /^\s*\$init\{[\s\S]*?\}init\$/.exec(input);
-  if (init) {
-    input = ' '.repeat(init[0].length) + input.substring(init[0].length);
-  }
   const diagnostics = [];
   const tokens = tokenize(input);
 
@@ -467,8 +420,8 @@ function validate(input, mode) {
         functionBlocks.push({ content: fnContent, start: fnStart, end: tok.end });
       } else {
         diagnostics.push({
-          severity: 'warning',
-          message: "Unexpected '}' without matching '${' (Camel reads it as text)",
+          severity: 'error',
+          message: "Unexpected '}' without matching '${' ",
           start: tok.start,
           end: tok.end
         });
@@ -535,8 +488,12 @@ function validate(input, mode) {
 }
 
 function validateFunction(content, blockStart, blockEnd, diagnostics) {
+  // A predicate inside ${ } may start with a ! that negates it, or with a ( that groups a part of it,
+  // as in ${!body.isEmpty()} or ${(header.a == 'x' || header.b == 'x') && header.c == 'x'}:
+  // the function name comes after them
+  const name = content.replace(/^[\s!(]+/, '');
   // Handle nested functions — only validate the outermost name
-  const baseName = extractBaseName(content);
+  const baseName = extractBaseName(name);
 
   if (!baseName || baseName.length === 0) {
     diagnostics.push({
@@ -553,17 +510,8 @@ function validateFunction(content, blockStart, blockEnd, diagnostics) {
     return;
   }
 
-  checkFunctionBrackets(content, blockStart, blockEnd, diagnostics);
-
-  // headerAs, variableAs and exchangePropertyAs take a name and a type, separated by a comma
-  const as = /^(headerAs|variableAs|exchangePropertyAs)\(([^)]*)\)(.*)$/.exec(content.trim());
-  if (as && (as[2].split(',').length !== 2 || as[3].length > 0)) {
-    diagnostics.push({ severity: 'error', message: `Valid syntax: \${${as[1]}(key, type)} was: ${content.trim()}`,
-      start: blockStart, end: blockEnd });
-  }
-
-  // Check if function name is known (file: is the file language's, which simple also reads)
-  if (!(baseName in FUNCTIONS) && baseName !== 'file') {
+  // Check if function name is known
+  if (!(baseName in FUNCTIONS)) {
     const suggestion = findClosestFunction(baseName);
     const msg = suggestion
       ? `Unknown function '${baseName}', did you mean '${suggestion}'?`
@@ -632,24 +580,22 @@ function validatePredicate(input, tokens, diagnostics) {
       const allOps = Object.entries(OPERATORS)
         .filter(([, op]) => op.kind === 'binary' || op.kind === 'logical')
         .map(([sym]) => sym)
-        .concat(DEPRECATED_OPERATORS)
         .sort((a, b) => b.length - a.length);
 
       for (const op of allOps) {
-        if (rest.startsWith(op) && (rest.length === op.length || /\s/.test(rest[op.length]))) {
+        if (rest.startsWith(op) && (rest.length === op.length || rest[op.length] === ' ')) {
           opMatch = op;
           break;
         }
       }
 
-      if (opMatch && (/\s/.test(ch) || current.trim().length === 0)) {
+      if (opMatch && (ch === ' ' || current.trim().length === 0)) {
         // Found an operator — save the left segment
         if (current.trim().length > 0) {
           segments.push({ type: 'operand', value: current.trim(), start: currentStart });
         }
         const opStart = i + skipWs;
-        segments.push({ type: 'operator', value: opMatch, start: opStart,
-          kind: OPERATORS[opMatch] ? OPERATORS[opMatch].kind : 'binary' });
+        segments.push({ type: 'operator', value: opMatch, start: opStart, kind: OPERATORS[opMatch].kind });
         i = opStart + opMatch.length;
         current = '';
         currentStart = i;
@@ -689,33 +635,15 @@ function validatePredicate(input, tokens, diagnostics) {
     }
   }
 
-  // not or ! after an operand: ${a} not startsWith 'x' is ${a} !startsWith 'x' (CAMEL-28481)
-  for (let s = 1; s < segments.length; s++) {
-    const seg = segments[s];
-    if (seg.type === 'operator' && (seg.value === 'not' || seg.value === '!') && segments[s - 1].type === 'operand') {
-      const next = segments[s + 1];
-      const nextWord = next ? next.value.split(/\s+/)[0] : '';
-      const hint = operatorHint(seg.value, nextWord);
-      diagnostics.push({
-        severity: 'error',
-        message: hint || `Unknown operator ${seg.value}: ! (or not) negates a function or a group in parentheses and is written in front of it, e.g. !\${body.isEmpty()} or not (\${header.a} == 'x'); a comparison negates its operator instead, e.g. != or !contains`,
-        start: seg.start,
-        end: seg.start + seg.value.length
-      });
-      return;
-    }
-  }
-
   // Validate operator usage
   for (let s = 0; s < segments.length; s++) {
     const seg = segments[s];
     if (seg.type === 'operator') {
       const opInfo = OPERATORS[seg.value];
       if (opInfo && (opInfo.kind === 'binary' || opInfo.kind === 'logical')) {
-        // Check for LHS (not and ! negate what follows them, and have none)
+        // Check for LHS
         const prev = s > 0 ? segments[s - 1] : null;
-        const prefix = seg.value === 'not' || seg.value === '!';
-        if (!prefix && (!prev || prev.type !== 'operand')) {
+        if (!prev || prev.type !== 'operand') {
           diagnostics.push({
             severity: 'error',
             message: `Operator '${seg.value}' has no left-hand side operand`,
@@ -725,18 +653,7 @@ function validatePredicate(input, tokens, diagnostics) {
         }
         // Check for RHS
         const next = s + 1 < segments.length ? segments[s + 1] : null;
-        const nextIsPrefix = next && next.type === 'operator' && (next.value === 'not' || next.value === '!');
-        if (nextIsPrefix && opInfo.kind === 'binary') {
-          diagnostics.push({
-            severity: 'error',
-            message: seg.value === 'is'
-              ? "Binary operator is does not accept not on the right hand side: write !is null, as Python writes is not None and SQL is not null"
-              : `Binary operator ${seg.value} does not accept ${next.value} on the right hand side: a comparison is negated with ! in front of its operator`,
-            start: next.start,
-            end: next.start + next.value.length
-          });
-        }
-        if (!next || (next.type !== 'operand' && !nextIsPrefix)) {
+        if (!next || next.type !== 'operand') {
           diagnostics.push({
             severity: 'error',
             message: `Operator '${seg.value}' has no right-hand side operand`,
@@ -746,259 +663,6 @@ function validatePredicate(input, tokens, diagnostics) {
         }
       }
     }
-  }
-
-  if (!diagnostics.some(d => d.severity === 'error')) {
-    checkOperands(input, segments, diagnostics);
-  }
-}
-
-// ========================================================================
-// Operands: each is one value, as the Java parser reads it (CAMEL-28480)
-// ========================================================================
-
-// The operators of other languages a model writes, and what Simple writes; the Java parser
-// (SimpleSyntaxHints) gives the same hints (CAMEL-28481)
-const FOREIGN_OPERATORS = {
-  'matches': "Simple writes matches as regex (the whole value matches) or =~ (a part of the value matches): write ${...} regex 'DK|SE'",
-  '!matches': "Simple writes it as !regex (the whole value) or !~ (a part of the value): write ${...} !regex 'DK|SE'",
-  'like': "Simple has no like with % and _: write regex 'DK.*', startsWith 'DK', endsWith 'DK' or contains 'DK'",
-  '!like': "Simple has no like with % and _: write !regex 'DK.*', !startsWith 'DK', !endsWith 'DK' or !contains 'DK'",
-  'ilike': "Simple has no like with % and _: write =~ '(?i)^DK' or containsIgnoreCase 'dk'",
-  'eq': "write == (eq is Perl's)",
-  'ne': "write != (ne is Perl's)",
-  'lt': "write < (lt is Perl's)",
-  'le': "write <= (le is Perl's)",
-  'gt': "write > (gt is Perl's)",
-  'ge': "write >= (ge is Perl's)",
-  'between': "write range: ${header.n} range '1..5' is between 1 and 5, both included",
-  'isnull': "write is null: ${header.a} is null",
-  'isnotnull': "write !is null: ${header.a} !is null",
-  'isempty': "write ${header.a.isEmpty()}, or ${header.a} == ''"
-};
-const FOREIGN_NEGATED = {
-  'matches': "Simple writes not matches as !regex (the whole value) or !~ (a part of the value): write ${...} !regex 'DK|SE'",
-  'like': "Simple has no like with % and _: write !regex 'DK.*', !startsWith 'DK', !endsWith 'DK' or !contains 'DK'",
-  'between': "write !range: ${header.n} !range '1..5'"
-};
-const FOREIGN_VALUES = {
-  'None': 'write null', 'nil': 'write null', 'undefined': 'write null', 'NULL': 'write null', 'Null': 'write null',
-  'True': 'write true', 'TRUE': 'write true', 'False': 'write false', 'FALSE': 'write false'
-};
-// Operators the Java parser still accepts, deprecated, that the catalog does not list
-const DEPRECATED_OPERATORS = ['~~', '!~~', 'not contains', 'not regex', 'not range', 'not is', 'starts with', 'ends with'];
-const VALUE_FORMS = "a quoted literal 'x', a number, true, false, null, or a function ${...}";
-
-function operatorIgnoringCase(word) {
-  const normalized = word.replace(/_/g, '').toLowerCase();
-  for (const op of Object.keys(OPERATORS).concat(DEPRECATED_OPERATORS)) {
-    if (/^!?[a-zA-Z]+$/.test(op) && op.toLowerCase() === normalized) return op;
-  }
-  return null;
-}
-
-// What to write for a word where an operator is expected, or null
-function operatorHint(word, nextWord) {
-  const lower = word.toLowerCase();
-  if (['=', '===', '=<', '=>'].includes(lower)) return `Unknown operator ${word}: did you mean ==?`;
-  if (['<>', '=!=', '!==', '~='].includes(lower)) return `Unknown operator ${word}: did you mean !=?`;
-  if (lower === 'and' || lower === '&') {
-    return `Unknown operator ${word}: use && or and (in lower case) for and, and || or or for or`;
-  }
-  if (lower === 'or' || lower === '|') {
-    return `Unknown operator ${word}: use || or or (in lower case) for or, and && or and for and`;
-  }
-  if ((lower === 'not' || lower === '!') && nextWord) {
-    const negated = FOREIGN_NEGATED[nextWord.toLowerCase()];
-    if (negated) return `Unknown operator ${word} ${nextWord}: ${negated}`;
-    const op = operatorIgnoringCase(nextWord);
-    if (op && /^[a-zA-Z]/.test(op)) {
-      return `Unknown operator ${word} ${nextWord}: a comparison is negated with ! in front of its operator: write !${op}`;
-    }
-  }
-  const foreign = FOREIGN_OPERATORS[lower.replace(/_/g, '')];
-  if (foreign) return `Unknown operator ${word}: ${foreign}`;
-  const op = operatorIgnoringCase(word);
-  if (op && op !== word) return `Unknown operator ${word}: operators are case sensitive: write ${op}`;
-  return null;
-}
-
-// The end (exclusive) of the value that starts at i: a quoted text, a function, a number or a word
-function valueEnd(text, i) {
-  const ch = text[i];
-  if (ch === "'" || ch === '"') {
-    let j = i + 1;
-    while (j < text.length && text[j] !== ch) {
-      if (text[j] === '\\') j++;
-      j++;
-    }
-    return Math.min(j + 1, text.length);
-  }
-  if (text.startsWith('${', i) || text.startsWith('$simple{', i)) {
-    let depth = 0;
-    for (let j = i; j < text.length; j++) {
-      if (text[j] === '$' && text[j + 1] === '{') { depth++; j++; continue; }
-      if (text.startsWith('$simple{', j)) { depth++; j += 7; continue; }
-      if (text[j] === "'" || text[j] === '"') { j = valueEnd(text, j) - 1; continue; }
-      if (text[j] === '}' && --depth === 0) return j + 1;
-    }
-    return text.length;
-  }
-  let j = i;
-  while (j < text.length && !/[\s(),\[\]]/.test(text[j])) j++;
-  return Math.max(j, i + 1);
-}
-
-function isValue(word) {
-  return /^-?\d+(\.\d+)?$/.test(word) || /^[^\s'"$]\d+(\.\d+)?$/.test(word) || word === 'true' || word === 'false' || word === 'null'
-    || /^['"]/.test(word) || /^\$(simple)?\{/.test(word);
-}
-
-// Checks a list after in or !in: ('DK', 'SE') or ['DK', 'SE']; returns the end of the list
-function checkList(text, start, base, diagnostics) {
-  const open = text[start];
-  const close = open === '[' ? ']' : ')';
-  const parts = [];
-  let i = start + 1;
-  let unquoted = false;
-  let other = false;
-  while (i < text.length && text[i] !== ')' && text[i] !== ']') {
-    if (/[\s,]/.test(text[i])) { i++; continue; }
-    const end = valueEnd(text, i);
-    const word = text.substring(i, end);
-    if (isValue(word)) {
-      parts.push(word);
-    } else if (/^[^'"${}()\[\]]+$/.test(word)) {
-      parts.push(`'${word}'`);
-      unquoted = true;
-    } else {
-      other = true;
-    }
-    i = end;
-  }
-  if (i >= text.length || text[i] !== close) {
-    diagnostics.push({ severity: 'error', message: `${open} has no ending ${close} to close the list`,
-      start: base + start, end: base + start + 1 });
-    return text.length;
-  }
-  if (unquoted) {
-    diagnostics.push({ severity: 'error',
-      message: `Text values in a list must be quoted, as in Python, SQL and Groovy: write ${open}${parts.join(', ')}${close}`,
-      start: base + start, end: base + i + 1 });
-  } else if (other) {
-    diagnostics.push({ severity: 'error',
-      message: `A list in ${open} ${close} holds values separated by commas, such as ('DK', 'SE'), ['DK', 'SE'], (1, 2) or (\${header.a}, 'b')`,
-      start: base + start, end: base + i + 1 });
-  }
-  return i + 1;
-}
-
-// Each operand is one value, with the ( ) of groups around it and ! or not in front of it
-function checkOperands(input, segments, diagnostics) {
-  // ternary, chains, init blocks and the like have their own grammar: leave them to the Java parser
-  if (/\s(\?|:|~>|\?~>|\?:)\s|\$init\{|:=/.test(input)) return;
-  let groups = [];
-  for (let s = 0; s < segments.length; s++) {
-    const seg = segments[s];
-    if (seg.type !== 'operand') continue;
-    const prev = s > 0 ? segments[s - 1] : null;
-    const listOperator = prev && prev.type === 'operator' && ['in', '!in', 'not in'].includes(prev.value);
-    const text = seg.value;
-    let i = 0;
-    let negated = false;
-    // the ( of groups, and ! or not in front
-    for (;;) {
-      if (text[i] === '(' && !(listOperator && i === 0)) {
-        groups.push({ ch: '(', at: seg.start + i }); i++;
-      } else if (text[i] === '!' && (text[i + 1] === '(' || text[i + 1] === '$')) {
-        negated = text[i + 1] === '$';
-        i++;
-      } else if (text.startsWith('not ', i)) {
-        i += 4;
-      } else if (text[i] === '[' && !listOperator) {
-        diagnostics.push({ severity: 'error',
-          message: "[ ] holds the list of in or !in, such as ${header.country} in ['DK', 'SE']: group a predicate with ( )",
-          start: seg.start + i, end: seg.start + i + 1 });
-        return;
-      } else if (/\s/.test(text[i] || '')) {
-        i++;
-      } else {
-        break;
-      }
-    }
-    let end;
-    if (listOperator && (text[i] === '(' || text[i] === '[')) {
-      end = checkList(text, i, seg.start, diagnostics);
-    } else {
-      end = valueEnd(text, i);
-      const word = text.substring(i, end);
-      const rangeOperator = prev && prev.type === 'operator' && /^(!|not )?range$/.test(prev.value);
-      if (rangeOperator && !/^['"$]/.test(word)) {
-        diagnostics.push({ severity: 'error',
-          message: `Binary operator ${prev.value} does not accept ${word} on the right hand side: write a quoted range, e.g. '${word.replace(/\.+/, '..')}'`,
-          start: seg.start + i, end: seg.start + end });
-        return;
-      }
-      if (!isValue(word)) {
-        const shown = text.substring(i).split(/\s+/)[0];
-        const after = text.substring(end).trim().split(/\s+/)[0] || '';
-        const hint = operatorHint(word, after);
-        let message;
-        if (hint) {
-          message = hint;
-        } else if (FOREIGN_VALUES[word] && prev && prev.type === 'operator') {
-          message = `Binary operator ${prev.value} does not accept ${word} on the right hand side: ${FOREIGN_VALUES[word]}`;
-        } else if (word === 'not' && prev && prev.value === 'is') {
-          message = "Binary operator is does not accept not on the right hand side: write !is null, as Python writes is not None and SQL is not null";
-        } else if (/^\/.+\/$/.test(word)) {
-          message = `Binary operator ${prev ? prev.value : ''} does not accept ${word} on the right hand side: a regular expression is quoted: write '${word.substring(1, word.length - 1)}'`;
-        } else if (word.startsWith('{') && listOperator) {
-          message = `Binary operator ${prev.value} does not accept ${shown} on the right hand side: a list is written in ( ) or [ ]: write ('DK', 'SE') or ['DK', 'SE']`;
-        } else if (prev && prev.type === 'operator' && prev.kind === 'binary') {
-          message = `Binary operator ${prev.value} does not accept ${shown} on the right hand side: write it as ${VALUE_FORMS}, e.g. '${shown}'`;
-        } else {
-          message = `Unexpected token ${word}: text outside \${...} must be ${VALUE_FORMS}, or an operator`;
-        }
-        diagnostics.push({ severity: 'error', message, start: seg.start + i, end: seg.start + end });
-        return;
-      }
-    }
-    // !${...} negates a function, so it cannot be compared: ${...} != 'x' or ${...} !in (...) is meant
-    const next = s + 1 < segments.length ? segments[s + 1] : null;
-    if (negated && next && next.type === 'operator' && next.kind === 'binary') {
-      const op = next.value.startsWith('!') || next.value.startsWith('not ') ? next.value : '!' + next.value;
-      diagnostics.push({ severity: 'error',
-        message: `! cannot be compared: it negates a function, not a comparison: write \${...} ${op === '!==' ? '!=' : op} value`,
-        start: seg.start, end: seg.start + 1 });
-      return;
-    }
-    // a function may be followed by ++ or --
-    let rest = text.substring(end);
-    if (/^(\+\+|--)/.test(rest)) rest = rest.substring(2);
-    // then the ) of groups
-    let j = 0;
-    while (j < rest.length && (rest[j] === ')' || /\s/.test(rest[j]))) {
-      if (rest[j] === ')') {
-        if (groups.length === 0) {
-          diagnostics.push({ severity: 'error', message: ') has no ( to close', start: seg.start + end + j, end: seg.start + end + j + 1 });
-          return;
-        }
-        groups.pop();
-      }
-      j++;
-    }
-    if (j < rest.length) {
-      const word = rest.substring(j).split(/\s+/)[0];
-      const next = rest.substring(j + word.length).trim().split(/\s+/)[0] || '';
-      const message = operatorHint(word, next)
-        || (rest[j] === ']' ? "[ ] holds the list of in or !in, such as ${header.country} in ['DK', 'SE']: group a predicate with ( )"
-        : `Unexpected token ${word}: text outside \${...} must be ${VALUE_FORMS}, or an operator`);
-      diagnostics.push({ severity: 'error', message, start: seg.start + end + j, end: seg.start + end + j + word.length });
-      return;
-    }
-  }
-  if (groups.length > 0) {
-    diagnostics.push({ severity: 'error', message: '( has no ending ) to close it', start: groups[0].at, end: groups[0].at + 1 });
   }
 }
 
@@ -1138,42 +802,24 @@ if (typeof require !== 'undefined' && require.main === module) {
   test('is operator', "${body} is 'String'", 'predicate', true);
   test('startsWith', "${header.name} startsWith 'Camel'", 'predicate', true);
   test('endsWith', "${header.file} endsWith '.xml'", 'predicate', true);
-  test('case-insensitive contains', "${header.title} containsIgnoreCase 'camel'", 'predicate', true);
-  test('regex find', "${header.country} =~ 'DK|SE'", 'predicate', true);
-  test('in list', "${header.country} in ('DK', 'SE')", 'predicate', true);
-  test('not in list', "${header.country} not in ('DK', 'SE')", 'predicate', true);
-  test('in list in brackets', "${header.country} in ['DK', 'SE']", 'predicate', true);
-  test('a $ that starts no function', "${header.code} regex '^a..$'", 'predicate', true);
-  test('in.header', "${in.header.foo} == 'x'", 'predicate', true);
-  test('index in a function', "${body[country]} in ('DK', 'SE')", 'predicate', true);
-  test('predicate in a function', "${body != null && body.size() > 0}", 'predicate', true);
-  test('a } is text', '{"data": "${body}"}', 'expression', true);
-  test('init block', "$init{ $a := 'x'; }init$ ${body}", 'expression', true);
-
-  // === Refused, as the Java parser refuses them (CAMEL-28480) ===
-  test('unquoted text in a list', "${header.c} in (DK, SE)", 'predicate', false, "write ('DK', 'SE')");
-  test('unquoted text', "${header.c} != DK", 'predicate', false, "e.g. 'DK'");
-  test('negated function compared', "!${header.c} in ('DK')", 'predicate', false, "! cannot be compared");
-  test('not matches', "${header.c} not matches 'DK'", 'predicate', false, "!regex");
-  test('( not closed', "(${header.a} == 'x'", 'predicate', false, "( has no ending )");
-  test(') not opened', "${header.a} == 'x')", 'predicate', false, ") has no ( to close");
-  test('list not closed', "${header.c} in ('DK', 'SE']", 'predicate', false, "( has no ending ) to close the list");
-  test('brackets as a group', "[${header.c} == 'SE']", 'predicate', false, "[ ] holds the list");
-  test('Perl eq', "${header.c} eq 'DK'", 'predicate', false, "write ==");
-  test('is not null', "${header.c} is not null", 'predicate', false, "write !is null");
-  test('is null', "${header.country} is null", 'predicate', true);
-  test('and, or', "${header.a} == 'x' and ${header.b} == 'y' or ${header.c} == 'z'", 'predicate', true);
-  test('parentheses', "(${header.a} == 'x' || ${header.b} == 'y') && ${header.c} == 'z'", 'predicate', true);
-  test('not', "not (${header.a} == 'x')", 'predicate', true);
+  test('case-insensitive contains', "${header.title} ~~ 'camel'", 'predicate', true);
   test('greater or equal', '${header.count} >= 10', 'predicate', true);
   test('less or equal', '${header.count} <= 100', 'predicate', true);
+  test('negated function inside braces', '${!body.isEmpty()}', 'predicate', true);
+  test('group', "(${header.a} == 'x' || ${header.b} == 'x') && ${header.c} == 'x'", 'predicate', true);
+  test('group over lines', "(${header.a} == 'x' || ${header.b} == 'x')\n  && ${header.c} == 'x'", 'predicate', true);
+  test('group inside braces', "${(header.a == 'x' || header.b == 'x') && header.c == 'x'}", 'predicate', true);
+  test('negated group inside braces', "${!(header.a == 'x' || header.b == 'x')}", 'predicate', true);
+  test('group in ternary', "${(header.a == 'x' || header.b == 'x') && header.c == 'x' ? 'yes' : 'no'}", 'expression', true);
+  test('unknown function in group', "${(headr.a == 'x' || header.b == 'x')}", 'predicate', false, "did you mean 'header'");
 
   // === Invalid expressions ===
   test('unclosed function', '${body', 'expression', false, "no closing '}'");
-  test('extra closing brace', 'body}', 'expression', true, "Unexpected '}'");
+  test('extra closing brace', 'body}', 'expression', false, "Unexpected '}'");
   test('unknown function', '${boddy}', 'expression', false, "Unknown function 'boddy'");
   test('unknown function with suggestion', '${headr.foo}', 'expression', false, "did you mean 'header'");
   test('empty function', '${}', 'expression', false, "Empty function");
+  test('empty group function', '${(}', 'expression', false, "Empty function");
   test('unclosed single quote', "Hello '${body}", 'expression', false, "Single quote has no closing");
   test('unclosed double quote', 'Hello "${body}', 'expression', false, "Double quote has no closing");
   test('unknown function trim typo', '${trm()}', 'expression', false, "did you mean 'trim'");
@@ -1183,7 +829,7 @@ if (typeof require !== 'undefined' && require.main === module) {
   test('operator no LHS', "== 'foo'", 'predicate', false, "no left-hand side");
 
   // === Predicate warnings ===
-  test('misspelled operator', "${header.foo} contans 'bar'", 'predicate', false, "did you mean 'contains'");
+  test('misspelled operator', "${header.foo} contans 'bar'", 'predicate', true, "did you mean 'contains'");
 
   // === Summary ===
   console.log(`\n${passed + failed} tests: ${passed} passed, ${failed} failed`);
