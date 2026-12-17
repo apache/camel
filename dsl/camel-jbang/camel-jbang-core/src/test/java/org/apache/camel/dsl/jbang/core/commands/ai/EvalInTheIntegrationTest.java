@@ -154,11 +154,12 @@ class EvalInTheIntegrationTest {
     @Test
     void theEvalToolOfCamelAsk() throws Exception {
         // an expression (not a predicate): the text with its quotes and slash
-        Object answer = ToolRegistry.execute("eval_expression", ctx(),
+        Object answer = ToolRegistry.execute("camel_eval_expression", ctx(),
                 Map.of("language", "simple", "expression", "\"a/b\""));
 
         JsonObject json = (JsonObject) Jsoner.deserialize(answer.toString());
-        assertThat(json.getString("status")).isEqualTo("success");
+        assertThat(json.getString("evaluatedIn")).startsWith("the running integration");
+        assertThat(json.getString("status")).isEqualTo("ok");
         assertThat(json.getString("result")).isEqualTo("\"a/b\"");
     }
 
