@@ -16,11 +16,11 @@
  */
 package org.apache.camel.component.pulsar.integration;
 
+import java.util.UUID;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.TimeUnit;
 
-import org.apache.camel.Endpoint;
 import org.apache.camel.EndpointInject;
 import org.apache.camel.Produce;
 import org.apache.camel.ProducerTemplate;
@@ -33,16 +33,15 @@ import org.junit.jupiter.api.Test;
 
 public class PulsarConcurrentProducerInIT extends PulsarITSupport {
 
-    private static final String TOPIC_URI = "persistent://public/default/camel-concurrent-producers-topic";
+    private final String topicUri = "persistent://public/default/camel-concurrent-producers-topic-" + UUID.randomUUID();
     private static final String PRODUCER = "camel-producer";
 
     @Produce("direct:start")
     private ProducerTemplate producerTemplate;
 
-    @EndpointInject("pulsar:" + TOPIC_URI + "?numberOfConsumers=3&subscriptionType=Shared"
-                    + "&subscriptionName=camel-subscription&consumerQueueSize=5"
-                    + "&consumerNamePrefix=camel-consumer" + "&producerName=" + PRODUCER)
-    private Endpoint from;
+    private final String from = "pulsar:" + topicUri + "?numberOfConsumers=3&subscriptionType=Shared"
+                                + "&subscriptionName=camel-subscription&consumerQueueSize=5"
+                                + "&consumerNamePrefix=camel-consumer" + "&producerName=" + PRODUCER;
 
     @EndpointInject("mock:result")
     private MockEndpoint to;

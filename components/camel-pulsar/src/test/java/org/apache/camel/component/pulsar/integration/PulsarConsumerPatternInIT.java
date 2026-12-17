@@ -16,9 +16,9 @@
  */
 package org.apache.camel.component.pulsar.integration;
 
+import java.util.UUID;
 import java.util.concurrent.TimeUnit;
 
-import org.apache.camel.Endpoint;
 import org.apache.camel.EndpointInject;
 import org.apache.camel.builder.RouteBuilder;
 import org.apache.camel.component.mock.MockEndpoint;
@@ -35,22 +35,20 @@ public class PulsarConsumerPatternInIT extends PulsarITSupport {
 
     private static final Logger LOGGER = LoggerFactory.getLogger(PulsarConsumerPatternInIT.class);
 
-    private static final String TOPIC_URI = "persistent://public/default/PulsarConsumerPatternInIT-camel-foo";
-    private static final String TOPIC_TWO_URI = "persistent://public/default/PulsarConsumerPatternInIT-camel-bar";
-    private static final String TOPIC_PATTERN_URI = "persistent://public/default/PulsarConsumerPatternInIT-camel-.*";
+    private final String topicPrefix = "persistent://public/default/PulsarConsumerPatternInIT-" + UUID.randomUUID() + "-camel-";
+    private final String topicUri = topicPrefix + "foo";
+    private final String topicTwoUri = topicPrefix + "bar";
+    private final String topicPatternUri = topicPrefix + ".*";
     private static final String PRODUCER = "camel-producer-1";
 
-    @EndpointInject("pulsar:" + TOPIC_PATTERN_URI + "?topicsPattern=true"
-                    + "&subscriptionName=camel-subscription&consumerQueueSize=5&consumerName=camel-consumer")
-    private Endpoint from;
+    private final String from = "pulsar:" + topicPatternUri + "?topicsPattern=true"
+                                + "&subscriptionName=camel-subscription&consumerQueueSize=5&consumerName=camel-consumer";
 
-    @EndpointInject("pulsar:" + TOPIC_URI + "?numberOfConsumers=1&subscriptionType=Exclusive"
-                    + "&subscriptionName=camel-subscription&consumerQueueSize=1&consumerName=camel-consumer")
-    private Endpoint fromOne;
+    private final String fromOne = "pulsar:" + topicUri + "?numberOfConsumers=1&subscriptionType=Exclusive"
+                                   + "&subscriptionName=camel-subscription&consumerQueueSize=1&consumerName=camel-consumer";
 
-    @EndpointInject("pulsar:" + TOPIC_TWO_URI + "?numberOfConsumers=1&subscriptionType=Exclusive"
-                    + "&subscriptionName=camel-subscription&consumerQueueSize=1&consumerName=camel-consumer")
-    private Endpoint fromTwo;
+    private final String fromTwo = "pulsar:" + topicTwoUri + "?numberOfConsumers=1&subscriptionType=Exclusive"
+                                   + "&subscriptionName=camel-subscription&consumerQueueSize=1&consumerName=camel-consumer";
 
     @EndpointInject("mock:result")
     private MockEndpoint to;
@@ -91,11 +89,11 @@ public class PulsarConsumerPatternInIT extends PulsarITSupport {
         getMockEndpoint("mock:two").expectedMessageCount(1);
 
         Producer<String> producer
-                = givenPulsarClient().newProducer(Schema.STRING).producerName(PRODUCER).topic(TOPIC_URI).create();
+                = givenPulsarClient().newProducer(Schema.STRING).producerName(PRODUCER).topic(topicUri).create();
         producer.send("Hello One");
 
         Producer<String> producer2
-                = givenPulsarClient().newProducer(Schema.STRING).producerName(PRODUCER).topic(TOPIC_TWO_URI).create();
+                = givenPulsarClient().newProducer(Schema.STRING).producerName(PRODUCER).topic(topicTwoUri).create();
         producer2.send("Hello Two");
 
         MockEndpoint.assertIsSatisfied(context);
