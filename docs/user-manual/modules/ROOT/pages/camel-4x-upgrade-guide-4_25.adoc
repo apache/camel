@@ -1253,6 +1253,13 @@ Queue service of the `devstoreaccount1` account under `/devstoreaccount1-queue`.
 `http://localhost:4577/devstoreaccount1-queue` instead of `http://localhost:10001/devstoreaccount1`. The account name and
 key do not change. The Blob dev service still runs on Azurite.
 
+=== Camel CLI - the Google Pub/Sub dev service runs on Floci GCP
+
+`camel infra run google pub-sub` now starts the Pub/Sub service of https://github.com/floci-io/floci-gcp[Floci GCP]
+instead of the Cloud SDK emulator, as the other Google dev services already did. Floci GCP serves all its services on
+port `4588`: a client of the dev service, such as the `endpoint` option of `google-pubsub` with `authenticate=false`,
+needs the address `localhost:4588` instead of `localhost:8085`. The project id does not change.
+
 === Camel CLI - Kamelets 4.24 by default
 
 `camel run` and the other Camel CLI commands now use the Kamelet catalog 4.24.0 (Camel 4.24 used 4.23.0). This release

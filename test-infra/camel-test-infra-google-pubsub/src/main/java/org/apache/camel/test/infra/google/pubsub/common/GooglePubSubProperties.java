@@ -21,6 +21,11 @@ public final class GooglePubSubProperties {
     public static final String PROJECT_ID = "google.pubsub.project.id";
     public static final String SERVICE_ADDRESS = "google.pubsub.service.address";
 
+    /**
+     * The key of the Cloud SDK emulator image that the local Pub/Sub service ran on. The service now runs on Floci GCP,
+     * the image of the {@code google.container} key.
+     */
+    @Deprecated(since = "4.25.0")
     public static final String PUBSUB_CONTAINER = "google.pubsub.container";
     @Deprecated
     public static final String CONTAINER_NAME = PUBSUB_CONTAINER;

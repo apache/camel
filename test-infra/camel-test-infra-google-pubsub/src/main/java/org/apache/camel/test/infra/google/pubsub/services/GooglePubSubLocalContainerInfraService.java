@@ -20,34 +20,34 @@ import org.apache.camel.spi.annotations.InfraService;
 import org.apache.camel.test.infra.common.LocalPropertyResolver;
 import org.apache.camel.test.infra.common.services.ContainerEnvironmentUtil;
 import org.apache.camel.test.infra.common.services.ContainerService;
+import org.apache.camel.test.infra.google.common.GoogleProperties;
+import org.apache.camel.test.infra.google.common.services.FlociGcpContainer;
 import org.apache.camel.test.infra.google.pubsub.common.GooglePubSubProperties;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.testcontainers.gcloud.PubSubEmulatorContainer;
-import org.testcontainers.utility.DockerImageName;
 
+/**
+ * A local Pub/Sub service on Floci GCP, which the clients reach as an emulator: in plain text, with any credentials.
+ */
 @InfraService(service = GooglePubSubInfraService.class,
-              description = "Google Cloud Pub/Sub is a messaging service for event-driven systems",
+              description = "Local Google Cloud Pub/Sub service with Floci GCP",
               serviceAlias = "google",
               serviceImplementationAlias = "pub-sub")
 public class GooglePubSubLocalContainerInfraService
-        implements GooglePubSubInfraService, ContainerService<PubSubEmulatorContainer> {
+        implements GooglePubSubInfraService, ContainerService<FlociGcpContainer> {
 
     public static final String PROJECT_ID;
     private static final Logger LOG = LoggerFactory.getLogger(GooglePubSubLocalContainerInfraService.class);
     private static final String DEFAULT_PROJECT_ID = "test-project";
-    private static final int PORT = 8085;
 
     static {
         PROJECT_ID = System.getProperty(GooglePubSubProperties.PROJECT_ID, DEFAULT_PROJECT_ID);
     }
 
-    private final PubSubEmulatorContainer container;
+    private final FlociGcpContainer container;
 
     public GooglePubSubLocalContainerInfraService() {
-        this(LocalPropertyResolver.getProperty(
-                GooglePubSubLocalContainerInfraService.class,
-                GooglePubSubProperties.PUBSUB_CONTAINER));
+        this(LocalPropertyResolver.getProperty(FlociGcpContainer.class, GoogleProperties.GOOGLE_CONTAINER));
     }
 
     public GooglePubSubLocalContainerInfraService(String imageName) {
@@ -58,19 +58,12 @@ public class GooglePubSubLocalContainerInfraService
         }
     }
 
-    public GooglePubSubLocalContainerInfraService(PubSubEmulatorContainer container) {
+    public GooglePubSubLocalContainerInfraService(FlociGcpContainer container) {
         this.container = container;
     }
 
-    protected PubSubEmulatorContainer initContainer(String imageName) {
-        class TestInfraPubSubEmulatorContainer extends PubSubEmulatorContainer {
-            public TestInfraPubSubEmulatorContainer(boolean fixedPort) {
-                super(DockerImageName.parse(imageName));
-
-                ContainerEnvironmentUtil.configurePort(this, fixedPort, PORT);
-            }
-        }
-        return new TestInfraPubSubEmulatorContainer(ContainerEnvironmentUtil.isFixedPort(this.getClass()));
+    protected FlociGcpContainer initContainer(String imageName) {
+        return new FlociGcpContainer(imageName, ContainerEnvironmentUtil.isFixedPort(this.getClass()));
     }
 
     @Override
@@ -95,12 +88,15 @@ public class GooglePubSubLocalContainerInfraService
     }
 
     @Override
-    public PubSubEmulatorContainer getContainer() {
+    public FlociGcpContainer getContainer() {
         return container;
     }
 
+    /**
+     * The address of the gRPC endpoint, for example {@code localhost:32768}
+     */
     @Override
     public String getServiceAddress() {
-        return String.format("%s:%d", container.getHost(), container.getFirstMappedPort());
+        return container.grpcAddress();
     }
 }
