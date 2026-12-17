@@ -33,7 +33,50 @@ class BeanReaderTest {
     @Test
     void readsTheProducerMethodOfE1() {
         assertThat(BeanReader.readJava(E1AcceptanceTest.source("/JpaIdempotentRoute.java")))
-                .containsExactly(new DeclaredBean("jpaIdempotentRepository", JPA, "its @Produces method"));
+                .containsExactly(
+                        // camel run binds an @ApplicationScoped class as a bean too
+                        new DeclaredBean("JpaIdempotentRoute", "JpaIdempotentRoute", "its @ApplicationScoped class"),
+                        new DeclaredBean("jpaIdempotentRepository", JPA, "its @Produces method"));
+    }
+
+    @Test
+    void readsAClassThatTheRuntimeBindsByAnAnnotationOfTheClass() {
+        String source = """
+                package com.acme;
+
+                @org.springframework.stereotype.Service
+                public class Other {
+                }
+
+                @Component("audit")
+                class Audit {
+                }
+
+                @Singleton
+                @Named("hooks")
+                class Hook {
+                }
+
+                @Named("plain")
+                class Plain {
+                }
+
+                @ApplicationScoped
+                @Named
+                class Named {
+                }
+
+                @Service
+                interface Api {
+                }
+                """;
+        assertThat(BeanReader.readJava(source)).containsExactly(
+                // the loader of a Java source gives the full name of the class, and the runtime keeps it
+                new DeclaredBean("com.acme.Other", "Other", "its @Service class"),
+                new DeclaredBean("audit", "Audit", "its @Component class"),
+                new DeclaredBean("hooks", "Hook", "its @Singleton class"),
+                new DeclaredBean("named", "Named", "its @ApplicationScoped class"));
+        assertThat(BeanReader.readJavaCode(source).get(0).init()).startsWith("has beanPostProcess");
     }
 
     @Test
@@ -502,8 +545,9 @@ class BeanReaderTest {
                 tuple("setterTernary", declared),
                 // a comparison in a setter does not assign it
                 tuple("setterCompares", memory),
-                // only the first field of a declaration is read
-                tuple("a", memory));
+                // each field of a declaration, which Camel binds each, with its own initializer
+                tuple("a", memory),
+                tuple("b", "FileIdempotentRepository"));
     }
 
     @Test

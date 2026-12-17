@@ -39,6 +39,7 @@ import org.apache.camel.dsl.jbang.verify.FilterModel;
 import org.apache.camel.dsl.jbang.verify.IdempotentConsumerModel;
 import org.apache.camel.dsl.jbang.verify.LocalStep;
 import org.apache.camel.dsl.jbang.verify.Property;
+import org.apache.camel.dsl.jbang.verify.RegistryBeans;
 import org.apache.camel.dsl.jbang.verify.RemoteSend;
 import org.apache.camel.dsl.jbang.verify.Repository;
 import org.apache.camel.dsl.jbang.verify.RepositoryClasses;
@@ -58,6 +59,8 @@ import org.apache.camel.util.json.JsonObject;
 import org.apache.camel.util.json.Jsoner;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.MethodSource;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
@@ -129,7 +132,11 @@ class VerifyCommandTest {
                         LocalStep.log(),
                         new LocalStep("unmarshal(bindyCsv)"),
                         new SplitModel("${body}", new DirectCallModel("aggregateBooks"))),
-                VerifyRoute.of(new DirectConsumerModel("aggregateBooks"), LocalStep.setHeader("BookGenre"), aggregator),
+                VerifyRoute.of(new DirectConsumerModel("aggregateBooks"), LocalStep.setHeader("BookGenre"), aggregator,
+                        // new BookStrategy() of the route, a class of the project
+                        LocalStep.assumption("BookStrategy: its constructor or static methods may run while the routes"
+                                             + " are built, and are taken, with the objects they return, as changing no system property or other"
+                                             + " static state that the routes read")),
                 VerifyRoute.of(
                         new SedaConsumerModel("processed"),
                         new LocalStep("marshal(bindyCsv)"),
@@ -153,6 +160,12 @@ class VerifyCommandTest {
         VerifyIntegration e4 = VerifyIntegration.of(VerifyRoute.of(
                 new ExternalConsumerModel(
                         "stream:in?promptMessage=Enter a number to be added (STOP to end):&promptDelay=1000"),
+                // a bean of a class that verify cannot read, which the aggregator names
+                LocalStep.assumption("aggregate.xml: bean myAggregationStrategy, from its bean element, is of a class"
+                                     + " that verify cannot read (NumberAggregationStrategy), and is taken to act on"
+                                     + " messages only at the steps that name it, not on every route, as an"
+                                     + " InterceptStrategy or an EventNotifier would, and to leave the CamelContext"
+                                     + " alone"),
                 new AggregatorModel(
                         "constant(true)",
                         new LocalStep("transform(The result is: ${body})"),
@@ -1239,8 +1252,7 @@ class VerifyCommandTest {
         for (String object : List.of(
                 "new org.apache.camel.Processor() {\n    public void process(org.apache.camel.Exchange e) throws"
                                      + " Exception {\n        e.getIn().setBody(\"x\");\n    }\n}",
-                "new com.acme.MyProcessor(header(\"x\"))",
-                "new com.acme.Names() {\n    java.util.List<String>names() {\n        return null;\n    }\n}")) {
+                "new com.acme.MyProcessor(header(\"x\"))")) {
             assertThat(verify(route(dir, "from(\"file:in\").process(" + object + ").to(\"http:api\");")))
                     .as(object).isEqualTo(1);
             assertThat(printer.getOutput()).as(object).doesNotContain("Limits");
@@ -1249,10 +1261,375 @@ class VerifyCommandTest {
                 "new com.acme.MyProcessor(getContext())", "new com.acme.MyProcessor(this)",
                 "new org.apache.camel.Processor() {\n    { helper(); }\n    public void process(org.apache.camel.Exchange"
                                                                                             + " e) {\n    }\n}",
-                "new com.acme.Init() {\n    public void init() {\n    }\n}.init()")) {
+                "new com.acme.Init() {\n    public void init() {\n    }\n}.init()",
+                // an anonymous class of a class (or of an interface verify does not load): its constructor may call a
+                // method the anonymous class overrides
+                "new com.acme.Names() {\n    void names() {\n    }\n}")) {
             assertThat(verify(route(dir, "from(\"file:in\").process(" + object + ").to(\"http:api\");")))
                     .as(object).isZero();
             assertThat(printer.getOutput()).as(object).contains("code of the route builder that runs");
+        }
+    }
+
+    /** A route builder with the members given and the statements of configure() given. */
+    private static String builder(Path dir, String members, String configure) throws Exception {
+        Path file = dir.resolve("R.java");
+        Files.writeString(file, """
+                import java.util.Optional;
+                import java.util.function.Function;
+                import java.util.function.Supplier;
+
+                import org.apache.camel.AggregationStrategy;
+                import org.apache.camel.Exchange;
+                import org.apache.camel.Processor;
+                import org.apache.camel.builder.RouteBuilder;
+
+                public class R extends RouteBuilder {
+                %s
+                    @Override
+                    public void configure() {
+                %s
+                    }
+                }
+                """.formatted(members.indent(4), configure.indent(8)));
+        return file.toString();
+    }
+
+    /** A lambda of the file that changes the first route while the routes are built, when it is called. */
+    private static final String CHANGES_ROUTES = """
+            private final Supplier<Processor> bad = () -> {
+                getRouteCollection().getRoutes().get(0).errorHandler(deadLetterChannel("log:dead"));
+                return e -> {
+                };
+            };
+            """;
+
+    @Test
+    void aLambdaOrFieldOfTheFileThatOnlyMakesAnObjectIsRead(@TempDir Path dir) throws Exception {
+        for (String[] code : List.of(
+                // limits before: this.p and this.s only read a field of the file
+                new String[] { "private final Processor p = e -> {\n};", "this.p" },
+                new String[] { "private final Supplier<Processor> s = () -> e -> {\n};", "this.s.get()" },
+                // read before, and still
+                new String[] { "private final Supplier<Processor> s = () -> e -> e.getIn().setBody(\"x\");", "s.get()" },
+                new String[] {
+                        "private final Function<String, Processor> f = n -> new com.acme.HeaderProcessor(n, \"a\");",
+                        "f.apply(\"b\")" },
+                new String[] { "", "new com.acme.Delay(java.util.concurrent.TimeUnit.SECONDS.toMillis(1))" },
+                new String[] { "", "new com.acme.Wrapper(e -> log.info(\"{}\", e.getIn().getBody()))" })) {
+            assertThat(verify(builder(dir, code[0], "from(\"file:in\").process(" + code[1] + ").to(\"http:api\");")))
+                    .as(code[0] + code[1]).isEqualTo(1);
+            assertThat(printer.getOutput()).as(code[0] + code[1]).doesNotContain("Limits").contains("Assumed  process(");
+        }
+        // a local of configure()
+        assertThat(verify(builder(dir, "", """
+                final Supplier<Processor> s = () -> e -> {
+                };
+                from("file:in").process(s.get()).to("http:api");"""))).isEqualTo(1);
+        assertThat(printer.getOutput()).doesNotContain("Limits");
+    }
+
+    @Test
+    void aLambdaOfTheFileThatRunsCodeOrIsReachedThroughAValueStaysALimit(@TempDir Path dir) throws Exception {
+        for (String[] code : List.of(
+                // the lambda runs while the routes are built, and changes them
+                new String[] { "", "bad.get()" },
+                new String[] { "", "this.bad.get()" },
+                new String[] { "", "bad.<Processor> get()" },
+                new String[] { "private final Processor p = e -> {\n};", "p != null ? p : bad.get()" },
+                // the lambda given to a call of the JDK or of another lambda, which may run it
+                new String[] { "", "Optional.of(bad).get().get()" },
+                new String[] { "", "java.util.Objects.requireNonNull(bad).get()" },
+                new String[] { "", "java.util.List.of(bad).get(0).get()" },
+                new String[] { "", "Optional.ofNullable(bad).map(Supplier::get).orElse(null)" },
+                new String[] { "", "Function.<Supplier<Processor>> identity().apply(bad).get()" },
+                new String[] { "", "new com.acme.Wrap(bad)" },
+                new String[] { "private final Function<Supplier<Processor>, Processor> f = x -> x.get();", "f.apply(bad)" },
+                new String[] { "private final Supplier<Supplier<Processor>> ss = () -> bad;", "ss.get().get()" },
+                new String[] { "private final Supplier<Processor> s = () -> Optional.of(bad).get().get();", "s.get()" },
+                // a pattern variable of the same name as a field that only makes an object: either may be the one called
+                new String[] {
+                        "private final Supplier<Processor> s = () -> e -> {\n};\nprivate final Object o = bad;",
+                        "o instanceof Supplier<?> s ? (Processor) s.get() : null" },
+                new String[] {
+                        "private final Supplier<Processor> s = () -> e -> {\n};\nprivate final Object o = bad;\n"
+                               + "private final Supplier<Processor> t = () -> o instanceof Supplier<?> s"
+                               + " ? (Processor) s.get() : null;",
+                        "t.get()" },
+                // a lambda that is not only making an object, a field that is not final, a value from elsewhere
+                new String[] {
+                        "private int count;\nprivate final Supplier<Processor> s = () -> new com.acme.Counted(count++);",
+                        "s.get()" },
+                new String[] {
+                        "private final Supplier<Processor> s = () -> new com.acme.Builder().with(1).build();", "s.get()" },
+                new String[] { "private Supplier<Processor> s = () -> e -> {\n};", "s.get()" },
+                new String[] { "private final Supplier<Processor> s = com.acme.Procs.SUPPLIER;", "s.get()" },
+                new String[] { "", "com.acme.Procs.SUPPLIER.get()" },
+                new String[] { "", "org.apache.camel.example.Procs.SUPPLIER.get()" },
+                new String[] { "", "((Supplier<Processor>) (Object) bad).get()" },
+                // a field of the route builder that the source does not declare
+                new String[] { "", "this.routeCollection" },
+                // a field of the source named as the logger of the route builder
+                new String[] { "private final Supplier<Processor> log = bad;", "new com.acme.Wrap(log.get())" },
+                // a method of a class of the file, which may call the builder
+                new String[] {
+                        "class Inner {\n    Processor make() {\n        return e -> {\n        };\n    }\n}",
+                        "new Inner().make()" })) {
+            String file
+                    = builder(dir, CHANGES_ROUTES + code[0], "from(\"file:in\").process(" + code[1] + ").to(\"http:api\");");
+            assertThat(verify(file)).as(code[0] + code[1]).isZero();
+            assertThat(printer.getOutput()).as(code[0] + code[1])
+                    .contains("Limits   R.java: ").contains("code of the route builder");
+        }
+        // a field of another file imported by name or with *, or a class of the project in a package of Camel
+        for (String[] code : List.of(
+                new String[] { "import static com.acme.Procs.SUPPLIER;\n", "", "SUPPLIER.get()" },
+                new String[] { "import static com.acme.Procs.*;\n", "", "SUPPLIER.get()" },
+                new String[] {
+                        "import static com.acme.Procs.*;\n", "private final Supplier<Processor> s = () -> SUPPLIER.get();",
+                        "s.get()" },
+                new String[] { "import org.apache.camel.example.Procs;\n", "", "Procs.SUPPLIER.get()" },
+                // the name of a parameter of a lambda is that parameter only in the lambda
+                new String[] {
+                        "import static com.acme.Procs.S;\n", "",
+                        "Optional.of(1).map(S -> (Processor) e -> {\n}).isPresent() ? S.get() : null" })) {
+            Path file = Path.of(builder(dir, code[1], "from(\"file:in\").process(" + code[2] + ").to(\"http:api\");"));
+            Files.writeString(file, code[0] + Files.readString(file));
+            assertThat(verify(file.toString())).as(code[0] + code[2]).isZero();
+            assertThat(printer.getOutput()).as(code[0] + code[2]).contains("Limits   R.java: ");
+        }
+    }
+
+    @Test
+    void aFieldOfAnAnonymousClassOfAnInterfaceIsRead(@TempDir Path dir) throws Exception {
+        String process = "public void process(Exchange e) {\n    e.getIn().setHeader(\"sep\", sep);\n}";
+        for (String[] code : List.of(
+                new String[] {
+                        "private final Processor p = new Processor() {\n    private final String sep = \"}{\";\n\n"
+                               + "    @Override\n" + process.indent(4) + "};",
+                        "from(\"file:in\").process(p).to(\"http:api\");" },
+                new String[] {
+                        "private final AggregationStrategy a = new AggregationStrategy() {\n"
+                               + "    public Exchange aggregate(Exchange oldExchange, Exchange newExchange) {\n"
+                               + "        return newExchange;\n    }\n};",
+                        "from(\"file:in\").to(\"http:api\");" },
+                new String[] {
+                        "", "final org.apache.camel.Processor p = new org.apache.camel.Processor() {\n"
+                            + "    public void process(Exchange e) throws Exception {\n    }\n};\n"
+                            + "from(\"file:in\").process(p).to(\"http:api\");" })) {
+            assertThat(verify(builder(dir, code[0], code[1]))).as(code[0] + code[1]).isEqualTo(1);
+            assertThat(printer.getOutput()).as(code[0] + code[1]).doesNotContain("Limits");
+        }
+        for (String[] code : List.of(
+                // the constructor of a class of the project runs, and may call a method of the anonymous class
+                new String[] { "", "com.acme.BaseProcessor", "" },
+                new String[] { "", "org.apache.camel.support.service.ServiceSupport", "" },
+                // code that runs when the object is made: an initializer, or a field whose value is not a literal
+                new String[] { "", "Processor", "{\n    onException(Exception.class);\n}" },
+                new String[] { "", "Processor", "static {\n    java.util.Locale.setDefault(java.util.Locale.ROOT);\n}" },
+                new String[] {
+                        CHANGES_ROUTES + "private final Supplier<Supplier<Processor>> ss = () -> bad;", "Processor",
+                        "final Processor q = ss.get().get();" },
+                new String[] { CHANGES_ROUTES, "Processor", "final Processor q = Optional.of(bad).get().get();" },
+                new String[] { "private int count;", "Processor", "final int n = count++;" },
+                new String[] {
+                        "", "Processor", "final Object o = java.util.concurrent.Executors.newSingleThreadExecutor()"
+                                         + ".submit(() -> System.out.println(\"x\"));" },
+                // a class in the anonymous class
+                new String[] { "", "Processor", "record X(int a) {\n    X {\n        System.out.println(\"x\");\n    }\n}" },
+                new String[] { "", "Processor", "class Inner {\n}" })) {
+            String field = code[0] + "\nprivate final Processor p = new " + code[1] + "() {\n" + code[2].indent(4)
+                           + "\n    public void process(Exchange e) {\n    }\n};";
+            assertThat(verify(builder(dir, field, "from(\"file:in\").to(\"http:api\");"))).as(field).isZero();
+            assertThat(printer.getOutput()).as(field).contains("Limits   R.java: private final Processor p")
+                    .contains("a statement");
+        }
+        // a method of the anonymous class called while the routes are built
+        String file = builder(dir,
+                "private final Processor p = new Processor() {\n    public void process(Exchange e) {\n"
+                                   + "        onException(Exception.class);\n    }\n};",
+                "from(\"file:in\").process(new com.acme.Wrapper(p.toString())).to(\"http:api\");");
+        assertThat(verify(file)).isZero();
+        assertThat(printer.getOutput()).contains("Limits   R.java: new com.acme.Wrapper(p.toString()) (line ");
+    }
+
+    /** The route of E7 with a step given, and nested.timeout=30000 in application.properties. */
+    private static String nestedRoute(Path dir, String step) throws Exception {
+        Files.writeString(dir.resolve("application.properties"), "nested.timeout=30000\n");
+        Files.writeString(dir.resolve("R.java"), """
+                import org.apache.camel.builder.RouteBuilder;
+
+                public class R extends RouteBuilder {
+                    @Override
+                    public void configure() {
+                        from("mina:tcp://localhost:9876?sync=true")
+                                .to("seda:input");
+
+                        from("seda:input")
+                                .filter(header("nested").isNull())
+                                    .setHeader("nested", constant(true))
+                                    .to("seda:input?timeout={{nested.timeout}}")
+                                .end()
+                                %s
+                                .to("bean:createResponse");
+                    }
+                }
+                """.formatted(step));
+        return dir.toString();
+    }
+
+    @Test
+    void aChangeOfTheSystemPropertiesInTheRouteFileIsALimit(@TempDir Path dir) throws Exception {
+        // a system property overrides application.properties: nested.timeout is 0 when the route runs, which deadlocks
+        assertThat(verify(nestedRoute(dir, ".process(new com.acme.P(System.setProperty(\"nested.timeout\", \"0\")))"),
+                "--bodies=1", "--crashes=0", "--failed-calls=0")).isZero();
+        assertThat(printer.getOutput())
+                .contains("Limits   R.java: System.setProperty: code that may change the system properties")
+                .contains("NoDeadlock          n/a");
+        // other writes on System, also of java.lang.System and through System::getProperties
+        for (String expression : List.of(
+                "java.util.Objects.requireNonNullElseGet(null, System::getProperties).setProperty(\"nested.timeout\", \"0\")",
+                "java.lang.System.setProperty(2 < 3 ? \"nested.timeout\" : \"\", \"0\")",
+                "java.lang.System.setProperty(\"nested.timeout\", constant(\"0\").toString().substring(9, 10))",
+                "java . lang . System /* a comment */ . setProperty(\"nested.timeout\", \"0\")")) {
+            assertThat(verify(nestedRoute(dir, ".process(new com.acme.P(" + expression + "))"), "--bodies=1",
+                    "--crashes=0", "--failed-calls=0")).as(expression).isZero();
+            assertThat(printer.getOutput()).as(expression).contains("code that may change the system properties")
+                    .contains("NoDeadlock          n/a");
+        }
+        for (String[] code : List.of(
+                new String[] {
+                        "", "",
+                        "process(new com.acme.BaseProcessor() {\n    static {\n        System.setProperty(\"a\", \"b\");"
+                                + "\n    }\n})" },
+                new String[] { "", "", "bean(() -> new com.acme.MyBean(System.setProperty(\"a\", \"b\")))" },
+                new String[] { "", "System.getProperties().put(\"a\", \"b\");", "to(\"http:api\")" },
+                new String[] { "", "System.clearProperty(\"a\");", "to(\"http:api\")" },
+                new String[] { "", "java.lang.System.setProperties(new java.util.Properties());", "to(\"http:api\")" },
+                new String[] {
+                        "import static java.lang.System.setProperty;\n", "",
+                        "process(new com.acme.P(setProperty(\"a\", \"b\")))" },
+                new String[] { "import static java.lang.System.*;\n", "", "to(\"http:api\")" })) {
+            Path file = Path.of(builder(dir, "", code[1] + "\nfrom(\"file:in\")." + code[2] + ".to(\"http:api\");"));
+            Files.writeString(file, code[0] + Files.readString(file));
+            assertThat(verify(file.toString())).as(code[0] + code[1] + code[2]).isZero();
+            assertThat(printer.getOutput()).as(code[0] + code[1] + code[2])
+                    .contains("code that may change the system properties");
+        }
+        // the properties of the exchange and of the DSL are no system properties, and honest code is no write on System
+        for (String step : List.of(
+                "setProperty(\"a\", constant(\"b\"))", "setProperty(\"a\").constant(\"b\")",
+                "setProperty(\"a\", exchangeProperty(\"b\"))", "process(e -> e.setProperty(\"a\", \"b\"))",
+                "process(e -> e.getProperties().put(\"a\", \"b\"))",
+                "process(new Processor() {\n    public void process(Exchange exchange) {\n"
+                                                                     + "        exchange.getProperties().clear();\n    }\n})",
+                "process(e -> System.out.println(System.getProperty(\"a\") + System.currentTimeMillis()))",
+                "setBody(constant(\"System.setProperty(a, b) getProperties\"))",
+                "process(e -> e.getMessage().setBody(e.getMessage().getBody(jakarta.servlet.http.HttpServletRequest.class)"
+                                                                                 + ".getMethod()))",
+                "process(e -> e.getMessage().setBody(e.getMessage().getBody(com.google.protobuf.Message.class)"
+                                                                                                     + ".getField(null)))",
+                "process(e -> e.getMessage().setBody(java.nio.charset.Charset.forName(\"UTF-8\").name()))",
+                "process(e -> {\n    if (e.isFailed()) {\n        System.exit(1);\n    }\n})")) {
+            assertThat(verify(builder(dir, "", "from(\"file:in\")." + step + ".to(\"http:api\");"))).as(step)
+                    .isEqualTo(1);
+            assertThat(printer.getOutput()).as(step).doesNotContain("Limits");
+        }
+        // a lambda value is a limit of its own, not one of the system properties
+        verify(builder(dir, "", "from(\"file:in\").setProperty(\"a\", () -> \"b\").to(\"http:api\");"));
+        assertThat(printer.getOutput()).doesNotContain("system properties");
+    }
+
+    @Test
+    void aClassOfTheProjectMadeWhileTheRoutesAreBuiltIsAnAssumption(@TempDir Path dir) throws Exception {
+        // its constructor may set nested.timeout as well, which verify does not read
+        assertThat(verify(nestedRoute(dir, ".process(new com.acme.Tuner())"), "--bodies=1", "--crashes=0",
+                "--failed-calls=0")).isZero();
+        assertThat(printer.getOutput()).doesNotContain("Limits").contains("NoDeadlock          ok")
+                .contains("com.acme.Tuner: its constructor or static methods may run while the routes");
+        // a class of Java or Camel is not named
+        assertThat(verify(builder(dir, "", "from(\"file:in\").process(new com.acme.P(java.util.UUID.randomUUID()))"
+                                           + ".to(\"http:api\");")))
+                .isEqualTo(1);
+        assertThat(printer.getOutput()).contains("com.acme.P: its constructor").doesNotContain("UUID:");
+        // also when the object is made by a lambda of the file
+        for (String[] code : List.of(
+                new String[] { "private final Supplier<Processor> s = () -> new com.acme.Tuner();", "process(s.get())" },
+                new String[] { "private final Supplier<Object> s = () -> new com.acme.Tuner();", "bean(s)" },
+                new String[] {
+                        "private final Function<String, Processor> f = n -> new com.acme.Tuner(n);",
+                        "process(f.apply(\"a\"))" })) {
+            assertThat(verify(builder(dir, code[0], "from(\"file:in\")." + code[1] + ".to(\"http:api\");")))
+                    .as(code[1]).isEqualTo(1);
+            assertThat(printer.getOutput()).as(code[1]).doesNotContain("Limits")
+                    .contains("com.acme.Tuner: its constructor or static methods may run while the routes");
+        }
+    }
+
+    /** A bean(...) step whose block lambda changes the routes, then makes a bean of the arguments in %s. */
+    private static final String CHANGES_BEAN
+            = "bean(() -> {\n    getRouteCollection().getRoutes().get(0).errorHandler(deadLetterChannel(\"log:dead\"));\n"
+              + "    return new com.acme.MyBean(%s);\n})";
+
+    @Test
+    void aBeanOrAClassThatRunsCodeAsItIsMadeStaysALimit(@TempDir Path dir) throws Exception {
+        String bad = "private final Supplier<Object> bad = () -> {\n"
+                     + "    getRouteCollection().getRoutes().get(0).errorHandler(deadLetterChannel(\"log:dead\"));\n"
+                     + "    return new Object();\n};";
+        String make = "Object make() {\n    return bad.get();\n}";
+        String inner = "class Inner extends com.acme.Base implements Processor {\n    @Override\n    protected void init() {\n"
+                       + "        getRouteCollection().getRoutes().get(0).errorHandler(deadLetterChannel(\"log:dead\"));\n"
+                       + "    }\n\n    public void process(Exchange e) {\n    }\n}";
+        for (String[] code : List.of(
+                // bean(Supplier) calls get() while the routes are built
+                new String[] { bad, "bean(bad)" },
+                new String[] { bad, "bean(this.bad)" },
+                // the parser drops a cast and parentheses
+                new String[] { bad, "bean((bad))" },
+                new String[] { bad, "bean((Supplier<Object>) bad)" },
+                new String[] { bad, "bean((Supplier<Object>) () -> bad.get())" },
+                new String[] { bad, "bean(bad, \"run\")" },
+                new String[] { bad + "\n" + make, "bean(this::make)" },
+                new String[] { bad + "\n" + make, "bean(this::make, \"run\")" },
+                new String[] {
+                        "", "bean(() -> {\n    getRouteCollection().getRoutes().get(0).errorHandler("
+                            + "deadLetterChannel(\"log:dead\"));\n    return new Object();\n})" },
+                // the parser prints a char without its quotes, and a string without its escapes
+                new String[] { "", CHANGES_BEAN.formatted("'A'") },
+                new String[] { "", CHANGES_BEAN.formatted("'\\''") },
+                new String[] { "", CHANGES_BEAN.formatted("')'") },
+                new String[] { "", CHANGES_BEAN.formatted("\"a\" + 'b'") },
+                new String[] { "", CHANGES_BEAN.formatted("\"a\\\"b\\n\"") },
+                new String[] { "", CHANGES_BEAN.formatted("\"\"\"\n    a)\n    \"\"\"") },
+                new String[] { "", CHANGES_BEAN.formatted("10L, 1_000, 0x10, 1.0e3f") },
+                new String[] {
+                        bad.replace("Supplier<Object> bad = ", "Supplier<Supplier<Object>> ss = () -> "),
+                        "bean(ss.get())" },
+                new String[] {
+                        "private final Supplier<Object> sup = new Supplier<Object>() {\n    public Object get() {\n"
+                               + "        return new Object();\n    }\n};",
+                        "bean(sup)" },
+                // a class whose superclass may call a method it overrides as it is made
+                new String[] { inner, "process(new Inner())" },
+                new String[] { inner + "\nprivate final Supplier<Processor> s = () -> new Inner();", "process(s.get())" },
+                new String[] {
+                        "", "process(new com.acme.BaseProcessor() {\n    @Override\n    protected void init() {\n"
+                            + "        getRouteCollection().getRoutes().get(0).errorHandler(deadLetterChannel("
+                            + "\"log:dead\"));\n    }\n\n    public void process(Exchange e) {\n    }\n})" })) {
+            String file = builder(dir, code[0], "from(\"file:in\")." + code[1] + ".to(\"http:api\");");
+            assertThat(verify(file)).as(code[0] + code[1]).isZero();
+            assertThat(printer.getOutput()).as(code[0] + code[1]).contains("Limits   R.java: ");
+        }
+        // read: a bean made by new, or by a lambda of the file that makes it, and a class of the file that extends none
+        for (String[] code : List.of(
+                new String[] { "", "bean(new com.acme.MyBean())" },
+                new String[] { "private final Supplier<Object> s = () -> new com.acme.MyBean(\"a\");", "bean(s)" },
+                new String[] {
+                        "class Inner implements Processor {\n    public void process(Exchange e) {\n    }\n}",
+                        "process(new Inner())" })) {
+            String file = builder(dir, code[0], "from(\"file:in\")." + code[1] + ".to(\"http:api\");");
+            assertThat(verify(file)).as(code[0] + code[1]).isEqualTo(1);
+            assertThat(printer.getOutput()).as(code[0] + code[1]).doesNotContain("Limits");
         }
     }
 
@@ -1312,7 +1689,7 @@ class VerifyCommandTest {
             }
         }
         assertThat(printer.getOutput()).contains(
-                "Assumed  http:api keeps a message once the send to it returns (options that make a send return");
+                "Assumed  http:api keeps a message once the send to it returns (the options that decide this are read");
     }
 
     @Test
@@ -1473,5 +1850,930 @@ class VerifyCommandTest {
         assertThatThrownBy(() -> verify(DIR + "JpaIdempotentRoute.java", "--messages=2", "--bodies=A,B"))
                 .isInstanceOf(CliException.class).hasMessageContaining("--bodies and --messages cannot be used together")
                 .extracting(e -> ((CliException) e).getExitCode()).isEqualTo(2);
+    }
+
+    /** The output with the lines that the report wraps joined again, so a long line reads as one. */
+    private String unwrapped() {
+        return printer.getOutput().replace("\n         ", " ");
+    }
+
+    /**
+     * The types of bean that Camel takes from the registry for every route, as {@code RegistryBeans} of the verify
+     * module lists them, by their full name as a source writes it.
+     */
+    /** Runs verify, and checks its exit code, with the output as the description. */
+    private void assertExit(int expected, String... args) throws Exception {
+        int code = verify(args);
+        assertThat(code).as(printer.getOutput()).isEqualTo(expected);
+    }
+
+    static List<String> registryTypes() {
+        return List.of(
+                "org.apache.camel.spi.InterceptStrategy", "org.apache.camel.spi.RoutePolicyFactory",
+                "org.apache.camel.spi.ProcessorFactory", "org.apache.camel.spi.EndpointStrategy",
+                "org.apache.camel.model.ModelLifecycleStrategy", "org.apache.camel.builder.RouteBuilderLifecycleStrategy",
+                "org.apache.camel.spi.LifecycleStrategy", "org.apache.camel.spi.ComponentCustomizer",
+                "org.apache.camel.spi.UnitOfWorkFactory", "org.apache.camel.spi.ExchangeFactory",
+                "org.apache.camel.spi.EventNotifier", "org.apache.camel.spi.ManagementStrategy",
+                "org.apache.camel.spi.LogListener", "org.apache.camel.spi.CamelContextCustomizer",
+                "org.apache.camel.CamelConfiguration", "org.apache.camel.spi.OnCamelContextInitializing",
+                "org.apache.camel.spi.OnCamelContextInitialized", "org.apache.camel.spi.OnCamelContextStarting",
+                "org.apache.camel.spi.OnCamelContextStarted", "org.apache.camel.spi.OnCamelContextStopping",
+                "org.apache.camel.spi.OnCamelContextStopped", "org.apache.camel.main.MainListener",
+                "org.apache.camel.spi.RouteController", "org.apache.camel.spi.ShutdownStrategy",
+                "org.apache.camel.spi.InflightRepository", "org.apache.camel.spi.AsyncProcessorAwaitManager",
+                "org.apache.camel.spi.ExecutorServiceManager", "org.apache.camel.spi.ThreadPoolFactory",
+                "org.apache.camel.spi.ExecutorServiceManager.ThreadFactoryListener", "org.apache.camel.spi.ReactiveExecutor",
+                "org.apache.camel.processor.errorhandler.ExceptionPolicyStrategy", "org.apache.camel.spi.PropertiesComponent",
+                "org.apache.camel.spi.PropertiesSource", "org.apache.camel.spi.ClassResolver",
+                "org.apache.camel.spi.FactoryFinderResolver", "org.apache.camel.spi.Debugger", "org.apache.camel.RoutesBuilder",
+                "org.apache.camel.builder.RouteBuilder", "org.apache.camel.builder.LambdaRouteBuilder",
+                "org.apache.camel.RouteConfigurationsBuilder", "org.apache.camel.builder.RouteConfigurationBuilder");
+    }
+
+    private static String simple(String type) {
+        return type.substring(type.lastIndexOf('.') + 1);
+    }
+
+    /** A route file whose class has these members, with a route that loses no message but sends twice. */
+    private static String withMembers(String members, String imports) {
+        return """
+                import org.apache.camel.BindToRegistry;
+                import org.apache.camel.builder.RouteBuilder;
+                %s
+                public class R extends RouteBuilder {
+
+                %s
+
+                    @Override
+                    public void configure() {
+                        from("file:in").to("http:api");
+                    }
+                }
+                """.formatted(imports, members.indent(4));
+    }
+
+    @Test
+    void theTypesTestedAreThoseOfTheList() {
+        assertThat(RegistryBeans.types())
+                .containsExactlyElementsOf(registryTypes().stream().map(VerifyCommandTest::simple).toList());
+    }
+
+    @ParameterizedTest
+    @MethodSource("registryTypes")
+    void aBeanThatCamelTakesFromTheRegistryForEveryRouteIsALimit(String type, @TempDir Path dir) throws Exception {
+        Path file = dir.resolve("R.java");
+        Files.writeString(file, withMembers("@BindToRegistry\npublic %s hook() {\n    return null;\n}".formatted(type), ""));
+
+        assertExit(0, file.toString());
+        String name = simple(type);
+        assertThat(unwrapped()).contains(
+                "Limits   R.java: bean hook, from its @BindToRegistry method, is " + ("AEIOU".indexOf(name.charAt(0)) >= 0
+                        ? "an " : "a ") + name + ", which Camel takes from the registry by its type and applies to every"
+                                         + " route: it ");
+    }
+
+    @Test
+    void aBeanIsReadByTheTypeItIsDeclaredWithAndByItsClass(@TempDir Path dir) throws Exception {
+        Path file = dir.resolve("R.java");
+        String imports = """
+                import org.apache.camel.CamelContext;
+                import org.apache.camel.NamedNode;
+                import org.apache.camel.Processor;
+                import org.apache.camel.spi.InterceptStrategy;
+                """;
+        for (String bean : List.of(
+                // a lambda: the type of the method
+                "@BindToRegistry\npublic InterceptStrategy audit() {\n    return (context, definition, target, next) -> target;\n}",
+                // a class the model does not know, by the type of the method
+                "@BindToRegistry\npublic InterceptStrategy audit() {\n    return new com.acme.Audit();\n}",
+                // a field of an anonymous class
+                "@BindToRegistry\nprivate final InterceptStrategy audit = new InterceptStrategy() {\n"
+                                                                                                            + "    public Processor wrapProcessorInInterceptors(\n            CamelContext c, NamedNode d, Processor t,"
+                                                                                                            + " Processor n) {\n        return t;\n    }\n};",
+                // the beans of Spring and CDI
+                "@org.springframework.context.annotation.Bean\npublic InterceptStrategy audit() {\n    return null;\n}",
+                "@jakarta.enterprise.inject.Produces\n@jakarta.inject.Named\npublic InterceptStrategy audit() {\n"
+                                                                                                                         + "    return null;\n}",
+                // an interface of the route file
+                "@BindToRegistry\npublic MyHook audit() {\n    return (context, definition, target, next) -> target;\n}\n\n"
+                                                                                                                                                  + "interface MyHook extends InterceptStrategy {\n}")) {
+            Files.writeString(file, withMembers(bean, imports));
+            assertExit(0, file.toString());
+            assertThat(unwrapped()).as(bean).contains("Limits   R.java: bean audit, from its @")
+                    .contains(", is an InterceptStrategy")
+                    .contains(", which Camel takes from the registry by its type and applies to every route: it wraps"
+                              + " every step of every route, and can skip, repeat or replace it, so a message can be"
+                              + " dropped, redirected or sent twice")
+                    .doesNotContain("cannot read");
+        }
+
+        // a class of the route file, bound by a method that returns an Object
+        Files.writeString(file,
+                withMembers(
+                        """
+                                @BindToRegistry
+                                public Object policies() {
+                                    return new Policies();
+                                }
+
+                                public static class Policies implements RoutePolicyFactory {
+                                    public RoutePolicy createRoutePolicy(org.apache.camel.CamelContext c, String id, org.apache.camel.NamedNode r) {
+                                        return null;
+                                    }
+                                }
+                                """,
+                        "import org.apache.camel.spi.RoutePolicy;\nimport org.apache.camel.spi.RoutePolicyFactory;\n"));
+        assertExit(0, file.toString());
+        assertThat(unwrapped()).contains(
+                "Limits   R.java: bean policies, from its @BindToRegistry method, is a RoutePolicyFactory (Policies), which"
+                                         + " Camel takes from the registry by its type and applies to every route: it gives every route a"
+                                         + " route policy, which can stop or suspend the route",
+                "R.java: Policies, when it is a bean, is a RoutePolicyFactory, which Camel takes");
+    }
+
+    @Test
+    void aBeanWhoseClassVerifyCannotTellIsALimitUnlessAStepNamesIt(@TempDir Path dir) throws Exception {
+        Path file = dir.resolve("R.java");
+        String hook = "import com.acme.Hook;\nimport org.apache.camel.Processor;\n";
+        String cannot = "Limits   R.java: bean audit, from its @BindToRegistry method, is of a class that verify cannot"
+                        + " read (Hook), and no step names it: Camel takes some beans of the registry by their type and"
+                        + " applies them to every route, such as an InterceptStrategy, an EventNotifier or a LogListener,"
+                        + " which can stop, skip, repeat or redirect a message";
+        String noClass = "Limits   R.java: bean audit, from its @BindToRegistry method, gives no class that verify can"
+                         + " read (the source does not show it), and no step names it: Camel takes some beans";
+        for (List<String> probe : List.of(
+                // a class of the project, declared with a type of Camel or of the JDK, which any bean may have
+                List.of("public Processor audit() {\n    return new Hook();\n}", cannot),
+                List.of("public org.apache.camel.Processor audit() {\n    return new Hook();\n}", cannot),
+                List.of("public Runnable audit() {\n    return new Hook();\n}", cannot),
+                List.of("public org.apache.camel.spi.ThreadPoolProfile audit() {\n    return new Hook();\n}", cannot),
+                List.of("public Processor audit() {\n    Processor p = new Hook();\n    return p;\n}", cannot),
+                // the class is not shown
+                List.of("public Processor audit() {\n    return Hook.create();\n}", noClass),
+                List.of("public Object audit() {\n    return exchange -> { };\n}", noClass))) {
+            Files.writeString(file, withMembers("@BindToRegistry\n" + probe.get(0), hook));
+            assertExit(0, file.toString());
+            assertThat(unwrapped()).as(probe.get(0)).contains(probe.get(1));
+        }
+
+        // a LogListener is called with the exchange of every log step, and can stop the route
+        for (String listener : List.of(
+                "public LogListener stopper() {\n    return (e, l, m) -> {\n        e.setRouteStop(true);\n"
+                                       + "        return m;\n    };\n}",
+                "public org.apache.camel.spi.LogListener stopper() {\n    return null;\n}")) {
+            Files.writeString(file, withMembers("@BindToRegistry\n" + listener, "import org.apache.camel.spi.LogListener;\n"));
+            assertExit(0, file.toString());
+            assertThat(unwrapped()).as(listener).contains(
+                    "Limits   R.java: bean stopper, from its @BindToRegistry method, is a LogListener, which Camel takes"
+                                                          + " from the registry by its type and applies to every route: it is called with the exchange of"
+                                                          + " every log step, and can change it or stop the route");
+        }
+
+        // a step that names it takes it as what the step uses, and the Assumed line says so
+        Files.writeString(file, withMembers("@BindToRegistry\npublic Processor audit() {\n    return new Hook();\n}", hook)
+                .replace(".to(\"http:api\")", ".process(\"audit\").to(\"http:api\")"));
+        assertExit(1, file.toString());
+        assertThat(unwrapped()).doesNotContain("Limits").contains(
+                "Assumed  R.java: bean audit, from its @BindToRegistry method, is of a class that verify cannot read"
+                                                                  + " (Hook), and is taken to act on messages only at the steps that name it, not on every"
+                                                                  + " route, as an InterceptStrategy or an EventNotifier would");
+    }
+
+    @Test
+    void aClassOfTheRouteFileThatCamelTakesFromTheRegistryIsALimit(@TempDir Path dir) throws Exception {
+        Path file = dir.resolve("R.java");
+        // a base class of Camel whose name is not the type, by the real types of Camel
+        Files.writeString(file, withMembers("""
+                @BindToRegistry
+                public Object audit() {
+                    return new Audit();
+                }
+
+                public static class Audit extends ModelLifecycleStrategySupport {
+                }
+                """, "import org.apache.camel.model.ModelLifecycleStrategySupport;\n"));
+        assertExit(0, file.toString());
+        assertThat(unwrapped()).contains(
+                "Limits   R.java: bean audit, from its @BindToRegistry method, is a ModelLifecycleStrategy (Audit), which"
+                                         + " Camel takes from the registry by its type and applies to every route: it can change any"
+                                         + " route before it is built",
+                "R.java: Audit, when it is a bean, is a ModelLifecycleStrategy, which Camel takes");
+
+        // a class that a runtime binds by its annotation, with no bean method
+        Files.writeString(file, withMembers("""
+                @BindToRegistry
+                public static class Audit implements CamelConfiguration {
+                }
+                """, "import org.apache.camel.CamelConfiguration;\n"));
+        assertExit(0, file.toString());
+        assertThat(unwrapped()).contains(
+                "Limits   R.java: Audit, when it is a bean, is a CamelConfiguration, which Camel takes from the registry by"
+                                         + " its type and applies to every route: it runs code with the CamelContext at startup, which can"
+                                         + " change the routes");
+    }
+
+    @Test
+    void aBeanOfTheXmlDslOrAClassOfTheFilesThatCamelTakesFromTheRegistryIsALimit(@TempDir Path dir) throws Exception {
+        // camel run binds the beans of an XML DSL file before Camel Main looks these types up, so it applies them
+        Path xml = dir.resolve("r.xml");
+        String routes = """
+                <camel>
+                    %s
+                    <route>
+                        <from uri="file:in"/>
+                        <to uri="http:api"/>
+                    </route>
+                </camel>
+                """;
+        String made = "Limits   r.xml: bean audit, from its bean element, gives no class that verify can read (it is made"
+                      + " by its %s), and no step names it: Camel takes some beans";
+        for (List<String> probe : List.of(
+                List.of("<bean name=\"audit\" type=\"com.acme.AuditInterceptStrategy\"/>",
+                        "Limits   r.xml: bean audit, from its bean element, is an InterceptStrategy (AuditInterceptStrategy),"
+                                                                                           + " which Camel takes from the registry by its type and applies to every route"),
+                // a class of Camel that is an EndpointStrategy, whatever its name: it can skip the send
+                List.of("<bean name=\"audit\" type=\"org.apache.camel.processor.InterceptSendToEndpointCallback\"/>",
+                        "Limits   r.xml: bean audit, from its bean element, is an EndpointStrategy"
+                                                                                                                      + " (InterceptSendToEndpointCallback), which Camel takes from the registry by its type and"
+                                                                                                                      + " applies to every route: it can replace any endpoint that the routes use, so a send can be"
+                                                                                                                      + " skipped or redirected"),
+                List.of("<bean name=\"audit\" type=\"com.acme.AuditConfiguration\"/>",
+                        "Limits   r.xml: bean audit, from its bean element, is of a class that verify cannot read"
+                                                                                       + " (AuditConfiguration), and no step names it"),
+                List.of("<bean name=\"audit\" type=\"com.acme.StopLogListener\"/>",
+                        "Limits   r.xml: bean audit, from its bean element, is a LogListener (StopLogListener)"),
+                // a bean made by a builder, a factory or a script may be of any class, whatever its type says
+                List.of("<bean name=\"audit\" type=\"org.apache.camel.Processor\" builderClass=\"com.acme.HookBuilder\"/>",
+                        made.formatted("builderClass")),
+                List.of("<bean name=\"audit\" type=\"java.lang.Runnable\" scriptLanguage=\"groovy\">"
+                        + "<script>new com.acme.Hook()</script></bean>",
+                        made.formatted("script")),
+                List.of("<bean name=\"f\" type=\"java.lang.Object\"/>"
+                        + "<bean name=\"audit\" type=\"org.apache.camel.Processor\" factoryBean=\"f\" factoryMethod=\"hook\"/>",
+                        made.formatted("factoryBean")),
+                List.of("<bean name=\"audit\" type=\"java.util.Objects\" factoryMethod=\"requireNonNull\"/>",
+                        made.formatted("factoryMethod")))) {
+            Files.writeString(xml, routes.formatted(probe.get(0)));
+            assertExit(0, xml.toString());
+            assertThat(unwrapped()).as(probe.get(0)).contains(probe.get(1));
+        }
+
+        // its source, in the files given, says what it is
+        Files.writeString(xml, routes.formatted("<bean name=\"audit\" type=\"com.acme.Audit\"/>"));
+        Files.writeString(dir.resolve("Audit.java"), """
+                package com.acme;
+
+                import org.apache.camel.spi.CamelEvent;
+                import org.apache.camel.support.EventNotifierSupport;
+
+                public class Audit extends EventNotifierSupport {
+                    @Override
+                    public void notify(CamelEvent event) {
+                    }
+                }
+                """);
+        assertExit(0, dir.toString());
+        assertThat(unwrapped()).contains(
+                "Limits   Audit.java: a Java class that is not a route builder: Audit, when it is a bean, is an"
+                                         + " EventNotifier, which Camel takes from the registry by its type and applies to every route: it is"
+                                         + " called with every exchange and route event, and can change the exchange or stop the route");
+    }
+
+    @Test
+    void aBeanKnownNotToActOnMessagesLeavesTheRoutesChecked(@TempDir Path dir) throws Exception {
+        // Camel applies a RoutePolicy only to a route that names it; the others are known classes or plain objects
+        Path file = dir.resolve("R.java");
+        Files.writeString(file, withMembers("""
+                @BindToRegistry
+                public RoutePolicy policy() {
+                    return new ThrottlingInflightRoutePolicy();
+                }
+
+                @BindToRegistry
+                public Object keys() {
+                    return new MemoryIdempotentRepository();
+                }
+
+                @BindToRegistry
+                public String greeting() {
+                    return "hello";
+                }
+
+                @BindToRegistry
+                public Object holder() {
+                    return new Holder();
+                }
+
+                @BindToRegistry
+                public java.util.concurrent.atomic.AtomicInteger counter() {
+                    return new java.util.concurrent.atomic.AtomicInteger();
+                }
+
+                public static class Holder {
+                    String value;
+                }
+                """, """
+                import org.apache.camel.spi.RoutePolicy;
+                import org.apache.camel.support.processor.idempotent.MemoryIdempotentRepository;
+                import org.apache.camel.throttling.ThrottlingInflightRoutePolicy;
+                """));
+        assertExit(1, file.toString());
+        assertThat(unwrapped()).doesNotContain("Limits").doesNotContain("cannot read");
+
+        // a data source of a library that verify cannot read is taken as one, and the Assumed line says so
+        Files.writeString(file, withMembers("""
+                @BindToRegistry
+                public DataSource ds() {
+                    BasicDataSource ds = new BasicDataSource();
+                    ds.setUrl("jdbc:h2:mem:test");
+                    return ds;
+                }
+                """, "import javax.sql.DataSource;\nimport org.apache.commons.dbcp2.BasicDataSource;\n"));
+        assertExit(1, file.toString());
+        assertThat(unwrapped()).doesNotContain("Limits").contains(
+                "Assumed  R.java: bean ds, from its @BindToRegistry method, is of a class that verify cannot read"
+                                                                  + " (BasicDataSource), and is taken to be only a DataSource, which acts on no message");
+    }
+
+    @Test
+    void aBeanWhoseCodeCanGetTheCamelContextOrTakeTheMessagesIsALimit(@TempDir Path dir) throws Exception {
+        Path file = dir.resolve("R.java");
+        String reaches = ": with the CamelContext, code can add an InterceptStrategy, an EventNotifier or a route as Camel"
+                         + " binds or starts the bean, which can stop, skip, repeat or redirect a message";
+        String audit = """
+                public static class Audit %s {
+                    %s
+                    CamelContext context;
+
+                    public CamelContext getCamelContext() {
+                        return context;
+                    }
+
+                    public void %s(CamelContext context) {
+                        this.context = context;
+                        context.getCamelContextExtension().addInterceptStrategy((c, d, target, next) -> e -> { });
+                    }
+                }
+                """;
+        String imports = "import org.apache.camel.BeanInject;\nimport org.apache.camel.CamelContext;\n"
+                         + "import org.apache.camel.CamelContextAware;\n";
+        for (List<String> probe : List.of(
+                // Camel gives a CamelContextAware bean the CamelContext as it binds it
+                List.of("@BindToRegistry\npublic Audit audit() {\n    return new Audit();\n}\n\n"
+                        + audit.formatted("implements CamelContextAware", "", "setCamelContext"),
+                        "Limits   R.java: bean audit, from its @BindToRegistry method, is of Audit, a class of the files"
+                                                                                                  + " given whose code can get the CamelContext (CamelContext)"
+                                                                                                  + reaches),
+                // an init method, with the CamelContext that Camel injects
+                List.of("@BindToRegistry(initMethod = \"init\")\npublic Audit audit() {\n    return new Audit();\n}\n\n"
+                        + audit.formatted("", "@BeanInject", "init"),
+                        "Limits   R.java: bean audit, from its @BindToRegistry method, is of Audit, a class of the files"
+                                                                      + " given whose code can get the CamelContext"),
+                List.of("@BindToRegistry(initMethod = \"init\", beanPostProcess = true)\npublic Audit audit() {\n"
+                        + "    return new Audit();\n}\n\n" + audit.formatted("", "@BeanInject", "init"),
+                        "Limits   R.java: bean audit, from its @BindToRegistry method, is of Audit, a class of the files"
+                                                                                                         + " given whose code can get the CamelContext"),
+                // an init method of a class that verify cannot read
+                List.of("@BindToRegistry(initMethod = \"init\")\npublic Object audit() {\n    return new com.acme.Audit();\n}",
+                        "Limits   R.java: bean audit, from its @BindToRegistry method, has an initMethod (init) that Camel runs"
+                                                                                                                                + " as it binds it, and is of a class that verify cannot read (Audit)"
+                                                                                                                                + reaches),
+                // the method that makes the bean gets the CamelContext
+                List.of("@BindToRegistry\npublic Object audit(CamelContext context) {\n    return new String();\n}",
+                        "Limits   R.java: bean audit, from its @BindToRegistry method, is made by code that gets the"
+                                                                                                                     + " CamelContext (CamelContext)"
+                                                                                                                     + reaches),
+                // a class with @BindToRegistry that a runtime binds, with no bean method
+                List.of("@BindToRegistry\n" + audit.formatted("implements CamelContextAware", "", "setCamelContext"),
+                        "Limits   R.java: Audit, which Camel binds as a bean by its @BindToRegistry, is of Audit, a class of"
+                                                                                                                      + " the files given whose code can get the CamelContext (CamelContext)"
+                                                                                                                      + reaches))) {
+            Files.writeString(file, withMembers(probe.get(0), imports));
+            assertExit(0, file.toString());
+            assertThat(unwrapped()).as(probe.get(0)).contains(probe.get(1));
+        }
+
+        // a @Consume method takes the files of the route, on the route builder or on a bean that Camel post-processes
+        String consume = "Limits   R.java: %s has a @Consume member, which Camel makes a consumer or a producer of an"
+                         + " endpoint of its own when the class is a route builder or a bean that Camel post-processes, so"
+                         + " the messages of a route can be taken or sent where verify does not see";
+        for (List<String> probe : List.of(
+                List.of("@Consume(\"file:in\")\npublic void take(String body) {\n}", "R"),
+                List.of("@BindToRegistry(beanPostProcess = true)\npublic Taker taker() {\n    return new Taker();\n}\n\n"
+                        + "public static class Taker {\n    @Consume(\"file:in\")\n    public void take(String body) {\n"
+                        + "    }\n}",
+                        "Taker"))) {
+            Files.writeString(file, withMembers(probe.get(0), "import org.apache.camel.Consume;\n"));
+            assertExit(0, file.toString());
+            assertThat(unwrapped()).as(probe.get(0)).contains(consume.formatted(probe.get(1)));
+        }
+
+        // a class of another route file, in another package, is not the class that an import on demand gives
+        Files.writeString(file, withMembers("@BindToRegistry\npublic Object audit() {\n    return new Audit();\n}",
+                "import com.acme.*;\n"));
+        Files.writeString(dir.resolve("R2.java"), """
+                package other;
+
+                import org.apache.camel.builder.RouteBuilder;
+
+                public class R2 extends RouteBuilder {
+                    public static class Audit {
+                    }
+
+                    @Override
+                    public void configure() {
+                        from("file:in2").to("http:api2");
+                    }
+                }
+                """);
+        assertExit(0, dir.toString());
+        assertThat(unwrapped()).contains(
+                "Limits   R.java: bean audit, from its @BindToRegistry method, is of a class that verify cannot read"
+                                         + " (Audit), and no step names it");
+    }
+
+    @Test
+    void aBeanOfCamelThatTakesNoMessageADataSourceOrAnInitMethodOfTheJdkLeavesTheRoutesChecked(@TempDir Path dir)
+            throws Exception {
+        Path xml = dir.resolve("r.xml");
+        String routes = """
+                <camel>
+                    %s
+                    <route>
+                        <from uri="file:in"/>
+                        <to uri="http:api"/>
+                    </route>
+                </camel>
+                """;
+        Files.writeString(xml, routes.formatted("""
+                <bean name="repo" type="org.apache.camel.support.processor.idempotent.MemoryIdempotentRepository"/>
+                <bean name="strat" type="org.apache.camel.processor.aggregate.UseLatestAggregationStrategy"/>
+                <bean name="hfs" type="org.apache.camel.support.DefaultHeaderFilterStrategy"/>
+                <bean name="ds" type="org.apache.commons.dbcp2.BasicDataSource"/>
+                <bean name="ssl" type="org.apache.camel.support.jsse.SSLContextParameters"/>
+                <bean name="pol" type="org.apache.camel.throttling.ThrottlingInflightRoutePolicy"/>
+                <bean name="noop" type="org.apache.camel.processor.StopProcessor"/>
+                <bean name="counter" type="java.util.concurrent.atomic.AtomicLong" initMethod="incrementAndGet"/>
+                """));
+        assertExit(1, xml.toString());
+        assertThat(unwrapped()).doesNotContain("Limits").contains(
+                "Assumed  r.xml: bean ds, from its bean element, is of a class that verify cannot read (BasicDataSource),"
+                                                                  + " and is taken to be only a DataSource, which acts on no message, not on every route, as an"
+                                                                  + " InterceptStrategy or an EventNotifier would, and to leave the CamelContext alone");
+
+        // a class of the route file that extends a route policy of Camel, and whose code cannot get the CamelContext
+        Path file = dir.resolve("R.java");
+        Files.delete(xml);
+        Files.writeString(file, withMembers("""
+                @BindToRegistry
+                public Pol pol() {
+                    return new Pol();
+                }
+
+                public static class Pol extends RoutePolicySupport {
+                }
+                """, "import org.apache.camel.support.RoutePolicySupport;\n"));
+        assertExit(1, file.toString());
+        assertThat(unwrapped()).doesNotContain("Limits").doesNotContain("bean pol");
+    }
+
+    @Test
+    void aBeanOfAFileWhoseCodeGetsTheCamelContextIsALimit(@TempDir Path dir) throws Exception {
+        Path file = dir.resolve("R.java");
+        String route = """
+                import org.apache.camel.BindToRegistry;
+                import org.apache.camel.builder.RouteBuilder;
+
+                class Audit {
+                    private long n;
+
+                    Audit() {
+                    }
+
+                    Audit(long n) {
+                        this.n = n;
+                    }
+
+                    public void setN(long n) {
+                        this.n = n;
+                    }
+                }
+
+                class Hooks {
+                    static long add(RouteBuilder b) {
+                        b.getContext().getCamelContextExtension().addInterceptStrategy((c, d, target, next) -> e -> { });
+                        return 0;
+                    }
+                }
+
+                public class R extends RouteBuilder {
+                    @BindToRegistry
+                    public Audit audit() {
+                        %s
+                    }
+
+                    private long delay() {
+                        getContext().setDelayer(60000L);
+                        return 0;
+                    }
+
+                    private long hook() {
+                        getContext().getCamelContextExtension().addInterceptStrategy((c, d, target, next) -> e -> { });
+                        return 0;
+                    }
+
+                    @Override
+                    public void configure() {
+                        from("file:in").to("http:api");
+                    }
+                }
+                """;
+        String limit = "Limits   R.java: bean audit, from its @BindToRegistry method, is declared in a file whose code gets"
+                       + " the CamelContext (getContext), and verify does not follow the calls of the code that makes the"
+                       + " bean: with the CamelContext, code can add an InterceptStrategy";
+        for (String body : List.of(
+                // a helper method of the route builder that turns on the delayer, or adds an InterceptStrategy
+                "return new Audit(delay());",
+                "return new Audit(hook());",
+                // a class of the file
+                "return new Audit(Hooks.add(this));",
+                // a setter given what a helper returns
+                "Audit a = new Audit();\na.setN(hook());\nreturn a;",
+                // the bean alone, in the same file
+                "return new Audit();")) {
+            Files.writeString(file, route.formatted(body));
+            assertExit(0, file.toString());
+            assertThat(unwrapped()).as(body).contains(limit);
+        }
+
+        // the same bean, in a file with no code that gets the CamelContext
+        Files.writeString(file, route.formatted("return new Audit(1L);")
+                .replaceAll("(?s)class Hooks \\{.*?\n}\n", "")
+                .replaceAll("(?s)    private long delay\\(\\).*?return 0;\n    }\n\n    private long hook\\(\\).*?return 0;\n"
+                            + "    }\n",
+                        ""));
+        assertExit(1, file.toString());
+        assertThat(unwrapped()).doesNotContain("Limits");
+    }
+
+    @Test
+    void aBeanMadeByAMethodWithParametersOrInAFileThatMakesAConsumerIsALimit(@TempDir Path dir) throws Exception {
+        Path file = dir.resolve("R.java");
+        String route = """
+                import org.apache.camel.BindToRegistry;
+                import org.apache.camel.builder.RouteBuilder;
+
+                class Audit {
+                    Audit(long ignored) {
+                    }
+                }
+
+                public class R extends RouteBuilder {
+                    @BindToRegistry
+                    public Audit audit(%s) throws Exception {
+                        return new Audit(hook(%s));
+                    }
+
+                    private long hook(%s) throws Exception {
+                        %s
+                        return 0;
+                    }
+
+                    @Override
+                    public void configure() throws Exception {
+                        from("file:in").to("http:api");
+                    }
+                }
+                """;
+        // Camel gives the CamelContext to a parameter of type Object, which then turns on the delayer
+        Files.writeString(file, route.formatted("Object o", "o", "Object o",
+                "o.getClass().getMethod(\"setDelayer\", Long.class).invoke(o, 60000L);"));
+        assertExit(0, file.toString());
+        assertThat(unwrapped()).contains(
+                "Limits   R.java: bean audit, from its @BindToRegistry method, is made by a method whose parameter"
+                                         + " (Object o) Camel can fill with the CamelContext, its registry or its type converter:"
+                                         + " with the CamelContext, code can add an InterceptStrategy");
+        // a parameter of a supertype of the CamelContext, read from the class path
+        Files.writeString(file, route.formatted("AutoCloseable c", "0", "long l", ""));
+        assertExit(0, file.toString());
+        assertThat(unwrapped()).contains("is made by a method whose parameter (AutoCloseable c)");
+        // a consumer of the endpoint of the route, made by a helper of the route builder, takes its files
+        Files.writeString(file, route.formatted("", "", "", "endpoint(\"file:in\").createConsumer(e -> { }).start();"));
+        assertExit(0, file.toString());
+        assertThat(unwrapped()).contains(
+                "Limits   R.java: bean audit, from its @BindToRegistry method, is declared in a file whose code gets"
+                                         + " the CamelContext (endpoint), and verify does not follow the calls of the code that makes"
+                                         + " the bean");
+        // the control: no parameter, and a helper that touches no endpoint
+        Files.writeString(file, route.formatted("java.util.List<String> names", "names.size()", "int n",
+                "System.out.println(\"audit\");"));
+        assertExit(1, file.toString());
+        assertThat(unwrapped()).doesNotContain("Limits");
+    }
+
+    @Test
+    void aBeanOfABuilderWithAnInjectedFieldOrAGenericParameterIsALimit(@TempDir Path dir) throws Exception {
+        Path file = dir.resolve("R.java");
+        String route = """
+                import org.apache.camel.BindToRegistry;
+                import org.apache.camel.builder.RouteBuilder;
+                %s
+
+                class Audit {
+                    Audit(long ignored) {
+                    }
+                }
+
+                public class R extends RouteBuilder {
+                    %s
+
+                    @BindToRegistry
+                    public %s Audit audit(%s) throws Exception {
+                        return new Audit(hook(%s));
+                    }
+
+                    private long hook(Object o) throws Exception {
+                        %s
+                        return 0;
+                    }
+
+                    @Override
+                    public void configure() throws Exception {
+                        from("file:in").to("http:api");
+                    }
+                }
+                """;
+        // Camel injects the CamelContext into the field, and the model it has then skips every route
+        Files.writeString(file, route.formatted("import org.apache.camel.model.Model;",
+                "@jakarta.inject.Inject\n    Model model;", "", "", "null",
+                "model.setRouteFilterPattern(\"nothing\", null);"));
+        assertExit(0, file.toString());
+        assertThat(unwrapped()).contains(
+                "Limits   R.java: bean audit, from its @BindToRegistry method, is declared in a file whose code gets"
+                                         + " the CamelContext (");
+        // the same with @Autowired on a field of type Object
+        Files.writeString(file, route.formatted("",
+                "@org.springframework.beans.factory.annotation.Autowired\n    Object ctx;", "", "", "ctx",
+                "o.getClass().getMethod(\"setDelayer\", Long.class).invoke(o, 60000L);"));
+        assertExit(0, file.toString());
+        assertThat(unwrapped()).contains("is declared in a file whose code gets the CamelContext (@org.springframework");
+        // a type variable of the method, whatever its name, is an Object, which Camel fills with the CamelContext
+        Files.writeString(file, route.formatted("", "", "<Ctx>", "Ctx o", "o",
+                "o.getClass().getMethod(\"setDelayer\", Long.class).invoke(o, 60000L);"));
+        assertExit(0, file.toString());
+        assertThat(unwrapped()).contains(
+                "Limits   R.java: bean audit, from its @BindToRegistry method, is made by a method whose parameter"
+                                         + " (Ctx o) Camel can fill with the CamelContext");
+        // the control: a field of the builder that is not injected, and a method that is not generic
+        Files.writeString(file, route.formatted("", "java.util.List<String> names = new java.util.ArrayList<>();", "",
+                "", "names", "System.out.println(o);"));
+        assertExit(1, file.toString());
+        assertThat(unwrapped()).doesNotContain("Limits");
+    }
+
+    @Test
+    void aBeanOfAClassOfAnotherJavaFileGivenIsJudgedByItsCode(@TempDir Path dir) throws Exception {
+        Path route = dir.resolve("R.java");
+        Files.writeString(route, """
+                import org.apache.camel.BindToRegistry;
+                import org.apache.camel.builder.RouteBuilder;
+
+                public class R extends RouteBuilder {
+                    @BindToRegistry
+                    public MyBean myBean() {
+                        return new MyBean();
+                    }
+
+                    @Override
+                    public void configure() throws Exception {
+                        from("file:in").to("http:api");
+                    }
+                }
+                """);
+        // alone, the class of the bean is one that verify cannot read
+        assertExit(0, route.toString());
+        assertThat(unwrapped()).contains(
+                "Limits   R.java: bean myBean, from its @BindToRegistry method, is of a class that verify cannot read"
+                                         + " (MyBean)");
+        // given next to the route, a plain class leaves the route checked
+        Path bean = dir.resolve("MyBean.java");
+        Files.writeString(bean, """
+                public class MyBean {
+                    public String hello(String name) {
+                        return "Hello " + name;
+                    }
+                }
+                """);
+        assertExit(1, dir.toString());
+        assertThat(unwrapped()).doesNotContain("Limits");
+        assertExit(1, route.toString(), bean.toString());
+        assertThat(unwrapped()).doesNotContain("Limits");
+        // a file whose code gets the CamelContext through an injected field is a limit, as for a route file
+        Files.writeString(bean, """
+                public class MyBean {
+                    @jakarta.inject.Inject
+                    Object context;
+
+                    public String hello(String name) {
+                        return "Hello " + name;
+                    }
+                }
+                """);
+        assertExit(0, dir.toString());
+        assertThat(unwrapped()).contains(
+                "Limits   MyBean.java: a Java class that is not a route builder, whose code gets the CamelContext"
+                                         + " (@jakarta.inject.Inject Object context)");
+    }
+
+    @Test
+    void aClassThatARuntimeBindsByAnAnnotationIsABean(@TempDir Path dir) throws Exception {
+        Path route = dir.resolve("R.java");
+        Files.writeString(route, """
+                import org.apache.camel.builder.RouteBuilder;
+
+                public class R extends RouteBuilder {
+                    @Override
+                    public void configure() throws Exception {
+                        from("file:in").to("http:api");
+                    }
+                }
+                """);
+        // camel run binds a Spring @Service class and injects the CamelContext, whose model then skips every route
+        Path other = dir.resolve("Other.java");
+        Files.writeString(other, """
+                import org.apache.camel.PropertyInject;
+
+                @org.springframework.stereotype.Service
+                public class Other {
+                    @jakarta.inject.Inject
+                    org.apache.camel.model.Model model;
+
+                    @PropertyInject(value = "other.x", defaultValue = "1")
+                    public void setX(String x) {
+                        if (model != null) {
+                            model.setRouteFilterPattern("nothing", null);
+                        }
+                    }
+                }
+                """);
+        assertExit(0, dir.toString());
+        assertThat(unwrapped()).contains(
+                "Limits   Other.java: a Java class that is not a route builder, whose code gets the CamelContext"
+                                         + " (Model)");
+        // a plain @Service class is a bean of a class of the files given, which leaves the route checked
+        Files.writeString(other, """
+                @org.springframework.stereotype.Service
+                public class Other {
+                    public String hello(String name) {
+                        return "Hello " + name;
+                    }
+                }
+                """);
+        assertExit(1, dir.toString());
+        assertThat(unwrapped()).doesNotContain("Limits");
+        Files.delete(other);
+        // a CDI class of a route file, which camel run binds by @ApplicationScoped and injects
+        Files.writeString(route, """
+                import org.apache.camel.builder.RouteBuilder;
+
+                @jakarta.enterprise.context.ApplicationScoped
+                class Hook {
+                    @jakarta.inject.Inject
+                    org.apache.camel.model.Model model;
+
+                    @jakarta.annotation.PostConstruct
+                    void init() {
+                        model.setRouteFilterPattern("nothing", null);
+                    }
+                }
+
+                public class R extends RouteBuilder {
+                    @Override
+                    public void configure() throws Exception {
+                        from("file:in").to("http:api");
+                    }
+                }
+                """);
+        assertExit(0, route.toString());
+        assertThat(unwrapped()).contains(
+                "Limits   R.java: bean Hook, from its @ApplicationScoped class, is of Hook, a class of the files given"
+                                         + " whose code can get the CamelContext (@jakarta.inject.Inject"
+                                         + " org.apache.camel.model.Model model)");
+        // the same class without the CamelContext is a bean that leaves the route checked
+        Files.writeString(route, """
+                import org.apache.camel.builder.RouteBuilder;
+
+                @jakarta.enterprise.context.ApplicationScoped
+                class Hook {
+                    @jakarta.annotation.PostConstruct
+                    void init() {
+                        System.out.println("hook");
+                    }
+                }
+
+                public class R extends RouteBuilder {
+                    @Override
+                    public void configure() throws Exception {
+                        from("file:in").to("http:api");
+                    }
+                }
+                """);
+        assertExit(1, route.toString());
+        assertThat(unwrapped()).doesNotContain("Limits");
+    }
+
+    @Test
+    void aRouteBuilderIsLimitedByWhatCamelInjectsNotByAnAnnotationOfItsClass(@TempDir Path dir) throws Exception {
+        Path file = dir.resolve("MyRoute.java");
+        Files.writeString(dir.resolve("MyService.java"), """
+                public class MyService {
+                    public String hello(String name) {
+                        return "Hello " + name;
+                    }
+                }
+                """);
+        String route = """
+                import org.apache.camel.builder.RouteBuilder;
+
+                %s
+                public class MyRoute extends RouteBuilder {
+                    %s
+                    %s %s;
+
+                    @Override
+                    public void configure() throws Exception {
+                        from("file:in").to("http:api");
+                    }
+                }
+                """;
+        for (String annotation : List.of("", "@org.springframework.stereotype.Component",
+                "@jakarta.enterprise.context.ApplicationScoped")) {
+            // a plain service of the files given gets the bean of its class, which is judged on its own
+            for (String inject : List.of("@org.springframework.beans.factory.annotation.Autowired", "@jakarta.inject.Inject",
+                    "@Autowired(required = false)")) {
+                Files.writeString(file, route.formatted(annotation, inject, "MyService", "service"));
+                assertExit(1, dir.toString());
+                assertThat(unwrapped()).as(annotation + " " + inject).doesNotContain("Limits");
+            }
+            // the type argument of a wrapper is judged the same way
+            Files.writeString(file, route.formatted(annotation, "@jakarta.inject.Inject", "java.util.List<MyService>",
+                    "services"));
+            assertExit(1, dir.toString());
+            assertThat(unwrapped()).as(annotation + " List<MyService>").doesNotContain("Limits");
+            // a wrapper of the CamelContext or of Object, one with no type argument, and each field of one declaration
+            for (String[] member : List.of(
+                    new String[] { "java.util.Optional<org.apache.camel.CamelContext>", "context" },
+                    new String[] { "java.util.List<Object>", "context" },
+                    new String[] { "java.util.Map<String,Object>", "context" },
+                    new String[] { "java.util.List", "context" },
+                    new String[] { "Object", "context, other" })) {
+                Files.writeString(file, route.formatted(annotation, "@jakarta.inject.Inject", member[0], member[1]));
+                assertExit(0, dir.toString());
+                assertThat(unwrapped()).as(annotation + " " + member[0]).contains(
+                        "Limits   MyRoute.java: a member that Camel injects as it configures the route builder"
+                                                                                  + " (@jakarta.inject.Inject " + member[0]
+                                                                                  + " context) may get the CamelContext");
+            }
+            // the CamelContext, a type of it, or a class it extends, whose model can skip every route
+            for (String type : List.of("org.apache.camel.model.Model", "org.apache.camel.CamelContext", "Object",
+                    "org.apache.camel.support.service.BaseService")) {
+                Files.writeString(file, route.formatted(annotation, "@jakarta.inject.Inject", type, "context"));
+                assertExit(0, dir.toString());
+                assertThat(unwrapped()).as(annotation + " " + type).contains(
+                        "Limits   MyRoute.java: a member that Camel injects as it configures the route builder"
+                                                                             + " (@jakarta.inject.Inject " + type
+                                                                             + " context) may get the CamelContext");
+            }
+            // an annotation with arguments injects as well
+            for (String inject : List.of("@org.springframework.beans.factory.annotation.Autowired(required = false)",
+                    "@org.apache.camel.BeanInject()", "@org.apache.camel.BeanInject(value = \"\")")) {
+                Files.writeString(file, route.formatted(annotation, inject, "Object", "context"));
+                assertExit(0, dir.toString());
+                assertThat(unwrapped()).as(annotation + " " + inject).contains(
+                        "Limits   MyRoute.java: a member that Camel injects as it configures the route builder (@");
+            }
+            // a class that verify cannot read is assumed to get a bean of its class, which leaves the routes checked
+            for (String type : List.of("com.acme.Unknown", "BaseService")) {
+                Files.writeString(file, route.formatted(annotation, "@jakarta.inject.Inject", type, "unknown"));
+                assertExit(1, dir.toString());
+                assertThat(unwrapped()).as(annotation + " " + type).doesNotContain("Limits").contains(
+                        "Assumed  MyRoute.java: " + type.substring(type.lastIndexOf('.') + 1) + " (@jakarta.inject.Inject "
+                                                                                                      + type
+                                                                                                      + " unknown), which Camel injects, is of a class that verify cannot read, and is"
+                                                                                                      + " assumed not to reach the CamelContext");
+            }
+        }
+        // the shape of a Spring Boot route builder, with its service not given
+        Files.delete(dir.resolve("MyService.java"));
+        for (String annotation : List.of("@org.springframework.stereotype.Component",
+                "@jakarta.enterprise.context.ApplicationScoped")) {
+            Files.writeString(file, route.formatted(annotation, "@org.springframework.beans.factory.annotation.Autowired",
+                    "MyService", "service"));
+            assertExit(1, file.toString());
+            assertThat(unwrapped()).as(annotation).doesNotContain("Limits").contains(
+                    "Assumed  MyRoute.java: MyService (@org.springframework.beans.factory.annotation.Autowired MyService"
+                                                                                     + " service), which Camel injects, is of a class that verify cannot read");
+        }
     }
 }

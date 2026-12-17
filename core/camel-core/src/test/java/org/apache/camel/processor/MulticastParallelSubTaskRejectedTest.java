@@ -31,7 +31,6 @@ import org.apache.camel.util.concurrent.ThreadPoolRejectedPolicy;
 import org.awaitility.Awaitility;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.Timeout;
-import org.junit.jupiter.api.parallel.Isolated;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertInstanceOf;
@@ -43,7 +42,6 @@ import static org.junit.jupiter.api.Assertions.assertInstanceOf;
  * Each thread pool has a single thread and no queue. The EIP task itself runs on that thread, so the submission of the
  * first sub-exchange task is rejected.
  */
-@Isolated
 @Timeout(30)
 class MulticastParallelSubTaskRejectedTest extends ContextTestSupport {
 

@@ -33,7 +33,6 @@ import java.util.stream.Stream;
 import javax.inject.Inject;
 
 import org.apache.camel.maven.packaging.generics.ClassUtil;
-import org.apache.camel.maven.packaging.source.JavaSourceFile;
 import org.apache.camel.spi.BodyTypes;
 import org.apache.camel.spi.Metadata;
 import org.apache.camel.tooling.model.DataFormatModel;
@@ -42,6 +41,7 @@ import org.apache.camel.tooling.model.EipModel;
 import org.apache.camel.tooling.model.EipModel.EipOptionModel;
 import org.apache.camel.tooling.model.JsonMapper;
 import org.apache.camel.tooling.model.SupportLevel;
+import org.apache.camel.tooling.util.JavaSourceFile;
 import org.apache.camel.tooling.util.JavadocHelper;
 import org.apache.camel.tooling.util.PackageHelper;
 import org.apache.camel.tooling.util.Strings;

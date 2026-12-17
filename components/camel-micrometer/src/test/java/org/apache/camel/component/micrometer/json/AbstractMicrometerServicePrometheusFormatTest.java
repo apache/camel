@@ -86,7 +86,7 @@ class AbstractMicrometerServicePrometheusFormatTest {
         String promName = AbstractMicrometerService.normalizePrometheusName(gauge);
         List<String> lines = AbstractMicrometerService.convertMeterToPrometheusLines(promName, gauge);
 
-        assertThat(lines.get(2).endsWith(" NaN"));
+        assertThat(lines.get(2)).endsWith(" NaN");
     }
 
     // ── Counter ──────────────────────────────────────────────────────────────

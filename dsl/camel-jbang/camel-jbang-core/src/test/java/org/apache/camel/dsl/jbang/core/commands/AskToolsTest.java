@@ -24,6 +24,7 @@ import java.util.List;
 import java.util.Map;
 
 import org.apache.camel.dsl.jbang.core.commands.ai.AppFeatures;
+import org.apache.camel.dsl.jbang.core.commands.ai.ChaosExplorePlaybook;
 import org.apache.camel.dsl.jbang.core.commands.ai.ToolConfirms;
 import org.apache.camel.dsl.jbang.core.commands.ai.ToolGroups;
 import org.apache.camel.dsl.jbang.core.commands.ai.ToolRegistry;
@@ -66,20 +67,31 @@ class AskToolsTest {
 
         assertThat(core).contains("camel_get_log", "camel_get_errors", "camel_edit_file", "camel_write_file",
                 "get_context", "get_routes", "get_history", "send_message", "cli_exec")
-                .doesNotContain("get_errors", "stop_application", "get_thread_dump", "cli_list_commands")
+                .doesNotContain("stop_application", "get_thread_dump", "cli_list_commands")
                 .hasSizeLessThan(30);
     }
 
     @Test
-    void aHostedModelGetsTheFullSetWithoutTheReplacedTools() {
+    void aHostedModelGetsTheFullSet() {
         AskTools tools = tools(true);
         List<String> full = tools.toolNames(false);
 
         assertThat(full).contains("stop_application", "get_thread_dump", "camel_catalog_doc", "cli_list_commands",
                 "cli_command_help", "cli_exec")
-                .doesNotContainAnyElementsOf(AskTools.SUPERSEDED)
                 .doesNotContain("write_file", "read_file", "list_files");
         assertThat(tools.buildToolDefinitions(false)).extracting(LlmClient.ToolDef::name).containsExactlyElementsOf(full);
+    }
+
+    @Test
+    void theChaosPlaybookNamesToolsCamelAskServes() {
+        // the playbook once named get_errors, a registry tool camel ask did not offer: the model was told to call a
+        // tool it did not have. camel cmd chaos-explore hides chaos_explore_start (the exploration already runs)
+        ChaosExplorePlaybook.Tools t = ChaosExplorePlaybook.ASK;
+        AskTools tools = tools(true);
+
+        assertThat(tools.toolNames(false)).contains(t.report(), t.suggest(), t.experiment(), t.finish(), t.errors());
+        // the chaos tools of a local model depend on the features of the integration, the errors tool is always there
+        assertThat(tools.toolNames(true)).contains(t.errors());
     }
 
     @Test

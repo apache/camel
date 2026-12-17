@@ -16,9 +16,6 @@
  */
 package org.apache.camel.component.influxdb;
 
-import java.util.HashMap;
-import java.util.Map;
-
 import org.apache.camel.EndpointInject;
 import org.apache.camel.builder.RouteBuilder;
 import org.apache.camel.component.mock.MockEndpoint;
@@ -57,13 +54,6 @@ public class InfluxDbProducerPingTest extends AbstractInfluxDbTest {
         TestSupport.sendBody(template, "direct:test", "test");
 
         successEndpoint.assertIsSatisfied();
-    }
-
-    private Map<String, Object> createMapPoint() {
-        Map<String, Object> pointMap = new HashMap<>();
-        pointMap.put(InfluxDbConstants.MEASUREMENT_NAME, "MyTestMeasurement");
-        pointMap.put("CPU", 1);
-        return pointMap;
     }
 
 }

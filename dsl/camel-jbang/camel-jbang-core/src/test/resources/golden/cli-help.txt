@@ -2211,7 +2211,11 @@ Options:
       --profile=<profile>   Profile to run (dev, test, prod).
                             Default: dev
       --dep, --dependency=<dep>
-                            Add additional dependencies
+                            Add Maven dependencies or Camel components
+                            identified by their artifact. Syntax:
+                            mvn<@scope>:g:a:<v>|camel<@scope>:artifact-name|artifact-id.
+                            Non compile scopes are ignored when you don't
+                            provide the --runtime parameter
       --gav=<gav>           The Maven group:artifact:version (used during
                             exporting)
       --maven-settings=<maven-settings>
@@ -2537,7 +2541,9 @@ Options:
       --output=<output>     Output format (gav, maven, jbang)
                             Default: gav
       --dep, --dependency=<dep>
-                            Add additional dependencies
+                            Add Maven dependencies or Camel components
+                            identified by their artifact. Syntax:
+                            mvn<@scope>:g:a:<v>|camel<@scope>:artifact-name|artifact-id
       --runtime=<runtime>   Runtime (camel-main, spring-boot, quarkus)
       --name=<name>         The integration name. Use this when the name should
                             not get derived otherwise.
@@ -2760,7 +2766,9 @@ Options:
       --output=<output>     Output format (gav, maven, jbang)
                             Default: gav
       --dep, --dependency=<dep>
-                            Add additional dependencies
+                            Add Maven dependencies or Camel components
+                            identified by their artifact. Syntax:
+                            mvn<@scope>:g:a:<v>|camel<@scope>:artifact-name|artifact-id
       --runtime=<runtime>   Runtime (camel-main, spring-boot, quarkus)
       --name=<name>         The integration name. Use this when the name should
                             not get derived otherwise.
@@ -2968,7 +2976,9 @@ Options:
       --output=<output>     Output format (gav, maven, jbang)
                             Default: gav
       --dep, --dependency=<dep>
-                            Add additional dependencies
+                            Add Maven dependencies or Camel components
+                            identified by their artifact. Syntax:
+                            mvn<@scope>:g:a:<v>|camel<@scope>:artifact-name|artifact-id
       --runtime=<runtime>   Runtime (camel-main, spring-boot, quarkus)
       --name=<name>         The integration name. Use this when the name should
                             not get derived otherwise.
@@ -3198,7 +3208,9 @@ Options:
       --output=<output>     Output format (gav, maven, jbang)
                             Default: gav
       --dep, --dependency=<dep>
-                            Add additional dependencies
+                            Add Maven dependencies or Camel components
+                            identified by their artifact. Syntax:
+                            mvn<@scope>:g:a:<v>|camel<@scope>:artifact-name|artifact-id
       --runtime=<runtime>   Runtime (camel-main, spring-boot, quarkus)
       --name=<name>         The integration name. Use this when the name should
                             not get derived otherwise.
@@ -3447,7 +3459,9 @@ Options:
       --output=<output>     Output format (gav, maven, jbang)
                             Default: gav
       --dep, --dependency=<dep>
-                            Add additional dependencies
+                            Add Maven dependencies or Camel components
+                            identified by their artifact. Syntax:
+                            mvn<@scope>:g:a:<v>|camel<@scope>:artifact-name|artifact-id
       --runtime=<runtime>   Runtime (camel-main, spring-boot, quarkus)
       --name=<name>         The integration name. Use this when the name should
                             not get derived otherwise.
@@ -3726,7 +3740,11 @@ Options:
       --profile=<profile>   Profile to run (dev, test, prod).
                             Default: dev
       --dep, --dependency=<dep>
-                            Add additional dependencies
+                            Add Maven dependencies or Camel components
+                            identified by their artifact. Syntax:
+                            mvn<@scope>:g:a:<v>|camel<@scope>:artifact-name|artifact-id.
+                            Non compile scopes are ignored when you don't
+                            provide the --runtime parameter
       --gav=<gav>           The Maven group:artifact:version (used during
                             exporting)
       --maven-settings=<maven-settings>
@@ -4203,7 +4221,9 @@ Options:
                             --runtime=spring-boot)
                             Default: jar
       --dep, --dependency=<dep>
-                            Add additional dependencies
+                            Add Maven dependencies or Camel components
+                            identified by their artifact. Syntax:
+                            mvn<@scope>:g:a:<v>|camel<@scope>:artifact-name|artifact-id
       --runtime=<runtime>   Runtime (camel-main, spring-boot, quarkus)
       --name=<name>         The integration name. Use this when the name should
                             not get derived otherwise.
@@ -6196,7 +6216,11 @@ Options:
       --profile=<profile>   Profile to run (dev, test, prod).
                             Default: dev
       --dep, --dependency=<dep>
-                            Add additional dependencies
+                            Add Maven dependencies or Camel components
+                            identified by their artifact. Syntax:
+                            mvn<@scope>:g:a:<v>|camel<@scope>:artifact-name|artifact-id.
+                            Non compile scopes are ignored when you don't
+                            provide the --runtime parameter
       --gav=<gav>           The Maven group:artifact:version (used during
                             exporting)
       --maven-settings=<maven-settings>
@@ -6476,7 +6500,9 @@ Options:
                             xml
                             Default: json
       --dep, --dependency=<dep>
-                            Add additional dependencies
+                            Add Maven dependencies or Camel components
+                            identified by their artifact. Syntax:
+                            mvn<@scope>:g:a:<v>|camel<@scope>:artifact-name|artifact-id
       --runtime=<runtime>   Runtime (camel-main, spring-boot, quarkus)
       --name=<name>         The integration name. Use this when the name should
                             not get derived otherwise.

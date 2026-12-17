@@ -21,13 +21,15 @@ import java.io.BufferedWriter;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.InputStreamReader;
+import java.io.InterruptedIOException;
 import java.io.OutputStream;
 import java.io.OutputStreamWriter;
-import java.io.PipedInputStream;
-import java.io.PipedOutputStream;
 import java.io.Writer;
 import java.nio.charset.StandardCharsets;
 import java.time.Duration;
+import java.util.ArrayDeque;
+import java.util.Arrays;
+import java.util.Deque;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.CompletableFuture;
@@ -50,13 +52,18 @@ import static org.apache.camel.dsl.jbang.core.commands.tui.TuiAwait.await;
  * In-memory ACP agent for tests. Talks newline-delimited JSON-RPC over pipes. Request handlers run on their own thread
  * so a handler may itself send notifications and agent-initiated requests (e.g. permission prompts) and wait for the
  * client's answers.
+ * <p>
+ * The pipes are {@link MemoryPipe}s and not {@link java.io.PipedInputStream}: that one gives up with "Write end dead"
+ * or "Pipe broken" once the thread that last wrote is gone, and the client writes from a short-lived thread per turn,
+ * so on a slow machine the agent stopped reading between two turns. NIO pipe channels are no alternative: they close
+ * when the writing thread is interrupted, which the client does when it cancels a turn.
  */
 final class FakeAcpAgent implements AutoCloseable {
 
-    private final PipedOutputStream agentOut = new PipedOutputStream();
-    private final PipedOutputStream clientOut = new PipedOutputStream();
-    private final PipedInputStream clientIn;
-    private final PipedInputStream agentIn;
+    private final OutputStream agentOut;
+    private final OutputStream clientOut;
+    private final InputStream clientIn;
+    private final InputStream agentIn;
     private final BufferedReader reader;
     private final Writer writer;
     private final Map<String, Function<JsonObject, JsonObject>> handlers = new ConcurrentHashMap<>();
@@ -72,8 +79,12 @@ final class FakeAcpAgent implements AutoCloseable {
     });
 
     FakeAcpAgent() throws IOException {
-        clientIn = new PipedInputStream(agentOut, 1 << 16);
-        agentIn = new PipedInputStream(clientOut, 1 << 16);
+        MemoryPipe toClient = new MemoryPipe();
+        MemoryPipe toAgent = new MemoryPipe();
+        agentOut = toClient.out;
+        clientIn = toClient.in;
+        clientOut = toAgent.out;
+        agentIn = toAgent.in;
         reader = new BufferedReader(new InputStreamReader(agentIn, StandardCharsets.UTF_8));
         writer = new BufferedWriter(new OutputStreamWriter(agentOut, StandardCharsets.UTF_8));
         onRequest("initialize", params -> defaultInitializeResult());
@@ -263,5 +274,88 @@ final class FakeAcpAgent implements AutoCloseable {
 
     private void write(JsonObject msg) {
         sendRaw(Jsoner.serialize(msg));
+    }
+
+    /**
+     * An unbounded in-memory byte pipe. Unlike {@link java.io.PipedInputStream} it does not look at the threads that
+     * read and write, and unlike an NIO pipe it does not close when a thread is interrupted. Closing the output gives
+     * the reader EOF once the buffered bytes are read; closing the input makes further writes fail.
+     */
+    private static final class MemoryPipe {
+        private final Deque<byte[]> chunks = new ArrayDeque<>();
+        private int offset;
+        private boolean writerClosed;
+        private boolean readerClosed;
+
+        private final OutputStream out = new OutputStream() {
+            @Override
+            public void write(int b) throws IOException {
+                write(new byte[] { (byte) b }, 0, 1);
+            }
+
+            @Override
+            public void write(byte[] b, int off, int len) throws IOException {
+                synchronized (MemoryPipe.this) {
+                    if (writerClosed || readerClosed) {
+                        throw new IOException("Pipe closed");
+                    }
+                    chunks.add(Arrays.copyOfRange(b, off, off + len));
+                    MemoryPipe.this.notifyAll();
+                }
+            }
+
+            @Override
+            public void close() {
+                synchronized (MemoryPipe.this) {
+                    writerClosed = true;
+                    MemoryPipe.this.notifyAll();
+                }
+            }
+        };
+
+        private final InputStream in = new InputStream() {
+            @Override
+            public int read() throws IOException {
+                byte[] one = new byte[1];
+                return read(one, 0, 1) < 0 ? -1 : one[0] & 0xff;
+            }
+
+            @Override
+            public int read(byte[] b, int off, int len) throws IOException {
+                if (len == 0) {
+                    return 0;
+                }
+                synchronized (MemoryPipe.this) {
+                    while (chunks.isEmpty()) {
+                        if (writerClosed || readerClosed) {
+                            return -1;
+                        }
+                        try {
+                            MemoryPipe.this.wait();
+                        } catch (InterruptedException e) {
+                            Thread.currentThread().interrupt();
+                            throw new InterruptedIOException();
+                        }
+                    }
+                    byte[] head = chunks.peek();
+                    int n = Math.min(len, head.length - offset);
+                    System.arraycopy(head, offset, b, off, n);
+                    offset += n;
+                    if (offset == head.length) {
+                        chunks.remove();
+                        offset = 0;
+                    }
+                    return n;
+                }
+            }
+
+            @Override
+            public void close() {
+                synchronized (MemoryPipe.this) {
+                    readerClosed = true;
+                    MemoryPipe.this.notifyAll();
+                }
+            }
+        };
     }
 }

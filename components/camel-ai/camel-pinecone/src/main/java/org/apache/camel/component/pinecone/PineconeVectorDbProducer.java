@@ -29,7 +29,6 @@ import io.pinecone.proto.FetchResponse;
 import io.pinecone.proto.UpdateResponse;
 import io.pinecone.proto.UpsertResponse;
 import io.pinecone.unsigned_indices_model.QueryResponseWithUnsignedIndices;
-import org.apache.camel.CamelContext;
 import org.apache.camel.Exchange;
 import org.apache.camel.InvalidPayloadException;
 import org.apache.camel.Message;
@@ -366,10 +365,6 @@ public class PineconeVectorDbProducer extends DefaultProducer {
     // Helpers
     //
     // ***************************************
-
-    private CamelContext getCamelContext() {
-        return getEndpoint().getCamelContext();
-    }
 
     /**
      * The vector in the body of UPSERT, UPDATE and QUERY: a List of numbers, such as the List of Double a JSON array

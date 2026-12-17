@@ -72,11 +72,26 @@ public final class RouteModel {
     /**
      * A bean that an XML DSL source declares with a {@code bean} element.
      *
-     * @param name the name of the bean
-     * @param type the type as the source writes it, a class name that may start with {@code #class:} or {@code #type:};
-     *             null when the bean is made by a script or a builder without a type
+     * @param name          the name of the bean
+     * @param type          the type as the source writes it, a class name that may start with {@code #class:} or
+     *                      {@code #type:}; null when the bean is made by a script or a builder without a type
+     * @param made          how the bean is made when it is not by a constructor of its type, so its class may be
+     *                      another: {@code builderClass}, {@code factoryMethod}, {@code factoryBean} or {@code script};
+     *                      null otherwise
+     * @param initMethod    the method that Camel calls as it binds the bean, or null
+     * @param destroyMethod the method that Camel calls as it stops, or null
+     * @param arguments     whether a factory method or a factory bean is given arguments, which may be the CamelContext
      */
-    public record Bean(String name, String type) {
+    public record Bean(
+            String name, String type, String made, String initMethod, String destroyMethod, boolean arguments) {
+
+        public Bean(String name, String type, String made) {
+            this(name, type, made, null, null, false);
+        }
+
+        public Bean(String name, String type) {
+            this(name, type, null);
+        }
     }
 
     /** The root elements of a Camel XML DSL file, as the XML DSL loads them. */
@@ -308,7 +323,10 @@ public final class RouteModel {
                         rests.addAll(beans.getRests());
                         templates = !beans.getRouteTemplates().isEmpty() || !beans.getTemplatedRoutes().isEmpty();
                         for (BeanFactoryDefinition<?> b : beans.getBeans()) {
-                            declared.add(new Bean(b.getName(), b.getType()));
+                            declared.add(new Bean(
+                                    b.getName(), b.getType(), made(b), b.getInitMethod(), b.getDestroyMethod(),
+                                    (b.getFactoryMethod() != null || b.getFactoryBean() != null)
+                                            && b.getConstructors() != null && !b.getConstructors().isEmpty()));
                         }
                         if (!beans.getComponentScanning().isEmpty()) {
                             notRoutes.add(new Unread(
@@ -391,5 +409,22 @@ public final class RouteModel {
             i = value.indexOf(LwJavaParser.UNRESOLVED_PREFIX, i + 3);
         }
         return false;
+    }
+
+    /** How a bean of the XML DSL is made when it is not by a constructor of its type, or null. */
+    private static String made(BeanFactoryDefinition<?> b) {
+        if (b.getBuilderClass() != null) {
+            return "builderClass";
+        }
+        if (b.getFactoryBean() != null) {
+            return "factoryBean";
+        }
+        if (b.getFactoryMethod() != null) {
+            return "factoryMethod";
+        }
+        if (b.getScript() != null || b.getScriptLanguage() != null) {
+            return "script";
+        }
+        return null;
     }
 }

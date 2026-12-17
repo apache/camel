@@ -49,8 +49,8 @@ Models   file, idempotentConsumer (Camel 4.25.0); http:costly-api-call is a remo
 Assumed  jpaIdempotentRepository is persistent (class JpaMessageIdRepository, from its @Produces method; its database
          is not in the route files)
          idempotentConsumer eager=true (default), removeOnFailure=true (default)
-         http:costly-api-call keeps a message once the send to it returns (options that make a send return before
-         that, such as requestRequiredAcks=0 of kafka or deliveryPersistent=false of jms, are not checked)
+         http:costly-api-call keeps a message once the send to it returns (the options that decide this are read for
+         kafka, jms and sjms only)
 Bounds   3 files (2 with the same body), at most 1 crash, at most 1 failed call
 
 NoLoss              FAILED   counterexample below
@@ -84,10 +84,15 @@ The report says what it read and what it assumed:
   a call that can fail, and that has an effect outside Camel. It is named by its URI without the options, or with them
   when two sends differ only there, and with the values that Camel masks in its logs, such as a password, masked.
 * *Assumed*: what the files do not say, such as whether a repository is persistent, and the defaults of the options.
-  A remote send that returns is taken as kept by the remote system: an option that makes a send return before that,
-  such as `requestRequiredAcks=0` of Kafka or `deliveryPersistent=false` of JMS, is not checked yet.
+  A remote send that returns is taken as kept by the remote system, unless the options of a Kafka or JMS send say
+  otherwise (see <<Remote sends>>).
   A repository is read from the bean that the route files declare: a method or field with `@BindToRegistry`,
   `@Produces`, `@Named` or `@Bean` in a Java source, or a `bean` of the XML DSL with its `type`.
+  A bean of the route files whose class verify cannot read is named here when a step names it (`process("audit")`,
+  `bean:audit`, a repository or an aggregation strategy): it is taken to act on messages only at that step, not on every
+  route, and to leave the `CamelContext` alone (see the limits below). So is a bean declared as a `DataSource`, an
+  `EntityManagerFactory` or a JMS `ConnectionFactory`, of a class verify cannot read, or of a class whose name ends so,
+  such as the `org.apache.commons.dbcp2.BasicDataSource` of an XML DSL `bean`.
 * *Limits*: what no model covers yet. A route with one is not checked, and its properties are `n/a`.
 * *Other settings*: the guarantee the same routes would have with another setting of an option that decides it.
 
@@ -109,6 +114,12 @@ route configuration or configure a component that the routes of all files use:
 * every YAML file, as YAML routes are not read yet. Only the `application.yaml` (or `application-dev.yml` and the
   like) of a runtime is left out, when it has no `camel` keys; Camel settings in YAML are not read, so give them in a
   properties file with `--properties`;
+* a Java class that is not a route builder and extends or implements a type that Camel may apply to every route as a
+  bean, or another type of Camel that verify does not know to leave the messages alone (see the limits below), such as
+  `class Audit extends EventNotifierSupport`, as a runtime may bind it as a bean;
+* a Java class with a `@Consume`, `@Produce` or `@EndpointInject` member, which Camel makes into a consumer or a
+  producer of its own when it post-processes the class: a route builder, or a bean with `beanPostProcess`. A `@Consume`
+  method on the endpoint of a route takes its messages from it;
 * a Java class that is not a route builder and names the `CamelContext`, its registry, a component or the beans of a
   runtime (`CamelConfiguration`, `@BindToRegistry`, `@Bean`, `@Produces` and the like) in its code, not in its comments
   or strings, as it may configure them. A main class that only creates a Camel `Main` (`new Main()`), adds route
@@ -186,17 +197,51 @@ These are limits for now, so the routes they apply to are not checked:
   `break`, `continue`, `return` and `throw`, and a logging call of plain values (not a lambda) on `System.out`,
   `System.err`, the `log` of `RouteBuilder`, or a field or local whose type is `org.slf4j.Logger`,
   `java.util.logging.Logger`, `org.apache.logging.log4j.Logger` or `System.Logger`, as imported by name or with `*`, or
-  a `var` made by `getLogger`. Anything else may change the routes, of its file or, through the `CamelContext`, of all
-  files, so it is a limit of every route;
-* an object of a step that runs code of the route builder while the routes are built: a call of a method of the builder
-  (`process(helper())`), or the builder or its context given to an object (`new X(this)`, `new X(getContext())`,
-  `Helper.make(this)`), or a call on an anonymous class as it is made (`new X() { ... }.init()`). It may change any
-  route, so it is a limit of every route. These are not: a lambda or a method reference (`process(e -> helper(e))`), a
-  method imported by name (`import static ...`) unless the class or `RouteBuilder` has a method of that name, an
-  expression of the DSL (`new X(header("a"))`) unless the class declares a method of that name, `new X(...)` or a
-  static factory with plain values, and the methods of an anonymous class
-  (`new Processor() { public void process(Exchange e) { ... } }`), which run when a message comes. An initializer of
-  an anonymous class is judged as the object is;
+  a `var` made by `getLogger`. A field or local of an anonymous class is read when its base is an interface of Java or
+  Camel (`Processor p = new Processor() { ... }`) and its body has only methods and fields of literal values: no
+  initializer block, no class, no field made by a call. Its methods run when they are called. An anonymous subclass of
+  a class, such as a class of the project, stays a limit, as the constructor of that class may call a method of the
+  anonymous class. Anything else may change the routes, of its file or, through the `CamelContext`, of all files, so
+  it is a limit of every route;
+* an object of a step that may run code of the route builder while the routes are built, as it may change any route.
+  Verify reads only the objects listed below, and any other is a limit of every route, such as a method of the builder
+  (`process(helper())`), the builder or its context given to an object (`new X(this)`, `new X(getContext())`), a call
+  on an anonymous class as it is made (`new X() { ... }.init()`), a lambda of the file with a block as its body, or
+  given to another call (`Optional.of(s).get().get()`), a field that is not `final` or of another class
+  (`Procs.SUPPLIER.get()`, also when imported with `import static`), a name that the file declares twice (a field and
+  a local or pattern variable of the same name), a call on a logger field (`LOG.isDebugEnabled() ? a : b`) or on a map
+  of processors (`procs.get("a")`), a method of a class of the file (`new Inner().make()`, `Helpers.upper()`), a class
+  of the file that extends another (`new Inner()` with `class Inner extends Base`) and an anonymous class of a class
+  (`new BaseProcessor() { ... }`), as the constructor of the superclass may call a method that the class overrides.
+  The objects read are:
+  ** a lambda or a method reference (`process(e -> helper(e))`), and a name (`process(p)`, and `process(this.p)` when
+     the route file declares `p`), whose code runs when a message comes. The object of `bean(...)` is the exception:
+     Java gives a lambda, a method reference or a `Supplier` to `bean(Supplier)`, which calls `get()` while the routes
+     are built. So `bean(s)` is read only when `s` is a lambda of the file as below whose body is `new X(...)`,
+     `bean(() -> new MyBean())` by its body, and `bean(this::make)`, `bean(sup)` of an anonymous `Supplier` or a lambda
+     with a block as its body are limits;
+  ** a call on a lambda of the route file with literal arguments (`process(s.get())`, `process(f.apply("a"))`), when
+     the file declares the name once, `final`, and its value is a lambda of at most one parameter whose body is a
+     lambda or `new X(...)` of literals and that parameter: `final Supplier<Processor> s = () -> e -> { ... };` or
+     `n -> new MyProcessor(n, "a")`;
+  ** an object such as `new X(...)` or a static factory in which every name is a parameter of a lambda in it, a class,
+     a constant of a class of Java or Camel (`TimeUnit.SECONDS`), a `final` field or local of a literal, or the `log` of
+     `RouteBuilder`, and every call is on one of these or on what a call returns, or is a method imported by name
+     (`import static ...`) or an expression of the DSL (`new X(header("a"))`), and is no method that the route file
+     declares. The methods of an anonymous class in it (`new Processor() { public void process(Exchange e) { ... } }`)
+     run when a message comes; an initializer of an anonymous class is judged as the object is. An anonymous class is
+     read when its base is an interface of Java or Camel, or a class of Java or Camel and its body is empty. The
+     object of a `bean(...)` step is judged as a `Supplier` that `bean` calls;
+* a change of the system properties in a Java route file (`System.setProperty`, `System.clearProperty`,
+  `System.setProperties`, `System.getProperties()` and their static imports): a system property overrides
+  `application.properties` for the placeholders that Camel resolves after the routes are built. The properties of the
+  exchange and the `setProperty` of the DSL are not system properties and stay read;
+* this does not cover code that verify cannot read. The authors of the routes are trusted, and verify assumes what it
+  cannot see: a constructor or a static method of a class of the project or of a library that an object of a route
+  runs (`new com.acme.Tuner()`, `Factory.create(...)`) can change a system property or other static state while the
+  routes are built. Verify names each such class on the Assumed line ("its constructor or static methods may run while
+  the routes are built, and are taken, with the objects they return, as changing no system property or other static
+  state that the routes read"), also when a lambda of the file makes it (`s.get()`, `f.apply(...)`, `bean(s)`);
 * a send to a component that hands the message to routes of the same Camel or changes them, rather than to a system
   outside: `kamelet`, `ref`, `controlbus`, `dynamic-router`, `stub`, `browse` and the in-memory queues between routes
   (`disruptor`, `spring-event`, `reactive-streams`, `vertx`), and a route that reads from one of them
@@ -224,9 +269,166 @@ These are limits for now, so the routes they apply to are not checked:
   (`camel.component.http.throwExceptionOnFailure`);
 * a bean with the name of a component the routes use (a `bean` of the XML DSL, a bean of the Java source, or
   `camel.beans.http` in the properties), as Camel then uses the bean as the component;
+* a bean of the route files that verify cannot tell is harmless. Camel takes some beans from the registry by their type
+  and applies them to every route with no route naming them, such as an `InterceptStrategy`, a `RoutePolicyFactory`, an
+  `EndpointStrategy` or an `EventNotifier`, and those can stop, skip, repeat or redirect a message. So a bean leaves the
+  routes checked only when verify can tell its class (`return new X(...)`, a field `= new X(...)`, or the `type` of a
+  bean of the XML DSL) and that class is known not to be such a type: a class of the Java files given, route builders
+  or not, whose code cannot get the `CamelContext`, or a class of Camel or of the JDK that only takes part in the steps
+  that name it, such as a `Processor`, a repository or a `String`. A bean whose code can get the `CamelContext` is a
+  limit too, as that code can add an `InterceptStrategy` as Camel binds the bean: for example a `CamelContextAware`
+  class, an `initMethod`, a bean method that takes the `CamelContext` or an `Object`, or any bean of a Java file whose
+  code uses the `CamelContext`. A field, setter or constructor that Camel or the runtime injects (`@Inject`,
+  `@Autowired`, `@Resource`, `@BeanInject`) is judged by its type: `CamelContext`, `Model`, `Object`, a class the
+  `CamelContext` extends or a type variable makes a route file a limit, and so does `Optional`, `List` or `Map` of one
+  (with no type argument it is of `Object`), a plain service class of the files given
+  leaves it checked, and a class verify cannot read is on the Assumed line, taken not to reach the `CamelContext`. A class that `camel run` binds by an annotation of
+  the class (`@Component`, `@Service`, `@ApplicationScoped`, `@Singleton`) is a bean too, and a Java file given that is
+  not a route builder is a limit when its code uses the `CamelContext`. A bean of a class verify cannot read is on the Assumed line
+  instead when a step names it, or when it is declared as a data source. These checks read the source as text, so code
+  that gets the `CamelContext` in another way, such as through a static field of a class that is not given, is not
+  seen. The design notes of verify (`design/verify.adoc`) give the full rule;
 * a step with `disabled`, a send with `variableSend` or `variableReceive`, a `toD` with `ignoreInvalidEndpoint` or
   `allowedSchemes`, an aggregator with `ignoreInvalidCorrelationKeys`, and a route with `autoStartup`, a
   `precondition`, a route policy, `shutdownRoute` or `shutdownRunningTask`, `inputType` or `outputType`.
+
+== Remote sends
+
+A remote send is done once it returns. For most components, verify cannot tell whether the remote system then keeps the
+message, so the Assumed line says that it takes it as kept. For the producers of `kafka`, `jms` and `sjms`, it reads the
+options that decide this: on the URI, and where the URI does not set them, as options of the component in the properties
+(`camel.component.kafka.requestRequiredAcks`, `camel.component.jms.deliveryPersistent`), with their placeholders
+resolved. As Camel Main does, it reads such an option in any case, with dashes or dots between the words
+(`request-required-acks`, `request.required.acks`), and in the nested configuration of the component
+(`camel.component.jms.configuration.delivery-persistent`). On the URI it reads them in every spelling that Camel binds:
+in any case and with dashes (`requestrequiredacks`, `request-required-acks`), and `additionalProperties[acks]` or
+`additional-properties.acks`. Environment variables and JVM system properties are not read, as for the other settings.
+The Assumed line names the options it read, and what they mean for the send:
+
+[cols="1m,3,3",options="header"]
+|===
+| Send | Options | Once the send returns, the message
+
+| kafka
+| `requestRequiredAcks=all` and `enableIdempotence=true`, the defaults
+| is kept while an in-sync replica of the topic stays alive, and a retry of the producer does not write it twice.
+Taken as given: `min.insync.replicas` of the broker or the topic (1 by default) sets how many replicas have it, and
+the broker does not elect an unclean leader (`unclean.leader.election.enable`, false by default)
+
+| kafka
+| `enableIdempotence=false`, with `requestRequiredAcks=all`
+| is kept, as above, but a retry after a lost acknowledgement can write it twice (not with `retries=0`)
+
+| kafka
+| `requestRequiredAcks=1` and `enableIdempotence=false`
+| can be lost, when the leader fails before a follower has a copy, and a retry can write it twice (not with
+`retries=0`)
+
+| kafka
+| `requestRequiredAcks=0` and `enableIdempotence=false`
+| can be lost, as the producer does not wait for the broker; it is not sent again
+
+| kafka
+| `requestRequiredAcks` other than `all`, `retries=0`, or `maxInFlightRequest` above 5, with `enableIdempotence=true`
+| none: the Kafka client refuses these settings, so the producer does not start. This is a limit, and the route is not
+checked
+
+| jms, sjms
+| `deliveryPersistent=true` (the default) or `deliveryMode=2`, to a queue
+| is kept, as JMS has it for a PERSISTENT message that the connection factory sends synchronously (its default)
+
+| jms, sjms
+| `deliveryPersistent=false` or `deliveryMode=1`, and the send does not wait for a reply
+| can be lost, when the broker fails, as the message is NON_PERSISTENT
+
+| jms, sjms
+| the same, and the send waits for the reply (InOut)
+| got there, as the reply shows
+
+| jms, sjms
+| `explicitQosEnabled=false`
+| is kept, as the producer then sends with the default delivery mode of JMS, PERSISTENT
+|===
+
+The producer of Kafka goes on only once it has the acknowledgement, in its synchronous and in its asynchronous mode, so
+`synchronous`, `recordMetadata` and `deliveryTimeoutMs` do not change this. How many replicas `all` waits for
+(`min.insync.replicas`, 1 by default) and whether the broker may elect a replica that does not have the record as leader
+(`unclean.leader.election.enable`) are settings of the broker, which are not in the route files, so the Assumed line
+names them as taken as given. The options in `additionalProperties` (`additionalProperties.acks=1` on the URI, or
+`camel.component.kafka.additionalProperties[acks]=1`) are given to the Kafka client after the others, so they win. Of
+these, verify reads only `acks`, `enable.idempotence`, `retries`, `max.in.flight.requests.per.connection` and
+`transactional.id`; it ignores the other keys, and it prints the value of one of these keys only when it reads it as
+plain text (such as `additionalProperties.acks=1`), and never the value of another key, nor a value it cannot read (a
+placeholder or a bean), which may hold credentials: of those only the name. A JMS send waits for the reply when its
+exchange pattern is InOut: the `exchangePattern` on its URI, else the one of `to(ExchangePattern.InOut, ...)`, else that
+of the exchange, which is InOut for a consumer that replies, such as `platform-http`. With `disableReplyTo=true` it
+never waits. A connection factory that sends PERSISTENT messages asynchronously (`useAsyncSend` of ActiveMQ Classic,
+`jms.forceAsyncSend` of Qpid JMS, `blockOnDurableSend=false` of Artemis) returns before the broker has the message;
+verify does not read the settings of a bean, so the Assumed line says that the message is kept only with the synchronous
+default, and it names a connection factory that the route files declare, or a setting of the files that makes one send
+asynchronously (see below).
+
+A send that can lose the message, or write it twice, is one more branch of the search: the send returns and the route
+goes on, but the message is gone, or is there twice. It counts as a failed call, so `--failed-calls=0` leaves it out.
+NoLoss or NoDuplicateEffect then fails. For a route that reads files and sends them with
+`to("kafka:orders?requestRequiredAcks=1&enableIdempotence=false")`:
+
+[source,bash]
+----
+$ camel verify OrdersRoute.java --messages=1 --crashes=0
+
+Route    file:in -> kafka:orders
+Models   file (Camel 4.25.0); kafka:orders is a remote send
+Assumed  kafka:orders requestRequiredAcks=1, enableIdempotence=false: a record can be lost after the send returns, and
+         a retry after a lost acknowledgement can write it twice
+Bounds   1 file, at most 1 failed call
+
+NoLoss              FAILED   counterexample below
+NoDuplicateEffect   FAILED   counterexample below
+
+...
+
+How NoLoss fails:
+  1. f1 (body A) is read. kafka:orders is called with A, and the send returns, but A is lost (requestRequiredAcks=1:
+     the leader acknowledges the record before a follower has a copy, and fails). f1 is moved to .camel.
+  kafka:orders lost A after the send to it returned, and no step meant to drop it. No error was logged.
+
+How NoDuplicateEffect fails:
+  1. f1 (body A) is read. kafka:orders is called with A, and A is written twice (enableIdempotence=false: the
+     acknowledgement of the record is lost, and the producer sends it again).
+  So kafka:orders has A twice.
+
+Other settings, same bounds:
+  requestRequiredAcks=all, enableIdempotence=true effectively once: no counterexample within these bounds
+----
+
+*Other settings* gives the guarantee with the setting that keeps the message and writes it once: the defaults of
+Kafka, or `deliveryPersistent=true` (`deliveryMode=2`) for JMS.
+
+When verify cannot read these options, it takes the send as kept, as for other components, and the Assumed line says
+why: a value that is not plain text (a placeholder that does not resolve, or an expression of a `toD`), a value that is
+a bean (`#name`, `#bean:name`), the `configuration` of the component as a bean, the `additionalProperties` of Kafka as a
+map bean (on the URI or as an option of the component), a `kafkaClientFactory`, which gets the settings of the Kafka
+client and may change them, a Kafka producer with transactions (`transacted`, `transactionalId`, `exactlyOnce`), which
+commits the records when the exchange completes, `preserveMessageQos` of JMS, which takes the delivery mode from the
+headers of each message, a JMS producer with `transacted`, and an `exchangePattern` that is not InOut or InOnly. The
+same holds for a key of the component in the properties that is none of its options, and for one option given in two
+spellings with two values, as verify does not read which one Camel Main binds. A PERSISTENT JMS message stays an
+assumption too when the broker may drop it after the send returned: with `timeToLive`, when it is not consumed in time,
+and when it is sent to a topic (`jms:topic:orders` or `jms://topic:orders`), which keeps it only for the subscribers it
+has at the time of the send. A send that its options keep stays an assumption as well when the route files declare a
+bean that Camel may autowire into the component, which the Assumed line names: a bean whose type is that of an autowired
+option of the component (the `KafkaClientFactory` of Kafka, the `ConnectionFactory` of sjms, and the `ConnectionFactory`
+and `DestinationResolver` that jms looks up), or whose type verify cannot rule out, such as a class of the project. The
+autowired options do not count with `camel.main.autowired-enabled=false` or
+`camel.component.<name>.autowired-enabled=false`; jms looks up its connection factory and destination resolver whatever
+autowiring says, unless `allow-auto-wired-connection-factory=false` or `allow-auto-wired-destination-resolver=false`.
+The same holds for JMS when a file sets a connection factory to send asynchronously (`useAsyncSend` or
+`jms.useAsyncSend=true` in a broker URL, `forceAsyncSend`, `blockOnDurableSend=false`, also with dashes, or with a
+placeholder as the value). Such a bean or setting only adds to what verify cannot tell: a send whose options can lose
+the message, or write it twice, is still reported so, and its Assumed line names the bean or setting as well. A
+component set up in Java code is a limit already (see above). The options of other components are not read yet, those of
+`activemq`, `amqp` and `sjms2` included, although these are JMS components too.
 
 == Bounds
 
@@ -257,7 +459,9 @@ both is a usage error (exit code 2), as is a bound out of range, whatever the fi
 
 | --failed-calls
 | 1
-| The remote calls that fail, at most.
+| The remote calls that fail, at most. A send that the remote system loses after it returned, or writes twice, counts
+as one (see <<Remote sends>>). With 0, such a send is still named on the Assumed line, but NoLoss and
+NoDuplicateEffect do not count it.
 
 | --state-limit
 | 100000
@@ -364,10 +568,13 @@ $ camel verify JpaIdempotentRoute.java --json
 * YAML routes, Camel settings in YAML, the rest DSL, route templates and the routes made from them are not read yet.
 * Some code and settings that leave the routes as they are are still limits, as verify does not read what they do: a
   call of a method or class in `configure()` other than logging on a logger, a constructor or an initializer that
-  calls a method, a superclass of the project (`class R extends MyBase`), a field of an anonymous class or a logger not
-  made by `getLogger`, a Java class that names the `CamelContext` or a component in its code (the beans and
-  configuration of Spring Boot and Quarkus, a `Main` that does more than add route builders), a component of the project
-  that the catalog does not know, and any setting that names Camel but the few above, such as tracing or JMX. Give the
-  route files only, as above, to check routes that such code does not change.
-* The models of Kafka, JMS, transactions and the SQL and JDBC repositories follow, with the options of a send that
-  make it return before the remote system keeps the message, as does the choice of the Camel version of the models.
+  calls a method, a superclass of the project (`class R extends MyBase`), a field of an anonymous subclass of a class,
+  a logger not made by `getLogger`, an object of a step outside the short list above (such as a lambda with a block as
+  its body called while the routes are built, or a call on a logger field), a Java class that names the `CamelContext`
+  or a component in its code (the beans and configuration of Spring Boot and Quarkus, a `Main` that does more than add
+  route builders), a component of the project that the catalog does not know, and any setting that names Camel but the
+  few above, such as tracing or JMX. Give the route files only, as above, to check routes that such code does not
+  change.
+* The models of the Kafka and JMS consumers, transactions and the SQL and JDBC repositories follow, as do the options
+  that decide what the return of a send means for components other than Kafka and JMS, and the choice of the Camel
+  version of the models.

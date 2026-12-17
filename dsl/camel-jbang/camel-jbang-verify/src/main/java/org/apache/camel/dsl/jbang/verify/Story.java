@@ -117,6 +117,8 @@ final class Story {
                     case Event.KeyRemoved k -> line.add("Key " + k.key() + " is removed (removeOnFailure=true).");
                     case Event.Done d -> line.add(d.step().done(d.m()) + ".");
                     case Event.CallFailed f -> line.add(capitalize(f.step().failed(f.m())) + ".");
+                    case Event.LostAfterReturn l -> line.add(l.step().lostAfterReturn(l.m()) + ".");
+                    case Event.WrittenTwice w -> line.add(w.step().writtenTwice(w.m()) + ".");
                     case Event.Moved mv -> {
                         String where = mv.to() == null ? "deleted" : "moved to " + mv.to();
                         if (before instanceof Event.Duplicate d && d.skipped() && d.m().equals(mv.m())) {
@@ -199,6 +201,9 @@ final class Story {
         if (property == Property.NO_LOSS) {
             return explainLoss(run, m, effect);
         }
+        if (has(run, Event.WrittenTwice.class, m, effect)) {
+            return effect.twiceWhy();
+        }
         Event.Done twice = twice(run, m, effect);
         if (twice != null) {
             Down before = downBetweenAdds(run, m, twice);
@@ -243,6 +248,9 @@ final class Story {
             return "the client of a " + program.input().noun() + " can get a failure although "
                    + (effect != null ? effect.label() + " was called" : "its route ran to the end");
         }
+        if (has(run, Event.LostAfterReturn.class, m, effect)) {
+            return effect.losesWhy();
+        }
         String moved = null;
         for (List<Event> events : run.steps()) {
             for (Event event : events) {
@@ -275,6 +283,17 @@ final class Story {
         }
         String noun = program.input().noun();
         return "file".equals(noun) ? "a file can be skipped by its consumer" + before : "a " + noun + " can be lost" + before;
+    }
+
+    /**
+     * Whether the run has an event of the kind for the remote send that carries the message: a loss after the send
+     * returned, or a second write.
+     */
+    private static boolean has(Run run, Class<? extends Event> kind, VerifyMessage m, RemoteSend effect) {
+        return effect != null && run.steps().stream().flatMap(List::stream).anyMatch(e -> kind.isInstance(e)
+                && (e instanceof Event.LostAfterReturn l
+                        ? l.step() == effect && carries(l.m(), m)
+                        : e instanceof Event.WrittenTwice w && w.step() == effect && carries(w.m(), m)));
     }
 
     /**
@@ -383,6 +402,9 @@ final class Story {
         RemoteSend effect = run.violation().effect();
         return switch (property) {
             case NO_DUPLICATE_EFFECT -> {
+                if (has(run, Event.WrittenTwice.class, m, effect)) {
+                    yield "So " + effect.hasTwice(m) + ".";
+                }
                 Event.Done done = twice(run, m, effect);
                 yield done != null
                         ? "So " + effect.label() + " gets " + m.name() + " twice, in one call with " + group(done.m())
@@ -403,8 +425,10 @@ final class Story {
                 .anyMatch(e -> e instanceof Event.CallFailed f && carries(f.m(), m)
                         || e instanceof Event.TimedOut t && carries(t.m(), m)
                         || e instanceof Event.SendFailed f && carries(f.m(), m));
-        String missed = effect != null
-                ? effect.missed(m)
+        String missed = has(run, Event.LostAfterReturn.class, m, effect)
+                ? effect.lostAfter(m)
+                : effect != null
+                        ? effect.missed(m)
                 : run.violation().block() != null
                         ? m.name() + " never reached the end of the block of " + run.violation().block().text()
                 : m.name() + " never reached the end of the route";

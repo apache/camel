@@ -25,6 +25,7 @@ import org.apache.camel.builder.RouteBuilder;
 import org.apache.camel.component.mock.MockEndpoint;
 import org.junit.jupiter.api.Test;
 
+import static org.awaitility.Awaitility.await;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -44,7 +45,9 @@ public class NettyHttpRedeliveryTest extends BaseNettyTestSupport {
 
         context.getRouteController().stopRoute("foo");
 
-        assertEquals(0, context.getInflightRepository().size());
+        // the exchanges complete (and leave the inflight repository) a bit after the response was received by the
+        // client, so one can still be inflight when the mock is satisfied
+        await().atMost(10, TimeUnit.SECONDS).untilAsserted(() -> assertEquals(0, context.getInflightRepository().size()));
     }
 
     @Override

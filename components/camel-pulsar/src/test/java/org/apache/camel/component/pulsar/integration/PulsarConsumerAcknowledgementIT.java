@@ -16,6 +16,7 @@
  */
 package org.apache.camel.component.pulsar.integration;
 
+import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicBoolean;
@@ -41,7 +42,6 @@ public class PulsarConsumerAcknowledgementIT extends PulsarITSupport {
 
     private static final Logger LOGGER = LoggerFactory.getLogger(PulsarConsumerAcknowledgementIT.class);
     private static final String TOPIC_URI = "persistent://public/default/camel-topic-";
-    private static int topicId;
 
     private Endpoint from;
 
@@ -54,7 +54,7 @@ public class PulsarConsumerAcknowledgementIT extends PulsarITSupport {
         context.removeRoute("myRoute");
         String producerName = this.getClass().getSimpleName() + TestUtils.randomWithRange(1, 100);
 
-        String topicUri = PulsarConsumerAcknowledgementIT.TOPIC_URI + ++topicId;
+        String topicUri = PulsarConsumerAcknowledgementIT.TOPIC_URI + UUID.randomUUID();
         producer = givenPulsarClient().newProducer(Schema.STRING).producerName(producerName).topic(topicUri).create();
 
         from = context.getEndpoint("pulsar:" + topicUri + "?numberOfConsumers=1&subscriptionType=Exclusive"

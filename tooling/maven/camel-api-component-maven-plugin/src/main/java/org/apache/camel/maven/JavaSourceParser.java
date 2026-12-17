@@ -21,24 +21,23 @@ import java.io.InputStream;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.StringJoiner;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
+import javax.lang.model.type.TypeKind;
+
+import com.sun.source.tree.ArrayTypeTree;
+import com.sun.source.tree.ParameterizedTypeTree;
+import com.sun.source.tree.PrimitiveTypeTree;
+import com.sun.source.tree.Tree;
+import com.sun.source.tree.WildcardTree;
+import org.apache.camel.tooling.util.JavaSourceFile;
 import org.apache.camel.util.StringHelper;
-import org.jboss.forge.roaster.Roaster;
-import org.jboss.forge.roaster._shade.org.eclipse.jdt.core.dom.ASTNode;
-import org.jboss.forge.roaster.model.JavaDocTag;
-import org.jboss.forge.roaster.model.Type;
-import org.jboss.forge.roaster.model.TypeVariable;
-import org.jboss.forge.roaster.model.impl.AbstractGenericCapableJavaSource;
-import org.jboss.forge.roaster.model.impl.AbstractJavaSource;
-import org.jboss.forge.roaster.model.source.JavaInterfaceSource;
-import org.jboss.forge.roaster.model.source.MethodSource;
-import org.jboss.forge.roaster.model.source.ParameterSource;
-import org.jboss.forge.roaster.model.source.PropertySource;
-import org.jboss.forge.roaster.model.source.TypeVariableSource;
-import org.jboss.forge.roaster.model.util.Types;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -49,11 +48,12 @@ import static org.apache.camel.tooling.util.JavadocHelper.sanitizeDescription;
  *
  * Implementation note:
  *
- * This parser uses Roaster and have some workarounds to work around some limitations in Roaster. The code is specially
- * complex in regards to resolve types from method signatures that use Java generics which can have both type variables
- * or reference to a class (either qualified or not). The type variables can also be bounded (T extends Foo) which
- * further complicate matters. The parser has been built with trial and errors to get it to function and work for the
- * current set of Camel API based components.
+ * This parser reads the source with the parser of the JDK, which only parses: a type name is resolved from the imports
+ * of the file (and the class loader for on-demand imports), not compiled. The code is specially complex in regards to
+ * resolve types from method signatures that use Java generics which can have both type variables or reference to a
+ * class (either qualified or not). The type variables can also be bounded (T extends Foo) which further complicate
+ * matters. The parser has been built with trial and errors to get it to function and work for the current set of Camel
+ * API based components.
  *
  * The parser was also designed to plugin and work with the old parsers that was based on javadoc harvesting. Therefore
  * how it functions and what information it returns is adapted to be as it was with the old parser.
@@ -86,10 +86,9 @@ public class JavaSourceParser {
         parse(new String(in.readAllBytes()), innerClass, includeSetters);
     }
 
-    @SuppressWarnings("unchecked")
     public synchronized void parse(String in, String innerClass, boolean includeSetters) {
-        AbstractGenericCapableJavaSource rootClazz = (AbstractGenericCapableJavaSource) Roaster.parse(in);
-        AbstractGenericCapableJavaSource clazz = rootClazz;
+        JavaSourceFile.JavaType rootClazz = JavaSourceFile.parse(in).getMainType();
+        JavaSourceFile.JavaType clazz = rootClazz;
 
         if (innerClass != null) {
             // we want the inner class from the parent class
@@ -102,32 +101,27 @@ public class JavaSourceParser {
 
         LOG.debug("Parsing class: {}", clazz.getQualifiedName());
 
-        String rawClass = clazz.toUnformattedString();
-        String doc = getClassJavadocRaw(clazz, rawClass);
-        classDoc = sanitizeJavaDocValue(doc, true);
+        classDoc = sanitizeJavaDocValue(clazz.getJavadoc().getCommentSource(), true);
         if (classDoc == null || classDoc.isEmpty()) {
-            rawClass = rootClazz.toUnformattedString();
-            doc = getClassJavadocRaw(rootClazz, rawClass);
-            classDoc = sanitizeJavaDocValue(doc, true);
+            classDoc = sanitizeJavaDocValue(rootClazz.getJavadoc().getCommentSource(), true);
         }
         if (classDoc != null && classDoc.indexOf('.') > 0) {
             classDoc = StringHelper.before(classDoc, ".");
         }
 
-        List<MethodSource> ml = clazz.getMethods();
-        for (MethodSource ms : ml) {
+        for (JavaSourceFile.JavaMethod ms : clazz.getMethods()) {
             String methodName = ms.getName();
             LOG.debug("Parsing method: {}", methodName);
 
             // should not be constructor and must not be private
-            boolean isInterface = clazz instanceof JavaInterfaceSource;
-            boolean accept = isInterface || !ms.isConstructor() && ms.isPublic();
+            boolean accept = clazz.isInterface() || !ms.isConstructor() && ms.isPublic();
             if (!accept) {
                 continue;
             }
 
-            doc = getMethodJavadocRaw(ms, rawClass);
-            doc = sanitizeJavaDocValue(doc, true);
+            Types types = new Types(rootClazz, clazz, ms, classLoader);
+
+            String doc = sanitizeJavaDocValue(ms.getJavadoc().getCommentSource(), true);
             if (doc != null && doc.indexOf('.') > 0) {
                 doc = StringHelper.before(doc, ".");
             }
@@ -135,23 +129,21 @@ public class JavaSourceParser {
                 methodDocs.put(ms.getName(), doc);
             }
 
-            String result = resolveParameterizedType(rootClazz, clazz, ms, null, ms.getReturnType(), classLoader);
+            String result = types.resolveParameterizedType(ms.getReturnType(), false);
             if (result.isEmpty()) {
                 result = "void";
             }
             LOG.trace("Parsed return type as: {}", result);
 
-            List<JavaDocTag> params = ms.getJavaDoc().getTags("@param");
-
             Map<String, String> docs = new LinkedHashMap<>();
             Map<String, String> args = new LinkedHashMap<>();
             StringBuilder sb = new StringBuilder();
             sb.append("public ").append(result).append(" ").append(ms.getName()).append("(");
-            List<ParameterSource> list = ms.getParameters();
+            List<JavaSourceFile.JavaParameter> list = ms.getParameters();
             for (int i = 0; i < list.size(); i++) {
-                ParameterSource ps = list.get(i);
-                String name = ps.getName();
-                String type = resolveParameterizedType(rootClazz, clazz, ms, ps, ps.getType(), classLoader);
+                JavaSourceFile.JavaParameter ps = list.get(i);
+                String name = ps.name();
+                String type = types.resolveParameterizedType(ps.type(), ps.varArgs());
                 LOG.trace("Parsing parameter #{} ({} {})", i, type, name);
 
                 sb.append(type);
@@ -161,7 +153,7 @@ public class JavaSourceParser {
                 }
 
                 // need documentation for this parameter
-                docs.put(name, getJavadocValue(params, name));
+                docs.put(name, getJavadocValue(ms, name));
                 args.put(name, type);
             }
             sb.append(")");
@@ -183,51 +175,10 @@ public class JavaSourceParser {
                 // special for camel-google which has many API options as optional getter/setter pairs
                 // which we need special code to discover and parse due to complex nested class structure
                 // in the Google Java SDK.
-                Type t = ms.getReturnType();
-                var nt = clazz.getNestedTypes();
-                for (var js : nt) {
-                    AbstractGenericCapableJavaSource js2 = (AbstractGenericCapableJavaSource) js;
-                    String qn = t.getSimpleName();
-                    String qn2 = js2.getName();
-                    if (qn.equals(qn2)) {
-                        List<PropertySource<?>> pl = js2.getProperties();
-                        for (PropertySource<?> ps : pl) {
-                            String propertyName = ps.getName();
-                            LOG.debug("Parsing property: {}", propertyName);
-
-                            // should have getter/setter and be public
-                            if (ps.getAccessor() == null || !ps.getAccessor().isPublic()) {
-                                continue;
-                            }
-                            String type = ps.getField().getType().getName();
-                            if (!ps.isMutable()) {
-                                String name = "set" + StringHelper.capitalize(propertyName);
-                                var m = js2.getMethod(name, type);
-                                if (m == null || !m.isPublic()) {
-                                    continue;
-                                }
-                            }
-
-                            // already known
-                            var oldArgs = parameterTypes.get(signature);
-                            if (oldArgs.containsKey(propertyName)) {
-                                LOG.debug("Duplicate property: {}", propertyName);
-                                continue;
-                            }
-
-                            LOG.debug("Adding new property: {}", propertyName);
-
-                            // grab doc from getter
-                            doc = ps.getAccessor().getJavaDoc().getText();
-                            doc = sanitizeJavaDocValue(doc, true);
-                            if (doc != null && doc.indexOf('.') > 0) {
-                                doc = StringHelper.before(doc, ".");
-                            }
-                            if (doc != null && !doc.isEmpty()) {
-                                docs.put(propertyName, doc);
-                            }
-                            args.put(propertyName, type);
-                        }
+                String qn = simpleName(ms.getReturnType());
+                for (JavaSourceFile.JavaType js2 : clazz.getNestedTypes()) {
+                    if (qn.equals(js2.getName())) {
+                        addProperties(js2, signature, docs, args);
                     }
                 }
             }
@@ -236,100 +187,123 @@ public class JavaSourceParser {
         }
     }
 
-    private static String resolveParameterizedType(
-            AbstractGenericCapableJavaSource rootClazz, AbstractGenericCapableJavaSource clazz, MethodSource ms,
-            ParameterSource ps, Type type, ClassLoader classLoader) {
-        String answer = resolveType(rootClazz, clazz, ms, type, classLoader);
+    /**
+     * Adds the properties of a nested request class: the non-static fields with a public getter and a public setter.
+     */
+    private void addProperties(
+            JavaSourceFile.JavaType js2, String signature, Map<String, String> docs, Map<String, String> args) {
+        for (String propertyName : propertyNames(js2)) {
+            LOG.debug("Parsing property: {}", propertyName);
 
-        if (type.isParameterized()) {
-            // for parameterized types then it can get complex if they are variables (T, T extends Foo etc)
-            // or if there are no bounds for these types which we then can't resolve.
-            List<Type> types = type.getTypeArguments();
-            boolean bounds = false;
-            boolean found = false;
-            for (Type t : types) {
-                if (hasTypeVariableBounds(ms, clazz, t.getName())) {
-                    bounds = true;
-                    // okay now it gets complex as we have a type like T which is a type variable and we need to resolve that into
-                    // what base class that is
-                    String tn = resolveTypeVariable(ms, clazz, t.getName());
-                    if (tn != null) {
-                        answer = answer.replace(t.getName(), tn);
-                        found = true;
-                    }
+            // should have getter/setter and be public
+            JavaSourceFile.JavaMethod accessor = accessor(js2, propertyName);
+            JavaSourceFile.JavaField field = js2.getField(propertyName);
+            if (accessor == null || !accessor.isPublic() || field == null || field.isStatic()) {
+                continue;
+            }
+            String type = field.getTypeName();
+            String setterName = "set" + StringHelper.capitalize(propertyName);
+            if (!hasMutator(js2, setterName, field)) {
+                JavaSourceFile.JavaMethod m = js2.getMethod(setterName, type);
+                if (m == null || !m.isPublic()) {
+                    continue;
                 }
             }
-            if (!bounds && !found) {
-                // argh this is getting complex, it may be T or just java.lang.String but this **** generics and roaster
-                // does not make this easy, so let see if we can find out if all the types are a qualified type or only a variable
-                boolean fqn = types.stream().allMatch(t -> {
-                    // if its from java itself then its okay
-                    if (t.getQualifiedName().startsWith("java")) {
-                        return true;
-                    }
-                    // okay lets assume its a type variable if the name is upper case only
-                    boolean upperOnly = isUpperCaseOnly(t.getName());
-                    return !upperOnly && t.getQualifiedName().indexOf('.') != -1;
-                });
-                if (!fqn) {
-                    // remove generics we could not resolve that even if we have bounds information
-                    bounds = true;
-                    found = false;
-                }
-            }
-            if (bounds && !found) {
-                // remove generics we could not resolve that even if we have bounds information
-                answer = type.getQualifiedName();
-            }
-        } else if (ms.hasTypeVariable(answer) || clazz.hasTypeVariable(answer)) {
-            // okay now it gets complex as we have a type like T which is a type variable and we need to resolve that into
-            // what base class that is
-            answer = resolveTypeVariable(ms, clazz, answer);
-        }
-        if (ps != null && ps.isVarArgs() || type.isArray()) {
-            // the old way with javadoc did not use varargs in the signature, so lets transform this to an array style
-            answer = answer + "[]";
-        }
 
-        // remove java.lang. prefix as it should not be there
-        answer = answer.replaceAll("java.lang.", "");
-        return answer;
+            // already known
+            Map<String, String> oldArgs = parameterTypes.get(signature);
+            if (oldArgs.containsKey(propertyName)) {
+                LOG.debug("Duplicate property: {}", propertyName);
+                continue;
+            }
+
+            LOG.debug("Adding new property: {}", propertyName);
+
+            // grab doc from getter
+            String doc = sanitizeJavaDocValue(accessor.getJavadoc().getText(), true);
+            if (doc != null && doc.indexOf('.') > 0) {
+                doc = StringHelper.before(doc, ".");
+            }
+            if (doc != null && !doc.isEmpty()) {
+                docs.put(propertyName, doc);
+            }
+            args.put(propertyName, type);
+        }
     }
 
-    private static boolean hasTypeVariableBounds(MethodSource ms, AbstractGenericCapableJavaSource clazz, String type) {
-        TypeVariable tv = ms.getTypeVariable(type);
-        if (tv == null) {
-            tv = clazz.getTypeVariable(type);
+    /**
+     * The names of the properties of a class: from its getters (no parameter, a return value) and setters (one
+     * parameter, no return value), in their order, then from its fields that are not static.
+     */
+    private static Set<String> propertyNames(JavaSourceFile.JavaType type) {
+        Set<String> names = new LinkedHashSet<>();
+        for (JavaSourceFile.JavaMethod m : type.getMethods()) {
+            String name = m.getName();
+            if (m.isConstructor() || name.length() <= 3 || !name.startsWith("get") && !name.startsWith("set")) {
+                continue;
+            }
+            boolean isVoid = isVoid(m);
+            int count = m.getParameters().size();
+            if (count == 0 && !isVoid || count == 1 && isVoid) {
+                names.add(Character.toLowerCase(name.charAt(3)) + name.substring(4));
+            }
         }
-        if (tv != null) {
-            return !tv.getBounds().isEmpty();
+        for (JavaSourceFile.JavaField f : type.getFields()) {
+            if (!f.isStatic()) {
+                names.add(f.getName());
+            }
         }
-        return false;
+        return names;
     }
 
-    private static String resolveTypeVariable(MethodSource ms, AbstractGenericCapableJavaSource clazz, String type) {
-        TypeVariable tv = ms.getTypeVariable(type);
-        if (tv == null) {
-            tv = clazz.getTypeVariable(type);
-        }
-        if (tv != null) {
-            List<Type> bounds = tv.getBounds();
-            for (Type bt : bounds) {
-                String bn = bt.getQualifiedName();
-                if (!type.equals(bn)) {
-                    return bn;
-                }
+    private static JavaSourceFile.JavaMethod accessor(JavaSourceFile.JavaType type, String property) {
+        String cap = StringHelper.capitalize(property);
+        for (JavaSourceFile.JavaMethod m : type.getMethods()) {
+            if (m.isConstructor() || isVoid(m) || !m.getParameters().isEmpty()) {
+                continue;
+            }
+            if ("boolean".equals(m.getReturnType().toString()) && m.getName().equals("is" + cap)
+                    || m.getName().equals("get" + cap)) {
+                return m;
             }
         }
         return null;
     }
 
-    private static AbstractGenericCapableJavaSource findInnerClass(
-            AbstractGenericCapableJavaSource rootClazz, String innerClass) {
+    /**
+     * Whether the class has a setter of the property with no return value that takes the type of the field.
+     */
+    private static boolean hasMutator(JavaSourceFile.JavaType type, String setterName, JavaSourceFile.JavaField field) {
+        JavaSourceFile file = type.getSourceFile();
+        for (JavaSourceFile.JavaMethod m : type.getMethods(setterName, 1)) {
+            if (isVoid(m) && file.resolveType(m.getParameterTypes().get(0)).equals(field.getQualifiedType())) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private static boolean isVoid(JavaSourceFile.JavaMethod m) {
+        Tree rt = m.getReturnType();
+        return rt == null || rt instanceof PrimitiveTypeTree pt && pt.getPrimitiveTypeKind() == TypeKind.VOID;
+    }
+
+    /**
+     * The simple name of a type without its type arguments, such as {@code Foo} of {@code a.b.Foo<Bar>}.
+     */
+    private static String simpleName(Tree type) {
+        if (type == null) {
+            return "";
+        }
+        String name = JavaSourceFile.removeTypeArguments(type.toString());
+        return name.substring(name.lastIndexOf('.') + 1);
+    }
+
+    private static JavaSourceFile.JavaType findInnerClass(JavaSourceFile.JavaType rootClazz, String innerClass) {
         String[] parts = innerClass.split("\\$");
         for (int i = 0; i < parts.length; i++) {
             String part = parts[i];
-            AbstractGenericCapableJavaSource nested = (AbstractGenericCapableJavaSource) rootClazz.getNestedType(part);
+            JavaSourceFile.JavaType nested = rootClazz.getNestedType(part);
             if (nested != null && i < parts.length - 1) {
                 rootClazz = nested;
             } else {
@@ -339,202 +313,246 @@ public class JavaSourceParser {
         return null;
     }
 
-    private static String resolveType(
-            AbstractGenericCapableJavaSource rootClazz, AbstractGenericCapableJavaSource clazz, MethodSource ms, Type type,
-            ClassLoader classLoader) {
-        String name = type.getName();
-        // if the type is from a type variable (eg T extends Foo generic style)
-        // then the type should be returned as-is
-        TypeVariableSource tv = ms.getTypeVariable(name);
-        if (tv == null) {
-            tv = clazz.getTypeVariable(name);
-        }
-        if (tv != null) {
-            return type.getName();
-        }
-        if (type.isWildcard()) {
-            return resolveTypeName(rootClazz, clazz, ms, name, classLoader);
+    /**
+     * Resolves the types of the signature of a method to the names used in the generated sources.
+     */
+    private static final class Types {
+        private final JavaSourceFile file;
+        private final JavaSourceFile.JavaType rootClazz;
+        private final JavaSourceFile.JavaType clazz;
+        private final JavaSourceFile.JavaMethod ms;
+        private final ClassLoader classLoader;
+
+        Types(JavaSourceFile.JavaType rootClazz, JavaSourceFile.JavaType clazz, JavaSourceFile.JavaMethod ms,
+              ClassLoader classLoader) {
+            this.file = rootClazz.getSourceFile();
+            this.rootClazz = rootClazz;
+            this.clazz = clazz;
+            this.ms = ms;
+            this.classLoader = classLoader;
         }
 
-        String answer = resolveType(rootClazz, clazz, name, classLoader);
-        List<Type> types = type.getTypeArguments();
-        if (!types.isEmpty()) {
-            if (type.isArray()) {
-                answer = type.getQualifiedNameWithGenerics();
-            } else {
+        /**
+         * The type of a parameter or return value. A type variable becomes its bound; the type arguments that are type
+         * variables with a bound are replaced by their bound, and the type arguments are removed when one of them is a
+         * type variable without a bound (or looks like one).
+         */
+        String resolveParameterizedType(Tree type, boolean varArgs) {
+            if (type == null) {
+                return "";
+            }
+            int dims = 0;
+            Tree element = type;
+            while (element instanceof ArrayTypeTree at) {
+                element = at.getType();
+                dims++;
+            }
+            String answer = resolveType(element);
+
+            if (element instanceof ParameterizedTypeTree pt) {
+                // for parameterized types then it can get complex if they are variables (T, T extends Foo etc)
+                // or if there are no bounds for these types which we then can't resolve.
+                List<? extends Tree> args = pt.getTypeArguments();
+                boolean bounds = false;
+                boolean found = false;
+                for (Tree t : args) {
+                    String name = t.toString();
+                    if (hasTypeVariableBounds(name)) {
+                        bounds = true;
+                        // okay now it gets complex as we have a type like T which is a type variable and we need to
+                        // resolve that into what base class that is
+                        String tn = resolveTypeVariable(name);
+                        if (tn != null) {
+                            answer = replaceTypeVariable(answer, name, tn);
+                            found = true;
+                        }
+                    }
+                }
+                if (!bounds && !found) {
+                    // it may be T or just java.lang.String, so let see if we can find out if all the types are a
+                    // qualified type or only a variable
+                    boolean fqn = args.stream().allMatch(t -> {
+                        if (t instanceof WildcardTree) {
+                            return true;
+                        }
+                        String name = JavaSourceFile.removeTypeArguments(t.toString());
+                        String qualified = file.resolveType(name, classLoader);
+                        // if its from java itself then its okay
+                        if (qualified.startsWith("java")) {
+                            return true;
+                        }
+                        // okay lets assume its a type variable if the name is upper case only
+                        return !isUpperCaseOnly(name) && qualified.indexOf('.') != -1;
+                    });
+                    if (!fqn) {
+                        bounds = true;
+                        found = false;
+                    }
+                }
+                if (bounds && !found) {
+                    // remove generics we could not resolve that even if we have bounds information
+                    answer = file.resolveType(pt.getType().toString(), classLoader);
+                }
+            } else if (isTypeVariable(answer)) {
+                // okay now it gets complex as we have a type like T which is a type variable and we need to resolve
+                // that into what base class that is
+                String tn = resolveTypeVariable(answer);
+                answer = tn != null ? tn : "Object";
+            }
+            if (varArgs || dims > 0) {
+                // the old way with javadoc did not use varargs in the signature, so lets transform this to an array style
+                answer = answer + "[]".repeat(Math.max(1, dims));
+            }
+
+            // remove java.lang. prefix as it should not be there
+            answer = answer.replaceAll("java.lang.", "");
+            return answer;
+        }
+
+        /**
+         * Resolves a type with its type arguments and array dimensions. Type variables and the {@code ?} of a wildcard
+         * are kept as-is.
+         */
+        String resolveType(Tree type) {
+            if (type instanceof PrimitiveTypeTree) {
+                return type.toString();
+            }
+            if (type instanceof ArrayTypeTree at) {
+                return resolveType(at.getType()) + "[]";
+            }
+            if (type instanceof WildcardTree wt) {
+                if (wt.getBound() == null) {
+                    return "?";
+                }
+                String keyword = wt.getKind() == Tree.Kind.SUPER_WILDCARD ? "? super " : "? extends ";
+                return keyword + resolveType(wt.getBound());
+            }
+            if (type instanceof ParameterizedTypeTree pt) {
                 StringJoiner sj = new StringJoiner(", ");
-                for (Type arg : types) {
-                    sj.add(resolveType(rootClazz, clazz, ms, arg, classLoader));
+                for (Tree arg : pt.getTypeArguments()) {
+                    sj.add(resolveType(arg));
                 }
-                answer = answer + "<" + sj + ">";
+                return resolveType(pt.getType()) + "<" + sj + ">";
             }
-        }
-        return answer;
-    }
-
-    /**
-     * Resolves a type given by its source text, such as the {@code ? extends Foo} of a wildcard (Roaster gives a
-     * wildcard and its bound as one name, without type arguments). The {@code ?} of a wildcard and type variables are
-     * kept as-is, and the type arguments and array dimensions of the bound are kept and resolved too.
-     */
-    private static String resolveTypeName(
-            AbstractGenericCapableJavaSource rootClazz, AbstractGenericCapableJavaSource clazz, MethodSource ms,
-            String type, ClassLoader classLoader) {
-        type = type.trim();
-        if ("?".equals(type)) {
-            return type;
-        }
-        for (String keyword : new String[] { "? extends ", "? super " }) {
-            if (type.startsWith(keyword)) {
-                return keyword + resolveTypeName(rootClazz, clazz, ms, type.substring(keyword.length()), classLoader);
+            String name = type.toString();
+            if (isTypeVariable(name)) {
+                return name;
             }
-        }
-        if (type.endsWith("[]")) {
-            return resolveTypeName(rootClazz, clazz, ms, type.substring(0, type.length() - 2), classLoader) + "[]";
-        }
-        int start = type.indexOf('<');
-        if (start != -1 && type.endsWith(">")) {
-            StringJoiner sj = new StringJoiner(", ");
-            for (String arg : splitTypeArguments(type.substring(start + 1, type.length() - 1))) {
-                sj.add(resolveTypeName(rootClazz, clazz, ms, arg, classLoader));
-            }
-            return resolveTypeName(rootClazz, clazz, ms, type.substring(0, start), classLoader) + "<" + sj + ">";
-        }
-        if (ms.getTypeVariable(type) != null || clazz.getTypeVariable(type) != null) {
-            return type;
-        }
-        return resolveType(rootClazz, clazz, type, classLoader);
-    }
-
-    /**
-     * Splits type arguments such as {@code String, Map<String, Integer>} at the commas that are not nested in another
-     * type argument list.
-     */
-    private static List<String> splitTypeArguments(String args) {
-        List<String> answer = new ArrayList<>();
-        int depth = 0;
-        int start = 0;
-        for (int i = 0; i < args.length(); i++) {
-            char ch = args.charAt(i);
-            if (ch == '<') {
-                depth++;
-            } else if (ch == '>') {
-                depth--;
-            } else if (ch == ',' && depth == 0) {
-                answer.add(args.substring(start, i));
-                start = i + 1;
-            }
-        }
-        answer.add(args.substring(start));
-        return answer;
-    }
-
-    private static String resolveType(
-            AbstractJavaSource rootClazz, AbstractJavaSource clazz, String type, ClassLoader classLoader) {
-        if ("void".equals(type)) {
-            return "void";
+            return resolveTypeName(name);
         }
 
-        // workaround bug in Roaster about resolving type that was an inner class
-        // is this an inner class
-        boolean inner = rootClazz.getNestedType(type) != null;
-        if (inner) {
-            return rootClazz.getQualifiedName() + "$" + type;
-        }
-        inner = clazz.getNestedType(type) != null;
-        if (inner) {
-            return clazz.getQualifiedName() + "$" + type;
-        }
-        int dot = type.indexOf('.');
-        if (Character.isUpperCase(type.charAt(0)) && dot != -1) {
-            // okay its likely a inner class with a nested sub type, so resolving is even more complex
-            String parent = type.substring(0, dot);
-            String child = type.substring(dot + 1);
-            inner = rootClazz.getNestedType(parent) != null;
-            if (inner) {
-                return rootClazz.getQualifiedName() + "$" + type.replace('.', '$');
+        /**
+         * Resolves a class name: a nested class of the source with a {@code $}, else from the imports.
+         */
+        private String resolveTypeName(String type) {
+            if ("void".equals(type)) {
+                return "void";
             }
-            inner = clazz.getNestedType(type) != null;
-            if (inner) {
-                return clazz.getQualifiedName() + "$" + type.replace('.', '$');
+
+            // is this an inner class
+            if (rootClazz.getNestedType(type) != null) {
+                return rootClazz.getBinaryName() + "$" + type;
             }
-            if (parent.equals(rootClazz.getName())) {
-                inner = rootClazz.getNestedType(child) != null;
-                if (inner) {
-                    return rootClazz.getQualifiedName() + "$" + child.replace('.', '$');
+            if (clazz.getNestedType(type) != null) {
+                return clazz.getBinaryName() + "$" + type;
+            }
+            int dot = type.indexOf('.');
+            if (Character.isUpperCase(type.charAt(0)) && dot != -1) {
+                // okay its likely a inner class with a nested sub type, so resolving is even more complex
+                String parent = type.substring(0, dot);
+                String child = type.substring(dot + 1);
+                if (rootClazz.getNestedType(parent) != null) {
+                    return rootClazz.getBinaryName() + "$" + type.replace('.', '$');
                 }
-                inner = clazz.getNestedType(child) != null;
-                if (inner) {
-                    return clazz.getQualifiedName() + "$" + child.replace('.', '$');
+                if (parent.equals(rootClazz.getName())) {
+                    if (rootClazz.getNestedType(child) != null) {
+                        return rootClazz.getBinaryName() + "$" + child.replace('.', '$');
+                    }
+                    if (clazz.getNestedType(child) != null) {
+                        return clazz.getBinaryName() + "$" + child.replace('.', '$');
+                    }
+                }
+                return file.resolveType(parent, classLoader) + "$" + child;
+            }
+
+            // okay attempt to resolve the type
+            String resolvedType = file.resolveType(type, classLoader);
+            if (resolvedType.indexOf('.') != -1) {
+                try {
+                    Class.forName(resolvedType, false, classLoader);
+                } catch (ClassNotFoundException | LinkageError e) {
+                    // Fallback to package if by any chance the previous parsing
+                    // returned some type which does not exist in the classpath.
+                    String fallbackType = file.getPackage() + "." + type;
+                    LOG.info("Class not found for type {}, using instead {}", resolvedType, fallbackType);
+                    resolvedType = fallbackType;
                 }
             }
-            String resolvedType = rootClazz.resolveType(parent);
-            return resolvedType + "$" + child;
+            return resolvedType;
         }
 
-        // okay attempt to resolve the type
-        String resolvedType = clazz.resolveType(type);
-        if (resolvedType.equals(type)) {
-            resolvedType = rootClazz.resolveType(type);
-        }
-        if (Types.isQualified(resolvedType)) {
-            try {
-                Class.forName(resolvedType, true, classLoader);
-            } catch (ClassNotFoundException e) {
-                // Fallback to package if by any chance the previous parsing
-                // returned some type which does not exist in the classpath.
-                // It's a workaround for bug https://github.com/forge/roaster/issues/223
-                String fallbackType = clazz.getPackage() + "." + type;
-                LOG.info("Class not found for type {}, using instead {}", resolvedType, fallbackType);
-                resolvedType = fallbackType;
+        private JavaSourceFile.JavaTypeParameter typeVariable(String name) {
+            for (JavaSourceFile.JavaTypeParameter tp : ms.getTypeParameters()) {
+                if (tp.name().equals(name)) {
+                    return tp;
+                }
             }
-        }
-
-        return resolvedType;
-    }
-
-    private static String getJavadocValue(List<JavaDocTag> params, String name) {
-        for (JavaDocTag tag : params) {
-            String key = tag.getValue();
-            if (key.startsWith(name)) {
-                String desc = key.substring(name.length());
-                desc = sanitizeJavaDocValue(desc, false);
-                return desc;
+            for (JavaSourceFile.JavaTypeParameter tp : clazz.getTypeParameters()) {
+                if (tp.name().equals(name)) {
+                    return tp;
+                }
             }
+            return null;
         }
-        return "";
-    }
 
-    /**
-     * Gets the class javadoc raw (incl line breaks and tags etc). The roaster API returns the javadoc with line breaks
-     * and others removed
-     */
-    private static String getClassJavadocRaw(AbstractJavaSource clazz, String rawClass) {
-        Object obj = clazz.getJavaDoc().getInternal();
-        ASTNode node = (ASTNode) obj;
-        int pos = node.getStartPosition();
-        int len = node.getLength();
-        if (pos > 0 && len > 0) {
-            return rawClass.substring(pos, pos + len);
-        } else {
+        private boolean isTypeVariable(String name) {
+            return typeVariable(name) != null;
+        }
+
+        private boolean hasTypeVariableBounds(String name) {
+            JavaSourceFile.JavaTypeParameter tv = typeVariable(name);
+            return tv != null && !tv.bounds().isEmpty();
+        }
+
+        /**
+         * The qualified name (no type arguments) of the first bound of a type variable, or {@code null}.
+         */
+        private String resolveTypeVariable(String name) {
+            JavaSourceFile.JavaTypeParameter tv = typeVariable(name);
+            if (tv != null) {
+                for (Tree bound : tv.bounds()) {
+                    String bn = file.resolveType(JavaSourceFile.removeTypeArguments(bound.toString()), classLoader);
+                    if (!name.equals(bn)) {
+                        return bn;
+                    }
+                }
+            }
             return null;
         }
     }
 
+    private static final Pattern NAME = Pattern.compile("[\\w$]+");
+
     /**
-     * Gets the method javadoc raw (incl line breaks and tags etc). The roaster API returns the javadoc with line breaks
-     * and others removed
+     * Replaces a type variable, such as the {@code T} of {@code Result<T>}, where it is a whole name (not a part of
+     * another name).
      */
-    private static String getMethodJavadocRaw(MethodSource ms, String rawClass) {
-        Object obj = ms.getJavaDoc().getInternal();
-        ASTNode node = (ASTNode) obj;
-        int pos = node.getStartPosition();
-        int len = node.getLength();
-        if (pos > 0 && len > 0) {
-            return rawClass.substring(pos, pos + len);
-        } else {
-            return null;
+    private static String replaceTypeVariable(String type, String name, String replacement) {
+        Matcher m = NAME.matcher(type);
+        StringBuilder sb = new StringBuilder(type.length());
+        while (m.find()) {
+            boolean qualifiedPart = m.start() > 0 && type.charAt(m.start() - 1) == '.';
+            String found = m.group();
+            m.appendReplacement(sb, Matcher.quoteReplacement(
+                    found.equals(name) && !qualifiedPart ? replacement : found));
         }
+        m.appendTail(sb);
+        return sb.toString();
+    }
+
+    private static String getJavadocValue(JavaSourceFile.JavaMethod ms, String name) {
+        String text = ms.getJavadoc().getParamText(name);
+        return text != null ? sanitizeJavaDocValue(text, false) : "";
     }
 
     private static String sanitizeJavaDocValue(String desc, boolean summary) {
