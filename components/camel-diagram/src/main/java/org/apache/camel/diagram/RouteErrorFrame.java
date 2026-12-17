@@ -27,6 +27,7 @@ import org.apache.camel.diagram.RouteDiagramLayoutEngine.NodeInfo;
 import org.apache.camel.diagram.RouteDiagramLayoutEngine.RouteInfo;
 import org.apache.camel.diagram.TopologyErrorFrame.ErrorPath;
 import org.apache.camel.diagram.TopologyErrorFrame.LineStyle;
+import org.apache.camel.spi.ModelToStructureDumper;
 
 /**
  * The error handling of one route, drawn in a frame below its own steps: lines saying where its failures go and where
@@ -53,6 +54,7 @@ public record RouteErrorFrame(int topY, int bottomY, List<String> lines) {
         happy.routeId = route.routeId;
         happy.source = route.source;
         happy.stat = route.stat;
+        happy.errorHandler = route.errorHandler;
         List<RouteInfo> blocks = new ArrayList<>();
         RouteInfo block = null;
         int blockLevel = -1;
@@ -146,7 +148,18 @@ public record RouteErrorFrame(int topY, int bottomY, List<String> lines) {
         Split split = split(route);
         LayoutRoute lr = engine.layoutRoute(split.happy(), startY);
         if (errors || steppedInto(split.blocks(), highlighted)) {
-            add(engine, lr, split.blocks(), lines(route.routeId, paths, style), rowHeight);
+            List<String> lines = new ArrayList<>();
+            // first the error handler of the route: where its failures go, after how many redeliveries (CAMEL-28482)
+            String errorHandler = ModelToStructureDumper.errorHandlerText(route.errorHandler);
+            if (errorHandler != null) {
+                lines.add(switch (style) {
+                    case UNICODE -> "\u26a0 " + errorHandler;
+                    case ASCII -> "! " + errorHandler;
+                    case TEXT -> errorHandler;
+                });
+            }
+            lines.addAll(lines(route.routeId, paths, style));
+            add(engine, lr, split.blocks(), lines, rowHeight);
         }
         return lr;
     }
