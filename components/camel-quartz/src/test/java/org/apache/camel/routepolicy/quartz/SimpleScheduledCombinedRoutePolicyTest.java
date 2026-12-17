@@ -17,6 +17,7 @@
 package org.apache.camel.routepolicy.quartz;
 
 import java.util.Date;
+import java.util.concurrent.TimeUnit;
 
 import org.apache.camel.ServiceStatus;
 import org.apache.camel.builder.RouteBuilder;
@@ -44,6 +45,9 @@ public class SimpleScheduledCombinedRoutePolicyTest extends CamelTestSupport {
         context.getComponent("direct", DirectComponent.class).setBlock(false);
         context.getComponent("quartz", QuartzComponent.class)
                 .setPropertiesFile("org/apache/camel/routepolicy/quartz/myquartz.properties");
+        // start the context (and so the Quartz scheduler) before the route is added: the dates of the policy are then
+        // relative to the moment the triggers are scheduled, not to a startup that can be slow on a loaded machine
+        context.start();
         context.addRoutes(new RouteBuilder() {
             public void configure() {
                 SimpleScheduledRoutePolicy policy = new SimpleScheduledRoutePolicy();
@@ -62,12 +66,11 @@ public class SimpleScheduledCombinedRoutePolicyTest extends CamelTestSupport {
                         .to("mock:success");
             }
         });
-        context.start();
 
-        Awaitility.await()
+        Awaitility.await().atMost(30, TimeUnit.SECONDS)
                 .untilAsserted(() -> assertSame(ServiceStatus.Started, context.getRouteController().getRouteStatus("test")));
         template.sendBody("direct:start", "Ready or not, Here, I come");
-        Awaitility.await()
+        Awaitility.await().atMost(30, TimeUnit.SECONDS)
                 .untilAsserted(() -> assertSame(ServiceStatus.Stopped, context.getRouteController().getRouteStatus("test")));
 
         context.getComponent("quartz", QuartzComponent.class).stop();
