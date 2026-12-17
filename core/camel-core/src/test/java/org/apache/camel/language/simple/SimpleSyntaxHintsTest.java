@@ -515,4 +515,54 @@ public class SimpleSyntaxHintsTest extends ExchangeTestSupport {
         assertThat(SimpleSyntaxHints.operatorsOutside("iif(${body} == 'x', 'a', 'b')")).isNull();
         assertThat(SimpleSyntaxHints.operatorsOutside("body == 'x'")).isEqualTo("${body} == 'x'");
     }
+
+    @Test
+    public void testOperatorsOfOtherLanguagesSayWhatToWrite() {
+        // CAMEL-28481: the operators AI models bring from Groovy, Perl, Python and SQL
+        assertThat(predicateError("${header.c} matches 'DK|SE'")).contains("write ${...} regex 'DK|SE'");
+        assertThat(predicateError("${header.c} !matches 'DK'")).contains("write ${...} !regex 'DK|SE'");
+        assertThat(predicateError("${header.c} not matches 'DK|SE'"))
+                .contains("Unknown operator not matches").contains("!regex").contains("!~");
+        assertThat(predicateError("${header.c} like 'DK%'")).contains("no like").contains("startsWith 'DK'");
+        assertThat(predicateError("${header.c} not like 'DK%'")).contains("!startsWith 'DK'");
+        assertThat(predicateError("${header.c} eq 'DK'")).contains("write ==");
+        assertThat(predicateError("${header.c} ne 'DK'")).contains("write !=");
+        assertThat(predicateError("${header.n} gt 5")).contains("write >");
+        assertThat(predicateError("${header.n} le 5")).contains("write <=");
+        assertThat(predicateError("${header.n} between 1 and 5")).contains("range '1..5'");
+        assertThat(predicateError("${header.c} isNull")).contains("write is null");
+    }
+
+    @Test
+    public void testOperatorInTheWrongCase() {
+        // CAMEL-28481: Python writes startswith; Simple's operators are case sensitive
+        assertThat(predicateError("${header.c} startswith 'D'")).contains("case sensitive: write startsWith");
+        assertThat(predicateError("${header.c} endswith 'K'")).contains("write endsWith");
+        assertThat(predicateError("${header.c} equalsignorecase 'dk'")).contains("write equalsIgnoreCase");
+        assertThat(predicateError("${header.c} contains_ignore_case 'dk'")).contains("write containsIgnoreCase");
+        assertThat(predicateError("${header.c} IN ('DK')")).contains("write in");
+    }
+
+    @Test
+    public void testNotBeforeAnOperator() {
+        // CAMEL-28481: not before an operator, as Python writes not in, is ! in front of the operator
+        assertThat(predicateError("${header.c} not startsWith 'D'")).contains("write !startsWith");
+        assertThat(predicateError("${header.c} not equals 'DK'")).contains("write !equals");
+        assertThat(predicateError("${header.c} not between 1 and 5")).contains("!range");
+        // not before a function is still the negation of a function
+        assertThat(predicateError("${header.c} == 'x' not")).contains("negates a function");
+    }
+
+    @Test
+    public void testValuesOfOtherLanguages() {
+        // CAMEL-28481: None, nil, undefined, True, /regex/, {set} and is not null
+        assertThat(predicateError("${header.c} == None")).contains("write null").doesNotContain("'None'");
+        assertThat(predicateError("${header.c} is None")).contains("write null");
+        assertThat(predicateError("${header.c} == nil")).contains("write null");
+        assertThat(predicateError("${header.c} != undefined")).contains("write null");
+        assertThat(predicateError("${header.c} == True")).contains("write true");
+        assertThat(predicateError("${header.c} is not null")).contains("write !is null");
+        assertThat(predicateError("${header.c} =~ /DK|SE/")).contains("a regular expression is quoted: write 'DK|SE'");
+        assertThat(predicateError("${header.c} in {'DK', 'SE'}")).contains("write ('DK', 'SE') or ['DK', 'SE']");
+    }
 }
