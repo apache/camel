@@ -362,8 +362,10 @@ passed as the file name, is answered with the argument the source goes in.
   its group of `application.properties` keys, the key first. A component, data format or language that
   declares its body types has them in `bodyTypes`, a line per side: what a `from:` gives the route
   (`consumerOut`), what a `to:` can send (`producerIn`) and the body after it (`producerOut`), and so on (see
-  xref:body-types.adoc[Message Body Types]). An answer is cut at 18 000
-  characters, with a marker that says what was left out.
+  xref:body-types.adoc[Message Body Types]). A component whose consumer has fake worlds of
+  xref:next@components:others:test-dst.adoc[camel-test-dst] has them in `dstWorlds`: the world class, the fake, what it
+  covers, the faults it injects, the invariants its tests check, the issues it reproduces and its tests. An answer
+  is cut at 18 000 characters, with a marker that says what was left out.
   `includeOptions` picks the options listed: `common` (the default) leaves out the deprecated and advanced
   ones and says how many with `omittedOptions`, `required` lists the required ones, `all` everything, `false`
   none; `optionsFilter` matches a keyword in the option names, descriptions and groups and searches all
@@ -693,6 +695,18 @@ only root. A Kamelet that the release does not have is reported with the version
 steps, and the components and EIPs they use, with their catalog descriptions. `file` names the content, and its
 extension (`.yaml`, `.xml` or `.java`) picks the DSL; without a known extension the DSL is taken from the content (XML,
 Java, else YAML). Without `content` it gives the overview of the project directory.
+
+=== Testing resources
+
+Besides the tools, the server has MCP resources for writing tests of routes and components:
+
+* `camel://testing/infra-services`, and `camel://testing/infra-service/\{scheme}` for one component scheme: the
+  Testcontainers-based services of camel-test-infra, with their service and factory classes, Maven artifact and a
+  usage snippet.
+* `camel://testing/dst-worlds`: the fake worlds of xref:next@components:others:test-dst.adoc[camel-test-dst] by
+  component (the same as `dstWorlds` of `camel_catalog_doc`), and the components with a consumer that have no
+  world yet. A test of a consumer extends or copies the world of a component that is alike, following the guide
+  "Writing a fake world" of the camel-test-dst page.
 
 === Security Analysis
 

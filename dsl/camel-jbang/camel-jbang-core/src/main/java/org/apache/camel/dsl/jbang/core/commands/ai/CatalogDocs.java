@@ -49,6 +49,7 @@ import org.apache.camel.tooling.model.BaseOptionModel;
 import org.apache.camel.tooling.model.BodyTypeModel;
 import org.apache.camel.tooling.model.ComponentModel;
 import org.apache.camel.tooling.model.DataFormatModel;
+import org.apache.camel.tooling.model.DstWorldModel;
 import org.apache.camel.tooling.model.EipModel;
 import org.apache.camel.tooling.model.JsonMapper;
 import org.apache.camel.tooling.model.LanguageModel;
@@ -75,6 +76,15 @@ public final class CatalogDocs {
 
     /** The sub-pages of a language's documentation (simple has functions, operators, ognl and advanced). */
     private static final List<String> LANGUAGE_DOC_PAGES = List.of("functions", "operators", "ognl", "advanced");
+
+    /** What the fake worlds of a component are, and what to do with them (CAMEL-27257). */
+    static final String DST_WORLDS_HINT = "the fake worlds of camel-test-dst for the consumer of this component: a"
+                                          + " deterministic simulation test runs the real consumer under a seeded"
+                                          + " virtual-time scheduler against the fake, which injects the faults, and"
+                                          + " checks the invariants; run a test with mvn test -Dtest=<test> in the"
+                                          + " component, replay a failing seed with -Ddst.seed=<seed>, and to test"
+                                          + " another case extend the world or copy it (the guide Writing a fake world"
+                                          + " of camel_catalog_doc name=test-dst)";
 
     static final String BODY_TYPES_HINT = "the body with the default options: consumerOut is what a from: gives the"
                                           + " route, consumerReply what it can reply with, producerIn what a to: can"
@@ -2492,6 +2502,34 @@ public final class CatalogDocs {
     }
 
     /**
+     * The fake worlds of camel-test-dst of a component, as the catalog has them (@DstWorld): the class, the fake, what
+     * it covers, the faults it injects, the invariants the tests check, the issues it reproduces and its tests
+     * (CAMEL-27257). Empty lists are left out.
+     */
+    public static JsonArray dstWorlds(List<DstWorldModel> worlds) {
+        JsonArray answer = new JsonArray();
+        for (DstWorldModel w : worlds) {
+            JsonObject o = new JsonObject();
+            o.put("name", w.getName());
+            o.put("javaType", w.getJavaType());
+            o.put("fake", w.getFake());
+            putList(o, "covers", w.getCovers());
+            putList(o, "faults", w.getFaults());
+            putList(o, "invariants", w.getInvariants());
+            putList(o, "issues", w.getIssues());
+            putList(o, "tests", w.getTests());
+            answer.add(o);
+        }
+        return answer;
+    }
+
+    private static void putList(JsonObject o, String key, List<String> values) {
+        if (values != null && !values.isEmpty()) {
+            o.put(key, new JsonArray(values));
+        }
+    }
+
+    /**
      * The body types a line per side, as compact as the options are: the carriers, the Java type, the format, the
      * description, the option that names its class, the body for other option values, and the options that make it not
      * known (CAMEL-24961).
@@ -2677,6 +2715,10 @@ public final class CatalogDocs {
         result.put("artifactId", model.getArtifactId());
         result.put("version", model.getVersion());
         addCommonModelFields(result, model);
+        if (!model.getDstWorlds().isEmpty()) {
+            result.put("dstWorlds", dstWorlds(model.getDstWorlds()));
+            result.put("dstWorldsHint", DST_WORLDS_HINT);
+        }
 
         if (scope != OptionScope.NONE) {
             putComponentOptions(result, model, how, scope);
