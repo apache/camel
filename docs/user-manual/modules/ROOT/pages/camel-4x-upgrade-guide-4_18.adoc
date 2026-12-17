@@ -3842,24 +3842,19 @@ are unaffected.
 
 === camel-aws2-sqs
 
-`Sqs2HeaderFilterStrategy` now also configures an inbound filter aligned with the existing
-outbound regex. Headers starting with `Camel` / `camel` (case-insensitive), `breadcrumbId` and
-`+org.apache.camel.*+` are now filtered in both the inbound and outbound directions. Filtering in
-both directions aligns the component with the rest of the Camel component catalog (`camel-kafka`,
-`camel-mail`, `camel-coap`, `camel-google-pubsub`, ...), although those components only filter the
-`Camel`-prefixed headers and pass `breadcrumbId`. Routes that relied on receiving these header names
-from inbound SQS messages can supply a custom `headerFilterStrategy` to restore the previous
-behaviour.
+`Sqs2HeaderFilterStrategy` now also configures an inbound filter, as the other components do
+(`camel-kafka`, `camel-mail`, `camel-coap`, `camel-google-pubsub`, ...): headers starting with
+`Camel` / `camel` (case-insensitive) are no longer mapped from inbound SQS messages. The outbound
+filter is unchanged and still drops `breadcrumbId` and `+org.apache.camel.*+` as well; inbound, these two are
+still received. Routes that relied on receiving `Camel`-prefixed header names from inbound SQS
+messages can supply a custom `headerFilterStrategy` to restore the previous behaviour.
 
 === camel-aws2-sns
 
-`Sns2HeaderFilterStrategy` now also configures an inbound filter aligned with the existing
-outbound regex. Headers starting with `Camel` / `camel` (case-insensitive), `breadcrumbId` and
-`+org.apache.camel.*+` are now filtered in both the inbound and outbound directions. Filtering in
-both directions aligns the component with the rest of the Camel component catalog, although most
-components only filter the `Camel`-prefixed headers and pass `breadcrumbId`. Routes that relied on
-receiving these header names on inbound SNS messages can supply a custom `headerFilterStrategy` to restore the
-previous behaviour.
+The outbound filter of `Sns2HeaderFilterStrategy` is unchanged: headers starting with `Camel` /
+`camel` (case-insensitive), `breadcrumbId` and `+org.apache.camel.*+` are not sent as SNS message attributes.
+The strategy now also configures the same inbound filter as `camel-aws2-sqs`, but this has no
+effect, as the `aws2-sns` component cannot consume messages.
 
 === camel-cxf - potential breaking change
 
