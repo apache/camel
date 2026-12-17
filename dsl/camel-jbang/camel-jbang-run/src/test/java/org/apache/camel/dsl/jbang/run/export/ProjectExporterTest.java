@@ -605,7 +605,7 @@ class ProjectExporterTest {
                     camel.jbang.classpathFiles=%s,%s
                     dependency=camel:timer
                     dependency=camel:log
-                    """.formatted(route, greeter, util));
+                    """.formatted(route, greeter, util).replace('\\', '/'));
             return 0;
         };
         Path exportDir = dir.resolve("export");
@@ -839,6 +839,23 @@ class ProjectExporterTest {
     }
 
     @Test
+    void exportsTheFileOfAUri() throws Exception {
+        // on Windows the export failed, as /C:/ is not a path (CAMEL-28411)
+        Path routes = Files.createDirectories(dir.resolve("my routes"));
+        Path route = writeRoute(routes, "hello", "hello");
+        ExportRequest request = request(route, dir.resolve("export"));
+        request.files.set(0, route.toUri().toString());
+        request.runtime = RuntimeType.main;
+
+        StringPrinter printer = new StringPrinter();
+        int exit = new ProjectExporter(new ExportContext().withPrinter(printer).withDependencyResolver(resolver))
+                .export(request);
+
+        assertThat(exit).as(printer.getOutput()).isZero();
+        assertThat(dir.resolve("export/src/main/resources/camel/hello.camel.yaml")).hasSameTextualContentAs(route);
+    }
+
+    @Test
     void expandsWildcardToMatchingFiles() throws Exception {
         // a quoted 'routes/*.yaml' on Windows CMD, or when the shell passes the literal: the files are found and exported
         Path routes = Files.createDirectories(dir.resolve("routes"));
@@ -856,7 +873,7 @@ class ProjectExporterTest {
                 .export(request);
 
         assertThat(exit).as(printer.getOutput()).isZero();
-        assertThat(request.files).containsExactly(route.toString());
+        assertThat(request.files).map(Path::of).containsExactly(route);
         assertThat(dir.resolve("export/src/main/resources/camel/hello.camel.yaml")).hasSameTextualContentAs(route);
     }
 

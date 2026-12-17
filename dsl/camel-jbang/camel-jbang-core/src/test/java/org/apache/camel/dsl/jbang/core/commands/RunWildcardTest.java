@@ -73,11 +73,21 @@ class RunWildcardTest {
     void otherFilesAreLeftAsGiven() throws Exception {
         Files.writeString(dir.resolve("a.camel.yaml"), "- route:\n");
 
-        Run run = run(dir + "/a.camel.yaml", "github:apache:camel-kamelets-examples:jbang/*", "file:" + dir + "/*");
+        Run run = run(dir + "/a.camel.yaml", "github:apache:camel-kamelets-examples:jbang/*");
         run.expandWildcards();
 
-        assertThat(run.files).containsExactly(dir + "/a.camel.yaml", "github:apache:camel-kamelets-examples:jbang/*",
-                "file:" + dir + "/*");
+        assertThat(run.files).containsExactly(dir + "/a.camel.yaml", "github:apache:camel-kamelets-examples:jbang/*");
+    }
+
+    @Test
+    void aPatternWithTheFilePrefixIsTheFilesItMatches() throws Exception {
+        // it was left as given, and then failed as a file that does not exist (CAMEL-28411)
+        Files.writeString(dir.resolve("a.camel.yaml"), "- route:\n");
+
+        Run run = run("file:" + dir + "/*");
+        run.expandWildcards();
+
+        assertThat(run.files).containsExactly(dir + "/a.camel.yaml");
     }
 
     @Test

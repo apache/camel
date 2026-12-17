@@ -101,6 +101,8 @@ public class ProjectDependencies {
     public Path prepare(ExportRequest request) {
         Path baseDir = request.baseDir != null ? request.baseDir : Path.of(".");
 
+        PathUtils.removeFilePrefix(request.files);
+
         // special if user type: camel run . or camel run dirName
         String dir = PathUtils.singleDirectory(request.files);
         if (dir != null) {

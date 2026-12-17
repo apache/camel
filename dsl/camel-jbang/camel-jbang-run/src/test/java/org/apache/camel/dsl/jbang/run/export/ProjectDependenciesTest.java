@@ -107,8 +107,8 @@ class ProjectDependenciesTest {
 
         assertThat(baseDir).isEqualTo(project);
         // the directory is the directory of the files
-        assertThat(request.files).containsExactly(project.resolve("application.properties").toString(),
-                project.resolve("hello.camel.yaml").toString());
+        assertThat(request.files).map(Path::of).containsExactly(project.resolve("application.properties"),
+                project.resolve("hello.camel.yaml"));
         assertThat(request.runtime).isEqualTo(RuntimeType.main);
         assertThat(request.gav).isEqualTo("com.acme:hello:2.0");
         assertThat(request.camelVersion).isEqualTo("4.10.0");

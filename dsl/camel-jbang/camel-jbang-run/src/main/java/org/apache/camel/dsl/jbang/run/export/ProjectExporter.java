@@ -131,6 +131,7 @@ public class ProjectExporter {
 
         // expand wildcards before the project name is taken from the first file (otherwise the artifactId becomes *)
         ExportHelper.expandWildcards(request.files);
+        PathUtils.removeFilePrefix(request.files);
 
         // special if user type: camel run . or camel run dirName
         String dir = PathUtils.singleDirectory(request.files);
@@ -188,6 +189,7 @@ public class ProjectExporter {
 
         try {
             ExportHelper.expandWildcards(request.files);
+            PathUtils.removeFilePrefix(request.files);
             verifyExportFiles(request.files);
         } catch (FileNotFoundException ex) {
             // as camel run: on stderr, and exit 66; it was on stdout, with exit 1 (CAMEL-26931)
