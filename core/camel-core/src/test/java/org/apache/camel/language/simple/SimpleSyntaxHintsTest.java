@@ -91,7 +91,8 @@ public class SimpleSyntaxHintsTest extends ExchangeTestSupport {
     @Test
     public void testUnknownOperators() {
         assertThat(predicateError("${body} = 'x'")).contains("Unknown operator =: did you mean ==?");
-        assertThat(predicateError("${body} == 'x' and ${header.y} == 1")).contains("use && for and");
+        // and is the word for && (CAMEL-28474), in lower case only
+        assertThat(predicateError("${body} == 'x' AND ${header.y} == 1")).contains("use && or and (in lower case)");
         assertThat(predicateError("${body} == 'x' || ")).contains("needs a predicate on the right hand side");
     }
 
@@ -101,9 +102,10 @@ public class SimpleSyntaxHintsTest extends ExchangeTestSupport {
         String message = predicateError("${body} = 'x'");
         String operators = message.substring(message.indexOf("Operators are ") + 14, message.indexOf(" at location"));
         List<String> listed = List.of(operators.split(", | and "));
-        assertThat(listed).containsExactlyInAnyOrder("==", "=~", "!=", "!=~", "<", "<=", ">", ">=", "equals", "!equals",
-                "contains", "!contains", "~~", "!~~", "regex", "!regex", "in", "!in", "is", "!is", "range", "!range",
-                "startsWith", "!startsWith", "endsWith", "!endsWith", "&&", "||");
+        assertThat(listed).containsExactlyInAnyOrder("==", "!=", "<", "<=", ">", ">=", "=~", "!=~", "==~", "equals",
+                "!equals", "equalsIgnoreCase", "!equalsIgnoreCase", "contains", "!contains", "containsIgnoreCase",
+                "!containsIgnoreCase", "regex", "!regex", "in", "!in", "is", "!is", "range", "!range", "startsWith",
+                "!startsWith", "endsWith", "!endsWith", "&& (and)", "|| (or)");
     }
 
     @Test

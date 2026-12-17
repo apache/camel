@@ -50,32 +50,38 @@ The following comparison operators are supported:
 |====
 |Operator |Description
 |`==` | equals
-|`=~` | equals ignore case (will ignore case when comparing String values)
 |`>` | greater than
 |`>=` | greater than or equals
 |`<` | less than
 |`+<=+` | less than or equals
 |`!=` | not equals
-|`!=~` | not equals ignore case (will ignore case when comparing String values)
-|`~~` | For testing if contains by ignoring case sensitivity in a string-based value
-|`!~~` | For testing if it does not contain by ignoring case sensitivity in a string-based value
+|`=~` | For testing if the regular expression on the right-hand side matches a part of the left-hand side, as `=~` does in Groovy, Perl, Ruby and Bash: `$\{header.country} =~ 'DK\|SE'`. The right-hand side is a quoted literal, which is the regular expression as written (a `$\{...}` in it is text, not a function), or a function such as `$\{header.pattern}`. A quoted literal is checked when the route starts.
+|`!=~` | For testing if the regular expression on the right-hand side matches no part of the left-hand side. Also written as `!~`, as in Perl and Ruby.
+|`==~` | For testing if the regular expression on the right-hand side matches the whole left-hand side, as in Groovy. The same as `regex`.
+|`equalsIgnoreCase` | equals, ignoring case when comparing String values
+|`!equalsIgnoreCase` | not equals, ignoring case when comparing String values
 |`contains` | For testing if contains in a string-based value
 |`!contains` | For testing if it does not contain in a string-based value
+|`containsIgnoreCase` | For testing if contains by ignoring case sensitivity in a string-based value
+|`!containsIgnoreCase` | For testing if it does not contain by ignoring case sensitivity in a string-based value
 |`endsWith` | For testing if the left-hand side string ends with the right-hand string.
 |`!endsWith` | For testing if the left-hand side string does not end with the right-hand string.
 |`equals` | For testing if the left-hand side string is equal to the right-hand string, compared as text only.
 |`!equals` | For testing if the left-hand side string is not equal to the right-hand string, compared as text only.
-|`in` | For matching if in a set of values, each element must be separated by comma. If you want to include an empty value, then it must be defined using double comma, e.g. `",,bronze,silver,gold"`, which is a set of four values with an empty value and then the three medals.
-|`!in` | For matching if not in a set of values, each element must be separated by comma. If you want to include an empty value, then it must be defined using double comma, e.g. `",,bronze,silver,gold"`, which is a set of four values with an empty value and then the three medals.
-|`is` | For matching if the left-hand side type is an instance of the value.
-|`!is` | For matching if the left-hand side type is not an instance of the value.
+|`in` | For matching if in a set of values: a list in parentheses, as in Python and SQL, such as `('gold', 'silver')`, or in brackets, as in Groovy and Python, such as `['gold', 'silver']`, or a text with the values separated by comma, such as `'gold, silver'`. The values of a list are separated by commas, and numbers may be negative, such as `(-1, 0)`. In a text, the spaces after a comma are not part of a value, and any other space is. If you want to include an empty value in the text, then it must be defined using double comma, e.g. `",,bronze,silver,gold"`, which is a set of four values with an empty value and then the three medals.
+|`!in` | For matching if not in a set of values, written as for `in`. Also written as `not in`, as in Python and SQL.
+|`is` | For matching if the left-hand side type is an instance of the value, or with `is null` if it is null.
+|`!is` | For matching if the left-hand side type is not an instance of the value, or with `!is null` if it is not null.
 |`range` | For matching if the left-hand side is within a range of values defined as numbers: `from..to`.
 |`!range` | For matching if the left-hand side is not within a range of values defined as numbers: `from..to`.
-|`regex` | For matching against a given regular expression pattern defined as a String value
+|`regex` | For matching against a given regular expression pattern defined as a String value. The whole value must match, as with Java's `String.matches`; `=~` matches a part of it.
 |`!regex` | For not matching against a given regular expression pattern defined as a String value
 |`startsWith` | For testing if the left-hand side string starts with the right-hand string.
 |`!startsWith` | For testing if the left-hand side string does not start with the right-hand string.
 |====
+
+NOTE: Before Camel 4.25, `=~` and `!=~` compared for equals ignoring case, which is now `equalsIgnoreCase` and
+`!equalsIgnoreCase`, and `containsIgnoreCase` was written `~~`, which still works but is deprecated.
 
 When both sides of `==` are strings made up only of digits, they are compared as numbers. That is what makes
 `0001 == 001` true, which is usually what you want for values that happen to be written with padding, such as
@@ -312,6 +318,15 @@ may be a space, a tab or a line break, so a predicate can be split over lines, a
 NOTE: Before Camel 4.25, `&&` and `||` were evaluated from left to right, so `a || b && c` was `(a || b) && c`, and
 parentheses were not supported.
 
+`and`, `or` and `not` are the words for `&&`, `||` and `!`, as Python and SQL write them, in lower case and with a
+space around them:
+
+[source,java]
+----
+simple("${header.country} in ('DK', 'SE') and not ${header.blocked}")
+simple("not (${header.level} == 'gold' or ${header.level} == 'silver')")
+----
+
 The `!` operator is written directly in front of the function it negates, and only in a predicate:
 
 [source,java]
@@ -372,7 +387,10 @@ Some examples:
 simple("${header.foo} == 'foo'")
 
 // ignore case when comparing, so if the header has value FOO, this will match
-simple("${header.foo} =~ 'foo'")
+simple("${header.foo} equalsIgnoreCase 'foo'")
+
+// a regular expression that matches a part of the value, as in Groovy and Perl
+simple("${header.country} =~ 'DK|SE'")
 
 // here Camel will type convert '100' into the type of header.bar and if it is an Integer '100' will also be converter to an Integer
 simple("${header.bar} == '100'")
@@ -442,7 +460,11 @@ simple("${header.number} regex '\\d{4}'")
 ----
 
 And finally an example if the header equals any of the values in the
-list. Each element must be separated by comma, and no space around.
+list, written in parentheses as in Python and SQL, in brackets as in Groovy
+and Python, or as a text with the values separated by comma (the spaces after
+a comma are not part of a value). As in those languages, text values in a list
+are quoted: `('gold', 'silver')`, not `(gold, silver)`, and the values are separated
+by commas: `(1 2)` is an error, not a list.
 This also works for numbers etc., as Camel will convert each element
 into the type of the left-hand side. When the left-hand side is a number,
 each element is compared by its numeric value, so an `Integer` header
@@ -450,14 +472,18 @@ with value `2` is not in `'2.5,3.5'`, and it is in `'2.0,3.0'`.
 
 [source,java]
 ----
-simple("${header.type} in 'gold,silver'")
+simple("${header.type} in ('gold', 'silver')")
+simple("${header.type} in ['gold', 'silver']")
+simple("${header.type} in 'gold, silver'")
+simple("${header.number} in (1, 2, 3)")
 ----
 
 And for all the last 3, we also support the negate test using not:
 
 [source,java]
 ----
-simple("${header.type} !in 'gold,silver'")
+simple("${header.type} !in ('gold', 'silver')")
+simple("${header.type} not in ('gold', 'silver')")
 ----
 
 And you can test if the type is a certain instance, e.g., for instance a

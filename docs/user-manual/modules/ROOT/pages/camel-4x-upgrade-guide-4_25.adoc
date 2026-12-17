@@ -226,6 +226,52 @@ simple("(${header.a} == 'x' || ${header.b} == 'x') && ${header.c} == 'x'")
 simple("${(header.a == 'x' || header.b == 'x') && header.c == 'x' ? 'yes' : 'no'}")
 ----
 
+=== camel-core - simple language: =~ is a regular expression, as in Groovy and Perl (Breaking change)
+
+The operators of the `simple` language now work as they do in Groovy, Perl and Python, which is how people and AI
+models write them.
+
+IMPORTANT: `=~` and `!=~` change meaning, on purpose, so that they work as in Groovy and Perl. Most predicates that
+use them to compare for equals ignoring case still parse, but now match a regular expression, so they can give a
+different answer without any error: `${header.foo} =~ 'ABC'` was true for `abc`, and is now false, and
+`${header.foo} =~ 'b'` was false for `abc`, and is now true. Others now fail when the route starts, see below.
+Replace every `=~` and `!=~` that compares for equals ignoring case with `equalsIgnoreCase` and `!equalsIgnoreCase`.
+
+* `=~` is now a regular expression that matches a part of the value, as `=~` is in Groovy, Perl, Ruby and Bash, and
+  `!=~` (also written `!~`) is its negation. Before, `=~` and `!=~` compared for equals ignoring case, which is now
+  written `equalsIgnoreCase` and `!equalsIgnoreCase`:
++
+[source,java]
+----
+// before 4.25
+simple("${header.foo} =~ 'bar'")
+// the same in 4.25
+simple("${header.foo} equalsIgnoreCase 'bar'")
+----
+* Like `regex`, the new `=~` takes a quoted literal or a function on its right hand side. These old uses of `=~` and
+  `!=~` now fail with a `SimpleIllegalSyntaxException` when the route starts:
+** a number or `null` on the right hand side, such as `+${body} =~ 123+` or `+${body} =~ null+`
+** a quoted literal that is not a valid regular expression, such as `+${body} =~ '['+`
+** a quoted literal with a function in it, such as `+${body} =~ 'a${header.x}c'+`: the regular expression is the
+   quoted text as written, where `${header.x}` is not a function, and here not a valid regular expression either.
+   Use a function on its own, such as `+${body} =~ ${header.pattern}+`, or `equalsIgnoreCase`, which still evaluates
+   the functions in a quoted literal.
+* A quoted literal of `regex`, `!regex`, `=~`, `!=~` and `==~` is compiled once, when the route starts. So a literal
+  that is not a valid regular expression, such as `+${body} regex '['+`, now fails when the route starts, instead of
+  with a `PatternSyntaxException` for each message.
+* `~~` and `!~~` are now written `containsIgnoreCase` and `!containsIgnoreCase`. The old forms still work, and log a
+  deprecation warning.
+* In `in` and `!in`, the spaces after a comma are no longer part of a value: `${header.country} in 'DK, SE'` is now
+  true for `SE`. Any other space is still part of the value, so `${header.country} in ' SE '` is false for `SE`.
+* `not in` inside a function negates `in`: `${header.foo not in 'DK'}` is now true when the header `foo` is `abc`.
+  Before, `foo not` was taken as the name of the header, so the answer was false.
+
+These are new, and were refused before: `==~` (the whole value matches a regular expression, the same as `regex`),
+a list in parentheses or brackets for `in` and `!in`, such as `in ('DK', 'SE')`, `in ['DK', 'SE']` or `in (-1, 0)`,
+with the values separated by commas, `is null` and `!is null`, and the words `and`, `or` and `not` for `&&`, `||`
+and `!`. The words are operators only in a predicate: in the name of a function, such as `${header.foo and bar}`,
+they are text, as before. `not in` is no longer deprecated.
+
 === camel-core - intercept no longer intercepts the steps of onCompletion and of other intercepts
 
 The xref:components:eips:intercept.adoc[intercept] is for the main route path. The `onCompletion` and the steps inside an

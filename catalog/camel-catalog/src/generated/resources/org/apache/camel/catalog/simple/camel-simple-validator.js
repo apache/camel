@@ -172,21 +172,26 @@ const FUNCTIONS = {
 
 const OPERATORS = {
   '==': { kind: 'binary', description: 'Tests equality between left and right operand values. Camel will coerce the right operand type to match the left.' },
-  '=~': { kind: 'binary', description: 'Tests equality between left and right operand values, ignoring case for string comparison.' },
+  'equalsIgnoreCase': { kind: 'binary', description: 'Tests equality between left and right operand values, ignoring case for string comparison.' },
+  '=~': { kind: 'binary', description: 'Tests whether the right operand, a regular expression, matches a part of the left operand, as =~ does in Groovy, Perl, Ruby and Bash.' },
+  '!=~': { kind: 'binary', description: 'Tests whether the right operand, a regular expression, matches no part of the left operand. Also written as !~, as in Perl and Ruby.' },
+  '!~': { kind: 'binary', description: 'The same as !=~: the right operand, a regular expression, matches no part of the left operand, written as in Perl and Ruby.' },
+  '==~': { kind: 'binary', description: 'Tests whether the right operand, a regular expression, matches the whole left operand, as ==~ does in Groovy. The same as regex.' },
   '>': { kind: 'binary', description: 'Tests whether the left operand is greater than the right operand.' },
   '>=': { kind: 'binary', description: 'Tests whether the left operand is greater than or equal to the right operand.' },
   '<': { kind: 'binary', description: 'Tests whether the left operand is less than the right operand.' },
   '<=': { kind: 'binary', description: 'Tests whether the left operand is less than or equal to the right operand.' },
   '!=': { kind: 'binary', description: 'Tests inequality between left and right operand values.' },
-  '!=~': { kind: 'binary', description: 'Tests inequality between left and right operand values, ignoring case for string comparison.' },
+  '!equalsIgnoreCase': { kind: 'binary', description: 'Tests inequality between left and right operand values, ignoring case for string comparison.' },
   'contains': { kind: 'binary', description: 'Tests whether the left operand string contains the right operand string.' },
   '!contains': { kind: 'binary', description: 'Tests whether the left operand string does not contain the right operand string.' },
-  '~~': { kind: 'binary', description: 'Tests whether the left operand string contains the right operand string, ignoring case.' },
-  '!~~': { kind: 'binary', description: 'Tests whether the left operand string does not contain the right operand string, ignoring case.' },
-  'regex': { kind: 'binary', description: 'Tests whether the left operand matches the right operand as a regular expression.' },
+  'containsIgnoreCase': { kind: 'binary', description: 'Tests whether the left operand string contains the right operand string, ignoring case.' },
+  '!containsIgnoreCase': { kind: 'binary', description: 'Tests whether the left operand string does not contain the right operand string, ignoring case.' },
+  'regex': { kind: 'binary', description: 'Tests whether the left operand matches the right operand as a regular expression. The whole value must match, as with Java\'s String.matches; =~ matches a part of it.' },
   '!regex': { kind: 'binary', description: 'Tests whether the left operand does not match the right operand as a regular expression.' },
-  'in': { kind: 'binary', description: 'Tests whether the left operand is in a set of comma-separated values.' },
-  '!in': { kind: 'binary', description: 'Tests whether the left operand is not in a set of comma-separated values.' },
+  'in': { kind: 'binary', description: 'Tests whether the left operand is in a set of values: a comma-separated text, or a list in parentheses as in Python and SQL, or in brackets as in Groovy and Python. Text values in a list are quoted.' },
+  '!in': { kind: 'binary', description: 'Tests whether the left operand is not in a set of values: a comma-separated text, or a list in parentheses as in Python and SQL, or in brackets as in Groovy and Python. Also written as not in.' },
+  'not in': { kind: 'binary', description: 'The same as !in, written as in Python and SQL.' },
   'is': { kind: 'binary', description: 'Tests whether the left operand is an instance of the right operand type (Java classname or short name).' },
   '!is': { kind: 'binary', description: 'Tests whether the left operand is not an instance of the right operand type.' },
   'range': { kind: 'binary', description: 'Tests whether the left operand is within the numeric range specified by \'from..to\'.' },
@@ -199,9 +204,12 @@ const OPERATORS = {
   '!equals': { kind: 'binary', description: 'Tests whether the left operand string does not equal the right operand string, compared as text without numeric coercion.' },
   '++': { kind: 'unary', description: 'Increments the numeric value by one. Must immediately follow a function closing brace.' },
   '--': { kind: 'unary', description: 'Decrements the numeric value by one. Must immediately follow a function closing brace.' },
-  '!': { kind: 'logical', description: 'Logical NOT. Negates the function, or the group in parentheses, that follows it, answering the opposite of what that function answers as a predicate: a value that is not null and not false is true. Written directly in front of the function, in a predicate only: in an expression a ! is text, as in Hello ${body}!' },
-  '&&': { kind: 'logical', description: 'Logical AND. Both left and right predicates must evaluate to true. && binds tighter than ||, and parentheses group: a || b && c is a || (b && c).' },
-  '||': { kind: 'logical', description: 'Logical OR. At least one of the left or right predicates must evaluate to true.' },
+  '!': { kind: 'logical', description: 'Logical NOT. Negates the function, or the group in parentheses, that follows it, answering the opposite of what that function answers as a predicate: a value that is not null and not false is true. Written directly in front of the function, in a predicate only: in an expression a ! is text, as in Hello ${body}! Also written as not, with a space.' },
+  'not': { kind: 'logical', description: 'The word for !, as Python and SQL write it, with a space after it.' },
+  '&&': { kind: 'logical', description: 'Logical AND. Both left and right predicates must evaluate to true. Also written as and. && binds tighter than ||, and parentheses group: a || b && c is a || (b && c).' },
+  'and': { kind: 'logical', description: 'The word for &&, as Python and SQL write it.' },
+  '||': { kind: 'logical', description: 'Logical OR. At least one of the left or right predicates must evaluate to true. Also written as or.' },
+  'or': { kind: 'logical', description: 'The word for ||, as Python and SQL write it.' },
   '? :': { kind: 'ternary', description: 'Ternary conditional operator. Evaluates the predicate and returns trueValue if true, falseValue if false. Requires spaces around both ? and : tokens.' },
   '~>': { kind: 'chain', description: 'Pipes the result of the left expression as input body to the right expression. Use $param in the right expression to reference the piped value explicitly.' },
   '?~>': { kind: 'chain', description: 'Null-safe chain operator. Same as ~> but stops chaining and returns null if the left expression evaluates to null.' },
@@ -590,14 +598,32 @@ function validatePredicate(input, tokens, diagnostics) {
         }
       }
 
+      let opKind = opMatch ? OPERATORS[opMatch].kind : null;
+      let opLength = opMatch ? opMatch.length : 0;
+      if (opMatch === 'not') {
+        // not followed by a comparison is one operator, the deprecated form of its ! version:
+        // not contains, not regex, not range, not is
+        const after = rest.substring(3);
+        const afterOp = after.trimStart();
+        for (const op of allOps) {
+          if (OPERATORS[op].kind === 'binary' && /^[a-zA-Z]/.test(op)
+              && afterOp.startsWith(op) && (afterOp.length === op.length || afterOp[op.length] === ' ')) {
+            opMatch = 'not ' + op;
+            opKind = 'binary';
+            opLength = 3 + (after.length - afterOp.length) + op.length;
+            break;
+          }
+        }
+      }
+
       if (opMatch && (ch === ' ' || current.trim().length === 0)) {
         // Found an operator — save the left segment
         if (current.trim().length > 0) {
           segments.push({ type: 'operand', value: current.trim(), start: currentStart });
         }
         const opStart = i + skipWs;
-        segments.push({ type: 'operator', value: opMatch, start: opStart, kind: OPERATORS[opMatch].kind });
-        i = opStart + opMatch.length;
+        segments.push({ type: 'operator', value: opMatch, start: opStart, kind: opKind });
+        i = opStart + opLength;
         current = '';
         currentStart = i;
         continue;
@@ -640,11 +666,11 @@ function validatePredicate(input, tokens, diagnostics) {
   for (let s = 0; s < segments.length; s++) {
     const seg = segments[s];
     if (seg.type === 'operator') {
-      const opInfo = OPERATORS[seg.value];
-      if (opInfo && (opInfo.kind === 'binary' || opInfo.kind === 'logical')) {
-        // Check for LHS
+      if (seg.kind === 'binary' || seg.kind === 'logical') {
+        // Check for LHS (not and ! negate what follows them, and have none)
         const prev = s > 0 ? segments[s - 1] : null;
-        if (!prev || prev.type !== 'operand') {
+        const prefix = isNegation(seg);
+        if (!prefix && (!prev || prev.type !== 'operand')) {
           diagnostics.push({
             severity: 'error',
             message: `Operator '${seg.value}' has no left-hand side operand`,
@@ -652,9 +678,10 @@ function validatePredicate(input, tokens, diagnostics) {
             end: seg.start + seg.value.length
           });
         }
-        // Check for RHS
+        // Check for RHS: the right side of a logical operator may start with not or !, as in a and not b
         const next = s + 1 < segments.length ? segments[s + 1] : null;
-        if (!next || next.type !== 'operand') {
+        const negated = seg.kind === 'logical' && next && isNegation(next);
+        if (!negated && (!next || next.type !== 'operand')) {
           diagnostics.push({
             severity: 'error',
             message: `Operator '${seg.value}' has no right-hand side operand`,
@@ -665,6 +692,10 @@ function validatePredicate(input, tokens, diagnostics) {
       }
     }
   }
+}
+
+function isNegation(seg) {
+  return seg.type === 'operator' && (seg.value === 'not' || seg.value === '!');
 }
 
 // ========================================================================
@@ -803,7 +834,25 @@ if (typeof require !== 'undefined' && require.main === module) {
   test('is operator', "${body} is 'String'", 'predicate', true);
   test('startsWith', "${header.name} startsWith 'Camel'", 'predicate', true);
   test('endsWith', "${header.file} endsWith '.xml'", 'predicate', true);
-  test('case-insensitive contains', "${header.title} ~~ 'camel'", 'predicate', true);
+  test('case-insensitive contains', "${header.title} containsIgnoreCase 'camel'", 'predicate', true);
+  test('regex find', "${header.country} =~ 'DK|SE'", 'predicate', true);
+  test('in list', "${header.country} in ('DK', 'SE')", 'predicate', true);
+  test('not in list', "${header.country} not in ('DK', 'SE')", 'predicate', true);
+  test('in list in brackets', "${header.country} in ['DK', 'SE']", 'predicate', true);
+  test('is null', "${header.country} is null", 'predicate', true);
+  test('and, or', "${header.a} == 'x' and ${header.b} == 'y' or ${header.c} == 'z'", 'predicate', true);
+  test('parentheses', "(${header.a} == 'x' || ${header.b} == 'y') && ${header.c} == 'z'", 'predicate', true);
+  test('not', "not (${header.a} == 'x')", 'predicate', true);
+  test('and not', "${header.a} == 'x' and not ${header.b}", 'predicate', true);
+  test('&& not', "${header.a} == 'x' && not ${header.b}", 'predicate', true);
+  test('or not group', "${header.a} == 'x' or not (${header.b} == 'y')", 'predicate', true);
+  test('deprecated not contains', "${header.foo} not contains 'ab'", 'predicate', true);
+  test('deprecated not regex', "${header.foo} not regex 'a.*'", 'predicate', true);
+  test('deprecated not range', "${header.foo} not range '1..5'", 'predicate', true);
+  test('deprecated not is', "${header.foo} not is 'String'", 'predicate', true);
+  test('regex no match', "${header.foo} !~ 'a.*'", 'predicate', true);
+  test('regex whole value', "${header.foo} ==~ 'a.*'", 'predicate', true);
+  test('equalsIgnoreCase', "${header.foo} equalsIgnoreCase 'ABC'", 'predicate', true);
   test('greater or equal', '${header.count} >= 10', 'predicate', true);
   test('less or equal', '${header.count} <= 100', 'predicate', true);
   test('negated function inside braces', '${!body.isEmpty()}', 'predicate', true);
@@ -828,6 +877,9 @@ if (typeof require !== 'undefined' && require.main === module) {
   // === Invalid predicates ===
   test('operator no RHS', "${body} ==", 'predicate', false, "no right-hand side");
   test('operator no LHS', "== 'foo'", 'predicate', false, "no left-hand side");
+  test('and no RHS', "${body} == 'foo' and", 'predicate', false, "no right-hand side");
+  test('not no RHS', "${body} == 'foo' and not", 'predicate', false, "no right-hand side");
+  test('not contains no RHS', "${header.foo} not contains", 'predicate', false, "no right-hand side");
 
   // === Predicate warnings ===
   test('misspelled operator', "${header.foo} contans 'bar'", 'predicate', true, "did you mean 'contains'");

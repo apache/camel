@@ -837,11 +837,9 @@ public class SimpleTest extends LanguageTestSupport {
         // set an empty body
         exchange.getIn().setBody(null);
 
-        SimpleIllegalSyntaxException e = assertThrows(SimpleIllegalSyntaxException.class,
-                () -> assertPredicate("${body} is null", false),
-                "Should have thrown an exception");
-
-        assertEquals(11, e.getIndex());
+        // is null, as Python and SQL write it (CAMEL-28474)
+        assertPredicate("${body} is null", true);
+        assertPredicate("${body} !is null", false);
     }
 
     @Test

@@ -37,9 +37,53 @@ public final class SimpleOperatorConstants {
      */
     @Metadata(description = "Tests equality between left and right operand values, ignoring case for string comparison.",
               label = "binary",
-              examples = { "${header.foo} =~ 'BAR'" },
-              annotations = { "kind=binary", "syntax=LHS =~ RHS", "precedence=10" })
-    public static final String EQ_IGNORE = "=~";
+              examples = { "${header.foo} equalsIgnoreCase 'BAR'" },
+              annotations = { "kind=binary", "syntax=LHS equalsIgnoreCase RHS", "precedence=10" })
+    public static final String EQ_IGNORE = "equalsIgnoreCase";
+
+    /**
+     * Tests whether the right operand, a regular expression, matches a part of the left operand, as =~ does in Groovy,
+     * Perl, Ruby and Bash.
+     */
+    @Metadata(description = "Tests whether the right operand, a regular expression, matches a part of the left operand,"
+                            + " as =~ does in Groovy, Perl, Ruby and Bash.",
+              label = "binary",
+              examples = { "${header.country} =~ 'DK|SE'", "${body} =~ 'error \\d+'" },
+              annotations = { "kind=binary", "syntax=LHS =~ 'pattern'", "precedence=10" })
+    public static final String REGEX_FIND = "=~";
+
+    /**
+     * Tests whether the right operand, a regular expression, matches no part of the left operand. Also written as !~,
+     * as in Perl and Ruby.
+     */
+    @Metadata(description = "Tests whether the right operand, a regular expression, matches no part of the left operand."
+                            + " Also written as !~, as in Perl and Ruby.",
+              label = "binary",
+              examples = { "${header.country} !=~ 'DK|SE'", "${header.country} !~ 'DK|SE'" },
+              annotations = { "kind=binary", "syntax=LHS !=~ 'pattern'", "precedence=10" })
+    public static final String NOT_REGEX_FIND = "!=~";
+
+    /**
+     * The same as !=~: the right operand, a regular expression, matches no part of the left operand, written as in Perl
+     * and Ruby.
+     */
+    @Metadata(description = "The same as !=~: the right operand, a regular expression, matches no part of the left"
+                            + " operand, written as in Perl and Ruby.",
+              label = "binary",
+              examples = { "${header.country} !~ 'DK|SE'" },
+              annotations = { "kind=binary", "syntax=LHS !~ 'pattern'", "precedence=10" })
+    public static final String NOT_REGEX_FIND_PERL = "!~";
+
+    /**
+     * Tests whether the right operand, a regular expression, matches the whole left operand, as ==~ does in Groovy. The
+     * same as regex.
+     */
+    @Metadata(description = "Tests whether the right operand, a regular expression, matches the whole left operand, as"
+                            + " ==~ does in Groovy. The same as regex.",
+              label = "binary",
+              examples = { "${header.number} ==~ '\\d{4}'" },
+              annotations = { "kind=binary", "syntax=LHS ==~ 'pattern'", "precedence=10" })
+    public static final String REGEX_MATCH = "==~";
 
     /**
      * Tests whether the left operand is greater than the right operand.
@@ -91,9 +135,9 @@ public final class SimpleOperatorConstants {
      */
     @Metadata(description = "Tests inequality between left and right operand values, ignoring case for string comparison.",
               label = "binary",
-              examples = { "${header.foo} !=~ 'BAR'" },
-              annotations = { "kind=binary", "syntax=LHS !=~ RHS", "precedence=10" })
-    public static final String NOT_EQ_IGNORE = "!=~";
+              examples = { "${header.foo} !equalsIgnoreCase 'BAR'" },
+              annotations = { "kind=binary", "syntax=LHS !equalsIgnoreCase RHS", "precedence=10" })
+    public static final String NOT_EQ_IGNORE = "!equalsIgnoreCase";
 
     /**
      * Tests whether the left operand string contains the right operand string.
@@ -118,23 +162,25 @@ public final class SimpleOperatorConstants {
      */
     @Metadata(description = "Tests whether the left operand string contains the right operand string, ignoring case.",
               label = "binary",
-              examples = { "${header.title} ~~ 'camel'" },
-              annotations = { "kind=binary", "syntax=LHS ~~ RHS", "precedence=10" })
-    public static final String CONTAINS_IGNORECASE = "~~";
+              examples = { "${header.title} containsIgnoreCase 'camel'" },
+              annotations = { "kind=binary", "syntax=LHS containsIgnoreCase RHS", "precedence=10" })
+    public static final String CONTAINS_IGNORECASE = "containsIgnoreCase";
 
     /**
      * Tests whether the left operand string does not contain the right operand string, ignoring case.
      */
     @Metadata(description = "Tests whether the left operand string does not contain the right operand string, ignoring case.",
               label = "binary",
-              examples = { "${header.title} !~~ 'camel'" },
-              annotations = { "kind=binary", "syntax=LHS !~~ RHS", "precedence=10" })
-    public static final String NOT_CONTAINS_IGNORECASE = "!~~";
+              examples = { "${header.title} !containsIgnoreCase 'camel'" },
+              annotations = { "kind=binary", "syntax=LHS !containsIgnoreCase RHS", "precedence=10" })
+    public static final String NOT_CONTAINS_IGNORECASE = "!containsIgnoreCase";
 
     /**
-     * Tests whether the left operand matches the right operand as a regular expression.
+     * Tests whether the left operand matches the right operand as a regular expression. The whole value must match, as
+     * with Java's String.matches; =~ matches a part of it.
      */
-    @Metadata(description = "Tests whether the left operand matches the right operand as a regular expression.",
+    @Metadata(description = "Tests whether the left operand matches the right operand as a regular expression. The whole"
+                            + " value must match, as with Java's String.matches; =~ matches a part of it.",
               label = "binary",
               examples = { "${header.number} regex '\\d{4}'" },
               annotations = { "kind=binary", "syntax=LHS regex 'pattern'", "precedence=10" })
@@ -150,29 +196,46 @@ public final class SimpleOperatorConstants {
     public static final String NOT_REGEX = "!regex";
 
     /**
-     * Tests whether the left operand is in a set of comma-separated values.
+     * Tests whether the left operand is in a set of values: a comma-separated text, or a list in parentheses as in
+     * Python and SQL, or in brackets as in Groovy and Python. Text values in a list are quoted.
      */
-    @Metadata(description = "Tests whether the left operand is in a set of comma-separated values.",
+    @Metadata(description = "Tests whether the left operand is in a set of values: a comma-separated text, or a list in"
+                            + " parentheses as in Python and SQL, or in brackets as in Groovy and Python. Text values in"
+                            + " a list are quoted.",
               label = "binary",
-              examples = { "${header.type} in 'gold,silver'" },
-              annotations = { "kind=binary", "syntax=LHS in 'val1,val2,...'", "precedence=10" })
+              examples = {
+                      "${header.type} in 'gold,silver'", "${header.type} in ('gold', 'silver')",
+                      "${header.type} in ['gold', 'silver']" },
+              annotations = { "kind=binary", "syntax=LHS in ('val1', 'val2', ...)", "precedence=10" })
     public static final String IN = "in";
 
     /**
-     * Tests whether the left operand is not in a set of comma-separated values.
+     * Tests whether the left operand is not in a set of values: a comma-separated text, or a list in parentheses as in
+     * Python and SQL, or in brackets as in Groovy and Python. Also written as not in.
      */
-    @Metadata(description = "Tests whether the left operand is not in a set of comma-separated values.",
+    @Metadata(description = "Tests whether the left operand is not in a set of values: a comma-separated text, or a"
+                            + " list in parentheses as in Python and SQL, or in brackets as in Groovy and Python."
+                            + " Also written as not in.",
               label = "binary",
-              examples = { "${header.type} !in 'gold,silver'" },
-              annotations = { "kind=binary", "syntax=LHS !in 'val1,val2,...'", "precedence=10" })
+              examples = { "${header.type} !in 'gold,silver'", "${header.type} not in ('gold', 'silver')" },
+              annotations = { "kind=binary", "syntax=LHS !in ('val1', 'val2', ...)", "precedence=10" })
     public static final String NOT_IN = "!in";
+
+    /**
+     * The same as !in, written as in Python and SQL.
+     */
+    @Metadata(description = "The same as !in, written as in Python and SQL.",
+              label = "binary",
+              examples = { "${header.type} not in ('gold', 'silver')" },
+              annotations = { "kind=binary", "syntax=LHS not in ('val1', 'val2', ...)", "precedence=10" })
+    public static final String NOT_IN_WORD = "not in";
 
     /**
      * Tests whether the left operand is an instance of the right operand type (Java classname or short name).
      */
     @Metadata(description = "Tests whether the left operand is an instance of the right operand type (Java classname or short name).",
               label = "binary",
-              examples = { "${header.type} is 'String'", "${body} is 'java.util.List'" },
+              examples = { "${header.type} is 'String'", "${body} is 'java.util.List'", "${header.type} is null" },
               annotations = { "kind=binary", "syntax=LHS is 'typeName'", "precedence=10" })
     public static final String IS = "is";
 
@@ -283,41 +346,73 @@ public final class SimpleOperatorConstants {
     /**
      * Logical NOT. Negates the function, or the group in parentheses, that follows it, answering the opposite of what
      * that function answers as a predicate: a value that is not null and not false is true. Written directly in front
-     * of the function, in a predicate only: in an expression a ! is text, as in Hello ${body}!
+     * of the function, in a predicate only: in an expression a ! is text, as in Hello ${body}! Also written as not,
+     * with a space.
      */
     @Metadata(description = "Logical NOT. Negates the function, or the group in parentheses, that follows it, answering"
                             + " the opposite of what that function answers as a predicate: a value that is not null"
                             + " and not false is true. Written directly in front of the function, in a predicate only:"
-                            + " in an expression a ! is text, as in Hello ${body}!",
+                            + " in an expression a ! is text, as in Hello ${body}! Also written as not, with a space.",
               label = "logical",
               examples = {
                       "!${body.isEmpty()}", "${!body.isEmpty()}",
                       "!${body.isEmpty()} && ${header.foo} == 'bar'",
-                      "!(${header.a} == 'x' || ${header.b} == 'x')" },
+                      "not ${body.isEmpty()}", "!(${header.a} == 'x' || ${header.b} == 'x')" },
               annotations = { "kind=logical", "syntax=!${fn}", "precedence=10" })
     public static final String NOT = "!";
 
     /**
-     * Logical AND. Both left and right predicates must evaluate to true. &amp;&amp; binds tighter than ||, and
-     * parentheses group: a || b &amp;&amp; c is a || (b &amp;&amp; c).
+     * The word for !, as Python and SQL write it, with a space after it.
      */
-    @Metadata(description = "Logical AND. Both left and right predicates must evaluate to true. && binds tighter than"
-                            + " ||, and parentheses group: a || b && c is a || (b && c).",
+    @Metadata(description = "The word for !, as Python and SQL write it, with a space after it.",
+              label = "logical",
+              examples = { "not ${body.isEmpty()}", "not (${header.a} == 'x' or ${header.b} == 'x')" },
+              annotations = { "kind=logical", "syntax=not ${fn}", "precedence=10" })
+    public static final String NOT_WORD = "not";
+
+    /**
+     * Logical AND. Both left and right predicates must evaluate to true. Also written as and. &amp;&amp; binds tighter
+     * than ||, and parentheses group: a || b &amp;&amp; c is a || (b &amp;&amp; c).
+     */
+    @Metadata(description = "Logical AND. Both left and right predicates must evaluate to true. Also written as and."
+                            + " && binds tighter than ||, and parentheses group: a || b && c is a || (b && c).",
               label = "logical",
               examples = {
                       "${header.title} contains 'Camel' && ${header.type} == 'gold'",
+                      "${header.title} contains 'Camel' and ${header.type} == 'gold'",
                       "(${header.type} == 'gold' || ${header.type} == 'silver') && ${header.country} == 'DK'" },
               annotations = { "kind=logical", "syntax=predicate && predicate", "precedence=20" })
     public static final String AND = "&&";
 
     /**
-     * Logical OR. At least one of the left or right predicates must evaluate to true.
+     * The word for &amp;&amp;, as Python and SQL write it.
      */
-    @Metadata(description = "Logical OR. At least one of the left or right predicates must evaluate to true.",
+    @Metadata(description = "The word for &&, as Python and SQL write it.",
               label = "logical",
-              examples = { "${header.title} contains 'Camel' || ${header.type} == 'gold'" },
+              examples = { "${header.title} contains 'Camel' and ${header.type} == 'gold'" },
+              annotations = { "kind=logical", "syntax=predicate and predicate", "precedence=20" })
+    public static final String AND_WORD = "and";
+
+    /**
+     * Logical OR. At least one of the left or right predicates must evaluate to true. Also written as or.
+     */
+    @Metadata(description = "Logical OR. At least one of the left or right predicates must evaluate to true. Also"
+                            + " written as or.",
+              label = "logical",
+              examples = {
+                      "${header.title} contains 'Camel' || ${header.type} == 'gold'",
+                      "${header.title} contains 'Camel' or ${header.type} == 'gold'" },
               annotations = { "kind=logical", "syntax=predicate || predicate", "precedence=30" })
     public static final String OR = "||";
+
+    /**
+     * The word for ||, as Python and SQL write it.
+     */
+    @Metadata(description = "The word for ||, as Python and SQL write it.",
+              label = "logical",
+              examples = { "${header.title} contains 'Camel' or ${header.type} == 'gold'" },
+              annotations = { "kind=logical", "syntax=predicate or predicate", "precedence=30" })
+    public static final String OR_WORD = "or";
 
     // --- Ternary operator (precedence 25) ---
 

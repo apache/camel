@@ -43,6 +43,39 @@ class ExpressionEvaluatorTest {
     }
 
     @Test
+    void predicatesWithTheOperatorsOfCamel425() {
+        // CAMEL-28474: the operators that came with Camel 4.25
+        assertTrue(ExpressionEvaluator.looksLikePredicate("${body} equalsIgnoreCase 'ABC'"));
+        assertTrue(ExpressionEvaluator.looksLikePredicate("${body} !equalsIgnoreCase 'ABC'"));
+        assertTrue(ExpressionEvaluator.looksLikePredicate("${body} containsIgnoreCase 'b'"));
+        assertTrue(ExpressionEvaluator.looksLikePredicate("${body} !containsIgnoreCase 'b'"));
+        assertTrue(ExpressionEvaluator.looksLikePredicate("${body} =~ 'b+'"));
+        assertTrue(ExpressionEvaluator.looksLikePredicate("${body} !~ 'b+'"));
+        assertTrue(ExpressionEvaluator.looksLikePredicate("${body} ==~ 'a.*'"));
+        assertTrue(ExpressionEvaluator.looksLikePredicate("${header.country} not in ('DK', 'SE')"));
+        assertTrue(ExpressionEvaluator.looksLikePredicate("${header.a} and ${header.b}"));
+        assertTrue(ExpressionEvaluator.looksLikePredicate("${header.a} or not ${header.b}"));
+        assertTrue(ExpressionEvaluator.looksLikePredicate("(${header.a}) and (${header.b})"));
+        assertTrue(ExpressionEvaluator.looksLikePredicate("not ${header.a}"));
+        assertTrue(ExpressionEvaluator.looksLikePredicate("not (${header.a} == 'x')"));
+        // the words in text are text
+        assertFalse(ExpressionEvaluator.looksLikePredicate("Hello ${body} and ${header.name}"));
+        assertFalse(ExpressionEvaluator.looksLikePredicate("${body} and more"));
+        assertFalse(ExpressionEvaluator.looksLikePredicate("not today"));
+    }
+
+    @Test
+    void evaluatesThePredicatesOfCamel425() {
+        ToolContext ctx = new ToolContext();
+        JsonObject value = ExpressionEvaluator.evaluate(ctx, null, "${body} equalsIgnoreCase 'CAMEL'", "camel");
+        assertEquals("ok", value.getString("status"));
+        assertEquals("true", value.getString("result"));
+        value = ExpressionEvaluator.evaluate(ctx, null, "${body} =~ 'am' and not (${body} == 'x')", "camel");
+        assertEquals("ok", value.getString("status"));
+        assertEquals("true", value.getString("result"));
+    }
+
+    @Test
     void evaluatesLocallyWithoutARunningIntegration() {
         ToolContext ctx = new ToolContext();
         JsonObject value = ExpressionEvaluator.evaluate(ctx, null, "Hello ${body}", "Camel");

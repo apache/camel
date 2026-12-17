@@ -29,9 +29,11 @@ import org.apache.camel.support.ObjectHelper;
 public class NumericExpression extends BaseSimpleNode {
 
     private final Object number;
+    private final String text;
 
     public NumericExpression(SimpleToken token, String text) {
         super(token);
+        this.text = text;
 
         // what kind of numeric is it
         boolean dot = text.indexOf('.') != -1;
@@ -61,6 +63,13 @@ public class NumericExpression extends BaseSimpleNode {
 
     public Object getNumber() {
         return number;
+    }
+
+    /**
+     * The number as it is written.
+     */
+    public String getText() {
+        return text;
     }
 
     @Override

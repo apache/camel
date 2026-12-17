@@ -16,6 +16,7 @@
  */
 package org.apache.camel.language.simple;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -30,9 +31,10 @@ import java.util.regex.Pattern;
  */
 public final class SimpleSyntaxHints {
 
-    public static final String OPERATORS = "==, =~, !=, !=~, <, <=, >, >=, equals, !equals, contains, !contains, ~~, !~~, "
-                                           + "regex, !regex, in, !in, is, !is, range, !range, startsWith, !startsWith, "
-                                           + "endsWith, !endsWith, && and ||";
+    public static final String OPERATORS = "==, !=, <, <=, >, >=, =~, !=~, ==~, equals, !equals, equalsIgnoreCase, "
+                                           + "!equalsIgnoreCase, contains, !contains, containsIgnoreCase, "
+                                           + "!containsIgnoreCase, regex, !regex, in, !in, is, !is, range, !range, "
+                                           + "startsWith, !startsWith, endsWith, !endsWith, && (and) and || (or)";
 
     /** The value forms an operator accepts on its right hand side. */
     public static final String VALUE_FORMS = "a quoted literal 'x', a number, true, false, null, or a function ${...}";
@@ -96,10 +98,16 @@ public final class SimpleSyntaxHints {
                                                       + " ${file:name.noext}, ${file:onlyname}, ${file:onlyname.noext},"
                                                       + " ${file:ext}, ${file:parent}, ${file:size} and ${file:modified}";
 
+    /**
+     * The operators that make a function a predicate, as in ${body == 'x'}. The words and, or are not among them: they
+     * are operators only once a predicate is parsed, so ${header.foo and bar} stays a header named foo and bar
+     * (CAMEL-28474).
+     */
     private static final String[] OPERATOR_WORDS = {
-            "==", "!=", ">=", "<=", ">", "<", "=~", "!=~", "~~", "!~~", "contains",
-            "!contains", "regex", "!regex", "in", "!in", "is", "!is", "range", "!range", "startsWith", "!startsWith",
-            "endsWith", "!endsWith", "equals", "!equals", "&&", "||" };
+            "==", "!=", ">=", "<=", ">", "<", "=~", "!=~", "!~", "==~", "~~", "!~~", "contains",
+            "!contains", "containsIgnoreCase", "!containsIgnoreCase", "regex", "!regex", "in", "!in", "is", "!is",
+            "range", "!range", "startsWith", "!startsWith", "endsWith", "!endsWith", "equals", "!equals",
+            "equalsIgnoreCase", "!equalsIgnoreCase", "&&", "||" };
 
     private SimpleSyntaxHints() {
     }
@@ -133,7 +141,9 @@ public final class SimpleSyntaxHints {
         if (rest.charAt(0) == '=' || rest.charAt(0) == '$') {
             return null;
         }
-        for (String op : new String[] { "contains", "endsWith", "equals", "in", "is", "range", "regex", "startsWith", "~~" }) {
+        for (String op : new String[] {
+                "contains", "containsIgnoreCase", "endsWith", "equals", "equalsIgnoreCase", "in", "is", "range", "regex",
+                "startsWith", "~", "~~" }) {
             if (rest.equals(op)) {
                 return null;
             }
@@ -161,14 +171,15 @@ public final class SimpleSyntaxHints {
                 return "Unknown operator " + word + ": did you mean !=? Operators are " + OPERATORS;
             case "and":
             case "&":
-                return "Unknown operator " + word + ": use && for and, and || for or";
+                return "Unknown operator " + word + ": use && or and (in lower case) for and, and || or or for or";
             case "or":
             case "|":
-                return "Unknown operator " + word + ": use || for or, and && for and";
+                return "Unknown operator " + word + ": use || or or (in lower case) for or, and && or and for and";
             case "not":
             case "!":
-                return "Unknown operator " + word + ": ! negates a function and is written directly in front of it, "
-                       + "e.g. !${body.isEmpty()}; a comparison negates its operator instead, e.g. != or !contains";
+                return "Unknown operator " + word + ": ! (or not) negates a function or a group in parentheses and is "
+                       + "written in front of it, e.g. !${body.isEmpty()} or not (${header.a} == 'x'); a comparison "
+                       + "negates its operator instead, e.g. != or !contains";
             default:
         }
         String name = functionName(word);
@@ -255,8 +266,40 @@ public final class SimpleSyntaxHints {
         return -1;
     }
 
+    /**
+     * The value forms an operator accepts, such as {@code a quoted literal 'x' or a function ${...}} for =~
+     * (CAMEL-28474).
+     */
+    public static String valueForms(boolean literal, boolean number, boolean bool, boolean nul, boolean function) {
+        List<String> forms = new ArrayList<>();
+        if (literal) {
+            forms.add("a quoted literal 'x'");
+        }
+        if (number) {
+            forms.add("a number");
+        }
+        if (bool) {
+            forms.add("true, false");
+        }
+        if (nul) {
+            forms.add("null");
+        }
+        if (function) {
+            forms.add("a function ${...}");
+        }
+        if (forms.size() <= 2) {
+            return String.join(" or ", forms);
+        }
+        return String.join(", ", forms.subList(0, forms.size() - 1)) + ", or " + forms.get(forms.size() - 1);
+    }
+
     /** The message when an operator has no usable value next to it. */
     public static String unsupportedOperand(String kind, Object operator, String expression, int index) {
+        return unsupportedOperand(kind, operator, expression, index, VALUE_FORMS);
+    }
+
+    /** The message when an operator has no usable value next to it, with the value forms the operator accepts. */
+    public static String unsupportedOperand(String kind, Object operator, String expression, int index, String forms) {
         String word = wordAt(expression, index);
         String negated = negatedFunction(word);
         if (negated != null) {
@@ -267,18 +310,19 @@ public final class SimpleSyntaxHints {
                    + (word.isEmpty() ? "" : "; was: " + word);
         }
         if (word.isEmpty() || word.equals(String.valueOf(operator))) {
-            return kind + " operator " + operator + " needs a value on the right hand side: " + VALUE_FORMS;
+            return kind + " operator " + operator + " needs a value on the right hand side: " + forms;
         }
         return kind + " operator " + operator + " does not accept " + word + " on the right hand side: write it as "
-               + VALUE_FORMS + (isKnownFunction(functionName(word)) ? ", e.g. ${" + word + "}" : ", e.g. '" + word + "'");
+               + forms + (isKnownFunction(functionName(word)) ? ", e.g. ${" + word + "}" : ", e.g. '" + word + "'");
     }
 
     /** The comparison operators, with the spaces they must be surrounded by. */
     private static final String[] SPACED_OPERATORS = {
-            " >= ", " <= ", " > ", " < ", " == ", " != ", " =~ ", " !=~ ",
-            " contains ", " !contains ", " ~~ ", " !~~ ", " regex ", " !regex ",
-            " in ", " !in ", " is ", " !is ", " range ", " !range ",
-            " startsWith ", " !startsWith ", " endsWith ", " !endsWith ", " equals ", " !equals " };
+            " >= ", " <= ", " > ", " < ", " == ", " != ", " =~ ", " !=~ ", " !~ ", " ==~ ",
+            " contains ", " !contains ", " containsIgnoreCase ", " !containsIgnoreCase ", " ~~ ", " !~~ ", " regex ",
+            " !regex ", " in ", " !in ", " not in ", " is ", " !is ", " range ", " !range ",
+            " startsWith ", " !startsWith ", " endsWith ", " !endsWith ", " equals ", " !equals ",
+            " equalsIgnoreCase ", " !equalsIgnoreCase " };
 
     /**
      * Wraps the function references of a predicate written inside {@code ${ }} so that it can be parsed as one:
@@ -308,8 +352,8 @@ public final class SimpleSyntaxHints {
     }
 
     /**
-     * The index of the next logical operator ({@code &&} or {@code ||}) outside quotes, or -1. Simple has no word
-     * forms: {@code and} and {@code or} are refused by the parser with a message that says so.
+     * The index of the next logical operator ({@code &&}, {@code ||}, {@code and} or {@code or}) outside quotes, or -1.
+     * It is only called for a function that holds a predicate, as the words alone do not make one.
      */
     private static int logicalOperator(String text, int from) {
         boolean single = false;
@@ -326,7 +370,8 @@ public final class SimpleSyntaxHints {
             } else if (!single && !dubble && (c == ')' || c == ']')) {
                 depth--;
             } else if (!single && !dubble && depth == 0 && c == ' ') {
-                for (String op : new String[] { "&& ", "|| " }) {
+                // and, or are the words for && and || (CAMEL-28474)
+                for (String op : new String[] { "&& ", "|| ", "and ", "or " }) {
                     if (text.startsWith(op, i + 1)) {
                         return i + 1;
                     }
