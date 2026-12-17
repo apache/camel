@@ -29,7 +29,7 @@ import org.slf4j.Logger;
  * Publishes the violations returned by {@link SecurityUtils#detectViolations} and enforces their effective policies.
  * Each runtime supplies its own logger and the name of its property for exemptions.
  *
- * @since 4.25.0
+ * @since 4.25
  */
 public final class SecurityPolicyEnforcer {
 

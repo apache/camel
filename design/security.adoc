@@ -177,7 +177,7 @@ The `dev` profile defaults `insecureDevPolicy` to `allow` and keeps the global d
 3. Checks each property against the generated insecure-property map (for `insecure:*` categories)
 4. Checks if the value looks like a plain-text secret (for `secret` category) using heuristics:
    - Is the key a known secret key (matches `*.password`, `*.apiKey`, etc.)?
-   - Does the value look like a literal or a placeholder such as `${env:...}` or `{{...}}`?
+   - Does the value contain a plain-text literal? The check skips recognized placeholders.
 5. Applies the configured policy for each category
 6. Returns a list of `SecurityViolation` records
 
