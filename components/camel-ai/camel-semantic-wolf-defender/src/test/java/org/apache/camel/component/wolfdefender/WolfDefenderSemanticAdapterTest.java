@@ -89,9 +89,13 @@ class WolfDefenderSemanticAdapterTest {
     }
 
     @Test
-    void loadsTheModelWithTheModuleClassLoader() throws Exception {
+    void onlyTheTokenizerAndTheWorkerUseTheModuleClassLoader() throws Exception {
         var inference = mock(WolfDefenderInference.class);
-        var loaders = new ClassLoader[1];
+        var loaders = new ClassLoader[2];
+        when(inference.evaluate(anyString(), anyInt(), any())).thenAnswer(invocation -> {
+            loaders[1] = Thread.currentThread().getContextClassLoader();
+            return 0.1;
+        });
         var expert = new WolfDefenderSemanticAdapter() {
             @Override
             WolfDefenderInference createInference() {
@@ -106,11 +110,36 @@ class WolfDefenderSemanticAdapterTest {
         thread.setContextClassLoader(other);
         try {
             expert.start();
-            assertThat(loaders[0]).isSameAs(WolfDefenderSemanticAdapter.class.getClassLoader());
+            // ONNX Runtime registers a shutdown hook while the model loads: it must not keep the module class loader
+            assertThat(loaders[0]).isSameAs(other);
             assertThat(thread.getContextClassLoader()).isSameAs(other);
+            // the worker thread is created by the first evaluation, on a route thread with another class loader
+            expert.evaluate(evaluation(), "text");
+            assertThat(loaders[1]).isSameAs(WolfDefenderSemanticAdapter.class.getClassLoader());
         } finally {
             thread.setContextClassLoader(original);
             expert.stop();
+        }
+    }
+
+    @Test
+    void tokenizerIsCreatedWithTheModuleClassLoader() throws Exception {
+        Thread thread = Thread.currentThread();
+        ClassLoader original = thread.getContextClassLoader();
+        ClassLoader other = new ClassLoader(null) {
+        };
+        thread.setContextClassLoader(other);
+        try {
+            assertThat(WolfDefenderInference.withModuleClassLoader(() -> Thread.currentThread().getContextClassLoader()))
+                    .isSameAs(WolfDefenderInference.class.getClassLoader());
+            assertThat(thread.getContextClassLoader()).isSameAs(other);
+            var failure = new UnsatisfiedLinkError("tokenizers");
+            assertThatThrownBy(() -> WolfDefenderInference.withModuleClassLoader(() -> {
+                throw failure;
+            })).isSameAs(failure);
+            assertThat(thread.getContextClassLoader()).isSameAs(other);
+        } finally {
+            thread.setContextClassLoader(original);
         }
     }
 
