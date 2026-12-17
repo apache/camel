@@ -89,7 +89,8 @@ public interface ModelToStructureDumper {
         }
         Object redeliveries = errorHandler.get("maximumRedeliveries");
         if (redeliveries != null) {
-            sb.append(", ").append(redeliveries).append("1".equals(String.valueOf(redeliveries)) ? " redelivery" : " redeliveries");
+            sb.append(", ").append(redeliveries)
+                    .append("1".equals(String.valueOf(redeliveries)) ? " redelivery" : " redeliveries");
             Object delay = errorHandler.get("redeliveryDelay");
             if (delay != null) {
                 sb.append(" ").append(delay).append(String.valueOf(delay).matches("\\d+") ? " ms" : "").append(" apart");

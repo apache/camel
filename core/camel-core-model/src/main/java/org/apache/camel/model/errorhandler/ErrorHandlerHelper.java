@@ -129,8 +129,8 @@ public final class ErrorHandlerHelper {
     /**
      * The error handler as tools show it with a route (route-structure, the route diagram, the MCP tools): its type
      * (deadLetterChannel, defaultErrorHandler, noErrorHandler, jtaTransactionErrorHandler,
-     * springTransactionErrorHandler or ref), the dead letter uri, the bean it refers to, and the redelivery options that
-     * are set, as written (a placeholder is kept). None configured is the default error handler. Null for an error
+     * springTransactionErrorHandler or ref), the dead letter uri, the bean it refers to, and the redelivery options
+     * that are set, as written (a placeholder is kept). None configured is the default error handler. Null for an error
      * handler this does not know (CAMEL-28482).
      */
     public static Map<String, String> describe(ErrorHandlerFactory errorHandler) {
