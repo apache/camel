@@ -16,6 +16,8 @@
  */
 package org.apache.camel.language.simple;
 
+import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.util.Arrays;
 
 import org.apache.camel.CamelContext;
@@ -155,6 +157,72 @@ public final class MathExpressionBuilder {
                 }
             }
         };
+    }
+
+    /**
+     * Converts the given expression to a number and rounds it, half up (away from zero), uses message body if
+     * expression is null. Without digits the result is a whole number (long). With digits the result is the number with
+     * that many decimals, as plain text without an exponent, such as 0.0000 or 0.1929.
+     */
+    public static Expression roundExpression(final String expression, final String digits) {
+        return new ExpressionAdapter() {
+            private Expression exp;
+            private Expression digitsExp;
+
+            @Override
+            public void init(CamelContext context) {
+                if (expression != null) {
+                    exp = context.resolveLanguage("simple").createExpression(expression);
+                    exp.init(context);
+                }
+                if (digits != null) {
+                    digitsExp = context.resolveLanguage("simple").createExpression(digits);
+                    digitsExp.init(context);
+                }
+            }
+
+            @Override
+            public Object evaluate(Exchange exchange) {
+                Object value = exp != null ? exp.evaluate(exchange, Object.class) : exchange.getMessage().getBody();
+                BigDecimal number = toBigDecimal(exchange, value);
+                if (number == null) {
+                    return null;
+                }
+                if (digitsExp == null) {
+                    return number.setScale(0, RoundingMode.HALF_UP).longValueExact();
+                }
+                Integer scale = digitsExp.evaluate(exchange, Integer.class);
+                if (scale == null || scale < 0) {
+                    throw new IllegalArgumentException(
+                            "The digits of round must be zero or more, was: " + digitsExp.evaluate(exchange, String.class));
+                }
+                return number.setScale(scale, RoundingMode.HALF_UP).toPlainString();
+            }
+
+            @Override
+            public String toString() {
+                if (expression == null) {
+                    return "round()";
+                }
+                return digits != null ? "round(" + expression + "," + digits + ")" : "round(" + expression + ")";
+            }
+        };
+    }
+
+    private static BigDecimal toBigDecimal(Exchange exchange, Object value) {
+        if (value == null) {
+            return null;
+        }
+        if (value instanceof BigDecimal bd) {
+            return bd;
+        }
+        if (value instanceof Number || value instanceof CharSequence) {
+            // the text of a double, such as 1.4072709914313566E-8, is exact, where new BigDecimal(double) is not
+            String text = value.toString().trim();
+            return text.isEmpty() ? null : new BigDecimal(text);
+        }
+        Double d = exchange.getContext().getTypeConverter().tryConvertTo(Double.class, exchange, value);
+        return d != null ? new BigDecimal(d.toString()) : null;
     }
 
     /**

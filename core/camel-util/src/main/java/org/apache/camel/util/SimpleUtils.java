@@ -125,6 +125,7 @@ public class SimpleUtils {
                     "ref",
                     "replace",
                     "reverse",
+                    "round",
                     "routegroup",
                     "routeid",
                     "safequote",

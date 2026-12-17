@@ -72,6 +72,7 @@ const FUNCTIONS = {
   'filter': true,
   'forEach': true,
   'floor': true,
+  'round': true,
   'fromRouteId': true,
   'function': true,
   'hash': true,
