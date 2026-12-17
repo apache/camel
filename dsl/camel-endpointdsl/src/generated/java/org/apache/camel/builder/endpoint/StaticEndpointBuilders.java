@@ -7248,22 +7248,25 @@ public class StaticEndpointBuilders {
      * Since: 2.12
      * Maven coordinates: org.apache.camel:camel-geocoder
      * 
-     * Syntax: <code>geocoder:address:latlng</code>
+     * Syntax: <code>geocoder:operation:value</code>
      * 
-     * Path parameter: address
-     * The address to look up the latitude and longitude of, such as Paris,
-     * France, written after address: in the URI. With Google, the address
-     * current looks up the location of the IP address that the request comes
-     * from. The CamelGeoCoderAddress header replaces this option.
+     * Path parameter: operation (required)
+     * What the value is: address to look up the latitude and longitude of an
+     * address (geocoding), or latlng to look up the address of a latitude and
+     * longitude (reverse geocoding). It is the first part of the path, such as
+     * address in geocoder:address:Paris.
+     * There are 2 enums and the value can be one of: address, latlng
      * 
-     * Path parameter: latlng
-     * The latitude and longitude to look up the address of, written after
-     * latlng: in the URI as two decimal numbers separated by a comma, such as
-     * 48.8566,2.3522. The CamelGeoCoderLatlng header replaces this option. A
-     * latitude and longitude, from this option or the header, takes precedence
-     * over an address.
+     * Path parameter: value (required)
+     * The address, such as Paris, France, or the latitude and longitude as two
+     * decimal numbers separated by a comma, such as 48.8566,2.3522, after
+     * operation in the path. With Google, the address current looks up the
+     * location of the IP address that the request comes from. The
+     * CamelGeoCoderAddress and CamelGeoCoderLatlng headers replace this option,
+     * and a latitude and longitude, from the endpoint or the header, takes
+     * precedence over an address.
      * 
-     * @param path address:latlng
+     * @param path operation:value
      * @return the dsl builder
      */
     public static GeoCoderEndpointBuilderFactory.GeoCoderEndpointBuilder geocoder(String path) {
@@ -7278,24 +7281,27 @@ public class StaticEndpointBuilders {
      * Since: 2.12
      * Maven coordinates: org.apache.camel:camel-geocoder
      * 
-     * Syntax: <code>geocoder:address:latlng</code>
+     * Syntax: <code>geocoder:operation:value</code>
      * 
-     * Path parameter: address
-     * The address to look up the latitude and longitude of, such as Paris,
-     * France, written after address: in the URI. With Google, the address
-     * current looks up the location of the IP address that the request comes
-     * from. The CamelGeoCoderAddress header replaces this option.
+     * Path parameter: operation (required)
+     * What the value is: address to look up the latitude and longitude of an
+     * address (geocoding), or latlng to look up the address of a latitude and
+     * longitude (reverse geocoding). It is the first part of the path, such as
+     * address in geocoder:address:Paris.
+     * There are 2 enums and the value can be one of: address, latlng
      * 
-     * Path parameter: latlng
-     * The latitude and longitude to look up the address of, written after
-     * latlng: in the URI as two decimal numbers separated by a comma, such as
-     * 48.8566,2.3522. The CamelGeoCoderLatlng header replaces this option. A
-     * latitude and longitude, from this option or the header, takes precedence
-     * over an address.
+     * Path parameter: value (required)
+     * The address, such as Paris, France, or the latitude and longitude as two
+     * decimal numbers separated by a comma, such as 48.8566,2.3522, after
+     * operation in the path. With Google, the address current looks up the
+     * location of the IP address that the request comes from. The
+     * CamelGeoCoderAddress and CamelGeoCoderLatlng headers replace this option,
+     * and a latitude and longitude, from the endpoint or the header, takes
+     * precedence over an address.
      * 
      * @param componentName to use a custom component name for the endpoint
      * instead of the default name
-     * @param path address:latlng
+     * @param path operation:value
      * @return the dsl builder
      */
     public static GeoCoderEndpointBuilderFactory.GeoCoderEndpointBuilder geocoder(String componentName, String path) {
