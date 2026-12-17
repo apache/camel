@@ -70,7 +70,34 @@ public class TestRun extends Run {
 
     @Override
     public CommandResult execute(CommandInvocation invocation) throws CommandException, InterruptedException {
-        return TestPlugin.withClassLoader(inv -> jsonOutput ? runJson(inv) : runText(inv), invocation);
+        return TestPlugin.withClassLoader(inv -> jsonOutput ? withoutBanner(() -> runJson(inv)) : runText(inv),
+                invocation);
+    }
+
+    /** Whether Citrus prints its banner: the system property and environment variable of Citrus. */
+    static final String PRINT_BANNER = "citrus.print.banner";
+    static final String PRINT_BANNER_ENV = "CITRUS_PRINT_BANNER";
+
+    @FunctionalInterface
+    interface RunAction<T> {
+        T run() throws CommandException, InterruptedException;
+    }
+
+    /**
+     * Runs without the banner of Citrus, unless the user asks for it: in the log of a run with --json, which a person
+     * or a model reads for why a test failed, it is a dozen lines of no use (CAMEL-28440).
+     */
+    static <T> T withoutBanner(RunAction<T> run) throws CommandException, InterruptedException {
+        if (System.getProperty(PRINT_BANNER) != null || System.getenv(PRINT_BANNER_ENV) != null) {
+            return run.run();
+        }
+        System.setProperty(PRINT_BANNER, "false");
+        try {
+            return run.run();
+        } finally {
+            // camel shell runs more commands in this JVM
+            System.clearProperty(PRINT_BANNER);
+        }
     }
 
     @Override
@@ -178,6 +205,11 @@ public class TestRun extends Run {
                 appender.file.layout.pattern = %%d{yyyy-MM-dd HH:mm:ss.SSS} %%5p %%pid --- [%%15.15t] %%-35.35c : %%m%%n
                 rootLogger = INFO,file
                 rootLogger.level = INFO
+                # the Maven resolution of the Citrus modules of the test: of no use to find why a test failed
+                logger.maven.name = org.citrusframework.jbang.cli.maven
+                logger.maven.level = WARN
+                logger.aether.name = org.eclipse.aether
+                logger.aether.level = WARN
                 """.formatted(file);
     }
 

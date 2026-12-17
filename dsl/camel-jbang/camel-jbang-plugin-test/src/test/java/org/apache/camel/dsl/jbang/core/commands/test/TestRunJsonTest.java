@@ -43,6 +43,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -106,6 +107,11 @@ class TestRunJsonTest {
         Path log = Path.of(answer.getString("log"));
         assertTrue(log.startsWith(dir.resolve("work")), log.toString());
         assertTrue(Files.readString(log).contains("Citrus rocks!"), Files.readString(log));
+        // without the banner of Citrus and the Maven resolution of its modules (CAMEL-28440)
+        String text = Files.readString(log);
+        assertFalse(text.contains("C I T R U S"), text);
+        assertFalse(text.contains("Resolving Maven dependency"), text);
+        assertNull(System.getProperty(TestRun.PRINT_BANNER));
     }
 
     @Test

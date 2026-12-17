@@ -49,7 +49,9 @@ First failure: orders-test: camel:cli:verify failed at actions.1: ActionTimeoutE
 ----
 
 With `--json` the command prints only the result as JSON, for scripts and AI agents. The output of the run goes to
-the log file `.citrus-jbang/test-run.log`, which the JSON names. The exit code is the same as without `--json`:
+the log file `.citrus-jbang/test-run.log`, which the JSON names. The log leaves out the banner of Citrus (set the
+environment variable `CITRUS_PRINT_BANNER=true` to have it) and the Maven resolution of the Citrus modules of the
+test. The exit code is the same as without `--json`:
 
 [source,bash]
 ----
