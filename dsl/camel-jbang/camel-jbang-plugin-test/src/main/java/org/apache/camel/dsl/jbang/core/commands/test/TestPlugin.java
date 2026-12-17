@@ -36,7 +36,6 @@ import org.apache.camel.dsl.jbang.core.common.PluginExporter;
 import org.apache.camel.util.IOHelper;
 import org.citrusframework.CitrusSettings;
 import org.citrusframework.CitrusVersion;
-import org.citrusframework.jbang.JBangSettings;
 import org.citrusframework.jbang.JBangSupport;
 import org.citrusframework.jbang.ProcessAndOutput;
 import picocli.CommandLine;
@@ -55,6 +54,12 @@ public class TestPlugin implements Plugin {
     @Override
     public Optional<PluginExporter> getExporter() {
         return Optional.of(new TestPluginExporter());
+    }
+
+    static String getCitrusApp(String citrusVersion) {
+        // The script must come from the same release as its Citrus dependencies.
+        String defaultApp = "citrus@citrusframework/citrus/v" + citrusVersion;
+        return System.getProperty("citrus.jbang.app", System.getenv().getOrDefault("CITRUS_JBANG_APP", defaultApp));
     }
 
     /**
@@ -84,8 +89,9 @@ public class TestPlugin implements Plugin {
                 command = "--help";
             }
 
-            JBangSupport citrus = JBangSupport.jbang().app(JBangSettings.getApp())
-                    .withSystemProperty("citrus.jbang.version", CitrusVersion.version())
+            String citrusVersion = CitrusVersion.version();
+            JBangSupport citrus = JBangSupport.jbang().app(getCitrusApp(citrusVersion))
+                    .withSystemProperty("citrus.jbang.version", citrusVersion)
                     .withSystemProperty("citrus.camel.jbang.version", new VersionHelper().getVersion());
 
             // Prepare commands
