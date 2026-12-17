@@ -181,6 +181,9 @@ public abstract class AbstractApiComponent<E extends Enum<E> & ApiName, T, S ext
         return configuration;
     }
 
+    /**
+     * Component configuration
+     */
     public void setConfiguration(T configuration) {
         this.configuration = configuration;
     }

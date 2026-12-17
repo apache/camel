@@ -138,10 +138,10 @@ public class MDCCustomKeysTest extends ContextTestSupport {
             }
 
             if (threadId != null) {
-                long currId = Thread.currentThread().getId();
+                long currId = Thread.currentThread().threadId();
                 assertEquals(threadId, (Object) currId);
             } else {
-                threadId = Thread.currentThread().getId();
+                threadId = Thread.currentThread().threadId();
             }
             if (exchangeId != null) {
                 assertNotEquals(exchangeId, MDC.get("camel.exchangeId"));

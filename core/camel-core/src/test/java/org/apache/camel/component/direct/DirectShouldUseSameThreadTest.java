@@ -51,14 +51,14 @@ public class DirectShouldUseSameThreadTest extends ContextTestSupport {
                 from("direct:start").process(new Processor() {
                     public void process(Exchange exchange) {
                         local.set("Hello");
-                        id = Thread.currentThread().getId();
+                        id = Thread.currentThread().threadId();
                     }
                 }).to("direct:foo");
 
                 from("direct:foo").process(new Processor() {
                     public void process(Exchange exchange) {
                         assertEquals("Hello", local.get());
-                        assertEquals(id, Thread.currentThread().getId());
+                        assertEquals(id, Thread.currentThread().threadId());
                     }
                 }).to("mock:result");
             }

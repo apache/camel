@@ -52,14 +52,14 @@ public class SedaShouldNotUseSameThreadTest extends ContextTestSupport {
                 from("direct:start").process(new Processor() {
                     public void process(Exchange exchange) {
                         local.set("Hello");
-                        id = Thread.currentThread().getId();
+                        id = Thread.currentThread().threadId();
                     }
                 }).to("seda:foo");
 
                 from("seda:foo").process(new Processor() {
                     public void process(Exchange exchange) {
                         assertNull(local.get());
-                        assertNotSame(id, Thread.currentThread().getId(), "Thread is should not be same");
+                        assertNotSame(id, Thread.currentThread().threadId(), "Thread is should not be same");
                     }
                 }).to("mock:result");
             }

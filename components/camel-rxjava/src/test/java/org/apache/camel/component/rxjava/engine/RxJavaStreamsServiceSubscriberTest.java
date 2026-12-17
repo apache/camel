@@ -87,7 +87,7 @@ public class RxJavaStreamsServiceSubscriberTest extends RxJavaStreamsServiceTest
             public void configure() {
                 from("reactive-streams:singleConsumer")
                         .process()
-                        .message(m -> m.setHeader("thread", Thread.currentThread().getId()))
+                        .message(m -> m.setHeader("thread", Thread.currentThread().threadId()))
                         .to("mock:singleBucket");
             }
         });
@@ -123,7 +123,7 @@ public class RxJavaStreamsServiceSubscriberTest extends RxJavaStreamsServiceTest
             public void configure() {
                 from("reactive-streams:multipleConsumers?concurrentConsumers=3")
                         .process()
-                        .message(m -> m.setHeader("thread", Thread.currentThread().getId()))
+                        .message(m -> m.setHeader("thread", Thread.currentThread().threadId()))
                         .to("mock:multipleBucket");
             }
         });

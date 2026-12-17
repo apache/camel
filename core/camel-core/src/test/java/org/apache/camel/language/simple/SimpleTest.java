@@ -282,7 +282,7 @@ public class SimpleTest extends LanguageTestSupport {
 
     @Test
     public void testSimpleThreadId() {
-        long id = Thread.currentThread().getId();
+        long id = Thread.currentThread().threadId();
         assertExpression("${threadId}", id);
         assertExpression("The id is ${threadId}", "The id is " + id);
     }

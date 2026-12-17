@@ -90,11 +90,11 @@ public class ConcurrentConsumersTest extends BaseReactiveTest {
             public void configure() {
 
                 from("reactive-streams:singleConsumer")
-                        .process(x -> x.getIn().setHeader("thread", Thread.currentThread().getId()))
+                        .process(x -> x.getIn().setHeader("thread", Thread.currentThread().threadId()))
                         .to("mock:singleBucket");
 
                 from("reactive-streams:multipleConsumers?concurrentConsumers=3")
-                        .process(x -> x.getIn().setHeader("thread", Thread.currentThread().getId()))
+                        .process(x -> x.getIn().setHeader("thread", Thread.currentThread().threadId()))
                         .to("mock:multipleBucket");
 
             }
