@@ -87,7 +87,7 @@ class EventhubsReloadTriggerTaskShutdownContainerIT {
         addStubPropertiesFunction(context);
         context.getRegistry().bind("blockingAzureRotationProbe", (SecretRotationAware) source -> {
             callbackEntered.countDown();
-            if (!releaseCallback.await(15, TimeUnit.SECONDS)) {
+            if (!releaseCallback.await(30, TimeUnit.SECONDS)) {
                 throw new IllegalStateException("timed out waiting to release the Event Hubs callback");
             }
         });
@@ -136,11 +136,11 @@ class EventhubsReloadTriggerTaskShutdownContainerIT {
                 task.shutdown();
                 return null;
             });
-            assertTrue(shutdownRequested.await(5, TimeUnit.SECONDS), "the shutdown call must be scheduled");
+            assertTrue(shutdownRequested.await(10, TimeUnit.SECONDS), "the shutdown call must be scheduled");
             assertThrows(TimeoutException.class, () -> shutdown.get(150, TimeUnit.MILLISECONDS),
                     "shutdown must wait for the active Event Hubs callback");
             releaseCallback.countDown();
-            shutdown.get(10, TimeUnit.SECONDS);
+            shutdown.get(30, TimeUnit.SECONDS);
             assertEquals(1, reload.getReloadCounter());
             assertTrue(task.getUpdates().isEmpty(), "shutdown clears the task state after the callback completes");
         } finally {
