@@ -16,9 +16,9 @@
  */
 package org.apache.camel.component.pulsar.integration;
 
+import java.util.UUID;
 import java.util.concurrent.TimeUnit;
 
-import org.apache.camel.Endpoint;
 import org.apache.camel.EndpointInject;
 import org.apache.camel.Produce;
 import org.apache.camel.ProducerTemplate;
@@ -31,7 +31,7 @@ import org.junit.jupiter.api.Test;
 
 public class PulsarProducerUndefinedProducerNameInIT extends PulsarITSupport {
 
-    private static final String TOPIC_URI = "persistent://public/default/camel-producer-topic";
+    private static final String TOPIC_URI = "persistent://public/default/camel-producer-undefined-name-topic-";
 
     @Produce("direct:start1")
     private ProducerTemplate producerTemplate1;
@@ -39,16 +39,17 @@ public class PulsarProducerUndefinedProducerNameInIT extends PulsarITSupport {
     @Produce("direct:start2")
     private ProducerTemplate producerTemplate2;
 
-    @EndpointInject("pulsar:" + TOPIC_URI
-                    + "?numberOfConsumers=1"
-                    + "&subscriptionType=Exclusive"
-                    + "&subscriptionName=camel-subscription"
-                    + "&consumerQueueSize=1"
-                    + "&consumerName=camel-consumer")
-    private Endpoint pulsarEndpoint1;
+    // unique topic per test to not receive messages sent by other tests sharing the same Pulsar broker
+    private final String topicUri = TOPIC_URI + UUID.randomUUID();
 
-    @EndpointInject("pulsar:" + TOPIC_URI)
-    private Endpoint pulsarEndpoint2;
+    private final String pulsarEndpoint1 = "pulsar:" + topicUri
+                                           + "?numberOfConsumers=1"
+                                           + "&subscriptionType=Exclusive"
+                                           + "&subscriptionName=camel-subscription"
+                                           + "&consumerQueueSize=1"
+                                           + "&consumerName=camel-consumer";
+
+    private final String pulsarEndpoint2 = "pulsar:" + topicUri;
 
     @EndpointInject("mock:result")
     private MockEndpoint to;

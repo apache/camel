@@ -16,6 +16,7 @@
  */
 package org.apache.camel.component.pulsar.integration;
 
+import java.util.UUID;
 import java.util.concurrent.TimeUnit;
 
 import org.apache.camel.EndpointInject;
@@ -27,12 +28,12 @@ import org.junit.jupiter.api.Test;
 
 public class PulsarProducerURIClientIT extends PulsarITSupport {
 
-    private static final String TOPIC_URI = "persistent://public/default/camel-producer-topic";
+    private final String topicUri = "persistent://public/default/camel-producer-topic-" + UUID.randomUUID();
     private static final String PRODUCER = "camel-producer";
-    private static final String URI_ENDPOINT = "pulsar:" + TOPIC_URI + "?numberOfConsumers=1&subscriptionType=Exclusive"
-                                               + "&subscriptionName=camel-subscription&consumerQueueSize=1"
-                                               + "&consumerName=camel-consumer" + "&producerName=" + PRODUCER + "&serviceUrl="
-                                               + service.getPulsarBrokerUrl();
+    private final String uriEndpoint = "pulsar:" + topicUri + "?numberOfConsumers=1&subscriptionType=Exclusive"
+                                       + "&subscriptionName=camel-subscription&consumerQueueSize=1"
+                                       + "&consumerName=camel-consumer" + "&producerName=" + PRODUCER + "&serviceUrl="
+                                       + service.getPulsarBrokerUrl();
 
     @Produce("direct:start")
     private ProducerTemplate producerTemplate;
@@ -49,8 +50,8 @@ public class PulsarProducerURIClientIT extends PulsarITSupport {
 
             @Override
             public void configure() {
-                from("direct:start").to(URI_ENDPOINT);
-                from(URI_ENDPOINT).to(to);
+                from("direct:start").to(uriEndpoint);
+                from(uriEndpoint).to(to);
             }
         };
     }
