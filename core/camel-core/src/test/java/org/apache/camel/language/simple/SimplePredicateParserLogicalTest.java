@@ -25,8 +25,9 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
 /**
- * Regression tests for prepareLogicalExpressions in SimplePredicateParser. Covers the bug where the right-hand token
- * was reported as the left-hand token in the "does not support right hand side token" error message.
+ * Tests for the logical operators in SimplePredicateParser: how && and || combine, and parentheses (CAMEL-28468). Also
+ * covers the bug where the right-hand token was reported as the left-hand token in the "does not support right hand
+ * side token" error message.
  */
 class SimplePredicateParserLogicalTest extends ExchangeTestSupport {
 
@@ -184,6 +185,106 @@ class SimplePredicateParserLogicalTest extends ExchangeTestSupport {
         predicate.init(context);
 
         assertThat(predicate.matches(exchange)).isTrue();
+    }
+
+    @Test
+    void testAndBindsTighterThanOr() {
+        // CAMEL-28468: a || b && c is a || (b && c), as in Java, and not (a || b) && c
+        assertThat(matches("${header.a} == 'x' || ${header.b} == 'x' && ${header.c} == 'x'", "x", "y", "y")).isTrue();
+        assertThat(matches("${header.a} == 'x' || ${header.b} == 'x' && ${header.c} == 'x'", "y", "x", "y")).isFalse();
+        assertThat(matches("${header.a} == 'x' || ${header.b} == 'x' && ${header.c} == 'x'", "y", "x", "x")).isTrue();
+        // the && on the left was already linked first
+        assertThat(matches("${header.a} == 'x' && ${header.b} == 'x' || ${header.c} == 'x'", "y", "y", "x")).isTrue();
+        assertThat(matches("${header.a} == 'x' && ${header.b} == 'x' || ${header.c} == 'x'", "x", "y", "y")).isFalse();
+    }
+
+    @Test
+    void testAndBindsTighterThanOrOnBothSides() {
+        // a && b || c && d is (a && b) || (c && d)
+        String predicate = "${header.a} == 'x' && ${header.b} == 'x' || ${header.c} == 'x' && ${header.d} == 'x'";
+        exchange.getIn().setHeader("d", "x");
+        assertThat(matches(predicate, "x", "y", "x")).isTrue();
+        assertThat(matches(predicate, "x", "x", "y")).isTrue();
+        assertThat(matches(predicate, "x", "y", "y")).isFalse();
+    }
+
+    @Test
+    void testAndBindsTighterThanOrWithNegationAndBooleanZen() {
+        exchange.getIn().setHeader("flag", false);
+        // ${header.a} == 'x' || (!${header.flag} && ${header.c} == 'x')
+        assertThat(matches("${header.a} == 'x' || !${header.flag} && ${header.c} == 'x'", "y", "y", "x")).isTrue();
+        assertThat(matches("${header.a} == 'x' || ${header.flag} && ${header.c} == 'x'", "y", "y", "x")).isFalse();
+    }
+
+    @Test
+    void testAndBindsTighterThanOrInsideBraces() {
+        // the predicate written inside one ${ } follows the same rule
+        assertThat(matches("${header.a == 'x' || header.b == 'x' && header.c == 'x'}", "x", "y", "y")).isTrue();
+    }
+
+    @Test
+    void testParenthesesGroup() {
+        // CAMEL-28468: parentheses group a part of the predicate
+        assertThat(matches("(${header.a} == 'x' || ${header.b} == 'x') && ${header.c} == 'x'", "x", "y", "y")).isFalse();
+        assertThat(matches("(${header.a} == 'x' || ${header.b} == 'x') && ${header.c} == 'x'", "x", "y", "x")).isTrue();
+        assertThat(matches("${header.a} == 'x' || (${header.b} == 'x' && ${header.c} == 'x')", "x", "y", "y")).isTrue();
+        assertThat(matches("${header.c} == 'x' && (${header.a} == 'x' || ${header.b} == 'x')", "y", "x", "x")).isTrue();
+        assertThat(matches("${header.c} == 'x' && (${header.a} == 'x' || ${header.b} == 'x')", "y", "y", "x")).isFalse();
+    }
+
+    @Test
+    void testNestedParentheses() {
+        exchange.getIn().setHeader("d", "x");
+        String predicate = "((${header.a} == 'x' || ${header.b} == 'x') && (${header.c} == 'x' || ${header.d} == 'y'))";
+        assertThat(matches(predicate, "y", "x", "x")).isTrue();
+        assertThat(matches(predicate, "y", "x", "y")).isFalse();
+        assertThat(matches("((${header.a} == 'x'))", "x", "y", "y")).isTrue();
+    }
+
+    @Test
+    void testNegatedGroup() {
+        assertThat(matches("!(${header.a} == 'x' || ${header.b} == 'x')", "y", "y", "y")).isTrue();
+        assertThat(matches("!(${header.a} == 'x' || ${header.b} == 'x')", "y", "x", "y")).isFalse();
+        assertThat(matches("${header.c} == 'x' && !(${header.a} == 'x' || ${header.b} == 'x')", "y", "y", "x")).isTrue();
+        assertThat(matches("${header.c} == 'x' || !(${header.a} == 'x')", "x", "y", "y")).isFalse();
+    }
+
+    @Test
+    void testGroupWithBooleanZenAndSpaces() {
+        exchange.getIn().setHeader("flag", true);
+        assertThat(matches("( ${header.flag} || ${header.a} == 'x' ) && ${header.c} == 'x'", "y", "y", "x")).isTrue();
+        assertThat(matches("(${header.flag}) && (${header.a} == 'x')", "x", "y", "y")).isTrue();
+    }
+
+    @Test
+    void testParenthesesInTextAreNotGroups() {
+        exchange.getIn().setBody("(hello)");
+        assertThat(matches("${body} == '(hello)'", "x", "y", "y")).isTrue();
+        assertThat(matches("${body.substring(1)} == 'hello)'", "x", "y", "y")).isTrue();
+        assertThat(matches("${body} contains '(' && ${body} contains ')'", "x", "y", "y")).isTrue();
+        assertThat(matches("(${body} == \"(hello)\")", "x", "y", "y")).isTrue();
+    }
+
+    @Test
+    void testUnbalancedParentheses() {
+        assertThat(syntaxError("(${header.a} == 'x' || ${header.b} == 'x'")).contains("( has no ending )");
+        assertThat(syntaxError("${header.a} == 'x')")).contains(") has no ( to close");
+        assertThat(syntaxError("(${header.a} == 'x')) && ${header.b} == 'x'")).contains(") has no ( to close");
+        assertThat(syntaxError("${header.a} == 'x' && ()")).contains("must hold one predicate");
+    }
+
+    private String syntaxError(String expression) {
+        SimplePredicateParser parser = new SimplePredicateParser(context, expression, true, null);
+        return assertThrows(SimpleIllegalSyntaxException.class, parser::parsePredicate).getMessage();
+    }
+
+    private boolean matches(String expression, String a, String b, String c) {
+        exchange.getIn().setHeader("a", a);
+        exchange.getIn().setHeader("b", b);
+        exchange.getIn().setHeader("c", c);
+        Predicate predicate = context.resolveLanguage("simple").createPredicate(expression);
+        predicate.init(context);
+        return predicate.matches(exchange);
     }
 
     @Test

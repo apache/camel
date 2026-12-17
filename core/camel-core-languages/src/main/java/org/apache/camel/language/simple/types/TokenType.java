@@ -42,6 +42,8 @@ public enum TokenType {
     initFunctionEnd,
     ternaryOperator,
     chainOperator,
+    groupStart,
+    groupEnd,
     eol
 
 }
