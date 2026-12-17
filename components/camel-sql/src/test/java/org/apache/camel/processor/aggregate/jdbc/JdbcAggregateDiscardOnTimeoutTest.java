@@ -35,10 +35,9 @@ public class JdbcAggregateDiscardOnTimeoutTest extends AbstractJdbcAggregationTe
         template.sendBodyAndHeader("direct:start", "A", "id", 123);
         template.sendBodyAndHeader("direct:start", "B", "id", 123);
 
-        // Wait long enough for the 1-second completion timeout to fire and discard the
-        // incomplete aggregate (only 2 of 3 messages). Use setSleepForEmptyTest so
-        // assertIsSatisfied waits before accepting the zero-message expectation.
-        mock.setSleepForEmptyTest(2000);
+        // Wait for the 1-second completion timeout to fire and discard the incomplete aggregate (only 2 of 3
+        // messages): the group is removed from the repository, so wait for that instead of a fixed delay
+        await().atMost(20, TimeUnit.SECONDS).until(() -> repo.getKeys().isEmpty());
         mock.assertIsSatisfied();
 
         // now send 3 which completes by size before timeout
