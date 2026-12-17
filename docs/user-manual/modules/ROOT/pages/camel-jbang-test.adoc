@@ -107,12 +107,28 @@ The events are `test-started`, `test-passed`, `test-failed` and `test-skipped`, 
 `action-failed` and `action-skipped` for the actions of a test and its `finally` actions (not the actions in a
 container).
 
+When a test fails, its result has the end of the log of each integration that the test started, as `integrations`.
+The log is taken when the action fails, before the `finally` actions of the test stop the integration, and also for an
+integration that failed to start. `log` names the log that is kept of its run (`~/.camel/<name>-previous.log`, see
+`camel log --previous`):
+
+[source,json]
+----
+"integrations": [
+  {
+    "name": "orders",
+    "pid": 35967,
+    "log": "/home/me/.camel/orders-previous.log",
+    "tail": "... ERROR 35967 --- [ XNIO-1 task-1] org.apache.camel.processor.errorhandler.DefaultErrorHandler : Failed delivery ..."
+  }
+]
+----
+
 The `status` is `passed`, `failed` (a test failed), or `error` when no test ran, such as for a test file that does not
 exist: then `error` says why.
 
 An AI agent runs a test with the `camel_test_run` tool of the xref:camel-jbang-mcp.adoc[Camel MCP server], `camel ask`
-and the AI panel of the TUI. The tool answers with this JSON, plus the last log lines of the integration that a failed
-test started. It stops the app that the agent runs from the project directory for a test that starts the integration
+and the AI panel of the TUI. The tool answers with this JSON. It stops the app that the agent runs from the project directory for a test that starts the integration
 itself, and starts it again after the test.
 
 == Project export

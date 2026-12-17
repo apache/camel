@@ -180,7 +180,9 @@ public final class TestLauncher {
             if (!left.isEmpty()) {
                 result.put("stopped", new JsonArray(left));
             }
-            if (!"passed".equals(result.getString("status"))) {
+            // camel test run puts the log of the integrations in the result of a failed test (CAMEL-28439), taken
+            // before the test stopped them; not when it printed no result, such as for a test that timed out
+            if (!"passed".equals(result.getString("status")) && !hasIntegrationLogs(result)) {
                 JsonArray logs = integrationLogs(started);
                 if (!logs.isEmpty()) {
                     result.put("integrations", logs);
@@ -206,6 +208,18 @@ public final class TestLauncher {
                 }
             }
         }
+    }
+
+    /** Whether a test of the result has the log of the integrations it started. */
+    static boolean hasIntegrationLogs(JsonObject result) {
+        if (result.get("results") instanceof JsonArray results) {
+            for (Object o : results) {
+                if (o instanceof JsonObject jo && jo.get("integrations") != null) {
+                    return true;
+                }
+            }
+        }
+        return false;
     }
 
     /** The result that camel test run --json printed: the last line that is a JSON object, or null. */
