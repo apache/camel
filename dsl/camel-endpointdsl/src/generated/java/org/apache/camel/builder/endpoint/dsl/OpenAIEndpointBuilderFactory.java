@@ -502,7 +502,7 @@ public interface OpenAIEndpointBuilderFactory {
         }
         /**
          * The base URL of the API, the path included, such as
-         * http://localhost:11434/v1 for Ollama or the URL of another
+         * http://127.0.0.1:11434/v1 for Ollama or the URL of another
          * OpenAI-compatible server. The OPENAI_BASE_URL environment variable is
          * not read.
          * 
@@ -3323,7 +3323,7 @@ public interface OpenAIEndpointBuilderFactory {
         }
         /**
          * The base URL of the API, the path included, such as
-         * http://localhost:11434/v1 for Ollama or the URL of another
+         * http://127.0.0.1:11434/v1 for Ollama or the URL of another
          * OpenAI-compatible server. The OPENAI_BASE_URL environment variable is
          * not read.
          * 
@@ -5993,7 +5993,7 @@ public interface OpenAIEndpointBuilderFactory {
         }
         /**
          * The base URL of the API, the path included, such as
-         * http://localhost:11434/v1 for Ollama or the URL of another
+         * http://127.0.0.1:11434/v1 for Ollama or the URL of another
          * OpenAI-compatible server. The OPENAI_BASE_URL environment variable is
          * not read.
          * 

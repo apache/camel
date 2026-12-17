@@ -71,7 +71,7 @@ public class OpenAIConfiguration implements Cloneable {
     private String oauthProfile;
 
     @UriParam
-    @Metadata(description = "The base URL of the API, the path included, such as http://localhost:11434/v1 for Ollama "
+    @Metadata(description = "The base URL of the API, the path included, such as http://127.0.0.1:11434/v1 for Ollama "
                             + "or the URL of another OpenAI-compatible server. The OPENAI_BASE_URL environment variable "
                             + "is not read.",
               defaultValue = ClientOptions.PRODUCTION_URL)
@@ -784,7 +784,7 @@ public class OpenAIConfiguration implements Cloneable {
     }
 
     /**
-     * The base URL of the API, the path included, such as http://localhost:11434/v1 for Ollama or the URL of another
+     * The base URL of the API, the path included, such as http://127.0.0.1:11434/v1 for Ollama or the URL of another
      * OpenAI-compatible server. The OPENAI_BASE_URL environment variable is not read.
      */
     public void setBaseUrl(String baseUrl) {
