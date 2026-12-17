@@ -1421,17 +1421,19 @@ public abstract class ExportBaseCommand extends CamelCommand {
 
     /**
      * Creates symbolic links for files that were deferred during the copy phase. This method should be called after
-     * copying BUILD_DIR to exportDir and before deleting BUILD_DIR.
+     * copying BUILD_DIR to exportDir and before deleting BUILD_DIR. A file whose link cannot be created, such as on
+     * Windows without the privilege to create symbolic links, stays a copy, with one warning for all of them
+     * (CAMEL-28391).
      *
-     * @param  buildDir  the temporary build directory
-     * @param  exportDir the final export directory
-     * @throws Exception if symbolic link creation fails
+     * @param buildDir  the temporary build directory
+     * @param exportDir the final export directory
      */
     protected void createDeferredSymlinks(Path buildDir, Path exportDir) throws Exception {
         if (!symbolicLink || deferredSymlinks.isEmpty()) {
             return;
         }
 
+        IOException failure = null;
         for (Map.Entry<Path, Path> entry : deferredSymlinks.entrySet()) {
             Path targetInBuildDir = entry.getKey();
             Path originalSource = entry.getValue();
@@ -1442,17 +1444,36 @@ public abstract class ExportBaseCommand extends CamelCommand {
             // Create symlink in exportDir at same relative path
             Path linkInExportDir = exportDir.resolve(relativePath);
 
-            // Delete the copied file and create symlink instead
-            if (Files.exists(linkInExportDir)) {
-                Files.delete(linkInExportDir);
+            // Create the symbolic link to the original source beside the copied file, and replace the copy only when that
+            // worked, so the project keeps the file otherwise
+            Path newLink = linkInExportDir.resolveSibling("." + linkInExportDir.getFileName() + ".link");
+            try {
+                // left by an export that was stopped before the move
+                Files.deleteIfExists(newLink);
+                createSymbolicLink(newLink, originalSource.toAbsolutePath());
+                // in one step, as otherwise the copy is deleted first, and lost when the move fails
+                Files.move(newLink, linkInExportDir, StandardCopyOption.ATOMIC_MOVE);
+            } catch (IOException e) {
+                Files.deleteIfExists(newLink);
+                failure = e;
             }
-
-            // Create symbolic link pointing to the original source
-            Path absoluteSource = originalSource.toAbsolutePath();
-            Files.createSymbolicLink(linkInExportDir, absoluteSource);
+        }
+        if (failure != null) {
+            // not the quiet printer, which drops warnings: camel run exports quietly
+            outPrinter().println("WARN: Cannot create symbolic links to the source files, so changes to them are not picked up"
+                                 + " until the next run"
+                                 + (FileUtil.isWindows() ? " (turn on the Developer Mode of Windows to allow them)" : "")
+                                 + ": " + failure.getMessage());
         }
 
         deferredSymlinks.clear();
+    }
+
+    /**
+     * Creates a symbolic link (tests override this to make it fail on any operating system).
+     */
+    void createSymbolicLink(Path link, Path source) throws IOException {
+        Files.createSymbolicLink(link, source);
     }
 
     // This method is kept for backward compatibility with derived classes
