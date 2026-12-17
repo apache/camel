@@ -182,7 +182,7 @@ public class PromptDefinitions {
                 `securityConsiderations`, and the CVE advisories of the route's components.
 
                 ### Step 2: Understand route structure
-                Call `camel_route_context` with the route and format="%s".
+                Call `camel_project_overview` with content set to the route and file="route.%s".
                 This returns the components and EIPs used, helping you understand the full data flow.
 
                 ### Step 3: Produce audit checklist

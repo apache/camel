@@ -124,6 +124,27 @@ public final class LauncherHelper {
     }
 
     /**
+     * The JVM arguments of the CLI that a camel process it spawns inherits: the -D and -X arguments (proxy, truststore,
+     * memory), but not those the launcher scripts give the command itself (CAMEL-26994): the C1 compiler of a short
+     * command (-XX:TieredStopAtLevel=1), which would slow down an integration, and the class data sharing archive of
+     * the command (-XX:SharedArchiveFile=.../tui.jsa), which the spawned process would write with other classes.
+     */
+    static List<String> forwardedJvmArguments(List<String> arguments) {
+        List<String> answer = new ArrayList<>();
+        for (String arg : arguments) {
+            if (!arg.startsWith("-D") && !arg.startsWith("-X")) {
+                continue;
+            }
+            if (arg.startsWith("-XX:TieredStopAtLevel=") || arg.equals("-XX:+AutoCreateSharedArchive")
+                    || arg.startsWith("-XX:SharedArchiveFile=") || arg.startsWith("-Xlog:cds")) {
+                continue;
+            }
+            answer.add(arg);
+        }
+        return answer;
+    }
+
+    /**
      * Gets the command to spawn a new camel process.
      */
     public static List<String> getCamelCommand() {
@@ -135,9 +156,7 @@ public final class LauncherHelper {
                 cmds.add(getJavaCommand());
                 // Forward -D and -X JVM arguments so child processes inherit proxy, truststore,
                 // and memory settings. Skips -javaagent/-agentlib flags to avoid port conflicts.
-                ManagementFactory.getRuntimeMXBean().getInputArguments().stream()
-                        .filter(arg -> arg.startsWith("-D") || arg.startsWith("-X"))
-                        .forEach(cmds::add);
+                cmds.addAll(forwardedJvmArguments(ManagementFactory.getRuntimeMXBean().getInputArguments()));
                 cmds.add("-jar");
                 cmds.add(jarPath);
                 return cmds;

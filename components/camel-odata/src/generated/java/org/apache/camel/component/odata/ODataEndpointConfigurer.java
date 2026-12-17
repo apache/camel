@@ -32,6 +32,8 @@ public class ODataEndpointConfigurer extends PropertyConfigurerSupport implement
         case "authPassword": target.getConfiguration().setAuthPassword(property(camelContext, java.lang.String.class, value)); return true;
         case "authusername":
         case "authUsername": target.getConfiguration().setAuthUsername(property(camelContext, java.lang.String.class, value)); return true;
+        case "cookiehandler":
+        case "cookieHandler": target.getConfiguration().setCookieHandler(property(camelContext, org.apache.camel.http.base.cookie.CookieHandler.class, value)); return true;
         case "count": target.getConfiguration().setCount(property(camelContext, java.lang.Boolean.class, value)); return true;
         case "expand": target.getConfiguration().setExpand(property(camelContext, java.lang.String.class, value)); return true;
         case "filter": target.getConfiguration().setFilter(property(camelContext, java.lang.String.class, value)); return true;
@@ -62,6 +64,8 @@ public class ODataEndpointConfigurer extends PropertyConfigurerSupport implement
         case "authPassword": return java.lang.String.class;
         case "authusername":
         case "authUsername": return java.lang.String.class;
+        case "cookiehandler":
+        case "cookieHandler": return org.apache.camel.http.base.cookie.CookieHandler.class;
         case "count": return java.lang.Boolean.class;
         case "expand": return java.lang.String.class;
         case "filter": return java.lang.String.class;
@@ -93,6 +97,8 @@ public class ODataEndpointConfigurer extends PropertyConfigurerSupport implement
         case "authPassword": return target.getConfiguration().getAuthPassword();
         case "authusername":
         case "authUsername": return target.getConfiguration().getAuthUsername();
+        case "cookiehandler":
+        case "cookieHandler": return target.getConfiguration().getCookieHandler();
         case "count": return target.getConfiguration().getCount();
         case "expand": return target.getConfiguration().getExpand();
         case "filter": return target.getConfiguration().getFilter();

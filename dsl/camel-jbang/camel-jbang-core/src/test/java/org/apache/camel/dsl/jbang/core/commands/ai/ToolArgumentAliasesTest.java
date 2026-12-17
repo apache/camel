@@ -93,7 +93,7 @@ class ToolArgumentAliasesTest {
         assertThat(resolved.ignored()).containsExactly("filename");
         assertThat(resolved.note()).isEqualTo("file is the argument name (got path); ignored: filename;"
                                               + " camel_validate_source takes directory, file (required), content,"
-                                              + " camelVersion");
+                                              + " runtime, camelVersion");
     }
 
     @Test
@@ -150,16 +150,11 @@ class ToolArgumentAliasesTest {
 
         assertThat(resolved.missing()).isEmpty();
         assertThat(resolved.note())
-                .isEqualTo("ignored: bogus; camel_catalog_find takes term (required), kind, limit, camelVersion");
+                .isEqualTo("ignored: bogus; camel_catalog_find takes term, kind, type, limit, camelVersion");
     }
 
     @Test
     void aMissingArgumentIsAnsweredWithTheArgumentsOfTheTool() {
-        ToolArgumentAliases.Resolved<Object> unknown = resolve("camel_catalog_find", "q", "mqtt");
-        assertThat(unknown.missing()).containsExactly("term");
-        assertThat(unknown.missingMessage())
-                .isEqualTo("camel_catalog_find takes term (required), kind, limit, camelVersion; got q");
-
         ToolArgumentAliases.Resolved<Object> none = resolve("get_example_file");
         assertThat(none.missing()).containsExactly("example", "file");
         assertThat(none.missingMessage()).isEqualTo("get_example_file takes example (required), file (required);"
@@ -236,5 +231,18 @@ class ToolArgumentAliasesTest {
                 .isEqualTo("No running Camel processes found");
         assertThat(ToolArgumentAliases.withNote("{not json", "note")).isEqualTo("{not json");
         assertThat(ToolArgumentAliases.withNote("{\"a\":1}", null)).isEqualTo("{\"a\":1}");
+    }
+
+    /** CAMEL-28346: the arguments of the removed tools still reach the tools they were folded into. */
+    @Test
+    void theArgumentsOfTheFoldedToolsAreAliases() {
+        assertThat(resolve("camel_catalog_find", "filter", "jira", "kind", "kamelet").arguments())
+                .containsExactly(entry("term", "jira"), entry("kind", "kamelet"));
+        assertThat(resolve("camel_catalog_doc", "kamelet", "log-sink").arguments())
+                .containsExactly(entry("name", "log-sink"));
+        assertThat(resolve("camel_project_overview", "route", "- from: {}").arguments())
+                .containsExactly(entry("content", "- from: {}"));
+        assertThat(resolve("camel_validate_source", "file", "application.properties", "properties", "a=b").arguments())
+                .containsExactly(entry("file", "application.properties"), entry("content", "a=b"));
     }
 }

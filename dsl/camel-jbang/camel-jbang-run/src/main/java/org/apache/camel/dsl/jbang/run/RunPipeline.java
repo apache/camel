@@ -217,12 +217,17 @@ public class RunPipeline {
 
     /**
      * A single directory as the file to run (camel run . or camel run dirName): the directory is run as the source
-     * directory (see {@link #runsDirectoryAsSourceDir(RuntimeType, Path)}), else its files are run.
+     * directory (see {@link #runsDirectoryAsSourceDir(RuntimeType, Path)}), else its files are run. The files and the
+     * source directory that are given with the file: prefix are replaced with their paths.
      *
      * @return the directory, which is the base directory of a run in this JVM, or null when the files are not a
      *         directory
      */
     public static Path detectDirectory(RunRequest request) {
+        PathUtils.removeFilePrefix(request.files);
+        if (request.sourceDir != null) {
+            request.sourceDir = PathUtils.withoutFilePrefix(request.sourceDir);
+        }
         String name = request.sourceDir == null ? PathUtils.singleDirectory(request.files) : null;
         if (name == null) {
             return null;
@@ -358,6 +363,9 @@ public class RunPipeline {
                     part = asGithubSingleUrl(part);
                 } else if (part.startsWith("https://gist.github.com/")) {
                     part = asGistSingleUrl(part);
+                }
+                if (part.startsWith("file:/")) {
+                    part = PathUtils.withoutFilePrefix(part);
                 }
                 part = FileUtil.compactPath(part);
                 if (!ResourceHelper.hasScheme(part) && !part.startsWith("github:")) {
@@ -856,6 +864,10 @@ public class RunPipeline {
             });
             StringBuilder locations = new StringBuilder();
             for (String file : names) {
+                if (file.startsWith("file:/")) {
+                    String path = PathUtils.withoutFilePrefix(file);
+                    file = path.startsWith("file:") ? file : "file:" + path;
+                }
                 if (!file.startsWith("file:") && !file.startsWith("github:") && !file.startsWith("gist:")) {
                     if (!file.startsWith("/")) {
                         file = Path.of(file).toAbsolutePath().toString();
@@ -1193,9 +1205,10 @@ public class RunPipeline {
         for (String location : locations.split(",")) {
             location = location.trim();
             if (location.startsWith("file:")) {
-                location = location.substring(5);
-                if (location.startsWith("//")) {
-                    location = location.substring(2);
+                location = PathUtils.withoutFilePrefix(location);
+                if (location.startsWith("file:")) {
+                    // nothing after the prefix
+                    continue;
                 }
             } else if (ResourceHelper.hasScheme(location) || location.startsWith("github:")
                     || location.startsWith("gist:")) {

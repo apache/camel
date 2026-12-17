@@ -36,6 +36,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 class RunTest extends CamelCommandBaseTestSupport {
 
@@ -175,6 +176,20 @@ class RunTest extends CamelCommandBaseTestSupport {
         CommandLineTestHelper.parse(command, "--example");
 
         Assertions.assertNotNull(command.example);
+    }
+
+    @Test
+    void aFileGivenAsAUriIsChecked(@TempDir Path dir) throws Exception {
+        // on Windows /C:/ is not a path, and the path of the URI was not decoded (CAMEL-28411)
+        Path routes = Files.createDirectories(dir.resolve("my routes"));
+        Path route = Files.writeString(routes.resolve("orders.camel.yaml"), "- from:\n    uri: timer:tick\n");
+        Run command = new CamelJBangMain().withPrinter(printer).command(new Run());
+        CommandLineTestHelper.parse(command, route.toUri().toString());
+        command.checkFilesExist();
+
+        Files.delete(route);
+        assertThatThrownBy(command::checkFilesExist).isInstanceOf(CliException.class)
+                .hasMessageContaining("File does not exist");
     }
 
     @Test

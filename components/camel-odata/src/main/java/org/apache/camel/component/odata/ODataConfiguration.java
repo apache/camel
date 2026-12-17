@@ -16,6 +16,7 @@
  */
 package org.apache.camel.component.odata;
 
+import org.apache.camel.http.base.cookie.CookieHandler;
 import org.apache.camel.spi.UriParam;
 import org.apache.camel.spi.UriParams;
 import org.apache.camel.support.jsse.SSLContextParameters;
@@ -85,6 +86,13 @@ public class ODataConfiguration {
               description = "The SSL/TLS configuration (SSLContextParameters) of the connections to the OData"
                             + " service, passed to the Camel HTTP endpoint that sends the requests.")
     private SSLContextParameters sslContextParameters;
+
+    @UriParam(label = "producer,advanced",
+              description = "To use a custom CookieHandler for the HTTP session cookies of the OData service. By default each"
+                            + " producer keeps the cookies of every exchange it sends. With"
+                            + " org.apache.camel.http.base.cookie.ExchangeCookieHandler the cookies belong to the exchange,"
+                            + " so a CSRF token fetched through one OData endpoint can be sent with a write through another.")
+    private CookieHandler cookieHandler;
 
     public ODataOperation getOperation() {
         return operation;
@@ -238,5 +246,19 @@ public class ODataConfiguration {
      */
     public void setSslContextParameters(SSLContextParameters sslContextParameters) {
         this.sslContextParameters = sslContextParameters;
+    }
+
+    public CookieHandler getCookieHandler() {
+        return cookieHandler;
+    }
+
+    /**
+     * To use a custom CookieHandler for the HTTP session cookies of the OData service. By default each producer keeps
+     * the cookies of every exchange it sends. With org.apache.camel.http.base.cookie.ExchangeCookieHandler the cookies
+     * belong to the exchange, so a CSRF token fetched through one OData endpoint can be sent with a write through
+     * another.
+     */
+    public void setCookieHandler(CookieHandler cookieHandler) {
+        this.cookieHandler = cookieHandler;
     }
 }

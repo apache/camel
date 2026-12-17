@@ -334,6 +334,29 @@ class CatalogDocTest extends CamelCommandBaseTestSupport {
     }
 
     @Test
+    public void shouldPrintTheFakeWorlds() throws Exception {
+        // CAMEL-27257: the fake worlds of camel-test-dst for the consumer of the component
+        CatalogDoc command = createCommand("aws2-sqs", false);
+        Assertions.assertEquals(0, command.doCall());
+        String output = printer.getOutput();
+        Assertions.assertTrue(output.contains("Deterministic simulation tests (fake worlds of camel-test-dst"), output);
+        Assertions.assertTrue(output.contains("  SqsWorld (tests: SqsRedeliveryDstTest, SqsVisibilityDstTest)"), output);
+        Assertions.assertTrue(output.contains("    fake: FakeSqs"), output);
+        Assertions.assertTrue(output.contains("      - ReceiveMessage fails"), output);
+        Assertions.assertTrue(output.contains("-Ddst.seed=<seed>"), output);
+
+        printer = new StringPrinter();
+        command = createCommand("timer", false);
+        Assertions.assertEquals(0, command.doCall());
+        Assertions.assertFalse(printer.getOutput().contains("Deterministic simulation"), printer.getOutput());
+
+        // the page the output names
+        printer = new StringPrinter();
+        command = createCommand("test-dst", false);
+        Assertions.assertEquals(0, command.doCall(), printer.getOutput());
+    }
+
+    @Test
     public void shouldPrintTheMessageBody() throws Exception {
         // CAMEL-24961: the body at each side, as the documentation page shows it
         CatalogDoc command = createCommand("file", false);

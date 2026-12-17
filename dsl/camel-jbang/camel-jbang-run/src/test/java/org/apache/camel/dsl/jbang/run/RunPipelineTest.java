@@ -342,6 +342,18 @@ class RunPipelineTest {
     }
 
     @Test
+    void theSourceDirectoryIsGivenWithTheFilePrefix() throws Exception {
+        // on Windows the run failed, as the prefix was part of the path (CAMEL-28411)
+        Path routes = Files.createDirectories(dir.resolve("routes"));
+        RunRequest request = request();
+        request.files.clear();
+        request.sourceDir = "file:" + routes;
+
+        assertThat(RunPipeline.detectDirectory(request)).isNull();
+        assertThat(request.sourceDir).isEqualTo(routes.toString());
+    }
+
+    @Test
     void anAbsoluteDirectoryOfAMavenProjectRunsItsFiles() throws Exception {
         Path project = Files.createDirectories(dir.resolve("project"));
         Path pom = Files.writeString(project.resolve("pom.xml"), "<project/>");

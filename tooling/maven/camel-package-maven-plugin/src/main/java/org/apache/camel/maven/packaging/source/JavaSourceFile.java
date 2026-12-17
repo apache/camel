@@ -23,11 +23,13 @@ import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
+import java.util.Locale;
 import java.util.Set;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 import javax.lang.model.element.Modifier;
+import javax.tools.Diagnostic;
 import javax.tools.JavaCompiler;
 import javax.tools.JavaFileObject;
 import javax.tools.SimpleJavaFileObject;
@@ -77,6 +79,7 @@ public final class JavaSourceFile {
     private final List<String> imports = new ArrayList<>();
     private final List<String> wildcardImports = new ArrayList<>();
     private final List<JavaType> types = new ArrayList<>();
+    private final List<String> errors = new ArrayList<>();
 
     private JavaSourceFile(String text) {
         this.text = text;
@@ -86,8 +89,11 @@ public final class JavaSourceFile {
                 return text;
             }
         };
-        // no output: a source with errors is read as far as the parser gets
+        // no output: a source with errors is read as far as the parser gets, and the errors are kept
         JavacTask task = (JavacTask) COMPILER.getTask(null, null, d -> {
+            if (d.getKind() == Diagnostic.Kind.ERROR) {
+                errors.add("line " + d.getLineNumber() + ": " + d.getMessage(Locale.ENGLISH));
+            }
         }, List.of("-proc:none"), null, List.of(file));
         try {
             Iterable<? extends CompilationUnitTree> units = task.parse();
@@ -100,7 +106,10 @@ public final class JavaSourceFile {
         for (ImportTree imp : unit.getImports()) {
             String name = imp.getQualifiedIdentifier().toString();
             if (name.endsWith(".*")) {
-                wildcardImports.add(name.substring(0, name.length() - 2));
+                // an on-demand static import brings members, not types
+                if (!imp.isStatic()) {
+                    wildcardImports.add(name.substring(0, name.length() - 2));
+                }
             } else {
                 imports.add(name);
             }
@@ -131,6 +140,21 @@ public final class JavaSourceFile {
      */
     public String getPackage() {
         return packageName;
+    }
+
+    /**
+     * The syntax errors of the source, empty when it parses.
+     */
+    public List<String> getErrors() {
+        return Collections.unmodifiableList(errors);
+    }
+
+    /**
+     * The packages of the on-demand imports (not static) of the file, such as {@code java.util} of
+     * {@code import java.util.*}.
+     */
+    public List<String> getWildcardImports() {
+        return Collections.unmodifiableList(wildcardImports);
     }
 
     /**
@@ -571,6 +595,13 @@ public final class JavaSourceFile {
          */
         public String getName() {
             return tree.getAnnotationType().toString();
+        }
+
+        /**
+         * The qualified name, resolved from the imports of the file.
+         */
+        public String getQualifiedName() {
+            return resolveType(getName());
         }
 
         /**

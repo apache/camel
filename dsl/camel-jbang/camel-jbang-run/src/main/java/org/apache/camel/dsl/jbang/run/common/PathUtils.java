@@ -18,6 +18,7 @@ package org.apache.camel.dsl.jbang.run.common;
 
 import java.io.IOException;
 import java.io.InputStream;
+import java.net.URI;
 import java.nio.file.Files;
 import java.nio.file.InvalidPathException;
 import java.nio.file.Path;
@@ -142,7 +143,8 @@ public final class PathUtils {
 
     /**
      * The path of a local file that is given with the file: prefix, such as file:routes, file:C:/work/routes or
-     * file:///work/routes. A name without the prefix, or with nothing after it, is returned as given.
+     * file:///work/routes. The path of a URI is decoded (file:///work/my%20routes) when there is no such file as given.
+     * A name without the prefix, or with nothing after it, is returned as given.
      */
     public static String withoutFilePrefix(String name) {
         if (!name.startsWith("file:")) {
@@ -156,7 +158,40 @@ public final class PathUtils {
             // file:///C:/work
             path = path.substring(1);
         }
+        if (name.startsWith("file:/") && path.contains("%") && !exists(path)) {
+            try {
+                Path decoded = Path.of(URI.create(name));
+                if (Files.exists(decoded)) {
+                    return decoded.toString();
+                }
+            } catch (IllegalArgumentException e) {
+                // not a URI of a local file
+            }
+        }
         return path.isEmpty() ? name : path;
+    }
+
+    /**
+     * Replaces the files that are given with the file: prefix with their paths (see
+     * {@link #withoutFilePrefix(String)}). A file with a wildcard is kept, as it is a resource pattern.
+     */
+    public static void removeFilePrefix(List<String> files) {
+        if (files != null && files.stream().anyMatch(f -> !f.equals(localFile(f)))) {
+            files.replaceAll(PathUtils::localFile);
+        }
+    }
+
+    private static String localFile(String file) {
+        String path = withoutFilePrefix(file);
+        return path.contains("*") || path.contains("?") || SourceScheme.getScheme(path) != null ? file : path;
+    }
+
+    private static boolean exists(String path) {
+        try {
+            return Files.exists(Path.of(path));
+        } catch (InvalidPathException e) {
+            return false;
+        }
     }
 
     static String withoutTrailingSeparator(String dir) {

@@ -218,8 +218,8 @@ Here are example prompts you can give your AI assistant. The assistant automatic
 * _"Show me the Kafka component documentation with all options"_ — uses `camel_catalog_doc`
 * _"Which EIP fans a message out to several endpoints?"_ — uses `camel_catalog_find` with `kind=eip` (the
   EIP aliases such as `fan-out`, `dedup` and `rate-limit` match)
-* _"Show me all AWS source kamelets"_ — uses `camel_catalog_kamelets`
-* _"What options does aws-s3-source accept?"_ — uses `camel_catalog_kamelet_doc`
+* _"Show me the AWS source kamelets"_ — uses `camel_catalog_find` with `term=aws`, `kind=kamelet` and `type=source`
+* _"What options does aws-s3-source accept?"_ — uses `camel_catalog_doc`
 * _"Show me the quick-start examples"_ — uses `camel_catalog_examples`
 
 === Building routes
@@ -240,7 +240,7 @@ The assistant discovers components, looks up documentation, builds a YAML route,
 
 === Understanding and security
 
-* _"Explain what this route does"_ — uses `camel_route_context` for catalog-enriched analysis
+* _"Explain what this route does"_ — uses `camel_project_overview` with the route as `content`
 * _"Analyze this route for security concerns"_ — uses `camel_security_scan` with `includeContext=true` to detect hardcoded credentials, plain-text protocols, known CVE advisories, etc.
 * _"Is my Camel 4.10.1 project affected by known CVEs?"_ — uses `camel_security_advisories` to match the published Apache Camel security advisories against a Camel version or component
 
@@ -362,8 +362,10 @@ passed as the file name, is answered with the argument the source goes in.
   its group of `application.properties` keys, the key first. A component, data format or language that
   declares its body types has them in `bodyTypes`, a line per side: what a `from:` gives the route
   (`consumerOut`), what a `to:` can send (`producerIn`) and the body after it (`producerOut`), and so on (see
-  xref:body-types.adoc[Message Body Types]). An answer is cut at 18 000
-  characters, with a marker that says what was left out.
+  xref:body-types.adoc[Message Body Types]). A component whose consumer has fake worlds of
+  xref:next@components:others:test-dst.adoc[camel-test-dst] has them in `dstWorlds`: the world class, the fake, what it
+  covers, the faults it injects, the invariants its tests check, the issues it reproduces and its tests. An answer
+  is cut at 18 000 characters, with a marker that says what was left out.
   `includeOptions` picks the options listed: `common` (the default) leaves out the deprecated and advanced
   ones and says how many with `omittedOptions`, `required` lists the required ones, `all` everything, `false`
   none; `optionsFilter` matches a keyword in the option names, descriptions and groups and searches all
@@ -430,6 +432,13 @@ passed as the file name, is answered with the argument the source goes in.
   first) and its `application.properties`. A file is named as Citrus finds it: relative to the test for
   `camel test run`, and relative to `src/test/resources` for a test there, which a Maven project loads from the
   classpath.
+  The check also catches mistakes the schema lets through and that fail only when the test
+  runs: an operator a condition of `repeat`, `iterate` or `conditional` does not have (`==` for `=`, `&&` for `and`),
+  an endpoint URI whose type Citrus does not have (`httpClient:`), a `${CITRUS_TESTCONTAINERS_...}` variable the
+  started container does not set (the action catalog of Citrus lists them), a value of `variables:` that names a
+  variable the test sets only later (Citrus resolves `variables:` when the test starts), and `${a.b}` for a property
+  of the integration, which Citrus reads as the key `b` of a variable `a`. A test that checks nothing (it only
+  writes to the log, waits, starts or sends) passes whatever the integration does, and the answer says so.
 
 | `camel_get_files`
 | The source files of a project directory, subdirectories included (`target`, `.git` and the like skipped). The
@@ -631,35 +640,29 @@ answer says which name to use the next time in its first field, `argumentNote`:
 ----
 
 The note also names an argument the tool does not take, which is ignored, with the arguments the tool takes:
-`ignored: bogus; camel_catalog_find takes term (required), kind, limit, camelVersion`.
+`ignored: bogus; camel_validate_source takes directory, file (required), content, runtime, camelVersion`.
 
 A call of any tool that misses a required argument is answered, as a tool error, with the arguments of the tool in
 the order it declares them and the ones the call gave, rather than with the name of the missing one only:
 
 ----
-camel_catalog_find takes term (required), kind, limit, camelVersion; got q
+camel_validate_source takes directory, file (required), content, runtime, camelVersion; got q
 ----
 
 `camel ask` (see xref:camel-jbang-ai.adoc[]) takes the same names, and adds the same note to its JSON answers.
 
 === Kamelet Catalog
 
-[cols="1,3",options="header"]
-|===
-| Tool | Description
+The catalog tools also answer for the Kamelets of the Kamelet Catalog:
 
-| `camel_catalog_kamelets`
-| List available Kamelets from the Kamelet Catalog with filtering by name, description, and type (`source`, `sink`,
-  `action`). Supports querying specific Kamelets catalog versions.
+* `camel_catalog_find` finds them by name or description, next to components and the rest. `kind=kamelet` keeps only
+  the Kamelets, `type` narrows them to `source`, `sink` or `action`, and without a `term` it lists them.
+* `camel_catalog_doc` returns a Kamelet's properties with their types, defaults and examples, its Maven dependencies
+  and how to write it. For a Kamelet with data types, each data type with its data type transformer and the body it
+  takes or gives (see xref:body-types.adoc[Message Body Types]).
 
-| `camel_catalog_kamelet_doc`
-| Get detailed documentation for a specific Kamelet including all properties/options, their types, defaults,
-  examples, and the Kamelet's Maven dependencies. For a Kamelet with data types, each data type with its data type
-  transformer and the body it takes or gives (see xref:body-types.adoc[Message Body Types]).
-|===
-
-These two tools use the Kamelets release of the Camel CLI unless they are given a `kameletsVersion`. A project that
-runs with another release sets it in `application.properties`, as `camel run` reads it:
+Neither takes a Kamelets version: the release is the one of the Camel CLI. A project that runs with another
+release sets it in `application.properties`, as `camel run` reads it:
 
 [source,properties]
 ----
@@ -694,15 +697,22 @@ only root. A Kamelet that the release does not have is reported with the version
 
 === Route Understanding
 
-[cols="1,3",options="header"]
-|===
-| Tool | Description
+`camel_project_overview` describes a single route when it is given the source as `content`: the routes with their
+steps, and the components and EIPs they use, with their catalog descriptions. `file` names the content, and its
+extension (`.yaml`, `.xml` or `.java`) picks the DSL; without a known extension the DSL is taken from the content (XML,
+Java, else YAML). Without `content` it gives the overview of the project directory.
 
-| `camel_route_context`
-| Given a Camel route (YAML, XML, or Java DSL), extracts all components and EIPs used, looks up their documentation
-  from the catalog, and returns structured context.
+=== Testing resources
 
-|===
+Besides the tools, the server has MCP resources for writing tests of routes and components:
+
+* `camel://testing/infra-services`, and `camel://testing/infra-service/\{scheme}` for one component scheme: the
+  Testcontainers-based services of camel-test-infra, with their service and factory classes, Maven artifact and a
+  usage snippet.
+* `camel://testing/dst-worlds`: the fake worlds of xref:next@components:others:test-dst.adoc[camel-test-dst] by
+  component (the same as `dstWorlds` of `camel_catalog_doc`), and the components with a consumer that have no
+  world yet. A test of a consumer extends or copies the world of a component that is alike, following the guide
+  "Writing a fake world" of the camel-test-dst page.
 
 === Security Analysis
 
@@ -770,6 +780,12 @@ The advisories are also browseable as MCP resources: `camel://security/advisorie
 
 === Validation and Transformation
 
+`camel_validate_source` also checks configuration properties, given a `.properties` file name: misspelled option
+names and invalid values are `errors`, with suggestions. `summary` counts the lines checked, and `notChecked` names
+the lines it could not check, such as properties that are not Camel ones. In a Spring Boot project (taken from the
+`pom.xml`, or set with `runtime`), options that a Camel Spring Boot starter adds are not checked rather than
+reported as errors. No value of a property is repeated in `summary`, `notChecked` or the deprecation notes.
+
 [cols="1,3",options="header"]
 |===
 | Tool | Description
@@ -779,10 +795,6 @@ The advisories are also browseable as MCP resources: `camel://security/advisorie
   routes, rests, route templates, route configurations and beans. The result is read back and compared with the
   source, and what differs or is not carried over is returned in `notes`. A route that cannot be converted without
   running it (such as a processor lambda) is refused with the reason.
-
-| `camel_configuration_validate`
-| Validate Camel configuration property lines (e.g., from `application.properties`). Detects misspelled option
-  names, invalid values, and returns suggestions.
 
 | `camel_properties_translate`
 | Translate Camel configuration properties between runtimes (`main`, `spring-boot`, `quarkus`). Handles

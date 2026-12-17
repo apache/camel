@@ -17,8 +17,10 @@
 package org.apache.camel.dsl.jbang.core.commands.verify;
 
 import java.io.IOException;
+import java.io.InputStreamReader;
 import java.io.Reader;
 import java.nio.charset.CharacterCodingException;
+import java.nio.charset.Charset;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.FileSystemLoopException;
 import java.nio.file.FileVisitOption;
@@ -564,6 +566,8 @@ public class VerifyCommand extends CamelCommand {
     private static final Set<String> BUILD_DIRS = Set.of("target", "build", "out", "node_modules", "bin");
     private static final List<String> BUILD_FILES = List.of("pom.xml", "build.gradle", "build.gradle.kts");
     private static final String CANNOT_READ = "a file or directory that cannot be read";
+    /** The encoding of the properties component, which camel run reads its properties files in. */
+    static final String ENCODING = "camel.component.properties.encoding";
     private static final String NOT_UTF_8 = "a file that is not UTF-8, which verify does not read";
     private static final String LOOP = "a link to a directory that holds it (a loop), which verify does not follow";
     /** The configuration files of the logging frameworks, by their exact names, which do not change the routes. */
@@ -737,23 +741,77 @@ public class VerifyCommand extends CamelCommand {
                 given.add(p);
             }
         }
+        // in ISO-8859-1, as Properties.load(InputStream) of the runtime reads them
+        List<Path> loaded = load(files, given, StandardCharsets.ISO_8859_1, values, unreadable);
+        putProps(values);
+        String encoding = values.get(ENCODING);
+        if (encoding != null && encoding.isBlank()) {
+            // Camel Main refuses an empty value before it reads any properties file
+            throw CliException.failure(ENCODING + " is empty, and camel run does not start with it");
+        }
+        if (encoding != null && !loaded.isEmpty() && !placeholder(encoding)) {
+            // camel run sets the encoding of the properties component, which reads its properties files again in it
+            // (with none, nothing is read in it). The runtime trims the trailing spaces of a value in a file, and not
+            // of one given by --prop
+            Charset charset = charset(prop(ENCODING) ? encoding : trailingSpacesTrimmed(encoding));
+            values.clear();
+            loaded = load(loaded, given, charset, values, unreadable);
+            putProps(values);
+        }
+        return new Values(values, loaded, ignored);
+    }
+
+    /**
+     * Whether a value holds a property placeholder, which the runtime resolves and verify does not: the encoding is
+     * then not followed, and is a setting that verify does not read.
+     */
+    static boolean placeholder(String value) {
+        return value.contains("{{");
+    }
+
+    /** Whether --prop gives a key. */
+    private boolean prop(String key) {
+        if (property != null) {
+            for (String p : property) {
+                int eq = p.indexOf('=');
+                if (eq > 0 && p.substring(0, eq).strip().equals(key)) {
+                    return true;
+                }
+            }
+        }
+        return false;
+    }
+
+    /**
+     * Reads properties files in a charset into values, the last file winning, and decodes them as a runtime does: a
+     * byte that is not of the charset is read as the replacement character. A file of --properties that cannot be read
+     * fails; an application.properties found for the files given is a limit, as its settings are not known.
+     *
+     * @return the files read
+     */
+    private List<Path> load(
+            List<Path> files, Set<Path> given, Charset charset, Map<String, String> values, Map<String, String> unreadable)
+            throws IOException {
         List<Path> loaded = new ArrayList<>();
         for (Path f : files) {
             Properties props = new Properties();
-            // in ISO-8859-1, as Properties.load(InputStream) of the runtime reads it
-            try (Reader r = Files.newBufferedReader(f, StandardCharsets.ISO_8859_1)) {
+            try (Reader r = new InputStreamReader(Files.newInputStream(f), charset)) {
                 props.load(r);
             } catch (IOException e) {
                 if (given.contains(f)) {
                     throw CliException.failure("Cannot read " + f);
                 }
-                // an application.properties found for the files given: a limit, as its settings are not known
                 unreadable.putIfAbsent(name(f), CANNOT_READ);
                 continue;
             }
             loaded.add(f);
             props.stringPropertyNames().forEach(k -> values.put(k, props.getProperty(k)));
         }
+        return loaded;
+    }
+
+    /** The properties of --prop, which override those of the files. */
+    private void putProps(Map<String, String> values) {
         if (property != null) {
             for (String p : property) {
                 int eq = p.indexOf('=');
@@ -763,7 +821,28 @@ public class VerifyCommand extends CamelCommand {
                 values.put(p.substring(0, eq).strip(), p.substring(eq + 1));
             }
         }
-        return new Values(values, loaded, ignored);
+    }
+
+    /** A value without its trailing spaces (not tabs), as the runtime trims a value of a properties file. */
+    static String trailingSpacesTrimmed(String value) {
+        int end = value.length();
+        while (end > 0 && value.charAt(end - 1) == ' ') {
+            end--;
+        }
+        return value.substring(0, end);
+    }
+
+    /**
+     * The charset of {@code camel.component.properties.encoding}. An unknown one fails, as camel run cannot read its
+     * properties files in it either.
+     */
+    static Charset charset(String encoding) {
+        try {
+            return Charset.forName(encoding);
+        } catch (IllegalArgumentException e) {
+            throw CliException.failure(ENCODING + "=" + encoding + " is not a charset of this JVM, and camel run cannot"
+                                       + " read its properties files in it");
+        }
     }
 
     /**

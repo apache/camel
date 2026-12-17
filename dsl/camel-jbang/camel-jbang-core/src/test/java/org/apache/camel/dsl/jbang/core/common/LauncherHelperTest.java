@@ -17,6 +17,7 @@
 package org.apache.camel.dsl.jbang.core.common;
 
 import java.nio.file.Path;
+import java.util.List;
 
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.condition.EnabledOnOs;
@@ -110,5 +111,18 @@ class LauncherHelperTest {
     void returnsNullForNestedJarUrlWithoutBoundarySeparator() {
         // Cannot determine outer JAR boundary without /!
         assertThat(LauncherHelper.parseJarPath("jar:nested:/home/user/camel-launcher.jar")).isNull();
+    }
+
+    /**
+     * CAMEL-26994: a spawned camel process inherits the -D and -X arguments of the CLI, but not the C1 compiler of a
+     * short command nor the class data sharing archive of the command.
+     */
+    @Test
+    void aSpawnedProcessDoesNotInheritTheJitAndArchiveOfTheCommand() {
+        assertThat(LauncherHelper.forwardedJvmArguments(List.of(
+                "-Xmx512m", "-Dhttps.proxyHost=proxy", "-XX:TieredStopAtLevel=1", "-XX:+AutoCreateSharedArchive",
+                "-XX:SharedArchiveFile=/home/me/.cache/camel-cli/cds/4.25.0/123/tui.jsa", "-Xlog:cds*=off",
+                "-javaagent:/agent.jar", "-agentlib:jdwp=transport=dt_socket", "-XX:+UseG1GC")))
+                .containsExactly("-Xmx512m", "-Dhttps.proxyHost=proxy", "-XX:+UseG1GC");
     }
 }

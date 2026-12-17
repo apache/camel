@@ -20,6 +20,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 
 import org.junit.jupiter.api.Test;
@@ -411,6 +412,48 @@ class CamelShDiscoveryTest {
         assertTrue(Files.isDirectory(archives), "the JVM does not start without the directory of the archive");
     }
 
+    /**
+     * CAMEL-26994: the short commands run with the C1 compiler only; the others, and the CLI without a command, keep
+     * C2.
+     */
+    @Test
+    void theShortCommandsRunWithC1Only(@TempDir Path base) throws Exception {
+        Path h = home(base);
+        Path java = FakeJava.writeFakeJava(base, "java", JAVA21, 0, "ARGS");
+        Map<String, String> env = new HashMap<>();
+        env.put("JAVACMD", java.toString());
+        env.put("CAMEL_CDS", "false");
+
+        for (String command : List.of("ps", "get", "doc", "log", "cmd", "version", "validate", "stop", "catalog")) {
+            FakeJava.Result r = FakeJava.run(h.resolve("camel.sh"), env, command, "x");
+            assertEquals(0, r.exitCode(), r.stderr());
+            assertTrue(r.stdout().contains("ARGS=-Xmx512m|-XX:TieredStopAtLevel=1|-jar|"), command + ": " + r.stdout());
+        }
+        for (String command : List.of("run", "dev", "tui", "shell", "mcp", "infra", "export", "test", "--help", "getx")) {
+            FakeJava.Result r = FakeJava.run(h.resolve("camel.sh"), env, command, "x");
+            assertEquals(0, r.exitCode(), r.stderr());
+            assertFalse(r.stdout().contains("TieredStopAtLevel"), command + ": " + r.stdout());
+        }
+    }
+
+    /** A JIT option of JAVA_OPTS is used as given. */
+    @Test
+    void aJitOptionOfJavaOptsTurnsC1Off(@TempDir Path base) throws Exception {
+        Path h = home(base);
+        Path java = FakeJava.writeFakeJava(base, "java", JAVA21, 0, "ARGS");
+        for (String opts : List.of("-XX:TieredStopAtLevel=4", "-XX:-TieredCompilation", "-Xint")) {
+            Map<String, String> env = new HashMap<>();
+            env.put("JAVACMD", java.toString());
+            env.put("CAMEL_CDS", "false");
+            env.put("JAVA_OPTS", "-Xmx1g " + opts);
+
+            FakeJava.Result r = FakeJava.run(h.resolve("camel.sh"), env, "get");
+
+            assertEquals(0, r.exitCode(), r.stderr());
+            assertTrue(r.stdout().contains("ARGS=-Xmx1g|" + opts + "|-jar|"), opts + ": " + r.stdout());
+        }
+    }
+
     @Test
     void usesTheArchiveOfCamelWithoutACommand(@TempDir Path base) throws Exception {
         Path h = home(base);
@@ -522,7 +565,8 @@ class CamelShDiscoveryTest {
 
         assertEquals(0, r.exitCode(), r.stderr());
         assertFalse(r.stdout().contains("SharedArchiveFile"), r.stdout());
-        assertTrue(r.stdout().contains("ARGS=-Xmx512m|-jar|"), r.stdout());
+        // version is a short command, which runs with C1 only (CAMEL-26994)
+        assertTrue(r.stdout().contains("ARGS=-Xmx512m|-XX:TieredStopAtLevel=1|-jar|"), r.stdout());
     }
 
     @Test
