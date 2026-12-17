@@ -61,6 +61,33 @@ class MavenGavTest {
     }
 
     @Test
+    void parseCamelTestScopedGav() {
+        MavenGav gav = MavenGav.parseGav("camel@test:core", "3.16.0");
+
+        assertEquals("org.apache.camel", gav.getGroupId());
+        assertEquals("camel-core", gav.getArtifactId());
+        assertEquals("3.16.0", gav.getVersion());
+        assertEquals("test", gav.getScope());
+    }
+
+    @Test
+    void parseCamelTestScopedFullArtifactGav() {
+        MavenGav gav = MavenGav.parseGav("camel@provided:camel-quarkus-file");
+
+        assertEquals("org.apache.camel", gav.getGroupId());
+        assertEquals("camel-file", gav.getArtifactId());
+        assertNull(gav.getVersion());
+        assertEquals("provided", gav.getScope());
+    }
+
+    @Test
+    void parseCamelUnscopedGavHasNoScope() {
+        MavenGav gav = MavenGav.parseGav("camel:core");
+
+        assertNull(gav.getScope());
+    }
+
+    @Test
     void parseAgentGav() {
         MavenGav gav = MavenGav.parseGav("agent:io.opentelemetry.javaagent:opentelemetry-javaagent:1.31.0");
 

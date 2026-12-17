@@ -267,9 +267,13 @@ public class ProjectDependencies {
                 continue;
             }
             if (v != null) {
-                gavs.add(MavenGav.parseGav(g + ":" + a + ":" + v));
+                MavenGav gav = MavenGav.parseGav(g + ":" + a + ":" + v);
+                gav.setScope(scope);
+                gavs.add(gav);
             } else {
-                gavs.add(MavenGav.parseGav(g + ":" + a));
+                MavenGav gav = MavenGav.parseGav(g + ":" + a);
+                gav.setScope(scope);
+                gavs.add(gav);
             }
         }
         return gavs;

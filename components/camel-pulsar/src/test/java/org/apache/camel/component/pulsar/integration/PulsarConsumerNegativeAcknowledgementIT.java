@@ -16,6 +16,7 @@
  */
 package org.apache.camel.component.pulsar.integration;
 
+import java.util.UUID;
 import java.util.concurrent.TimeUnit;
 
 import org.apache.camel.Endpoint;
@@ -43,7 +44,6 @@ public class PulsarConsumerNegativeAcknowledgementIT extends PulsarITSupport {
 
     private static final Logger LOGGER = LoggerFactory.getLogger(PulsarConsumerNegativeAcknowledgementIT.class);
     private static final String TOPIC_URI_PREFIX = "persistent://public/default/camel-neg-ack-topic-";
-    private static int topicId;
 
     private Endpoint from;
 
@@ -57,7 +57,7 @@ public class PulsarConsumerNegativeAcknowledgementIT extends PulsarITSupport {
         context.removeRoute("myRoute");
         String producerName = this.getClass().getSimpleName() + TestUtils.randomWithRange(1, 100);
 
-        String topicUri = TOPIC_URI_PREFIX + ++topicId;
+        String topicUri = TOPIC_URI_PREFIX + UUID.randomUUID();
         producer = givenPulsarClient().newProducer(Schema.STRING).producerName(producerName).topic(topicUri).create();
 
         from = context.getEndpoint("pulsar:" + topicUri + "?numberOfConsumers=1&subscriptionType=Exclusive"

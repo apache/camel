@@ -214,8 +214,9 @@ public class CronScheduledRoutePolicyTest {
                             stoppedLatch.countDown();
                         }
                     };
-                    policy.setRouteStartTime("*/3 * * * * ?");
-                    policy.setRouteStopTime("*/6 * * * * ?");
+                    // the start and the stop never fire in the same second, and the route stays started for 5 seconds
+                    policy.setRouteStartTime("0/10 * * * * ?");
+                    policy.setRouteStopTime("5/10 * * * * ?");
                     policy.setRouteStopGracePeriod(0);
 
                     from("direct:start")
@@ -227,14 +228,14 @@ public class CronScheduledRoutePolicyTest {
             });
             context.start();
 
-            // wait for the */3 cron to start the route (was 5000 SECONDS — a typo)
+            // wait for the start cron to start the route
             assertTrue(startedLatch.await(30, TimeUnit.SECONDS), "Route should have been started by cron");
 
             ServiceStatus startedStatus = context.getRouteController().getRouteStatus("test");
             assertTrue(startedStatus == ServiceStatus.Started || startedStatus == ServiceStatus.Starting);
             template.sendBody("direct:start", "Ready or not, Here, I come");
 
-            // wait for the */6 cron to stop the route
+            // wait for the stop cron to stop the route
             assertTrue(stoppedLatch.await(30, TimeUnit.SECONDS), "Route should have been stopped by cron");
 
             ServiceStatus stoppedStatus = context.getRouteController().getRouteStatus("test");

@@ -569,8 +569,14 @@ final class StubAgent implements AutoCloseable {
         long from = query.containsKey("from") ? Long.parseLong(query.get("from")) : locked(this::firstSequence);
         Long to = query.containsKey("to") ? Long.valueOf(query.get("to")) : null;
         int count = Integer.parseInt(query.getOrDefault("count", "100"));
-        String outOfRange = locked(() -> from < firstSequence() || from > nextSequence || count > bufferSize
-                ? "'from' must be greater than or equal to " + firstSequence() : null);
+        // the generation is read together with the range check: a stream must end when the agent restarts or overruns
+        // after the check, also when that happens before the stream starts to run
+        int[] checkedGeneration = new int[1];
+        String outOfRange = locked(() -> {
+            checkedGeneration[0] = generation;
+            return from < firstSequence() || from > nextSequence || count > bufferSize
+                    ? "'from' must be greater than or equal to " + firstSequence() : null;
+        });
         if (outOfRange != null) {
             fail(exchange, new Answer(dialect.outOfRangeStatus, "OUT_OF_RANGE"), outOfRange);
             return;
@@ -581,10 +587,12 @@ final class StubAgent implements AutoCloseable {
             return;
         }
         stream(exchange, device, from, count, Long.parseLong(query.get("interval")),
-                Long.parseLong(query.getOrDefault("heartbeat", "10000")));
+                Long.parseLong(query.getOrDefault("heartbeat", "10000")), checkedGeneration[0]);
     }
 
-    private void stream(HttpExchange exchange, String device, long from, int count, long interval, long heartbeat)
+    private void stream(
+            HttpExchange exchange, String device, long from, int count, long interval, long heartbeat,
+            int streamGeneration)
             throws IOException {
         String boundary = UUID.randomUUID().toString();
         exchange.getResponseHeaders().set("Content-Type", dialect.multipartType + ";boundary=" + boundary);
@@ -596,7 +604,6 @@ final class StubAgent implements AutoCloseable {
             return;
         }
         OutputStream out = exchange.getResponseBody();
-        int streamGeneration = locked(() -> generation);
         long cursor = from;
         long lastPart = System.nanoTime();
         while (true) {

@@ -16,10 +16,10 @@
  */
 package org.apache.camel.component.pulsar.integration;
 
+import java.util.UUID;
 import java.util.concurrent.TimeUnit;
 
 import org.apache.camel.CamelExecutionException;
-import org.apache.camel.Endpoint;
 import org.apache.camel.EndpointInject;
 import org.apache.camel.Produce;
 import org.apache.camel.ProducerTemplate;
@@ -36,7 +36,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 public class PulsarProducerInIT extends PulsarITSupport {
 
-    private static final String TOPIC_URI = "persistent://public/default/camel-producer-topic";
+    private static final String TOPIC_URI = "persistent://public/default/camel-producer-in-topic-";
     private static final String PRODUCER = "camel-producer";
 
     @Produce("direct:start")
@@ -45,16 +45,15 @@ public class PulsarProducerInIT extends PulsarITSupport {
     @Produce("direct:start1")
     private ProducerTemplate producerTemplate1;
 
-    @EndpointInject("pulsar:" + TOPIC_URI + "?numberOfConsumers=1&subscriptionType=Exclusive"
-                    + "&subscriptionName=camel-subscription&consumerQueueSize=1"
-                    + "&consumerName=camel-consumer" + "&producerName=" + PRODUCER)
-    private Endpoint from;
+    // unique topics per test to not receive messages sent by other tests sharing the same Pulsar broker
+    private final String from = "pulsar:" + TOPIC_URI + UUID.randomUUID() + "?numberOfConsumers=1&subscriptionType=Exclusive"
+                                + "&subscriptionName=camel-subscription&consumerQueueSize=1"
+                                + "&consumerName=camel-consumer" + "&producerName=" + PRODUCER;
 
-    @EndpointInject("pulsar:" + TOPIC_URI + "1?numberOfConsumers=1&subscriptionType=Exclusive"
-                    + "&subscriptionName=camel-subscription&consumerQueueSize=1"
-                    + "&batchingEnabled=false" + "&chunkingEnabled=true"
-                    + "&consumerName=camel-consumer" + "&producerName=" + PRODUCER)
-    private Endpoint from1;
+    private final String from1 = "pulsar:" + TOPIC_URI + UUID.randomUUID() + "?numberOfConsumers=1&subscriptionType=Exclusive"
+                                 + "&subscriptionName=camel-subscription&consumerQueueSize=1"
+                                 + "&batchingEnabled=false" + "&chunkingEnabled=true"
+                                 + "&consumerName=camel-consumer" + "&producerName=" + PRODUCER;
 
     @EndpointInject("mock:result")
     private MockEndpoint to;

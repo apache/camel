@@ -28,7 +28,6 @@ import io.netty.channel.ChannelInitializer;
 import io.netty.channel.ChannelOption;
 import io.netty.channel.EventLoopGroup;
 import io.netty.channel.FixedRecvByteBufAllocator;
-import io.netty.channel.epoll.EpollDatagramChannel;
 import io.netty.channel.group.ChannelGroup;
 import io.netty.channel.group.DefaultChannelGroup;
 import io.netty.channel.socket.DatagramChannel;
@@ -131,7 +130,7 @@ public class SingleUDPNettyServerBootstrapFactory extends ServiceSupport impleme
 
         Bootstrap bootstrap = new Bootstrap();
         if (configuration.isNativeTransport()) {
-            bootstrap.group(wg).channel(EpollDatagramChannel.class);
+            bootstrap.group(wg).channel(NettyNativeTransport.datagramChannel());
         } else {
             bootstrap.group(wg).channel(NioDatagramChannel.class);
         }

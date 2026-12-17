@@ -37,11 +37,7 @@ public final class LocalStep extends Step {
     private final String assumption;
 
     public LocalStep(String text) {
-        this(text, null, false, null);
-    }
-
-    private LocalStep(String text, String header, boolean bean, String rule) {
-        this(text, header, bean, rule, null);
+        this(text, null, false, null, null);
     }
 
     private LocalStep(String text, String header, boolean bean, String rule, String assumption) {
@@ -56,7 +52,7 @@ public final class LocalStep extends Step {
      * A step that no model covers, such as an EIP of phase 2: its rule says why, and the routes are not checked.
      */
     public static LocalStep outside(String text, String rule) {
-        return new LocalStep(text, null, false, rule);
+        return new LocalStep(text, null, false, rule, null);
     }
 
     /**
@@ -64,12 +60,13 @@ public final class LocalStep extends Step {
      * route line does not show it, and the rule says what it is about.
      */
     public static LocalStep rule(String rule) {
-        return new LocalStep("", null, false, rule);
+        return new LocalStep("", null, false, rule, null);
     }
 
     /**
-     * An assumption of the route that is not a step of it, such as about code that runs while the routes are built: the
-     * route line does not show it, and the Assumed line says it.
+     * An assumption of the route that is not a step of it, such as a bean of the route files that is taken not to be
+     * applied to every route, or about code that runs while the routes are built: the route line does not show it, and
+     * the Assumed line says it.
      */
     public static LocalStep assumption(String assumption) {
         return new LocalStep("", null, false, null, assumption);
@@ -79,7 +76,7 @@ public final class LocalStep extends Step {
      * A bean or a custom processor, such as {@code bean:processInput}, taken as a local step without a side effect.
      */
     public static LocalStep bean(String text) {
-        return new LocalStep(text, null, true, null);
+        return new LocalStep(text, null, true, null, null);
     }
 
     public static LocalStep log() {
@@ -90,7 +87,7 @@ public final class LocalStep extends Step {
      * A {@code setHeader} step, which sets the header of the given name.
      */
     public static LocalStep setHeader(String name) {
-        return new LocalStep("setHeader(" + name + ")", name, false, null);
+        return new LocalStep("setHeader(" + name + ")", name, false, null, null);
     }
 
     /**

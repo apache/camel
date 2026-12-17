@@ -124,7 +124,7 @@ public class ResilienceCallCountersTest extends CamelTestSupport {
                         .circuitBreaker().id("cbDown")
                         .resilience4jConfiguration()
                         .slidingWindowSize(2).minimumNumberOfCalls(2).failureRateThreshold(50)
-                        .waitDurationInOpenState(60).end()
+                        .waitDurationInOpenState("60s").end()
                         .throwException(new IllegalStateException("Service is down"))
                         .onFallback()
                         .transform().constant("Fallback response")

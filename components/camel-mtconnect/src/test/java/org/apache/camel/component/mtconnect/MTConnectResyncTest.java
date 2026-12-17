@@ -134,12 +134,14 @@ class MTConnectResyncTest extends MTConnectTestSupport {
                 .allSatisfy(m -> assertThat(m.headers())
                         .containsEntry(MTConnectConstants.REASON, MTConnectConstants.REASON_ERROR)
                         .containsEntry(MTConnectConstants.ERROR, "NO_DEVICE: Could not find the device 'Trial'")));
-        // retries from the probe while the device is missing report nothing more
+        // the consumer retries from the probe while the device is missing
+        awaitAgent().untilAsserted(
+                () -> assertThat(agent.requests()).filteredOn(request -> request.endsWith("/probe")).hasSizeGreaterThan(2));
+        // and reports nothing more
         await().during(Duration.ofMillis(3 * RECONNECT_DELAY)).atMost(Duration.ofSeconds(5))
                 .until(() -> handled.size() == 1
                         && received.matching(m -> m.bad() && m.sequence() == null).size() == items.size());
         assertThat(handled.get(0)).contains("cannot be read", "NO_DEVICE");
-        assertThat(agent.requests()).filteredOn(request -> request.endsWith("/probe")).hasSizeGreaterThan(2);
         agent.clearAnswers();
 
         awaitAgent().untilAsserted(() -> {

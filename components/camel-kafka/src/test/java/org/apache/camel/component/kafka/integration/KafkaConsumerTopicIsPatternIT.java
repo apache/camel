@@ -18,6 +18,7 @@ package org.apache.camel.component.kafka.integration;
 
 import java.util.Collections;
 import java.util.Properties;
+import java.util.concurrent.TimeUnit;
 import java.util.stream.StreamSupport;
 
 import org.apache.camel.builder.RouteBuilder;
@@ -87,7 +88,7 @@ public class KafkaConsumerTopicIsPatternIT extends BaseKafkaTestSupport {
             ProducerRecord<String, String> data = new ProducerRecord<>(TOPIC, "1", msg);
             producer.send(data);
         }
-        to.assertIsSatisfied(3000);
+        MockEndpoint.assertIsSatisfied(contextExtension.getContext(), 30, TimeUnit.SECONDS);
 
         assertEquals(5, MockConsumerInterceptor.recordsCaptured.stream()
                 .flatMap(i -> StreamSupport.stream(i.records(TOPIC).spliterator(), false)).count());

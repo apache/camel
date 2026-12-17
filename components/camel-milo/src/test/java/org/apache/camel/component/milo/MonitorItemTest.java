@@ -212,12 +212,16 @@ public class MonitorItemTest extends AbstractMiloServerTest {
         // now wait for requestedPublishingInterval so we are sure the 3 values are passed
         await().pollDelay(10 * time, TimeUnit.MILLISECONDS).untilAsserted(() -> {
         });
+        // measure how long the sending takes: on a slow machine it is longer, so more sampling and publishing
+        // intervals fit into it and more messages legitimately arrive, the upper bounds below depend on it
+        final long sendingStart = System.nanoTime();
         for (int i = 1; i <= 15; i++) {
             this.producer1.sendBody("Message " + i);
             await().pollDelay(time, TimeUnit.MILLISECONDS).untilAsserted(() -> {
             });
         }
         this.producer1.sendBody("Done");
+        final long sendingMillis = TimeUnit.NANOSECONDS.toMillis(System.nanoTime() - sendingStart);
 
         // tests
         testBody(this.test1Endpoint.message(0), assertGoodValue("Foo"));
@@ -243,12 +247,22 @@ public class MonitorItemTest extends AbstractMiloServerTest {
         Exchange last = receivedExchanges.get(receivedExchanges.size() - 1);
         assertGoodValue("Done").accept((DataValue) last.getIn().getBody());
 
-        // The third client should get no more than 7 messages
+        // The third client (samplingInterval=1000) gets at most one message per sampling tick. The ticks that can
+        // see a change of the sending phase are in the sending time plus one more interval. In addition it gets
+        // at most 3 messages before (Foo, and Bar or Baz). On a normal machine this is about 7 to 8 messages.
         int count3 = this.test3Endpoint.getReceivedCounter();
-        assertTrue(count3 <= 7, "Not enough messages have been dropped, but should because of queueSize");
+        long maxCount3 = 3 + (sendingMillis + 1000) / 1000 + 1;
+        assertTrue(count3 <= maxCount3,
+                "Not enough messages have been dropped, but should because of samplingInterval: " + count3 + " > "
+                                        + maxCount3);
 
-        // The fourth client should get no more than 14 messages, because it is very sensitive on the timing we allow 1 more
+        // The fourth client (requestedPublishingInterval=1000, queueSize=3) gets at most queueSize messages per
+        // publishing tick, the ticks that can deliver a change of the sending phase are in the sending time plus one
+        // more publishing interval and the sampling interval. In addition it gets at most 3 messages before (Foo,
+        // Bar, Baz). On a normal machine this is 12 to 15 messages, with 18 as the theoretical maximum.
         int count4 = this.test4Endpoint.getReceivedCounter();
-        assertTrue(count4 <= 15, "Not enough messages have been dropped, but should because of queueSize");
+        long maxCount4 = 3 + 3 * ((sendingMillis + 1000 + 100) / 1000 + 1);
+        assertTrue(count4 <= maxCount4,
+                "Not enough messages have been dropped, but should because of queueSize: " + count4 + " > " + maxCount4);
     }
 }

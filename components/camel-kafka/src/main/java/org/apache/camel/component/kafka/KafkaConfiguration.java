@@ -268,7 +268,9 @@ public class KafkaConfiguration extends KafkaClientConfiguration {
               description = "The maximum time, in milliseconds, that a synchronous commit (commitSync) waits for the broker:"
                             + " the commit() of KafkaManualCommit with the default or the DefaultKafkaManualCommitFactory, and"
                             + " the commit of breakOnFirstError with that factory. When it expires, the commit fails with"
-                            + " org.apache.kafka.common.errors.TimeoutException.")
+                            + " org.apache.kafka.common.errors.TimeoutException. It also bounds the close of the Kafka"
+                            + " consumer when the consumer stops, which makes the last auto-commit and waits for the"
+                            + " pending async commits, instead of the 30 seconds default of the Kafka client.")
     private Long commitTimeoutMs = 5000L;
     @UriParam(label = "consumer,advanced", defaultValue = "read_uncommitted", enums = "read_uncommitted,read_committed",
               description = "Controls how to read messages written transactionally. If set to read_committed, "
@@ -1464,7 +1466,9 @@ public class KafkaConfiguration extends KafkaClientConfiguration {
     /**
      * The maximum time, in milliseconds, that a synchronous commit (commitSync) waits for the broker: the commit() of
      * KafkaManualCommit with the default or the DefaultKafkaManualCommitFactory, and the commit of breakOnFirstError
-     * with that factory. When it expires, the commit fails with org.apache.kafka.common.errors.TimeoutException.
+     * with that factory. When it expires, the commit fails with org.apache.kafka.common.errors.TimeoutException. It
+     * also bounds the close of the Kafka consumer when the consumer stops, which makes the last auto-commit and waits
+     * for the pending async commits, instead of the 30 seconds default of the Kafka client.
      */
     public void setCommitTimeoutMs(Long commitTimeoutMs) {
         this.commitTimeoutMs = commitTimeoutMs;

@@ -91,10 +91,6 @@ public class RedpandaInfraService implements KafkaInfraService, ContainerService
         LOG.info("Redpanda bootstrap server running at address {}", getBootstrapServers());
     }
 
-    private boolean stopped() {
-        return !redpandaContainer.isRunning();
-    }
-
     @Override
     public void shutdown() {
         LOG.info("Stopping Redpanda container");

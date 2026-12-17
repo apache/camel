@@ -44,6 +44,7 @@ import org.apache.camel.dsl.jbang.core.common.RowSort;
 import org.apache.camel.dsl.jbang.run.common.CamelJBangConstants;
 import org.apache.camel.dsl.jbang.run.common.PathUtils;
 import org.apache.camel.main.KameletMain;
+import org.apache.camel.spi.ModelToStructureDumper;
 import org.apache.camel.util.FileUtil;
 import org.apache.camel.util.StringHelper;
 import org.apache.camel.util.json.JsonArray;
@@ -203,6 +204,10 @@ public class CamelRouteStructureAction extends ActionBaseCommand {
             row.location = extractSourceName(o.getString("source"));
             row.routeId = o.getString("routeId");
             row.checksum = o.getString("checksum");
+            Map<String, Object> errorHandler = o.getMap("errorHandler");
+            if (ModelToStructureDumper.isErrorHandlerConfigured(errorHandler)) {
+                row.errorHandler = ModelToStructureDumper.errorHandlerText(errorHandler);
+            }
             if (rows.contains(row) || (filter != null && !matchesFilter(filter, row.location, row.routeId))) {
                 continue;
             }
@@ -304,6 +309,10 @@ public class CamelRouteStructureAction extends ActionBaseCommand {
                 if (row.checksum != null) {
                     // the same as the checksum of the running route while the route is not changed
                     printer().printf("Checksum: %s%n", row.checksum);
+                }
+                if (row.errorHandler != null) {
+                    // where the failures of the route go, and how often they are retried first (CAMEL-28482)
+                    printer().printf("Error handler: %s%n", row.errorHandler);
                 }
                 printer().println("--------------------------------------------------------------------------------");
             }
@@ -435,6 +444,7 @@ public class CamelRouteStructureAction extends ActionBaseCommand {
         String location;
         String routeId;
         String checksum;
+        String errorHandler;
         List<Code> code = new ArrayList<>();
         // the route as JSON, with the code of its steps as the text shows it
         JsonObject json;

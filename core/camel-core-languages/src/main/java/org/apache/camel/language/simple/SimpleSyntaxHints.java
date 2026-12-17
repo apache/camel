@@ -45,7 +45,7 @@ public final class SimpleSyntaxHints {
             "variable", "variableAs", "variables", "exception", "exchange", "camelContext",
             "camelId", "routeId", "routeGroup", "stepId", "id", "messageTimestamp", "threadName", "threadId",
             "hostname", "date", "date-with-timezone", "random", "skip", "collate", "join", "sum", "average", "min",
-            "max", "abs", "ceil", "floor", "replace", "substring", "substringBefore", "substringAfter",
+            "max", "abs", "ceil", "floor", "round", "replace", "substring", "substringBefore", "substringAfter",
             "substringBetween", "contains", "pad", "concat", "val", "length", "size", "empty", "newEmpty", "iif",
             "hash", "convertTo", "throwException", "assert", "load", "uuid", "env", "sys", "sysenv", "ref", "bean",
             "properties", "propertiesExist", "type", "messageAs", "messageHistory", "logExchange", "pretty",

@@ -16,9 +16,9 @@
  */
 package org.apache.camel.component.pulsar.integration;
 
+import java.util.UUID;
 import java.util.concurrent.TimeUnit;
 
-import org.apache.camel.Endpoint;
 import org.apache.camel.EndpointInject;
 import org.apache.camel.Exchange;
 import org.apache.camel.Processor;
@@ -40,20 +40,18 @@ public class PulsarSharedSubscriptionMessageDistributionIT extends PulsarITSuppo
 
     private static final Logger LOGGER = LoggerFactory.getLogger(PulsarSharedSubscriptionMessageDistributionIT.class);
 
-    private static final String TOPIC_URI = "persistent://public/default/shared-camel-topic";
+    private final String topicUri = "persistent://public/default/shared-camel-topic-" + UUID.randomUUID();
     private static final String PRODUCER = "camel-producer";
     private static final String ROUTE_1 = "route1";
     private static final String ROUTE_2 = "route2";
     private static final int NUMBER_OF_CONSUMERS = 1;
     private static final int NUMBER_OF_MESSAGES = 10;
 
-    @EndpointInject("pulsar:" + TOPIC_URI + "?numberOfConsumers=" + NUMBER_OF_CONSUMERS + "&subscriptionType=Shared"
-                    + "&subscriptionName=camel-subscription&consumerQueueSize=1&consumerNamePrefix=camel-consumer1-&messageListener=false&numberOfConsumerThreads=2")
-    private Endpoint from1;
+    private final String from1 = "pulsar:" + topicUri + "?numberOfConsumers=" + NUMBER_OF_CONSUMERS + "&subscriptionType=Shared"
+                                 + "&subscriptionName=camel-subscription&consumerQueueSize=1&consumerNamePrefix=camel-consumer1-&messageListener=false&numberOfConsumerThreads=2";
 
-    @EndpointInject("pulsar:" + TOPIC_URI + "?numberOfConsumers=" + NUMBER_OF_CONSUMERS + "&subscriptionType=Shared"
-                    + "&subscriptionName=camel-subscription&consumerQueueSize=1&consumerNamePrefix=camel-consumer2-&messageListener=false&numberOfConsumerThreads=2")
-    private Endpoint from2;
+    private final String from2 = "pulsar:" + topicUri + "?numberOfConsumers=" + NUMBER_OF_CONSUMERS + "&subscriptionType=Shared"
+                                 + "&subscriptionName=camel-subscription&consumerQueueSize=1&consumerNamePrefix=camel-consumer2-&messageListener=false&numberOfConsumerThreads=2";
 
     @EndpointInject("mock:result1")
     private MockEndpoint to1;
@@ -112,7 +110,7 @@ public class PulsarSharedSubscriptionMessageDistributionIT extends PulsarITSuppo
         context().getRouteController().stopRoute(ROUTE_2);
 
         Producer<String> producer
-                = concurrentPulsarClient().newProducer(Schema.STRING).producerName(PRODUCER).topic(TOPIC_URI).create();
+                = concurrentPulsarClient().newProducer(Schema.STRING).producerName(PRODUCER).topic(topicUri).create();
 
         to1.expectedMinimumMessageCount(1);
         to2.expectedMinimumMessageCount(1);

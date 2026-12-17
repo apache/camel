@@ -27,6 +27,7 @@ Add the following dependency:
 
 For Camel JBang, use `camel run route.yaml --dep=camel-semantic-wolf-defender`.
 The Java class remains `org.apache.camel.component.wolfdefender.WolfDefenderSemanticAdapter`.
+In Camel 4.23 this module was named `camel-wolf-defender`.
 
 Only text (`String`) is accepted. Structured wrappers, explicit media parts and binary objects are
 rejected before inference, including direct adapter calls and batches. Ordinary text mentioning
@@ -49,6 +50,14 @@ hf download patronus-studio/wolf-defender-prompt-injection-small \
   onnx/onnx_fp32/model.onnx tokenizer.json config.json tokenizer_config.json README.md LICENSE \
   --revision bcab2eff97bcabd7227849639e2d0d7a61b46c92 \
   --local-dir /opt/models/wolf-defender-small
+----
+
+Or use the Camel CLI. It downloads the same pinned files once into `~/.camel-test/wolf-defender/<revision>`,
+checks them, and prints the `modelDirectory` to use:
+
+[source,bash]
+----
+camel infra run wolf-defender
 ----
 
 The FP32 graph is approximately 563 MB. Weights are not included in Camel's source or artifact.

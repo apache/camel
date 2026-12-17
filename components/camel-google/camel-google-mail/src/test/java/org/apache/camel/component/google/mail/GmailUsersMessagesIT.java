@@ -16,7 +16,6 @@
  */
 package org.apache.camel.component.google.mail;
 
-import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.util.HashMap;
@@ -147,15 +146,6 @@ public class GmailUsersMessagesIT extends AbstractGoogleMailTestSupport {
         mm.setContent("Camel rocks!", "text/plain");
         Message createMessageWithEmail = createMessageWithEmail(mm);
         return createMessageWithEmail;
-    }
-
-    private MimeMessage toMimeMessage(Message message) throws MessagingException {
-        byte[] emailBytes = Base64.decodeBase64(message.getRaw());
-
-        Properties props = new Properties();
-        Session session = Session.getDefaultInstance(props, null);
-
-        return new MimeMessage(session, new ByteArrayInputStream(emailBytes));
     }
 
     private Message createMessageWithEmail(MimeMessage email) throws MessagingException, IOException {

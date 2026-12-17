@@ -32,7 +32,6 @@ import io.milvus.param.dml.UpsertParam;
 import io.milvus.param.highlevel.dml.SearchSimpleParam;
 import io.milvus.param.highlevel.dml.response.SearchResponse;
 import io.milvus.param.index.CreateIndexParam;
-import org.apache.camel.CamelContext;
 import org.apache.camel.Exchange;
 import org.apache.camel.Message;
 import org.apache.camel.NoSuchHeaderException;
@@ -196,10 +195,6 @@ public class MilvusProducer extends DefaultProducer {
     // Helpers
     //
     // ***************************************
-
-    private CamelContext getCamelContext() {
-        return getEndpoint().getCamelContext();
-    }
 
     private void handleResponseStatus(R<?> r) {
         if (r.getStatus() != R.Status.Success.getCode()) {
