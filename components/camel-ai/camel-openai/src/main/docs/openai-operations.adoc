@@ -586,7 +586,7 @@ Java::
 ----
 from("direct:transcribe")
     .to("openai:audio-transcription?audioModel=mlx-community/whisper-large-v3-turbo"
-        + "&baseUrl=http://localhost:8003/v1");
+        + "&baseUrl=http://127.0.0.1:8003/v1");
 ----
 
 XML::
@@ -595,7 +595,7 @@ XML::
 ----
 <route>
   <from uri="direct:transcribe"/>
-  <to uri="openai:audio-transcription?audioModel=mlx-community/whisper-large-v3-turbo&amp;baseUrl=http://localhost:8003/v1"/>
+  <to uri="openai:audio-transcription?audioModel=mlx-community/whisper-large-v3-turbo&amp;baseUrl=http://127.0.0.1:8003/v1"/>
 </route>
 ----
 
@@ -611,7 +611,7 @@ YAML::
             uri: openai:audio-transcription
             parameters:
               audioModel: mlx-community/whisper-large-v3-turbo
-              baseUrl: http://localhost:8003/v1
+              baseUrl: http://127.0.0.1:8003/v1
 ----
 ====
 
