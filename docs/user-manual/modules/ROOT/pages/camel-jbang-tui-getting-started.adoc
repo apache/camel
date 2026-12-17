@@ -54,6 +54,13 @@ yourself`, the default), chaos is on with no rules, and you add them while it ru
 
 image::jbang/camel-tui-run-chaos-scenario.png[The run options form of the chaos example, with chaos testing on and its payment-outage scenario picked]
 
+When the example or folder has xref:camel-jbang-test.adoc[Citrus tests] (`test/*.citrus.it.yaml`, marked 🍋 in the
+example browser), the form starts with a *Launch* row: ←→ on it picks between running the integration, running one of
+the tests, or all of them. A test starts the integration itself (its `camel: cli: run:` action) and then checks it, as
+`camel test run <file>` does, so the other options of the form do not apply and are greyed out. The integration the
+test starts is selected as soon as it appears, so you can watch it on the other tabs while the test runs, and the
+outcome of each test is on the xref:camel-jbang-tui-observe.adoc#_tests[Tests] tab (under More > Project).
+
 The example starts running in the background. The TUI auto-selects it as soon as it appears.
 From there you can explore tabs, watch messages flow, inspect the route diagram, and experiment.
 

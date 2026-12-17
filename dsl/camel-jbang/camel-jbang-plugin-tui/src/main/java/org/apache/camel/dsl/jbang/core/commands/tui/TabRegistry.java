@@ -21,6 +21,7 @@ import java.util.List;
 import java.util.function.BooleanSupplier;
 import java.util.function.Predicate;
 
+import dev.tamboui.text.Line;
 import dev.tamboui.widgets.tabs.TabsState;
 
 /**
@@ -74,6 +75,7 @@ class TabRegistry {
     private HistoryTab historyTab;
     private CircuitBreakerTab circuitBreakerTab;
     private ChaosTab chaosTab;
+    private TestsTab testsTab;
     private TimelineTab timelineTab;
     private ErrorsTab errorsTab;
     private MetricsTab metricsTab;
@@ -143,6 +145,7 @@ class TabRegistry {
         historyTab = new HistoryTab(ctx, dataService.traces(), dataService.traceFilePositions());
         circuitBreakerTab = new CircuitBreakerTab(ctx, dataService.metrics());
         chaosTab = new ChaosTab(ctx);
+        testsTab = new TestsTab(ctx);
         timelineTab = new TimelineTab(ctx);
         errorsTab = new ErrorsTab(ctx);
         metricsTab = new MetricsTab(ctx);
@@ -167,11 +170,16 @@ class TabRegistry {
                 resetIntegrationTabState);
 
         wireCrossTabActions(ctx);
+        moreTabs = buildMoreTabs(ctx, ollamaMonitor);
+    }
 
-        // Single source of truth for the More submenu: icon, programmatic name, mnemonic label, tab instance, and group.
-        // Tabs are ordered by group (Routing, Observability, AI, Data, JVM, Project), alphabetically within each group.
-        // The group field drives divider rendering in the More popup.
-        moreTabs = List.of(
+    /**
+     * Single source of truth for the More submenu: icon, programmatic name, mnemonic label, tab instance, and group.
+     * Tabs are ordered by group (Routing, Observability, AI, Data, JVM, Project), alphabetically within each group. The
+     * group field drives divider rendering in the More popup.
+     */
+    private List<MoreTab> buildMoreTabs(MonitorContext ctx, OllamaMonitor ollamaMonitor) {
+        return List.of(
                 // Routing
                 new MoreTab(
                         TuiIcons.TAB_BROWSE, "Browse Endpoints", "&Browse Endpoints", browseTab, "Routing",
@@ -254,6 +262,10 @@ class TabRegistry {
                         TuiIcons.TAB_MAVEN_DEPENDENCIES, "Maven Dependencies", "&Maven Dependencies",
                         mavenDependenciesTab,
                         "Project"),
+                new MoreTab(
+                        TuiIcons.TAB_TESTS, "Tests", "&Tests", testsTab, "Project", List.of(), null,
+                        // listed once a Citrus test was run from the run options form
+                        () -> !ctx.citrusTestRuns.isEmpty()),
                 new MoreTab(
                         TuiIcons.TAB_TYPE_CONVERTERS, "Type Converters", "T&ype Converters",
                         typeConvertersTab, "Project"),
@@ -370,6 +382,38 @@ class TabRegistry {
             overviewTab.selectCurrentIntegration();
             tabsState.select(TAB_MORE);
             activeMoreTab.onTabSelected();
+        }
+    }
+
+    /** Whether the Tests tab is shown: the tests are of no integration, so an opened project shows it as well. */
+    boolean isTestsSelected() {
+        return tabsState.selected() == TAB_MORE && activeMoreTab == testsTab;
+    }
+
+    /** Shows the Tests tab. */
+    boolean selectTests() {
+        selectMoreTab(moreTabIndex("Tests"));
+        return true;
+    }
+
+    /**
+     * The tabs of an opened project: Overview and Source, and Tests (key 0) once a test ran, as the tests of a project
+     * are run from its run options.
+     */
+    static Line[] openedProjectTabLabels(boolean withTests) {
+        Line overview = Line.from(TuiIcons.primaryTabHeader(TuiIcons.TAB_OVERVIEW, "1", "Overview"));
+        Line source = Line.from(TuiIcons.primaryTabHeader(TuiIcons.TAB_SOURCE, "2", "Source"));
+        return withTests
+                ? new Line[] { overview, source, Line.from(TuiIcons.primaryTabHeader(TuiIcons.TAB_TESTS, "0", "Tests")) }
+                : new Line[] { overview, source };
+    }
+
+    /** Shows the tab of an opened project at the index of its label: Overview, Source or Tests. */
+    void selectOpenedProjectTab(int index) {
+        if (index == 2) {
+            selectTests();
+        } else {
+            handleTabKey(index == 1 ? TAB_SOURCE : TAB_OVERVIEW);
         }
     }
 

@@ -16,8 +16,12 @@
  */
 package org.apache.camel.dsl.jbang.core.commands.tui;
 
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.List;
 
+import org.apache.camel.dsl.jbang.core.common.ExampleHelper;
+import org.apache.camel.util.FileUtil;
 import org.apache.camel.util.json.JsonObject;
 import org.junit.jupiter.api.Test;
 
@@ -36,6 +40,31 @@ class LaunchManagerExampleTest {
         assertThat(example.getString("name")).isEqualTo("route/content-based-router");
         // by its short name too, when that is unique
         assertThat(LaunchManager.exampleOf(List.of("run", "--example=content-based-router"))).isNotNull();
+    }
+
+    @Test
+    void theFolderOfAnExampleHasItsCitrusTestOnlyWhenAskedFor() throws Exception {
+        JsonObject example = LaunchManager.exampleOf(List.of("run", "--example=quick-start/rest-api"));
+        assertThat(example).isNotNull();
+        assertThat(ExampleHelper.isBundled(example)).isTrue();
+
+        Path withTests = LaunchManager.exampleFolder(example, true);
+        Path without = LaunchManager.exampleFolder(example, false);
+        try {
+            assertThat(withTests.resolve("rest-api.camel.yaml")).isRegularFile();
+            assertThat(withTests.resolve("test/rest-api.citrus.it.yaml")).isRegularFile();
+            assertThat(CitrusTestRuns.integrationName(withTests.resolve("test/rest-api.citrus.it.yaml")))
+                    .isEqualTo("rest-api");
+            assertThat(RunOptionsForm.citrusTests(withTests)).containsExactly("test/rest-api.citrus.it.yaml");
+            // a run of the example has the files it runs with
+            assertThat(without.resolve("rest-api.camel.yaml")).isRegularFile();
+            assertThat(Files.exists(without.resolve("test"))).isFalse();
+            // the catalog entry is not changed
+            assertThat(ExampleHelper.getFiles(example)).noneMatch(f -> f.startsWith("test/"));
+        } finally {
+            FileUtil.removeDir(withTests.toFile());
+            FileUtil.removeDir(without.toFile());
+        }
     }
 
     @Test
