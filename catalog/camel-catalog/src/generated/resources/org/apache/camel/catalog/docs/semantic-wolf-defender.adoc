@@ -27,6 +27,7 @@ Add the following dependency:
 
 For Camel JBang, use `camel run route.yaml --dep=camel-semantic-wolf-defender`.
 The Java class remains `org.apache.camel.component.wolfdefender.WolfDefenderSemanticAdapter`.
+In Camel 4.23 this module was named `camel-wolf-defender`.
 
 Only text (`String`) is accepted. Structured wrappers, explicit media parts and binary objects are
 rejected before inference, including direct adapter calls and batches. Ordinary text mentioning
