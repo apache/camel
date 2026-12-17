@@ -28,6 +28,7 @@ import java.util.concurrent.Callable;
 import org.apache.camel.dsl.jbang.core.common.CommandLineHelper;
 import org.apache.camel.dsl.jbang.core.common.Printer;
 import org.apache.camel.dsl.jbang.core.common.RuntimeUtil;
+import org.apache.camel.dsl.jbang.core.common.SourceScheme;
 import org.apache.camel.dsl.jbang.core.common.TerminalWidthHelper;
 import org.apache.camel.util.StringHelper;
 import picocli.CommandLine;
@@ -95,12 +96,12 @@ public abstract class CamelCommand implements Callable<Integer> {
 
     public abstract Integer doCall() throws Exception;
 
+    /**
+     * The scheme of a file, such as classpath or github, or null for a file without scheme. A single letter is the
+     * drive of a path on Windows (C:\work\route.camel.yaml), not a scheme (CAMEL-28392).
+     */
     protected static String getScheme(String name) {
-        int pos = name.indexOf(":");
-        if (pos != -1) {
-            return name.substring(0, pos);
-        }
-        return null;
+        return SourceScheme.getScheme(name);
     }
 
     public Path getStatusFile(String pid) {

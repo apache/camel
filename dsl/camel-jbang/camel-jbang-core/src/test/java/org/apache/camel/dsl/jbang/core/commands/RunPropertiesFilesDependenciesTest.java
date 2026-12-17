@@ -77,6 +77,15 @@ class RunPropertiesFilesDependenciesTest {
     }
 
     @Test
+    void thePropertiesLocationOfAnAbsolutePath(@TempDir Path dir) throws Exception {
+        // on Windows the path was added to the current directory, which failed (CAMEL-28392)
+        Path file = properties(dir).toAbsolutePath();
+        assertThat(Run.propertiesLocation(file.toString())).isEqualTo("file://" + file);
+        assertThat(Run.propertiesLocation("my.properties")).isEqualTo("file://" + Path.of("my.properties").toAbsolutePath());
+        assertThat(Run.propertiesLocation("file:my.properties")).isEqualTo("file:my.properties");
+    }
+
+    @Test
     void dependenciesOfThePropertiesOption(@TempDir Path dir) throws Exception {
         Path file = properties(dir);
         Run run = run("--properties=" + file, "route.camel.yaml");

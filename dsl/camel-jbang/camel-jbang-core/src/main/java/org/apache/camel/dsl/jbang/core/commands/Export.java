@@ -28,6 +28,7 @@ import java.util.Map;
 import java.util.Properties;
 
 import org.apache.camel.dsl.jbang.core.common.CamelJBangConstants;
+import org.apache.camel.dsl.jbang.core.common.PathUtils;
 import org.apache.camel.dsl.jbang.core.common.PropertyResolver;
 import org.apache.camel.dsl.jbang.core.common.RuntimeType;
 import org.apache.camel.dsl.jbang.core.common.RuntimeUtil;
@@ -89,15 +90,10 @@ public class Export extends ExportBaseCommand {
         Path baseDir = exportBaseDir != null ? exportBaseDir : Path.of(".");
 
         // special if user type: camel run . or camel run dirName
-        if (files != null && files.size() == 1) {
-            String name = FileUtil.stripTrailingSeparator(files.get(0));
-            if (getScheme(name) == null) {
-                Path first = Path.of(name);
-                if (Files.isDirectory(first)) {
-                    baseDir = first;
-                    RunHelper.dirToFiles(name, files);
-                }
-            }
+        String dir = PathUtils.singleDirectory(files);
+        if (dir != null) {
+            baseDir = Path.of(dir);
+            RunHelper.dirToFiles(dir, files);
         }
 
         // auto-detect application.properties and include it
@@ -165,7 +161,7 @@ public class Export extends ExportBaseCommand {
 
     private void verifyExportFiles() throws FileNotFoundException {
         for (var fn : files) {
-            if (fn.indexOf(':') < 0 || fn.startsWith("file:")) {
+            if (getScheme(fn) == null || fn.startsWith("file:")) {
                 if (fn.startsWith("file:")) {
                     fn = fn.substring(5);
                     if (fn.startsWith("//")) {

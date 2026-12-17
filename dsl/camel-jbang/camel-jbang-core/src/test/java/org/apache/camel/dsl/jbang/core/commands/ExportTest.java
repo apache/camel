@@ -33,6 +33,7 @@ import java.util.stream.Stream;
 import org.apache.camel.dsl.jbang.core.common.CamelJBangConstants;
 import org.apache.camel.dsl.jbang.core.common.HawtioVersion;
 import org.apache.camel.dsl.jbang.core.common.RuntimeType;
+import org.apache.camel.dsl.jbang.core.common.StringPrinter;
 import org.apache.camel.util.FileUtil;
 import org.apache.camel.util.IOHelper;
 import org.apache.maven.model.Dependency;
@@ -961,6 +962,34 @@ class ExportTest {
                     containsDependency(model.getDependencies(), "org.apache.camel.quarkus",
                             "camel-quarkus-timer", null));
         }
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = { "", "/" })
+    public void shouldExportFromAbsoluteDir(String trailing) throws Exception {
+        // on Windows the route was missing from the project, as C: was taken for a scheme (CAMEL-28392)
+        Export command = new Export(new CamelJBangMain());
+        CommandLine.populateCommand(command, "--gav=examples:route:1.0.0", "--dir=" + workingDir, "--runtime=main",
+                Path.of("src/test/resources/myapp").toAbsolutePath() + trailing);
+        int exit = command.doCall();
+
+        Assertions.assertEquals(0, exit);
+        assertThat(workingDir.toPath().resolve("src/main/resources/camel/hello.yaml")).isRegularFile();
+        assertThat(workingDir.toPath().resolve("src/main/resources/application.properties")).isRegularFile();
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = { "C:\\camel-28392-missing\\hello.camel.yaml", "C:/camel-28392-missing/hello.camel.yaml" })
+    public void shouldFailOnMissingFileWithADriveLetter(String file) throws Exception {
+        // the colon of the drive was taken for a scheme, so the file was not checked (CAMEL-28392)
+        StringPrinter printer = new StringPrinter();
+        Export command = new Export(new CamelJBangMain().withPrinter(printer));
+        CommandLine.populateCommand(command, "--gav=examples:route:1.0.0", "--dir=" + workingDir, "--runtime=main", file);
+        int exit = command.doCall();
+
+        Assertions.assertEquals(1, exit);
+        assertThat(printer.getOutput()).contains("Path does not exist: C:");
+        assertThat(workingDir).isEmptyDirectory();
     }
 
     @ParameterizedTest
