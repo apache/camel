@@ -250,14 +250,14 @@ simple("${header.foo} equalsIgnoreCase 'bar'")
 ----
 * Like `regex`, the new `=~` takes a quoted literal or a function on its right hand side. These old uses of `=~` and
   `!=~` now fail with a `SimpleIllegalSyntaxException` when the route starts:
-** a number or `null` on the right hand side, such as `${body} =~ 123` or `${body} =~ null`
-** a quoted literal that is not a valid regular expression, such as `${body} =~ '['`
-** a quoted literal with a function in it, such as `${body} =~ 'a${header.x}c'`: the regular expression is the
+** a number or `null` on the right hand side, such as `+${body} =~ 123+` or `+${body} =~ null+`
+** a quoted literal that is not a valid regular expression, such as `+${body} =~ '['+`
+** a quoted literal with a function in it, such as `+${body} =~ 'a${header.x}c'+`: the regular expression is the
    quoted text as written, where `${header.x}` is not a function, and here not a valid regular expression either.
-   Use a function on its own, such as `${body} =~ ${header.pattern}`, or `equalsIgnoreCase`, which still evaluates
+   Use a function on its own, such as `+${body} =~ ${header.pattern}+`, or `equalsIgnoreCase`, which still evaluates
    the functions in a quoted literal.
 * A quoted literal of `regex`, `!regex`, `=~`, `!=~` and `==~` is compiled once, when the route starts. So a literal
-  that is not a valid regular expression, such as `${body} regex '['`, now fails when the route starts, instead of
+  that is not a valid regular expression, such as `+${body} regex '['+`, now fails when the route starts, instead of
   with a `PatternSyntaxException` for each message.
 * `~~` and `!~~` are now written `containsIgnoreCase` and `!containsIgnoreCase`. The old forms still work, and log a
   deprecation warning.
