@@ -3284,13 +3284,25 @@ Only `nativeTransport=true` and `unixDomainSocketPath` use a native transport, s
 needs no change, and an application that follows the "Native transport" section of the
 xref:components::netty-component.adoc[Netty component documentation] does not either: the dependency it tells you to
 add, with the classifier of your platform, brings the classes jar along. An application that relied on those jars
-arriving transitively through `camel-netty` or `camel-netty-http` has to declare them itself:
+arriving transitively through `camel-netty` or `camel-netty-http` has to declare them itself, epoll on Linux and
+Unix:
 
 [source,xml]
 ----
 <dependency>
     <groupId>io.netty</groupId>
     <artifactId>netty-transport-native-epoll</artifactId>
+    <classifier>${os.detected.classifier}</classifier>
+</dependency>
+----
+
+and kqueue on macOS and BSD:
+
+[source,xml]
+----
+<dependency>
+    <groupId>io.netty</groupId>
+    <artifactId>netty-transport-native-kqueue</artifactId>
     <classifier>${os.detected.classifier}</classifier>
 </dependency>
 ----
