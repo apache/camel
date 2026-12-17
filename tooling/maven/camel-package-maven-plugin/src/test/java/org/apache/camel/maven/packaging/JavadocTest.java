@@ -16,7 +16,7 @@
  */
 package org.apache.camel.maven.packaging;
 
-import org.apache.camel.maven.packaging.source.JavaSourceFile;
+import org.apache.camel.tooling.util.JavaSourceFile;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 

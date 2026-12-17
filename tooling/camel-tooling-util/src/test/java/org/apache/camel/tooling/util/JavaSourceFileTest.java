@@ -14,9 +14,8 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-package org.apache.camel.maven.packaging.source;
+package org.apache.camel.tooling.util;
 
-import org.apache.camel.tooling.util.JavadocHelper;
 import org.junit.jupiter.api.Test;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -90,6 +89,7 @@ class JavaSourceFileTest {
         assertThat(type.getSuperType()).isEqualTo("org.example.Base");
         assertThat(type.getNestedTypes()).extracting(JavaSourceFile.JavaType::getQualifiedName)
                 .containsExactly("org.example.Sample.Builder");
+        assertThat(type.getNestedType("Builder").getBinaryName()).isEqualTo("org.example.Sample$Builder");
     }
 
     @Test
