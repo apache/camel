@@ -34,7 +34,8 @@ public enum UnaryOperatorType {
             return INC;
         } else if ("--".equals(text)) {
             return DEC;
-        } else if ("!".equals(text)) {
+        } else if ("!".equals(text) || "not".equals(text)) {
+            // not is the word for !, as Python and SQL write it (CAMEL-28474)
             return NOT;
         }
         throw new IllegalArgumentException("Operator not supported: " + text);

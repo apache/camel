@@ -456,9 +456,10 @@ function validatePredicate(input, tokens, diagnostics) {
     if (seg.type === 'operator') {
       const opInfo = OPERATORS[seg.value];
       if (opInfo && (opInfo.kind === 'binary' || opInfo.kind === 'logical')) {
-        // Check for LHS
+        // Check for LHS (not and ! negate what follows them, and have none)
         const prev = s > 0 ? segments[s - 1] : null;
-        if (!prev || prev.type !== 'operand') {
+        const prefix = seg.value === 'not' || seg.value === '!';
+        if (!prefix && (!prev || prev.type !== 'operand')) {
           diagnostics.push({
             severity: 'error',
             message: `Operator '${seg.value}' has no left-hand side operand`,
@@ -617,7 +618,14 @@ if (typeof require !== 'undefined' && require.main === module) {
   test('is operator', "${body} is 'String'", 'predicate', true);
   test('startsWith', "${header.name} startsWith 'Camel'", 'predicate', true);
   test('endsWith', "${header.file} endsWith '.xml'", 'predicate', true);
-  test('case-insensitive contains', "${header.title} ~~ 'camel'", 'predicate', true);
+  test('case-insensitive contains', "${header.title} containsIgnoreCase 'camel'", 'predicate', true);
+  test('regex find', "${header.country} =~ 'DK|SE'", 'predicate', true);
+  test('in list', "${header.country} in ('DK', 'SE')", 'predicate', true);
+  test('not in list', "${header.country} not in ('DK', 'SE')", 'predicate', true);
+  test('is null', "${header.country} is null", 'predicate', true);
+  test('and, or', "${header.a} == 'x' and ${header.b} == 'y' or ${header.c} == 'z'", 'predicate', true);
+  test('parentheses', "(${header.a} == 'x' || ${header.b} == 'y') && ${header.c} == 'z'", 'predicate', true);
+  test('not', "not (${header.a} == 'x')", 'predicate', true);
   test('greater or equal', '${header.count} >= 10', 'predicate', true);
   test('less or equal', '${header.count} <= 100', 'predicate', true);
 

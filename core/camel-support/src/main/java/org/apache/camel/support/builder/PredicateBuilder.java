@@ -278,7 +278,7 @@ public class PredicateBuilder {
             }
 
             protected String getOperationText() {
-                return "=~";
+                return "equalsIgnoreCase";
             }
         };
     }
@@ -425,7 +425,7 @@ public class PredicateBuilder {
             }
 
             protected String getOperationText() {
-                return "~~";
+                return "containsIgnoreCase";
             }
         };
     }

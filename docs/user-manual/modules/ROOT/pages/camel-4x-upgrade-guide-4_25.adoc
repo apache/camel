@@ -220,6 +220,31 @@ simple("${header.a} == 'x' || ${header.b} == 'x' && ${header.c} == 'x'")
 simple("(${header.a} == 'x' || ${header.b} == 'x') && ${header.c} == 'x'")
 ----
 
+=== camel-core - simple language: =~ is a regular expression, as in Groovy and Perl
+
+The operators of the `simple` language now work as they do in Groovy, Perl and Python, which is how people and AI
+models write them:
+
+* `=~` is now a regular expression that matches a part of the value, as `=~` is in Groovy, Perl, Ruby and Bash, and
+  `!=~` (also written `!~`) is its negation. Before, `=~` and `!=~` compared for equals ignoring case, which is now
+  written `equalsIgnoreCase` and `!equalsIgnoreCase`:
++
+[source,java]
+----
+// before 4.25
+simple("${header.foo} =~ 'bar'")
+// the same in 4.25
+simple("${header.foo} equalsIgnoreCase 'bar'")
+----
+* `~~` and `!~~` are now written `containsIgnoreCase` and `!containsIgnoreCase`. The old forms still work, and log a
+  deprecation warning.
+* In `in` and `!in`, the space after a comma is no longer part of a value: `${header.country} in 'DK, SE'` is now
+  true for `SE`.
+
+These are new, and were refused before: `==~` (the whole value matches a regular expression, the same as `regex`),
+a list in parentheses for `in` and `!in`, such as `in ('DK', 'SE')`, `is null` and `!is null`, and the words `and`,
+`or` and `not` for `&&`, `||` and `!`. `not in` is no longer deprecated.
+
 === camel-core - intercept no longer intercepts the steps of onCompletion and of other intercepts
 
 The xref:components:eips:intercept.adoc[intercept] is for the main route path. The `onCompletion` and the steps inside an

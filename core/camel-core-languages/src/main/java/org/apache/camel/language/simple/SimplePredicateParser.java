@@ -36,6 +36,7 @@ import org.apache.camel.language.simple.ast.DoubleQuoteEnd;
 import org.apache.camel.language.simple.ast.DoubleQuoteStart;
 import org.apache.camel.language.simple.ast.GroupEnd;
 import org.apache.camel.language.simple.ast.GroupExpression;
+import org.apache.camel.language.simple.ast.ListExpression;
 import org.apache.camel.language.simple.ast.LiteralExpression;
 import org.apache.camel.language.simple.ast.LiteralNode;
 import org.apache.camel.language.simple.ast.LogicalExpression;
@@ -184,8 +185,14 @@ public class SimplePredicateParser extends BaseSimpleParser {
      * Prepares each group, the part of a predicate in parentheses, into the one predicate it holds.
      */
     private void prepareGroups(List<SimpleNode> nodes) {
-        for (SimpleNode node : nodes) {
-            if (node instanceof GroupExpression group) {
+        for (int i = 0; i < nodes.size(); i++) {
+            SimpleNode node = nodes.get(i);
+            if (node instanceof GroupExpression group && i > 0 && nodes.get(i - 1) instanceof BinaryExpression binary
+                    && (binary.getOperator() == BinaryOperatorType.IN
+                            || binary.getOperator() == BinaryOperatorType.NOT_IN)) {
+                // the values of in and !in, as in ('DK', 'SE') (CAMEL-28474)
+                nodes.set(i, new ListExpression(group));
+            } else if (node instanceof GroupExpression group) {
                 List<SimpleNode> inner = new ArrayList<>(group.getNodes());
                 prepareExpressions(inner);
                 if (inner.size() != 1 || !isPredicate(inner.get(0))) {
@@ -725,9 +732,9 @@ public class SimplePredicateParser extends BaseSimpleParser {
 
     protected boolean unaryOperator() {
         if (accept(TokenType.unaryOperator)) {
-            if ("!".equals(token.getText())) {
-                // ! is written in front of what it negates, and the tokenizer only makes it an operator when a
-                // function follows it, so leave that function to the next round of the grammar
+            if ("!".equals(token.getText()) || "not".equals(token.getText())) {
+                // ! (or not) is written in front of what it negates, and the tokenizer only makes it an operator when
+                // a function or a group follows it, so leave that to the next round of the grammar
                 return true;
             }
             nextToken();
@@ -787,8 +794,12 @@ public class SimplePredicateParser extends BaseSimpleParser {
                 }
             }
 
+            // in and !in also take a list in parentheses, as Python and SQL write it: in ('DK', 'SE') (CAMEL-28474)
+            boolean listSupported = operatorType == BinaryOperatorType.IN || operatorType == BinaryOperatorType.NOT_IN;
+
             // then we proceed in the grammar according to the parameter types supported by the given binary operator
-            if ((literalWithFunctionsSupported && singleQuotedLiteralWithFunctionsText())
+            if ((listSupported && listValue())
+                    || (literalWithFunctionsSupported && singleQuotedLiteralWithFunctionsText())
                     || (literalWithFunctionsSupported && doubleQuotedLiteralWithFunctionsText())
                     || (literalSupported && singleQuotedLiteralText())
                     || (literalSupported && doubleQuotedLiteralText())
@@ -914,6 +925,10 @@ public class SimplePredicateParser extends BaseSimpleParser {
             // the right hand side may be negated, and the function it negates follows it (CAMEL-24984)
             if (accept(TokenType.unaryOperator) && "!".equals(token.getText())) {
                 nextToken();
+            } else if (accept(TokenType.unaryOperator) && "not".equals(token.getText())) {
+                // not is followed by a space (CAMEL-28474)
+                nextToken();
+                expectAndAcceptMore(TokenType.whiteSpace);
             }
             // or it is a group, which the grammar takes from here (CAMEL-28468)
             if (accept(TokenType.groupStart)) {
@@ -940,6 +955,38 @@ public class SimplePredicateParser extends BaseSimpleParser {
             return true;
         }
         return false;
+    }
+
+    /**
+     * A list of values in parentheses, separated by commas: {@code ('DK', 'SE')}, {@code (1, 2, 3)} or
+     * {@code (${header.a}, 'b')}.
+     */
+    protected boolean listValue() {
+        if (!accept(TokenType.groupStart)) {
+            return false;
+        }
+        int start = token.getIndex();
+        nextToken();
+        while (!token.getType().isGroupEnd()) {
+            if (token.getType().isEol()) {
+                throw new SimpleParserException("( has no ending ) to close the list", start);
+            }
+            boolean value = singleQuotedLiteralWithFunctionsText()
+                    || doubleQuotedLiteralWithFunctionsText()
+                    || functionText()
+                    || numericValue()
+                    || booleanValue()
+                    || nullValue()
+                    || token.getType().isWhitespace()
+                    || ",".equals(token.getText());
+            if (!value) {
+                throw new SimpleParserException(
+                        "A list in ( ) holds values separated by commas, such as ('DK', 'SE'), (1, 2) or (${header.a}, 'b')",
+                        token.getIndex());
+            }
+            nextToken();
+        }
+        return true;
     }
 
     protected boolean groupOperator() {

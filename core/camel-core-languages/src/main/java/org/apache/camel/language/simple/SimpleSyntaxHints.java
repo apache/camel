@@ -30,9 +30,10 @@ import java.util.regex.Pattern;
  */
 public final class SimpleSyntaxHints {
 
-    public static final String OPERATORS = "==, =~, !=, !=~, <, <=, >, >=, equals, !equals, contains, !contains, ~~, !~~, "
-                                           + "regex, !regex, in, !in, is, !is, range, !range, startsWith, !startsWith, "
-                                           + "endsWith, !endsWith, && and ||";
+    public static final String OPERATORS = "==, !=, <, <=, >, >=, =~, !=~, ==~, equals, !equals, equalsIgnoreCase, "
+                                           + "!equalsIgnoreCase, contains, !contains, containsIgnoreCase, "
+                                           + "!containsIgnoreCase, regex, !regex, in, !in, is, !is, range, !range, "
+                                           + "startsWith, !startsWith, endsWith, !endsWith, && (and) and || (or)";
 
     /** The value forms an operator accepts on its right hand side. */
     public static final String VALUE_FORMS = "a quoted literal 'x', a number, true, false, null, or a function ${...}";
@@ -97,9 +98,10 @@ public final class SimpleSyntaxHints {
                                                       + " ${file:ext}, ${file:parent}, ${file:size} and ${file:modified}";
 
     private static final String[] OPERATOR_WORDS = {
-            "==", "!=", ">=", "<=", ">", "<", "=~", "!=~", "~~", "!~~", "contains",
-            "!contains", "regex", "!regex", "in", "!in", "is", "!is", "range", "!range", "startsWith", "!startsWith",
-            "endsWith", "!endsWith", "equals", "!equals", "&&", "||" };
+            "==", "!=", ">=", "<=", ">", "<", "=~", "!=~", "!~", "==~", "~~", "!~~", "contains",
+            "!contains", "containsIgnoreCase", "!containsIgnoreCase", "regex", "!regex", "in", "!in", "is", "!is",
+            "range", "!range", "startsWith", "!startsWith", "endsWith", "!endsWith", "equals", "!equals",
+            "equalsIgnoreCase", "!equalsIgnoreCase", "&&", "||", "and", "or" };
 
     private SimpleSyntaxHints() {
     }
@@ -133,7 +135,9 @@ public final class SimpleSyntaxHints {
         if (rest.charAt(0) == '=' || rest.charAt(0) == '$') {
             return null;
         }
-        for (String op : new String[] { "contains", "endsWith", "equals", "in", "is", "range", "regex", "startsWith", "~~" }) {
+        for (String op : new String[] {
+                "contains", "containsIgnoreCase", "endsWith", "equals", "equalsIgnoreCase", "in", "is", "range", "regex",
+                "startsWith", "~", "~~" }) {
             if (rest.equals(op)) {
                 return null;
             }
@@ -161,14 +165,15 @@ public final class SimpleSyntaxHints {
                 return "Unknown operator " + word + ": did you mean !=? Operators are " + OPERATORS;
             case "and":
             case "&":
-                return "Unknown operator " + word + ": use && for and, and || for or";
+                return "Unknown operator " + word + ": use && or and (in lower case) for and, and || or or for or";
             case "or":
             case "|":
-                return "Unknown operator " + word + ": use || for or, and && for and";
+                return "Unknown operator " + word + ": use || or or (in lower case) for or, and && or and for and";
             case "not":
             case "!":
-                return "Unknown operator " + word + ": ! negates a function and is written directly in front of it, "
-                       + "e.g. !${body.isEmpty()}; a comparison negates its operator instead, e.g. != or !contains";
+                return "Unknown operator " + word + ": ! (or not) negates a function or a group in parentheses and is "
+                       + "written in front of it, e.g. !${body.isEmpty()} or not (${header.a} == 'x'); a comparison "
+                       + "negates its operator instead, e.g. != or !contains";
             default:
         }
         String name = functionName(word);
@@ -275,10 +280,11 @@ public final class SimpleSyntaxHints {
 
     /** The comparison operators, with the spaces they must be surrounded by. */
     private static final String[] SPACED_OPERATORS = {
-            " >= ", " <= ", " > ", " < ", " == ", " != ", " =~ ", " !=~ ",
-            " contains ", " !contains ", " ~~ ", " !~~ ", " regex ", " !regex ",
-            " in ", " !in ", " is ", " !is ", " range ", " !range ",
-            " startsWith ", " !startsWith ", " endsWith ", " !endsWith ", " equals ", " !equals " };
+            " >= ", " <= ", " > ", " < ", " == ", " != ", " =~ ", " !=~ ", " !~ ", " ==~ ",
+            " contains ", " !contains ", " containsIgnoreCase ", " !containsIgnoreCase ", " ~~ ", " !~~ ", " regex ",
+            " !regex ", " in ", " !in ", " not in ", " is ", " !is ", " range ", " !range ",
+            " startsWith ", " !startsWith ", " endsWith ", " !endsWith ", " equals ", " !equals ",
+            " equalsIgnoreCase ", " !equalsIgnoreCase " };
 
     /**
      * Wraps the function references of a predicate written inside {@code ${ }} so that it can be parsed as one:
@@ -322,7 +328,8 @@ public final class SimpleSyntaxHints {
             } else if (!single && !dubble && (c == ')' || c == ']')) {
                 depth--;
             } else if (!single && !dubble && depth == 0 && c == ' ') {
-                for (String op : new String[] { "&& ", "|| " }) {
+                // and, or are the words for && and || (CAMEL-28474)
+                for (String op : new String[] { "&& ", "|| ", "and ", "or " }) {
                     if (text.startsWith(op, i + 1)) {
                         return i + 1;
                     }

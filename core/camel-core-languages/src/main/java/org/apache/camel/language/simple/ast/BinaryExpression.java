@@ -74,9 +74,10 @@ public class BinaryExpression extends BaseSimpleNode {
         return true;
     }
 
-    /** The eleven operators that have one saying the opposite; the comparisons do not, and answer null. */
+    /** The operators that have one saying the opposite; the comparisons do not, and answer null. */
     private static final Set<String> NEGATED = Set.of(
-            "==", "=~", "~~", "contains", "endsWith", "equals", "in", "is", "range", "regex", "startsWith");
+            "==", "=~", "containsIgnoreCase", "contains", "endsWith", "equals", "equalsIgnoreCase", "in", "is", "range",
+            "regex", "startsWith");
 
     /**
      * The operator that says the opposite of this one, or null when it has none: {@code >} and the other comparisons
@@ -143,8 +144,15 @@ public class BinaryExpression extends BaseSimpleNode {
         } else if (operator == BinaryOperatorType.NOT_CONTAINS_IGNORECASE) {
             return createExpression(camelContext, leftExp, rightExp,
                     PredicateBuilder.not(PredicateBuilder.containsIgnoreCase(leftExp, rightExp)));
+        } else if (operator == BinaryOperatorType.IS && right instanceof NullExpression) {
+            // is null, as Python and SQL write it (CAMEL-28474)
+            return createExpression(camelContext, leftExp, rightExp, PredicateBuilder.isNull(leftExp));
+        } else if (operator == BinaryOperatorType.NOT_IS && right instanceof NullExpression) {
+            return createExpression(camelContext, leftExp, rightExp, PredicateBuilder.isNotNull(leftExp));
         } else if (operator == BinaryOperatorType.IS || operator == BinaryOperatorType.NOT_IS) {
             return createIsExpression(camelContext, expression, leftExp, rightExp);
+        } else if (operator == BinaryOperatorType.REGEX_FIND || operator == BinaryOperatorType.NOT_REGEX_FIND) {
+            return createRegexFindExpression(camelContext, leftExp, rightExp);
         } else if (operator == BinaryOperatorType.REGEX || operator == BinaryOperatorType.NOT_REGEX) {
             return createRegexExpression(camelContext, leftExp, rightExp);
         } else if (operator == BinaryOperatorType.IN || operator == BinaryOperatorType.NOT_IN) {
@@ -238,6 +246,32 @@ public class BinaryExpression extends BaseSimpleNode {
         };
     }
 
+    /**
+     * =~ is true when the regex matches a part of the value, as in Groovy, Perl, Ruby and Bash, where regex (and ==~)
+     * must match the whole value (CAMEL-28474).
+     */
+    private Expression createRegexFindExpression(
+            final CamelContext camelContext, final Expression leftExp, final Expression rightExp) {
+        return new Expression() {
+            @Override
+            public <T> T evaluate(Exchange exchange, Class<T> type) {
+                String pattern = rightExp.evaluate(exchange, String.class);
+                String value = leftExp.evaluate(exchange, String.class);
+                // no pattern (such as a missing header), or no value, matches nothing
+                boolean answer = pattern != null && value != null && Pattern.compile(pattern).matcher(value).find();
+                if (operator == BinaryOperatorType.NOT_REGEX_FIND) {
+                    answer = !answer;
+                }
+                return camelContext.getTypeConverter().convertTo(type, answer);
+            }
+
+            @Override
+            public String toString() {
+                return left + " " + token.getText() + " " + right;
+            }
+        };
+    }
+
     private Expression createInExpression(
             final CamelContext camelContext, final Expression leftExp, final Expression rightExp) {
         return new Expression() {
@@ -246,10 +280,13 @@ public class BinaryExpression extends BaseSimpleNode {
                 // okay the in operator is a bit more complex as we need to build a list of values
                 // from the right hand side expression.
                 // each element on the right hand side must be separated by comma (default for create iterator)
-                Iterator<?> it = ObjectHelper.createIterator(rightExp.evaluate(exchange, Object.class));
+                Object rightValue = rightExp.evaluate(exchange, Object.class);
+                Iterator<?> it = ObjectHelper.createIterator(rightValue);
                 List<Object> values = new ArrayList<>();
                 while (it.hasNext()) {
-                    values.add(it.next());
+                    Object value = it.next();
+                    // 'DK, SE' is DK and SE: the space after a comma is not part of the value (CAMEL-28474)
+                    values.add(rightValue instanceof String && value instanceof String text ? text.trim() : value);
                 }
                 // then reuse value builder to create the in predicate with the list of values
                 ValueBuilder vb = new ValueBuilder(leftExp);
