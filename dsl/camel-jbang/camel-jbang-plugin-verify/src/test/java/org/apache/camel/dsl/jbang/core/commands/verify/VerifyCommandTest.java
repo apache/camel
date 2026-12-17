@@ -2348,6 +2348,25 @@ class VerifyCommandTest {
                 assertExit(1, dir.toString());
                 assertThat(unwrapped()).as(annotation + " " + inject).doesNotContain("Limits");
             }
+            // the type argument of a wrapper is judged the same way
+            Files.writeString(file, route.formatted(annotation, "@jakarta.inject.Inject", "java.util.List<MyService>",
+                    "services"));
+            assertExit(1, dir.toString());
+            assertThat(unwrapped()).as(annotation + " List<MyService>").doesNotContain("Limits");
+            // a wrapper of the CamelContext or of Object, one with no type argument, and each field of one declaration
+            for (String[] member : List.of(
+                    new String[] { "java.util.Optional<org.apache.camel.CamelContext>", "context" },
+                    new String[] { "java.util.List<Object>", "context" },
+                    new String[] { "java.util.Map<String,Object>", "context" },
+                    new String[] { "java.util.List", "context" },
+                    new String[] { "Object", "context, other" })) {
+                Files.writeString(file, route.formatted(annotation, "@jakarta.inject.Inject", member[0], member[1]));
+                assertExit(0, dir.toString());
+                assertThat(unwrapped()).as(annotation + " " + member[0]).contains(
+                        "Limits   MyRoute.java: a member that Camel injects as it configures the route builder"
+                                                                                  + " (@jakarta.inject.Inject " + member[0]
+                                                                                  + " context) may get the CamelContext");
+            }
             // the CamelContext, a type of it, or a class it extends, whose model can skip every route
             for (String type : List.of("org.apache.camel.model.Model", "org.apache.camel.CamelContext", "Object",
                     "org.apache.camel.support.service.BaseService")) {

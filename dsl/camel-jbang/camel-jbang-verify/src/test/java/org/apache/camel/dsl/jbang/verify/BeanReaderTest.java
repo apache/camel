@@ -545,8 +545,9 @@ class BeanReaderTest {
                 tuple("setterTernary", declared),
                 // a comparison in a setter does not assign it
                 tuple("setterCompares", memory),
-                // only the first field of a declaration is read
-                tuple("a", memory));
+                // each field of a declaration, which Camel binds each, with its own initializer
+                tuple("a", memory),
+                tuple("b", "FileIdempotentRepository"));
     }
 
     @Test

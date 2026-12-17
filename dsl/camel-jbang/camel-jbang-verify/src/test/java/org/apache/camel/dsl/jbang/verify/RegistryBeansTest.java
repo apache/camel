@@ -529,6 +529,7 @@ class RegistryBeansTest {
         assertThat(
                 registry.injected("class R {\n    @Resource\n    void set(@Named(\"x\") final AutoCloseable c) {\n    }\n}\n"))
                 .isEqualTo("@Resource AutoCloseable c");
+        // camel run does not inject a parameter by its own annotation, on a member with no annotation
         assertThat(registry.injected("class R<T> {\n    void set(@jakarta.inject.Inject T t) {\n    }\n}\n")).isNull();
         assertThat(registry.injected("class R<T> {\n    @jakarta.inject.Inject\n    void set(T t) {\n    }\n}\n"))
                 .isEqualTo("@jakarta.inject.Inject T t");
@@ -549,8 +550,30 @@ class RegistryBeansTest {
         assertThat(registry.injected("class R {\n    @Inject\n    com.acme.MyService service;\n}\n")).isNull();
         assertThat(registry.injectedAssumptions("class R {\n    @Inject\n    com.acme.MyService service;\n}\n"))
                 .hasSize(1);
+        // each declarator of a field declaration
+        assertThat(registry.injected("class R {\n    @Inject\n    String a = \"x\", b;\n    @Inject\n    Object c, d;\n}\n"))
+                .isEqualTo("@Inject Object c");
+        assertThat(registry.injectedAssumptions("class R {\n    @Inject\n    com.acme.A a, b = new com.acme.A(1, 2);\n}\n"))
+                .hasSize(2);
+        // the type argument of a wrapper that Spring and Quarkus resolve, and a wrapper with none, which is of Object
+        for (String type : List.of("java.util.Optional<org.apache.camel.CamelContext>", "java.util.List<Object>",
+                "Map<String, Object>", "List", "jakarta.inject.Provider<? super String>", "Optional<?>",
+                "Supplier<List<Object>>")) {
+            assertThat(registry.injected("class R {\n    @Autowired\n    " + type + " values;\n}\n")).as(type)
+                    .isEqualTo("@Autowired " + type.replace(", ", ",") + " values");
+        }
+        String services = "class R {\n    @Autowired\n    List<com.acme.MyService> services;\n}\n";
+        assertThat(registry.injected(services)).isNull();
+        assertThat(registry.injectedAssumptions(services)).containsExactly(
+                "MyService (@Autowired List<com.acme.MyService> services), which Camel injects, is of a class that verify"
+                                                                           + " cannot read, and is assumed not to reach the CamelContext");
         // a class of the files given, or of the class path that the CamelContext is not, gets the bean of that class
         registry.add("package com.acme;\n\npublic class MyService {\n}\n");
+        assertThat(registry.injected(services)).isNull();
+        assertThat(registry.injectedAssumptions(services)).isEmpty();
+        assertThat(registry.injected("class R {\n    @Autowired\n    Map<String, com.acme.MyService> byName;\n    @Inject\n"
+                                     + "    java.util.Optional<String> name;\n}\n"))
+                .isNull();
         assertThat(registry.injected("class R {\n    @Autowired\n    com.acme.MyService service;\n    @Inject\n"
                                      + "    String name;\n    @Inject\n    int count;\n}\n"))
                 .isNull();

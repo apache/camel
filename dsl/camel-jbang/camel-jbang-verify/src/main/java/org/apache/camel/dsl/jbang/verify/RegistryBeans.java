@@ -265,8 +265,9 @@ public final class RegistryBeans {
     private static final Pattern IMPORT = Pattern.compile("\\bimport\\s+(static\\s+)?([\\w.]+?)(\\.\\*)?\\s*;");
     /**
      * What gives code the CamelContext: the context itself and what holds it (a route, an endpoint, a component, a
-     * template), the registry, the getters of a route builder and of an exchange, and the injection of beans by
-     * annotations, which can inject the CamelContext or a template.
+     * template), the registry, the getters of a route builder and of an exchange, and an endpoint that Camel injects
+     * ({@code @EndpointInject}, {@code @Produce}). A member injected by {@code @Inject}, {@code @Autowired},
+     * {@code @Resource} or {@code @BeanInject} is judged by its type ({@link #injected(String)}).
      */
     private static final Pattern CONTEXT = Pattern.compile(
             "(?i:\\b\\w*camelcontext\\w*\\b)"
@@ -292,6 +293,10 @@ public final class RegistryBeans {
      * The classes of the CamelContext that Camel runs, whose superclasses and interfaces are read from the class path:
      * an injector gives the CamelContext to a member of any of them, such as {@code BaseService}.
      */
+    /** The wrappers whose type argument Spring and Quarkus inject, by their simple name. */
+    private static final Set<String> WRAPPERS = Set.of(
+            "Optional", "List", "Set", "Collection", "Iterable", "Map", "Provider", "Instance", "ObjectProvider",
+            "ObjectFactory", "Supplier");
     private static final List<String> CONTEXT_CLASSES = List.of(
             "org.apache.camel.impl.DefaultCamelContext", "org.apache.camel.impl.engine.SimpleCamelContext",
             "org.apache.camel.impl.engine.AbstractCamelContext", "org.apache.camel.support.service.BaseService");
@@ -370,7 +375,8 @@ public final class RegistryBeans {
 
     /**
      * What gives code the CamelContext, as written, or null: the CamelContext or what holds it, the registry, the
-     * getters of a route builder or an exchange, or a bean that Camel injects by an annotation.
+     * getters of a route builder or an exchange, or an endpoint that Camel injects. An injected member is judged by its
+     * type ({@link #injected(String)}).
      */
     public static String context(String code) {
         Matcher context = CONTEXT.matcher(code);
@@ -379,9 +385,12 @@ public final class RegistryBeans {
 
     /**
      * What gives the CamelContext to code anywhere in a Java source, outside its comments, strings and imports, as
-     * written, or null: the CamelContext and what is aware of it, a template, the registry, {@code getContext()}, a
-     * {@code @BeanInject}, or {@code Main}. The code that makes a bean may call any of it, through a helper method of
-     * the route builder or a class of the file, so a bean of such a file is a limit unless its type is one by itself.
+     * written, or null: the CamelContext, a type of it and what is aware of it, a template, the registry,
+     * {@code getContext()}, an endpoint that Camel injects ({@code @EndpointInject}, {@code @Produce}), code that makes
+     * a consumer or a producer, or {@code Main}. A member injected by {@code @Inject}, {@code @Autowired},
+     * {@code @Resource} or {@code @BeanInject} is judged by its type ({@link #injected(String)}). The code that makes a
+     * bean may call any of it, through a helper method of the route builder or a class of the file, so a bean of such a
+     * file is a limit unless its type is one by itself.
      */
     public static String fileContext(String source) {
         // an import alone runs nothing
@@ -749,8 +758,10 @@ public final class RegistryBeans {
         Imports imports = imports(source);
         List<String> assumed = new ArrayList<>();
         for (BeanReader.Injection injection : BeanReader.readJavaInjections(source)) {
-            if (reach(injection, imports) == Reach.UNREAD) {
-                assumed.add(simpleName(injection.type()) + " (" + injection.annotation() + " " + injection.text()
+            List<String> unread = new ArrayList<>();
+            // a type variable is a limit, not an assumption
+            if (!injection.variable() && reach(injection.type(), imports, unread) == Reach.UNREAD) {
+                assumed.add(unread.get(0) + " (" + injection.annotation() + " " + injection.text()
                             + "), which Camel injects, is of a class that verify cannot read, and is assumed not to"
                             + " reach the CamelContext");
             }
@@ -768,16 +779,47 @@ public final class RegistryBeans {
      * gives, is unread.
      */
     private Reach reach(BeanReader.Injection injection, Imports imports) {
-        String raw = raw(injection.type());
-        if (raw.isEmpty() || raw.endsWith("]") || PRIMITIVES.contains(raw)) {
-            return Reach.BEAN;
-        }
-        if (injection.variable()) {
+        if (injection.variable() && !injection.type().strip().endsWith("]")) {
+            // a type variable, whose erasure may be Object
             return Reach.CONTEXT;
         }
+        return reach(injection.type(), imports, new ArrayList<>());
+    }
+
+    /**
+     * What a member of this type as written may get, adding the simple name of each class verify cannot read to
+     * {@code unread}. Spring and Quarkus resolve the type argument of a wrapper ({@code Optional}, {@code List},
+     * {@code Set}, {@code Collection}, {@code Iterable}, the value of a {@code Map}, {@code Provider},
+     * {@code Instance}, {@code ObjectProvider}, {@code ObjectFactory}, {@code Supplier}), so that is judged the same
+     * way; a wrapper with no type argument, or a wildcard, is of {@code Object}.
+     */
+    private Reach reach(String type, Imports imports, List<String> unread) {
+        String raw = raw(type);
+        if (raw.isEmpty() || type.strip().endsWith("]") || PRIMITIVES.contains(raw)) {
+            return Reach.BEAN;
+        }
         Owned owned = own(raw, imports);
+        if (WRAPPERS.contains(simpleName(raw)) && owned == null) {
+            List<String> arguments = typeArguments(type);
+            if (arguments.isEmpty()) {
+                return Reach.CONTEXT;
+            }
+            Reach worst = Reach.BEAN;
+            for (String argument : simpleName(raw).equals("Map") && arguments.size() == 2
+                    ? arguments.subList(1, 2) : arguments) {
+                String a = argument.strip();
+                Reach reached = a.equals("?") || a.startsWith("? super ")
+                        ? Reach.CONTEXT : reach(a.startsWith("? extends ") ? a.substring(10) : a, imports, unread);
+                worst = worse(worst, reached);
+            }
+            return worst;
+        }
         if (owned != null) {
-            return !owned.sure() ? Reach.UNREAD : judge(raw, imports, 0, false).aware() ? Reach.CONTEXT : Reach.BEAN;
+            if (!owned.sure()) {
+                unread.add(simpleName(raw));
+                return Reach.UNREAD;
+            }
+            return judge(raw, imports, 0, false).aware() ? Reach.CONTEXT : Reach.BEAN;
         }
         Set<String> onDemand = onDemand(raw, imports);
         Set<String> exposing = contextExposing();
@@ -792,14 +834,49 @@ public final class RegistryBeans {
                         || known.types().contains("org.apache.camel.spi.HasCamelContext")) {
                     return Reach.CONTEXT;
                 }
-                return onDemand.contains(candidate) ? Reach.UNREAD : Reach.BEAN;
+                if (onDemand.contains(candidate)) {
+                    unread.add(simpleName(raw));
+                    return Reach.UNREAD;
+                }
+                return Reach.BEAN;
             }
         }
         if (raw.matches("[A-Z][A-Z0-9]?")) {
             // a type variable that the source does not show, such as one of an outer class
             return Reach.CONTEXT;
         }
+        unread.add(simpleName(raw));
         return Reach.UNREAD;
+    }
+
+    /** The worse of two: the CamelContext, then a class verify cannot read, then a bean. */
+    private static Reach worse(Reach a, Reach b) {
+        if (a == Reach.CONTEXT || b == Reach.CONTEXT) {
+            return Reach.CONTEXT;
+        }
+        return a == Reach.UNREAD || b == Reach.UNREAD ? Reach.UNREAD : Reach.BEAN;
+    }
+
+    /** The type arguments of a type as written, split at the commas outside brackets; empty when it has none. */
+    private static List<String> typeArguments(String type) {
+        int open = type.indexOf('<');
+        int close = type.lastIndexOf('>');
+        List<String> arguments = new ArrayList<>();
+        if (open < 0 || close < open) {
+            return arguments;
+        }
+        int depth = 0;
+        int from = open + 1;
+        for (int i = open + 1; i < close; i++) {
+            char c = type.charAt(i);
+            depth += c == '<' ? 1 : c == '>' ? -1 : 0;
+            if (c == ',' && depth == 0) {
+                arguments.add(type.substring(from, i));
+                from = i + 1;
+            }
+        }
+        arguments.add(type.substring(from, close));
+        return arguments;
     }
 
     /**

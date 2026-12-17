@@ -531,7 +531,13 @@ registry, the type converter or a template gets the `CamelContext` or one that g
 member is a limitation rule of every route unless `verify` can show that the type of the member cannot get it: a
 primitive or an array, a class of the files given that is not `CamelContextAware`, or a class on the class path, by a
 name that is sure, that is none of those types and not `CamelContextAware`. A type variable is a limit, as its erasure
-may be `Object`. A class that `verify` cannot read, or that only an import on demand gives, leaves the routes checked
+may be `Object`. Spring and Quarkus resolve the type argument of a wrapper (`Optional`, `List`, `Set`, `Collection`,
+`Iterable`, the value of a `Map`, `Provider`, `Instance`, `ObjectProvider`, `ObjectFactory`, `Supplier`), so it is
+judged by the same rule: `Optional<CamelContext>`, `List<Object>` and `Map<String, Object>` are limits, and so is a
+wrapper with no type argument or a wildcard, which is of `Object`, while `List<MyService>` follows `MyService`. Each
+field of one declaration, such as `a` and `b` of `@Inject Object a, b;`, is injected. `camel run` injects no constructor and no
+parameter by its own annotation, so such a parameter is read only on a member that has an annotation as well, and an
+injected constructor is read as a limit that may be too wide. A class that `verify` cannot read, or that only an import on demand gives, leaves the routes checked
 and goes on the "Assumed" line: `verify` assumes what it cannot see, so it takes the member to get a bean of that class,
 which does not reach the `CamelContext`. So `@Autowired MyService service` leaves the routes checked: with a plain
 `MyService.java` given it gets the bean of that class, which is judged on its own, and without it the member is an

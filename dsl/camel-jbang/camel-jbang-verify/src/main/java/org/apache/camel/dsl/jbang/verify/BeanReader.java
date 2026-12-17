@@ -248,7 +248,8 @@ public final class BeanReader {
      * A member of a Java source that Camel or the runtime injects.
      *
      * @param annotation the annotation that injects it, as written, such as {@code @Autowired(required=false)}
-     * @param type       the type of the field or the parameter, as written, with its type arguments
+     * @param type       the type of the field or the parameter, as written, with its type arguments, such as
+     *                   {@code Optional<CamelContext>}, which Spring and Quarkus resolve
      * @param text       the type and the name of the field or the parameter
      * @param variable   whether the type is a type variable of the method or of a class of the source
      */
@@ -597,7 +598,10 @@ public final class BeanReader {
                 return i;
             }
             StringBuilder declared = new StringBuilder();
+            int typeStart = i;
             i = type(i, declared);
+            // the type as written, with its type arguments, which an injector may resolve
+            String written = written(tokens.subList(typeStart, i));
             if (at(i).is("(")) {
                 // a constructor
                 int close = matching(i, "(", ")");
@@ -624,8 +628,7 @@ public final class BeanReader {
                 injections(annotations, memberParameters, null, null);
                 declare(annotations, true, memberName, declared.toString(), created(body, null));
                 return i;
-            } else if (at(i).is("=") || at(i).is(";")) {
-                String type = null;
+            } else if (at(i).is("=") || at(i).is(";") || at(i).is(",")) {
                 int end = i;
                 while (end < tokens.size() && !at(end).is(";")) {
                     end = at(end).is("{") ? matching(end, "{", "}") + 1
@@ -633,12 +636,21 @@ public final class BeanReader {
                 }
                 memberCode = tokens.subList(i, Math.min(end, tokens.size()));
                 memberParameters = List.of();
-                injections(annotations, List.of(), declared.toString(), memberName);
-                if (at(i).is("=")) {
-                    // only the first of the fields of one declaration is read
-                    type = newExpression(tokens, i + 1, ";", ",");
+                // each declarator of the declaration, such as a and b of Object a, b, with its own initializer
+                String name = memberName;
+                int at = i;
+                while (name != null) {
+                    String type = at(at).is("=") ? newExpression(tokens, at + 1, ";", ",") : null;
+                    injections(annotations, List.of(), written, name);
+                    declare(annotations, false, name, declared.toString(), type);
+                    while (at < end && !at(at).is(",")) {
+                        at = at(at).is("{") ? matching(at, "{", "}") + 1
+                                : at(at).is("(") ? matching(at, "(", ")") + 1
+                                : at(at).is("<") ? Math.min(matching(at, "<", ">"), end - 1) + 1 : at + 1;
+                    }
+                    name = at < end && at(at + 1).kind() == Kind.IDENT ? at(at + 1).text() : null;
+                    at += 2;
                 }
-                declare(annotations, false, memberName, declared.toString(), type);
             }
             return i;
         }
@@ -1076,7 +1088,10 @@ public final class BeanReader {
 
         /**
          * Adds what Camel or the runtime injects into a member: a field with an injection annotation, each parameter of
-         * a method or a constructor with one, and each parameter that has one of its own.
+         * a method or a constructor with one, and, of such a member that has another annotation as well, each parameter
+         * that has one of its own. {@code camel run} injects no constructor and no parameter by its own annotation, so
+         * a parameter of a member with no annotation is not read, and an injected constructor is read for a runtime
+         * that may inject it.
          *
          * @param field the type of a field, or null for a method or a constructor
          */
@@ -1119,15 +1134,26 @@ public final class BeanReader {
                 Annotation by = member != null ? member : injection(own);
                 // the type, then the name of the parameter
                 if (by != null && part.size() - j >= 2 && part.get(part.size() - 1).kind() == Kind.IDENT) {
-                    StringBuilder type = new StringBuilder();
-                    for (Token t : part.subList(j, part.size() - 1)) {
-                        type.append(t.text());
-                    }
+                    String type = written(part.subList(j, part.size() - 1));
                     injections.add(new Injection(
-                            text(by), type.toString(), type + " " + part.get(part.size() - 1).text(),
-                            variable(type.toString())));
+                            text(by), type, type + " " + part.get(part.size() - 1).text(), variable(type)));
                 }
             }
+        }
+
+        /** The tokens of a type as one text, such as {@code Map<String,Object>}. */
+        private static String written(List<Token> type) {
+            StringBuilder text = new StringBuilder();
+            Token previous = null;
+            for (Token t : type) {
+                if (previous != null && (previous.kind() == Kind.IDENT || previous.is("?")) && t.kind() == Kind.IDENT) {
+                    // ? extends X
+                    text.append(' ');
+                }
+                text.append(t.text());
+                previous = t;
+            }
+            return text.toString();
         }
 
         /** Whether a type as written is a type variable of the method being read or of a class of the source. */
