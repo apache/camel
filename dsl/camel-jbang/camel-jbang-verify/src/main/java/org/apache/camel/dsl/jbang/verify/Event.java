@@ -74,6 +74,18 @@ sealed interface Event {
     }
 
     /**
+     * A remote call returns, and the remote system then loses the message, as the options of the send allow.
+     */
+    record LostAfterReturn(RemoteSend step, VerifyMessage m) implements Event {
+    }
+
+    /**
+     * A remote call returns, and the remote system writes the message twice, as the options of the send allow.
+     */
+    record WrittenTwice(RemoteSend step, VerifyMessage m) implements Event {
+    }
+
+    /**
      * A remote call fails.
      */
     record CallFailed(RemoteSend step, VerifyMessage m) implements Event {

@@ -1680,7 +1680,7 @@ class VerifyCommandTest {
             }
         }
         assertThat(printer.getOutput()).contains(
-                "Assumed  http:api keeps a message once the send to it returns (options that make a send return");
+                "Assumed  http:api keeps a message once the send to it returns (the options that decide this are read");
     }
 
     @Test

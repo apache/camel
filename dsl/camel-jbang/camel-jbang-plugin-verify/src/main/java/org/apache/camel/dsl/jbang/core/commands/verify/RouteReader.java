@@ -27,6 +27,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
+import java.util.TreeSet;
 import java.util.function.Supplier;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
@@ -82,6 +83,8 @@ import org.apache.camel.model.TransformDefinition;
 import org.apache.camel.model.UnmarshalDefinition;
 import org.apache.camel.model.WireTapDefinition;
 import org.apache.camel.model.language.ExpressionDefinition;
+import org.apache.camel.tooling.model.ComponentModel;
+import org.apache.camel.util.StringHelper;
 import org.apache.camel.util.URISupport;
 
 /**
@@ -214,7 +217,19 @@ final class RouteReader {
 
     private final Map<String, String> properties;
     private final CamelCatalog catalog;
+    /** The types of the JDK that a bean of the sources may have and that Camel autowires into no component. */
+    private static final Set<String> PLAIN_TYPES = Set.of(
+            "String", "Integer", "Long", "Short", "Byte", "Double", "Float", "Boolean", "Character", "Map", "HashMap",
+            "LinkedHashMap", "List", "ArrayList", "Set", "HashSet", "Properties", "DataSource");
+    /** A setting that makes a JMS connection factory send asynchronously ({@link #asyncSends(String, String)}). */
+    private static final Pattern ASYNC_SEND = Pattern.compile(
+            "(?i)(?:use|force)-?async-?send[\\s\"'=:(]{0,30}(?:value\\s*=\\s*[\"'])?(?:true\\b|\\{\\{[^}]*}})"
+                                                              + "|block-?on-?durable-?send[\\s\"'=:(]{0,30}"
+                                                              + "(?:value\\s*=\\s*[\"'])?(?:false\\b|\\{\\{[^}]*}})");
+
     private final List<DeclaredBean> beans = new ArrayList<>();
+    /** The settings of the sources that make a JMS connection factory send asynchronously, by the source. */
+    private final Set<String> asyncSends = new TreeSet<>();
     private final List<Source> sources = new ArrayList<>();
     private final List<String> skipped = new ArrayList<>();
     private boolean routeConfigurations;
@@ -269,6 +284,7 @@ final class RouteReader {
         if (model == null) {
             return false;
         }
+        asyncSends(fileName, content);
         for (RouteModel.Unread unread : model.unread()) {
             if (unread.error()) {
                 throw new IllegalArgumentException(
@@ -691,7 +707,7 @@ final class RouteReader {
                     return new LocalStep(uri);
                 }
                 String failure = failureRule(to);
-                return failure != null ? LocalStep.outside(name(uri), failure) : new RemoteSend(name(uri));
+                return failure != null ? LocalStep.outside(name(uri), failure) : remote(to, uri, pattern);
             }
         }
     }
@@ -1073,7 +1089,7 @@ final class RouteReader {
             return LocalStep.outside(text, String.join("; ", rules));
         }
         String failure = failureRule(to);
-        return failure != null ? LocalStep.outside(name(uri), failure) : new RemoteSend(name(uri));
+        return failure != null ? LocalStep.outside(name(uri), failure) : remote(to, uri, d.getPattern());
     }
 
     private Step filter(FilterDefinition f, int route, Set<String> sends) {
@@ -1222,6 +1238,234 @@ final class RouteReader {
                    + " have";
         }
         return null;
+    }
+
+    /**
+     * A remote send, with the options that decide what a return means for its component ({@link RemoteSend}): those of
+     * the URI, and where the URI does not set them, those of the component in the properties. Camel Main binds an
+     * option of the component in any case, with dashes or dots between the words, and in the nested
+     * {@code configuration} of the component, so all of these spellings are read ({@code requestRequiredAcks},
+     * {@code request-required-acks}, {@code request.required.acks}, {@code configuration.request-required-acks}); one
+     * option given twice with different values, and a key of the component that is none of its options, are settings
+     * that verify cannot read, which the send then names. For kafka, the options of {@code additionalProperties} of the
+     * component too ({@code camel.component.kafka.additionalProperties[acks]}). The pattern of the send is
+     * {@code exchangePattern} on the URI, which wins, as in {@code SendProcessor}, else that of the {@code to}, else
+     * that of the exchange; a pattern that is not InOut or InOnly, such as a placeholder that does not resolve, is
+     * given to the send as it is, which cannot read it.
+     */
+    private RemoteSend remote(Endpoint to, String uri, String pattern) {
+        RemoteSend send = new RemoteSend(name(uri));
+        String scheme = to.scheme();
+        List<String> read = RemoteSend.deliveryOptions(scheme);
+        if (read.isEmpty()) {
+            return send;
+        }
+        Set<String> unread = new TreeSet<>();
+        Map<String, String> options = uriOptions(scheme, to.options(), read, unread);
+        Set<String> ofComponent = componentLevelOptions(scheme);
+        Map<String, String> known = new HashMap<>();
+        ofComponent.forEach(name -> known.put(relaxed(name), name));
+        Map<String, String> fromComponent = new LinkedHashMap<>();
+        Map<String, String> spelledAs = new HashMap<>();
+        String prefix = "camel.component." + scheme + ".";
+        for (Map.Entry<String, String> property : properties.entrySet()) {
+            String key = property.getKey();
+            if (!key.toLowerCase(Locale.ROOT).startsWith(prefix)) {
+                continue;
+            }
+            String rest = key.substring(prefix.length());
+            String value = resolve(property.getValue().strip());
+            String lower = rest.toLowerCase(Locale.ROOT);
+            String nested = lower.startsWith("configuration.") ? rest.substring("configuration.".length()) : rest;
+            // a key of the map, which the bare additionalProperties (a map bean) leaves to the options below
+            String additional = "kafka".equals(scheme) ? additionalKey(nested) : null;
+            if (additional != null) {
+                // only the keys of the client that the model reads; the others, and their values, are left out
+                if (RemoteSend.ADDITIONAL_KEYS.contains(additional)) {
+                    options.putIfAbsent(RemoteSend.ADDITIONAL + additional, value);
+                }
+                continue;
+            }
+            String name = known.get(relaxed(nested));
+            if (name == null) {
+                // not an option of the component: Camel Main may still bind it, to a field verify does not know
+                unread.add(key);
+            } else if (read.contains(name)) {
+                String before = fromComponent.putIfAbsent(name, value);
+                if (before != null && !before.equals(value)) {
+                    unread.add(spelledAs.get(name));
+                    unread.add(key);
+                }
+                spelledAs.putIfAbsent(name, key);
+            }
+        }
+        fromComponent.forEach(options::putIfAbsent);
+        if (!unread.isEmpty()) {
+            options.put(RemoteSend.UNREAD, String.join(", ", unread));
+        }
+        options.keySet().removeIf(name -> name.startsWith(RemoteSend.ADDITIONAL)
+                && !RemoteSend.ADDITIONAL_KEYS.contains(name.substring(RemoteSend.ADDITIONAL.length())));
+        List<String> autowired = autowiredBeans(scheme);
+        if (!autowired.isEmpty()) {
+            options.put(RemoteSend.AUTOWIRED, String.join("; ", autowired));
+        }
+        Set<String> async = new TreeSet<>(asyncSends);
+        properties.forEach((key, value) -> {
+            if (ASYNC_SEND.matcher(key + "=" + value).find()) {
+                async.add(key);
+            }
+        });
+        if (!async.isEmpty() && !"kafka".equals(scheme)) {
+            options.put(RemoteSend.ASYNC_SEND, String.join(", ", async));
+        }
+        for (Map.Entry<String, String> option : options.entrySet()) {
+            send = send.option(option.getKey(), option.getValue());
+        }
+        String mep = options.containsKey("exchangePattern") ? options.get("exchangePattern") : resolve(pattern);
+        if ("InOut".equalsIgnoreCase(mep)) {
+            send = send.pattern(true);
+        } else if ("InOnly".equalsIgnoreCase(mep)) {
+            send = send.pattern(false);
+        } else if (mep != null) {
+            send = send.option("exchangePattern", mep);
+        }
+        return send;
+    }
+
+    /**
+     * The beans of the sources that Camel may autowire into the component, as their type is that of an autowired option
+     * of the component (by the catalog; for jms, the connection factory and destination resolver that it looks up), or
+     * a type verify cannot rule out. The autowired options are left out when autowiring is off, for Camel Main or for
+     * the component; jms looks up its connection factory and destination resolver in {@code doInit} whatever autowiring
+     * says, unless {@code allowAutoWiredConnectionFactory} or {@code allowAutoWiredDestinationResolver} is false.
+     */
+    private List<String> autowiredBeans(String scheme) {
+        boolean off = "false".equalsIgnoreCase(property("camel.main.autowiredEnabled"))
+                || "false".equalsIgnoreCase(property("camel.component." + scheme + ".autowiredEnabled"));
+        Set<String> types = new LinkedHashSet<>();
+        ComponentModel model = catalog.componentModel(scheme);
+        if (model != null && !off) {
+            model.getComponentOptions().stream().filter(o -> o.isAutowired())
+                    .forEach(o -> types.add(o.getJavaType().substring(o.getJavaType().lastIndexOf('.') + 1)));
+        }
+        if ("jms".equals(scheme)) {
+            if (!"false".equalsIgnoreCase(property("camel.component.jms.allowAutoWiredConnectionFactory"))) {
+                types.add("ConnectionFactory");
+            }
+            if (!"false".equalsIgnoreCase(property("camel.component.jms.allowAutoWiredDestinationResolver"))) {
+                types.add("DestinationResolver");
+            }
+        }
+        List<String> found = new ArrayList<>();
+        if (types.isEmpty()) {
+            return found;
+        }
+        for (DeclaredBean bean : beans) {
+            String simple = bean.simpleType();
+            String match = simple == null ? null : types.stream().filter(simple::endsWith).findFirst().orElse(null);
+            if (match == null && simple != null && ruledOut(bean.type())) {
+                continue;
+            }
+            found.add("the bean " + bean.name() + (bean.type() != null ? " (" + bean.type() + ")" : "") + " may be "
+                      + (match != null ? "the " + match : "a " + String.join(" or a ", types))
+                      + " that Camel autowires into the " + scheme + " component, whose settings verify does not read");
+        }
+        return found;
+    }
+
+    /** Whether a bean of the type cannot be of a type that Camel autowires into a component of a remote send. */
+    private static boolean ruledOut(String type) {
+        String simple = type.substring(type.lastIndexOf('.') + 1);
+        return type.startsWith("java.") || type.startsWith("javax.sql.") || type.startsWith("org.apache.camel.")
+                || PLAIN_TYPES.contains(simple);
+    }
+
+    /**
+     * The settings of a source that make a JMS connection factory send asynchronously, so that a send returns before
+     * the broker has the message: {@code useAsyncSend} of ActiveMQ Classic (also {@code jms.useAsyncSend=true} in its
+     * broker URL), {@code forceAsyncSend} of Qpid JMS, and {@code blockOnDurableSend=false} of Artemis, in camel case
+     * or with dashes, and with a property placeholder as the value, which may resolve to either.
+     */
+    private void asyncSends(String fileName, String content) {
+        Matcher m = ASYNC_SEND.matcher(content);
+        while (m.find()) {
+            asyncSends.add(fileName + " (" + m.group().strip() + ")");
+        }
+    }
+
+    /**
+     * The options of the URI, with the options that decide what a return means, and {@code exchangePattern}, under
+     * their own names, as Camel binds the options of an endpoint without dashes and ignoring case
+     * ({@code request-required-acks}, {@code requestrequiredacks}); the options of {@code additionalProperties}
+     * ({@code additionalProperties.acks}, {@code additional-properties.acks}, {@code additionalProperties[acks]}) under
+     * that prefix, and only the keys of the client that the model reads. One option given twice in two spellings with
+     * two values is named in {@code unread}, as verify does not read which one Camel binds.
+     */
+    private static Map<String, String> uriOptions(
+            String scheme, Map<String, String> uri, List<String> read, Set<String> unread) {
+        Map<String, String> names = new HashMap<>();
+        read.forEach(name -> names.put(name.toLowerCase(Locale.ROOT), name));
+        names.put("exchangepattern", "exchangePattern");
+        Map<String, String> options = new LinkedHashMap<>();
+        Map<String, String> spelledAs = new HashMap<>();
+        for (Map.Entry<String, String> option : uri.entrySet()) {
+            String key = option.getKey();
+            // the key of the client stays as it is given, as the Kafka client reads it case-sensitive
+            String client = "kafka".equals(scheme) ? additionalKey(key) : null;
+            String name;
+            if (client != null) {
+                if (!RemoteSend.ADDITIONAL_KEYS.contains(client)) {
+                    continue;
+                }
+                name = RemoteSend.ADDITIONAL + client;
+            } else {
+                // as PropertyBindingSupport binds it: without dashes, then in any case
+                name = names.getOrDefault(StringHelper.dashToCamelCase(key).toLowerCase(Locale.ROOT), key);
+            }
+            String before = options.putIfAbsent(name, option.getValue());
+            if (before != null && !before.equals(option.getValue())) {
+                unread.add(spelledAs.get(name));
+                unread.add(key);
+            }
+            spelledAs.putIfAbsent(name, key);
+        }
+        return options;
+    }
+
+    /**
+     * The key of the Kafka client in a property of {@code additionalProperties} of the component, after
+     * {@code camel.component.kafka.} and an optional {@code configuration.}: {@code additionalProperties[acks]},
+     * {@code additionalProperties.acks} or {@code additional-properties.acks}; null for another option, and for the
+     * bare {@code additionalProperties}, the map as a bean.
+     */
+    private static String additionalKey(String rest) {
+        String lower = rest.toLowerCase(Locale.ROOT);
+        String head = lower.startsWith("additionalproperties") ? "additionalproperties"
+                : lower.startsWith("additional-properties") ? "additional-properties" : null;
+        if (head == null) {
+            return null;
+        }
+        String key = rest.substring(head.length());
+        if (key.startsWith("[") && key.endsWith("]")) {
+            return key.substring(1, key.length() - 1);
+        }
+        return key.startsWith(".") ? key.substring(1) : null;
+    }
+
+    /** The name of an option as Camel Main matches it: in any case, and without dashes or dots between the words. */
+    private static String relaxed(String name) {
+        return name.replace("-", "").replace(".", "").toLowerCase(Locale.ROOT);
+    }
+
+    /** The names of the options of the component itself, not of its endpoints, by the catalog. */
+    private Set<String> componentLevelOptions(String scheme) {
+        ComponentModel model = catalog.componentModel(scheme);
+        if (model == null) {
+            return Set.of();
+        }
+        Set<String> names = new HashSet<>();
+        model.getComponentOptions().forEach(o -> names.add(o.getName()));
+        return names;
     }
 
     /**
