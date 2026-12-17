@@ -67,13 +67,13 @@ public class AS2ComponentSslContextParametersTest extends CamelTestSupport {
     static Path dir;
 
     @RegisterExtension
-    static AvailablePortFinder.Port clientPort = AvailablePortFinder.find();
+    AvailablePortFinder.Port clientPort = AvailablePortFinder.find();
     @RegisterExtension
-    static AvailablePortFinder.Port serverPort = AvailablePortFinder.find();
+    AvailablePortFinder.Port serverPort = AvailablePortFinder.find();
     @RegisterExtension
-    static AvailablePortFinder.Port globalPort = AvailablePortFinder.find();
+    AvailablePortFinder.Port globalPort = AvailablePortFinder.find();
     @RegisterExtension
-    static AvailablePortFinder.Port receiptPort = AvailablePortFinder.find();
+    AvailablePortFinder.Port receiptPort = AvailablePortFinder.find();
 
     @BeforeAll
     public static void createKeyStores() throws Exception {

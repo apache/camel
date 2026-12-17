@@ -47,6 +47,7 @@ import org.apache.camel.dsl.jbang.verify.FilterModel;
 import org.apache.camel.dsl.jbang.verify.IdempotentConsumerModel;
 import org.apache.camel.dsl.jbang.verify.JavaSource;
 import org.apache.camel.dsl.jbang.verify.LocalStep;
+import org.apache.camel.dsl.jbang.verify.RegistryBeans;
 import org.apache.camel.dsl.jbang.verify.RemoteSend;
 import org.apache.camel.dsl.jbang.verify.RepositoryClasses;
 import org.apache.camel.dsl.jbang.verify.SedaConsumerModel;
@@ -93,7 +94,9 @@ import org.apache.camel.util.URISupport;
  * direct, a send to a component without a model as a remote send, and the steps that only change the message as local
  * steps. A step that no model covers is a step outside the model, so the routes that have it are not checked. The bean
  * classes are read where the sources declare the beans ({@link BeanReader}), and the property placeholders are resolved
- * from the properties given.
+ * from the properties given. A bean that Camel may take from the registry for every route, such as an
+ * {@code InterceptStrategy}, or whose class verify cannot tell, is a limitation rule of every route
+ * ({@link RegistryBeans}).
  * <p/>
  * The routes become one integration per route that reads messages from outside (a file consumer, or a consumer without
  * a model), with every route it reaches through {@code direct} and {@code seda}, so each is checked with its own
@@ -234,6 +237,19 @@ final class RouteReader {
     private final List<String> skipped = new ArrayList<>();
     private boolean routeConfigurations;
     private final List<String> notRead = new ArrayList<>();
+    /**
+     * The beans and classes of the sources that Camel may take from the registry for every route
+     * ({@link RegistryBeans}), as limitation rules of every route, and the beans taken not to be one, as assumptions of
+     * every route. They are judged once all the sources are added, as a class of one may extend a class of another, and
+     * a bean that a step names is taken as what the step uses.
+     */
+    private final Set<String> registryRules = new LinkedHashSet<>();
+    private final Set<String> registryAssumptions = new LinkedHashSet<>();
+    private final RegistryBeans registry = new RegistryBeans(new ClassPathLookup());
+    private final List<FileBean> registryBeans = new ArrayList<>();
+    private final Map<String, String> registrySources = new LinkedHashMap<>();
+    /** The Java route files, whose route builders Camel injects. */
+    private final Set<String> routeFiles = new LinkedHashSet<>();
     /** The texts of the objects of the route being read that a model takes as they are, such as a strategy. */
     private final Set<String> explained = new LinkedHashSet<>();
     /** The code of each Java source that decides whether an object of its routes runs code of the route builder. */
@@ -294,7 +310,7 @@ final class RouteReader {
         }
         JavaSource fileCode = JavaSource.NONE;
         if (model.dsl() == RouteModel.Dsl.JAVA) {
-            beans.addAll(BeanReader.readJava(content));
+            javaBeans(fileName, content, true);
             fileCode = JavaSource.of(content, RouteReader.class.getClassLoader());
             javaCode.put(fileName, fileCode);
             String system = JavaSource.systemPropertyWrite(content);
@@ -305,7 +321,16 @@ final class RouteReader {
             }
         } else {
             for (RouteModel.Bean bean : model.beans()) {
-                beans.add(BeanReader.xmlBean(bean.name(), bean.type()));
+                DeclaredBean declared = BeanReader.xmlBean(bean.name(), bean.type());
+                beans.add(declared);
+                // a bean made by a builder, a factory or a script may be of any class, whatever its type says
+                BeanReader.JavaBean java = new BeanReader.JavaBean(
+                        declared, bean.made() == null ? declared.type() : null, declared.type(),
+                        new BeanReader.Code(declared.name(), init(bean), null, null, null));
+                registryBeans.add(new FileBean(
+                        fileName, new RegistryBeans.RegistryBean(
+                                java, bean.made() != null ? "it is made by its " + bean.made() : null,
+                                RegistryBeans.Imports.NONE, null)));
             }
         }
         routeConfigurations |= !model.routeConfigurations().isEmpty();
@@ -364,6 +389,161 @@ final class RouteReader {
         return true;
     }
 
+    /** A bean of a source, by the name printed for the source, for {@link RegistryBeans}. */
+    private record FileBean(String file, RegistryBeans.RegistryBean bean) {
+    }
+
+    /**
+     * Adds the beans and the classes of a Java source to the registry: those of a route builder, and those of a Java
+     * file given that is not one, such as a class of a bean that a route builder binds.
+     *
+     * @param routes whether the source holds routes, whose beans the steps may name
+     */
+    private void javaBeans(String fileName, String content, boolean routes) {
+        RegistryBeans.Imports imports = RegistryBeans.imports(content);
+        // the code that makes a bean may call any code of the file, which verify does not follow; what the file injects
+        // is judged once all the files are added, as its types may be classes of the other files (registry())
+        String file = RegistryBeans.fileContext(content);
+        if (routes) {
+            routeFiles.add(fileName);
+        }
+        for (BeanReader.JavaBean java : BeanReader.readJavaBeans(content)) {
+            if (routes) {
+                beans.add(java.bean());
+            }
+            registryBeans.add(new FileBean(fileName, new RegistryBeans.RegistryBean(java, null, imports, file)));
+        }
+        // its classes, such as a nested class, which a runtime may bind as a bean, or which a bean may have
+        registry.add(content);
+        registrySources.put(fileName, content);
+    }
+
+    /**
+     * Adds a Java source given that is not a route builder and that verify takes as a bean of the routes
+     * ({@link VerifyCommand#notRead(String, String, java.util.Set)} gives no reason for it): its classes are classes of
+     * the files given, so a bean of a route file that is of one of them is judged by its code.
+     */
+    void addJavaClasses(String fileName, String content) {
+        javaBeans(fileName, content, false);
+    }
+
+    /**
+     * What Camel runs of a bean of the XML DSL as it binds it: its init and destroy methods, and a factory method or a
+     * factory bean given arguments, which may be the CamelContext.
+     */
+    private static String init(RouteModel.Bean bean) {
+        String init = BeanReader.init(bean.initMethod(), bean.destroyMethod(), false);
+        if (bean.arguments()) {
+            String arguments = "has a " + bean.made() + " given arguments, which may be the CamelContext";
+            return init == null ? arguments : init + ", " + arguments;
+        }
+        return init;
+    }
+
+    /**
+     * Judges the beans and the classes of the sources ({@link RegistryBeans}), once all of them are added.
+     */
+    private void registry() {
+        Set<String> named = new HashSet<>();
+        for (Source source : sources) {
+            names(from(source.route()), named);
+            name(source.route().getErrorHandlerRef(), named);
+            names(source.route().getOutputs(), named);
+        }
+        Map<String, String> injected = new HashMap<>();
+        for (Map.Entry<String, String> source : registrySources.entrySet()) {
+            String member = registry.injected(source.getValue());
+            if (member != null) {
+                injected.put(source.getKey(), member);
+            }
+            // a member of a class that verify cannot read gets a bean of that class, taken not to reach the context
+            for (String assumed : registry.injectedAssumptions(source.getValue())) {
+                registryAssumptions.add(source.getKey() + ": " + assumed);
+            }
+        }
+        for (FileBean b : registryBeans) {
+            RegistryBeans.RegistryBean bean = b.bean();
+            if (bean.fileContext() == null && injected.containsKey(b.file())) {
+                bean = new RegistryBeans.RegistryBean(bean.java(), bean.why(), bean.imports(), injected.get(b.file()));
+            }
+            RegistryBeans.Verdict verdict = registry.bean(bean, named.contains(bean.java().bean().name()));
+            if (verdict.rule() != null) {
+                registryRules.add(b.file() + ": " + verdict.rule());
+            }
+            if (verdict.assumption() != null) {
+                registryAssumptions.add(b.file() + ": " + verdict.assumption());
+            }
+        }
+        for (String file : routeFiles) {
+            if (injected.containsKey(file)) {
+                // Camel injects every route builder, and its code can then change the routes as they start
+                registryRules.add(file + ": " + RegistryBeans.injectedRule(injected.get(file)));
+            }
+        }
+        for (Map.Entry<String, String> source : registrySources.entrySet()) {
+            for (String type : registry.classes(source.getValue(), false)) {
+                registryRules.add(source.getKey() + ": " + type);
+            }
+        }
+    }
+
+    /**
+     * The names of the beans that the steps name: the processor of a process, the bean of a bean step or a
+     * {@code bean:} endpoint, the repositories and the aggregation strategy, and the {@code #} references of the
+     * endpoint options. The error handler of a route is named too.
+     */
+    private void names(List<ProcessorDefinition<?>> outputs, Set<String> named) {
+        for (ProcessorDefinition<?> p : outputs) {
+            if (p instanceof ProcessDefinition pr) {
+                name(pr.getRef(), named);
+            } else if (p instanceof BeanDefinition b) {
+                name(b.getRef(), named);
+            } else if (p instanceof IdempotentConsumerDefinition i) {
+                name(i.getIdempotentRepository(), named);
+            } else if (p instanceof AggregateDefinition a) {
+                name(a.getAggregationRepository(), named);
+                name(a.getAggregationStrategy(), named);
+            } else if (p instanceof ToDefinition to) {
+                names(to.getEndpointUri(), named);
+            } else if (p instanceof ToDynamicDefinition to) {
+                names(to.getUri(), named);
+            }
+            names(p.getOutputs(), named);
+        }
+    }
+
+    private void names(String uri, Set<String> named) {
+        if (uri == null) {
+            return;
+        }
+        String resolved = resolve(uri);
+        int query = resolved.indexOf('?');
+        if (resolved.startsWith("bean:")) {
+            name(query > 0 ? resolved.substring(5, query) : resolved.substring(5), named);
+        }
+        if (query > 0) {
+            for (String option : resolved.substring(query + 1).split("&")) {
+                int eq = option.indexOf('=');
+                if (eq > 0 && option.startsWith("#", eq + 1)) {
+                    name(option.substring(eq + 1), named);
+                }
+            }
+        }
+    }
+
+    private static void name(String reference, Set<String> named) {
+        if (reference == null || reference.isBlank()) {
+            return;
+        }
+        String name = reference.strip();
+        if (name.startsWith("#bean:")) {
+            name = name.substring("#bean:".length());
+        } else if (name.startsWith("#")) {
+            name = name.substring(1);
+        }
+        named.add(name);
+    }
+
     /**
      * A file that verify does not read, such as YAML routes: it is not checked, and as it may change the routes of the
      * other files too (a route configuration, a setting of a component), none of the routes is checked.
@@ -379,6 +559,7 @@ final class RouteReader {
      * The integrations of the sources added.
      */
     Read read() {
+        registry();
         for (Source source : sources) {
             collect(source.route().getOutputs());
         }
@@ -464,6 +645,13 @@ final class RouteReader {
         }
         for (String setting : settingRules()) {
             steps.add(LocalStep.rule(setting));
+        }
+        // the registry is the one of all the routes
+        for (String rule : registryRules) {
+            steps.add(LocalStep.rule(rule));
+        }
+        for (String assumption : registryAssumptions) {
+            steps.add(LocalStep.assumption(assumption));
         }
         for (String statement : notRoutes) {
             steps.add(LocalStep.rule(statement + "; it may change the routes, of its file or, through the CamelContext,"

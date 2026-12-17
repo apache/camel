@@ -42,6 +42,8 @@ class MavenDependencyDownloaderBatchTest {
     private MavenDependencyDownloader downloader;
     private DependencyDownloaderClassLoader classLoader;
     private final List<String> downloaded = new ArrayList<>();
+    private final List<String> downloadRequests = new ArrayList<>();
+    private final List<String> downloadedScopes = new ArrayList<>();
 
     @BeforeEach
     void setUp() throws Exception {
@@ -63,16 +65,18 @@ class MavenDependencyDownloaderBatchTest {
         downloader.setRepositories(repo.toUri().toString());
         downloader.addDownloadListener(new DownloadListener() {
             @Override
-            public void onDownloadDependency(String groupId, String artifactId, String version) {
+            public void onDownloadDependency(String groupId, String artifactId, String version, String scope) {
+                downloadRequests.add(artifactId + ":" + scope);
             }
 
             @Override
-            public void onDownloadedDependency(String groupId, String artifactId, String version) {
+            public void onDownloadedDependency(String groupId, String artifactId, String version, String scope) {
                 downloaded.add(groupId + ":" + artifactId + ":" + version);
+                downloadedScopes.add(artifactId + ":" + scope);
             }
 
             @Override
-            public void onAlreadyDownloadedDependency(String groupId, String artifactId, String version) {
+            public void onAlreadyDownloadedDependency(String groupId, String artifactId, String version, String scope) {
             }
         });
         downloader.start();
@@ -127,6 +131,30 @@ class MavenDependencyDownloaderBatchTest {
         downloaded.clear();
         KnownDependenciesResolver.download(downloader, List.of(gav("a"), common));
         assertEquals(List.of(), downloaded);
+    }
+
+    @Test
+    void scopeIsPassedToDownloadListeners() {
+        downloader.downloadDependencies(List.of(gav("a", "compile"), gav("b")), true);
+
+        assertEquals(List.of("a:compile", "b:null"), downloadRequests);
+        assertEquals(List.of("a:compile", "b:null"), downloadedScopes);
+    }
+
+    @Test
+    void runtimeScopedDependencyIsNotResolved() {
+        downloader.downloadDependencies(List.of(gav("a"), gav("b", "runtime")), true);
+
+        // runtime scoped dependencies are not scanned: b is not resolved, and neither is what only b asks for
+        assertEquals(List.of("a-1.0.jar", "common-1.0.jar"), jars());
+        // but the listeners are still told about it
+        assertEquals(List.of("a:null", "b:runtime"), downloadedScopes);
+    }
+
+    private static MavenGav gav(String artifactId, String scope) {
+        MavenGav gav = gav(artifactId);
+        gav.setScope(scope);
+        return gav;
     }
 
     private static MavenGav gav(String artifactId) {

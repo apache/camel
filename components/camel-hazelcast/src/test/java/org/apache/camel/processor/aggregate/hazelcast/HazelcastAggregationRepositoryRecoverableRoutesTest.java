@@ -127,14 +127,6 @@ public class HazelcastAggregationRepositoryRecoverableRoutesTest extends Hazelca
             super(message);
         }
 
-        private EverythingIsLostException(String message, Throwable cause) {
-            super(message, cause);
-        }
-
-        private EverythingIsLostException(Throwable cause) {
-            super(cause);
-        }
-
         // not in jdk6
         //        private EverythingIsLostException(String message, Throwable cause, boolean enableSuppression, boolean writableStackTrace) {
         //            super(message, cause, enableSuppression, writableStackTrace);

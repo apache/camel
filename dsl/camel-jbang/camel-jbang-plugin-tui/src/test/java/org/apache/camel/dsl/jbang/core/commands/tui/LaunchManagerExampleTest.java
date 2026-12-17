@@ -16,7 +16,6 @@
  */
 package org.apache.camel.dsl.jbang.core.commands.tui;
 
-import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
 
@@ -43,27 +42,22 @@ class LaunchManagerExampleTest {
     }
 
     @Test
-    void theFolderOfAnExampleHasItsCitrusTestOnlyWhenAskedFor() throws Exception {
+    void theFolderOfAnExampleHasItsFilesAndItsCitrusTest() throws Exception {
         JsonObject example = LaunchManager.exampleOf(List.of("run", "--example=quick-start/rest-api"));
         assertThat(example).isNotNull();
         assertThat(ExampleHelper.isBundled(example)).isTrue();
 
-        Path withTests = LaunchManager.exampleFolder(example, true);
-        Path without = LaunchManager.exampleFolder(example, false);
+        Path folder = LaunchManager.exampleFolder(example);
         try {
-            assertThat(withTests.resolve("rest-api.camel.yaml")).isRegularFile();
-            assertThat(withTests.resolve("test/rest-api.citrus.it.yaml")).isRegularFile();
-            assertThat(CitrusTestRuns.integrationName(withTests.resolve("test/rest-api.citrus.it.yaml")))
+            assertThat(folder.resolve("rest-api.camel.yaml")).isRegularFile();
+            assertThat(folder.resolve("test/rest-api.citrus.it.yaml")).isRegularFile();
+            assertThat(CitrusTestRuns.integrationName(folder.resolve("test/rest-api.citrus.it.yaml")))
                     .isEqualTo("rest-api");
-            assertThat(RunOptionsForm.citrusTests(withTests)).containsExactly("test/rest-api.citrus.it.yaml");
-            // a run of the example has the files it runs with
-            assertThat(without.resolve("rest-api.camel.yaml")).isRegularFile();
-            assertThat(Files.exists(without.resolve("test"))).isFalse();
+            assertThat(RunOptionsForm.citrusTests(folder)).containsExactly("test/rest-api.citrus.it.yaml");
             // the catalog entry is not changed
             assertThat(ExampleHelper.getFiles(example)).noneMatch(f -> f.startsWith("test/"));
         } finally {
-            FileUtil.removeDir(withTests.toFile());
-            FileUtil.removeDir(without.toFile());
+            FileUtil.removeDir(folder.toFile());
         }
     }
 

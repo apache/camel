@@ -50,12 +50,12 @@ public class AutoConfigureDownloadListener implements DownloadListener, CamelCon
     }
 
     @Override
-    public void onDownloadDependency(String groupId, String artifactId, String version) {
+    public void onDownloadDependency(String groupId, String artifactId, String version, String scope) {
         // noop
     }
 
     @Override
-    public void onDownloadedDependency(String groupId, String artifactId, String version) {
+    public void onDownloadedDependency(String groupId, String artifactId, String version, String scope) {
         if (!artifacts.contains(artifactId)) {
             artifacts.add(artifactId);
             autoConfigureDependencies(artifactId);
@@ -64,7 +64,7 @@ public class AutoConfigureDownloadListener implements DownloadListener, CamelCon
     }
 
     @Override
-    public void onAlreadyDownloadedDependency(String groupId, String artifactId, String version) {
+    public void onAlreadyDownloadedDependency(String groupId, String artifactId, String version, String scope) {
         // noop
     }
 

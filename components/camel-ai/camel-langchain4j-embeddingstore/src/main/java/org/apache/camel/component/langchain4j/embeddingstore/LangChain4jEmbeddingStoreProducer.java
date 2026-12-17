@@ -34,7 +34,6 @@ import dev.langchain4j.store.embedding.EmbeddingMatch;
 import dev.langchain4j.store.embedding.EmbeddingSearchRequest;
 import dev.langchain4j.store.embedding.EmbeddingStore;
 import dev.langchain4j.store.embedding.filter.Filter;
-import org.apache.camel.CamelContext;
 import org.apache.camel.Exchange;
 import org.apache.camel.InvalidPayloadException;
 import org.apache.camel.Message;
@@ -486,9 +485,5 @@ public class LangChain4jEmbeddingStoreProducer extends DefaultProducer {
     }
 
     private record EmbeddingResult(Embedding embedding, TextSegment textSegment) {
-    }
-
-    private CamelContext getCamelContext() {
-        return getEndpoint().getCamelContext();
     }
 }

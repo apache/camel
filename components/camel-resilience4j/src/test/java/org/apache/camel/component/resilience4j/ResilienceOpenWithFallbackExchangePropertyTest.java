@@ -68,7 +68,7 @@ public class ResilienceOpenWithFallbackExchangePropertyTest extends CamelTestSup
                         .circuitBreaker()
                         .resilience4jConfiguration()
                         .slidingWindowSize(2).minimumNumberOfCalls(2).failureRateThreshold(50)
-                        .waitDurationInOpenState(60).end()
+                        .waitDurationInOpenState("60s").end()
                         .to("direct:down")
                         .onFallback()
                         .transform().constant("Fallback response")

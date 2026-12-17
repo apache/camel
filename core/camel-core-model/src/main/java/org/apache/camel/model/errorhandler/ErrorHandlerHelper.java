@@ -16,10 +16,15 @@
  */
 package org.apache.camel.model.errorhandler;
 
+import java.util.LinkedHashMap;
+import java.util.Map;
+
 import org.apache.camel.CamelContext;
 import org.apache.camel.ErrorHandlerFactory;
 import org.apache.camel.Route;
 import org.apache.camel.model.ModelCamelContext;
+import org.apache.camel.model.RedeliveryPolicyDefinition;
+import org.apache.camel.model.RouteDefinition;
 import org.apache.camel.support.CamelContextHelper;
 
 public final class ErrorHandlerHelper {
@@ -110,6 +115,67 @@ public final class ErrorHandlerHelper {
      */
     public static boolean isErrorHandlerFactoryConfigured(String ref) {
         return !RefErrorHandlerDefinition.DEFAULT_ERROR_HANDLER_BUILDER.equals(ref);
+    }
+
+    /**
+     * The error handler a route uses, as configured: its own (set on the route, by its route builder or by a route
+     * configuration), else the one of the context.
+     */
+    public static ErrorHandlerFactory errorHandlerOf(CamelContext camelContext, RouteDefinition route) {
+        return route.isErrorHandlerFactorySet()
+                ? route.getErrorHandlerFactory() : camelContext.getCamelContextExtension().getErrorHandlerFactory();
+    }
+
+    /**
+     * The error handler as tools show it with a route (route-structure, the route diagram, the MCP tools): its type
+     * (deadLetterChannel, defaultErrorHandler, noErrorHandler, jtaTransactionErrorHandler,
+     * springTransactionErrorHandler or ref), the dead letter uri, the bean it refers to, and the redelivery options
+     * that are set, as written (a placeholder is kept). None configured is the default error handler. Null for an error
+     * handler this does not know (CAMEL-28482).
+     */
+    public static Map<String, String> describe(ErrorHandlerFactory errorHandler) {
+        Map<String, String> answer = new LinkedHashMap<>();
+        if (errorHandler == null) {
+            // none configured: Camel creates the default error handler
+            answer.put("type", "defaultErrorHandler");
+        } else if (errorHandler instanceof NoErrorHandlerDefinition) {
+            answer.put("type", "noErrorHandler");
+        } else if (errorHandler instanceof RefErrorHandlerDefinition ref) {
+            if (isErrorHandlerFactoryConfigured(ref.getRef())) {
+                answer.put("type", "ref");
+                answer.put("ref", ref.getRef());
+            } else {
+                answer.put("type", "defaultErrorHandler");
+            }
+        } else if (errorHandler instanceof DefaultErrorHandlerDefinition def) {
+            if (def instanceof DeadLetterChannelDefinition dlc) {
+                answer.put("type", "deadLetterChannel");
+                putIfSet(answer, "deadLetterUri", dlc.getDeadLetterUri());
+            } else if (def instanceof JtaTransactionErrorHandlerDefinition) {
+                answer.put("type", "jtaTransactionErrorHandler");
+            } else if (def instanceof SpringTransactionErrorHandlerDefinition) {
+                answer.put("type", "springTransactionErrorHandler");
+            } else {
+                answer.put("type", "defaultErrorHandler");
+            }
+            putIfSet(answer, "redeliveryPolicyRef", def.getRedeliveryPolicyRef());
+            if (def.hasRedeliveryPolicy()) {
+                RedeliveryPolicyDefinition policy = def.getRedeliveryPolicy();
+                putIfSet(answer, "maximumRedeliveries", policy.getMaximumRedeliveries());
+                putIfSet(answer, "redeliveryDelay", policy.getRedeliveryDelay());
+                putIfSet(answer, "useExponentialBackOff", policy.getUseExponentialBackOff());
+                putIfSet(answer, "maximumRedeliveryDelay", policy.getMaximumRedeliveryDelay());
+            }
+        } else {
+            return null;
+        }
+        return answer;
+    }
+
+    private static void putIfSet(Map<String, String> map, String key, String value) {
+        if (value != null && !value.isBlank()) {
+            map.put(key, value);
+        }
     }
 
 }

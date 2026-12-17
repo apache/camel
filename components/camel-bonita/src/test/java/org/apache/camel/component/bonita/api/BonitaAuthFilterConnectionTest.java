@@ -43,6 +43,8 @@ public class BonitaAuthFilterConnectionTest {
     @Mock
     private ClientRequestContext requestContext;
 
+    private AutoCloseable mocks;
+
     private WireMockServer wireMockServer;
 
     @BeforeEach
@@ -50,13 +52,14 @@ public class BonitaAuthFilterConnectionTest {
         wireMockServer = new WireMockServer(WireMockConfiguration.options().dynamicPort());
         wireMockServer.start();
 
-        MockitoAnnotations.initMocks(this);
+        mocks = MockitoAnnotations.openMocks(this);
         Mockito.when(requestContext.getCookies()).thenReturn(new HashMap<String, Cookie>());
         Mockito.when(requestContext.getHeaders()).thenReturn(new MultivaluedHashMap());
     }
 
     @AfterEach
-    public void tearDown() {
+    public void tearDown() throws Exception {
+        mocks.close();
         wireMockServer.stop();
         wireMockServer = null;
     }

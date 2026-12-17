@@ -401,45 +401,6 @@ class AskOllamaRecipeBenchmarkTest {
                 && hasRecipeRoute(result);
     }
 
-    /** Extracts the first complete YAML fence from the recipe Markdown returned by camel_catalog_sample. */
-    private static String extractRecipeYaml(String result) {
-        if (result == null) {
-            return null;
-        }
-        int fence = result.indexOf("```yaml");
-        if (fence < 0) {
-            return null;
-        }
-        int start = fence + "```yaml".length();
-        while (start < result.length() && (result.charAt(start) == '\r' || result.charAt(start) == '\n')) {
-            start++;
-        }
-        int end = result.indexOf("```", start);
-        if (end < 0) {
-            return null;
-        }
-        String yaml = result.substring(start, end).strip();
-        return yaml.isEmpty() ? null : yaml + "\n";
-    }
-
-    /** Extracts the first YAML sample from the structured named-EIP result. */
-    private static String extractNamedSampleYaml(String result) {
-        try {
-            Object parsed = Jsoner.deserialize(result);
-            if (parsed instanceof JsonObject answer && answer.get("samples") instanceof JsonArray samples) {
-                for (Object sample : samples) {
-                    if (sample instanceof JsonObject item && item.get("yaml") instanceof String yaml
-                            && !yaml.isBlank()) {
-                        return yaml.strip() + "\n";
-                    }
-                }
-            }
-        } catch (Exception ignored) {
-            // A malformed/non-JSON catalog result is not a sample.
-        }
-        return null;
-    }
-
     private static String recipeId(String name) {
         if (name == null || name.isBlank()) {
             return null;

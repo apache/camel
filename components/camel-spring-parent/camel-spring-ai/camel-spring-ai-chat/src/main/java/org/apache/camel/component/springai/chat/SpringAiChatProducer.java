@@ -620,13 +620,6 @@ public class SpringAiChatProducer extends DefaultProducer {
     /**
      * Convert a File to byte array with size validation
      */
-    private byte[] fileToByteArray(File file) {
-        return fileToByteArray(file, null);
-    }
-
-    /**
-     * Convert a File to byte array with size validation
-     */
     private byte[] fileToByteArray(File file, Exchange exchange) {
         long fileSize = file.length();
         long maxSize = getMaxFileSize(exchange);

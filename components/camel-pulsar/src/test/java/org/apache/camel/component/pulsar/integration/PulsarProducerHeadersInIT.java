@@ -18,9 +18,9 @@ package org.apache.camel.component.pulsar.integration;
 
 import java.util.HashMap;
 import java.util.Map;
+import java.util.UUID;
 import java.util.concurrent.TimeUnit;
 
-import org.apache.camel.Endpoint;
 import org.apache.camel.EndpointInject;
 import org.apache.camel.Produce;
 import org.apache.camel.ProducerTemplate;
@@ -34,19 +34,19 @@ import org.junit.jupiter.api.Test;
 
 public class PulsarProducerHeadersInIT extends PulsarITSupport {
 
-    private static final String TOPIC_URI = "persistent://public/default/camel-producer-topic";
+    private static final String TOPIC_URI = "persistent://public/default/camel-producer-headers-topic";
     private static final String PRODUCER = "camel-producer";
 
     @Produce("direct:start")
     private ProducerTemplate producerTemplate;
 
-    @EndpointInject("pulsar:" + TOPIC_URI
-                    + "?numberOfConsumers=1&subscriptionType=Exclusive"
-                    + "&subscriptionName=camel-subscription"
-                    + "&consumerQueueSize=1"
-                    + "&consumerName=camel-consumer"
-                    + "&producerName=" + PRODUCER)
-    private Endpoint pulsar;
+    // unique topic per test to not receive messages sent by other tests sharing the same Pulsar broker
+    private final String pulsarUri = "pulsar:" + TOPIC_URI + "-" + UUID.randomUUID()
+                                     + "?numberOfConsumers=1&subscriptionType=Exclusive"
+                                     + "&subscriptionName=camel-subscription"
+                                     + "&consumerQueueSize=1"
+                                     + "&consumerName=camel-consumer"
+                                     + "&producerName=" + PRODUCER;
 
     @EndpointInject("mock:result")
     private MockEndpoint mock;
@@ -57,8 +57,8 @@ public class PulsarProducerHeadersInIT extends PulsarITSupport {
 
             @Override
             public void configure() {
-                from("direct:start").to(pulsar);
-                from(pulsar).to(mock);
+                from("direct:start").to(pulsarUri);
+                from(pulsarUri).to(mock);
             }
         };
     }

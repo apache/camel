@@ -270,7 +270,8 @@ final class Delivery {
                         + " send waits for the reply");
         }
         String ttl = o.get("timeToLive", null);
-        Integer live = ttl == null ? Integer.valueOf(-1) : number(ttl);
+        // a JMS time-to-live is a long in milliseconds, so 30 days (2592000000) is a value it can read
+        Long live = ttl == null ? Long.valueOf(-1) : longNumber(ttl);
         if (live == null) {
             return kept(kept + ", which verify cannot check: timeToLive=" + ttl + " is not a value it can read, such as"
                         + " a property placeholder it does not resolve");
@@ -405,6 +406,14 @@ final class Delivery {
         }
         String t = text.strip();
         return "true".equalsIgnoreCase(t) ? Boolean.TRUE : "false".equalsIgnoreCase(t) ? Boolean.FALSE : null;
+    }
+
+    private static Long longNumber(String text) {
+        try {
+            return Long.valueOf(text.strip());
+        } catch (NumberFormatException e) {
+            return null;
+        }
     }
 
     private static Integer number(String text) {

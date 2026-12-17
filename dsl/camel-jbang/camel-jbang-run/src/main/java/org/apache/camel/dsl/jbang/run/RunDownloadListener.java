@@ -39,8 +39,12 @@ public class RunDownloadListener implements DownloadListener {
     }
 
     @Override
-    public void onDownloadDependency(String groupId, String artifactId, String version) {
-        String line = "mvn:" + groupId + ":" + artifactId;
+    public void onDownloadDependency(String groupId, String artifactId, String version, String scope) {
+        String mvnScope = "mvn";
+        if (scope != null) {
+            mvnScope += "@" + scope;
+        }
+        String line = mvnScope + ":" + groupId + ":" + artifactId;
         if (ObjectHelper.isNotEmpty(version)) {
             line += ":" + version;
         }
@@ -51,9 +55,9 @@ public class RunDownloadListener implements DownloadListener {
     }
 
     @Override
-    public void onAlreadyDownloadedDependency(String groupId, String artifactId, String version) {
+    public void onAlreadyDownloadedDependency(String groupId, String artifactId, String version, String scope) {
         // we want to register everything
-        onDownloadDependency(groupId, artifactId, version);
+        onDownloadDependency(groupId, artifactId, version, scope);
     }
 
     @Override

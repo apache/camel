@@ -77,9 +77,9 @@ class RouteModelTest {
                 """;
         RouteModel model = RouteModel.read("beans.xml", xml, catalog, Map.of());
         assertThat(model.unread()).isEmpty();
-        // a bean made by a script may have no type; the bean step of the route is not a declared bean
+        // a bean made by a script may have no type, and says so; the bean step of the route is not a declared bean
         assertThat(model.beans()).containsExactly(
-                new Bean("greeter", null),
+                new Bean("greeter", null, "script"),
                 new Bean("counter", "com.example.Counter"));
     }
 

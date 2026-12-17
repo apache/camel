@@ -25,6 +25,7 @@ import java.util.concurrent.RejectedExecutionException;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicInteger;
+import java.util.concurrent.atomic.AtomicLong;
 import java.util.concurrent.atomic.AtomicReference;
 
 import org.apache.camel.AsyncCallback;
@@ -105,6 +106,31 @@ class DefaultAsyncProcessorAwaitManagerInterruptRaceTest {
         // on main the exchange that the caller already goes on with was failed and marked interrupted
         assertNull(exchange.getException());
         assertFalse(exchange.getExchangeExtension().isInterrupted());
+    }
+
+    @Test
+    void interruptUpdatesTheStatisticsBeforeItReleasesTheWaitingThread() throws Exception {
+        manager.getStatistics().setStatisticsEnabled(true);
+        Exchange exchange = new DefaultExchange(context);
+        // the statistic the interrupt has made when it releases the waiting thread: once released, the thread returns the
+        // exchange to its caller, who reads the statistics
+        AtomicLong interruptedWhenReleased = new AtomicLong(-1);
+        CountDownLatch latch = new CountDownLatch(1) {
+            @Override
+            public void countDown() {
+                interruptedWhenReleased.compareAndSet(-1, manager.getStatistics().getThreadsInterrupted());
+                super.countDown();
+            }
+        };
+        Thread waiter = thread("waiter", () -> manager.await(exchange, latch));
+        await().atMost(10, TimeUnit.SECONDS).until(() -> manager.size() == 1);
+
+        manager.interrupt(exchange);
+        waiter.join(TimeUnit.SECONDS.toMillis(10));
+
+        assertFalse(waiter.isAlive(), "the interrupt released the waiting thread");
+        assertEquals(1, interruptedWhenReleased.get(), "the interrupt counted the thread before it released it");
+        assertEquals(1, manager.getStatistics().getThreadsInterrupted());
     }
 
     @Test

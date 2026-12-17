@@ -1273,4 +1273,22 @@ class MavenDownloaderImplTest {
     private static void assertCamelDefault(String expected, Map<String, Object> config, String key) {
         assertEquals(System.getProperty(key, expected), String.valueOf(config.get(key)), key);
     }
+
+    @Test
+    void testScopes() throws Exception {
+        MavenGav camelImplicitCompile = MavenGav.parseGav("camel:my-component");
+        MavenGav camelExplicitCompile = MavenGav.parseGav("camel@compile:my-component");
+        MavenGav cmvnImplicitCompile = MavenGav.parseGav("mvn:g:a:1.0");
+        MavenGav mvnExplicitCompile = MavenGav.parseGav("mvn@compile:g:a:1.0");
+
+        MavenGav camelExplicitRuntime = MavenGav.parseGav("camel@runtime:my-component");
+        MavenGav mvnExplicitRuntime = MavenGav.parseGav("mvn@runtime:g:a:1.0");
+
+        assertTrue(camelImplicitCompile.isCompileScope());
+        assertTrue(camelExplicitCompile.isCompileScope());
+        assertTrue(cmvnImplicitCompile.isCompileScope());
+        assertTrue(mvnExplicitCompile.isCompileScope());
+        assertFalse(camelExplicitRuntime.isCompileScope());
+        assertFalse(mvnExplicitRuntime.isCompileScope());
+    }
 }

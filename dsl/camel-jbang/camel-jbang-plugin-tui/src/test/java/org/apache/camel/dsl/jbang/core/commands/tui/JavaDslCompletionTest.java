@@ -27,7 +27,6 @@ import dev.tamboui.tui.event.KeyEvent;
 import dev.tamboui.tui.event.KeyModifiers;
 import org.apache.camel.catalog.CamelCatalog;
 import org.apache.camel.catalog.DefaultCamelCatalog;
-import org.apache.camel.dsl.jbang.assist.JavaChainContext;
 import org.apache.camel.dsl.jbang.assist.JavaDslCompletions;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
@@ -54,12 +53,6 @@ class JavaDslCompletionTest {
     @BeforeEach
     void setUp() {
         Theme.resetForTesting();
-    }
-
-    /** The context at the end of the last line. */
-    private static JavaChainContext at(String... lines) {
-        int row = lines.length - 1;
-        return JavaChainContext.at(List.of(lines), row, lines[row].length());
     }
 
     private SourceViewer viewer(String src) throws Exception {

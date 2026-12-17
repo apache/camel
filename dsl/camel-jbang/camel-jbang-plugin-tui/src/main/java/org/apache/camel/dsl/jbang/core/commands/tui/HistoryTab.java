@@ -2037,10 +2037,6 @@ class HistoryTab extends AbstractTab {
         return sb.toString().isBlank() ? "" : sb.toString();
     }
 
-    private static Table buildStepTable(List<Row> rows, Object title, boolean descriptionMode) {
-        return buildStepTable(rows, title, descriptionMode, Style.EMPTY, Theme.selectionBg(), 25);
-    }
-
     private static Table buildStepTable(
             List<Row> rows, Object title, boolean descriptionMode,
             Style borderStyle, Style highlightStyle, int idWidth) {

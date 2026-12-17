@@ -115,6 +115,9 @@ class GooglePubsubCloudEventDataTypeTransformerRouteTest extends CamelTestSuppor
         result.allMessages().header(GooglePubsubConstants.SUBSCRIPTION_NAME).isEqualTo("orders-sub");
         result.allMessages().header(CloudEvent.CAMEL_CLOUD_EVENT_SOURCE).isEqualTo("google.pubsub.orders-sub");
 
+        // the consumer pulls both messages as soon as it starts: start it once the expectations are set
+        context.getRouteController().startRoute("pull");
+
         MockEndpoint.assertIsSatisfied(context);
     }
 
@@ -143,7 +146,8 @@ class GooglePubsubCloudEventDataTypeTransformerRouteTest extends CamelTestSuppor
             @Override
             public void configure() {
                 // seda hands a copy of the exchange to the next route, as the sink of a Kamelet does
-                from("google-pubsub:test-project:orders-sub?synchronousPull=true").to("seda:next");
+                from("google-pubsub:test-project:orders-sub?synchronousPull=true").routeId("pull").autoStartup(false)
+                        .to("seda:next");
 
                 from("seda:next")
                         .transformDataType("google-pubsub:application-cloudevents")

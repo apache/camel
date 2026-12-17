@@ -30,8 +30,6 @@ import java.util.HashMap;
 import java.util.Map;
 
 import org.apache.camel.CamelException;
-import org.apache.camel.Exchange;
-import org.apache.camel.Processor;
 import org.apache.camel.builder.RouteBuilder;
 import org.apache.camel.component.as2.api.AS2AsynchronousMDNManager;
 import org.apache.camel.component.as2.api.AS2CompressionAlgorithm;
@@ -63,8 +61,6 @@ import org.apache.camel.component.as2.api.util.MicUtils.ReceivedContentMic;
 import org.apache.camel.component.as2.api.util.SigningUtils;
 import org.apache.camel.component.as2.internal.AS2ApiCollection;
 import org.apache.camel.component.as2.internal.AS2ClientManagerApiMethod;
-import org.apache.camel.http.common.HttpMessage;
-import org.apache.camel.test.AvailablePortFinder;
 import org.apache.commons.lang3.tuple.ImmutableTriple;
 import org.apache.commons.lang3.tuple.Triple;
 import org.apache.hc.core5.http.ClassicHttpRequest;
@@ -83,7 +79,6 @@ import org.apache.hc.core5.http.protocol.HttpDateGenerator;
 import org.bouncycastle.cms.jcajce.ZlibExpanderProvider;
 import org.bouncycastle.jce.provider.BouncyCastleProvider;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.extension.RegisterExtension;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -149,10 +144,7 @@ public class AS2ClientManagerIT extends AbstractAS2ITSupport {
     private static final String SIGNED_RECEIPT_MIC_ALGORITHMS = "sha1,md5";
     private static final String DISPOSITION_NOTIFICATION_OPTIONS
             = "signed-receipt-protocol=optional,pkcs7-signature; signed-receipt-micalg=optional,sha1";
-    @RegisterExtension
-    AvailablePortFinder.Port partnerTargetPort = AvailablePortFinder.find();
-    @RegisterExtension
-    AvailablePortFinder.Port mdnTargetPort = AvailablePortFinder.find();
+    private int partnerTargetPort;
     private static final String REPORTING_UA = "Server Responding with MDN";
 
     private AS2ServerConnection serverConnection;
@@ -167,7 +159,7 @@ public class AS2ClientManagerIT extends AbstractAS2ITSupport {
 
     @Override
     protected void customizeConfiguration(AS2Configuration configuration) {
-        configuration.setTargetPortNumber(partnerTargetPort.getPort());
+        configuration.setTargetPortNumber(partnerTargetPort);
     }
 
     @Test
@@ -646,7 +638,7 @@ public class AS2ClientManagerIT extends AbstractAS2ITSupport {
 
         // Send MDN and verify that the server accepted it with a 2xx response
         HttpCoreContext mdnContext = mdnManager.send(mdn, mdn.getMainMessageContentType(),
-                "http://localhost:" + mdnTargetPort.getPort() + "/handle-receipts");
+                "http://localhost:" + partnerTargetPort + "/handle-receipts");
         int responseCode = mdnContext.getResponse().getCode();
         assertTrue(responseCode >= 200 && responseCode < 300,
                 "Expected a 2xx response from the MDN server, got: " + responseCode);
@@ -707,12 +699,6 @@ public class AS2ClientManagerIT extends AbstractAS2ITSupport {
     protected RouteBuilder createRouteBuilder() {
         return new RouteBuilder() {
             public void configure() {
-                Processor proc = new Processor() {
-                    public void process(Exchange exchange) {
-                        HttpMessage message = exchange.getIn(HttpMessage.class);
-                        message.getBody(String.class);
-                    }
-                };
                 // test route for send
                 from("direct://SEND")
                         .to("as2://" + PATH_PREFIX + "/send?inBody=ediMessage&httpSocketTimeout=5m&httpConnectionTimeout=5m");
@@ -723,9 +709,6 @@ public class AS2ClientManagerIT extends AbstractAS2ITSupport {
                              + "/send?inBody=ediMessage&as2From=%s&as2To=%s&httpSocketTimeout=5m&httpConnectionTimeout=5m",
                                 AS2_NAME,
                                 AS2_NAME);
-
-                from("jetty:http://localhost:" + mdnTargetPort.getPort() + "/handle-receipts").process(proc);
-
             }
         };
     }
@@ -754,11 +737,13 @@ public class AS2ClientManagerIT extends AbstractAS2ITSupport {
     private void receiveTestMessages() throws IOException {
         serverConnection = new AS2ServerConnection(
                 AS2_VERSION, ORIGIN_SERVER_NAME,
-                SERVER_FQDN, partnerTargetPort.getPort(), AS2SignatureAlgorithm.SHA256WITHRSA,
+                SERVER_FQDN, 0, AS2SignatureAlgorithm.SHA256WITHRSA,
                 new Certificate[] { serverCert }, serverKP.getPrivate(), null,
                 MDN_MESSAGE_TEMPLATE, null, null, null, null, null);
+        partnerTargetPort = serverConnection.getLocalPort();
         requestHandler = new RequestHandler();
         serverConnection.listen("/", requestHandler);
+        serverConnection.listen("/handle-receipts", (request, response, context) -> response.setCode(200));
     }
 
     private static void setupClientKeysAndCertificates() throws Exception {

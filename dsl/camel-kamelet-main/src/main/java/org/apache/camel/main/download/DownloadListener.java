@@ -24,12 +24,12 @@ public interface DownloadListener {
     /**
      * Downloads a new dependency
      */
-    void onDownloadDependency(String groupId, String artifactId, String version);
+    void onDownloadDependency(String groupId, String artifactId, String version, String scope);
 
     /**
      * After the dependency has been downloaded
      */
-    default void onDownloadedDependency(String groupId, String artifactId, String version) {
+    default void onDownloadedDependency(String groupId, String artifactId, String version, String scope) {
         // noop
     }
 
@@ -43,7 +43,7 @@ public interface DownloadListener {
     /**
      * Uses an existing already downloaded dependency
      */
-    void onAlreadyDownloadedDependency(String groupId, String artifactId, String version);
+    void onAlreadyDownloadedDependency(String groupId, String artifactId, String version, String scope);
 
     /**
      * When a kamelet is being downloaded (typically loaded directly from camel-kamelets JAR)

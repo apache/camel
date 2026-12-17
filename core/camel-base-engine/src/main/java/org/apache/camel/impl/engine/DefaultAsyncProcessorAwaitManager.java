@@ -261,10 +261,12 @@ public class DefaultAsyncProcessorAwaitManager extends ServiceSupport implements
         }
         // the callback may have fired while the dump was made, and the waiting thread may have returned the exchange
         // to its caller as done: the exchange is then left alone
-        if (entry.interrupt()) {
+        // the statistics are updated before the thread is released, so the thread sees them once it returns
+        if (entry.interrupt(() -> {
             if (statistics.isStatisticsEnabled()) {
                 interruptedCounter.incrementAndGet();
             }
+        })) {
             if (dump != null) {
                 LOG.warn(dump);
             }
@@ -403,9 +405,10 @@ public class DefaultAsyncProcessorAwaitManager extends ServiceSupport implements
          * Fails the exchange as interrupted and releases the waiting thread, unless the callback already fired or the
          * thread returned. The waiting thread sees the exception, as it returns only after it called {@link #finish()}.
          *
-         * @return whether the exchange was failed and the thread released
+         * @param  beforeRelease runs when the exchange is failed, before the thread is released
+         * @return               whether the exchange was failed and the thread released
          */
-        boolean interrupt() {
+        boolean interrupt(Runnable beforeRelease) {
             lock.lock();
             try {
                 if (finished || latch.getCount() == 0) {
@@ -415,6 +418,7 @@ public class DefaultAsyncProcessorAwaitManager extends ServiceSupport implements
                 exchange.setException(new RejectedExecutionException(
                         "Interrupted while waiting for asynchronous callback for exchangeId: " + exchange.getExchangeId()));
                 exchange.getExchangeExtension().setInterrupted(true);
+                beforeRelease.run();
                 latch.countDown();
                 return true;
             } finally {

@@ -16,6 +16,8 @@
  */
 package org.apache.camel.processor.aggregate.jdbc;
 
+import java.util.concurrent.TimeUnit;
+
 import org.apache.camel.Exchange;
 import org.apache.camel.support.DefaultExchange;
 import org.junit.jupiter.api.Test;
@@ -30,6 +32,12 @@ public class JdbcGrowIssueTest extends AbstractJdbcAggregationTestSupport {
     private static final Logger LOG = LoggerFactory.getLogger(JdbcGrowIssueTest.class);
 
     private static final int SIZE = 1024;
+
+    @Override
+    long getCompletionInterval() {
+        // the test uses the repository directly, so the completion interval must not complete (and remove) the group
+        return TimeUnit.HOURS.toMillis(1);
+    }
 
     @Test
     public void testGrowIssue() {

@@ -571,6 +571,17 @@
   "serviceVersion" : "0.15.0",
   "uiSupported" : false
 }, {
+  "service" : "org.apache.camel.test.infra.wolfdefender.services.WolfDefenderInfraService",
+  "description" : "Wolf-Defender Small prompt-injection model files, downloaded once and checked",
+  "implementation" : "org.apache.camel.test.infra.wolfdefender.services.WolfDefenderLocalInfraService",
+  "alias" : [ "wolf-defender" ],
+  "aliasImplementation" : [ ],
+  "groupId" : "org.apache.camel",
+  "artifactId" : "camel-test-infra-wolf-defender",
+  "version" : "4.25.0-SNAPSHOT",
+  "serviceVersion" : "bcab2eff97bcabd7227849639e2d0d7a61b46c92",
+  "uiSupported" : false
+}, {
   "service" : "org.apache.camel.test.infra.opa.services.OpaInfraService",
   "description" : "Open Policy Agent, a policy engine evaluating Rego policies",
   "implementation" : "org.apache.camel.test.infra.opa.services.OpaLocalContainerInfraService",

@@ -26,6 +26,7 @@ import org.apache.camel.dsl.jbang.core.common.CliException;
 import org.apache.camel.dsl.jbang.core.common.CliExitCode;
 import org.apache.camel.dsl.jbang.core.common.CommandLineTestHelper;
 import org.apache.camel.dsl.jbang.run.common.RuntimeType;
+import org.apache.camel.tooling.maven.MavenGav;
 import org.apache.camel.util.FileUtil;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Assertions;
@@ -83,6 +84,38 @@ class DependencyListTest extends CamelCommandBaseTestSupport {
         CliException e = Assertions.assertThrows(CliException.class, command::doCall);
         Assertions.assertEquals(CliExitCode.USAGE, e.getExitCode());
         Assertions.assertEquals("--output must be gav, maven or jbang, was: pom", e.getMessage());
+    }
+
+    @Test
+    public void shouldOutputScopeInGavFormat() throws Exception {
+        DependencyList command = createCommand(RuntimeType.main, new String[] { "classpath:route.yaml" });
+
+        command.outputGav(MavenGav.parseGav("org.apache.camel:camel-kafka:4.11.0"), 0, 4);
+        command.outputGav(scoped("org.apache.camel:camel-timer:4.11.0", "compile"), 1, 4);
+        command.outputGav(scoped("org.apache.camel:camel-log:4.11.0", "runtime"), 2, 4);
+        command.outputGav(scoped("org.apache.camel:camel-mock:4.11.0", "test"), 3, 4);
+
+        Assertions.assertEquals(List.of(
+                "org.apache.camel:camel-kafka:4.11.0",
+                "org.apache.camel:camel-timer:4.11.0",
+                "org.apache.camel:camel-log:4.11.0 (runtime)",
+                "org.apache.camel:camel-mock:4.11.0 (test)"), printer.getLines());
+    }
+
+    @Test
+    public void shouldOutputScopeInMavenFormat() throws Exception {
+        DependencyList command
+                = createCommand(RuntimeType.main, new String[] { "classpath:route.yaml" }, "--output=maven");
+
+        command.outputGav(scoped("org.apache.camel:camel-log:4.11.0", "runtime"), 0, 1);
+
+        Assertions.assertTrue(printer.getLines().contains("<scope>runtime</scope>"), printer.getLines().toString());
+    }
+
+    private static MavenGav scoped(String gav, String scope) {
+        MavenGav answer = MavenGav.parseGav(gav);
+        answer.setScope(scope);
+        return answer;
     }
 
     private DependencyList createCommand(RuntimeType rt, String[] files, String... args) {

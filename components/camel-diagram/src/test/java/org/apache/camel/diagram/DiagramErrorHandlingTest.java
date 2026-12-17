@@ -98,6 +98,21 @@ class DiagramErrorHandlingTest extends CamelTestSupport {
     }
 
     @Test
+    void withErrorsTheFrameSaysWhereTheFailuresOfTheRouteGo() {
+        // CAMEL-28482: the error handler of the route, also when its dead letter channel is no route of its own
+        RouteDiagramDumper dumper = PluginHelper.getRouteDiagramDumper(context);
+
+        String text = dumper.dumpRoutesAsAsciiArt("checkout", NodeLabelMode.CODE, 180, true, true);
+
+        assertThat(text.indexOf("dead letter channel to direct:parked")).isGreaterThan(text.indexOf("Error handling"));
+        assertThat(dumper.dumpRoutesAsAsciiArt("payment", NodeLabelMode.CODE, 180, true, true))
+                .contains("no error handler: a failure goes back to the caller");
+        // without errors the frame is not drawn
+        assertThat(dumper.dumpRoutesAsAsciiArt("checkout", NodeLabelMode.CODE, 180, true))
+                .doesNotContain("dead letter channel");
+    }
+
+    @Test
     void withErrorsTheTopologyHasTheRoutesReachedOnlyOnErrorInAFrame() {
         RouteDiagramDumper dumper = PluginHelper.getRouteDiagramDumper(context);
 

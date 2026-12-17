@@ -747,10 +747,6 @@ public class JmsConsumer extends DefaultConsumer implements Suspendable {
         }
     }
 
-    private String getDestinationName() {
-        return getDestinationName(listenerContainer);
-    }
-
     private static String getDestinationName(AbstractMessageListenerContainer container) {
         if (container == null) {
             return null;

@@ -538,6 +538,11 @@ class SourceValidatorSimpleTest {
         // two functions compared: the condition starts with the first of them
         assertThat(rewritten("${header.a} == ${header.b} ? same : 2"))
                 .isEqualTo("${header.a == ${header.b} ? 'same' : 2}");
+        // also with the operators of Camel 4.25 (CAMEL-28474)
+        assertThat(rewritten("${header.a} equalsIgnoreCase ${header.b} ? same : 2"))
+                .isEqualTo("${header.a equalsIgnoreCase ${header.b} ? 'same' : 2}");
+        assertThat(rewritten("${header.a} =~ ${header.b} ? same : 2"))
+                .isEqualTo("${header.a =~ ${header.b} ? 'same' : 2}");
         // a value with a single quote of its own is quoted with double quotes
         assertThat(rewritten("${header.vip} == true ? guest : O'Brien"))
                 .isEqualTo("${header.vip == true ? 'guest' : \"O'Brien\"}");

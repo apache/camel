@@ -431,6 +431,9 @@ Various functions to work with numbers.
 |`random(min,max)` | `int` | Returns a random `Integer` between min (included) and max (excluded).
 |`range(max)` | `List` | Returns a list of increasing integers between 0 (included) and max (excluded).
 |`range(min,max)` | `List` | Returns a list of increasing integers between min (included) and max (excluded).
+|`round()` | `long` | Converts the message body to a number and rounds it half up (away from zero) to a whole number.
+|`round(exp)` | `long` | Converts the expression to a number and rounds it half up (away from zero) to a whole number.
+|`round(exp,digits)` | `String` | Converts the expression to a number and rounds it half up (away from zero) to the given number of decimals. The result is plain text without an exponent.
 |`sum(val1,val2,...)` | `long` | Sums together all the values as integral numbers. This function can also be used to subtract by using negative numbers.
 |====
 
@@ -445,6 +448,12 @@ For example `${ceil(5.7)}` returns `6`, and `${ceil(5.1)}` also returns `6`.
 
 The `floor` functions returns the value of number rounded down to the nearest integer that is smaller or equal to number.
 For example `${floor(5.7)}` returns `5`, and `${floor(5.1)}` also returns `5`.
+
+The `round` functions round a number half up, so `.5` goes away from zero.
+For example `${round(5.5)}` returns `6`, `${round(5.4)}` returns `5`, and `${round(-5.5)}` returns `-6`.
+With digits, the result keeps that many decimals and never has an exponent, which helps in log messages:
+`${round(0.19288491928237286,4)}` returns `0.1929`, and `${round(1.4072709914313566E-8,4)}` returns `0.0000`.
+Use an empty first argument for the message body, such as `${round(,2)}`.
 
 The `max` and `min` functions in are used to find the maximum or minimum value among a set of numeric integral values.
 For example message body contains a list `[10, 5, 30, 15]` then `${max()}` returns `30` and `${min()}` returns `5`.

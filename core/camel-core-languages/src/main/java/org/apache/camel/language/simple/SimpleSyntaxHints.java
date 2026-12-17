@@ -16,6 +16,7 @@
  */
 package org.apache.camel.language.simple;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -44,7 +45,7 @@ public final class SimpleSyntaxHints {
             "variable", "variableAs", "variables", "exception", "exchange", "camelContext",
             "camelId", "routeId", "routeGroup", "stepId", "id", "messageTimestamp", "threadName", "threadId",
             "hostname", "date", "date-with-timezone", "random", "skip", "collate", "join", "sum", "average", "min",
-            "max", "abs", "ceil", "floor", "replace", "substring", "substringBefore", "substringAfter",
+            "max", "abs", "ceil", "floor", "round", "replace", "substring", "substringBefore", "substringAfter",
             "substringBetween", "contains", "pad", "concat", "val", "length", "size", "empty", "newEmpty", "iif",
             "hash", "convertTo", "throwException", "assert", "load", "uuid", "env", "sys", "sysenv", "ref", "bean",
             "properties", "propertiesExist", "type", "messageAs", "messageHistory", "logExchange", "pretty",
@@ -97,11 +98,16 @@ public final class SimpleSyntaxHints {
                                                       + " ${file:name.noext}, ${file:onlyname}, ${file:onlyname.noext},"
                                                       + " ${file:ext}, ${file:parent}, ${file:size} and ${file:modified}";
 
+    /**
+     * The operators that make a function a predicate, as in ${body == 'x'}. The words and, or are not among them: they
+     * are operators only once a predicate is parsed, so ${header.foo and bar} stays a header named foo and bar
+     * (CAMEL-28474).
+     */
     private static final String[] OPERATOR_WORDS = {
             "==", "!=", ">=", "<=", ">", "<", "=~", "!=~", "!~", "==~", "~~", "!~~", "contains",
             "!contains", "containsIgnoreCase", "!containsIgnoreCase", "regex", "!regex", "in", "!in", "is", "!is",
             "range", "!range", "startsWith", "!startsWith", "endsWith", "!endsWith", "equals", "!equals",
-            "equalsIgnoreCase", "!equalsIgnoreCase", "&&", "||", "and", "or" };
+            "equalsIgnoreCase", "!equalsIgnoreCase", "&&", "||" };
 
     private SimpleSyntaxHints() {
     }
@@ -268,8 +274,40 @@ public final class SimpleSyntaxHints {
         return -1;
     }
 
+    /**
+     * The value forms an operator accepts, such as {@code a quoted literal 'x' or a function ${...}} for =~
+     * (CAMEL-28474).
+     */
+    public static String valueForms(boolean literal, boolean number, boolean bool, boolean nul, boolean function) {
+        List<String> forms = new ArrayList<>();
+        if (literal) {
+            forms.add("a quoted literal 'x'");
+        }
+        if (number) {
+            forms.add("a number");
+        }
+        if (bool) {
+            forms.add("true, false");
+        }
+        if (nul) {
+            forms.add("null");
+        }
+        if (function) {
+            forms.add("a function ${...}");
+        }
+        if (forms.size() <= 2) {
+            return String.join(" or ", forms);
+        }
+        return String.join(", ", forms.subList(0, forms.size() - 1)) + ", or " + forms.get(forms.size() - 1);
+    }
+
     /** The message when an operator has no usable value next to it. */
     public static String unsupportedOperand(String kind, Object operator, String expression, int index) {
+        return unsupportedOperand(kind, operator, expression, index, VALUE_FORMS);
+    }
+
+    /** The message when an operator has no usable value next to it, with the value forms the operator accepts. */
+    public static String unsupportedOperand(String kind, Object operator, String expression, int index, String forms) {
         String word = wordAt(expression, index);
         String negated = negatedFunction(word);
         if (negated != null) {
@@ -284,10 +322,10 @@ public final class SimpleSyntaxHints {
                    + (word.isEmpty() ? "" : "; was: " + word);
         }
         if (word.isEmpty() || word.equals(String.valueOf(operator))) {
-            return kind + " operator " + operator + " needs a value on the right hand side: " + VALUE_FORMS;
+            return kind + " operator " + operator + " needs a value on the right hand side: " + forms;
         }
         return kind + " operator " + operator + " does not accept " + word + " on the right hand side: write it as "
-               + VALUE_FORMS + (isKnownFunction(functionName(word)) ? ", e.g. ${" + word + "}" : ", e.g. '" + word + "'");
+               + forms + (isKnownFunction(functionName(word)) ? ", e.g. ${" + word + "}" : ", e.g. '" + word + "'");
     }
 
     /** The word after the word at the given index, or an empty text. */
@@ -429,6 +467,10 @@ public final class SimpleSyntaxHints {
      * CAMEL-24921). An operator counts only when whitespace surrounds it outside quotes, brackets and parentheses,
      * which is what keeps {@code ${header.Content-Length}} and {@code ${date:now:yyyy-MM-dd}} a plain function, and an
      * operator in an index or an argument, as in {@code ${iif(header.a > 0, 'x', 'y')}}, where it is.
+     * <p>
+     * A part in parentheses that is a whole operand of {@code &&} or {@code ||}, as in
+     * {@code (header.a == 'x' || header.b == 'x') && header.c == 'x'}, is a group, and its predicate is wrapped the
+     * same way (CAMEL-28468).
      */
     public static String wrapFunctions(String text) {
         StringBuilder answer = new StringBuilder();
@@ -445,8 +487,8 @@ public final class SimpleSyntaxHints {
     }
 
     /**
-     * The index of the next logical operator ({@code &&} or {@code ||}) outside quotes, or -1. Simple has no word
-     * forms: {@code and} and {@code or} are refused by the parser with a message that says so.
+     * The index of the next logical operator ({@code &&}, {@code ||}, {@code and} or {@code or}) outside quotes, or -1.
+     * It is only called for a function that holds a predicate, as the words alone do not make one.
      */
     private static int logicalOperator(String text, int from) {
         boolean single = false;
@@ -474,8 +516,59 @@ public final class SimpleSyntaxHints {
         return -1;
     }
 
+    /**
+     * Whether the predicate written inside {@code ${ }} is a group in parentheses, or a negated one, as in
+     * {@code ${(header.a == 'x' || header.b == 'x')}} or {@code ${!(header.a == 'x' || header.b == 'x')}}, which is a
+     * predicate even though no operator is outside the parentheses (CAMEL-28468).
+     */
+    public static boolean isGroup(String text) {
+        String trimmed = text.trim();
+        if (trimmed.startsWith("!")) {
+            trimmed = trimmed.substring(1);
+        }
+        String inside = groupInside(trimmed);
+        return inside != null && operatorsOutside(inside) != null;
+    }
+
+    /**
+     * The text inside the parentheses when the whole text is one group, as in {@code (a == 'x' || b == 'x')}, else
+     * null. A parenthesis inside quotes is text, and one that closes before the end, as in {@code (a) == b}, means the
+     * text is not one group.
+     */
+    private static String groupInside(String text) {
+        if (text.length() < 2 || text.charAt(0) != '(') {
+            return null;
+        }
+        boolean single = false;
+        boolean dubble = false;
+        int depth = 0;
+        for (int i = 0; i < text.length(); i++) {
+            char c = text.charAt(i);
+            if (c == '\'' && !dubble) {
+                single = !single;
+            } else if (c == '"' && !single) {
+                dubble = !dubble;
+            } else if (!single && !dubble && c == '(') {
+                depth++;
+            } else if (!single && !dubble && c == ')') {
+                depth--;
+                if (depth == 0) {
+                    return i == text.length() - 1 ? text.substring(1, i) : null;
+                }
+            }
+        }
+        return null;
+    }
+
     /** Wraps the left hand side of one comparison with {@code ${ }} when it is a function reference. */
     private static String wrapComparison(String text) {
+        // a group in parentheses, or a negated one, holds a predicate of its own, which is wrapped the same way, so
+        // ${(header.a == 'x' || header.b == 'x') && header.c == 'x'} is grouped as it is outside ${ } (CAMEL-28468)
+        String negation = text.startsWith("!") ? "!" : "";
+        String inside = groupInside(text.substring(negation.length()));
+        if (inside != null && !inside.isBlank()) {
+            return negation + "(" + wrapFunctions(inside.trim()) + ")";
+        }
         // the first operator outside quotes, so ${body == 'a > b'} is compared with ==
         String first = null;
         int firstAt = -1;

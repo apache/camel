@@ -23,6 +23,7 @@ import java.awt.image.BufferedImage;
 import java.text.BreakIterator;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
@@ -363,6 +364,8 @@ public class RouteDiagramLayoutEngine {
         public String routeId;
         public String source;
         public RouteStatInfo stat;
+        /** The error handler of the route, as route-structure gives it; null when not known (CAMEL-28482). */
+        public Map<String, String> errorHandler;
         public final List<NodeInfo> nodes = new ArrayList<>();
     }
 
