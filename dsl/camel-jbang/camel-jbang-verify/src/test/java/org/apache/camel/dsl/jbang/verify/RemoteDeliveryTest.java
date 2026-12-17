@@ -289,6 +289,10 @@ class RemoteDeliveryTest {
         assertThat(text(ttl)).contains("Assumed jms:queue:orders keeps a message once the send to it returns, which"
                                        + " verify cannot check: timeToLive=1000: the broker drops a message that is"
                                        + " not consumed within that time");
+        // a time-to-live is a long: 30 days does not fit in an int and is still read
+        assertThat(text(fromFile(send("jms:queue:orders", "timeToLive", "2592000000"))))
+                .contains("verify cannot check: timeToLive=2592000000: the broker drops a message")
+                .doesNotContain("is not a value it can read");
         assertThat(text(fromFile(send("sjms:queue:orders", "timeToLive", "{{ttl}}"))))
                 .contains("which verify cannot check: timeToLive={{ttl}} is not a value it can read");
         // without explicit QoS the producer does not set it; -1 is the default, no expiry
