@@ -46,11 +46,7 @@ public final class DebeziumTypeConverterLoader implements TypeConverterLoader, C
     private void registerConverters(TypeConverterRegistry registry) {
         addTypeConverter(registry, java.util.Map.class, org.apache.kafka.connect.data.Struct.class, false,
             (type, exchange, value) -> {
-                Object answer = org.apache.camel.component.debezium.DebeziumTypeConverter.toMap((org.apache.kafka.connect.data.Struct) value);
-                if (false && answer == null) {
-                    answer = Void.class;
-                }
-                return answer;
+                return org.apache.camel.component.debezium.DebeziumTypeConverter.toMap((org.apache.kafka.connect.data.Struct) value);
             });
     }
 
