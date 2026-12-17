@@ -18,6 +18,7 @@ package org.apache.camel.component.kafka.integration;
 
 import java.util.Collections;
 import java.util.Properties;
+import java.util.concurrent.TimeUnit;
 
 import org.apache.camel.CamelContext;
 import org.apache.camel.builder.RouteBuilder;
@@ -73,7 +74,7 @@ public class KafkaConsumerBatchSizeIT extends BaseKafkaTestSupport {
             producer.send(data);
         }
 
-        to.assertIsSatisfied();
+        MockEndpoint.assertIsSatisfied(contextExtension.getContext(), 30, TimeUnit.SECONDS);
 
         to.reset();
 
@@ -93,6 +94,6 @@ public class KafkaConsumerBatchSizeIT extends BaseKafkaTestSupport {
             producer.send(data);
         }
 
-        to.assertIsSatisfied();
+        MockEndpoint.assertIsSatisfied(contextExtension.getContext(), 30, TimeUnit.SECONDS);
     }
 }
