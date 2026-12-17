@@ -451,6 +451,9 @@ public class KafkaFetchRecords implements Runnable {
             if (LOG.isTraceEnabled()) {
                 LOG.trace("The kafka consumer was woken up while polling on thread {} for {}", threadId, getPrintableTopic());
             }
+            // unsubscribe as a poll that was not woken up does: a consumer closed with its partitions still assigned
+            // makes a last auto-commit, which waits up to the close timeout for a broker that is gone (CAMEL-28444)
+            safeUnsubscribe();
         } catch (Exception e) {
             if (LOG.isDebugEnabled()) {
                 LOG.warn("Exception {} caught by thread {} while polling {} from kafka: {}",

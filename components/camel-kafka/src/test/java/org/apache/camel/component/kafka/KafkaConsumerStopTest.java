@@ -89,6 +89,20 @@ class KafkaConsumerStopTest extends CamelTestSupport {
     }
 
     @Test
+    void testStopWhileWaitingInPollUnsubscribesBeforeClose() throws Exception {
+        startRoute(0);
+        await().atMost(20, TimeUnit.SECONDS).until(mockConsumer::isWaiting);
+
+        context.getRouteController().stopRoute("kafka");
+
+        // a consumer that still has its partitions makes a last auto-commit when it is closed, which waits up to the
+        // close timeout (30 s) for a broker that is gone (CAMEL-28444)
+        await().atMost(20, TimeUnit.SECONDS).until(mockConsumer::isClosed);
+        assertTrue(mockConsumer.isUnsubscribedWhenClosed(),
+                "The consumer was closed with its partitions assigned, it should unsubscribe first");
+    }
+
+    @Test
     void testStopWhileProcessing() throws Exception {
         startRoute(1000);
         MockEndpoint mock = getMockEndpoint("mock:result");
@@ -133,6 +147,8 @@ class KafkaConsumerStopTest extends CamelTestSupport {
         private final Object signal = new Object();
         private boolean wokenUp;
         private boolean waiting;
+        private volatile boolean closed;
+        private volatile boolean unsubscribedWhenClosed;
 
         BlockingMockConsumer() {
             super("earliest");
@@ -190,9 +206,19 @@ class KafkaConsumerStopTest extends CamelTestSupport {
             }
         }
 
+        boolean isClosed() {
+            return closed;
+        }
+
+        boolean isUnsubscribedWhenClosed() {
+            return unsubscribedWhenClosed;
+        }
+
         @Override
         public synchronized void close() {
             // keep the mock usable: a stopped route closes the consumer
+            unsubscribedWhenClosed = subscription().isEmpty() && assignment().isEmpty();
+            closed = true;
         }
     }
 }
