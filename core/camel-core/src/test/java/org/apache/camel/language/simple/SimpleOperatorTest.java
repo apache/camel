@@ -625,6 +625,10 @@ public class SimpleOperatorTest extends LanguageTestSupport {
         // a list, then more of the predicate
         assertPredicate("${in.header.country} in ('DK', 'SE') && ${in.header.foo} == 'abc'", true);
         assertPredicate("(${in.header.country} not in ('DK', 'SE') || ${in.header.foo} == 'abc')", true);
+        // and inside ${ }, also in a group (CAMEL-28468)
+        assertExpression("${header.country in ('DK', 'SE')}", "true");
+        assertExpression("${(header.country in ['DK', 'SE'] or header.foo == 'x') and header.foo == 'abc'}", "true");
+        assertExpression("${!(header.country in ('DK', 'NO'))}", "true");
     }
 
     @Test
