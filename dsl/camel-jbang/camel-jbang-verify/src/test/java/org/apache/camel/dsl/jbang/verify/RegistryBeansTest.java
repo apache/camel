@@ -562,6 +562,12 @@ class RegistryBeansTest {
             assertThat(registry.injected("class R {\n    @Autowired\n    " + type + " values;\n}\n")).as(type)
                     .isEqualTo("@Autowired " + type.replace(", ", ",") + " values");
         }
+        // an annotation of a type argument is not the type
+        assertThat(registry.injected("class R {\n    @Autowired\n    List<@Deprecated Object> values;\n}\n"))
+                .isEqualTo("@Autowired List<Object> values");
+        assertThat(registry.injected("class R {\n    @Inject\n    java.util.Optional<@org.jspecify.annotations.Nullable(\"x\")"
+                                     + " org.apache.camel.CamelContext> context;\n}\n"))
+                .isEqualTo("@Inject java.util.Optional<org.apache.camel.CamelContext> context");
         String services = "class R {\n    @Autowired\n    List<com.acme.MyService> services;\n}\n";
         assertThat(registry.injected(services)).isNull();
         assertThat(registry.injectedAssumptions(services)).containsExactly(

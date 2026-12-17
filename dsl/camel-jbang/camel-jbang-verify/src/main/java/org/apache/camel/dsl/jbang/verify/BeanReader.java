@@ -1141,17 +1141,38 @@ public final class BeanReader {
             }
         }
 
-        /** The tokens of a type as one text, such as {@code Map<String,Object>}. */
+        /**
+         * The tokens of a type as one text, such as {@code Map<String,Object>}, without the annotations of its type
+         * arguments, such as {@code @Nullable} of {@code Optional<@Nullable CamelContext>}.
+         */
         private static String written(List<Token> type) {
             StringBuilder text = new StringBuilder();
             Token previous = null;
-            for (Token t : type) {
+            int i = 0;
+            while (i < type.size()) {
+                Token t = type.get(i);
+                if (t.is("@") && i + 1 < type.size() && type.get(i + 1).kind() == Kind.IDENT) {
+                    // a type annotation, with its qualified name and its arguments
+                    i += 2;
+                    while (i + 1 < type.size() && type.get(i).is(".") && type.get(i + 1).kind() == Kind.IDENT) {
+                        i += 2;
+                    }
+                    if (i < type.size() && type.get(i).is("(")) {
+                        int depth = 0;
+                        do {
+                            depth += type.get(i).is("(") ? 1 : type.get(i).is(")") ? -1 : 0;
+                            i++;
+                        } while (i < type.size() && depth > 0);
+                    }
+                    continue;
+                }
                 if (previous != null && (previous.kind() == Kind.IDENT || previous.is("?")) && t.kind() == Kind.IDENT) {
                     // ? extends X
                     text.append(' ');
                 }
                 text.append(t.text());
                 previous = t;
+                i++;
             }
             return text.toString();
         }
