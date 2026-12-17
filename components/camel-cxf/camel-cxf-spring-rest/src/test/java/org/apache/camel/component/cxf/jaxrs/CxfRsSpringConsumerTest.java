@@ -27,7 +27,6 @@ import org.apache.camel.test.spring.junit6.CamelSpringTestSupport;
 import org.apache.cxf.jaxrs.client.WebClient;
 import org.apache.hc.client5.http.classic.methods.HttpGet;
 import org.apache.hc.client5.http.impl.classic.CloseableHttpClient;
-import org.apache.hc.client5.http.impl.classic.CloseableHttpResponse;
 import org.apache.hc.client5.http.impl.classic.HttpClientBuilder;
 import org.junit.jupiter.api.Test;
 import org.springframework.context.support.AbstractApplicationContext;
@@ -107,11 +106,13 @@ public class CxfRsSpringConsumerTest extends CamelSpringTestSupport {
         HttpGet get = new HttpGet(address);
         get.addHeader("Accept", "application/json");
 
-        try (CloseableHttpClient httpclient = HttpClientBuilder.create().build();
-             CloseableHttpResponse response = httpclient.execute(get)) {
-            assertEquals(500, response.getCode(), "Get a wrong status code");
-            assertEquals("exception: Here is the exception", response.getHeaders("exception")[0].toString(),
-                    "Get a wrong message header");
+        try (CloseableHttpClient httpclient = HttpClientBuilder.create().build()) {
+            httpclient.execute(get, response -> {
+                assertEquals(500, response.getCode(), "Get a wrong status code");
+                assertEquals("exception: Here is the exception", response.getHeaders("exception")[0].toString(),
+                        "Get a wrong message header");
+                return null;
+            });
         }
     }
 

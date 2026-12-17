@@ -23,7 +23,6 @@ import org.apache.camel.test.AvailablePortFinder;
 import org.apache.hc.client5.http.classic.methods.HttpGet;
 import org.apache.hc.client5.http.config.RequestConfig;
 import org.apache.hc.client5.http.impl.classic.CloseableHttpClient;
-import org.apache.hc.client5.http.impl.classic.CloseableHttpResponse;
 import org.apache.hc.client5.http.impl.classic.HttpClients;
 import org.apache.hc.core5.http.io.entity.EntityUtils;
 import org.apache.hc.core5.util.Timeout;
@@ -62,11 +61,10 @@ public class NettyHttpResponseCannotBeBuiltTest extends BaseNettyTestSupport {
     private Reply get(int port) throws Exception {
         // before, the consumer sent no response at all, so do not wait for one forever
         RequestConfig config = RequestConfig.custom().setResponseTimeout(Timeout.of(10, TimeUnit.SECONDS)).build();
-        try (CloseableHttpClient client = HttpClients.custom().setDefaultRequestConfig(config).build();
-             CloseableHttpResponse response = client.execute(new HttpGet("http://localhost:" + port + "/foo"))) {
-            return new Reply(
+        try (CloseableHttpClient client = HttpClients.custom().setDefaultRequestConfig(config).build()) {
+            return client.execute(new HttpGet("http://localhost:" + port + "/foo"), response -> new Reply(
                     response.getCode(), response.getFirstHeader("Connection").getValue(),
-                    EntityUtils.toString(response.getEntity(), "UTF-8"));
+                    EntityUtils.toString(response.getEntity(), "UTF-8")));
         }
     }
 

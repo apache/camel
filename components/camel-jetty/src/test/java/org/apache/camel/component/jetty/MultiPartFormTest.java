@@ -28,7 +28,6 @@ import org.apache.camel.util.IOHelper;
 import org.apache.hc.client5.http.classic.methods.HttpPost;
 import org.apache.hc.client5.http.entity.mime.MultipartEntityBuilder;
 import org.apache.hc.client5.http.impl.classic.CloseableHttpClient;
-import org.apache.hc.client5.http.impl.classic.CloseableHttpResponse;
 import org.apache.hc.client5.http.impl.classic.HttpClients;
 import org.apache.hc.core5.http.HttpEntity;
 import org.junit.jupiter.api.Test;
@@ -49,14 +48,16 @@ public class MultiPartFormTest extends BaseJettyTest {
     public void testSendMultiPartForm() throws Exception {
         HttpPost post = new HttpPost("http://localhost:" + getPort() + "/test");
         post.setEntity(createMultipartRequestEntity());
-        try (CloseableHttpClient client = HttpClients.createDefault();
-             CloseableHttpResponse response = client.execute(post)) {
-            int status = response.getCode();
+        try (CloseableHttpClient client = HttpClients.createDefault()) {
+            client.execute(post, response -> {
+                int status = response.getCode();
 
-            assertEquals(200, status, "Get a wrong response status");
-            String result = IOHelper.loadText(response.getEntity().getContent()).trim();
+                assertEquals(200, status, "Get a wrong response status");
+                String result = IOHelper.loadText(response.getEntity().getContent()).trim();
 
-            assertEquals("A binary file of some kind", result, "Get a wrong result");
+                assertEquals("A binary file of some kind", result, "Get a wrong result");
+                return null;
+            });
         }
     }
 

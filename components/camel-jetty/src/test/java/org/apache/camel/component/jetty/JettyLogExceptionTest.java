@@ -48,7 +48,7 @@ public class JettyLogExceptionTest extends BaseJettyTest {
         logger.addAppender(appender);
 
         try (CloseableHttpClient client = HttpClients.createDefault()) {
-            client.execute(get);
+            client.execute(get, response -> null);
         }
 
         ArgumentCaptor<LogEvent> captor = ArgumentCaptor.forClass(LogEvent.class);

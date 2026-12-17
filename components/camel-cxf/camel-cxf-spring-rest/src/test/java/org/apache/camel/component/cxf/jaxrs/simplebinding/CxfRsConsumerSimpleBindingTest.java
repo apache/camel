@@ -44,7 +44,6 @@ import org.apache.hc.client5.http.classic.methods.HttpPut;
 import org.apache.hc.client5.http.entity.mime.HttpMultipartMode;
 import org.apache.hc.client5.http.entity.mime.MultipartEntityBuilder;
 import org.apache.hc.client5.http.impl.classic.CloseableHttpClient;
-import org.apache.hc.client5.http.impl.classic.CloseableHttpResponse;
 import org.apache.hc.client5.http.impl.classic.HttpClientBuilder;
 import org.apache.hc.core5.http.ContentType;
 import org.apache.hc.core5.http.io.entity.EntityUtils;
@@ -223,9 +222,11 @@ public class CxfRsConsumerSimpleBindingTest extends CamelTestSupport {
     public void testGetCustomerOnlyHeaders() throws Exception {
         HttpGet get = new HttpGet("http://localhost:" + PORT_PATH + "/rest/customerservice/customers/123");
         get.addHeader("Accept", "text/xml");
-        CloseableHttpResponse response = httpclient.execute(get);
-        assertEquals(200, response.getCode());
-        Customer entity = (Customer) jaxb.createUnmarshaller().unmarshal(response.getEntity().getContent());
+        String body = httpclient.execute(get, response -> {
+            assertEquals(200, response.getCode());
+            return EntityUtils.toString(response.getEntity());
+        });
+        Customer entity = (Customer) jaxb.createUnmarshaller().unmarshal(new StringReader(body));
         assertEquals(123, entity.getId());
     }
 
@@ -233,8 +234,10 @@ public class CxfRsConsumerSimpleBindingTest extends CamelTestSupport {
     public void testGetCustomerHttp404CustomStatus() throws Exception {
         HttpGet get = new HttpGet("http://localhost:" + PORT_PATH + "/rest/customerservice/customers/456");
         get.addHeader("Accept", "text/xml");
-        CloseableHttpResponse response = httpclient.execute(get);
-        assertEquals(404, response.getCode());
+        httpclient.execute(get, response -> {
+            assertEquals(404, response.getCode());
+            return null;
+        });
     }
 
     @Test
@@ -245,8 +248,10 @@ public class CxfRsConsumerSimpleBindingTest extends CamelTestSupport {
         put.setEntity(new StringEntity(sw.toString()));
         put.addHeader("Content-Type", "text/xml");
         put.addHeader("Accept", "text/xml");
-        CloseableHttpResponse response = httpclient.execute(put);
-        assertEquals(200, response.getCode());
+        httpclient.execute(put, response -> {
+            assertEquals(200, response.getCode());
+            return null;
+        });
     }
 
     @Test
@@ -257,8 +262,10 @@ public class CxfRsConsumerSimpleBindingTest extends CamelTestSupport {
         post.setEntity(new StringEntity(sw.toString()));
         post.addHeader("Content-Type", "text/xml");
         post.addHeader("Accept", "text/xml");
-        CloseableHttpResponse response = httpclient.execute(post);
-        assertEquals(200, response.getCode());
+        httpclient.execute(post, response -> {
+            assertEquals(200, response.getCode());
+            return null;
+        });
     }
 
     @Test
@@ -266,10 +273,11 @@ public class CxfRsConsumerSimpleBindingTest extends CamelTestSupport {
         HttpGet get = new HttpGet("http://localhost:" + PORT_PATH + "/rest/customerservice/customers/vip/gold");
         get.addHeader("Content-Type", "text/xml");
         get.addHeader("Accept", "text/xml");
-        CloseableHttpResponse response = httpclient.execute(get);
-        assertEquals(200, response.getCode());
-        CustomerList cl = (CustomerList) jaxb.createUnmarshaller()
-                .unmarshal(new StringReader(EntityUtils.toString(response.getEntity())));
+        String body = httpclient.execute(get, response -> {
+            assertEquals(200, response.getCode());
+            return EntityUtils.toString(response.getEntity());
+        });
+        CustomerList cl = (CustomerList) jaxb.createUnmarshaller().unmarshal(new StringReader(body));
         List<Customer> vips = cl.getCustomers();
         assertEquals(2, vips.size());
         assertEquals(123, vips.get(0).getId());
@@ -284,16 +292,20 @@ public class CxfRsConsumerSimpleBindingTest extends CamelTestSupport {
         put.setEntity(new StringEntity(sw.toString()));
         put.addHeader("Content-Type", "text/xml");
         put.addHeader("Accept", "text/xml");
-        CloseableHttpResponse response = httpclient.execute(put);
-        assertEquals(200, response.getCode());
+        httpclient.execute(put, response -> {
+            assertEquals(200, response.getCode());
+            return null;
+        });
     }
 
     @Test
     public void testDeleteVipCustomer() throws Exception {
         HttpDelete delete = new HttpDelete("http://localhost:" + PORT_PATH + "/rest/customerservice/customers/vip/gold/123");
         delete.addHeader("Accept", "text/xml");
-        CloseableHttpResponse response = httpclient.execute(delete);
-        assertEquals(200, response.getCode());
+        httpclient.execute(delete, response -> {
+            assertEquals(200, response.getCode());
+            return null;
+        });
     }
 
     @Test
@@ -302,8 +314,10 @@ public class CxfRsConsumerSimpleBindingTest extends CamelTestSupport {
         post.addHeader("Content-Type", "image/jpeg");
         post.addHeader("Accept", "text/xml");
         post.setEntity(new InputStreamEntity(this.getClass().getClassLoader().getResourceAsStream("java.jpg"), 100, null));
-        CloseableHttpResponse response = httpclient.execute(post);
-        assertEquals(200, response.getCode());
+        httpclient.execute(post, response -> {
+            assertEquals(200, response.getCode());
+            return null;
+        });
     }
 
     @Test
@@ -312,8 +326,10 @@ public class CxfRsConsumerSimpleBindingTest extends CamelTestSupport {
         post.addHeader("Content-Type", "image/jpeg");
         post.addHeader("Accept", "text/xml");
         post.setEntity(new InputStreamEntity(this.getClass().getClassLoader().getResourceAsStream("java.jpg"), 100, null));
-        CloseableHttpResponse response = httpclient.execute(post);
-        assertEquals(200, response.getCode());
+        httpclient.execute(post, response -> {
+            assertEquals(200, response.getCode());
+            return null;
+        });
     }
 
     @Test
@@ -329,8 +345,10 @@ public class CxfRsConsumerSimpleBindingTest extends CamelTestSupport {
         jaxb.createMarshaller().marshal(new Customer(123, "Raul"), sw);
         builder.addTextBody("body", sw.toString(), ContentType.TEXT_XML);
         post.setEntity(builder.build());
-        CloseableHttpResponse response = httpclient.execute(post);
-        assertEquals(200, response.getCode());
+        httpclient.execute(post, response -> {
+            assertEquals(200, response.getCode());
+            return null;
+        });
     }
 
     @Test
@@ -346,8 +364,10 @@ public class CxfRsConsumerSimpleBindingTest extends CamelTestSupport {
         jaxb.createMarshaller().marshal(new Customer(123, "Raul"), sw);
         builder.addTextBody("body", sw.toString(), ContentType.TEXT_XML);
         post.setEntity(builder.build());
-        CloseableHttpResponse response = httpclient.execute(post);
-        assertEquals(200, response.getCode());
+        httpclient.execute(post, response -> {
+            assertEquals(200, response.getCode());
+            return null;
+        });
     }
 
 }

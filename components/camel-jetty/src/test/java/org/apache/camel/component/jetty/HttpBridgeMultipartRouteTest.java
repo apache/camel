@@ -28,7 +28,6 @@ import org.apache.camel.support.DefaultHeaderFilterStrategy;
 import org.apache.hc.client5.http.classic.methods.HttpPost;
 import org.apache.hc.client5.http.entity.mime.MultipartEntityBuilder;
 import org.apache.hc.client5.http.impl.classic.CloseableHttpClient;
-import org.apache.hc.client5.http.impl.classic.CloseableHttpResponse;
 import org.apache.hc.client5.http.impl.classic.HttpClients;
 import org.apache.hc.core5.http.HttpEntity;
 import org.apache.hc.core5.http.io.entity.EntityUtils;
@@ -58,14 +57,15 @@ public class HttpBridgeMultipartRouteTest extends BaseJettyTest {
                 .addBinaryBody(jpg.getName(), jpg).build();
         method.setEntity(entity);
 
-        try (CloseableHttpClient client = HttpClients.createDefault();
-             CloseableHttpResponse response = client.execute(method)) {
+        try (CloseableHttpClient client = HttpClients.createDefault()) {
+            client.execute(method, response -> {
+                String responseString = EntityUtils.toString(response.getEntity(), StandardCharsets.UTF_8);
+                assertEquals(body, responseString);
 
-            String responseString = EntityUtils.toString(response.getEntity(), StandardCharsets.UTF_8);
-            assertEquals(body, responseString);
-
-            String numAttachments = response.getFirstHeader("numAttachments").getValue();
-            assertEquals("2", numAttachments);
+                String numAttachments = response.getFirstHeader("numAttachments").getValue();
+                assertEquals("2", numAttachments);
+                return null;
+            });
         }
     }
 

@@ -20,9 +20,7 @@ import org.apache.camel.builder.RouteBuilder;
 import org.apache.camel.test.AvailablePortFinder;
 import org.apache.hc.client5.http.classic.methods.HttpTrace;
 import org.apache.hc.client5.http.impl.classic.CloseableHttpClient;
-import org.apache.hc.client5.http.impl.classic.CloseableHttpResponse;
 import org.apache.hc.client5.http.impl.classic.HttpClients;
-import org.apache.hc.core5.http.HttpResponse;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.RegisterExtension;
 
@@ -41,27 +39,28 @@ public class JettyEndpointSetHttpTraceTest extends BaseJettyTest {
 
         HttpTrace trace = new HttpTrace("http://localhost:" + portTraceOff + "/myservice");
 
-        try (CloseableHttpClient client = HttpClients.createDefault();
-             CloseableHttpResponse response = client.execute(trace)) {
-
-            // TRACE shouldn't be allowed by default
-            assertEquals(405, response.getCode());
-            trace.reset();
+        try (CloseableHttpClient client = HttpClients.createDefault()) {
+            client.execute(trace, response -> {
+                // TRACE shouldn't be allowed by default
+                assertEquals(405, response.getCode());
+                trace.reset();
+                return null;
+            });
         }
     }
 
     @Test
     public void testTraceEnabled() throws Exception {
-        CloseableHttpClient client = HttpClients.createDefault();
-
         HttpTrace trace = new HttpTrace("http://localhost:" + portTraceOn + "/myservice");
-        HttpResponse response = client.execute(trace);
 
-        // TRACE is allowed
-        assertEquals(200, response.getCode());
-        trace.reset();
-
-        client.close();
+        try (CloseableHttpClient client = HttpClients.createDefault()) {
+            client.execute(trace, response -> {
+                // TRACE is allowed
+                assertEquals(200, response.getCode());
+                trace.reset();
+                return null;
+            });
+        }
     }
 
     @Override

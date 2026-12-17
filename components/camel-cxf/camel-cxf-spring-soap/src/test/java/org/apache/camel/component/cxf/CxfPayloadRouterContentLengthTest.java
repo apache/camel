@@ -28,7 +28,6 @@ import org.apache.camel.test.spring.junit6.CamelSpringTestSupport;
 import org.apache.camel.util.IOHelper;
 import org.apache.hc.client5.http.classic.methods.HttpPost;
 import org.apache.hc.client5.http.impl.classic.CloseableHttpClient;
-import org.apache.hc.client5.http.impl.classic.CloseableHttpResponse;
 import org.apache.hc.client5.http.impl.classic.HttpClients;
 import org.apache.hc.core5.http.ContentType;
 import org.apache.hc.core5.http.HttpEntity;
@@ -152,23 +151,25 @@ public class CxfPayloadRouterContentLengthTest extends CamelSpringTestSupport {
     @Test
     public void testInvokeRouter() throws Exception {
         CloseableHttpClient httpclient = HttpClients.createDefault();
-        long contentLength = 0;
-        boolean isChunked = false;
-        String receivedContent = null;
         HttpPost httppost = new HttpPost("http://localhost:" + PORT1.getPort() + "/TEST/PROXY");
         StringEntity reqEntity = new StringEntity(REQUEST_MESSAGE, ContentType.TEXT_XML, false);
         httppost.setEntity(reqEntity);
-        try (httpclient; CloseableHttpResponse response = httpclient.execute(httppost)) {
-            HttpEntity respEntity = response.getEntity();
-            contentLength = respEntity.getContentLength();
-            isChunked = respEntity.isChunked();
-            receivedContent = EntityUtils.toString(respEntity);
-            EntityUtils.consume(response.getEntity());
+        long[] contentLength = new long[1];
+        boolean[] isChunked = new boolean[1];
+        String receivedContent;
+        try (httpclient) {
+            receivedContent = httpclient.execute(httppost, response -> {
+                HttpEntity respEntity = response.getEntity();
+                contentLength[0] = respEntity.getContentLength();
+                isChunked[0] = respEntity.isChunked();
+                String content = EntityUtils.toString(respEntity);
+                return content;
+            });
         }
         assertNotNull(receivedContent);
         // chunked encoding is fine, we don't need to check the content length
-        if (!isChunked) {
-            assertEquals(receivedContent.length(), contentLength);
+        if (!isChunked[0]) {
+            assertEquals(receivedContent.length(), contentLength[0]);
         }
         assertTrue(receivedContent.contains(RESPONSE_STRING),
                 "[" + receivedContent + "] does not contain [" + RESPONSE_STRING + "]");

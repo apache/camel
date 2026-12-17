@@ -26,7 +26,6 @@ import org.apache.camel.component.mock.MockEndpoint;
 import org.apache.camel.test.AvailablePortFinder;
 import org.apache.hc.client5.http.classic.methods.HttpGet;
 import org.apache.hc.client5.http.impl.classic.CloseableHttpClient;
-import org.apache.hc.client5.http.impl.classic.CloseableHttpResponse;
 import org.apache.hc.client5.http.impl.classic.HttpClients;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.RegisterExtension;
@@ -62,9 +61,11 @@ public class NettyHttpBridgeEncodedPathTest extends BaseNettyTestSupport {
 
         // cannot use template as it automatically decodes some chars in the path
         HttpGet httpGet = new HttpGet("http://localhost:" + port4 + "/nettyTestRouteC/" + path);
-        try (CloseableHttpClient client = HttpClients.createDefault();
-             CloseableHttpResponse response = client.execute(httpGet)) {
-            assertEquals(200, response.getCode(), "Get a wrong response status");
+        try (CloseableHttpClient client = HttpClients.createDefault()) {
+            client.execute(httpGet, response -> {
+                assertEquals(200, response.getCode(), "Get a wrong response status");
+                return null;
+            });
             MockEndpoint.assertIsSatisfied(context);
         }
     }

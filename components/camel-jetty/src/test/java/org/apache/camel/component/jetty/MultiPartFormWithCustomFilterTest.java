@@ -35,7 +35,6 @@ import org.apache.camel.builder.RouteBuilder;
 import org.apache.hc.client5.http.classic.methods.HttpPost;
 import org.apache.hc.client5.http.entity.mime.MultipartEntityBuilder;
 import org.apache.hc.client5.http.impl.classic.CloseableHttpClient;
-import org.apache.hc.client5.http.impl.classic.CloseableHttpResponse;
 import org.apache.hc.client5.http.impl.classic.HttpClients;
 import org.apache.hc.core5.http.HttpEntity;
 import org.apache.hc.core5.http.io.entity.EntityUtils;
@@ -71,14 +70,16 @@ public class MultiPartFormWithCustomFilterTest extends BaseJettyTest {
                 .addBinaryBody(file.getName(), file).build();
         httppost.setEntity(entity);
 
-        try (CloseableHttpClient client = HttpClients.createDefault();
-             CloseableHttpResponse response = client.execute(httppost)) {
-            assertEquals(200, response.getCode(), "Get a wrong response status");
-            String responseString = EntityUtils.toString(response.getEntity(), StandardCharsets.UTF_8);
+        try (CloseableHttpClient client = HttpClients.createDefault()) {
+            client.execute(httppost, response -> {
+                assertEquals(200, response.getCode(), "Get a wrong response status");
+                String responseString = EntityUtils.toString(response.getEntity(), StandardCharsets.UTF_8);
 
-            assertEquals("A binary file of some kind", responseString, "Get a wrong result");
-            assertNotNull(response.getFirstHeader("MyMultipartFilter").getValue(), "Did not use custom multipart filter");
+                assertEquals("A binary file of some kind", responseString, "Get a wrong result");
+                assertNotNull(response.getFirstHeader("MyMultipartFilter").getValue(), "Did not use custom multipart filter");
 
+                return null;
+            });
         }
     }
 
@@ -92,11 +93,12 @@ public class MultiPartFormWithCustomFilterTest extends BaseJettyTest {
                 .addBinaryBody(file.getName(), file).build();
         httppost.setEntity(entity);
 
-        try (CloseableHttpClient client = HttpClients.createDefault();
-             CloseableHttpResponse response = client.execute(httppost)) {
-
-            assertEquals(200, response.getCode(), "Get a wrong response status");
-            assertNotNull(response.getFirstHeader("MyMultipartFilter").getValue(), "Did not use custom multipart filter");
+        try (CloseableHttpClient client = HttpClients.createDefault()) {
+            client.execute(httppost, response -> {
+                assertEquals(200, response.getCode(), "Get a wrong response status");
+                assertNotNull(response.getFirstHeader("MyMultipartFilter").getValue(), "Did not use custom multipart filter");
+                return null;
+            });
         }
     }
 

@@ -37,7 +37,6 @@ import org.apache.hc.client5.http.classic.methods.HttpGet;
 import org.apache.hc.client5.http.classic.methods.HttpPost;
 import org.apache.hc.client5.http.classic.methods.HttpPut;
 import org.apache.hc.client5.http.impl.classic.CloseableHttpClient;
-import org.apache.hc.client5.http.impl.classic.CloseableHttpResponse;
 import org.apache.hc.client5.http.impl.classic.HttpClients;
 import org.apache.hc.core5.http.ContentType;
 import org.apache.hc.core5.http.io.entity.StringEntity;
@@ -116,10 +115,12 @@ public class HttpRouteTest extends BaseJettyTest {
         HttpPost post = new HttpPost("http://localhost:" + port1 + "/parameter");
         post.addHeader("request", "PostParameter");
         post.addHeader("others", "bloggs");
-        try (CloseableHttpClient client = HttpClients.createDefault();
-             CloseableHttpResponse response = client.execute(post)) {
-            String out = context.getTypeConverter().convertTo(String.class, response.getEntity().getContent());
-            assertEquals("PostParameter", out, "Get a wrong output ");
+        try (CloseableHttpClient client = HttpClients.createDefault()) {
+            client.execute(post, response -> {
+                String out = context.getTypeConverter().convertTo(String.class, response.getEntity().getContent());
+                assertEquals("PostParameter", out, "Get a wrong output ");
+                return null;
+            });
         }
     }
 
@@ -127,10 +128,12 @@ public class HttpRouteTest extends BaseJettyTest {
     public void testPostXMLMessage() throws Exception {
         HttpPost post = new HttpPost("http://localhost:" + port1 + "/postxml");
         post.setEntity(new StringEntity(POST_MESSAGE, ContentType.APPLICATION_XML));
-        try (CloseableHttpClient client = HttpClients.createDefault();
-             CloseableHttpResponse response = client.execute(post)) {
-            String out = context.getTypeConverter().convertTo(String.class, response.getEntity().getContent());
-            assertEquals("OK", out, "Get a wrong output ");
+        try (CloseableHttpClient client = HttpClients.createDefault()) {
+            client.execute(post, response -> {
+                String out = context.getTypeConverter().convertTo(String.class, response.getEntity().getContent());
+                assertEquals("OK", out, "Get a wrong output ");
+                return null;
+            });
         }
     }
 
@@ -138,10 +141,12 @@ public class HttpRouteTest extends BaseJettyTest {
     public void testPostParameterInURI() throws Exception {
         HttpPost post = new HttpPost("http://localhost:" + port1 + "/parameter?request=PostParameter&others=bloggs");
         post.setEntity(new StringEntity(POST_MESSAGE, ContentType.APPLICATION_XML));
-        try (CloseableHttpClient client = HttpClients.createDefault();
-             CloseableHttpResponse response = client.execute(post)) {
-            String out = context.getTypeConverter().convertTo(String.class, response.getEntity().getContent());
-            assertEquals("PostParameter", out, "Get a wrong output ");
+        try (CloseableHttpClient client = HttpClients.createDefault()) {
+            client.execute(post, response -> {
+                String out = context.getTypeConverter().convertTo(String.class, response.getEntity().getContent());
+                assertEquals("PostParameter", out, "Get a wrong output ");
+                return null;
+            });
         }
     }
 
@@ -149,10 +154,12 @@ public class HttpRouteTest extends BaseJettyTest {
     public void testPutParameterInURI() throws Exception {
         HttpPut put = new HttpPut("http://localhost:" + port1 + "/parameter?request=PutParameter&others=bloggs");
         put.setEntity(new StringEntity(POST_MESSAGE, ContentType.APPLICATION_XML));
-        try (CloseableHttpClient client = HttpClients.createDefault();
-             CloseableHttpResponse response = client.execute(put)) {
-            String out = context.getTypeConverter().convertTo(String.class, response.getEntity().getContent());
-            assertEquals("PutParameter", out, "Get a wrong output ");
+        try (CloseableHttpClient client = HttpClients.createDefault()) {
+            client.execute(put, response -> {
+                String out = context.getTypeConverter().convertTo(String.class, response.getEntity().getContent());
+                assertEquals("PutParameter", out, "Get a wrong output ");
+                return null;
+            });
         }
     }
 
@@ -177,10 +184,12 @@ public class HttpRouteTest extends BaseJettyTest {
     @Test
     public void testResponseCode() throws Exception {
         HttpGet get = new HttpGet("http://localhost:" + port1 + "/responseCode");
-        try (CloseableHttpClient client = HttpClients.createDefault();
-             CloseableHttpResponse response = client.execute(get)) {
-            // just make sure we get the right
-            assertEquals(400, response.getCode(), "Get a wrong status code.");
+        try (CloseableHttpClient client = HttpClients.createDefault()) {
+            client.execute(get, response -> {
+                // just make sure we get the right
+                assertEquals(400, response.getCode(), "Get a wrong status code.");
+                return null;
+            });
         }
     }
 

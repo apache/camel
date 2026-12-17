@@ -23,7 +23,6 @@ import org.apache.hc.client5.http.classic.methods.HttpGet;
 import org.apache.hc.client5.http.classic.methods.HttpPost;
 import org.apache.hc.client5.http.classic.methods.HttpPut;
 import org.apache.hc.client5.http.impl.classic.CloseableHttpClient;
-import org.apache.hc.client5.http.impl.classic.CloseableHttpResponse;
 import org.apache.hc.client5.http.impl.classic.HttpClientBuilder;
 import org.apache.hc.core5.http.ContentType;
 import org.apache.hc.core5.http.io.entity.EntityUtils;
@@ -97,11 +96,13 @@ public class CxfRsRouterTest extends CamelSpringTestSupport {
         HttpGet get = new HttpGet("http://localhost:" + getPort() + "/CxfRsRouterTest/route/customerservice/customers/123");
         get.addHeader("Accept", "application/json");
 
-        try (CloseableHttpClient httpclient = HttpClientBuilder.create().build();
-             CloseableHttpResponse response = httpclient.execute(get)) {
-            assertEquals(200, response.getCode());
-            assertEquals("{\"Customer\":{\"id\":123,\"name\":\"John\"}}",
-                    EntityUtils.toString(response.getEntity()));
+        try (CloseableHttpClient httpclient = HttpClientBuilder.create().build()) {
+            httpclient.execute(get, response -> {
+                assertEquals(200, response.getCode());
+                assertEquals("{\"Customer\":{\"id\":123,\"name\":\"John\"}}",
+                        EntityUtils.toString(response.getEntity()));
+                return null;
+            });
         }
     }
 
@@ -110,11 +111,13 @@ public class CxfRsRouterTest extends CamelSpringTestSupport {
         HttpGet get = new HttpGet("http://localhost:" + getPort() + "/CxfRsRouterTest/route/customerservice/customers?id=123");
         get.addHeader("Accept", "application/json");
 
-        try (CloseableHttpClient httpclient = HttpClientBuilder.create().build();
-             CloseableHttpResponse response = httpclient.execute(get)) {
-            assertEquals(200, response.getCode());
-            assertEquals("{\"Customer\":{\"id\":123,\"name\":\"John\"}}",
-                    EntityUtils.toString(response.getEntity()));
+        try (CloseableHttpClient httpclient = HttpClientBuilder.create().build()) {
+            httpclient.execute(get, response -> {
+                assertEquals(200, response.getCode());
+                assertEquals("{\"Customer\":{\"id\":123,\"name\":\"John\"}}",
+                        EntityUtils.toString(response.getEntity()));
+                return null;
+            });
         }
     }
 
@@ -123,20 +126,22 @@ public class CxfRsRouterTest extends CamelSpringTestSupport {
         HttpGet get = new HttpGet("http://localhost:" + getPort() + "/CxfRsRouterTest/route/customerservice/customers/");
         get.addHeader("Accept", "application/xml");
 
-        try (CloseableHttpClient httpclient = HttpClientBuilder.create().build();
-             CloseableHttpResponse response = httpclient.execute(get)) {
-            assertEquals(200, response.getCode());
-            // order returned can differ on OS so match for both orders
-            String s = EntityUtils.toString(response.getEntity());
-            assertNotNull(s);
-            boolean m1 = s.endsWith(
-                    "<Customers><Customer><id>123</id><name>John</name></Customer><Customer><id>113</id><name>Dan</name></Customer></Customers>");
-            boolean m2 = s.endsWith(
-                    "<Customers><Customer><id>113</id><name>Dan</name></Customer><Customer><id>123</id><name>John</name></Customer></Customers>");
+        try (CloseableHttpClient httpclient = HttpClientBuilder.create().build()) {
+            httpclient.execute(get, response -> {
+                assertEquals(200, response.getCode());
+                // order returned can differ on OS so match for both orders
+                String s = EntityUtils.toString(response.getEntity());
+                assertNotNull(s);
+                boolean m1 = s.endsWith(
+                        "<Customers><Customer><id>123</id><name>John</name></Customer><Customer><id>113</id><name>Dan</name></Customer></Customers>");
+                boolean m2 = s.endsWith(
+                        "<Customers><Customer><id>113</id><name>Dan</name></Customer><Customer><id>123</id><name>John</name></Customer></Customers>");
 
-            if (!m1 && !m2) {
-                fail("Not expected body returned: " + s);
-            }
+                if (!m1 && !m2) {
+                    fail("Not expected body returned: " + s);
+                }
+                return null;
+            });
         }
     }
 
@@ -146,11 +151,13 @@ public class CxfRsRouterTest extends CamelSpringTestSupport {
                 "http://localhost:" + getPort() + "/CxfRsRouterTest/route/customerservice/orders/223/products/323");
         get.addHeader("Accept", "application/json");
 
-        try (CloseableHttpClient httpclient = HttpClientBuilder.create().build();
-             CloseableHttpResponse response = httpclient.execute(get)) {
-            assertEquals(200, response.getCode());
-            assertEquals("{\"Product\":{\"description\":\"product 323\",\"id\":323}}",
-                    EntityUtils.toString(response.getEntity()));
+        try (CloseableHttpClient httpclient = HttpClientBuilder.create().build()) {
+            httpclient.execute(get, response -> {
+                assertEquals(200, response.getCode());
+                assertEquals("{\"Product\":{\"description\":\"product 323\",\"id\":323}}",
+                        EntityUtils.toString(response.getEntity()));
+                return null;
+            });
         }
     }
 
@@ -160,10 +167,12 @@ public class CxfRsRouterTest extends CamelSpringTestSupport {
         StringEntity entity = new StringEntity(PUT_REQUEST, ContentType.parse("text/xml; charset=ISO-8859-1"));
         put.setEntity(entity);
 
-        try (CloseableHttpClient httpclient = HttpClientBuilder.create().build();
-             CloseableHttpResponse response = httpclient.execute(put)) {
-            assertEquals(200, response.getCode());
-            assertEquals("", EntityUtils.toString(response.getEntity()));
+        try (CloseableHttpClient httpclient = HttpClientBuilder.create().build()) {
+            httpclient.execute(put, response -> {
+                assertEquals(200, response.getCode());
+                assertEquals("", EntityUtils.toString(response.getEntity()));
+                return null;
+            });
         }
     }
 
@@ -175,17 +184,21 @@ public class CxfRsRouterTest extends CamelSpringTestSupport {
         post.setEntity(entity);
 
         try (CloseableHttpClient httpclient = HttpClientBuilder.create().build()) {
-            CloseableHttpResponse response = httpclient.execute(post);
-            assertEquals(200, response.getCode());
-            assertEquals(
-                    "<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?><Customer><id>124</id><name>Jack</name></Customer>",
-                    EntityUtils.toString(response.getEntity()));
+            httpclient.execute(post, response -> {
+                assertEquals(200, response.getCode());
+                assertEquals(
+                        "<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?><Customer><id>124</id><name>Jack</name></Customer>",
+                        EntityUtils.toString(response.getEntity()));
+                return null;
+            });
 
             HttpDelete del
                     = new HttpDelete("http://localhost:" + getPort() + "/CxfRsRouterTest/route/customerservice/customers/124/");
-            response = httpclient.execute(del);
-            // need to check the response of delete method
-            assertEquals(200, response.getCode());
+            httpclient.execute(del, response -> {
+                // need to check the response of delete method
+                assertEquals(200, response.getCode());
+                return null;
+            });
         }
 
     }
@@ -199,17 +212,21 @@ public class CxfRsRouterTest extends CamelSpringTestSupport {
         post.setEntity(entity);
 
         try (CloseableHttpClient httpclient = HttpClientBuilder.create().build()) {
-            CloseableHttpResponse response = httpclient.execute(post);
-            assertEquals(201, response.getCode());
-            assertEquals(
-                    "<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?><Customer><id>124</id><name>Jack</name></Customer>",
-                    EntityUtils.toString(response.getEntity()));
+            httpclient.execute(post, response -> {
+                assertEquals(201, response.getCode());
+                assertEquals(
+                        "<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?><Customer><id>124</id><name>Jack</name></Customer>",
+                        EntityUtils.toString(response.getEntity()));
+                return null;
+            });
 
             HttpDelete del
                     = new HttpDelete("http://localhost:" + getPort() + "/CxfRsRouterTest/route/customerservice/customers/124/");
-            response = httpclient.execute(del);
-            // need to check the response of delete method
-            assertEquals(200, response.getCode());
+            httpclient.execute(del, response -> {
+                // need to check the response of delete method
+                assertEquals(200, response.getCode());
+                return null;
+            });
         }
     }
 }

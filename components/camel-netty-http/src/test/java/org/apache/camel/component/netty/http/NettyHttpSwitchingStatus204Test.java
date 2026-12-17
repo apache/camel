@@ -22,7 +22,6 @@ import org.apache.camel.builder.RouteBuilder;
 import org.apache.hc.client5.http.classic.methods.HttpGet;
 import org.apache.hc.client5.http.classic.methods.HttpUriRequest;
 import org.apache.hc.client5.http.impl.classic.CloseableHttpClient;
-import org.apache.hc.client5.http.impl.classic.CloseableHttpResponse;
 import org.apache.hc.client5.http.impl.classic.HttpClients;
 import org.apache.hc.core5.http.io.entity.EntityUtils;
 import org.junit.jupiter.api.Test;
@@ -36,11 +35,12 @@ public class NettyHttpSwitchingStatus204Test extends BaseNettyTestSupport {
     @Test
     public void testSwitchNoBodyTo204ViaHttp() throws Exception {
         HttpUriRequest request = new HttpGet("http://localhost:" + getPort() + "/bar");
-        try (CloseableHttpClient client = HttpClients.createDefault();
-             CloseableHttpResponse httpResponse = client.execute(request)) {
-
-            assertEquals(204, httpResponse.getCode());
-            assertNull(httpResponse.getEntity());
+        try (CloseableHttpClient client = HttpClients.createDefault()) {
+            client.execute(request, httpResponse -> {
+                assertEquals(204, httpResponse.getCode());
+                assertNull(httpResponse.getEntity());
+                return null;
+            });
         }
     }
 
@@ -77,12 +77,13 @@ public class NettyHttpSwitchingStatus204Test extends BaseNettyTestSupport {
     @Test
     public void testNoSwitchingNoCodeViaHttp() throws Exception {
         HttpUriRequest request = new HttpGet("http://localhost:" + getPort() + "/foo");
-        try (CloseableHttpClient client = HttpClients.createDefault();
-             CloseableHttpResponse httpResponse = client.execute(request)) {
-
-            assertEquals(200, httpResponse.getCode());
-            assertNotNull(httpResponse.getEntity());
-            assertEquals("No Content", EntityUtils.toString(httpResponse.getEntity()));
+        try (CloseableHttpClient client = HttpClients.createDefault()) {
+            client.execute(request, httpResponse -> {
+                assertEquals(200, httpResponse.getCode());
+                assertNotNull(httpResponse.getEntity());
+                assertEquals("No Content", EntityUtils.toString(httpResponse.getEntity()));
+                return null;
+            });
         }
     }
 
@@ -119,12 +120,13 @@ public class NettyHttpSwitchingStatus204Test extends BaseNettyTestSupport {
     @Test
     public void testNoSwitchingNoBodyViaHttp() throws Exception {
         HttpUriRequest request = new HttpGet("http://localhost:" + getPort() + "/foobar");
-        try (CloseableHttpClient client = HttpClients.createDefault();
-             CloseableHttpResponse httpResponse = client.execute(request)) {
-
-            assertEquals(200, httpResponse.getCode());
-            assertNotNull(httpResponse.getEntity());
-            assertEquals("", EntityUtils.toString(httpResponse.getEntity()));
+        try (CloseableHttpClient client = HttpClients.createDefault()) {
+            client.execute(request, httpResponse -> {
+                assertEquals(200, httpResponse.getCode());
+                assertNotNull(httpResponse.getEntity());
+                assertEquals("", EntityUtils.toString(httpResponse.getEntity()));
+                return null;
+            });
         }
     }
 

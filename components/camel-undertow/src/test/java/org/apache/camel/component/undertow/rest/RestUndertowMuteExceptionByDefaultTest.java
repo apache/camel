@@ -20,7 +20,6 @@ import org.apache.camel.builder.RouteBuilder;
 import org.apache.camel.component.undertow.BaseUndertowTest;
 import org.apache.hc.client5.http.classic.methods.HttpGet;
 import org.apache.hc.client5.http.impl.classic.CloseableHttpClient;
-import org.apache.hc.client5.http.impl.classic.CloseableHttpResponse;
 import org.apache.hc.client5.http.impl.classic.HttpClients;
 import org.apache.hc.core5.http.io.entity.EntityUtils;
 import org.junit.jupiter.api.Test;
@@ -34,13 +33,14 @@ public class RestUndertowMuteExceptionByDefaultTest extends BaseUndertowTest {
     public void muteExceptionByDefaultTest() throws Exception {
         HttpGet get = new HttpGet("http://localhost:" + getPort() + "/api/fail");
         get.addHeader("Accept", "application/text");
-        try (CloseableHttpClient httpClient = HttpClients.createDefault();
-             CloseableHttpResponse response = httpClient.execute(get)) {
-
-            String responseString = EntityUtils.toString(response.getEntity(), "UTF-8");
-            assertNotNull(responseString);
-            assertEquals("", responseString);
-            assertEquals(500, response.getCode());
+        try (CloseableHttpClient httpClient = HttpClients.createDefault()) {
+            httpClient.execute(get, response -> {
+                String responseString = EntityUtils.toString(response.getEntity(), "UTF-8");
+                assertNotNull(responseString);
+                assertEquals("", responseString);
+                assertEquals(500, response.getCode());
+                return null;
+            });
         }
     }
 

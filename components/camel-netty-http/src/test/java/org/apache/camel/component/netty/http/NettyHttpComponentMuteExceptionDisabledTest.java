@@ -19,7 +19,6 @@ package org.apache.camel.component.netty.http;
 import org.apache.camel.builder.RouteBuilder;
 import org.apache.hc.client5.http.classic.methods.HttpGet;
 import org.apache.hc.client5.http.impl.classic.CloseableHttpClient;
-import org.apache.hc.client5.http.impl.classic.CloseableHttpResponse;
 import org.apache.hc.client5.http.impl.classic.HttpClients;
 import org.apache.hc.core5.http.io.entity.EntityUtils;
 import org.junit.jupiter.api.Test;
@@ -37,11 +36,13 @@ class NettyHttpComponentMuteExceptionDisabledTest extends BaseNettyTestSupport {
     @Test
     void componentLevelFalseSendsTheException() throws Exception {
         HttpGet get = new HttpGet("http://localhost:" + getPort() + "/foo");
-        try (CloseableHttpClient client = HttpClients.createDefault();
-             CloseableHttpResponse response = client.execute(get)) {
-            String body = EntityUtils.toString(response.getEntity(), "UTF-8");
-            assertEquals(500, response.getCode());
-            assertTrue(body.contains("Camel cannot do this"), "the exception must be in the response: " + body);
+        try (CloseableHttpClient client = HttpClients.createDefault()) {
+            client.execute(get, response -> {
+                String body = EntityUtils.toString(response.getEntity(), "UTF-8");
+                assertEquals(500, response.getCode());
+                assertTrue(body.contains("Camel cannot do this"), "the exception must be in the response: " + body);
+                return null;
+            });
         }
     }
 

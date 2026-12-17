@@ -28,7 +28,6 @@ import org.apache.hc.client5.http.classic.methods.HttpGet;
 import org.apache.hc.client5.http.classic.methods.HttpPost;
 import org.apache.hc.client5.http.classic.methods.HttpUriRequestBase;
 import org.apache.hc.client5.http.impl.classic.CloseableHttpClient;
-import org.apache.hc.client5.http.impl.classic.CloseableHttpResponse;
 import org.apache.hc.client5.http.impl.classic.HttpClients;
 import org.apache.hc.core5.http.io.entity.EntityUtils;
 import org.apache.hc.core5.http.io.entity.StringEntity;
@@ -49,22 +48,24 @@ public class HttpMethodRestrictTest extends BaseJettyTest {
     public void testProperHttpMethod() throws Exception {
         HttpPost httpPost = new HttpPost(getUrl());
         httpPost.setEntity(new StringEntity("This is a test"));
-        try (CloseableHttpClient client = HttpClients.createDefault();
-             CloseableHttpResponse response = client.execute(httpPost)) {
-
-            assertEquals(200, response.getCode(), "Get a wrong response status");
-            String responseString = EntityUtils.toString(response.getEntity(), StandardCharsets.UTF_8);
-            assertEquals("This is a test response", responseString, "Get a wrong result");
+        try (CloseableHttpClient client = HttpClients.createDefault()) {
+            client.execute(httpPost, response -> {
+                assertEquals(200, response.getCode(), "Get a wrong response status");
+                String responseString = EntityUtils.toString(response.getEntity(), StandardCharsets.UTF_8);
+                assertEquals("This is a test response", responseString, "Get a wrong result");
+                return null;
+            });
         }
     }
 
     @Test
     public void testImproperHttpMethod() throws Exception {
         HttpGet httpGet = new HttpGet(getUrl());
-        try (CloseableHttpClient client = HttpClients.createDefault();
-             CloseableHttpResponse response = client.execute(httpGet)) {
-
-            assertEquals(405, response.getCode(), "Get a wrong response status");
+        try (CloseableHttpClient client = HttpClients.createDefault()) {
+            client.execute(httpGet, response -> {
+                assertEquals(405, response.getCode(), "Get a wrong response status");
+                return null;
+            });
         }
     }
 
@@ -116,9 +117,8 @@ public class HttpMethodRestrictTest extends BaseJettyTest {
     private int send(String method, String path) throws Exception {
         HttpUriRequestBase request = new HttpUriRequestBase(method, URI.create("http://localhost:" + getPort() + path));
         request.setEntity(new StringEntity("Hello"));
-        try (CloseableHttpClient client = HttpClients.createDefault();
-             CloseableHttpResponse response = client.execute(request)) {
-            return response.getCode();
+        try (CloseableHttpClient client = HttpClients.createDefault()) {
+            return client.execute(request, response -> response.getCode());
         }
     }
 
