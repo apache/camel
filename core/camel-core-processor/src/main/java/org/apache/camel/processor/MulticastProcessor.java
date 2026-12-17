@@ -17,6 +17,7 @@
 package org.apache.camel.processor;
 
 import java.io.Closeable;
+import java.io.IOException;
 import java.util.ArrayList;
 import java.util.BitSet;
 import java.util.Collection;
@@ -47,6 +48,7 @@ import org.apache.camel.CamelContextAware;
 import org.apache.camel.CamelExchangeException;
 import org.apache.camel.Exchange;
 import org.apache.camel.ExchangePropertyKey;
+import org.apache.camel.Message;
 import org.apache.camel.Navigate;
 import org.apache.camel.Processor;
 import org.apache.camel.Producer;
@@ -61,6 +63,7 @@ import org.apache.camel.processor.aggregate.UseOriginalAggregationStrategy;
 import org.apache.camel.processor.errorhandler.ErrorHandlerSupport;
 import org.apache.camel.processor.errorhandler.RedeliveryErrorHandler;
 import org.apache.camel.spi.AsyncProcessorAwaitManager;
+import org.apache.camel.spi.DataTypeAware;
 import org.apache.camel.spi.ErrorHandlerAware;
 import org.apache.camel.spi.IdAware;
 import org.apache.camel.spi.InternalProcessorFactory;
@@ -75,6 +78,7 @@ import org.apache.camel.support.CamelContextHelper;
 import org.apache.camel.support.DefaultExchange;
 import org.apache.camel.support.ExchangeHelper;
 import org.apache.camel.support.LRUCacheFactory;
+import org.apache.camel.support.MessageHelper;
 import org.apache.camel.support.PluginHelper;
 import org.apache.camel.support.SendHelper;
 import org.apache.camel.support.service.ServiceHelper;
@@ -1326,12 +1330,6 @@ public class MulticastProcessor extends BaseProcessorSupport
         List<ProcessorExchangePair> result = new ArrayList<>(processors.size());
         Map<String, Object> txData = null;
 
-        StreamCache streamCache = null;
-        if (isParallelProcessing() && exchange.getIn().getBody() instanceof StreamCache streamCacheBody) {
-            // in parallel processing case, the stream must be copied, therefore, get the stream
-            streamCache = streamCacheBody;
-        }
-
         int index = 0;
         for (Processor processor : processors) {
             // copy exchange, and do not share the unit of work
@@ -1349,16 +1347,8 @@ public class MulticastProcessor extends BaseProcessorSupport
                 }
                 copy.setProperty(Exchange.TRANSACTION_CONTEXT_DATA, txData);
             }
-            if (streamCache != null) {
-                if (index > 0) {
-                    // copy it otherwise parallel processing is not possible,
-                    // because streams can only be read once
-                    StreamCache copiedStreamCache = streamCache.copy(copy);
-                    if (copiedStreamCache != null) {
-                        copy.getIn().setBody(copiedStreamCache);
-                    }
-                }
-            }
+            StreamCache copiedStreamCache = copyStreamCacheForParallelBranch(exchange, index);
+            setStreamCacheBody(copy, copiedStreamCache);
 
             // If the multi-cast processor has an aggregation strategy
             // then the StreamCache created by the child routes must not be
@@ -1376,7 +1366,17 @@ public class MulticastProcessor extends BaseProcessorSupport
 
             // and add the pair
             Route route = ExchangeHelper.getRoute(exchange);
-            result.add(createProcessorExchangePair(index++, processor, copy, route));
+            ProcessorExchangePair pair = createProcessorExchangePair(index++, processor, copy, route);
+            if (copiedStreamCache != null && onPrepare != null && copy.getException() == null) {
+                try {
+                    // the branch reads its body from the start anyway: rewinding the copy now closes a spool file
+                    // the onPrepare opened, which would otherwise stay open until all the branches are prepared
+                    MessageHelper.resetStreamCache(copy.getIn());
+                } catch (Throwable e) {
+                    copy.setException(e);
+                }
+            }
+            result.add(pair);
         }
 
         if (exchange.getException() != null) {
@@ -1386,6 +1386,61 @@ public class MulticastProcessor extends BaseProcessorSupport
         }
 
         return result;
+    }
+
+    /**
+     * In parallel processing the branches run at the same time, and they cannot read one stream cache together: each
+     * one would read part of it, and rewind it when it begins. So the first branch reads the stream cache of the
+     * exchange, and every other branch reads a copy of it, with its own position.
+     *
+     * @return the copy for the branch with this index, or <tt>null</tt> when it reads the body of the exchange
+     */
+    protected StreamCache copyStreamCacheForParallelBranch(Exchange exchange, int index) throws IOException {
+        if (index > 0 && isParallelProcessing() && exchange.getIn().getBody() instanceof StreamCache streamCache) {
+            // the onPrepare of an earlier branch may have read the stream cache, and some copies start where the
+            // stream cache is: no branch has begun yet, so the stream cache can be rewound
+            streamCache.reset();
+            // the copy is registered with the exchange, not with the copy of the exchange the branch gets, so that
+            // the resources of a spooled stream cache are released when the exchange is done, after all the branches
+            return streamCache.copy(exchange);
+        }
+        return null;
+    }
+
+    /**
+     * Sets the copied {@link StreamCache} on the branch exchange while preserving the {@code DataType} of the body when
+     * data types are in use.
+     */
+    protected void setStreamCacheBody(Exchange copy, StreamCache streamCacheCopy) {
+        if (streamCacheCopy != null) {
+            // keep the data type of the body, which setBody would replace with the type of the stream cache
+            Message in = copy.getIn();
+            if (in instanceof DataTypeAware dataTypeAware && dataTypeAware.hasDataType()) {
+                dataTypeAware.setBody(streamCacheCopy, dataTypeAware.getDataType());
+            } else {
+                in.setBody(streamCacheCopy);
+            }
+        }
+    }
+
+    /**
+     * Invokes {@link #onPrepare} on the branch exchange if configured, optionally rewinding a copied
+     * {@link StreamCache} body afterwards so that any spool file opened during {@code onPrepare} is closed immediately.
+     */
+    protected void prepareExchange(Exchange copy, boolean resetStreamCache) {
+        if (onPrepare != null) {
+            try {
+                onPrepare.process(copy);
+                if (resetStreamCache && copy.getException() == null) {
+                    // the branch reads its body from the start anyway: rewinding the copy now closes a spool file
+                    // the onPrepare opened, which would otherwise stay open until all the branches are prepared
+                    MessageHelper.resetStreamCache(copy.getIn());
+                }
+            } catch (Throwable e) {
+                // also an Error, as for an exception: only this part fails (thrown on, it would fail the whole exchange)
+                copy.setException(e);
+            }
+        }
     }
 
     /**
@@ -1412,14 +1467,7 @@ public class MulticastProcessor extends BaseProcessorSupport
         prepared = wrapInErrorHandler(route, exchange, prepared);
 
         // invoke on prepare on the exchange if specified
-        if (onPrepare != null) {
-            try {
-                onPrepare.process(exchange);
-            } catch (Throwable e) {
-                // also an Error, as for an exception: only this part fails (thrown on, it would fail the whole exchange)
-                exchange.setException(e);
-            }
-        }
+        prepareExchange(exchange, false);
         return new DefaultProcessorExchangePair(index, processor, prepared, exchange);
     }
 
