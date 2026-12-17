@@ -4,7 +4,6 @@ package org.apache.camel.component.nats;
 import javax.annotation.processing.Generated;
 import java.net.URISyntaxException;
 import java.util.Collections;
-import java.util.HashMap;
 import java.util.HashSet;
 import java.util.Map;
 import java.util.Set;
