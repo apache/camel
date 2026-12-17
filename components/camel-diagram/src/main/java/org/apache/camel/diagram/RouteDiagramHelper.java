@@ -17,6 +17,7 @@
 package org.apache.camel.diagram;
 
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
@@ -63,6 +64,10 @@ public final class RouteDiagramHelper {
             route.routeId = o.getString("routeId");
             String source = o.getString("source");
             route.source = extractSourceName(source);
+            if (o.get("errorHandler") instanceof Map<?, ?> errorHandler) {
+                route.errorHandler = new LinkedHashMap<>();
+                errorHandler.forEach((k, v) -> route.errorHandler.put(String.valueOf(k), String.valueOf(v)));
+            }
 
             List<JsonObject> lines = o.getCollection("code");
             if (lines != null) {

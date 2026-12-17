@@ -32,6 +32,7 @@ import org.apache.camel.model.OptionalIdentifiedDefinition;
 import org.apache.camel.model.RouteDefinition;
 import org.apache.camel.model.SwitchCaseDefinition;
 import org.apache.camel.model.SwitchDefinition;
+import org.apache.camel.model.errorhandler.ErrorHandlerHelper;
 import org.apache.camel.model.errorhandler.NoErrorHandlerDefinition;
 import org.apache.camel.spi.ModelDumpLine;
 import org.apache.camel.spi.ModelToStructureDumper;
@@ -42,6 +43,13 @@ import org.apache.camel.util.URISupport;
 
 @JdkService(ModelToStructureDumper.FACTORY)
 public class DefaultModelToStructureDumper implements ModelToStructureDumper {
+
+    @Override
+    public Map<String, String> dumpErrorHandler(CamelContext context, String routeId) {
+        final Model model = context.getCamelContextExtension().getContextPlugin(Model.class);
+        final RouteDefinition def = model != null ? model.getRouteDefinition(routeId) : null;
+        return def != null ? ErrorHandlerHelper.describe(ErrorHandlerHelper.errorHandlerOf(context, def)) : null;
+    }
 
     @Override
     public List<ModelDumpLine> dumpStructure(CamelContext context, String routeId, boolean brief) throws Exception {
