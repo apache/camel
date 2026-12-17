@@ -105,6 +105,28 @@ It does not hold the document itself: read it by its id with the `GET` method wh
 To update a CouchDB document, its `id` and `rev` field must be part of the json payload routed to CouchDB by Camel.
 ====
 
+=== JSON data type transformer
+
+The `couchdb:application-json` data type transformer converts CouchDB response payloads to JSON strings. It accepts:
+
+* A Gson `JsonObject` or `JsonArray` body -- calls `toString()` on it, which produces valid JSON.
+* A `String` or `byte[]` body -- passes through unchanged.
+* Other body types pass through unchanged without a `Content-Type` header.
+
+The transformer sets the `Content-Type` header to `application/json` when it converts a body.
+
+[source,yaml]
+----
+- route:
+    from:
+      uri: couchdb:http://localhost:5984/mydb
+      steps:
+        - transformDataType:
+            toType: couchdb:application-json
+        - log:
+            message: "JSON result: ${body}"
+----
+
 == Examples
 
 For example, if you wish to consume all inserts, updates and deletes from
