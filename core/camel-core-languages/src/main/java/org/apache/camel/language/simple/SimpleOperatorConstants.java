@@ -203,7 +203,8 @@ public final class SimpleOperatorConstants {
                             + " parentheses as in Python and SQL, or in brackets as in Groovy and Python. Text values in"
                             + " a list are quoted.",
               label = "binary",
-              examples = { "${header.type} in 'gold,silver'", "${header.type} in ('gold', 'silver')",
+              examples = {
+                      "${header.type} in 'gold,silver'", "${header.type} in ('gold', 'silver')",
                       "${header.type} in ['gold', 'silver']" },
               annotations = { "kind=binary", "syntax=LHS in ('val1', 'val2', ...)", "precedence=10" })
     public static final String IN = "in";
