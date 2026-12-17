@@ -51,6 +51,14 @@ hf download patronus-studio/wolf-defender-prompt-injection-small \
   --local-dir /opt/models/wolf-defender-small
 ----
 
+Or use the Camel CLI. It downloads the same pinned files once into `~/.camel-test/wolf-defender/<revision>`,
+checks them, and prints the `modelDirectory` to use:
+
+[source,bash]
+----
+camel infra run wolf-defender
+----
+
 The FP32 graph is approximately 563 MB. Weights are not included in Camel's source or artifact.
 The expert uses local files only and checks these SHA-256 hashes on startup:
 
