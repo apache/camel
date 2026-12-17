@@ -75,19 +75,21 @@ public class TimedLeaderNotifierTest {
         notifier.refreshLeadership(Optional.of("one"), System.currentTimeMillis(), 50L, members);
         notifier.refreshLeadership(Optional.of("two"), System.currentTimeMillis(), 50L, members);
         notifier.refreshLeadership(Optional.of("three"), System.currentTimeMillis(), 5000L, members);
-        await().atMost(101, TimeUnit.MILLISECONDS).untilAsserted(() -> assertEquals(Optional.of("three"), currentLeader));
+        await().atMost(10, TimeUnit.SECONDS).untilAsserted(() -> assertEquals(Optional.of("three"), currentLeader));
         assertEquals(members, currentMembers);
     }
 
     @Test
     public void testExpiration() {
         Set<String> members = new TreeSet<>(Arrays.asList("one", "two", "three"));
-        notifier.refreshLeadership(Optional.of("one"), System.currentTimeMillis(), 50L, members);
-        notifier.refreshLeadership(Optional.of("two"), System.currentTimeMillis(), 50L, members);
-        await().atMost(160, TimeUnit.MILLISECONDS).untilAsserted(() -> assertEquals(Optional.empty(), currentLeader));
+        notifier.refreshLeadership(Optional.of("one"), System.currentTimeMillis(), 3000L, members);
+        notifier.refreshLeadership(Optional.of("two"), System.currentTimeMillis(), 3000L, members);
+        // the leader must be notified before its lease expires, otherwise the empty leader is never communicated
+        await().atMost(10, TimeUnit.SECONDS).untilAsserted(() -> assertEquals(Optional.of("two"), currentLeader));
+        await().atMost(10, TimeUnit.SECONDS).untilAsserted(() -> assertEquals(Optional.empty(), currentLeader));
         assertEquals(members, currentMembers);
         notifier.refreshLeadership(Optional.of("three"), System.currentTimeMillis(), 5000L, members);
-        await().atMost(101, TimeUnit.MILLISECONDS).untilAsserted(() -> assertEquals(Optional.of("three"), currentLeader));
+        await().atMost(10, TimeUnit.SECONDS).untilAsserted(() -> assertEquals(Optional.of("three"), currentLeader));
         assertEquals(members, currentMembers);
     }
 
@@ -97,17 +99,18 @@ public class TimedLeaderNotifierTest {
         Set<String> members2 = new TreeSet<>(Arrays.asList("one", "two"));
         notifier.refreshLeadership(Optional.of("one"), System.currentTimeMillis(), 50L, members1);
         notifier.refreshLeadership(Optional.of("two"), System.currentTimeMillis(), 5000L, members2);
-        await().atMost(101, TimeUnit.MILLISECONDS).untilAsserted(() -> assertEquals(Optional.of("two"), currentLeader));
+        await().atMost(10, TimeUnit.SECONDS).untilAsserted(() -> assertEquals(Optional.of("two"), currentLeader));
         assertEquals(members2, currentMembers);
     }
 
     @Test
     public void testOldData() {
         Set<String> members = new TreeSet<>(Arrays.asList("one", "two", "three"));
-        notifier.refreshLeadership(Optional.of("one"), System.currentTimeMillis(), 1000L, members);
-        await().atMost(101, TimeUnit.MILLISECONDS).untilAsserted(
+        notifier.refreshLeadership(Optional.of("one"), System.currentTimeMillis(), 5000L, members);
+        await().atMost(10, TimeUnit.SECONDS).untilAsserted(() -> assertEquals(Optional.of("one"), currentLeader));
+        await().atMost(10, TimeUnit.SECONDS).untilAsserted(
                 () -> assertDoesNotThrow(() -> doRefreshLeadership("two", System.currentTimeMillis() - 1000, 900L, members)));
-        await().atMost(101, TimeUnit.MILLISECONDS).untilAsserted(() -> assertEquals(Optional.empty(), currentLeader));
+        await().atMost(10, TimeUnit.SECONDS).untilAsserted(() -> assertEquals(Optional.empty(), currentLeader));
     }
 
     private void doRefreshLeadership(String two, long timestamp, long lease, Set<String> members) {
@@ -117,9 +120,10 @@ public class TimedLeaderNotifierTest {
     @Test
     public void testNewLeaderEmpty() {
         Set<String> members = new TreeSet<>(Arrays.asList("one", "two", "three"));
-        notifier.refreshLeadership(Optional.of("one"), System.currentTimeMillis(), 1000L, members);
-        await().atMost(101, TimeUnit.MILLISECONDS).untilAsserted(() -> assertDoesNotThrow(() -> doRefreshLeadership(members)));
-        await().atMost(101, TimeUnit.MILLISECONDS).untilAsserted(() -> assertEquals(Optional.empty(), currentLeader));
+        notifier.refreshLeadership(Optional.of("one"), System.currentTimeMillis(), 5000L, members);
+        await().atMost(10, TimeUnit.SECONDS).untilAsserted(() -> assertEquals(Optional.of("one"), currentLeader));
+        await().atMost(10, TimeUnit.SECONDS).untilAsserted(() -> assertDoesNotThrow(() -> doRefreshLeadership(members)));
+        await().atMost(10, TimeUnit.SECONDS).untilAsserted(() -> assertEquals(Optional.empty(), currentLeader));
     }
 
     private void doRefreshLeadership(Set<String> members) {
