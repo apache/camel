@@ -455,16 +455,7 @@ public final class ToolRegistry {
                     if (endpoint == null || endpoint.isBlank()) {
                         throw new ToolExecutionException("endpoint is required");
                     }
-                    int limit = 50;
-                    String limitStr = args.get("limit");
-                    if (limitStr != null && !limitStr.isBlank()) {
-                        try {
-                            limit = Integer.parseInt(limitStr);
-                        } catch (NumberFormatException e) {
-                            // use default
-                        }
-                    }
-                    int browseLimit = limit;
+                    int browseLimit = ToolLimits.limit("limit", args.get("limit"), 50);
                     return ctx.executeAction("browse", root -> {
                         root.put("filter", endpoint);
                         root.put("limit", browseLimit);
@@ -715,16 +706,7 @@ public final class ToolRegistry {
                                    + "Requires OpenTelemetry tracing to be enabled (run with --observe).")
                 .param("limit", "string", "Maximum number of spans to return (default: 100)", false)
                 .executor((ctx, args) -> {
-                    String limitStr = args.get("limit");
-                    int limit = 100;
-                    if (limitStr != null && !limitStr.isBlank()) {
-                        try {
-                            limit = Integer.parseInt(limitStr);
-                        } catch (NumberFormatException e) {
-                            // use default
-                        }
-                    }
-                    int spanLimit = limit;
+                    int spanLimit = ToolLimits.limit("limit", args.get("limit"), 100);
                     return ctx.executeAction("span", root -> {
                         root.put("dump", "true");
                         root.put("limit", String.valueOf(spanLimit));
@@ -1228,18 +1210,7 @@ public final class ToolRegistry {
                 .executor((ctx, args) -> {
                     String filter = args.get("filter");
                     String level = args.get("level");
-                    int limit = 50;
-                    String limitArg = args.get("limit");
-                    if (limitArg != null && !limitArg.isBlank()) {
-                        try {
-                            limit = Integer.parseInt(limitArg.trim());
-                            if (limit <= 0) {
-                                limit = 50;
-                            }
-                        } catch (NumberFormatException e) {
-                            throw new ToolExecutionException("limit must be a number: " + limitArg);
-                        }
-                    }
+                    int limit = ToolLimits.limit("limit", args.get("limit"), 50);
                     List<JsonObject> catalog2 = ExampleHelper.loadCatalog();
                     if (level != null && !level.isBlank()) {
                         List<String> levels = new ArrayList<>(ExampleHelper.groupByLevel(catalog2).keySet());
