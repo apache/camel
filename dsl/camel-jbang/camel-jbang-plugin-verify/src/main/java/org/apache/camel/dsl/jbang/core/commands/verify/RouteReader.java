@@ -18,6 +18,7 @@ package org.apache.camel.dsl.jbang.core.commands.verify;
 
 import java.lang.reflect.Method;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
@@ -26,6 +27,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
+import java.util.TreeSet;
 import java.util.function.Supplier;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
@@ -43,6 +45,7 @@ import org.apache.camel.dsl.jbang.verify.ExternalConsumerModel;
 import org.apache.camel.dsl.jbang.verify.FileConsumerModel;
 import org.apache.camel.dsl.jbang.verify.FilterModel;
 import org.apache.camel.dsl.jbang.verify.IdempotentConsumerModel;
+import org.apache.camel.dsl.jbang.verify.JavaSource;
 import org.apache.camel.dsl.jbang.verify.LocalStep;
 import org.apache.camel.dsl.jbang.verify.RegistryBeans;
 import org.apache.camel.dsl.jbang.verify.RemoteSend;
@@ -81,6 +84,8 @@ import org.apache.camel.model.TransformDefinition;
 import org.apache.camel.model.UnmarshalDefinition;
 import org.apache.camel.model.WireTapDefinition;
 import org.apache.camel.model.language.ExpressionDefinition;
+import org.apache.camel.tooling.model.ComponentModel;
+import org.apache.camel.util.StringHelper;
 import org.apache.camel.util.URISupport;
 
 /**
@@ -215,7 +220,19 @@ final class RouteReader {
 
     private final Map<String, String> properties;
     private final CamelCatalog catalog;
+    /** The types of the JDK that a bean of the sources may have and that Camel autowires into no component. */
+    private static final Set<String> PLAIN_TYPES = Set.of(
+            "String", "Integer", "Long", "Short", "Byte", "Double", "Float", "Boolean", "Character", "Map", "HashMap",
+            "LinkedHashMap", "List", "ArrayList", "Set", "HashSet", "Properties", "DataSource");
+    /** A setting that makes a JMS connection factory send asynchronously ({@link #asyncSends(String, String)}). */
+    private static final Pattern ASYNC_SEND = Pattern.compile(
+            "(?i)(?:use|force)-?async-?send[\\s\"'=:(]{0,30}(?:value\\s*=\\s*[\"'])?(?:true\\b|\\{\\{[^}]*}})"
+                                                              + "|block-?on-?durable-?send[\\s\"'=:(]{0,30}"
+                                                              + "(?:value\\s*=\\s*[\"'])?(?:false\\b|\\{\\{[^}]*}})");
+
     private final List<DeclaredBean> beans = new ArrayList<>();
+    /** The settings of the sources that make a JMS connection factory send asynchronously, by the source. */
+    private final Set<String> asyncSends = new TreeSet<>();
     private final List<Source> sources = new ArrayList<>();
     private final List<String> skipped = new ArrayList<>();
     private boolean routeConfigurations;
@@ -235,16 +252,12 @@ final class RouteReader {
     private final Set<String> routeFiles = new LinkedHashSet<>();
     /** The texts of the objects of the route being read that a model takes as they are, such as a strategy. */
     private final Set<String> explained = new LinkedHashSet<>();
-    /** The methods each Java source imports by name ({@code import static ...Repo.memoryIdempotentRepository;}). */
-    private final Map<String, Set<String>> staticImports = new HashMap<>();
-    /** The methods the source of the route being read imports by name. */
-    private Set<String> staticMethods = Set.of();
+    /** The code of each Java source that decides whether an object of its routes runs code of the route builder. */
+    private final Map<String, JavaSource> javaCode = new HashMap<>();
+    /** The code of the source of the route being read. */
+    private JavaSource code = JavaSource.NONE;
     /** The names of the sources added, which are unique. */
     private final Set<String> names = new HashSet<>();
-    /** The methods each Java source declares, which a call of that name in the source may run. */
-    private final Map<String, Set<String>> declaredMethods = new HashMap<>();
-    /** The methods the source of the route being read declares. */
-    private Set<String> ownMethods = Set.of();
     /** The URIs that the routes send to, by their URI without the options. */
     private final Map<String, Set<String>> uris = new LinkedHashMap<>();
     private final Map<String, Set<String>> componentOptions = new HashMap<>();
@@ -287,6 +300,7 @@ final class RouteReader {
         if (model == null) {
             return false;
         }
+        asyncSends(fileName, content);
         for (RouteModel.Unread unread : model.unread()) {
             if (unread.error()) {
                 throw new IllegalArgumentException(
@@ -294,15 +308,17 @@ final class RouteReader {
                                                    + unread.reason());
             }
         }
+        JavaSource fileCode = JavaSource.NONE;
         if (model.dsl() == RouteModel.Dsl.JAVA) {
             javaBeans(fileName, content, true);
-            Set<String> methods = new HashSet<>();
-            Matcher m = STATIC_IMPORT.matcher(content);
-            while (m.find()) {
-                methods.add(m.group(1));
+            fileCode = JavaSource.of(content, RouteReader.class.getClassLoader());
+            javaCode.put(fileName, fileCode);
+            String system = JavaSource.systemPropertyWrite(content);
+            if (system != null) {
+                // a system property overrides application.properties for the placeholders that Camel resolves later
+                notRoutes.add(fileName + ": " + system + ": code that may change the system properties, which the"
+                              + " placeholders of the routes and the settings of Camel read");
             }
-            staticImports.put(fileName, methods);
-            declaredMethods.put(fileName, declaredMethods(content));
         } else {
             for (RouteModel.Bean bean : model.beans()) {
                 DeclaredBean declared = BeanReader.xmlBean(bean.name(), bean.type());
@@ -319,7 +335,10 @@ final class RouteReader {
         }
         routeConfigurations |= !model.routeConfigurations().isEmpty();
         for (RouteModel.Unread statement : model.notRoutes()) {
-            notRoutes.add(fileName + ": " + shortened(unreadText(statement)) + ": " + statement.reason());
+            // a field or local of an anonymous class of an interface: making it runs only what its body has
+            if (!plainAnonymous(statement.text(), fileCode)) {
+                notRoutes.add(fileName + ": " + shortened(unreadText(statement)) + ": " + statement.reason());
+            }
         }
         if (model.hasTemplates() && model.routes().stream().noneMatch(r -> Boolean.TRUE.equals(r.isTemplate()))) {
             skipped.add(fileName + ": routes made from route templates are not read by verify yet");
@@ -328,11 +347,12 @@ final class RouteReader {
             skipped.add(fileName + ": the rest DSL is not read by verify yet");
         }
         List<RouteModel.Unread> objects = model.unread().stream().filter(u -> !u.error()).toList();
+        Set<String> beanObjects = new HashSet<>();
+        model.routes().forEach(r -> beanObjects(r.getOutputs(), beanObjects));
         for (RouteModel.Unread object : objects) {
             // process(helper()): the method of the builder runs while the routes are built, and may change any of them
             if (model.dsl() == RouteModel.Dsl.JAVA && object.text() != null
-                    && runsBuilderCode(object.text(), staticImports.getOrDefault(fileName, Set.of()),
-                            declaredMethods.getOrDefault(fileName, Set.of()))) {
+                    && runsBuilderCode(object.text(), fileCode, beanObjects.contains(object.text()))) {
                 notRoutes.add(fileName + ": " + shortened(unreadText(object)) + ": code of the route builder that runs"
                               + " while the routes are built, which verify does not read");
             }
@@ -652,9 +672,14 @@ final class RouteReader {
                                      + " yet"));
         }
         explained.clear();
-        staticMethods = staticImports.getOrDefault(source.file(), Set.of());
-        ownMethods = declaredMethods.getOrDefault(source.file(), Set.of());
+        code = javaCode.getOrDefault(source.file(), JavaSource.NONE);
         steps.addAll(steps(route.getOutputs(), index, sends));
+        // a class of the project that an object of the route makes or calls, whose code verify does not read
+        explained.stream().flatMap(object -> code.unreadClasses(object).stream()).distinct()
+                .map(type -> LocalStep.assumption(type + ": its constructor or static methods may run while the routes"
+                                                  + " are built, and are taken, with the objects they return, as changing no system property or other"
+                                                  + " static state that the routes read"))
+                .forEach(steps::add);
         for (RouteModel.Unread object : source.outside()) {
             steps.add(LocalStep.rule(unreadText(object) + ": " + object.reason() + ", outside the routes, which"
                                      + " verify cannot read, and which may apply to all the routes of the source"));
@@ -796,8 +821,9 @@ final class RouteReader {
                 yield LocalStep.bean("process(" + source(pr.getRef() != null ? pr.getRef() : "") + ")");
             }
             case BeanDefinition b -> {
-                explain(b.getBean());
-                explain(b.getRef());
+                explain(b.getBean(), true);
+                explain(b.getRef(), true);
+                explain(b.getBeanType(), true);
                 yield LocalStep.bean("bean(" + source(b.getRef() != null ? b.getRef() : b.getBeanType()) + ")");
             }
             case ToDefinition to -> send(resolve(to.getEndpointUri()), to.getPattern(), sends);
@@ -869,7 +895,7 @@ final class RouteReader {
                     return new LocalStep(uri);
                 }
                 String failure = failureRule(to);
-                return failure != null ? LocalStep.outside(name(uri), failure) : new RemoteSend(name(uri));
+                return failure != null ? LocalStep.outside(name(uri), failure) : remote(to, uri, pattern);
             }
         }
     }
@@ -891,40 +917,50 @@ final class RouteReader {
      * routes are built, and may change them.
      */
     private void explain(Object object) {
-        // the parser writes an object it did not create as ?{its source text}
+        explain(object, false);
+    }
+
+    /** As {@link #explain(Object)}, for the object of {@code bean(...)} when {@code bean}. */
+    private void explain(Object object, boolean bean) {
+        String source = unknownSource(object);
+        if (source != null && !runsBuilderCode(source, code, bean)) {
+            explained.add(source);
+        }
+    }
+
+    /** The source text of an object that the parser did not create, which it writes as ?{its source text}; or null. */
+    private static String unknownSource(Object object) {
         String text = object != null ? String.valueOf(object) : null;
-        if (text != null && RouteModel.hasUnknownValue(text) && text.startsWith("?{") && text.endsWith("}")) {
-            String source = text.substring(2, text.length() - 1);
-            if (!runsBuilderCode(source, staticMethods, ownMethods)) {
-                explained.add(source);
+        return text != null && RouteModel.hasUnknownValue(text) && text.startsWith("?{") && text.endsWith("}")
+                ? text.substring(2, text.length() - 1) : null;
+    }
+
+    /** The source texts of the objects of the bean(...) steps that the parser did not create. */
+    private static void beanObjects(List<ProcessorDefinition<?>> outputs, Set<String> into) {
+        for (ProcessorDefinition<?> output : outputs) {
+            if (output instanceof BeanDefinition b) {
+                // the parser has bean(object) as the bean, or as the reference to it when it is a ?{text} string
+                for (Object object : new Object[] { b.getBean(), b.getRef(), b.getBeanType() }) {
+                    String source = unknownSource(object);
+                    if (source != null) {
+                        into.add(source);
+                    }
+                }
             }
+            beanObjects(output.getOutputs(), into);
         }
     }
 
     /** A lambda or a method reference, whose code runs only when a message comes. */
     private static final Pattern LAMBDA = Pattern.compile(
             "\\s*(\\(?[\\w$\\s,]*\\)?\\s*->.*|[\\w$.]+::[\\w$]+\\s*)", Pattern.DOTALL);
-    /**
-     * A call of a method of the builder ({@code helper(}, not {@code new X(} or {@code Factory.create(}), as group 1,
-     * or this.
-     */
-    private static final Pattern BUILDER_CODE = Pattern.compile(
-            "(?<![\\w$.])(?<!new\\s{1,20})([a-zA-Z_$][\\w$]*)\\s*\\(|\\bthis\\b|\\bsuper\\b");
-    private static final Pattern STATIC_IMPORT = Pattern.compile("import\\s+static\\s+[\\w.]+\\.(\\w+)\\s*;");
-    private static final Pattern STRING = Pattern.compile("\"(\\\\.|[^\"\\\\])*\"|'(\\\\.|[^'\\\\])*'");
 
     /** The calls of the builder that only make an expression, as the Java parser has them. */
     private static final Set<String> EXPRESSIONS = Set.of(
             "simple", "constant", "header", "body", "bodyAs", "exchangeProperty", "variable", "xpath", "jsonpath",
             "method", "language");
-    /** The keywords that a parenthesis follows, which are not calls. */
-    private static final Set<String> KEYWORDS = Set.of(
-            "if", "for", "while", "switch", "catch", "synchronized", "return", "throw", "try", "assert");
-    /** The words before a name that is called, not declared. */
-    private static final Set<String> NOT_TYPES = Set.of("new", "return", "throw", "else", "case", "yield");
     /** A call of a method on an anonymous class as it is made: {@code new Foo() { ... }.init()}. */
     private static final Pattern ANONYMOUS_CALL = Pattern.compile("}\\s*\\.\\s*[\\w$]+\\s*(<[^>]*>\\s*)?\\(");
-    private static final Pattern COMMENT = Pattern.compile("//[^\\n]*|/\\*.*?\\*/", Pattern.DOTALL);
     /**
      * The methods a route builder has from RouteBuilder and its superclasses: a call of one in a route builder is that
      * method, not one of the same name the source imports with {@code import static}.
@@ -946,117 +982,272 @@ final class RouteReader {
         return names;
     }
 
-    /** The names of the methods a Java source declares: {@code String helper() {}. */
-    static Set<String> declaredMethods(String content) {
-        String code = STRING.matcher(COMMENT.matcher(content).replaceAll(" ")).replaceAll("\"\"");
-        Set<String> names = new HashSet<>();
-        Matcher m = BUILDER_CODE.matcher(code);
-        while (m.find()) {
-            String name = m.group(1);
-            if (name == null || KEYWORDS.contains(name) || NOT_TYPES.contains(name)) {
-                continue;
-            }
-            int close = closing(code, m.end() - 1, '(', ')');
-            int next = skipThrows(code, close + 1);
-            if (close > 0 && next < code.length() && code.charAt(next) == '{' && declared(code, m.start())) {
-                names.add(name);
-            }
-        }
-        return names;
+    /**
+     * Whether making an object may run code of the route builder, or give it the builder, while it is built. It reads a
+     * short list, and anything else is code of the builder. The object as a whole may be a lambda, a method reference
+     * or a name ({@code process(p)}, {@code process(this.p)}), or a call with literals on a lambda of the source that
+     * only makes an object ({@code process(s.get())}, {@link JavaSource#makesObject}). Else every call and every name
+     * in it, but in the methods of an anonymous class (which run when a message comes) and the parameters of a lambda
+     * in its body, must be one of: a call of a method the source imports by name or of an expression of the DSL;
+     * {@code new X(...)}; a class or a static method of a class ({@code Factory.create(...)}); a constant of a class
+     * that verify loads from Java or Camel ({@code TimeUnit.SECONDS}); a {@code final} field or local of a literal; the
+     * logger of {@code RouteBuilder}; a call on what a call or {@code new} returns. None may call a method of the name
+     * of one the source declares.
+     */
+    static boolean runsBuilderCode(String source, JavaSource code) {
+        return runsBuilderCode(source, code, false);
     }
 
-    /**
-     * Whether making an object runs a method of the route builder, or gives it the builder, while it is built:
-     * {@code helper()}, {@code new X(this)}, {@code new X(getContext())}. Not: a method the source imports by name
-     * ({@code staticMethods}), an expression of the DSL ({@code new X(header("a"))}), and the methods of an anonymous
-     * class ({@code new Processor() { public void process(Exchange e) { ... } }}), which run when a message comes; the
-     * rest of an anonymous class (an initializer, the values of its fields) is judged as the object is.
-     */
-    static boolean runsBuilderCode(String source, Set<String> staticMethods, Set<String> ownMethods) {
-        if (LAMBDA.matcher(source).matches()) {
+    /** As {@link #runsBuilderCode(String, JavaSource)}, for the object of {@code bean(...)} when {@code bean}. */
+    static boolean runsBuilderCode(String source, JavaSource code, boolean bean) {
+        String object = source.strip();
+        if (bean) {
+            return runsAsBean(object, code);
+        }
+        Matcher name = WHOLE_NAME.matcher(object);
+        if (LAMBDA.matcher(object).matches()
+                || name.matches() && (name.group(1) == null || !code.declarations(name.group(1)).isEmpty())) {
+            // a name is a value, which runs nothing: p, Procs.P, and this.p when the source declares p
             return false;
         }
-        String code = STRING.matcher(source).replaceAll("\"\"");
-        Matcher m = BUILDER_CODE.matcher(code);
-        // the bodies of the methods of anonymous classes, which run when they are called
-        List<int[]> bodies = new ArrayList<>();
-        int from = 0;
-        while (from < code.length() && m.find(from)) {
-            from = m.end();
-            String name = m.group(1);
-            if (name == null) {
-                // this or super
-                return true;
-            }
-            if (KEYWORDS.contains(name)) {
-                continue;
-            }
-            int close = closing(code, m.end() - 1, '(', ')');
-            int next = skipThrows(code, close + 1);
-            if (close > 0 && next < code.length() && code.charAt(next) == '{' && declared(code, m.start())) {
-                // a method of an anonymous class: its body runs when it is called, not when the object is made
-                from = closing(code, next, '{', '}') + 1;
-                if (from <= 0) {
+        Matcher whole = WHOLE_CALL.matcher(JavaSource.blankStrings(object));
+        if (whole.matches()) {
+            // process(s.get()): it runs the lambda s, which is read when it only makes an object
+            return !code.makesObject(whole.group(1)) || !code.literals(whole.group(2));
+        }
+        String text = JavaSource.blankStrings(object);
+        // the methods of anonymous classes, from their name to the end of their body, which run when they are called
+        List<int[]> skipped = new ArrayList<>();
+        Matcher m = JavaSource.BUILDER_CODE.matcher(text);
+        while (m.find()) {
+            int close = m.group(1) != null ? JavaSource.closing(text, m.end() - 1, '(', ')') : -1;
+            int next = JavaSource.skipThrows(text, close + 1);
+            if (close > 0 && next < text.length() && text.charAt(next) == '{' && JavaSource.declared(text, m.start())) {
+                int end = JavaSource.closing(text, next, '{', '}');
+                if (end < 0) {
                     return true;
                 }
-                bodies.add(new int[] { next, from });
-            } else if (ownMethods.contains(name)
-                    || !(staticMethods.contains(name) && !BUILDER_METHODS.contains(name))
-                            && !EXPRESSIONS.contains(name)) {
-                // a method the source declares, which shadows one imported or of the DSL, or any other of the builder
+                skipped.add(new int[] { m.start(), end + 1 });
+                m.region(end + 1, text.length());
+            }
+        }
+        List<Lambda> lambdas = Lambda.all(text);
+        name = NAME_CHAIN.matcher(text);
+        while (name.find()) {
+            int at = name.start();
+            if (in(skipped, at) || lambdas.stream().anyMatch(l -> l.start() <= at && at < l.arrow())) {
+                continue;
+            }
+            if (NOT_A_NAME.matcher(text).region(0, at).find()) {
+                // new X(...): X may be a class of the source whose superclass calls its methods as it is made, and
+                // new X() { ... } of a class whose constructor may
+                if (!code.plainNew(name.group(), text, name.end())) {
+                    return true;
+                }
+                continue;
+            }
+            String[] chain = name.group().replaceAll("\\s|<[^<>]*>", "").split("\\.");
+            if (JavaSource.KEYWORDS.contains(chain[0]) || JavaSource.NOT_TYPES.contains(chain[0])
+                    || JAVA_WORDS.contains(chain[0])) {
+                continue;
+            }
+            boolean call = text.startsWith("(", name.end());
+            if (call ? !callReads(chain, at, code, lambdas) : !nameReads(chain, at, code, lambdas)) {
                 return true;
             }
         }
-        Matcher call = ANONYMOUS_CALL.matcher(code);
-        while (call.find()) {
-            int at = call.start();
-            if (bodies.stream().noneMatch(b -> b[0] <= at && at < b[1])) {
-                // new Foo() { ... }.init(): runs a method of the anonymous class while the routes are built
+        // a call of a method of a class of the source, or of an anonymous class as it is made: new Foo() { }.init()
+        Matcher dotted = DOTTED_CALL.matcher(text);
+        while (dotted.find()) {
+            if (!in(skipped, dotted.start()) && (code.methods().contains(dotted.group(2)) || dotted.group(1) != null)) {
                 return true;
             }
         }
         return false;
     }
 
-    /** The position of the bracket that closes the one at {@code open}; -1 when there is none. */
-    private static int closing(String code, int open, char left, char right) {
-        int depth = 0;
-        for (int i = open; i < code.length(); i++) {
-            char c = code.charAt(i);
-            if (c == left) {
-                depth++;
-            } else if (c == right && --depth == 0) {
-                return i;
-            }
+    /**
+     * Whether the object of {@code bean(...)} runs code of the route builder while it is built. Java takes a lambda, a
+     * method reference or a {@code Supplier} for {@code bean(Supplier)}, which calls {@code get()} at once, so the
+     * object is read as its {@code get()}: a name only when it is a lambda of the source that makes a
+     * {@code new X(...)}, a lambda by its body, a method reference never, and else {@code (object).get()}. It is the
+     * only method of the DSL with a {@code Supplier} that calls it at once but {@code routePolicy(Supplier)}, and a
+     * route policy is a limit.
+     */
+    private static boolean runsAsBean(String object, JavaSource code) {
+        Matcher name = WHOLE_NAME.matcher(object);
+        if (name.matches()) {
+            String variable = name.group(1) != null ? name.group(1) : object;
+            return variable.contains(".") || !code.makesObject(variable, false);
         }
-        return -1;
+        if (LAMBDA.matcher(object).matches()) {
+            String body = object.contains("::") ? "{" : object.substring(object.indexOf("->") + 2).strip();
+            return body.startsWith("{") || runsBuilderCode(body, code);
+        }
+        return runsBuilderCode("(" + object + ").get()", code);
     }
 
-    /** The position after the blanks and the throws clause at {@code at}. */
-    private static int skipThrows(String code, int at) {
-        Matcher m = THROWS.matcher(code);
-        return at >= 0 && m.find(at) && m.start() == at ? m.end() : Math.max(at, 0);
-    }
-
-    private static final Pattern THROWS = Pattern.compile("\\s*(throws\\s+[\\w.$]+(\\s*,\\s*[\\w.$]+)*\\s*)?");
-
-    /** Whether the name at {@code at} follows a type, as the name of a method being declared does. */
-    private static boolean declared(String code, int at) {
-        int i = at - 1;
-        while (i >= 0 && Character.isWhitespace(code.charAt(i))) {
-            i--;
+    /** Whether a call by its name and what it is called on (the last of the chain is the method) runs nothing. */
+    private static boolean callReads(String[] chain, int at, JavaSource code, List<Lambda> lambdas) {
+        String method = chain[chain.length - 1];
+        if (chain.length == 1) {
+            // a method of the builder, unless it is one the source imports by name or an expression of the DSL
+            return !code.methods().contains(method)
+                    && (code.staticImports().contains(method) && !BUILDER_METHODS.contains(method)
+                            || EXPRESSIONS.contains(method));
         }
-        if (i < 0 || !(Character.isJavaIdentifierPart(code.charAt(i)) || code.charAt(i) == '>'
-                || code.charAt(i) == ']')) {
+        if (code.methods().contains(method)) {
             return false;
         }
-        // not new Foo() { }: the word before is a type, not new or return
-        int end = i + 1;
-        while (i >= 0 && Character.isJavaIdentifierPart(code.charAt(i))) {
-            i--;
-        }
-        return !NOT_TYPES.contains(code.substring(i + 1, end));
+        String[] on = Arrays.copyOf(chain, chain.length - 1);
+        return on.length == 1 && (Lambda.parameter(lambdas, on[0], at) || code.builderField(on[0]))
+                || code.ofClass(on);
     }
+
+    /** Whether a name that is not called reads nothing of the builder. */
+    private static boolean nameReads(String[] chain, int at, JavaSource code, List<Lambda> lambdas) {
+        if ("this".equals(chain[0])) {
+            return chain.length == 2 && code.constant(chain[1]);
+        }
+        return chain.length == 1 && (Lambda.parameter(lambdas, chain[0], at) || code.constant(chain[0])
+                || code.builderField(chain[0]))
+                || "class".equals(chain[chain.length - 1]) || code.ofClass(chain);
+    }
+
+    private static boolean in(List<int[]> ranges, int at) {
+        return ranges.stream().anyMatch(r -> r[0] <= at && at < r[1]);
+    }
+
+    /** The whole object is a call on a name, with literals: {@code s.get()}, {@code this.f.apply("a")}. */
+    private static final Pattern WHOLE_CALL = Pattern.compile(
+            "(?:this\\s*\\.\\s*)?([a-zA-Z_$][\\w$]*)\\s*\\.\\s*[a-zA-Z_$][\\w$]*\\s*\\(([^()]*)\\)");
+    /** The whole object is a name: {@code p}, {@code Procs.P}, or {@code this.p} with p as group 1. */
+    private static final Pattern WHOLE_NAME = Pattern.compile(
+            "this\\s*\\.\\s*([\\w$]+)|(?!(?:this|super)\\b)[\\w$]+(?:\\s*\\.\\s*(?!(?:this|super)\\b)[\\w$]+)*");
+    /** A name and the names after it with dots: {@code s}, {@code this.s.get}, {@code java.util.List}. */
+    private static final Pattern NAME_CHAIN = Pattern.compile(
+            "(?<![\\w$.@])(?<!::)[a-zA-Z_$][\\w$]*(?:\\s*\\.\\s*(?:<[^<>()]*>\\s*)?[a-zA-Z_$][\\w$]*)*");
+    /** Before a name that is not one to judge: the class of a {@code new}. */
+    private static final Pattern NOT_A_NAME = Pattern.compile("\\bnew\\s+$");
+    /** A call of a method on a value, after the end of an anonymous class as group 1, with its name as group 2. */
+    private static final Pattern DOTTED_CALL = Pattern.compile(
+            "(}\\s*)?\\.\\s*(?:<[^<>()]*>\\s*)?([a-zA-Z_$][\\w$]*)\\s*\\(");
+    /**
+     * The words of Java that are not names, but those of {@link JavaSource#KEYWORDS} and {@link JavaSource#NOT_TYPES}.
+     */
+    private static final Set<String> JAVA_WORDS = Set.of(
+            "null", "true", "false", "instanceof", "public", "protected", "private", "static", "final", "void", "int",
+            "long", "short", "byte", "char", "boolean", "float", "double", "var", "default", "abstract");
+
+    /**
+     * A lambda of an object: from its parameters to the end of its body, the position of its arrow, and the names of
+     * its parameters, which name them only in the lambda.
+     */
+    private record Lambda(int start, int arrow, int end, Set<String> parameters) {
+
+        static List<Lambda> all(String text) {
+            List<Lambda> all = new ArrayList<>();
+            for (int arrow = text.indexOf("->"); arrow > 0; arrow = text.indexOf("->", arrow + 2)) {
+                int i = arrow - 1;
+                while (i > 0 && Character.isWhitespace(text.charAt(i))) {
+                    i--;
+                }
+                int start = i;
+                if (text.charAt(i) == ')') {
+                    while (start > 0 && text.charAt(start) != '(') {
+                        start--;
+                    }
+                } else {
+                    while (start > 0 && Character.isJavaIdentifierPart(text.charAt(start - 1))) {
+                        start--;
+                    }
+                }
+                Set<String> names = new HashSet<>();
+                for (String parameter : text.substring(start, i + 1).replaceAll("[()]", "").split(",")) {
+                    String[] words = parameter.strip().split("\\s+");
+                    names.add(words[words.length - 1]);
+                }
+                int end = arrow + 2;
+                int depth = 0;
+                for (; end < text.length(); end++) {
+                    char c = text.charAt(end);
+                    if ("([{".indexOf(c) >= 0) {
+                        depth++;
+                    } else if (")]}".indexOf(c) >= 0 && --depth < 0 || depth == 0 && (c == ',' || c == ';')) {
+                        break;
+                    }
+                }
+                all.add(new Lambda(start, arrow + 2, end, names));
+            }
+            return all;
+        }
+
+        /** Whether the name at the position is a parameter of a lambda it is in. */
+        static boolean parameter(List<Lambda> lambdas, String name, int at) {
+            return lambdas.stream().anyMatch(l -> l.arrow() <= at && at < l.end() && l.parameters().contains(name));
+        }
+    }
+
+    /**
+     * Whether a statement that the parser does not read is a field or local of an anonymous class that runs nothing of
+     * the builder when it is made: {@code Processor p = new Processor() { ... };}. The base must be an interface that
+     * verify loads from Java or Camel, so no constructor of the project runs, and the body has only methods and fields
+     * of literal values. Anything else, such as an anonymous subclass of a class, stays a limit.
+     */
+    static boolean plainAnonymous(String statement, JavaSource code) {
+        if (statement == null || code == JavaSource.NONE) {
+            return false;
+        }
+        String text = JavaSource.blankStrings(statement.strip());
+        text = text.endsWith(";") ? text.substring(0, text.length() - 1).strip() : text;
+        Matcher m = ANONYMOUS_FIELD.matcher(text);
+        if (!m.lookingAt() || JavaSource.closing(text, m.end() - 1, '{', '}') != text.length() - 1
+                || !code.loadsInterface(m.group(1))) {
+            return false;
+        }
+        String body = text.substring(m.end(), text.length() - 1);
+        int i = 0;
+        while (i < body.length()) {
+            int end = i;
+            while (end < body.length() && "{;".indexOf(body.charAt(end)) < 0) {
+                end++;
+            }
+            String member = body.substring(i, end).strip();
+            if (end == body.length()) {
+                return member.isEmpty();
+            }
+            if (body.charAt(end) == ';') {
+                if (!member.isEmpty() && !ANONYMOUS_MEMBER_FIELD.matcher(member).matches()) {
+                    return false;
+                }
+                i = end + 1;
+            } else {
+                if (!ANONYMOUS_MEMBER_METHOD.matcher(member).matches() || TYPE_WORD.matcher(member).find()) {
+                    return false;
+                }
+                i = JavaSource.closing(body, end, '{', '}') + 1;
+                if (i <= 0) {
+                    return false;
+                }
+            }
+        }
+        return true;
+    }
+
+    /** {@code [modifiers] Type name = new Base() {}}, with the base as group 1. */
+    private static final Pattern ANONYMOUS_FIELD = Pattern.compile(
+            "(?:(?:private|protected|public|static|final|transient|volatile)\\s+)*[\\w$.]+(?:\\s*<[^;=(){}]*>)?\\s*"
+                                                                   + "[a-zA-Z_$][\\w$]*\\s*=\\s*new\\s+([\\w$.]+)"
+                                                                   + "\\s*(?:<[^;=(){}]*>)?\\s*\\(\\s*\\)\\s*\\{");
+    private static final String MODIFIERS = "(?:(?:@[\\w$.]+|public|protected|private|static|final|transient|volatile"
+                                            + "|synchronized|default)\\s+)*";
+    /** A method of an anonymous class, without its body. */
+    private static final Pattern ANONYMOUS_MEMBER_METHOD = Pattern.compile(
+            MODIFIERS + "[^(){};=]+\\s+[a-zA-Z_$][\\w$]*\\s*\\([^(){};=]*\\)\\s*(?:throws\\s+[\\w$.,\\s]+)?");
+    /** A field of an anonymous class of a literal value, or none. */
+    private static final Pattern ANONYMOUS_MEMBER_FIELD = Pattern.compile(
+            MODIFIERS + "[\\w$.<>\\[\\],?\\s]+\\s[a-zA-Z_$][\\w$]*(?:\\s*=\\s*(?:" + JavaSource.LITERAL.pattern() + "))?");
+    private static final Pattern TYPE_WORD = Pattern.compile("\\b(class|interface|enum|record)\\b");
 
     private Step dynamic(ToDynamicDefinition d, String uri) {
         Endpoint to = Endpoint.of(uri);
@@ -1086,7 +1277,7 @@ final class RouteReader {
             return LocalStep.outside(text, String.join("; ", rules));
         }
         String failure = failureRule(to);
-        return failure != null ? LocalStep.outside(name(uri), failure) : new RemoteSend(name(uri));
+        return failure != null ? LocalStep.outside(name(uri), failure) : remote(to, uri, d.getPattern());
     }
 
     private Step filter(FilterDefinition f, int route, Set<String> sends) {
@@ -1235,6 +1426,234 @@ final class RouteReader {
                    + " have";
         }
         return null;
+    }
+
+    /**
+     * A remote send, with the options that decide what a return means for its component ({@link RemoteSend}): those of
+     * the URI, and where the URI does not set them, those of the component in the properties. Camel Main binds an
+     * option of the component in any case, with dashes or dots between the words, and in the nested
+     * {@code configuration} of the component, so all of these spellings are read ({@code requestRequiredAcks},
+     * {@code request-required-acks}, {@code request.required.acks}, {@code configuration.request-required-acks}); one
+     * option given twice with different values, and a key of the component that is none of its options, are settings
+     * that verify cannot read, which the send then names. For kafka, the options of {@code additionalProperties} of the
+     * component too ({@code camel.component.kafka.additionalProperties[acks]}). The pattern of the send is
+     * {@code exchangePattern} on the URI, which wins, as in {@code SendProcessor}, else that of the {@code to}, else
+     * that of the exchange; a pattern that is not InOut or InOnly, such as a placeholder that does not resolve, is
+     * given to the send as it is, which cannot read it.
+     */
+    private RemoteSend remote(Endpoint to, String uri, String pattern) {
+        RemoteSend send = new RemoteSend(name(uri));
+        String scheme = to.scheme();
+        List<String> read = RemoteSend.deliveryOptions(scheme);
+        if (read.isEmpty()) {
+            return send;
+        }
+        Set<String> unread = new TreeSet<>();
+        Map<String, String> options = uriOptions(scheme, to.options(), read, unread);
+        Set<String> ofComponent = componentLevelOptions(scheme);
+        Map<String, String> known = new HashMap<>();
+        ofComponent.forEach(name -> known.put(relaxed(name), name));
+        Map<String, String> fromComponent = new LinkedHashMap<>();
+        Map<String, String> spelledAs = new HashMap<>();
+        String prefix = "camel.component." + scheme + ".";
+        for (Map.Entry<String, String> property : properties.entrySet()) {
+            String key = property.getKey();
+            if (!key.toLowerCase(Locale.ROOT).startsWith(prefix)) {
+                continue;
+            }
+            String rest = key.substring(prefix.length());
+            String value = resolve(property.getValue().strip());
+            String lower = rest.toLowerCase(Locale.ROOT);
+            String nested = lower.startsWith("configuration.") ? rest.substring("configuration.".length()) : rest;
+            // a key of the map, which the bare additionalProperties (a map bean) leaves to the options below
+            String additional = "kafka".equals(scheme) ? additionalKey(nested) : null;
+            if (additional != null) {
+                // only the keys of the client that the model reads; the others, and their values, are left out
+                if (RemoteSend.ADDITIONAL_KEYS.contains(additional)) {
+                    options.putIfAbsent(RemoteSend.ADDITIONAL + additional, value);
+                }
+                continue;
+            }
+            String name = known.get(relaxed(nested));
+            if (name == null) {
+                // not an option of the component: Camel Main may still bind it, to a field verify does not know
+                unread.add(key);
+            } else if (read.contains(name)) {
+                String before = fromComponent.putIfAbsent(name, value);
+                if (before != null && !before.equals(value)) {
+                    unread.add(spelledAs.get(name));
+                    unread.add(key);
+                }
+                spelledAs.putIfAbsent(name, key);
+            }
+        }
+        fromComponent.forEach(options::putIfAbsent);
+        if (!unread.isEmpty()) {
+            options.put(RemoteSend.UNREAD, String.join(", ", unread));
+        }
+        options.keySet().removeIf(name -> name.startsWith(RemoteSend.ADDITIONAL)
+                && !RemoteSend.ADDITIONAL_KEYS.contains(name.substring(RemoteSend.ADDITIONAL.length())));
+        List<String> autowired = autowiredBeans(scheme);
+        if (!autowired.isEmpty()) {
+            options.put(RemoteSend.AUTOWIRED, String.join("; ", autowired));
+        }
+        Set<String> async = new TreeSet<>(asyncSends);
+        properties.forEach((key, value) -> {
+            if (ASYNC_SEND.matcher(key + "=" + value).find()) {
+                async.add(key);
+            }
+        });
+        if (!async.isEmpty() && !"kafka".equals(scheme)) {
+            options.put(RemoteSend.ASYNC_SEND, String.join(", ", async));
+        }
+        for (Map.Entry<String, String> option : options.entrySet()) {
+            send = send.option(option.getKey(), option.getValue());
+        }
+        String mep = options.containsKey("exchangePattern") ? options.get("exchangePattern") : resolve(pattern);
+        if ("InOut".equalsIgnoreCase(mep)) {
+            send = send.pattern(true);
+        } else if ("InOnly".equalsIgnoreCase(mep)) {
+            send = send.pattern(false);
+        } else if (mep != null) {
+            send = send.option("exchangePattern", mep);
+        }
+        return send;
+    }
+
+    /**
+     * The beans of the sources that Camel may autowire into the component, as their type is that of an autowired option
+     * of the component (by the catalog; for jms, the connection factory and destination resolver that it looks up), or
+     * a type verify cannot rule out. The autowired options are left out when autowiring is off, for Camel Main or for
+     * the component; jms looks up its connection factory and destination resolver in {@code doInit} whatever autowiring
+     * says, unless {@code allowAutoWiredConnectionFactory} or {@code allowAutoWiredDestinationResolver} is false.
+     */
+    private List<String> autowiredBeans(String scheme) {
+        boolean off = "false".equalsIgnoreCase(property("camel.main.autowiredEnabled"))
+                || "false".equalsIgnoreCase(property("camel.component." + scheme + ".autowiredEnabled"));
+        Set<String> types = new LinkedHashSet<>();
+        ComponentModel model = catalog.componentModel(scheme);
+        if (model != null && !off) {
+            model.getComponentOptions().stream().filter(o -> o.isAutowired())
+                    .forEach(o -> types.add(o.getJavaType().substring(o.getJavaType().lastIndexOf('.') + 1)));
+        }
+        if ("jms".equals(scheme)) {
+            if (!"false".equalsIgnoreCase(property("camel.component.jms.allowAutoWiredConnectionFactory"))) {
+                types.add("ConnectionFactory");
+            }
+            if (!"false".equalsIgnoreCase(property("camel.component.jms.allowAutoWiredDestinationResolver"))) {
+                types.add("DestinationResolver");
+            }
+        }
+        List<String> found = new ArrayList<>();
+        if (types.isEmpty()) {
+            return found;
+        }
+        for (DeclaredBean bean : beans) {
+            String simple = bean.simpleType();
+            String match = simple == null ? null : types.stream().filter(simple::endsWith).findFirst().orElse(null);
+            if (match == null && simple != null && ruledOut(bean.type())) {
+                continue;
+            }
+            found.add("the bean " + bean.name() + (bean.type() != null ? " (" + bean.type() + ")" : "") + " may be "
+                      + (match != null ? "the " + match : "a " + String.join(" or a ", types))
+                      + " that Camel autowires into the " + scheme + " component, whose settings verify does not read");
+        }
+        return found;
+    }
+
+    /** Whether a bean of the type cannot be of a type that Camel autowires into a component of a remote send. */
+    private static boolean ruledOut(String type) {
+        String simple = type.substring(type.lastIndexOf('.') + 1);
+        return type.startsWith("java.") || type.startsWith("javax.sql.") || type.startsWith("org.apache.camel.")
+                || PLAIN_TYPES.contains(simple);
+    }
+
+    /**
+     * The settings of a source that make a JMS connection factory send asynchronously, so that a send returns before
+     * the broker has the message: {@code useAsyncSend} of ActiveMQ Classic (also {@code jms.useAsyncSend=true} in its
+     * broker URL), {@code forceAsyncSend} of Qpid JMS, and {@code blockOnDurableSend=false} of Artemis, in camel case
+     * or with dashes, and with a property placeholder as the value, which may resolve to either.
+     */
+    private void asyncSends(String fileName, String content) {
+        Matcher m = ASYNC_SEND.matcher(content);
+        while (m.find()) {
+            asyncSends.add(fileName + " (" + m.group().strip() + ")");
+        }
+    }
+
+    /**
+     * The options of the URI, with the options that decide what a return means, and {@code exchangePattern}, under
+     * their own names, as Camel binds the options of an endpoint without dashes and ignoring case
+     * ({@code request-required-acks}, {@code requestrequiredacks}); the options of {@code additionalProperties}
+     * ({@code additionalProperties.acks}, {@code additional-properties.acks}, {@code additionalProperties[acks]}) under
+     * that prefix, and only the keys of the client that the model reads. One option given twice in two spellings with
+     * two values is named in {@code unread}, as verify does not read which one Camel binds.
+     */
+    private static Map<String, String> uriOptions(
+            String scheme, Map<String, String> uri, List<String> read, Set<String> unread) {
+        Map<String, String> names = new HashMap<>();
+        read.forEach(name -> names.put(name.toLowerCase(Locale.ROOT), name));
+        names.put("exchangepattern", "exchangePattern");
+        Map<String, String> options = new LinkedHashMap<>();
+        Map<String, String> spelledAs = new HashMap<>();
+        for (Map.Entry<String, String> option : uri.entrySet()) {
+            String key = option.getKey();
+            // the key of the client stays as it is given, as the Kafka client reads it case-sensitive
+            String client = "kafka".equals(scheme) ? additionalKey(key) : null;
+            String name;
+            if (client != null) {
+                if (!RemoteSend.ADDITIONAL_KEYS.contains(client)) {
+                    continue;
+                }
+                name = RemoteSend.ADDITIONAL + client;
+            } else {
+                // as PropertyBindingSupport binds it: without dashes, then in any case
+                name = names.getOrDefault(StringHelper.dashToCamelCase(key).toLowerCase(Locale.ROOT), key);
+            }
+            String before = options.putIfAbsent(name, option.getValue());
+            if (before != null && !before.equals(option.getValue())) {
+                unread.add(spelledAs.get(name));
+                unread.add(key);
+            }
+            spelledAs.putIfAbsent(name, key);
+        }
+        return options;
+    }
+
+    /**
+     * The key of the Kafka client in a property of {@code additionalProperties} of the component, after
+     * {@code camel.component.kafka.} and an optional {@code configuration.}: {@code additionalProperties[acks]},
+     * {@code additionalProperties.acks} or {@code additional-properties.acks}; null for another option, and for the
+     * bare {@code additionalProperties}, the map as a bean.
+     */
+    private static String additionalKey(String rest) {
+        String lower = rest.toLowerCase(Locale.ROOT);
+        String head = lower.startsWith("additionalproperties") ? "additionalproperties"
+                : lower.startsWith("additional-properties") ? "additional-properties" : null;
+        if (head == null) {
+            return null;
+        }
+        String key = rest.substring(head.length());
+        if (key.startsWith("[") && key.endsWith("]")) {
+            return key.substring(1, key.length() - 1);
+        }
+        return key.startsWith(".") ? key.substring(1) : null;
+    }
+
+    /** The name of an option as Camel Main matches it: in any case, and without dashes or dots between the words. */
+    private static String relaxed(String name) {
+        return name.replace("-", "").replace(".", "").toLowerCase(Locale.ROOT);
+    }
+
+    /** The names of the options of the component itself, not of its endpoints, by the catalog. */
+    private Set<String> componentLevelOptions(String scheme) {
+        ComponentModel model = catalog.componentModel(scheme);
+        if (model == null) {
+            return Set.of();
+        }
+        Set<String> names = new HashSet<>();
+        model.getComponentOptions().forEach(o -> names.add(o.getName()));
+        return names;
     }
 
     /**

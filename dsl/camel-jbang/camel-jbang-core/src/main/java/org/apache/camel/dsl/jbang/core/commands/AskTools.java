@@ -25,7 +25,6 @@ import java.util.Collection;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.Set;
 import java.util.function.Predicate;
 
 import org.apache.camel.dsl.jbang.core.commands.ai.AppFeatures;
@@ -45,18 +44,11 @@ import org.apache.camel.util.json.Jsoner;
  * The tools of {@code camel ask} and how it runs them: the shared tools of {@link ToolRegistry}/{@link ToolContext},
  * and the Camel CLI.
  * <p>
- * A local model gets the core tools and the tool groups of the integration, a hosted model the full set without the
- * tools the shared camel_* tools have replaced. A call that reaches beyond the integration, may destroy data or runs
- * code is confirmed first, by the shared rules ({@link ToolConfirms}): the confirmer is asked, and a call it does not
- * confirm does not run (CAMEL-25676).
+ * A local model gets the core tools and the tool groups of the integration, a hosted model the full set. A call that
+ * reaches beyond the integration, may destroy data or runs code is confirmed first, by the shared rules
+ * ({@link ToolConfirms}): the confirmer is asked, and a call it does not confirm does not run (CAMEL-25676).
  */
 public class AskTools {
-
-    /** The tools the shared camel_* tools have replaced: a model given both picks either. */
-    static final Set<String> SUPERSEDED = Set.of(
-            "get_errors", "eval_expression",
-            "catalog_components", "catalog_eips", "catalog_dataformats", "catalog_languages",
-            "catalog_component_doc", "catalog_eip_doc", "catalog_dataformat_doc", "catalog_language_doc");
 
     /** The shared tools that the tool groups (by their camel-jbang-mcp names) stand for. */
     static final Map<String, String> GROUP_TOOLS = Map.ofEntries(
@@ -239,8 +231,7 @@ public class AskTools {
         List<String> names = new ArrayList<>();
         List<String> groups = core ? groupTools() : List.of();
         for (ToolDescriptor td : ToolRegistry.allTools()) {
-            boolean wanted = core ? td.isCore() || groups.contains(td.name()) : !SUPERSEDED.contains(td.name());
-            if (wanted) {
+            if (!core || td.isCore() || groups.contains(td.name())) {
                 names.add(td.name());
             }
         }
@@ -348,7 +339,7 @@ public class AskTools {
                     ToolConfirms.fileOutsideProject(args.get("body"), runtimeDirectory(), ctx.defaultDirectory()));
             case "browse_endpoint" -> ToolConfirms.browse(args.get("endpoint"), endpointUris());
             case "execute_sql" -> ToolConfirms.sql(args.get("query"));
-            case "eval_expression", "camel_eval_expression" ->
+            case "camel_eval_expression" ->
                 ToolConfirms.evalExpression(args.get("language"), args.get("expression"));
             case "stop_application" -> ToolConfirms.stopApplication(processName());
             case "camel_control" -> ToolConfirms.control(args.get("action"),

@@ -92,13 +92,6 @@
             <version>${velocity-version}</version>
         </dependency>
 
-        <!-- for java source parsing -->
-        <dependency>
-            <groupId>org.jboss.forge.roaster</groupId>
-            <artifactId>roaster-jdt</artifactId>
-            <version>${roaster-version}</version>
-        </dependency>
-
         <!-- for hashing -->
         <dependency>
             <groupId>com.google.guava</groupId>

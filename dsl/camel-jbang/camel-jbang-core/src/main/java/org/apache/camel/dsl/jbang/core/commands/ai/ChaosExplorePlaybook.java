@@ -40,7 +40,7 @@ public final class ChaosExplorePlaybook {
     /** The tools of camel ask. */
     public static final Tools ASK = new Tools(
             "chaos_explore_start", "chaos_report", "chaos_suggest", "chaos_experiment", "chaos_explore_finish",
-            "get_errors");
+            "camel_get_errors");
 
     private ChaosExplorePlaybook() {
     }

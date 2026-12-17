@@ -65,7 +65,8 @@ public final class LocalStep extends Step {
 
     /**
      * An assumption of the route that is not a step of it, such as a bean of the route files that is taken not to be
-     * applied to every route: the route line does not show it, and the Assumed line prints it.
+     * applied to every route, or about code that runs while the routes are built: the route line does not show it, and
+     * the Assumed line says it.
      */
     public static LocalStep assumption(String assumption) {
         return new LocalStep("", null, false, null, assumption);

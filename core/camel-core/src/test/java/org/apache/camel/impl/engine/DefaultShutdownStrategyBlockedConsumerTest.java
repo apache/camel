@@ -43,7 +43,7 @@ import org.apache.logging.log4j.core.config.Property;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.parallel.Isolated;
+import org.junit.jupiter.api.parallel.ResourceLock;
 
 import static org.awaitility.Awaitility.await;
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -57,11 +57,13 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * stays synchronous and waits for that call, but when the shutdown timeout elapses a WARN names the consumer, its
  * route, and where the call waits.
  * <p>
- * Isolated: the test adds an appender to the logger of the shutdown strategy, whose configuration other tests (such as
- * ShutdownWaitingAtTest) replace and remove while they run.
+ * The test adds an appender to the logger of the shutdown strategy, whose configuration other tests (such as
+ * ShutdownWaitingAtTest) replace and remove while they run: they hold the same lock, so they do not run together.
  */
-@Isolated
+@ResourceLock(DefaultShutdownStrategyBlockedConsumerTest.SHUTDOWN_STRATEGY_LOGGER_LOCK)
 class DefaultShutdownStrategyBlockedConsumerTest extends ContextTestSupport {
+
+    static final String SHUTDOWN_STRATEGY_LOGGER_LOCK = "DefaultShutdownStrategyLogger";
 
     private static final String LOGGER = DefaultShutdownStrategy.class.getName();
     private static final String NOT_RETURNED = "has not returned within the timeout";

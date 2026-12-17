@@ -14,7 +14,7 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-package org.apache.camel.maven.packaging.source;
+package org.apache.camel.tooling.util;
 
 import java.io.IOException;
 import java.net.URI;
@@ -37,6 +37,7 @@ import javax.tools.ToolProvider;
 
 import com.sun.source.doctree.DocCommentTree;
 import com.sun.source.doctree.DocTree;
+import com.sun.source.doctree.ParamTree;
 import com.sun.source.tree.AnnotationTree;
 import com.sun.source.tree.AssignmentTree;
 import com.sun.source.tree.ClassTree;
@@ -49,6 +50,7 @@ import com.sun.source.tree.MethodTree;
 import com.sun.source.tree.ModifiersTree;
 import com.sun.source.tree.NewArrayTree;
 import com.sun.source.tree.Tree;
+import com.sun.source.tree.TypeParameterTree;
 import com.sun.source.tree.VariableTree;
 import com.sun.source.util.DocSourcePositions;
 import com.sun.source.util.DocTrees;
@@ -177,6 +179,14 @@ public final class JavaSourceFile {
      * dimensions.
      */
     public String resolveType(String name) {
+        return resolveType(name, null);
+    }
+
+    /**
+     * Resolves a type name as written in this file to a qualified name, without its type arguments and array
+     * dimensions. With two or more on-demand imports, the class loader (if any) finds the one that has the type.
+     */
+    public String resolveType(String name, ClassLoader classLoader) {
         String type = stripGenerics(stripArray(name));
         if (PRIMITIVES.contains(type)) {
             return type;
@@ -198,7 +208,7 @@ public final class JavaSourceFile {
             return wildcardImports.get(0) + "." + type;
         }
         for (String pkg : wildcardImports) {
-            if (isPlatformClass(pkg + "." + outer)) {
+            if (isPlatformClass(pkg + "." + outer) || isClass(pkg + "." + outer, classLoader)) {
                 return pkg + "." + type;
             }
         }
@@ -214,6 +224,18 @@ public final class JavaSourceFile {
         return Character.isUpperCase(outer.charAt(0)) && imports.stream().anyMatch(i -> i.endsWith("." + outer));
     }
 
+    private static boolean isClass(String name, ClassLoader classLoader) {
+        if (classLoader == null) {
+            return false;
+        }
+        try {
+            Class.forName(name, false, classLoader);
+            return true;
+        } catch (ClassNotFoundException | LinkageError e) {
+            return false;
+        }
+    }
+
     private static boolean isPlatformClass(String name) {
         try {
             Class.forName(name, false, ClassLoader.getPlatformClassLoader());
@@ -221,6 +243,24 @@ public final class JavaSourceFile {
         } catch (ClassNotFoundException | LinkageError e) {
             return false;
         }
+    }
+
+    /**
+     * Removes the type arguments of a type name, such as {@code List<String>[]} to {@code List[]}.
+     */
+    public static String removeTypeArguments(String type) {
+        StringBuilder sb = new StringBuilder(type.length());
+        int depth = 0;
+        for (char ch : type.toCharArray()) {
+            if (ch == '<') {
+                depth++;
+            } else if (ch == '>') {
+                depth--;
+            } else if (depth == 0) {
+                sb.append(ch);
+            }
+        }
+        return sb.toString().trim();
     }
 
     static String stripArray(String type) {
@@ -284,6 +324,31 @@ public final class JavaSourceFile {
         return expression.toString();
     }
 
+    private static List<JavaTypeParameter> typeParameters(List<? extends TypeParameterTree> trees) {
+        return trees.stream()
+                .map(tp -> new JavaTypeParameter(tp.getName().toString(), List.copyOf(tp.getBounds())))
+                .toList();
+    }
+
+    /**
+     * A type parameter of a type or method, such as {@code T extends Number}.
+     *
+     * @param name   the name, such as {@code T}
+     * @param bounds the bounds, empty when it has none
+     */
+    public record JavaTypeParameter(String name, List<Tree> bounds) {
+    }
+
+    /**
+     * A parameter of a method.
+     *
+     * @param name    the name
+     * @param type    the type as a tree of the parser (a varargs parameter has an array type)
+     * @param varArgs whether it is a varargs parameter
+     */
+    public record JavaParameter(String name, Tree type, boolean varArgs) {
+    }
+
     /**
      * A class, interface, enum, record or annotation of the file.
      */
@@ -318,6 +383,17 @@ public final class JavaSourceFile {
             return packageName != null ? packageName + "." + getName() : getName();
         }
 
+        /**
+         * The binary name, with a {@code $} between a nested type and its enclosing type, as {@link Class#forName}
+         * takes it.
+         */
+        public String getBinaryName() {
+            if (outer != null) {
+                return outer.getBinaryName() + "$" + getName();
+            }
+            return getQualifiedName();
+        }
+
         public Tree.Kind getKind() {
             return tree.getKind();
         }
@@ -328,6 +404,24 @@ public final class JavaSourceFile {
 
         public boolean isEnum() {
             return tree.getKind() == Tree.Kind.ENUM;
+        }
+
+        public boolean isInterface() {
+            return tree.getKind() == Tree.Kind.INTERFACE;
+        }
+
+        /**
+         * The type parameters, such as the {@code T} of {@code class Foo<T>}.
+         */
+        public List<JavaTypeParameter> getTypeParameters() {
+            return typeParameters(tree.getTypeParameters());
+        }
+
+        /**
+         * The nested type of the given simple name, or {@code null}.
+         */
+        public JavaType getNestedType(String name) {
+            return getNestedTypes().stream().filter(t -> t.getName().equals(name)).findFirst().orElse(null);
         }
 
         /**
@@ -464,6 +558,13 @@ public final class JavaSourceFile {
         return name.substring(name.lastIndexOf('.') + 1) + dims;
     }
 
+    private boolean isVarArgs(VariableTree parameter) {
+        // the parser gives a varargs parameter an array type: the ... before the name is only in the source
+        String src = source(parameter);
+        int name = src.lastIndexOf(parameter.getName().toString());
+        return name > 0 && src.substring(0, name).contains("...");
+    }
+
     /**
      * A field or enum constant.
      */
@@ -498,6 +599,14 @@ public final class JavaSourceFile {
          */
         public String getSimpleType() {
             return simpleName(getType());
+        }
+
+        /**
+         * The type as written in the source without its type arguments, such as {@code List} of {@code List<String>} or
+         * {@code byte[]}.
+         */
+        public String getTypeName() {
+            return removeTypeArguments(getType());
         }
 
         public boolean isArray() {
@@ -553,6 +662,34 @@ public final class JavaSourceFile {
         public String getName() {
             String name = tree.getName().toString();
             return "<init>".equals(name) ? owner.getName() : name;
+        }
+
+        public boolean isConstructor() {
+            return "<init>".contentEquals(tree.getName());
+        }
+
+        public boolean isPublic() {
+            return JavaSourceFile.isPublic(tree.getModifiers());
+        }
+
+        /**
+         * The return type as a tree of the parser, {@code null} for a constructor.
+         */
+        public Tree getReturnType() {
+            return tree.getReturnType();
+        }
+
+        /**
+         * The type parameters, such as the {@code T} of {@code <T> T get()}.
+         */
+        public List<JavaTypeParameter> getTypeParameters() {
+            return typeParameters(tree.getTypeParameters());
+        }
+
+        public List<JavaParameter> getParameters() {
+            return tree.getParameters().stream()
+                    .map(p -> new JavaParameter(p.getName().toString(), p.getType(), isVarArgs(p)))
+                    .toList();
         }
 
         /**
@@ -696,6 +833,46 @@ public final class JavaSourceFile {
                 }
             }
             return sb.toString();
+        }
+
+        /**
+         * The whole comment as written, from <code>/&#42;&#42;</code> to <code>&#42;/</code>, or {@code null}.
+         */
+        public String getCommentSource() {
+            if (doc == null) {
+                return null;
+            }
+            long pos = trees.getSourcePositions().getStartPosition(unit, doc, doc);
+            if (pos < 0) {
+                return null;
+            }
+            int start = text.lastIndexOf("/**", (int) pos);
+            long last = pos;
+            List<DocTree> nodes = new ArrayList<>(doc.getFullBody());
+            nodes.addAll(doc.getBlockTags());
+            if (!nodes.isEmpty()) {
+                last = Math.max(last, trees.getSourcePositions().getEndPosition(unit, doc, nodes.get(nodes.size() - 1)));
+            }
+            int end = text.indexOf("*/", (int) last);
+            if (start < 0 || end < 0) {
+                return null;
+            }
+            return text.substring(start, end + 2);
+        }
+
+        /**
+         * The text of the {@code @param} tag of the given parameter on one line, or {@code null} when it has none.
+         */
+        public String getParamText(String name) {
+            if (doc == null) {
+                return null;
+            }
+            for (DocTree tag : doc.getBlockTags()) {
+                if (tag instanceof ParamTree pt && !pt.isTypeParameter() && pt.getName().getName().contentEquals(name)) {
+                    return raw(pt.getDescription());
+                }
+            }
+            return null;
         }
 
         /**

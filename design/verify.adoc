@@ -5,7 +5,7 @@ authors:
 reviewers: ["@davsclaus"]
 approvers: []
 creation-date: 2026-12-10
-last-updated: 2026-12-15
+last-updated: 2026-12-17
 status: proposed
 see-also:
   - "CAMEL-28215"
@@ -19,6 +19,7 @@ see-also:
   - "CAMEL-27006"
   - "CAMEL-27913"
   - "CAMEL-28274"
+  - "CAMEL-28431"
 replaces: []
 superseded-by: []
 ---
@@ -383,7 +384,8 @@ Four, the ones the spike routes E1, E2, E4 and E7 need:
 `setHeader`, `marshal`, `unmarshal` and the like), a `timer` input (it makes its own messages, so it has none to lose),
 `filter`, `choice` and `stop()`, a remote send (a producer that is not local, as a side effect), the default error
 handler and the dead letter channel are part of the base, as every route needs them. Kafka, JMS, transactions, the SQL
-and JDBC repositories and two instances sharing a repository come in phase 2.
+and JDBC repositories and two instances sharing a repository come in phase 2. What the return of a send to Kafka or
+JMS means is read from its options already (see <<Remote sends: what a return means>>).
 
 The code leaves some choices of these models open, and phase 1 makes them so:
 
@@ -627,6 +629,71 @@ consumers stop.
 
 The stop part of every model has two more, given above: a custom `ShutdownStrategy`, and `shutdownNowOnTimeout=false`.
 
+=== Remote sends: what a return means
+
+The base model takes a remote send that returns as kept by the remote system. For Kafka and JMS that depends on the
+options of the producer, so for the producers of `kafka`, `jms` and `sjms` the remote send reads them (CAMEL-28431), from
+the URI and from the options of the component in the properties, and decides one of four answers: the message is kept
+once the send returns; it may be lost after that; it may be written twice; or the producer does not start. The facts,
+read from the code on main and from `ProducerConfig` of kafka-clients 4.4.0:
+
+* The Kafka producer goes on with the exchange only when the client has the acknowledgement that `requestRequiredAcks`
+  asks for, in the synchronous mode (`Future.get()`) and in the asynchronous one (the callback), so `synchronous` does
+  not change what a return means, nor do `recordMetadata` and `deliveryTimeoutMs`. With `all`, the default, the record
+  is kept while an in-sync replica stays alive, which takes as given two settings of the broker that verify cannot read:
+  `min.insync.replicas` (1 by default) and no unclean leader election (`unclean.leader.election.enable`, false by
+  default); the Assumed line names both. With `1` the leader acknowledges it before a follower has a copy. With `0` the
+  producer does not wait for the broker, and does not retry.
+* Camel always gives the client `enable.idempotence` (`enableIdempotence`, true by default), so the client takes it as
+  set by the user: with it on, it refuses `acks` other than `all`, `retries=0` and more than 5 requests in flight with a
+  `ConfigException`, and the producer does not start (or each send fails, with `lazyStartProducer`). That is a
+  limitation rule. With it off, a retry after a lost acknowledgement writes the record again, unless `retries=0` or
+  `acks=0`. The idempotence of the producer covers its own retries only: a send again after a crash is a new producer,
+  so the remote send stays a side effect that is not idempotent across a crash, as before.
+* The options in `additionalProperties` are given to the client after the others, so they win. Only the keys that decide
+  the delivery are read (`acks`, `enable.idempotence`, `retries`, `max.in.flight.requests.per.connection`,
+  `transactional.id`); the others are ignored. The value of a read key is printed only when it is plain text (`acks=1`);
+  the value of another key, and a value that cannot be read (a placeholder or a bean), are never printed, as they may
+  hold credentials, only the name of the key.
+* Camel binds the options of an endpoint without dashes and ignoring case (`DefaultComponent.setProperties`,
+  `PropertyBindingSupport` with `StringHelper.dashToCamelCase`), so the options of the URI are matched to the names of
+  the model in every such spelling (`request-required-acks`, `requestrequiredacks`), and `additionalProperties[acks]`
+  and `additional-properties.acks` as `additionalProperties.acks`. The key of the client keeps its case, as the Kafka
+  client reads it.
+* A JMS producer sends with `deliveryMode`, else `deliveryPersistent` (true by default). Setting either turns
+  `explicitQosEnabled` on unless that is set (`configuredQoS`); with it off, the producer sends with the default of
+  JMS, PERSISTENT. A NON_PERSISTENT message is lost when the broker fails. A send that waits for the reply (InOut,
+  without `disableReplyTo`) returns with the reply, which shows that the message got there. The pattern of the send
+  is that of `SendProcessor`: `exchangePattern` on the URI, else the pattern of the `to`, else that of the exchange.
+
+A send that may lose the message has one more branch: the send returns and the exchange goes on, without the effect.
+One that may write it twice has a branch in which the effect counts twice. Both are faults of the remote system, so
+each counts as a failed call, within that bound, which also keeps the partial order reduction for the sends once no
+failure is left. NoLoss and NoDuplicateEffect then find them as they find any other run, and the story says which
+option allows it. The setting that keeps the message and writes it once (the defaults of Kafka, or a PERSISTENT
+delivery) is an other setting of the step, so the report gives its guarantee too.
+
+The reader takes an option of the component in every spelling that Camel Main binds: any case, dashes or dots between
+the words, and the nested `configuration.` of the component (`MainHelper.setPropertiesOnTarget`, which
+`BaseMainSupport` calls with `ignoreCase`). A key of the component that is none of its options, and one option in two
+spellings with two values, are settings it cannot read.
+
+What the remote send cannot read keeps the answer of the base model, kept, and the Assumed line says why: a value that
+is not plain text or is a bean, the `configuration` of the component or the `additionalProperties` of Kafka as a bean, a
+`kafkaClientFactory`, a setting of the component that the reader cannot read, a Kafka producer with transactions, which
+commits when the exchange completes (a model of its own, with the transactions of phase 2), `preserveMessageQos` or
+`transacted` of JMS, and an exchange pattern that is not InOut or InOnly. A PERSISTENT JMS message is kept only if the
+connection factory sends it synchronously, its default, which the Assumed line says; with `timeToLive`, or to a topic,
+the broker may drop it after the send returned, so it stays an assumption. A bean of the route files that Camel may
+autowire into the component (by the type of an `autowired` option in the catalog, the lookups of jms, or a type the
+reader cannot rule out) can replace the client or the connection factory, so a send that the options keep and write once
+stays an assumption that names the bean; so does a JMS send when a file sets a connection factory to send
+asynchronously. This only adds to what is not known: a send that the options lose or write twice keeps that, and its
+Assumed line names the bean too. jms looks up its connection factory and destination resolver whatever
+`autowiredEnabled` says (`JmsComponent.doInit`), so for these only `allowAutoWired*` counts. A component set up in Java
+code is a limitation rule already. Other components, the JMS components `activemq`, `amqp` and `sjms2` among them, keep
+the answer of the base model, and the Assumed line says that their options are not read.
+
 === Relation to Good to know
 
 The two read the same thing and answer at two depths:
@@ -788,11 +855,12 @@ class is an assumption and both answers are printed.
   not checked. The reader denies by default: what it does not know to leave the routes as the models have them is a
   limitation rule, so the routes it applies to are not checked. That is an EIP that no model covers, an object of the
   route that the parser does not create (an aggregation strategy, a processor or a bean are assumptions instead, and a
-  repository is read by its class) or that a method of the route builder makes, a statement of the route builder that is
-  not a route chain, a local variable of plain values or a call of a logger (a helper method or class given the builder,
-  `super.configure()`, a setting of the CamelContext, a field whose value runs code, a constructor or initializer that
-  runs code, a superclass other than the route builders of Camel, which `LwJavaParser` keeps as the ignored statements
-  of its result), an error handler, an `onException`, `onCompletion` or interceptor of the route
+  repository is read by its class) or that code of the route builder may make while the routes are built (only the
+  objects of the list below are read), a statement of the route builder that is not a route chain, a local variable of
+  plain values or a call of a logger (a helper method or class given the builder, `super.configure()`, a setting of
+  the CamelContext, a field whose value runs code, but for an anonymous class of the list below, a constructor or
+  initializer that runs code, a superclass other than the route builders of Camel, which `LwJavaParser` keeps as the
+  ignored statements of its result), an error handler, an `onException`, `onCompletion` or interceptor of the route
   builder, a route configuration, an endpoint whose scheme is not a literal, an option of a file, seda or direct
   endpoint or component that the model does not read, a send to or a route from a component that hands messages between
   routes of the same Camel (`kamelet`, `ref`, `controlbus`, `stub`, `browse`), a component the catalog does not know, a
@@ -803,6 +871,46 @@ class is an assumption and both answers are printed.
   the set that verify does not read and that may change the routes (any YAML file but the configuration of a runtime
   without Camel keys, a Java class that may configure the CamelContext in its code, other than a main class that only
   runs Camel Main with the route builders read, Spring XML, a properties file that is not read).
+* The objects of a Java route that the reader takes as running no code of the route builder while the routes are built
+  are a short list; anything else is code of the builder, a limit of every route:
+  ** a lambda or a method reference of names (`e -> ...`, `bean::process`), and a name (`p`, `Procs.P`, and `this.p`
+     when the file declares `p`), as their code runs when a message comes. Not so for the object of `bean(...)`: Java
+     gives a lambda, a method reference or a `Supplier` to `bean(Supplier)`, which calls `get()` at once, so that object
+     is read as its `get()`: a name only under the next rule with a body `new X(...)`, a lambda by its body (not a
+     block), a method reference never, and anything else as `(object).get()`;
+  ** `s.get()`, `this.s.get()` or `f.apply("a")`, with literal arguments, when the file declares `s` once (no other
+     field, local, parameter, pattern variable or lambda parameter of that name), `final`, and its value is a lambda of
+     at most one parameter whose body is a lambda (`() -> e -> ...`) or `new X(...)` of literals and that parameter;
+  ** an object (`new X(...)`, a static method of a class) in which every name is a lambda parameter in its lambda, a
+     class, a constant of a class that the plugin loads (`TimeUnit.SECONDS`), a `final` field or local of a literal, the
+     `log` of `RouteBuilder`, or a method imported by name or an expression of the DSL, and calls on what a call or
+     `new` returns, unless the file declares a method of that name; the methods of an anonymous class in it are
+     skipped, as they run when they are called;
+  ** in all of these, `new X(...)` makes no class of the file that extends another, and an anonymous class only of an
+     interface that the plugin loads, or with an empty body of a class it loads: the constructor of a superclass may
+     call a method that the class overrides, while the routes are built;
+  ** the object of a `bean(...)` step is taken from the parsed `BeanDefinition` (its bean or its reference) and judged
+     as a `Supplier` that `bean` calls; the reader does not match it with the source by its text, which the parser
+     prints without casts, parentheses, quotes of a char or escapes;
+  ** a write on System in the file is a limit of every route, as a system property overrides
+     `application.properties` for the placeholders Camel resolves after `configure()`. The file is read as Java
+     tokens, without comments, strings and chars, and apart from the reading of the DSL, so the shape of a DSL call
+     (`java.lang.System.setProperty(2 < 3 ? "a" : "", "0")`) cannot hide one: `System` with `.` or `::` and
+     `setProperty`, `setProperties`, `clearProperty` or `getProperties` (also `java.lang.System`), and an
+     `import static` of one of these or of `java.lang.System.*`. Any other member of System (`System.out`,
+     `System.exit`) and a properties method on anything else (`exchange.getProperties()`, the `setProperty` of the DSL)
+     is no write;
+  ** residual limit: route authors are trusted, as in the security model of Camel, and verify assumes what it cannot
+     see. So the scan does not look for writes that hide themselves: reflection (`Class.forName`, `getMethod`,
+     `java.beans.Expression`, method handles), a JMX model MBean, a script engine, or a unicode escape in the name.
+     Code that verify cannot read (a class of the project or a library that an object makes or calls, such as
+     `new com.acme.Tuner()` or `Factory.create(...)`, and whatever it calls) can change system properties or other
+     static state while the routes are built, and so can `setProperty` in the file on a `Properties` that such code
+     returns (`Holder.props().setProperty(...)`). Verify names each class of the project or a library on the Assumed
+     line, also when a lambda of the file makes it (`s.get()`, `f.apply(...)`, `bean(s)`), but cannot rule the change
+     out; a class of Java or Camel is not named. The same holds for anything main already could not see;
+  ** a field or local of an anonymous class of an interface that the plugin loads (`new Processor() { ... }`), whose
+     body has only methods and fields of literal values.
 * A remote send that returns is taken as kept by the remote system, which the Assumed line says: the options that make
   a send return before that (`requestRequiredAcks=0` of Kafka, `deliveryPersistent=false` of JMS) come with the models
   of those components.

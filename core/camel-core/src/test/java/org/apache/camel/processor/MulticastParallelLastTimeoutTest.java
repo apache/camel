@@ -30,11 +30,9 @@ import org.junit.jupiter.api.Assumptions;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.Timeout;
-import org.junit.jupiter.api.parallel.Isolated;
 
 import static org.awaitility.Awaitility.await;
 
-@Isolated
 @Timeout(60)
 public class MulticastParallelLastTimeoutTest extends ContextTestSupport {
 
