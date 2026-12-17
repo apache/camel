@@ -46,7 +46,7 @@ import org.apache.camel.util.ObjectHelper;
 import org.apache.hc.client5.http.auth.CredentialsProvider;
 import org.apache.hc.client5.http.auth.UsernamePasswordCredentials;
 import org.apache.hc.client5.http.config.ConnectionConfig;
-import org.apache.hc.client5.http.impl.nio.PoolingAsyncClientConnectionManager;
+import org.apache.hc.client5.http.config.RequestConfig;
 import org.apache.hc.client5.http.impl.nio.PoolingAsyncClientConnectionManagerBuilder;
 import org.apache.hc.client5.http.ssl.ClientTlsStrategyBuilder;
 import org.apache.hc.core5.http.HttpHost;
@@ -542,11 +542,13 @@ class OpensearchProducer extends DefaultAsyncProducer {
         // the credentials provider reads the nodes from the client, as the sniffer can change them
         final AtomicReference<RestClient> restClientRef = new AtomicReference<>();
 
-        builder.setRequestConfigCallback(requestConfigBuilder -> requestConfigBuilder
-                .setConnectTimeout(Timeout.of(Duration.ofMillis(configuration.getConnectionTimeout())))
-                // apply the socket/read timeout for both plain-HTTP and SSL connections, not only when SSL is enabled
-                .setResponseTimeout(Timeout.of(Duration.ofMillis(configuration.getSocketTimeout()))));
         builder.setHttpClientConfigCallback(httpClientBuilder -> {
+            // RestClientBuilder seeds its RequestConfig with a 1 s connect timeout, and a connect timeout on the
+            // RequestConfig wins over the one of the ConnectionConfig below. Replace it with one that has no connect
+            // timeout, and apply the socket/read timeout for both plain-HTTP and SSL connections, not only for SSL
+            httpClientBuilder.setDefaultRequestConfig(RequestConfig.custom()
+                    .setResponseTimeout(Timeout.of(Duration.ofMillis(configuration.getSocketTimeout())))
+                    .build());
             CredentialsProvider credentialsProvider = createCredentialsProvider(() -> nodeHosts(restClientRef.get()));
             if (credentialsProvider != null) {
                 httpClientBuilder.setDefaultCredentialsProvider(credentialsProvider);
@@ -558,6 +560,19 @@ class OpensearchProducer extends DefaultAsyncProducer {
                                 NodeScopedCredentialsProvider.schemesOf(configuration.getHostAddressesList()),
                                 () -> nodeHosts(restClientRef.get())));
             }
+
+            // The connect and socket timeouts live on the connection config of the connection manager (the
+            // RequestConfig connect timeout is deprecated). Set the same pool sizes as RestClient's default (10 per
+            // route, 30 total); replacing the connection manager would otherwise reset them to the HttpClient
+            // defaults (5 and 25)
+            final PoolingAsyncClientConnectionManagerBuilder connectionManagerBuilder
+                    = PoolingAsyncClientConnectionManagerBuilder.create()
+                            .setDefaultConnectionConfig(ConnectionConfig.custom()
+                                    .setConnectTimeout(Timeout.of(Duration.ofMillis(configuration.getConnectionTimeout())))
+                                    .setSocketTimeout(Timeout.of(Duration.ofMillis(configuration.getSocketTimeout())))
+                                    .build())
+                            .setMaxConnPerRoute(RestClientBuilder.DEFAULT_MAX_CONN_PER_ROUTE)
+                            .setMaxConnTotal(RestClientBuilder.DEFAULT_MAX_CONN_TOTAL);
 
             // Configure SSL if enabled
             if (configuration.isEnableSSL()) {
@@ -593,21 +608,9 @@ class OpensearchProducer extends DefaultAsyncProducer {
 
                 TlsStrategy tlsStrategy = tlsStrategyBuilder.build();
 
-                // Set the same pool sizes as RestClient's default (10 per route, 30 total); replacing the connection
-                // manager would otherwise reset them to the HttpClient defaults (5 and 25)
-                final PoolingAsyncClientConnectionManager connectionManager
-                        = PoolingAsyncClientConnectionManagerBuilder.create()
-                                .setTlsStrategy(tlsStrategy)
-                                .setDefaultConnectionConfig(ConnectionConfig.custom()
-                                        .setConnectTimeout(
-                                                Timeout.of(Duration.ofMillis(configuration.getConnectionTimeout())))
-                                        .setSocketTimeout(Timeout.of(Duration.ofMillis(configuration.getSocketTimeout())))
-                                        .build())
-                                .setMaxConnPerRoute(RestClientBuilder.DEFAULT_MAX_CONN_PER_ROUTE)
-                                .setMaxConnTotal(RestClientBuilder.DEFAULT_MAX_CONN_TOTAL)
-                                .build();
-                httpClientBuilder.setConnectionManager(connectionManager);
+                connectionManagerBuilder.setTlsStrategy(tlsStrategy);
             }
+            httpClientBuilder.setConnectionManager(connectionManagerBuilder.build());
             return httpClientBuilder;
         });
 
