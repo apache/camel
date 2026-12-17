@@ -139,7 +139,8 @@ public class OpenAIConfiguration implements Cloneable {
     @Metadata(description = "Upper bound for the number of tokens the model generates for an answer, the reasoning "
                             + "tokens included: sent as max_completion_tokens by chat-completion and as max_output_tokens "
                             + "by responses (and in the batch requests for them). When not set, the limit of the model "
-                            + "applies.")
+                            + "applies. For chat-completion, a server that reads only max_tokens, such as Ollama before "
+                            + "0.40.23, ignores it: also set additionalBodyProperty.max_tokens to the same value.")
     private Integer maxTokens;
 
     @UriParam(defaultValue = "false")
@@ -910,7 +911,8 @@ public class OpenAIConfiguration implements Cloneable {
     /**
      * Upper bound for the number of tokens the model generates for an answer, the reasoning tokens included: sent as
      * max_completion_tokens by chat-completion and as max_output_tokens by responses (and in the batch requests for
-     * them). When not set, the limit of the model applies.
+     * them). When not set, the limit of the model applies. For chat-completion, a server that reads only max_tokens,
+     * such as Ollama before 0.40.23, ignores it: also set additionalBodyProperty.max_tokens to the same value.
      */
     public void setMaxTokens(Integer maxTokens) {
         this.maxTokens = maxTokens;

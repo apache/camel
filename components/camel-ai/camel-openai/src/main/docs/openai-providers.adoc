@@ -237,6 +237,29 @@ currently expose a way to set custom HTTP request headers, so they cannot be con
 are optional and do not affect chat completions.
 ====
 
+=== Limiting the Answer Length
+
+The `maxTokens` option is sent as `max_completion_tokens` in a chat completion request, as OpenAI rejects
+the older `max_tokens` field for its reasoning models. vLLM, llama.cpp's `llama-server` and LocalAI read both
+fields, but Ollama before version 0.40.23 reads only `max_tokens`: there `maxTokens` has no effect, and an
+answer can be longer than `maxTokens` (only the limits of the server apply). LM Studio documents only
+`max_tokens`. The `responses` operation sends `max_output_tokens`, which Ollama reads.
+
+Upgrade Ollama to 0.40.23 or later, or, for a server that reads only `max_tokens`, also send `max_tokens` with
+the same value through `additionalBodyProperty`:
+
+[source,yaml]
+----
+steps:
+  - to:
+      uri: openai:chat-completion
+      parameters:
+        baseUrl: http://127.0.0.1:11434/v1
+        model: llama3.2
+        maxTokens: 2000
+        additionalBodyProperty.max_tokens: 2000
+----
+
 === Embedding Models by Provider
 
 [cols="1,2,1"]

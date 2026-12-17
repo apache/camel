@@ -1378,7 +1378,9 @@ public interface OpenAIEndpointBuilderFactory {
          * answer, the reasoning tokens included: sent as max_completion_tokens
          * by chat-completion and as max_output_tokens by responses (and in the
          * batch requests for them). When not set, the limit of the model
-         * applies.
+         * applies. For chat-completion, a server that reads only max_tokens,
+         * such as Ollama before 0.40.23, ignores it: also set
+         * additionalBodyProperty.max_tokens to the same value.
          * 
          * The option is a: <code>java.lang.Integer</code> type.
          * 
@@ -1396,7 +1398,9 @@ public interface OpenAIEndpointBuilderFactory {
          * answer, the reasoning tokens included: sent as max_completion_tokens
          * by chat-completion and as max_output_tokens by responses (and in the
          * batch requests for them). When not set, the limit of the model
-         * applies.
+         * applies. For chat-completion, a server that reads only max_tokens,
+         * such as Ollama before 0.40.23, ignores it: also set
+         * additionalBodyProperty.max_tokens to the same value.
          * 
          * The option will be converted to a <code>java.lang.Integer</code>
          * type.
@@ -4195,7 +4199,9 @@ public interface OpenAIEndpointBuilderFactory {
          * answer, the reasoning tokens included: sent as max_completion_tokens
          * by chat-completion and as max_output_tokens by responses (and in the
          * batch requests for them). When not set, the limit of the model
-         * applies.
+         * applies. For chat-completion, a server that reads only max_tokens,
+         * such as Ollama before 0.40.23, ignores it: also set
+         * additionalBodyProperty.max_tokens to the same value.
          * 
          * The option is a: <code>java.lang.Integer</code> type.
          * 
@@ -4213,7 +4219,9 @@ public interface OpenAIEndpointBuilderFactory {
          * answer, the reasoning tokens included: sent as max_completion_tokens
          * by chat-completion and as max_output_tokens by responses (and in the
          * batch requests for them). When not set, the limit of the model
-         * applies.
+         * applies. For chat-completion, a server that reads only max_tokens,
+         * such as Ollama before 0.40.23, ignores it: also set
+         * additionalBodyProperty.max_tokens to the same value.
          * 
          * The option will be converted to a <code>java.lang.Integer</code>
          * type.
@@ -6861,7 +6869,9 @@ public interface OpenAIEndpointBuilderFactory {
          * answer, the reasoning tokens included: sent as max_completion_tokens
          * by chat-completion and as max_output_tokens by responses (and in the
          * batch requests for them). When not set, the limit of the model
-         * applies.
+         * applies. For chat-completion, a server that reads only max_tokens,
+         * such as Ollama before 0.40.23, ignores it: also set
+         * additionalBodyProperty.max_tokens to the same value.
          * 
          * The option is a: <code>java.lang.Integer</code> type.
          * 
@@ -6879,7 +6889,9 @@ public interface OpenAIEndpointBuilderFactory {
          * answer, the reasoning tokens included: sent as max_completion_tokens
          * by chat-completion and as max_output_tokens by responses (and in the
          * batch requests for them). When not set, the limit of the model
-         * applies.
+         * applies. For chat-completion, a server that reads only max_tokens,
+         * such as Ollama before 0.40.23, ignores it: also set
+         * additionalBodyProperty.max_tokens to the same value.
          * 
          * The option will be converted to a <code>java.lang.Integer</code>
          * type.
