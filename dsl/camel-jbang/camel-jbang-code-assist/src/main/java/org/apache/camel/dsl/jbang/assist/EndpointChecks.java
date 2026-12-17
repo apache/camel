@@ -72,9 +72,9 @@ public final class EndpointChecks {
     public static List<String> validateYamlEndpoints(String content, CamelCatalog catalog) {
         List<String> errors = new ArrayList<>();
         forEachYamlEndpoint(content, catalog, errors,
-                (fullUri, rawLine, lineIdx, optionLineMap, eipName, consumerOnly, producerOnly) -> checkUri(
+                (fullUri, rawLine, lineIdx, optionLineMap, eipName, consumerOnly, producerOnly, dynamicUri) -> checkUri(
                         errors, catalog, fullUri, rawLine, lineIdx, optionLineMap, eipName, consumerOnly, producerOnly,
-                        false));
+                        false, dynamicUri));
         return errors;
     }
 
@@ -88,10 +88,12 @@ public final class EndpointChecks {
          * @param lineIdx       the index of the line of the uri
          * @param optionLineMap the index of the line of each option under parameters:
          * @param eipName       the EIP of the uri: from, to, toD...
+         * @param dynamicUri    whether the EIP evaluates the uri as Simple for each message (a toD, or a wireTap
+         *                      without dynamicUri: false)
          */
         void visit(
                 String fullUri, String rawLine, int lineIdx, Map<String, Integer> optionLineMap, String eipName,
-                boolean consumerOnly, boolean producerOnly);
+                boolean consumerOnly, boolean producerOnly, boolean dynamicUri);
     }
 
     /**
@@ -182,8 +184,10 @@ public final class EndpointChecks {
             // the parameters: block is a key of the same mapping as uri:, after it or before it, and other keys of the
             // step (id:, variableReceive:) may stand in between (CAMEL-25761)
             StringBuilder uriBuilder = new StringBuilder(uri);
-            int queryStart = queryStart(uri);
-            boolean hasParams = queryStart >= 0;
+            boolean hasParams = queryStart(uri) >= 0;
+            // the YAML DSL refuses a uri with a query next to parameters:, and it sees a query at a ? in a Simple
+            // function too (YamlSupport.hasQuery skips only {{...}})
+            boolean yamlDslQuery = yamlDslQueryStart(uri) >= 0;
             Map<String, Integer> optionLineMap = new LinkedHashMap<>();
             int paramsBefore = keyBefore(lines, i, lineIndent, "parameters:");
             for (int j = paramsBefore >= 0 ? paramsBefore : i + 1; j < lines.length; j++) {
@@ -197,21 +201,33 @@ public final class EndpointChecks {
                 }
                 String nextTrimmed = next.trim();
                 if (nextIndent == lineIndent && nextTrimmed.startsWith("parameters:")) {
-                    if (hasParams) {
+                    if (yamlDslQuery) {
                         // to: {uri: "file:inbox?fileExist=Override", parameters: {fileName: x}}: the YAML DSL refuses
                         // options in both places at startup ("Uri should not contains query parameters"), the schema
                         // does not see it (CAMEL-24842); say it here, with what to write
                         // a password in the uri is not repeated
                         String safe = URISupport.sanitizeUri(uri);
-                        String query = safe.substring(queryStart(safe) + 1);
-                        String first = query.contains("&") ? query.substring(0, query.indexOf('&')) : query;
-                        String asYaml = first.contains("=")
-                                ? first.substring(0, first.indexOf('=')) + ": " + first.substring(first.indexOf('=') + 1)
-                                : first;
-                        errors.add(linePrefix(i) + "the uri has query options (" + query + ") and the step also has"
-                                   + " parameters: put every option under parameters: (" + asYaml + ") or all of them"
-                                   + " in the uri, not both (the runtime refuses the mix with 'Uri should not contains"
-                                   + " query parameters')");
+                        int at = yamlDslQueryStart(safe);
+                        String function = simpleFunctionAt(safe, at);
+                        if (function != null) {
+                            // toD: {uri: "file:out/${header.name ?: 'anon'}", parameters: {...}}: the ? of the
+                            // function is the query the YAML DSL sees
+                            errors.add(linePrefix(i) + "the ? in " + function + " makes the YAML DSL read a query in"
+                                       + " the uri, and the step also has parameters: (the runtime refuses the mix"
+                                       + " with 'Uri should not contains query parameters'): write the options in the"
+                                       + " uri, after the function (" + safe + "?name=value), not under parameters:");
+                        } else {
+                            String query = safe.substring(at + 1);
+                            String first = query.contains("&") ? query.substring(0, query.indexOf('&')) : query;
+                            String asYaml = first.contains("=")
+                                    ? first.substring(0, first.indexOf('=')) + ": "
+                                      + first.substring(first.indexOf('=') + 1)
+                                    : first;
+                            errors.add(linePrefix(i) + "the uri has query options (" + query + ") and the step also"
+                                       + " has parameters: put every option under parameters: (" + asYaml + ") or all"
+                                       + " of them in the uri, not both (the runtime refuses the mix with 'Uri should"
+                                       + " not contains query parameters')");
+                        }
                     }
                     int paramBlockIndent = nextIndent;
                     int blockScalarIndent = -1;
@@ -270,7 +286,8 @@ public final class EndpointChecks {
                 }
             }
 
-            visitor.visit(uriBuilder.toString(), line, i, optionLineMap, eipName, consumerOnly, producerOnly);
+            visitor.visit(uriBuilder.toString(), line, i, optionLineMap, eipName, consumerOnly, producerOnly,
+                    isDynamicUri(eipName) && !staticWireTap(lines, i, lineIndent, eipName));
         }
     }
 
@@ -417,6 +434,19 @@ public final class EndpointChecks {
             List<String> errors, CamelCatalog catalog, String fullUri, String rawLine, int lineIdx,
             Map<String, Integer> optionLineMap, String eipName, boolean consumerOnly, boolean producerOnly,
             boolean uriForm) {
+        checkUri(errors, catalog, fullUri, rawLine, lineIdx, optionLineMap, eipName, consumerOnly, producerOnly, uriForm,
+                isDynamicUri(eipName));
+    }
+
+    /**
+     * The checks of one endpoint uri, knowing whether its EIP evaluates it as Simple for each message.
+     *
+     * @param dynamicUri whether the EIP evaluates the uri as Simple for each message: ${...} is right there
+     */
+    static void checkUri(
+            List<String> errors, CamelCatalog catalog, String fullUri, String rawLine, int lineIdx,
+            Map<String, Integer> optionLineMap, String eipName, boolean consumerOnly, boolean producerOnly,
+            boolean uriForm, boolean dynamicUri) {
         try {
             EndpointValidationResult result
                     = catalog.validateEndpointProperties(catalogUri(fullUri), false, consumerOnly, producerOnly);
@@ -429,12 +459,13 @@ public final class EndpointChecks {
                 }
             }
             if (!result.isSuccess()) {
-                collectEndpointErrors(errors, result, scheme, catalog, lineIdx, optionLineMap, eipName, fullUri, uriForm);
+                collectEndpointErrors(errors, result, scheme, catalog, lineIdx, optionLineMap, eipName, fullUri, uriForm,
+                        dynamicUri);
             }
-            checkRegexOptions(errors, fullUri, lineIdx, optionLineMap, uriForm, eipName);
+            checkRegexOptions(errors, fullUri, lineIdx, optionLineMap, uriForm, dynamicUri);
             checkFileLanguageOptions(errors, catalog, fullUri, rawLine, lineIdx, optionLineMap);
             checkDynamicDirectory(errors, fullUri, lineIdx, eipName);
-            checkSimplePlaceholders(errors, fullUri, lineIdx, optionLineMap, eipName, uriForm);
+            checkSimplePlaceholders(errors, fullUri, lineIdx, optionLineMap, dynamicUri, uriForm);
             checkRequiredPathOptions(errors, fullUri, catalog, lineIdx, eipName, uriForm);
             checkSqlNamedParameters(errors, fullUri, rawLine, lineIdx, optionLineMap);
         } catch (Exception e) {
@@ -533,9 +564,10 @@ public final class EndpointChecks {
     }
 
     /**
-     * The index of the ? that starts the query of a uri, or -1 when it has none. The ? of an optional property
-     * placeholder ({{?dir}}) is part of the placeholder, as the YAML DSL reads it (YamlSupport.hasQuery), and a ? in a
-     * Simple function (${header.dir ?: 'in'}) is part of the function, as a toD reads it.
+     * The index of the ? that starts the query of a uri once it is resolved, or -1 when it has none: the ? of an
+     * optional property placeholder ({{?dir}}) is part of the placeholder, and a ? in a Simple function (${header.dir
+     * ?: 'in'}) is part of the function, as a toD evaluates it before it reads the query. The YAML DSL itself, when the
+     * step also has parameters:, sees a query at the ? of a Simple function as well: see yamlDslQueryStart.
      */
     static int queryStart(String uri) {
         int i = 0;
@@ -556,6 +588,42 @@ public final class EndpointChecks {
             }
         }
         return -1;
+    }
+
+    /**
+     * The index of the ? that the YAML DSL takes for the start of a query, when it adds the options of parameters: to a
+     * uri (YamlSupport.hasQuery), or -1: it skips a property placeholder ({{?dir}}) only, so the ? of a Simple function
+     * counts.
+     */
+    static int yamlDslQueryStart(String uri) {
+        int i = 0;
+        while (i < uri.length()) {
+            if (uri.startsWith("{{", i)) {
+                int end = uri.indexOf("}}", i + 2);
+                if (end < 0) {
+                    return uri.indexOf('?', i);
+                }
+                i = end + 2;
+            } else if (uri.charAt(i) == '?') {
+                return i;
+            } else {
+                i++;
+            }
+        }
+        return -1;
+    }
+
+    /** The Simple function, ${...} or $simple{...}, that the index is in, or null. */
+    private static String simpleFunctionAt(String uri, int index) {
+        for (int i = uri.indexOf('$'); i >= 0 && i < index; i = uri.indexOf('$', i + 1)) {
+            if (uri.startsWith("${", i) || uri.startsWith("$simple{", i)) {
+                int end = closingBrace(uri, uri.indexOf('{', i));
+                if (end > index) {
+                    return uri.substring(i, end);
+                }
+            }
+        }
+        return null;
     }
 
     /** The index after the } that closes the { at the given index, or -1 when it does not close. */
@@ -585,9 +653,50 @@ public final class EndpointChecks {
     /** A Simple function, ${...} or $simple{...}, closed. */
     private static final Pattern SIMPLE_FUNCTION = Pattern.compile("\\$(?:simple)?\\{[^{}]+}");
 
-    /** Whether the uri of the EIP is a Simple expression evaluated for each message: toD and poll. */
-    private static boolean isExpressionUri(String eipName) {
-        return "toD".equals(eipName) || "to-d".equals(eipName) || "poll".equals(eipName);
+    /** Whether the EIP evaluates its uri as Simple for each message, as a toD does: one of DYNAMIC_URI_EIPS. */
+    private static boolean isDynamicUri(String eipName) {
+        return eipName != null && DYNAMIC_URI_EIPS.contains(eipName);
+    }
+
+    /**
+     * Whether the uri at idx is the one of a wireTap that sets dynamicUri: false, next to uri:, so that its uri is sent
+     * to as written.
+     */
+    private static boolean staticWireTap(String[] lines, int idx, int indent, String eipName) {
+        if (!"wireTap".equals(eipName) && !"wire-tap".equals(eipName)) {
+            return false;
+        }
+        for (String key : List.of("dynamicUri:", "dynamic-uri:")) {
+            int at = keyBefore(lines, idx, indent, key);
+            if (at < 0) {
+                at = keyAfter(lines, idx, indent, key);
+            }
+            if (at >= 0) {
+                String value = lines[at].trim().substring(key.length());
+                return "false".equals(unquote(stripComment(value.trim())));
+            }
+        }
+        return false;
+    }
+
+    /**
+     * The line of the key of the same mapping as the line at idx that comes after it: the same indent, up to the end of
+     * the mapping, or -1.
+     */
+    private static int keyAfter(String[] lines, int idx, int indent, String key) {
+        for (int j = idx + 1; j < lines.length; j++) {
+            if (lines[j].isBlank() || lines[j].trim().startsWith("#")) {
+                continue;
+            }
+            int ind = countLeadingSpaces(lines[j]);
+            if (ind < indent) {
+                return -1;
+            }
+            if (ind == indent && lines[j].trim().startsWith(key)) {
+                return j;
+            }
+        }
+        return -1;
     }
 
     /** The options of the file components that are an expression of the file language when they have ${...}. */
@@ -682,12 +791,12 @@ public final class EndpointChecks {
      * include and exclude on the file components are regular expressions: include=*.txt fails at startup with a
      * PatternSyntaxException wrapped in a binding error. Says to write .*\\.txt or use antInclude.
      *
-     * @param uriForm whether the options are written in the uri of a Java or XML route rather than in a YAML route
-     * @param eipName the EIP of the uri: the uri of a toD or a poll is a Simple expression
+     * @param uriForm    whether the options are written in the uri of a Java or XML route rather than in a YAML route
+     * @param dynamicUri whether the EIP evaluates the uri as Simple for each message, as a toD does
      */
     static void checkRegexOptions(
             List<String> errors, String fullUri, int uriLineIdx, Map<String, Integer> optionLineMap, boolean uriForm,
-            String eipName) {
+            boolean dynamicUri) {
         int colon = fullUri.indexOf(':');
         int q = queryStart(fullUri);
         if (colon < 0 || q < 0 || !FILE_SCHEMES.contains(fullUri.substring(0, colon))) {
@@ -698,10 +807,10 @@ public final class EndpointChecks {
             String written = option.getValue();
             String value = withoutRaw(written);
             if (!name.equals("include") && !name.equals("exclude") || value.contains("{{") || value.contains("$simple{")
-                    || isExpressionUri(eipName) && value.contains("${")) {
+                    || dynamicUri && value.contains("${")) {
                 // a value with a property placeholder, such as RAW({{?include}}) in a Kamelet, is only known at
                 // runtime, and {{ is no regex (CAMEL-27365); so is RAW($simple{...}), which Camel evaluates when it
-                // creates the endpoint, and ${...} in the uri of a toD or a poll
+                // creates the endpoint, and ${...} in the uri of a toD
                 continue;
             }
             // the fix is written where the option is: under parameters: of a YAML route as a YAML value, or in the
@@ -978,7 +1087,10 @@ public final class EndpointChecks {
                    + (bare.size() > 1 ? " (also :" + String.join(", :", bare.subList(1, bare.size())) + ")" : ""));
     }
 
-    /** The EIPs whose uri is a Simple expression evaluated per message: ${...} is right there. */
+    /**
+     * The EIPs whose uri is a Simple expression evaluated per message: ${...} is right there. A wireTap with
+     * dynamicUri: false sends to its uri as written.
+     */
     private static final Set<String> DYNAMIC_URI_EIPS = Set.of("toD", "to-d", "poll", "wireTap", "wire-tap", "enrich",
             "pollEnrich",
             "poll-enrich", "recipientList", "recipient-list", "routingSlip", "routing-slip", "dynamicRouter", "dynamic-router");
@@ -990,9 +1102,9 @@ public final class EndpointChecks {
      * the uri as Simple first and are left alone.
      */
     static void checkSimplePlaceholders(
-            List<String> errors, String fullUri, int uriLineIdx, Map<String, Integer> optionLineMap, String eipName,
+            List<String> errors, String fullUri, int uriLineIdx, Map<String, Integer> optionLineMap, boolean dynamicUri,
             boolean uriForm) {
-        if (eipName != null && DYNAMIC_URI_EIPS.contains(eipName)) {
+        if (dynamicUri) {
             return;
         }
         int q = queryStart(fullUri);
@@ -1136,14 +1248,15 @@ public final class EndpointChecks {
 
     static void collectEndpointErrors(
             List<String> errors, EndpointValidationResult result, String scheme, CamelCatalog catalog,
-            int uriLineIdx, Map<String, Integer> optionLineMap, String eipName, String fullUri, boolean uriForm) {
+            int uriLineIdx, Map<String, Integer> optionLineMap, String eipName, String fullUri, boolean uriForm,
+            boolean dynamicUri) {
         if (result.getUnknown() != null && !"kamelet".equals(scheme)) {
             // the options of a kamelet: endpoint are the parameters of its template, which the catalog does not know
             for (String name : result.getUnknown()) {
                 if (isMapKey(catalog, scheme, name)) {
                     continue;
                 }
-                if (isExpressionUri(eipName) && SIMPLE_FUNCTION.matcher(name).find()) {
+                if (dynamicUri && SIMPLE_FUNCTION.matcher(name).find()) {
                     // toD: file:out?${header.option}=Override: the name is known only when the message is sent
                     continue;
                 }

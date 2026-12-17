@@ -592,8 +592,8 @@ final class BeanRefChecks {
                 path = path.substring("file:".length());
             } else if (path.startsWith("classpath:")) {
                 path = path.substring("classpath:".length());
-            } else if (path.contains(":") || path.startsWith("{{") || path.isBlank()) {
-                continue; // http:, ref:, bean:, a placeholder
+            } else if (path.contains(":") || path.isBlank()) {
+                continue; // http:, ref:, bean:
             }
             String base = path.substring(path.lastIndexOf('/') + 1);
             boolean exists;

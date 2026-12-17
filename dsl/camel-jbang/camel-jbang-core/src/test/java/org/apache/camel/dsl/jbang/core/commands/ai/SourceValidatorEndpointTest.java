@@ -1577,6 +1577,53 @@ class SourceValidatorEndpointTest {
         assertThat(fromUri("uri: file:in?exclude=RAW({{?exclude}})&filterFile=RAW(${file:name} contains 'R&D')")).isEmpty();
     }
 
+    /**
+     * CAMEL-28477: a Simple function in a uri is read as the EIP reads it. With parameters: the YAML DSL takes its ?
+     * for the start of a query and refuses the step at startup; a wireTap evaluates its uri as Simple, unless it sets
+     * dynamicUri: false.
+     */
+    @Test
+    void aSimpleFunctionInAUriIsReadAsTheEipReadsIt() {
+        String withParameters = """
+                - route:
+                    from:
+                      uri: timer:tick
+                      steps:
+                        - toD:
+                            uri: "file:out/%s"
+                            parameters:
+                              fileExist: Override
+                """;
+        for (String function : List.of("${header.customer?:'anon'}", "${header.customer ?: 'anon'}")) {
+            assertThat(SourceValidator.validateYamlEndpoints(withParameters.formatted(function), catalog))
+                    .singleElement(STRING)
+                    .startsWith("Line 6: the ? in " + function + " makes the YAML DSL read a query in the uri")
+                    .contains("'Uri should not contains query parameters'")
+                    .endsWith("write the options in the uri, after the function (file:out/" + function
+                              + "?name=value), not under parameters:");
+        }
+        // the options in the uri, after the function, are right, and still checked
+        assertThat(step("- toD: \"file:out/${header.customer ?: 'anon'}?fileExist=Override\"")).isEmpty();
+        assertThat(step("- toD: \"file:out/${header.customer ?: 'anon'}?fileExit=Override\"")).singleElement(STRING)
+                .contains("Unknown option 'fileExit'");
+        // a property placeholder is resolved first: its ? is no query, for the YAML DSL either
+        assertThat(SourceValidator.validateYamlEndpoints(withParameters.formatted("{{?dir}}"), catalog)).isEmpty();
+
+        String wireTap = """
+                - route:
+                    from:
+                      uri: timer:tick
+                      steps:
+                        - wireTap:
+                            uri: "file:out?${header.opt}=x"
+                %s""";
+        assertThat(SourceValidator.validateYamlEndpoints(wireTap.formatted(""), catalog)).isEmpty();
+        assertThat(SourceValidator.validateYamlEndpoints(wireTap.formatted("            dynamicUri: false\n"), catalog))
+                .anyMatch(e -> e.startsWith("Line 6: file: Unknown option '${header.opt}'"));
+        assertThat(SourceValidator.validateYamlEndpoints(
+                wireTap.formatted("            dynamicUri: true # the default\n"), catalog)).isEmpty();
+    }
+
     /** CAMEL-28477: in a Java route the regex is written in the uri, without quotes. */
     @Test
     void theRegexHintOfAJavaRouteIsAboutTheUri() {

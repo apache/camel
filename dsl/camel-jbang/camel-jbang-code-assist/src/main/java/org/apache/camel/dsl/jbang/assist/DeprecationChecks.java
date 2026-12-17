@@ -195,7 +195,7 @@ public final class DeprecationChecks {
      */
     private static void yaml(Map<Integer, List<Note>> notes, String content, CamelCatalog catalog) {
         EndpointChecks.forEachYamlEndpoint(content, catalog, new ArrayList<>(),
-                (fullUri, rawLine, lineIdx, optionLineMap, eipName, consumerOnly, producerOnly) -> endpoint(
+                (fullUri, rawLine, lineIdx, optionLineMap, eipName, consumerOnly, producerOnly, dynamicUri) -> endpoint(
                         notes, catalog, fullUri, lineIdx, optionLineMap));
         String[] lines = content.split("\n", -1);
         for (int i = 0; i < lines.length; i++) {
