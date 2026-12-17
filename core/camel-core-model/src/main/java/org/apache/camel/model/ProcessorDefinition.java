@@ -23,6 +23,7 @@ import java.util.Comparator;
 import java.util.Deque;
 import java.util.LinkedList;
 import java.util.List;
+import java.util.StringJoiner;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.function.Function;
 import java.util.function.Supplier;
@@ -464,12 +465,15 @@ public abstract class ProcessorDefinition<Type extends ProcessorDefinition<Type>
     }
 
     /**
-     * Sends the exchange to a list of endpoints
+     * Sends the exchange to a list of endpoints, one after the other, as {@code to(a).to(b)} does. To send to one
+     * endpoint with variables, use {@link #toV(String, String, String)}.
      *
-     * @param  uris list of endpoints to send to
-     * @return      the builder
+     * @param  uris                     list of endpoints to send to
+     * @return                          the builder
+     * @throws IllegalArgumentException if a uri is null or empty
      */
     public Type to(@AsEndpointUri String... uris) {
+        checkUris(uris);
         for (String uri : uris) {
             addOutput(new ToDefinition(uri));
         }
@@ -507,15 +511,44 @@ public abstract class ProcessorDefinition<Type extends ProcessorDefinition<Type>
      * <p>
      * Notice the existing MEP is preserved
      *
-     * @param  pattern the pattern to use for the message exchanges
-     * @param  uris    list of endpoints to send to
-     * @return         the builder
+     * @param  pattern                  the pattern to use for the message exchanges
+     * @param  uris                     list of endpoints to send to
+     * @return                          the builder
+     * @throws IllegalArgumentException if a uri is null or empty
      */
     public Type to(ExchangePattern pattern, @AsEndpointUri String... uris) {
+        checkUris(uris);
         for (String uri : uris) {
             addOutput(new ToDefinition(uri, pattern));
         }
         return asType();
+    }
+
+    /**
+     * A null or empty uri in {@code to(String...)} is refused here, where the route is built, so the stack trace has
+     * the line of the route. Otherwise the route fails to start with "Either 'uri' or 'ref' must be specified", which
+     * names no uri. {@code to(uri, null, "name")} is most often a {@code toV} with variables, so the message says so
+     * (CAMEL-28576).
+     */
+    private static void checkUris(String[] uris) {
+        if (uris == null) {
+            throw new IllegalArgumentException("to(String...) needs the uris of the endpoints to send to");
+        }
+        for (int i = 0; i < uris.length; i++) {
+            if (uris[i] == null || uris[i].isBlank()) {
+                StringJoiner list = new StringJoiner(", ", "to(", ")");
+                for (String uri : uris) {
+                    list.add(uri == null ? "null" : "\"" + uri + "\"");
+                }
+                String msg = list + ": to(String...) sends to each uri in turn, and uri " + (i + 1) + " of "
+                             + uris.length + " is " + (uris[i] == null ? "null" : "empty")
+                             + ". To send to one endpoint with variables, use toV(uri, variableSend, variableReceive)";
+                if (uris.length == 3 && uris[0] != null && !uris[0].isBlank()) {
+                    msg += ", such as " + list.toString().replaceFirst("^to\\(", "toV(");
+                }
+                throw new IllegalArgumentException(msg);
+            }
+        }
     }
 
     /**
