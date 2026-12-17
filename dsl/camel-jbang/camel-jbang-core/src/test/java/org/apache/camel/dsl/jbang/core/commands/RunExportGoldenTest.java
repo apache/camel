@@ -51,6 +51,8 @@ import org.apache.maven.model.io.xpp3.MavenXpp3Reader;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.condition.DisabledOnOs;
+import org.junit.jupiter.api.condition.OS;
 import org.junit.jupiter.api.io.TempDir;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.MethodSource;
@@ -387,6 +389,39 @@ class RunExportGoldenTest {
         // the run directory, as the relative path of the Maven wrapper (it is named after the time of the run)
         text = text.replaceAll("\\.camel-jbang-run/\\d+", Matcher.quoteReplacement("${run-dir}"));
         verify(c.name() + ".maven.txt", normalize(text, dir));
+    }
+
+    /**
+     * CAMEL-28407: camel run --runtime=quarkus --dev appends its logging settings to the application.properties of the
+     * project, which must not be a link to the application.properties of the user.
+     */
+    @Test
+    @DisabledOnOs(OS.WINDOWS)
+    void runQuarkusInDevModeKeepsApplicationPropertiesOfUser(@TempDir Path dir) throws Exception {
+        Path demo = Files.createDirectories(dir.resolve("demo"));
+        Files.copy(GOLDEN.resolve("yaml/hello.camel.yaml"), demo.resolve("hello.camel.yaml"));
+        Path userProps = demo.resolve("application.properties");
+        Files.writeString(userProps, "greeting=hey\n");
+
+        MavenRun run = new MavenRun();
+        CommandLineTestHelper.parse(run, CamelCommandBaseTestSupport.quarkusExtRegistry(), "--runtime=quarkus", "--dev",
+                "--port=0");
+        run.files = new ArrayList<>(List.of(demo.toString()));
+        run.workDir = dir.resolve("work");
+
+        assertThat(run.doCall()).isZero();
+        assertThat(userProps).hasContent("greeting=hey");
+
+        Path runDir = run.started.stream().map(MavenRun::exportedProject).filter(p -> p != null).findFirst().orElseThrow();
+        try {
+            Path appProps = runDir.resolve("src/main/resources/application.properties");
+            assertThat(Files.isSymbolicLink(appProps)).as("%s should not be a symbolic link", appProps).isFalse();
+            assertThat(appProps).content().contains("quarkus.log.file.enabled=true");
+            Path route = runDir.resolve("src/main/resources/camel/hello.camel.yaml");
+            assertThat(Files.isSymbolicLink(route)).as("%s should be a symbolic link", route).isTrue();
+        } finally {
+            PathUtils.deleteDirectory(runDir);
+        }
     }
 
     /**

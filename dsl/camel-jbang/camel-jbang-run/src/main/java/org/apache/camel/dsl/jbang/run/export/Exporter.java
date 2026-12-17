@@ -105,6 +105,8 @@ abstract class Exporter {
     private Set<PluginExporter> pluginExporters;
     // Map to store deferred symbolic links: target path in the build dir → original source path
     private Map<Path, Path> deferredSymlinks = new HashMap<>();
+    // the files of the project that the export writes itself, which are never replaced by symbolic links
+    private final Set<Path> generatedFiles = new HashSet<>();
 
     protected final ExportRequest request;
     protected final ExportContext exportContext;
@@ -742,8 +744,8 @@ abstract class Exporter {
                     if (scheme != null) {
                         f = f.substring(scheme.length() + 1);
                     }
-                    boolean skip = profile.getFileName().toString().equals(f); // skip copying profile
-                    if (skip) {
+                    if (isProfile(profile, f)) {
+                        // skip copying profile
                         continue;
                     }
                     if ("github".equals(scheme)) {
@@ -952,6 +954,22 @@ abstract class Exporter {
     }
 
     /**
+     * Whether the file given in the settings is the profile, which is not copied as a source file, as the export writes
+     * the application.properties of the project from it. The file is given as a path, such as
+     * {@code ./application.properties} or {@code demo/application.properties} for camel run, or as a bare name.
+     */
+    private static boolean isProfile(Path profile, String file) {
+        if (profile == null || profile.getFileName() == null) {
+            return false;
+        }
+        Path path = Paths.get(file);
+        if (path.getParent() == null) {
+            return profile.getFileName().toString().equals(file);
+        }
+        return path.toAbsolutePath().normalize().equals(profile.toAbsolutePath().normalize());
+    }
+
+    /**
      * Registers the files of the project that a source is copied to, to be replaced by symbolic links to the source in
      * dev mode (see {@link #createDeferredSymlinks(Path, Path)}). A directory registers each of its files: the
      * directory of the project they are copied into also holds other files, and cannot be a link to the source.
@@ -1073,6 +1091,8 @@ abstract class Exporter {
         Files.createDirectories(targetDir);
         Path appPropsPath = targetDir.resolve("application.properties");
         Files.writeString(appPropsPath, content.toString(), StandardCharsets.ISO_8859_1);
+        // written by the export, so it must not become a link to a source file of the user in dev mode
+        generatedFiles.add(appPropsPath.toAbsolutePath().normalize());
     }
 
     protected void prepareApplicationProperties(Properties properties) {
@@ -1352,7 +1372,8 @@ abstract class Exporter {
      * Creates symbolic links for files that were deferred during the copy phase. This method should be called after
      * copying the build dir to exportDir and before deleting the build dir. A file whose link cannot be created, such
      * as on Windows without the privilege to create symbolic links, stays a copy, with one warning for all of them
-     * (CAMEL-28391).
+     * (CAMEL-28391). A file that the export writes itself, such as the application.properties of the project, is never
+     * replaced by a link, as it is not the source file, and the run may append to it (CAMEL-28407).
      *
      * @param buildDir  the temporary build directory
      * @param exportDir the final export directory
@@ -1366,6 +1387,9 @@ abstract class Exporter {
         for (Map.Entry<Path, Path> entry : deferredSymlinks.entrySet()) {
             Path targetInBuildDir = entry.getKey();
             Path originalSource = entry.getValue();
+            if (generatedFiles.contains(targetInBuildDir.toAbsolutePath().normalize())) {
+                continue;
+            }
 
             // Compute relative path from buildDir to target
             Path relativePath = buildDir.relativize(targetInBuildDir);
@@ -1396,6 +1420,7 @@ abstract class Exporter {
         }
 
         deferredSymlinks.clear();
+        generatedFiles.clear();
     }
 
     /**
