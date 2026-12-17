@@ -29,6 +29,8 @@ import org.junit.jupiter.api.Test;
  * Unit test for the file sorter ref option
  */
 public class FileSorterRefTest extends ContextTestSupport {
+    // write through a temp file in a sub directory and rename it, so the consumer never polls a partly written (empty) file
+    private static final String PRODUCER_OPTIONS = "?tempFileName=tmp/${file:name}";
 
     @Override
     protected Registry createCamelRegistry() throws Exception {
@@ -39,11 +41,11 @@ public class FileSorterRefTest extends ContextTestSupport {
 
     @Test
     public void testSortFiles() throws Exception {
-        template.sendBodyAndHeader(fileUri(), "Hello Paris", Exchange.FILE_NAME, "paris.txt");
+        template.sendBodyAndHeader(fileUri(PRODUCER_OPTIONS), "Hello Paris", Exchange.FILE_NAME, "paris.txt");
 
-        template.sendBodyAndHeader(fileUri(), "Hello London", Exchange.FILE_NAME, "london.txt");
+        template.sendBodyAndHeader(fileUri(PRODUCER_OPTIONS), "Hello London", Exchange.FILE_NAME, "london.txt");
 
-        template.sendBodyAndHeader(fileUri(), "Hello Copenhagen", Exchange.FILE_NAME, "copenhagen.txt");
+        template.sendBodyAndHeader(fileUri(PRODUCER_OPTIONS), "Hello Copenhagen", Exchange.FILE_NAME, "copenhagen.txt");
 
         context.addRoutes(new RouteBuilder() {
             @Override
