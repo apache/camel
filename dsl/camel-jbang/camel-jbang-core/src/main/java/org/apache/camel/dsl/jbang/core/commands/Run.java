@@ -863,7 +863,12 @@ public class Run extends CamelCommand {
         writeSetting(main, profileProperties, CAMEL_VERSION, new DefaultCamelCatalog().getCatalogVersion());
         writeSetting(main, profileProperties, SPRING_BOOT_VERSION, springBootVersion);
 
-        if (quarkusPlatform != null) {
+        // the Quarkus runtime runs on its platform, and a Quarkus version that is given is the one to use. Any other run
+        // has no platform to look up: its known dependencies that have the version of Quarkus (such as
+        // io.quarkus:quarkus-core, for a source that imports jakarta.inject.Inject) get the one of the camel-dependencies
+        // POM, as the other version placeholders of the known dependencies do
+        if (quarkusPlatform != null
+                && (RuntimeType.quarkus == runtime || quarkusPlatform.quarkusVersion() != null)) {
             QuarkusPlatformBom platformBoms
                     = quarkusPlatform.resolve(
                             camelVersion,
