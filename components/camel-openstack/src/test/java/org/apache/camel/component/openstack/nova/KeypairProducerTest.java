@@ -40,7 +40,7 @@ import static org.mockito.Mockito.when;
 public class KeypairProducerTest extends NovaProducerTestSupport {
     private static final String KEYPAIR_NAME = "keypairName";
 
-    @Mock(lenient = true)
+    @Mock(strictness = Mock.Strictness.LENIENT)
     private Keypair osTestKeypair;
 
     private Keypair dummyKeypair;
