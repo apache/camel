@@ -26,6 +26,7 @@ import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.concurrent.locks.ReentrantLock;
 
 import org.apache.camel.CamelContext;
+import org.apache.camel.support.PluginHelper;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -48,8 +49,6 @@ public final class AiToolRegistry {
 
     private static final Logger LOG = LoggerFactory.getLogger(AiToolRegistry.class);
 
-    private static final ReentrantLock FACTORY_LOCK = new ReentrantLock();
-
     private final ReentrantLock lock = new ReentrantLock();
     private final Map<String, Set<AiToolSpec>> tools;
     private final Set<AiToolSpec> defaultTools;
@@ -65,19 +64,7 @@ public final class AiToolRegistry {
      * plugin if it does not yet exist.
      */
     public static AiToolRegistry getOrCreate(CamelContext context) {
-        FACTORY_LOCK.lock();
-        try {
-            AiToolRegistry registry = context.getCamelContextExtension()
-                    .getContextPlugin(AiToolRegistry.class);
-            if (registry == null) {
-                registry = new AiToolRegistry();
-                context.getCamelContextExtension()
-                        .addContextPlugin(AiToolRegistry.class, registry);
-            }
-            return registry;
-        } finally {
-            FACTORY_LOCK.unlock();
-        }
+        return PluginHelper.getOrCreateContextPlugin(context, AiToolRegistry.class, AiToolRegistry::new);
     }
 
     public void put(String tag, AiToolSpec spec) {

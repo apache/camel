@@ -88,7 +88,7 @@ class IntegrationLauncherTest {
             assertThat(result.getString("status")).isEqualTo("failed");
             assertThat(result.getString("error")).isEqualTo("test/orders.citrus.it.yaml is a Citrus test, not a route:"
                                                             + " run it with camel test run test/orders.citrus.it.yaml in"
-                                                            + " the project directory");
+                                                            + " the project directory, or with camel_test_run");
             assertThat(result.containsKey("command")).isFalse();
             assertThat(result.containsKey("pid")).isFalse();
 
@@ -97,7 +97,7 @@ class IntegrationLauncherTest {
             assertThat(result.getString("status")).isEqualTo("failed");
             assertThat(result.getString("error")).isEqualTo("orders.citrus.it.yaml is a Citrus test, not a route: run it"
                                                             + " with camel test run orders.citrus.it.yaml in the project"
-                                                            + " directory");
+                                                            + " directory, or with camel_test_run");
         } finally {
             IntegrationLauncher.camelCommand = previous;
         }
@@ -128,7 +128,8 @@ class IntegrationLauncherTest {
             assertThat((JsonArray) result.get("skipped")).containsExactly("test/orders.citrus.it.yaml");
             assertThat(result.getString("message")).endsWith("Skipped: test/orders.citrus.it.yaml is a Citrus test, not a"
                                                              + " route: run it with camel test run"
-                                                             + " test/orders.citrus.it.yaml in the project directory.");
+                                                             + " test/orders.citrus.it.yaml in the project directory,"
+                                                             + " or with camel_test_run.");
         } finally {
             IntegrationLauncher.camelCommand = previous;
             CommandLineHelper.useHomeDir(previousHome.toString());
@@ -160,13 +161,13 @@ class IntegrationLauncherTest {
         Files.writeString(output, out.toString());
 
         String text = IntegrationLauncher.failureOutput(output);
-        assertThat(text).contains("ERROR Failed to create route: order-generator at: >>> Bean[ref:orderNumber");
-        assertThat(text).contains("org.apache.camel.FailedToCreateRouteException: Failed to create route: order-generator");
-        assertThat(text).contains("Caused by: org.apache.camel.NoSuchBeanException: No bean could be found in the"
-                                  + " registry for: orderNumber");
-        assertThat(text).contains("at: camel.example.OrderNumber.next(OrderNumber.java:12)");
-        assertThat(text).contains("(stack frames left out)");
-        assertThat(text).doesNotContain("AbstractCamelContext.startingRoutes");
+        assertThat(text).contains("ERROR Failed to create route: order-generator at: >>> Bean[ref:orderNumber")
+                .contains("org.apache.camel.FailedToCreateRouteException: Failed to create route: order-generator")
+                .contains("Caused by: org.apache.camel.NoSuchBeanException: No bean could be found in the"
+                          + " registry for: orderNumber")
+                .contains("at: camel.example.OrderNumber.next(OrderNumber.java:12)")
+                .contains("(stack frames left out)")
+                .doesNotContain("AbstractCamelContext.startingRoutes");
         // oldest first, as the console printed it
         assertThat(text.indexOf("is starting")).isLessThan(text.indexOf("Failed to create route"));
     }
@@ -240,11 +241,11 @@ class IntegrationLauncherTest {
         Files.writeString(output, out);
 
         String text = IntegrationLauncher.failureOutput(output);
-        assertThat(text).contains("ERROR Error starting Camel: org.joor.ReflectException: Compilation error:");
-        assertThat(text).contains("/work/OrderNumber.java:12: error: cannot find symbol");
-        assertThat(text).contains("symbol:   variable counter");
-        assertThat(text).contains("(stack frames left out)");
-        assertThat(text).doesNotContain("MultiCompile.compileUnit(");
+        assertThat(text).contains("ERROR Error starting Camel: org.joor.ReflectException: Compilation error:")
+                .contains("/work/OrderNumber.java:12: error: cannot find symbol")
+                .contains("symbol:   variable counter")
+                .contains("(stack frames left out)")
+                .doesNotContain("MultiCompile.compileUnit(");
     }
 
     /**

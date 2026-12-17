@@ -66,8 +66,8 @@ class AskToolsTest {
 
         assertThat(core).contains("camel_get_log", "camel_get_errors", "camel_edit_file", "camel_write_file",
                 "get_context", "get_routes", "get_history", "send_message", "cli_exec")
-                .doesNotContain("get_errors", "stop_application", "get_thread_dump", "cli_list_commands");
-        assertThat(core).hasSizeLessThan(30);
+                .doesNotContain("get_errors", "stop_application", "get_thread_dump", "cli_list_commands")
+                .hasSizeLessThan(30);
     }
 
     @Test

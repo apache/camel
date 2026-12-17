@@ -56,15 +56,15 @@ class PromptDefinitionsTest {
         List<PromptMessage> result = prompts.buildIntegration("poll an FTP server", null);
 
         String text = extractText(result);
-        assertThat(text).contains("camel_catalog_find");
-        assertThat(text).contains("kind=\"eip\"");
-        assertThat(text).contains("camel_catalog_doc");
-        assertThat(text).contains("camel_validate_source");
-        assertThat(text).doesNotContain("camel_catalog_components")
+        assertThat(text).contains("camel_catalog_find")
+                .contains("kind=\"eip\"")
+                .contains("camel_catalog_doc")
+                .contains("camel_validate_source")
+                .doesNotContain("camel_catalog_components")
                 .doesNotContain("camel_catalog_eips")
                 .doesNotContain("camel_catalog_component_doc")
-                .doesNotContain("camel_validate_yaml_dsl");
-        assertThat(text).contains("`camel_security_scan`").contains("`includeContext=true`")
+                .doesNotContain("camel_validate_yaml_dsl")
+                .contains("`camel_security_scan`").contains("`includeContext=true`")
                 .doesNotContain("camel_route_harden_context");
     }
 
@@ -143,15 +143,15 @@ class PromptDefinitionsTest {
         List<PromptMessage> result = prompts.migrateProject("<project/>", "4.18.0");
 
         String text = extractText(result);
-        assertThat(text).contains("camel_dependency_check");
-        assertThat(text).contains("camel_migration_wildfly_karaf").contains("`sourceRuntime`");
-        assertThat(text).contains("camel_migration_recipes");
-        assertThat(text).contains("camel_migration_guide_search");
-        // the folded tools are gone
-        assertThat(text).doesNotContain("camel_migration_analyze").doesNotContain("camel_migration_compatibility");
-        assertThat(text).contains("`quarkusPlatformVersion`").contains("`runtime=quarkus`");
-        // camel_migration_wildfly_karaf sends the caller on to the recipes
-        assertThat(text).doesNotContain("skip step 4").contains("the new project's runtime");
+        assertThat(text).contains("camel_dependency_check")
+                .contains("camel_migration_wildfly_karaf").contains("`sourceRuntime`")
+                .contains("camel_migration_recipes")
+                .contains("camel_migration_guide_search")
+                // the folded tools are gone
+                .doesNotContain("camel_migration_analyze").doesNotContain("camel_migration_compatibility")
+                .contains("`quarkusPlatformVersion`").contains("`runtime=quarkus`")
+                // camel_migration_wildfly_karaf sends the caller on to the recipes
+                .doesNotContain("skip step 4").contains("the new project's runtime");
     }
 
     @Test
@@ -201,11 +201,12 @@ class PromptDefinitionsTest {
         List<PromptMessage> result = prompts.securityReview("from: timer:tick", null);
 
         String text = extractText(result);
-        assertThat(text).contains("camel_security_scan").contains("`includeContext=true`");
-        assertThat(text).contains("camel_route_context");
-        assertThat(text).doesNotContain("camel_route_harden_context");
-        // what the scan returns, and where the best practices are now
-        assertThat(text).contains("findings").contains("securityConsiderations")
+        assertThat(text).contains("camel_security_scan").contains("`includeContext=true`")
+                .contains("camel_project_overview")
+                .doesNotContain("camel_route_context")
+                .doesNotContain("camel_route_harden_context")
+                // what the scan returns, and where the best practices are now
+                .contains("findings").contains("securityConsiderations")
                 .contains("camel://security/best-practices");
     }
 
@@ -245,10 +246,10 @@ class PromptDefinitionsTest {
         List<PromptMessage> result = prompts.securityReview("from: timer:tick", null);
 
         String text = extractText(result);
-        assertThat(text).contains("Critical Issues");
-        assertThat(text).contains("Warnings");
-        assertThat(text).contains("Positive Findings");
-        assertThat(text).contains("Recommendations");
+        assertThat(text).contains("Critical Issues")
+                .contains("Warnings")
+                .contains("Positive Findings")
+                .contains("Recommendations");
     }
 
     // ---- every prompt ----
@@ -273,8 +274,8 @@ class PromptDefinitionsTest {
             }
         }
 
-        assertThat(mentioned).contains("camel_runtime_context", "camel_runtime_top", "camel_catalog_find");
-        assertThat(mentioned).as("tools named by the prompts").isSubsetOf(tools);
+        assertThat(mentioned).contains("camel_runtime_context", "camel_runtime_top", "camel_catalog_find")
+                .as("tools named by the prompts").isSubsetOf(tools);
     }
 
     // ---- camel_chaos_explore ----

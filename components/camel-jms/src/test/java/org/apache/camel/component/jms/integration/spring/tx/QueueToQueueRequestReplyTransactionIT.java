@@ -22,7 +22,6 @@ import org.apache.camel.component.jms.integration.spring.tx.support.ConditionalE
 import org.apache.camel.spi.Policy;
 import org.apache.camel.spring.spi.SpringTransactionPolicy;
 import org.junit.jupiter.api.Tag;
-import org.junit.jupiter.api.Tags;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -35,7 +34,9 @@ import static org.junit.jupiter.api.Assertions.assertNull;
  * NOTE: had to split into separate test classes as I was unable to fully tear down and isolate the test cases, I'm not
  * sure why, but as soon as we know the Transaction classes can be joined into one.
  */
-@Tags({ @Tag("not-parallel"), @Tag("spring"), @Tag("tx") })
+@Tag("not-parallel")
+@Tag("spring")
+@Tag("tx")
 public class QueueToQueueRequestReplyTransactionIT extends AbstractTransactionIT {
 
     @Test

@@ -29,6 +29,7 @@ import org.apache.camel.spi.BodyType;
 import org.apache.camel.spi.BodyType.Carrier;
 import org.apache.camel.spi.BodyTypes;
 import org.apache.camel.spi.EndpointServiceLocation;
+import org.apache.camel.spi.Metadata;
 import org.apache.camel.spi.UriEndpoint;
 import org.apache.camel.spi.UriParam;
 import org.apache.camel.spi.UriPath;
@@ -92,12 +93,12 @@ public class GeoCoderEndpoint extends DefaultEndpoint implements EndpointService
                             + " the JSON response of Nominatim as a String.")
     private boolean headersOnly;
     @UriParam(label = "proxy",
-              description = "The host name of the HTTP proxy for the requests to Google. The proxy is used only when"
-                            + " proxyPort is also set, and not for Nominatim.")
+              description = "The host name of the HTTP proxy for the requests to Google or Nominatim. The proxy is used only"
+                            + " when proxyPort is also set.")
     private String proxyHost;
     @UriParam(label = "proxy",
-              description = "The port of the HTTP proxy for the requests to Google. The proxy is used only when proxyHost is"
-                            + " also set.")
+              description = "The port of the HTTP proxy for the requests to Google or Nominatim. The proxy is used only when"
+                            + " proxyHost is also set.")
     private Integer proxyPort;
     @UriParam(label = "proxy", enums = "Basic",
               description = "The authentication method for the proxy. Only Basic is supported: when it is set, the producer"
@@ -110,15 +111,21 @@ public class GeoCoderEndpoint extends DefaultEndpoint implements EndpointService
     @UriParam(label = "proxy", security = "secret",
               description = "The password for the proxy authentication, used when proxyAuthMethod is set.")
     private String proxyAuthPassword;
+    @Deprecated
     @UriParam(label = "proxy",
               description = "The domain for NTLM proxy authentication. The component does not use this option, as"
                             + " proxyAuthMethod accepts only Basic.")
+    @Metadata(deprecationNote = "NTLM proxy authentication is not supported: proxyAuthMethod accepts only Basic, and this"
+                                + " option has no effect.")
     private String proxyAuthDomain;
+    @Deprecated
     @UriParam(label = "proxy",
               description = "The host for NTLM proxy authentication. The component does not use this option, as"
                             + " proxyAuthMethod accepts only Basic.")
+    @Metadata(deprecationNote = "NTLM proxy authentication is not supported: proxyAuthMethod accepts only Basic, and this"
+                                + " option has no effect.")
     private String proxyAuthHost;
-    @UriParam(displayName = "GeoCoding Type",
+    @UriParam(displayName = "GeoCoding Type", defaultValue = "GOOGLE",
               description = "The geocoding service: GOOGLE for the Google Geocoding API, or NOMINATIM for the Nominatim"
                             + " server at serverUrl. If not set, Google is used.")
     private GeoCoderType type;
@@ -132,6 +139,9 @@ public class GeoCoderEndpoint extends DefaultEndpoint implements EndpointService
 
     @Override
     public String getServiceUrl() {
+        if (getType() == GeoCoderType.NOMINATIM) {
+            return serverUrl;
+        }
         return "https://www.googleapis.com";
     }
 
@@ -250,8 +260,8 @@ public class GeoCoderEndpoint extends DefaultEndpoint implements EndpointService
     }
 
     /**
-     * The host name of the HTTP proxy for the requests to Google. The proxy is used only when proxyPort is also set,
-     * and not for Nominatim.
+     * The host name of the HTTP proxy for the requests to Google or Nominatim. The proxy is used only when proxyPort is
+     * also set.
      */
     public void setProxyHost(String proxyHost) {
         this.proxyHost = proxyHost;
@@ -262,7 +272,8 @@ public class GeoCoderEndpoint extends DefaultEndpoint implements EndpointService
     }
 
     /**
-     * The port of the HTTP proxy for the requests to Google. The proxy is used only when proxyHost is also set.
+     * The port of the HTTP proxy for the requests to Google or Nominatim. The proxy is used only when proxyHost is also
+     * set.
      */
     public void setProxyPort(int proxyPort) {
         this.proxyPort = proxyPort;
@@ -303,6 +314,7 @@ public class GeoCoderEndpoint extends DefaultEndpoint implements EndpointService
         this.proxyAuthPassword = proxyAuthPassword;
     }
 
+    @Deprecated
     public String getProxyAuthDomain() {
         return proxyAuthDomain;
     }
@@ -311,10 +323,12 @@ public class GeoCoderEndpoint extends DefaultEndpoint implements EndpointService
      * The domain for NTLM proxy authentication. The component does not use this option, as proxyAuthMethod accepts only
      * Basic.
      */
+    @Deprecated
     public void setProxyAuthDomain(String proxyAuthDomain) {
         this.proxyAuthDomain = proxyAuthDomain;
     }
 
+    @Deprecated
     public String getProxyAuthHost() {
         return proxyAuthHost;
     }
@@ -323,6 +337,7 @@ public class GeoCoderEndpoint extends DefaultEndpoint implements EndpointService
      * The host for NTLM proxy authentication. The component does not use this option, as proxyAuthMethod accepts only
      * Basic.
      */
+    @Deprecated
     public void setProxyAuthHost(String proxyAuthHost) {
         this.proxyAuthHost = proxyAuthHost;
     }
@@ -381,30 +396,33 @@ public class GeoCoderEndpoint extends DefaultEndpoint implements EndpointService
         if (isProxyDefined()) {
             builder = builder.proxy(createProxy());
             if (isProxyAuthDefined()) {
-                builder = configureProxyAuth(builder);
+                validateProxyAuthMethod();
+                builder = builder.proxyAuthentication(proxyAuthUsername, proxyAuthPassword);
             }
         }
         return builder.build();
     }
 
-    private GeoApiContext.Builder configureProxyAuth(GeoApiContext.Builder builder) {
-        // the Google client always answers the proxy with Basic credentials, so only Basic is accepted
+    /**
+     * Fails unless proxyAuthMethod is Basic: both the Google client and the Nominatim client only answer the proxy with
+     * Basic credentials.
+     */
+    void validateProxyAuthMethod() {
         if (!AuthenticationMethod.Basic.name().equalsIgnoreCase(proxyAuthMethod)) {
             throw new IllegalArgumentException(
                     "Unsupported proxyAuthMethod " + proxyAuthMethod + ": only Basic proxy authentication is supported");
         }
-        return builder.proxyAuthentication(proxyAuthUsername, proxyAuthPassword);
     }
 
     private Proxy createProxy() {
         return new Proxy(Proxy.Type.HTTP, new InetSocketAddress(proxyHost, proxyPort));
     }
 
-    private boolean isProxyDefined() {
+    boolean isProxyDefined() {
         return proxyHost != null && proxyPort != null;
     }
 
-    private boolean isProxyAuthDefined() {
+    boolean isProxyAuthDefined() {
         return proxyAuthMethod != null;
     }
 }

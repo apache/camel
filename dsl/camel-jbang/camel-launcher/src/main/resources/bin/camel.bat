@@ -111,6 +111,23 @@ endlocal & set "CDS_FILE=%_CDS_FILE%"
 set "CDS_OPTS="
 if defined CDS_FILE set CDS_OPTS=-XX:+AutoCreateSharedArchive "-XX:SharedArchiveFile=%CDS_FILE%" "-Xlog:cds*=off"
 
+@REM The short commands, which read or send a little and end, run with the C1 compiler only: they end before the C2
+@REM compiler pays off, and start faster with half the CPU. The other commands (run, dev, the TUI, the shell, the MCP
+@REM server, export...) keep C2, and an integration a command starts does not inherit the option. JIT options of
+@REM JAVA_OPTS (such as -XX:TieredStopAtLevel=4) turn it off. A JVM without the option (OpenJ9) ignores it.
+set "JIT_OPTS="
+setlocal EnableDelayedExpansion
+set "_JIT_OPTS="
+set "_JIT_ARG=%~1"
+if not defined _JIT_ARG goto jitEnd
+if not "!JAVA_OPTS:TieredStopAtLevel=!"=="!JAVA_OPTS!" goto jitEnd
+if not "!JAVA_OPTS:TieredCompilation=!"=="!JAVA_OPTS!" goto jitEnd
+if not "!JAVA_OPTS:-Xint=!"=="!JAVA_OPTS!" goto jitEnd
+if not "!JAVA_OPTS:-Xcomp=!"=="!JAVA_OPTS!" goto jitEnd
+for %%c in (ps get doc log cmd version validate stop catalog) do if "!_JIT_ARG!"=="%%c" set "_JIT_OPTS=-XX:TieredStopAtLevel=1"
+:jitEnd
+endlocal & set "JIT_OPTS=%_JIT_OPTS%"
+
 @REM Execute Camel CLI, preserving arguments and the child exit code
 for %%e in ("%JAVACMD%") do set "_JAVACMD_EXT=%%~xe"
 if /i "%_JAVACMD_EXT%"==".bat" goto executeJavaBatch
@@ -118,12 +135,12 @@ if /i "%_JAVACMD_EXT%"==".cmd" goto executeJavaBatch
 goto executeJavaNative
 
 :executeJavaBatch
-call "%JAVACMD%" %JAVA_OPTS% %CDS_OPTS% -jar "%LAUNCHER_JAR%" %*
+call "%JAVACMD%" %JAVA_OPTS% %JIT_OPTS% %CDS_OPTS% -jar "%LAUNCHER_JAR%" %*
 set ERROR_CODE=%ERRORLEVEL%
 goto javaExecuted
 
 :executeJavaNative
-"%JAVACMD%" %JAVA_OPTS% %CDS_OPTS% -jar "%LAUNCHER_JAR%" %*
+"%JAVACMD%" %JAVA_OPTS% %JIT_OPTS% %CDS_OPTS% -jar "%LAUNCHER_JAR%" %*
 set ERROR_CODE=%ERRORLEVEL%
 
 :javaExecuted

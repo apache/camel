@@ -56,13 +56,13 @@ public class OpenAIChatCompletionIT extends OpenAITestSupport {
         mockResponse.assertIsSatisfied();
 
         // Verify response is not null and contains meaningful content
-        assertThat(response).isNotNull();
-        assertThat(response).isNotEmpty();
+        assertThat(response).isNotNull()
+                .isNotEmpty();
         assertThat(response.length()).isGreaterThan(10);
 
-        assertThat(response).contains("Camel");
-        assertThat(response).contains("Apache");
-        assertThat(response).contains("integration");
+        assertThat(response).contains("Camel")
+                .contains("Apache")
+                .contains("integration");
     }
 
     @Test

@@ -508,14 +508,16 @@ public final class ExampleHelper {
     }
 
     /**
-     * Extracts a bundled example to a temporary folder of its own.
+     * Extracts a bundled example to a temporary folder of its own, with its Citrus test, so camel test run can run it
+     * there (the catalog leaves the test out of the files of the example: CAMEL-28441).
      *
      * @param deleteOnExit whether the folder is deleted when this JVM exits; false when the example may outlive it, as
      *                     the examples the monitor starts do (they keep running when it quits)
      */
     public static Path extractBundledExample(JsonObject entry, boolean deleteOnExit) throws Exception {
         String name = entry.getString("name");
-        List<String> fileNames = getFiles(entry);
+        List<String> fileNames = new ArrayList<>(getFiles(entry));
+        fileNames.addAll(getTestFiles(entry));
         Path tempDir = Files.createTempDirectory(EXAMPLE_DIR_PREFIX);
 
         for (String fileName : fileNames) {
@@ -552,7 +554,8 @@ public final class ExampleHelper {
 
     /**
      * Downloads each file of the example, and fails when one of them cannot be downloaded, so the example does not run
-     * without it (CAMEL-27004: a file that GitHub did not answer with 200, such as at a rate limit, was skipped).
+     * without it (CAMEL-27004: a file that GitHub did not answer with 200, such as at a rate limit, was skipped). Its
+     * Citrus test is downloaded too (CAMEL-28441), but the example runs without it: the test is not needed to run it.
      *
      * @param rawUrl  the URL of a file, with the name of the example and the name of the file
      * @param timeout how long to wait for a file, its content included
@@ -570,6 +573,16 @@ public final class ExampleHelper {
                 Path targetFile = tempDir.resolve(fileName);
                 Files.createDirectories(targetFile.getParent());
                 Files.writeString(targetFile, content);
+            }
+            for (String fileName : getTestFiles(entry)) {
+                try {
+                    String content = downloadFile(hc, String.format(rawUrl, name, fileName), timeout);
+                    Path targetFile = tempDir.resolve(fileName);
+                    Files.createDirectories(targetFile.getParent());
+                    Files.writeString(targetFile, content);
+                } catch (IOException e) {
+                    // the example runs without its test
+                }
             }
         } catch (Exception e) {
             // not half an example

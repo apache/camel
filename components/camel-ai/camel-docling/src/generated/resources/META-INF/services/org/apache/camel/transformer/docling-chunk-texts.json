@@ -1,0 +1,30 @@
+{
+  "transformer": {
+    "kind": "transformer",
+    "name": "docling:chunk-texts",
+    "title": "Docling (Chunk Texts)",
+    "description": "Turns the chunks of the Docling CHUNK_HYBRID and CHUNK_HIERARCHICAL operations into the List of their texts, to embed in one call, such as with openai:embeddings, and puts their metadata in the CamelDoclingChunkMetadatas header, a List of JSON objects in the same order, with the filename (string), chunk_index (number), page_numbers and headings (JSON arrays as strings) of each chunk, without the absent ones",
+    "deprecated": false,
+    "javaType": "org.apache.camel.component.docling.transform.DoclingChunkTextsDataTypeTransformer",
+    "groupId": "org.apache.camel",
+    "artifactId": "camel-docling",
+    "version": "4.25.0-SNAPSHOT"
+  },
+  "bodyTypes": {
+    "transformerIn": {
+      "carriers": [
+        "pojo",
+        "list"
+      ],
+      "description": "A ChunkDocumentResponse (contentInBody=false) or a List of Chunk (contentInBody=true) of the chunking operations, or a Chunk. Another body, or a chunk without text, fails"
+    },
+    "transformerOut": {
+      "carriers": [
+        "list"
+      ],
+      "javaType": "java.util.List<String>",
+      "description": "The texts of the chunks, in their order, which is empty when Docling gave no chunks; a List of one text for a Chunk"
+    }
+  }
+}
+

@@ -20,7 +20,6 @@ import org.apache.camel.ExchangePattern;
 import org.apache.camel.component.jms.JmsConstants;
 import org.apache.camel.component.jms.integration.spring.SpringJMSBasic;
 import org.junit.jupiter.api.Tag;
-import org.junit.jupiter.api.Tags;
 import org.junit.jupiter.api.Test;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -28,7 +27,7 @@ import org.slf4j.LoggerFactory;
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 
 // This one does not run well in parallel: it becomes flaky
-@Tags({ @Tag("not-parallel") })
+@Tag("not-parallel")
 public class JmsSendToMultipleDestinationsWithSameEndpointIT extends SpringJMSBasic {
 
     private static final Logger LOG = LoggerFactory.getLogger(JmsSendToMultipleDestinationsWithSameEndpointIT.class);

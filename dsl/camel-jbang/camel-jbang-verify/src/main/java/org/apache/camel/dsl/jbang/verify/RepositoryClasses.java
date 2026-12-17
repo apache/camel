@@ -20,6 +20,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 
 /**
  * The idempotent and aggregation repository classes Camel ships, with whether a crash of the JVM empties them, and the
@@ -69,6 +70,8 @@ public final class RepositoryClasses {
         }
     }
 
+    private static final Set<String> PRIMITIVES
+            = Set.of("boolean", "byte", "char", "short", "int", "long", "float", "double", "void");
     private static final String IDEMPOTENT_REPOSITORY = "org.apache.camel.spi.IdempotentRepository";
     private static final String AGGREGATION_REPOSITORY = "org.apache.camel.spi.AggregationRepository";
     private static final String DATABASE = "its database is not in the route files";
@@ -215,10 +218,11 @@ public final class RepositoryClasses {
      * A {@code #type:X} reference is a lookup of the one bean of type X in the registry. When exactly one of the beans
      * the route files declare is of type X, as far as this list tells (its class is X, or X is
      * {@code IdempotentRepository} or {@code AggregationRepository} and its class is one of the list of that kind), the
-     * repository is that bean, by its name, so it shares its keys with a step that names the bean. When another
-     * declared bean gives no class, it is taken not to be of type X, which an Assumed line says: if it is, Camel finds
-     * two beans and the route does not start, so no message is lost or sent twice. Otherwise the repository is named by
-     * the reference, with class X.
+     * repository is that bean, by its name, so it shares its keys with a step that names the bean. Another declared
+     * bean that may be of type X as far as the model tells (it gives no class, or its class is not in the list and not
+     * of the JDK or Jakarta EE) is taken not to be of type X, and the Assumed line names each such bean: if one is,
+     * Camel finds two beans and the route does not start, so no message is lost or sent twice. Otherwise the repository
+     * is named by the reference, with class X.
      *
      * @param step what names the step apart from the other steps of the routes, such as its position; null to name a
      *             {@code #class:} repository by the reference alone
@@ -233,17 +237,23 @@ public final class RepositoryClasses {
             String kind = name.substring(0, name.indexOf(':'));
             String type = BeanReader.className(reference.startsWith("#") ? reference : "#" + reference);
             bean = kind.equals("type") ? single(type, beans) : null;
-            DeclaredBean classless = bean == null ? null : classless(bean.name(), beans);
-            if (classless != null) {
-                // the storage of the one bean is known; the other bean is taken not to be of the type, as when it is,
-                // Camel finds two beans and the route does not start, so no message is lost or sent twice
+            List<DeclaredBean> unknown = bean == null ? List.of() : unknown(bean.name(), beans);
+            if (!unknown.isEmpty()) {
+                // the storage of the one bean is known; the other beans are taken not to be of the type, as when one
+                // is, Camel finds two beans and the route does not start, so no message is lost or sent twice
                 String simple = type.substring(type.lastIndexOf('.') + 1);
-                bean = new DeclaredBean(
-                        bean.name(), bean.type(), bean.source() + "; bean " + classless.name()
-                                                  + ", from " + classless.source()
-                                                  + ", gives no class and is taken not to be of type "
-                                                  + simple + ": if it is, Camel finds two beans and"
-                                                  + " the route does not start");
+                StringBuilder text = new StringBuilder(bean.source());
+                for (DeclaredBean other : unknown) {
+                    text.append("; bean ").append(other.name()).append(", from ").append(other.source())
+                            .append(other.type() == null
+                                    ? ", gives no class"
+                                    : ", is of a class the model does not know (" + other.simpleType() + ")");
+                }
+                text.append(unknown.size() == 1
+                        ? " and is taken not to be of type " + simple + ": if it is,"
+                        : "; each is taken not to be of type " + simple + ": if one is,");
+                text.append(" Camel finds two beans and the route does not start");
+                bean = new DeclaredBean(bean.name(), bean.type(), text.toString());
                 assume = true;
             }
             if (bean == null) {
@@ -304,14 +314,43 @@ public final class RepositoryClasses {
     }
 
     /**
-     * Another declared bean than the one named, that gives no class, so it may be of any type; null when there is none.
-     * A later bean with the same name replaces an earlier one.
+     * The declared beans other than the one named that may be of any type as far as the model tells, in the order they
+     * were declared: a bean that gives no class, or one whose class is not in the list and not of the JDK or Jakarta EE
+     * (see {@link #platform}), such as {@code com.acme.MyRepo}, which may implement the type. A bean of a class of the
+     * list is counted by {@link #single} as the list tells, not here. A later bean with the same name replaces an
+     * earlier one.
      */
-    private static DeclaredBean classless(String name, List<DeclaredBean> beans) {
+    private static List<DeclaredBean> unknown(String name, List<DeclaredBean> beans) {
         Map<String, DeclaredBean> byName = new LinkedHashMap<>();
         beans.forEach(b -> byName.put(b.name(), b));
-        return byName.values().stream().filter(b -> b.type() == null && !b.name().equals(name)).findFirst()
-                .orElse(null);
+        return byName.values().stream()
+                .filter(b -> !b.name().equals(name))
+                .filter(b -> b.type() == null || find(b.type()).isEmpty() && !platform(b.type()))
+                .toList();
+    }
+
+    /**
+     * Whether a type is of the JDK or Jakarta EE, so it is no repository: a class of {@code java.}, {@code javax.} or
+     * {@code jakarta.} ({@code jakarta.persistence.EntityManagerFactory}), a class of {@code java.lang} by its simple
+     * name ({@code String}), which needs no import, a primitive type or an array.
+     */
+    private static boolean platform(String type) {
+        String raw = type.contains("<") ? type.substring(0, type.indexOf('<')).strip() : type.strip();
+        if (raw.endsWith("]") || raw.startsWith("java.") || raw.startsWith("javax.") || raw.startsWith("jakarta.")) {
+            return true;
+        }
+        if (raw.indexOf('.') >= 0) {
+            return false;
+        }
+        if (PRIMITIVES.contains(raw)) {
+            return true;
+        }
+        try {
+            Class.forName("java.lang." + raw, false, RepositoryClasses.class.getClassLoader());
+            return true;
+        } catch (ClassNotFoundException | LinkageError e) {
+            return false;
+        }
     }
 
     private static boolean isOfType(String beanType, String type) {

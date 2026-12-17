@@ -484,6 +484,91 @@ YAML::
 ----
 ====
 
+=== The chunks of Docling, with their metadata
+
+The xref:docling-component.adoc[Docling] component chunks a document along its structure, and its
+`docling:chunk-texts` transformer turns the chunks into the `List` of their texts, with their metadata in the
+`CamelDoclingChunkMetadatas` header: one JSON object per chunk, in the same order, with the `filename`, the
+`chunk_index`, the `page_numbers` and the `headings` of the chunk (see
+xref:docling-component.adoc#_chunking_for_rag_pipelines[Chunking for RAG Pipelines]). As the `pgvector:batch-embeddings`
+transformer removes the `CamelPgVectorMetadatas` header after OpenAI, the route copies the metadata of the chunks to it
+after the transformer. The `maxEmbeddingInputsPerRequest` option of OpenAI sends the texts of a large document in
+several requests, and keeps one vector per text, in the order of the texts.
+
+[tabs]
+====
+Java::
++
+[source,java]
+----
+from("direct:ingest-chunks")
+    // the List<Chunk> of docling:CHUNK_HYBRID with contentInBody=true
+    .transformDataType(new DataType("docling:chunk-texts"))
+    .filter(simple("${size()} > 0"))
+        .to("openai:embeddings?embeddingModel=nomic-embed-text&maxEmbeddingInputsPerRequest=256")
+        .transformDataType(new DataType("pgvector:batch-embeddings"))
+        // the metadata of each chunk, after the transformer
+        .setHeader(PgVectorHeaders.METADATAS).header("CamelDoclingChunkMetadatas")
+        .setHeader(PgVectorHeaders.ACTION).constant(PgVectorAction.UPSERT)
+        .to("pgvector:documents")
+    .end();
+----
+
+YAML::
++
+// yaml-validator: skip
+[source,yaml]
+----
+- route:
+    from:
+      uri: direct:ingest-chunks
+      steps:
+        - transformDataType:
+            toType: "docling:chunk-texts"
+        - filter:
+            expression:
+              simple:
+                expression: "${size()} > 0"
+            steps:
+              - to:
+                  uri: openai:embeddings
+                  parameters:
+                    embeddingModel: nomic-embed-text
+                    maxEmbeddingInputsPerRequest: 256
+              - transformDataType:
+                  toType: "pgvector:batch-embeddings"
+              - setHeader:
+                  name: CamelPgVectorMetadatas
+                  expression:
+                    simple:
+                      expression: "${header.CamelDoclingChunkMetadatas}"
+              - setHeader:
+                  name: CamelPgVectorAction
+                  expression:
+                    constant:
+                      expression: UPSERT
+              - to:
+                  uri: pgvector:documents
+----
+====
+
+The metadata of each chunk is stored as it is. The `CamelPgVectorMetadata` header is only the metadata of a record whose
+element of `CamelPgVectorMetadatas` is `null`, and it is not merged into the metadata of the chunks: the rows have no
+`source` key. To delete the chunks of the version of a document that was ingested before, as the `direct:ingest` route
+above does with the `source` key, filter on the `filename` key, with
+`deleteFilter=RAW(metadata::jsonb->>'filename' = ?)` and the file name in the `CamelPgVectorFilterParams` header.
+
+The `filename` is the name that docling-serve got for the document: the name of the file without its directory, or a
+generated name when the body of the docling step is the content of the document rather than a file. Delete by it only
+when it names one document, and the same document every time, such as the files of one directory: otherwise the delete
+removes the chunks of another document with the same name, or none.
+
+Each UPSERT stores the chunks as new records, with new IDs. A route that ingests the same document again can also set
+the `CamelPgVectorRecordIds` header to IDs that it computes again, of at most 36 characters, such as a name-based UUID
+of an identifier of the document that the route knows, such as the absolute path of the file, and of the `chunk_index`
+of each chunk: an UPSERT then updates the records of the chunks that are still there, but keeps those of a longer
+earlier version.
+
 // component options: START
 include::partial$component-configure-options.adoc[]
 include::partial$component-endpoint-options.adoc[]

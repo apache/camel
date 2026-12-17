@@ -49,6 +49,7 @@ public class GeoCoderGoogleProducer extends DefaultProducer {
 
     private GeoCoderEndpoint endpoint;
     private GeoApiContext context;
+    private boolean ownsContext;
 
     public GeoCoderGoogleProducer(GeoCoderEndpoint endpoint) {
         super(endpoint);
@@ -231,7 +232,20 @@ public class GeoCoderGoogleProducer extends DefaultProducer {
     }
 
     @Override
-    protected void doStart() {
+    protected void doStart() throws Exception {
+        super.doStart();
+        // a context set on the component belongs to the user, and is not shut down by the producer
+        ownsContext = ((GeoCoderComponent) endpoint.getComponent()).getGeoApiContext() == null;
         context = endpoint.createGeoApiContext();
+    }
+
+    @Override
+    protected void doStop() throws Exception {
+        if (context != null && ownsContext) {
+            // stops the threads of the OkHttp client and of the rate limiter of the context
+            context.shutdown();
+        }
+        context = null;
+        super.doStop();
     }
 }

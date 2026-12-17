@@ -47,11 +47,11 @@ class ChunkingIT extends DoclingITestSupport {
         @SuppressWarnings("unchecked")
         List<Chunk> chunks = result.getIn().getBody(List.class);
 
-        assertThat(chunks).isNotEmpty();
-        assertThat(chunks).allSatisfy(chunk -> {
-            assertThat(chunk.getText()).isNotBlank();
-            assertThat(chunk.getChunkIndex()).isGreaterThanOrEqualTo(0);
-        });
+        assertThat(chunks).isNotEmpty()
+                .allSatisfy(chunk -> {
+                    assertThat(chunk.getText()).isNotBlank();
+                    assertThat(chunk.getChunkIndex()).isGreaterThanOrEqualTo(0);
+                });
 
         LOG.info("HybridChunker produced {} chunks from markdown", chunks.size());
     }
@@ -66,10 +66,10 @@ class ChunkingIT extends DoclingITestSupport {
         @SuppressWarnings("unchecked")
         List<Chunk> chunks = result.getIn().getBody(List.class);
 
-        assertThat(chunks).isNotEmpty();
-        assertThat(chunks).allSatisfy(chunk -> {
-            assertThat(chunk.getText()).isNotBlank();
-        });
+        assertThat(chunks).isNotEmpty()
+                .allSatisfy(chunk -> {
+                    assertThat(chunk.getText()).isNotBlank();
+                });
 
         LOG.info("HierarchicalChunker produced {} chunks from markdown", chunks.size());
     }
@@ -116,11 +116,11 @@ class ChunkingIT extends DoclingITestSupport {
         @SuppressWarnings("unchecked")
         List<Chunk> chunks = result.getIn().getBody(List.class);
 
-        assertThat(chunks).hasSizeGreaterThan(1);
-        assertThat(chunks).allSatisfy(chunk -> {
-            assertThat(chunk.getText()).isNotBlank();
-            assertThat(chunk.getFilename()).isNotBlank();
-        });
+        assertThat(chunks).hasSizeGreaterThan(1)
+                .allSatisfy(chunk -> {
+                    assertThat(chunk.getText()).isNotBlank();
+                    assertThat(chunk.getFilename()).isNotBlank();
+                });
 
         LOG.info("HybridChunker produced {} chunks from multi-chapter PDF", chunks.size());
     }

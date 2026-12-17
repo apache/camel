@@ -35,11 +35,13 @@ import org.aesh.command.option.Argument;
 import org.aesh.command.option.Mixin;
 import org.aesh.command.option.Option;
 import org.apache.camel.catalog.CamelCatalog;
+import org.apache.camel.catalog.DefaultCamelCatalog;
 import org.apache.camel.dsl.jbang.assist.KameletDefinitions;
 import org.apache.camel.dsl.jbang.core.commands.CamelCommand;
 import org.apache.camel.dsl.jbang.core.commands.MavenResolverMixin;
 import org.apache.camel.dsl.jbang.core.commands.QuarkusPlatformMixin;
 import org.apache.camel.dsl.jbang.core.commands.ai.CatalogDocs;
+import org.apache.camel.dsl.jbang.core.commands.ai.CatalogSamples;
 import org.apache.camel.dsl.jbang.core.common.CliException;
 import org.apache.camel.dsl.jbang.core.common.JsonOutput;
 import org.apache.camel.dsl.jbang.core.common.RuntimeCompletionCandidates;
@@ -56,12 +58,14 @@ import org.apache.camel.tooling.model.BaseOptionModel;
 import org.apache.camel.tooling.model.BodyTypeModel;
 import org.apache.camel.tooling.model.ComponentModel;
 import org.apache.camel.tooling.model.DataFormatModel;
+import org.apache.camel.tooling.model.DstWorldModel;
 import org.apache.camel.tooling.model.EipModel;
 import org.apache.camel.tooling.model.JsonMapper;
 import org.apache.camel.tooling.model.LanguageModel;
 import org.apache.camel.tooling.model.MainModel;
 import org.apache.camel.tooling.model.OtherModel;
 import org.apache.camel.util.StringHelper;
+import org.apache.camel.util.json.JsonArray;
 import org.apache.camel.util.json.JsonObject;
 
 import static org.apache.camel.dsl.jbang.core.commands.catalog.CatalogBaseCommand.findComponentNames;
@@ -75,7 +79,9 @@ import static org.apache.camel.dsl.jbang.core.commands.catalog.CatalogBaseComman
                            "  camel doc aws-s3-source",
                            "  camel doc jsonpath",
                            "  camel doc split",
-                           "  camel doc kafka --example" })
+                           "  camel doc kafka --example",
+                           "  camel doc split --example",
+                           "  camel doc jsonpath --example --json" })
 public class CatalogDoc extends CamelCommand {
 
     @Argument(paramLabel = "name", required = true,
@@ -111,7 +117,10 @@ public class CatalogDoc extends CamelCommand {
             defaultValue = "false")
     boolean headers;
 
-    @Option(name = "example", hasValue = false, description = "Prints a minimal working YAML route snippet for the component",
+    @Option(name = "example", hasValue = false,
+            description = "Prints validated YAML samples from the documentation of the EIP, component, data format or"
+                          + " language (a component whose documentation has none gets a route generated from its"
+                          + " endpoint syntax)",
             defaultValue = "false")
     boolean example;
 
@@ -156,6 +165,10 @@ public class CatalogDoc extends CamelCommand {
             name = StringHelper.after(name, ":");
         }
 
+        if (example) {
+            return printSamples(prefix);
+        }
+
         if (jsonOutput) {
             JsonObject doc = docJson(prefix);
             if (doc != null) {
@@ -177,11 +190,7 @@ public class CatalogDoc extends CamelCommand {
         if (prefix == null || "component".equals(prefix)) {
             ComponentModel cm = catalog.componentModel(name);
             if (cm != null) {
-                if (example) {
-                    printExample(cm);
-                } else {
-                    docComponent(cm);
-                }
+                docComponent(cm);
                 return 0;
             }
         }
@@ -222,6 +231,14 @@ public class CatalogDoc extends CamelCommand {
             }
         }
 
+        throw notFound(prefix);
+    }
+
+    /**
+     * The error of a name that is not found (of the kind of the prefix, when one is given), with the names it is
+     * similar to.
+     */
+    private CliException notFound(String prefix) throws Exception {
         if (prefix == null) {
             // guess if a kamelet
             List<String> suggestions;
@@ -237,10 +254,10 @@ public class CatalogDoc extends CamelCommand {
             }
             if (!suggestions.isEmpty()) {
                 String type = kamelet ? "kamelet" : "component";
-                throw CliException.notFound(
+                return CliException.notFound(
                         "Camel %s: %s not found. Did you mean? %s".formatted(type, name, String.join(", ", suggestions)));
             } else {
-                throw CliException.notFound("Camel resource: " + name + " not found");
+                return CliException.notFound("Camel resource: " + name + " not found");
             }
         } else {
             List<String> suggestions = switch (prefix) {
@@ -255,10 +272,10 @@ public class CatalogDoc extends CamelCommand {
                 default -> List.of();
             };
             if (!suggestions.isEmpty()) {
-                throw CliException.notFound(
+                return CliException.notFound(
                         "Camel %s: %s not found. Did you mean? %s".formatted(prefix, name, String.join(", ", suggestions)));
             } else {
-                throw CliException.notFound("Camel %s: %s not found.".formatted(prefix, name));
+                return CliException.notFound("Camel %s: %s not found.".formatted(prefix, name));
             }
         }
     }
@@ -296,33 +313,182 @@ public class CatalogDoc extends CamelCommand {
         return null;
     }
 
-    private void printExample(ComponentModel cm) {
-        String scheme = cm.getScheme();
-        String uri = buildExampleUri(cm);
+    /** The kinds of the samples of --example, as camel_catalog_sample names them. */
+    private static final List<String> SAMPLE_KINDS = List.of("eip", "component", "dataformat", "language");
 
-        printer().println("# Example: " + scheme + " component");
-
-        if (cm.isProducerOnly()) {
-            printer().println("- route:");
-            printer().println("    from:");
-            printer().println("      uri: \"timer:tick\"");
-            printer().println("      parameters:");
-            printer().println("        period: 1000");
-            printer().println("    steps:");
-            printer().println("      - to:");
-            printer().println("          uri: \"" + uri + "\"");
-        } else {
-            printer().println("- route:");
-            printer().println("    from:");
-            printer().println("      uri: \"" + uri + "\"");
-            printer().println("    steps:");
-            printer().println("      - to:");
-            printer().println("          uri: \"log:" + scheme + "\"");
+    /**
+     * Prints the samples of --example: the YAML samples of the documentation, as the MCP tool camel_catalog_sample
+     * gives them, for what camel doc documents with the name (a component before a data format, a language and an EIP,
+     * as without --example). A component whose documentation has no YAML example gets a route generated from its
+     * endpoint syntax.
+     */
+    private int printSamples(String prefix) throws Exception {
+        String kind = prefix;
+        if (prefix == null) {
+            if (catalog.componentModel(name) != null) {
+                kind = "component";
+            } else if (catalog.dataFormatModel(name) != null) {
+                kind = "dataformat";
+            } else if (catalog.languageModel(name) != null) {
+                kind = "language";
+            } else if ("main".equals(name) || catalog.otherModel(name) != null || name.endsWith("-sink")
+                    || name.endsWith("-source") || name.endsWith("-action")) {
+                throw noSampleKind(name);
+            } else {
+                // an EIP, an entry of a route file (beans, routeConfiguration) or another name of an EIP (dedup)
+                kind = "eip";
+            }
+        } else if ("kamelet".equals(prefix) || "other".equals(prefix)) {
+            throw noSampleKind(prefix + ":" + name);
+        } else if (!SAMPLE_KINDS.contains(prefix) || !"eip".equals(prefix) && !hasModel(prefix)) {
+            throw notFound(prefix);
         }
 
-        printer().println();
-        printer().println("# Save to a file and run with:");
-        printer().println("#   camel run my-route.yaml");
+        // the catalog of an older Camel version has no doc pages: the samples of the version of the CLI
+        CamelCatalog samplesCatalog = catalog;
+        String versionNote = null;
+        if (catalog.asciiDoc("log-component") == null) {
+            samplesCatalog = new DefaultCamelCatalog();
+            versionNote = "The catalog of Camel " + catalog.getCatalogVersion() + " has no doc pages (the catalog has them"
+                          + " since Camel 4.22), so these samples are for Camel " + samplesCatalog.getCatalogVersion()
+                          + ", the version of the Camel CLI.";
+        }
+
+        JsonObject answer = CatalogSamples.sample(samplesCatalog, kind, name, CatalogSamples.DEFAULT_LIMIT);
+        boolean found = answer.get("error") == null && answer.get("samples") instanceof JsonArray samples
+                && !samples.isEmpty();
+        if (!found) {
+            if ("eip".equals(kind) && catalog.eipModel(name) == null) {
+                throw notFound(prefix);
+            }
+            if (!"component".equals(kind)) {
+                throw CliException.notFound("No sample for %s: the documentation of the %s %s has no YAML example;"
+                        .formatted(name, name, kindLabel(kind))
+                                            + " camel doc %s gives its options".formatted(docName(prefix)));
+            }
+            answer = generatedSample(catalog.componentModel(name), answer);
+        }
+        if (versionNote != null) {
+            JsonObject first = new JsonObject();
+            first.put("camelVersionNote", versionNote);
+            first.putAll(answer);
+            answer = first;
+        }
+
+        if (jsonOutput) {
+            JsonOutput.print(printer(), answer);
+        } else {
+            printSamples(answer, found);
+        }
+        return 0;
+    }
+
+    private boolean hasModel(String kind) {
+        return switch (kind) {
+            case "component" -> catalog.componentModel(name) != null;
+            case "dataformat" -> catalog.dataFormatModel(name) != null;
+            case "language" -> catalog.languageModel(name) != null;
+            default -> catalog.eipModel(name) != null;
+        };
+    }
+
+    private String docName(String prefix) {
+        return prefix != null ? prefix + ":" + name : name;
+    }
+
+    private static CliException noSampleKind(String name) {
+        return CliException.notFound("No sample for %s: --example has samples of an EIP, component, data format or"
+                .formatted(name)
+                                     + " language; camel doc %s gives its documentation".formatted(name));
+    }
+
+    private static String kindLabel(String kind) {
+        return switch (kind) {
+            case "eip" -> "EIP";
+            case "dataformat" -> "data format";
+            default -> kind;
+        };
+    }
+
+    /**
+     * The answer for a component whose documentation has no YAML example: a route generated from the endpoint syntax,
+     * as the one sample.
+     */
+    private JsonObject generatedSample(ComponentModel cm, JsonObject answer) {
+        JsonObject result = new JsonObject();
+        result.put("name", cm.getScheme());
+        result.put("kind", "component");
+        result.put("placement", answer.get("placement") != null
+                ? answer.get("placement") : CatalogSamples.placement(catalog, "component", cm.getScheme()));
+        JsonObject sample = new JsonObject();
+        sample.put("source", "generated from the endpoint syntax (the documentation has no YAML route example)");
+        sample.put("yaml", generatedRoute(cm));
+        result.put("samples", new JsonArray(List.of(sample)));
+        result.put("count", 1);
+        return result;
+    }
+
+    private void printSamples(JsonObject answer, boolean fromDocs) {
+        String kind = answer.getString("kind");
+        String sampleName = answer.getString("name");
+        if (answer.get("camelVersionNote") != null) {
+            printer().println("# " + answer.getString("camelVersionNote"));
+        }
+        // an entry of a route file, such as beans, is not an EIP
+        String label = "eip".equals(kind) && catalog.eipModel(sampleName) == null ? "entry" : kindLabel(kind);
+        printer().println("# Samples of the " + sampleName + " " + label);
+        printer().println("# Where: " + answer.getString("placement"));
+        for (String key : List.of("note", "trigger")) {
+            if (answer.get(key) instanceof String text) {
+                // the notes name the MCP tool that gives the options of a name; here that is camel doc
+                printer().println("# Note: " + text.replace("camel_catalog_doc ", "camel doc "));
+            }
+        }
+        if (answer.get("recipeAvailable") instanceof JsonArray recipes) {
+            for (Object id : recipes) {
+                printer().println("# Recipe with the complete route: camel catalog recipe --id=" + id);
+            }
+        }
+        JsonArray samples = (JsonArray) answer.get("samples");
+        for (Object o : samples) {
+            JsonObject sample = (JsonObject) o;
+            String yaml = sample.getString("yaml");
+            printer().println();
+            printer().println("# Source: " + sample.getString("source"));
+            printer().print(yaml.endsWith("\n") ? yaml : yaml + "\n");
+        }
+        if (fromDocs && answer.get("count") instanceof Number count && count.intValue() > samples.size()) {
+            printer().println();
+            printer().printf("# %d of the %d samples of the documentation%n", samples.size(), count.intValue());
+        }
+        if (!fromDocs) {
+            printer().println();
+            printer().println("# Save to a file and run with:");
+            printer().println("#   camel run my-route.yaml");
+        }
+    }
+
+    /** A minimal route with the component, generated from its endpoint syntax. */
+    String generatedRoute(ComponentModel cm) {
+        String uri = buildExampleUri(cm);
+        StringBuilder sb = new StringBuilder();
+        sb.append("- route:\n");
+        sb.append("    from:\n");
+        // the canonical YAML DSL, as the samples of the documentation: the steps under from
+        if (cm.isProducerOnly()) {
+            sb.append("      uri: \"timer:tick\"\n");
+            sb.append("      parameters:\n");
+            sb.append("        period: 1000\n");
+            sb.append("      steps:\n");
+            sb.append("        - to:\n");
+            sb.append("            uri: \"").append(uri).append("\"\n");
+        } else {
+            sb.append("      uri: \"").append(uri).append("\"\n");
+            sb.append("      steps:\n");
+            sb.append("        - to:\n");
+            sb.append("            uri: \"log:").append(cm.getScheme()).append("\"\n");
+        }
+        return sb.toString();
     }
 
     private String buildExampleUri(ComponentModel cm) {
@@ -590,6 +756,7 @@ public class CatalogDoc extends CamelCommand {
             printer().println("");
         }
         printBodyTypes(cm.getBodyTypes());
+        printDstWorlds(cm.getDstWorlds());
 
         if (link != null) {
             printer().println(link);
@@ -810,6 +977,38 @@ public class CatalogDoc extends CamelCommand {
                         .maxWidth(bodyWidth, OverflowBehaviour.NEWLINE)
                         .with(e -> String.valueOf(e.getValue())))));
         printer().println("");
+    }
+
+    /**
+     * The fake worlds of camel-test-dst for the consumer of the component (CAMEL-27257): what each covers, the faults
+     * it injects, the invariants its tests check, and its tests. Nothing when the component has none.
+     */
+    private void printDstWorlds(List<DstWorldModel> worlds) {
+        if (worlds.isEmpty()) {
+            return;
+        }
+        printer().println("Deterministic simulation tests (fake worlds of camel-test-dst, see: camel doc test-dst):");
+        for (DstWorldModel w : worlds) {
+            printer().printf("  %s%s%n", w.getName(),
+                    w.getTests().isEmpty() ? "" : " (tests: " + String.join(", ", w.getTests()) + ")");
+            printer().printf("    fake: %s%n", w.getFake());
+            printList("covers", w.getCovers());
+            printList("faults", w.getFaults());
+            printList("invariants", w.getInvariants());
+            printList("issues", w.getIssues());
+        }
+        printer().println("  Replay a failing seed with -Ddst.seed=<seed>.");
+        printer().println("");
+    }
+
+    private void printList(String label, List<String> values) {
+        if (values.isEmpty()) {
+            return;
+        }
+        printer().printf("    %s:%n", label);
+        for (String v : values) {
+            printer().printf("      - %s%n", v);
+        }
     }
 
     private String optionTable(List<? extends BaseOptionModel> options) {

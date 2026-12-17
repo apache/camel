@@ -201,8 +201,9 @@ class MulticastOnCompletionThrowsTest extends ContextTestSupport {
 
     @Test
     void multicastTimeout() throws Exception {
-        // the multicast is done by the timeout, while the second output still waits
-        assertFailsOnce((r, s) -> r.multicast(s).parallelProcessing().timeout(100).to("mock:a", "direct:slow").end(), OK,
+        // the multicast is done by the timeout, while its output still waits. It has no other output: whether such a
+        // copy is sent before the timeout depends on the load, and the exchanges done are compared
+        assertFailsOnce((r, s) -> r.multicast(s).parallelProcessing().timeout(100).to("direct:slow").end(), OK,
                 FAILED);
     }
 

@@ -30,7 +30,6 @@ import org.apache.camel.test.junit6.CamelTestSupport;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.TestInstance;
-import org.junit.jupiter.api.condition.EnabledIfSystemProperties;
 import org.junit.jupiter.api.condition.EnabledIfSystemProperty;
 import software.amazon.awssdk.services.bedrockruntime.model.ApplyGuardrailRequest;
 import software.amazon.awssdk.services.bedrockruntime.model.ContentBlock;
@@ -51,12 +50,9 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * be manually tested. Provide your own accessKey, secretKey and guardrail ID using: -Daws.manual.access.key
  * -Daws.manual.secret.key -Daws.manual.guardrail.id
  */
-@EnabledIfSystemProperties({
-        @EnabledIfSystemProperty(named = "aws.manual.access.key", matches = ".*", disabledReason = "Access key not provided"),
-        @EnabledIfSystemProperty(named = "aws.manual.secret.key", matches = ".*", disabledReason = "Secret key not provided"),
-        @EnabledIfSystemProperty(named = "aws.manual.guardrail.id", matches = ".*",
-                                 disabledReason = "Guardrail ID not provided")
-})
+@EnabledIfSystemProperty(named = "aws.manual.access.key", matches = ".*", disabledReason = "Access key not provided")
+@EnabledIfSystemProperty(named = "aws.manual.secret.key", matches = ".*", disabledReason = "Secret key not provided")
+@EnabledIfSystemProperty(named = "aws.manual.guardrail.id", matches = ".*", disabledReason = "Guardrail ID not provided")
 @TestInstance(TestInstance.Lifecycle.PER_CLASS)
 class BedrockGuardrailsIT extends CamelTestSupport {
 

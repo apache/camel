@@ -104,16 +104,16 @@ public class QuotingAndOptionPlacementHintTest {
                             message: "x"
                 """;
         List<String> lines = lines(yaml);
-        assertThat(lines).hasSize(2);
-        assertThat(lines).anySatisfy(m -> assertThat(m)
-                .startsWith("Line 4: ")
-                .contains("maximumRedeliveries is an option of the redelivery policy")
-                .contains("redeliveryPolicy: {maximumRedeliveries: 0}"));
-        // the closest name was level, and the quick fix renamed it to that
-        assertThat(lines).anySatisfy(m -> assertThat(m)
-                .startsWith("Line 15: ")
-                .contains("redeliveryPolicy: {retryAttemptedLogLevel: WARN}")
-                .doesNotContain("did you mean"));
+        assertThat(lines).hasSize(2)
+                .anySatisfy(m -> assertThat(m)
+                        .startsWith("Line 4: ")
+                        .contains("maximumRedeliveries is an option of the redelivery policy")
+                        .contains("redeliveryPolicy: {maximumRedeliveries: 0}"))
+                // the closest name was level, and the quick fix renamed it to that
+                .anySatisfy(m -> assertThat(m)
+                        .startsWith("Line 15: ")
+                        .contains("redeliveryPolicy: {retryAttemptedLogLevel: WARN}")
+                        .doesNotContain("did you mean"));
     }
 
     @Test
@@ -143,12 +143,12 @@ public class QuotingAndOptionPlacementHintTest {
         List<String> lines = lines(yaml);
         assertThat(lines).anySatisfy(m -> assertThat(m)
                 .contains("the groovy text goes in expression:, write groovy: {expression:"
-                          + " \"body.find { it.sku == headers.sku }\"}"));
-        // a double quote in the text is escaped in the form to write
-        assertThat(lines).anySatisfy(m -> assertThat(m)
-                .contains("write groovy: {expression: \"exchange.getVariable(\\\"sku\\\")\"}"));
-        assertThat(lines).anySatisfy(m -> assertThat(m)
-                .contains("the simple text goes in expression:, write simple: {expression: \"${body} != null\"}"));
+                          + " \"body.find { it.sku == headers.sku }\"}"))
+                // a double quote in the text is escaped in the form to write
+                .anySatisfy(m -> assertThat(m)
+                        .contains("write groovy: {expression: \"exchange.getVariable(\\\"sku\\\")\"}"))
+                .anySatisfy(m -> assertThat(m)
+                        .contains("the simple text goes in expression:, write simple: {expression: \"${body} != null\"}"));
     }
 
     /** CAMEL-25748: a script file is loaded with the resource: prefix, which the value under resource: often lacks. */
@@ -177,13 +177,13 @@ public class QuotingAndOptionPlacementHintTest {
         List<String> lines = lines(yaml);
         assertThat(lines).anySatisfy(m -> assertThat(m)
                 .contains("a groovy script file is loaded in expression: with the resource: prefix,"
-                          + " write groovy: {expression: \"resource:file:shipment-mapping.groovy\"}"));
-        assertThat(lines).anySatisfy(m -> assertThat(m)
-                .contains("write groovy: {expression: \"resource:classpath:sku.groovy\"}"));
-        // a value that has the prefix keeps it once
-        assertThat(lines).anySatisfy(m -> assertThat(m)
-                .contains("write groovy: {expression: \"resource:file:qty.groovy\"}"));
-        assertThat(lines).noneSatisfy(m -> assertThat(m).contains("resource:resource:"));
+                          + " write groovy: {expression: \"resource:file:shipment-mapping.groovy\"}"))
+                .anySatisfy(m -> assertThat(m)
+                        .contains("write groovy: {expression: \"resource:classpath:sku.groovy\"}"))
+                // a value that has the prefix keeps it once
+                .anySatisfy(m -> assertThat(m)
+                        .contains("write groovy: {expression: \"resource:file:qty.groovy\"}"))
+                .noneSatisfy(m -> assertThat(m).contains("resource:resource:"));
     }
 
     private static List<String> lines(String yaml) {

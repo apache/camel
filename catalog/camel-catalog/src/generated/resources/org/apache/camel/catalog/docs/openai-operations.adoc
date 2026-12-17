@@ -37,7 +37,7 @@ YAML::
 
 The response body is the embedding vector data:
 
-* Single input: `List<Float>` (a single embedding vector)
+* Single input: `List<Float>` (a single embedding vector), also for a `List` of one text
 * Batch input: `List<List<Float>>` (one embedding vector per input string)
 
 Additional metadata (model, token usage, vector size, count) is exposed via headers (see `OpenAIConstants`).
@@ -55,6 +55,78 @@ from("direct:batch-embed")
     .log("Generated ${header.CamelOpenAIEmbeddingCount} embeddings");
 ----
 
+The vectors are paired with the texts by the index that the API gives each vector, not by their position in the
+response. A response that does not have exactly one vector for each text, each index once and in range, or that has an
+empty vector or a coordinate that is `null` or not finite, fails the exchange with an `IllegalStateException`, rather
+than pairing a vector with the wrong text. A vector without its `index` fails earlier, with the
+`OpenAIInvalidDataException` of the OpenAI SDK.
+
+==== Embedding a large List in several requests
+
+A `List` body is sent in one request, whatever its size. OpenAI limits a request to 2,048 texts and to 300,000 tokens
+summed over its texts, and each text to 8,192 tokens; an OpenAI-compatible server can have other limits. To embed more
+texts, such as all the chunks of a large document, set `maxEmbeddingInputsPerRequest`: a `List` with more texts is sent
+in several requests of at most that many texts, one after the other. A few large requests are much faster than one
+request per text, also with a local server.
+
+[tabs]
+====
+Java::
++
+[source,java]
+----
+from("direct:embed-chunks")
+    // the body is the List of the texts of all the chunks of a document
+    .to("openai:embeddings?embeddingModel=nomic-embed-text&maxEmbeddingInputsPerRequest=256")
+    .log("Generated ${header.CamelOpenAIEmbeddingCount} embeddings");
+----
+
+YAML::
++
+[source,yaml]
+----
+- route:
+    from:
+      uri: direct:embed-chunks
+      steps:
+        - to:
+            uri: openai:embeddings
+            parameters:
+              embeddingModel: nomic-embed-text
+              maxEmbeddingInputsPerRequest: 256
+        - log:
+            message: "Generated ${header.CamelOpenAIEmbeddingCount} embeddings"
+----
+====
+
+The option counts texts, not tokens: choose a number of texts whose tokens stay under the limit of the server. For
+example, chunks of at most 256 tokens, such as the `chunkingMaxTokens` of the Docling hybrid chunker gives, are at most
+256,000 tokens in a request of 1,000 texts, under the 300,000 tokens of OpenAI.
+
+The result is that of one request:
+
+* the body has one vector per text, in the order of the texts. The number of texts of the body decides its shape, not
+the size of the last request: a single text, or a `List` of one, still gives a `List<Float>` and the text in the
+`CamelOpenAIOriginalText` header;
+* `CamelOpenAIOriginalText` is the `List` of all the texts, `CamelOpenAIEmbeddingCount` counts all the vectors, and
+`CamelOpenAIPromptTokens` and `CamelOpenAITotalTokens` are the totals of all the requests;
+* the vectors of all the responses must have the same size, and all the responses must come from the same model,
+reported in `CamelOpenAIEmbeddingResponseModel`: otherwise the exchange fails, as vectors of two models cannot be
+compared;
+* `CamelOpenAISimilarityScore` compares the `CamelOpenAIReferenceEmbedding` header with the vector of the first text;
+* with `storeFullResponse=true`, the `CamelOpenAIEmbeddingsResponses` exchange property is the `List` of the SDK
+responses, in the order of the requests, in place of the `CamelOpenAIEmbeddingsResponse` property of a single request.
+
+All the texts are converted and checked before the first request. When a request fails, the exchange fails with the
+exception of that request, and the message is not changed: no vector, header or response property of the requests that
+succeeded is set. These requests are not undone, and the server bills them; a redelivery of the exchange, by the error
+handler of the route, sends all the requests again. The `maxRetries` option applies to each request. The elements of a
+`List` are read once: when the route redelivers, set the body to the texts, not to streams or readers, before the
+endpoint.
+
+With GenAI observability, each request is an observation of its own, with the tokens of that request. The `batch`
+operation, which sends its requests through the Batch API, does not use this option.
+
 === Input Text
 
 The text to embed is read from the message body, and from each element of a `java.util.List` body:
@@ -71,8 +143,10 @@ A body, or element of a `List` body, that Camel reads only as its `toString()`, 
 exchange with an `InvalidPayloadException`, rather than embedding text like `{text=...}` or `MyChunk@1b6d3586`. Marshal
 such a body first, for example with `marshal().json()`, or, when its `toString()` is the text to embed, add
 `convertBodyTo(String.class)` before the endpoint. For a `List` of such objects, set the body to a `List` of the texts
-to embed, or split the `List` and set the body to the text of each element, as the chunking example of the
-xref:ROOT:docling-component.adoc[Docling] component does with `${body.text}`.
+to embed, or split the `List` and set the body to the text of each element. For the chunks of the
+xref:ROOT:docling-component.adoc[Docling] component, the `docling:chunk-texts` data type transformer gives the `List` of
+their texts, and their metadata in a header (see
+xref:ROOT:docling-component.adoc#_chunking_for_rag_pipelines[Chunking for RAG Pipelines]).
 
 A value that Camel converts to no text fails with an `InvalidPayloadException` too: set the body to the text to embed
 first. An element of a `List` that Camel fails to convert, such as a `File` that does not exist, fails with an
@@ -198,13 +272,15 @@ The following headers are set after an embeddings request:
 | `CamelOpenAIEmbeddingResponseModel` | String | The model used for embedding
 | `CamelOpenAIEmbeddingCount` | Integer | Number of embeddings returned
 | `CamelOpenAIEmbeddingVectorSize` | Integer | Dimension of each embedding vector
-| `CamelOpenAIPromptTokens` | Integer | Tokens used in the input
-| `CamelOpenAITotalTokens` | Integer | Total tokens used
+| `CamelOpenAIPromptTokens` | Long | Tokens used in the input, the total of all the requests with `maxEmbeddingInputsPerRequest`
+| `CamelOpenAITotalTokens` | Long | Total tokens used, the total of all the requests with `maxEmbeddingInputsPerRequest`
 | `CamelOpenAIOriginalText` | String/List | Original input text(s)
 | `CamelOpenAISimilarityScore` | Double | Cosine similarity (if reference embedding provided)
 |===
 
-Set `storeFullResponse=true` to keep the complete SDK response in the `CamelOpenAIEmbeddingsResponse` exchange property.
+Set `storeFullResponse=true` to keep the complete SDK response in the `CamelOpenAIEmbeddingsResponse` exchange property,
+or the `List` of the responses in the `CamelOpenAIEmbeddingsResponses` property when `maxEmbeddingInputsPerRequest`
+sends the texts in several requests. With `storeFullResponse=true`, each removes the other, left by an earlier call.
 
 == Moderation Operation
 

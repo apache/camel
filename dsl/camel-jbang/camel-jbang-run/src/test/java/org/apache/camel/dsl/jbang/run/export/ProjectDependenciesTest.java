@@ -82,9 +82,9 @@ class ProjectDependenciesTest {
         List<String> gavs = result.getDependencies().stream().map(MavenGav::toString).toList();
         // sorted with camel-main first, with the version of the Camel BOM
         assertThat(gavs.get(0)).isEqualTo("org.apache.camel:camel-main:4.11.0");
-        assertThat(gavs).contains("org.apache.camel:camel-timer:4.11.0", "org.apache.camel:camel-log:4.11.0");
-        // no logging framework
-        assertThat(gavs).noneMatch(gav -> gav.startsWith("org.apache.logging.log4j:"));
+        assertThat(gavs).contains("org.apache.camel:camel-timer:4.11.0", "org.apache.camel:camel-log:4.11.0")
+                // no logging framework
+                .noneMatch(gav -> gav.startsWith("org.apache.logging.log4j:"));
         // the temporary project is in the work directory of the request, and it is deleted
         assertThat(request.exportDir).isEqualTo(request.workDir.resolve("export").toString());
         assertThat(request.workDir.resolve("export")).doesNotExist();
@@ -107,8 +107,8 @@ class ProjectDependenciesTest {
 
         assertThat(baseDir).isEqualTo(project);
         // the directory is the directory of the files
-        assertThat(request.files).containsExactly(project.resolve("application.properties").toString(),
-                project.resolve("hello.camel.yaml").toString());
+        assertThat(request.files).map(Path::of).containsExactly(project.resolve("application.properties"),
+                project.resolve("hello.camel.yaml"));
         assertThat(request.runtime).isEqualTo(RuntimeType.main);
         assertThat(request.gav).isEqualTo("com.acme:hello:2.0");
         assertThat(request.camelVersion).isEqualTo("4.10.0");

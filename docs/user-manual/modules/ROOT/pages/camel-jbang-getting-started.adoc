@@ -142,6 +142,10 @@ TIP: Combine with `--dev` for live reload while exploring the example.
 An example runs in a folder of its own, with its files, wherever you start `camel run`. A route that reads `orders`
 or writes to `out/` uses the folder of the example, which `camel run` prints when it starts.
 
+An example with a Citrus test has it in that folder too, as `test/<name>.citrus.it.yaml`. Run it there with
+`camel test run test/<name>.citrus.it.yaml` (see xref:camel-jbang-test.adoc[Testing]). The test starts the example
+itself, so stop the example first.
+
 === Running multiple files
 
 You can run several files together, even mixing DSLs:
@@ -204,6 +208,22 @@ Filter options by name, description, or group (producer, security, advanced, etc
 camel doc kafka --filter=security
 camel doc kafka --filter=timeout
 ----
+
+Print YAML samples to start a route from with `--example`. They are the YAML examples of the documentation of an
+EIP, a component, a data format or a language, only those that validate, the same samples the MCP tool
+`camel_catalog_sample` gives (`--json` prints them as that tool does):
+
+[source,bash]
+----
+camel doc split --example
+camel doc kafka --example
+camel doc csv --example
+camel doc jsonpath --example --json
+----
+
+For a component whose documentation has no YAML example, `--example` prints a small route generated from the
+endpoint syntax. When there is no sample, for example for a Kamelet, the command says so and exits with a non-zero
+exit code.
 
 === Open API
 

@@ -32,12 +32,11 @@ import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Order;
 import org.junit.jupiter.api.Tag;
-import org.junit.jupiter.api.Tags;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.RegisterExtension;
 
 // Due to processing some part of the route concurrently (may be delayed when running on the test threads)
-@Tags({ @Tag("not-parallel") })
+@Tag("not-parallel")
 public class JmsInOutPersistentReplyQueueTest extends AbstractJMSTest {
 
     @Order(2)

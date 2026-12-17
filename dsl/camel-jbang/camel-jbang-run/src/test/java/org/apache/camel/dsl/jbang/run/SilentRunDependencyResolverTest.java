@@ -19,6 +19,7 @@ package org.apache.camel.dsl.jbang.run;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
+import java.util.Properties;
 import java.util.Set;
 import java.util.concurrent.CopyOnWriteArrayList;
 
@@ -26,6 +27,7 @@ import org.apache.camel.dsl.jbang.run.common.ExportHelper;
 import org.apache.camel.dsl.jbang.run.common.PluginExporter;
 import org.apache.camel.dsl.jbang.run.common.Printer;
 import org.apache.camel.dsl.jbang.run.common.RuntimeType;
+import org.apache.camel.dsl.jbang.run.common.RuntimeUtil;
 import org.apache.camel.dsl.jbang.run.common.StringPrinter;
 import org.apache.camel.dsl.jbang.run.export.ExportContext;
 import org.apache.camel.dsl.jbang.run.export.ExportRequest;
@@ -77,9 +79,11 @@ class SilentRunDependencyResolverTest {
         assertThat(new ProjectExporter(context).export(request)).as(printer.getOutput()).isZero();
 
         assertThat(dir.resolve("export/pom.xml")).content().contains("<artifactId>camel-timer</artifactId>");
-        assertThat(request.workDir.resolve(ExportHelper.RUN_SETTINGS_FILE)).content()
-                .contains("camel.main.routesIncludePattern=file\\:" + route,
-                        "dependency=mvn\\:org.apache.camel\\:camel-timer");
+        Path file = request.workDir.resolve(ExportHelper.RUN_SETTINGS_FILE);
+        assertThat(file).content().contains("dependency=mvn\\:org.apache.camel\\:camel-timer");
+        Properties settings = new Properties();
+        RuntimeUtil.loadProperties(settings, file);
+        assertThat(settings).containsEntry("camel.main.routesIncludePattern", "file:" + route);
     }
 
     @Test

@@ -72,8 +72,8 @@ class ListTimelineTest extends ProcessCommandTestSupport {
 
         String out = run(command);
 
-        assertThat(out).contains("EX-1", "EX-2", "FAILED", "RECOVERED", "r1", "platform-http:/");
-        assertThat(out).doesNotContain("EXCHANGES/S");
+        assertThat(out).contains("EX-1", "EX-2", "FAILED", "RECOVERED", "r1", "platform-http:/")
+                .doesNotContain("EXCHANGES/S");
     }
 
     @Test

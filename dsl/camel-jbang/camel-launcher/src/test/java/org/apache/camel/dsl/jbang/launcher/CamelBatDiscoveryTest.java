@@ -119,6 +119,36 @@ class CamelBatDiscoveryTest {
         assertTrue(Files.isDirectory(archives), "the JVM does not start without the directory of the archive");
     }
 
+    /**
+     * CAMEL-26994: the short commands run with the C1 compiler only; the others, and the CLI without a command, keep
+     * C2; and a JIT option of JAVA_OPTS is used as given.
+     */
+    @Test
+    void theShortCommandsRunWithC1Only(@TempDir Path base) throws Exception {
+        Path h = home(base);
+        Path java = FakeJava.writeFakeJava(base, "java", JAVA21, 0, "ARGS");
+        Map<String, String> env = isolatedEnvironment();
+        env.put("JAVACMD", java.toString());
+        env.put("CAMEL_CDS", "false");
+
+        for (String command : List.of("get", "version", "validate")) {
+            FakeJava.Result r = FakeJava.run(h.resolve("camel.bat"), env, command, "x");
+            assertEquals(0, r.exitCode(), r.stderr());
+            assertTrue(r.stdout().contains("-Xmx512m -XX:TieredStopAtLevel=1"), command + ": " + r.stdout());
+        }
+        for (String command : List.of("run", "tui", "--help", "getx")) {
+            FakeJava.Result r = FakeJava.run(h.resolve("camel.bat"), env, command, "x");
+            assertEquals(0, r.exitCode(), r.stderr());
+            assertFalse(r.stdout().contains("TieredStopAtLevel"), command + ": " + r.stdout());
+        }
+
+        env.put("JAVA_OPTS", "-Xmx1g -XX:TieredStopAtLevel=4");
+        FakeJava.Result r = FakeJava.run(h.resolve("camel.bat"), env, "get");
+        assertEquals(0, r.exitCode(), r.stderr());
+        assertTrue(r.stdout().contains("-Xmx1g -XX:TieredStopAtLevel=4"), r.stdout());
+        assertFalse(r.stdout().contains("TieredStopAtLevel=1"), r.stdout());
+    }
+
     @Test
     void usesTheArchiveOfCamelWithoutACommand(@TempDir Path base) throws Exception {
         Path h = home(base);
@@ -684,10 +714,10 @@ class CamelBatDiscoveryTest {
         Path launcher = launcherHome.resolve("camel.bat");
         String source = Files.readString(launcher, StandardCharsets.UTF_8);
         String newline = source.contains("\r\n") ? "\r\n" : "\n";
-        String launchBlock = "call \"%JAVACMD%\" %JAVA_OPTS% %CDS_OPTS% -jar \"%LAUNCHER_JAR%\" %*" + newline
+        String launchBlock = "call \"%JAVACMD%\" %JAVA_OPTS% %JIT_OPTS% %CDS_OPTS% -jar \"%LAUNCHER_JAR%\" %*" + newline
                              + "set ERROR_CODE=%ERRORLEVEL%" + newline
                              + "goto javaExecuted";
-        String instrumentedBlock = "call \"%JAVACMD%\" %JAVA_OPTS% %CDS_OPTS% -jar \"%LAUNCHER_JAR%\" %*" + newline
+        String instrumentedBlock = "call \"%JAVACMD%\" %JAVA_OPTS% %JIT_OPTS% %CDS_OPTS% -jar \"%LAUNCHER_JAR%\" %*" + newline
                                    + "set ERROR_CODE=%ERRORLEVEL%" + newline
                                    + "echo LAUNCHER-RESUMED>\"" + sentinel + "\"" + newline
                                    + "goto javaExecuted";

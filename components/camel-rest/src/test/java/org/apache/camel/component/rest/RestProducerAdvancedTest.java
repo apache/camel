@@ -276,8 +276,8 @@ class RestProducerAdvancedTest {
 
         String result = RestProducer.createQueryParameters("a={a}&b={b?}", exchange);
 
-        assertThat(result).isEqualTo("a=1");
-        assertThat(result).doesNotEndWith("&");
+        assertThat(result).isEqualTo("a=1")
+                .doesNotEndWith("&");
     }
 
     @Test
@@ -299,9 +299,9 @@ class RestProducerAdvancedTest {
 
         String result = RestProducer.createQueryParameters("a={a}&b={b?}&c={c}", exchange);
 
-        assertThat(result).contains("a=value1");
-        assertThat(result).contains("c=value3");
-        assertThat(result).doesNotContain("b=");
+        assertThat(result).contains("a=value1")
+                .contains("c=value3")
+                .doesNotContain("b=");
     }
 
     @Test
@@ -312,8 +312,8 @@ class RestProducerAdvancedTest {
 
         String result = RestProducer.createQueryParameters("name={name}&email={email}", exchange);
 
-        assertThat(result).contains("name=John+Doe");
-        assertThat(result).contains("email=john%40example.com");
+        assertThat(result).contains("name=John+Doe")
+                .contains("email=john%40example.com");
     }
 
     @Test

@@ -152,6 +152,20 @@ camel_cds_file() {
 }
 camel_cds_file "$1" || CDS_FILE=
 
+# The short commands, which read or send a little and end, run with the C1 compiler only: they end before the C2
+# compiler pays off, and start faster with half the CPU. The other commands (run, dev, the TUI, the shell, the MCP
+# server, export...) keep C2, and an integration a command starts does not inherit the option. JIT options of
+# JAVA_OPTS (such as -XX:TieredStopAtLevel=4) turn it off. A JVM without the option (OpenJ9) ignores it.
+JIT_OPTS=
+case "$1" in
+  ps|get|doc|log|cmd|version|validate|stop|catalog)
+    case "$JAVA_OPTS" in
+      *TieredStopAtLevel*|*TieredCompilation*|*-Xint*|*-Xcomp*) ;;
+      *) JIT_OPTS="-XX:TieredStopAtLevel=1" ;;
+    esac
+    ;;
+esac
+
 # For Cygwin, switch paths to Windows format before running java
 if $cygwin; then
   [ -n "$LAUNCHER_JAR" ] && LAUNCHER_JAR=`cygpath --path --windows "$LAUNCHER_JAR"`
@@ -167,5 +181,5 @@ if [ -z "$JAVA_OPTS" ]; then
   JAVA_OPTS="-Xmx512m"
 fi
 
-exec "$JAVACMD" $JAVA_OPTS ${CDS_FILE:+-XX:+AutoCreateSharedArchive} ${CDS_FILE:+"-XX:SharedArchiveFile=$CDS_FILE"} \
+exec "$JAVACMD" $JAVA_OPTS $JIT_OPTS ${CDS_FILE:+-XX:+AutoCreateSharedArchive} ${CDS_FILE:+"-XX:SharedArchiveFile=$CDS_FILE"} \
   ${CDS_FILE:+"-Xlog:cds*=off"} -jar "$LAUNCHER_JAR" "$@"

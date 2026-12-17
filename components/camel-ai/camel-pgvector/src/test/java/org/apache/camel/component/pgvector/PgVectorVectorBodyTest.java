@@ -122,8 +122,8 @@ class PgVectorVectorBodyTest extends CamelTestSupport {
         assertThat(result.getException()).isNull();
         assertThat(result.getMessage().getBody(List.class)).isEmpty();
         // the vector is bound twice: for the distance and for the order
-        assertThat(vectors).hasSize(2);
-        assertThat(vectors).allSatisfy(vector -> assertThat(vector).containsExactly(VECTOR));
+        assertThat(vectors).hasSize(2)
+                .allSatisfy(vector -> assertThat(vector).containsExactly(VECTOR));
     }
 
     @Test

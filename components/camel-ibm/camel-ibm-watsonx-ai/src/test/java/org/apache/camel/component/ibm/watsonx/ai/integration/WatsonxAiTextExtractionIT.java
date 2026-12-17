@@ -35,7 +35,6 @@ import org.apache.camel.component.mock.MockEndpoint;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.condition.EnabledIfSystemProperties;
 import org.junit.jupiter.api.condition.EnabledIfSystemProperty;
 import org.junit.jupiter.api.io.TempDir;
 import org.slf4j.Logger;
@@ -62,22 +61,19 @@ import static org.junit.jupiter.api.Assertions.*;
  * Supported input file types: BMP, DOC, DOCX, GIF, HTML, JFIF, JPG, Markdown, PDF, PNG, PPT, PPTX, TIFF, XLSX
  * </p>
  */
-@EnabledIfSystemProperties({
-        @EnabledIfSystemProperty(named = "camel.ibm.watsonx.ai.apiKey", matches = ".+",
-                                 disabledReason = "IBM watsonx.ai API Key not provided"),
-        @EnabledIfSystemProperty(named = "camel.ibm.watsonx.ai.projectId", matches = ".+",
-                                 disabledReason = "IBM watsonx.ai Project ID not provided"),
-        @EnabledIfSystemProperty(named = "camel.ibm.watsonx.ai.cosUrl", matches = ".+",
-                                 disabledReason = "IBM COS URL not provided"),
-        @EnabledIfSystemProperty(named = "camel.ibm.watsonx.ai.documentConnectionId", matches = ".+",
-                                 disabledReason = "IBM COS document connection ID not provided"),
-        @EnabledIfSystemProperty(named = "camel.ibm.watsonx.ai.documentBucket", matches = ".+",
-                                 disabledReason = "IBM COS document bucket not provided"),
-        @EnabledIfSystemProperty(named = "camel.ibm.watsonx.ai.resultConnectionId", matches = ".+",
-                                 disabledReason = "IBM COS result connection ID not provided"),
-        @EnabledIfSystemProperty(named = "camel.ibm.watsonx.ai.resultBucket", matches = ".+",
-                                 disabledReason = "IBM COS result bucket not provided")
-})
+@EnabledIfSystemProperty(named = "camel.ibm.watsonx.ai.apiKey", matches = ".+",
+                         disabledReason = "IBM watsonx.ai API Key not provided")
+@EnabledIfSystemProperty(named = "camel.ibm.watsonx.ai.projectId", matches = ".+",
+                         disabledReason = "IBM watsonx.ai Project ID not provided")
+@EnabledIfSystemProperty(named = "camel.ibm.watsonx.ai.cosUrl", matches = ".+", disabledReason = "IBM COS URL not provided")
+@EnabledIfSystemProperty(named = "camel.ibm.watsonx.ai.documentConnectionId", matches = ".+",
+                         disabledReason = "IBM COS document connection ID not provided")
+@EnabledIfSystemProperty(named = "camel.ibm.watsonx.ai.documentBucket", matches = ".+",
+                         disabledReason = "IBM COS document bucket not provided")
+@EnabledIfSystemProperty(named = "camel.ibm.watsonx.ai.resultConnectionId", matches = ".+",
+                         disabledReason = "IBM COS result connection ID not provided")
+@EnabledIfSystemProperty(named = "camel.ibm.watsonx.ai.resultBucket", matches = ".+",
+                         disabledReason = "IBM COS result bucket not provided")
 public class WatsonxAiTextExtractionIT extends WatsonxAiTestSupport {
 
     private static final Logger LOG = LoggerFactory.getLogger(WatsonxAiTextExtractionIT.class);

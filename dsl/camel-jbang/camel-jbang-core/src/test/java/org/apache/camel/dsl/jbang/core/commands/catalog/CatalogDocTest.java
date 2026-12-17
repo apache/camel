@@ -16,12 +16,15 @@
  */
 package org.apache.camel.dsl.jbang.core.commands.catalog;
 
+import org.apache.camel.catalog.DefaultCamelCatalog;
 import org.apache.camel.dsl.jbang.core.commands.CamelCommandBaseTestSupport;
 import org.apache.camel.dsl.jbang.core.commands.CamelJBangMain;
 import org.apache.camel.dsl.jbang.core.commands.MavenResolverMixin;
+import org.apache.camel.dsl.jbang.core.commands.ai.CatalogSamples;
 import org.apache.camel.dsl.jbang.core.common.CliException;
 import org.apache.camel.dsl.jbang.core.common.CliExitCode;
 import org.apache.camel.dsl.jbang.run.common.StringPrinter;
+import org.apache.camel.util.json.JsonArray;
 import org.apache.camel.util.json.JsonObject;
 import org.apache.camel.util.json.Jsoner;
 import org.junit.jupiter.api.Assertions;
@@ -42,41 +45,179 @@ class CatalogDocTest extends CamelCommandBaseTestSupport {
     }
 
     @Test
-    public void shouldPrintExampleForConsumerComponent() throws Exception {
-        CatalogDoc command = createCommand("timer", true);
-
-        int exit = command.doCall();
-
-        Assertions.assertEquals(0, exit);
-        String output = printer.getOutput();
-        Assertions.assertTrue(output.contains("from:"), "Should have a from clause");
-        Assertions.assertTrue(output.contains("timer"), "Should reference the timer component");
-        Assertions.assertTrue(output.contains("log:"), "Consumer components should route to log");
-    }
-
-    @Test
-    public void shouldPrintExampleForProducerOnlyComponent() throws Exception {
-        CatalogDoc command = createCommand("log", true);
-
-        int exit = command.doCall();
-
-        Assertions.assertEquals(0, exit);
-        String output = printer.getOutput();
-        Assertions.assertTrue(output.contains("timer:tick"), "Producer-only should use timer as source");
-        Assertions.assertTrue(output.contains("log"), "Should reference the log component");
-    }
-
-    @Test
-    public void shouldPrintExampleForKafka() throws Exception {
+    public void shouldPrintTheSamplesOfAComponent() throws Exception {
         CatalogDoc command = createCommand("kafka", true);
 
         int exit = command.doCall();
 
         Assertions.assertEquals(0, exit);
         String output = printer.getOutput();
-        Assertions.assertTrue(output.contains("kafka:"), "Should contain kafka URI");
-        Assertions.assertTrue(output.contains("route:"), "Should have route structure");
-        Assertions.assertTrue(output.contains("camel run"), "Should show run instructions");
+        Assertions.assertTrue(output.startsWith("# Samples of the kafka component\n# Where: an endpoint uri"), output);
+        Assertions.assertTrue(output.contains("# Source: kafka-component.adoc"), output);
+        Assertions.assertTrue(output.contains("- route:"), output);
+        Assertions.assertTrue(output.contains("uri: kafka:"), output);
+    }
+
+    @Test
+    public void shouldPrintTheSamplesOfAnEip() throws Exception {
+        for (String name : new String[] { "split", "eip:split" }) {
+            printer = new StringPrinter();
+            CatalogDoc command = createCommand(name, true);
+
+            Assertions.assertEquals(0, command.doCall());
+
+            String output = printer.getOutput();
+            Assertions.assertTrue(output.startsWith("# Samples of the split EIP\n# Where: a step inside the steps"),
+                    output);
+            Assertions.assertTrue(output.contains("# Source: split-eip.adoc"), output);
+            Assertions.assertTrue(output.contains("- split:"), output);
+            // not the documentation of the options
+            Assertions.assertFalse(output.contains("The split EIP supports"), output);
+        }
+    }
+
+    @Test
+    public void shouldPrintTheSamplesOfTheEipWithTheNameOfAComponentWithThePrefix() throws Exception {
+        CatalogDoc command = createCommand("log", true);
+        Assertions.assertEquals(0, command.doCall());
+        Assertions.assertTrue(printer.getOutput().startsWith("# Samples of the log component"), printer.getOutput());
+
+        printer = new StringPrinter();
+        command = createCommand("eip:log", true);
+        Assertions.assertEquals(0, command.doCall());
+        Assertions.assertTrue(printer.getOutput().startsWith("# Samples of the log EIP"), printer.getOutput());
+        Assertions.assertTrue(printer.getOutput().contains("- log:"), printer.getOutput());
+    }
+
+    @Test
+    public void shouldPrintTheSamplesOfADataFormatAndALanguage() throws Exception {
+        CatalogDoc command = createCommand("csv", true);
+        Assertions.assertEquals(0, command.doCall());
+        String output = printer.getOutput();
+        Assertions.assertTrue(output.startsWith("# Samples of the csv data format"), output);
+        Assertions.assertTrue(output.contains("# Source: csv-dataformat.adoc"), output);
+        Assertions.assertTrue(output.contains("csv:"), output);
+
+        printer = new StringPrinter();
+        command = createCommand("jsonpath", true);
+        Assertions.assertEquals(0, command.doCall());
+        output = printer.getOutput();
+        Assertions.assertTrue(output.startsWith("# Samples of the jsonpath language"), output);
+        Assertions.assertTrue(output.contains("jsonpath:"), output);
+    }
+
+    @Test
+    public void shouldPrintTheSamplesOfATopLevelEntry() throws Exception {
+        CatalogDoc command = createCommand("onException", true);
+        Assertions.assertEquals(0, command.doCall());
+        String output = printer.getOutput();
+        Assertions.assertTrue(output.startsWith("# Samples of the onException EIP\n# Where: top-level entry"), output);
+        Assertions.assertTrue(output.contains("# Note: the error handler and onException act only"), output);
+        Assertions.assertTrue(output.contains("- onException:"), output);
+
+        // an entry of a route file that is not an EIP
+        printer = new StringPrinter();
+        command = createCommand("beans", true);
+        Assertions.assertEquals(0, command.doCall());
+        Assertions.assertTrue(printer.getOutput().startsWith("# Samples of the beans entry"), printer.getOutput());
+        Assertions.assertTrue(printer.getOutput().contains("- beans:"), printer.getOutput());
+    }
+
+    @Test
+    public void shouldPrintTheSamplesOfAnotherNameOfAnEip() throws Exception {
+        CatalogDoc command = createCommand("eip:dedup", true);
+
+        Assertions.assertEquals(0, command.doCall());
+
+        String output = printer.getOutput();
+        Assertions.assertTrue(output.startsWith("# Samples of the idempotentConsumer EIP"), output);
+        Assertions.assertTrue(output.contains("# Note: 'dedup' is done with the idempotentConsumer EIP"), output);
+        Assertions.assertTrue(output.contains("# Recipe with the complete route: camel catalog recipe --id="), output);
+    }
+
+    @Test
+    public void shouldPrintTheSamplesAsJson() throws Exception {
+        CatalogDoc command = createCommand("jsonpath", true);
+        command.jsonOutput = true;
+
+        Assertions.assertEquals(0, command.doCall());
+
+        // the answer of the MCP tool camel_catalog_sample
+        JsonObject answer = Jsoner.deserialize(printer.getOutput(), (JsonObject) null);
+        Assertions.assertNotNull(answer, printer.getOutput());
+        Assertions.assertEquals("jsonpath", answer.getString("name"));
+        Assertions.assertEquals("language", answer.getString("kind"));
+        Assertions.assertNotNull(answer.getString("placement"));
+        JsonArray samples = (JsonArray) answer.get("samples");
+        Assertions.assertEquals(CatalogSamples.DEFAULT_LIMIT, samples.size(), printer.getOutput());
+        JsonObject sample = (JsonObject) samples.get(0);
+        Assertions.assertTrue(sample.getString("source").startsWith("jsonpath-language.adoc"), printer.getOutput());
+        Assertions.assertTrue(sample.getString("yaml").contains("jsonpath:"), printer.getOutput());
+        Assertions.assertTrue(answer.getInteger("count") >= samples.size(), printer.getOutput());
+    }
+
+    @Test
+    public void shouldGenerateARouteForAComponentWithoutAnExample() throws Exception {
+        // one of the few components whose documentation has no YAML route example; pick another if it gets one
+        CatalogDoc command = createCommand("azure-iothub", true);
+        Assertions.assertEquals(0, command.doCall());
+        String output = printer.getOutput();
+        Assertions.assertTrue(output.startsWith("# Samples of the azure-iothub component"), output);
+        Assertions.assertTrue(output.contains("# Source: generated from the endpoint syntax"), output);
+        Assertions.assertTrue(output.contains("uri: \"azure-iothub:"), output);
+        Assertions.assertTrue(output.contains("camel run my-route.yaml"), output);
+
+        printer = new StringPrinter();
+        command = createCommand("azure-iothub", true);
+        command.jsonOutput = true;
+        Assertions.assertEquals(0, command.doCall());
+        JsonObject answer = Jsoner.deserialize(printer.getOutput(), (JsonObject) null);
+        Assertions.assertNotNull(answer, printer.getOutput());
+        Assertions.assertEquals("component", answer.getString("kind"));
+        JsonObject sample = (JsonObject) ((JsonArray) answer.get("samples")).get(0);
+        Assertions.assertTrue(sample.getString("source").startsWith("generated from the endpoint syntax"),
+                printer.getOutput());
+    }
+
+    @Test
+    public void shouldGenerateARouteForAConsumerAndAProducer() {
+        CatalogDoc command = createCommand("timer", true);
+        command.catalog = new DefaultCamelCatalog();
+
+        String route = command.generatedRoute(command.catalog.componentModel("timer"));
+        Assertions.assertTrue(route.contains("uri: \"timer:"), route);
+        Assertions.assertTrue(route.contains("uri: \"log:timer\""), "a consumer routes to log: " + route);
+
+        route = command.generatedRoute(command.catalog.componentModel("log"));
+        Assertions.assertTrue(route.contains("uri: \"timer:tick\""), "a producer gets a timer in front: " + route);
+        Assertions.assertTrue(route.contains("uri: \"log:"), route);
+    }
+
+    @Test
+    public void shouldReportANameWithoutASample() {
+        // a language whose documentation has no YAML example
+        CatalogDoc command = createCommand("language:file", true);
+        CliException e = Assertions.assertThrows(CliException.class, command::doCall);
+        Assertions.assertEquals(CliExitCode.NOT_FOUND, e.getExitCode());
+        Assertions.assertEquals("No sample for file: the documentation of the file language has no YAML example;"
+                                + " camel doc language:file gives its options",
+                e.getMessage());
+        Assertions.assertEquals("", printer.getOutput());
+
+        // a Kamelet, which --example has no samples of (and not its documentation instead)
+        command = createCommand("aws-s3-source", true);
+        e = Assertions.assertThrows(CliException.class, command::doCall);
+        Assertions.assertEquals(CliExitCode.NOT_FOUND, e.getExitCode());
+        Assertions.assertTrue(e.getMessage().startsWith("No sample for aws-s3-source: --example has samples of an EIP"),
+                e.getMessage());
+
+        // an unknown name: as without --example
+        command = createCommand("eip:spllit", true);
+        e = Assertions.assertThrows(CliException.class, command::doCall);
+        Assertions.assertEquals(CliExitCode.NOT_FOUND, e.getExitCode());
+        Assertions.assertTrue(e.getMessage().startsWith("Camel eip: spllit not found. Did you mean? split"),
+                e.getMessage());
+        Assertions.assertEquals("", printer.getOutput());
     }
 
     @Test
@@ -190,6 +331,29 @@ class CatalogDocTest extends CamelCommandBaseTestSupport {
         command = createCommand("language:simple", false);
         Assertions.assertEquals(0, command.doCall());
         Assertions.assertTrue(printer.getOutput().startsWith("Language Name: simple"), printer.getOutput());
+    }
+
+    @Test
+    public void shouldPrintTheFakeWorlds() throws Exception {
+        // CAMEL-27257: the fake worlds of camel-test-dst for the consumer of the component
+        CatalogDoc command = createCommand("aws2-sqs", false);
+        Assertions.assertEquals(0, command.doCall());
+        String output = printer.getOutput();
+        Assertions.assertTrue(output.contains("Deterministic simulation tests (fake worlds of camel-test-dst"), output);
+        Assertions.assertTrue(output.contains("  SqsWorld (tests: SqsRedeliveryDstTest, SqsVisibilityDstTest)"), output);
+        Assertions.assertTrue(output.contains("    fake: FakeSqs"), output);
+        Assertions.assertTrue(output.contains("      - ReceiveMessage fails"), output);
+        Assertions.assertTrue(output.contains("-Ddst.seed=<seed>"), output);
+
+        printer = new StringPrinter();
+        command = createCommand("timer", false);
+        Assertions.assertEquals(0, command.doCall());
+        Assertions.assertFalse(printer.getOutput().contains("Deterministic simulation"), printer.getOutput());
+
+        // the page the output names
+        printer = new StringPrinter();
+        command = createCommand("test-dst", false);
+        Assertions.assertEquals(0, command.doCall(), printer.getOutput());
     }
 
     @Test

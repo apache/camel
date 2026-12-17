@@ -31,11 +31,14 @@ public final class GeoCoderConstants {
     /**
      * The latitude and longitude, separated by a comma. The producer reads it as the location to look up, which
      * replaces the latlng of the endpoint and takes precedence over an address, and sets it to the location of the
-     * first result. For Nominatim, it sets a space after the comma.
+     * first result. For Nominatim, it sets a space after the comma. For the address current, it holds the geolocated
+     * location also when the reverse lookup of the address finds nothing (status ZERO_RESULTS).
      */
     @Metadata(description = "The latitude and longitude, separated by a comma. The producer reads it as the location to look"
                             + " up, which replaces the latlng of the endpoint and takes precedence over an address, and sets it"
-                            + " to the location of the first result. For Nominatim, it sets a space after the comma.",
+                            + " to the location of the first result. For Nominatim, it sets a space after the comma. For the"
+                            + " address current, it holds the geolocated location also when the reverse lookup of the"
+                            + " address finds nothing (status ZERO_RESULTS).",
               javaType = "String")
     public static final String LATLNG = "CamelGeoCoderLatlng";
     /**
@@ -59,15 +62,17 @@ public final class GeoCoderConstants {
                             + " UNKNOWN_ERROR, and for an error answer of Nominatim it is ERROR. The producer sets the other"
                             + " headers only when the status is OK, except that for the address current it sets"
                             + " CamelGeoCoderLatlng to the geolocated location also when the status is ZERO_RESULTS.",
-              javaType = "org.apache.camel.component.geocoder.GeocoderStatus", required = true)
+              javaType = "org.apache.camel.component.geocoder.GeocoderStatus")
     public static final String STATUS = "CamelGeoCoderStatus";
     /**
      * The code of the first-level administrative area, such as a state. With Google, the short name of the
-     * administrative_area_level_1 address component, and with Nominatim the state_code of the address in upper case.
+     * administrative_area_level_1 address component, such as CA. With Nominatim, the ISO 3166-2 code (ISO3166-2-lvl4)
+     * of the address, which starts with the country code, such as ES-AN.
      */
     @Metadata(description = "The code of the first-level administrative area, such as a state. With Google, the short name"
-                            + " of the administrative_area_level_1 address component, and with Nominatim the state_code of the"
-                            + " address in upper case.",
+                            + " of the administrative_area_level_1 address component, such as CA. With Nominatim, the ISO"
+                            + " 3166-2 code (ISO3166-2-lvl4) of the address, which starts with the country code, such as"
+                            + " ES-AN.",
               javaType = "String")
     public static final String REGION_CODE = "CamelGeoCoderRegionCode";
     /**

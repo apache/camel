@@ -165,7 +165,7 @@ public final class Result {
      */
     public String explanation() {
         if (!limitations.isEmpty()) {
-            return notChecked();
+            return notCheckedReason();
         }
         return switch (guarantee()) {
             case "none" -> explain(Property.NO_LOSS) + ", and " + explain(Property.NO_DUPLICATE_EFFECT);
@@ -181,7 +181,7 @@ public final class Result {
      * routes as a whole are, for a limitation rule of the routes such as more repositories that may be either than the
      * check combines.
      */
-    public String notChecked() {
+    public String notCheckedReason() {
         return ofTheRoutes ? "the routes as a whole are outside the model" : "a step is outside its model";
     }
 

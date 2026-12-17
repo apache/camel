@@ -369,9 +369,11 @@ public final class ObjectConverter {
             return bd;
         } else if (value instanceof BigInteger bi) {
             return new BigDecimal(bi);
-        } else if (value instanceof Double || value instanceof Float) {
-            // use the decimal text of the value, as the binary value of 0.1 is not exactly 0.1
-            return new BigDecimal(value.toString());
+        } else if (value instanceof Double d) {
+            return BigDecimal.valueOf(d);
+        } else if (value instanceof Float f) {
+            // Widening 0.1f to double would change its decimal representation.
+            return new BigDecimal(f.toString());
         } else if (value instanceof Number number) {
             return BigDecimal.valueOf(number.longValue());
         } else {

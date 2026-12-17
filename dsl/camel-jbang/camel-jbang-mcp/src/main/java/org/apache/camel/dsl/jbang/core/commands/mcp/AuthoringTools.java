@@ -124,7 +124,8 @@ public class AuthoringTools {
         return callDeterministic(connection, "camel_catalog_doc", args("name", name, "endpoint", endpoint, "kind", kind,
                 "includeOptions", includeOptions, "includeHeaders", includeHeaders, "includeDoc", includeDoc,
                 "docPage", docPage,
-                "optionsFilter", optionsFilter, "limit", limit, "camelVersion", camelVersion));
+                "optionsFilter", optionsFilter, "limit", limit,
+                "camelVersion", camelVersion));
     }
 
     @ToolGuardrails(input = McpArgumentGuardrail.class, output = McpArgumentGuardrail.class)
@@ -135,13 +136,15 @@ public class AuthoringTools {
     @MetaField(prefix = "camel.apache.org/", name = "deterministic", type = MetaField.Type.BOOLEAN, value = "true")
     public JsonObject camel_catalog_find(
             McpConnection connection,
-            @ToolArg(description = "What to look for, e.g. mqtt, s3, database, csv, fan-out", required = true) String term,
+            @ToolArg(description = "What to look for, e.g. mqtt, s3, database, csv, fan-out; omit to list Kamelets",
+                     required = false) String term,
             @ToolArg(description = "component, dataformat, language, eip, kamelet or bean (default: all); bean with an interface name such as AggregationStrategy lists the built-in implementations",
                      required = false) String kind,
-            @ToolArg(description = "Maximum matches per kind (default 10)", required = false) Integer limit,
+            @ToolArg(description = "Kamelets only: source, sink or action", required = false) String type,
+            @ToolArg(description = "Maximum matches per kind (default 10, listing 50)", required = false) Integer limit,
             @ToolArg(description = VERSION_DESC, required = false) String camelVersion) {
-        return callDeterministic(connection, "camel_catalog_find", args("term", term, "kind", kind, "limit", limit,
-                "camelVersion", camelVersion));
+        return callDeterministic(connection, "camel_catalog_find", args("term", term, "kind", kind, "type", type,
+                "limit", limit, "camelVersion", camelVersion));
     }
 
     @ToolGuardrails(input = McpArgumentGuardrail.class, output = McpArgumentGuardrail.class)
@@ -178,11 +181,13 @@ public class AuthoringTools {
             @ToolArg(description = "File name; picks the checks by extension, read when no content",
                      required = true) String file,
             @ToolArg(description = "The source to validate", required = false) String content,
+            @ToolArg(description = "main or spring-boot (default: pom.xml)",
+                     required = false) String runtime,
             @ToolArg(description = VERSION_DESC, required = false) String camelVersion) {
         // the same content without a directory gets the same answer: the third identical call gets a short note
         // (CAMEL-25371)
         return callDeterministic(connection, "camel_validate_source", args("directory", directory, "file", file,
-                "content", content, "camelVersion", camelVersion), clientRoot(roots));
+                "content", content, "runtime", runtime, "camelVersion", camelVersion), clientRoot(roots));
     }
 
     @ToolGuardrails(input = McpArgumentGuardrail.class, output = McpArgumentGuardrail.class)
@@ -381,6 +386,21 @@ public class AuthoringTools {
     }
 
     @ToolGuardrails(input = McpArgumentGuardrail.class, output = McpArgumentGuardrail.class)
+    @Tool(annotations = @Tool.Annotations(readOnlyHint = false, destructiveHint = false, openWorldHint = true),
+          description = "Runs a Citrus test with camel test run, and answers whether it passed: for a failed test the"
+                        + " action that failed, its error and first cause, and the last log lines of the integration"
+                        + " the test started. The app that runs from the directory is stopped for a test that starts"
+                        + " the integration itself, and started again after it.")
+    public JsonObject camel_test_run(
+            @ToolArg(description = "Project directory to run the test in (absolute path)", required = true) String directory,
+            @ToolArg(description = "The test file, relative to the directory, such as test/orders.citrus.it.yaml",
+                     required = true) String file,
+            @ToolArg(description = "Seconds the test may run before it is stopped (default 300)",
+                     required = false) Integer timeout) {
+        return call("camel_test_run", args("directory", directory, "file", file, "timeout", timeout));
+    }
+
+    @ToolGuardrails(input = McpArgumentGuardrail.class, output = McpArgumentGuardrail.class)
     @Tool(annotations = @Tool.Annotations(readOnlyHint = false, destructiveHint = true, openWorldHint = false),
           description = "Controls a running integration: stop (graceful), kill, restart (picks up edited files "
                         + "without dev mode), stop-routes, start-routes, reset-stats (clears statistics, routes "
@@ -508,11 +528,15 @@ public class AuthoringTools {
                         + "AI-assisted parts of its camel-summary.md (fields starting with ai). When the project "
                         + "runs, running has what happened: the exchanges per route and endpoint since the start, "
                         + "and the last minutes (lastMinutes). Use it to explain a project, then "
-                        + "camel_save_project_summary to keep the explanation.")
+                        + "camel_save_project_summary to keep the explanation. "
+                        + "With content, describes that route: its steps, components and EIPs.")
     public JsonObject camel_project_overview(
             @ToolArg(description = DIRECTORY_DESC, required = false) String directory,
+            @ToolArg(description = "Route source to describe instead of the directory", required = false) String content,
+            @ToolArg(description = "File name of content; its extension picks the DSL", required = false) String file,
             @ToolArg(description = VERSION_DESC, required = false) String camelVersion) {
-        return call("camel_project_overview", args("directory", directory, "camelVersion", camelVersion));
+        return call("camel_project_overview",
+                args("directory", directory, "content", content, "file", file, "camelVersion", camelVersion));
     }
 
     @ToolGuardrails(input = McpArgumentGuardrail.class, output = McpArgumentGuardrail.class)

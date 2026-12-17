@@ -54,8 +54,8 @@ class YamlNormalizeKameletTest {
         String normalized = Files.readString(out.resolve("tag-order-action.kamelet.yaml"));
 
         // the license, metadata and definition (with its comment) as written, and what follows the template
-        assertThat(normalized).startsWith(original.substring(0, original.indexOf("  template:\n") + 12));
-        assertThat(normalized).endsWith(original.substring(original.indexOf("  dependencies:")));
+        assertThat(normalized).startsWith(original.substring(0, original.indexOf("  template:\n") + 12))
+                .endsWith(original.substring(original.indexOf("  dependencies:")));
         // the template in canonical form: expressions under expression:, endpoints as uri:
         String template = normalized.substring(normalized.indexOf("  template:\n"), normalized.indexOf("  dependencies:"));
         assertThat(template.replaceAll("\\s+", " "))

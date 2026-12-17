@@ -73,8 +73,8 @@ class ChaosNoRulesTest {
     void sameResultsWithAndWithoutChaos() throws Exception {
         List<String> without = run(false, false);
         List<String> with = run(true, false);
-        assertThat(with).isEqualTo(without);
-        assertThat(with).containsExactly("applicable=false", "bAnAnA/null", "handled/null", "Apple/null");
+        assertThat(with).isEqualTo(without)
+                .containsExactly("applicable=false", "bAnAnA/null", "handled/null", "Apple/null");
     }
 
     @Test

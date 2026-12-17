@@ -26,6 +26,7 @@ import java.util.concurrent.Future;
 import java.util.concurrent.RejectedExecutionException;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.TimeoutException;
+import java.util.function.Supplier;
 
 import org.apache.camel.CamelContext;
 import org.apache.camel.Exchange;
@@ -56,6 +57,9 @@ import org.slf4j.LoggerFactory;
  * Each call is counted on its consumer, and a {@code failure}, {@code fatal}, {@code retry} or {@code reprompt} result
  * fires an {@link AiGuardrailEvent}, which never carries the text. A retry or reprompt after a rewrite is counted and
  * reported as the fatal it ends as.
+ * <p>
+ * A call made within {@link #withCaller(Exchange, Supplier)} continues the trace of the caller exchange: only its
+ * tracing span is set on the guardrail exchange.
  *
  * @since 4.25
  */
@@ -64,6 +68,11 @@ public final class AiGuardrailExecutor {
     private static final Logger LOG = LoggerFactory.getLogger(AiGuardrailExecutor.class);
 
     private static final AiGuardrailResult.Success SUCCESS = new AiGuardrailResult.Success();
+
+    // the exchange property of the active span of camel-telemetry (SpanStorageManagerExchange)
+    private static final String TELEMETRY_ACTIVE_SPAN = "tracing.activeSpan";
+
+    private static final ThreadLocal<Exchange> CALLER = new ThreadLocal<>();
 
     private AiGuardrailExecutor() {
     }
@@ -114,6 +123,24 @@ public final class AiGuardrailExecutor {
             return new AiGuardrailResult.Failure(rejections);
         }
         return rewritten ? new AiGuardrailResult.Rewrite(current.text()) : SUCCESS;
+    }
+
+    /**
+     * Runs the call with the given exchange as the caller of the guardrails it runs on the current thread: the
+     * guardrail routes continue the trace of the caller. No header or other property of the caller is passed on.
+     */
+    public static <T> T withCaller(Exchange caller, Supplier<T> call) {
+        Exchange previous = CALLER.get();
+        CALLER.set(caller);
+        try {
+            return call.get();
+        } finally {
+            if (previous != null) {
+                CALLER.set(previous);
+            } else {
+                CALLER.remove();
+            }
+        }
     }
 
     /**
@@ -173,6 +200,7 @@ public final class AiGuardrailExecutor {
         setProperty(exchange, AiGuardrailConstants.MEMORY_ID, request.memoryId());
         setProperty(exchange, AiGuardrailConstants.USER_MESSAGE, request.userMessage());
         setProperty(exchange, AiGuardrailConstants.INVOCATION_PARAMETERS, request.invocationParameters());
+        setCallerSpan(exchange);
 
         Future<?> future;
         try {
@@ -295,6 +323,16 @@ public final class AiGuardrailExecutor {
                 // fail closed like any unknown outcome
                 return fatal(name, Reason.UNSUPPORTED_OUTCOME, "returned the unsupported outcome '" + outcome + "'",
                         null);
+        }
+    }
+
+    // the span of the caller, read on its thread, makes the guardrail route span its child
+    @SuppressWarnings("deprecation")
+    private static void setCallerSpan(Exchange exchange) {
+        Exchange caller = CALLER.get();
+        if (caller != null) {
+            setProperty(exchange, TELEMETRY_ACTIVE_SPAN, caller.getProperty(TELEMETRY_ACTIVE_SPAN));
+            setProperty(exchange, Exchange.OTEL_ACTIVE_SPAN, caller.getProperty(ExchangePropertyKey.OTEL_ACTIVE_SPAN));
         }
     }
 

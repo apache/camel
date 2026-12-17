@@ -47,12 +47,12 @@ class ListChaosTest extends ProcessCommandTestSupport {
         assertThat(run()).isZero();
 
         String out = printer.getStdout();
-        assertThat(out).contains("ID").contains("VER").contains("STATE").contains("FIRED").contains("ENDS IN");
-        assertThat(out).contains("r1").contains("active").contains("endpoint=kafka:orders* error rate=0.5");
-        // below the rule, what it does in plain words
-        assertThat(out).contains("fail half of the sends to kafka:orders*");
-        // the replaced version is only in the report
-        assertThat(out).doesNotContain("replaced").doesNotContain("rate=0.1");
+        assertThat(out).contains("ID").contains("VER").contains("STATE").contains("FIRED").contains("ENDS IN")
+                .contains("r1").contains("active").contains("endpoint=kafka:orders* error rate=0.5")
+                // below the rule, what it does in plain words
+                .contains("fail half of the sends to kafka:orders*")
+                // the replaced version is only in the report
+                .doesNotContain("replaced").doesNotContain("rate=0.1");
         // fired: 4 at the sends + 1 at the steps
         assertThat(lineOf(out, "r1")).containsPattern("\\b10\\s+5\\s+5\\b");
     }
@@ -162,12 +162,12 @@ class ListChaosTest extends ProcessCommandTestSupport {
         assertThat(run("--report")).isZero();
 
         String out = printer.getStdout();
-        assertThat(out).contains("orders (pid " + TEST_PID + "): FAIL");
-        assertThat(out).contains("seed: 42 (camel.chaos.seed)").contains("lost: 3");
-        assertThat(out).contains("FAIL: route orders completed 97 of 100 exchanges within 1m (rule r1): 3 lost");
-        // every version of the rule, and the counts per route
-        assertThat(out).contains("replaced").contains("rate=0.1").contains("orders:100 unmet (97 completed)");
-        assertThat(out).contains("COMPLETED").contains("REDELIVERIES");
+        assertThat(out).contains("orders (pid " + TEST_PID + "): FAIL")
+                .contains("seed: 42 (camel.chaos.seed)").contains("lost: 3")
+                .contains("FAIL: route orders completed 97 of 100 exchanges within 1m (rule r1): 3 lost")
+                // every version of the rule, and the counts per route
+                .contains("replaced").contains("rate=0.1").contains("orders:100 unmet (97 completed)")
+                .contains("COMPLETED").contains("REDELIVERIES");
         assertThat(lineOf(out, "orders  ")).containsPattern("97\\s+6\\s+2\\s+1\\s+4");
         assertThat(out).doesNotContain("stub");
     }
@@ -314,9 +314,9 @@ class ListChaosTest extends ProcessCommandTestSupport {
         assertThat(run("--report")).isZero();
 
         String out = printer.getStdout();
-        assertThat(out).contains("PASS (not final: an expectation is pending)");
-        assertThat(out).contains("orders:10 cancelled (4 completed)");
-        assertThat(out).contains("orders:100 pending (2 completed, 30s left)");
+        assertThat(out).contains("PASS (not final: an expectation is pending)")
+                .contains("orders:10 cancelled (4 completed)")
+                .contains("orders:100 pending (2 completed, 30s left)");
     }
 
     @Test

@@ -76,9 +76,9 @@ class McpServerInstructionsTest {
     void aCitrusTestRunsWithCamelTestRunNotCamelRun() {
         String text = new McpServerInstructions().text();
 
-        // a model ran its Citrus test with camel_run, which started an integration with no routes
-        assertThat(text).contains("- run a Citrus test (test/<name>.citrus.it.yaml): camel test run <file> in the project"
-                                  + " directory, not camel_run");
+        // a model ran its Citrus test with camel_run, which started an integration with no routes; and with no tool to
+        // run a test, a model stopped the app with camel_control to "run the test" (CAMEL-28261)
+        assertThat(text).contains("- run a Citrus test (test/<name>.citrus.it.yaml): camel_test_run, not camel_run");
     }
 
     @Test
@@ -109,7 +109,7 @@ class McpServerInstructionsTest {
     void aSampleCitrusTestIsInTheExamples() {
         String text = new McpServerInstructions().text();
 
-        assertThat(text).contains("Citrus test", "camel test run", "camel_catalog_examples with filter citrus");
+        assertThat(text).contains("Citrus test", "camel_test_run", "camel_catalog_examples with filter citrus");
     }
 
     @Test

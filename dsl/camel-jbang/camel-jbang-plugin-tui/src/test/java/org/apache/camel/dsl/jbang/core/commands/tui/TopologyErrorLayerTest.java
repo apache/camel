@@ -85,10 +85,10 @@ class TopologyErrorLayerTest {
         assertThat(placed.frame().topY()).isGreaterThan(happyBottom);
 
         String screen = render(placed.layout(), engine.getNodeWidth(), placed.frame());
-        assertThat(screen).contains("Error handling");
-        assertThat(screen).contains("◂ checkout: onException, handled · dead letter, handled");
-        assertThat(screen).contains("⚠ own failures: dead letter, handled");
-        assertThat(screen).contains("parked");
+        assertThat(screen).contains("Error handling")
+                .contains("◂ checkout: onException, handled · dead letter, handled")
+                .contains("⚠ own failures: dead letter, handled")
+                .contains("parked");
     }
 
     @Test

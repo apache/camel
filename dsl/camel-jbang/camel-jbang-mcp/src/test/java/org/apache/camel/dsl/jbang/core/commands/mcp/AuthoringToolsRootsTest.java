@@ -80,7 +80,7 @@ class AuthoringToolsRootsTest {
 
         JsonObject read = tools.camel_get_files(roots, null, "camel/main-route.yaml", null, null);
         assertThat(read.getString("content")).isEqualTo(ROUTE);
-        JsonObject validated = tools.camel_validate_source(null, roots, null, "camel/main-route.yaml", null, null);
+        JsonObject validated = tools.camel_validate_source(null, roots, null, "camel/main-route.yaml", null, null, null);
         assertThat(validated.getBoolean("valid")).as(validated.toJson()).isTrue();
         JsonObject written = tools.camel_write_file(null, roots, null, "camel/application.properties", "a=b\n", null);
         assertThat(written.getString("status")).as(written.toJson()).isEqualTo("created");

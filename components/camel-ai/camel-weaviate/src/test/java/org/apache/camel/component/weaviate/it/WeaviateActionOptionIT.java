@@ -25,7 +25,6 @@ import org.apache.camel.component.weaviate.WeaviateTestSupport;
 import org.apache.camel.component.weaviate.WeaviateVectorDbAction;
 import org.apache.camel.component.weaviate.WeaviateVectorDbHeaders;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.condition.DisabledIfSystemProperties;
 import org.junit.jupiter.api.condition.DisabledIfSystemProperty;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -33,9 +32,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 /**
  * The action option of the endpoint selects the action, and the CamelWeaviateAction header wins over it.
  */
-@DisabledIfSystemProperties({
-        @DisabledIfSystemProperty(named = "weaviate.apikey", matches = ".*", disabledReason = "weaviate API Key provided"),
-})
+@DisabledIfSystemProperty(named = "weaviate.apikey", matches = ".*", disabledReason = "weaviate API Key provided")
 public class WeaviateActionOptionIT extends WeaviateTestSupport {
     private static final String COLLECTION = "WeaviateActionOptionCollection";
 

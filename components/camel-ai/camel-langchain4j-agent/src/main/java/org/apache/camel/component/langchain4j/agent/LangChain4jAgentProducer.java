@@ -255,7 +255,7 @@ public class LangChain4jAgentProducer extends DefaultProducer {
                 .build();
         GenAiObservation observation = GenAiObservability.start(exchange, observationContext);
         try {
-            Result<String> result = agent.chat(aiAgentBody, toolProvider);
+            Result<String> result = chat(exchange, agent, aiAgentBody, toolProvider);
             exchange.getMessage().setBody(result.content());
             populateResultHeaders(result, exchange, observationContext.requestModel());
             observation.recordSuccess(GenAiUsage.of(
@@ -271,6 +271,13 @@ public class LangChain4jAgentProducer extends DefaultProducer {
         } finally {
             observation.close();
         }
+    }
+
+    // the route guardrails of the call continue the trace of the exchange
+    private Result<String> chat(Exchange exchange, Agent agent, AiAgentBody<?> aiAgentBody, ToolProvider toolProvider) {
+        return guardrailTags != null
+                ? RouteGuardrailsSupport.withCaller(exchange, () -> agent.chat(aiAgentBody, toolProvider))
+                : agent.chat(aiAgentBody, toolProvider);
     }
 
     /**
@@ -299,7 +306,7 @@ public class LangChain4jAgentProducer extends DefaultProducer {
         try {
             Result<String> result = AgentInvocationListeners.invoke(
                     modelCallsTracedByFramework ? List.of() : observer.listeners(),
-                    () -> agent.chat(aiAgentBody, toolProvider));
+                    () -> chat(exchange, agent, aiAgentBody, toolProvider));
             exchange.getMessage().setBody(result.content());
             populateResultHeaders(result, exchange, requestModel);
             // the model calls carry the token usage; repeating it on the run would count it twice

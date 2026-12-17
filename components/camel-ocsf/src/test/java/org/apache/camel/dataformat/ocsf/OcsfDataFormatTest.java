@@ -49,9 +49,9 @@ public class OcsfDataFormatTest extends CamelTestSupport {
         mock.assertIsSatisfied();
 
         String json = mock.getExchanges().get(0).getIn().getBody(String.class);
-        assertThat(json).contains("\"class_uid\":2004");
-        assertThat(json).contains("\"severity_id\":4");
-        assertThat(json).contains("\"message\":\"Test security event\"");
+        assertThat(json).contains("\"class_uid\":2004")
+                .contains("\"severity_id\":4")
+                .contains("\"message\":\"Test security event\"");
     }
 
     @Test
@@ -108,9 +108,9 @@ public class OcsfDataFormatTest extends CamelTestSupport {
         mock.assertIsSatisfied();
 
         String json = mock.getExchanges().get(0).getIn().getBody(String.class);
-        assertThat(json).contains("\"class_uid\":2004");
-        assertThat(json).contains("\"is_alert\":true");
-        assertThat(json).contains("\"title\":\"Malware Detected\"");
+        assertThat(json).contains("\"class_uid\":2004")
+                .contains("\"is_alert\":true")
+                .contains("\"title\":\"Malware Detected\"");
     }
 
     @Test

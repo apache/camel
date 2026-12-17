@@ -27,6 +27,7 @@ import java.nio.file.LinkOption;
 import java.nio.file.Path;
 import java.nio.file.SimpleFileVisitor;
 import java.nio.file.attribute.BasicFileAttributes;
+import java.time.Duration;
 import java.time.LocalDateTime;
 import java.time.LocalTime;
 import java.time.ZoneId;
@@ -54,10 +55,13 @@ import org.apache.camel.catalog.DefaultCamelCatalog;
 import org.apache.camel.dsl.jbang.assist.DeprecationChecks;
 import org.apache.camel.dsl.jbang.assist.Diagnostic;
 import org.apache.camel.dsl.jbang.assist.KameletDefinitions;
+import org.apache.camel.dsl.jbang.assist.RouteOutline;
 import org.apache.camel.dsl.jbang.assist.YamlLines;
 import org.apache.camel.dsl.jbang.core.common.RuntimeHelper;
 import org.apache.camel.dsl.jbang.run.common.LogFileReader;
 import org.apache.camel.dsl.jbang.run.common.PreviousRun;
+import org.apache.camel.tooling.model.ComponentModel;
+import org.apache.camel.tooling.model.EipModel;
 import org.apache.camel.util.json.JsonArray;
 import org.apache.camel.util.json.JsonObject;
 import org.apache.camel.util.json.Jsoner;
@@ -120,7 +124,7 @@ public final class AuthoringTools {
     /** Registers the authoring tools; called once by the {@link ToolRegistry}. */
     static void register(Consumer<ToolDescriptor> registry) {
         registry.accept(tool("camel_catalog_doc",
-                "Catalog documentation of a component, data format, language, EIP, Kamelet, built-in bean or the Java API: description, options, Maven coordinates, the URI rules of a component; for simple its functions and operators (optionsFilter narrows them). endpoint validates a URI. A full key such as camel.server.port lists its application.properties group. name=citrus-test is the Citrus YAML test DSL (test/*.citrus.it.yaml), docPage one of its actions; name=rest-dsl the Rest DSL pages of the user manual.")
+                "Catalog documentation of a component, data format, language, EIP, Kamelet, built-in bean or the Java API: description, options, Maven coordinates, the URI rules of a component; for simple its functions and operators. endpoint validates a URI. A full key such as camel.server.port lists its application.properties group. name=citrus-test is the Citrus YAML test DSL (test/*.citrus.it.yaml), docPage one of its actions; name=rest-dsl the Rest DSL pages of the user manual.")
                 .param("name", "string",
                         "Name, e.g. kafka, json (a data format by its YAML name or artifact), simple, timer, choice, split, Exchange, rest-dsl, citrus-test",
                         false)
@@ -157,19 +161,20 @@ public final class AuthoringTools {
                             args.get("kind"), args.get("optionsFilter"), args.get("includeOptions"),
                             bool(args, "includeHeaders", false), bool(args, "includeDoc", false),
                             args.get("docPage"), integer(args, "limit", -1),
-                            KameletDefinitions.projectVersion(ctx.projectDirectory())), versionNote).toJson();
+                            KameletDefinitions.projectVersion(ctx.projectDirectory())),
+                            versionNote).toJson();
                 }));
 
         registry.accept(tool("camel_catalog_find",
-                "Finds Camel components, data formats, languages, EIPs and Kamelets by a protocol, product, alias or other term "
-                                                   + "that is not the exact name (mqtt, s3, snowflake, csv, fan-out, dedup): best "
-                                                   + "match first with title and description. camel_catalog_doc then gives the "
-                                                   + "options of one.")
-                .param("term", "string", "What to look for, e.g. mqtt, s3, database, csv, fan-out", true)
+                "Finds Camel components, data formats, languages, EIPs and Kamelets by a term that is not the exact name "
+                                                   + "(protocol, product, alias), best match first. camel_catalog_doc then "
+                                                   + "gives its options.")
+                .param("term", "string", "e.g. mqtt, s3, csv, fan-out; omit to list Kamelets", false)
                 .param("kind", "string",
-                        "component, dataformat, language, eip, kamelet or bean (default: all); bean with an interface name such as AggregationStrategy lists the built-in implementations",
+                        "component, dataformat, language, eip, kamelet or bean (default: all); bean + an interface such as AggregationStrategy lists implementations",
                         false)
-                .param("limit", "integer", "Maximum matches per kind (default 10)", false)
+                .param("type", "string", "Kamelets only: source, sink or action", false)
+                .param("limit", "integer", "Maximum matches (default 10, listing 50)", false)
                 .param("camelVersion", "string", VERSION_DESC, false)
                 .core(true)
                 .deterministic(true)
@@ -178,7 +183,8 @@ public final class AuthoringTools {
                 .executor((ctx, args) -> {
                     String versionNote = applyVersion(ctx, args);
                     return withVersionNote(CatalogDocs.find(ctx.catalog(), args.get("term"), args.get("kind"),
-                            integer(args, "limit", 10), KameletDefinitions.projectVersion(ctx.projectDirectory())),
+                            integer(args, "limit", 0), KameletDefinitions.projectVersion(ctx.projectDirectory()),
+                            args.get("type")),
                             versionNote).toJson();
                 }));
 
@@ -246,13 +252,13 @@ public final class AuthoringTools {
                 }));
 
         registry.accept(tool("camel_validate_source",
-                "Validates Camel YAML/Java/XML DSL or .properties source without writing: schema (misspelled options such as "
-                                                      + "logLevel instead of loggingLevel), endpoint URIs, simple expressions, "
-                                                      + "camel.* options. Use on content before writing it, or on an existing "
-                                                      + "file (no content) to explain a reload error.")
+                "Validates Camel YAML/Java/XML DSL or .properties source without writing: schema (misspelled options), "
+                                                      + "endpoint URIs, simple expressions, camel.* options. Use before "
+                                                      + "writing it, or on a file (no content) to explain a reload error.")
                 .param("directory", "string", DIRECTORY_DESC, false)
-                .param("file", "string", "File name; picks the checks by extension, read when no content", true)
+                .param("file", "string", "File name; its extension picks the checks", true)
                 .param("content", "string", "The source to validate", false)
+                .param("runtime", "string", "main or spring-boot (default: pom.xml)", false)
                 .param("camelVersion", "string", VERSION_DESC, false)
                 .core(true)
                 // the same content gets the same answer: a model that validates it again and again is stuck
@@ -271,12 +277,13 @@ public final class AuthoringTools {
                                     "No such file in the directory " + target.directory() + ": " + target.file()
                                                              + elsewhere(target, "; "));
                         }
-                        return validate(ctx, target.directory(), target.file(), read(target.path())).toJson();
+                        return validate(ctx, target.directory(), target.file(), read(target.path()), args.get("runtime"))
+                                .toJson();
                     }
                     checkFileName(file, FileAccess.VALIDATE);
                     // the content is checked on its own, and with the other files of the directory when one is given
                     Path dir = directory != null && !directory.isBlank() ? ctx.resolveDirectory(directory) : null;
-                    JsonObject result = validate(ctx, dir, file, content);
+                    JsonObject result = validate(ctx, dir, file, content, args.get("runtime"));
                     if (sameAsOnDisk(ctx, directory, file, content)) {
                         // a model that meant to change the file validates the old version: say so (CAMEL-25371)
                         result.put("sameAsFile", true);
@@ -386,6 +393,23 @@ public final class AuthoringTools {
                         ctx.selectProcess(pid);
                     }
                     return result.toJson();
+                }));
+
+        registry.accept(tool("camel_test_run",
+                "Runs a Citrus test (camel test run): passed or failed, the failed action, its error and cause, and"
+                                               + " the log tail of the integration. The app of the directory is"
+                                               + " stopped during a test that starts it.")
+                .param("directory", "string", "Project directory", true)
+                .param("file", "string", "Test file, such as test/orders.citrus.it.yaml", true)
+                .param("timeout", "integer", "Seconds before the test is stopped (default 300)", false)
+                .readOnly(false)
+                .executor((ctx, args) -> {
+                    FileTarget target = fileTarget(ctx, args.get("directory"), required(args, "file"), FileAccess.READ);
+                    int timeout = integer(args, "timeout", (int) TestLauncher.DEFAULT_TIMEOUT.toSeconds());
+                    if (timeout <= 0) {
+                        throw new ToolExecutionException("timeout must be a number of seconds above 0");
+                    }
+                    return TestLauncher.run(target.directory(), target.file(), Duration.ofSeconds(timeout)).toJson();
                 }));
 
         registry.accept(tool("camel_control",
@@ -513,14 +537,19 @@ public final class AuthoringTools {
                             bool(args, "mavenCentral", false));
                 })));
         registry.accept(tool("camel_project_overview",
-                "Overview of a project's integrations from its route sources, no running integration needed: "
-                                                       + "routes, entry points, links between routes, external systems, "
-                                                       + "findings, its purpose, what happened when it runs (running), "
-                                                       + "and the AI-assisted parts of its "
-                                                       + IntegrationSummary.FILE_NAME + " (fields starting with ai).")
+                "Overview of a project's integrations from their sources: routes, entry points, "
+                                                       + "links, external systems, findings, purpose, run history (running), ai* "
+                                                       + "fields from " + IntegrationSummary.FILE_NAME
+                                                       + ". With content: that route's steps, components, EIPs.")
                 .param("directory", "string", DIRECTORY_DESC, false)
+                .param("content", "string", "Route source to describe, not the directory", false)
+                .param("file", "string", "Extension picks the DSL", false)
                 .param("camelVersion", "string", VERSION_DESC, false)
                 .executor(versioned((ctx, args) -> {
+                    String content = args.get("content");
+                    if (content != null && !content.isBlank()) {
+                        return describeRoute(ctx, args.get("file"), content).toJson();
+                    }
                     Path dir = ctx.resolveDirectory(args.get("directory"));
                     ProjectOverview.Overview overview = ProjectOverview.analyze(dir, ctx.catalog());
                     IntegrationSummary.Summary summary = IntegrationSummary.read(dir);
@@ -668,11 +697,28 @@ public final class AuthoringTools {
 
     /** As {@link #validate(ToolContext, String, String)}, with the directory for the bean reference check. */
     public static JsonObject validate(ToolContext ctx, Path dir, String file, String content) {
+        return validate(ctx, dir, file, content, null);
+    }
+
+    /** As {@link #validate(ToolContext, Path, String, String)}, for the runtime given in place of that of the pom. */
+    private static JsonObject validate(ToolContext ctx, Path dir, String file, String content, String runtime) {
         if (!SourceValidator.isValidatableFile(file)) {
             throw new ToolExecutionException(
                     "No validation for " + file + ": YAML routes, .properties, .java, .xsl and .xml files are validated");
         }
-        List<String> errors = SourceValidator.validate(file, content, ctx.catalog(), ctx.propertyLineValidator(), dir);
+        // only the options of a .properties file differ by runtime: do not read the pom for the other sources
+        boolean properties = file.toLowerCase(Locale.ROOT).endsWith(".properties");
+        boolean springBoot = properties
+                && (runtime != null && !runtime.isBlank()
+                        ? "spring-boot".equalsIgnoreCase(runtime.trim()) : ctx.isSpringBoot(dir));
+        // a .properties file: its problems and what the check covered, from one pass over its lines
+        SourceValidator.PropertiesReport report = properties
+                ? SourceValidator.propertiesReport(content, ctx.catalog(), ctx.propertyLineValidator(), springBoot)
+                : null;
+        List<String> errors = report != null
+                ? report.problems()
+                : SourceValidator.validate(file, content, ctx.catalog(), ctx.propertyLineValidator(), dir, null, true,
+                        false);
         JsonObject result = new JsonObject();
         result.put("valid", errors.isEmpty());
         result.put("file", file);
@@ -680,6 +726,7 @@ public final class AuthoringTools {
         putKameletGuide(result, file, errors);
         putFileNotes(result, file, content);
         putDeprecationNotes(result, dir, file, content, ctx.catalog());
+        putCitrusVariableNotes(result, dir, file, content);
         // the problems whose fix is certain, as edits an agent can apply (camel_edit_file find/replace)
         JsonArray fixes = new JsonArray();
         String[] lines = content.split("\n", -1);
@@ -711,6 +758,9 @@ public final class AuthoringTools {
         if (!fixes.isEmpty()) {
             result.put("fixes", fixes);
         }
+        if (report != null) {
+            putPropertiesReport(result, report);
+        }
         if (RouteAssist.supports(file, content)) {
             // the parts of a Java or XML route the parser could not read, so the checks did not see (CAMEL-25208)
             JsonArray notChecked = new JsonArray();
@@ -737,14 +787,107 @@ public final class AuthoringTools {
         return result;
     }
 
+    /** The file name of route content given without one: its extension picks the DSL. */
+    private static String defaultRouteName(String content) {
+        String extension = RouteComponents.extension(null, content);
+        return "yaml".equals(extension) ? "route.camel.yaml" : "route." + extension;
+    }
+
+    /** The routes of a source given as content, with the components and EIPs they use. */
+    private static JsonObject describeRoute(ToolContext ctx, String file, String content) {
+        // a file without a known extension (file=xml, say) gives no DSL: the content does
+        String name = file == null || file.isBlank() || !file.trim().toLowerCase(Locale.ROOT).matches(".*\\.(ya?ml|xml|java)")
+                ? defaultRouteName(content) : file.trim();
+        CamelCatalog catalog = ctx.catalog();
+        JsonArray routes = new JsonArray();
+        JsonArray steps = null;
+        Set<String> types = new LinkedHashSet<>();
+        for (RouteOutline.NodeEntry node : RouteOutline.of(name, name, content, null, catalog)) {
+            if (node.indent() == 0) {
+                JsonObject route = new JsonObject();
+                if (node.routeId() != null) {
+                    route.put("routeId", node.routeId());
+                }
+                route.put("from", node.label());
+                steps = new JsonArray();
+                route.put("steps", steps);
+                routes.add(route);
+            } else if (steps != null) {
+                JsonObject step = new JsonObject();
+                step.put("type", node.type());
+                step.put("label", node.label());
+                step.put("depth", node.indent());
+                steps.add(step);
+                types.add(node.type());
+            }
+        }
+        if (routes.isEmpty()) {
+            throw new ToolExecutionException(
+                    "No route found in the content: pass YAML, XML or Java route source, with file naming its extension");
+        }
+        JsonArray components = new JsonArray();
+        String extension = name.substring(name.lastIndexOf('.') + 1);
+        for (String component : RouteComponents.of(content, extension, catalog)) {
+            ComponentModel model = catalog.componentModel(component);
+            if (model != null) {
+                components.add(named(component, model.getTitle(), model.getDescription()));
+            }
+        }
+        JsonArray eips = new JsonArray();
+        for (String type : types) {
+            EipModel model = catalog.eipModel(type);
+            if (model != null) {
+                eips.add(named(type, model.getTitle(), model.getDescription()));
+            }
+        }
+        JsonObject result = new JsonObject();
+        result.put("file", name);
+        result.put("routes", routes);
+        result.put("components", components);
+        result.put("eips", eips);
+        return result;
+    }
+
+    private static JsonObject named(String name, String title, String description) {
+        JsonObject answer = new JsonObject();
+        answer.put("name", name);
+        answer.put("title", title);
+        answer.put("description", description);
+        return answer;
+    }
+
+    /** What of a .properties file was checked, so that "valid" is not read as "every line was checked". */
+    private static void putPropertiesReport(JsonObject result, SourceValidator.PropertiesReport report) {
+        if (!report.notChecked().isEmpty()) {
+            result.put("notChecked", new JsonArray(report.notChecked()));
+        }
+        if (!report.notes().isEmpty()) {
+            JsonArray notes = result.get("notes") instanceof JsonArray existing ? existing : new JsonArray();
+            notes.addAll(report.notes());
+            result.put("notes", notes);
+        }
+        JsonObject summary = new JsonObject();
+        summary.put("total", report.total());
+        summary.put("valid", report.valid());
+        summary.put("errors", report.errors());
+        summary.put("warnings", report.warnings());
+        summary.put("unchecked", report.unchecked());
+        result.put("summary", summary);
+    }
+
     /**
      * What is said of a Citrus test that calls the integration but does not start it, with a space before it, or
      * nothing: no test a local model wrote for test-citrus-orders of the local-model benchmark started the integration,
-     * and camel test run runs only the test.
+     * and camel test run runs only the test. And of a test that checks nothing, which passes whatever the integration
+     * does (CAMEL-27521).
      */
     private static String startNote(Path dir, String file, String content) {
-        String note = SourceValidator.isCitrusTest(file) ? CitrusTestChecks.startNote(content, dir, file) : "";
-        return note.isEmpty() ? "" : " " + note;
+        if (!SourceValidator.isCitrusTest(file)) {
+            return "";
+        }
+        String note = CitrusTestChecks.startNote(content, dir, file);
+        String nothing = CitrusTestChecks.checksNothingNote(content);
+        return (note.isEmpty() ? "" : " " + note) + (nothing.isEmpty() ? "" : (note.isEmpty() ? " " : "\n") + nothing);
     }
 
     /**
@@ -1655,6 +1798,20 @@ public final class AuthoringTools {
         }
     }
 
+    /**
+     * The variables of a Citrus test in a properties file, added to its notes (CAMEL-28417): the test that gives the
+     * file to its run action, whose variables Citrus then resolves, may be written after it, so they do not refuse a
+     * write. In a route they are errors.
+     */
+    private static void putCitrusVariableNotes(JsonObject result, Path dir, String file, String content) {
+        List<String> citrus = CitrusVariableChecks.notes(file, content, dir);
+        if (!citrus.isEmpty()) {
+            JsonArray notes = result.get("notes") instanceof JsonArray existing ? existing : new JsonArray();
+            notes.addAll(citrus);
+            result.put("notes", notes);
+        }
+    }
+
     private static final Pattern JAVA_PACKAGE = Pattern.compile("^\\s*package\\s+([\\w.]+)\\s*;", Pattern.MULTILINE);
 
     /** The package a Java source declares, or the empty string for none. */
@@ -1807,13 +1964,13 @@ public final class AuthoringTools {
         if (validate && SourceValidator.isValidatableFile(file)) {
             // a missing consumer of a direct: endpoint does not refuse the write: it is often a file not written yet
             List<String> errors = SourceValidator.validate(file, content, ctx.catalog(), ctx.propertyLineValidator(), dir,
-                    null, false);
+                    null, false, ctx.isSpringBoot(dir));
             List<String> before = List.of();
             if (!errors.isEmpty() && exists) {
                 // the problems the file already had do not refuse the write: an edit that fixes one problem would be
                 // refused for the others, and the agent made to fix them all; only the problems the write brings are
                 before = SourceValidator.validate(file, read(path), ctx.catalog(), ctx.propertyLineValidator(),
-                        dir, null, false);
+                        dir, null, false, ctx.isSpringBoot(dir));
                 List<String> stillThere = new ArrayList<>();
                 errors = newProblems(before, errors, stillThere);
                 problemsBefore = stillThere;
@@ -1956,6 +2113,7 @@ public final class AuthoringTools {
         if (validate && !citrusTest) {
             putFileNotes(result, file, content);
             putDeprecationNotes(result, dir, file, content, ctx.catalog());
+            putCitrusVariableNotes(result, dir, file, content);
             String lower = file.toLowerCase(Locale.ROOT);
             boolean yaml = lower.endsWith(".yaml") || lower.endsWith(".yml");
             boolean kamelet = lower.endsWith(".kamelet.yaml") || lower.endsWith(".kamelet.yml");
@@ -2145,7 +2303,8 @@ public final class AuthoringTools {
             current = r.content();
             applied.addAll(r.applied());
             moved |= r.moved();
-            left = SourceValidator.validate(file, current, ctx.catalog(), ctx.propertyLineValidator(), dir, null, false);
+            left = SourceValidator.validate(file, current, ctx.catalog(), ctx.propertyLineValidator(), dir, null, false,
+                    ctx.isSpringBoot(dir));
             stillThere = new ArrayList<>();
             if (!left.isEmpty() && exists) {
                 left = newProblems(before, left, stillThere);
@@ -2176,7 +2335,7 @@ public final class AuthoringTools {
         List<String> applied = new ArrayList<>(given.applied());
         String fixed = given.content();
         List<String> left = SourceValidator.validate(file, fixed, ctx.catalog(), ctx.propertyLineValidator(), dir, null,
-                false);
+                false, ctx.isSpringBoot(dir));
         List<String> stillThere = new ArrayList<>();
         if (!left.isEmpty() && exists) {
             left = newProblems(before, left, stillThere);

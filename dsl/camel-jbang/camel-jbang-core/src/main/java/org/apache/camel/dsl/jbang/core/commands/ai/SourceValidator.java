@@ -159,6 +159,17 @@ public final class SourceValidator {
     public static List<String> validate(
             String fileName, String content, CamelCatalog catalog, Function<String, String> extraPropertyLine,
             Path directory, YamlValidator schemaValidator, boolean checkConsumers) {
+        return validate(fileName, content, catalog, extraPropertyLine, directory, schemaValidator, checkConsumers, false);
+    }
+
+    /**
+     * As {@link #validate(String, String, CamelCatalog, Function, Path, YamlValidator, boolean)}, telling whether the
+     * project runs on Spring Boot: an option its starters add to a camel.* group is then not a problem of a .properties
+     * file.
+     */
+    public static List<String> validate(
+            String fileName, String content, CamelCatalog catalog, Function<String, String> extraPropertyLine,
+            Path directory, YamlValidator schemaValidator, boolean checkConsumers, boolean springBoot) {
         Objects.requireNonNull(catalog, "catalog");
         String name = fileName == null ? "" : fileName.toLowerCase(Locale.ROOT);
         if (isCitrusTest(name)) {
@@ -218,10 +229,13 @@ public final class SourceValidator {
             // a constant with ${...}: the lines with simple: in its place, which the write tool can also apply when the
             // same content comes a third time (CAMEL-26825)
             msgs = ConstantLines.withLines(msgs, content);
+            // a variable of a Citrus test, which Camel does not resolve (CAMEL-28417)
+            msgs = withCitrusVariables(msgs, fileName, content, directory);
             return KameletChecks.withTemplateHints(name, content, msgs);
         }
         if (name.endsWith(".properties")) {
-            return validateProperties(content, catalog, extraPropertyLine);
+            // a variable of a Citrus test is a note there, not an error (CitrusVariableChecks#notes)
+            return PropertiesChecks.validateProperties(content, catalog, extraPropertyLine, springBoot);
         }
         if (name.endsWith(".java")) {
             List<String> msgs = JavaChecks.validateJava(fileName, content, directory);
@@ -229,7 +243,8 @@ public final class SourceValidator {
                 msgs = withSiblingClassHints(msgs, BeanDeclarations.scan(directory, fileName));
             }
             // what the compiler cannot see: the endpoint uris and simple expressions inside the strings (CAMEL-25208)
-            return withRouteChecks(msgs, fileName, content, catalog, directory, checkConsumers);
+            return withCitrusVariables(withRouteChecks(msgs, fileName, content, catalog, directory, checkConsumers),
+                    fileName, content, directory);
         }
         if (name.endsWith(".xsl") || name.endsWith(".xslt")) {
             return validateXslt(content);
@@ -237,7 +252,10 @@ public final class SourceValidator {
         if (name.endsWith(".xml")) {
             List<String> msgs = validateXml(content);
             // a well formed file of the XML DSL: its routes against the XML DSL and the catalog (CAMEL-25208)
-            return msgs.isEmpty() ? withRouteChecks(msgs, fileName, content, catalog, directory, checkConsumers) : msgs;
+            return msgs.isEmpty()
+                    ? withCitrusVariables(withRouteChecks(msgs, fileName, content, catalog, directory, checkConsumers),
+                            fileName, content, directory)
+                    : msgs;
         }
         return List.of();
     }
@@ -270,6 +288,20 @@ public final class SourceValidator {
     }
 
     private static final Pattern MESSAGE_LINE = Pattern.compile("^Line (\\d+)\\b");
+
+    /**
+     * Adds the variables of a Citrus test that Camel does not resolve ({@link CitrusVariableChecks}) to the messages.
+     */
+    private static List<String> withCitrusVariables(
+            List<String> msgs, String fileName, String content, Path directory) {
+        List<String> citrus = CitrusVariableChecks.validate(fileName, content, directory);
+        if (citrus.isEmpty()) {
+            return msgs;
+        }
+        List<String> answer = new ArrayList<>(msgs);
+        answer.addAll(citrus);
+        return answer;
+    }
 
     /**
      * Validates Camel YAML DSL source: the YAML DSL schema first, then endpoint URIs and simple expressions against the
@@ -748,6 +780,25 @@ public final class SourceValidator {
 
     public static String validatePropertyLine(String line, CamelCatalog catalog, Function<String, String> extra) {
         return PropertiesChecks.validatePropertyLine(line, catalog, extra);
+    }
+
+    public static String validatePropertyLine(
+            String line, CamelCatalog catalog, Function<String, String> extra, boolean springBoot) {
+        return PropertiesChecks.validatePropertyLine(line, catalog, extra, springBoot);
+    }
+
+    /**
+     * The problems of a properties file, the same as {@link #validate} gives for it, and what the check covered, from
+     * one pass over the lines.
+     */
+    public record PropertiesReport(
+            List<String> problems, List<String> notes, List<String> notChecked, int total, int valid, int errors, int warnings,
+            int unchecked) {
+    }
+
+    public static PropertiesReport propertiesReport(
+            String content, CamelCatalog catalog, Function<String, String> extra, boolean springBoot) {
+        return PropertiesChecks.report(content, catalog, extra, springBoot);
     }
 
     /** Runs a line validator over the key=value lines of a properties file, prefixing each message with its line. */

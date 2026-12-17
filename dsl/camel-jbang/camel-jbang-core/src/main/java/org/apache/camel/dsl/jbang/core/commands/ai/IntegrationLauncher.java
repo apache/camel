@@ -126,7 +126,7 @@ public final class IntegrationLauncher {
             JsonObject result = new JsonObject();
             result.put("directory", directory.toString());
             result.put("status", "failed");
-            result.put("error", RunFiles.citrusTestMessage(tests) + " in the project directory");
+            result.put("error", RunFiles.citrusTestMessage(tests) + " in the project directory, or with camel_test_run");
             return result;
         }
         if (tests.isEmpty()) {
@@ -138,7 +138,7 @@ public final class IntegrationLauncher {
         result.put("skipped", new JsonArray(tests));
         String message = result.getString("message");
         result.put("message", (message != null ? message + " " : "") + "Skipped: " + RunFiles.citrusTestMessage(tests)
-                              + " in the project directory.");
+                              + " in the project directory, or with camel_test_run.");
         return result;
     }
 
@@ -586,7 +586,7 @@ public final class IntegrationLauncher {
     }
 
     /** The integration that runs with this directory as its working directory, or null. */
-    private static RuntimeHelper.ProcessInfo runningFrom(Path directory) {
+    static RuntimeHelper.ProcessInfo runningFrom(Path directory) {
         Path wanted = directory.toAbsolutePath().normalize();
         for (RuntimeHelper.ProcessInfo p : RuntimeHelper.discoverProcesses()) {
             Path dir = workingDirectory(p.pid());
@@ -714,6 +714,27 @@ public final class IntegrationLauncher {
      * @throws ToolExecutionException when the integration cannot be restarted, or stops right after the restart
      */
     static String restart(long pid) {
+        return relaunch(stop(pid));
+    }
+
+    /**
+     * An integration that {@link #stop(long)} stopped, which {@link #relaunch(Stopped)} starts again: its pid, name,
+     * command line and working directory.
+     */
+    record Stopped(long pid, String name, List<String> command, Path directory) {
+
+        /** The integration in a message: its name, else its pid. */
+        String label() {
+            return name != null ? name : "pid " + pid;
+        }
+    }
+
+    /**
+     * Stops the process gracefully (else forcibly), and keeps what it takes to start it again.
+     *
+     * @throws ToolExecutionException when there is no such process, or its command line is not known
+     */
+    static Stopped stop(long pid) {
         Optional<ProcessHandle> handle = ProcessHandle.of(pid);
         if (handle.isEmpty()) {
             throw new ToolExecutionException("No process with pid " + pid);
@@ -742,6 +763,20 @@ public final class IntegrationLauncher {
         }
         // the console output of the process that stopped, as camel restart removes it
         BackgroundLog.remove(pid);
+        return new Stopped(pid, name, cmd, directory);
+    }
+
+    /**
+     * Starts a stopped integration again with its own command line and working directory. Returns the new pid once its
+     * status file appears.
+     *
+     * @throws ToolExecutionException when it cannot be started, or stops right after it started
+     */
+    static String relaunch(Stopped stopped) {
+        List<String> cmd = stopped.command();
+        Path directory = stopped.directory();
+        String name = stopped.name();
+        long pid = stopped.pid();
         try {
             ProcessBuilder pb = new ProcessBuilder(cmd);
             if (directory != null) {

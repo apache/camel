@@ -316,8 +316,8 @@ class A2ASimpleExpressionBuilderTest {
         Object result = expr.evaluate(exchange, Object.class);
         assertThat(result).isInstanceOf(String.class);
         String json = (String) result;
-        assertThat(json).contains("JSON Agent");
-        assertThat(json).contains("1.0.0");
+        assertThat(json).contains("JSON Agent")
+                .contains("1.0.0");
     }
 
     @Test

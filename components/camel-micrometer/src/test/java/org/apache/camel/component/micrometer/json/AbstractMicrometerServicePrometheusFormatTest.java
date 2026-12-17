@@ -161,8 +161,8 @@ class AbstractMicrometerServicePrometheusFormatTest {
         String promName = AbstractMicrometerService.normalizePrometheusName(fc);
         List<String> lines = AbstractMicrometerService.convertMeterToPrometheusLines(promName, fc);
 
-        assertThat(lines).contains("# TYPE my_fc_total counter");
-        assertThat(lines).contains("my_fc_total 7.0");
+        assertThat(lines).contains("# TYPE my_fc_total counter")
+                .contains("my_fc_total 7.0");
     }
 
     // ── LongTaskTimer ─────────────────────────────────────────────────────────
@@ -199,8 +199,8 @@ class AbstractMicrometerServicePrometheusFormatTest {
         String promName = AbstractMicrometerService.normalizePrometheusName(ft);
         List<String> lines = AbstractMicrometerService.convertMeterToPrometheusLines(promName, ft);
 
-        assertThat(lines).contains("my_ft_seconds_count 3.0");
-        assertThat(lines).contains("my_ft_seconds_sum 1.5");
+        assertThat(lines).contains("my_ft_seconds_count 3.0")
+                .contains("my_ft_seconds_sum 1.5");
     }
 
     // ── label encoding ────────────────────────────────────────────────────────

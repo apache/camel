@@ -51,8 +51,8 @@ class TransformToolsTest {
         TransformTools.TransformResult result = tools.camel_transform_route(xml, "xml", "yaml");
 
         assertThat(result.supported).isTrue();
-        assertThat(result.result).contains("timer");
-        assertThat(result.result).contains("log");
+        assertThat(result.result).contains("timer")
+                .contains("log");
     }
 
     @Test
@@ -177,8 +177,8 @@ class TransformToolsTest {
         TransformTools.TransformResult result = tools.camel_transform_route(yaml, "yaml", "xml");
 
         assertThat(result.supported).isTrue();
-        assertThat(result.result).contains("timer:hello");
-        assertThat(result.result).contains("<log");
+        assertThat(result.result).contains("timer:hello")
+                .contains("<log");
     }
 
     @Test
@@ -199,8 +199,8 @@ class TransformToolsTest {
         TransformTools.TransformResult result = tools.camel_transform_route(java, "java", "yaml");
 
         assertThat(result.supported).isTrue();
-        assertThat(result.result).contains("timer");
-        assertThat(result.result).contains("log");
+        assertThat(result.result).contains("timer")
+                .contains("log");
     }
 
     @Test
@@ -221,8 +221,8 @@ class TransformToolsTest {
         TransformTools.TransformResult result = tools.camel_transform_route(java, "java", "xml");
 
         assertThat(result.supported).isTrue();
-        assertThat(result.result).contains("timer:hello");
-        assertThat(result.result).contains("<log");
+        assertThat(result.result).contains("timer:hello")
+                .contains("<log");
     }
 
     @Test
@@ -236,8 +236,8 @@ class TransformToolsTest {
         TransformTools.TransformResult result = tools.camel_transform_route(snippet, "java", "yaml");
 
         assertThat(result.supported).isTrue();
-        assertThat(result.result).contains("timer");
-        assertThat(result.result).contains("log");
+        assertThat(result.result).contains("timer")
+                .contains("log");
     }
 
     @Test
@@ -251,8 +251,8 @@ class TransformToolsTest {
         TransformTools.TransformResult result = tools.camel_transform_route(snippet, "java", "xml");
 
         assertThat(result.supported).isTrue();
-        assertThat(result.result).contains("timer:hello");
-        assertThat(result.result).contains("log:foo");
+        assertThat(result.result).contains("timer:hello")
+                .contains("log:foo");
     }
 
     @Test

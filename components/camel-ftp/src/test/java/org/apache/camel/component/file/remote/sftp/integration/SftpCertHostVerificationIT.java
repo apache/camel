@@ -20,8 +20,6 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
-import java.security.KeyPair;
-import java.security.PublicKey;
 import java.util.Collections;
 import java.util.List;
 
@@ -33,10 +31,8 @@ import org.apache.camel.test.infra.common.services.ContainerEnvironmentUtil;
 import org.apache.camel.test.infra.ftp.common.FtpProperties;
 import org.apache.camel.test.infra.ftp.services.embedded.SftpEmbeddedService;
 import org.apache.sshd.common.NamedFactory;
-import org.apache.sshd.common.config.keys.OpenSshCertificate;
-import org.apache.sshd.common.config.keys.PublicKeyEntry;
+import org.apache.sshd.common.keyprovider.FileHostKeyCertificateProvider;
 import org.apache.sshd.common.keyprovider.FileKeyPairProvider;
-import org.apache.sshd.common.keyprovider.KeyPairProvider;
 import org.apache.sshd.common.signature.BuiltinSignatures;
 import org.apache.sshd.common.signature.Signature;
 import org.apache.sshd.scp.server.ScpCommandFactory;
@@ -79,9 +75,10 @@ public class SftpCertHostVerificationIT extends BaseServerTestSupport {
     private static final Path HOST_CERT_PATH = Paths.get("src/test/resources/cert_host_key-cert.pub");
 
     /**
-     * Custom SFTP service that presents a host certificate during the SSH handshake. The server's key pair is a
-     * combination of the host private key and the OpenSSH host certificate — MINA SSHD will automatically present the
-     * certificate to clients.
+     * Custom SFTP service that presents a host certificate during the SSH handshake. The server loads the plain host
+     * key pair and gets the OpenSSH host certificate from a {@link FileHostKeyCertificateProvider}: MINA SSHD then
+     * offers the {@code *-cert-v01@openssh.com} host key algorithms during key exchange and presents the certificate
+     * when such an algorithm is negotiated, like an OpenSSH server configured with {@code HostCertificate}.
      */
     @RegisterExtension
     protected SftpEmbeddedService service = new SftpEmbeddedService() {
@@ -94,8 +91,9 @@ public class SftpCertHostVerificationIT extends BaseServerTestSupport {
                 sshd.setPort(ContainerEnvironmentUtil.getConfiguredPortOrRandom(FtpProperties.DEFAULT_SFTP_PORT));
             }
 
-            // Load host key with certificate — MINA SSHD will present the cert during handshake
-            sshd.setKeyPairProvider(createHostCertKeyPairProvider());
+            // Plain host key, plus the host certificate offered as the *-cert-v01@openssh.com host key algorithms
+            sshd.setKeyPairProvider(new FileKeyPairProvider(HOST_KEY_PATH));
+            sshd.setHostKeyCertificateProvider(new FileHostKeyCertificateProvider(HOST_CERT_PATH));
             sshd.setSubsystemFactories(Collections.singletonList(new SftpSubsystemFactory()));
             sshd.setCommandFactory(new ScpCommandFactory());
             sshd.setPasswordAuthenticator((username, password, session) -> true);
@@ -119,33 +117,6 @@ public class SftpCertHostVerificationIT extends BaseServerTestSupport {
             waitForServerReady();
         }
     };
-
-    /**
-     * Creates a KeyPairProvider that wraps the host private key with the OpenSSH host certificate. When MINA SSHD sees
-     * an OpenSshCertificate as the public key, it will present the certificate during the SSH handshake.
-     */
-    private static KeyPairProvider createHostCertKeyPairProvider() {
-        try {
-            // Load the host private key
-            FileKeyPairProvider keyProvider = new FileKeyPairProvider(HOST_KEY_PATH);
-            KeyPair originalKeyPair = keyProvider.loadKeys(null).iterator().next();
-
-            // Load the host certificate
-            String certLine = Files.readString(HOST_CERT_PATH).trim();
-            PublicKey certKey = PublicKeyEntry.parsePublicKeyEntry(certLine).resolvePublicKey(null, null, null);
-
-            if (!(certKey instanceof OpenSshCertificate)) {
-                throw new IllegalStateException("Host certificate file does not contain an OpenSSH certificate");
-            }
-
-            // Create a key pair with the certificate as the public key
-            KeyPair certKeyPair = new KeyPair(certKey, originalKeyPair.getPrivate());
-            return KeyPairProvider.wrap(certKeyPair);
-
-        } catch (Exception e) {
-            throw new RuntimeException("Failed to load host certificate key pair", e);
-        }
-    }
 
     /**
      * Creates a known_hosts file with a @cert-authority entry for the given CA public key.

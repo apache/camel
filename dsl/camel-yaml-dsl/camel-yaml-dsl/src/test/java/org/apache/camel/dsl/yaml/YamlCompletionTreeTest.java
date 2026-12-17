@@ -58,9 +58,9 @@ class YamlCompletionTreeTest {
         Set<String> names = childNames(root);
         assertThat(names).contains("route", "rest", "beans",
                 "errorHandler", "onException", "routeConfiguration",
-                "intercept", "interceptFrom", "interceptSendToEndpoint");
-        // a top-level from: is the compact notation of a route: the canonical tree has it under route only (CAMEL-24745)
-        assertThat(names).doesNotContain("from");
+                "intercept", "interceptFrom", "interceptSendToEndpoint")
+                // a top-level from: is the compact notation of a route: the canonical tree has it under route only (CAMEL-24745)
+                .doesNotContain("from");
     }
 
     @Test

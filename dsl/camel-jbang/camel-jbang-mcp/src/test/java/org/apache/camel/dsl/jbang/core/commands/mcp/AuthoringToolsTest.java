@@ -33,6 +33,7 @@ import io.quarkiverse.mcp.server.Roots;
 import io.quarkiverse.mcp.server.Tool;
 import io.quarkiverse.mcp.server.ToolArg;
 import io.quarkiverse.mcp.server.ToolCallException;
+import org.apache.camel.dsl.jbang.assist.KameletDefinitions;
 import org.apache.camel.dsl.jbang.core.commands.ai.ToolDescriptor;
 import org.apache.camel.dsl.jbang.core.commands.ai.ToolRegistry;
 import org.apache.camel.dsl.jbang.core.common.CommandLineHelper;
@@ -73,18 +74,22 @@ class AuthoringToolsTest {
 
     @Test
     void catalogDocAnswersWithOptionsAndUriRules() {
-        JsonObject timer = tools.camel_catalog_doc(null, "timer", null, "component", null, null, null, null, null, null, null);
+        JsonObject timer
+                = tools.camel_catalog_doc(null, "timer", null, "component", null, null, null, null, null, null, null);
         assertThat(timer.getString("kind")).isEqualTo("component");
         assertThat(timer.getString("uriSyntax")).contains("(timerName) go in the path");
         assertThat(timer.getInteger("matchedOptions")).isGreaterThan(5);
         JsonObject check
-                = tools.camel_catalog_doc(null, null, "timer:tick?periodd=5s", null, null, null, null, null, null, null, null);
+                = tools.camel_catalog_doc(null, null, "timer:tick?periodd=5s", null, null, null, null, null, null, null,
+                        null);
         assertThat(check.getBoolean("valid")).isFalse();
         assertThat(List.copyOf(check.getCollection("problems")).get(0).toString()).contains("periodd");
         // a lookup that finds nothing answers with an error field and suggestions, as the TUI does, not an exception
-        assertThat(tools.camel_catalog_doc(null, null, null, null, null, null, null, null, null, null, null).getString("error"))
+        assertThat(tools.camel_catalog_doc(null, null, null, null, null, null, null, null, null, null, null)
+                .getString("error"))
                 .contains("required");
-        JsonObject mqtt = tools.camel_catalog_doc(null, "mqtt", null, "component", null, null, null, null, null, null, null);
+        JsonObject mqtt
+                = tools.camel_catalog_doc(null, "mqtt", null, "component", null, null, null, null, null, null, null);
         assertThat(mqtt.getString("error")).contains("mqtt");
         assertThat(List.copyOf(mqtt.getCollection("suggestions")).toString()).contains("paho-mqtt5");
     }
@@ -105,10 +110,28 @@ class AuthoringToolsTest {
         assertThat(listed.getInteger("totalFiles")).isEqualTo(1);
         assertThat(tools.camel_get_files(null, dir.toString(), "demo.camel.yaml", null, null).getString("content"))
                 .isEqualTo(route);
-        assertThat(tools.camel_validate_source(null, null, dir.toString(), "demo.camel.yaml", null, null).getBoolean("valid"))
+        assertThat(tools.camel_validate_source(null, null, dir.toString(), "demo.camel.yaml", null, null, null)
+                .getBoolean("valid"))
                 .isTrue();
         assertThatThrownBy(() -> tools.camel_get_files(null, null, null, null, null))
                 .isInstanceOf(ToolCallException.class).hasMessageContaining("directory is required");
+    }
+
+    /** CAMEL-28346: the Kamelet tools are camel_catalog_find and camel_catalog_doc. */
+    @Test
+    void kameletsAreFoundByTypeAndDocumented() {
+        KameletDefinitions.setTestCatalog(Map.of(
+                "a-source", new KameletDefinitions.Definition("a-source", "source", null, "A", "test", List.of()),
+                "b-sink", new KameletDefinitions.Definition("b-sink", "sink", null, "B", "test", List.of())));
+        try {
+            JsonObject found = tools.camel_catalog_find(null, null, "kamelet", "sink", 5, null);
+            assertThat(found.toJson()).contains("b-sink").doesNotContain("a-source");
+            JsonObject missing = tools.camel_catalog_doc(null, "no-such-sink", null, "kamelet", null, null, null, null, null,
+                    null, null);
+            assertThat(missing.getString("kameletsVersion")).isEqualTo(KameletDefinitions.catalogVersion(null));
+        } finally {
+            KameletDefinitions.setTestCatalog(null);
+        }
     }
 
     @Test
@@ -159,7 +182,7 @@ class AuthoringToolsTest {
                     assertThat(answer.getString("error")).isEqualTo("test/orders.citrus.it.yaml is a Citrus test, not a"
                                                                     + " route: run it with camel test run"
                                                                     + " test/orders.citrus.it.yaml in the project"
-                                                                    + " directory");
+                                                                    + " directory, or with camel_test_run");
                     // no camel run command was started
                     assertThat(answer.containsKey("command")).isFalse();
                 });
@@ -307,9 +330,11 @@ class AuthoringToolsTest {
         counted.repeatedCalls = new RepeatedCallSessions();
         McpConnection agent = connection("agent-1");
 
-        JsonObject first = counted.camel_catalog_doc(agent, "kafak", null, null, null, null, null, null, null, null, null);
+        JsonObject first
+                = counted.camel_catalog_doc(agent, "kafak", null, null, null, null, null, null, null, null, null);
         counted.camel_catalog_doc(agent, "kafak", null, null, null, null, null, null, null, null, null);
-        JsonObject third = counted.camel_catalog_doc(agent, "kafak", null, null, null, null, null, null, null, null, null);
+        JsonObject third
+                = counted.camel_catalog_doc(agent, "kafak", null, null, null, null, null, null, null, null, null);
 
         assertThat(first.getString("error")).contains("kafak");
         assertThat(third.getBoolean("repeated")).isTrue();
@@ -362,7 +387,8 @@ class AuthoringToolsTest {
         // another question, or another connection, is answered in full
         assertThat(counted.camel_catalog_doc(agent, "timer", null, null, null, null, null, null, null, null, null)
                 .get("repeated")).isNull();
-        assertThat(counted.camel_catalog_doc(connection("agent-2"), "sql", null, null, null, null, null, null, null, null, null)
+        assertThat(counted
+                .camel_catalog_doc(connection("agent-2"), "sql", null, null, null, null, null, null, null, null, null)
                 .get("repeated")).isNull();
     }
 
@@ -374,9 +400,9 @@ class AuthoringToolsTest {
         McpConnection agent = connection("agent-1");
         String content = "- from:\n    uri: timer:x\n    steps:\n      - to: log:x\n";
 
-        JsonObject first = counted.camel_validate_source(agent, null, null, "route.camel.yaml", content, null);
-        JsonObject second = counted.camel_validate_source(agent, null, null, "route.camel.yaml", content, null);
-        JsonObject third = counted.camel_validate_source(agent, null, null, "route.camel.yaml", content, null);
+        JsonObject first = counted.camel_validate_source(agent, null, null, "route.camel.yaml", content, null, null);
+        JsonObject second = counted.camel_validate_source(agent, null, null, "route.camel.yaml", content, null, null);
+        JsonObject third = counted.camel_validate_source(agent, null, null, "route.camel.yaml", content, null, null);
 
         assertThat(first.get("repeated")).isNull();
         assertThat(second.get("repeated")).isNull();
@@ -384,7 +410,7 @@ class AuthoringToolsTest {
         assertThat(third.getString("tool")).isEqualTo("camel_validate_source");
         assertThat(third.getString("note")).startsWith("Change the line the error names");
         // changed content is a new question
-        assertThat(counted.camel_validate_source(agent, null, null, "route.camel.yaml", content + "\n", null)
+        assertThat(counted.camel_validate_source(agent, null, null, "route.camel.yaml", content + "\n", null, null)
                 .get("repeated")).isNull();
     }
 
@@ -427,7 +453,7 @@ class AuthoringToolsTest {
         String content = "- from:\n    uri: timer:inline\n    steps:\n      - to: log:inline\n";
 
         JsonObject result = tools.camel_validate_source(
-                connection("inline-yaml-with-file"), null, null, "routes.camel.yaml", content, null);
+                connection("inline-yaml-with-file"), null, null, "routes.camel.yaml", content, null, null);
 
         assertThat(result.getBoolean("valid")).isTrue();
     }
@@ -449,8 +475,9 @@ class AuthoringToolsTest {
         Map<String, String> args = AuthoringTools.args("name", "timer", "kind", "", "limit", 3, "dev", true, "x", null);
         assertThat(args).containsExactly(Map.entry("name", "timer"), Map.entry("limit", "3"), Map.entry("dev", "true"));
         // a blank kind means auto-detect, not "a kind called nothing"
-        assertThat(tools.camel_catalog_doc(null, "timer", "", "", null, null, null, "", "period", null, "").getString("kind"))
+        assertThat(tools.camel_catalog_doc(null, "timer", "", "", null, null, null, "", "period", null, null)
+                .getString("kind"))
                 .isEqualTo("component");
-        assertThat(tools.camel_catalog_find(null, "mqtt", "", null, "").getInteger("count")).isGreaterThan(0);
+        assertThat(tools.camel_catalog_find(null, "mqtt", "", "", null, "").getInteger("count")).isGreaterThan(0);
     }
 }

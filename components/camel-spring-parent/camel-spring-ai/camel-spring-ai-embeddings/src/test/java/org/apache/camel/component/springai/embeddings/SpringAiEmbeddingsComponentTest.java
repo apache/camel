@@ -114,9 +114,9 @@ public class SpringAiEmbeddingsComponentTest extends CamelTestSupport {
                 .request(Message.class);
 
         float[] firstEmbedding = first.getBody(float[].class);
-        assertThat(firstEmbedding).isNotNull();
-        assertThat(firstEmbedding).hasSize(5);
-        assertThat(firstEmbedding).containsExactly(0.1f, 0.2f, 0.3f, 0.4f, 0.5f);
+        assertThat(firstEmbedding).isNotNull()
+                .hasSize(5)
+                .containsExactly(0.1f, 0.2f, 0.3f, 0.4f, 0.5f);
 
         String firstInputText = first.getHeader(SpringAiEmbeddingsHeaders.INPUT_TEXT, String.class);
         assertThat(firstInputText).isEqualTo("hi");
@@ -130,9 +130,9 @@ public class SpringAiEmbeddingsComponentTest extends CamelTestSupport {
 
         float[] secondEmbedding = second.getBody(float[].class);
         ;
-        assertThat(secondEmbedding).isNotNull();
-        assertThat(secondEmbedding).hasSize(5);
-        assertThat(secondEmbedding).containsExactly(0.1f, 0.2f, 0.3f, 0.4f, 0.5f);
+        assertThat(secondEmbedding).isNotNull()
+                .hasSize(5)
+                .containsExactly(0.1f, 0.2f, 0.3f, 0.4f, 0.5f);
 
         String secondInputText = second.getHeader(SpringAiEmbeddingsHeaders.INPUT_TEXT, String.class);
         assertThat(secondInputText).isEqualTo("hello");
@@ -150,8 +150,8 @@ public class SpringAiEmbeddingsComponentTest extends CamelTestSupport {
                 .request(Message.class);
 
         List<float[]> vectors = result.getBody(List.class);
-        assertThat(vectors).isNotNull();
-        assertThat(vectors).hasSize(3);
+        assertThat(vectors).isNotNull()
+                .hasSize(3);
 
         List<String> inputTexts = result.getHeader(SpringAiEmbeddingsHeaders.INPUT_TEXTS, List.class);
         assertThat(inputTexts).isEqualTo(texts);

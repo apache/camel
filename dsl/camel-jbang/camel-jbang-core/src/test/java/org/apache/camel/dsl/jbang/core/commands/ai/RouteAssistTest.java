@@ -266,8 +266,8 @@ class RouteAssistTest {
                             .to("seda:out?" + options());
                 """).replace("    @Override", "    String options() { return \"size=1\"; }\n\n    @Override");
         List<Diagnostic> all = RouteAssist.diagnostics("MyRoute.java", src, catalog, null);
-        assertThat(all).noneMatch(d -> d.severity() == Severity.ERROR);
-        assertThat(all).anyMatch(d -> d.severity() == Severity.INFO && d.message().startsWith("not checked: "));
+        assertThat(all).noneMatch(d -> d.severity() == Severity.ERROR)
+                .anyMatch(d -> d.severity() == Severity.INFO && d.message().startsWith("not checked: "));
     }
 
     @Test

@@ -40,6 +40,81 @@ camel test run test/orders.citrus.it.yaml
 `camel test run`, and a test given with routes is skipped. A test usually starts the integration itself, see
 <<_running_the_camel_integration,Running the Camel integration>>.
 
+When a test fails, the last line of the output says why, so there is no need to read the whole log of the run: the
+test, the action that failed with its error, and the first cause of that error:
+
+[source,text]
+----
+First failure: orders-test: camel:cli:verify failed at actions.1: ActionTimeoutException: Action timeout after 120000 milliseconds. (caused by CitrusRuntimeException: Failed to verify Camel integration 'orders' - has not printed message 'Started orders' after 60 attempts)
+----
+
+With `--json` the command prints only the result as JSON, for scripts and AI agents. The output of the run goes to
+the log file `.citrus-jbang/test-run.log`, which the JSON names. The log leaves out the banner of Citrus (set the
+environment variable `CITRUS_PRINT_BANNER=true` to have it) and the Maven resolution of the Citrus modules of the
+test. The exit code is the same as without `--json`:
+
+[source,bash]
+----
+camel test run test/orders.citrus.it.yaml --json
+----
+
+[source,json]
+----
+{
+  "status": "failed",
+  "exitCode": 1,
+  "tests": 1,
+  "passes": 0,
+  "failures": 1,
+  "skips": 0,
+  "durationMillis": 7054,
+  "firstFailure": "First failure: orders-api-test: openapi:receive-response failed at actions.3: ValidationException: ...",
+  "results": [
+    {
+      "name": "orders-api-test",
+      "status": "failed",
+      "durationMillis": 5223,
+      "action": "openapi:receive-response",
+      "path": "actions.3.openapi:receive-response",
+      "error": "ValidationException: OpenApi response validation failed for operation: GET_/orders/{id} (getOrder) ERROR - No response body is expected but one was found.: []"
+    }
+  ],
+  "log": "/home/me/orders/.citrus-jbang/test-run.log",
+  "progress": "/home/me/orders/.citrus-jbang/test-run-progress.jsonl"
+}
+----
+
+The `path` of a failed action says where it is in the test, as the flow report of Citrus writes it:
+`actions.3.openapi:receive-response` is the fourth action (counted from 0) of the `actions` of the test, and
+`finally.0.camel:cli:stop` the first of its `finally` actions. A test can have the same action more than once, such as
+two `http:receive-response`, and the path tells them apart. When an action in a container (such as `sequential`)
+fails, the action and path are those of the container, and its error says what failed. A test that failed without a
+failed action, such as one that timed out, names the action it was at.
+
+While the tests run, the progress goes to `.citrus-jbang/test-run-progress.jsonl`, one JSON object per line, so a
+tool can show the run while it runs without reading the log:
+
+[source,json]
+----
+{"event":"test-started","test":"orders-api-test","time":1765900000000}
+{"event":"action-started","test":"orders-api-test","action":"camel:cli:run","path":"actions.0.camel:cli:run","time":1765900000010}
+{"event":"action-passed","test":"orders-api-test","action":"camel:cli:run","path":"actions.0.camel:cli:run","time":1765900002210}
+{"event":"action-failed","test":"orders-api-test","action":"openapi:receive-response","path":"actions.3.openapi:receive-response","error":"ValidationException: ...","time":1765900005100}
+{"event":"test-failed","test":"orders-api-test","error":"...","time":1765900005230}
+----
+
+The events are `test-started`, `test-passed`, `test-failed` and `test-skipped`, and `action-started`, `action-passed`,
+`action-failed` and `action-skipped` for the actions of a test and its `finally` actions (not the actions in a
+container).
+
+The `status` is `passed`, `failed` (a test failed), or `error` when no test ran, such as for a test file that does not
+exist: then `error` says why.
+
+An AI agent runs a test with the `camel_test_run` tool of the xref:camel-jbang-mcp.adoc[Camel MCP server], `camel ask`
+and the AI panel of the TUI. The tool answers with this JSON, plus the last log lines of the integration that a failed
+test started. It stops the app that the agent runs from the project directory for a test that starts the integration
+itself, and starts it again after the test.
+
 == Project export
 
 When you export a project, the test plugin automatically includes test resources as test-scoped Maven dependencies in `src/test/java` and `src/test/resources`:
@@ -101,13 +176,42 @@ actions:
         kafka: {}
 ----
 
-Connection settings are exposed as test variables (`CITRUS_CAMEL_INFRA_SERVICE_<NAME>_<PROP>` or `CITRUS_TESTCONTAINERS_<NAME>_<PROP>`) for use in `application.properties`:
+Connection settings are exposed as test variables (`CITRUS_CAMEL_INFRA_SERVICE_<NAME>_<PROP>` or
+`CITRUS_TESTCONTAINERS_<NAME>_<PROP>`). Citrus resolves them in the test, and in the system properties that the run
+action of the test gives the integration. It does not resolve them in a route or in the `application.properties` of
+the project, which Camel reads itself: there the integration gets the text `${CITRUS_...}` as is. So pass them with
+the `systemProperties` of the run action (see <<_running_the_camel_integration,Running the Camel integration>>), after
+the action that starts the service:
+
+[source,yaml]
+----
+actions:
+  - testcontainers:
+      start:
+        kafka: {}
+  - camel:
+      cli:
+        run:
+          integration:
+            file: "../orders.camel.yaml"
+            systemProperties:
+              properties:
+                - name: camel.component.kafka.brokers
+                  value: "${CITRUS_TESTCONTAINERS_KAFKA_BOOTSTRAP_SERVERS}"
+----
+
+A properties file that the run action names with `systemProperties: file:` can use them as well, as Citrus resolves
+the variables of that file:
 
 [source,properties]
 ----
-camel.database.url=${CITRUS_CAMEL_INFRA_POSTGRES_SERVICE_ADDRESS}
-camel.kafka.bootstrapServers=${CITRUS_TESTCONTAINERS_KAFKA_BOOTSTRAP_SERVERS}
+db.url=${CITRUS_CAMEL_INFRA_POSTGRES_SERVICE_ADDRESS}
+camel.component.kafka.brokers=${CITRUS_TESTCONTAINERS_KAFKA_BOOTSTRAP_SERVERS}
 ----
+
+The Camel MCP server and `camel run` point out such a variable in a route, and in a properties file that no test
+passes this way. The check of a test points out a run action that uses a variable of a container before any action
+starts one.
 
 See https://citrusframework.org/citrus/reference/html/#camel-infra[Camel infra] and https://citrusframework.org/citrus/reference/html/#testcontainers[Testcontainers] in the Citrus docs.
 
@@ -128,6 +232,11 @@ actions:
 ----
 
 TIP: The path uses `../` because tests are in the `test` subfolder.
+
+The `camel: cli:` actions run the Camel CLI. When `camel test run` runs from the Camel CLI installer (the Camel
+launcher), they use the same launcher, so a test needs no JBang (with Citrus 5.3 or newer: older versions of Citrus
+start the integration with JBang, and install JBang when it is missing). To choose yourself, set the
+environment variable `CITRUS_CAMEL_CLI_TYPE` to `launcher` or `jbang`.
 
 See https://citrusframework.org/citrus/reference/html/#apache-camel[Camel CLI support in Citrus].
 

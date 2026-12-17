@@ -25,6 +25,8 @@ import java.util.zip.GZIPOutputStream;
 
 import io.netty.buffer.ByteBuf;
 import io.netty.buffer.Unpooled;
+import org.apache.camel.impl.DefaultCamelContext;
+import org.apache.camel.support.DefaultExchange;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertArrayEquals;
@@ -168,6 +170,36 @@ class NettyChannelBufferStreamCacheTest {
         } finally {
             release(cache);
         }
+    }
+
+    @Test
+    void copyHasTheWholeBodyOnTheHeapAndNeedsNoRelease() throws IOException {
+        byte[] data = "Hello World".getBytes(StandardCharsets.UTF_8);
+        NettyChannelBufferStreamCache cache = new NettyChannelBufferStreamCache(Unpooled.wrappedBuffer(data));
+        NettyChannelBufferStreamCache copy;
+        NettyChannelBufferStreamCache another;
+        try (DefaultCamelContext context = new DefaultCamelContext()) {
+            // the copy has the whole body, even when a part of it has been read already
+            assertEquals(5, cache.read(new byte[5]));
+            copy = (NettyChannelBufferStreamCache) cache.copy(new DefaultExchange(context));
+            another = (NettyChannelBufferStreamCache) cache.copy(new DefaultExchange(context));
+        } finally {
+            release(cache);
+        }
+
+        // the copies do not depend on the buffer of the cache, which has been released, nor on each other
+        ByteArrayOutputStream out = new ByteArrayOutputStream();
+        copy.writeTo(out);
+        assertArrayEquals(data, out.toByteArray());
+        assertEquals(4, another.read(new byte[4]));
+        assertArrayEquals("o World".getBytes(StandardCharsets.UTF_8), another.readAllBytes());
+
+        // and a reader cannot change where a reset of the copy goes back to
+        assertEquals(3, copy.read(new byte[3]));
+        copy.mark(100);
+        assertEquals(2, copy.read(new byte[2]));
+        copy.reset();
+        assertArrayEquals(data, copy.readAllBytes());
     }
 
     private static void release(NettyChannelBufferStreamCache cache) {

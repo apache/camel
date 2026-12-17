@@ -40,7 +40,6 @@ import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Order;
 import org.junit.jupiter.api.Tag;
-import org.junit.jupiter.api.Tags;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.Timeout;
 import org.junit.jupiter.api.extension.RegisterExtension;
@@ -49,7 +48,7 @@ import org.junit.jupiter.api.extension.RegisterExtension;
  * Test that all thread pools are removed when adding and removing a route dynamically. This test manipulates the thread
  * pools, so it's not a good candidate for running in parallel.
  */
-@Tags({ @Tag("not-parallel") })
+@Tag("not-parallel")
 @Timeout(60)
 public class JmsAddAndRemoveRouteManagementIT extends AbstractJMSTest {
 

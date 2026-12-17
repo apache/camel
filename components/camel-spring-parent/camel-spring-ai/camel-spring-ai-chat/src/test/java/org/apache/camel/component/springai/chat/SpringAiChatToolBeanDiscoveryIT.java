@@ -41,9 +41,9 @@ public class SpringAiChatToolBeanDiscoveryIT extends OllamaTestSupport {
         String response = template().requestBody("direct:providerChat",
                 "What is the current date and time?", String.class);
 
-        assertThat(response).isNotNull();
-        // The LLM should use the tool and include date/time info
-        assertThat(response).isNotEmpty();
+        assertThat(response).isNotNull()
+                // The LLM should use the tool and include date/time info
+                .isNotEmpty();
     }
 
     @Test

@@ -28,15 +28,12 @@ import org.apache.camel.builder.RouteBuilder;
 import org.apache.camel.component.mock.MockEndpoint;
 import org.apache.camel.test.junit6.CamelTestSupport;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.condition.EnabledIfSystemProperties;
 import org.junit.jupiter.api.condition.EnabledIfSystemProperty;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
-@EnabledIfSystemProperties({
-        @EnabledIfSystemProperty(named = "SLACK_TOKEN", matches = ".*"),
-        @EnabledIfSystemProperty(named = "SLACK_HOOK", matches = ".*")
-})
+@EnabledIfSystemProperty(named = "SLACK_TOKEN", matches = ".*")
+@EnabledIfSystemProperty(named = "SLACK_HOOK", matches = ".*")
 public class SlackConsumerTest extends CamelTestSupport {
 
     private String token = System.getProperty("SLACK_TOKEN");

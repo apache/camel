@@ -460,4 +460,35 @@ public class AiToolEndpointLifecycleTest extends CamelTestSupport {
                 .extracting(AiToolSpec::getName)
                 .contains("toolA", "toolB", "toolC");
     }
+
+    @Test
+    void testFailedResumeRollsBackPartialRegistration() throws Exception {
+        context.addRoutes(new RouteBuilder() {
+            public void configure() {
+                from("ai-tool:clash?tags=first,second&description=Tool A")
+                        .routeId("clashA")
+                        .setBody(constant("a"));
+                from("ai-tool:clash?tags=second&description=Tool B")
+                        .routeId("clashB").autoStartup(false)
+                        .setBody(constant("b"));
+            }
+        });
+
+        AiToolRegistry registry = AiToolRegistry.getOrCreate(context);
+        context.getRouteController().suspendRoute("clashA");
+        // while A is suspended, B takes the tool name under the tag 'second'
+        context.getRouteController().startRoute("clashB");
+
+        // A registers under 'first', then fails on the duplicate name under 'second'
+        assertThatThrownBy(() -> context.getRouteController().resumeRoute("clashA"))
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessageContaining("Duplicate");
+
+        assertThat(registry.getTools().get("first"))
+                .as("A failed resume must not leave the tool registered under the earlier tag")
+                .isNull();
+        assertThat(registry.getTools().get("second"))
+                .extracting(AiToolSpec::getDescription)
+                .containsExactly("Tool B");
+    }
 }

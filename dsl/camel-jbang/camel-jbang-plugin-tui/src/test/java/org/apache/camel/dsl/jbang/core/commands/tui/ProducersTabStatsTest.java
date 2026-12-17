@@ -73,8 +73,8 @@ class ProducersTabStatsTest {
 
         String rendered = TuiTestHelper.renderToString(new ProducersTab(ctx), 160, 10);
 
-        assertThat(rendered).contains("TOTAL").contains("FAIL").contains("P50/P95/P99");
-        assertThat(rendered).containsPattern("120 +3 +1ms/4ms/9ms +direct://supplier");
+        assertThat(rendered).contains("TOTAL").contains("FAIL").contains("P50/P95/P99")
+                .containsPattern("120 +3 +1ms/4ms/9ms +direct://supplier");
     }
 
     private static ProcessorInfo step(String id, String uri, long total, long failed, long p50, long p95, long p99) {

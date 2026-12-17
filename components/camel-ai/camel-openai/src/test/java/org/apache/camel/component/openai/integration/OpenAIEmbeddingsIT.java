@@ -110,8 +110,8 @@ public class OpenAIEmbeddingsIT extends CamelTestSupport {
 
         assertThat(result).isNotNull();
         Object body = result.getMessage().getBody();
-        assertThat(body).isNotNull();
-        assertThat(body).isInstanceOf(List.class);
+        assertThat(body).isNotNull()
+                .isInstanceOf(List.class);
 
         @SuppressWarnings("unchecked")
         List<Float> embedding = (List<Float>) body;
@@ -138,8 +138,8 @@ public class OpenAIEmbeddingsIT extends CamelTestSupport {
 
         assertThat(result).isNotNull();
         Object body = result.getMessage().getBody();
-        assertThat(body).isNotNull();
-        assertThat(body).isInstanceOf(List.class);
+        assertThat(body).isNotNull()
+                .isInstanceOf(List.class);
 
         @SuppressWarnings("unchecked")
         List<Float> embedding = (List<Float>) body;
@@ -168,8 +168,8 @@ public class OpenAIEmbeddingsIT extends CamelTestSupport {
 
         assertThat(result).isNotNull();
         Object body = result.getMessage().getBody();
-        assertThat(body).isNotNull();
-        assertThat(body).isInstanceOf(List.class);
+        assertThat(body).isNotNull()
+                .isInstanceOf(List.class);
 
         @SuppressWarnings("unchecked")
         List<List<Float>> embeddings = (List<List<Float>>) body;
@@ -208,8 +208,8 @@ public class OpenAIEmbeddingsIT extends CamelTestSupport {
         assertThat(embedding2).isNotEmpty();
 
         Double similarityScore = result2.getMessage().getHeader(OpenAIConstants.SIMILARITY_SCORE, Double.class);
-        assertThat(similarityScore).isNotNull();
-        // Related texts should have positive similarity
-        assertThat(similarityScore).isGreaterThan(0.0);
+        assertThat(similarityScore).isNotNull()
+                // Related texts should have positive similarity
+                .isGreaterThan(0.0);
     }
 }

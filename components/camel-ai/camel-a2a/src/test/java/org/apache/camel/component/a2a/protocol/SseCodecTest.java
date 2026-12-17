@@ -44,8 +44,8 @@ class SseCodecTest {
         StreamResponse response = StreamResponse.ofTask(task);
         String frame = SseCodec.encode(response);
 
-        assertThat(frame).startsWith("data: ");
-        assertThat(frame).endsWith("\n\n");
+        assertThat(frame).startsWith("data: ")
+                .endsWith("\n\n");
 
         StreamResponse decoded = SseCodec.decode(frame);
         assertThat(decoded.getTask()).isNotNull();

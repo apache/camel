@@ -28,6 +28,7 @@ import java.util.List;
 import java.util.Map;
 
 import org.apache.camel.catalog.DefaultCamelCatalog;
+import org.apache.camel.dsl.jbang.assist.KameletDefinitions;
 import org.apache.camel.dsl.jbang.core.common.CommandLineHelper;
 import org.apache.camel.util.json.JsonArray;
 import org.apache.camel.util.json.JsonObject;
@@ -81,7 +82,8 @@ class AuthoringToolsTest {
         assertEquals(List.of("camel_catalog_doc", "camel_catalog_find", "camel_catalog_sample",
                 "camel_validate_source",
                 "camel_get_files",
-                "camel_write_file", "camel_edit_file", "camel_run", "camel_control", "camel_get_log", "camel_get_errors",
+                "camel_write_file", "camel_edit_file", "camel_run", "camel_test_run", "camel_control", "camel_get_log",
+                "camel_get_errors",
                 "camel_eval_expression", "camel_dependency_for_class", "camel_project_overview",
                 "camel_save_project_summary"), names);
         for (ToolDescriptor td : shared) {
@@ -90,7 +92,8 @@ class AuthoringToolsTest {
             assertNotNull(td.executor(), td.name());
         }
         // what changes something is not read-only, so an access filter or a permission handler can tell
-        for (String mutating : List.of("camel_write_file", "camel_run", "camel_control", "camel_save_project_summary")) {
+        for (String mutating : List.of("camel_write_file", "camel_run", "camel_test_run", "camel_control",
+                "camel_save_project_summary")) {
             assertFalse(ToolRegistry.findTool(mutating).isReadOnly(), mutating);
         }
         for (String reading : List.of("camel_catalog_doc", "camel_catalog_sample", "camel_get_files", "camel_get_log",
@@ -105,6 +108,7 @@ class AuthoringToolsTest {
         assertTrue(ToolRegistry.findTool("camel_catalog_find").isCore(), "a local model asks for mqtt, not paho-mqtt5");
         assertTrue(ToolRegistry.findTool("camel_write_file").isCore());
         assertFalse(ToolRegistry.findTool("camel_run").isCore(), "not needed by a small model");
+        assertFalse(ToolRegistry.findTool("camel_test_run").isCore(), "not needed by a small model");
     }
 
     @Test
@@ -647,6 +651,23 @@ class AuthoringToolsTest {
     }
 
     @Test
+    void theKameletsReleaseIsTheProjectsAndNotAnArgument(@TempDir Path dir) throws IOException {
+        // no argument for it: a model makes versions up (CAMEL-28346)
+        Files.writeString(dir.resolve("application.properties"), "camel.jbang.kameletsVersion=9.9.6-test\n");
+        KameletDefinitions.setTestCatalog("9.9.6-test", Map.of(
+                "a-source", new KameletDefinitions.Definition("a-source", "source", null, "A", "test", List.of())));
+        try {
+            ToolContext ctx = new ToolContext();
+            ctx.setDefaultDirectory(dir);
+            JsonObject result = call("camel_catalog_doc", ctx,
+                    Map.of("name", "no-such-sink", "kind", "kamelet", "kameletsVersion", "1.0.0"));
+            assertEquals("9.9.6-test", result.getString("kameletsVersion"), result.toJson());
+        } finally {
+            KameletDefinitions.setTestCatalog("9.9.6-test", null);
+        }
+    }
+
+    @Test
     void runtimeToolsSayWhatToDoWithoutAnIntegration(@TempDir Path home) {
         // a home of its own: the tools look for the previous run of an integration that is not running
         Path previousHome = CommandLineHelper.getHomeDir();
@@ -689,5 +710,171 @@ class AuthoringToolsTest {
         JsonObject changed = call("camel_validate_source", new ToolContext(),
                 Map.of("directory", dir.toString(), "file", "route.camel.yaml", "content", INVALID_ROUTE));
         assertFalse(changed.containsKey("sameAsFile"), changed.toJson());
+    }
+
+    private static final String STARTER_LINE = "camel.metrics.uriTagEnabled=true";
+    private static final String SPRING_BOOT_POM = """
+            <project>
+              <modelVersion>4.0.0</modelVersion>
+              <groupId>org.example</groupId>
+              <artifactId>demo</artifactId>
+              <version>1.0</version>
+              <dependencyManagement>
+                <dependencies>
+                  <dependency>
+                    <groupId>org.apache.camel.springboot</groupId>
+                    <artifactId>camel-spring-boot-bom</artifactId>
+                    <version>4.0.0</version>
+                    <type>pom</type>
+                    <scope>import</scope>
+                  </dependency>
+                </dependencies>
+              </dependencyManagement>
+            </project>
+            """;
+
+    private static JsonObject validateStarterLine(Path dir, Map<String, Object> extra) {
+        Map<String, Object> args = new HashMap<>(
+                Map.of("directory", dir.toString(), "file", "application.properties", "content", STARTER_LINE));
+        args.putAll(extra);
+        return call("camel_validate_source", new ToolContext(), args);
+    }
+
+    /** CAMEL-28346: the runtime of the project decides whether a starter option is an error. */
+    @Test
+    void aStarterOptionOfASpringBootProjectIsNotChecked(@TempDir Path dir) throws IOException {
+        Files.writeString(dir.resolve("pom.xml"), SPRING_BOOT_POM);
+
+        JsonObject result = validateStarterLine(dir, Map.of());
+
+        assertTrue(result.getBoolean("valid"), result.toJson());
+        assertEquals(1, ((JsonObject) result.get("summary")).getInteger("unchecked"), result.toJson());
+        assertFalse(validateStarterLine(dir, Map.of("runtime", "main")).getBoolean("valid"));
+
+        JsonObject written = call("camel_write_file", new ToolContext(), Map.of("directory", dir.toString(),
+                "file", "application.properties", "content", STARTER_LINE));
+        assertTrue(Files.exists(dir.resolve("application.properties")), written.toJson());
+    }
+
+    @Test
+    void withoutAReadablePomTheProjectIsCamelMain(@TempDir Path dir) throws IOException {
+        assertFalse(validateStarterLine(dir, Map.of()).getBoolean("valid"));
+
+        Files.writeString(dir.resolve("pom.xml"), "<project");
+
+        assertFalse(validateStarterLine(dir, Map.of()).getBoolean("valid"));
+    }
+
+    @Test
+    void onlyAPropertiesValidationHasASummary() {
+        JsonObject result = call("camel_validate_source", new ToolContext(),
+                Map.of("file", "route.camel.yaml", "content", VALID_ROUTE));
+        assertFalse(result.containsKey("summary"), result.toJson());
+    }
+
+    private static final String DESCRIBED_YAML = """
+            - route:
+                id: described
+                from:
+                  uri: timer:tick
+                  steps:
+                    - choice:
+                        when:
+                          - simple: "${body} != null"
+                            steps:
+                              - log: "sent to kafka: split"
+                    - to:
+                        uri: file:out
+            """;
+
+    private static final String DESCRIBED_XML = """
+            <routes xmlns="http://camel.apache.org/schema/xml-io">
+              <route id="described">
+                <from uri="timer:tick"/>
+                <choice>
+                  <when>
+                    <simple>${body} != null</simple>
+                    <log message="sent to kafka: split"/>
+                  </when>
+                </choice>
+                <to uri="file:out"/>
+              </route>
+            </routes>
+            """;
+
+    private static final String DESCRIBED_JAVA = """
+            import org.apache.camel.builder.RouteBuilder;
+
+            public class R extends RouteBuilder {
+                @Override
+                public void configure() {
+                    from("timer:tick").routeId("described")
+                            .choice()
+                                .when(simple("${body} != null"))
+                                    .log("sent to kafka: split")
+                            .end()
+                            .to("file:out");
+                }
+            }
+            """;
+
+    private static List<String> names(JsonObject result, String key) {
+        return ((JsonArray) result.get(key)).stream().map(o -> ((JsonObject) o).getString("name")).toList();
+    }
+
+    private static void assertDescribed(JsonObject result) {
+        assertEquals(List.of("timer", "file"), names(result, "components"), result.toJson());
+        List<String> eips = names(result, "eips");
+        assertTrue(eips.contains("choice") && eips.contains("log"), result.toJson());
+        // a word of a message is not a step of the route
+        assertFalse(eips.contains("split"), result.toJson());
+        JsonObject route = (JsonObject) ((JsonArray) result.get("routes")).get(0);
+        assertTrue(route.getString("from").contains("timer:tick"), result.toJson());
+        assertFalse(((JsonArray) route.get("steps")).isEmpty(), result.toJson());
+    }
+
+    /** CAMEL-28346: the overview describes a route given as content, in place of camel_route_context. */
+    @Test
+    void theOverviewDescribesARouteGivenAsContent() {
+        assertDescribed(call("camel_project_overview", new ToolContext(), Map.of("content", DESCRIBED_YAML)));
+        assertDescribed(call("camel_project_overview", new ToolContext(),
+                Map.of("content", DESCRIBED_XML, "file", "r.xml")));
+        assertDescribed(call("camel_project_overview", new ToolContext(),
+                Map.of("content", DESCRIBED_JAVA, "file", "R.java")));
+    }
+
+    /** A file with no known extension (the old format value, file=xml) gives no DSL: the content does. */
+    @Test
+    void theDslIsReadFromTheContentWhenTheFileHasNoKnownExtension() {
+        assertDescribed(call("camel_project_overview", new ToolContext(),
+                Map.of("content", DESCRIBED_XML, "file", "xml")));
+    }
+
+    @Test
+    void theDslIsReadFromTheContentWhenNoFileIsGiven() {
+        assertDescribed(call("camel_project_overview", new ToolContext(), Map.of("content", DESCRIBED_XML)));
+        assertDescribed(call("camel_project_overview", new ToolContext(), Map.of("content", DESCRIBED_JAVA)));
+    }
+
+    @Test
+    void contentWithoutARouteIsAnError() {
+        ToolContext ctx = new ToolContext();
+        Map<String, Object> args = Map.of("content", "hello");
+
+        ToolExecutionException e
+                = assertThrows(ToolExecutionException.class, () -> call("camel_project_overview", ctx, args));
+
+        assertTrue(e.getMessage().contains("No route found"), e.getMessage());
+    }
+
+    @Test
+    void theContentIsDescribedAndNotTheDirectory(@TempDir Path dir) throws IOException {
+        Files.writeString(dir.resolve("other.camel.yaml"), VALID_ROUTE.replace("timer:tick", "timer:other"));
+
+        JsonObject result = call("camel_project_overview", new ToolContext(),
+                Map.of("directory", dir.toString(), "content", DESCRIBED_YAML));
+
+        assertDescribed(result);
+        assertFalse(result.toJson().contains("timer:other"), result.toJson());
     }
 }

@@ -120,9 +120,9 @@ public final class ExportHelper {
      * Expands a local file name with a wildcard, such as {@code *} or {@code routes/*.yaml}, to the files it matches,
      * as a Unix shell does with {@code camel run *}. A shell that does not, such as the Windows command prompt, or a
      * quoted {@code '*'}, passes the wildcard on (CAMEL-26930). As in a shell, a hidden file matches only a wildcard
-     * that starts with a dot, and the matches are sorted. A wildcard in a folder name, a remote file, a {@code file:}
-     * resource pattern and a file without wildcard are left as given. The list is only modified when a wildcard was
-     * expanded, so a fixed-size list is fine when it has none.
+     * that starts with a dot, and the matches are sorted. A file with the {@code file:} prefix is expanded to the paths
+     * without it. A wildcard in a folder name, a remote file and a file without wildcard are left as given. The list is
+     * only modified when a wildcard was expanded, so a fixed-size list is fine when it has none.
      *
      * @param  files                 the files, which are completed in-place
      * @throws FileNotFoundException when a wildcard matches nothing
@@ -135,10 +135,11 @@ public final class ExportHelper {
         boolean expandedAny = false;
         List<String> answer = new ArrayList<>();
         for (String file : files) {
-            // a local file, not file: (a resource pattern) nor a remote one; a single letter is a drive on Windows
-            boolean local = SourceScheme.getScheme(file) == null;
-            String name = FileUtil.stripPath(file);
-            String dir = FileUtil.onlyPath(file);
+            // a local file, also with file:, not a remote one; a single letter is a drive on Windows
+            String path = PathUtils.withoutFilePrefix(file);
+            boolean local = SourceScheme.getScheme(path) == null;
+            String name = FileUtil.stripPath(path);
+            String dir = wildcardFolder(file, path);
             boolean wildcard = local && (name.contains("*") || name.contains("?"))
                     && (dir == null || !dir.contains("*") && !dir.contains("?"));
             if (!wildcard) {
@@ -169,6 +170,15 @@ public final class ExportHelper {
             files.clear();
             files.addAll(answer);
         }
+    }
+
+    private static String wildcardFolder(String file, String path) {
+        String dir = FileUtil.onlyPath(path);
+        if (dir != null && dir.contains("%") && file.startsWith("file:/")) {
+            // the folder of a URI can be encoded: file:///work/my%20routes/*
+            return PathUtils.withoutFilePrefix(FileUtil.onlyPath(file));
+        }
+        return dir;
     }
 
     /**

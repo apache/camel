@@ -58,8 +58,8 @@ class ObservedBodiesTest {
         assertThat(observed.get(ProjectFacts.producerKey("log:outbox")))
                 .isEqualTo(new ProjectFacts.Observed(List.of("java.lang.String"), List.of("payload")));
         // the seda call ends its branch: the step after the choice is reached by both branches, not by it alone
-        assertThat(observed).doesNotContainKey(ProjectFacts.producerKey("seda:stock"));
-        assertThat(observed).hasSize(2);
+        assertThat(observed).doesNotContainKey(ProjectFacts.producerKey("seda:stock"))
+                .hasSize(2);
     }
 
     @Test

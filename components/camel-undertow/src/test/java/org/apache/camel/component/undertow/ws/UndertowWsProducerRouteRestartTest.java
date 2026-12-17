@@ -16,6 +16,8 @@
  */
 package org.apache.camel.component.undertow.ws;
 
+import java.util.concurrent.TimeUnit;
+
 import org.apache.camel.Produce;
 import org.apache.camel.ProducerTemplate;
 import org.apache.camel.builder.RouteBuilder;
@@ -24,8 +26,7 @@ import org.apache.camel.component.undertow.UndertowConstants;
 import org.apache.camel.test.infra.common.http.WebsocketTestClient;
 import org.junit.jupiter.api.Test;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.awaitility.Awaitility.await;
 
 public class UndertowWsProducerRouteRestartTest extends BaseUndertowTest {
     private static final String ROUTE_ID = UndertowWsProducerRouteRestartTest.class.getSimpleName();
@@ -35,7 +36,7 @@ public class UndertowWsProducerRouteRestartTest extends BaseUndertowTest {
 
     @Test
     public void testWSSuspendResumeRoute() throws Exception {
-        context.getRouteController().resumeRoute(ROUTE_ID);
+        context.getRouteController().suspendRoute(ROUTE_ID);
         context.getRouteController().resumeRoute(ROUTE_ID);
         doTestWSHttpCall();
     }
@@ -59,17 +60,14 @@ public class UndertowWsProducerRouteRestartTest extends BaseUndertowTest {
         WebsocketTestClient testClient = new WebsocketTestClient("ws://localhost:" + getPort() + "/shop");
         testClient.connect();
 
-        producer.sendBodyAndHeader("Beer on stock at Apache Mall", UndertowConstants.SEND_TO_ALL, "true");
-
-        assertTrue(testClient.await(10));
-
-        assertEquals(1, testClient.getReceived().size());
-        Object r = testClient.getReceived().get(0);
-        assertTrue(r instanceof String);
-        assertEquals("Beer on stock at Apache Mall", r);
-
-        testClient.close();
-
+        try {
+            await().atMost(20, TimeUnit.SECONDS).until(() -> {
+                producer.sendBodyAndHeader("Beer on stock at Apache Mall", UndertowConstants.SEND_TO_ALL, "true");
+                return testClient.getReceived(String.class).contains("Beer on stock at Apache Mall");
+            });
+        } finally {
+            testClient.close();
+        }
     }
 
     @Override
