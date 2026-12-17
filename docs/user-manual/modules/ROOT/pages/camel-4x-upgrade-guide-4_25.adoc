@@ -3281,7 +3281,7 @@ of the run controller kept the JVM running with Camel stopped, so `camel stop` d
 and `camel export` with `--runtime=spring-boot` set this option when the integration has no HTTP server.
 
 This includes a restart of the `CamelContext` from JMX: the application ends instead of running the restarted
-`CamelContext`. An application that has to keep running with Camel stopped or restarted needs something else than the
+`CamelContext`. An application that has to keep running with Camel stopped or restarted needs something other than the
 run controller to keep the JVM running, such as the embedded web server of `spring-boot-starter-web`. Applications that
 already have one are not affected.
 
