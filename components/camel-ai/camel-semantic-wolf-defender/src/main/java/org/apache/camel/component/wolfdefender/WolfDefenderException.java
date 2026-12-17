@@ -21,4 +21,10 @@ final class WolfDefenderException extends IllegalStateException {
     WolfDefenderException(String message) {
         super("Wolf-Defender Small " + WolfDefenderSemanticAdapter.MODEL_REVISION + ": " + message);
     }
+
+    /** A model loading failure. The cause comes from reading the model files, never from submitted text. */
+    WolfDefenderException(String message, Throwable cause) {
+        this(message);
+        initCause(cause);
+    }
 }

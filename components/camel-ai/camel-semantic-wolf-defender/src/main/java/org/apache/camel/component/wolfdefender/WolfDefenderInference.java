@@ -24,6 +24,7 @@ import java.util.Arrays;
 import java.util.HexFormat;
 import java.util.Map;
 import java.util.Set;
+import java.util.concurrent.Callable;
 import java.util.concurrent.CancellationException;
 
 import ai.djl.huggingface.tokenizers.Encoding;
@@ -68,8 +69,8 @@ class WolfDefenderInference implements AutoCloseable {
                 opened = environment.createSession(model.toString(), options);
             }
             validateGraph(opened);
-            loaded = HuggingFaceTokenizer.newInstance(tokenizerFile,
-                    Map.of("truncation", "false", "padding", "false", "addSpecialTokens", "true"));
+            loaded = withModuleClassLoader(() -> HuggingFaceTokenizer.newInstance(tokenizerFile,
+                    Map.of("truncation", "false", "padding", "false", "addSpecialTokens", "true")));
         } catch (Exception | LinkageError failure) {
             if (loaded != null) {
                 loaded.close();
@@ -81,6 +82,24 @@ class WolfDefenderInference implements AutoCloseable {
         }
         session = opened;
         tokenizer = loaded;
+    }
+
+    /**
+     * Runs the action with the class loader of this module as the thread context class loader. DJL finds its native
+     * tokenizer library through the context class loader, which can be another one (such as when camel run creates
+     * beans while it parses YAML routes). Only the creation of the tokenizer runs with it: ONNX Runtime registers a
+     * shutdown hook when it creates its environment, and that thread would keep the module class loader until the JVM
+     * exits.
+     */
+    static <T> T withModuleClassLoader(Callable<T> action) throws Exception {
+        Thread thread = Thread.currentThread();
+        ClassLoader contextClassLoader = thread.getContextClassLoader();
+        thread.setContextClassLoader(WolfDefenderInference.class.getClassLoader());
+        try {
+            return action.call();
+        } finally {
+            thread.setContextClassLoader(contextClassLoader);
+        }
     }
 
     static void verify(Path file, String expected) throws Exception {
