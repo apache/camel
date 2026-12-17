@@ -366,8 +366,8 @@ public final class SimpleSyntaxHints {
             Map.entry("between", "write !range: ${header.n} !range '1..5'"));
 
     /**
-     * What to write for an operator of another language, or for a Simple operator in the wrong case. Null when the
-     * word is neither.
+     * What to write for an operator of another language, or for a Simple operator in the wrong case. Null when the word
+     * is neither.
      */
     private static String foreignOperator(String word) {
         String lower = word.toLowerCase(Locale.ROOT);
