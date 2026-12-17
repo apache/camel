@@ -219,8 +219,8 @@ class MessageSendOperationTest {
 
         assertThat(exchange.getIn().getBody()).isInstanceOf(String.class);
         String jsonBody = (String) exchange.getIn().getBody();
-        assertThat(jsonBody).contains("msg-raw");
-        assertThat(jsonBody).contains("RAW message text");
+        assertThat(jsonBody).contains("msg-raw")
+                .contains("RAW message text");
         assertThat(exchange.getIn().getHeader(A2AConstants.MESSAGE_ID)).isEqualTo("msg-raw");
         assertThat(exchange.getIn().getHeader(A2AConstants.REQUEST_CONTEXT_ID)).isEqualTo("ctx-raw");
         assertThat(exchange.getIn().getHeader(A2AConstants.REQUEST_OPERATION)).isEqualTo("SendMessage");

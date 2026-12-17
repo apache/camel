@@ -512,9 +512,9 @@ class RepeatedToolCallsTest {
             assertThat(calls.readNote("camel_catalog_doc")).as("read " + i).isNull();
         }
         String note = calls.readNote("camel_catalog_find");
-        assertThat(note).isNotNull();
-        assertThat(note).startsWith("You have read " + RepeatedToolCalls.READS_BEFORE_WRITE_NOTE + " catalog answers");
-        assertThat(note).contains("camel_write_file");
+        assertThat(note).isNotNull()
+                .startsWith("You have read " + RepeatedToolCalls.READS_BEFORE_WRITE_NOTE + " catalog answers")
+                .contains("camel_write_file");
         assertThat(calls.readNote("camel_catalog_sample")).contains("read 11 catalog answers");
     }
 

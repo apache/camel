@@ -96,11 +96,11 @@ class ListSanitizerTest extends ProcessCommandTestSupport {
                                                            + " (camel.sanitizer.checks=callback,commit,threads)");
         // the kinds at the level of the rules, so a kind of R1 does not look as if it were of the rule above it
         assertThat(out).contains("  R1: 1").contains("\n  COMPLETED_TWICE: 1").doesNotContain("    COMPLETED_TWICE")
-                .doesNotContain("THREW_BEFORE_CALLBACK");
-        // without the commits followed, R2 is not checked: no count of 0 for it; R3 is checked (the default)
-        assertThat(out).doesNotContain("  R2:").contains("  R3: 0").doesNotContain("R3 not checked");
-        assertThat(out).contains("first call of the callback: thread price-timeout-1",
-                "at com.acme.PriceLookup.lambda$process$1(PriceLookup.java:47)");
+                .doesNotContain("THREW_BEFORE_CALLBACK")
+                // without the commits followed, R2 is not checked: no count of 0 for it; R3 is checked (the default)
+                .doesNotContain("  R2:").contains("  R3: 0").doesNotContain("R3 not checked")
+                .contains("first call of the callback: thread price-timeout-1",
+                        "at com.acme.PriceLookup.lambda$process$1(PriceLookup.java:47)");
     }
 
     @Test
@@ -142,10 +142,10 @@ class ListSanitizerTest extends ProcessCommandTestSupport {
 
         String out = printer.getStdout();
         assertThat(out).contains("orders (pid " + TEST_PID + "): 2 violations in 42 calls of steps checked, 7 commits"
-                                 + " followed, 1 calls reported still pending (warnings), 1 pending now");
-        assertThat(out).contains("  R1: 1", "  R2: 1", "  R3: 0", "\n  COMMIT_NEVER_RUN: 1")
-                .doesNotContain("    COMMIT_NEVER_RUN").doesNotContain("not checked");
-        assertThat(out).contains(STILL_PENDING);
+                                 + " followed, 1 calls reported still pending (warnings), 1 pending now")
+                .contains("  R1: 1", "  R2: 1", "  R3: 0", "\n  COMMIT_NEVER_RUN: 1")
+                .doesNotContain("    COMMIT_NEVER_RUN").doesNotContain("not checked")
+                .contains(STILL_PENDING);
 
         assertThat(run(withCommitAndStillPending(), "--report", "--json")).isZero();
         JsonObject report = ((JsonArray) Jsoner.deserialize(printer.getStdout())).getMap(0);

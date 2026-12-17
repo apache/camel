@@ -94,10 +94,10 @@ class SwitchTableTest {
 
         assertThat(all).contains("switch  exchangeProperty{specialist}");
         assertThat(rows).anyMatch(r -> r.contains("reservation") && r.contains("→ a2a:{{agents.reservation.url}}")
-                && r.stripTrailing().endsWith("1 │"));
-        assertThat(rows).anyMatch(r -> r.contains("general") && r.stripTrailing().endsWith("4 │"));
-        // the otherwise sends to a route of the integration: a jump marker before its count
-        assertThat(rows).anyMatch(r -> r.contains("otherwise") && r.contains("↵ 2"));
+                && r.stripTrailing().endsWith("1 │"))
+                .anyMatch(r -> r.contains("general") && r.stripTrailing().endsWith("4 │"))
+                // the otherwise sends to a route of the integration: a jump marker before its count
+                .anyMatch(r -> r.contains("otherwise") && r.contains("↵ 2"));
         // the options of an endpoint are left out, and the cases are not boxes of their own
         assertThat(all).doesNotContain("protocolBinding").doesNotContain("case[");
     }
@@ -107,8 +107,8 @@ class SwitchTableTest {
         // the boxes: from (0), the table (1), then its rows: row 20 is box 2 + 20
         List<String> rows = render(route(30), 2 + 20);
         String all = String.join("\n", rows);
-        assertThat(all).contains("value20").doesNotContain("reservation ").doesNotContain("value21 ");
-        assertThat(all).contains("↑ 31 cases, 14-21 shown ↓");
+        assertThat(all).contains("value20").doesNotContain("reservation ").doesNotContain("value21 ")
+                .contains("↑ 31 cases, 14-21 shown ↓");
         // without a selection in it, the table shows its first rows
         assertThat(String.join("\n", render(route(30), -1))).contains("reservation").contains("31 cases, 1-8 shown ↓");
     }

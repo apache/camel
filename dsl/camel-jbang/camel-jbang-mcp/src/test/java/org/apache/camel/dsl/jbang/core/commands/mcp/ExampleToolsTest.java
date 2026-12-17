@@ -37,9 +37,9 @@ class ExampleToolsTest {
         List<JsonObject> groups = objects(all, "groups");
         assertThat(groups).isNotEmpty();
         List<String> levels = groups.stream().map(g -> g.getString("level")).toList();
-        assertThat(levels).isSubsetOf(ExampleHelper.getGroupOrder());
-        assertThat(levels).isSortedAccordingTo((a, b) -> Integer.compare(
-                ExampleHelper.getGroupOrder().indexOf(a), ExampleHelper.getGroupOrder().indexOf(b)));
+        assertThat(levels).isSubsetOf(ExampleHelper.getGroupOrder())
+                .isSortedAccordingTo((a, b) -> Integer.compare(
+                        ExampleHelper.getGroupOrder().indexOf(a), ExampleHelper.getGroupOrder().indexOf(b)));
         assertThat(levels.get(0)).isEqualTo("quick-start");
         JsonObject first = groups.get(0);
         assertThat(first.getString("title")).isEqualTo(ExampleHelper.getGroupTitle("quick-start"));
@@ -62,10 +62,10 @@ class ExampleToolsTest {
         assertThat(groups.get(0).getString("level")).isEqualTo("run");
         assertThat(groups.get(0).getInteger("count")).isEqualTo(run.getInteger("total"));
         List<JsonObject> examples = objects(run, "examples");
-        assertThat(examples).allMatch(e -> "run".equals(e.getString("level")));
-        assertThat(examples).isSortedAccordingTo(
-                Comparator.comparingInt(e -> e.getInteger("order") != null ? e.getInteger("order") : Integer.MAX_VALUE));
-        assertThat(examples).anyMatch(e -> !e.getMap("teaches").isEmpty());
+        assertThat(examples).allMatch(e -> "run".equals(e.getString("level")))
+                .isSortedAccordingTo(
+                        Comparator.comparingInt(e -> e.getInteger("order") != null ? e.getInteger("order") : Integer.MAX_VALUE))
+                .anyMatch(e -> !e.getMap("teaches").isEmpty());
     }
 
     @Test
@@ -104,9 +104,9 @@ class ExampleToolsTest {
         JsonObject citrus = new ExampleTools().camel_catalog_examples("citrus", null, null);
 
         List<JsonObject> examples = objects(citrus, "examples");
-        assertThat(examples).hasSizeGreaterThan(20);
-        assertThat(examples).allSatisfy(e -> assertThat(e.<List<String>> getCollection("files"))
-                .anyMatch(f -> f.startsWith("test/") && f.endsWith(".citrus.it.yaml")));
+        assertThat(examples).hasSizeGreaterThan(20)
+                .allSatisfy(e -> assertThat(e.<List<String>> getCollection("files"))
+                        .anyMatch(f -> f.startsWith("test/") && f.endsWith(".citrus.it.yaml")));
 
         JsonObject test = new ExampleTools().camel_catalog_example_file("csv-to-json", "test/csv-to-json.citrus.it.yaml");
         assertThat(test.getString("example")).isEqualTo("transform/csv-to-json");

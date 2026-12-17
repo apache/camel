@@ -107,10 +107,10 @@ class WhatsAppProducerResponseLogTest extends CamelTestSupport {
                 .toList();
 
         // the status is still reported at INFO ...
-        assertThat(infoMessages).anyMatch(message -> message.contains("200"));
-        // ... but the response body (recipient and message identifiers) is not
-        assertThat(infoMessages).noneMatch(message -> message.contains(RECIPIENT));
-        assertThat(infoMessages).noneMatch(message -> message.contains(MESSAGE_ID));
+        assertThat(infoMessages).anyMatch(message -> message.contains("200"))
+                // ... but the response body (recipient and message identifiers) is not
+                .noneMatch(message -> message.contains(RECIPIENT))
+                .noneMatch(message -> message.contains(MESSAGE_ID));
     }
 
     private static TextMessageRequest textMessage() {

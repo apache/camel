@@ -107,13 +107,13 @@ public class TimelineDevConsoleTest extends ContextTestSupport {
         });
 
         JsonArray exchanges = out.getCollection("exchanges");
-        assertThat(exchanges).hasSize(3);
-        assertThat(exchanges).anySatisfy(e -> {
-            JsonObject ex = (JsonObject) e;
-            assertThat(ex.getString("routeId")).isEqualTo("failing");
-            assertThat(ex.getBoolean("failed")).isTrue();
-            assertThat(ex.getString("exception")).isEqualTo("Forced");
-        });
+        assertThat(exchanges).hasSize(3)
+                .anySatisfy(e -> {
+                    JsonObject ex = (JsonObject) e;
+                    assertThat(ex.getString("routeId")).isEqualTo("failing");
+                    assertThat(ex.getBoolean("failed")).isTrue();
+                    assertThat(ex.getString("exception")).isEqualTo("Forced");
+                });
     }
 
     @Test
@@ -291,13 +291,13 @@ public class TimelineDevConsoleTest extends ContextTestSupport {
         await().atMost(20, TimeUnit.SECONDS).untilAsserted(() -> {
             JsonObject out = (JsonObject) console.call(DevConsole.MediaType.JSON);
             JsonArray events = out.getCollection("routeEvents");
-            assertThat(events).isNotNull();
-            // the last of a second is kept: the route was started again
-            assertThat(events).anySatisfy(e -> {
-                JsonObject ev = (JsonObject) e;
-                assertThat(ev.getString("routeId")).isEqualTo("failing");
-                assertThat(ev.getString("event")).isEqualTo("started");
-            });
+            assertThat(events).isNotNull()
+                    // the last of a second is kept: the route was started again
+                    .anySatisfy(e -> {
+                        JsonObject ev = (JsonObject) e;
+                        assertThat(ev.getString("routeId")).isEqualTo("failing");
+                        assertThat(ev.getString("event")).isEqualTo("started");
+                    });
         });
     }
 

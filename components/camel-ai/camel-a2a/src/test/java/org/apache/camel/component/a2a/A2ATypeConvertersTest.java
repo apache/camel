@@ -127,8 +127,8 @@ class A2ATypeConvertersTest {
                 .build();
 
         String result = A2ATypeConverters.messageToString(message);
-        assertThat(result).startsWith("Hello\n");
-        assertThat(result).contains("status").contains("ok");
+        assertThat(result).startsWith("Hello\n")
+                .contains("status").contains("ok");
     }
 
     @Test

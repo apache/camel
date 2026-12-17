@@ -79,8 +79,8 @@ class CitrusTestDocsTest {
         assertThat(send.getString("action")).isEqualTo("http:sendRequest");
         String yaml = send.getString("yaml");
         assertThat(yaml).startsWith("- http:").contains("  client: <string>", "  sendRequest:", "    POST:",
-                "path: <string>", "data: <string>", "resource:");
-        assertThat(yaml).doesNotContain("receiveResponse").as("the other actions of the group");
+                "path: <string>", "data: <string>", "resource:")
+                .doesNotContain("receiveResponse").as("the other actions of the group");
         assertThat(strings(send, "advancedKeys")).contains("http.sendRequest.POST.accept");
         // the YAML is the shape of a test action, so its keys pass the schema
         assertThat(YamlTrees.newMapper().readTree(yaml).isArray()).isTrue();

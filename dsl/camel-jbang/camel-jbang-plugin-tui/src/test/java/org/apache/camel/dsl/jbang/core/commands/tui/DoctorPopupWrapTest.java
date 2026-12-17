@@ -35,8 +35,8 @@ class DoctorPopupWrapTest {
         assertThat(lines).containsExactly(
                 "Set ANTHROPIC_API_KEY, AZURE_OPENAI_*,",
                 "GEMINI_API_KEY, OPENAI_API_KEY,",
-                "WATSONX_APIKEY, or start Ollama");
-        assertThat(lines).allSatisfy(l -> assertThat(l.length()).isLessThanOrEqualTo(41));
+                "WATSONX_APIKEY, or start Ollama")
+                .allSatisfy(l -> assertThat(l.length()).isLessThanOrEqualTo(41));
     }
 
     @Test

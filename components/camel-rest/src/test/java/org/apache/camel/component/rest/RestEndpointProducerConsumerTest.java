@@ -90,8 +90,8 @@ class RestEndpointProducerConsumerTest {
 
         Producer producer = endpoint.createProducer();
 
-        assertThat(producer).isNotNull();
-        assertThat(producer).isInstanceOf(RestProducer.class);
+        assertThat(producer).isNotNull()
+                .isInstanceOf(RestProducer.class);
     }
 
     @Test

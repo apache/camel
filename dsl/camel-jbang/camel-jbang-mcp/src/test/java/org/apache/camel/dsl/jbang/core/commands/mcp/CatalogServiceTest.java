@@ -174,8 +174,8 @@ class CatalogServiceTest {
         String requestedVersion = "4.10.0";
         String version = version(createService(null), "main", requestedVersion, null);
 
-        assertThat(version).isEqualTo(requestedVersion);
-        assertThat(version).isNotEqualTo(BUILTIN_VERSION);
+        assertThat(version).isEqualTo(requestedVersion)
+                .isNotEqualTo(BUILTIN_VERSION);
     }
 
     @Test
@@ -186,8 +186,8 @@ class CatalogServiceTest {
         String bom = "org.apache.camel:camel-catalog:" + requestedVersion;
         String version = version(createService(null), "main", null, bom);
 
-        assertThat(version).isEqualTo(requestedVersion);
-        assertThat(version).isNotEqualTo(BUILTIN_VERSION);
+        assertThat(version).isEqualTo(requestedVersion)
+                .isNotEqualTo(BUILTIN_VERSION);
     }
 
     /**
@@ -214,8 +214,6 @@ class CatalogServiceTest {
     void mixedRuntimeRequestsKeepTheirCoreSchemasAndProviderCoordinates() throws Exception {
         CatalogService service = createService(null);
         String targetSplit = service.loadCatalog("main", "4.8.0", null).modelJSonSchema("split");
-        ConfigurationValidateTools tools = new ConfigurationValidateTools();
-        tools.catalogService = service;
         String[][] requests = {
                 { "spring-boot", "4.8.0", null, "camel-http-starter", "4.8.0" },
                 { "quarkus", null, "io.quarkus.platform:quarkus-camel-bom:3.15.1", "camel-quarkus-http", "3.15.0" },
@@ -237,10 +235,8 @@ class CatalogServiceTest {
                         .isEqualTo(request[3]);
                 assertThat(catalog.componentModel("http").getVersion()).as("%s: provider version", scenario)
                         .isEqualTo(request[4]);
-                var result = tools.camel_configuration_validate("camel.component.http.max-total-connections=20",
-                        request[0], request[1], request[2]);
-                assertThat(result.camelVersion()).as("%s: validation version", scenario).isEqualTo("4.8.0");
-                assertThat(result.summary().valid()).as("%s: valid configurations", scenario).isEqualTo(1);
+                assertThat(catalog.validateConfigurationProperty("camel.component.http.max-total-connections=20")
+                        .isSuccess()).as("%s: valid configuration", scenario).isTrue();
             }
             CamelCatalog current = service.loadCatalog("main", BUILTIN_VERSION, null);
             assertThat(current.getCatalogVersion()).isEqualTo(BUILTIN_VERSION);

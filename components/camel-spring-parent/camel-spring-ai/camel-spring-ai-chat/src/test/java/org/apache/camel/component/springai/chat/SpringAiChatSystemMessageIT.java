@@ -50,8 +50,8 @@ public class SpringAiChatSystemMessageIT extends OllamaTestSupport {
         });
 
         String response = exchange.getMessage().getBody(String.class);
-        assertThat(response).isNotNull();
-        assertThat(response).contains("8");
+        assertThat(response).isNotNull()
+                .contains("8");
     }
 
     @Test

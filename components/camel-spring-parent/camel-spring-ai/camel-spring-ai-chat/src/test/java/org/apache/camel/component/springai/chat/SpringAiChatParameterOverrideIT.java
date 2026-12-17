@@ -37,8 +37,8 @@ public class SpringAiChatParameterOverrideIT extends OllamaTestSupport {
         });
 
         String response = exchange.getMessage().getBody(String.class);
-        assertThat(response).isNotNull();
-        assertThat(response).isNotEmpty();
+        assertThat(response).isNotNull()
+                .isNotEmpty();
     }
 
     @Test
@@ -53,9 +53,9 @@ public class SpringAiChatParameterOverrideIT extends OllamaTestSupport {
 
         // Verify the response is limited by tokens
         Integer outputTokens = exchange.getMessage().getHeader(SpringAiChatConstants.OUTPUT_TOKEN_COUNT, Integer.class);
-        assertThat(outputTokens).isNotNull();
-        // Output should be around or less than max tokens
-        assertThat(outputTokens).isLessThanOrEqualTo(60); // Allow some buffer
+        assertThat(outputTokens).isNotNull()
+                // Output should be around or less than max tokens
+                .isLessThanOrEqualTo(60); // Allow some buffer
     }
 
     @Test
@@ -83,8 +83,8 @@ public class SpringAiChatParameterOverrideIT extends OllamaTestSupport {
         });
 
         String response = exchange.getMessage().getBody(String.class);
-        assertThat(response).isNotNull();
-        assertThat(response).contains("4");
+        assertThat(response).isNotNull()
+                .contains("4");
     }
 
     @Test
@@ -96,8 +96,8 @@ public class SpringAiChatParameterOverrideIT extends OllamaTestSupport {
         });
 
         String response = exchange.getMessage().getBody(String.class);
-        assertThat(response).isNotNull();
-        assertThat(response).isNotEmpty();
+        assertThat(response).isNotNull()
+                .isNotEmpty();
 
         // Verify token tracking still works with parameter overrides
         Integer totalTokens = exchange.getMessage().getHeader(SpringAiChatConstants.TOTAL_TOKEN_COUNT, Integer.class);

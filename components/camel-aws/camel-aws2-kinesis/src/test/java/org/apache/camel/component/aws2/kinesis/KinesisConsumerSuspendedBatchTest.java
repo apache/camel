@@ -75,6 +75,8 @@ class KinesisConsumerSuspendedBatchTest extends CamelTestSupport {
     // the record whose processor waits until the consumer stops its batch, as shard/sequence number
     volatile String waitAtRecord;
     volatile boolean stopInsteadOfSuspend;
+    // set before the route is resumed
+    private volatile boolean resumed;
 
     private final AtomicBoolean requested = new AtomicBoolean();
     private final AtomicReference<Exception> controlFailure = new AtomicReference<>();
@@ -98,7 +100,9 @@ class KinesisConsumerSuspendedBatchTest extends CamelTestSupport {
                             String record = shardId + "/" + sequenceNumber;
                             if (record.equals(interruptAtRecord)) {
                                 stopOrSuspendRouteDuringThePoll();
-                            } else if (record.equals(waitAtRecord)) {
+                            } else if (record.equals(waitAtRecord) && !resumed) {
+                                // only before the resume: when the shard did not reach this record before the suspend,
+                                // the consumer routes it after the resume, and its batch does not end then
                                 awaitBatchEnded();
                             }
                             routed.add(record);
@@ -188,6 +192,7 @@ class KinesisConsumerSuspendedBatchTest extends CamelTestSupport {
         assertEquals(List.of("shard-0/1", "shard-0/2"), routedOf("shard-0"));
         assertTrue(routedOf("shard-1").size() <= 3, "shard-1 ends its batch too: " + routedOf("shard-1"));
 
+        resumed = true;
         context.getRouteController().resumeRoute(ROUTE_ID);
         await().atMost(20, TimeUnit.SECONDS).untilAsserted(() -> {
             assertEquals(List.of("shard-0/1", "shard-0/2", "shard-0/3", "shard-0/4", "shard-0/5"), routedOf("shard-0"));

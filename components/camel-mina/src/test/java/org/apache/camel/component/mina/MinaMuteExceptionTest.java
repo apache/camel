@@ -42,9 +42,9 @@ class MinaMuteExceptionTest extends BaseMinaTest {
         assertThat(reply)
                 .as("the reply must carry neither the class nor the message of the route's exception")
                 .doesNotContain(DETAIL)
-                .doesNotContain("IllegalStateException");
-        // still a reply rather than a dropped connection, so a synchronous peer is not left to time out
-        assertThat(reply).isNotEmpty();
+                .doesNotContain("IllegalStateException")
+                // still a reply rather than a dropped connection, so a synchronous peer is not left to time out
+                .isNotEmpty();
     }
 
     @Test

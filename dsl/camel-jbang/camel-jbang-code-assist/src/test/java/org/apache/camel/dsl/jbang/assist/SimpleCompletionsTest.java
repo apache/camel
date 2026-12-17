@@ -194,7 +194,7 @@ class SimpleCompletionsTest {
         List<String> names = SimpleCompletions.names(catalog, lines, "Header", "header", true).stream()
                 .map(CompletionItem::key).toList();
         // the ones the file sets or reads first, then the ones of the kafka component
-        assertThat(names).startsWith("orderId", "region", "customer", "priority");
-        assertThat(names).contains("CamelKafkaKey");
+        assertThat(names).startsWith("orderId", "region", "customer", "priority")
+                .contains("CamelKafkaKey");
     }
 }

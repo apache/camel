@@ -394,10 +394,10 @@ class UpdateRunTest extends CamelCommandBaseTestSupport {
         assertThat(command("4.8.0").doCall()).isZero();
 
         assertThat(command).contains(
-                "-Drewrite.recipeArtifactCoordinates=org.apache.camel.upgrade:camel-upgrade-recipes:4.8.0");
-        assertThat(command).anySatisfy(arg -> assertThat(arg).startsWith("-Drewrite.activeRecipes=")
-                .contains("org.apache.camel.upgrade.camel44.CamelMigrationRecipe",
-                        "org.apache.camel.upgrade.camel48.CamelMigrationRecipe"));
+                "-Drewrite.recipeArtifactCoordinates=org.apache.camel.upgrade:camel-upgrade-recipes:4.8.0")
+                .anySatisfy(arg -> assertThat(arg).startsWith("-Drewrite.activeRecipes=")
+                        .contains("org.apache.camel.upgrade.camel44.CamelMigrationRecipe",
+                                "org.apache.camel.upgrade.camel48.CamelMigrationRecipe"));
         assertThat(releaseLookups).isZero();
     }
 

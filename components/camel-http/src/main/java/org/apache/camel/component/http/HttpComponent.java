@@ -58,6 +58,7 @@ import org.apache.camel.util.URISupport;
 import org.apache.camel.util.UnsafeUriCharactersEncoder;
 import org.apache.hc.client5.http.config.ConnectionConfig;
 import org.apache.hc.client5.http.config.RequestConfig;
+import org.apache.hc.client5.http.cookie.BasicCookieStore;
 import org.apache.hc.client5.http.cookie.CookieStore;
 import org.apache.hc.client5.http.impl.DefaultRedirectStrategy;
 import org.apache.hc.client5.http.impl.classic.HttpClientBuilder;
@@ -703,7 +704,8 @@ public class HttpComponent extends HttpCommonComponent implements RestProducerFa
             endpoint.setHttpContext(httpContext);
         }
         if (endpoint.getCookieStore() == null) {
-            endpoint.setCookieStore(getCookieStore());
+            CookieStore componentCookieStore = getCookieStore();
+            endpoint.setCookieStore(componentCookieStore != null ? componentCookieStore : new BasicCookieStore());
         }
         endpoint.setHttpClientOptions(httpClientOptions);
         endpoint.setHttpConnectionOptions(httpConnectionOptions);

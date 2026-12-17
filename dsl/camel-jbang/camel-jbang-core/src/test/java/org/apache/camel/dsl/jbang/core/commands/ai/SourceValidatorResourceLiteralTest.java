@@ -190,8 +190,8 @@ class SourceValidatorResourceLiteralTest {
                 """;
         List<String> errors = SourceValidator.validate("data-mapping.camel.yaml", yaml, new DefaultCamelCatalog(), null);
         assertThat(errors).anyMatch(e -> e.contains("property 'resource' is not defined")
-                && e.contains("write groovy: {expression: \"resource:file:shipment-mapping.groovy\"}"));
-        assertThat(errors).noneMatch(e -> e.contains("the script returns the text"));
+                && e.contains("write groovy: {expression: \"resource:file:shipment-mapping.groovy\"}"))
+                .noneMatch(e -> e.contains("the script returns the text"));
     }
 
 }

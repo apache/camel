@@ -79,13 +79,13 @@ class RoutesProcessorLabelsTest {
 
         String rendered = TuiTestHelper.renderToString(new RoutesTab(ctx), 160, 30);
 
-        assertThat(rendered).contains("LINE", "log:outbox", "jackson", "constant{hello}");
-        // the tree of the steps is in TYPE: the marshal is inside the choice
-        assertThat(rendered).contains("     marshal");
+        assertThat(rendered).contains("LINE", "log:outbox", "jackson", "constant{hello}")
+                // the tree of the steps is in TYPE: the marshal is inside the choice
+                .contains("     marshal");
         assertThat(line(rendered, "log:outbox")).contains(" 21 ");
         // ids Camel generated are left out, one the route sets is shown
-        assertThat(rendered).doesNotContain("to1", "setBody1", "unmarshal1", "marshal1", "choice1");
-        assertThat(rendered).contains("audit-fanout");
+        assertThat(rendered).doesNotContain("to1", "setBody1", "unmarshal1", "marshal1", "choice1")
+                .contains("audit-fanout");
     }
 
     @Test

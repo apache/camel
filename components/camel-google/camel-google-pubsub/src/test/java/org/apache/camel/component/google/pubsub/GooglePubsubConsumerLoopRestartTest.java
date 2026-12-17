@@ -122,11 +122,11 @@ class GooglePubsubConsumerLoopRestartTest {
         assertThat(captor.events).anySatisfy(event -> {
             assertThat(event.getLevel()).isEqualTo(Level.ERROR);
             assertThat(event.getThrown()).isInstanceOf(PermissionDeniedException.class);
-        });
-        assertThat(captor.events).anySatisfy(event -> {
-            assertThat(event.getLevel()).isEqualTo(Level.WARN);
-            assertThat(event.getMessage().getFormattedMessage()).contains("failed attempts in a row");
-        });
+        })
+                .anySatisfy(event -> {
+                    assertThat(event.getLevel()).isEqualTo(Level.WARN);
+                    assertThat(event.getMessage().getFormattedMessage()).contains("failed attempts in a row");
+                });
     }
 
     @Test

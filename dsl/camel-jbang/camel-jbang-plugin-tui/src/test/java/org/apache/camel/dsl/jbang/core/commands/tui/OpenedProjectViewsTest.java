@@ -48,11 +48,11 @@ class OpenedProjectViewsTest {
                         27));
 
         List<String> text = text(SourceEmptyLines.of(routes, dir));
-        assertThat(text).anyMatch(l -> l.contains("2 routes in this project"));
-        assertThat(text).anyMatch(l -> l.contains("yaml-route") && l.contains("src/main/resources/camel/my-routes.yaml:20"));
-        // a route without an id by its endpoint
-        assertThat(text).anyMatch(l -> l.contains("timer:foo") && l.contains("TimerRoute.java:27"));
-        assertThat(text).anyMatch(l -> l.contains(" g ") && l.contains("opens a route"));
+        assertThat(text).anyMatch(l -> l.contains("2 routes in this project"))
+                .anyMatch(l -> l.contains("yaml-route") && l.contains("src/main/resources/camel/my-routes.yaml:20"))
+                // a route without an id by its endpoint
+                .anyMatch(l -> l.contains("timer:foo") && l.contains("TimerRoute.java:27"))
+                .anyMatch(l -> l.contains(" g ") && l.contains("opens a route"));
     }
 
     @Test
@@ -71,11 +71,11 @@ class OpenedProjectViewsTest {
         project.phantom = true;
 
         List<String> text = text(OverviewTab.projectLines(project, 32));
-        assertThat(text).anyMatch(l -> l.contains("Project: metrics"));
-        assertThat(text).anyMatch(l -> l.contains("Spring Boot"));
-        assertThat(text).anyMatch(l -> l.contains("Maven (pom.xml)"));
-        assertThat(text).anyMatch(l -> l.contains("F10") && l.contains("runs it"));
-        assertThat(text).noneMatch(l -> l.contains("Profile"));
+        assertThat(text).anyMatch(l -> l.contains("Project: metrics"))
+                .anyMatch(l -> l.contains("Spring Boot"))
+                .anyMatch(l -> l.contains("Maven (pom.xml)"))
+                .anyMatch(l -> l.contains("F10") && l.contains("runs it"))
+                .noneMatch(l -> l.contains("Profile"));
     }
 
     private static List<String> text(List<Line> lines) {

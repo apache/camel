@@ -87,12 +87,14 @@ class VertxMcpSessionEvictionTest {
     void activeSessionSurvivesIdleEviction() throws Exception {
         try (Port portHolder = AvailablePortFinder.find()) {
             int port = portHolder.getPort();
-            // TTL 300 ms so each POST must call touch() or the session would be evicted between polls
-            VertxMcpServerEngine engine = startEngine(port, new McpServerInfo("eviction", "1.0", "/mcp", 0, 300));
+            // The TTL must be much longer than the gap between two POSTs, which can be slow on a loaded machine.
+            // Observing the session for longer than the TTL plus the eviction scan interval (1 s) ensures that
+            // each POST must call touch(), otherwise the session would be evicted while polling.
+            VertxMcpServerEngine engine = startEngine(port, new McpServerInfo("eviction", "1.0", "/mcp", 0, 2000));
             try {
                 String sessionId = initializeSession(port);
 
-                await().during(1, TimeUnit.SECONDS).atMost(2, TimeUnit.SECONDS).untilAsserted(() -> {
+                await().during(3500, TimeUnit.MILLISECONDS).atMost(20, TimeUnit.SECONDS).untilAsserted(() -> {
                     assertThat(postWithSession(port, sessionId, INITIALIZED_NOTIFICATION)).isEqualTo(202);
                     assertThat(engine.sessionCount()).isEqualTo(1);
                 });

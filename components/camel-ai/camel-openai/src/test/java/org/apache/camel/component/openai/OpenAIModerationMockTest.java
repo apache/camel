@@ -280,8 +280,8 @@ class OpenAIModerationMockTest extends CamelTestSupport {
         Map<String, Boolean> categories
                 = result.getMessage().getHeader(OpenAIConstants.MODERATION_CATEGORIES, Map.class);
         // illicit is optional in the API model, so a provider may omit it
-        assertThat(categories).doesNotContainKeys("illicit", "illicit/violent");
-        assertThat(categories).containsEntry("hate", false);
+        assertThat(categories).doesNotContainKeys("illicit", "illicit/violent")
+                .containsEntry("hate", false);
 
         @SuppressWarnings("unchecked")
         Map<String, Double> scores

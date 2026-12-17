@@ -191,8 +191,7 @@ class RouteDiagramLayoutEngineTest {
 
         assertThat(lafter.y)
                 .as("lafter must be below la")
-                .isGreaterThan(la.y + la.height);
-        assertThat(lafter.y)
+                .isGreaterThan(la.y + la.height)
                 .as("lafter must be below lb")
                 .isGreaterThan(lb.y + lb.height);
     }

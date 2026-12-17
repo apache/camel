@@ -209,9 +209,9 @@ class ChaosAiPromptTest {
                 .contains("Route orders since chaos started: 119 completed, 0 failed, 1 handled by the error handler,"
                           + " 25 redeliveries")
                 .contains("redelivery with a delay, an idempotent consumer, a circuit breaker or a timeout")
-                .endsWith("make them with camel_edit_file only when I agree.");
-        // the routes its faults were not in are left out
-        assertThat(question).doesNotContain("Route shipping");
+                .endsWith("make them with camel_edit_file only when I agree.")
+                // the routes its faults were not in are left out
+                .doesNotContain("Route shipping");
     }
 
     @Test

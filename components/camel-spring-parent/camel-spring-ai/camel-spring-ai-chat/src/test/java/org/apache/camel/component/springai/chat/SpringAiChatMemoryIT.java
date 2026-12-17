@@ -178,11 +178,10 @@ public class SpringAiChatMemoryIT extends OllamaTestSupport {
         });
 
         String response2 = exchange2.getMessage().getBody(String.class);
-        assertThat(response2).isNotNull();
-
-        // The MessageChatMemoryAdvisor should maintain context
-        // If this fails, it means the advisor is not storing messages properly
-        assertThat(response2).contains("42");
+        assertThat(response2).isNotNull()
+                // The MessageChatMemoryAdvisor should maintain context
+                // If this fails, it means the advisor is not storing messages properly
+                .contains("42");
     }
 
     @Override

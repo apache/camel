@@ -69,9 +69,9 @@ class DependencyOutdatedTest {
                 "org.yaml:snakeyaml", List.of("2.5", "2.7"),
                 "io.netty:netty-common", List.of("4.2.21.Final")));
         String table = DependencyOutdated.table(rows);
-        assertThat(table).contains("ARTIFACT", "CAMEL", "STATUS", "NEWER", "LATEST", "VIA");
-        assertThat(table).contains("org.yaml:snakeyaml").contains("override").contains("2.7 (major)");
-        assertThat(table).contains("4.2.21.Final").contains("camel-netty");
+        assertThat(table).contains("ARTIFACT", "CAMEL", "STATUS", "NEWER", "LATEST", "VIA")
+                .contains("org.yaml:snakeyaml").contains("override").contains("2.7 (major)")
+                .contains("4.2.21.Final").contains("camel-netty");
         // no VIA column without a transitive one
         assertThat(DependencyOutdated.table(rows.subList(0, 2))).doesNotContain("VIA");
     }

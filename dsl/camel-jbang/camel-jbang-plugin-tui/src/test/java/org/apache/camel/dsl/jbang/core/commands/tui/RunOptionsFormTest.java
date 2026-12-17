@@ -107,8 +107,8 @@ class RunOptionsFormTest {
         form.handleKeyEvent(KeyEvent.ofChar(' '));
 
         List<String> args = form.buildArgs();
-        assertThat(args).contains("--open-telemetry-agent");
-        assertThat(args).doesNotContain("--jfr");
+        assertThat(args).contains("--open-telemetry-agent")
+                .doesNotContain("--jfr");
     }
 
     @Test
@@ -230,8 +230,8 @@ class RunOptionsFormTest {
         List<String> inner = renderPopupRows(form);
 
         // Name .. Chaos: one row each, nothing left empty below the last checkbox
-        assertThat(inner).hasSize(15 + (form.portWarning(MonotonicClock.millis()) != null ? 1 : 0));
-        assertThat(inner).noneMatch(String::isBlank);
+        assertThat(inner).hasSize(15 + (form.portWarning(MonotonicClock.millis()) != null ? 1 : 0))
+                .noneMatch(String::isBlank);
     }
 
     /** The rows inside the popup border (between the top and bottom edge), with the side borders cut off. */

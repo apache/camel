@@ -112,8 +112,8 @@ class SourceKameletValidationTest {
     void theKameletOfARouteIsCheckedAgainstTheProjectFile() throws Exception {
         Files.writeString(tempDir.resolve("tag-order-action.kamelet.yaml"), KAMELET, StandardCharsets.UTF_8);
         List<String> errors = SourceEditAssist.validateKamelets(tempDir.resolve("orders.camel.yaml"), ROUTE);
-        assertThat(errors).anySatisfy(m -> assertThat(m).contains("unknown property 'tagg'"));
-        assertThat(errors).anySatisfy(m -> assertThat(m).contains("the required property tag is missing"));
+        assertThat(errors).anySatisfy(m -> assertThat(m).contains("unknown property 'tagg'"))
+                .anySatisfy(m -> assertThat(m).contains("the required property tag is missing"));
         assertThat(SourceEditAssist.validateKamelets(tempDir.resolve("orders.camel.yaml"),
                 ROUTE.replace("tagg:", "tag:"))).isEmpty();
     }

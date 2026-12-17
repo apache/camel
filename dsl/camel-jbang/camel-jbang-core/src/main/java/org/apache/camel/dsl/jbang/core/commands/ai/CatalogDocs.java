@@ -31,6 +31,7 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 import java.util.TreeMap;
+import java.util.function.Function;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
@@ -39,7 +40,9 @@ import org.apache.camel.catalog.DefaultCamelCatalog;
 import org.apache.camel.catalog.EndpointValidationResult;
 import org.apache.camel.catalog.impl.EditDistanceSuggestionStrategy;
 import org.apache.camel.dsl.jbang.assist.KameletDefinitions;
+import org.apache.camel.dsl.jbang.run.catalog.KameletCatalogHelper;
 import org.apache.camel.dsl.jbang.run.catalog.KameletDataTypeModel;
+import org.apache.camel.dsl.jbang.run.catalog.KameletModel;
 import org.apache.camel.tooling.model.ApiReferenceModel;
 import org.apache.camel.tooling.model.BaseModel;
 import org.apache.camel.tooling.model.BaseOptionModel;
@@ -618,6 +621,9 @@ public final class CatalogDocs {
                 return kameletDoc(def, catalog);
             }
             if (kind != null) {
+                if (kamelets.isEmpty()) {
+                    return kameletCatalogNotLoaded(kameletsVersion);
+                }
                 JsonObject err = notFound("Kamelet", name, KameletDefinitions.suggest(name, kamelets.keySet(), 5));
                 String version = KameletDefinitions.catalogVersion(kameletsVersion);
                 if (version != null) {
@@ -650,6 +656,10 @@ public final class CatalogDocs {
         names.addAll(catalog.findModelNames());
         suggestions = withNearSpelling(name, suggestions, names);
         JsonObject answer = withErrorHandling(notFound("Artifact", name, suggestions), name);
+        if (kind == null && KameletDefinitions.catalog(kameletsVersion).isEmpty()) {
+            // the name may be a Kamelet that could not be looked up
+            answer.put("note", kameletCatalogNotLoaded(kameletsVersion).getString("error"));
+        }
         if (name.toLowerCase(Locale.ROOT).contains("kamelet")) {
             // kamelet-custom, custom-kamelet: how to write one
             answer.put("guide", AuthoringTools.KAMELET_GUIDE);
@@ -711,6 +721,84 @@ public final class CatalogDocs {
         return null;
     }
 
+    private static JsonObject kameletMatch(KameletDefinitions.Definition def) {
+        JsonObject o = summary("kamelet", def.name(), def.title() != null ? def.title() : def.name(),
+                def.description(), null);
+        if (def.type() != null) {
+            o.put("type", def.type());
+        }
+        if (def.supportLevel() != null) {
+            o.put("supportLevel", def.supportLevel());
+        }
+        o.put("uri", "kamelet:" + def.name());
+        return o;
+    }
+
+    /** The Kamelets of the catalog by name, of one type when given. */
+    private static JsonObject listKamelets(int max, String kameletsVersion, String type) {
+        List<KameletDefinitions.Definition> all = KameletDefinitions.catalog(kameletsVersion).values().stream()
+                .filter(d -> type == null || type.equalsIgnoreCase(d.type()))
+                .sorted((a, b) -> a.name().compareToIgnoreCase(b.name()))
+                .toList();
+        JsonObject result = new JsonObject();
+        result.put("total", all.size());
+        JsonArray matches = new JsonArray();
+        all.stream().limit(max).forEach(d -> matches.add(kameletMatch(d)));
+        result.put("matches", matches);
+        String version = KameletDefinitions.catalogVersion(kameletsVersion);
+        if (version != null) {
+            result.put("kameletsVersion", version);
+        }
+        return result;
+    }
+
+    /**
+     * As {@link #listKamelets}, from the index in the camel-kamelets JAR; null when there is none. A term keeps the
+     * Kamelets as {@link #kameletsMatching} does with the catalog, so the answer is the same offline.
+     */
+    private static JsonObject listKameletsFromIndex(int max, String kameletsVersion, String type, String term) {
+        String version = KameletDefinitions.catalogVersion(kameletsVersion);
+        List<KameletModel> index = KameletCatalogHelper.loadIndex(version);
+        return index != null ? listKameletsFromIndex(index, max, version, type, term) : null;
+    }
+
+    static JsonObject listKameletsFromIndex(
+            List<KameletModel> index, int max, String version, String type, String term) {
+        List<KameletModel> sorted = index.stream()
+                .filter(k -> type == null || type.equalsIgnoreCase(k.type))
+                .sorted((a, b) -> a.name.compareToIgnoreCase(b.name))
+                .toList();
+        List<KameletModel> all = sorted;
+        if (term != null) {
+            List<List<KameletModel>> found
+                    = kameletsMatching(sorted, k -> k.name, k -> k.description, term.toLowerCase(Locale.ROOT));
+            all = new ArrayList<>(found.get(0));
+            all.addAll(found.get(1));
+        }
+        JsonObject result = new JsonObject();
+        result.put("total", all.size());
+        JsonArray matches = new JsonArray();
+        all.stream().limit(max).forEach(k -> {
+            JsonObject o = summary("kamelet", k.name, k.name, k.description, null);
+            if (k.type != null) {
+                o.put("type", k.type);
+            }
+            if (k.supportLevel != null) {
+                o.put("supportLevel", k.supportLevel);
+            }
+            o.put("uri", "kamelet:" + k.name);
+            matches.add(o);
+        });
+        result.put("matches", matches);
+        result.put("kameletsVersion", version);
+        return result;
+    }
+
+    private static JsonObject kameletCatalogNotLoaded(String kameletsVersion) {
+        String version = KameletDefinitions.catalogVersion(kameletsVersion);
+        return error("The Kamelet catalog" + (version != null ? " " + version : "") + " could not be loaded");
+    }
+
     /**
      * The Kamelets of the catalog whose name has the term, then those whose description has it as whole words: kamelet
      * log is not the description of jira-add-comment-sink, which says the Kamelet logs in with an account.
@@ -718,19 +806,30 @@ public final class CatalogDocs {
      * @return the Kamelets found by name, and those found by their description only
      */
     private static List<List<KameletDefinitions.Definition>> kameletsMatching(String lowerTerm, String kameletsVersion) {
-        List<KameletDefinitions.Definition> byName = new ArrayList<>();
-        List<KameletDefinitions.Definition> byDescription = new ArrayList<>();
+        return kameletsMatching(KameletDefinitions.catalog(kameletsVersion).values(),
+                KameletDefinitions.Definition::name, KameletDefinitions.Definition::description, lowerTerm);
+    }
+
+    /**
+     * As {@link #kameletsMatching(String, String)}, over the Kamelets of the catalog or of the index of the
+     * camel-kamelets JAR, so that a search finds the same Kamelets offline as online.
+     */
+    private static <T> List<List<T>> kameletsMatching(
+            Collection<T> kamelets, Function<T, String> name, Function<T, String> description, String lowerTerm) {
+        List<T> byName = new ArrayList<>();
+        List<T> byDescription = new ArrayList<>();
         String trimmed = lowerTerm.trim();
         String dashed = trimmed.replace(' ', '-');
         Pattern words = Pattern.compile("(?<![\\p{L}\\p{N}])" + Pattern.quote(trimmed) + "(?![\\p{L}\\p{N}])");
-        for (KameletDefinitions.Definition def : KameletDefinitions.catalog(kameletsVersion).values()) {
-            if (def.name().contains(dashed)) {
-                byName.add(def);
-            } else if (def.description() != null && words.matcher(def.description().toLowerCase(Locale.ROOT)).find()) {
-                byDescription.add(def);
+        for (T kamelet : kamelets) {
+            String text = description.apply(kamelet);
+            if (name.apply(kamelet).toLowerCase(Locale.ROOT).contains(dashed)) {
+                byName.add(kamelet);
+            } else if (text != null && words.matcher(text.toLowerCase(Locale.ROOT)).find()) {
+                byDescription.add(kamelet);
             }
         }
-        byName.sort((a, b) -> Integer.compare(a.name().length(), b.name().length()));
+        byName.sort((a, b) -> Integer.compare(name.apply(a).length(), name.apply(b).length()));
         return List.of(byName, byDescription);
     }
 
@@ -758,6 +857,12 @@ public final class CatalogDocs {
             result.put("description", def.description());
         }
         result.put("from", def.source());
+        if (def.supportLevel() != null) {
+            result.put("supportLevel", def.supportLevel());
+        }
+        if (!def.dependencies().isEmpty()) {
+            result.put("dependencies", new JsonArray(def.dependencies()));
+        }
         StringBuilder params = new StringBuilder();
         for (KameletDefinitions.Property p : def.properties()) {
             if (p.required() && p.defaultValue() == null) {
@@ -786,6 +891,9 @@ public final class CatalogDocs {
             }
             if (p.description() != null) {
                 o.put("description", p.description());
+            }
+            if (p.example() != null) {
+                o.put("example", p.example());
             }
             props.add(o);
         }
@@ -1445,8 +1553,35 @@ public final class CatalogDocs {
      * (camel.jbang.kameletsVersion, CAMEL-27762); null for the one of the Camel CLI.
      */
     public static JsonObject find(CamelCatalog catalog, String term, String kind, int limit, String kameletsVersion) {
-        if (term == null || term.isBlank()) {
-            return error("'term' parameter is required");
+        return find(catalog, term, kind, limit, kameletsVersion, null);
+    }
+
+    /**
+     * The same, with the Kamelets of one type only (source, sink or action). Kamelets can also be listed without a
+     * term.
+     */
+    public static JsonObject find(
+            CamelCatalog catalog, String term, String kind, int limit, String kameletsVersion, String type) {
+        String kameletType = type != null && !type.isBlank() ? type.trim() : null;
+        if (kameletType != null) {
+            if (kind != null && !"kamelet".equals(kind)) {
+                return error("'type' is for kind=kamelet, not kind=" + kind);
+            }
+            kind = "kamelet";
+        }
+        boolean kameletsOnly = "kamelet".equals(kind);
+        boolean listOnly = term == null || term.isBlank();
+        if (kameletsOnly && KameletDefinitions.catalog(kameletsVersion).isEmpty()) {
+            // the list and the search need no download: the camel-kamelets JAR has an index of its Kamelets (CAMEL-27070)
+            JsonObject indexed = listKameletsFromIndex(limit > 0 ? limit : 50, kameletsVersion, kameletType,
+                    listOnly ? null : term);
+            return indexed != null ? indexed : kameletCatalogNotLoaded(kameletsVersion);
+        }
+        if (listOnly) {
+            if (kameletsOnly) {
+                return listKamelets(limit > 0 ? limit : 50, kameletsVersion, kameletType);
+            }
+            return error("'term' parameter is required (only kind=kamelet lists without one)");
         }
         int max = limit > 0 ? limit : 10;
         JsonObject result = new JsonObject();
@@ -1542,15 +1677,15 @@ public final class CatalogDocs {
             int byName = kamelets.get(0).size();
             List<KameletDefinitions.Definition> all = new ArrayList<>(kamelets.get(0));
             all.addAll(kamelets.get(1));
+            if (kameletType != null) {
+                byName = (int) kamelets.get(0).stream().filter(d -> kameletType.equalsIgnoreCase(d.type())).count();
+                all.removeIf(d -> !kameletType.equalsIgnoreCase(d.type()));
+            }
+            if (kameletsOnly) {
+                result.put("total", all.size());
+            }
             for (int i = 0; i < all.size() && i < maxKamelets; i++) {
-                KameletDefinitions.Definition def = all.get(i);
-                JsonObject o = summary("kamelet", def.name(), def.title() != null ? def.title() : def.name(),
-                        def.description(), null);
-                if (def.type() != null) {
-                    o.put("type", def.type());
-                }
-                o.put("uri", "kamelet:" + def.name());
-                matches.add(o);
+                matches.add(kameletMatch(all.get(i)));
                 if (i < byName) {
                     named++;
                 }
@@ -1587,6 +1722,9 @@ public final class CatalogDocs {
         }
         result.put("matches", matches);
         result.put("count", matches.size());
+        if (kind == null && KameletDefinitions.catalog(kameletsVersion).isEmpty()) {
+            result.put("note", kameletCatalogNotLoaded(kameletsVersion).getString("error"));
+        }
         if (matches.isEmpty()) {
             result.put("message", "Nothing in the catalog matches '" + term + "'");
         } else if (header != null) {

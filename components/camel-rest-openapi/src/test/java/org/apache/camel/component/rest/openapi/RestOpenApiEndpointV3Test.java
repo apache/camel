@@ -376,10 +376,10 @@ public class RestOpenApiEndpointV3Test {
         Map<String, Object> nested = (Map<String, Object>) result.get("parameters");
 
         // path params must not leak into nested parameters
-        assertThat(nested).doesNotContainKey("userId");
-        assertThat(nested).doesNotContainKey("orderId");
-        // non-path param must be preserved
-        assertThat(nested).containsEntry("format", "json");
+        assertThat(nested).doesNotContainKey("userId")
+                .doesNotContainKey("orderId")
+                // non-path param must be preserved
+                .containsEntry("format", "json");
     }
 
     @Test
@@ -408,8 +408,8 @@ public class RestOpenApiEndpointV3Test {
         Map<String, Object> nested = (Map<String, Object>) result.get("parameters");
 
         // no path params in the operation, so all endpoint params should be preserved
-        assertThat(nested).containsEntry("verbose", "true");
-        assertThat(nested).containsEntry("timeout", "5000");
+        assertThat(nested).containsEntry("verbose", "true")
+                .containsEntry("timeout", "5000");
     }
 
     @Test

@@ -107,9 +107,9 @@ class ChaosRuleTest {
         List<Boolean> b = draws(rule("endpoint=x error rate=0.5", "r1", 42), 200);
         List<Boolean> otherSeed = draws(rule("endpoint=x error rate=0.5", "r1", 43), 200);
         List<Boolean> otherRule = draws(rule("endpoint=x error rate=0.5", "r2", 42), 200);
-        assertThat(a).isEqualTo(b);
-        assertThat(a).isNotEqualTo(otherSeed);
-        assertThat(a).isNotEqualTo(otherRule);
+        assertThat(a).isEqualTo(b)
+                .isNotEqualTo(otherSeed)
+                .isNotEqualTo(otherRule);
         // about half fire
         long fired = a.stream().filter(x -> x).count();
         assertThat(fired).isBetween(70L, 130L);

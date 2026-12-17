@@ -46,12 +46,16 @@ public final class ToolArgumentAliases {
 
     /** For each tool, alias to declared name, in the order the aliases are tried. */
     private static final Map<String, Map<String, String>> ALIASES = Map.of(
-            "camel_catalog_find", pairs("query", "term", "name", "term"),
+            // filter, kamelet, route and properties are the arguments of the tools folded into these (CAMEL-28346)
+            "camel_catalog_find", pairs("query", "term", "name", "term", "filter", "term"),
+            "camel_catalog_doc", pairs("kamelet", "name"),
+            "camel_project_overview", pairs("route", "content"),
             "camel_catalog_example_file", pairs("name", "example"),
             // the registry tool behind camel_catalog_example_file, as camel ask names it
             "get_example_file", pairs("name", "example"),
             // a path says more than a file name, so it wins when a call gives both
-            "camel_validate_source", pairs("path", "file", "filename", "file", "name", "file", "source", "content"));
+            "camel_validate_source", pairs("path", "file", "filename", "file", "name", "file", "source", "content",
+                    "properties", "content"));
 
     /**
      * The names a call may give the integration a tool acts on by. The runtime tools of the MCP server take
@@ -102,7 +106,7 @@ public final class ToolArgumentAliases {
 
         /**
          * The answer to a call that misses a required argument: the arguments of the tool and the ones the call gave,
-         * such as {@code camel_catalog_find takes term (required), kind, limit, camelVersion; got query}.
+         * such as {@code camel_catalog_find takes term, kind, limit, camelVersion; got query}.
          */
         public String missingMessage() {
             return takes() + "; got " + (given.isEmpty() ? "no arguments" : String.join(", ", given));

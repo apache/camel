@@ -84,9 +84,7 @@ public class OpenAIConversationMemoryResetTest extends CamelTestSupport {
                 .isNotNull();
 
         JsonNode messages = MAPPER.readTree(request).get("messages");
-        assertThat(messages).isNotNull();
-
-        assertThat(messages)
+        assertThat(messages).isNotNull()
                 .as("systemMessage + conversationMemory=true is documented to reset the conversation history, "
                     + "so the stale history entry must not be sent to the model. Request was: %s", request)
                 .noneMatch(message -> "stale-history-entry".equals(message.path("content").asText()));
