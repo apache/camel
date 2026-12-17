@@ -113,8 +113,6 @@ public class SourceAssist {
     private Map<String, List<String>> springBootHintsCache;
     private CompletableFuture<SpringBootMetadata> springBootMetadataFuture;
 
-    private static final Pattern YAML_URI_PATTERN = Pattern.compile(
-            "^\\s*-?\\s*(?:uri|from|to|toD|wireTap|enrich|pollEnrich|deadLetterChannel):\\s*\"?([a-zA-Z][a-zA-Z0-9+.-]*(?::[^\"\\s]*)?)");
     private static final Pattern YAML_KEY_PATTERN = Pattern.compile(
             "^\\s*-?\\s*([a-zA-Z][a-zA-Z0-9]*)\\s*:");
 
@@ -174,12 +172,9 @@ public class SourceAssist {
         }
         String line = lines.get(cursorRow);
 
-        Matcher uriMatcher = YAML_URI_PATTERN.matcher(line);
-        if (uriMatcher.find()) {
-            String uri = uriMatcher.group(1);
-            if (uri.endsWith("\"")) {
-                uri = uri.substring(0, uri.length() - 1);
-            }
+        // the uri as camel validate reads it (CAMEL-28477)
+        String uri = YamlLines.endpointUri(line);
+        if (uri != null) {
             String component = uri.contains(":") ? uri.substring(0, uri.indexOf(':')) : uri;
             ComponentModel model = catalog.componentModel(component);
             if (model != null) {
@@ -371,12 +366,8 @@ public class SourceAssist {
                 if (t.startsWith("- ")) {
                     t = t.substring(2).trim();
                 }
-                Matcher m = YAML_URI_PATTERN.matcher(l);
-                if (m.find()) {
-                    String uri = m.group(1);
-                    if (uri.endsWith("\"")) {
-                        uri = uri.substring(0, uri.length() - 1);
-                    }
+                String uri = YamlLines.endpointUri(l);
+                if (uri != null) {
                     String comp = uri.contains(":") ? uri.substring(0, uri.indexOf(':')) : uri;
                     ComponentModel model = catalog.componentModel(comp);
                     if (model != null) {

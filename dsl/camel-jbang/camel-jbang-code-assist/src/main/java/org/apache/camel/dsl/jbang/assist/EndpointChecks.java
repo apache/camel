@@ -38,7 +38,6 @@ import org.apache.camel.tooling.model.EipModel;
 import org.apache.camel.util.StringHelper;
 import org.apache.camel.util.URISupport;
 
-import static org.apache.camel.dsl.jbang.assist.YamlLines.YAML_URI_PATTERN;
 import static org.apache.camel.dsl.jbang.assist.YamlLines.countLeadingSpaces;
 import static org.apache.camel.dsl.jbang.assist.YamlLines.extractEipFromLine;
 import static org.apache.camel.dsl.jbang.assist.YamlLines.findParentEip;
@@ -113,19 +112,16 @@ public final class EndpointChecks {
                 continue;
             }
 
-            Matcher m = YAML_URI_PATTERN.matcher(line);
-            if (!m.find()) {
+            // the uri as YAML reads it: a uri in quotes is unquoted, in single quotes too (CAMEL-28477); a placeholder
+            // ({{my.uri}}) is not a uri
+            String uri = YamlLines.endpointUri(line);
+            if (uri == null) {
                 continue;
             }
-
-            String uri = m.group(1);
-            if (uri.endsWith("\"")) {
-                uri = uri.substring(0, uri.length() - 1);
-            }
-            if (uri.startsWith("{{")) {
-                continue;
-            }
-            Matcher several = SEVERAL_ENDPOINTS_PATTERN.matcher(uri);
+            // the endpoints of a list are in its first word: a uri in quotes is read whole, and the statement of a sql
+            // endpoint can have a,b: in it (select a,b::int from t)
+            int space = uri.indexOf(' ');
+            Matcher several = SEVERAL_ENDPOINTS_PATTERN.matcher(space > 0 ? uri.substring(0, space) : uri);
             if (several.find()) {
                 // to: direct:a,direct:b : one endpoint per to:, several go through multicast or recipientList
                 errors.add(linePrefix(i) + "a to: takes one endpoint; \"" + uri + "\" names several: send to each with"
@@ -429,7 +425,7 @@ public final class EndpointChecks {
             if (!result.isSuccess()) {
                 collectEndpointErrors(errors, result, scheme, catalog, lineIdx, optionLineMap, eipName, fullUri, uriForm);
             }
-            checkRegexOptions(errors, fullUri, lineIdx, optionLineMap);
+            checkRegexOptions(errors, fullUri, lineIdx, optionLineMap, uriForm);
             checkFileLanguageOptions(errors, catalog, fullUri, rawLine, lineIdx, optionLineMap);
             checkDynamicDirectory(errors, fullUri, lineIdx, eipName);
             checkSimplePlaceholders(errors, fullUri, lineIdx, optionLineMap, eipName, uriForm);
@@ -543,7 +539,7 @@ public final class EndpointChecks {
         if (colon < 0 || q < 0 || !FILE_SCHEMES.contains(fullUri.substring(0, colon))) {
             return;
         }
-        // the uri pattern of a YAML line stops at the first space: a uri with a space is read from the line itself
+        // a YAML uri without quotes is read up to its first space: a uri with a space is read from the line itself
         String uri = fullUri;
         String text = rawLine != null ? rawLine.strip() : "";
         text = text.startsWith("- ") ? text.substring(2) : text;
@@ -611,8 +607,11 @@ public final class EndpointChecks {
     /**
      * include and exclude on the file components are regular expressions: include=*.txt fails at startup with a
      * PatternSyntaxException wrapped in a binding error. Says to write .*\\.txt or use antInclude.
+     *
+     * @param uriForm whether the options are written in the uri of a Java or XML route rather than in a YAML route
      */
-    static void checkRegexOptions(List<String> errors, String fullUri, int uriLineIdx, Map<String, Integer> optionLineMap) {
+    static void checkRegexOptions(
+            List<String> errors, String fullUri, int uriLineIdx, Map<String, Integer> optionLineMap, boolean uriForm) {
         int colon = fullUri.indexOf(':');
         int q = fullUri.indexOf('?');
         if (colon < 0 || q < 0 || !FILE_SCHEMES.contains(fullUri.substring(0, colon))) {
@@ -630,24 +629,33 @@ public final class EndpointChecks {
                 // runtime, and {{ is no regex (CAMEL-27365)
                 continue;
             }
+            // the fix is written where the option is: under parameters: of a YAML route as a YAML value, or in the
+            // uri, where quotes around a value are part of it (CAMEL-28477); ModelChecks also gives the line of an
+            // option of a Java uri, so a Java or XML option is one of the uri
+            boolean parameters = !uriForm && optionLineMap.containsKey(name);
+            String prefix = linePrefix(optionLineMap.getOrDefault(name, uriLineIdx)) + fullUri.substring(0, colon) + ": ";
             String unquoted = withoutQuoteCharacters(value);
             if (!unquoted.equals(value)) {
                 // \".*\\.json\" written as a plain YAML value: a backslash before a quote is not YAML escaping, so the
                 // quotes and backslashes are part of the regex and no file matches (CAMEL-25374)
-                errors.add(linePrefix(optionLineMap.getOrDefault(name, uriLineIdx)) + fullUri.substring(0, colon) + ": "
-                           + name + " has quote characters in its value (" + value + "): in YAML a backslash before a"
-                           + " quote is text, not escaping, and the quotes become part of the regex. Write the line as "
-                           + name + ": '" + unquoted.replace("\\\\", "\\") + "' (single quotes, one backslash before"
-                           + " the dot)");
+                String fixed = unquoted.replace("\\\\", "\\");
+                errors.add(prefix + name + " has quote characters in its value (" + value + "): "
+                           + (parameters
+                                   ? "in YAML a backslash before a quote is text, not escaping, and the quotes become part"
+                                     + " of the regex. Write the line as " + name + ": '" + fixed
+                                     + "' (single quotes, one backslash before the dot)"
+                                   : "in a uri the quotes are part of the value, so they become part of the regex. Write "
+                                     + name + "=" + fixed + ", without quotes" + oneBackslash(uriForm)));
                 continue;
             }
             if (DOUBLED_BACKSLASH_ESCAPE.matcher(value).find()) {
                 // '.*\\.json$' in single quotes: YAML keeps both backslashes, and in a regex \\ is one literal
                 // backslash, so the pattern matches a file name with a backslash in it: no file matches and the route
                 // runs in silence (CAMEL-24854)
-                errors.add(linePrefix(optionLineMap.getOrDefault(name, uriLineIdx)) + fullUri.substring(0, colon) + ": "
-                           + name + "=" + value + " matches a literal backslash in the file name (in a regex \\\\ is one"
-                           + " backslash and \\. is a dot): write " + name + "='" + value.replace("\\\\", "\\") + "'");
+                String fixed = value.replace("\\\\", "\\");
+                errors.add(prefix + name + "=" + value + " matches a literal backslash in the file name (in a regex \\\\ is"
+                           + " one backslash and \\. is a dot): write "
+                           + (parameters ? name + ": " + YamlLines.quoted(fixed) : name + "=" + fixed + oneBackslash(uriForm)));
                 continue;
             }
             try {
@@ -660,6 +668,13 @@ public final class EndpointChecks {
                            + "=" + value);
             }
         }
+    }
+
+    /** How a regex with one backslash is written in the uri of the route. */
+    private static String oneBackslash(boolean uriForm) {
+        return uriForm
+                ? " (one backslash in the uri, which a Java string writes as \\\\)"
+                : " (one backslash in a uri in single quotes or without quotes, two in a uri in double quotes)";
     }
 
     /**
@@ -770,11 +785,16 @@ public final class EndpointChecks {
         String query = null;
         int line = uriLineIdx;
         if (colon >= 0 && (q < 0 || colon < q)) {
-            // the uri pattern stops at the first space, so take the statement from the line itself
+            // a YAML uri in quotes is read whole and unquoted (CAMEL-28477); one without quotes is read up to its first
+            // space, so take the statement from the line itself
             int at = rawLine.indexOf("sql:");
-            String path = at >= 0 ? rawLine.substring(at + 4).trim() : fullUri.substring(colon + 1);
-            if (path.endsWith("\"") || path.endsWith("'")) {
-                path = path.substring(0, path.length() - 1);
+            boolean quoted = at > 0 && YamlLines.isQuoted(rawLine.substring(at - 1));
+            String path = fullUri.substring(colon + 1);
+            if (at >= 0 && !quoted) {
+                path = rawLine.substring(at + 4).trim();
+                if (path.endsWith("\"") || path.endsWith("'")) {
+                    path = path.substring(0, path.length() - 1);
+                }
             }
             Matcher options = Pattern.compile("\\?\\w+=").matcher(path);
             query = options.find() ? path.substring(0, options.start()) : path;

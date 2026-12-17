@@ -39,7 +39,6 @@ import org.apache.camel.dsl.jbang.assist.YamlLines;
 import org.apache.camel.dsl.jbang.core.commands.ai.SourceValidator.BeanDeclarations;
 import org.apache.camel.tooling.model.EipModel;
 
-import static org.apache.camel.dsl.jbang.assist.YamlLines.YAML_URI_PATTERN;
 import static org.apache.camel.dsl.jbang.assist.YamlLines.countLeadingSpaces;
 import static org.apache.camel.dsl.jbang.assist.YamlLines.unquote;
 
@@ -551,13 +550,10 @@ final class BeanRefChecks {
         }
         String[] lines = content.split("\n", -1);
         for (int i = 0; i < lines.length; i++) {
-            Matcher m = YAML_URI_PATTERN.matcher(lines[i]);
-            if (!m.find() || lines[i].trim().startsWith("#")) {
+            // the uri as YAML reads it, in single quotes too (CAMEL-28477)
+            String uri = YamlLines.endpointUri(lines[i]);
+            if (uri == null) {
                 continue;
-            }
-            String uri = m.group(1);
-            if (uri.endsWith("\"")) {
-                uri = uri.substring(0, uri.length() - 1);
             }
             int colon = uri.indexOf(':');
             if (colon < 0) {
@@ -587,6 +583,9 @@ final class BeanRefChecks {
                 } else {
                     continue;
                 }
+            }
+            if (path.contains("${") || path.contains("{{")) {
+                continue; // a toD: xslt:${header.name}.xsl is resolved for each message, a {{placeholder}} at startup
             }
             if (path.startsWith("file:")) {
                 path = path.substring("file:".length());

@@ -330,6 +330,24 @@ public class SourceValidatorBeanRefsTest {
                 .contains("velocity:<name>");
     }
 
+    /** CAMEL-28477: a stylesheet uri in single quotes is checked too; one built for each message is not. */
+    @Test
+    void stylesheetInQuotesIsCheckedAndADynamicOneIsNot(@TempDir Path dir) throws IOException {
+        Files.writeString(dir.resolve("invoice.xsl"), "<xsl:stylesheet/>");
+        List<String> msgs = SourceValidator.validateResourceRefs("""
+                - from:
+                    uri: timer:tick
+                    steps:
+                      - to:
+                          uri: 'xslt:missing.xsl'
+                      - toD: 'xslt:${header.template}.xsl'
+                      - toD: xslt:${header.template}.xsl
+                      - to: 'xslt:invoice.xsl'
+                """, dir);
+        assertThat(msgs).hasSize(1);
+        assertThat(msgs.get(0)).startsWith("Line 5: xslt: the file missing.xsl does not exist");
+    }
+
     @Test
     void aPojoWithOnePublicMethodIsAnAggregationStrategy(@TempDir Path dir) throws IOException {
         Files.writeString(dir.resolve("MyAggregator.java"), """

@@ -113,6 +113,20 @@ class DeprecationChecksTest {
     }
 
     @Test
+    void aDeprecatedEndpointOptionInAUriInSingleQuotesHasItsNote() {
+        // CAMEL-28477: a uri in single quotes is read as well
+        List<String> notes = notes("route.camel.yaml", """
+                - route:
+                    from:
+                      uri: timer:tick
+                      steps:
+                        - to: 'kafka:orders?queueBufferingMaxMessages=10'
+                """);
+        assertThat(notes).hasSize(1);
+        assertThat(notes.get(0)).startsWith("Line 5: the option queueBufferingMaxMessages of kafka is deprecated");
+    }
+
+    @Test
     void aDeprecatedEipOptionInYaml() {
         List<String> notes = notes("route.camel.yaml", """
                 - route:

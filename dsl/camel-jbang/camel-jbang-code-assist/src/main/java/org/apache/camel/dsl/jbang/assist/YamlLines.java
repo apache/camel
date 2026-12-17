@@ -34,8 +34,72 @@ public final class YamlLines {
     private YamlLines() {
     }
 
-    public static final Pattern YAML_URI_PATTERN = Pattern.compile(
-            "^\\s*-?\\s*(?:uri|from|to|toD|wireTap|enrich|pollEnrich|deadLetterChannel):\\s*\"?([a-zA-Z][a-zA-Z0-9+.-]*(?::[^\"\\s]*)?)");
+    /** The key of a YAML line whose value is an endpoint uri: uri: of a step, or the compact form of from:, to:... */
+    public static final Pattern YAML_ENDPOINT_KEY = Pattern.compile(
+            "^\\s*-?\\s*(?:uri|from|to|toD|poll|wireTap|enrich|pollEnrich|deadLetterChannel):\\s*");
+
+    private static final Pattern URI_SCHEME = Pattern.compile("^[a-zA-Z][a-zA-Z0-9+.-]*(?::|$)");
+
+    /**
+     * The endpoint uri of a YAML line (uri:, or the compact from:, to:, toD:, poll:...) as YAML reads it, or null when
+     * the line has none. A value in quotes is read whole and unquoted, as YAML reads it: "file:in?include=.*\\.xml" is
+     * the regex .*\.xml, and a value in single quotes is a uri like any other (CAMEL-28477). A value without quotes is
+     * read up to its first space, and so is a value whose quote closes on a later line (and a uri being typed).
+     */
+    public static String endpointUri(String line) {
+        if (line == null || line.isBlank() || line.trim().startsWith("#")) {
+            return null;
+        }
+        Matcher m = YAML_ENDPOINT_KEY.matcher(line);
+        if (!m.find()) {
+            return null;
+        }
+        String value = line.substring(m.end()).strip();
+        String uri;
+        if (isQuoted(value)) {
+            uri = unquote(value.substring(0, closingQuote(value) + 1));
+        } else if (value.startsWith("\"") || value.startsWith("'")) {
+            uri = firstWord(value.substring(1), value.charAt(0));
+        } else {
+            uri = firstWord(value, '"');
+        }
+        return URI_SCHEME.matcher(uri).find() ? uri : null;
+    }
+
+    /** Whether the value is a quoted scalar that closes on the line: "..." or '...', with what may follow it. */
+    public static boolean isQuoted(String value) {
+        return value != null && !value.isEmpty() && (value.charAt(0) == '"' || value.charAt(0) == '\'')
+                && closingQuote(value) > 0;
+    }
+
+    /**
+     * The index of the quote that closes the quoted scalar the value starts with, or -1 when it does not close: \"
+     * inside double quotes and '' inside single quotes are a quote of the text.
+     */
+    static int closingQuote(String value) {
+        char quote = value.charAt(0);
+        for (int i = 1; i < value.length(); i++) {
+            char ch = value.charAt(i);
+            if (quote == '"' && ch == '\\') {
+                i++;
+            } else if (ch == quote && quote == '\'' && i + 1 < value.length() && value.charAt(i + 1) == '\'') {
+                i++;
+            } else if (ch == quote) {
+                return i;
+            }
+        }
+        return -1;
+    }
+
+    /** The text up to the first space or the given quote. */
+    private static String firstWord(String text, char quote) {
+        for (int i = 0; i < text.length(); i++) {
+            if (Character.isWhitespace(text.charAt(i)) || text.charAt(i) == quote) {
+                return text.substring(0, i);
+            }
+        }
+        return text;
+    }
 
     /** Whether a line reads as text rather than code: no braces, semicolons or annotations, and more than two words. */
     public static boolean looksLikeProse(String line) {
@@ -220,17 +284,8 @@ public final class YamlLines {
         }
         char quote = val.charAt(0);
         if (quote == '"' || quote == '\'') {
-            for (int i = 1; i < val.length(); i++) {
-                char ch = val.charAt(i);
-                if (quote == '"' && ch == '\\') {
-                    i++;
-                } else if (ch == quote && quote == '\'' && i + 1 < val.length() && val.charAt(i + 1) == '\'') {
-                    i++;
-                } else if (ch == quote) {
-                    return val.substring(0, i + 1);
-                }
-            }
-            return val;
+            int end = closingQuote(val);
+            return end > 0 ? val.substring(0, end + 1) : val;
         }
         for (int i = 1; i < val.length(); i++) {
             if (val.charAt(i) == '#' && Character.isWhitespace(val.charAt(i - 1))) {

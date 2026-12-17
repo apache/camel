@@ -121,6 +121,34 @@ class ValidateJsonTest {
     }
 
     @Test
+    void aUriInQuotesIsValidatedAsYamlReadsIt() throws Exception {
+        // CAMEL-28477: in double quotes \\\\ is one backslash, and a uri in single quotes is checked too
+        assertThat(errorsOf("uri: \"file:in?include=.*\\\\.xml\"")).isEmpty();
+        assertThat(errorsOf("uri: 'file:in?include=.*\\\\.xml'")).singleElement()
+                .asString().startsWith("Line 3: file: include=.*\\\\.xml matches a literal backslash in the file name");
+        assertThat(errorsOf("uri: 'file:in?fooBar=1'")).singleElement()
+                .asString().startsWith("Line 3: file: Unknown option 'fooBar'");
+        // \. is no escape in double quotes: the YAML is invalid, which is what is reported
+        assertThat(errorsOf("uri: \"file:in?include=.*\\.xml\"")).isNotEmpty()
+                .noneMatch(e -> e.toString().contains("backslash"));
+    }
+
+    private JsonArray errorsOf(String uriLine) throws Exception {
+        Path route = Files.writeString(dir.resolve("quoted.camel.yaml"), """
+                - route:
+                    from:
+                      %s
+                      steps:
+                        - to: file:out
+                """.formatted(uriLine));
+        int exit = run(main().command(new SourceValidateCommand()), "--json", route.toString());
+        JsonObject file = stdoutArray().getMap(0);
+        JsonArray errors = file.getCollection("errors");
+        assertThat(exit).isEqualTo(errors.isEmpty() ? 0 : 1);
+        return errors;
+    }
+
+    @Test
     void skippedFileIsAWarningOnStderr() throws Exception {
         Path text = dir.resolve("notes.txt");
         Files.writeString(text, "not a route");
