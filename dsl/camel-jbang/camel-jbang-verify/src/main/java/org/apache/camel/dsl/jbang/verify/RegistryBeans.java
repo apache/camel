@@ -273,8 +273,7 @@ public final class RegistryBeans {
                                                            + "|\\b(?:getContext|getRegistry|RuntimeConfiguration|ProducerTemplate|FluentProducerTemplate|ConsumerTemplate|Registry"
                                                            + "|BeanRepository|Injector|ApplicationContext|BeanFactory|Endpoint|Component|Route|Main"
                                                            + "|PluginHelper)\\b"
-                                                           + "|@\\s*(?:[\\w.]+\\.)?(?:BeanInject|Inject|Autowired|Resource|EndpointInject"
-                                                           + "|Produce)\\b");
+                                                           + "|@\\s*(?:[\\w.]+\\.)?(?:EndpointInject|Produce)\\b");
     /**
      * What gives the CamelContext to code anywhere in a Java file: narrower than {@code CONTEXT}, as a route file often
      * names a route, an endpoint, or a component of Spring. It has what makes a consumer or a producer of an endpoint
@@ -286,9 +285,13 @@ public final class RegistryBeans {
                                                                 + "|createConsumer|createProducer|createPollingConsumer|getEndpoint|resolveEndpoint"
                                                                 + "|Registry|BeanRepository|TypeConverter|Model|Suspendable|AutoCloseable|Main"
                                                                 + "|[A-Z]\\w*Aware)\\b"
-                                                                + "|@\\s*(?:[\\w.]+\\.)?(?:BeanInject|Inject|Autowired|Resource|EndpointInject|Produce)\\b"
+                                                                + "|@\\s*(?:[\\w.]+\\.)?(?:EndpointInject|Produce)\\b"
                                                                 + "|\\bendpoint(?=\\s*\\()");
     private static final Pattern BEAN_INJECT = Pattern.compile("@\\s*(?:[\\w.]+\\.)?BeanInject\\b");
+    /** An annotation that makes Camel or the runtime inject a field, a method or a constructor of a class. */
+    private static final Pattern INJECT = Pattern.compile("@\\s*(?:[\\w.]+\\.)?(?:BeanInject|Inject|Autowired|Resource)\\b");
+    private static final Set<String> MEMBER_MODIFIERS = Set.of(
+            "public", "protected", "private", "static", "final", "transient", "volatile", "synchronized", "abstract");
     private static final Pattern CONFIG_INJECT = Pattern.compile(
             "@\\s*(?:[\\w.]+\\.)?(?:PropertyInject|BeanConfigInject)\\b");
     private static final Pattern ANNOTATION = Pattern.compile("@\\s*[\\w.]+(?:\\s*\\([^()]*\\))?");
@@ -557,6 +560,11 @@ public final class RegistryBeans {
         if (!builder && byClass != null && byClass.rank() == LISTED) {
             return new Verdict(rule(bean, byClass, created), null);
         }
+        if (builder) {
+            // Camel injects every route builder whether a runtime binds it or not: its injected members are a rule of
+            // the route file (injected)
+            return new Verdict(null, null);
+        }
         // code that gets the CamelContext runs as the bean is bound, whether a step names the bean or not
         if (context != null) {
             return new Verdict(bean + ", is made by code that gets the CamelContext (" + context + "): " + REACHES, null);
@@ -579,9 +587,6 @@ public final class RegistryBeans {
                     bean + ", is declared in a file whose code gets the CamelContext (" + file + "), and verify does"
                                + " not follow the calls of the code that makes the bean: " + REACHES,
                     null);
-        }
-        if (builder) {
-            return new Verdict(null, null);
         }
         if (init != null && (byClass == null || byClass.rank() == UNKNOWN)) {
             return new Verdict(
@@ -681,8 +686,152 @@ public final class RegistryBeans {
                     return p;
                 }
             }
+            // a type of Camel that verify cannot find, which may be one of the CamelContext
+            if (camel(raw, imports) && own(raw, imports) == null
+                    && candidates(raw, imports).stream().noneMatch(n -> lookup.find(n) != null)) {
+                return p;
+            }
         }
         return null;
+    }
+
+    /** The limitation rule of a route file with a member that Camel injects with what may be the CamelContext. */
+    public static String injectedRule(String injected) {
+        return "a member that Camel injects as it configures the route builder (" + injected + ") may get the"
+               + " CamelContext: " + REACHES;
+    }
+
+    /** Whether a type as written is of Camel by its full name or by a single type import. */
+    private static boolean camel(String raw, Imports imports) {
+        int dot = raw.indexOf('.');
+        String first = dot < 0 ? raw : raw.substring(0, dot);
+        String imported = imports.single().get(first);
+        return raw.startsWith("org.apache.camel.") || imported != null && imported.startsWith("org.apache.camel.");
+    }
+
+    /**
+     * The first member of a Java source that Camel or the runtime injects ({@code @Inject}, {@code @Autowired},
+     * {@code @Resource} or {@code @BeanInject} on a field, a method or a constructor) with a type that may get the
+     * CamelContext, as "@Inject Model model", or null. Camel injects the route builders, and the runtime the classes it
+     * binds as beans; a type that the CamelContext has, such as {@code Object} or {@code Model}, a type variable, a
+     * class of Camel that is {@code CamelContextAware} or that verify cannot find get the CamelContext or may, while a
+     * class of the project gets the bean of that class, which is judged on its own.
+     */
+    public String injected(String source) {
+        String code = IMPORT.matcher(NOT_CODE.matcher(source).replaceAll(" ")).replaceAll(" ");
+        return injected(code, imports(source));
+    }
+
+    private String injected(String code, Imports imports) {
+        Matcher m = INJECT.matcher(code);
+        while (m.find()) {
+            String annotation = m.group().replaceAll("\\s+", "");
+            int i = skipModifiers(code, m.end());
+            int typeEnd = typeEnd(code, i);
+            if (typeEnd == i) {
+                continue;
+            }
+            String type = code.substring(i, typeEnd).strip();
+            int j = space(code, typeEnd);
+            String parameters;
+            if (j < code.length() && code.charAt(j) == '(') {
+                // a constructor
+                parameters = inside(code, j);
+            } else {
+                int nameEnd = identifierEnd(code, j);
+                if (nameEnd == j) {
+                    continue;
+                }
+                int k = space(code, nameEnd);
+                parameters = k < code.length() && code.charAt(k) == '('
+                        ? inside(code, k) : type + " " + code.substring(j, nameEnd);
+            }
+            String risky = parameters.isBlank() ? null : contextParameter(parameters, imports);
+            if (risky != null) {
+                return annotation + " " + risky.replaceAll("\\s+", " ");
+            }
+        }
+        return null;
+    }
+
+    /** Skips the white space, the annotations, the modifiers and the type parameters of a member from {@code i}. */
+    private static int skipModifiers(String code, int i) {
+        int at = i;
+        while (true) {
+            at = space(code, at);
+            int end = identifierEnd(code, at);
+            if (at < code.length() && code.charAt(at) == '@') {
+                at = identifierEnd(code, space(code, at + 1));
+                while (at < code.length() && code.charAt(at) == '.') {
+                    at = identifierEnd(code, at + 1);
+                }
+                int open = space(code, at);
+                if (open < code.length() && code.charAt(open) == '(') {
+                    at = close(code, open, '(', ')') + 1;
+                }
+            } else if (end > at && MEMBER_MODIFIERS.contains(code.substring(at, end))) {
+                at = end;
+            } else if (at < code.length() && code.charAt(at) == '<') {
+                at = close(code, at, '<', '>') + 1;
+            } else {
+                return at;
+            }
+        }
+    }
+
+    /** The end of a type from {@code i}: a dotted name, its type arguments and its brackets. */
+    private static int typeEnd(String code, int i) {
+        int end = identifierEnd(code, i);
+        while (end > i && end < code.length() && code.charAt(end) == '.') {
+            end = identifierEnd(code, end + 1);
+        }
+        if (end == i) {
+            return i;
+        }
+        int next = space(code, end);
+        if (next < code.length() && code.charAt(next) == '<') {
+            end = close(code, next, '<', '>') + 1;
+            next = space(code, end);
+        }
+        while (next + 1 < code.length() && code.charAt(next) == '[') {
+            end = close(code, next, '[', ']') + 1;
+            next = space(code, end);
+        }
+        return end;
+    }
+
+    private static int space(String code, int i) {
+        int at = i;
+        while (at < code.length() && Character.isWhitespace(code.charAt(at))) {
+            at++;
+        }
+        return at;
+    }
+
+    private static int identifierEnd(String code, int i) {
+        int at = i;
+        while (at < code.length() && (Character.isJavaIdentifierPart(code.charAt(at)))) {
+            at++;
+        }
+        return at;
+    }
+
+    /** Where the bracket opened at {@code open} closes, or the end of the code. */
+    private static int close(String code, int open, char opening, char closing) {
+        int depth = 0;
+        for (int at = open; at < code.length(); at++) {
+            char c = code.charAt(at);
+            depth += c == opening ? 1 : c == closing ? -1 : 0;
+            if (depth == 0) {
+                return at;
+            }
+        }
+        return code.length() - 1;
+    }
+
+    /** The text between the bracket opened at {@code open} and the one that closes it. */
+    private static String inside(String code, int open) {
+        return code.substring(open + 1, Math.max(open + 1, close(code, open, '(', ')')));
     }
 
     /**
@@ -696,7 +845,9 @@ public final class RegistryBeans {
                         "java.lang.Object", "java.lang.AutoCloseable", "org.apache.camel.CamelContextLifecycle",
                         "org.apache.camel.RuntimeConfiguration", "org.apache.camel.CatalogCamelContext",
                         "org.apache.camel.model.ModelCamelContext", "org.apache.camel.model.Model",
-                        "org.apache.camel.Suspendable", "org.apache.camel.spi.BeanRepository"));
+                        "org.apache.camel.Suspendable", "org.apache.camel.spi.BeanRepository",
+                        "org.apache.camel.ProducerTemplate", "org.apache.camel.FluentProducerTemplate",
+                        "org.apache.camel.ConsumerTemplate"));
         for (String type : List.of(
                 "org.apache.camel.CamelContext", "org.apache.camel.spi.Registry", "org.apache.camel.TypeConverter")) {
             types.add(type);
@@ -863,6 +1014,9 @@ public final class RegistryBeans {
      */
     private String reaches(SourceClass c, Set<String> seen) {
         String context = context(c.code());
+        if (context == null) {
+            context = injected(c.code(), c.imports());
+        }
         if (context != null) {
             return context;
         }

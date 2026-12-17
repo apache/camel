@@ -389,6 +389,9 @@ public class VerifyCommand extends CamelCommand {
             }
             String code = NOT_CODE.matcher(content).replaceAll(" ");
             String context = RegistryBeans.fileContext(content);
+            if (context == null) {
+                context = classes.injected(content);
+            }
             if (context != null && !runsMain(code, builders)) {
                 // as for a route file, whose beans are then limits: a runtime may bind a class of it as a bean, by an
                 // annotation such as @Service, and inject the CamelContext into it

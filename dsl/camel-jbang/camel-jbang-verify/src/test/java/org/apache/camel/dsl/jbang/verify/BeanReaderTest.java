@@ -35,13 +35,15 @@ class BeanReaderTest {
         assertThat(BeanReader.readJava(E1AcceptanceTest.source("/JpaIdempotentRoute.java")))
                 .containsExactly(
                         // camel run binds an @ApplicationScoped class as a bean too
-                        new DeclaredBean("jpaIdempotentRoute", "JpaIdempotentRoute", "its @ApplicationScoped class"),
+                        new DeclaredBean("JpaIdempotentRoute", "JpaIdempotentRoute", "its @ApplicationScoped class"),
                         new DeclaredBean("jpaIdempotentRepository", JPA, "its @Produces method"));
     }
 
     @Test
     void readsAClassThatTheRuntimeBindsByAnAnnotationOfTheClass() {
         String source = """
+                package com.acme;
+
                 @org.springframework.stereotype.Service
                 public class Other {
                 }
@@ -59,14 +61,21 @@ class BeanReaderTest {
                 class Plain {
                 }
 
+                @ApplicationScoped
+                @Named
+                class Named {
+                }
+
                 @Service
                 interface Api {
                 }
                 """;
         assertThat(BeanReader.readJava(source)).containsExactly(
-                new DeclaredBean("other", "Other", "its @Service class"),
+                // the loader of a Java source gives the full name of the class, and the runtime keeps it
+                new DeclaredBean("com.acme.Other", "Other", "its @Service class"),
                 new DeclaredBean("audit", "Audit", "its @Component class"),
-                new DeclaredBean("hooks", "Hook", "its @Singleton class"));
+                new DeclaredBean("hooks", "Hook", "its @Singleton class"),
+                new DeclaredBean("named", "Named", "its @ApplicationScoped class"));
         assertThat(BeanReader.readJavaCode(source).get(0).init()).startsWith("has beanPostProcess");
     }
 

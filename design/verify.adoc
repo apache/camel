@@ -503,8 +503,10 @@ unknown. The Java files given include those that are not route builders, such as
 limitation rule when the word scan below finds code that gets the `CamelContext` in it, as for the beans of a route
 file: `camel run` binds a Spring `@Component` or `@Service` class and a CDI `@ApplicationScoped` or `@Singleton` class
 as a bean, with no `@BindToRegistry`, and injects its `@Inject` and `@Autowired` fields. Such a class, in any Java
-file, is a bean of the rule above, named as `camel run` names it; the route builder of a route file that is one is
-read as routes. Two cases are assumptions on the "Assumed" line instead: a bean of a class `verify` cannot read that a step
+file, is a bean of the rule above. Its name is the one the annotation gives, else the full name of the class, which the
+loader of a Java source hands to the runtime (`com.acme.Other` for `@Service class Other`); a CDI `@Named` without a
+value gives the class name with a lower case first letter. A route builder that is one is read as routes, and the
+annotation changes nothing for it, as Camel injects every route builder anyway. Two cases are assumptions on the "Assumed" line instead: a bean of a class `verify` cannot read that a step
 names, taken to act only at that step and to leave the `CamelContext` alone, and one declared as a data source, an
 `EntityManagerFactory` or a JMS `ConnectionFactory`, or of a class whose name ends so, taken to be only that. A bean of
 a type of the list is a rule in both cases.
@@ -514,14 +516,19 @@ runs its `initMethod`, and with `beanPostProcess` injects its `@BeanInject` fiel
 `@Consume` method. With the `CamelContext`, such code can add an `InterceptStrategy` as the bean is bound. So a class of
 the files given leaves the routes checked only when its code cannot get the `CamelContext`: it is not
 `CamelContextAware`, and its code (with the code of the classes it is nested in, and of the classes of the files that it
-names) uses no `CamelContext`, template, registry, route, endpoint or component, and has no bean injected. The method
+names) uses no `CamelContext`, template, registry, route, endpoint or component, and has no member injected with what
+may be the `CamelContext` (below). The method
 that makes a bean must not take the `CamelContext` either, and as it may call a helper method of the route builder or a
 class of its file, which `verify` does not follow, no code of that Java file may use the `CamelContext` (a word scan of
 the file, outside comments, strings and imports, for the `CamelContext`, `getContext()`, a type of the `CamelContext`
-such as `Model` or `AutoCloseable`, a template, the registry, `Main`, an `...Aware` interface, an injection annotation
-such as `@Inject` or `@Autowired` on any member, as a field of the route builder may get the `CamelContext` that way,
-or code that makes a consumer or a producer of an endpoint, such as
-`endpoint(...)` or `createConsumer`). A route builder that calls `getContext()` in `configure()` is a limit already, so
+such as `Model` or `AutoCloseable`, a template, the registry, `Main`, an `...Aware` interface, a member injected with
+what may be the `CamelContext`, or code that makes a consumer or a producer of an endpoint, such as
+`endpoint(...)` or `createConsumer`). Camel injects the fields, setters and constructors of every route builder with
+`@Inject`, `@Autowired`, `@Resource` or `@BeanInject`, and the runtime those of the classes it binds. Such a member is
+judged by its type: one that the `CamelContext` has (`Object`, `Model`, `AutoCloseable`, a template and the like), a
+type variable, a class of Camel that is `CamelContextAware` or that `verify` cannot find gets the `CamelContext` or
+may, so a route file with one is a limitation rule of every route; a class of the project gets the bean of that class,
+which is judged on its own, so `@Autowired MyService service` leaves the routes checked. A route builder that calls `getContext()` in `configure()` is a limit already, so
 this costs little more; `endpoint(...)` given to `from` or `to` is not told apart and blocks too. Camel fills the
 parameters of a bean method: one whose type the `CamelContext`, its registry or its type converter has (`Object`
 included) with them, and one of another type with the bean of the registry of that type. So a bean method with a

@@ -421,6 +421,7 @@ public final class BeanReader {
         private final Map<String, String> staticImports = new HashMap<>();
         private final List<String> wildcards = new ArrayList<>();
         private final List<JavaBean> beans = new ArrayList<>();
+        private String packageName = "";
         /** The tokens of the member being declared: the parameters and the body of a method, or a field initializer. */
         private List<Token> memberCode = List.of();
         /** The parameters of the method being declared, or empty. */
@@ -442,7 +443,13 @@ public final class BeanReader {
             int i = 0;
             while (i < tokens.size()) {
                 Token t = tokens.get(i);
-                if (t.isWord("import")) {
+                if (t.isWord("package")) {
+                    StringBuilder name = new StringBuilder();
+                    for (i++; i < tokens.size() && !at(i).is(";"); i++) {
+                        name.append(at(i).text());
+                    }
+                    packageName = name.toString();
+                } else if (t.isWord("import")) {
                     i = importDeclaration(i + 1);
                 } else if (t.is("@") && at(i + 1).kind() == Kind.IDENT && !at(i + 1).text().equals("interface")) {
                     i = annotation(i + 1, pending);
@@ -991,8 +998,9 @@ public final class BeanReader {
         /**
          * Adds the bean of a class that the runtime binds by an annotation of the class, with no
          * {@code @BindToRegistry}: camel run binds a Spring {@code @Component} or {@code @Service}, and a CDI
-         * {@code @ApplicationScoped} or {@code @Singleton} class (by its {@code @Named}), by the name the annotation
-         * gives or the class name with a lower case first letter, and post-processes it.
+         * {@code @ApplicationScoped} or {@code @Singleton} class (by its {@code @Named}), and post-processes it. Its
+         * name is the one the annotation gives, else the full name of the class, which the loader of a Java source
+         * gives the runtime; a CDI {@code @Named} without a value gives the class name with a lower case first letter.
          */
         private void declareClass(List<Annotation> annotations, String className) {
             String source = null;
@@ -1004,18 +1012,26 @@ public final class BeanReader {
                     given = strings(a, "value");
                 }
             }
+            boolean decapitalized = false;
             for (String kind : List.of("ApplicationScoped", "Singleton")) {
                 if (find(annotations, kind) != null && source == null) {
                     source = "its @" + kind + " class";
                     Annotation named = find(annotations, "Named");
                     given = named == null ? List.of() : strings(named, "value");
+                    decapitalized = named != null;
                 }
             }
             if (source == null) {
                 return;
             }
-            String name = given != null && !given.isEmpty()
-                    ? given.get(0) : Character.toLowerCase(className.charAt(0)) + className.substring(1);
+            String name;
+            if (given != null && !given.isEmpty()) {
+                name = given.get(0);
+            } else if (decapitalized) {
+                name = Character.toLowerCase(className.charAt(0)) + className.substring(1);
+            } else {
+                name = packageName.isEmpty() ? className : packageName + "." + className;
+            }
             String type = resolve(className);
             Code code = new Code(name, init(null, null, true), null, null, null);
             beans.add(new JavaBean(new DeclaredBean(name, type, source), type, type, code));

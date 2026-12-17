@@ -2215,7 +2215,7 @@ class VerifyCommandTest {
         assertExit(0, dir.toString());
         assertThat(unwrapped()).contains(
                 "Limits   MyBean.java: a Java class that is not a route builder, whose code gets the CamelContext"
-                                         + " (@jakarta.inject.Inject)");
+                                         + " (@jakarta.inject.Inject Object context)");
     }
 
     @Test
@@ -2252,7 +2252,7 @@ class VerifyCommandTest {
         assertExit(0, dir.toString());
         assertThat(unwrapped()).contains(
                 "Limits   Other.java: a Java class that is not a route builder, whose code gets the CamelContext"
-                                         + " (@jakarta.inject.Inject)");
+                                         + " (Model)");
         // a plain @Service class is a bean of a class of the files given, which leaves the route checked
         Files.writeString(other, """
                 @org.springframework.stereotype.Service
@@ -2289,8 +2289,9 @@ class VerifyCommandTest {
                 """);
         assertExit(0, route.toString());
         assertThat(unwrapped()).contains(
-                "Limits   R.java: bean hook, from its @ApplicationScoped class, is of Hook, a class of the files given"
-                                         + " whose code can get the CamelContext (@jakarta.inject.Inject)");
+                "Limits   R.java: bean Hook, from its @ApplicationScoped class, is of Hook, a class of the files given"
+                                         + " whose code can get the CamelContext (@jakarta.inject.Inject"
+                                         + " org.apache.camel.model.Model model)");
         // the same class without the CamelContext is a bean that leaves the route checked
         Files.writeString(route, """
                 import org.apache.camel.builder.RouteBuilder;
@@ -2312,5 +2313,44 @@ class VerifyCommandTest {
                 """);
         assertExit(1, route.toString());
         assertThat(unwrapped()).doesNotContain("Limits");
+    }
+
+    @Test
+    void aRouteBuilderIsLimitedByWhatCamelInjectsNotByAnAnnotationOfItsClass(@TempDir Path dir) throws Exception {
+        Path file = dir.resolve("MyRoute.java");
+        String route = """
+                import org.apache.camel.builder.RouteBuilder;
+
+                %s
+                public class MyRoute extends RouteBuilder {
+                    %s
+                    %s %s;
+
+                    @Override
+                    public void configure() throws Exception {
+                        from("file:in").to("http:api");
+                    }
+                }
+                """;
+        for (String annotation : List.of("", "@org.springframework.stereotype.Component",
+                "@jakarta.enterprise.context.ApplicationScoped")) {
+            // a service of the project gets the bean of its class, which is judged on its own
+            Files.writeString(file, route.formatted(annotation,
+                    "@org.springframework.beans.factory.annotation.Autowired", "com.acme.MyService", "service"));
+            assertExit(1, file.toString());
+            assertThat(unwrapped()).as(annotation).doesNotContain("Limits");
+            Files.writeString(file, route.formatted(annotation, "@jakarta.inject.Inject", "com.acme.MyService", "service"));
+            assertExit(1, file.toString());
+            assertThat(unwrapped()).as(annotation).doesNotContain("Limits");
+            // the CamelContext, or a type of it, whose model can skip every route
+            for (String type : List.of("org.apache.camel.model.Model", "org.apache.camel.CamelContext", "Object")) {
+                Files.writeString(file, route.formatted(annotation, "@jakarta.inject.Inject", type, "context"));
+                assertExit(0, file.toString());
+                assertThat(unwrapped()).as(annotation + " " + type).contains(
+                        "Limits   MyRoute.java: a member that Camel injects as it configures the route builder"
+                                                                             + " (@jakarta.inject.Inject " + type
+                                                                             + " context) may get the CamelContext");
+            }
+        }
     }
 }
