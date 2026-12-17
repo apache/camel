@@ -60,11 +60,15 @@ class ScheduledRoutePolicyNonSuspendableConsumerTest extends NoBuilderTest {
                 SimpleScheduledRoutePolicy policy = new SimpleScheduledRoutePolicy() {
                     @Override
                     public void onInit(Route route) {
-                        // the dates count from when the jobs are scheduled, not from before Camel starts, so a slow
-                        // start cannot make both jobs due at once
-                        long now = System.currentTimeMillis();
-                        setRouteSuspendDate(new Date(now + 500));
-                        setRouteResumeDate(new Date(now + 1500));
+                        // the policy builds its triggers in a scheduler init task, when Camel is fully started; this
+                        // task runs just before it, so the dates count from the scheduling and a slow start cannot
+                        // make both jobs due at once
+                        QuartzComponent quartz = route.getCamelContext().getComponent("quartz", QuartzComponent.class);
+                        quartz.addScheduleInitTask(scheduler -> {
+                            long now = System.currentTimeMillis();
+                            setRouteSuspendDate(new Date(now + 500));
+                            setRouteResumeDate(new Date(now + 1500));
+                        });
                         super.onInit(route);
                     }
                 };
