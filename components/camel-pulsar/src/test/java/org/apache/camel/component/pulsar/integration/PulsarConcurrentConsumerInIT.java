@@ -16,9 +16,9 @@
  */
 package org.apache.camel.component.pulsar.integration;
 
+import java.util.UUID;
 import java.util.concurrent.TimeUnit;
 
-import org.apache.camel.Endpoint;
 import org.apache.camel.EndpointInject;
 import org.apache.camel.Exchange;
 import org.apache.camel.Processor;
@@ -37,13 +37,12 @@ public class PulsarConcurrentConsumerInIT extends PulsarITSupport {
 
     private static final Logger LOGGER = LoggerFactory.getLogger(PulsarConcurrentConsumerInIT.class);
 
-    private static final String TOPIC_URI = "non-persistent://public/default/concurrent-camel-topic";
+    private final String topicUri = "non-persistent://public/default/concurrent-camel-topic-" + UUID.randomUUID();
     private static final String PRODUCER = "camel-producer";
     private static final int NUMBER_OF_CONSUMERS = 5;
 
-    @EndpointInject("pulsar:" + TOPIC_URI + "?numberOfConsumers=5&subscriptionType=Shared"
-                    + "&subscriptionName=camel-subscription&consumerQueueSize=1&consumerNamePrefix=camel-consumer-")
-    private Endpoint from;
+    private final String from = "pulsar:" + topicUri + "?numberOfConsumers=5&subscriptionType=Shared"
+                                + "&subscriptionName=camel-subscription&consumerQueueSize=1&consumerNamePrefix=camel-consumer-";
 
     @EndpointInject("mock:result")
     private MockEndpoint to;
@@ -85,7 +84,7 @@ public class PulsarConcurrentConsumerInIT extends PulsarITSupport {
         to.expectedMinimumMessageCount(1);
 
         Producer<String> producer
-                = concurrentPulsarClient().newProducer(Schema.STRING).producerName(PRODUCER).topic(TOPIC_URI).create();
+                = concurrentPulsarClient().newProducer(Schema.STRING).producerName(PRODUCER).topic(topicUri).create();
 
         for (int i = 0; i < NUMBER_OF_CONSUMERS; i++) {
             producer.send("Hello World!");

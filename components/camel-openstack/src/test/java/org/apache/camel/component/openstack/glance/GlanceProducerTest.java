@@ -53,7 +53,7 @@ public class GlanceProducerTest extends AbstractProducerTestSupport {
     @Mock
     private GlanceEndpoint endpoint;
 
-    @Mock(lenient = true)
+    @Mock(strictness = Mock.Strictness.LENIENT)
     private ImageService imageService;
 
     @Captor

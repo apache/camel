@@ -16,6 +16,7 @@
  */
 package org.apache.camel.component.pulsar.integration;
 
+import java.util.UUID;
 import java.util.concurrent.TimeUnit;
 
 import org.apache.camel.EndpointInject;
@@ -42,7 +43,6 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 public class PulsarConsumerDeadLetterPolicyIT extends PulsarITSupport {
     private static final Logger LOGGER = LoggerFactory.getLogger(PulsarConsumerDeadLetterPolicyIT.class);
     private static final String TOPIC_URI = "persistent://public/default/camel-topic-";
-    private static int topicId;
 
     @EndpointInject("mock:result")
     private MockEndpoint to;
@@ -53,6 +53,8 @@ public class PulsarConsumerDeadLetterPolicyIT extends PulsarITSupport {
     private Producer<String> producer;
 
     private String topicUri;
+
+    private String customDeadLetterTopic;
 
     @Override
     protected void bindToRegistry(Registry registry) throws Exception {
@@ -74,7 +76,8 @@ public class PulsarConsumerDeadLetterPolicyIT extends PulsarITSupport {
         }
         String producerName = this.getClass().getSimpleName() + TestUtils.randomWithRange(1, 100);
 
-        topicUri = PulsarConsumerDeadLetterPolicyIT.TOPIC_URI + ++topicId;
+        topicUri = PulsarConsumerDeadLetterPolicyIT.TOPIC_URI + UUID.randomUUID();
+        customDeadLetterTopic = "customTopic-" + UUID.randomUUID();
         producer = givenPulsarClient().newProducer(Schema.STRING).producerName(producerName).topic(topicUri).create();
     }
 
@@ -131,9 +134,10 @@ public class PulsarConsumerDeadLetterPolicyIT extends PulsarITSupport {
 
         PulsarEndpoint from = (PulsarEndpoint) component
                 .createEndpoint("pulsar:" + topicUri
-                                + "?maxRedeliverCount=5&deadLetterTopic=customTopic&subscriptionType=Shared&allowManualAcknowledgement=true&ackTimeoutMillis=1000");
+                                + "?maxRedeliverCount=5&deadLetterTopic=" + customDeadLetterTopic
+                                + "&subscriptionType=Shared&allowManualAcknowledgement=true&ackTimeoutMillis=1000");
         PulsarEndpoint deadLetterFrom
-                = (PulsarEndpoint) component.createEndpoint("pulsar:persistent://public/default/customTopic");
+                = (PulsarEndpoint) component.createEndpoint("pulsar:persistent://public/default/" + customDeadLetterTopic);
 
         to.expectedMessageCount(6);
         deadLetter.expectedMessageCount(1);
@@ -156,9 +160,10 @@ public class PulsarConsumerDeadLetterPolicyIT extends PulsarITSupport {
 
         PulsarEndpoint from = (PulsarEndpoint) component
                 .createEndpoint("pulsar:" + topicUri
-                                + "?maxRedeliverCount=5&deadLetterTopic=customTopic&subscriptionType=Shared&allowManualAcknowledgement=true&ackTimeoutMillis=1000");
+                                + "?maxRedeliverCount=5&deadLetterTopic=" + customDeadLetterTopic
+                                + "&subscriptionType=Shared&allowManualAcknowledgement=true&ackTimeoutMillis=1000");
         PulsarEndpoint deadLetterFrom
-                = (PulsarEndpoint) component.createEndpoint("pulsar:persistent://public/default/customTopic");
+                = (PulsarEndpoint) component.createEndpoint("pulsar:persistent://public/default/" + customDeadLetterTopic);
 
         to.expectedMessageCount(6);
         deadLetter.expectedMessageCount(0);

@@ -56,6 +56,7 @@ import org.apache.camel.dsl.jbang.core.common.CliException;
 import org.apache.camel.dsl.jbang.core.common.JsonOutput;
 import org.apache.camel.dsl.jbang.verify.Bounds;
 import org.apache.camel.dsl.jbang.verify.Property;
+import org.apache.camel.dsl.jbang.verify.RegistryBeans;
 import org.apache.camel.dsl.jbang.verify.Report;
 import org.apache.camel.dsl.jbang.verify.Result.Verdict;
 import org.apache.camel.dsl.jbang.verify.VerifyMessage;
@@ -226,6 +227,9 @@ public class VerifyCommand extends CamelCommand {
             if (why != null) {
                 yaml += yaml(leaf) && !APPLICATION_YAML.matcher(leaf.toLowerCase(Locale.ROOT)).matches() ? 1 : 0;
                 reader.notRead(other.getKey().name(), why);
+            } else if (leaf.endsWith(".java")) {
+                // a class of a bean, such as MyBean of return new MyBean(), is a class of the files given
+                reader.addJavaClasses(other.getKey().name(), other.getValue());
             }
         }
         unreadable.forEach(reader::notRead);
@@ -353,6 +357,11 @@ public class VerifyCommand extends CamelCommand {
      * <ul>
      * <li>every YAML file, which may hold routes, a route configuration or a Camel K resource, except the
      * application.yaml of a runtime without Camel keys;</li>
+     * <li>a Java class that extends or implements a type that Camel may apply to every route as a bean, such as an
+     * {@code InterceptStrategy}, or another type of Camel that verify does not know to leave the messages alone
+     * ({@link RegistryBeans}), as a runtime may bind it as a bean;</li>
+     * <li>a Java class whose code gets the CamelContext, as {@link RegistryBeans#fileContext(String)} reads it for the
+     * beans of a route file, but for a main class as below;</li>
      * <li>a Java class that names the CamelContext, its registry, components or beans, or the route builder in its code
      * (not in its comments and strings), as it may configure them, but for a main class that only runs Camel Main with
      * route builders that are read; any other class is a bean of the routes, which the models take as they say;</li>
@@ -371,7 +380,24 @@ public class VerifyCommand extends CamelCommand {
                     : null;
         }
         if (lower.endsWith(".java")) {
+            RegistryBeans classes = new RegistryBeans(new ClassPathLookup());
+            classes.add(content);
+            List<String> registry = classes.classes(content, true);
+            if (!registry.isEmpty()) {
+                // a runtime may bind it as a bean, by an annotation, a bean of the XML DSL or a scan of its package
+                return "a Java class that is not a route builder: " + registry.get(0);
+            }
             String code = NOT_CODE.matcher(content).replaceAll(" ");
+            String context = RegistryBeans.fileContext(content);
+            if (context == null) {
+                context = classes.injected(content);
+            }
+            if (context != null && !runsMain(code, builders)) {
+                // as for a route file, whose beans are then limits: a runtime may bind a class of it as a bean, by an
+                // annotation such as @Service, and inject the CamelContext into it
+                return "a Java class that is not a route builder, whose code gets the CamelContext (" + context
+                       + "), and which a runtime may bind as a bean";
+            }
             return CONTEXT_CODE.matcher(code).find() && !runsMain(code, builders)
                     ? "a Java class that is not a route builder, and may configure the CamelContext, its components or"
                       + " beans, or the routes, which verify does not read"

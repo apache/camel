@@ -22,12 +22,8 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.lang.reflect.InvocationTargetException;
 import java.net.MalformedURLException;
-import java.net.URI;
-import java.net.URISyntaxException;
 import java.net.URL;
 import java.net.URLClassLoader;
-import java.net.URLDecoder;
-import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashMap;
@@ -333,29 +329,6 @@ abstract class AbstractGenerateMojo extends AbstractMojo {
         }
 
         return comp;
-    }
-
-    private URL inputSpecRemoteUrl(String specificationUri) {
-        try {
-            return new URI(specificationUri).toURL();
-        } catch (URISyntaxException | MalformedURLException | IllegalArgumentException e) {
-            return null;
-        }
-    }
-
-    private Map<String, String> parse(String urlEncodedAuthStr) {
-        Map<String, String> auths = new HashMap<>();
-        if (isNotEmpty(urlEncodedAuthStr)) {
-            String[] parts = urlEncodedAuthStr.split(",");
-            for (String part : parts) {
-                String[] kvPair = part.split(":");
-                if (kvPair.length == 2) {
-                    auths.put(URLDecoder.decode(kvPair[0], StandardCharsets.UTF_8),
-                            URLDecoder.decode(kvPair[1], StandardCharsets.UTF_8));
-                }
-            }
-        }
-        return auths;
     }
 
     final class TrustedTagInspector implements TagInspector {

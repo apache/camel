@@ -67,6 +67,11 @@ public class WolfDefenderService implements TestService {
         this(modelDirectory, false, SOURCE, ARTIFACTS);
     }
 
+    /** Uses the given directory, and downloads the pinned files into it when they are missing and download is set. */
+    WolfDefenderService(Path directory, boolean download) {
+        this(directory, download, SOURCE, ARTIFACTS);
+    }
+
     WolfDefenderService(Path directory, boolean download, URI source, Map<String, String> artifacts) {
         this.directory = directory.toAbsolutePath().normalize();
         this.download = download;
@@ -79,7 +84,7 @@ public class WolfDefenderService implements TestService {
         return existingDirectory() != null || Boolean.getBoolean(DOWNLOAD);
     }
 
-    private static String existingDirectory() {
+    static String existingDirectory() {
         String value = System.getProperty(MODEL_DIRECTORY);
         return value == null || value.isBlank() ? null : value;
     }
@@ -88,7 +93,7 @@ public class WolfDefenderService implements TestService {
         return existingDirectory() == null && Boolean.getBoolean(DOWNLOAD);
     }
 
-    private static Path configuredDirectory() {
+    static Path configuredDirectory() {
         String existing = existingDirectory();
         if (existing != null) {
             return Path.of(existing);

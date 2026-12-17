@@ -27,7 +27,10 @@ import net.thisptr.jackson.jq.v2.json.impl.jackson3.Jackson3JsonProvider;
 import net.thisptr.jackson.jq.v2.spi.BindContext;
 import net.thisptr.jackson.jq.v2.spi.Expression;
 import net.thisptr.jackson.jq.v2.spi.Function;
+import net.thisptr.jackson.jq.v2.spi.FunctionParameter;
 import net.thisptr.jackson.jq.v2.spi.FunctionSignature;
+import net.thisptr.jackson.jq.v2.spi.JqFunction;
+import net.thisptr.jackson.jq.v2.spi.JqLibrary;
 import net.thisptr.jackson.jq.v2.spi.Output;
 import net.thisptr.jackson.jq.v2.spi.RuntimeContext;
 import net.thisptr.jackson.jq.v2.spi.annotations.FunctionRegistration;
@@ -67,7 +70,31 @@ public final class JqFunctions {
             Map.entry(FunctionSignature.of(Variable.NAME, 2), new Variable()),
             Map.entry(FunctionSignature.of(Body.NAME, 0), new Body()));
 
+    /**
+     * The jq builtins that jackson-jq does not have, written in jq as jq 1.7 defines them: IN tests whether a value is
+     * one of a stream of values, as in {@code .country | IN("DK", "SE")}, and INDEX makes an object of a stream keyed
+     * by an expression (CAMEL-28469). An AI model, or a person who knows jq, writes them.
+     */
+    static final List<JqFunction> JQ_FUNCTIONS = List.of(
+            JqFunction.of("IN", List.of(FunctionParameter.ofFilter("s")), "any(s == .; .)"),
+            JqFunction.of("IN", List.of(FunctionParameter.ofFilter("src"), FunctionParameter.ofFilter("s")),
+                    "any(src == s; .)"),
+            JqFunction.of("INDEX", List.of(FunctionParameter.ofFilter("stream"), FunctionParameter.ofFilter("idx_expr")),
+                    "reduce stream as $row ({}; .[$row | idx_expr | tostring] |= $row)"),
+            JqFunction.of("INDEX", List.of(FunctionParameter.ofFilter("idx_expr")), "INDEX(.[]; idx_expr)"));
+
     private JqFunctions() {
+    }
+
+    /**
+     * The jq builtins of {@link #JQ_FUNCTIONS} as a library, which the {@code ServiceLoader} lookup brings to an
+     * environment that Camel does not build.
+     */
+    public static class Library implements JqLibrary {
+        @Override
+        public List<JqFunction> getJqFunctions() {
+            return JQ_FUNCTIONS;
+        }
     }
 
     /**
@@ -82,6 +109,7 @@ public final class JqFunctions {
         EnvironmentBuilder<JsonNode> builder
                 = EnvironmentBuilder.withDefaultLoaders(Jackson3JsonProvider.getInstance(), Versions.JQ_1_7, classLoader);
         CAMEL_FUNCTIONS.forEach(builder::defineFunction);
+        JQ_FUNCTIONS.forEach(builder::defineJqFunction);
         return builder;
     }
 

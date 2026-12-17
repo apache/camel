@@ -16,10 +16,10 @@
  */
 package org.apache.camel.component.pulsar.integration;
 
+import java.util.UUID;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.TimeUnit;
 
-import org.apache.camel.Endpoint;
 import org.apache.camel.EndpointInject;
 import org.apache.camel.Exchange;
 import org.apache.camel.Processor;
@@ -43,28 +43,28 @@ public class PulsarConsumerInAsynchronousIT extends PulsarITSupport {
 
     private static final Logger LOGGER = LoggerFactory.getLogger(PulsarConsumerInAsynchronousIT.class);
 
-    private static final String TOPIC_URI_SYNCHRONOUS_FALSE = "persistent://public/default/synchronousFalse";
+    private final String topicUriSynchronousFalse = "persistent://public/default/synchronousFalse-" + UUID.randomUUID();
 
-    private static final String TOPIC_URI_SYNCHRONOUS_FALSE_THROWS_EXCEPTION
-            = "persistent://public/default/synchronousFalseThrowsException";
+    private final String topicUriSynchronousFalseThrowsException
+            = "persistent://public/default/synchronousFalseThrowsException-" + UUID.randomUUID();
 
-    private static final String TOPIC_URI_SYNCHRONOUS_FALSE_MANUAL_ACK
-            = "persistent://public/default/synchronousFalseManualAck";
+    private final String topicUriSynchronousFalseManualAck
+            = "persistent://public/default/synchronousFalseManualAck-" + UUID.randomUUID();
 
     private static final String PRODUCER = "camel-producer-1";
 
-    @EndpointInject("pulsar:" + TOPIC_URI_SYNCHRONOUS_FALSE + "?numberOfConsumers=1&subscriptionType=Exclusive"
-                    + "&subscriptionName=camel-subscription&consumerQueueSize=1&consumerName=camel-consumer")
-    private Endpoint synchronousFalse;
+    private final String synchronousFalse
+            = "pulsar:" + topicUriSynchronousFalse + "?numberOfConsumers=1&subscriptionType=Exclusive"
+              + "&subscriptionName=camel-subscription&consumerQueueSize=1&consumerName=camel-consumer";
 
-    @EndpointInject("pulsar:" + TOPIC_URI_SYNCHRONOUS_FALSE_THROWS_EXCEPTION + "?numberOfConsumers=1&subscriptionType=Exclusive"
-                    + "&subscriptionName=camel-subscription&consumerQueueSize=1&consumerName=camel-consumer")
-    private Endpoint synchronousFalseThrowsException;
+    private final String synchronousFalseThrowsException
+            = "pulsar:" + topicUriSynchronousFalseThrowsException + "?numberOfConsumers=1&subscriptionType=Exclusive"
+              + "&subscriptionName=camel-subscription&consumerQueueSize=1&consumerName=camel-consumer";
 
-    @EndpointInject("pulsar:" + TOPIC_URI_SYNCHRONOUS_FALSE_MANUAL_ACK + "?numberOfConsumers=1&subscriptionType=Exclusive"
-                    + "&subscriptionName=camel-subscription&consumerQueueSize=1&consumerName=camel-consumer"
-                    + "&allowManualAcknowledgement=true" + "&ackTimeoutMillis=1000")
-    private Endpoint synchronousFalseManualAck;
+    private final String synchronousFalseManualAck
+            = "pulsar:" + topicUriSynchronousFalseManualAck + "?numberOfConsumers=1&subscriptionType=Exclusive"
+              + "&subscriptionName=camel-subscription&consumerQueueSize=1&consumerName=camel-consumer"
+              + "&allowManualAcknowledgement=true" + "&ackTimeoutMillis=1000";
 
     @EndpointInject("mock:result")
     private MockEndpoint to;
@@ -139,7 +139,7 @@ public class PulsarConsumerInAsynchronousIT extends PulsarITSupport {
         to.expectedMessageCount(2);
 
         Producer<String> producer = givenPulsarClient().newProducer(Schema.STRING).producerName(PRODUCER)
-                .topic(TOPIC_URI_SYNCHRONOUS_FALSE).create();
+                .topic(topicUriSynchronousFalse).create();
 
         producer.send("One");
         producer.send("Two");
@@ -149,7 +149,7 @@ public class PulsarConsumerInAsynchronousIT extends PulsarITSupport {
 
     @Test
     public void testMessageProcessedAsynchronouslyThrowsException() throws Exception {
-        throwsException(TOPIC_URI_SYNCHRONOUS_FALSE_THROWS_EXCEPTION);
+        throwsException(topicUriSynchronousFalseThrowsException);
     }
 
     public void throwsException(String topic) throws Exception {
@@ -164,7 +164,7 @@ public class PulsarConsumerInAsynchronousIT extends PulsarITSupport {
 
     @Test
     public void testMessagesProcessedAsynchronouslyManualAcknowledge() throws Exception {
-        manualAcknowledgement(TOPIC_URI_SYNCHRONOUS_FALSE_MANUAL_ACK);
+        manualAcknowledgement(topicUriSynchronousFalseManualAck);
     }
 
     public void manualAcknowledgement(String topic) throws Exception {

@@ -326,10 +326,6 @@ public class RouteDiagramAsciiRenderer {
         }
     }
 
-    private void drawArrow(char[][] grid, LayoutNode from, LayoutNode to) {
-        drawArrow(grid, from, to, false, null);
-    }
-
     private void drawArrow(
             char[][] grid, LayoutNode from, LayoutNode to,
             boolean highlighted, RouteDiagramHelper.HighlightStyle highlightStyle) {
@@ -347,10 +343,6 @@ public class RouteDiagramAsciiRenderer {
             recordArrowHighlight(fromCx, fromBottom, toCx, toTop, highlightStyle);
         }
         drawCounters(grid, toCx, toTop, stat);
-    }
-
-    private void drawMergeArrow(char[][] grid, LayoutNode to) {
-        drawMergeArrow(grid, to, false, null);
     }
 
     private void drawMergeArrow(

@@ -123,7 +123,8 @@ public class AMQPCachedConnectionTest {
             try {
                 context.createProducerTemplate().sendBody("amqp:queue:" + queue + "?" + option + "=#otherBroker", "Hello");
 
-                assertEquals(1, messages(otherService, queue), "the message goes to the broker of " + option);
+                // the broker counts the message asynchronously to the end of the send
+                awaitMessages(otherService, queue, 1);
                 assertEquals(0, messages(service, queue), "the message does not go to the broker of the component");
             } finally {
                 context.stop();
@@ -174,7 +175,7 @@ public class AMQPCachedConnectionTest {
                 template.sendBody("amqp:queue:cached.restart", "after");
                 return true;
             });
-            assertEquals(1, service.countMessages("cached.restart"));
+            awaitMessages(service, "cached.restart", 1);
         } finally {
             context.stop();
         }
@@ -241,6 +242,11 @@ public class AMQPCachedConnectionTest {
         return result.isExists() ? broker.countMessages(queue) : 0;
     }
 
+    private static void awaitMessages(ArtemisService broker, String queue, long expected) {
+        // the broker counts a message asynchronously to the end of the send, a loaded machine is slow to do it
+        await().atMost(30, TimeUnit.SECONDS).until(() -> messages(broker, queue) == expected);
+    }
+
     private static long connectionsOpenedToSend(AMQPComponent amqp, String queue, String endpointOptions)
             throws Exception {
         CamelContext context = new DefaultCamelContext();
@@ -254,7 +260,7 @@ public class AMQPCachedConnectionTest {
                 template.sendBody("amqp:queue:" + queue + endpointOptions, "Hello " + i);
             }
             long opened = broker().getTotalConnectionCount() - before;
-            assertEquals(MESSAGES, service.countMessages(queue));
+            awaitMessages(service, queue, MESSAGES);
             return opened;
         } finally {
             context.stop();

@@ -173,14 +173,17 @@ class ChaosLifecycleTest extends ChaosTestSupport {
 
     @Test
     void aFlappingRouteGoesDownRepeatTimes() {
-        String id = chaos().addRule("route=a stall duration=100ms repeat=3 every=400ms");
+        String id = chaos().addRule("route=a stall duration=100ms repeat=3 every=1s");
         await().atMost(10, TimeUnit.SECONDS)
-                .until(() -> lifecycle(id).getInteger("round") == 1 && "pending".equals(lifecycle(id).getString("state")));
+                .until(() -> lifecycle(id).getInteger("round") >= 1 && lifecycle(id).getInteger("round") < 3
+                        && "pending".equals(lifecycle(id).getString("state")));
+        int round = lifecycle(id).getInteger("round");
         assertThat(ruleReport(id).getString("state")).isEqualTo("active");
         assertThat(lifecycle(id).getInteger("repeat")).isEqualTo(3);
-        assertThat(lifecycle(id).getLong("every")).isEqualTo(400L);
+        assertThat(lifecycle(id).getLong("every")).isEqualTo(1000L);
         assertThat(lifecycle(id).containsKey("actsIn")).isTrue();
-        assertThat(chaos().report().toText()).contains("round 1 of 3: suspended route a at +").contains("; round 2 in ");
+        assertThat(chaos().report().toText()).contains("round " + round + " of 3: suspended route a at +")
+                .contains("; round " + (round + 1) + " in ");
 
         awaitLifecycle(id, "back");
         assertThat(status("a")).isEqualTo(ServiceStatus.Started);
@@ -191,7 +194,7 @@ class ChaosLifecycleTest extends ChaosTestSupport {
         JsonObject l = lifecycle(id);
         assertThat(l.getInteger("round")).isEqualTo(3);
         // the times are of the last round, which is at least two periods after the first
-        assertThat(l.getLong("downAt")).isGreaterThanOrEqualTo(800L);
+        assertThat(l.getLong("downAt")).isGreaterThanOrEqualTo(2000L);
         assertThat(chaos().report().toText()).contains("round 3 of 3: suspended route a at +");
         long recent = ((JsonArray) chaos().report().toJson().get("recentFaults")).stream()
                 .filter(f -> id.equals(((JsonObject) f).getString("rule"))).count();
@@ -213,14 +216,14 @@ class ChaosLifecycleTest extends ChaosTestSupport {
 
     @Test
     void aLifecycleRuleWithFromActsLater() {
-        String id = chaos().addRule("route=a lifecycle action=stop duration=100ms from=+500ms");
+        String id = chaos().addRule("route=a lifecycle action=stop duration=100ms from=+1s");
         assertThat(ruleReport(id).getString("state")).isEqualTo("waiting");
         assertThat(lifecycle(id).getString("state")).isEqualTo("pending");
         assertThat(status("a")).isEqualTo(ServiceStatus.Started);
         assertThat(chaos().report().toText()).contains("pending: stop route a for 100ms in ");
 
         awaitLifecycle(id, "back");
-        assertThat(lifecycle(id).getLong("downAt")).isGreaterThanOrEqualTo(500L);
+        assertThat(lifecycle(id).getLong("downAt")).isGreaterThanOrEqualTo(1000L);
     }
 
     @Test

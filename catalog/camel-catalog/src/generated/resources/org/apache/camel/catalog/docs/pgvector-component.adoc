@@ -404,7 +404,7 @@ exchanges ingest the same file name at the same time, both can delete before eit
 of both versions are kept.
 
 The example uses the `nomic-embed-text` model of Ollama, as the <<_openai_integration,OpenAI Integration>> above: set
-the `baseUrl` of the OpenAI component to the Ollama server, such as `http://localhost:11434/v1`, and create the table
+the `baseUrl` of the OpenAI component to the Ollama server, such as `http://127.0.0.1:11434/v1`, and create the table
 with `dimension=768`, the number of dimensions of the vectors of this model. With another model, use the number of
 dimensions of its vectors.
 

@@ -455,13 +455,6 @@ public class A2AConsumer extends DefaultConsumer {
 
     private void registerRoute(
             RestConsumerFactory factory, RestConfiguration restConfig,
-            String verb, String path, A2ARequestHandler handler)
-            throws Exception {
-        registerRoute(factory, restConfig, verb, path, handler, false, null, A2AConstants.CONTENT_TYPE);
-    }
-
-    private void registerRoute(
-            RestConsumerFactory factory, RestConfiguration restConfig,
             String verb, String path, A2ARequestHandler handler, String consumes, String produces)
             throws Exception {
         registerRoute(factory, restConfig, verb, path, handler, false, consumes, produces);

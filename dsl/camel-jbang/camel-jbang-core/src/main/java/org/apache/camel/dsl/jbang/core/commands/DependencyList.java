@@ -119,7 +119,11 @@ public class DependencyList extends CamelCommand {
 
     protected void outputGav(MavenGav gav, int index, int total) {
         if ("gav".equals(output)) {
-            outPrinter().println(String.valueOf(gav));
+            String val = String.valueOf(gav);
+            if (!gav.isCompileScope()) {
+                val += " (" + gav.getScope() + ")";
+            }
+            outPrinter().println(val);
         } else if ("maven".equals(output)) {
             outPrinter().println("<dependency>");
             outPrinter().printf("    <groupId>%s</groupId>%n", gav.getGroupId());

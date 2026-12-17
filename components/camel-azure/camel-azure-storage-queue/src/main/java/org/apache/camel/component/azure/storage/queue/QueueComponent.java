@@ -17,10 +17,7 @@
 package org.apache.camel.component.azure.storage.queue;
 
 import java.util.Map;
-import java.util.Set;
 
-import com.azure.storage.common.StorageSharedKeyCredential;
-import com.azure.storage.queue.QueueServiceClient;
 import org.apache.camel.CamelContext;
 import org.apache.camel.Endpoint;
 import org.apache.camel.component.azure.common.CredentialType;
@@ -94,18 +91,5 @@ public class QueueComponent extends HealthCheckComponent {
      */
     public void setConfiguration(QueueConfiguration configuration) {
         this.configuration = configuration;
-    }
-
-    private void checkCredentials(final QueueConfiguration configuration) {
-        final QueueServiceClient client = configuration.getServiceClient();
-
-        //if no QueueServiceClient is provided fallback to credentials
-        if (client == null) {
-            Set<StorageSharedKeyCredential> storageSharedKeyCredentials
-                    = getCamelContext().getRegistry().findByType(StorageSharedKeyCredential.class);
-            if (storageSharedKeyCredentials.size() == 1) {
-                configuration.setCredentials(storageSharedKeyCredentials.stream().findFirst().get());
-            }
-        }
     }
 }

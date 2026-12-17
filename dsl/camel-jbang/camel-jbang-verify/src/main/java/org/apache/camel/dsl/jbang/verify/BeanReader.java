@@ -18,6 +18,7 @@ package org.apache.camel.dsl.jbang.verify;
 
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Locale;
@@ -121,7 +122,33 @@ public final class BeanReader {
         if (source == null || source.isEmpty()) {
             return List.of();
         }
-        return new Scan(tokenize(source)).beans();
+        return readJavaBeans(source).stream().map(JavaBean::bean).toList();
+    }
+
+    /**
+     * The beans a Java source declares, in source order, as {@link #readJava(String)} reads them, but each with the
+     * type its declaration gives (the return type of the method, the type of the field), not the class it is found to
+     * create: an object of any class of that type may be bound, such as a lambda for an interface.
+     */
+    public static List<DeclaredBean> readJavaDeclared(String source) {
+        if (source == null || source.isEmpty()) {
+            return List.of();
+        }
+        return readJavaBeans(source).stream()
+                .map(b -> new DeclaredBean(b.bean().name(), b.declared(), b.bean().source())).toList();
+    }
+
+    /**
+     * The beans a Java source declares, in source order, as {@link #readJava(String)} reads them, but each with the
+     * class it is found to create only, and a null type when the declaration does not show it (a lambda, a builder, any
+     * body but the shapes that {@link #readJava(String)} reads), rather than the declared type.
+     */
+    public static List<DeclaredBean> readJavaCreated(String source) {
+        if (source == null || source.isEmpty()) {
+            return List.of();
+        }
+        return readJavaBeans(source).stream()
+                .map(b -> new DeclaredBean(b.bean().name(), b.created(), b.bean().source())).toList();
     }
 
     /**
@@ -186,6 +213,100 @@ public final class BeanReader {
         }
         name = name.strip();
         return name.isEmpty() ? null : name;
+    }
+
+    /**
+     * What the declaration of a bean runs as Camel binds it, read by {@link #readJavaCode(String)}.
+     *
+     * @param name         the name the bean is bound with
+     * @param init         what Camel runs of the bean as it binds or stops it, as "has an initMethod (init) that Camel
+     *                     runs as it binds it", or null
+     * @param context      what gives the CamelContext to the code of the declaration (a parameter of the method, a call
+     *                     in its body or in the initializer of the field), as written, or null
+     * @param parameters   the parameters of the method that makes the bean, as written, or null when it has none or the
+     *                     bean is a field: Camel fills them from the registry, and a parameter of a type that the
+     *                     CamelContext has, such as {@code Object}, with the CamelContext
+     * @param typeVariable the first parameter of the method whose type is a type variable, of the method or of a class
+     *                     of the source, as written, or null: its erasure may be {@code Object}
+     */
+    public record Code(String name, String init, String context, String parameters, String typeVariable) {
+    }
+
+    /**
+     * What the declarations of the beans of a Java source run as Camel binds them, in the order of
+     * {@link #readJava(String)}: the init and destroy methods and the post processing that their annotations ask for,
+     * and what gives the code of the declaration the CamelContext.
+     */
+    public static List<Code> readJavaCode(String source) {
+        return readJavaBeans(source).stream().map(JavaBean::code).toList();
+    }
+
+    /** The annotations that make Camel or the runtime inject a field, a method or a constructor. */
+    private static final List<String> INJECTIONS = List.of("Inject", "Autowired", "Resource", "BeanInject");
+
+    /**
+     * A member of a Java source that Camel or the runtime injects.
+     *
+     * @param annotation the annotation that injects it, as written, such as {@code @Autowired(required=false)}
+     * @param type       the type of the field or the parameter, as written, with its type arguments, such as
+     *                   {@code Optional<CamelContext>}, which Spring and Quarkus resolve
+     * @param text       the type and the name of the field or the parameter
+     * @param variable   whether the type is a type variable of the method or of a class of the source
+     */
+    public record Injection(String annotation, String type, String text, boolean variable) {
+    }
+
+    /**
+     * What Camel or the runtime injects into the members of a Java source, in source order: the fields, and the
+     * parameters of the methods and constructors, with {@code @Inject}, {@code @Autowired}, {@code @Resource} or
+     * {@code @BeanInject}, with or without arguments, by their simple or qualified name.
+     */
+    public static List<Injection> readJavaInjections(String source) {
+        if (source == null || source.isEmpty()) {
+            return List.of();
+        }
+        Scan scan = new Scan(tokenize(source));
+        scan.beans();
+        return scan.injections;
+    }
+
+    /**
+     * A bean of a Java source, as one scan reads it.
+     *
+     * @param bean     the bean as {@link #readJava(String)} reads it: the class it is found to create, else its
+     *                 declared type
+     * @param created  the class it is found to create, or null, as {@link #readJavaCreated(String)} reads it
+     * @param declared the type its declaration gives, as {@link #readJavaDeclared(String)} reads it
+     * @param code     what its declaration runs, as {@link #readJavaCode(String)} reads it
+     */
+    public record JavaBean(DeclaredBean bean, String created, String declared, Code code) {
+    }
+
+    /**
+     * The beans a Java source declares, in source order, each with all that {@link #readJava(String)},
+     * {@link #readJavaCreated(String)}, {@link #readJavaDeclared(String)} and {@link #readJavaCode(String)} read of it.
+     */
+    public static List<JavaBean> readJavaBeans(String source) {
+        if (source == null || source.isEmpty()) {
+            return List.of();
+        }
+        return new Scan(tokenize(source)).beans();
+    }
+
+    /** What an init method, a destroy method or the post processing of a bean is, as "has an initMethod (init)". */
+    public static String init(String initMethod, String destroyMethod, boolean postProcess) {
+        List<String> runs = new ArrayList<>();
+        if (initMethod != null && !initMethod.isBlank()) {
+            runs.add("has an initMethod (" + initMethod + ") that Camel runs as it binds it");
+        }
+        if (destroyMethod != null && !destroyMethod.isBlank()) {
+            runs.add("has a destroyMethod (" + destroyMethod + ") that Camel runs as it stops");
+        }
+        if (postProcess) {
+            runs.add("has beanPostProcess, so Camel runs the annotations of its class, such as @BeanInject or"
+                     + " @Consume, as it binds it");
+        }
+        return runs.isEmpty() ? null : String.join(", ", runs);
     }
 
     private enum Kind {
@@ -328,7 +449,16 @@ public final class BeanReader {
         /** The class of each method a single static import names, by the name of the method. */
         private final Map<String, String> staticImports = new HashMap<>();
         private final List<String> wildcards = new ArrayList<>();
-        private final List<DeclaredBean> beans = new ArrayList<>();
+        private final List<JavaBean> beans = new ArrayList<>();
+        private final List<Injection> injections = new ArrayList<>();
+        private String packageName = "";
+        /** The tokens of the member being declared: the parameters and the body of a method, or a field initializer. */
+        private List<Token> memberCode = List.of();
+        /** The parameters of the method being declared, or empty. */
+        private List<Token> memberParameters = List.of();
+        /** The type variables of the classes of the source, and of the method being declared. */
+        private final Set<String> classTypeVariables = new HashSet<>();
+        private final Set<String> methodTypeVariables = new HashSet<>();
 
         Scan(List<Token> tokens) {
             this.tokens = tokens;
@@ -338,20 +468,33 @@ public final class BeanReader {
             return i < tokens.size() ? tokens.get(i) : new Token(Kind.OTHER, "");
         }
 
-        List<DeclaredBean> beans() {
+        List<JavaBean> beans() {
             List<Annotation> pending = new ArrayList<>();
             int i = 0;
             while (i < tokens.size()) {
                 Token t = tokens.get(i);
-                if (t.isWord("import")) {
+                if (t.isWord("package")) {
+                    StringBuilder name = new StringBuilder();
+                    for (i++; i < tokens.size() && !at(i).is(";"); i++) {
+                        name.append(at(i).text());
+                    }
+                    packageName = name.toString();
+                } else if (t.isWord("import")) {
                     i = importDeclaration(i + 1);
                 } else if (t.is("@") && at(i + 1).kind() == Kind.IDENT && !at(i + 1).text().equals("interface")) {
                     i = annotation(i + 1, pending);
                 } else if (t.kind() == Kind.IDENT && MODIFIERS.contains(t.text())) {
                     i++;
                 } else if (t.kind() == Kind.IDENT && TYPE_KEYWORDS.contains(t.text())) {
-                    // annotations of a type, not of a member
+                    // annotations of a type, not of a member: some make the runtime bind the class as a bean
+                    if (!t.isWord("interface") && at(i + 1).kind() == Kind.IDENT) {
+                        declareClass(pending, at(i + 1).text());
+                    }
                     pending.clear();
+                    if (at(i + 1).kind() == Kind.IDENT && at(i + 2).is("<")) {
+                        // the type variables of a class, which a method of it may take a parameter of
+                        typeVariables(i + 2, classTypeVariables);
+                    }
                     i++;
                 } else if (!pending.isEmpty() && (t.kind() == Kind.IDENT || t.is("<"))) {
                     i = member(i, List.copyOf(pending));
@@ -445,36 +588,69 @@ public final class BeanReader {
          * body of a method, so that what is in the body is scanned as well.
          */
         private int member(int i, List<Annotation> annotations) {
+            methodTypeVariables.clear();
             if (at(i).is("<")) {
                 // the type parameters of a generic method
+                typeVariables(i, methodTypeVariables);
                 i = matching(i, "<", ">") + 1;
             }
             if (at(i).kind() != Kind.IDENT) {
                 return i;
             }
             StringBuilder declared = new StringBuilder();
+            int typeStart = i;
             i = type(i, declared);
+            // the type as written, with its type arguments, which an injector may resolve
+            String written = written(tokens.subList(typeStart, i));
+            if (at(i).is("(")) {
+                // a constructor
+                int close = matching(i, "(", ")");
+                injections(annotations, tokens.subList(i + 1, close), null, null);
+                return close + 1;
+            }
             if (at(i).kind() != Kind.IDENT) {
-                // a constructor, or not a declaration
+                // not a declaration
                 return i;
             }
             String memberName = at(i).text();
             i++;
             if (at(i).is("(")) {
+                int params = i;
                 i = matching(i, "(", ")") + 1;
                 while (i < tokens.size() && !at(i).is("{") && !at(i).is(";")) {
                     i++;
                 }
                 List<Token> body = at(i).is("{") ? tokens.subList(i + 1, matching(i, "{", "}")) : List.of();
-                declare(annotations, true, memberName, declared.toString(), created(body, declared.toString()));
+                int end = at(i).is("{") ? matching(i, "{", "}") : i;
+                // the parameters, which Camel gives the method from the registry, and the body
+                memberCode = tokens.subList(Math.min(params, end), end);
+                memberParameters = tokens.subList(params + 1, Math.max(params + 1, matching(params, "(", ")")));
+                injections(annotations, memberParameters, null, null);
+                declare(annotations, true, memberName, declared.toString(), created(body, null));
                 return i;
-            } else if (at(i).is("=") || at(i).is(";")) {
-                String type = null;
-                if (at(i).is("=")) {
-                    // only the first of the fields of one declaration is read
-                    type = newExpression(tokens, i + 1, ";", ",");
+            } else if (at(i).is("=") || at(i).is(";") || at(i).is(",")) {
+                int end = i;
+                while (end < tokens.size() && !at(end).is(";")) {
+                    end = at(end).is("{") ? matching(end, "{", "}") + 1
+                            : at(end).is("(") ? matching(end, "(", ")") + 1 : end + 1;
                 }
-                declare(annotations, false, memberName, declared.toString(), type != null ? type : declared.toString());
+                memberCode = tokens.subList(i, Math.min(end, tokens.size()));
+                memberParameters = List.of();
+                // each declarator of the declaration, such as a and b of Object a, b, with its own initializer
+                String name = memberName;
+                int at = i;
+                while (name != null) {
+                    String type = at(at).is("=") ? newExpression(tokens, at + 1, ";", ",") : null;
+                    injections(annotations, List.of(), written, name);
+                    declare(annotations, false, name, declared.toString(), type);
+                    while (at < end && !at(at).is(",")) {
+                        at = at(at).is("{") ? matching(at, "{", "}") + 1
+                                : at(at).is("(") ? matching(at, "(", ")") + 1
+                                : at(at).is("<") ? Math.min(matching(at, "<", ">"), end - 1) + 1 : at + 1;
+                    }
+                    name = at < end && at(at + 1).kind() == Kind.IDENT ? at(at + 1).text() : null;
+                    at += 2;
+                }
             }
             return i;
         }
@@ -691,8 +867,11 @@ public final class BeanReader {
             return type.indexOf('.') >= 0 ? type : imports.getOrDefault(type, type);
         }
 
+        /**
+         * Adds the beans that a member declares, with its declared type and the class it is found to create, or null.
+         */
         private void declare(
-                List<Annotation> annotations, boolean method, String memberName, String declared, String type) {
+                List<Annotation> annotations, boolean method, String memberName, String declared, String found) {
             Annotation bind = find(annotations, "BindToRegistry");
             Annotation produces = find(annotations, "Produces");
             Annotation named = find(annotations, "Named");
@@ -722,9 +901,40 @@ public final class BeanReader {
                     && names(names, strings(bean, "value", "name"), List.of(memberName)) && source == null) {
                 source = "its @Bean method";
             }
-            String resolved = resolve(type);
+            String created = found == null ? null : resolve(found);
+            String type = declared == null ? null : resolve(declared);
+            String init = null;
+            if (bind != null) {
+                List<String> initMethod = strings(bind, "initMethod");
+                List<String> destroyMethod = strings(bind, "destroyMethod");
+                init = init(initMethod == null ? "?" : String.join(",", initMethod),
+                        destroyMethod == null ? "?" : String.join(",", destroyMethod), isTrue(bind, "beanPostProcess"));
+            } else if (bean != null && source != null && source.equals("its @Bean method")) {
+                List<String> initMethod = strings(bean, "initMethod");
+                List<String> destroyMethod = strings(bean, "destroyMethod");
+                init = init(initMethod == null ? "?" : String.join(",", initMethod),
+                        destroyMethod == null ? "?" : String.join(",", destroyMethod), false);
+            }
+            StringBuilder text = new StringBuilder();
+            for (Token t : memberCode) {
+                if (t.kind() != Kind.STRING) {
+                    text.append(t.text()).append(' ');
+                }
+            }
+            String context = RegistryBeans.context(text.toString());
+            StringBuilder parameters = new StringBuilder();
+            Token previous = null;
+            for (Token t : memberParameters) {
+                boolean joined = previous == null || previous.is(".") || previous.is("<") || previous.is("@")
+                        || t.is(",") || t.is(".") || t.is("<") || t.is(">");
+                parameters.append(joined ? "" : " ").append(t.text());
+                previous = t;
+            }
+            String typeVariable = typeVariableParameter();
             for (String name : names) {
-                beans.add(new DeclaredBean(name, resolved, source));
+                Code what = new Code(name, init, context, parameters.isEmpty() ? null : parameters.toString(), typeVariable);
+                beans.add(new JavaBean(
+                        new DeclaredBean(name, created != null ? created : type, source), created, type, what));
             }
         }
 
@@ -764,6 +974,235 @@ public final class BeanReader {
         private boolean isSpringBean(Annotation bean) {
             String qualified = qualified(bean);
             return qualified == null || qualified.equals("org.springframework.context.annotation.Bean");
+        }
+
+        /** Whether an attribute of an annotation is given, and is not {@code false}. */
+        private static boolean isTrue(Annotation a, String attribute) {
+            if (a.args() == null) {
+                return false;
+            }
+            for (List<Token> part : split(a.args())) {
+                if (part.size() >= 3 && part.get(0).isWord(attribute) && part.get(1).is("=")) {
+                    return !(part.size() == 3 && part.get(2).isWord("false"));
+                }
+            }
+            return false;
+        }
+
+        /** Adds the names of the type parameters that start with the {@code <} at {@code i}. */
+        private void typeVariables(int i, Set<String> names) {
+            int close = matching(i, "<", ">");
+            int depth = 0;
+            for (int j = i; j < close; j++) {
+                if (at(j).is("<")) {
+                    depth++;
+                } else if (at(j).is(">")) {
+                    depth--;
+                } else if (depth == 1 && at(j).kind() == Kind.IDENT && (at(j - 1).is("<") || at(j - 1).is(","))) {
+                    names.add(at(j).text());
+                }
+            }
+        }
+
+        /**
+         * The first parameter whose type is a type variable of the method or of a class of the source, as written, or
+         * null: Camel gives such a parameter, whatever its bound, what its erasure takes, which may be the
+         * CamelContext.
+         */
+        private String typeVariableParameter() {
+            if (memberParameters.isEmpty()) {
+                return null;
+            }
+            for (List<Token> part : split(memberParameters)) {
+                int j = 0;
+                while (j < part.size()) {
+                    if (part.get(j).is("@")) {
+                        j += 2;
+                        while (j + 1 < part.size() && part.get(j).is(".")) {
+                            j += 2;
+                        }
+                        if (j < part.size() && part.get(j).is("(")) {
+                            j = matching(part, j, "(", ")") + 1;
+                        }
+                    } else if (part.get(j).isWord("final")) {
+                        j++;
+                    } else {
+                        break;
+                    }
+                }
+                if (j < part.size() && part.get(j).kind() == Kind.IDENT
+                        && (methodTypeVariables.contains(part.get(j).text())
+                                || classTypeVariables.contains(part.get(j).text()))
+                        && (j + 1 >= part.size() || part.get(j + 1).kind() == Kind.IDENT)) {
+                    StringBuilder text = new StringBuilder();
+                    for (Token t : part.subList(j, part.size())) {
+                        text.append(text.isEmpty() ? "" : " ").append(t.text());
+                    }
+                    return text.toString();
+                }
+            }
+            return null;
+        }
+
+        /**
+         * Adds the bean of a class that the runtime binds by an annotation of the class, with no
+         * {@code @BindToRegistry}: camel run binds a Spring {@code @Component} or {@code @Service}, and a CDI
+         * {@code @ApplicationScoped} or {@code @Singleton} class (by its {@code @Named}), and post-processes it. Its
+         * name is the one the annotation gives, else the full name of the class, which the loader of a Java source
+         * gives the runtime; a CDI {@code @Named} without a value gives the class name with a lower case first letter.
+         */
+        private void declareClass(List<Annotation> annotations, String className) {
+            String source = null;
+            List<String> given = null;
+            for (String kind : List.of("Component", "Service")) {
+                Annotation a = find(annotations, kind);
+                if (a != null && source == null) {
+                    source = "its @" + kind + " class";
+                    given = strings(a, "value");
+                }
+            }
+            boolean decapitalized = false;
+            for (String kind : List.of("ApplicationScoped", "Singleton")) {
+                if (find(annotations, kind) != null && source == null) {
+                    source = "its @" + kind + " class";
+                    Annotation named = find(annotations, "Named");
+                    given = named == null ? List.of() : strings(named, "value");
+                    decapitalized = named != null;
+                }
+            }
+            if (source == null) {
+                return;
+            }
+            String name;
+            if (given != null && !given.isEmpty()) {
+                name = given.get(0);
+            } else if (decapitalized) {
+                name = Character.toLowerCase(className.charAt(0)) + className.substring(1);
+            } else {
+                name = packageName.isEmpty() ? className : packageName + "." + className;
+            }
+            String type = resolve(className);
+            Code code = new Code(name, init(null, null, true), null, null, null);
+            beans.add(new JavaBean(new DeclaredBean(name, type, source), type, type, code));
+        }
+
+        /**
+         * Adds what Camel or the runtime injects into a member: a field with an injection annotation, each parameter of
+         * a method or a constructor with one, and, of such a member that has another annotation as well, each parameter
+         * that has one of its own. {@code camel run} injects no constructor and no parameter by its own annotation, so
+         * a parameter of a member with no annotation is not read, and an injected constructor is read for a runtime
+         * that may inject it.
+         *
+         * @param field the type of a field, or null for a method or a constructor
+         */
+        private void injections(List<Annotation> annotations, List<Token> parameters, String field, String name) {
+            Annotation member = injection(annotations);
+            if (field != null) {
+                if (member != null) {
+                    injections.add(new Injection(text(member), field, field + " " + name, variable(field)));
+                }
+                return;
+            }
+            if (parameters.isEmpty()) {
+                return;
+            }
+            for (List<Token> part : split(parameters)) {
+                List<Annotation> own = new ArrayList<>();
+                int j = 0;
+                while (j < part.size()) {
+                    if (part.get(j).is("@") && j + 1 < part.size() && part.get(j + 1).kind() == Kind.IDENT) {
+                        StringBuilder written = new StringBuilder(part.get(j + 1).text());
+                        j += 2;
+                        while (j + 1 < part.size() && part.get(j).is(".") && part.get(j + 1).kind() == Kind.IDENT) {
+                            written.append('.').append(part.get(j + 1).text());
+                            j += 2;
+                        }
+                        List<Token> args = null;
+                        if (j < part.size() && part.get(j).is("(")) {
+                            int close = matching(part, j, "(", ")");
+                            args = part.subList(j + 1, Math.min(close, part.size()));
+                            j = close + 1;
+                        }
+                        own.add(new Annotation(
+                                written.substring(written.lastIndexOf(".") + 1), written.toString(), args));
+                    } else if (part.get(j).isWord("final")) {
+                        j++;
+                    } else {
+                        break;
+                    }
+                }
+                Annotation by = member != null ? member : injection(own);
+                // the type, then the name of the parameter
+                if (by != null && part.size() - j >= 2 && part.get(part.size() - 1).kind() == Kind.IDENT) {
+                    String type = written(part.subList(j, part.size() - 1));
+                    injections.add(new Injection(
+                            text(by), type, type + " " + part.get(part.size() - 1).text(), variable(type)));
+                }
+            }
+        }
+
+        /**
+         * The tokens of a type as one text, such as {@code Map<String,Object>}, without the annotations of its type
+         * arguments, such as {@code @Nullable} of {@code Optional<@Nullable CamelContext>}.
+         */
+        private static String written(List<Token> type) {
+            StringBuilder text = new StringBuilder();
+            Token previous = null;
+            int i = 0;
+            while (i < type.size()) {
+                Token t = type.get(i);
+                if (t.is("@") && i + 1 < type.size() && type.get(i + 1).kind() == Kind.IDENT) {
+                    // a type annotation, with its qualified name and its arguments
+                    i += 2;
+                    while (i + 1 < type.size() && type.get(i).is(".") && type.get(i + 1).kind() == Kind.IDENT) {
+                        i += 2;
+                    }
+                    if (i < type.size() && type.get(i).is("(")) {
+                        int depth = 0;
+                        do {
+                            depth += type.get(i).is("(") ? 1 : type.get(i).is(")") ? -1 : 0;
+                            i++;
+                        } while (i < type.size() && depth > 0);
+                    }
+                    continue;
+                }
+                if (previous != null && (previous.kind() == Kind.IDENT || previous.is("?")) && t.kind() == Kind.IDENT) {
+                    // ? extends X
+                    text.append(' ');
+                }
+                text.append(t.text());
+                previous = t;
+                i++;
+            }
+            return text.toString();
+        }
+
+        /** Whether a type as written is a type variable of the method being read or of a class of the source. */
+        private boolean variable(String type) {
+            String raw = type.contains("<") ? type.substring(0, type.indexOf('<')) : type;
+            return methodTypeVariables.contains(raw) || classTypeVariables.contains(raw);
+        }
+
+        /** The annotation that makes Camel or the runtime inject the member, of any form, or null. */
+        private static Annotation injection(List<Annotation> annotations) {
+            for (String name : INJECTIONS) {
+                Annotation a = find(annotations, name);
+                if (a != null) {
+                    return a;
+                }
+            }
+            return null;
+        }
+
+        private static String text(Annotation a) {
+            if (a.args() == null) {
+                return "@" + a.written();
+            }
+            StringBuilder args = new StringBuilder();
+            for (Token t : a.args()) {
+                args.append(t.text());
+            }
+            return "@" + a.written() + "(" + args + ")";
         }
 
         private static Annotation find(List<Annotation> annotations, String name) {

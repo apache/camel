@@ -16,6 +16,7 @@
  */
 package org.apache.camel.component.pulsar.integration;
 
+import java.util.UUID;
 import java.util.concurrent.TimeUnit;
 
 import org.apache.camel.EndpointInject;
@@ -35,11 +36,11 @@ public class PulsarConsumerInURIClientIT extends PulsarITSupport {
 
     private static final Logger LOGGER = LoggerFactory.getLogger(PulsarConsumerInURIClientIT.class);
 
-    private static final String TOPIC_URI = "persistent://public/default/camel-topic-PulsarConsumerInURIClientIT";
+    private final String topicUri = "persistent://public/default/camel-topic-PulsarConsumerInURIClientIT-" + UUID.randomUUID();
     private static final String PRODUCER = "camel-producer-1";
-    private static final String URI_ENDPOINT = "pulsar:" + TOPIC_URI + "?numberOfConsumers=1&subscriptionType=Exclusive"
-                                               + "&subscriptionName=camel-subscription&consumerQueueSize=1&consumerName=camel-consumer&serviceUrl="
-                                               + service.getPulsarBrokerUrl();
+    private final String uriEndpoint = "pulsar:" + topicUri + "?numberOfConsumers=1&subscriptionType=Exclusive"
+                                       + "&subscriptionName=camel-subscription&consumerQueueSize=1&consumerName=camel-consumer&serviceUrl="
+                                       + service.getPulsarBrokerUrl();
 
     @EndpointInject("mock:result")
     private MockEndpoint to;
@@ -57,7 +58,7 @@ public class PulsarConsumerInURIClientIT extends PulsarITSupport {
 
             @Override
             public void configure() {
-                from(URI_ENDPOINT).to(to).process(processor);
+                from(uriEndpoint).to(to).process(processor);
             }
         };
     }
@@ -71,7 +72,7 @@ public class PulsarConsumerInURIClientIT extends PulsarITSupport {
         to.expectedMessageCount(1);
 
         Producer<String> producer
-                = givenPulsarClient().newProducer(Schema.STRING).producerName(PRODUCER).topic(TOPIC_URI).create();
+                = givenPulsarClient().newProducer(Schema.STRING).producerName(PRODUCER).topic(topicUri).create();
 
         producer.send("Hello World!");
 

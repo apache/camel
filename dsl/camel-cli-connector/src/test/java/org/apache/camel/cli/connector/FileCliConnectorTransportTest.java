@@ -20,6 +20,7 @@ import java.io.File;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
+import java.nio.file.StandardOpenOption;
 import java.util.UUID;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicInteger;
@@ -93,7 +94,8 @@ class FileCliConnectorTransportTest {
         File status = file(PID + "-status.json");
         // written aside and moved in place, so every read finds a whole status
         assertThat(awaitJson(status).toJson()).isEqualTo("{}");
-        assertThat(file(PID + "-status.json.tmp")).doesNotExist();
+        // the status is rewritten every 50 millis, and its temporary file exists between the write and the move
+        await().atMost(10, TimeUnit.SECONDS).untilAsserted(() -> assertThat(file(PID + "-status.json.tmp")).doesNotExist());
 
         transport.stop();
         assertThat(status).doesNotExist();
@@ -185,8 +187,8 @@ class FileCliConnectorTransportTest {
         int before = listings.get();
 
         // the rest of it is written in place, which leaves the modification time of the directory as it is
-        await().atMost(1, TimeUnit.SECONDS).until(() -> listings.get() - before >= 10);
-        Files.writeString(action.toPath(), action("result").toJson());
+        await().atMost(10, TimeUnit.SECONDS).until(() -> listings.get() - before >= 10);
+        completeInPlace(action, "ult\"}");
 
         assertThat(awaitJson(file(PID + "-output-r1.json"))).containsEntry("value", "42");
     }
@@ -297,7 +299,7 @@ class FileCliConnectorTransportTest {
         await().during(300, TimeUnit.MILLISECONDS).atMost(2, TimeUnit.SECONDS)
                 .untilAsserted(() -> assertThat(action).exists());
 
-        Files.writeString(action.toPath(), action("result").toJson());
+        completeInPlace(action, "ult\"}");
 
         assertThat(awaitJson(file(PID + "-output-r1.json"))).containsEntry("value", "42");
     }
@@ -404,6 +406,15 @@ class FileCliConnectorTransportTest {
      */
     private void awaitSharedActionFileRemoved() {
         await().atMost(10, TimeUnit.SECONDS).untilAsserted(() -> assertThat(file(PID + "-action.json")).doesNotExist());
+    }
+
+    /**
+     * Writes the rest of a half written action in place, as a Camel CLI before 4.24 does. It is appended, and not
+     * written over the file from its start: the connector reading the file meanwhile could then read the start of the
+     * old content and the end of the new one, which is another action.
+     */
+    private static void completeInPlace(File action, String rest) throws Exception {
+        Files.writeString(action.toPath(), rest, StandardOpenOption.APPEND);
     }
 
     /**

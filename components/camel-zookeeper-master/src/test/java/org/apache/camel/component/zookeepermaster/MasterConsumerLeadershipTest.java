@@ -68,12 +68,17 @@ class MasterConsumerLeadershipTest extends CamelTestSupport {
         startRoute();
         masterConsumer().setRetryDelay(10);
         delegateEndpoint.failStarts.set(1);
+        // the first start fails, the retry is held while it creates its consumer
+        delegateEndpoint.gateFrom = 2;
+        delegateEndpoint.createGate = new CountDownLatch(1);
 
         // elected: the start of the consumer fails (broker or server not available yet)
         groupFactory.group.fireChanged();
+        assertTrue(delegateEndpoint.creating.await(20, TimeUnit.SECONDS));
         assertEquals(0, delegateEndpoint.running.get());
 
         // the master must try again, otherwise this node holds the leadership and nobody consumes
+        delegateEndpoint.createGate.countDown();
         await().atMost(20, TimeUnit.SECONDS).untilAsserted(() -> assertEquals(1, delegateEndpoint.running.get(),
                 "The master must start its consumer after a failed start"));
     }

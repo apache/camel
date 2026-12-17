@@ -28,14 +28,8 @@ import io.netty.channel.ChannelFuture;
 import io.netty.channel.ChannelInitializer;
 import io.netty.channel.ChannelOption;
 import io.netty.channel.EventLoopGroup;
-import io.netty.channel.epoll.Epoll;
-import io.netty.channel.epoll.EpollServerDomainSocketChannel;
-import io.netty.channel.epoll.EpollServerSocketChannel;
 import io.netty.channel.group.ChannelGroup;
 import io.netty.channel.group.DefaultChannelGroup;
-import io.netty.channel.kqueue.KQueue;
-import io.netty.channel.kqueue.KQueueServerDomainSocketChannel;
-import io.netty.channel.kqueue.KQueueServerSocketChannel;
 import io.netty.channel.socket.nio.NioServerSocketChannel;
 import io.netty.channel.unix.DomainSocketAddress;
 import io.netty.util.concurrent.ImmediateEventExecutor;
@@ -152,27 +146,11 @@ public class SingleTCPNettyServerBootstrapFactory extends ServiceSupport impleme
 
         serverBootstrap = new ServerBootstrap();
         if (configuration.getUnixDomainSocketPath() != null) {
-            if (KQueue.isAvailable()) {
-                serverBootstrap.group(bg, wg).channel(KQueueServerDomainSocketChannel.class);
-            } else if (Epoll.isAvailable()) {
-                serverBootstrap.group(bg, wg).channel(EpollServerDomainSocketChannel.class);
-            } else {
-                throw new IllegalStateException(
-                        "Unable to use unix domain sockets - both Epoll and KQueue are not available");
-            }
+            serverBootstrap.group(bg, wg).channel(NettyNativeTransport.serverDomainSocketChannel());
+        } else if (configuration.isNativeTransport()) {
+            serverBootstrap.group(bg, wg).channel(NettyNativeTransport.serverSocketChannel());
         } else {
-            if (configuration.isNativeTransport()) {
-                if (KQueue.isAvailable()) {
-                    serverBootstrap.group(bg, wg).channel(KQueueServerSocketChannel.class);
-                } else if (Epoll.isAvailable()) {
-                    serverBootstrap.group(bg, wg).channel(EpollServerSocketChannel.class);
-                } else {
-                    throw new IllegalStateException(
-                            "Unable to use native transport - both Epoll and KQueue are not available");
-                }
-            } else {
-                serverBootstrap.group(bg, wg).channel(NioServerSocketChannel.class);
-            }
+            serverBootstrap.group(bg, wg).channel(NioServerSocketChannel.class);
         }
         if (configuration.getUnixDomainSocketPath() == null) {
             serverBootstrap.childOption(ChannelOption.SO_KEEPALIVE, configuration.isKeepAlive());
