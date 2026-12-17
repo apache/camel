@@ -589,7 +589,8 @@ abstract class Exporter {
         Set<String> toBeRemoved = new HashSet<>();
         for (String line : answer) {
             MavenGav gav = MavenGav.parseGav(line);
-            String ga = gav.getGroupId() + ":" + gav.getArtifactId();
+            // a local JAR is its path: lib:C:/libs/a.jar is not the artifact lib:C
+            String ga = line.startsWith("lib:") ? line : gav.getGroupId() + ":" + gav.getArtifactId();
             String existing = kept.get(ga);
             if (existing == null) {
                 kept.put(ga, line);

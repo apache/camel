@@ -341,7 +341,7 @@ public class ExportHelperTest {
         Path b = Files.writeString(dir.resolve("b.camel.yaml"), "");
         List<String> files = new ArrayList<>(List.of(dir + "/*"));
         ExportHelper.expandWildcards(files);
-        assertThat(files).containsExactly(a.toString(), b.toString());
+        assertThat(files).map(Path::of).containsExactly(a, b);
     }
 
     @Test
@@ -350,7 +350,7 @@ public class ExportHelperTest {
         Files.writeString(dir.resolve("app.properties"), "");
         List<String> files = new ArrayList<>(List.of(dir + "/*.yaml"));
         ExportHelper.expandWildcards(files);
-        assertThat(files).containsExactly(yaml.toString());
+        assertThat(files).map(Path::of).containsExactly(yaml);
     }
 
     @Test
@@ -398,11 +398,32 @@ public class ExportHelperTest {
 
     @Test
     void expandWildcardsLeavesRemoteFileResourceAndFolderWildcardAsGiven(@TempDir Path dir) throws Exception {
-        List<String> given = List.of("github:apache:camel-kamelets-examples:jbang/*", "file:" + dir + "/*",
+        List<String> given = List.of("github:apache:camel-kamelets-examples:jbang/*",
                 "classpath:routes/*.yaml", dir + "/*/route.yaml");
         List<String> files = new ArrayList<>(given);
         ExportHelper.expandWildcards(files);
         assertThat(files).containsExactlyElementsOf(given);
+    }
+
+    @Test
+    void expandWildcardsExpandsAFileWithTheFilePrefix(@TempDir Path dir) throws Exception {
+        // it was taken as the name of a file, which does not exist (CAMEL-28411)
+        Path routes = Files.createDirectories(dir.resolve("my routes"));
+        Path route = Files.writeString(routes.resolve("route.camel.yaml"), "");
+        Files.writeString(routes.resolve("app.properties"), "");
+        String uri = routes.toUri().toString();
+        assertThat(uri).contains("my%20routes").endsWith("/");
+
+        for (String given : List.of("file:" + routes + "/*.yaml", uri + "*.yaml")) {
+            List<String> files = new ArrayList<>(List.of(given));
+            ExportHelper.expandWildcards(files);
+            assertThat(files).as(given).map(Path::of).containsExactly(route);
+        }
+
+        List<String> missing = new ArrayList<>(List.of("file:" + routes + "/*.xml"));
+        assertThatThrownBy(() -> ExportHelper.expandWildcards(missing))
+                .isInstanceOf(FileNotFoundException.class)
+                .hasMessageContaining("No file matches");
     }
 
     @Test

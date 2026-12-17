@@ -20,6 +20,7 @@ import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.lang.reflect.Method;
 import java.net.URL;
+import java.net.URLConnection;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.Collections;
@@ -101,7 +102,10 @@ public final class KameletCatalogHelper {
             while (urls.hasMoreElements()) {
                 URL url = urls.nextElement();
                 if (url.toString().endsWith(jar + INDEX)) {
-                    try (InputStream is = url.openStream()) {
+                    // a cached connection keeps the JAR open, and Windows does not allow to delete an open file
+                    URLConnection connection = url.openConnection();
+                    connection.setUseCaches(false);
+                    try (InputStream is = connection.getInputStream()) {
                         return parseIndex(is);
                     }
                 }

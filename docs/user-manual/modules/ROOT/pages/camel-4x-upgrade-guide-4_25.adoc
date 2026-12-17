@@ -1285,6 +1285,27 @@ These tools of the Camel CLI MCP server (`camel mcp`) are removed:
   a Java version that is too old is reported as `compatible=false`, with the reason in `javaUpgradeSuggestions`.
   `compatible` is absent when the Java version was not checked, and `warnings` says why.
 
+The following tools are removed as well, their work now part of another tool:
+
+* `camel_catalog_kamelets`: call `camel_catalog_find` with `kind=kamelet`. The `filter` argument is now `term`
+  (omit it to list), and `type` is unchanged. With a `term`, the default `limit` is 10 (before
+  50). The Kamelets are in `matches`, not `kamelets`.
+* `camel_catalog_kamelet_doc`: call `camel_catalog_doc` with the Kamelet as `name` (before `kamelet`). The options
+  are in `properties`, not `options`, and `enumValues` is now `enum`. The answer also has `yaml`, how to write the
+  Kamelet.
+* The `kameletsVersion` argument of both is gone. The Kamelets release is `camel.jbang.kameletsVersion` of the
+  project's `application.properties`, else the one of the Camel CLI.
+* `camel_configuration_validate`: call `camel_validate_source` with `file=application.properties` and the lines as
+  `content` (before `properties`). The answer has `valid`, `errors` (one message per wrong line, with its line
+  number), `notChecked` and `summary`, and no object per line. `runtime=spring-boot` is read from the `pom.xml` of
+  `directory` when not given. The options are checked against the catalog of the Camel version of the project, not
+  the catalog of the runtime, so `runtime=quarkus` no longer picks a catalog. The `platformBom` argument is not
+  available.
+* `camel_route_context`: call `camel_project_overview` with the route as `content` (before `route`) and `file`
+  naming its DSL, such as `route.xml` (before `format`). The answer has `routes` with their steps, `components` and
+  `eips`, each with its `name`, `title` and `description`. The `label`, `syntax`, `producerOnly`, `consumerOnly`,
+  `summary` and `format` fields, and the `runtime` and `platformBom` arguments, are not available.
+
 `camel_migration_wildfly_karaf` has new arguments. The `pomContent` and `sanitizePom` arguments are replaced by the
 required `sourceRuntime` (`wildfly`, also for a plain WAR, or `karaf`). The answer no longer has `sourceCamelVersion`
 and `detectedDependencies`: get them from `camel_dependency_check`.
@@ -3182,3 +3203,40 @@ dropped with a debug log when the timeout passed.
 
 Code that matches on the old exceptions during shutdown should also handle `RouteStoppingException`. Stopping,
 suspending or reloading a single route is not affected: the producer waits as before.
+
+=== camel-spring-boot - starter options are no longer applied to components that extend another component
+
+The options of a starter were applied to every instance of its class, including the instances of subclasses that
+are Camel components of their own. For example `AMQPComponent`, and the `ActiveMQComponent` of `camel-activemq` and
+`camel-activemq6`, extend `JmsComponent`, so the options under `camel.component.jms` were also applied to the
+`amqp`, `activemq` and `activemq6` components. When the same option was set under both prefixes, which value the
+subclass ended up with changed from one start to the next.
+
+A subclass that is a component, data format or language of its own is now configured by its own starter only. An
+application that relied on the options of the parent to configure one of the following has to set them under the
+prefix of the subclass:
+
+[options="header"]
+|===
+| Options under | No longer applied to
+| `camel.component.jms` | `amqp`, `activemq`, `activemq6`
+| `camel.component.xslt` | `xslt-saxon`, `xj`
+| `camel.component.xslt-saxon` | `xj`
+| `camel.component.netty` | `netty-http`
+| `camel.component.servlet` | `atmosphere-websocket`
+| `camel.component.ftp` | `ftps`
+| `camel.component.sjms` | `sjms2`
+| `camel.component.jdbc` | `spring-jdbc`
+| `camel.component.seda` | `stub`
+| `camel.component.mock` | `dataset`, `dataset-test`
+| `camel.component.bean` | `class`
+| `camel.component.disruptor` | `disruptor-vm`
+| `camel.component.mybatis` | `mybatis-bean`
+| `camel.dataformat.jackson` | `protobuf-jackson`
+| `camel.dataformat.jaxb` | `soap`
+| `camel.language.simple` | `file`
+|===
+
+A subclass written in the application, and a component registered with a name of its own, are still configured by
+the starter of their class, as are the schemes that share a class (`camel.component.http` still configures the
+`https` component).
