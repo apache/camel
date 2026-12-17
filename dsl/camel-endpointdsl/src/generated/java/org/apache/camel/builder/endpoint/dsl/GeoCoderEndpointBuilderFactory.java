@@ -423,14 +423,16 @@ public interface GeoCoderEndpointBuilderFactory {
          * the path, such as address in geocoder:address:Paris.
          * There are 2 enums and the value can be one of: address, latlng
          * 
-         * Path parameter: value (required)
+         * Path parameter: value
          * The address, such as Paris, France, or the latitude and longitude as
          * two decimal numbers separated by a comma, such as 48.8566,2.3522,
          * after operation in the path. With Google, the address current looks
          * up the location of the IP address that the request comes from. The
          * CamelGeoCoderAddress and CamelGeoCoderLatlng headers replace this
          * option, and a latitude and longitude, from the endpoint or the
-         * header, takes precedence over an address.
+         * header, takes precedence over an address. It can be empty, such as in
+         * geocoder:address, when the header gives the value. When neither gives
+         * a value, the exchange fails with an IllegalArgumentException.
          * 
          * @param path operation:value
          * @return the dsl builder
@@ -456,14 +458,16 @@ public interface GeoCoderEndpointBuilderFactory {
          * the path, such as address in geocoder:address:Paris.
          * There are 2 enums and the value can be one of: address, latlng
          * 
-         * Path parameter: value (required)
+         * Path parameter: value
          * The address, such as Paris, France, or the latitude and longitude as
          * two decimal numbers separated by a comma, such as 48.8566,2.3522,
          * after operation in the path. With Google, the address current looks
          * up the location of the IP address that the request comes from. The
          * CamelGeoCoderAddress and CamelGeoCoderLatlng headers replace this
          * option, and a latitude and longitude, from the endpoint or the
-         * header, takes precedence over an address.
+         * header, takes precedence over an address. It can be empty, such as in
+         * geocoder:address, when the header gives the value. When neither gives
+         * a value, the exchange fails with an IllegalArgumentException.
          * 
          * @param componentName to use a custom component name for the endpoint
          * instead of the default name
@@ -487,8 +491,10 @@ public interface GeoCoderEndpointBuilderFactory {
 
         /**
          * The address. The producer reads it as the address to look up, which
-         * replaces the value of the endpoint, and sets it to the formatted
-         * address of the first result.
+         * replaces the address of the endpoint (the value when the operation is
+         * address), and sets it to the formatted address of the first result. A
+         * latitude and longitude, from the endpoint or the CamelGeoCoderLatlng
+         * header, takes precedence over it.
          * 
          * The option is a: {@code String} type.
          * 
@@ -501,12 +507,12 @@ public interface GeoCoderEndpointBuilderFactory {
         }
         /**
          * The latitude and longitude, separated by a comma. The producer reads
-         * it as the location to look up, which replaces the value of the
-         * endpoint and takes precedence over an address, and sets it to the
-         * location of the first result. For Nominatim, it sets a space after
-         * the comma. For the address current, it holds the geolocated location
-         * also when the reverse lookup of the address finds nothing (status
-         * ZERO_RESULTS).
+         * it as the location to look up, which replaces the latitude and
+         * longitude of the endpoint (the value when the operation is latlng)
+         * and takes precedence over an address, and sets it to the location of
+         * the first result. For Nominatim, it sets a space after the comma. For
+         * the address current, it holds the geolocated location also when the
+         * reverse lookup of the address finds nothing (status ZERO_RESULTS).
          * 
          * The option is a: {@code String} type.
          * 

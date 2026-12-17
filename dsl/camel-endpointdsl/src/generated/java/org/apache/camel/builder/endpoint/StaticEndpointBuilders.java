@@ -7257,14 +7257,16 @@ public class StaticEndpointBuilders {
      * address in geocoder:address:Paris.
      * There are 2 enums and the value can be one of: address, latlng
      * 
-     * Path parameter: value (required)
+     * Path parameter: value
      * The address, such as Paris, France, or the latitude and longitude as two
      * decimal numbers separated by a comma, such as 48.8566,2.3522, after
      * operation in the path. With Google, the address current looks up the
      * location of the IP address that the request comes from. The
      * CamelGeoCoderAddress and CamelGeoCoderLatlng headers replace this option,
      * and a latitude and longitude, from the endpoint or the header, takes
-     * precedence over an address.
+     * precedence over an address. It can be empty, such as in geocoder:address,
+     * when the header gives the value. When neither gives a value, the exchange
+     * fails with an IllegalArgumentException.
      * 
      * @param path operation:value
      * @return the dsl builder
@@ -7290,14 +7292,16 @@ public class StaticEndpointBuilders {
      * address in geocoder:address:Paris.
      * There are 2 enums and the value can be one of: address, latlng
      * 
-     * Path parameter: value (required)
+     * Path parameter: value
      * The address, such as Paris, France, or the latitude and longitude as two
      * decimal numbers separated by a comma, such as 48.8566,2.3522, after
      * operation in the path. With Google, the address current looks up the
      * location of the IP address that the request comes from. The
      * CamelGeoCoderAddress and CamelGeoCoderLatlng headers replace this option,
      * and a latitude and longitude, from the endpoint or the header, takes
-     * precedence over an address.
+     * precedence over an address. It can be empty, such as in geocoder:address,
+     * when the header gives the value. When neither gives a value, the exchange
+     * fails with an IllegalArgumentException.
      * 
      * @param componentName to use a custom component name for the endpoint
      * instead of the default name

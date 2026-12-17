@@ -69,6 +69,9 @@ public class GeoCoderGoogleProducer extends DefaultProducer {
             if (latlng == null) {
                 latlng = endpoint.getLatlng();
             }
+            if (latlng == null && address == null) {
+                throw new IllegalArgumentException(GeoCoderEndpoint.NO_VALUE_MESSAGE);
+            }
 
             if (latlng != null) {
                 String lat = StringHelper.before(latlng, ",");

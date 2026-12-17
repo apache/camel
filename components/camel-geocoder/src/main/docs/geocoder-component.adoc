@@ -40,7 +40,9 @@ geocoder:latlng:latitude,longitude[?options]
 
 The path has two parts, the `operation` and the `value`, as in the syntax `geocoder:operation:value` in the tables
 below. The `operation` is `address` to look up the latitude and longitude of an address, or `latlng` to look up the
-address of a latitude and longitude. The `value` is the address, or the latitude and longitude.
+address of a latitude and longitude. The `value` is the address, or the latitude and longitude. The `value` can be left
+out, such as in `geocoder:address` or `geocoder:latlng:`, when the `CamelGeoCoderAddress` or `CamelGeoCoderLatlng`
+header gives it.
 
 You can write the path in the URI, or set `operation` and `value` as separate options, for example in the
 `parameters` of an endpoint in the YAML DSL. These two endpoints are the same:

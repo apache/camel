@@ -66,7 +66,7 @@ public class GeoCoderEndpointUriFactory extends org.apache.camel.support.compone
         Map<String, Object> copy = copyParameters(properties);
 
         uri = buildPathParameter(syntax, uri, "operation", null, true, copy);
-        uri = buildPathParameter(syntax, uri, "value", null, true, copy);
+        uri = buildPathParameter(syntax, uri, "value", null, false, copy);
         uri = buildQueryParameters(uri, copy, encode);
         return uri;
     }

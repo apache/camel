@@ -206,6 +206,32 @@ The `camel-fhir` component has the following behavior changes in Camel 4.25:
   separate options, such as in the `parameters` of the YAML DSL, must now use `operation` and `value`: before, a URI
   built from `address` or `latlng` lost its prefix and failed to start, unless the value carried it
   (`address: "address:Paris"`). Tools that read the options from the catalog show the new names.
++
+An endpoint that still sets `address` or `latlng` as separate options, including the workaround
+`address: "address:Paris"`, now fails at startup with
+`Option operation is required when creating endpoint uri with syntax geocoder:operation:value`. Change it as follows:
++
+[source,yaml]
+----
+# before (the workaround)
+- to:
+    uri: geocoder
+    parameters:
+      address: "address:Paris"
+# after
+- to:
+    uri: geocoder
+    parameters:
+      operation: address
+      value: Paris
+----
+
+* An endpoint without a value, such as `geocoder:address:` or `geocoder:latlng:`, takes the address or the latitude
+  and longitude from the `CamelGeoCoderAddress` or `CamelGeoCoderLatlng` header, as before. When neither the endpoint
+  nor a header gives a value, the exchange now fails with an `IllegalArgumentException`
+  (`No address or latitude and longitude to look up`). Before, the producer sent an empty lookup to the service, or,
+  for `geocoder:latlng:`, failed with a `NullPointerException`. An empty latitude and longitude of the endpoint
+  (`geocoder:latlng:`) also no longer hides the `CamelGeoCoderAddress` header.
 
 === camel-core - intercept no longer intercepts the steps of onCompletion and of other intercepts
 

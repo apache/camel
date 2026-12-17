@@ -21,24 +21,28 @@ import org.apache.camel.spi.Metadata;
 public final class GeoCoderConstants {
 
     /**
-     * The address. The producer reads it as the address to look up, which replaces the value of the endpoint, and sets
-     * it to the formatted address of the first result.
+     * The address. The producer reads it as the address to look up, which replaces the address of the endpoint (the
+     * value when the operation is address), and sets it to the formatted address of the first result. A latitude and
+     * longitude, from the endpoint or the CamelGeoCoderLatlng header, takes precedence over it.
      */
-    @Metadata(description = "The address. The producer reads it as the address to look up, which replaces the value of"
-                            + " the endpoint, and sets it to the formatted address of the first result.",
+    @Metadata(description = "The address. The producer reads it as the address to look up, which replaces the address of"
+                            + " the endpoint (the value when the operation is address), and sets it to the formatted address"
+                            + " of the first result. A latitude and longitude, from the endpoint or the CamelGeoCoderLatlng"
+                            + " header, takes precedence over it.",
               javaType = "String")
     public static final String ADDRESS = "CamelGeoCoderAddress";
     /**
      * The latitude and longitude, separated by a comma. The producer reads it as the location to look up, which
-     * replaces the value of the endpoint and takes precedence over an address, and sets it to the location of the first
-     * result. For Nominatim, it sets a space after the comma. For the address current, it holds the geolocated location
-     * also when the reverse lookup of the address finds nothing (status ZERO_RESULTS).
+     * replaces the latitude and longitude of the endpoint (the value when the operation is latlng) and takes precedence
+     * over an address, and sets it to the location of the first result. For Nominatim, it sets a space after the comma.
+     * For the address current, it holds the geolocated location also when the reverse lookup of the address finds
+     * nothing (status ZERO_RESULTS).
      */
     @Metadata(description = "The latitude and longitude, separated by a comma. The producer reads it as the location to look"
-                            + " up, which replaces the value of the endpoint and takes precedence over an address, and sets it"
-                            + " to the location of the first result. For Nominatim, it sets a space after the comma. For the"
-                            + " address current, it holds the geolocated location also when the reverse lookup of the"
-                            + " address finds nothing (status ZERO_RESULTS).",
+                            + " up, which replaces the latitude and longitude of the endpoint (the value when the operation is"
+                            + " latlng) and takes precedence over an address, and sets it to the location of the first result."
+                            + " For Nominatim, it sets a space after the comma. For the address current, it holds the"
+                            + " geolocated location also when the reverse lookup of the address finds nothing (status ZERO_RESULTS).",
               javaType = "String")
     public static final String LATLNG = "CamelGeoCoderLatlng";
     /**

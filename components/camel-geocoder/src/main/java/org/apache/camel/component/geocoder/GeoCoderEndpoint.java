@@ -59,6 +59,9 @@ public class GeoCoderEndpoint extends DefaultEndpoint implements EndpointService
 
     static final String OPERATION_ADDRESS = "address";
     static final String OPERATION_LATLNG = "latlng";
+    static final String NO_VALUE_MESSAGE = "No address or latitude and longitude to look up: set the value of the endpoint,"
+                                           + " such as geocoder:address:Paris, or the CamelGeoCoderAddress or"
+                                           + " CamelGeoCoderLatlng header";
 
     @UriPath(enums = "address,latlng",
              description = "What the value is: address to look up the latitude and longitude of an address (geocoding), or"
@@ -70,8 +73,9 @@ public class GeoCoderEndpoint extends DefaultEndpoint implements EndpointService
                            + " by a comma, such as 48.8566,2.3522, after operation in the path. With Google, the address current"
                            + " looks up the location of the IP address that the request comes from. The CamelGeoCoderAddress"
                            + " and CamelGeoCoderLatlng headers replace this option, and a latitude and longitude, from the"
-                           + " endpoint or the header, takes precedence over an address.")
-    @Metadata(required = true)
+                           + " endpoint or the header, takes precedence over an address. It can be empty, such as in"
+                           + " geocoder:address, when the header gives the value. When neither gives a value, the exchange fails"
+                           + " with an IllegalArgumentException.")
     private String value;
     @UriParam(defaultValue = "en",
               description = "The language of the answer (such as the address, the country and the city), as a language code"
@@ -207,7 +211,9 @@ public class GeoCoderEndpoint extends DefaultEndpoint implements EndpointService
      * The address, such as Paris, France, or the latitude and longitude as two decimal numbers separated by a comma,
      * such as 48.8566,2.3522, after operation in the path. With Google, the address current looks up the location of
      * the IP address that the request comes from. The CamelGeoCoderAddress and CamelGeoCoderLatlng headers replace this
-     * option, and a latitude and longitude, from the endpoint or the header, takes precedence over an address.
+     * option, and a latitude and longitude, from the endpoint or the header, takes precedence over an address. It can
+     * be empty, such as in geocoder:address, when the header gives the value. When neither gives a value, the exchange
+     * fails with an IllegalArgumentException.
      */
     public void setValue(String value) {
         this.value = value;
@@ -221,11 +227,17 @@ public class GeoCoderEndpoint extends DefaultEndpoint implements EndpointService
     }
 
     /**
-     * Sets the address to look up: the operation to address and the value to the given address.
+     * Sets the address to look up: the operation to address and the value to the given address. The endpoint has one
+     * operation, so this replaces a latitude and longitude that was set before. A null address only clears an address,
+     * and leaves a latitude and longitude as it is.
      */
     public void setAddress(String address) {
-        this.operation = OPERATION_ADDRESS;
-        this.value = address;
+        if (address != null) {
+            this.operation = OPERATION_ADDRESS;
+            this.value = address;
+        } else if (OPERATION_ADDRESS.equals(operation)) {
+            this.value = null;
+        }
     }
 
     /**
@@ -237,11 +249,16 @@ public class GeoCoderEndpoint extends DefaultEndpoint implements EndpointService
 
     /**
      * Sets the latitude and longitude to look up: the operation to latlng and the value to the given latitude and
-     * longitude.
+     * longitude. The endpoint has one operation, so this replaces an address that was set before. A null latitude and
+     * longitude only clears a latitude and longitude, and leaves an address as it is.
      */
     public void setLatlng(String latlng) {
-        this.operation = OPERATION_LATLNG;
-        this.value = latlng;
+        if (latlng != null) {
+            this.operation = OPERATION_LATLNG;
+            this.value = latlng;
+        } else if (OPERATION_LATLNG.equals(operation)) {
+            this.value = null;
+        }
     }
 
     public boolean isHeadersOnly() {

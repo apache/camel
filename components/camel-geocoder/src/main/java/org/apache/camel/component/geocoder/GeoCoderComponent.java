@@ -23,6 +23,7 @@ import org.apache.camel.Endpoint;
 import org.apache.camel.spi.Metadata;
 import org.apache.camel.spi.annotations.Component;
 import org.apache.camel.support.DefaultComponent;
+import org.apache.camel.util.ObjectHelper;
 import org.apache.camel.util.StringHelper;
 
 /**
@@ -44,13 +45,18 @@ public class GeoCoderComponent extends DefaultComponent {
         GeoCoderEndpoint endpoint = new GeoCoderEndpoint(uri, this);
 
         // the path is the operation (address or latlng), a colon, and the value, which is all the rest and may itself
-        // contain colons
-        String operation = StringHelper.before(remaining, ":");
+        // contain colons. The value is optional, as the header can give it: a URI built from the options without a
+        // value has no colon after the operation, such as geocoder:address
+        String operation = remaining.contains(":") ? StringHelper.before(remaining, ":") : remaining;
         if (!GeoCoderEndpoint.OPERATION_ADDRESS.equals(operation) && !GeoCoderEndpoint.OPERATION_LATLNG.equals(operation)) {
-            throw new IllegalArgumentException("URI context path should be either address: or latlng:, was: " + remaining);
+            throw new IllegalArgumentException(
+                    "The operation (the first part of the path) must be address or latlng, such as geocoder:address:Paris"
+                                               + " or geocoder:latlng:48.8566,2.3522, was: " + remaining);
         }
         endpoint.setOperation(operation);
-        endpoint.setValue(StringHelper.after(remaining, ":"));
+        // an empty value (geocoder:address:) is the same as no value (geocoder:address): the header gives the value
+        String value = StringHelper.after(remaining, ":");
+        endpoint.setValue(ObjectHelper.isEmpty(value) ? null : value);
 
         setProperties(endpoint, parameters);
         return endpoint;
