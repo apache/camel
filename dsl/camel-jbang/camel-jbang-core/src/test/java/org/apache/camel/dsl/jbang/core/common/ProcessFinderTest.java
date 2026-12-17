@@ -35,6 +35,7 @@ import org.mockito.MockedStatic;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.mockito.ArgumentMatchers.anyLong;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.mockStatic;
 import static org.mockito.Mockito.when;
@@ -64,6 +65,8 @@ class ProcessFinderTest {
         ProcessHandle current = handle(CURRENT);
         mocked.when(ProcessHandle::current).thenReturn(current);
         mocked.when(ProcessHandle::allProcesses).thenAnswer(inv -> processes.stream());
+        mocked.when(() -> ProcessHandle.of(anyLong())).thenAnswer(
+                inv -> processes.stream().filter(ph -> ph.pid() == (long) inv.getArgument(0)).findFirst());
     }
 
     @AfterEach
@@ -227,6 +230,81 @@ class ProcessFinderTest {
     }
 
     @Test
+    void anIntegrationAskedToStopIsFoundToStopAfterItsStatusIsGone() throws Exception {
+        // CAMEL-28435: Camel has stopped and removed its status file, but the JVM keeps running (Spring Boot)
+        running(100, "orders", 5);
+        running(200, "billing", 5);
+        ProcessFinder.markStopping(100);
+        Files.delete(CommandLineHelper.getCamelDir().resolve("100-status.json"));
+
+        assertThat(ProcessFinder.find("orders")).isEmpty();
+        assertThat(ProcessFinder.findAll()).extracting(CamelProcess::pid).containsExactly(200L);
+        assertThat(ProcessFinder.findToStop("orders")).extracting(CamelProcess::name).containsExactly("orders");
+        assertThat(ProcessFinder.findToStop("100")).extracting(CamelProcess::pid).containsExactly(100L);
+        assertThat(ProcessFinder.findToStop("*")).extracting(CamelProcess::pid).containsExactly(100L, 200L);
+        assertThat(ProcessFinder.requireOneToStop("orders").pid()).isEqualTo(100L);
+        assertThat(ProcessFinder.requireAnyToStop("orders")).hasSize(1);
+
+        // asked to stop again: the copy is kept, as there is no status to copy anymore
+        ProcessFinder.markStopping(100);
+        assertThat(ProcessFinder.findToStop("orders")).extracting(CamelProcess::pid).containsExactly(100L);
+
+        // stopped
+        ProcessFinder.unmarkStopping(100);
+        assertThat(ProcessFinder.findToStop("orders")).isEmpty();
+        assertThatThrownBy(() -> ProcessFinder.requireOneToStop("orders"))
+                .isInstanceOf(CliException.class)
+                .hasMessage("No running Camel integration matches: orders");
+    }
+
+    @Test
+    void anIntegrationAskedToStopIsFoundToStopWhenItsCamelHasStopped() throws Exception {
+        running(100, "orders", 5);
+        ProcessFinder.markStopping(100);
+        // the last status the integration wrote, as its Camel has stopped
+        status(100, "orders", 9);
+
+        assertThat(ProcessFinder.find("orders")).isEmpty();
+        assertThat(ProcessFinder.findToStop("orders")).extracting(CamelProcess::pid).containsExactly(100L);
+        // the copy is not replaced by a status of a Camel that has stopped
+        ProcessFinder.markStopping(100);
+        assertThat(ProcessFinder.findToStop("orders")).extracting(CamelProcess::pid).containsExactly(100L);
+    }
+
+    @Test
+    void theLauncherOfAnIntegrationIsNotFoundToStop() throws Exception {
+        // Camel has stopped: the launcher of an integration that runs in a child process, which no camel stop asked
+        running(300, "launcher", 9);
+
+        assertThat(ProcessFinder.findToStop("*")).isEmpty();
+    }
+
+    @Test
+    void theCopyOfAnIntegrationThatIsGoneIsNotFound() throws Exception {
+        Path camelDir = CommandLineHelper.getCamelDir();
+        // the pid is now another process, which started after the copy was made
+        Path reused = camelDir.resolve("100-stopping.json");
+        Files.writeString(reused, statusOf("orders", 5).toJson());
+        Files.setLastModifiedTime(reused, FileTime.from(Instant.now().minus(Duration.ofHours(1))));
+        ProcessHandle other = handle(100, Instant.now().minus(Duration.ofMinutes(1)));
+        processes.add(other);
+        // the process is gone
+        Path gone = camelDir.resolve("200-stopping.json");
+        Files.writeString(gone, statusOf("billing", 5).toJson());
+
+        assertThat(ProcessFinder.findToStop("*")).isEmpty();
+        assertThat(ProcessFinder.findToStop("100")).isEmpty();
+
+        // they are left like the other files of a process that is gone, until camel dirty removes them
+        running(300, "payments", 5);
+        ProcessFinder.markStopping(300);
+        assertThat(reused).exists();
+        assertThat(gone).exists();
+        assertThat(camelDir.resolve("300-stopping.json")).exists();
+        assertThat(ProcessFinder.findToStop("*")).extracting(CamelProcess::pid).containsExactly(300L);
+    }
+
+    @Test
     void noCamelDirectoryFindsNothing() {
         CommandLineHelper.useHomeDir(home.resolve("missing").toString());
 
@@ -264,6 +342,7 @@ class ProcessFinderTest {
         when(ph.info()).thenReturn(info);
         when(info.commandLine()).thenReturn(Optional.empty());
         when(info.startInstant()).thenReturn(Optional.ofNullable(start));
+        when(ph.isAlive()).thenReturn(true);
         return ph;
     }
 }

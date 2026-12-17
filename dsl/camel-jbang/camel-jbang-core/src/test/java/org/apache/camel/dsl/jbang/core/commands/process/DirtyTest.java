@@ -206,6 +206,7 @@ class DirtyTest extends ProcessCommandTestSupport {
     void testFileBelongsToTheWholePid() {
         // pid 12 does not own the files of pid 123
         assertEquals(123L, Dirty.pidOf("123-status.json"));
+        assertEquals(123L, Dirty.pidOf("123-stopping.json"));
         assertEquals(123L, Dirty.pidOf("123"));
         assertEquals(123L, Dirty.pidOf("123-action-5b1c.json"));
         assertEquals(4567L, Dirty.pidOf("infra-hive-mq-4567.json"));

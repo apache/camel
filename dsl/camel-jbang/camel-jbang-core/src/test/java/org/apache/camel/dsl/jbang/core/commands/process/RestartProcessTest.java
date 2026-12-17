@@ -40,6 +40,7 @@ import org.mockito.MockedStatic;
 import org.mockito.junit.jupiter.MockitoExtension;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.Mockito.mockStatic;
@@ -139,6 +140,30 @@ class RestartProcessTest extends ProcessCommandTestSupport {
 
     @Test
     @DisabledOnOs(OS.WINDOWS)
+    void testRestartAfterAStopThatTimedOut() throws Exception {
+        // CAMEL-28435: a camel stop timed out, and Camel has stopped and removed its status file, while the JVM keeps
+        // running (Spring Boot): what the camel stop recorded of the integration is all that is left of it
+        Path stopping = CommandLineHelper.getCamelDir().resolve(TEST_PID + "-stopping.json");
+        Files.writeString(stopping, buildContextStatus("myApp", 5).toJson());
+        String script = "echo '{\"context\":{\"name\":\"myApp\",\"phase\":5}}' > '"
+                        + CommandLineHelper.getCamelDir().toAbsolutePath() + "'/$$-status.json; echo started; exec sleep 60";
+
+        int exit;
+        try {
+            exit = runRestart(commandLine("/bin/sh", "-c", script));
+        } finally {
+            stopTheRelaunchedIntegration();
+        }
+
+        assertEquals(0, exit);
+        String out = printer.getOutput();
+        assertTrue(out.contains("Stopping Camel integration: myApp (PID: " + TEST_PID + ")"), out);
+        assertTrue(out.contains("Restarted Camel integration: myApp (PID: "), out);
+        assertFalse(Files.exists(stopping), "the old integration is gone");
+    }
+
+    @Test
+    @DisabledOnOs(OS.WINDOWS)
     void testRelaunchThatStopsRightAwayIsAFailure() {
         CliException e = assertThrows(CliException.class, () -> restart("/bin/sh", "-c", "echo boom; exit 3"));
 
@@ -232,15 +257,25 @@ class RestartProcessTest extends ProcessCommandTestSupport {
 
     // restarts myApp, which runs the given command
     private int restart(String command, String... args) throws Exception {
-        return restart(ph -> {
+        return restart(commandLine(command, args));
+    }
+
+    // the command line of myApp, as the JDK gives it
+    private static Consumer<ProcessHandle> commandLine(String command, String... args) {
+        return ph -> {
             when(ph.info().command()).thenReturn(Optional.of(command));
             when(ph.info().arguments()).thenReturn(Optional.of(args));
-        });
+        };
     }
 
     // restarts myApp, whose command line the JDK gives as stubbed
     private int restart(Consumer<ProcessHandle> commandLine) throws Exception {
         writeStatusFile(TEST_PID, buildContextStatus("myApp", 5));
+        return runRestart(commandLine);
+    }
+
+    // restarts myApp, as the files in the Camel directory say it runs
+    private int runRestart(Consumer<ProcessHandle> commandLine) throws Exception {
         RestartProcess restart = new CamelJBangMain().withPrinter(printer).command(new RestartProcess());
         restart.name = "myApp";
         restart.timeout = 10000;

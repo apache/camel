@@ -20,6 +20,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Optional;
 import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.stream.Stream;
 
 import org.apache.camel.dsl.jbang.core.commands.CamelJBangMain;
@@ -291,6 +292,82 @@ class StopProcessTest extends ProcessCommandTestSupport {
             verify(other, never()).destroy();
             verify(other, never()).destroyForcibly();
         }
+    }
+
+    @Test
+    void testStopKillAfterAStopThatTimedOutKillsTheIntegration() throws Exception {
+        // CAMEL-28435: camel stop timed out and said to use --kill, which then found no integration
+        AtomicBoolean alive = new AtomicBoolean(true);
+
+        try (MockedStatic<ProcessHandle> mocked = mockStatic(ProcessHandle.class)) {
+            ProcessHandle ph = mockRunsUntilEnded(mocked, alive);
+            stopThatTimesOut("orders");
+
+            StopProcess command = new CamelJBangMain().withPrinter(printer).command(new StopProcess());
+            command.name = "orders";
+            command.kill = true;
+
+            assertEquals(0, command.doCall());
+            verify(ph).destroyForcibly();
+            assertTrue(printer.getOutput().contains("Killing Camel integration (PID: 12345)"), printer.getOutput());
+            assertFalse(Files.exists(stoppingFile()), "the integration is gone");
+        }
+    }
+
+    @Test
+    void testStopAgainAfterAStopThatTimedOutSendsSigterm() throws Exception {
+        AtomicBoolean alive = new AtomicBoolean(true);
+
+        try (MockedStatic<ProcessHandle> mocked = mockStatic(ProcessHandle.class)) {
+            ProcessHandle ph = mockRunsUntilEnded(mocked, alive);
+            stopThatTimesOut("orders");
+
+            StopProcess command = new CamelJBangMain().withPrinter(printer).command(new StopProcess());
+            command.name = Long.toString(TEST_PID);
+
+            assertEquals(0, command.doCall());
+            // the pid file is gone, so the integration is asked to stop by its process
+            verify(ph).destroy();
+            assertTrue(printer.getOutput().contains("Shutting down Camel integration (PID: 12345) with SIGTERM"),
+                    printer.getOutput());
+            assertFalse(Files.exists(stoppingFile()), "the integration is gone");
+        }
+    }
+
+    // a camel stop of an integration whose Camel stops, and removes its status file, while its JVM keeps running
+    private void stopThatTimesOut(String name) throws Exception {
+        Path pidFile = running(TEST_PID, name);
+        StopProcess command = new CamelJBangMain().withPrinter(printer).command(new StopProcess());
+        command.name = name;
+        command.timeout = 300;
+
+        CliException e = assertThrows(CliException.class, command::doCall);
+
+        assertEquals(CliExitCode.TIMEOUT, e.getExitCode());
+        assertTrue(e.getMessage().startsWith("Camel integration (PID: 12345) did not stop within")
+                && e.getMessage().endsWith("use --kill"), e.getMessage());
+        assertFalse(Files.exists(pidFile), "the integration is asked to stop");
+        assertTrue(Files.exists(stoppingFile()), "camel stop records that it asked the integration to stop");
+        Files.delete(CommandLineHelper.getCamelDir().resolve(TEST_PID + "-status.json"));
+    }
+
+    private static Path stoppingFile() {
+        return CommandLineHelper.getCamelDir().resolve(TEST_PID + "-stopping.json");
+    }
+
+    // an integration whose JVM runs until it is killed, or until it is terminated
+    private static ProcessHandle mockRunsUntilEnded(MockedStatic<ProcessHandle> mocked, AtomicBoolean alive) {
+        ProcessHandle ph = mockProcessHandle(TEST_PID);
+        ProcessHandle current = mockCurrentHandle();
+        mocked.when(ProcessHandle::current).thenReturn(current);
+        mocked.when(ProcessHandle::allProcesses).thenAnswer(inv -> alive.get() ? Stream.of(ph) : Stream.empty());
+        mocked.when(() -> ProcessHandle.of(TEST_PID)).thenAnswer(inv -> alive.get() ? Optional.of(ph) : Optional.empty());
+        lenient().when(ph.isAlive()).thenAnswer(inv -> alive.get());
+        lenient().when(ph.onExit()).thenAnswer(
+                inv -> alive.get() ? new CompletableFuture<>() : CompletableFuture.completedFuture(ph));
+        lenient().when(ph.destroy()).thenAnswer(inv -> alive.getAndSet(false));
+        lenient().when(ph.destroyForcibly()).thenAnswer(inv -> alive.getAndSet(false));
+        return ph;
     }
 
     // a process that is not a Camel integration (no status file), with a child process

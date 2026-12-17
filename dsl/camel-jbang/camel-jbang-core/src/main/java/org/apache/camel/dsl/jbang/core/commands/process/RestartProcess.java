@@ -60,7 +60,8 @@ public class RestartProcess extends ProcessBaseCommand {
 
     @Override
     public Integer doCall() throws Exception {
-        CamelProcess process = ProcessFinder.requireOne(name);
+        // also one that a camel stop asked to stop before, whose JVM still runs (CAMEL-28435)
+        CamelProcess process = ProcessFinder.requireOneToStop(name);
         long pid = process.pid();
         ProcessHandle ph = ProcessHandle.of(pid)
                 .orElseThrow(() -> CliException.notFound("No running Camel integration matches: " + name));
@@ -87,6 +88,7 @@ public class RestartProcess extends ProcessBaseCommand {
 
         stop(ph, displayName);
         BackgroundLog.remove(pid);
+        ProcessFinder.unmarkStopping(pid);
 
         // re-launch, with its output in a log file that stays (the path is printed)
         ProcessBuilder pb = new ProcessBuilder(cmd);
@@ -110,6 +112,8 @@ public class RestartProcess extends ProcessBaseCommand {
     private void stop(ProcessHandle ph, String displayName) {
         long pid = ph.pid();
         printer().println("Stopping Camel integration: " + displayName + " (PID: " + pid + ")");
+        // a camel stop or camel restart must still find the integration when this one is interrupted or does not end it
+        ProcessFinder.markStopping(pid);
         Path pidFile = CommandLineHelper.getCamelDir().resolve(Long.toString(pid));
         if (Files.exists(pidFile)) {
             PathUtils.deleteFile(pidFile);

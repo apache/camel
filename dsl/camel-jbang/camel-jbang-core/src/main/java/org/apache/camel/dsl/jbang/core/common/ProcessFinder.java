@@ -55,6 +55,9 @@ public final class ProcessFinder {
     // the phase of a CamelContext that has stopped (see AbstractCamelContext)
     private static final int STOPPED_PHASE = 9;
 
+    private static final String STATUS_SUFFIX = "-status.json";
+    private static final String STOPPING_SUFFIX = "-stopping.json";
+
     /**
      * A running Camel integration, and the status it last wrote.
      *
@@ -92,7 +95,7 @@ public final class ProcessFinder {
      * Every running Camel integration.
      */
     public static List<CamelProcess> findAll() {
-        return scan(null, false);
+        return scan(null, false, false);
     }
 
     /**
@@ -105,7 +108,86 @@ public final class ProcessFinder {
         if (nameOrPid == null || nameOrPid.isBlank()) {
             nameOrPid = "*";
         }
-        return scan(nameOrPid, true);
+        return scan(nameOrPid, true, false);
+    }
+
+    /**
+     * The Camel integrations that match the name or pid and that camel stop or camel restart may act on: the running
+     * ones, and those that a camel stop or camel restart asked to stop and whose process still runs. Such a process has
+     * no status file anymore once Camel has stopped, while the JVM may keep running (such as Spring Boot, CAMEL-28434),
+     * and a camel stop --kill must still find it (CAMEL-28435): it matches as it did when it was asked to stop.
+     *
+     * @param nameOrPid a name, a pattern or a pid; <tt>null</tt> or <tt>*</tt> for every integration
+     * @see             #markStopping(long)
+     * @since           4.25
+     */
+    public static List<CamelProcess> findToStop(String nameOrPid) {
+        if (nameOrPid == null || nameOrPid.isBlank()) {
+            nameOrPid = "*";
+        }
+        return scan(nameOrPid, true, true);
+    }
+
+    /**
+     * The Camel integrations that camel stop or camel restart may act on that match the name or pid, at least one.
+     *
+     * @throws CliException (exit code 3) when no integration matches
+     * @see                 #findToStop(String)
+     * @since               4.25
+     */
+    public static List<CamelProcess> requireAnyToStop(String nameOrPid) {
+        List<CamelProcess> found = findToStop(nameOrPid);
+        if (found.isEmpty()) {
+            throw notFound(nameOrPid);
+        }
+        return found;
+    }
+
+    /**
+     * The one Camel integration that camel stop or camel restart may act on that matches the name or pid.
+     *
+     * @throws CliException (exit code 3) when no integration matches, or more than one
+     * @see                 #findToStop(String)
+     * @since               4.25
+     */
+    public static CamelProcess requireOneToStop(String nameOrPid) {
+        return one(findToStop(nameOrPid), nameOrPid);
+    }
+
+    /**
+     * Records that the integration is asked to stop, before camel stop or camel restart asks it: a copy of its status
+     * file, <tt>&lt;pid&gt;-stopping.json</tt> in <tt>~/.camel</tt>. The integration removes its status file when Camel
+     * has stopped, also when its JVM does not end, and then {@link #findToStop(String)} still finds it by this copy.
+     * Without a status file (the integration is already stopping), a copy made before is kept. The copy of a process
+     * that is gone is left, like its other files, until camel dirty removes it: it is not found, as its pid is not
+     * alive, or is another process, which started after the copy was made.
+     *
+     * @param pid the integration
+     * @since     4.25
+     */
+    public static void markStopping(long pid) {
+        Path dir = CommandLineHelper.getCamelDir();
+        try {
+            String text = Files.readString(dir.resolve(pid + STATUS_SUFFIX));
+            JsonObject status = text.isBlank() ? null : Jsoner.deserialize(text, (JsonObject) null);
+            if (status != null && !stopped(status)) {
+                Files.writeString(dir.resolve(pid + STOPPING_SUFFIX), text);
+            }
+        } catch (Exception e) {
+            // the status file is gone, or Camel has stopped: the integration is already stopping, and the copy of its
+            // status that a camel stop made before is kept
+        }
+    }
+
+    /**
+     * Removes the record that the integration was asked to stop, once it has stopped.
+     *
+     * @param pid the integration
+     * @see       #markStopping(long)
+     * @since     4.25
+     */
+    public static void unmarkStopping(long pid) {
+        FileUtil.deleteFile(CommandLineHelper.getCamelDir().resolve(pid + STOPPING_SUFFIX).toFile());
     }
 
     /**
@@ -114,7 +196,10 @@ public final class ProcessFinder {
      * @throws CliException (exit code 3) when no integration matches, or more than one
      */
     public static CamelProcess requireOne(String nameOrPid) {
-        List<CamelProcess> found = find(nameOrPid);
+        return one(find(nameOrPid), nameOrPid);
+    }
+
+    private static CamelProcess one(List<CamelProcess> found, String nameOrPid) {
         if (found.isEmpty()) {
             throw notFound(nameOrPid);
         }
@@ -200,9 +285,11 @@ public final class ProcessFinder {
         return sj.toString();
     }
 
-    private static List<CamelProcess> scan(String nameOrPid, boolean skipThisProcess) {
+    private static List<CamelProcess> scan(String nameOrPid, boolean skipThisProcess, boolean stopping) {
         long current = ProcessHandle.current().pid();
-        Map<Long, Path> statusFiles = statusFiles();
+        Map<Long, Path> statusFiles = files(STATUS_SUFFIX);
+        // the integrations that camel stop asked to stop, which may have no status file anymore
+        Map<Long, Path> stoppingFiles = stopping ? files(STOPPING_SUFFIX) : Map.of();
         boolean byPid = nameOrPid != null && nameOrPid.matches("\\d+");
         long pid = byPid ? Long.parseLong(nameOrPid) : -1;
         String pattern = nameOrPid == null || byPid ? null : pattern(nameOrPid);
@@ -210,17 +297,16 @@ public final class ProcessFinder {
         List<CamelProcess> answer = new ArrayList<>();
         // the live processes among those with a status file
         ProcessHandle.allProcesses()
-                .filter(ph -> statusFiles.containsKey(ph.pid()))
+                .filter(ph -> statusFiles.containsKey(ph.pid()) || stoppingFiles.containsKey(ph.pid()))
                 .forEach(ph -> {
                     if (byPid ? ph.pid() != pid : skipThisProcess && ph.pid() == current) {
                         return;
                     }
-                    Path file = statusFiles.get(ph.pid());
-                    if (ProcessHelper.isStale(ph, file)) {
-                        // left over from an integration that is gone, and the pid is now another process
-                        return;
+                    JsonObject status = readStatus(ph, statusFiles.get(ph.pid()));
+                    if (status == null || stopped(status)) {
+                        // Camel has stopped, and its JVM still runs after camel stop asked it to stop
+                        status = readStatus(ph, stoppingFiles.get(ph.pid()));
                     }
-                    JsonObject status = readStatus(file);
                     if (status == null || stopped(status)) {
                         return;
                     }
@@ -283,17 +369,24 @@ public final class ProcessFinder {
                 && context.getIntegerOrDefault("phase", 0) >= STOPPED_PHASE;
     }
 
-    // the status files in ~/.camel, by pid: listing them is much faster than looking at every process
-    private static Map<Long, Path> statusFiles() {
+    // the files in ~/.camel with this suffix, by pid: listing them is much faster than looking at every process
+    private static Map<Long, Path> files(String suffix) {
         Map<Long, Path> answer = new HashMap<>();
-        File[] files = CommandLineHelper.getCamelDir().toFile().listFiles((d, n) -> n.matches("\\d+-status\\.json"));
+        File[] files = CommandLineHelper.getCamelDir().toFile()
+                .listFiles((d, n) -> n.endsWith(suffix) && n.substring(0, n.length() - suffix.length()).matches("\\d+"));
         if (files != null) {
             for (File f : files) {
                 String n = f.getName();
-                answer.put(Long.parseLong(n.substring(0, n.indexOf('-'))), f.toPath());
+                answer.put(Long.parseLong(n.substring(0, n.length() - suffix.length())), f.toPath());
             }
         }
         return answer;
+    }
+
+    // the status in the file of this process, or null without file, or when the file is left over from an integration
+    // that is gone, and the pid is now another process
+    private static JsonObject readStatus(ProcessHandle ph, Path file) {
+        return file != null && !ProcessHelper.isStale(ph, file) ? readStatus(file) : null;
     }
 
     private static JsonObject readStatus(Path file) {

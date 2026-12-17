@@ -76,10 +76,12 @@ public class StopProcess extends ProcessBaseCommand {
         }
         List<Long> pids = launchedBy(all ? null : name);
         if (pids.isEmpty()) {
-            pids = findIntegrationPids(all ? "*" : name);
+            pids = integrationPids(all ? "*" : name);
         }
 
         for (Long pid : pids) {
+            // a camel stop --kill must still find the integration when Camel has stopped and its JVM does not end
+            ProcessFinder.markStopping(pid);
             Path pidFile = CommandLineHelper.getCamelDir().resolve(Long.toString(pid));
             if (Files.exists(pidFile)) {
                 // the integration stops when its pid file is gone
@@ -108,6 +110,7 @@ public class StopProcess extends ProcessBaseCommand {
             if (awaitExit(pid, deadline)) {
                 // the output of an integration that ran in the background
                 BackgroundLog.remove(pid);
+                ProcessFinder.unmarkStopping(pid);
             } else {
                 running.add(pid);
             }
@@ -129,7 +132,7 @@ public class StopProcess extends ProcessBaseCommand {
      * @throws CliException with exit code 2 when more than one integration runs
      */
     private void requireOneRunning() {
-        List<ProcessFinder.CamelProcess> running = ProcessFinder.find("*");
+        List<ProcessFinder.CamelProcess> running = ProcessFinder.findToStop("*");
         if (running.size() > 1) {
             String names = running.stream().map(p -> p.name() + " (PID: " + p.pid() + ")")
                     .collect(Collectors.joining(", "));
@@ -149,7 +152,7 @@ public class StopProcess extends ProcessBaseCommand {
      *                   integration, or launched none
      */
     private List<Long> launchedBy(String nameOrPid) {
-        if (nameOrPid == null || !nameOrPid.matches("\\d+") || !ProcessFinder.find(nameOrPid).isEmpty()) {
+        if (nameOrPid == null || !nameOrPid.matches("\\d+") || !ProcessFinder.findToStop(nameOrPid).isEmpty()) {
             return List.of();
         }
         long launcher = Long.parseLong(nameOrPid);
@@ -159,12 +162,32 @@ public class StopProcess extends ProcessBaseCommand {
         if (descendants.isEmpty()) {
             return List.of();
         }
-        List<Long> pids = ProcessFinder.findAll().stream().map(ProcessFinder.CamelProcess::pid)
+        List<Long> pids = ProcessFinder.findToStop("*").stream().map(ProcessFinder.CamelProcess::pid)
                 .filter(descendants::contains).collect(Collectors.toCollection(ArrayList::new));
         if (!pids.isEmpty()) {
             printer().println("PID " + launcher + " is not a Camel integration: stopping the Camel integration it launched");
         }
         return pids;
+    }
+
+    /**
+     * The pids of the integrations to stop that match the name or pid, all of them with {@code *}: the running ones,
+     * and those that a camel stop asked to stop before and that still run, such as after it timed out (CAMEL-28435).
+     * With {@code *} and nothing running, prints {@code No running Camel integrations} on stderr.
+     *
+     * @throws CliException with exit code 3 when a name or pid matches no integration
+     */
+    private List<Long> integrationPids(String nameOrPid) {
+        if ("*".equals(nameOrPid) || nameOrPid == null || nameOrPid.isBlank()) {
+            List<Long> pids = ProcessFinder.findToStop("*").stream().map(ProcessFinder.CamelProcess::pid)
+                    .collect(Collectors.toCollection(ArrayList::new));
+            if (pids.isEmpty()) {
+                printer().printDiagnostic("No running Camel integrations");
+            }
+            return pids;
+        }
+        return ProcessFinder.requireAnyToStop(nameOrPid).stream().map(ProcessFinder.CamelProcess::pid)
+                .collect(Collectors.toCollection(ArrayList::new));
     }
 
     /**
