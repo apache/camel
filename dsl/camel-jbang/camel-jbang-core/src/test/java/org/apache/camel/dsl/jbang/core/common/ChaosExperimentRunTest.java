@@ -411,6 +411,37 @@ class ChaosExperimentRunTest {
     }
 
     @Test
+    void aFileRouteIsFedWithNamedFilesWhenTheHeadersAreJson() throws Exception {
+        JsonObject status = statusWith(experiment("PENDING", true));
+        status.put("routes", new JsonArray(
+                List.of(
+                        new JsonObject(Map.of("routeId", "invoices", "from", "file://invoices?include=.*%5C.json")))));
+        integration.statuses.add(status);
+        integration.shows("FAIL", true);
+
+        ChaosExperimentRun.run(integration, null, RULE,
+                new ChaosExperimentRun.Feed("invoices", "{}", "{\"country\":\"DK\",\"retries\":2}", 5, null), 60_000,
+                null, clock);
+
+        assertThat(HeaderText.parse("headers", integration.sent.headers()))
+                .containsEntry("country", "DK")
+                .containsEntry("CamelFileName", "chaos-1000000.json")
+                .hasSize(3);
+    }
+
+    @Test
+    void feedHeadersThatAreNotValidAreRefusedBeforeTheRulesAreAdded() {
+        integration.statuses.add(statusWith(experiment("PENDING", true)));
+
+        assertThatThrownBy(() -> ChaosExperimentRun.run(integration, null, RULE,
+                new ChaosExperimentRun.Feed("refunds", "{}", "oops", 5, null), 60_000, null, clock))
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessageContaining("A line of headers must be in key=value format, was: oops");
+        assertThat(integration.actions).isEmpty();
+        assertThat(integration.sent).isNull();
+    }
+
+    @Test
     void aReplayPutsBackTheFilesTheRouteTookAfterTheRulesAreAdded() throws Exception {
         JsonObject status = statusWith(experiment("PENDING", true));
         status.put("routes", new JsonArray(
