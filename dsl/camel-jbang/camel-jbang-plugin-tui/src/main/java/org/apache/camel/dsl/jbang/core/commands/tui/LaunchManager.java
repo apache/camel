@@ -93,19 +93,12 @@ class LaunchManager {
 
     /**
      * A folder of its own with the files of an example: a bundled example is extracted, a GitHub example downloaded.
-     * With its Citrus tests too, which the catalog leaves out of the files an example runs with.
+     * With its Citrus test too, which ExampleHelper adds to the files an example runs with (CAMEL-28441).
      */
-    static Path exampleFolder(JsonObject example, boolean withTests) throws Exception {
-        JsonObject entry = example;
-        if (withTests) {
-            entry = new JsonObject(example);
-            List<String> files = new ArrayList<>(ExampleHelper.getFiles(example));
-            files.addAll(ExampleHelper.getTestFiles(example));
-            entry.put("files", files);
-        }
-        return ExampleHelper.isBundled(entry)
-                ? ExampleHelper.extractBundledExample(entry, false)
-                : ExampleHelper.downloadGithubExample(entry, false);
+    static Path exampleFolder(JsonObject example) throws Exception {
+        return ExampleHelper.isBundled(example)
+                ? ExampleHelper.extractBundledExample(example, false)
+                : ExampleHelper.downloadGithubExample(example, false);
     }
 
     /**
@@ -152,7 +145,7 @@ class LaunchManager {
             try {
                 // the example keeps running when the TUI quits, so its folder is not deleted on exit (CAMEL-25425):
                 // deleteExampleDirs removes it once the example has stopped
-                Path dir = exampleFolder(example, false);
+                Path dir = exampleFolder(example);
                 start(displayName, exampleArgs(extraArgs, example), dir, cleanupSource);
             } catch (Exception e) {
                 deleteTemporarySource(cleanupSource);

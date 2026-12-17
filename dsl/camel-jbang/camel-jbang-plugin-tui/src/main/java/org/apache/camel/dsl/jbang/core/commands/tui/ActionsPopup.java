@@ -1408,7 +1408,7 @@ class ActionsPopup {
                 return;
             }
             String name = TuiHelper.stripCategory(example.getStringOrDefault("name", ""));
-            ctx.citrusTestRuns.run(name, tests, () -> LaunchManager.exampleFolder(example, true));
+            ctx.citrusTestRuns.run(name, tests, () -> LaunchManager.exampleFolder(example));
         }
         if (waits) {
             setNotification("Queued " + (tests.size() == 1 ? "1 Citrus test" : tests.size() + " Citrus tests")
