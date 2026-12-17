@@ -28,6 +28,7 @@ import org.apache.camel.resume.Resumable;
 import org.apache.camel.support.processor.state.MemoryStateRepository;
 import org.apache.camel.test.infra.core.annotations.RouteFixture;
 import org.apache.camel.test.infra.core.api.ConfigurableRoute;
+import org.bson.BsonDocument;
 import org.bson.Document;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
@@ -72,10 +73,14 @@ public class MongoDbChangeStreamsResumeIT extends AbstractMongoDbITSupport imple
 
         mock.assertIsSatisfied();
         // the consumer stores the resume token of an event once its exchange completed, which is after the mock received
-        // it: stopping the route before fails the exchange in flight, and the event is consumed again on restart
+        // it: stopping the route before fails the exchange in flight, and the event is consumed again on restart.
+        // The stored token may also be past the event, as the consumer stores the post batch resume token too
         Resumable lastResumable = mock.getExchanges().get(1).getIn().getHeader(Exchange.OFFSET, Resumable.class);
-        String lastToken = String.valueOf(lastResumable.getLastOffset().getValue());
-        await().atMost(30, TimeUnit.SECONDS).until(() -> lastToken.equals(resumeTokenRepository.getState(key)));
+        String lastData = tokenData(String.valueOf(lastResumable.getLastOffset().getValue()));
+        await().atMost(30, TimeUnit.SECONDS).until(() -> {
+            String stored = resumeTokenRepository.getState(key);
+            return stored != null && tokenData(stored).compareTo(lastData) >= 0;
+        });
         context.getRouteController().stopRoute(ROUTE_ID);
 
         String storedToken = resumeTokenRepository.getState(key);
@@ -94,6 +99,10 @@ public class MongoDbChangeStreamsResumeIT extends AbstractMongoDbITSupport imple
 
         assertEquals("value2", mock.getExchanges().get(0).getIn().getBody(Document.class).getString("string"));
         assertEquals("value3", mock.getExchanges().get(1).getIn().getBody(Document.class).getString("string"));
+    }
+
+    private static String tokenData(String resumeToken) {
+        return BsonDocument.parse(resumeToken).getString("_data").getValue();
     }
 
     @RouteFixture
