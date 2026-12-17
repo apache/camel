@@ -72,6 +72,8 @@ The KEM encapsulation allows the receiver to decapsulate the shared secret using
 [NOTE]
 ====
 The authenticated wire format was introduced in Camel 4.22. Data encrypted by earlier versions used unauthenticated ECB and did not include a nonce, and cannot be decrypted by Camel 4.22 or later. See the Camel 4.x upgrade guide for details.
+
+On the 4.18.x line the symmetric layer uses ECB mode with no IV or nonce and no authentication tag, so the ciphertext is deterministic (identical plaintext blocks produce identical ciphertext blocks) and its integrity is not verified on decryption. Authenticated encryption (AES-GCM, or ChaCha20-Poly1305 for the ChaCha20 cipher) with a fresh per-message nonce and authentication-tag verification was introduced by CAMEL-23842 and is available from Camel 4.22.0 onward. Upgrade to 4.22.0 or later where authenticated encryption and integrity protection are required.
 ====
 
 [IMPORTANT]
