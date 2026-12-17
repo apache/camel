@@ -658,6 +658,19 @@ public final class SimpleConstants {
     public static final String FLOOR = "floor(exp)";
 
     /**
+     * Converts the message body (or expression) to a number and rounds it half up (away from zero). Without digits the
+     * result is a whole number. With digits the result is the number with that many decimals, as plain text without an
+     * exponent.
+     */
+    @Metadata(description = "Converts the message body (or expression) to a number and rounds it half up (away from zero). Without digits the result is a whole number. With digits the result is the number with that many decimals, as plain text without an exponent.",
+              label = "number", javaType = "Object", displayName = "Round Number",
+              examples = { "${round(2.5)} -> 3", "${round(0.19288491928237286,4)} -> 0.1929", "${round(1.4E-8,4)} -> 0.0000" },
+              annotations = {
+                      "param=exp:Object:optional:body:The expression. When omitted uses the message body",
+                      "param=digits:int:optional::The number of decimals. When omitted rounds to a whole number" })
+    public static final String ROUND = "round(exp,digits)";
+
+    /**
      * The original route id where this exchange was created.
      */
     @Metadata(description = "The original route id where this exchange was created.", javaType = "String", label = "core",
