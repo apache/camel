@@ -288,10 +288,13 @@ public final class RegistryBeans {
                                                                 + "|@\\s*(?:[\\w.]+\\.)?(?:EndpointInject|Produce)\\b"
                                                                 + "|\\bendpoint(?=\\s*\\()");
     private static final Pattern BEAN_INJECT = Pattern.compile("@\\s*(?:[\\w.]+\\.)?BeanInject\\b");
-    /** An annotation that makes Camel or the runtime inject a field, a method or a constructor of a class. */
-    private static final Pattern INJECT = Pattern.compile("@\\s*(?:[\\w.]+\\.)?(?:BeanInject|Inject|Autowired|Resource)\\b");
-    private static final Set<String> MEMBER_MODIFIERS = Set.of(
-            "public", "protected", "private", "static", "final", "transient", "volatile", "synchronized", "abstract");
+    /**
+     * The classes of the CamelContext that Camel runs, whose superclasses and interfaces are read from the class path:
+     * an injector gives the CamelContext to a member of any of them, such as {@code BaseService}.
+     */
+    private static final List<String> CONTEXT_CLASSES = List.of(
+            "org.apache.camel.impl.DefaultCamelContext", "org.apache.camel.impl.engine.SimpleCamelContext",
+            "org.apache.camel.impl.engine.AbstractCamelContext", "org.apache.camel.support.service.BaseService");
     private static final Pattern CONFIG_INJECT = Pattern.compile(
             "@\\s*(?:[\\w.]+\\.)?(?:PropertyInject|BeanConfigInject)\\b");
     private static final Pattern ANNOTATION = Pattern.compile("@\\s*[\\w.]+(?:\\s*\\([^()]*\\))?");
@@ -711,127 +714,69 @@ public final class RegistryBeans {
 
     /**
      * The first member of a Java source that Camel or the runtime injects ({@code @Inject}, {@code @Autowired},
-     * {@code @Resource} or {@code @BeanInject} on a field, a method or a constructor) with a type that may get the
-     * CamelContext, as "@Inject Model model", or null. Camel injects the route builders, and the runtime the classes it
-     * binds as beans; a type that the CamelContext has, such as {@code Object} or {@code Model}, a type variable, a
-     * class of Camel that is {@code CamelContextAware} or that verify cannot find get the CamelContext or may, while a
-     * class of the project gets the bean of that class, which is judged on its own.
+     * {@code @Resource} or {@code @BeanInject}, with or without arguments, on a field, a method or a constructor) with
+     * a type that may get the CamelContext, as "@Inject Model model", or null. Camel injects the route builders, and
+     * the runtime the classes it binds, by the type of the member. Verify takes a member to get the bean of its type
+     * only when it can show that the type cannot be one the CamelContext has ({@link #mayGetContext(String, Imports)}).
      */
     public String injected(String source) {
-        String code = IMPORT.matcher(NOT_CODE.matcher(source).replaceAll(" ")).replaceAll(" ");
-        return injected(code, imports(source));
+        return injected(BeanReader.readJavaInjections(source), imports(source));
     }
 
-    private String injected(String code, Imports imports) {
-        Matcher m = INJECT.matcher(code);
-        while (m.find()) {
-            String annotation = m.group().replaceAll("\\s+", "");
-            int i = skipModifiers(code, m.end());
-            int typeEnd = typeEnd(code, i);
-            if (typeEnd == i) {
-                continue;
-            }
-            String type = code.substring(i, typeEnd).strip();
-            int j = space(code, typeEnd);
-            String parameters;
-            if (j < code.length() && code.charAt(j) == '(') {
-                // a constructor
-                parameters = inside(code, j);
-            } else {
-                int nameEnd = identifierEnd(code, j);
-                if (nameEnd == j) {
-                    continue;
-                }
-                int k = space(code, nameEnd);
-                parameters = k < code.length() && code.charAt(k) == '('
-                        ? inside(code, k) : type + " " + code.substring(j, nameEnd);
-            }
-            String risky = parameters.isBlank() ? null : contextParameter(parameters, imports);
-            if (risky != null) {
-                return annotation + " " + risky.replaceAll("\\s+", " ");
+    private String injected(List<BeanReader.Injection> injections, Imports imports) {
+        for (BeanReader.Injection injection : injections) {
+            if (mayGetContext(injection.type(), imports)) {
+                return injection.annotation() + " " + injection.text();
             }
         }
         return null;
     }
 
-    /** Skips the white space, the annotations, the modifiers and the type parameters of a member from {@code i}. */
-    private static int skipModifiers(String code, int i) {
-        int at = i;
-        while (true) {
-            at = space(code, at);
-            int end = identifierEnd(code, at);
-            if (at < code.length() && code.charAt(at) == '@') {
-                at = identifierEnd(code, space(code, at + 1));
-                while (at < code.length() && code.charAt(at) == '.') {
-                    at = identifierEnd(code, at + 1);
-                }
-                int open = space(code, at);
-                if (open < code.length() && code.charAt(open) == '(') {
-                    at = close(code, open, '(', ')') + 1;
-                }
-            } else if (end > at && MEMBER_MODIFIERS.contains(code.substring(at, end))) {
-                at = end;
-            } else if (at < code.length() && code.charAt(at) == '<') {
-                at = close(code, at, '<', '>') + 1;
-            } else {
-                return at;
+    /**
+     * Whether a member of this type, as written, may get the CamelContext, or a bean that gives it, when Camel or the
+     * runtime injects it. It does not only when verify can show it: a primitive or an array; a class of the files given
+     * that is not {@code CamelContextAware}; or a class on the class path, found by a name that is sure, that is none
+     * of the types of the CamelContext Camel runs (with all its superclasses, such as {@code BaseService}), its
+     * registry, its type converter or its templates, and is not {@code CamelContextAware}. A type variable, or a class
+     * that verify cannot find or that only an import on demand gives, may.
+     */
+    private boolean mayGetContext(String type, Imports imports) {
+        String raw = raw(type);
+        if (raw.isEmpty() || raw.endsWith("]") || PRIMITIVES.contains(raw)) {
+            return false;
+        }
+        Owned owned = own(raw, imports);
+        if (owned != null) {
+            return !owned.sure() || judge(raw, imports, 0, false).aware();
+        }
+        Set<String> onDemand = onDemand(raw, imports);
+        Set<String> exposing = contextExposing();
+        for (String candidate : candidates(raw, imports)) {
+            Known known = lookup.find(candidate);
+            if (known != null) {
+                return onDemand.contains(candidate) || exposing.contains(candidate)
+                        || known.types().contains(CONTEXT_AWARE)
+                        || known.types().contains("org.apache.camel.spi.HasCamelContext");
             }
         }
+        return true;
     }
 
-    /** The end of a type from {@code i}: a dotted name, its type arguments and its brackets. */
-    private static int typeEnd(String code, int i) {
-        int end = identifierEnd(code, i);
-        while (end > i && end < code.length() && code.charAt(end) == '.') {
-            end = identifierEnd(code, end + 1);
-        }
-        if (end == i) {
-            return i;
-        }
-        int next = space(code, end);
-        if (next < code.length() && code.charAt(next) == '<') {
-            end = close(code, next, '<', '>') + 1;
-            next = space(code, end);
-        }
-        while (next + 1 < code.length() && code.charAt(next) == '[') {
-            end = close(code, next, '[', ']') + 1;
-            next = space(code, end);
-        }
-        return end;
-    }
-
-    private static int space(String code, int i) {
-        int at = i;
-        while (at < code.length() && Character.isWhitespace(code.charAt(at))) {
-            at++;
-        }
-        return at;
-    }
-
-    private static int identifierEnd(String code, int i) {
-        int at = i;
-        while (at < code.length() && (Character.isJavaIdentifierPart(code.charAt(at)))) {
-            at++;
-        }
-        return at;
-    }
-
-    /** Where the bracket opened at {@code open} closes, or the end of the code. */
-    private static int close(String code, int open, char opening, char closing) {
-        int depth = 0;
-        for (int at = open; at < code.length(); at++) {
-            char c = code.charAt(at);
-            depth += c == opening ? 1 : c == closing ? -1 : 0;
-            if (depth == 0) {
-                return at;
+    /**
+     * The types that Camel may inject the CamelContext, its registry, its type converter or a template as: those of
+     * {@link #contextTypes()}, and every superclass and interface of the CamelContext that Camel runs, read from the
+     * class path, as an injector tests the class of the CamelContext it has.
+     */
+    private Set<String> contextExposing() {
+        Set<String> types = contextTypes();
+        for (String context : CONTEXT_CLASSES) {
+            types.add(context);
+            Known known = lookup.find(context);
+            if (known != null) {
+                types.addAll(known.types());
             }
         }
-        return code.length() - 1;
-    }
-
-    /** The text between the bracket opened at {@code open} and the one that closes it. */
-    private static String inside(String code, int open) {
-        return code.substring(open + 1, Math.max(open + 1, close(code, open, '(', ')')));
+        return types;
     }
 
     /**
@@ -1015,7 +960,7 @@ public final class RegistryBeans {
     private String reaches(SourceClass c, Set<String> seen) {
         String context = context(c.code());
         if (context == null) {
-            context = injected(c.code(), c.imports());
+            context = injected(BeanReader.readJavaInjections("class " + c.name() + " {" + c.code() + "}"), c.imports());
         }
         if (context != null) {
             return context;

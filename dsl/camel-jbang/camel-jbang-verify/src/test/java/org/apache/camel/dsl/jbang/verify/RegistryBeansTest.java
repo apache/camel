@@ -528,14 +528,26 @@ class RegistryBeansTest {
                 .isEqualTo("@Autowired Object context");
         assertThat(
                 registry.injected("class R {\n    @Resource\n    void set(@Named(\"x\") final AutoCloseable c) {\n    }\n}\n"))
-                .isEqualTo("@Resource @Named( ) final AutoCloseable c");
-        assertThat(registry.injected("class R<T> {\n    void set(@jakarta.inject.Inject T t) {\n    }\n}\n"))
+                .isEqualTo("@Resource AutoCloseable c");
+        assertThat(registry.injected("class R<T> {\n    void set(@jakarta.inject.Inject T t) {\n    }\n}\n")).isNull();
+        assertThat(registry.injected("class R<T> {\n    @jakarta.inject.Inject\n    void set(T t) {\n    }\n}\n"))
                 .isEqualTo("@jakarta.inject.Inject T t");
         assertThat(registry.injected("import org.apache.camel.spi.Unknown;\n\nclass R {\n    @BeanInject\n    Unknown u;\n}\n"))
                 .isEqualTo("@BeanInject Unknown u");
-        // a class of the project, or of the JDK that the CamelContext is not, gets the bean of that class
+        // an annotation of any form: with arguments, empty ones, or a qualified name
+        assertThat(registry.injected("class R {\n    @Autowired(required = false)\n    Object ctx;\n}\n"))
+                .isEqualTo("@Autowired(required=false) Object ctx");
+        assertThat(registry.injected("class R {\n    @org.apache.camel.BeanInject()\n    Object ctx;\n}\n"))
+                .isEqualTo("@org.apache.camel.BeanInject() Object ctx");
+        // a class that the CamelContext extends, or that verify cannot find
+        assertThat(registry.injected("class R {\n    @Inject\n    org.apache.camel.support.service.BaseService s;\n}\n"))
+                .isEqualTo("@Inject org.apache.camel.support.service.BaseService s");
+        assertThat(registry.injected("class R {\n    @Inject\n    com.acme.MyService service;\n}\n"))
+                .isEqualTo("@Inject com.acme.MyService service");
+        // a class of the files given, or of the class path that the CamelContext is not, gets the bean of that class
+        registry.add("package com.acme;\n\npublic class MyService {\n}\n");
         assertThat(registry.injected("class R {\n    @Autowired\n    com.acme.MyService service;\n    @Inject\n"
-                                     + "    java.util.List<String> names;\n    @Inject\n    String name;\n}\n"))
+                                     + "    String name;\n    @Inject\n    int count;\n}\n"))
                 .isNull();
     }
 

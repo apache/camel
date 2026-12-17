@@ -241,6 +241,33 @@ public final class BeanReader {
         return readJavaBeans(source).stream().map(JavaBean::code).toList();
     }
 
+    /** The annotations that make Camel or the runtime inject a field, a method or a constructor. */
+    private static final List<String> INJECTIONS = List.of("Inject", "Autowired", "Resource", "BeanInject");
+
+    /**
+     * A member of a Java source that Camel or the runtime injects.
+     *
+     * @param annotation the annotation that injects it, as written, such as {@code @Autowired(required=false)}
+     * @param type       the type of the field or the parameter, as written, with its type arguments
+     * @param text       the type and the name of the field or the parameter
+     */
+    public record Injection(String annotation, String type, String text) {
+    }
+
+    /**
+     * What Camel or the runtime injects into the members of a Java source, in source order: the fields, and the
+     * parameters of the methods and constructors, with {@code @Inject}, {@code @Autowired}, {@code @Resource} or
+     * {@code @BeanInject}, with or without arguments, by their simple or qualified name.
+     */
+    public static List<Injection> readJavaInjections(String source) {
+        if (source == null || source.isEmpty()) {
+            return List.of();
+        }
+        Scan scan = new Scan(tokenize(source));
+        scan.beans();
+        return scan.injections;
+    }
+
     /**
      * A bean of a Java source, as one scan reads it.
      *
@@ -421,6 +448,7 @@ public final class BeanReader {
         private final Map<String, String> staticImports = new HashMap<>();
         private final List<String> wildcards = new ArrayList<>();
         private final List<JavaBean> beans = new ArrayList<>();
+        private final List<Injection> injections = new ArrayList<>();
         private String packageName = "";
         /** The tokens of the member being declared: the parameters and the body of a method, or a field initializer. */
         private List<Token> memberCode = List.of();
@@ -569,8 +597,14 @@ public final class BeanReader {
             }
             StringBuilder declared = new StringBuilder();
             i = type(i, declared);
+            if (at(i).is("(")) {
+                // a constructor
+                int close = matching(i, "(", ")");
+                injections(annotations, tokens.subList(i + 1, close), null, null);
+                return close + 1;
+            }
             if (at(i).kind() != Kind.IDENT) {
-                // a constructor, or not a declaration
+                // not a declaration
                 return i;
             }
             String memberName = at(i).text();
@@ -586,6 +620,7 @@ public final class BeanReader {
                 // the parameters, which Camel gives the method from the registry, and the body
                 memberCode = tokens.subList(Math.min(params, end), end);
                 memberParameters = tokens.subList(params + 1, Math.max(params + 1, matching(params, "(", ")")));
+                injections(annotations, memberParameters, null, null);
                 declare(annotations, true, memberName, declared.toString(), created(body, null));
                 return i;
             } else if (at(i).is("=") || at(i).is(";")) {
@@ -597,6 +632,7 @@ public final class BeanReader {
                 }
                 memberCode = tokens.subList(i, Math.min(end, tokens.size()));
                 memberParameters = List.of();
+                injections(annotations, List.of(), declared.toString(), memberName);
                 if (at(i).is("=")) {
                     // only the first of the fields of one declaration is read
                     type = newExpression(tokens, i + 1, ";", ",");
@@ -1035,6 +1071,83 @@ public final class BeanReader {
             String type = resolve(className);
             Code code = new Code(name, init(null, null, true), null, null, null);
             beans.add(new JavaBean(new DeclaredBean(name, type, source), type, type, code));
+        }
+
+        /**
+         * Adds what Camel or the runtime injects into a member: a field with an injection annotation, each parameter of
+         * a method or a constructor with one, and each parameter that has one of its own.
+         *
+         * @param field the type of a field, or null for a method or a constructor
+         */
+        private void injections(List<Annotation> annotations, List<Token> parameters, String field, String name) {
+            Annotation member = injection(annotations);
+            if (field != null) {
+                if (member != null) {
+                    injections.add(new Injection(text(member), field, field + " " + name));
+                }
+                return;
+            }
+            if (parameters.isEmpty()) {
+                return;
+            }
+            for (List<Token> part : split(parameters)) {
+                List<Annotation> own = new ArrayList<>();
+                int j = 0;
+                while (j < part.size()) {
+                    if (part.get(j).is("@") && j + 1 < part.size() && part.get(j + 1).kind() == Kind.IDENT) {
+                        StringBuilder written = new StringBuilder(part.get(j + 1).text());
+                        j += 2;
+                        while (j + 1 < part.size() && part.get(j).is(".") && part.get(j + 1).kind() == Kind.IDENT) {
+                            written.append('.').append(part.get(j + 1).text());
+                            j += 2;
+                        }
+                        List<Token> args = null;
+                        if (j < part.size() && part.get(j).is("(")) {
+                            int close = matching(part, j, "(", ")");
+                            args = part.subList(j + 1, Math.min(close, part.size()));
+                            j = close + 1;
+                        }
+                        own.add(new Annotation(
+                                written.substring(written.lastIndexOf(".") + 1), written.toString(), args));
+                    } else if (part.get(j).isWord("final")) {
+                        j++;
+                    } else {
+                        break;
+                    }
+                }
+                Annotation by = member != null ? member : injection(own);
+                // the type, then the name of the parameter
+                if (by != null && part.size() - j >= 2 && part.get(part.size() - 1).kind() == Kind.IDENT) {
+                    StringBuilder type = new StringBuilder();
+                    for (Token t : part.subList(j, part.size() - 1)) {
+                        type.append(t.text());
+                    }
+                    injections.add(new Injection(
+                            text(by), type.toString(), type + " " + part.get(part.size() - 1).text()));
+                }
+            }
+        }
+
+        /** The annotation that makes Camel or the runtime inject the member, of any form, or null. */
+        private static Annotation injection(List<Annotation> annotations) {
+            for (String name : INJECTIONS) {
+                Annotation a = find(annotations, name);
+                if (a != null) {
+                    return a;
+                }
+            }
+            return null;
+        }
+
+        private static String text(Annotation a) {
+            if (a.args() == null) {
+                return "@" + a.written();
+            }
+            StringBuilder args = new StringBuilder();
+            for (Token t : a.args()) {
+                args.append(t.text());
+            }
+            return "@" + a.written() + "(" + args + ")";
         }
 
         private static Annotation find(List<Annotation> annotations, String name) {

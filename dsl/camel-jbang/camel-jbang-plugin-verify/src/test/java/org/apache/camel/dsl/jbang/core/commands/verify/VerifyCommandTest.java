@@ -2318,6 +2318,13 @@ class VerifyCommandTest {
     @Test
     void aRouteBuilderIsLimitedByWhatCamelInjectsNotByAnAnnotationOfItsClass(@TempDir Path dir) throws Exception {
         Path file = dir.resolve("MyRoute.java");
+        Files.writeString(dir.resolve("MyService.java"), """
+                public class MyService {
+                    public String hello(String name) {
+                        return "Hello " + name;
+                    }
+                }
+                """);
         String route = """
                 import org.apache.camel.builder.RouteBuilder;
 
@@ -2334,23 +2341,35 @@ class VerifyCommandTest {
                 """;
         for (String annotation : List.of("", "@org.springframework.stereotype.Component",
                 "@jakarta.enterprise.context.ApplicationScoped")) {
-            // a service of the project gets the bean of its class, which is judged on its own
-            Files.writeString(file, route.formatted(annotation,
-                    "@org.springframework.beans.factory.annotation.Autowired", "com.acme.MyService", "service"));
-            assertExit(1, file.toString());
-            assertThat(unwrapped()).as(annotation).doesNotContain("Limits");
-            Files.writeString(file, route.formatted(annotation, "@jakarta.inject.Inject", "com.acme.MyService", "service"));
-            assertExit(1, file.toString());
-            assertThat(unwrapped()).as(annotation).doesNotContain("Limits");
-            // the CamelContext, or a type of it, whose model can skip every route
-            for (String type : List.of("org.apache.camel.model.Model", "org.apache.camel.CamelContext", "Object")) {
+            // a plain service of the files given gets the bean of its class, which is judged on its own
+            for (String inject : List.of("@org.springframework.beans.factory.annotation.Autowired", "@jakarta.inject.Inject",
+                    "@Autowired(required = false)")) {
+                Files.writeString(file, route.formatted(annotation, inject, "MyService", "service"));
+                assertExit(1, dir.toString());
+                assertThat(unwrapped()).as(annotation + " " + inject).doesNotContain("Limits");
+            }
+            // the CamelContext, a type of it, or a class it extends, whose model can skip every route
+            for (String type : List.of("org.apache.camel.model.Model", "org.apache.camel.CamelContext", "Object",
+                    "org.apache.camel.support.service.BaseService")) {
                 Files.writeString(file, route.formatted(annotation, "@jakarta.inject.Inject", type, "context"));
-                assertExit(0, file.toString());
+                assertExit(0, dir.toString());
                 assertThat(unwrapped()).as(annotation + " " + type).contains(
                         "Limits   MyRoute.java: a member that Camel injects as it configures the route builder"
                                                                              + " (@jakarta.inject.Inject " + type
                                                                              + " context) may get the CamelContext");
             }
+            // an annotation with arguments injects as well
+            for (String inject : List.of("@org.springframework.beans.factory.annotation.Autowired(required = false)",
+                    "@org.apache.camel.BeanInject()", "@org.apache.camel.BeanInject(value = \"\")")) {
+                Files.writeString(file, route.formatted(annotation, inject, "Object", "context"));
+                assertExit(0, dir.toString());
+                assertThat(unwrapped()).as(annotation + " " + inject).contains(
+                        "Limits   MyRoute.java: a member that Camel injects as it configures the route builder (@");
+            }
+            // a class that verify cannot read may be one the CamelContext has
+            Files.writeString(file, route.formatted(annotation, "@jakarta.inject.Inject", "com.acme.Unknown", "unknown"));
+            assertExit(0, dir.toString());
+            assertThat(unwrapped()).as(annotation).contains("(@jakarta.inject.Inject com.acme.Unknown unknown)");
         }
     }
 }

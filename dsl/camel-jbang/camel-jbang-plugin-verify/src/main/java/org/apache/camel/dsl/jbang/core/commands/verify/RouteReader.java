@@ -231,8 +231,8 @@ final class RouteReader {
     private final RegistryBeans registry = new RegistryBeans(new ClassPathLookup());
     private final List<FileBean> registryBeans = new ArrayList<>();
     private final Map<String, String> registrySources = new LinkedHashMap<>();
-    /** The member of each route file that Camel injects with what may be the CamelContext, by the name of the file. */
-    private final Map<String, String> registryInjections = new LinkedHashMap<>();
+    /** The Java route files, whose route builders Camel injects. */
+    private final Set<String> routeFiles = new LinkedHashSet<>();
     /** The texts of the objects of the route being read that a model takes as they are, such as a strategy. */
     private final Set<String> explained = new LinkedHashSet<>();
     /** The methods each Java source imports by name ({@code import static ...Repo.memoryIdempotentRepository;}). */
@@ -381,15 +381,11 @@ final class RouteReader {
      */
     private void javaBeans(String fileName, String content, boolean routes) {
         RegistryBeans.Imports imports = RegistryBeans.imports(content);
-        // the code that makes a bean may call any code of the file, which verify does not follow
-        String injected = registry.injected(content);
+        // the code that makes a bean may call any code of the file, which verify does not follow; what the file injects
+        // is judged once all the files are added, as its types may be classes of the other files (registry())
         String file = RegistryBeans.fileContext(content);
-        if (file == null) {
-            file = injected;
-        }
-        if (routes && injected != null) {
-            // Camel injects every route builder, and its code can then change the routes as they start
-            registryInjections.put(fileName, injected);
+        if (routes) {
+            routeFiles.add(fileName);
         }
         for (BeanReader.JavaBean java : BeanReader.readJavaBeans(content)) {
             if (routes) {
@@ -434,8 +430,19 @@ final class RouteReader {
             name(source.route().getErrorHandlerRef(), named);
             names(source.route().getOutputs(), named);
         }
+        Map<String, String> injected = new HashMap<>();
+        for (Map.Entry<String, String> source : registrySources.entrySet()) {
+            String member = registry.injected(source.getValue());
+            if (member != null) {
+                injected.put(source.getKey(), member);
+            }
+        }
         for (FileBean b : registryBeans) {
-            RegistryBeans.Verdict verdict = registry.bean(b.bean(), named.contains(b.bean().java().bean().name()));
+            RegistryBeans.RegistryBean bean = b.bean();
+            if (bean.fileContext() == null && injected.containsKey(b.file())) {
+                bean = new RegistryBeans.RegistryBean(bean.java(), bean.why(), bean.imports(), injected.get(b.file()));
+            }
+            RegistryBeans.Verdict verdict = registry.bean(bean, named.contains(bean.java().bean().name()));
             if (verdict.rule() != null) {
                 registryRules.add(b.file() + ": " + verdict.rule());
             }
@@ -443,8 +450,11 @@ final class RouteReader {
                 registryAssumptions.add(b.file() + ": " + verdict.assumption());
             }
         }
-        for (Map.Entry<String, String> injection : registryInjections.entrySet()) {
-            registryRules.add(injection.getKey() + ": " + RegistryBeans.injectedRule(injection.getValue()));
+        for (String file : routeFiles) {
+            if (injected.containsKey(file)) {
+                // Camel injects every route builder, and its code can then change the routes as they start
+                registryRules.add(file + ": " + RegistryBeans.injectedRule(injected.get(file)));
+            }
         }
         for (Map.Entry<String, String> source : registrySources.entrySet()) {
             for (String type : registry.classes(source.getValue(), false)) {

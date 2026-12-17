@@ -524,11 +524,15 @@ the file, outside comments, strings and imports, for the `CamelContext`, `getCon
 such as `Model` or `AutoCloseable`, a template, the registry, `Main`, an `...Aware` interface, a member injected with
 what may be the `CamelContext`, or code that makes a consumer or a producer of an endpoint, such as
 `endpoint(...)` or `createConsumer`). Camel injects the fields, setters and constructors of every route builder with
-`@Inject`, `@Autowired`, `@Resource` or `@BeanInject`, and the runtime those of the classes it binds. Such a member is
-judged by its type: one that the `CamelContext` has (`Object`, `Model`, `AutoCloseable`, a template and the like), a
-type variable, a class of Camel that is `CamelContextAware` or that `verify` cannot find gets the `CamelContext` or
-may, so a route file with one is a limitation rule of every route; a class of the project gets the bean of that class,
-which is judged on its own, so `@Autowired MyService service` leaves the routes checked. A route builder that calls `getContext()` in `configure()` is a limit already, so
+`@Inject`, `@Autowired`, `@Resource` or `@BeanInject` (with or without arguments, by a simple or a qualified name), and
+the runtime those of the classes it binds. An injector tests the class of the `CamelContext` it has, so a member of
+any superclass or interface of `DefaultCamelContext` (read from the class path, `BaseService` included), of the
+registry, the type converter or a template gets the `CamelContext` or one that gives it. A route file with an injected
+member is a limitation rule of every route unless `verify` can show that the type of the member cannot get it: a
+primitive or an array, a class of the files given that is not `CamelContextAware`, or a class on the class path, by a
+name that is sure, that is none of those types and not `CamelContextAware`. A type variable, or a class that `verify`
+cannot read, is a limit. So `@Autowired MyService service` leaves the routes checked when `MyService.java` is given and
+is a plain class; it then gets the bean of that class, which is judged on its own. A route builder that calls `getContext()` in `configure()` is a limit already, so
 this costs little more; `endpoint(...)` given to `from` or `to` is not told apart and blocks too. Camel fills the
 parameters of a bean method: one whose type the `CamelContext`, its registry or its type converter has (`Object`
 included) with them, and one of another type with the bean of the registry of that type. So a bean method with a

@@ -245,8 +245,9 @@ These are limits for now, so the routes they apply to are not checked:
   limit too, as that code can add an `InterceptStrategy` as Camel binds the bean: for example a `CamelContextAware`
   class, an `initMethod`, a bean method that takes the `CamelContext` or an `Object`, or any bean of a Java file whose
   code uses the `CamelContext`. A field, setter or constructor that Camel or the runtime injects (`@Inject`,
-  `@Autowired`, `@Resource`, `@BeanInject`) is judged by its type: `CamelContext`, `Model` or `Object` makes a route
-  file a limit, while a service of the project leaves it checked. A class that `camel run` binds by an annotation of
+  `@Autowired`, `@Resource`, `@BeanInject`) is judged by its type: `CamelContext`, `Model`, `Object`, a class the
+  `CamelContext` extends, or a class verify cannot read makes a route file a limit, while a plain service class of the
+  files given leaves it checked. A class that `camel run` binds by an annotation of
   the class (`@Component`, `@Service`, `@ApplicationScoped`, `@Singleton`) is a bean too, and a Java file given that is
   not a route builder is a limit when its code uses the `CamelContext`. A bean of a class verify cannot read is on the Assumed line
   instead when a step names it, or when it is declared as a data source. These checks read the source as text, so code
