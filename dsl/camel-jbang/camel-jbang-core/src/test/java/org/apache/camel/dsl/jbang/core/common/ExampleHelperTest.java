@@ -178,6 +178,18 @@ class ExampleHelperTest {
     }
 
     @Test
+    void shouldExtractBundledExampleWithItsCitrusTest() throws Exception {
+        // the catalog leaves the test out of the files of the example, so camel test run had no test (CAMEL-28441)
+        List<JsonObject> catalog = ExampleHelper.loadCatalog();
+        JsonObject entry = ExampleHelper.findExample(catalog, "fail-well/circuit-breaker");
+        Path tempDir = ExampleHelper.extractBundledExample(entry);
+
+        Path test = tempDir.resolve("test/circuit-breaker.citrus.it.yaml");
+        assertTrue(Files.exists(test));
+        assertFalse(Files.readString(test).isEmpty());
+    }
+
+    @Test
     void shouldExtractBundledExampleWithJavaAndBeans() throws Exception {
         List<JsonObject> catalog = ExampleHelper.loadCatalog();
         JsonObject entry = ExampleHelper.findExample(catalog, "quick-start/routes");
