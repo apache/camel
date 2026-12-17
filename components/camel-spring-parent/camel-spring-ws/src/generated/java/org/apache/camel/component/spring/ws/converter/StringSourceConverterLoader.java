@@ -46,19 +46,11 @@ public final class StringSourceConverterLoader implements TypeConverterLoader, C
     private void registerConverters(TypeConverterRegistry registry) {
         addTypeConverter(registry, org.apache.camel.util.xml.StringSource.class, org.springframework.xml.transform.StringSource.class, false,
             (type, exchange, value) -> {
-                Object answer = org.apache.camel.component.spring.ws.converter.StringSourceConverter.toStringSourceFromSpring((org.springframework.xml.transform.StringSource) value);
-                if (false && answer == null) {
-                    answer = Void.class;
-                }
-                return answer;
+                return org.apache.camel.component.spring.ws.converter.StringSourceConverter.toStringSourceFromSpring((org.springframework.xml.transform.StringSource) value);
             });
         addTypeConverter(registry, org.springframework.xml.transform.StringSource.class, org.apache.camel.util.xml.StringSource.class, false,
             (type, exchange, value) -> {
-                Object answer = org.apache.camel.component.spring.ws.converter.StringSourceConverter.toStringSourceFromCamel((org.apache.camel.util.xml.StringSource) value);
-                if (false && answer == null) {
-                    answer = Void.class;
-                }
-                return answer;
+                return org.apache.camel.component.spring.ws.converter.StringSourceConverter.toStringSourceFromCamel((org.apache.camel.util.xml.StringSource) value);
             });
     }
 

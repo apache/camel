@@ -46,51 +46,27 @@ public final class DnsConverterLoader implements TypeConverterLoader, CamelConte
     private void registerConverters(TypeConverterRegistry registry) {
         addTypeConverter(registry, java.lang.String.class, java.net.InetAddress.class, false,
             (type, exchange, value) -> {
-                Object answer = org.apache.camel.component.dns.types.DnsConverter.toString((java.net.InetAddress) value);
-                if (false && answer == null) {
-                    answer = Void.class;
-                }
-                return answer;
+                return org.apache.camel.component.dns.types.DnsConverter.toString((java.net.InetAddress) value);
             });
         addTypeConverter(registry, java.lang.String.class, org.xbill.DNS.Address.class, false,
             (type, exchange, value) -> {
-                Object answer = org.apache.camel.component.dns.types.DnsConverter.toString((org.xbill.DNS.Address) value);
-                if (false && answer == null) {
-                    answer = Void.class;
-                }
-                return answer;
+                return org.apache.camel.component.dns.types.DnsConverter.toString((org.xbill.DNS.Address) value);
             });
         addTypeConverter(registry, java.lang.String.class, org.xbill.DNS.Message.class, false,
             (type, exchange, value) -> {
-                Object answer = org.apache.camel.component.dns.types.DnsConverter.toString((org.xbill.DNS.Message) value);
-                if (false && answer == null) {
-                    answer = Void.class;
-                }
-                return answer;
+                return org.apache.camel.component.dns.types.DnsConverter.toString((org.xbill.DNS.Message) value);
             });
         addTypeConverter(registry, java.lang.String.class, org.xbill.DNS.Record.class, false,
             (type, exchange, value) -> {
-                Object answer = org.apache.camel.component.dns.types.DnsConverter.toString((org.xbill.DNS.Record) value);
-                if (false && answer == null) {
-                    answer = Void.class;
-                }
-                return answer;
+                return org.apache.camel.component.dns.types.DnsConverter.toString((org.xbill.DNS.Record) value);
             });
         addTypeConverter(registry, java.net.InetAddress.class, java.lang.String.class, false,
             (type, exchange, value) -> {
-                Object answer = org.apache.camel.component.dns.types.DnsConverter.toInetAddress((java.lang.String) value);
-                if (false && answer == null) {
-                    answer = Void.class;
-                }
-                return answer;
+                return org.apache.camel.component.dns.types.DnsConverter.toInetAddress((java.lang.String) value);
             });
         addTypeConverter(registry, java.util.List.class, org.xbill.DNS.Record[].class, false,
             (type, exchange, value) -> {
-                Object answer = org.apache.camel.component.dns.types.DnsConverter.toList((org.xbill.DNS.Record[]) value);
-                if (false && answer == null) {
-                    answer = Void.class;
-                }
-                return answer;
+                return org.apache.camel.component.dns.types.DnsConverter.toList((org.xbill.DNS.Record[]) value);
             });
     }
 

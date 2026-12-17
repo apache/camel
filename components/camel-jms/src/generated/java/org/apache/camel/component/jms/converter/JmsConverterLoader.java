@@ -46,11 +46,7 @@ public final class JmsConverterLoader implements TypeConverterLoader, CamelConte
     private void registerConverters(TypeConverterRegistry registry) {
         addTypeConverter(registry, jakarta.jms.Message.class, org.apache.camel.component.jms.JmsMessage.class, false,
             (type, exchange, value) -> {
-                Object answer = org.apache.camel.component.jms.converter.JmsConverter.toMessage((org.apache.camel.component.jms.JmsMessage) value);
-                if (false && answer == null) {
-                    answer = Void.class;
-                }
-                return answer;
+                return org.apache.camel.component.jms.converter.JmsConverter.toMessage((org.apache.camel.component.jms.JmsMessage) value);
             });
     }
 

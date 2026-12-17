@@ -47,16 +47,12 @@ public final class MailConvertersLoader implements TypeConverterLoader, CamelCon
     private void registerConverters(TypeConverterRegistry registry) {
         addTypeConverter(registry, java.io.InputStream.class, jakarta.mail.Message.class, false,
             (type, exchange, value) -> {
-                Object answer = org.apache.camel.component.mail.MailConverters.toInputStream((jakarta.mail.Message) value);
-                if (false && answer == null) {
-                    answer = Void.class;
-                }
-                return answer;
+                return org.apache.camel.component.mail.MailConverters.toInputStream((jakarta.mail.Message) value);
             });
         addTypeConverter(registry, java.io.InputStream.class, jakarta.mail.Multipart.class, true,
             (type, exchange, value) -> {
                 Object answer = org.apache.camel.component.mail.MailConverters.toInputStream((jakarta.mail.Multipart) value, exchange);
-                if (true && answer == null) {
+                if (answer == null) {
                     answer = Void.class;
                 }
                 return answer;
@@ -64,7 +60,7 @@ public final class MailConvertersLoader implements TypeConverterLoader, CamelCon
         addTypeConverter(registry, java.lang.String.class, jakarta.mail.Message.class, true,
             (type, exchange, value) -> {
                 Object answer = org.apache.camel.component.mail.MailConverters.toString((jakarta.mail.Message) value);
-                if (true && answer == null) {
+                if (answer == null) {
                     answer = Void.class;
                 }
                 return answer;
@@ -72,7 +68,7 @@ public final class MailConvertersLoader implements TypeConverterLoader, CamelCon
         addTypeConverter(registry, java.lang.String.class, jakarta.mail.Multipart.class, true,
             (type, exchange, value) -> {
                 Object answer = org.apache.camel.component.mail.MailConverters.toString((jakarta.mail.Multipart) value);
-                if (true && answer == null) {
+                if (answer == null) {
                     answer = Void.class;
                 }
                 return answer;

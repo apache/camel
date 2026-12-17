@@ -46,123 +46,63 @@ public final class JcrConverterLoader implements TypeConverterLoader, CamelConte
     private void registerConverters(TypeConverterRegistry registry) {
         addTypeConverter(registry, java.io.InputStream.class, javax.jcr.Value.class, false,
             (type, exchange, value) -> {
-                Object answer = org.apache.camel.component.jcr.JcrConverter.toValue((javax.jcr.Value) value);
-                if (false && answer == null) {
-                    answer = Void.class;
-                }
-                return answer;
+                return org.apache.camel.component.jcr.JcrConverter.toValue((javax.jcr.Value) value);
             });
         addTypeConverter(registry, java.lang.Boolean.class, javax.jcr.Value.class, false,
             (type, exchange, value) -> {
-                Object answer = org.apache.camel.component.jcr.JcrConverter.toBoolean((javax.jcr.Value) value);
-                if (false && answer == null) {
-                    answer = Void.class;
-                }
-                return answer;
+                return org.apache.camel.component.jcr.JcrConverter.toBoolean((javax.jcr.Value) value);
             });
         addTypeConverter(registry, java.lang.Double.class, javax.jcr.Value.class, false,
             (type, exchange, value) -> {
-                Object answer = org.apache.camel.component.jcr.JcrConverter.toDouble((javax.jcr.Value) value);
-                if (false && answer == null) {
-                    answer = Void.class;
-                }
-                return answer;
+                return org.apache.camel.component.jcr.JcrConverter.toDouble((javax.jcr.Value) value);
             });
         addTypeConverter(registry, java.lang.Long.class, javax.jcr.Value.class, false,
             (type, exchange, value) -> {
-                Object answer = org.apache.camel.component.jcr.JcrConverter.toLong((javax.jcr.Value) value);
-                if (false && answer == null) {
-                    answer = Void.class;
-                }
-                return answer;
+                return org.apache.camel.component.jcr.JcrConverter.toLong((javax.jcr.Value) value);
             });
         addTypeConverter(registry, java.lang.String.class, javax.jcr.Value.class, false,
             (type, exchange, value) -> {
-                Object answer = org.apache.camel.component.jcr.JcrConverter.toString((javax.jcr.Value) value);
-                if (false && answer == null) {
-                    answer = Void.class;
-                }
-                return answer;
+                return org.apache.camel.component.jcr.JcrConverter.toString((javax.jcr.Value) value);
             });
         addTypeConverter(registry, java.math.BigDecimal.class, javax.jcr.Value.class, false,
             (type, exchange, value) -> {
-                Object answer = org.apache.camel.component.jcr.JcrConverter.toBigDecimal((javax.jcr.Value) value);
-                if (false && answer == null) {
-                    answer = Void.class;
-                }
-                return answer;
+                return org.apache.camel.component.jcr.JcrConverter.toBigDecimal((javax.jcr.Value) value);
             });
         addTypeConverter(registry, java.util.Calendar.class, javax.jcr.Value.class, false,
             (type, exchange, value) -> {
-                Object answer = org.apache.camel.component.jcr.JcrConverter.toCalendar((javax.jcr.Value) value);
-                if (false && answer == null) {
-                    answer = Void.class;
-                }
-                return answer;
+                return org.apache.camel.component.jcr.JcrConverter.toCalendar((javax.jcr.Value) value);
             });
         addTypeConverter(registry, javax.jcr.Value.class, java.io.InputStream.class, false,
             (type, exchange, value) -> {
-                Object answer = org.apache.camel.component.jcr.JcrConverter.toValue((java.io.InputStream) value);
-                if (false && answer == null) {
-                    answer = Void.class;
-                }
-                return answer;
+                return org.apache.camel.component.jcr.JcrConverter.toValue((java.io.InputStream) value);
             });
         addTypeConverter(registry, javax.jcr.Value.class, java.lang.Boolean.class, false,
             (type, exchange, value) -> {
-                Object answer = org.apache.camel.component.jcr.JcrConverter.toValue((java.lang.Boolean) value);
-                if (false && answer == null) {
-                    answer = Void.class;
-                }
-                return answer;
+                return org.apache.camel.component.jcr.JcrConverter.toValue((java.lang.Boolean) value);
             });
         addTypeConverter(registry, javax.jcr.Value.class, java.lang.Double.class, false,
             (type, exchange, value) -> {
-                Object answer = org.apache.camel.component.jcr.JcrConverter.toValue((java.lang.Double) value);
-                if (false && answer == null) {
-                    answer = Void.class;
-                }
-                return answer;
+                return org.apache.camel.component.jcr.JcrConverter.toValue((java.lang.Double) value);
             });
         addTypeConverter(registry, javax.jcr.Value.class, java.lang.Integer.class, false,
             (type, exchange, value) -> {
-                Object answer = org.apache.camel.component.jcr.JcrConverter.toValue((java.lang.Integer) value);
-                if (false && answer == null) {
-                    answer = Void.class;
-                }
-                return answer;
+                return org.apache.camel.component.jcr.JcrConverter.toValue((java.lang.Integer) value);
             });
         addTypeConverter(registry, javax.jcr.Value.class, java.lang.Long.class, false,
             (type, exchange, value) -> {
-                Object answer = org.apache.camel.component.jcr.JcrConverter.toValue((java.lang.Long) value);
-                if (false && answer == null) {
-                    answer = Void.class;
-                }
-                return answer;
+                return org.apache.camel.component.jcr.JcrConverter.toValue((java.lang.Long) value);
             });
         addTypeConverter(registry, javax.jcr.Value.class, java.lang.String.class, false,
             (type, exchange, value) -> {
-                Object answer = org.apache.camel.component.jcr.JcrConverter.toValue((java.lang.String) value);
-                if (false && answer == null) {
-                    answer = Void.class;
-                }
-                return answer;
+                return org.apache.camel.component.jcr.JcrConverter.toValue((java.lang.String) value);
             });
         addTypeConverter(registry, javax.jcr.Value.class, java.math.BigDecimal.class, false,
             (type, exchange, value) -> {
-                Object answer = org.apache.camel.component.jcr.JcrConverter.toValue((java.math.BigDecimal) value);
-                if (false && answer == null) {
-                    answer = Void.class;
-                }
-                return answer;
+                return org.apache.camel.component.jcr.JcrConverter.toValue((java.math.BigDecimal) value);
             });
         addTypeConverter(registry, javax.jcr.Value.class, java.util.Calendar.class, false,
             (type, exchange, value) -> {
-                Object answer = org.apache.camel.component.jcr.JcrConverter.toValue((java.util.Calendar) value);
-                if (false && answer == null) {
-                    answer = Void.class;
-                }
-                return answer;
+                return org.apache.camel.component.jcr.JcrConverter.toValue((java.util.Calendar) value);
             });
     }
 

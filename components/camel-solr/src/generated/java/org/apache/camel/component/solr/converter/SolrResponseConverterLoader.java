@@ -46,43 +46,23 @@ public final class SolrResponseConverterLoader implements TypeConverterLoader, C
     private void registerConverters(TypeConverterRegistry registry) {
         addTypeConverter(registry, java.util.Map.class, java.lang.Object.class, false,
             (type, exchange, value) -> {
-                Object answer = org.apache.camel.component.solr.converter.SolrResponseConverter.createSolrResponseMap(value, exchange);
-                if (false && answer == null) {
-                    answer = Void.class;
-                }
-                return answer;
+                return org.apache.camel.component.solr.converter.SolrResponseConverter.createSolrResponseMap(value, exchange);
             });
         addTypeConverter(registry, org.apache.solr.client.solrj.SolrResponse.class, java.lang.Object.class, false,
             (type, exchange, value) -> {
-                Object answer = org.apache.camel.component.solr.converter.SolrResponseConverter.createSolrResponse(value, exchange);
-                if (false && answer == null) {
-                    answer = Void.class;
-                }
-                return answer;
+                return org.apache.camel.component.solr.converter.SolrResponseConverter.createSolrResponse(value, exchange);
             });
         addTypeConverter(registry, org.apache.solr.client.solrj.response.HealthCheckResponse.class, java.lang.Object.class, false,
             (type, exchange, value) -> {
-                Object answer = org.apache.camel.component.solr.converter.SolrResponseConverter.createHealthCheckResponse(value, exchange);
-                if (false && answer == null) {
-                    answer = Void.class;
-                }
-                return answer;
+                return org.apache.camel.component.solr.converter.SolrResponseConverter.createHealthCheckResponse(value, exchange);
             });
         addTypeConverter(registry, org.apache.solr.client.solrj.response.QueryResponse.class, java.lang.Object.class, false,
             (type, exchange, value) -> {
-                Object answer = org.apache.camel.component.solr.converter.SolrResponseConverter.createQueryResponse(value, exchange);
-                if (false && answer == null) {
-                    answer = Void.class;
-                }
-                return answer;
+                return org.apache.camel.component.solr.converter.SolrResponseConverter.createQueryResponse(value, exchange);
             });
         addTypeConverter(registry, org.apache.solr.client.solrj.response.SolrPingResponse.class, java.lang.Object.class, false,
             (type, exchange, value) -> {
-                Object answer = org.apache.camel.component.solr.converter.SolrResponseConverter.createSolrPingResponse(value, exchange);
-                if (false && answer == null) {
-                    answer = Void.class;
-                }
-                return answer;
+                return org.apache.camel.component.solr.converter.SolrResponseConverter.createSolrPingResponse(value, exchange);
             });
     }
 

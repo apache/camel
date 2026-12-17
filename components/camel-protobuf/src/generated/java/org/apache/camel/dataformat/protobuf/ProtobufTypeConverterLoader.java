@@ -46,11 +46,7 @@ public final class ProtobufTypeConverterLoader implements TypeConverterLoader, C
     private void registerConverters(TypeConverterRegistry registry) {
         addTypeConverter(registry, java.util.Map.class, com.google.protobuf.Message.class, false,
             (type, exchange, value) -> {
-                Object answer = org.apache.camel.dataformat.protobuf.ProtobufTypeConverter.toMap((com.google.protobuf.Message) value);
-                if (false && answer == null) {
-                    answer = Void.class;
-                }
-                return answer;
+                return org.apache.camel.dataformat.protobuf.ProtobufTypeConverter.toMap((com.google.protobuf.Message) value);
             });
     }
 

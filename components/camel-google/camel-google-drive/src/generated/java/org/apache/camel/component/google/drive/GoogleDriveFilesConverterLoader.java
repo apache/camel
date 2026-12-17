@@ -46,11 +46,7 @@ public final class GoogleDriveFilesConverterLoader implements TypeConverterLoade
     private void registerConverters(TypeConverterRegistry registry) {
         addTypeConverter(registry, com.google.api.services.drive.model.File.class, org.apache.camel.component.file.GenericFile.class, false,
             (type, exchange, value) -> {
-                Object answer = org.apache.camel.component.google.drive.GoogleDriveFilesConverter.genericFileToGoogleDriveFile((org.apache.camel.component.file.GenericFile) value, exchange);
-                if (false && answer == null) {
-                    answer = Void.class;
-                }
-                return answer;
+                return org.apache.camel.component.google.drive.GoogleDriveFilesConverter.genericFileToGoogleDriveFile((org.apache.camel.component.file.GenericFile) value, exchange);
             });
     }
 

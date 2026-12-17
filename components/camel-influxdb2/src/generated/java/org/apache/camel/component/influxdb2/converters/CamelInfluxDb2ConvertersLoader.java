@@ -46,11 +46,7 @@ public final class CamelInfluxDb2ConvertersLoader implements TypeConverterLoader
     private void registerConverters(TypeConverterRegistry registry) {
         addTypeConverter(registry, com.influxdb.client.write.Point.class, java.util.Map.class, false,
             (type, exchange, value) -> {
-                Object answer = org.apache.camel.component.influxdb2.converters.CamelInfluxDb2Converters.fromMapToPoint((java.util.Map) value);
-                if (false && answer == null) {
-                    answer = Void.class;
-                }
-                return answer;
+                return org.apache.camel.component.influxdb2.converters.CamelInfluxDb2Converters.fromMapToPoint((java.util.Map) value);
             });
     }
 

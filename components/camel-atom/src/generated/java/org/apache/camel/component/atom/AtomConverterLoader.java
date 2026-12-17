@@ -46,11 +46,7 @@ public final class AtomConverterLoader implements TypeConverterLoader, CamelCont
     private void registerConverters(TypeConverterRegistry registry) {
         addTypeConverter(registry, java.util.Date.class, java.lang.String.class, false,
             (type, exchange, value) -> {
-                Object answer = org.apache.camel.component.atom.AtomConverter.toDate((java.lang.String) value);
-                if (false && answer == null) {
-                    answer = Void.class;
-                }
-                return answer;
+                return org.apache.camel.component.atom.AtomConverter.toDate((java.lang.String) value);
             });
     }
 

@@ -47,7 +47,7 @@ public final class DnsRecordConverterLoader implements TypeConverterLoader, Came
         addTypeConverter(registry, org.xbill.DNS.Record.class, java.lang.String.class, true,
             (type, exchange, value) -> {
                 Object answer = org.apache.camel.component.dns.types.DnsRecordConverter.toRecord((java.lang.String) value);
-                if (true && answer == null) {
+                if (answer == null) {
                     answer = Void.class;
                 }
                 return answer;

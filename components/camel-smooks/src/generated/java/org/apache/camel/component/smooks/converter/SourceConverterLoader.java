@@ -46,51 +46,27 @@ public final class SourceConverterLoader implements TypeConverterLoader, CamelCo
     private void registerConverters(TypeConverterRegistry registry) {
         addTypeConverter(registry, org.smooks.api.io.Source.class, org.apache.camel.WrappedFile.class, false,
             (type, exchange, value) -> {
-                Object answer = org.apache.camel.component.smooks.converter.SourceConverter.toURISource((org.apache.camel.WrappedFile) value, exchange);
-                if (false && answer == null) {
-                    answer = Void.class;
-                }
-                return answer;
+                return org.apache.camel.component.smooks.converter.SourceConverter.toURISource((org.apache.camel.WrappedFile) value, exchange);
             });
         addTypeConverter(registry, org.smooks.io.source.JavaSource.class, java.lang.Object.class, false,
             (type, exchange, value) -> {
-                Object answer = org.apache.camel.component.smooks.converter.SourceConverter.toJavaSource(value);
-                if (false && answer == null) {
-                    answer = Void.class;
-                }
-                return answer;
+                return org.apache.camel.component.smooks.converter.SourceConverter.toJavaSource(value);
             });
         addTypeConverter(registry, org.smooks.io.source.JavaSource.class, org.smooks.io.sink.JavaSink.class, false,
             (type, exchange, value) -> {
-                Object answer = org.apache.camel.component.smooks.converter.SourceConverter.toJavaSource((org.smooks.io.sink.JavaSink) value);
-                if (false && answer == null) {
-                    answer = Void.class;
-                }
-                return answer;
+                return org.apache.camel.component.smooks.converter.SourceConverter.toJavaSource((org.smooks.io.sink.JavaSink) value);
             });
         addTypeConverter(registry, org.smooks.io.source.JavaSourceWithoutEventStream.class, java.lang.Object.class, false,
             (type, exchange, value) -> {
-                Object answer = org.apache.camel.component.smooks.converter.SourceConverter.toJavaSourceWithoutEventStream(value);
-                if (false && answer == null) {
-                    answer = Void.class;
-                }
-                return answer;
+                return org.apache.camel.component.smooks.converter.SourceConverter.toJavaSourceWithoutEventStream(value);
             });
         addTypeConverter(registry, org.smooks.io.source.StreamSource.class, java.io.InputStream.class, false,
             (type, exchange, value) -> {
-                Object answer = org.apache.camel.component.smooks.converter.SourceConverter.toStreamSource((java.io.InputStream) value);
-                if (false && answer == null) {
-                    answer = Void.class;
-                }
-                return answer;
+                return org.apache.camel.component.smooks.converter.SourceConverter.toStreamSource((java.io.InputStream) value);
             });
         addTypeConverter(registry, org.smooks.io.source.StringSource.class, java.lang.String.class, false,
             (type, exchange, value) -> {
-                Object answer = org.apache.camel.component.smooks.converter.SourceConverter.toStringSource((java.lang.String) value);
-                if (false && answer == null) {
-                    answer = Void.class;
-                }
-                return answer;
+                return org.apache.camel.component.smooks.converter.SourceConverter.toStringSource((java.lang.String) value);
             });
     }
 

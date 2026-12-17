@@ -46,35 +46,19 @@ public final class HttpConvertersLoader implements TypeConverterLoader, CamelCon
     private void registerConverters(TypeConverterRegistry registry) {
         addTypeConverter(registry, org.apache.hc.core5.util.TimeValue.class, java.lang.String.class, false,
             (type, exchange, value) -> {
-                Object answer = org.apache.camel.component.http.HttpConverters.toTimeValue((java.lang.String) value);
-                if (false && answer == null) {
-                    answer = Void.class;
-                }
-                return answer;
+                return org.apache.camel.component.http.HttpConverters.toTimeValue((java.lang.String) value);
             });
         addTypeConverter(registry, org.apache.hc.core5.util.TimeValue.class, long.class, false,
             (type, exchange, value) -> {
-                Object answer = org.apache.camel.component.http.HttpConverters.toTimeValue((long) value);
-                if (false && answer == null) {
-                    answer = Void.class;
-                }
-                return answer;
+                return org.apache.camel.component.http.HttpConverters.toTimeValue((long) value);
             });
         addTypeConverter(registry, org.apache.hc.core5.util.Timeout.class, java.lang.String.class, false,
             (type, exchange, value) -> {
-                Object answer = org.apache.camel.component.http.HttpConverters.toTimeout((java.lang.String) value);
-                if (false && answer == null) {
-                    answer = Void.class;
-                }
-                return answer;
+                return org.apache.camel.component.http.HttpConverters.toTimeout((java.lang.String) value);
             });
         addTypeConverter(registry, org.apache.hc.core5.util.Timeout.class, long.class, false,
             (type, exchange, value) -> {
-                Object answer = org.apache.camel.component.http.HttpConverters.toTimeout((long) value);
-                if (false && answer == null) {
-                    answer = Void.class;
-                }
-                return answer;
+                return org.apache.camel.component.http.HttpConverters.toTimeout((long) value);
             });
     }
 
