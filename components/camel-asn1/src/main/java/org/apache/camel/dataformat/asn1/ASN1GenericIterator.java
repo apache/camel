@@ -101,7 +101,7 @@ public class ASN1GenericIterator<T> implements Iterator<T>, Closeable {
         Method m = clazz.getDeclaredMethod("decode", paramIS);
 
         InputStream is = new ByteArrayInputStream(current.getEncoded());
-        Object clazzInstance = clazz.newInstance();
+        Object clazzInstance = clazz.getDeclaredConstructor().newInstance();
         m.invoke(clazzInstance, is);
 
         return clazzInstance;

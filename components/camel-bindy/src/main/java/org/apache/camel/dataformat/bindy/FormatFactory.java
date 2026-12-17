@@ -38,7 +38,7 @@ public final class FormatFactory {
      */
     public Format<?> getFormat(FormattingOptions formattingOptions) throws Exception {
         if (formattingOptions.getBindyConverter() != null) {
-            return formattingOptions.getBindyConverter().value().newInstance();
+            return formattingOptions.getBindyConverter().value().getDeclaredConstructor().newInstance();
         }
 
         return doGetFormat(formattingOptions);

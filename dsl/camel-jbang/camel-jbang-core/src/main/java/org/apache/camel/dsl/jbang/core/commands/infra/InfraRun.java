@@ -324,7 +324,7 @@ public class InfraRun extends InfraBaseCommand {
             DependencyDownloaderClassLoader cl, String serviceInterface, String serviceImpl,
             Map<String, String> replacedProperties)
             throws Exception {
-        Object actualService = cl.loadClass(serviceImpl).newInstance();
+        Object actualService = cl.loadClass(serviceImpl).getDeclaredConstructor().newInstance();
 
         // Make sure the actualService can be run with initialize method
         boolean actualServiceIsAnInfrastructureService = false;

@@ -260,7 +260,7 @@ public class FallbackTypeConverter {
             Object toMarshall = value;
             if (objectFactoryMethod != null) {
                 try {
-                    Object instance = objectFactoryMethod.getDeclaringClass().newInstance();
+                    Object instance = objectFactoryMethod.getDeclaringClass().getDeclaredConstructor().newInstance();
                     if (instance != null) {
                         toMarshall = objectFactoryMethod.invoke(instance, value);
                     }

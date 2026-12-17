@@ -244,7 +244,8 @@ public class JaxbDataFormat extends ServiceSupport
 
     private boolean tryFromFactory(
             Exchange exchange, OutputStream stream, Marshaller marshaller, String charset, Object element)
-            throws IllegalAccessException, InvocationTargetException, JAXBException, InstantiationException {
+            throws IllegalAccessException, InvocationTargetException, JAXBException, InstantiationException,
+            NoSuchMethodException {
         Method objectFactoryMethod = JaxbHelper.getJaxbElementFactoryMethod(camelContext, element.getClass());
         if (objectFactoryMethod != null) {
             try {
@@ -280,8 +281,9 @@ public class JaxbDataFormat extends ServiceSupport
     private void tryMarshallFromInstance(
             Exchange exchange, OutputStream stream, Marshaller marshaller, String charset, Method objectFactoryMethod,
             Object element)
-            throws IllegalAccessException, InvocationTargetException, JAXBException, InstantiationException {
-        Object instance = objectFactoryMethod.getDeclaringClass().newInstance();
+            throws IllegalAccessException, InvocationTargetException, JAXBException, InstantiationException,
+            NoSuchMethodException {
+        Object instance = objectFactoryMethod.getDeclaringClass().getDeclaredConstructor().newInstance();
         Object toMarshall = objectFactoryMethod.invoke(instance, element);
         if (asXmlStreamWriter(exchange)) {
             XMLStreamWriter writer = typeConverter.convertTo(XMLStreamWriter.class, exchange, stream);

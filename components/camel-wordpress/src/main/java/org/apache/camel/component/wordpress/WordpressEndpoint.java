@@ -184,7 +184,8 @@ public class WordpressEndpoint extends DefaultEndpoint implements EndpointServic
             PropertyBindingSupport.bindProperties(getCamelContext(), configuration, options);
 
             if (configuration.getSearchCriteria() == null) {
-                final SearchCriteria searchCriteria = WordpressOperationType.valueOf(operation).getCriteriaType().newInstance();
+                final SearchCriteria searchCriteria
+                        = WordpressOperationType.valueOf(operation).getCriteriaType().getDeclaredConstructor().newInstance();
                 Map<String, Object> criteriaOptions = PropertiesHelper.extractProperties(options, "criteria.");
                 // any property that has a "," should be a List
                 criteriaOptions = criteriaOptions.entrySet().stream().collect(Collectors.toMap(Map.Entry::getKey, e -> {
