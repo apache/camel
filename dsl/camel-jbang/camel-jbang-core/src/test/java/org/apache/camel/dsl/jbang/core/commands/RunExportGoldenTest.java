@@ -27,6 +27,7 @@ import java.util.Arrays;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Properties;
 import java.util.TreeMap;
 import java.util.regex.Matcher;
@@ -43,6 +44,7 @@ import org.apache.camel.dsl.jbang.run.common.CamelHome;
 import org.apache.camel.dsl.jbang.run.common.ExportHelper;
 import org.apache.camel.dsl.jbang.run.common.PathUtils;
 import org.apache.camel.dsl.jbang.run.common.RuntimeType;
+import org.apache.camel.dsl.jbang.run.common.StringPrinter;
 import org.apache.camel.main.KameletMain;
 import org.apache.camel.util.FileUtil;
 import org.apache.maven.model.Dependency;
@@ -443,7 +445,7 @@ class RunExportGoldenTest {
         assertThat(run.doCall()).isZero();
         assertThat(userProps).hasContent("greeting=hey");
 
-        Path runDir = run.started.stream().map(MavenRun::exportedProject).filter(p -> p != null).findFirst().orElseThrow();
+        Path runDir = run.started.stream().map(MavenRun::exportedProject).filter(Objects::nonNull).findFirst().orElseThrow();
         try {
             Path appProps = runDir.resolve("src/main/resources/application.properties");
             assertThat(Files.isSymbolicLink(appProps)).as("%s should not be a symbolic link", appProps).isFalse();
@@ -469,7 +471,8 @@ class RunExportGoldenTest {
         Files.writeString(dir.resolve("application.properties"), "greeting=hey\n");
         Files.writeString(camel.resolve("application.properties"), "farewell=bye\n");
 
-        MavenRun run = new MavenRun();
+        StringPrinter printer = new StringPrinter();
+        MavenRun run = new MavenRun(printer);
         CommandLineTestHelper.parse(run, CamelCommandBaseTestSupport.quarkusExtRegistry(), "--runtime=quarkus", "--dev",
                 "--port=0");
         run.files = new ArrayList<>(
@@ -478,6 +481,8 @@ class RunExportGoldenTest {
         run.exportBaseDir = dir;
 
         assertThat(run.doCall()).isNotZero();
+        // the conflict, not another failure of the run
+        assertThat(printer.getStderr()).contains("as both would be src/main/resources/application.properties");
         assertThat(dir.resolve("application.properties")).hasContent("greeting=hey");
         assertThat(camel.resolve("application.properties")).hasContent("farewell=bye");
     }
@@ -491,6 +496,10 @@ class RunExportGoldenTest {
 
         MavenRun() {
             setCamelMain(new CamelJBangMain());
+        }
+
+        MavenRun(StringPrinter printer) {
+            setCamelMain(new CamelJBangMain().withPrinter(printer));
         }
 
         @Override
