@@ -382,11 +382,11 @@ public class MavenDependencyDownloader extends ServiceSupport implements Depende
     private void doDownload(
             String parentGav, List<MavenGav> gavs, boolean transitively, String extraRepos, boolean required) {
 
-        // We must filter the "runtime" scoped dependencies
-        // as we don't need to scan them to find dependencies
-        // required at compilation time
+        // We must include only the "compile" scoped dependencies
+        // as we don't need to scan other scopes (eg, runtime) find dependencies (not system or provided)
+        // required at compilation time only.
         List<String> deps = gavs.stream()
-                .filter(gav -> !"runtime".equals(gav.getScope()))
+                .filter(MavenGav::isCompileScope)
                 .map(MavenGav::toString).toList();
         threadPool.download(LOG, () -> {
             // include Apache snapshot to make it easy to use upcoming releases
