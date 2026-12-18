@@ -16,6 +16,7 @@
  */
 package org.apache.camel.impl.engine;
 
+import java.net.URL;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
@@ -197,11 +198,14 @@ public class DefaultChannel extends CamelInternalProcessor implements Channel {
                 if (!camelContext.hasService(debugger)) {
                     camelContext.addService(debugger);
                 }
-                // skip debugging inside rest-dsl (just a tiny facade) or kamelets / route-templates
+                // skip debugging inside rest-dsl (just a tiny facade), and inside kamelets / route-templates unless
+                // the debugger is configured to debug them (CAMEL-21610)
+                boolean template = routeDefinition != null && routeDefinition.isCreatedFromTemplate();
                 boolean skip = routeDefinition != null
-                        && (routeDefinition.isCreatedFromRest() || routeDefinition.isCreatedFromTemplate());
+                        && (routeDefinition.isCreatedFromRest() || template && !debugTemplate(debugger, routeDefinition));
                 if (!skip && routeDefinition != null) {
-                    backlogDebuggerSetupInitialBreakpoints(definition, routeDefinition, first, debugger, targetOutputDef);
+                    backlogDebuggerSetupInitialBreakpoints(definition, routeDefinition, first, debugger, targetOutputDef,
+                            template);
                     if (first && debugger.isSingleStepIncludeStartEnd()) {
                         // debugger captures message history, and we need to capture history of incoming
                         addAdvice(
@@ -408,7 +412,7 @@ public class DefaultChannel extends CamelInternalProcessor implements Channel {
 
     private void backlogDebuggerSetupInitialBreakpoints(
             NamedNode definition, NamedRoute routeDefinition, boolean first,
-            BacklogDebugger debugger, NamedNode targetOutputDef) {
+            BacklogDebugger debugger, NamedNode targetOutputDef, boolean template) {
         // setup initial breakpoints
         if (debugger.getInitialBreakpoints() != null) {
             boolean match = false;
@@ -416,7 +420,9 @@ public class DefaultChannel extends CamelInternalProcessor implements Channel {
             String id = definition.getId();
             for (String pattern : debugger.getInitialBreakpoints().split(",")) {
                 pattern = pattern.trim();
-                if (BacklogDebugger.BREAKPOINT_ALL_ROUTES.equals(pattern) && first) {
+                // the breakpoints of all routes are not added to the routes of route templates and Kamelets, which
+                // the debugger only steps into
+                if (BacklogDebugger.BREAKPOINT_ALL_ROUTES.equals(pattern) && first && !template) {
                     match = true;
                     allRoutes = true;
                 }
@@ -468,6 +474,53 @@ public class DefaultChannel extends CamelInternalProcessor implements Channel {
                 }
             }
         }
+    }
+
+    /**
+     * Whether the debugger debugs inside the given route, which was created from a route template or Kamelet: as the
+     * debugTemplates option of the debugger says, none, custom (not from the Kamelet catalog) or all.
+     */
+    private boolean debugTemplate(BacklogDebugger debugger, NamedRoute route) {
+        String mode = debugger.getDebugTemplates();
+        if ("all".equalsIgnoreCase(mode)) {
+            return true;
+        }
+        if (!"custom".equalsIgnoreCase(mode)) {
+            return false;
+        }
+        String location = route.getInput() != null ? route.getInput().getLocation() : null;
+        return !isKameletCatalog(location);
+    }
+
+    /**
+     * Whether the source of a route is a Kamelet of the Kamelet catalog: a classpath resource in the camel-kamelets
+     * JAR, which a Spring Boot application has under BOOT-INF/lib and Quarkus as
+     * org.apache.camel.kamelets.camel-kamelets-version.jar.
+     */
+    private boolean isKameletCatalog(String location) {
+        if (location == null || !location.startsWith("classpath:")) {
+            return false;
+        }
+        String path = StringHelper.after(location, "classpath:");
+        while (path.startsWith("/")) {
+            path = path.substring(1);
+        }
+        URL url = camelContext.getClassResolver().loadResourceAsURL(path);
+        return url != null && isKameletCatalogUrl(url.toString());
+    }
+
+    /**
+     * Whether the URL of a resource is in the camel-kamelets JAR, such as
+     * jar:file:/repo/camel-kamelets-4.24.0.jar!/kamelets/log-sink.kamelet.yaml.
+     */
+    public static boolean isKameletCatalogUrl(String url) {
+        int pos = url.lastIndexOf("!/");
+        if (pos == -1) {
+            return false;
+        }
+        String jar = url.substring(0, pos);
+        String name = jar.substring(jar.lastIndexOf('/') + 1);
+        return name.endsWith(".jar") && (name.startsWith("camel-kamelets-") || name.contains(".camel-kamelets-"));
     }
 
     @Override
