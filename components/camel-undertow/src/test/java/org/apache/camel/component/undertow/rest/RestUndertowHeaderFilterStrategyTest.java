@@ -22,7 +22,6 @@ import org.apache.camel.component.undertow.BaseUndertowTest;
 import org.apache.camel.component.undertow.UndertowHeaderFilterStrategy;
 import org.apache.hc.client5.http.classic.methods.HttpGet;
 import org.apache.hc.client5.http.impl.classic.CloseableHttpClient;
-import org.apache.hc.client5.http.impl.classic.CloseableHttpResponse;
 import org.apache.hc.client5.http.impl.classic.HttpClients;
 import org.apache.hc.core5.http.io.entity.EntityUtils;
 import org.junit.jupiter.api.Test;
@@ -46,20 +45,24 @@ public class RestUndertowHeaderFilterStrategyTest extends BaseUndertowTest {
         HttpGet get = new HttpGet("http://localhost:" + getPort() + "/api/echo");
         get.addHeader("X-Custom-Id", "abc");
         get.addHeader("X-Other-Id", "def");
-        try (CloseableHttpClient httpClient = HttpClients.createDefault();
-             CloseableHttpResponse response = httpClient.execute(get)) {
-            assertEquals(200, response.getCode());
-            assertEquals("custom=null other=def", EntityUtils.toString(response.getEntity(), "UTF-8"));
+        try (CloseableHttpClient httpClient = HttpClients.createDefault()) {
+            httpClient.execute(get, response -> {
+                assertEquals(200, response.getCode());
+                assertEquals("custom=null other=def", EntityUtils.toString(response.getEntity(), "UTF-8"));
+                return null;
+            });
         }
     }
 
     @Test
     public void transferExceptionIsApplied() throws Exception {
         HttpGet get = new HttpGet("http://localhost:" + getPort() + "/api/fail");
-        try (CloseableHttpClient httpClient = HttpClients.createDefault();
-             CloseableHttpResponse response = httpClient.execute(get)) {
-            assertEquals(500, response.getCode());
-            assertEquals("application/x-java-serialized-object", response.getFirstHeader("Content-Type").getValue());
+        try (CloseableHttpClient httpClient = HttpClients.createDefault()) {
+            httpClient.execute(get, response -> {
+                assertEquals(500, response.getCode());
+                assertEquals("application/x-java-serialized-object", response.getFirstHeader("Content-Type").getValue());
+                return null;
+            });
         }
     }
 

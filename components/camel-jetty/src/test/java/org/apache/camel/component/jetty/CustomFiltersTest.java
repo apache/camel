@@ -36,7 +36,6 @@ import org.apache.camel.Processor;
 import org.apache.camel.builder.RouteBuilder;
 import org.apache.hc.client5.http.classic.methods.HttpPost;
 import org.apache.hc.client5.http.impl.classic.CloseableHttpClient;
-import org.apache.hc.client5.http.impl.classic.CloseableHttpResponse;
 import org.apache.hc.client5.http.impl.classic.HttpClients;
 import org.apache.hc.core5.http.io.entity.EntityUtils;
 import org.apache.hc.core5.http.io.entity.StringEntity;
@@ -73,17 +72,18 @@ public class CustomFiltersTest extends BaseJettyTest {
         HttpPost httppost = new HttpPost(url);
         httppost.setEntity(new StringEntity("This is a test"));
 
-        try (CloseableHttpClient client = HttpClients.createDefault();
-             CloseableHttpResponse response = client.execute(httppost)) {
+        try (CloseableHttpClient client = HttpClients.createDefault()) {
+            client.execute(httppost, response -> {
+                assertEquals(200, response.getCode(), "Get a wrong response status");
+                String responseString = EntityUtils.toString(response.getEntity(), StandardCharsets.UTF_8);
 
-            assertEquals(200, response.getCode(), "Get a wrong response status");
-            String responseString = EntityUtils.toString(response.getEntity(), StandardCharsets.UTF_8);
+                assertEquals("This is a test response", responseString, "Get a wrong result");
+                assertEquals("true", response.getFirstHeader("MyTestFilter").getValue(), "Did not use custom multipart filter");
 
-            assertEquals("This is a test response", responseString, "Get a wrong result");
-            assertEquals("true", response.getFirstHeader("MyTestFilter").getValue(), "Did not use custom multipart filter");
-
-            // just make sure the KeyWord header is set
-            assertEquals("KEY", response.getFirstHeader("KeyWord").getValue(), "Did not set the right KeyWord header");
+                // just make sure the KeyWord header is set
+                assertEquals("KEY", response.getFirstHeader("KeyWord").getValue(), "Did not set the right KeyWord header");
+                return null;
+            });
         }
     }
 

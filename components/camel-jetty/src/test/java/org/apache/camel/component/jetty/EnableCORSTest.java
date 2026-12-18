@@ -20,7 +20,6 @@ import org.apache.camel.builder.RouteBuilder;
 import org.apache.camel.test.AvailablePortFinder;
 import org.apache.hc.client5.http.classic.methods.HttpGet;
 import org.apache.hc.client5.http.impl.classic.CloseableHttpClient;
-import org.apache.hc.client5.http.impl.classic.CloseableHttpResponse;
 import org.apache.hc.client5.http.impl.classic.HttpClients;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.RegisterExtension;
@@ -43,13 +42,14 @@ public class EnableCORSTest extends BaseJettyTest {
         HttpGet httpMethod = new HttpGet("http://localhost:" + getPort() + "/test1");
         httpMethod.addHeader("Origin", "http://localhost:9000");
         httpMethod.addHeader("Referer", "http://localhost:9000");
-        try (CloseableHttpClient client = HttpClients.createDefault();
-             CloseableHttpResponse response = client.execute(httpMethod)) {
+        try (CloseableHttpClient client = HttpClients.createDefault()) {
+            client.execute(httpMethod, response -> {
+                assertEquals(200, response.getCode(), "Get a wrong response status");
 
-            assertEquals(200, response.getCode(), "Get a wrong response status");
-
-            Object responseHeader = response.getFirstHeader("Access-Control-Allow-Credentials");
-            assertNull(responseHeader, "Access-Control-Allow-Credentials HEADER should not be set");
+                Object responseHeader = response.getFirstHeader("Access-Control-Allow-Credentials");
+                assertNull(responseHeader, "Access-Control-Allow-Credentials HEADER should not be set");
+                return null;
+            });
         }
     }
 
@@ -64,18 +64,19 @@ public class EnableCORSTest extends BaseJettyTest {
         httpMethod.addHeader("Origin", "http://localhost:9000");
         httpMethod.addHeader("Referer", "http://localhost:9000");
 
-        try (CloseableHttpClient client = HttpClients.createDefault();
-             CloseableHttpResponse response = client.execute(httpMethod)) {
+        try (CloseableHttpClient client = HttpClients.createDefault()) {
+            client.execute(httpMethod, response -> {
+                assertEquals(200, response.getCode(), "Get a wrong response status");
 
-            assertEquals(200, response.getCode(), "Get a wrong response status");
+                // the origin is still reflected, so CORS itself keeps working
+                assertEquals("http://localhost:9000", response.getFirstHeader("Access-Control-Allow-Origin").getValue());
 
-            // the origin is still reflected, so CORS itself keeps working
-            assertEquals("http://localhost:9000", response.getFirstHeader("Access-Control-Allow-Origin").getValue());
-
-            Object credentials = response.getFirstHeader("Access-Control-Allow-Credentials");
-            assertTrue(credentials == null
-                    || !Boolean.parseBoolean(response.getFirstHeader("Access-Control-Allow-Credentials").getValue()),
-                    "credentials must not be granted to an origin the operator did not name");
+                Object credentials = response.getFirstHeader("Access-Control-Allow-Credentials");
+                assertTrue(credentials == null
+                        || !Boolean.parseBoolean(response.getFirstHeader("Access-Control-Allow-Credentials").getValue()),
+                        "credentials must not be granted to an origin the operator did not name");
+                return null;
+            });
         }
     }
 
@@ -85,13 +86,14 @@ public class EnableCORSTest extends BaseJettyTest {
         httpMethod.addHeader("Origin", "http://localhost:9000");
         httpMethod.addHeader("Referer", "http://localhost:9000");
 
-        try (CloseableHttpClient client = HttpClients.createDefault();
-             CloseableHttpResponse response = client.execute(httpMethod)) {
+        try (CloseableHttpClient client = HttpClients.createDefault()) {
+            client.execute(httpMethod, response -> {
+                assertEquals(200, response.getCode(), "Get a wrong response status");
 
-            assertEquals(200, response.getCode(), "Get a wrong response status");
-
-            String responseHeader = response.getFirstHeader("Access-Control-Allow-Credentials").getValue();
-            assertTrue(Boolean.parseBoolean(responseHeader), "credentials should be granted when configured");
+                String responseHeader = response.getFirstHeader("Access-Control-Allow-Credentials").getValue();
+                assertTrue(Boolean.parseBoolean(responseHeader), "credentials should be granted when configured");
+                return null;
+            });
         }
     }
 

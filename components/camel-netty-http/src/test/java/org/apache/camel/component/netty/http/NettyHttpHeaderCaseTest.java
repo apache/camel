@@ -22,7 +22,6 @@ import java.util.Map;
 import org.apache.camel.builder.RouteBuilder;
 import org.apache.hc.client5.http.classic.methods.HttpPost;
 import org.apache.hc.client5.http.impl.classic.CloseableHttpClient;
-import org.apache.hc.client5.http.impl.classic.CloseableHttpResponse;
 import org.apache.hc.client5.http.impl.classic.HttpClients;
 import org.apache.hc.core5.http.io.entity.EntityUtils;
 import org.junit.jupiter.api.Test;
@@ -39,13 +38,15 @@ public class NettyHttpHeaderCaseTest extends BaseNettyTestSupport {
         method.addHeader("clientHeader", "fooBAR");
         method.addHeader("OTHER", "123");
         method.addHeader("beer", "Carlsberg");
-        try (CloseableHttpClient client = HttpClients.createDefault();
-             CloseableHttpResponse response = client.execute(method)) {
-            String responseString = EntityUtils.toString(response.getEntity(), "UTF-8");
+        try (CloseableHttpClient client = HttpClients.createDefault()) {
+            client.execute(method, response -> {
+                String responseString = EntityUtils.toString(response.getEntity(), "UTF-8");
 
-            assertEquals("Bye World", responseString);
-            assertEquals("aBc123", response.getFirstHeader("MyCaseHeader").getValue());
-            assertEquals("456DEf", response.getFirstHeader("otherCaseHeader").getValue());
+                assertEquals("Bye World", responseString);
+                assertEquals("aBc123", response.getFirstHeader("MyCaseHeader").getValue());
+                assertEquals("456DEf", response.getFirstHeader("otherCaseHeader").getValue());
+                return null;
+            });
         }
     }
 

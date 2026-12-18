@@ -33,7 +33,6 @@ import org.apache.hc.client5.http.classic.methods.HttpPost;
 import org.apache.hc.client5.http.classic.methods.HttpUriRequestBase;
 import org.apache.hc.client5.http.config.RequestConfig;
 import org.apache.hc.client5.http.impl.classic.CloseableHttpClient;
-import org.apache.hc.client5.http.impl.classic.CloseableHttpResponse;
 import org.apache.hc.client5.http.impl.classic.HttpClients;
 import org.apache.hc.core5.http.ContentType;
 import org.apache.hc.core5.http.io.entity.EntityUtils;
@@ -116,9 +115,9 @@ public class NettyHttpReplyBodyTest extends BaseNettyTestSupport {
     private Reply execute(HttpUriRequestBase request) throws Exception {
         // before, the consumer sent no response at all, so do not wait for one forever
         RequestConfig config = RequestConfig.custom().setResponseTimeout(Timeout.of(10, TimeUnit.SECONDS)).build();
-        try (CloseableHttpClient client = HttpClients.custom().setDefaultRequestConfig(config).build();
-             CloseableHttpResponse response = client.execute(request)) {
-            return new Reply(response.getCode(), EntityUtils.toString(response.getEntity(), "UTF-8"));
+        try (CloseableHttpClient client = HttpClients.custom().setDefaultRequestConfig(config).build()) {
+            return client.execute(request,
+                    response -> new Reply(response.getCode(), EntityUtils.toString(response.getEntity(), "UTF-8")));
         }
     }
 

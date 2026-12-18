@@ -22,7 +22,6 @@ import org.apache.camel.builder.RouteBuilder;
 import org.apache.camel.component.jetty12.JettyHttpComponent12;
 import org.apache.hc.client5.http.classic.methods.HttpGet;
 import org.apache.hc.client5.http.impl.classic.CloseableHttpClient;
-import org.apache.hc.client5.http.impl.classic.CloseableHttpResponse;
 import org.apache.hc.client5.http.impl.classic.HttpClients;
 import org.apache.hc.core5.http.io.entity.EntityUtils;
 import org.junit.jupiter.api.Test;
@@ -36,12 +35,13 @@ public class JettyComponentMuteExceptionTest extends BaseJettyTest {
         HttpGet get = new HttpGet("http://localhost:" + getPort() + "/foo");
         get.addHeader("Accept", "application/text");
 
-        try (CloseableHttpClient client = HttpClients.createDefault();
-             CloseableHttpResponse response = client.execute(get)) {
-
-            String responseString = EntityUtils.toString(response.getEntity(), StandardCharsets.UTF_8);
-            assertEquals("", responseString);
-            assertEquals(500, response.getCode());
+        try (CloseableHttpClient client = HttpClients.createDefault()) {
+            client.execute(get, response -> {
+                String responseString = EntityUtils.toString(response.getEntity(), StandardCharsets.UTF_8);
+                assertEquals("", responseString);
+                assertEquals(500, response.getCode());
+                return null;
+            });
         }
     }
 

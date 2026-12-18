@@ -24,7 +24,6 @@ import org.apache.camel.component.undertow.BaseUndertowTest;
 import org.apache.camel.model.rest.RestBindingMode;
 import org.apache.hc.client5.http.classic.methods.HttpPost;
 import org.apache.hc.client5.http.impl.classic.CloseableHttpClient;
-import org.apache.hc.client5.http.impl.classic.CloseableHttpResponse;
 import org.apache.hc.client5.http.impl.classic.HttpClients;
 import org.apache.hc.core5.http.ContentType;
 import org.apache.hc.core5.http.io.entity.ByteArrayEntity;
@@ -56,9 +55,11 @@ public class RestUndertowHttpPostJsonPojoCharsetTest extends BaseUndertowTest {
         byte[] utf8Bytes = body.getBytes(StandardCharsets.UTF_8);
         httpPost.setEntity(new ByteArrayEntity(utf8Bytes, ContentType.create("application/json")));
 
-        try (CloseableHttpClient httpClient = HttpClients.createDefault();
-             CloseableHttpResponse response = httpClient.execute(httpPost)) {
-            assertEquals(200, response.getCode());
+        try (CloseableHttpClient httpClient = HttpClients.createDefault()) {
+            httpClient.execute(httpPost, response -> {
+                assertEquals(200, response.getCode());
+                return null;
+            });
         }
 
         MockEndpoint.assertIsSatisfied(context);

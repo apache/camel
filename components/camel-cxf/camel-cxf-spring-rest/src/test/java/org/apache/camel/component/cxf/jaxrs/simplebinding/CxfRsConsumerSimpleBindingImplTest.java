@@ -16,6 +16,7 @@
  */
 package org.apache.camel.component.cxf.jaxrs.simplebinding;
 
+import java.io.StringReader;
 import java.io.StringWriter;
 
 import jakarta.xml.bind.JAXBContext;
@@ -32,8 +33,8 @@ import org.apache.camel.test.junit6.CamelTestSupport;
 import org.apache.hc.client5.http.classic.methods.HttpGet;
 import org.apache.hc.client5.http.classic.methods.HttpPost;
 import org.apache.hc.client5.http.impl.classic.CloseableHttpClient;
-import org.apache.hc.client5.http.impl.classic.CloseableHttpResponse;
 import org.apache.hc.client5.http.impl.classic.HttpClientBuilder;
+import org.apache.hc.core5.http.io.entity.EntityUtils;
 import org.apache.hc.core5.http.io.entity.StringEntity;
 import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeAll;
@@ -115,9 +116,11 @@ public class CxfRsConsumerSimpleBindingImplTest extends CamelTestSupport {
     public void testGetCustomerOnlyHeaders() throws Exception {
         HttpGet get = new HttpGet("http://localhost:" + PORT_PATH + "/rest/customerservice/customers/123");
         get.addHeader("Accept", "text/xml");
-        CloseableHttpResponse response = httpclient.execute(get);
-        assertEquals(200, response.getCode());
-        Customer entity = (Customer) jaxb.createUnmarshaller().unmarshal(response.getEntity().getContent());
+        String body = httpclient.execute(get, response -> {
+            assertEquals(200, response.getCode());
+            return EntityUtils.toString(response.getEntity());
+        });
+        Customer entity = (Customer) jaxb.createUnmarshaller().unmarshal(new StringReader(body));
         assertEquals(123, entity.getId());
     }
 
@@ -129,7 +132,9 @@ public class CxfRsConsumerSimpleBindingImplTest extends CamelTestSupport {
         post.setEntity(new StringEntity(sw.toString()));
         post.addHeader("Content-Type", "text/xml");
         post.addHeader("Accept", "text/xml");
-        CloseableHttpResponse response = httpclient.execute(post);
-        assertEquals(200, response.getCode());
+        httpclient.execute(post, response -> {
+            assertEquals(200, response.getCode());
+            return null;
+        });
     }
 }

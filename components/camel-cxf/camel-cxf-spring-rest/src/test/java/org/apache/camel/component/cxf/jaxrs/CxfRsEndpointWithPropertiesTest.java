@@ -24,7 +24,6 @@ import org.apache.camel.component.cxf.spring.AbstractSpringBeanTestSupport;
 import org.apache.cxf.feature.Feature;
 import org.apache.hc.client5.http.classic.methods.HttpGet;
 import org.apache.hc.client5.http.impl.classic.CloseableHttpClient;
-import org.apache.hc.client5.http.impl.classic.CloseableHttpResponse;
 import org.apache.hc.client5.http.impl.classic.HttpClientBuilder;
 import org.junit.jupiter.api.Test;
 
@@ -53,9 +52,11 @@ public class CxfRsEndpointWithPropertiesTest extends AbstractSpringBeanTestSuppo
 
         HttpGet get = new HttpGet(testEndpoint.getAddress());
 
-        try (CloseableHttpClient httpclient = HttpClientBuilder.create().build();
-             CloseableHttpResponse response = httpclient.execute(get)) {
-            assertEquals(404, response.getCode());
+        try (CloseableHttpClient httpclient = HttpClientBuilder.create().build()) {
+            httpclient.execute(get, response -> {
+                assertEquals(404, response.getCode());
+                return null;
+            });
         }
     }
 

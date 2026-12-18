@@ -25,7 +25,6 @@ import org.apache.hc.client5.http.classic.methods.HttpGet;
 import org.apache.hc.client5.http.classic.methods.HttpPost;
 import org.apache.hc.client5.http.classic.methods.HttpUriRequestBase;
 import org.apache.hc.client5.http.impl.classic.CloseableHttpClient;
-import org.apache.hc.client5.http.impl.classic.CloseableHttpResponse;
 import org.apache.hc.client5.http.impl.classic.HttpClients;
 import org.apache.hc.core5.http.io.entity.EntityUtils;
 import org.apache.hc.core5.http.io.entity.StringEntity;
@@ -51,12 +50,13 @@ public class UndertowMethodRestricTest extends BaseUndertowTest {
         HttpPost httpPost = new HttpPost(url);
         httpPost.setEntity(new StringEntity("This is a test"));
 
-        try (CloseableHttpClient httpClient = HttpClients.createDefault();
-             CloseableHttpResponse response = httpClient.execute(httpPost)) {
-
-            assertEquals(200, response.getCode());
-            String responseString = EntityUtils.toString(response.getEntity(), "UTF-8");
-            assertEquals("This is a test response", responseString);
+        try (CloseableHttpClient httpClient = HttpClients.createDefault()) {
+            httpClient.execute(httpPost, response -> {
+                assertEquals(200, response.getCode());
+                String responseString = EntityUtils.toString(response.getEntity(), "UTF-8");
+                assertEquals("This is a test response", responseString);
+                return null;
+            });
         }
     }
 
@@ -64,11 +64,13 @@ public class UndertowMethodRestricTest extends BaseUndertowTest {
     public void testImproperHttpMethod() throws Exception {
         HttpGet httpGet = new HttpGet(url);
 
-        try (CloseableHttpClient httpClient = HttpClients.createDefault();
-             CloseableHttpResponse response = httpClient.execute(httpGet)) {
-            int status = response.getCode();
+        try (CloseableHttpClient httpClient = HttpClients.createDefault()) {
+            httpClient.execute(httpGet, response -> {
+                int status = response.getCode();
 
-            assertEquals(405, status, "Get a wrong response status");
+                assertEquals(405, status, "Get a wrong response status");
+                return null;
+            });
         }
     }
 
@@ -120,9 +122,8 @@ public class UndertowMethodRestricTest extends BaseUndertowTest {
     private int send(String method, String path) throws Exception {
         HttpUriRequestBase request = new HttpUriRequestBase(method, URI.create("http://localhost:" + getPort() + path));
         request.setEntity(new StringEntity("Hello"));
-        try (CloseableHttpClient client = HttpClients.createDefault();
-             CloseableHttpResponse response = client.execute(request)) {
-            return response.getCode();
+        try (CloseableHttpClient client = HttpClients.createDefault()) {
+            return client.execute(request, response -> response.getCode());
         }
     }
 

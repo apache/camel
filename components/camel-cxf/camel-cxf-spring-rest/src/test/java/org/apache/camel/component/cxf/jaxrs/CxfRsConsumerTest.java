@@ -48,7 +48,6 @@ import org.apache.camel.test.junit6.CamelTestSupport;
 import org.apache.hc.client5.http.classic.methods.HttpGet;
 import org.apache.hc.client5.http.classic.methods.HttpPut;
 import org.apache.hc.client5.http.impl.classic.CloseableHttpClient;
-import org.apache.hc.client5.http.impl.classic.CloseableHttpResponse;
 import org.apache.hc.client5.http.impl.classic.HttpClientBuilder;
 import org.apache.hc.core5.http.ContentType;
 import org.apache.hc.core5.http.io.entity.EntityUtils;
@@ -129,10 +128,12 @@ public class CxfRsConsumerTest extends CamelTestSupport {
         HttpGet get = new HttpGet(uri);
         get.addHeader("Accept", "application/json");
 
-        try (CloseableHttpClient httpclient = HttpClientBuilder.create().build();
-             CloseableHttpResponse response = httpclient.execute(get)) {
-            assertEquals(200, response.getCode());
-            assertEquals(expect, EntityUtils.toString(response.getEntity()));
+        try (CloseableHttpClient httpclient = HttpClientBuilder.create().build()) {
+            httpclient.execute(get, response -> {
+                assertEquals(200, response.getCode());
+                assertEquals(expect, EntityUtils.toString(response.getEntity()));
+                return null;
+            });
         }
     }
 
@@ -211,10 +212,12 @@ public class CxfRsConsumerTest extends CamelTestSupport {
         put.addHeader("test", "header1;header2");
         put.setEntity(entity);
 
-        try (CloseableHttpClient httpclient = HttpClientBuilder.create().build();
-             CloseableHttpResponse response = httpclient.execute(put)) {
-            assertEquals(200, response.getCode());
-            assertEquals("", EntityUtils.toString(response.getEntity()));
+        try (CloseableHttpClient httpclient = HttpClientBuilder.create().build()) {
+            httpclient.execute(put, response -> {
+                assertEquals(200, response.getCode());
+                assertEquals("", EntityUtils.toString(response.getEntity()));
+                return null;
+            });
         }
     }
 
