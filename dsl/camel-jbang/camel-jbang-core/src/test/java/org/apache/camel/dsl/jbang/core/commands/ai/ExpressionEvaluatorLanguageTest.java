@@ -141,4 +141,38 @@ class ExpressionEvaluatorLanguageTest {
         assertThat(result.getString("status")).isEqualTo("ok");
         assertThat(result.getString("result")).contains("CAMEL-MUG");
     }
+
+    /**
+     * The answer says the class and shape of the value: find gives the Map of one line, findAll a List of them, and as
+     * text the two read almost alike (CAMEL-28597).
+     */
+    @Test
+    void theClassAndShapeOfTheResultAreGiven() {
+        String lines = "[{\"sku\": \"ABC\", \"qty\": 10}, {\"sku\": \"DEF\", \"qty\": 20}]";
+        JsonObject one = ExpressionEvaluator.evaluate(new ToolContext(), "groovy", "body.find { it.sku == 'ABC' }", lines);
+        assertThat(one.getString("result")).isEqualTo("{sku=ABC, qty=10}");
+        assertThat(one.getString("resultClass")).isEqualTo("java.util.LinkedHashMap");
+        assertThat(one.getString("resultShape")).isEqualTo("a Map of 2 keys: sku, qty");
+
+        JsonObject all = ExpressionEvaluator.evaluate(new ToolContext(), "groovy", "body.findAll { it.sku == 'ABC' }",
+                lines);
+        assertThat(all.getString("result")).isEqualTo("[{sku=ABC, qty=10}]");
+        assertThat(all.getString("resultClass")).isEqualTo("java.util.ArrayList");
+        assertThat(all.getString("resultShape")).isEqualTo("a List of 1 element, a Map of 2 keys: sku, qty");
+
+        // text and numbers: the class only
+        JsonObject text = ExpressionEvaluator.evaluate(new ToolContext(), "simple", "${body}", "3");
+        assertThat(text.getString("resultClass")).isEqualTo("java.lang.String");
+        assertThat(text.get("resultShape")).isNull();
+        JsonObject number = ExpressionEvaluator.evaluate(new ToolContext(), "simple", "${body[qty]}",
+                "{\"qty\": 3}");
+        assertThat(number.getString("resultClass")).isEqualTo("java.lang.Integer");
+
+        // a predicate and a null value: neither
+        JsonObject predicate = ExpressionEvaluator.evaluate(new ToolContext(), "simple", "${body} == '3'", "3");
+        assertThat(predicate.getString("result")).isEqualTo("true");
+        assertThat(predicate.get("resultClass")).isNull();
+        JsonObject none = ExpressionEvaluator.evaluate(new ToolContext(), "simple", "${header.missing}", "3");
+        assertThat(none.get("resultClass")).isNull();
+    }
 }
