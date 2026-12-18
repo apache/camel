@@ -43,7 +43,6 @@ public class JettyEndpointSetHttpTraceTest extends BaseJettyTest {
             client.execute(trace, response -> {
                 // TRACE shouldn't be allowed by default
                 assertEquals(405, response.getCode());
-                trace.reset();
                 return null;
             });
         }
@@ -57,7 +56,6 @@ public class JettyEndpointSetHttpTraceTest extends BaseJettyTest {
             client.execute(trace, response -> {
                 // TRACE is allowed
                 assertEquals(200, response.getCode());
-                trace.reset();
                 return null;
             });
         }
