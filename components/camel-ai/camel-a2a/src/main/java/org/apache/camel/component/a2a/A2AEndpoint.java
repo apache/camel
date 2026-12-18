@@ -68,9 +68,10 @@ import org.apache.camel.support.DefaultEndpoint;
 import org.apache.camel.support.jsse.SSLContextParameters;
 import org.apache.camel.support.service.ServiceHelper;
 import org.apache.camel.util.function.Suppliers;
-import org.apache.hc.client5.http.config.RequestConfig;
+import org.apache.hc.client5.http.config.ConnectionConfig;
 import org.apache.hc.client5.http.impl.async.CloseableHttpAsyncClient;
 import org.apache.hc.client5.http.impl.async.HttpAsyncClients;
+import org.apache.hc.client5.http.impl.nio.PoolingAsyncClientConnectionManagerBuilder;
 import org.apache.hc.core5.util.Timeout;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -419,11 +420,13 @@ public class A2AEndpoint extends DefaultEndpoint {
      * followed: a redirect would be resolved and connected to by the client itself, escaping the SSRF validation
      * applied to the registered URL. The dispatcher pins each request to the address it validated.
      */
-    private CloseableHttpAsyncClient createPushWebhookHttpClient() {
+    CloseableHttpAsyncClient createPushWebhookHttpClient() {
         return HttpAsyncClients.custom()
                 .disableRedirectHandling()
-                .setDefaultRequestConfig(RequestConfig.custom()
-                        .setConnectTimeout(Timeout.ofMilliseconds(configuration.getConnectTimeout()))
+                .setConnectionManager(PoolingAsyncClientConnectionManagerBuilder.create()
+                        .setDefaultConnectionConfig(ConnectionConfig.custom()
+                                .setConnectTimeout(Timeout.ofMilliseconds(configuration.getConnectTimeout()))
+                                .build())
                         .build())
                 .build();
     }
