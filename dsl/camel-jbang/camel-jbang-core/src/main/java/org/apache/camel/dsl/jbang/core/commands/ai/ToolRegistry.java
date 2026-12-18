@@ -276,13 +276,19 @@ public final class ToolRegistry {
                         "Filter source files by name (supports wildcards). Use * for all.", false)
                 .param("limit", "string",
                         "Maximum number of routes to return (default, or 0 or less: all)", false)
+                .param("maxChars", "string",
+                        "Maximum number of characters of source code in all (default, or 0 or less: "
+                                             + ROUTE_SOURCE_MAX_CHARS + "); what is cut is said in the answer",
+                        false)
                 .executor((ctx, args) -> {
                     String filter = args.get("filter");
                     int limit = routeLimit(args);
-                    return ctx.executeAction("source", root -> {
+                    int maxChars = ToolLimits.limit("maxChars", args.get("maxChars"), ROUTE_SOURCE_MAX_CHARS);
+                    String source = ctx.executeAction("source", root -> {
                         root.put("filter", filter != null ? filter : "*");
                         putRouteLimit(root, limit);
                     });
+                    return capRouteSource(source, maxChars);
                 }));
 
         register(tool("get_route_dump",
@@ -1143,6 +1149,56 @@ public final class ToolRegistry {
                 target.add(entry);
             }
         }
+    }
+
+    /** The default cap of the source code of get_route_source: each route repeats the whole file it came from. */
+    static final int ROUTE_SOURCE_MAX_CHARS = 20_000;
+
+    /**
+     * The route source with at most {@code maxChars} characters of code in all, in the order of the routes: the lines
+     * that do not fit are left out, a route that lost lines says {@code codeTruncated}, and the answer says what to ask
+     * for. As it is when it fits, or is not JSON.
+     */
+    static String capRouteSource(String source, int maxChars) {
+        try {
+            if (Jsoner.deserialize(source) instanceof JsonObject jo && jo.getCollection("routes") != null) {
+                int budget = maxChars;
+                boolean cut = false;
+                for (Object r : jo.getCollection("routes")) {
+                    if (!(r instanceof JsonObject route) || route.getCollection("code") == null) {
+                        continue;
+                    }
+                    JsonArray kept = new JsonArray();
+                    boolean full = true;
+                    for (Object line : route.getCollection("code")) {
+                        String text = line instanceof JsonObject l ? l.getString("code") : null;
+                        int size = text != null ? text.length() : 0;
+                        if (size > budget) {
+                            full = false;
+                            break;
+                        }
+                        budget -= size;
+                        kept.add(line);
+                    }
+                    if (!full) {
+                        cut = true;
+                        route.remove("code");
+                        if (!kept.isEmpty()) {
+                            route.put("code", kept);
+                        }
+                        route.put("codeTruncated", true);
+                    }
+                }
+                if (cut) {
+                    jo.put("note", "The source code is cut at " + maxChars + " characters in all. Ask for fewer routes"
+                                   + " with filter or limit, or for more code with maxChars.");
+                    return jo.toJson();
+                }
+            }
+        } catch (Exception e) {
+            LOG.debug("Cannot read the route source to cap it: {}", e.getMessage(), e);
+        }
+        return source;
     }
 
     /** The limit of routes of a route read: 0 (no limit, as before) when there is none or it is below 1. */

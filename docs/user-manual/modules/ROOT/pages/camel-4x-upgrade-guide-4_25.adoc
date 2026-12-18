@@ -1784,6 +1784,14 @@ prompt that calls these tools may see these differences:
   such as `"100"` or `"true"` still works, but a value that does not convert, such as `duration="1m"` or
   `live="yes"`, now gets the generic "unable to convert value" error of the MCP server.
 
+=== camel-jbang-mcp - the source of the routes is cut at 20,000 characters
+
+`camel_runtime_route_source` (and `get_route_source` of `camel ask`) now returns at most 20,000 characters of source
+code in all, in the order of the routes. Each route repeats the whole file it was loaded from, so an application with
+several routes in one large file used to answer with the file once per route. A route that lost lines now says
+`codeTruncated`, and the answer has a `note` that says so. Ask for fewer routes with `filter` or `limit`, or for more
+code with the new `maxChars` argument.
+
 === Camel CLI - camel run --mcp no longer offers the tools that the camel_* tools replaced
 
 The MCP server of `camel run --mcp` no longer offers ten tools that the shared `camel_*` tools replaced. `camel ask`
