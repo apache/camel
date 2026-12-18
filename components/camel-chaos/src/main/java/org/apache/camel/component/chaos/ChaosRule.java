@@ -945,7 +945,7 @@ final class ChaosRule {
      * it counts (the exchanges that completed, were handled by the error handler or failed, or the redeliveries), and
      * its op how the count compares: at least ({@code >=}, as {@code expect=orders:100} is), at most ({@code <=}) or
      * exactly ({@code =}) that many.
-     * <p/>
+     * <p>
      * At least is met as soon as the count is reached in time, and unmet when the time is up without it. At most and
      * exactly are unmet as soon as the count goes over, and decided when the time is up otherwise. Before that it is
      * pending. It is cancelled when the rule is removed (or replaced), or the context stops, first: the messages may

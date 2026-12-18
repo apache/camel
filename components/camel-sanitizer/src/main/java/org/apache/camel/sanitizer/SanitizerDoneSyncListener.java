@@ -42,7 +42,7 @@ import org.apache.camel.spi.StepListener;
  * the channel of a step without an error handler, which a {@code choice} calls directly when its branch has one step).
  * So a callback with {@code false} on the calling thread is never reported, whatever {@code process} returns and
  * whether it comes before or after the return.
- * <p/>
+ * <p>
  * Only the first call of the callback is compared (a second one is rule R1), and a call whose {@code process} threw is
  * not compared (rule R1 reports it). The record of a call ({@link DoneSyncCall}) is the state of the call that
  * camel-core keeps in the callback of the call, so it needs no table; it holds ids, names and stacks, never the
@@ -99,7 +99,7 @@ final class SanitizerDoneSyncListener implements StepListener {
      * The record of one call of the processor of a step, for the comparison of its return value with the value of its
      * first callback. The return and the callback can come on different threads at the same time, so they are applied
      * one at a time under the lock of the record, and whichever of the two comes second compares them, once.
-     * <p/>
+     * <p>
      * A stack is the main cost, so the callback keeps one only when a report can need it later: a callback on a thread
      * other than the one that called {@code process}, before {@code process} returned. A callback on the calling thread
      * (the usual synchronous case, and the reactive executor) keeps only that it was there; a callback after the return

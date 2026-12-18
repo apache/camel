@@ -35,14 +35,14 @@ import org.apache.camel.util.json.JsonObject;
 /**
  * What the chaos rules did, as of the time the report was made: the seed, each rule with its matches and the faults
  * that fired, the counts per route, the expectations and the verdict.
- * <p/>
+ * <p>
  * Without an expectation the verdict is PASS, as chaos makes exchanges fail on purpose. An expectation that is unmet
  * (its route did not complete that many exchanges in time) makes it FAIL, and counts messages as lost; so does a rule
  * with {@code at=dlq} that failed or dropped the send of the dead letter channel, which then handled the exchange
  * without delivering it. An expectation that is not decided yet is pending, and so is the report: a PASS with a pending
  * expectation is not final ({@link #isFinal()}). An expectation whose rule was removed or changed, or whose context
  * stopped, before it was decided is cancelled: it is neither met nor unmet, and does not keep the report pending.
- * <p/>
+ * <p>
  * A route counts each exchange that goes through it once, with how the route was done with it the last time (an
  * exchange can go through a route more than once, such as a {@code direct} route called in a loop): a message that
  * fails and is read again by its consumer is one failed and one completed exchange. A failed exchange is "kept by the

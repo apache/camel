@@ -34,7 +34,7 @@ import org.apache.camel.support.SynchronizationAdapter;
  * What chaos keeps of one exchange: how each route it went through is done with it, so a route counts the exchange once
  * however often it enters the route (a {@code direct} route called in a loop, or again by a redelivery), and whether
  * the dead letter channel is delivering it, so the send of the dead letter channel is told apart from the other sends.
- * <p/>
+ * <p>
  * It is a {@link SafeCopyProperty} of the exchange: internal to Camel, not one of the properties of the exchange. A
  * copy of the exchange (a wire tap, a split, a seda queue) is another exchange, and starts with a state of its own. An
  * exchange is processed by one thread at a time, so the state needs no lock.
