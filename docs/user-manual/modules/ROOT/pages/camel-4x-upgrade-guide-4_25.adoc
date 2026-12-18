@@ -1260,6 +1260,11 @@ instead of the Cloud SDK emulator, as the other Google dev services already did.
 port `4588`: a client of the dev service, such as the `endpoint` option of `google-pubsub` with `authenticate=false`,
 needs the address `localhost:4588` instead of `localhost:8085`. The project id does not change.
 
+As the Google dev services all run Floci GCP on port `4588`, `camel infra run google pub-sub` no longer starts next to
+another of them, as it did on port `8085`. It does not need to: a running Google dev service, such as
+`camel infra run google storage`, already serves Pub/Sub on `localhost:4588`. To start a Pub/Sub dev service of its own
+anyway, give it another port with `--port`.
+
 === Camel CLI - Kamelets 4.24 by default
 
 `camel run` and the other Camel CLI commands now use the Kamelet catalog 4.24.0 (Camel 4.24 used 4.23.0). This release
