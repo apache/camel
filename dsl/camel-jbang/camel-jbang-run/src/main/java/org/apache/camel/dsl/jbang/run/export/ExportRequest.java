@@ -18,7 +18,9 @@ package org.apache.camel.dsl.jbang.run.export;
 
 import java.nio.file.Path;
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 
 import org.apache.camel.dsl.jbang.run.common.CamelHome;
 import org.apache.camel.dsl.jbang.run.common.MavenResolver;
@@ -358,6 +360,18 @@ public class ExportRequest {
      */
     public String pomTemplateName;
 
+    /**
+     * The options given on the command line (their names without {@code --}, such as {@code camel-version}): they win
+     * over the same setting in the application properties, which are the default for the options not given
+     * (CAMEL-26930, CAMEL-28004).
+     */
+    public Set<String> givenOptions = new HashSet<>();
+
+    /** Whether the option (its name without {@code --}) was given on the command line. */
+    public boolean given(String option) {
+        return givenOptions.contains(option);
+    }
+
     public ExportRequest() {
     }
 
@@ -421,5 +435,6 @@ public class ExportRequest {
         this.symbolicLink = other.symbolicLink;
         this.javaLiveReload = other.javaLiveReload;
         this.pomTemplateName = other.pomTemplateName;
+        this.givenOptions = new HashSet<>(other.givenOptions);
     }
 }

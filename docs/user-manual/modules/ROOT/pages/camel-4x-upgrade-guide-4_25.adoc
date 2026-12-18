@@ -26,6 +26,16 @@ Note that `camel.jbang.prompt=true` and `camel.jbang.jfr=true` in a file are ign
 (and other silent runs such as dependency resolution), because those operations do not use an interactive
 console or add JFR instrumentation.
 
+=== Camel CLI - camel export options win over application.properties
+
+An option given to `camel export` (and to `camel dependency list` and `camel sbom`) on the command line now wins over
+the same setting in `application.properties` and the profile file, as for `camel run` since 4.24. Before, the file won:
+with `camel.jbang.camel-version=4.10.0` in the file, `camel export --camel-version=4.18.0` exported a project with Camel
+4.10.0. This applies to `--runtime`, `--gav`, `--parent-pom`, `--java-version`, `--camel-version`,
+`--kamelets-version`, `--local-kamelet-dir`, `--spring-boot-version`, `--camel-spring-boot-version`, `--maven-wrapper`,
+`--camel-wrapper`, `--dir`, `--open-api`, `--exclude` and the Maven settings options. An option that is not given still
+takes its value from the file.
+
 === Camel CLI - camel update run uses the rewrite-maven-plugin version of the upgrade recipes
 
 `camel update run` (Camel Main and Spring Boot) no longer runs the upgrade recipes with `rewrite-maven-plugin` 6.0.4 by

@@ -24,6 +24,7 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 import java.util.Properties;
+import java.util.Set;
 import java.util.concurrent.Callable;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
@@ -1051,6 +1052,83 @@ class ProjectExporterTest {
         assertThat(request.quarkusPlatform.quarkusVersion()).isNull();
         assertThat(request.quarkusPlatform.quarkusExtensionRegistryBaseUri())
                 .isEqualTo(QuarkusPlatform.extensionRegistryBaseUri(RuntimeType.QUARKUS_EXTENSION_REGISTRY_BASE_URL));
+    }
+
+    @Test
+    void commandLineWinsOverApplicationProperties() throws Exception {
+        // the file set the versions and the gav although they were given on the command line (CAMEL-28004)
+        writeExportSettings();
+        Files.writeString(dir.resolve("application-dev.properties"), "camel.jbang.camel-version=7.7.7\n");
+        ExportRequest request = new ExportRequest();
+        request.baseDir = dir;
+        request.profile = "dev";
+        request.runtime = RuntimeType.springBoot;
+        request.gav = "org.cli:cli:1.0";
+        request.parentPom = "cli-parent.xml";
+        request.javaVersion = "25";
+        request.camelVersion = "4.18.0";
+        request.kameletsVersion = "4.18.1";
+        request.springBootVersion = "3.5.0";
+        request.camelSpringBootVersion = "4.18.2";
+        request.exportDir = "cli-dir";
+        request.givenOptions = Set.of("runtime", "gav", "parent-pom", "java-version", "camel-version", "kamelets-version",
+                "spring-boot-version", "camel-spring-boot-version", "dir");
+
+        new ProjectExporter(new ExportContext().withPrinter(new StringPrinter()).withDependencyResolver(resolver))
+                .prepare(request);
+
+        assertThat(request.runtime).isEqualTo(RuntimeType.springBoot);
+        assertThat(request.gav).isEqualTo("org.cli:cli:1.0");
+        assertThat(request.parentPom).isEqualTo("cli-parent.xml");
+        assertThat(request.javaVersion).isEqualTo("25");
+        // nor does the profile win
+        assertThat(request.camelVersion).isEqualTo("4.18.0");
+        assertThat(request.kameletsVersion).isEqualTo("4.18.1");
+        assertThat(request.springBootVersion).isEqualTo("3.5.0");
+        assertThat(request.camelSpringBootVersion).isEqualTo("4.18.2");
+        assertThat(request.exportDir).isEqualTo("cli-dir");
+    }
+
+    @Test
+    void applicationPropertiesSetTheOptionsNotGiven() throws Exception {
+        writeExportSettings();
+        Files.writeString(dir.resolve("application-dev.properties"), "camel.jbang.camel-version=7.7.7\n");
+        ExportRequest request = new ExportRequest();
+        request.baseDir = dir;
+        request.profile = "dev";
+        request.runtime = RuntimeType.springBoot;
+        request.camelVersion = "4.18.0";
+        // only the gav was given on the command line
+        request.gav = "org.cli:cli:1.0";
+        request.givenOptions = Set.of("gav");
+
+        new ProjectExporter(new ExportContext().withPrinter(new StringPrinter()).withDependencyResolver(resolver))
+                .prepare(request);
+
+        assertThat(request.gav).isEqualTo("org.cli:cli:1.0");
+        assertThat(request.runtime).isEqualTo(RuntimeType.quarkus);
+        assertThat(request.parentPom).isEqualTo("file-parent.xml");
+        assertThat(request.javaVersion).isEqualTo("17");
+        // the profile wins over application.properties
+        assertThat(request.camelVersion).isEqualTo("7.7.7");
+        assertThat(request.kameletsVersion).isEqualTo("9.9.1");
+        assertThat(request.springBootVersion).isEqualTo("9.9.2");
+        assertThat(request.camelSpringBootVersion).isEqualTo("9.9.3");
+        assertThat(request.exportDir).isEqualTo("file-dir");
+    }
+
+    private void writeExportSettings() throws Exception {
+        Files.writeString(dir.resolve("application.properties"), """
+                camel.jbang.runtime=quarkus
+                camel.jbang.gav=org.file:file:2.0
+                camel.jbang.parentPom=file-parent.xml
+                camel.jbang.javaVersion=17
+                camel.jbang.camel-version=9.9.9
+                camel.jbang.kameletsVersion=9.9.1
+                camel.jbang.springBootVersion=9.9.2
+                camel.jbang.camelSpringBootVersion=9.9.3
+                camel.jbang.exportDir=file-dir
+                """);
     }
 
     @Test

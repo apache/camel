@@ -23,6 +23,7 @@ import java.util.function.Function;
 import org.apache.camel.dsl.jbang.core.common.CommandLineTestHelper;
 import org.apache.camel.dsl.jbang.run.common.RuntimeType;
 import org.apache.camel.dsl.jbang.run.export.ExportRequest;
+import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
 
@@ -62,6 +63,21 @@ class ExportOptionsTest extends CamelCommandBaseTestSupport {
         assertThat(request.buildProperties).containsExactly("foo=bar");
         assertThat(request.quarkusPlatform.quarkusVersion()).isEqualTo("3.22.2");
         assertThat(request.mavenResolver.repos()).isEqualTo("https://repo.acme.com/maven2");
+    }
+
+    @Test
+    void exportRequestKnowsTheOptionsGivenOnTheCommandLine() {
+        // so that the options given win over application.properties (CAMEL-28004)
+        Export export = new CamelJBangMain().withPrinter(printer).command(new Export());
+        CommandLineTestHelper.parse(export, ARGS);
+
+        ExportRequest request = export.toRequest();
+        assertThat(request.given("runtime")).isTrue();
+        assertThat(request.given("gav")).isTrue();
+        assertThat(request.given("camel-version")).isTrue();
+        // an option with a default value that was not given
+        assertThat(request.given("java-version")).isFalse();
+        assertThat(request.javaVersion).isEqualTo("21");
     }
 
     private record CommandAndOptions(CamelCommand command, ExportOptions options, Function<CamelCommand, List<String>> files) {
