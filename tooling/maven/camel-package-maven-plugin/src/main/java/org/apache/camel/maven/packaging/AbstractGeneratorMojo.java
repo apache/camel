@@ -355,6 +355,7 @@ public abstract class AbstractGeneratorMojo extends AbstractMojo {
         ctx.put("type", en);
         ctx.put("pfqn", pfqn);
         ctx.put("psn", pfqn);
+        ctx.put("importParent", false);
         ctx.put("hasSuper", hasSuper);
         ctx.put("component", false);
         ctx.put("extended", true);

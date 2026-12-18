@@ -138,6 +138,8 @@ class PackageLanguageMojoTest {
                 "org.apache.camel.support.component.PropertyConfigurerSupport", "OptionsLanguage", false,
                 PackageLanguageMojo.languageOptions(OptionsLanguage.class));
         assertTrue(source.contains("public class OptionsLanguageConfigurer extends"), source);
+        // the configured class is used by its full name, so importing it would leave an unused import
+        assertFalse(source.contains("import org.apache.camel.support.component.PropertyConfigurerSupport;"), source);
         assertTrue(
                 source.contains("case \"memory\": target.setMemory(property(camelContext, long.class, value)); return true;"),
                 source);
