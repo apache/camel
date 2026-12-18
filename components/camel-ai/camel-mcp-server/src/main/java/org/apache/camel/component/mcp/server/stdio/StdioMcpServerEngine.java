@@ -19,6 +19,7 @@ package org.apache.camel.component.mcp.server.stdio;
 import java.io.FilterInputStream;
 import java.io.IOException;
 import java.io.InputStream;
+import java.io.InterruptedIOException;
 import java.io.OutputStream;
 import java.io.PrintStream;
 import java.util.ArrayList;
@@ -26,6 +27,7 @@ import java.util.Base64;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
+import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.function.Supplier;
 
@@ -39,6 +41,7 @@ import io.modelcontextprotocol.server.transport.StdioServerTransportProvider;
 import io.modelcontextprotocol.spec.McpError;
 import io.modelcontextprotocol.spec.McpSchema;
 import org.apache.camel.CamelContext;
+import org.apache.camel.StartupListener;
 import org.apache.camel.component.ai.tool.AiToolAnnotations;
 import org.apache.camel.component.mcp.server.McpPromptSdkSupport;
 import org.apache.camel.component.mcp.server.McpResourceReadResult;
@@ -83,6 +86,7 @@ public class StdioMcpServerEngine extends ServiceSupport implements McpServerEng
     private InputStream inputStream;
     private OutputStream outputStream;
     private PrintStream originalOut;
+    private boolean startupListenerAdded;
     private final List<McpServerFeatures.SyncToolSpecification> pendingTools = new ArrayList<>();
     private final List<McpServerFeatures.SyncResourceSpecification> pendingResources = new ArrayList<>();
     private final List<McpServerFeatures.SyncResourceTemplateSpecification> pendingResourceTemplates = new ArrayList<>();
@@ -164,37 +168,76 @@ public class StdioMcpServerEngine extends ServiceSupport implements McpServerEng
 
     @Override
     protected void doStart() throws Exception {
-        McpJsonMapper mapper = jsonMapper();
-        if (inputStream != null && outputStream != null) {
-            transport = new StdioServerTransportProvider(mapper, inputStream, outputStream);
-        } else {
+        if (inputStream == null || outputStream == null) {
             // stdout carries the MCP protocol only: keep it for the transport, and send anything else written to
             // System.out (a stream:out endpoint, a println in a bean, a banner of a library) to stderr
             originalOut = System.out;
             System.setOut(System.err);
-            transport = new StdioServerTransportProvider(mapper, new StopOnEndOfInput(System.in), originalOut);
         }
-        server = McpServer.sync(transport)
-                .serverInfo(info.serverName(), info.version())
-                .capabilities(McpSchema.ServerCapabilities.builder().tools(true).resources(false, true).prompts(true).build())
-                .immediateExecution(true)
-                .build();
-        for (McpServerFeatures.SyncToolSpecification spec : pendingTools) {
-            addTool(spec);
+        if (camelContext == null || camelContext.isStarted()) {
+            startServer();
+        } else if (!startupListenerAdded) {
+            // the server reads stdin, and answers initialize, only once the routes are warmed up, which is when the
+            // ai-tool, ai-resource and ai-prompt routes register, and before their consumers start
+            startupListenerAdded = true;
+            camelContext.addStartupListener(new ServerStartupListener());
         }
-        pendingTools.clear();
-        for (McpServerFeatures.SyncResourceSpecification spec : pendingResources) {
-            addResource(spec);
+    }
+
+    private final class ServerStartupListener implements StartupListener {
+
+        @Override
+        public void onCamelContextStarted(CamelContext context, boolean alreadyStarted) {
+            // the supervising route controller warms up and starts the routes one at a time once the context started,
+            // and calls this after each of them
+            if (!context.getRouteController().isSupervising()) {
+                startServer();
+            }
         }
-        pendingResources.clear();
-        for (McpServerFeatures.SyncResourceTemplateSpecification spec : pendingResourceTemplates) {
-            addResourceTemplate(spec);
+
+        @Override
+        public void onCamelContextFullyStarted(CamelContext context, boolean alreadyStarted) {
+            // called after the supervising route controller started its routes in this callback, as it adds its
+            // listener when it is set on the context, before this engine starts with the context
+            startServer();
         }
-        pendingResourceTemplates.clear();
-        for (McpServerFeatures.SyncPromptSpecification spec : pendingPrompts) {
-            addPrompt(spec);
+    }
+
+    private void startServer() {
+        if (server != null || !isStartingOrStarted()) {
+            return;
         }
-        pendingPrompts.clear();
+        McpJsonMapper mapper = jsonMapper();
+        // the transport reads stdin as soon as the server is built, and the client may have sent its requests already
+        OpenAfterRegistration input
+                = new OpenAfterRegistration(originalOut == null ? inputStream : new StopOnEndOfInput(System.in));
+        transport = new StdioServerTransportProvider(mapper, input, originalOut == null ? outputStream : originalOut);
+        try {
+            server = McpServer.sync(transport)
+                    .serverInfo(info.serverName(), info.version())
+                    .capabilities(
+                            McpSchema.ServerCapabilities.builder().tools(true).resources(false, true).prompts(true).build())
+                    .immediateExecution(true)
+                    .build();
+            for (McpServerFeatures.SyncToolSpecification spec : pendingTools) {
+                addTool(spec);
+            }
+            pendingTools.clear();
+            for (McpServerFeatures.SyncResourceSpecification spec : pendingResources) {
+                addResource(spec);
+            }
+            pendingResources.clear();
+            for (McpServerFeatures.SyncResourceTemplateSpecification spec : pendingResourceTemplates) {
+                addResourceTemplate(spec);
+            }
+            pendingResourceTemplates.clear();
+            for (McpServerFeatures.SyncPromptSpecification spec : pendingPrompts) {
+                addPrompt(spec);
+            }
+            pendingPrompts.clear();
+        } finally {
+            input.open();
+        }
         LOG.info("MCP server '{}' serving ai-tool, ai-resource and ai-prompt routes over stdio", info.serverName());
     }
 
@@ -232,6 +275,43 @@ public class StdioMcpServerEngine extends ServiceSupport implements McpServerEng
             }
         }, "CamelMcpStdioShutdown");
         thread.start();
+    }
+
+    /**
+     * Holds the reads until the queued tools, resources and prompts are added to the server.
+     */
+    private static final class OpenAfterRegistration extends FilterInputStream {
+
+        private final CountDownLatch opened = new CountDownLatch(1);
+
+        OpenAfterRegistration(InputStream in) {
+            super(in);
+        }
+
+        void open() {
+            opened.countDown();
+        }
+
+        @Override
+        public int read() throws IOException {
+            awaitOpened();
+            return super.read();
+        }
+
+        @Override
+        public int read(byte[] b, int off, int len) throws IOException {
+            awaitOpened();
+            return super.read(b, off, len);
+        }
+
+        private void awaitOpened() throws IOException {
+            try {
+                opened.await();
+            } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
+                throw new InterruptedIOException();
+            }
+        }
     }
 
     /**
@@ -435,7 +515,7 @@ public class StdioMcpServerEngine extends ServiceSupport implements McpServerEng
 
     @Override
     public void promptAdded(McpServerPrompt prompt) {
-        McpServerFeatures.SyncPromptSpecification spec = McpPromptSdkSupport.buildSpecification(prompt, jsonMapper);
+        McpServerFeatures.SyncPromptSpecification spec = McpPromptSdkSupport.buildSpecification(prompt, jsonMapper());
         if (server == null) {
             pendingPrompts.add(spec);
             LOG.debug("MCP prompt queued until stdio server starts: {}", prompt.name());
