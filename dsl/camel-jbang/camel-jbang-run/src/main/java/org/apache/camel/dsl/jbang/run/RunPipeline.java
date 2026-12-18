@@ -220,10 +220,13 @@ public class RunPipeline {
      * directory (see {@link #runsDirectoryAsSourceDir(RuntimeType, Path)}), else its files are run. The files and the
      * source directory that are given with the file: prefix are replaced with their paths.
      *
-     * @return the directory, which is the base directory of a run in this JVM, or null when the files are not a
-     *         directory
+     * @return                       the directory, which is the base directory of a run in this JVM, or null when the
+     *                               files are not a directory
+     * @throws FileNotFoundException when the files of the directory are run and it has none that are not hidden, as in
+     *                               an export: with no files, a Spring Boot or Quarkus run exported and ran the
+     *                               settings and routes of the previous integration (CAMEL-28409)
      */
-    public static Path detectDirectory(RunRequest request) {
+    public static Path detectDirectory(RunRequest request) throws FileNotFoundException {
         PathUtils.removeFilePrefix(request.files);
         if (request.sourceDir != null) {
             request.sourceDir = PathUtils.withoutFilePrefix(request.sourceDir);
@@ -239,6 +242,9 @@ public class RunPipeline {
             request.files.clear();
         } else {
             ExportHelper.dirToFiles(name, request.files);
+            if (request.files.isEmpty()) {
+                throw new FileNotFoundException("No files found in directory: " + name);
+            }
         }
         return dir;
     }
