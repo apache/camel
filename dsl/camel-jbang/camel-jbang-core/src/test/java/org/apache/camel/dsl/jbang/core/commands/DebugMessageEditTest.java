@@ -34,8 +34,15 @@ class DebugMessageEditTest {
         headers.add(header("num", "java.lang.Integer", 1));
         headers.add(header("name", "java.lang.String", "Camel"));
         headers.add(header("multi", "java.lang.String", "a\nb"));
+        JsonArray variables = new JsonArray();
+        variables.add(header("count", "java.lang.Long", 5L));
+        JsonArray properties = new JsonArray();
+        properties.add(header("CamelToEndpoint", "java.lang.String", "mock://result"));
+        properties.add(header("flag", "java.lang.Boolean", true));
         JsonObject message = new JsonObject();
         message.put("headers", headers);
+        message.put("exchangeVariables", variables);
+        message.put("exchangeProperties", properties);
         JsonObject jb = new JsonObject();
         jb.put("type", bodyType);
         if (body != null) {
@@ -59,7 +66,8 @@ class DebugMessageEditTest {
         DebugMessageEdit edit = new DebugMessageEdit(message("Hello \"World\"\n# not a comment", "java.lang.String"));
         String text = edit.toText("to1", "route1");
 
-        assertThat(text).contains("node to1 of route route1", "num: 1\n", "name: Camel\n",
+        assertThat(text).contains("node to1 of route route1", "--- headers ---\nnum: 1\nname: Camel\n",
+                "--- variables ---\ncount: 5\n", "--- properties ---\nCamelToEndpoint: mock://result\nflag: true\n",
                 "The header multi has more than one line",
                 "--- body ---\nHello \"World\"\n# not a comment\n");
         assertThat(text).doesNotContain("multi: ");
@@ -83,6 +91,24 @@ class DebugMessageEditTest {
                 new Change("setheader", "num", "42", "java.lang.Integer"),
                 new Change("setheader", "added", "a: b", null),
                 new Change("setbody", null, "Bye\n# still the body", "java.lang.String"));
+    }
+
+    @Test
+    void changedVariablesAndProperties() {
+        DebugMessageEdit edit = new DebugMessageEdit(message("Hello", "java.lang.String"));
+        String text = edit.toText("to1", "route1")
+                .replace("count: 5\n", "count: 6\nmore: yes\n")
+                .replace("flag: true\n", "");
+
+        List<Change> changes = edit.changes(text);
+
+        assertThat(changes).containsExactly(
+                new Change("setvariable", "count", "6", "java.lang.Long"),
+                new Change("setvariable", "more", "yes", null),
+                new Change("removeproperty", "flag", null, null));
+        assertThat(changes.get(0).what()).isEqualTo("variable count");
+        assertThat(changes.get(2).what()).isEqualTo("exchange property flag");
+        assertThat(new Change("setbody", null, "x", null).what()).isEqualTo("body");
     }
 
     @Test
@@ -120,5 +146,9 @@ class DebugMessageEditTest {
                 .isInstanceOf(IllegalArgumentException.class).hasMessageContaining("--- body ---");
         assertThatThrownBy(() -> edit.changes(text.replace("num: 1\n", "num 1\n")))
                 .isInstanceOf(IllegalArgumentException.class).hasMessageContaining("num 1");
+        assertThatThrownBy(() -> edit.changes(text.replace("--- variables ---\n", "")))
+                .isInstanceOf(IllegalArgumentException.class).hasMessageContaining("--- variables ---");
+        assertThatThrownBy(() -> edit.changes(text.replace("--- headers ---\n", "")))
+                .isInstanceOf(IllegalArgumentException.class).hasMessageContaining("not in a section");
     }
 }

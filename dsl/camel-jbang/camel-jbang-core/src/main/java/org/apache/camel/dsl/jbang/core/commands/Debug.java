@@ -723,7 +723,8 @@ public class Debug extends Run {
     }
 
     /**
-     * Opens the body and headers of the suspended message in an editor, and sends the changes to the debugger.
+     * Opens the headers, variables, exchange properties and body of the suspended message in an editor, and sends the
+     * changes to the debugger.
      *
      * @return what happened, to show below the message
      */
@@ -759,8 +760,7 @@ public class Debug extends Run {
             for (DebugMessageEdit.Change change : changes) {
                 String error = sendEditCommand(spawnPid, row.nodeId, change);
                 if (error != null) {
-                    String what = change.name() != null ? "header " + change.name() : "body";
-                    return "Cannot change the " + what + ": " + error;
+                    return "Cannot change the " + change.what() + ": " + error;
                 }
             }
             return changes.size() == 1
