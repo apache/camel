@@ -22,7 +22,7 @@ import org.apache.camel.builder.RouteBuilder;
 import org.apache.camel.component.mock.MockEndpoint;
 import org.junit.jupiter.api.Test;
 
-import static org.junit.jupiter.api.Assertions.assertNotSame;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
 
 /**
@@ -50,7 +50,7 @@ public class DisruptorVmShouldNotUseSameThreadTest extends AbstractVmTestSupport
                 from("disruptor-vm:foo").process(new Processor() {
                     public void process(Exchange exchange) {
                         assertNull(local.get());
-                        assertNotSame(id, Thread.currentThread().threadId(), "Thread is should not be same");
+                        assertNotEquals(id, Thread.currentThread().threadId(), "Thread is should not be same");
                     }
                 }).to("mock:result");
             }
