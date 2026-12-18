@@ -16,6 +16,7 @@
  */
 package org.apache.camel.dsl.jbang.launcher;
 
+import java.io.FileOutputStream;
 import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
@@ -237,7 +238,7 @@ class CamelBatDiscoveryTest {
         assertEquals(0, r.exitCode(), r.stderr());
         assertTrue(r.stdout().contains("ARGS=-Xmx512m|-XX:TieredStopAtLevel=1|-XX:AOTMode=record|-XX:AOTConfiguration="
                                        + dir.resolve("get.aotconf")
-                                       + "|-Xlog:aot*=off|-XX:+UnlockDiagnosticVMOptions|-XX:-DisplayVMOutput|-jar|"),
+                                       + "|-Xlog:aot*=off|-XX:+DisplayVMOutputToStderr|-jar|"),
                 r.stdout());
         assertTrue(Files.exists(dir.resolve("get.aotconf")));
 
@@ -298,9 +299,12 @@ class CamelBatDiscoveryTest {
         assertFalse(Files.exists(dir.resolve("get.aotlog")));
     }
 
-    /** A recording that ended without a configuration, and a creation that failed, give the CDS archive back. */
+    /**
+     * A recording that ended without a configuration, and a creation that failed, record again the first time, and give
+     * the CDS archive back the second time.
+     */
     @Test
-    void usesTheClassDataSharingArchiveWhenRecordingOrCreatingFails(@TempDir Path base) throws Exception {
+    void usesTheClassDataSharingArchiveWhenRecordingOrCreatingFailsTwice(@TempDir Path base) throws Exception {
         Path h = home(base);
         // this java records nothing
         Path java = FakeJava.writeFakeJava(base, "java", JAVA25, 0, "ARGS");
@@ -312,6 +316,9 @@ class CamelBatDiscoveryTest {
 
         FakeJava.Result r = FakeJava.run(h.resolve("camel.bat"), env, "get");
         assertTrue(r.stdout().contains("-XX:AOTMode=record"), r.stdout());
+        r = FakeJava.run(h.resolve("camel.bat"), env, "get");
+        assertTrue(r.stdout().contains("-XX:AOTMode=record"), r.stdout());
+        assertTrue(Files.exists(dir.resolve("get.aotfail")));
         for (int i = 0; i < 2; i++) {
             r = FakeJava.run(h.resolve("camel.bat"), env, "get");
             assertEquals(0, r.exitCode(), r.stderr());
@@ -325,11 +332,78 @@ class CamelBatDiscoveryTest {
         env.put("FAKE_AOT_CREATE_FAILS", "true");
         FakeJava.run(h.resolve("camel.bat"), env, "doc");
         FakeJava.run(h.resolve("camel.bat"), env, "doc");
+        await().atMost(30, TimeUnit.SECONDS).until(() -> Files.exists(dir.resolve("doc.aotfail")));
+        await().atMost(30, TimeUnit.SECONDS).until(() -> aotFiles(dir).stream().noneMatch(f -> f.startsWith("doc.")
+                && f.endsWith(".aotconf")));
+        assertFalse(Files.exists(dir.resolve("doc.noaot")));
+        r = FakeJava.run(h.resolve("camel.bat"), env, "doc");
+        assertTrue(r.stdout().contains("-XX:AOTMode=record"), r.stdout());
+        FakeJava.run(h.resolve("camel.bat"), env, "doc");
         await().atMost(30, TimeUnit.SECONDS).until(() -> Files.exists(dir.resolve("doc.noaot")));
         await().atMost(30, TimeUnit.SECONDS).until(() -> aotFiles(dir).stream().noneMatch(f -> f.endsWith(".aotconf")));
         r = FakeJava.run(h.resolve("camel.bat"), env, "doc");
         assertTrue(r.stdout().contains("-XX:SharedArchiveFile="), r.stdout());
         assertFalse(r.stdout().contains("AOT"), r.stdout());
+    }
+
+    /**
+     * A run while another records (its run holds the marker open) runs without the cache, and does not take the
+     * recording for a failed one; a marker that is no longer open is.
+     */
+    @Test
+    void runsWithoutTheCacheWhileAnotherRunRecords(@TempDir Path base) throws Exception {
+        Path h = home(base);
+        Path java = FakeJava.writeFakeJava(base, "java", JAVA25, 0, "ARGS");
+        Path localAppData = Files.createDirectories(base.resolve("lad"));
+        Path dir = Files.createDirectories(aotDirectory(localAppData, h, 25));
+        Map<String, String> env = isolatedEnvironment();
+        env.put("JAVACMD", java.toString());
+        env.put("LOCALAPPDATA", localAppData.toString());
+        Path marker = dir.resolve("get.12345.recording");
+
+        // java.io opens the file without sharing its deletion, as cmd does for the marker of a recording
+        try (FileOutputStream recording = new FileOutputStream(marker.toFile())) {
+            for (int i = 0; i < 2; i++) {
+                FakeJava.Result r = FakeJava.run(h.resolve("camel.bat"), env, "get");
+                assertEquals(0, r.exitCode(), r.stderr());
+                assertTrue(r.stdout().contains("ARGS=-Xmx512m|-XX:TieredStopAtLevel=1|-jar|"), r.stdout());
+            }
+            assertTrue(Files.exists(marker));
+        }
+
+        FakeJava.Result r = FakeJava.run(h.resolve("camel.bat"), env, "get");
+        assertTrue(r.stdout().contains("-XX:AOTMode=record"), r.stdout());
+        assertFalse(Files.exists(marker));
+        assertTrue(Files.exists(dir.resolve("get.aotfail")));
+        // the marker of the run is removed when its JVM ends
+        assertTrue(aotFiles(dir).stream().noneMatch(f -> f.endsWith(".recording")), aotFiles(dir).toString());
+    }
+
+    /**
+     * The JVM does not start with an AOT cache and CDS or class list options, wherever they come from: they turn the
+     * AOT cache off, and the CDS archive stays.
+     */
+    @Test
+    void noAotCacheWhenJavaOptionsHaveCdsOrAotOptions(@TempDir Path base) throws Exception {
+        Path h = home(base);
+        Path java = FakeJava.writeFakeJava(base, "java", JAVA25, 0, "ARGS");
+        Path localAppData = Files.createDirectories(base.resolve("lad"));
+        for (Map.Entry<String, String> setting : List.of(
+                Map.entry("JAVA_OPTS", "-XX:DumpLoadedClassList=classes.lst"),
+                Map.entry("JDK_JAVA_OPTIONS", "-Xshare:off"),
+                Map.entry("JAVA_TOOL_OPTIONS", "-Xshare:off"))) {
+            Map<String, String> env = isolatedEnvironment();
+            env.put("JAVACMD", java.toString());
+            env.put("LOCALAPPDATA", localAppData.toString());
+            env.put(setting.getKey(), setting.getValue());
+
+            FakeJava.Result r = FakeJava.run(h.resolve("camel.bat"), env, "get");
+
+            assertEquals(0, r.exitCode(), r.stderr());
+            assertFalse(r.stdout().contains("AOTMode"), setting + ": " + r.stdout());
+            assertTrue(r.stdout().contains("-XX:SharedArchiveFile="), setting + ": " + r.stdout());
+        }
+        assertFalse(Files.exists(localAppData.resolve("camel-cli").resolve("aot")));
     }
 
     @Test

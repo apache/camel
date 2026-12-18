@@ -128,7 +128,8 @@ public final class LauncherHelper {
      * memory), but not those the launcher scripts give the command itself (CAMEL-26994): the C1 compiler of a short
      * command (-XX:TieredStopAtLevel=1), which would slow down an integration, the class data sharing archive of the
      * command (-XX:SharedArchiveFile=.../tui.jsa), which the spawned process would write with other classes, and the
-     * AOT cache of the command (CAMEL-26940), whose recording also hides the output of the JVM (-XX:-DisplayVMOutput).
+     * AOT cache of the command (CAMEL-26940), whose recording also moves the output of the JVM to the error output
+     * (-XX:+DisplayVMOutputToStderr).
      */
     static List<String> forwardedJvmArguments(List<String> arguments) {
         List<String> answer = new ArrayList<>();
@@ -142,7 +143,7 @@ public final class LauncherHelper {
             }
             if (arg.startsWith("-XX:AOTMode=") || arg.startsWith("-XX:AOTConfiguration=") || arg.startsWith("-XX:AOTCache=")
                     || arg.startsWith("-XX:AOTCacheOutput=") || arg.startsWith("-Xlog:aot")
-                    || arg.equals("-XX:-DisplayVMOutput")) {
+                    || arg.equals("-XX:+DisplayVMOutputToStderr")) {
                 continue;
             }
             answer.add(arg);

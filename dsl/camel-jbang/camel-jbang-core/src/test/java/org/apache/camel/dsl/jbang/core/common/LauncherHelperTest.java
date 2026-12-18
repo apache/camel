@@ -127,16 +127,16 @@ class LauncherHelperTest {
     }
 
     /**
-     * CAMEL-26940: nor the AOT cache of the command, and not the option of its recording that hides the output of the
-     * JVM; a diagnostic option of JAVA_OPTS still has the option that unlocks it.
+     * CAMEL-26940: nor the AOT cache of the command, and not the option of its recording that moves the output of the
+     * JVM to the error output.
      */
     @Test
     void aSpawnedProcessDoesNotInheritTheAotCacheOfTheCommand() {
         assertThat(LauncherHelper.forwardedJvmArguments(List.of(
                 "-Xmx512m", "-XX:TieredStopAtLevel=1", "-XX:AOTMode=record",
                 "-XX:AOTConfiguration=/home/me/.cache/camel-cli/aot/4.25.0/123/java-25/get.aotconf", "-Xlog:aot*=off",
-                "-XX:+UnlockDiagnosticVMOptions", "-XX:-DisplayVMOutput")))
-                .containsExactly("-Xmx512m", "-XX:+UnlockDiagnosticVMOptions");
+                "-XX:+DisplayVMOutputToStderr")))
+                .containsExactly("-Xmx512m");
         assertThat(LauncherHelper.forwardedJvmArguments(List.of(
                 "-Xmx512m", "-XX:AOTCache=/home/me/.cache/camel-cli/aot/4.25.0/123/java-25/get.aot", "-Xlog:aot*=off",
                 "-Xlog:aot=error:file=\"/home/me/.cache/camel-cli/aot/4.25.0/123/java-25/get.aotlog\"::filecount=0",

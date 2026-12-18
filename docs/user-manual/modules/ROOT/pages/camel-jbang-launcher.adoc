@@ -60,15 +60,20 @@ data sharing (such as OpenJ9) ignores the options.
 On Java 25 or newer, the short commands (see below) use an AOT cache of the JVM instead (JEP 483), which starts them
 faster still, about 10 to 20% for `doc`, `catalog` and `validate`. A cache takes three runs of the command:
 
-. The first run records what the command loads, and takes longer. In this run the JVM prints none of its own
-  messages, so that the output of the command stays as it is (for example `camel get --json | jq`).
+. The first run records what the command loads, and takes longer. In this run the JVM prints its own messages on
+  the error output, so that the output of the command stays as it is (for example `camel get --json | jq`). A run of
+  the same command while it records runs without a cache.
 . The second run creates the cache in the background, and runs without it.
 . The runs after use the cache.
 
 When the JVM can no longer use a cache, because the JDK, the JARs or `JAVA_OPTS` changed, the next run records again.
-When recording or creating fails, the command uses the class data sharing archive. The caches are in
+When recording or creating fails (for example when the configuration was recorded with other heap options, or by
+another JDK of the same Java version), the next run records again; when that fails too, the command uses the class data
+sharing archive. The caches are in
 `${XDG_CACHE_HOME:-~/.cache}/camel-cli/aot` (`%LOCALAPPDATA%\camel-cli\aot` on Windows), one directory per Java
-version, and can be removed at any time. `CAMEL_CDS=false` and CDS or AOT options in `JAVA_OPTS` turn them off too.
+version, and can be removed at any time. `CAMEL_CDS=false` and CDS or AOT options in `JAVA_OPTS` turn them off too,
+and so do CDS, AOT or class list options (such as `-Xshare:off`) in `JDK_JAVA_OPTIONS` or `JAVA_TOOL_OPTIONS`, with
+which the JVM does not start with an AOT cache.
 
 === The compiler of the short commands
 

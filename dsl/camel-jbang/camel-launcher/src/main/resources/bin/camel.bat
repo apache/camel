@@ -71,16 +71,20 @@ for %%i in ("%BASEDIR%\..\lib\camel-launcher-*.jar") do (
 @REM options of JAVA_OPTS. A JVM without CDS (OpenJ9) ignores the options.
 @REM
 @REM On Java 25 or newer, the short commands use an AOT cache instead (JEP 483), which starts them faster still. The
-@REM first run of a command records what it loads (the JVM prints nothing of its own in that run, so the output of the
-@REM command stays clean), the second run creates the cache in the background, and the runs after use it. When the
-@REM JVM cannot use the cache (the JDK, the JARs or JAVA_OPTS changed), it writes why in <command>.aotlog, and the
-@REM next run records again. When a recording or the creation fails, the command uses the CDS archive.
+@REM first run of a command records what it loads (the JVM prints what it has to say on the error output in that run,
+@REM so the output of the command stays clean), the second run creates the cache in the background, and the runs after
+@REM use it. A run while another records runs without. When the JVM cannot use the cache (the JDK, the JARs or
+@REM JAVA_OPTS changed), it writes why in <command>.aotlog, and the next run records again. When a recording or the
+@REM creation fails, the next run records again; when that fails too, the command uses the CDS archive. CDS or AOT
+@REM options of JAVA_OPTS, JDK_JAVA_OPTIONS or JAVA_TOOL_OPTIONS, with which the JVM does not start with an AOT cache,
+@REM turn the AOT cache off.
 set "CDS_FILE="
 set "AOT_CACHE="
 set "AOT_LOG="
 set "AOT_RECORD="
 set "AOT_CREATE="
 set "AOT_ID="
+set "AOT_MARKER="
 if /i "%CAMEL_CDS%"=="false" goto cdsDone
 if not defined LAUNCHER_JAR goto cdsDone
 if not defined LOCALAPPDATA goto cdsDone
@@ -91,6 +95,7 @@ set "_AOT_LOG="
 set "_AOT_RECORD="
 set "_AOT_CREATE="
 set "_AOT_ID="
+set "_AOT_MARKER="
 if not "!JAVA_OPTS:Xshare=!"=="!JAVA_OPTS!" goto cdsEnd
 if not "!JAVA_OPTS:SharedArchiveFile=!"=="!JAVA_OPTS!" goto cdsEnd
 if not "!JAVA_OPTS:AOTCache=!"=="!JAVA_OPTS!" goto cdsEnd
@@ -125,6 +130,12 @@ for %%c in (ps get doc log cmd version validate stop catalog) do if "!_CDS_ARG!"
 if not defined _CDS_SHORT goto cdsArchive
 if not defined CAMEL_JAVA_MAJOR goto cdsArchive
 if !CAMEL_JAVA_MAJOR! LSS 25 goto cdsArchive
+@REM the JVM does not start with an AOT cache and these options, wherever they come from (the dot keeps it defined)
+set "_AOT_OPTS=.!JAVA_OPTS! !JDK_JAVA_OPTIONS! !JAVA_TOOL_OPTIONS!"
+set "_AOT_OPTS=!_AOT_OPTS:"=!"
+set "_AOT_OFF="
+for %%o in (Xshare SharedArchiveFile SharedClassListFile DumpLoadedClassList AutoCreateSharedArchive AOTCache AOTMode AOTConfiguration) do if not "!_AOT_OPTS:%%o=!"=="!_AOT_OPTS!" set "_AOT_OFF=1"
+if defined _AOT_OFF goto cdsArchive
 set "_AOT_DIR=!LOCALAPPDATA!\camel-cli\aot\!_CDS_VERSION!\!_CDS_INSTALL_HASH!\java-!CAMEL_JAVA_MAJOR!"
 @REM the log file has quotes of its own on the command line of java, so cmd would not see & in its path as quoted
 if not "!_AOT_DIR:&=!"=="!_AOT_DIR!" goto cdsArchive
@@ -142,28 +153,43 @@ for %%f in ("!_AOT!.*.aotconf") do (
   del /q "%%~f" 2> nul
   if exist "%%~f" goto cdsEnd
 )
+@REM Another run records now: run without the cache. The run that records holds its marker open while its JVM runs, so
+@REM Windows does not delete it; a marker that is deleted here is what is left of a recording that ended.
+set "_AOT_ENDED="
+for %%f in ("!_AOT!.*.recording") do (
+  del /q "%%~f" 2> nul
+  if exist "%%~f" goto cdsEnd
+  set "_AOT_ENDED=1"
+)
 for %%f in ("!_AOT!.aotconf") do if exist "%%~f" if not "%%~zf"=="0" goto aotTake
-if exist "!_AOT!.recording" goto aotRecordFailed
-type nul > "!_AOT!.recording"
+if defined _AOT_ENDED goto aotRecordFailed
+:aotRecord
+set "_AOT_ID=!RANDOM!!RANDOM!"
+set "_AOT_MARKER=!_AOT!.!_AOT_ID!.recording"
 set "_AOT_RECORD=!_AOT!.aotconf"
 goto cdsEnd
 :aotUse
 set "_AOT_CACHE=!_AOT!.aot"
 set "_AOT_LOG=!_AOT!.aotlog"
 @REM what is left of a recording that ran at the same time as the creation
-del /q "!_AOT!.aotconf" "!_AOT!.recording" 2> nul
+del /q "!_AOT!.aotconf" 2> nul
 goto cdsEnd
 :aotTake
 @REM Take the configuration (another run may want it too), and create the cache from it in the background. This run
 @REM uses no cache.
-del /q "!_AOT!.recording" 2> nul
 set "_AOT_ID=!RANDOM!!RANDOM!"
 move /y "!_AOT!.aotconf" "!_AOT!.!_AOT_ID!.aotconf" > nul 2> nul
 if exist "!_AOT!.!_AOT_ID!.aotconf" set "_AOT_CREATE=!_AOT!"
 goto cdsEnd
 :aotRecordFailed
-@REM the run that recorded ended without a configuration (it was killed, or the JVM cannot record)
-del /q "!_AOT!.recording" 2> nul
+@REM The run that recorded ended without a configuration (it was killed, or the JVM cannot record): the first time this
+@REM run records again, and the second time the command uses the CDS archive from then on.
+del /q "!_AOT!.aotconf" 2> nul
+if not exist "!_AOT!.aotfail" (
+  type nul > "!_AOT!.aotfail"
+  goto aotRecord
+)
+del /q "!_AOT!.aotfail" 2> nul
 type nul > "!_AOT!.noaot"
 :cdsArchive
 set "_CDS_DIR=!LOCALAPPDATA!\camel-cli\cds\!_CDS_VERSION!\!_CDS_INSTALL_HASH!"
@@ -174,14 +200,15 @@ set "_CDS_FILE=!_CDS_DIR!\!_CDS_CMD!.jsa"
 @REM the JVM does not replace an empty archive (one it stopped writing)
 for %%f in ("!_CDS_FILE!") do if exist "%%~f" if "%%~zf"=="0" del "%%~f" 2> nul
 :cdsEnd
-endlocal & set "CDS_FILE=%_CDS_FILE%" & set "AOT_CACHE=%_AOT_CACHE%" & set "AOT_LOG=%_AOT_LOG%" & set "AOT_RECORD=%_AOT_RECORD%" & set "AOT_CREATE=%_AOT_CREATE%" & set "AOT_ID=%_AOT_ID%"
+endlocal & set "CDS_FILE=%_CDS_FILE%" & set "AOT_CACHE=%_AOT_CACHE%" & set "AOT_LOG=%_AOT_LOG%" & set "AOT_RECORD=%_AOT_RECORD%" & set "AOT_CREATE=%_AOT_CREATE%" & set "AOT_ID=%_AOT_ID%" & set "AOT_MARKER=%_AOT_MARKER%"
 :cdsDone
 set "CDS_OPTS="
 if defined CDS_FILE set CDS_OPTS=-XX:+AutoCreateSharedArchive "-XX:SharedArchiveFile=%CDS_FILE%" "-Xlog:cds*=off"
 @REM with the cache: quietly without it when the JVM cannot use it, and why in the log, which the next run reads
 if defined AOT_CACHE set CDS_OPTS="-XX:AOTCache=%AOT_CACHE%" "-Xlog:aot*=off" "-Xlog:aot=error:file=\"%AOT_LOG%\"::filecount=0"
-@REM recording: the JVM would print that it recorded on the output of the command
-if defined AOT_RECORD set CDS_OPTS=-XX:AOTMode=record "-XX:AOTConfiguration=%AOT_RECORD%" "-Xlog:aot*=off" -XX:+UnlockDiagnosticVMOptions -XX:-DisplayVMOutput
+@REM recording: the JVM would print that it recorded on the output of the command, so it prints on the error output
+@REM (which also has why the JVM did not start)
+if defined AOT_RECORD set CDS_OPTS=-XX:AOTMode=record "-XX:AOTConfiguration=%AOT_RECORD%" "-Xlog:aot*=off" -XX:+DisplayVMOutputToStderr
 
 @REM The short commands, which read or send a little and end, run with the C1 compiler only: they end before the C2
 @REM compiler pays off, and start faster with half the CPU. The other commands (run, dev, the TUI, the shell, the MCP
@@ -211,13 +238,28 @@ if /i "%_JAVACMD_EXT%"==".cmd" goto executeJavaBatch
 goto executeJavaNative
 
 :executeJavaBatch
+if defined AOT_MARKER goto executeJavaBatchRecording
 call "%JAVACMD%" %JAVA_OPTS% %JIT_OPTS% %CDS_OPTS% -jar "%LAUNCHER_JAR%" %*
 set ERROR_CODE=%ERRORLEVEL%
 goto javaExecuted
 
 :executeJavaNative
+if defined AOT_MARKER goto executeJavaNativeRecording
 "%JAVACMD%" %JAVA_OPTS% %JIT_OPTS% %CDS_OPTS% -jar "%LAUNCHER_JAR%" %*
 set ERROR_CODE=%ERRORLEVEL%
+goto javaExecuted
+
+@REM The recording holds its marker open (handle 3) while the JVM runs, so another run sees that it records.
+:executeJavaBatchRecording
+call "%JAVACMD%" %JAVA_OPTS% %JIT_OPTS% %CDS_OPTS% -jar "%LAUNCHER_JAR%" %* 3> "%AOT_MARKER%"
+set ERROR_CODE=%ERRORLEVEL%
+del /q "%AOT_MARKER%" 2> nul
+goto javaExecuted
+
+:executeJavaNativeRecording
+"%JAVACMD%" %JAVA_OPTS% %JIT_OPTS% %CDS_OPTS% -jar "%LAUNCHER_JAR%" %* 3> "%AOT_MARKER%"
+set ERROR_CODE=%ERRORLEVEL%
+del /q "%AOT_MARKER%" 2> nul
 
 :javaExecuted
 @REM End local scope for the variables with windows NT shell
@@ -307,8 +349,16 @@ for %%f in ("%AOT_CREATE%.%AOT_ID%.aot") do if not exist "%%~f" goto aotCreateFa
 for %%f in ("%AOT_CREATE%.%AOT_ID%.aot") do if "%%~zf"=="0" goto aotCreateFailed
 move /y "%AOT_CREATE%.%AOT_ID%.aot" "%AOT_CREATE%.aot" > nul 2> nul
 if errorlevel 1 goto aotCreateFailed
+del /q "%AOT_CREATE%.aotfail" 2> nul
 goto aotCreateEnd
 :aotCreateFailed
+@REM The configuration may come from a run with other heap options, or from another JDK of the same major: the first
+@REM time the next run records again, and the second time the command uses the CDS archive from then on.
+if exist "%AOT_CREATE%.aotfail" goto aotCreateFailedAgain
+type nul > "%AOT_CREATE%.aotfail"
+goto aotCreateEnd
+:aotCreateFailedAgain
+del /q "%AOT_CREATE%.aotfail" 2> nul
 type nul > "%AOT_CREATE%.noaot"
 :aotCreateEnd
 del /q "%AOT_CREATE%.%AOT_ID%.aotconf" "%AOT_CREATE%.%AOT_ID%.aot" 2> nul

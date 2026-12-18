@@ -144,10 +144,13 @@ esac
 # do CDS or AOT options of JAVA_OPTS. A JVM without CDS (OpenJ9) ignores the options.
 #
 # On Java 25 or newer, the short commands use an AOT cache instead (JEP 483), which starts them faster still. The first
-# run of a command records what it loads (the JVM prints nothing of its own in that run, so the output of the command
-# stays clean), the second run creates the cache in the background, and the runs after use it. When the JVM cannot
-# use the cache (the JDK, the JARs or JAVA_OPTS changed), it writes why in <command>.aotlog, and the next run records
-# again. When a recording or the creation fails, the command uses the CDS archive.
+# run of a command records what it loads (the JVM prints what it has to say on the error output in that run, so the
+# output of the command stays clean), the second run creates the cache in the background, and the runs after use it.
+# A run while another records runs without. When the JVM cannot use the cache (the JDK, the JARs or JAVA_OPTS
+# changed), it writes why in <command>.aotlog, and the next run records again. When a recording or the creation fails,
+# the next run records again; when that fails too, the command uses the CDS archive. CDS or AOT options of
+# JAVA_OPTS, JDK_JAVA_OPTIONS or JAVA_TOOL_OPTIONS, with which the JVM does not start with an AOT cache, turn the AOT
+# cache off.
 CDS_FILE=
 AOT_CACHE=
 AOT_LOG=
@@ -169,7 +172,7 @@ camel_cds_file() {
   _cds_install_hash=`printf '%s' "$BASEDIR" | cksum | cut -d' ' -f1`
   _cds_cache=${XDG_CACHE_HOME:-${HOME:+$HOME/.cache}}
   [ -n "$_cds_cache" ] || return 1
-  if $SHORT_COMMAND && { [ "$JAVA_MAJOR" -ge 25 ]; } 2>/dev/null; then
+  if $SHORT_COMMAND && camel_aot_allowed && { [ "$JAVA_MAJOR" -ge 25 ]; } 2>/dev/null; then
     camel_aot_cache "$_cds_cache/camel-cli/aot/$_cds_version/$_cds_install_hash/java-$JAVA_MAJOR" && return 0
   fi
   _cds_dir="$_cds_cache/camel-cli/cds/$_cds_version/$_cds_install_hash"
@@ -180,6 +183,25 @@ camel_cds_file() {
   if [ -f "$CDS_FILE" ] && [ ! -s "$CDS_FILE" ]; then
     rm -f "$CDS_FILE"
   fi
+}
+
+# The JVM does not start with an AOT cache and these options, wherever they come from.
+camel_aot_allowed() {
+  case "$JAVA_OPTS $JDK_JAVA_OPTIONS $JAVA_TOOL_OPTIONS" in
+    *Xshare*|*SharedArchiveFile*|*SharedClassListFile*|*DumpLoadedClassList*|*AutoCreateSharedArchive*) return 1 ;;
+    *AOTCache*|*AOTMode*|*AOTConfiguration*) return 1 ;;
+  esac
+}
+
+# A recording or a creation failed: the first time the next run records again, and the second time the command uses
+# the CDS archive from then on (return 1).
+camel_aot_failed() {
+  if [ -f "$_aot.aotfail" ]; then
+    rm -f "$_aot.aotfail"
+    : >"$_aot.noaot"
+    return 1
+  fi
+  : >"$_aot.aotfail"
 }
 
 # Choose what the AOT cache of the command in the directory $1 needs in this run: use the cache, record a
@@ -220,13 +242,23 @@ camel_aot_cache() {
     return 0
   fi
   if [ -f "$_aot.recording" ]; then
+    # Another run records now (the marker has the id of its process, which is the JVM): run without the cache. The
+    # JVM writes the configuration when it ends. A marker without an id is one that is being written.
+    _aot_pid=`cat "$_aot.recording" 2>/dev/null`
+    if [ -n "$_aot_pid" ]; then
+      kill -0 "$_aot_pid" 2>/dev/null && return 0
+    elif [ -n "`find "$_aot.recording" -mmin -1 2>/dev/null`" ]; then
+      return 0
+    fi
     # the run that recorded ended without a configuration (it was killed, or the JVM cannot record)
-    rm -f "$_aot.recording"
-    : >"$_aot.noaot"
-    return 1
+    rm -f "$_aot.recording" "$_aot.aotconf"
+    camel_aot_failed || return 1
   fi
-  : >"$_aot.recording"
-  AOT_RECORD="$_aot.aotconf"
+  # Record, unless another run that starts at the same time records (it created the marker first). This process
+  # becomes the JVM (exec), so the marker has its id.
+  if (set -C && echo $$ >"$_aot.recording") 2>/dev/null; then
+    AOT_RECORD="$_aot.aotconf"
+  fi
   return 0
 }
 camel_cds_file "$1" || CDS_FILE=
@@ -275,9 +307,12 @@ if [ -n "$AOT_CREATE" ]; then
   (
     if "$JAVACMD" $JAVA_OPTS -XX:AOTMode=create "-XX:AOTConfiguration=$_aot_conf" "-XX:AOTCache=$_aot_new" \
         -cp "$LAUNCHER_JAR" && [ -s "$AOT_CREATE.$$.aot" ] && mv -f "$AOT_CREATE.$$.aot" "$AOT_CREATE.aot"; then
-      :
+      rm -f "$AOT_CREATE.aotfail"
     else
-      : >"$AOT_CREATE.noaot"
+      # The configuration may come from a run with other heap options, or from another JDK of the same major: the next
+      # run records again, the first time.
+      _aot="$AOT_CREATE"
+      camel_aot_failed
     fi
     rm -f "$AOT_CREATE.$$.aotconf" "$AOT_CREATE.$$.aot"
   ) </dev/null >/dev/null 2>&1 &
@@ -288,9 +323,10 @@ if [ -n "$AOT_CACHE" ]; then
   exec "$JAVACMD" $JAVA_OPTS $JIT_OPTS "-XX:AOTCache=$AOT_CACHE" "-Xlog:aot*=off" \
     "-Xlog:aot=error:file=\"$AOT_LOG\"::filecount=0" -jar "$LAUNCHER_JAR" "$@"
 elif [ -n "$AOT_RECORD" ]; then
-  # the JVM would print that it recorded on the output of the command
+  # the JVM would print that it recorded on the output of the command, so it prints on the error output (which also
+  # has why the JVM did not start)
   exec "$JAVACMD" $JAVA_OPTS $JIT_OPTS -XX:AOTMode=record "-XX:AOTConfiguration=$AOT_RECORD" "-Xlog:aot*=off" \
-    -XX:+UnlockDiagnosticVMOptions -XX:-DisplayVMOutput -jar "$LAUNCHER_JAR" "$@"
+    -XX:+DisplayVMOutputToStderr -jar "$LAUNCHER_JAR" "$@"
 fi
 exec "$JAVACMD" $JAVA_OPTS $JIT_OPTS ${CDS_FILE:+-XX:+AutoCreateSharedArchive} ${CDS_FILE:+"-XX:SharedArchiveFile=$CDS_FILE"} \
   ${CDS_FILE:+"-Xlog:cds*=off"} -jar "$LAUNCHER_JAR" "$@"
