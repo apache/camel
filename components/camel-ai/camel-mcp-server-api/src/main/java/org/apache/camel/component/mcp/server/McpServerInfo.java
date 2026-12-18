@@ -51,6 +51,9 @@ import java.util.List;
  *                                   Since 4.24.
  * @param stateless                  whether clients that open with an {@code initialize} handshake are served without a
  *                                   session; clients of protocol version 2026-07-28 never get one. Since 4.24.
+ * @param advertisedScopes           comma-separated OAuth scopes advertised to clients in the RFC 9728 metadata and the
+ *                                   {@code WWW-Authenticate} challenges; {@code null} advertises the required scopes.
+ *                                   Since 4.25.
  *
  * @since                            4.22
  */
@@ -71,7 +74,8 @@ public record McpServerInfo(
         String resourceUri,
         List<String> allowedHosts,
         McpProtocolEra protocolEra,
-        boolean stateless) {
+        boolean stateless,
+        String advertisedScopes) {
 
     public McpServerInfo(String serverName, String version, String path) {
         this(serverName, version, path,
@@ -176,6 +180,39 @@ public record McpServerInfo(
         this(serverName, version, path, sessionKeepAliveIntervalMs, sessionIdleTtlMs,
              title, description, websiteUrl, instructions, icons, allowedOrigins, oauthProfile, requiredScopes,
              resourceUri, allowedHosts, McpProtocolEra.DUAL, false);
+    }
+
+    /**
+     * Compatibility constructor preserving the signature from before the advertised scopes. The required scopes are
+     * advertised when this constructor is used.
+     *
+     * @param serverName                 the MCP server name
+     * @param version                    the MCP server version
+     * @param path                       the HTTP endpoint path
+     * @param sessionKeepAliveIntervalMs keep-alive interval in milliseconds
+     * @param sessionIdleTtlMs           session idle TTL in milliseconds
+     * @param title                      optional display title
+     * @param description                optional server description
+     * @param websiteUrl                 optional server website URL
+     * @param instructions               optional server instructions
+     * @param icons                      optional server icons
+     * @param allowedOrigins             allowed HTTP origins, or null for the default
+     * @param oauthProfile               the camel-oauth profile, or null when disabled
+     * @param requiredScopes             comma-separated OAuth scopes required by the MCP HTTP endpoint
+     * @param resourceUri                explicit public HTTPS URI of the protected MCP resource
+     * @param allowedHosts               allowed Host header values, or null to not check the Host header
+     * @param protocolEra                the MCP protocol versions served, or null for both
+     * @param stateless                  whether clients that open with initialize are served without a session
+     */
+    public McpServerInfo(String serverName, String version, String path,
+                         long sessionKeepAliveIntervalMs, long sessionIdleTtlMs,
+                         String title, String description, String websiteUrl, String instructions,
+                         List<McpServerIcon> icons, List<String> allowedOrigins,
+                         String oauthProfile, String requiredScopes, String resourceUri,
+                         List<String> allowedHosts, McpProtocolEra protocolEra, boolean stateless) {
+        this(serverName, version, path, sessionKeepAliveIntervalMs, sessionIdleTtlMs,
+             title, description, websiteUrl, instructions, icons, allowedOrigins, oauthProfile, requiredScopes,
+             resourceUri, allowedHosts, protocolEra, stateless, null);
     }
 
     public McpServerInfo {

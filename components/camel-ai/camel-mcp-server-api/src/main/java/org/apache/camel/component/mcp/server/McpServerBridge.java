@@ -168,7 +168,7 @@ public class McpServerBridge extends ServiceSupport implements CamelContextAware
                 configuration.getOauthProfile(), configuration.getRequiredScopes(),
                 configuration.getResourceUri(),
                 McpServerHosts.parseAllowedHosts(configuration.getAllowedHosts()),
-                protocolEra, configuration.isStateless()));
+                protocolEra, configuration.isStateless(), configuration.getAdvertisedScopes()));
 
         if ((protocolEra != McpProtocolEra.DUAL || configuration.isStateless())
                 && !engine.supportsProtocolEraConfiguration()) {
@@ -206,14 +206,20 @@ public class McpServerBridge extends ServiceSupport implements CamelContextAware
     private void validateOAuthConfiguration(McpServerEngine targetEngine) {
         String profile = configuration.getOauthProfile();
         String requiredScopes = configuration.getRequiredScopes();
+        String advertisedScopes = configuration.getAdvertisedScopes();
         String resourceUri = configuration.getResourceUri();
         boolean hasProfile = profile != null && !profile.isBlank();
         boolean hasRequiredScopes = requiredScopes != null && !requiredScopes.isBlank();
+        boolean hasAdvertisedScopes = advertisedScopes != null && !advertisedScopes.isBlank();
         boolean hasResourceUri = resourceUri != null && !resourceUri.isBlank();
 
         if (hasRequiredScopes && !hasProfile) {
             throw new IllegalArgumentException(
                     "MCP requiredScopes requires an oauthProfile to be configured");
+        }
+        if (hasAdvertisedScopes && !hasProfile) {
+            throw new IllegalArgumentException(
+                    "MCP advertisedScopes requires an oauthProfile to be configured");
         }
         if (hasResourceUri && !hasProfile) {
             throw new IllegalArgumentException(
@@ -223,7 +229,8 @@ public class McpServerBridge extends ServiceSupport implements CamelContextAware
             throw new IllegalArgumentException(
                     "MCP oauthProfile requires a public HTTPS resourceUri for RFC 9728 metadata");
         }
-        if ((hasProfile || hasRequiredScopes || hasResourceUri) && !targetEngine.supportsOAuthConfiguration()) {
+        if ((hasProfile || hasRequiredScopes || hasAdvertisedScopes || hasResourceUri)
+                && !targetEngine.supportsOAuthConfiguration()) {
             throw new IllegalArgumentException(
                     "MCP OAuth configuration is not supported by engine "
                                                + targetEngine.getClass().getSimpleName()
