@@ -100,4 +100,18 @@ public final class QdrantConverter {
         return PointIdFactory.id(id);
     }
 
+    @Converter
+    public static Common.PointId toPointId(Integer id) {
+        return PointIdFactory.id(id.longValue());
+    }
+
+    @Converter
+    public static Common.PointId toPointId(String id) {
+        // a Qdrant point id is an unsigned number or a UUID
+        if (!id.isEmpty() && id.chars().allMatch(c -> c >= '0' && c <= '9')) {
+            return PointIdFactory.id(Long.parseUnsignedLong(id));
+        }
+        return PointIdFactory.id(UUID.fromString(id));
+    }
+
 }

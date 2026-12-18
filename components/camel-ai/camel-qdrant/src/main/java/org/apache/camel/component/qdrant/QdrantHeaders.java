@@ -96,13 +96,12 @@ public final class QdrantHeaders {
     public static final String SIZE = "CamelQdrantSize";
 
     /**
-     * The id of the point that the qdrant:embeddings transformer builds: a PointId, a Long or a UUID. An Integer or a
-     * String is not converted, and the transformer then fails. If not set, the transformer uses a random UUID. The
-     * producer does not read it.
+     * The id of the point that the qdrant:embeddings transformer builds: a PointId, a Long, an Integer or a UUID, or a
+     * String with a number or a UUID. If not set, the transformer uses a random UUID. The producer does not read it.
      */
-    @Metadata(description = "The id of the point that the qdrant:embeddings transformer builds: a PointId, a Long or a UUID."
-                            + " An Integer or a String is not converted, and the transformer then fails. If not set, the"
-                            + " transformer uses a random UUID. The producer does not read it.",
+    @Metadata(description = "The id of the point that the qdrant:embeddings transformer builds: a PointId, a Long, an Integer"
+                            + " or a UUID, or a String with a number or a UUID. If not set, the transformer uses a random"
+                            + " UUID. The producer does not read it.",
               javaType = "int")
     public static final String POINT_ID = "CamelQdrantPointId";
 
