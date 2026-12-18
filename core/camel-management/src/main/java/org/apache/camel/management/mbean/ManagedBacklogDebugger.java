@@ -262,6 +262,16 @@ public class ManagedBacklogDebugger implements ManagedBacklogDebuggerMBean {
     }
 
     @Override
+    public boolean isIncludeAttachments() {
+        return backlogDebugger.isIncludeAttachments();
+    }
+
+    @Override
+    public void setIncludeAttachments(boolean includeAttachments) {
+        backlogDebugger.setIncludeAttachments(includeAttachments);
+    }
+
+    @Override
     public boolean isBodyIncludeStreams() {
         return backlogDebugger.isBodyIncludeStreams();
     }

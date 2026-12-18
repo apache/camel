@@ -82,6 +82,11 @@ public class DebuggerConfigurationProperties implements BootstrapCloseable {
     private boolean includeExchangeVariables = true;
 
     @Metadata(defaultValue = "true",
+              description = "Whether to include the metadata of the attachments (name, content type, file name and headers,"
+                            + " but not their data) in the message that the debugger shows at a breakpoint.")
+    private boolean includeAttachments = true;
+
+    @Metadata(defaultValue = "true",
               description = "Whether to include the exception of a failed exchange in the message that the debugger shows.")
     private boolean includeException = true;
 
@@ -243,6 +248,18 @@ public class DebuggerConfigurationProperties implements BootstrapCloseable {
         this.includeExchangeVariables = includeExchangeVariables;
     }
 
+    public boolean isIncludeAttachments() {
+        return includeAttachments;
+    }
+
+    /**
+     * Whether to include the metadata of the attachments (name, content type, file name and headers, but not their
+     * data) in the message that the debugger shows at a breakpoint.
+     */
+    public void setIncludeAttachments(boolean includeAttachments) {
+        this.includeAttachments = includeAttachments;
+    }
+
     public boolean isIncludeException() {
         return includeException;
     }
@@ -384,6 +401,15 @@ public class DebuggerConfigurationProperties implements BootstrapCloseable {
      */
     public DebuggerConfigurationProperties withIncludeExchangeVariables(boolean includeExchangeVariables) {
         this.includeExchangeVariables = includeExchangeVariables;
+        return this;
+    }
+
+    /**
+     * Whether to include the metadata of the attachments (name, content type, file name and headers, but not their
+     * data) in the message that the debugger shows at a breakpoint.
+     */
+    public DebuggerConfigurationProperties withIncludeAttachments(boolean includeAttachments) {
+        this.includeAttachments = includeAttachments;
         return this;
     }
 

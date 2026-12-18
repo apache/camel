@@ -131,6 +131,11 @@ public class Debug extends Run {
             defaultValue = "true")
     boolean showExchangeVariables = true;
 
+    @Option(name = "show-attachments", hasValue = false,
+            description = "Show the metadata of the attachments (name, content type, file name and headers) in debug messages",
+            defaultValue = "true")
+    boolean showAttachments = true;
+
     @Option(name = "show-headers", hasValue = false, description = "Show message headers in debug messages",
             defaultValue = "true")
     boolean showHeaders = true;
@@ -199,6 +204,7 @@ public class Debug extends Run {
         tableHelper.setLoggingColor(loggingOptions.loggingColor);
         tableHelper.setShowExchangeProperties(showExchangeProperties);
         tableHelper.setShowExchangeVariables(showExchangeVariables);
+        tableHelper.setShowAttachments(showAttachments);
 
         // read the output of the spawned process; also with --log-lines=0, so it does not block on a full pipe
         if (spawnOutput != null) {
@@ -776,6 +782,9 @@ public class Debug extends Run {
                         row.message.remove("exchangePattern");
                         if (!showExchangeVariables) {
                             row.message.remove("exchangeVariables");
+                        }
+                        if (!showAttachments) {
+                            row.message.remove("attachments");
                         }
                         if (!showExchangeProperties) {
                             row.message.remove("exchangeProperties");
