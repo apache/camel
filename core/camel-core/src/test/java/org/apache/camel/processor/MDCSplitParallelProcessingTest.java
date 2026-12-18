@@ -99,10 +99,10 @@ public class MDCSplitParallelProcessingTest extends ContextTestSupport {
             }
 
             if (threadId != null) {
-                long currId = Thread.currentThread().getId();
+                long currId = Thread.currentThread().threadId();
                 assertNotEquals(threadId, (Object) currId);
             } else {
-                threadId = Thread.currentThread().getId();
+                threadId = Thread.currentThread().threadId();
             }
 
             String routeId = "route-async";

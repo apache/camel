@@ -114,10 +114,10 @@ public class WireTapMDCTest extends ContextTestSupport {
             }
 
             if (threadId != null) {
-                long currId = Thread.currentThread().getId();
+                long currId = Thread.currentThread().threadId();
                 assertEquals(threadId, (Object) currId);
             } else {
-                threadId = Thread.currentThread().getId();
+                threadId = Thread.currentThread().threadId();
             }
 
             if (expected1 != null) {

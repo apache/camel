@@ -23,7 +23,7 @@ import org.apache.camel.component.mock.MockEndpoint;
 import org.apache.camel.test.junit6.CamelTestSupport;
 import org.junit.jupiter.api.Test;
 
-import static org.junit.jupiter.api.Assertions.assertNotSame;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
 
 /**
@@ -54,7 +54,7 @@ public class DisruptorShouldNotUseSameThreadTest extends CamelTestSupport {
                     @Override
                     public void process(final Exchange exchange) {
                         local.set("Hello");
-                        id = Thread.currentThread().getId();
+                        id = Thread.currentThread().threadId();
                     }
                 }).to("disruptor:foo");
 
@@ -62,7 +62,7 @@ public class DisruptorShouldNotUseSameThreadTest extends CamelTestSupport {
                     @Override
                     public void process(final Exchange exchange) {
                         assertNull(local.get());
-                        assertNotSame(id, Thread.currentThread().getId(), "Thread ids should not be same");
+                        assertNotEquals(id, Thread.currentThread().threadId(), "Thread ids should not be same");
                     }
                 }).to("mock:result");
             }

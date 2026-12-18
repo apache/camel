@@ -54,13 +54,13 @@ public class AsyncEndpointRecipientList4Test extends ContextTestSupport {
 
                 from("direct:start").to("mock:before").to("log:before").process(new Processor() {
                     public void process(Exchange exchange) {
-                        beforeThreadId = Thread.currentThread().getId();
+                        beforeThreadId = Thread.currentThread().threadId();
                     }
                 }).recipientList(constant("async:hi:camel,async:hi:world,direct:foo"));
 
                 from("direct:foo").process(new Processor() {
                     public void process(Exchange exchange) {
-                        afterThreadId = Thread.currentThread().getId();
+                        afterThreadId = Thread.currentThread().threadId();
                         exchange.getMessage().setBody("Bye Camel");
                     }
                 }).to("log:after").to("mock:after").to("mock:result");

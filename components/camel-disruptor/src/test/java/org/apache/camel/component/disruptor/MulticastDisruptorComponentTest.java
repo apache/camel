@@ -70,7 +70,7 @@ public class MulticastDisruptorComponentTest extends CamelTestSupport {
     //
     //        resultEndpoint.setExpectedMessageCount(messagesSent);
     //
-    //        long currentThreadId = Thread.currentThread().getId();
+    //        long currentThreadId = Thread.currentThread().threadId();
     //
     //        for (int i = 0; i < messagesSent; ++i) {
     //            template.asyncSendBody("disruptor:testAsynchronous", VALUE);
@@ -132,7 +132,7 @@ public class MulticastDisruptorComponentTest extends CamelTestSupport {
     //
     //        @Override
     //        public void process(Exchange exchange) throws Exception {
-    //            threadIds.add(Thread.currentThread().getId());
+    //            threadIds.add(Thread.currentThread().threadId());
     //        }
     //
     //        public Set<Long> getThreadIds() {
