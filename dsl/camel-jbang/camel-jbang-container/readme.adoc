@@ -5,7 +5,7 @@ This folder contains all the scripts required to run the release process for Cam
 The process is in charge to build, publish and verify images for the JVM and architectures provided in the configuration, for example:
 
 ```
-JDK_VERSIONS = 17-jdk 21-jdk
+JDK_VERSIONS = 25-jdk 21-jdk
 ARCH_VERSIONS = amd64 arm64
 ```
 
@@ -35,6 +35,27 @@ docker buildx ls | grep arm
 ```
 
 NOTE: if you don't list any available builder, if you're on Ubuntu, you can install quickly QEMU via `sudo apt-get install -y qemu qemu-user-static` and retry to list the ARM64 based builders afterward.
+
+== Build images locally
+
+In order to perform a local image build , run:
+
+```
+IMAGE_NAME=<my-org>/camel-jbang CAMEL_VERSION=<tagged-camel-release> make images-build-all
+# IMAGE_NAME=squakez/camel-jbang CAMEL_VERSION=4.24.0 make images-release
+```
+
+Once complete you can check the images available and run any of them for local testing:
+
+```
+docker image ls | grep camel-jbang
+...
+squakez/camel-jbang:4.24.0-25-jdk         ccdae706fcaf        506MB             0B
+
+docker run --rm squakez/camel-jbang:4.24.0-25-jdk version
+JBang version: 0.145.0
+Camel CLI version: 4.24.0
+```
 
 == Stage images
 
