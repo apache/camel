@@ -240,7 +240,7 @@ public class BindyKeyValuePairFactory extends BindyAbstractFactory implements Bi
                             if (!l.isEmpty()) {
                                 obj = l.get(0);
                             } else {
-                                obj = clazz.newInstance();
+                                obj = clazz.getDeclaredConstructor().newInstance();
                             }
 
                             Object result = getDefaultValueForPrimitive(field.getType(), isDefaultValueStringAsNull());
@@ -327,7 +327,7 @@ public class BindyKeyValuePairFactory extends BindyAbstractFactory implements Bi
                                     if (!l.isEmpty() && l.size() > i) {
                                         obj = l.get(i);
                                     } else {
-                                        obj = clazz.newInstance();
+                                        obj = clazz.getDeclaredConstructor().newInstance();
                                     }
 
                                     value = values.get(i);
