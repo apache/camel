@@ -222,6 +222,35 @@ Supported types for incoming messages are
 
 An update of another kind, such as an edited message, gives a message with no body.
 
+=== JSON data type transformer
+
+The `telegram:application-json` data type transformer converts Telegram payloads to JSON strings. It accepts:
+
+* A Telegram model object, of the package `org.apache.camel.component.telegram.model` or one of its sub packages
+(such as `IncomingMessage`, `IncomingCallbackQuery`, `IncomingInlineQuery`, `Update` or `PreCheckoutQuery`) --
+serializes it with Jackson, using the field names of the Telegram Bot API and leaving out the fields that are not set.
+For an incoming update (such as `Update` or `IncomingMessage`) the JSON has the structure that Telegram sends.
+A `MessageResult` that the producer leaves in the body keeps the structure of the Camel model: the sent message is in
+the `message` field, next to `ok` and `result`, for example `{"ok":true,"message":{...},"result":false}`.
+* A `String` or `byte[]` body -- passes through unchanged.
+* Other body types pass through unchanged without a `Content-Type` header.
+
+The transformer sets the `Content-Type` header to `application/json` when it converts a body.
+
+[source,yaml]
+----
+- route:
+    from:
+      uri: telegram:bots
+      parameters:
+        authorizationToken: "123456789:insertYourAuthorizationTokenHere"
+      steps:
+        - transformDataType:
+            toType: telegram:application-json
+        - log:
+            message: "JSON message: ${body}"
+----
+
 
 === Reactive Chat-Bot Example
 
