@@ -324,7 +324,7 @@ public class InfraRun extends InfraBaseCommand {
             DependencyDownloaderClassLoader cl, String serviceInterface, String serviceImpl,
             Map<String, String> replacedProperties)
             throws Exception {
-        Object actualService = cl.loadClass(serviceImpl).getDeclaredConstructor().newInstance();
+        Object actualService = newService(cl.loadClass(serviceImpl));
 
         // Make sure the actualService can be run with initialize method
         boolean actualServiceIsAnInfrastructureService = false;
@@ -604,6 +604,21 @@ public class InfraRun extends InfraBaseCommand {
         if (id != null && !id.isBlank()) {
             // the short id, as docker ps shows it
             properties.put("containerId", id.length() > 12 ? id.substring(0, 12) : id);
+        }
+    }
+
+    /**
+     * Creates the service with its no-arg constructor. A constructor that fails surfaces its own exception, not the
+     * {@link InvocationTargetException} without a message that the CLI would print as the error line.
+     */
+    static Object newService(Class<?> type) throws Exception {
+        try {
+            return type.getDeclaredConstructor().newInstance();
+        } catch (InvocationTargetException e) {
+            if (e.getCause() instanceof Exception cause) {
+                throw cause;
+            }
+            throw e;
         }
     }
 
