@@ -57,6 +57,18 @@ still needs the version.
 of `camel run --background`, no longer inherits this option nor the class data sharing options of the command; it
 still inherits the other `-D` and `-X` options, such as `-Xmx`.
 
+=== Camel CLI - an AOT cache for the short commands on Java 25
+
+On Java 25 or newer, `bin/camel.sh` and `bin/camel.bat` give the short commands an AOT cache of the JVM instead of a
+class data sharing archive. The first run of a command records what it loads, and takes longer; the JVM prints none
+of its own messages in that run. The second run creates the cache in the background. The caches are in
+`${XDG_CACHE_HOME:-~/.cache}/camel-cli/aot` (`%LOCALAPPDATA%\camel-cli\aot` on Windows). `CAMEL_CDS=false` turns them
+off, as it turns off the class data sharing archives. Java 21 to 24, and the other commands, keep the class data
+sharing archive.
+
+The scripts now also follow a `java` that is a symbolic link (such as `update-alternatives` on Linux, or Homebrew) to
+the `release` file of its JDK, to read the Java version without running `java -version`.
+
 === camel-jcr - numeric headers and consumer filters
 
 The insert operation now stores `Integer` and `Long` headers as JCR `LONG` properties, `Double` as `DOUBLE`, and
