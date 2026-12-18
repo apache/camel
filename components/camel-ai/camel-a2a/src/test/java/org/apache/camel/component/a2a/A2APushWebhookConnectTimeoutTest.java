@@ -23,7 +23,9 @@ import org.apache.camel.impl.DefaultCamelContext;
 import org.apache.hc.client5.http.ConnectTimeoutException;
 import org.apache.hc.client5.http.async.methods.SimpleHttpRequest;
 import org.apache.hc.client5.http.async.methods.SimpleRequestBuilder;
+import org.apache.hc.client5.http.config.RequestConfig;
 import org.apache.hc.client5.http.impl.async.CloseableHttpAsyncClient;
+import org.apache.hc.core5.util.Timeout;
 import org.junit.jupiter.api.Test;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -51,7 +53,11 @@ class A2APushWebhookConnectTimeoutTest {
 
             try (CloseableHttpAsyncClient client = endpoint.createPushWebhookHttpClient()) {
                 client.start();
-                SimpleHttpRequest request = SimpleRequestBuilder.post(BLACK_HOLE).build();
+                // a per-request config, as PushNotificationDispatcher sets one: it replaces the client default
+                // RequestConfig, so only a connect timeout on the ConnectionConfig survives it
+                SimpleHttpRequest request = SimpleRequestBuilder.post(BLACK_HOLE)
+                        .setRequestConfig(RequestConfig.custom().setResponseTimeout(Timeout.ofSeconds(10)).build())
+                        .build();
 
                 Throwable failure = catchThrowable(() -> client.execute(request, null).get(30, TimeUnit.SECONDS));
 

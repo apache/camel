@@ -28,7 +28,7 @@ import org.junit.jupiter.api.Timeout;
 import org.opensearch.client.Request;
 import org.opensearch.client.RestClient;
 
-import static org.junit.jupiter.api.Assertions.assertInstanceOf;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.junit.jupiter.api.Assumptions.assumeTrue;
 
@@ -83,7 +83,7 @@ class OpensearchProducerConnectTimeoutTest {
                 } catch (IOException e) {
                     failure = e;
                 }
-                assertInstanceOf(IOException.class, failure, "the request to a black hole must fail");
+                assertNotNull(failure, "the request to a black hole must fail");
                 // a sandbox without a route fails at once with another error: nothing to verify there
                 long elapsedMs = TimeUnit.NANOSECONDS.toMillis(System.nanoTime() - start);
                 assumeTrue(hasConnectTimeout(failure), "no black hole available: " + failure);
