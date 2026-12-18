@@ -61,6 +61,8 @@ public class DebugDevConsoleEditTest extends ContextTestSupport {
                 from("seda:start").routeId("myRoute")
                         .setHeader("num", constant(1)).id("num")
                         .setHeader("drop", constant("me")).id("drop")
+                        .setVariable("count", constant(1)).id("count")
+                        .setProperty("dropProp", constant("me")).id("dropProp")
                         .to("mock:result").id("result");
             }
         };
@@ -78,6 +80,10 @@ public class DebugDevConsoleEditTest extends ContextTestSupport {
         mock.expectedHeaderReceived("num", 42);
         mock.expectedHeaderReceived("added", "yes");
         mock.message(0).header("drop").isNull();
+        mock.message(0).variable("count").isEqualTo(7);
+        mock.message(0).variable("newVar").isEqualTo("hi");
+        mock.message(0).exchangeProperty("dropProp").isNull();
+        mock.message(0).exchangeProperty("newProp").isEqualTo(true);
 
         suspendAtResult();
         DevConsole con = PluginHelper.getDevConsoleResolver(context).resolveDevConsole("debug");
@@ -88,6 +94,12 @@ public class DebugDevConsoleEditTest extends ContextTestSupport {
                 Map.of("command", "setheader", "name", "num", "value", "42", "type", "java.lang.Integer"));
         con.call(DevConsole.MediaType.JSON, Map.of("command", "setheader", "name", "added", "value", "yes"));
         con.call(DevConsole.MediaType.JSON, Map.of("command", "removeheader", "breakpoint", "result", "name", "drop"));
+        con.call(DevConsole.MediaType.JSON,
+                Map.of("command", "setVariable", "name", "count", "value", "7", "type", "java.lang.Integer"));
+        con.call(DevConsole.MediaType.JSON, Map.of("command", "setvariable", "name", "newVar", "value", "hi"));
+        con.call(DevConsole.MediaType.JSON, Map.of("command", "removeproperty", "name", "dropProp"));
+        con.call(DevConsole.MediaType.JSON,
+                Map.of("command", "setproperty", "name", "newProp", "value", "true", "type", "java.lang.Boolean"));
 
         // the debugger shows the changed message
         String xml = debugger.dumpTracedMessagesAsXml("result");
@@ -96,6 +108,7 @@ public class DebugDevConsoleEditTest extends ContextTestSupport {
         debugger.resumeAll();
         assertMockEndpointsSatisfied(10, TimeUnit.SECONDS);
         assertThat(mock.getReceivedExchanges().get(0).getMessage().getHeader("num")).isInstanceOf(Integer.class);
+        assertThat(mock.getReceivedExchanges().get(0).getVariable("count")).isInstanceOf(Integer.class);
     }
 
     @Test
@@ -115,6 +128,11 @@ public class DebugDevConsoleEditTest extends ContextTestSupport {
                 .isInstanceOf(IllegalArgumentException.class).hasMessageContaining("com.foo.NoSuchType");
         assertThatThrownBy(() -> con.call(DevConsole.MediaType.JSON, Map.of("command", "setheader", "value", "1")))
                 .isInstanceOf(IllegalArgumentException.class).hasMessageContaining("name");
+        assertThatThrownBy(() -> con.call(DevConsole.MediaType.JSON, Map.of("command", "removevariable")))
+                .isInstanceOf(IllegalArgumentException.class).hasMessageContaining("name");
+        assertThatThrownBy(() -> con.call(DevConsole.MediaType.JSON,
+                Map.of("command", "setproperty", "name", "x", "value", "abc", "type", "java.lang.Integer")))
+                .isInstanceOf(IllegalArgumentException.class).hasMessageContaining("java.lang.Integer");
         assertThatThrownBy(() -> con.call(DevConsole.MediaType.JSON,
                 Map.of("command", "setbody", "breakpoint", "num", "value", "Bye")))
                 .isInstanceOf(IllegalArgumentException.class).hasMessageContaining("No message is suspended at node num");

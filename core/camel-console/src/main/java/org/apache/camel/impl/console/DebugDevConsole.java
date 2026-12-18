@@ -75,40 +75,43 @@ public class DebugDevConsole extends AbstractDevConsole {
 
     /**
      * The debugger command to run: enable, disable, attach, detach, resume, step, stepover, skipover, add, remove,
-     * setbody, removebody, setheader or removeheader (case insensitive). When set, the command runs and the console
-     * returns no state
+     * setbody, removebody, setheader, removeheader, setvariable, removevariable, setproperty or removeproperty (case
+     * insensitive). When set, the command runs and the console returns no state
      */
     @Metadata(label = "query",
-              description = "The debugger command to run: enable, disable, attach, detach, resume, step, stepover, skipover, add, remove, setbody, removebody, setheader or removeheader (case insensitive). When set, the command runs and the console returns no state",
+              description = "The debugger command to run: enable, disable, attach, detach, resume, step, stepover, skipover, add, remove, setbody, removebody, setheader, removeheader, setvariable, removevariable, setproperty or removeproperty (case insensitive). When set, the command runs and the console returns no state",
               javaType = "java.lang.String")
     public static final String COMMAND = "command";
     /**
      * The node ID of the breakpoint, for the add, remove and step commands. remove without a breakpoint removes all
-     * breakpoints. For the commands that change the suspended message (setbody, removebody, setheader and
-     * removeheader): the node where the message is suspended, which can be left out when only one message is suspended
+     * breakpoints. For the commands that change the suspended message (setbody, setheader, setvariable, setproperty and
+     * their remove commands): the node where the message is suspended, which can be left out when only one message is
+     * suspended
      */
     @Metadata(label = "query",
-              description = "The node ID of the breakpoint, for the add, remove and step commands. remove without a breakpoint removes all breakpoints. For the commands that change the suspended message (setbody, removebody, setheader and removeheader): the node where the message is suspended, which can be left out when only one message is suspended",
+              description = "The node ID of the breakpoint, for the add, remove and step commands. remove without a breakpoint removes all breakpoints. For the commands that change the suspended message (setbody, setheader, setvariable, setproperty and their remove commands): the node where the message is suspended, which can be left out when only one message is suspended",
               javaType = "java.lang.String")
     public static final String BREAKPOINT = "breakpoint";
     /**
-     * The name of the header, for the setheader and removeheader commands
+     * The name of the header, variable or exchange property, for the setheader, removeheader, setvariable,
+     * removevariable, setproperty and removeproperty commands
      */
-    @Metadata(label = "query", description = "The name of the header, for the setheader and removeheader commands",
+    @Metadata(label = "query",
+              description = "The name of the header, variable or exchange property, for the setheader, removeheader, setvariable, removevariable, setproperty and removeproperty commands",
               javaType = "java.lang.String")
     public static final String NAME = "name";
     /**
-     * The new value, for the setbody and setheader commands
+     * The new value, for the setbody, setheader, setvariable and setproperty commands
      */
-    @Metadata(label = "query", description = "The new value, for the setbody and setheader commands",
+    @Metadata(label = "query", description = "The new value, for the setbody, setheader, setvariable and setproperty commands",
               javaType = "java.lang.String")
     public static final String VALUE = "value";
     /**
-     * The Java type to convert the value to, for the setbody and setheader commands, such as java.lang.Integer. Without
-     * it the value is a String
+     * The Java type to convert the value to, for the setbody, setheader, setvariable and setproperty commands, such as
+     * java.lang.Integer. Without it the value is a String
      */
     @Metadata(label = "query",
-              description = "The Java type to convert the value to, for the setbody and setheader commands, such as java.lang.Integer. Without it the value is a String",
+              description = "The Java type to convert the value to, for the setbody, setheader, setvariable and setproperty commands, such as java.lang.Integer. Without it the value is a String",
               javaType = "java.lang.String")
     public static final String TYPE = "type";
     /**
@@ -220,8 +223,7 @@ public class DebugDevConsole extends AbstractDevConsole {
             backlog.stepOver();
         } else if ("skipover".equalsIgnoreCase(command)) {
             backlog.skipOver();
-        } else if ("setbody".equalsIgnoreCase(command) || "removebody".equalsIgnoreCase(command)
-                || "setheader".equalsIgnoreCase(command) || "removeheader".equalsIgnoreCase(command)) {
+        } else if (EDIT_COMMANDS.contains(command.toLowerCase(Locale.ROOT))) {
             doEditCommand(backlog, command.toLowerCase(Locale.ROOT), breakpoint, options);
         } else if ("add".equalsIgnoreCase(command) && ObjectHelper.isNotEmpty(breakpoint)) {
             backlog.addBreakpoint(breakpoint);
@@ -233,6 +235,10 @@ public class DebugDevConsole extends AbstractDevConsole {
             }
         }
     }
+
+    // the commands that change the suspended message (CAMEL-22358)
+    private static final Set<String> EDIT_COMMANDS = Set.of("setbody", "removebody", "setheader", "removeheader",
+            "setvariable", "removevariable", "setproperty", "removeproperty");
 
     /**
      * Changes the message suspended at a breakpoint (CAMEL-22358).
@@ -258,15 +264,22 @@ public class DebugDevConsole extends AbstractDevConsole {
         String name = optionString(options, NAME);
         String value = optionString(options, VALUE);
         Class<?> type = resolveType(optionString(options, TYPE));
-        if (("setheader".equals(command) || "removeheader".equals(command)) && ObjectHelper.isEmpty(name)) {
+        if (!command.endsWith("body") && ObjectHelper.isEmpty(name)) {
             throw new IllegalArgumentException("The name option is required to " + command);
         }
         try {
+            // convert here, as the debugger converts a variable or exchange property to the type of its old value
             switch (command) {
                 case "setbody" -> backlog.setMessageBodyOnBreakpoint(nodeId, convert(exchange, type, value));
                 case "removebody" -> backlog.removeMessageBodyOnBreakpoint(nodeId);
                 case "setheader" -> backlog.setMessageHeaderOnBreakpoint(nodeId, name, convert(exchange, type, value));
-                default -> backlog.removeMessageHeaderOnBreakpoint(nodeId, name);
+                case "removeheader" -> backlog.removeMessageHeaderOnBreakpoint(nodeId, name);
+                case "setvariable" ->
+                    backlog.setExchangeVariableOnBreakpoint(nodeId, name, convert(exchange, type, value), null);
+                case "removevariable" -> backlog.removeExchangeVariableOnBreakpoint(nodeId, name);
+                case "setproperty" ->
+                    backlog.setExchangePropertyOnBreakpoint(nodeId, name, convert(exchange, type, value), null);
+                default -> backlog.removeExchangePropertyOnBreakpoint(nodeId, name);
             }
         } catch (NoTypeConversionAvailableException | TypeConversionException e) {
             throw new IllegalArgumentException(

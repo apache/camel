@@ -25,7 +25,7 @@
       "deprecated": false,
       "autowired": false,
       "secret": false,
-      "description": "The node ID of the breakpoint, for the add, remove and step commands. remove without a breakpoint removes all breakpoints. For the commands that change the suspended message (setbody, removebody, setheader and removeheader): the node where the message is suspended, which can be left out when only one message is suspended"
+      "description": "The node ID of the breakpoint, for the add, remove and step commands. remove without a breakpoint removes all breakpoints. For the commands that change the suspended message (setbody, setheader, setvariable, setproperty and their remove commands): the node where the message is suspended, which can be left out when only one message is suspended"
     },
     "codeLimit": {
       "index": 1,
@@ -54,7 +54,7 @@
       "deprecated": false,
       "autowired": false,
       "secret": false,
-      "description": "The debugger command to run: enable, disable, attach, detach, resume, step, stepover, skipover, add, remove, setbody, removebody, setheader or removeheader (case insensitive). When set, the command runs and the console returns no state"
+      "description": "The debugger command to run: enable, disable, attach, detach, resume, step, stepover, skipover, add, remove, setbody, removebody, setheader, removeheader, setvariable, removevariable, setproperty or removeproperty (case insensitive). When set, the command runs and the console returns no state"
     },
     "history": {
       "index": 3,
@@ -83,7 +83,7 @@
       "deprecated": false,
       "autowired": false,
       "secret": false,
-      "description": "The name of the header, for the setheader and removeheader commands"
+      "description": "The name of the header, variable or exchange property, for the setheader, removeheader, setvariable, removevariable, setproperty and removeproperty commands"
     },
     "position": {
       "index": 5,
@@ -111,7 +111,7 @@
       "deprecated": false,
       "autowired": false,
       "secret": false,
-      "description": "The Java type to convert the value to, for the setbody and setheader commands, such as java.lang.Integer. Without it the value is a String"
+      "description": "The Java type to convert the value to, for the setbody, setheader, setvariable and setproperty commands, such as java.lang.Integer. Without it the value is a String"
     },
     "value": {
       "index": 7,
@@ -125,7 +125,7 @@
       "deprecated": false,
       "autowired": false,
       "secret": false,
-      "description": "The new value, for the setbody and setheader commands"
+      "description": "The new value, for the setbody, setheader, setvariable and setproperty commands"
     }
   },
   "response": {
