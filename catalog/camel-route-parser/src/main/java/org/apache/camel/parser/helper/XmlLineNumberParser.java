@@ -44,7 +44,7 @@ import org.apache.camel.RuntimeCamelException;
 
 /**
  * An XML parser that uses SAX to include line and column number for each XML element in the parsed Document.
- * <p/>
+ * <p>
  * The line number and column number can be obtained from a Node/Element using
  *
  * <pre>
@@ -69,9 +69,9 @@ public final class XmlLineNumberParser {
     /**
      * Parses the XML.
      *
-     * @param  is        the XML content as an input stream
-     * @return           the DOM model
-     * @throws Exception is thrown if error parsing
+     * @param  is                    the XML content as an input stream
+     * @return                       the DOM model
+     * @throws RuntimeCamelException is thrown if error parsing (wraps the underlying exception)
      */
     public static Document parseXml(final InputStream is) {
         return parseXml(is, null, null);

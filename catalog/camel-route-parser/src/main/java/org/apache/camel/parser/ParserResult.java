@@ -63,14 +63,14 @@ public class ParserResult {
 
     /**
      * Whether the element was successfully parsed. If the parser cannot parse the element for whatever reason this will
-     * return <tt>false</tt>.
+     * return {@code false}.
      */
     public boolean isParsed() {
         return parsed;
     }
 
     /**
-     * The node which is typically a Camel EIP name such as <tt>to</tt>, <tt>wireTap</tt> etc.
+     * The node which is typically a Camel EIP name such as {@code to}, {@code wireTap}, etc.
      */
     public String getNode() {
         return node;

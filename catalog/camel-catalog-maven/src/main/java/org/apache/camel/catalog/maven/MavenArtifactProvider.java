@@ -31,8 +31,8 @@ public interface MavenArtifactProvider {
 
     /**
      * Configures the directory for the download cache.
-     * <p/>
-     * The default directory is provider dependant.
+     * <p>
+     * The default directory is provider dependent.
      *
      * @param directory the directory.
      */

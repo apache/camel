@@ -29,8 +29,8 @@ import org.apache.camel.parser.model.RestServiceDetails;
 
 /**
  * A Camel XML parser that parses Camel XML Rest DSL source code.
- * <p/>
- * This implementation is higher level details, and uses the lower level parser {@link CamelXmlRestDslParserHelper}.
+ * <p>
+ * This implementation is a higher-level parser that uses the lower-level parser {@link CamelXmlRestDslParserHelper}.
  */
 public final class XmlRestDslParser {
 

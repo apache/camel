@@ -37,8 +37,8 @@ import static org.apache.camel.parser.helper.CamelXmlHelper.getSafeAttribute;
 
 /**
  * A Camel XML parser that parses Camel XML routes source code.
- * <p/>
- * This implementation is higher level details, and uses the lower level parser {@link CamelXmlHelper}.
+ * <p>
+ * This implementation is a higher-level parser that uses the lower-level parser {@link CamelXmlHelper}.
  */
 public final class XmlRouteParser {
 

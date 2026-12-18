@@ -30,8 +30,8 @@ import static org.apache.camel.parser.RouteBuilderParser.findAllConfigureMethods
 
 /**
  * A Camel parser that parses Camel Java Rest DSL source code.
- * <p/>
- * This implementation is higher level details, and uses the lower level parser {@link CamelJavaRestDslParserHelper}.
+ * <p>
+ * This implementation is a higher-level parser that uses the lower-level parser {@link CamelJavaRestDslParserHelper}.
  *
  * @deprecated the Java DSL parser of camel-route-parser is built on Roaster, and is removed in a future release. Use
  *             {@code org.apache.camel.java.in.LwJavaParser} of camel-java-io instead: it reads the routes of a Java
