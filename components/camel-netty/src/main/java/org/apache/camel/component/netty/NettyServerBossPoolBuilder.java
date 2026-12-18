@@ -17,7 +17,8 @@
 package org.apache.camel.component.netty;
 
 import io.netty.channel.EventLoopGroup;
-import io.netty.channel.nio.NioEventLoopGroup;
+import io.netty.channel.MultiThreadIoEventLoopGroup;
+import io.netty.channel.nio.NioIoHandler;
 import org.apache.camel.util.concurrent.CamelThreadFactory;
 
 /**
@@ -76,9 +77,10 @@ public final class NettyServerBossPoolBuilder {
                     bossCount,
                     new CamelThreadFactory(pattern, name, false));
         } else {
-            return new NioEventLoopGroup(
+            return new MultiThreadIoEventLoopGroup(
                     bossCount,
-                    new CamelThreadFactory(pattern, name, false));
+                    new CamelThreadFactory(pattern, name, false),
+                    NioIoHandler.newFactory());
         }
     }
 }

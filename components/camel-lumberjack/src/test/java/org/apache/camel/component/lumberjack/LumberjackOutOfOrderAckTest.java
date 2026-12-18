@@ -27,8 +27,9 @@ import io.netty.buffer.ByteBuf;
 import io.netty.channel.Channel;
 import io.netty.channel.ChannelHandlerContext;
 import io.netty.channel.ChannelInitializer;
+import io.netty.channel.MultiThreadIoEventLoopGroup;
 import io.netty.channel.SimpleChannelInboundHandler;
-import io.netty.channel.nio.NioEventLoopGroup;
+import io.netty.channel.nio.NioIoHandler;
 import io.netty.channel.socket.nio.NioSocketChannel;
 import org.apache.camel.builder.RouteBuilder;
 import org.apache.camel.component.mock.MockEndpoint;
@@ -82,7 +83,7 @@ class LumberjackOutOfOrderAckTest extends CamelTestSupport {
         MockEndpoint mock = getMockEndpoint(MOCK_OUTPUT);
         mock.expectedMessageCount(14);
 
-        NioEventLoopGroup eventLoopGroup = new NioEventLoopGroup(1);
+        MultiThreadIoEventLoopGroup eventLoopGroup = new MultiThreadIoEventLoopGroup(1, NioIoHandler.newFactory());
         try {
             List<Integer> responses = new CopyOnWriteArrayList<>();
             ChannelInitializer<Channel> initializer = new ChannelInitializer<>() {

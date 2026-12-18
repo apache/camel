@@ -20,6 +20,7 @@ import javax.net.ssl.SSLContext;
 import javax.net.ssl.SSLEngine;
 
 import io.netty.channel.Channel;
+import io.netty.channel.ChannelHandler;
 import io.netty.channel.ChannelInitializer;
 import io.netty.channel.ChannelPipeline;
 import io.netty.handler.ssl.SslHandler;
@@ -52,6 +53,13 @@ final class LumberjackChannelInitializer extends ChannelInitializer<Channel> {
         pipeline.addLast(new LumberjackAckEncoder());
 
         // Add the lumberjack frame decoder and bridge to Camel
-        pipeline.addLast(messageExecutorService, new LumberjackFrameDecoder(), new LumberjackMessageHandler(messageProcessor));
+        addToPipeline(pipeline, new LumberjackFrameDecoder(), new LumberjackMessageHandler(messageProcessor));
+    }
+
+    // addLast(EventExecutorGroup, ...) is deprecated in Netty 4.2 (Netty points to addLast(String, ChannelHandler)), but
+    // it is still the only way to run this handler on a dedicated executor and keep the I/O thread free
+    @SuppressWarnings("deprecation")
+    private void addToPipeline(ChannelPipeline pipeline, ChannelHandler... handlers) {
+        pipeline.addLast(messageExecutorService, handlers);
     }
 }

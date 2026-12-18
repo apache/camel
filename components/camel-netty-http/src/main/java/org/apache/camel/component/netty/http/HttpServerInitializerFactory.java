@@ -132,10 +132,17 @@ public class HttpServerInitializerFactory extends ServerInitializerFactory {
 
         if (consumer.getConfiguration().isUsingExecutorService()) {
             EventExecutorGroup applicationExecutor = consumer.getEndpoint().getComponent().getExecutorService();
-            pipeline.addLast(applicationExecutor, "handler", handler);
+            addToPipeline(pipeline, applicationExecutor, handler);
         } else {
             pipeline.addLast("handler", handler);
         }
+    }
+
+    // addLast(EventExecutorGroup, ...) is deprecated in Netty 4.2 (Netty points to addLast(String, ChannelHandler)), but
+    // it is still the only way to run this handler on a dedicated executor and keep the I/O thread free
+    @SuppressWarnings("deprecation")
+    private static void addToPipeline(ChannelPipeline pipeline, EventExecutorGroup executor, ChannelHandler handler) {
+        pipeline.addLast(executor, "handler", handler);
     }
 
     private SSLContext createSSLContext(CamelContext camelContext, NettyServerBootstrapConfiguration configuration)

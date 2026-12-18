@@ -20,18 +20,19 @@ import java.util.concurrent.ThreadFactory;
 
 import io.netty.channel.Channel;
 import io.netty.channel.EventLoopGroup;
+import io.netty.channel.MultiThreadIoEventLoopGroup;
 import io.netty.channel.ServerChannel;
 import io.netty.channel.epoll.Epoll;
 import io.netty.channel.epoll.EpollDatagramChannel;
 import io.netty.channel.epoll.EpollDomainSocketChannel;
-import io.netty.channel.epoll.EpollEventLoopGroup;
+import io.netty.channel.epoll.EpollIoHandler;
 import io.netty.channel.epoll.EpollServerDomainSocketChannel;
 import io.netty.channel.epoll.EpollServerSocketChannel;
 import io.netty.channel.epoll.EpollSocketChannel;
 import io.netty.channel.kqueue.KQueue;
 import io.netty.channel.kqueue.KQueueDatagramChannel;
 import io.netty.channel.kqueue.KQueueDomainSocketChannel;
-import io.netty.channel.kqueue.KQueueEventLoopGroup;
+import io.netty.channel.kqueue.KQueueIoHandler;
 import io.netty.channel.kqueue.KQueueServerDomainSocketChannel;
 import io.netty.channel.kqueue.KQueueServerSocketChannel;
 import io.netty.channel.kqueue.KQueueSocketChannel;
@@ -103,9 +104,9 @@ final class NettyNativeTransport {
      */
     static EventLoopGroup newEventLoopGroup(int count, ThreadFactory threadFactory) {
         if (isKQueueAvailable()) {
-            return new KQueueEventLoopGroup(count, threadFactory);
+            return new MultiThreadIoEventLoopGroup(count, threadFactory, KQueueIoHandler.newFactory());
         } else if (isEpollAvailable()) {
-            return new EpollEventLoopGroup(count, threadFactory);
+            return new MultiThreadIoEventLoopGroup(count, threadFactory, EpollIoHandler.newFactory());
         }
         throw new IllegalStateException(NO_NATIVE_TRANSPORT);
     }

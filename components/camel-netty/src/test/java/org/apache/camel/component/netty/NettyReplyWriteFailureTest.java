@@ -17,7 +17,6 @@
 package org.apache.camel.component.netty;
 
 import io.netty.channel.ChannelHandler;
-import io.netty.handler.codec.serialization.ClassResolvers;
 import org.apache.camel.BindToRegistry;
 import org.apache.camel.CamelExchangeException;
 import org.apache.camel.CamelExecutionException;
@@ -46,7 +45,7 @@ class NettyReplyWriteFailureTest extends BaseNettyTest {
         return new DefaultChannelHandlerFactory() {
             @Override
             public ChannelHandler newChannelHandler() {
-                return new ObjectDecoder(ClassResolvers.weakCachingResolver(null));
+                return new ObjectDecoder(ObjectDecoder.class.getClassLoader());
             }
         };
     }

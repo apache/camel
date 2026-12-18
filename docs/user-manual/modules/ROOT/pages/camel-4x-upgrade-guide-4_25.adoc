@@ -726,6 +726,22 @@ A producer without `hostAddresses`, `client`, or `openSearchClient` now fails at
 The scroll iterator closes itself after its last page. This clears the scroll and, with `disconnect=true`, closes the
 client. If you stop reading a scroll iterator early, close it explicitly to clear the scroll and release the client.
 
+=== camel-netty - ObjectDecoder and DatagramPacketObjectDecoder take a ClassLoader
+
+Netty deprecates its `ClassResolver` and `ClassResolvers`, and the whole `io.netty.handler.codec.serialization`
+package. The `ObjectDecoder` and `DatagramPacketObjectDecoder` constructors that take a `ClassResolver` are deprecated;
+they keep working. Use the new constructors that take a `ClassLoader` instead. `null` selects the context class loader
+of the decoding thread, falling back to the class loader of `camel-netty`. The deserialization filter is applied as
+before.
+
+This differs from `ClassResolvers.weakCachingResolver(null)` in three ways: classes are no longer cached by the
+decoder, the context class loader is looked up on each decode and not when the decoder is created, and the last
+fallback is the class loader of `camel-netty` and not the one of Netty.
+
+A literal `null` as first argument is now ambiguous in all the constructors of `ObjectDecoder` and
+`DatagramPacketObjectDecoder`, for example `new ObjectDecoder(null)` or `new ObjectDecoder(null, filter)`. Cast it, for
+example `(ClassLoader) null`.
+
 === camel-netty-http - connection closure on streamed responses
 
 With `disableStreamCache=true`, a consumer now finishes writing a streamed response before honoring

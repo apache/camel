@@ -48,17 +48,67 @@ public class ObjectDecoder extends LengthFieldBasedFrameDecoder {
     private static final int TYPE_FAT_DESCRIPTOR = 0;
     private static final int TYPE_THIN_DESCRIPTOR = 1;
 
-    private final ClassResolver classResolver;
+    private final ClassNameResolver classResolver;
     private final ObjectInputFilter deserializationFilter;
 
+    /**
+     * @param classLoader the class loader to resolve classes with, or {@code null} for the default (the context class
+     *                    loader of the decoding thread, falling back to the one of this class)
+     * @since             4.25
+     */
+    public ObjectDecoder(ClassLoader classLoader) {
+        this(classLoader, null);
+    }
+
+    /**
+     * @param classLoader           the class loader to resolve classes with, or {@code null} for the default (the
+     *                              context class loader of the decoding thread, falling back to the one of this class)
+     * @param deserializationFilter the JEP-290 filter pattern, or {@code null} for the default
+     * @since                       4.25
+     */
+    public ObjectDecoder(ClassLoader classLoader, String deserializationFilter) {
+        super(DEFAULT_MAX_OBJECT_SIZE, 0, 4, 0, 4);
+        this.classResolver = name -> loadClass(classLoader, name);
+        this.deserializationFilter = DeserializationFilterHelper.resolveDeserializationFilter(deserializationFilter);
+    }
+
+    /**
+     * @deprecated use {@link #ObjectDecoder(ClassLoader)}, Netty deprecated its {@link ClassResolver}
+     */
+    @Deprecated(since = "4.25")
     public ObjectDecoder(ClassResolver classResolver) {
         this(classResolver, null);
     }
 
+    /**
+     * @deprecated use {@link #ObjectDecoder(ClassLoader, String)}, Netty deprecated its {@link ClassResolver}
+     */
+    @Deprecated(since = "4.25")
     public ObjectDecoder(ClassResolver classResolver, String deserializationFilter) {
         super(DEFAULT_MAX_OBJECT_SIZE, 0, 4, 0, 4);
-        this.classResolver = classResolver;
+        this.classResolver = classResolver::resolve;
         this.deserializationFilter = DeserializationFilterHelper.resolveDeserializationFilter(deserializationFilter);
+    }
+
+    private static Class<?> loadClass(ClassLoader classLoader, String className) throws ClassNotFoundException {
+        ClassLoader cl = classLoader;
+        if (cl == null) {
+            cl = Thread.currentThread().getContextClassLoader();
+        }
+        if (cl == null) {
+            cl = ObjectDecoder.class.getClassLoader();
+        }
+        try {
+            return cl.loadClass(className);
+        } catch (ClassNotFoundException e) {
+            // loadClass does not accept array names such as [Ljava.lang.String;, Class.forName does
+            return Class.forName(className, false, cl);
+        }
+    }
+
+    @FunctionalInterface
+    private interface ClassNameResolver {
+        Class<?> resolve(String className) throws ClassNotFoundException;
     }
 
     @Override
@@ -79,12 +129,12 @@ public class ObjectDecoder extends LengthFieldBasedFrameDecoder {
 
     /**
      * ObjectInputStream that understands Netty's compact class descriptor wire format (compatible with
-     * {@code CompactObjectOutputStream}) and resolves classes via a Netty {@link ClassResolver}.
+     * {@code CompactObjectOutputStream}) and resolves classes via a {@link ClassNameResolver}.
      */
     private static class CompactFilteringObjectInputStream extends ObjectInputStream {
-        private final ClassResolver classResolver;
+        private final ClassNameResolver classResolver;
 
-        CompactFilteringObjectInputStream(InputStream in, ClassResolver classResolver) throws IOException {
+        CompactFilteringObjectInputStream(InputStream in, ClassNameResolver classResolver) throws IOException {
             super(in);
             this.classResolver = classResolver;
         }
@@ -123,7 +173,13 @@ public class ObjectDecoder extends LengthFieldBasedFrameDecoder {
             try {
                 return classResolver.resolve(desc.getName());
             } catch (ClassNotFoundException e) {
-                return super.resolveClass(desc);
+                // the default resolution handles the primitive types; keep the first failure if it fails as well
+                try {
+                    return super.resolveClass(desc);
+                } catch (ClassNotFoundException fallbackFailure) {
+                    fallbackFailure.addSuppressed(e);
+                    throw fallbackFailure;
+                }
             }
         }
     }

@@ -30,10 +30,36 @@ public class DatagramPacketObjectDecoder extends MessageToMessageDecoder<Address
 
     private final ObjectDecoder delegateDecoder;
 
+    /**
+     * @param classLoader the class loader to resolve classes with, or {@code null} for the default
+     * @since             4.25
+     */
+    public DatagramPacketObjectDecoder(ClassLoader classLoader) {
+        this(classLoader, null);
+    }
+
+    /**
+     * @param classLoader           the class loader to resolve classes with, or {@code null} for the default
+     * @param deserializationFilter the JEP-290 filter pattern, or {@code null} for the default
+     * @since                       4.25
+     */
+    public DatagramPacketObjectDecoder(ClassLoader classLoader, String deserializationFilter) {
+        delegateDecoder = new ObjectDecoder(classLoader, deserializationFilter);
+    }
+
+    /**
+     * @deprecated use {@link #DatagramPacketObjectDecoder(ClassLoader)}, Netty deprecated its {@link ClassResolver}
+     */
+    @Deprecated(since = "4.25")
     public DatagramPacketObjectDecoder(ClassResolver resolver) {
         this(resolver, null);
     }
 
+    /**
+     * @deprecated use {@link #DatagramPacketObjectDecoder(ClassLoader, String)}, Netty deprecated its
+     *             {@link ClassResolver}
+     */
+    @Deprecated(since = "4.25")
     public DatagramPacketObjectDecoder(ClassResolver resolver, String deserializationFilter) {
         delegateDecoder = new ObjectDecoder(resolver, deserializationFilter);
     }

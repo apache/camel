@@ -633,7 +633,7 @@ public ChannelHandler getDecoder() throws Exception {
     return new DefaultChannelHandlerFactory() {
         @Override
         public ChannelHandler newChannelHandler() {
-            return new DatagramPacketObjectDecoder(ClassResolvers.weakCachingResolver(null));
+            return new DatagramPacketObjectDecoder(Thread.currentThread().getContextClassLoader());
         }
     };
 }
@@ -655,7 +655,8 @@ For decoders exposed to untrusted peers, configure a stricter allow-list by pass
 
 [source,java]
 ----
-return new DatagramPacketObjectDecoder(ClassResolvers.weakCachingResolver(null), "com.example.model.**;java.**;!*");
+return new DatagramPacketObjectDecoder(Thread.currentThread().getContextClassLoader(),
+        "com.example.model.**;java.**;!*");
 ----
 ====
 
