@@ -50,8 +50,8 @@ public interface LangChain4jEmbeddingsEndpointBuilderFactory {
          * The LangChain4j EmbeddingModel that computes the embeddings, such as
          * an OpenAiEmbeddingModel or OllamaEmbeddingModel bean. Autowired when
          * the registry has exactly one EmbeddingModel. When it is not set, the
-         * model is created from provider or customProvider; with neither, every
-         * message fails.
+         * model is created from provider or customProvider; with neither, the
+         * producer fails to start.
          * 
          * The option is a:
          * <code>dev.langchain4j.model.embedding.EmbeddingModel</code> type.
@@ -69,8 +69,8 @@ public interface LangChain4jEmbeddingsEndpointBuilderFactory {
          * The LangChain4j EmbeddingModel that computes the embeddings, such as
          * an OpenAiEmbeddingModel or OllamaEmbeddingModel bean. Autowired when
          * the registry has exactly one EmbeddingModel. When it is not set, the
-         * model is created from provider or customProvider; with neither, every
-         * message fails.
+         * model is created from provider or customProvider; with neither, the
+         * producer fails to start.
          * 
          * The option will be converted to a
          * <code>dev.langchain4j.model.embedding.EmbeddingModel</code> type.
@@ -449,8 +449,8 @@ public interface LangChain4jEmbeddingsEndpointBuilderFactory {
         }
         /**
          * The number of input tokens of the embedded text, or of all the texts
-         * of a List body, as the provider reports it. Not set when the response
-         * has no token usage.
+         * of a List body, as the provider reports it. Not set when the provider
+         * does not report it.
          * 
          * The option is a: {@code int} type.
          * 
@@ -465,7 +465,7 @@ public interface LangChain4jEmbeddingsEndpointBuilderFactory {
         /**
          * The number of output tokens, as the provider reports it. Embedding
          * models such as OpenAI and Ollama report none, and the header is then
-         * null. Not set when the response has no token usage.
+         * not set.
          * 
          * The option is a: {@code int} type.
          * 
@@ -479,7 +479,7 @@ public interface LangChain4jEmbeddingsEndpointBuilderFactory {
         }
         /**
          * The number of input and output tokens together, as the provider
-         * reports it. Not set when the response has no token usage.
+         * reports it. Not set when the provider does not report it.
          * 
          * The option is a: {@code int} type.
          * 
