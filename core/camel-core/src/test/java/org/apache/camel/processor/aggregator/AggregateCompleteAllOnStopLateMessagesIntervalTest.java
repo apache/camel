@@ -24,6 +24,7 @@ import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.Future;
 import java.util.concurrent.TimeUnit;
+import java.util.concurrent.atomic.AtomicInteger;
 
 import org.apache.camel.CamelContext;
 import org.apache.camel.Exchange;
@@ -40,6 +41,7 @@ import org.apache.camel.processor.BodyInAggregatingStrategy;
 import org.apache.camel.spi.ShutdownAware;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.EnumSource;
 
@@ -173,6 +175,111 @@ public class AggregateCompleteAllOnStopLateMessagesIntervalTest {
         }
         assertFalse(context.getShutdownStrategy().isTimeoutOccurred(),
                 "the stop should drain within the shutdown timeout");
+    }
+
+    /**
+     * The group completed during the wait of the stop is still being sent to the rest of the route (a step after the
+     * aggregator holds it) when the aggregator has no group left in the repository, and the route of the aggregator is
+     * idle. The stop must keep waiting until the group has been sent, and not stop the seda route of the output (which
+     * would lose the group) while it is held. The step releases the group only in the second iteration of the wait loop
+     * after it holds the group, so a stop that ends its wait at once loses the group, whatever the speed of the
+     * machine.
+     */
+    @Test
+    void stopWaitsForTheCompletedGroupStillBeingSent() throws Exception {
+        Processor blocker = e -> {
+            String body = e.getMessage().getBody(String.class);
+            if ("X".equals(body)) {
+                entered.countDown();
+                if (!release.await(20, TimeUnit.SECONDS)) {
+                    throw new IllegalStateException("not released");
+                }
+            }
+        };
+        StopStarted stopStarted = new StopStarted(e -> {
+        });
+        HoldCompletedGroup hold = new HoldCompletedGroup();
+        context.addRoutes(new RouteBuilder() {
+            @Override
+            public void configure() {
+                from("seda:in").routeId("aggRoute").process(blocker)
+                        .aggregate(header("id"), new BodyInAggregatingStrategy()).id("agg")
+                        .completionSize(10).completionTimeout(1000).completeAllOnStop()
+                        .process(stopStarted).process(hold).to("seda:out");
+
+                from("seda:out").routeId("outRoute").to("mock:out");
+            }
+        });
+        context.start();
+        MockEndpoint out = context.getEndpoint("mock:out", MockEndpoint.class);
+
+        // X is in flight (blocked before the aggregator) when the stop starts, so its group forms during the wait
+        template.sendBodyAndHeader("seda:in", "X", "id", "k");
+        assertTrue(entered.await(10, TimeUnit.SECONDS));
+
+        Future<?> stop = stopper.submit(context::stop);
+        assertTrue(stopStarted.latch.await(10, TimeUnit.SECONDS));
+        release.countDown();
+        stop.get(30, TimeUnit.SECONDS);
+
+        assertTrue(hold.held.await(0, TimeUnit.SECONDS), "the completed group should have reached the step that holds it");
+        assertEquals(1, out.getReceivedExchanges().size(), "the group should reach the seda route of the output");
+        Exchange received = out.getReceivedExchanges().get(0);
+        assertEquals("X", received.getMessage().getBody(String.class));
+        assertEquals("timeout", received.getProperty(Exchange.AGGREGATED_COMPLETED_BY));
+        assertFalse(context.getShutdownStrategy().isTimeoutOccurred(),
+                "the stop should drain within the shutdown timeout");
+    }
+
+    /**
+     * A step after the aggregator that holds the aggregated exchange until the wait loop of the shutdown strategy has
+     * gone through a second iteration since it holds the exchange. The strategy polls a service several times in one
+     * iteration (it is a child of several services of the route) and sleeps one second between two iterations, so only
+     * a poll at least half a second after the previous counted one is a new iteration. It reports no pending exchange
+     * itself: the exchange it holds is not in flight in the route, as the aggregator sends it from its own thread.
+     */
+    private static final class HoldCompletedGroup implements Processor, Service, ShutdownAware {
+
+        private final CountDownLatch held = new CountDownLatch(1);
+        private final CountDownLatch released = new CountDownLatch(1);
+        private final AtomicInteger iterations = new AtomicInteger();
+        private long lastIteration;
+
+        @Override
+        public void process(Exchange exchange) throws Exception {
+            held.countDown();
+            // the fallback only ends the wait of a stop that did not poll again, so the test fails instead of hanging
+            released.await(15, TimeUnit.SECONDS);
+        }
+
+        @Override
+        public void prepareShutdown(boolean suspendOnly, boolean forced) {
+        }
+
+        @Override
+        public boolean deferShutdown(ShutdownRunningTask shutdownRunningTask) {
+            return false;
+        }
+
+        @Override
+        public synchronized int getPendingExchangesSize() {
+            long now = System.nanoTime();
+            if (held.getCount() == 0 && (iterations.get() == 0 || now - lastIteration > TimeUnit.MILLISECONDS.toNanos(500))) {
+                lastIteration = now;
+                if (iterations.incrementAndGet() >= 2) {
+                    released.countDown();
+                }
+            }
+            return 0;
+        }
+
+        @Override
+        public void start() {
+        }
+
+        @Override
+        public void stop() {
+        }
     }
 
     /**
