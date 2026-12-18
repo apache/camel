@@ -27,6 +27,7 @@ import org.apache.camel.util.json.JsonObject;
 import org.junit.jupiter.api.Test;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.InstanceOfAssertFactories.STRING;
 
 /**
  * The code assist of route files and properties without the Camel TUI: an editor gives the project, and asks for
@@ -58,6 +59,27 @@ class SourceAssistTest {
                 .contains("timer", "kafka").doesNotContain("log");
         assertThat(assist.provideComponentNameCompletions("producer")).extracting(CompletionItem::key)
                 .contains("log", "kafka").doesNotContain("timer");
+    }
+
+    @Test
+    void theQuickDocOfAUriInSingleQuotes() {
+        // CAMEL-28477: the editor reads a uri as camel validate does, in single quotes too
+        SourceAssist assist = new SourceAssist(AssistProject.of(null));
+        List<String> lines = List.of("""
+                - route:
+                    from:
+                      uri: 'timer:tick'
+                      parameters:
+                        period: 1000
+                      steps:
+                        - to: 'log:out'
+                """.split("\\n"));
+        assertThat(assist.provideEditQuickDoc(lines, 2)).extracting(DocEntry::text).singleElement(STRING)
+                .startsWith("Timer");
+        assertThat(assist.provideEditQuickDoc(lines, 4)).extracting(DocEntry::title).singleElement(STRING)
+                .startsWith("period");
+        assertThat(assist.provideEditQuickDoc(lines, 6)).extracting(DocEntry::text).singleElement(STRING)
+                .startsWith("Log");
     }
 
     @Test

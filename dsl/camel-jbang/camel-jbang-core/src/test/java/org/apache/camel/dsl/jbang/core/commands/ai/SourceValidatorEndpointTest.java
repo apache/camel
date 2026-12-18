@@ -26,6 +26,7 @@ import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.InstanceOfAssertFactories.STRING;
 
 class SourceValidatorEndpointTest {
 
@@ -553,7 +554,9 @@ class SourceValidatorEndpointTest {
                       - log: "${body}"
                 """, catalog);
         assertThat(raw).hasSize(1);
-        assertThat(raw.get(0)).contains("include=*.txt is not a regular expression").contains("antInclude=*.txt");
+        // the fixes keep the RAW() the value is written in (CAMEL-28477)
+        assertThat(raw.get(0)).contains("include=*.txt is not a regular expression")
+                .contains("write include=RAW(.*\\.txt)").contains("antInclude=RAW(*.txt)");
     }
 
     @Test
@@ -1363,7 +1366,7 @@ class SourceValidatorEndpointTest {
         List<String> errors = SourceValidator.validateYamlEndpoints(yaml, catalog);
         assertThat(errors)
                 .anyMatch(e -> e.startsWith("Line 5: file: include=.*\\\\.json$ matches a literal backslash in the file name")
-                        && e.endsWith("write include='.*\\.json$'"));
+                        && e.endsWith("write include: '.*\\.json$'"));
 
         List<String> ok = SourceValidator.validateYamlEndpoints(yaml.replace("\\\\.json", "\\.json"), catalog);
         assertThat(ok).noneMatch(e -> e.contains("backslash"));
@@ -1376,6 +1379,268 @@ class SourceValidatorEndpointTest {
         // \\myfile is a backslash on purpose: \myfile is not a regex escape, so there is nothing else it can mean
         List<String> literal = SourceValidator.validateYamlEndpoints(yaml.replace(".*\\\\.json$", ".*\\\\myfile.*"), catalog);
         assertThat(literal).noneMatch(e -> e.contains("backslash"));
+    }
+
+    private static List<String> fromUri(String uriLine) {
+        return SourceValidator.validateYamlEndpoints("""
+                - route:
+                    from:
+                      %s
+                      steps:
+                        - to: file:out
+                """.formatted(uriLine), catalog);
+    }
+
+    private static List<String> step(String stepLine) {
+        return SourceValidator.validateYamlEndpoints("""
+                - route:
+                    from:
+                      uri: timer:tick
+                      steps:
+                        %s
+                """.formatted(stepLine), catalog);
+    }
+
+    /**
+     * CAMEL-28477: a uri in quotes is checked as YAML reads it. In double quotes \\ is one backslash, so
+     * "file:in?include=.*\\.xml" is the regex .*\.xml and the route works; in single quotes the backslashes stay as
+     * they are, and the uri is checked at all.
+     */
+    @Test
+    void aUriInQuotesIsCheckedAsYamlReadsIt() {
+        // the regex .*\.xml, written in double and in single quotes
+        assertThat(fromUri("uri: \"file:in?include=.*\\\\.xml\"")).isEmpty();
+        assertThat(fromUri("uri: 'file:in?include=.*\\.xml'")).isEmpty();
+        // the regex .*\\.xml, which matches a file name with a backslash in it: the hint is about a uri, not about a
+        // line under parameters:, and the uri it gives is the one above
+        String inTheUri = "write include=.*\\.xml (one backslash in a uri in single quotes or without quotes, two in a uri"
+                          + " in double quotes)";
+        assertThat(fromUri("uri: 'file:in?include=.*\\\\.xml'")).singleElement(STRING)
+                .startsWith("Line 3: file: include=.*\\\\.xml matches a literal backslash in the file name")
+                .endsWith(inTheUri);
+        assertThat(fromUri("uri: \"file:in?include=.*\\\\\\\\.xml\"")).singleElement(STRING)
+                .startsWith("Line 3: file: include=.*\\\\.xml matches a literal backslash in the file name")
+                .endsWith(inTheUri);
+        // the quotes of include='...' in a uri are part of the regex
+        assertThat(fromUri("uri: file:in?include='.*\\.xml'")).singleElement(STRING)
+                .startsWith("Line 3: file: include has quote characters in its value ('.*\\.xml'): in a uri the quotes")
+                .endsWith("Write include=.*\\.xml, without quotes (one backslash in a uri in single quotes or without"
+                          + " quotes, two in a uri in double quotes)");
+        // an unknown option, in single quotes as in double quotes
+        assertThat(fromUri("uri: 'file:in?fooBar=1'")).singleElement(STRING)
+                .startsWith("Line 3: file: Unknown option 'fooBar'");
+        assertThat(fromUri("uri: \"file:in?fooBar=1\"")).singleElement(STRING)
+                .startsWith("Line 3: file: Unknown option 'fooBar'");
+    }
+
+    /** CAMEL-28477: the compact form of an endpoint in quotes is checked as well, whole, without its comment. */
+    @Test
+    void aCompactUriInQuotesIsChecked() {
+        assertThat(step("- to: 'file:out?fooBar=1'")).singleElement(STRING)
+                .startsWith("Line 5: file: Unknown option 'fooBar'");
+        assertThat(step("- poll: 'file:in?fooBar=1'")).singleElement(STRING)
+                .startsWith("Line 5: file: Unknown option 'fooBar'");
+        assertThat(step("- to: 'file:out?fooBar=1' # the archive")).singleElement(STRING)
+                .startsWith("Line 5: file: Unknown option 'fooBar'");
+        // '' in single quotes and \" in double quotes are a quote of the uri, and a space does not end it
+        assertThat(step("- to: 'file:out?fileName=it''s.txt&fooBar=1'")).singleElement(STRING)
+                .startsWith("Line 5: file: Unknown option 'fooBar'");
+        assertThat(step("- to: \"file:out?fileName=a\\\"b.txt&fooBar=1\"")).singleElement(STRING)
+                .startsWith("Line 5: file: Unknown option 'fooBar'");
+        assertThat(fromUri("uri: \"file:in?filterFile=${file:size} > 100&fooBar=1\"")).singleElement(STRING)
+                .startsWith("Line 3: file: Unknown option 'fooBar'");
+        // a property placeholder is no uri
+        assertThat(step("- to: '{{my.uri}}'")).isEmpty();
+    }
+
+    /** CAMEL-28477: the checks of the way an endpoint is written see a uri in quotes too. */
+    @Test
+    void theWayAUriInQuotesIsWrittenIsChecked() {
+        assertThat(step("- to: 'direct:a,direct:b'")).singleElement(STRING)
+                .startsWith("Line 5: a to: takes one endpoint");
+        assertThat(fromUri("uri: 'log:x'")).singleElement(STRING)
+                .startsWith("Line 3: log is a producer-only component");
+        // the statement of a sql endpoint in quotes is read whole: a,b: in it is no list of endpoints, and the option
+        // after it is checked
+        assertThat(step("- to: \"sql:select a,b::int from t?fooBar=1\"")).singleElement(STRING)
+                .startsWith("Line 5: sql: Unknown option 'fooBar'");
+        // a uri in quotes that goes on on the next line is read up to its first space, as before
+        assertThat(SourceValidator.validateYamlEndpoints("""
+                - route:
+                    from:
+                      uri: timer:tick
+                      steps:
+                        - to: "file:out?fooBar=my
+                            name"
+                """, catalog)).singleElement(STRING).startsWith("Line 5: file: Unknown option 'fooBar'");
+    }
+
+    /**
+     * CAMEL-28477: a uri in quotes is read past its first space, so what is after it is read as the runtime reads it: a
+     * RAW value with an &, an optional placeholder, an option name a toD resolves per message.
+     */
+    @Test
+    void whatAUriInQuotesHasAfterASpaceIsReadAsTheRuntimeReadsIt() {
+        // RAW(...) keeps its &, in quotes as without them
+        assertThat(fromUri("uri: \"file:incoming reports?include=RAW(R&D-.*\\\\.csv)\"")).isEmpty();
+        assertThat(fromUri("uri: 'file:in?include=RAW(.*R&D.*)'")).isEmpty();
+        // the ? of {{?dir}} does not start a query, so the options under parameters: are the only ones
+        assertThat(SourceValidator.validateYamlEndpoints("""
+                - route:
+                    from:
+                      uri: timer:tick
+                      steps:
+                        - to:
+                            uri: "file:incoming reports/{{?dir}}"
+                            parameters:
+                              fileExist: Override
+                """, catalog)).isEmpty();
+        // the name of an option of a toD can be an expression
+        assertThat(step("- toD: \"file:out?fileName=my report.txt&${header.option}=Override\"")).isEmpty();
+        // a sql statement with a tab before a,b: is no list of endpoints either
+        assertThat(step("- to: \"sql:select\ta,b::int from t\"")).noneMatch(e -> e.contains("takes one endpoint"));
+        // several endpoints are reported with the first word only, not with the options after it
+        assertThat(step("- to: \"direct:a,sftp:host/out files?password=secret\"")).singleElement(STRING)
+                .startsWith("Line 5: a to: takes one endpoint; \"direct:a,sftp:host/out\" names several")
+                .doesNotContain("secret");
+        // a scheme followed by a query, without quotes, is still the endpoint of its scheme
+        assertThat(fromUri("uri: timer?period=10")).isNotEmpty().allMatch(e -> e.startsWith("Line 3: timer"));
+    }
+
+    /** CAMEL-28477: the regex hints keep the RAW(...) of the value, and say how to write it where it is written. */
+    @Test
+    void theRegexHintsKeepRawAndThePlaceOfTheOption() {
+        // in RAW(...) a + stays a +, so the fix keeps it
+        assertThat(fromUri("uri: 'file:in?include=RAW(\\\\d+\\\\.xml)'")).singleElement(STRING)
+                .contains("write include=RAW(\\d+\\.xml) (one backslash in a uri in single quotes");
+        // a wildcard in a uri in double quotes: the regex has a backslash, which is two there
+        assertThat(fromUri("uri: \"file:my inbox?include=*.xml\"")).singleElement(STRING)
+                .contains("write include=.*\\.xml (one backslash in a uri in single quotes or without quotes, two in a uri"
+                          + " in double quotes), or use the wildcard option antInclude=*.xml");
+        // under parameters: the fix is a line of YAML
+        assertThat(SourceValidator.validateYamlEndpoints("""
+                - route:
+                    from:
+                      uri: 'file:in'
+                      parameters:
+                        include: '*.xml'
+                      steps:
+                        - to: file:out
+                """, catalog)).singleElement(STRING)
+                .startsWith("Line 5: file: include=*.xml is not a regular expression")
+                .endsWith("write include: '.*\\.xml', or use the wildcard option antInclude: \"*.xml\"");
+    }
+
+    /**
+     * CAMEL-28477: what a uri in quotes has after its first space is read as Camel reads it when it creates the
+     * endpoint: a ? in a Simple function, the RAW of a regex, $simple{...} in RAW, the Simple of a poll, and a
+     * password, which a message does not repeat.
+     */
+    @Test
+    void aUriReadWholeIsReadAsCamelReadsIt() {
+        // the ? of ${... ?: ...} in a toD is part of the function
+        assertThat(step("- toD: \"file:out/${header.customer ?: 'anonymous'}?fileExist=Override\"")).isEmpty();
+        // the uri of a poll is a Simple expression too
+        assertThat(step("- poll: file:in?${header.option}=true")).isEmpty();
+        assertThat(step("- poll: \"file:incoming reports?include=${header.regex}\"")).isEmpty();
+        // $simple{...} in RAW is evaluated when the endpoint is created
+        assertThat(fromUri("uri: \"file:incoming reports?include=RAW($simple{properties:my.include:orders.*})\""))
+                .isEmpty();
+        // an option name that is not a whole Simple function is reported, and $simple{...} is one
+        assertThat(step("- toD: file:out?${header.option=Override")).isNotEmpty();
+        assertThat(step("- toD: \"file:out?fileName=my report.txt&$simple{header.option}=Override\"")).isEmpty();
+        // RAW(...) keeps its & and its = in the check of Simple placeholders too
+        assertThat(fromUri("uri: 'file:my inbox?include=RAW(\\Qtest&foo=${foo.bar}&x\\E)'")).isEmpty();
+        // the wildcard alternative keeps the RAW as well
+        assertThat(fromUri("uri: \"file:my inbox?include=RAW(*R&D+*.xml)\"")).singleElement(STRING)
+                .endsWith("antInclude=RAW(*R&D+*.xml)");
+        // the options in their order: the first wrong one is the first message
+        assertThat(fromUri("uri: file:in?include=&exclude=*.txt&include=*.xml")).hasSize(2).first(STRING)
+                .contains("exclude=*.txt is not a regular expression");
+        // a password is not repeated in a message
+        assertThat(step("- to: 'direct:a,sftp:host/out?password=secret'")).singleElement(STRING)
+                .startsWith("Line 5: a to: takes one endpoint").doesNotContain("secret");
+        assertThat(SourceValidator.validateYamlEndpoints("""
+                - route:
+                    from:
+                      uri: timer:tick
+                      steps:
+                        - to:
+                            uri: "sftp:host/my files?password=secret"
+                            parameters:
+                              fileExist: Override
+                """, catalog)).anyMatch(e -> e.contains("the uri has query options")).noneMatch(e -> e.contains("secret"));
+        // the uri an EIP option suggests is valid YAML: a backslash is not an escape in single quotes
+        assertThat(step("- to: \"file:C:\\\\docs?variableReceive=x\"")).singleElement(STRING)
+                .contains("to: {uri: 'file:C:\\docs', variableReceive: x}");
+        // the optional placeholder stays optional in the checks of the file language
+        assertThat(fromUri("uri: file:in?exclude=RAW({{?exclude}})&filterFile=RAW(${file:name} contains 'R&D')")).isEmpty();
+    }
+
+    /**
+     * CAMEL-28477: a Simple function in a uri is read as the EIP reads it. With parameters: the YAML DSL takes its ?
+     * for the start of a query and refuses the step at startup; a wireTap evaluates its uri as Simple, unless it sets
+     * dynamicUri: false.
+     */
+    @Test
+    void aSimpleFunctionInAUriIsReadAsTheEipReadsIt() {
+        String withParameters = """
+                - route:
+                    from:
+                      uri: timer:tick
+                      steps:
+                        - toD:
+                            uri: "file:out/%s"
+                            parameters:
+                              fileExist: Override
+                """;
+        for (String function : List.of("${header.customer?:'anon'}", "${header.customer ?: 'anon'}")) {
+            assertThat(SourceValidator.validateYamlEndpoints(withParameters.formatted(function), catalog))
+                    .singleElement(STRING)
+                    .startsWith("Line 6: the ? in " + function + " makes the YAML DSL read a query in the uri")
+                    .contains("'Uri should not contains query parameters'")
+                    .endsWith("write the options in the uri, after the function (file:out/" + function
+                              + "?name=value), not under parameters:");
+        }
+        // the options in the uri, after the function, are right, and still checked
+        assertThat(step("- toD: \"file:out/${header.customer ?: 'anon'}?fileExist=Override\"")).isEmpty();
+        assertThat(step("- toD: \"file:out/${header.customer ?: 'anon'}?fileExit=Override\"")).singleElement(STRING)
+                .contains("Unknown option 'fileExit'");
+        // a property placeholder is resolved first: its ? is no query, for the YAML DSL either
+        assertThat(SourceValidator.validateYamlEndpoints(withParameters.formatted("{{?dir}}"), catalog)).isEmpty();
+
+        String wireTap = """
+                - route:
+                    from:
+                      uri: timer:tick
+                      steps:
+                        - wireTap:
+                            uri: "file:out?${header.opt}=x"
+                %s""";
+        assertThat(SourceValidator.validateYamlEndpoints(wireTap.formatted(""), catalog)).isEmpty();
+        assertThat(SourceValidator.validateYamlEndpoints(wireTap.formatted("            dynamicUri: false\n"), catalog))
+                .anyMatch(e -> e.startsWith("Line 6: file: Unknown option '${header.opt}'"));
+        assertThat(SourceValidator.validateYamlEndpoints(
+                wireTap.formatted("            dynamicUri: true # the default\n"), catalog)).isEmpty();
+    }
+
+    /** CAMEL-28477: in a Java route the regex is written in the uri, without quotes. */
+    @Test
+    void theRegexHintOfAJavaRouteIsAboutTheUri() {
+        List<String> errors = SourceValidator.validate("FileRoute.java", """
+                import org.apache.camel.builder.RouteBuilder;
+
+                public class FileRoute extends RouteBuilder {
+                    @Override
+                    public void configure() {
+                        from("file:in?include=.*\\\\\\\\.xml")
+                            .to("log:done");
+                    }
+                }
+                """, catalog, null, null);
+        assertThat(errors).singleElement(STRING)
+                .startsWith("Line 6: file: include=.*\\\\.xml matches a literal backslash in the file name")
+                .endsWith("write include=.*\\.xml (one backslash in the uri, which a Java string writes as \\\\)");
     }
 
     @Test

@@ -19,6 +19,7 @@ package org.apache.camel.dsl.jbang.core.commands.ai;
 import java.io.InputStream;
 import java.net.URL;
 import java.nio.file.Files;
+import java.nio.file.InvalidPathException;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.Enumeration;
@@ -39,7 +40,6 @@ import org.apache.camel.dsl.jbang.assist.YamlLines;
 import org.apache.camel.dsl.jbang.core.commands.ai.SourceValidator.BeanDeclarations;
 import org.apache.camel.tooling.model.EipModel;
 
-import static org.apache.camel.dsl.jbang.assist.YamlLines.YAML_URI_PATTERN;
 import static org.apache.camel.dsl.jbang.assist.YamlLines.countLeadingSpaces;
 import static org.apache.camel.dsl.jbang.assist.YamlLines.unquote;
 
@@ -551,13 +551,10 @@ final class BeanRefChecks {
         }
         String[] lines = content.split("\n", -1);
         for (int i = 0; i < lines.length; i++) {
-            Matcher m = YAML_URI_PATTERN.matcher(lines[i]);
-            if (!m.find() || lines[i].trim().startsWith("#")) {
+            // the uri as YAML reads it, in single quotes too (CAMEL-28477)
+            String uri = YamlLines.endpointUri(lines[i]);
+            if (uri == null) {
                 continue;
-            }
-            String uri = m.group(1);
-            if (uri.endsWith("\"")) {
-                uri = uri.substring(0, uri.length() - 1);
             }
             int colon = uri.indexOf(':');
             if (colon < 0) {
@@ -588,19 +585,32 @@ final class BeanRefChecks {
                     continue;
                 }
             }
+            if (path.contains("${") || path.contains("$simple{") || path.contains("{{")) {
+                continue; // a toD: xslt:${header.name}.xsl is resolved for each message, a {{placeholder}} at startup
+            }
             if (path.startsWith("file:")) {
                 path = path.substring("file:".length());
             } else if (path.startsWith("classpath:")) {
                 path = path.substring("classpath:".length());
-            } else if (path.contains(":") || path.startsWith("{{") || path.isBlank()) {
-                continue; // http:, ref:, bean:, a placeholder
-            }
-            if (Files.exists(directory.resolve(path))) {
-                continue;
+            } else if (path.contains(":") || path.isBlank()) {
+                continue; // http:, ref:, bean:
             }
             String base = path.substring(path.lastIndexOf('/') + 1);
+            boolean exists;
+            boolean baseExists;
+            try {
+                exists = Files.exists(directory.resolve(path));
+                baseExists = !base.isEmpty() && Files.exists(directory.resolve(base));
+            } catch (InvalidPathException e) {
+                // a name with a character no file name can have (a NUL written as an escape in a uri in double
+                // quotes): the check of the file is left out rather than the whole validation
+                continue;
+            }
+            if (exists) {
+                continue;
+            }
             String hint;
-            if (!base.isEmpty() && Files.exists(directory.resolve(base))) {
+            if (baseExists) {
                 hint = " (the directory has " + base + ": the files next to the route are found by name, write "
                        + scheme + ":" + base + ")";
             } else {
