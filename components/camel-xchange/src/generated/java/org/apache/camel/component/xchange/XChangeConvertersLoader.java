@@ -42,19 +42,11 @@ public final class XChangeConvertersLoader implements TypeConverterLoader, Camel
     private void registerConverters(TypeConverterRegistry registry) {
         addTypeConverter(registry, org.knowm.xchange.currency.Currency.class, java.lang.String.class, false,
             (type, exchange, value) -> {
-                Object answer = org.apache.camel.component.xchange.XChangeConverters.toCurrency((java.lang.String) value);
-                if (false && answer == null) {
-                    answer = Void.class;
-                }
-                return answer;
+                return org.apache.camel.component.xchange.XChangeConverters.toCurrency((java.lang.String) value);
             });
         addTypeConverter(registry, org.knowm.xchange.currency.CurrencyPair.class, java.lang.String.class, false,
             (type, exchange, value) -> {
-                Object answer = org.apache.camel.component.xchange.XChangeConverters.toCurrencyPair((java.lang.String) value);
-                if (false && answer == null) {
-                    answer = Void.class;
-                }
-                return answer;
+                return org.apache.camel.component.xchange.XChangeConverters.toCurrencyPair((java.lang.String) value);
             });
     }
 

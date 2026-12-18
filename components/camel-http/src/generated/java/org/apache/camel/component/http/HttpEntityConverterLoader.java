@@ -42,27 +42,15 @@ public final class HttpEntityConverterLoader implements TypeConverterLoader, Cam
     private void registerConverters(TypeConverterRegistry registry) {
         addTypeConverter(registry, org.apache.hc.core5.http.HttpEntity.class, byte[].class, false,
             (type, exchange, value) -> {
-                Object answer = org.apache.camel.component.http.HttpEntityConverter.toHttpEntity((byte[]) value, exchange);
-                if (false && answer == null) {
-                    answer = Void.class;
-                }
-                return answer;
+                return org.apache.camel.component.http.HttpEntityConverter.toHttpEntity((byte[]) value, exchange);
             });
         addTypeConverter(registry, org.apache.hc.core5.http.HttpEntity.class, java.io.InputStream.class, false,
             (type, exchange, value) -> {
-                Object answer = org.apache.camel.component.http.HttpEntityConverter.toHttpEntity((java.io.InputStream) value, exchange);
-                if (false && answer == null) {
-                    answer = Void.class;
-                }
-                return answer;
+                return org.apache.camel.component.http.HttpEntityConverter.toHttpEntity((java.io.InputStream) value, exchange);
             });
         addTypeConverter(registry, org.apache.hc.core5.http.HttpEntity.class, java.lang.String.class, false,
             (type, exchange, value) -> {
-                Object answer = org.apache.camel.component.http.HttpEntityConverter.toHttpEntity((java.lang.String) value, exchange);
-                if (false && answer == null) {
-                    answer = Void.class;
-                }
-                return answer;
+                return org.apache.camel.component.http.HttpEntityConverter.toHttpEntity((java.lang.String) value, exchange);
             });
     }
 

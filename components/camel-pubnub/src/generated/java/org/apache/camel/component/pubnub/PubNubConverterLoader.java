@@ -42,11 +42,7 @@ public final class PubNubConverterLoader implements TypeConverterLoader, CamelCo
     private void registerConverters(TypeConverterRegistry registry) {
         addTypeConverter(registry, java.lang.String.class, com.pubnub.api.models.consumer.pubsub.PNMessageResult.class, false,
             (type, exchange, value) -> {
-                Object answer = org.apache.camel.component.pubnub.PubNubConverter.toString((com.pubnub.api.models.consumer.pubsub.PNMessageResult) value);
-                if (false && answer == null) {
-                    answer = Void.class;
-                }
-                return answer;
+                return org.apache.camel.component.pubnub.PubNubConverter.toString((com.pubnub.api.models.consumer.pubsub.PNMessageResult) value);
             });
     }
 

@@ -42,11 +42,7 @@ public final class JsonPathConverterLoader implements TypeConverterLoader, Camel
     private void registerConverters(TypeConverterRegistry registry) {
         addTypeConverter(registry, com.jayway.jsonpath.Option[].class, java.lang.String.class, false,
             (type, exchange, value) -> {
-                Object answer = org.apache.camel.jsonpath.JsonPathConverter.toOptions((java.lang.String) value);
-                if (false && answer == null) {
-                    answer = Void.class;
-                }
-                return answer;
+                return org.apache.camel.jsonpath.JsonPathConverter.toOptions((java.lang.String) value);
             });
     }
 

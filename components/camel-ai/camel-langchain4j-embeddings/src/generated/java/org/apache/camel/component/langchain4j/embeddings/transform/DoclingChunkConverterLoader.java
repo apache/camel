@@ -46,11 +46,7 @@ public final class DoclingChunkConverterLoader implements TypeConverterLoader, C
     private void registerConverters(TypeConverterRegistry registry) {
         addTypeConverter(registry, dev.langchain4j.data.segment.TextSegment.class, ai.docling.serve.api.chunk.response.Chunk.class, false,
             (type, exchange, value) -> {
-                Object answer = org.apache.camel.component.langchain4j.embeddings.transform.DoclingChunkConverter.toTextSegment((ai.docling.serve.api.chunk.response.Chunk) value);
-                if (false && answer == null) {
-                    answer = Void.class;
-                }
-                return answer;
+                return org.apache.camel.component.langchain4j.embeddings.transform.DoclingChunkConverter.toTextSegment((ai.docling.serve.api.chunk.response.Chunk) value);
             });
     }
 

@@ -42,43 +42,23 @@ public final class TelegramConverterLoader implements TypeConverterLoader, Camel
     private void registerConverters(TypeConverterRegistry registry) {
         addTypeConverter(registry, java.lang.String.class, org.apache.camel.component.telegram.model.IncomingMessage.class, false,
             (type, exchange, value) -> {
-                Object answer = org.apache.camel.component.telegram.util.TelegramConverter.toString((org.apache.camel.component.telegram.model.IncomingMessage) value, exchange);
-                if (false && answer == null) {
-                    answer = Void.class;
-                }
-                return answer;
+                return org.apache.camel.component.telegram.util.TelegramConverter.toString((org.apache.camel.component.telegram.model.IncomingMessage) value, exchange);
             });
         addTypeConverter(registry, java.lang.String.class, org.apache.camel.component.telegram.model.Update.class, false,
             (type, exchange, value) -> {
-                Object answer = org.apache.camel.component.telegram.util.TelegramConverter.toString((org.apache.camel.component.telegram.model.Update) value, exchange);
-                if (false && answer == null) {
-                    answer = Void.class;
-                }
-                return answer;
+                return org.apache.camel.component.telegram.util.TelegramConverter.toString((org.apache.camel.component.telegram.model.Update) value, exchange);
             });
         addTypeConverter(registry, org.apache.camel.component.telegram.model.OutgoingMessage.class, byte[].class, false,
             (type, exchange, value) -> {
-                Object answer = org.apache.camel.component.telegram.util.TelegramConverter.toOutgoingMessage((byte[]) value, exchange);
-                if (false && answer == null) {
-                    answer = Void.class;
-                }
-                return answer;
+                return org.apache.camel.component.telegram.util.TelegramConverter.toOutgoingMessage((byte[]) value, exchange);
             });
         addTypeConverter(registry, org.apache.camel.component.telegram.model.OutgoingMessage.class, java.lang.Object.class, false,
             (type, exchange, value) -> {
-                Object answer = org.apache.camel.component.telegram.util.TelegramConverter.toOutgoingMessage(value, exchange);
-                if (false && answer == null) {
-                    answer = Void.class;
-                }
-                return answer;
+                return org.apache.camel.component.telegram.util.TelegramConverter.toOutgoingMessage(value, exchange);
             });
         addTypeConverter(registry, org.apache.camel.component.telegram.model.OutgoingMessage.class, java.lang.String.class, false,
             (type, exchange, value) -> {
-                Object answer = org.apache.camel.component.telegram.util.TelegramConverter.toOutgoingMessage((java.lang.String) value, exchange);
-                if (false && answer == null) {
-                    answer = Void.class;
-                }
-                return answer;
+                return org.apache.camel.component.telegram.util.TelegramConverter.toOutgoingMessage((java.lang.String) value, exchange);
             });
     }
 

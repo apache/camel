@@ -42,11 +42,7 @@ public final class IggyConvertersLoader implements TypeConverterLoader, CamelCon
     private void registerConverters(TypeConverterRegistry registry) {
         addTypeConverter(registry, org.apache.iggy.message.Partitioning.class, java.lang.String.class, false,
             (type, exchange, value) -> {
-                Object answer = org.apache.camel.component.iggy.IggyConverters.toPartitioning((java.lang.String) value);
-                if (false && answer == null) {
-                    answer = Void.class;
-                }
-                return answer;
+                return org.apache.camel.component.iggy.IggyConverters.toPartitioning((java.lang.String) value);
             });
     }
 

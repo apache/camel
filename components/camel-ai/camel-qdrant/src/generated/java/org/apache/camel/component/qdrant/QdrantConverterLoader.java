@@ -42,83 +42,43 @@ public final class QdrantConverterLoader implements TypeConverterLoader, CamelCo
     private void registerConverters(TypeConverterRegistry registry) {
         addTypeConverter(registry, io.qdrant.client.grpc.Common.PointId.class, java.lang.Long.class, false,
             (type, exchange, value) -> {
-                Object answer = org.apache.camel.component.qdrant.QdrantConverter.toPointId((java.lang.Long) value);
-                if (false && answer == null) {
-                    answer = Void.class;
-                }
-                return answer;
+                return org.apache.camel.component.qdrant.QdrantConverter.toPointId((java.lang.Long) value);
             });
         addTypeConverter(registry, io.qdrant.client.grpc.Common.PointId.class, java.util.UUID.class, false,
             (type, exchange, value) -> {
-                Object answer = org.apache.camel.component.qdrant.QdrantConverter.toPointId((java.util.UUID) value);
-                if (false && answer == null) {
-                    answer = Void.class;
-                }
-                return answer;
+                return org.apache.camel.component.qdrant.QdrantConverter.toPointId((java.util.UUID) value);
             });
         addTypeConverter(registry, io.qdrant.client.grpc.Common.PointId.class, long.class, false,
             (type, exchange, value) -> {
-                Object answer = org.apache.camel.component.qdrant.QdrantConverter.toPointId((long) value);
-                if (false && answer == null) {
-                    answer = Void.class;
-                }
-                return answer;
+                return org.apache.camel.component.qdrant.QdrantConverter.toPointId((long) value);
             });
         addTypeConverter(registry, io.qdrant.client.grpc.Points.PointsSelector.class, io.qdrant.client.grpc.Common.Condition.class, false,
             (type, exchange, value) -> {
-                Object answer = org.apache.camel.component.qdrant.QdrantConverter.toPointSelector((io.qdrant.client.grpc.Common.Condition) value);
-                if (false && answer == null) {
-                    answer = Void.class;
-                }
-                return answer;
+                return org.apache.camel.component.qdrant.QdrantConverter.toPointSelector((io.qdrant.client.grpc.Common.Condition) value);
             });
         addTypeConverter(registry, io.qdrant.client.grpc.Points.PointsSelector.class, io.qdrant.client.grpc.Common.Filter.class, false,
             (type, exchange, value) -> {
-                Object answer = org.apache.camel.component.qdrant.QdrantConverter.toPointSelector((io.qdrant.client.grpc.Common.Filter) value);
-                if (false && answer == null) {
-                    answer = Void.class;
-                }
-                return answer;
+                return org.apache.camel.component.qdrant.QdrantConverter.toPointSelector((io.qdrant.client.grpc.Common.Filter) value);
             });
         addTypeConverter(registry, io.qdrant.client.grpc.Points.PointsSelector.class, io.qdrant.client.grpc.Common.PointId.class, false,
             (type, exchange, value) -> {
-                Object answer = org.apache.camel.component.qdrant.QdrantConverter.toPointSelector((io.qdrant.client.grpc.Common.PointId) value);
-                if (false && answer == null) {
-                    answer = Void.class;
-                }
-                return answer;
+                return org.apache.camel.component.qdrant.QdrantConverter.toPointSelector((io.qdrant.client.grpc.Common.PointId) value);
             });
         addTypeConverter(registry, java.util.List.class, io.qdrant.client.grpc.Common.PointId.class, false,
             (type, exchange, value) -> {
-                Object answer = org.apache.camel.component.qdrant.QdrantConverter.toListOfPointIds((io.qdrant.client.grpc.Common.PointId) value);
-                if (false && answer == null) {
-                    answer = Void.class;
-                }
-                return answer;
+                return org.apache.camel.component.qdrant.QdrantConverter.toListOfPointIds((io.qdrant.client.grpc.Common.PointId) value);
             });
         addTypeConverter(registry, java.util.List.class, io.qdrant.client.grpc.Points.PointStruct.class, false,
             (type, exchange, value) -> {
-                Object answer = org.apache.camel.component.qdrant.QdrantConverter.toListOfPointStructs((io.qdrant.client.grpc.Points.PointStruct) value);
-                if (false && answer == null) {
-                    answer = Void.class;
-                }
-                return answer;
+                return org.apache.camel.component.qdrant.QdrantConverter.toListOfPointStructs((io.qdrant.client.grpc.Points.PointStruct) value);
             });
         addTypeConverter(registry, java.util.List.class, java.util.Collection.class, false,
             (type, exchange, value) -> {
-                Object answer = org.apache.camel.component.qdrant.QdrantConverter.toListOfPointIdsFromCollection((java.util.Collection) value);
-                if (false && answer == null) {
-                    answer = Void.class;
-                }
-                return answer;
+                return org.apache.camel.component.qdrant.QdrantConverter.toListOfPointIdsFromCollection((java.util.Collection) value);
             });
         addTypeConverter(registry, java.util.List.class, java.util.Collection.class, false,
             (type, exchange, value) -> {
-                Object answer = org.apache.camel.component.qdrant.QdrantConverter.toListOfPointStructsFromCollection((java.util.Collection) value);
-                if (false && answer == null) {
-                    answer = Void.class;
-                }
-                return answer;
+                return org.apache.camel.component.qdrant.QdrantConverter.toListOfPointStructsFromCollection((java.util.Collection) value);
             });
     }
 

@@ -42,43 +42,23 @@ public final class PdfConverterLoader implements TypeConverterLoader, CamelConte
     private void registerConverters(TypeConverterRegistry registry) {
         addTypeConverter(registry, org.apache.pdfbox.pdmodel.PDDocument.class, byte[].class, false,
             (type, exchange, value) -> {
-                Object answer = getPdfConverter().convertToPDF((byte[]) value);
-                if (false && answer == null) {
-                    answer = Void.class;
-                }
-                return answer;
+                return getPdfConverter().convertToPDF((byte[]) value);
             });
         addTypeConverter(registry, org.apache.pdfbox.pdmodel.PDDocument.class, java.io.ByteArrayOutputStream.class, false,
             (type, exchange, value) -> {
-                Object answer = getPdfConverter().convertToPDF((java.io.ByteArrayOutputStream) value);
-                if (false && answer == null) {
-                    answer = Void.class;
-                }
-                return answer;
+                return getPdfConverter().convertToPDF((java.io.ByteArrayOutputStream) value);
             });
         addTypeConverter(registry, org.apache.pdfbox.pdmodel.PDDocument.class, java.io.File.class, false,
             (type, exchange, value) -> {
-                Object answer = getPdfConverter().convertToPDF((java.io.File) value);
-                if (false && answer == null) {
-                    answer = Void.class;
-                }
-                return answer;
+                return getPdfConverter().convertToPDF((java.io.File) value);
             });
         addTypeConverter(registry, org.apache.pdfbox.pdmodel.PDDocument.class, java.io.InputStream.class, false,
             (type, exchange, value) -> {
-                Object answer = getPdfConverter().toPDDocument((java.io.InputStream) value);
-                if (false && answer == null) {
-                    answer = Void.class;
-                }
-                return answer;
+                return getPdfConverter().toPDDocument((java.io.InputStream) value);
             });
         addTypeConverter(registry, org.apache.pdfbox.pdmodel.PDDocument.class, java.nio.file.Path.class, false,
             (type, exchange, value) -> {
-                Object answer = getPdfConverter().convertToPDF((java.nio.file.Path) value);
-                if (false && answer == null) {
-                    answer = Void.class;
-                }
-                return answer;
+                return getPdfConverter().convertToPDF((java.nio.file.Path) value);
             });
     }
 

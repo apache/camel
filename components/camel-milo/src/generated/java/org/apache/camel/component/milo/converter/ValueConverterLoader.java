@@ -42,19 +42,11 @@ public final class ValueConverterLoader implements TypeConverterLoader, CamelCon
     private void registerConverters(TypeConverterRegistry registry) {
         addTypeConverter(registry, org.eclipse.milo.opcua.stack.core.types.builtin.DataValue.class, org.eclipse.milo.opcua.stack.core.types.builtin.Variant.class, false,
             (type, exchange, value) -> {
-                Object answer = org.apache.camel.component.milo.converter.ValueConverter.toDataValue((org.eclipse.milo.opcua.stack.core.types.builtin.Variant) value);
-                if (false && answer == null) {
-                    answer = Void.class;
-                }
-                return answer;
+                return org.apache.camel.component.milo.converter.ValueConverter.toDataValue((org.eclipse.milo.opcua.stack.core.types.builtin.Variant) value);
             });
         addTypeConverter(registry, org.eclipse.milo.opcua.stack.core.types.builtin.Variant.class, org.eclipse.milo.opcua.stack.core.types.builtin.DataValue.class, false,
             (type, exchange, value) -> {
-                Object answer = org.apache.camel.component.milo.converter.ValueConverter.toVariant((org.eclipse.milo.opcua.stack.core.types.builtin.DataValue) value);
-                if (false && answer == null) {
-                    answer = Void.class;
-                }
-                return answer;
+                return org.apache.camel.component.milo.converter.ValueConverter.toVariant((org.eclipse.milo.opcua.stack.core.types.builtin.DataValue) value);
             });
     }
 

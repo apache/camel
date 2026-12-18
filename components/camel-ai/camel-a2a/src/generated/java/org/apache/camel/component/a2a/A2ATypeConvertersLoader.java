@@ -42,19 +42,11 @@ public final class A2ATypeConvertersLoader implements TypeConverterLoader, Camel
     private void registerConverters(TypeConverterRegistry registry) {
         addTypeConverter(registry, java.lang.String.class, org.apache.camel.component.a2a.model.Message.class, false,
             (type, exchange, value) -> {
-                Object answer = org.apache.camel.component.a2a.A2ATypeConverters.messageToString((org.apache.camel.component.a2a.model.Message) value);
-                if (false && answer == null) {
-                    answer = Void.class;
-                }
-                return answer;
+                return org.apache.camel.component.a2a.A2ATypeConverters.messageToString((org.apache.camel.component.a2a.model.Message) value);
             });
         addTypeConverter(registry, java.lang.String.class, org.apache.camel.component.a2a.model.Task.class, false,
             (type, exchange, value) -> {
-                Object answer = org.apache.camel.component.a2a.A2ATypeConverters.taskToString((org.apache.camel.component.a2a.model.Task) value);
-                if (false && answer == null) {
-                    answer = Void.class;
-                }
-                return answer;
+                return org.apache.camel.component.a2a.A2ATypeConverters.taskToString((org.apache.camel.component.a2a.model.Task) value);
             });
     }
 

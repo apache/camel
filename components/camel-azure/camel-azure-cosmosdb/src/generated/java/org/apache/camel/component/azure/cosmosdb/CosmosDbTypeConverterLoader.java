@@ -43,7 +43,7 @@ public final class CosmosDbTypeConverterLoader implements TypeConverterLoader, C
         addTypeConverter(registry, com.azure.cosmos.models.PartitionKey.class, java.lang.String.class, true,
             (type, exchange, value) -> {
                 Object answer = org.apache.camel.component.azure.cosmosdb.CosmosDbTypeConverter.toPartitionKey((java.lang.String) value);
-                if (true && answer == null) {
+                if (answer == null) {
                     answer = Void.class;
                 }
                 return answer;

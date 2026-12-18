@@ -42,19 +42,11 @@ public final class ActiveMQMessageConverterLoader implements TypeConverterLoader
     private void registerConverters(TypeConverterRegistry registry) {
         addTypeConverter(registry, org.apache.activemq.command.ActiveMQMessage.class, org.apache.camel.Exchange.class, false,
             (type, exchange, value) -> {
-                Object answer = getActiveMQMessageConverter().toMessage((org.apache.camel.Exchange) value);
-                if (false && answer == null) {
-                    answer = Void.class;
-                }
-                return answer;
+                return getActiveMQMessageConverter().toMessage((org.apache.camel.Exchange) value);
             });
         addTypeConverter(registry, org.apache.camel.Processor.class, jakarta.jms.MessageListener.class, false,
             (type, exchange, value) -> {
-                Object answer = getActiveMQMessageConverter().toProcessor((jakarta.jms.MessageListener) value);
-                if (false && answer == null) {
-                    answer = Void.class;
-                }
-                return answer;
+                return getActiveMQMessageConverter().toProcessor((jakarta.jms.MessageListener) value);
             });
     }
 

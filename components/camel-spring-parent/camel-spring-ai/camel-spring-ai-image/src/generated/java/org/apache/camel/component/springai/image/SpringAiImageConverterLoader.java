@@ -42,27 +42,15 @@ public final class SpringAiImageConverterLoader implements TypeConverterLoader, 
     private void registerConverters(TypeConverterRegistry registry) {
         addTypeConverter(registry, byte[].class, org.springframework.ai.image.Image.class, false,
             (type, exchange, value) -> {
-                Object answer = org.apache.camel.component.springai.image.SpringAiImageConverter.toBytes((org.springframework.ai.image.Image) value);
-                if (false && answer == null) {
-                    answer = Void.class;
-                }
-                return answer;
+                return org.apache.camel.component.springai.image.SpringAiImageConverter.toBytes((org.springframework.ai.image.Image) value);
             });
         addTypeConverter(registry, java.io.InputStream.class, org.springframework.ai.image.Image.class, false,
             (type, exchange, value) -> {
-                Object answer = org.apache.camel.component.springai.image.SpringAiImageConverter.toInputStream((org.springframework.ai.image.Image) value);
-                if (false && answer == null) {
-                    answer = Void.class;
-                }
-                return answer;
+                return org.apache.camel.component.springai.image.SpringAiImageConverter.toInputStream((org.springframework.ai.image.Image) value);
             });
         addTypeConverter(registry, java.lang.String.class, org.springframework.ai.image.Image.class, false,
             (type, exchange, value) -> {
-                Object answer = org.apache.camel.component.springai.image.SpringAiImageConverter.toString((org.springframework.ai.image.Image) value);
-                if (false && answer == null) {
-                    answer = Void.class;
-                }
-                return answer;
+                return org.apache.camel.component.springai.image.SpringAiImageConverter.toString((org.springframework.ai.image.Image) value);
             });
     }
 

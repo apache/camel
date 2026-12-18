@@ -42,11 +42,7 @@ public final class GoogleCloudStorageConverterLoader implements TypeConverterLoa
     private void registerConverters(TypeConverterRegistry registry) {
         addTypeConverter(registry, com.google.cloud.storage.StorageClass.class, java.lang.String.class, false,
             (type, exchange, value) -> {
-                Object answer = org.apache.camel.component.google.storage.GoogleCloudStorageConverter.toStorageClass((java.lang.String) value);
-                if (false && answer == null) {
-                    answer = Void.class;
-                }
-                return answer;
+                return org.apache.camel.component.google.storage.GoogleCloudStorageConverter.toStorageClass((java.lang.String) value);
             });
     }
 

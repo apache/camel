@@ -75,11 +75,15 @@ public final class ${className} implements TypeConverterLoader, CamelContextAwar
         #set ( $allowNull = ${mojo.isAllowNull($from.getValue())} )
         addTypeConverter(registry, ${to.getKey()}.class, ${mojo.toString($from.getKey())}.class, $allowNull,
             (type, exchange, value) -> {
+        #if ( $allowNull )
                 Object answer = ${mojo.toJava($from.getValue(), $converterClasses)};
-                if ($allowNull && answer == null) {
+                if (answer == null) {
                     answer = Void.class;
                 }
                 return answer;
+        #else
+                return ${mojo.toJava($from.getValue(), $converterClasses)};
+        #end
             });
         #end
     #end

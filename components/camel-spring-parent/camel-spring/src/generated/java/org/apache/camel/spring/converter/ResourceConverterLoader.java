@@ -42,11 +42,7 @@ public final class ResourceConverterLoader implements TypeConverterLoader, Camel
     private void registerConverters(TypeConverterRegistry registry) {
         addTypeConverter(registry, java.io.InputStream.class, org.springframework.core.io.Resource.class, false,
             (type, exchange, value) -> {
-                Object answer = org.apache.camel.spring.converter.ResourceConverter.convertToInputStream((org.springframework.core.io.Resource) value);
-                if (false && answer == null) {
-                    answer = Void.class;
-                }
-                return answer;
+                return org.apache.camel.spring.converter.ResourceConverter.convertToInputStream((org.springframework.core.io.Resource) value);
             });
     }
 

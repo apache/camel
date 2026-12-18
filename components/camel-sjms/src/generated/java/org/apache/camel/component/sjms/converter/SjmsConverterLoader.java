@@ -42,11 +42,7 @@ public final class SjmsConverterLoader implements TypeConverterLoader, CamelCont
     private void registerConverters(TypeConverterRegistry registry) {
         addTypeConverter(registry, jakarta.jms.Message.class, org.apache.camel.component.sjms.SjmsMessage.class, false,
             (type, exchange, value) -> {
-                Object answer = org.apache.camel.component.sjms.converter.SjmsConverter.toMessage((org.apache.camel.component.sjms.SjmsMessage) value);
-                if (false && answer == null) {
-                    answer = Void.class;
-                }
-                return answer;
+                return org.apache.camel.component.sjms.converter.SjmsConverter.toMessage((org.apache.camel.component.sjms.SjmsMessage) value);
             });
     }
 

@@ -42,43 +42,23 @@ public final class TwitterConverterLoader implements TypeConverterLoader, CamelC
     private void registerConverters(TypeConverterRegistry registry) {
         addTypeConverter(registry, java.lang.String.class, twitter4j.v1.DirectMessage.class, false,
             (type, exchange, value) -> {
-                Object answer = org.apache.camel.component.twitter.util.TwitterConverter.toString((twitter4j.v1.DirectMessage) value);
-                if (false && answer == null) {
-                    answer = Void.class;
-                }
-                return answer;
+                return org.apache.camel.component.twitter.util.TwitterConverter.toString((twitter4j.v1.DirectMessage) value);
             });
         addTypeConverter(registry, java.lang.String.class, twitter4j.v1.Status.class, false,
             (type, exchange, value) -> {
-                Object answer = org.apache.camel.component.twitter.util.TwitterConverter.toString((twitter4j.v1.Status) value);
-                if (false && answer == null) {
-                    answer = Void.class;
-                }
-                return answer;
+                return org.apache.camel.component.twitter.util.TwitterConverter.toString((twitter4j.v1.Status) value);
             });
         addTypeConverter(registry, java.lang.String.class, twitter4j.v1.Trend.class, false,
             (type, exchange, value) -> {
-                Object answer = org.apache.camel.component.twitter.util.TwitterConverter.toString((twitter4j.v1.Trend) value);
-                if (false && answer == null) {
-                    answer = Void.class;
-                }
-                return answer;
+                return org.apache.camel.component.twitter.util.TwitterConverter.toString((twitter4j.v1.Trend) value);
             });
         addTypeConverter(registry, java.lang.String.class, twitter4j.v1.Trends.class, false,
             (type, exchange, value) -> {
-                Object answer = org.apache.camel.component.twitter.util.TwitterConverter.toString((twitter4j.v1.Trends) value);
-                if (false && answer == null) {
-                    answer = Void.class;
-                }
-                return answer;
+                return org.apache.camel.component.twitter.util.TwitterConverter.toString((twitter4j.v1.Trends) value);
             });
         addTypeConverter(registry, java.lang.String.class, twitter4j.v1.UserList.class, false,
             (type, exchange, value) -> {
-                Object answer = org.apache.camel.component.twitter.util.TwitterConverter.toString((twitter4j.v1.UserList) value);
-                if (false && answer == null) {
-                    answer = Void.class;
-                }
-                return answer;
+                return org.apache.camel.component.twitter.util.TwitterConverter.toString((twitter4j.v1.UserList) value);
             });
     }
 

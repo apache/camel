@@ -42,11 +42,7 @@ public final class PulsarTypeConvertersLoader implements TypeConverterLoader, Ca
     private void registerConverters(TypeConverterRegistry registry) {
         addTypeConverter(registry, org.apache.pulsar.client.api.BatcherBuilder.class, java.lang.String.class, false,
             (type, exchange, value) -> {
-                Object answer = org.apache.camel.component.pulsar.PulsarTypeConverters.toBatcherBuilder((java.lang.String) value);
-                if (false && answer == null) {
-                    answer = Void.class;
-                }
-                return answer;
+                return org.apache.camel.component.pulsar.PulsarTypeConverters.toBatcherBuilder((java.lang.String) value);
             });
     }
 

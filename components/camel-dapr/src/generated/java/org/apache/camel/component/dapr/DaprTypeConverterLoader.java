@@ -43,7 +43,7 @@ public final class DaprTypeConverterLoader implements TypeConverterLoader, Camel
         addTypeConverter(registry, io.dapr.client.domain.HttpExtension.class, java.lang.String.class, true,
             (type, exchange, value) -> {
                 Object answer = org.apache.camel.component.dapr.DaprTypeConverter.toHttpExtension((java.lang.String) value);
-                if (true && answer == null) {
+                if (answer == null) {
                     answer = Void.class;
                 }
                 return answer;
