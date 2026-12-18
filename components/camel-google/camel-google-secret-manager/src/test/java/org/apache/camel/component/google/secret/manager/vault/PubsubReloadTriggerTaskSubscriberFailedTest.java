@@ -110,7 +110,10 @@ class PubsubReloadTriggerTaskSubscriberFailedTest {
             await().atMost(Duration.ofSeconds(10)).untilAsserted(() -> assertThat(harness.reloads.get()).isEqualTo(1));
 
             assertThat(subscribers).hasSizeGreaterThan(1);
-            assertThat(subscribers.get(subscribers.size() - 1).state()).isEqualTo(ApiService.State.RUNNING);
+            // the event can be delivered while the new subscriber is still starting (the fake answers on the calling
+            // thread): wait for it to be running
+            await().atMost(Duration.ofSeconds(10)).untilAsserted(
+                    () -> assertThat(subscribers.get(subscribers.size() - 1).state()).isEqualTo(ApiService.State.RUNNING));
             assertThat(harness.captor.events)
                     .anyMatch(event -> event.getLevel() == Level.WARN
                             && event.getMessage().getFormattedMessage().contains("PERMISSION_DENIED"));
@@ -130,9 +133,9 @@ class PubsubReloadTriggerTaskSubscriberFailedTest {
     void streamingPullThatKeepsBeingRefusedIsLoggedAtWarnOnce() throws Exception {
         FakePubsub fake = new FakePubsub();
         // refused 50 ms after the streaming pull started, so each new subscriber reports RUNNING first (as over a
-        // network), and before the next refresh (500 ms later)
+        // network), and long before the next refresh (1 s later), even on a loaded machine
         fake.refusalDelay = 50;
-        try (Harness harness = new Harness(fake, 500)) {
+        try (Harness harness = new Harness(fake, 1000)) {
             // the second subscriber is built when the first one failed: none has run since
             await().atMost(Duration.ofSeconds(10)).until(() -> harness.subscribers.size() >= 2);
             Instant lastCheck = harness.task.getLastCheckTime();
