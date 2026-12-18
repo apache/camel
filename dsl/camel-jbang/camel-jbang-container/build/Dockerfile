@@ -27,6 +27,10 @@ ENV JBANG_VERSION=$JBANG_VERSION \
     CAMEL_VERSION=$CAMEL_VERSION \
     JBANG_PATH=/opt/jbang
 
+RUN apt-get update && \
+    apt-get install -y --no-install-recommends curl ca-certificates && \
+    rm -rf /var/lib/apt/lists/*
+
 RUN mkdir $JBANG_PATH && chown ubuntu:ubuntu $JBANG_PATH
 
 ENV PATH="$PATH:$JBANG_PATH"
@@ -34,8 +38,11 @@ ENV PATH="$PATH:$JBANG_PATH"
 USER ubuntu
 
 # Download JBang, create camel exec, set JBang version, trust camel sources and download camel DEPS by running camel
-RUN bash -c set -o pipefail && wget -qc https://github.com/jbangdev/jbang/releases/download/v$JBANG_VERSION/jbang.tar -O - | \
-    tar xf - --strip-components=2 -C $JBANG_PATH jbang/bin/jbang jbang/bin/jbang.jar
+RUN set -o pipefail && \
+    curl -fsSL https://github.com/jbangdev/jbang/releases/download/v${JBANG_VERSION}/jbang.tar | \
+    tar xf - --strip-components=2 -C ${JBANG_PATH} \
+        jbang/bin/jbang jbang/bin/jbang.jar
+
 RUN curl -L \
     https://raw.githubusercontent.com/apache/camel/camel-${CAMEL_VERSION}/dsl/camel-jbang/camel-jbang-main/dist/CamelJBang.java \
     -o ${JBANG_PATH}/CamelJBang.java && \
