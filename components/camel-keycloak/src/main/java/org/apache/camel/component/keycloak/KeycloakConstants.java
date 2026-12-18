@@ -106,9 +106,12 @@ public final class KeycloakConstants {
     public static final String GROUP_NAME = "CamelKeycloakGroupName";
 
     /**
-     * The client ID of the client that createClient creates.
+     * The client ID of the client that createClient creates. Also required by executeActionsEmail when a redirect URI
+     * is provided.
      */
-    @Metadata(description = "The client ID of the client that createClient creates.", javaType = "String")
+    @Metadata(description = "The client ID of the client that createClient creates."
+                            + " Also required by executeActionsEmail when a redirect URI is provided.",
+              javaType = "String")
     public static final String CLIENT_ID = "CamelKeycloakClientId";
 
     /**

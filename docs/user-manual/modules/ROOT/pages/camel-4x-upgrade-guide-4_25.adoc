@@ -2758,6 +2758,20 @@ for a Boolean). It now returns `null` when either option is absent, matching the
 `GoogleCalendarStreamEndpoint.getServiceUrl()` likewise now returns `null` when `user` is not
 configured.
 
+=== camel-keycloak - executeActionsEmail, bulk operations, introspection
+
+* `executeActionsEmail` now requires the `CamelKeycloakClientId` header when a redirect URI is provided
+  (matching the Keycloak API signature). Previously a redirect URI or a lifespan given on its own was
+  ignored, and when both were given the redirect URI was sent as the client id and the lifespan as the
+  redirect URI. Now all combinations are passed to Keycloak correctly, and a redirect URI without
+  `CamelKeycloakClientId` fails with an `IllegalArgumentException`.
+* `bulkDeleteUsers` and `bulkAssignRoleToUsers` now produce a result entry with `"status": "not_found"` for every
+  unmatched username, increment the `notFound` summary field, and count each in `total`. Previously an unmatched
+  username was silently skipped: no result entry was produced and it was not counted in `total`.
+* The `introspectionCacheEnabled`, `introspectionCacheTtl`, and `useTokenIntrospection` endpoint options
+  had no effect in 4.24 either — the introspection cache was always disabled in the production code path
+  (`false, 0`). They are now formally deprecated; remove them from your endpoint URIs.
+
 === camel-mongodb - consumer validation, writeConcern, findDistinct, the change stream token and dynamic indexes
 
 * A tailable consumer (the default `consumerType`) now fails to start without `tailTrackIncreasingField`, and with

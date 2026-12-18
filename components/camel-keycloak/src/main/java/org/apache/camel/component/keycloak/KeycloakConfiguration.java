@@ -159,19 +159,26 @@ public class KeycloakConfiguration implements Cloneable {
     private String resourcePath;
 
     // Token introspection configuration options
-    @UriParam(description = "Not used by this endpoint: no operation of the endpoint validates tokens, and introspectToken"
-                            + " always calls the token introspection endpoint of Keycloak. Token introspection for routes is"
-                            + " set on KeycloakSecurityPolicy.",
+    @UriParam(description = "Deprecated: not used by this endpoint. No operation of the endpoint validates tokens,"
+                            + " and introspectToken always calls the token introspection endpoint of Keycloak."
+                            + " Token introspection for routes is set on KeycloakSecurityPolicy.",
               defaultValue = "false")
+    @Metadata(deprecationNote = "Not used by this endpoint; use KeycloakSecurityPolicy instead.")
+    @Deprecated(since = "4.25")
     private boolean useTokenIntrospection = false;
 
-    @UriParam(description = "Not used by this endpoint: introspectToken does not cache its results. Caching of introspection"
-                            + " results is set on KeycloakSecurityPolicy.",
+    @UriParam(description = "Deprecated: not used; introspectToken does not cache its results."
+                            + " Caching of introspection results is set on KeycloakSecurityPolicy.",
               defaultValue = "true")
+    @Metadata(deprecationNote = "Not used: introspectToken does not cache. Configure caching on KeycloakSecurityPolicy.")
+    @Deprecated(since = "4.25")
     private boolean introspectionCacheEnabled = true;
 
-    @UriParam(description = "Not used by this endpoint, see introspectionCacheEnabled.",
+    @UriParam(description = "Deprecated: not used; introspectToken does not cache its results."
+                            + " The TTL in seconds for the introspection cache is set on KeycloakSecurityPolicy.",
               defaultValue = "60")
+    @Metadata(deprecationNote = "Not used: introspectToken does not cache. Configure caching on KeycloakSecurityPolicy.")
+    @Deprecated(since = "4.25")
     private long introspectionCacheTtl = 60;
 
     public String getLabel() {
@@ -510,37 +517,45 @@ public class KeycloakConfiguration implements Cloneable {
         this.resourcePath = resourcePath;
     }
 
+    @Deprecated(since = "4.25")
     public boolean isUseTokenIntrospection() {
         return useTokenIntrospection;
     }
 
     /**
-     * Not used by this endpoint: no operation of the endpoint validates tokens, and introspectToken always calls the
-     * token introspection endpoint of Keycloak. Token introspection for routes is set on KeycloakSecurityPolicy.
+     * Deprecated: not used by this endpoint. No operation of the endpoint validates tokens, and introspectToken always
+     * calls the token introspection endpoint of Keycloak. Token introspection for routes is set on
+     * KeycloakSecurityPolicy.
      */
+    @Deprecated(since = "4.25")
     public void setUseTokenIntrospection(boolean useTokenIntrospection) {
         this.useTokenIntrospection = useTokenIntrospection;
     }
 
+    @Deprecated(since = "4.25")
     public boolean isIntrospectionCacheEnabled() {
         return introspectionCacheEnabled;
     }
 
     /**
-     * Not used by this endpoint: introspectToken does not cache its results. Caching of introspection results is set on
+     * Deprecated: not used; introspectToken does not cache its results. Caching of introspection results is set on
      * KeycloakSecurityPolicy.
      */
+    @Deprecated(since = "4.25")
     public void setIntrospectionCacheEnabled(boolean introspectionCacheEnabled) {
         this.introspectionCacheEnabled = introspectionCacheEnabled;
     }
 
+    @Deprecated(since = "4.25")
     public long getIntrospectionCacheTtl() {
         return introspectionCacheTtl;
     }
 
     /**
-     * Not used by this endpoint, see introspectionCacheEnabled.
+     * Deprecated: not used; introspectToken does not cache its results. The TTL in seconds for the introspection cache
+     * is set on KeycloakSecurityPolicy.
      */
+    @Deprecated(since = "4.25")
     public void setIntrospectionCacheTtl(long introspectionCacheTtl) {
         this.introspectionCacheTtl = introspectionCacheTtl;
     }

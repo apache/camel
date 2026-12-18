@@ -485,7 +485,7 @@ All operations below follow the same usage pattern shown above. Set the operatio
 | `sendPasswordResetEmail` | `CamelKeycloakRealmName`, `CamelKeycloakUserId` | Send password reset email
 | `addRequiredAction` | `CamelKeycloakRealmName`, `CamelKeycloakUserId`, `CamelKeycloakRequiredAction` | Add required action (e.g., `VERIFY_EMAIL`)
 | `removeRequiredAction` | `CamelKeycloakRealmName`, `CamelKeycloakUserId`, `CamelKeycloakRequiredAction` | Remove a required action
-| `executeActionsEmail` | `CamelKeycloakRealmName`, `CamelKeycloakUserId`, `CamelKeycloakActions` | Execute multiple actions via email. Optional: `CamelKeycloakRedirectUri`, `CamelKeycloakLifespan`
+| `executeActionsEmail` | `CamelKeycloakRealmName`, `CamelKeycloakUserId`, `CamelKeycloakActions` | Execute multiple actions via email. Optional: `CamelKeycloakRedirectUri`, `CamelKeycloakLifespan`. `CamelKeycloakClientId` is required when a redirect URI is provided
 |===
 
 === Client Secret Management
@@ -709,8 +709,14 @@ All bulk operations return a consistent response format:
 {
   "total": 10,
   "success": 8,
-  "failed": 2,
+  "failed": 1,
+  "notFound": 1,
   "results": [
+    {
+      "username": "unknown.user",
+      "status": "not_found",
+      "error": "User not found: unknown.user"
+    },
     {
       "username": "user1",
       "status": "success",
@@ -732,6 +738,7 @@ All bulk operations return a consistent response format:
 2. **Monitor Results**: Check the results map to identify and handle failures appropriately
 3. **Batch Size**: For very large datasets, consider splitting into smaller batches (e.g., 100-500 users per batch)
 4. **Transactions**: Note that Keycloak operations are not transactional - some items may succeed while others fail
+5. **Not-found behaviour**: When `continueOnError=false`, unmatched usernames do not stop the batch — they are always recorded as `notFound`. Role lookups (`bulkAssignRolesToUser`) follow the standard `continueOnError` behaviour: a missing role stops the batch only when `continueOnError=false`; otherwise it counts as `failed`.
 
 == Complete Producer Example
 
