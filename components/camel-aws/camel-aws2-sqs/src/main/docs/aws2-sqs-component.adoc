@@ -471,6 +471,19 @@ The other one will use a NullMessageDeduplicationIdStrategy, that will use the b
 
 With `useExchangeId`, each message of a send batch message operation gets the Exchange ID followed by `-` and its position in the batch, so that the messages of one batch are not duplicates of each other. With `useContentBasedDeduplication`, the queue must have the `content based deduplication` option enabled.
 
+=== Producer health check
+
+When producer health checks are enabled (they are disabled by default, see xref:manual::health-check.adoc[Health Check]),
+each `aws2-sqs` producer has a health check with the id `producer:aws2-sqs-<endpoint id>`. It reads the `QueueArn`
+attribute of the queue that the producer sends to, with `GetQueueAttributes`, which checks the credentials, the
+connection to Amazon SQS and that the queue exists. The check is DOWN on any SQS service error, and when the queue is
+not found (for example when it does not exist and `autoCreateQueue` is `false`).
+
+`GetQueueAttributes` needs the `sqs:GetQueueAttributes` permission on the queue, which `sqs:SendMessage` does not imply.
+With a policy that grants only the sending actions, the check is DOWN with an `AccessDenied` error although the route
+sends messages. Either grant `sqs:GetQueueAttributes` as well, or disable the check on the component, for example with
+`camel.component.aws2-sqs.healthCheckProducerEnabled=false`.
+
 == Dependencies
 
 Maven users will need to add the following dependency to their pom.xml.
