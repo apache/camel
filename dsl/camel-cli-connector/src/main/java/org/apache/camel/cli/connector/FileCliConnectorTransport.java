@@ -44,25 +44,25 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 /**
- * Transport used by the Camel CLI: polls <tt>~/.camel/{pid}-action*.json</tt> files for actions, writes their results
- * to <tt>{pid}-output*.json</tt>, and the snapshots to <tt>{pid}-status.json</tt>, <tt>{pid}-trace.json</tt> and so on.
- * Deleting the <tt>{pid}</tt> lock file shuts down the integration.
- * <p/>
+ * Transport used by the Camel CLI: polls <code>~/.camel/{pid}-action*.json</code> files for actions, writes their
+ * results to <code>{pid}-output*.json</code>, and the snapshots to <code>{pid}-status.json</code>,
+ * <code>{pid}-trace.json</code> and so on. Deleting the <code>{pid}</code> lock file shuts down the integration.
+ * <p>
  * The snapshots are written every second (every 100 millis in debug mode), and the action files are looked for about
  * every 20 millis in between, on the same thread, so an action does not wait up to a second for its answer. In between,
  * the directory is only listed when its modification time has changed, which it does when a file is added to it, as
  * listing it costs far more than looking at that time. With every snapshot it is listed anyway. The status is also
  * written as soon as Camel changes phase, such as when it has started, and after actions are answered (at most every
- * 200 millis), so a <tt>camel run --background</tt> is told that Camel has started without waiting for the next status,
- * and a <tt>camel get</tt> right after a <tt>camel cmd</tt> shows what the action did.
- * <p/>
- * An action with a request id (<tt>{pid}-action-{requestId}.json</tt>) always gets a reply in
- * <tt>{pid}-output-{requestId}.json</tt>: <tt>{"status":"failed","error":"..."}</tt> when it is unknown, throws or
- * reports an error (with <tt>"reason":"not-found"</tt> when what it was asked to work on does not exist, and the result
- * it wrote before it failed under <tt>"result"</tt>), its result, or <tt>{"status":"success"}</tt> when it has no
- * result. A result that reports a failure of its own is written as it is. An action in the shared
- * <tt>{pid}-action.json</tt> only gets its result, or the error when it threw an exception, as a Camel CLI before 4.24
- * never reads the other replies, and the next command could read them instead of its own result.
+ * 200 millis), so a <code>camel run --background</code> is told that Camel has started without waiting for the next
+ * status, and a <code>camel get</code> right after a <code>camel cmd</code> shows what the action did.
+ * <p>
+ * An action with a request id (<code>{pid}-action-{requestId}.json</code>) always gets a reply in
+ * <code>{pid}-output-{requestId}.json</code>: <code>{"status":"failed","error":"..."}</code> when it is unknown, throws
+ * or reports an error (with <code>"reason":"not-found"</code> when what it was asked to work on does not exist, and the
+ * result it wrote before it failed under <code>"result"</code>), its result, or <code>{"status":"success"}</code> when
+ * it has no result. A result that reports a failure of its own is written as it is. An action in the shared
+ * <code>{pid}-action.json</code> only gets its result, or the error when it threw an exception, as a Camel CLI before
+ * 4.24 never reads the other replies, and the next command could read them instead of its own result.
  */
 public class FileCliConnectorTransport extends ServiceSupport implements CliConnectorTransport {
 

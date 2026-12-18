@@ -29,7 +29,7 @@ import java.util.concurrent.CompletionException;
 import java.util.concurrent.CompletionStage;
 
 /**
- * The default {@link CliWebSocketClient}, with the JDK client (<tt>java.net.http</tt>), so no extra dependency is
+ * The default {@link CliWebSocketClient}, with the JDK client (<code>java.net.http</code>), so no extra dependency is
  * needed.
  *
  * @since 4.23

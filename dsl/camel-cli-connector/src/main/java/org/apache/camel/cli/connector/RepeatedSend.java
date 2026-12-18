@@ -40,7 +40,7 @@ import org.apache.camel.util.json.JsonObject;
  * {@code --body=file:<folder>/}): it sends the messages through the send dev console one after another, with a pause
  * between them, and answers with a summary when done (CAMEL-26767). It runs on a thread of its own, so the status and
  * the other actions of the connector go on meanwhile, and it stops when the client gives up the request.
- * <p/>
+ * <p>
  * The messages of a folder are its files in name order, one message per file, leaving out hidden files and the
  * {@code .properties} files: {@code 001.properties} has the headers of {@code 001.json}. The folder is read by the
  * integration, relative to its working directory, as the file of a single body is.

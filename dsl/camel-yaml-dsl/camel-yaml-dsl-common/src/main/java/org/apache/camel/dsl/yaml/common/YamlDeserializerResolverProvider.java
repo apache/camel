@@ -22,7 +22,7 @@ import org.apache.camel.CamelContext;
 
 /**
  * Strategy for discovering automatically available {@link YamlDeserializerResolver} instances.
- * <p/>
+ * <p>
  * The default implementation discovers resolver class names from {@link YamlDeserializerResolver#RESOURCE_PATH}.
  * Runtimes that perform build-time discovery can register their own provider as a Camel context plugin and return the
  * resolvers without scanning classpath resources at runtime.
@@ -31,7 +31,7 @@ public interface YamlDeserializerResolverProvider {
 
     /**
      * Finds automatically available YAML deserializer resolvers.
-     * <p/>
+     * <p>
      * The {@code camelContext} argument is never {@code null}. Implementations must return a non-{@code null} map. Use
      * {@code Collections.emptyMap()} when no resolvers are available. Map keys must be stable, non-{@code null} names
      * used for diagnostics and deterministic ordering. Map values must be non-{@code null}

@@ -34,7 +34,7 @@ public interface ModelineParser {
      * Is the given source code line a modeline?
      *
      * @param  line the source code line
-     * @return      <tt>true</tt> if modeline, <tt>false</tt> if not
+     * @return      {@code true} if modeline, {@code false} if not
      */
     boolean isModeline(String line);
 

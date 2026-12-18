@@ -21,12 +21,12 @@ import java.util.Map;
 import java.util.concurrent.CompletionStage;
 
 /**
- * The WebSocket client of the websocket transport (<tt>camel.cli.transport=websocket</tt>): only the socket I/O, the
- * protocol (frames, snapshots, heartbeat, reconnecting, security checks) is done by the transport.
- * <p/>
+ * The WebSocket client of the websocket transport (<code>camel.cli.transport=websocket</code>): only the socket I/O,
+ * the protocol (frames, snapshots, heartbeat, reconnecting, security checks) is done by the transport.
+ * <p>
  * The transport uses the single bean of this type in the registry, if any, otherwise the JDK client
- * ({@link JdkCliWebSocketClient}). Set <tt>camel.cli.websocket.client=jdk</tt> to always use the JDK client.
- * <p/>
+ * ({@link JdkCliWebSocketClient}). Set <code>camel.cli.websocket.client=jdk</code> to always use the JDK client.
+ * <p>
  * Threads: the transport never has two messages in flight on a {@link Channel}, and may wait for the returned stages on
  * its own threads. The {@link Listener} callbacks may be called on any thread, for example an event loop: they do not
  * block.
@@ -41,15 +41,15 @@ public interface CliWebSocketClient {
     int MAX_MESSAGE_SIZE = 16 * 1024 * 1024;
 
     /**
-     * The name of the client, sent to the tool in the <tt>hello</tt> frame (<tt>transport</tt>) and logged.
+     * The name of the client, sent to the tool in the <code>hello</code> frame (<code>transport</code>) and logged.
      */
     String getName();
 
     /**
      * Opens a connection.
      *
-     * @param  url      the <tt>ws://</tt> or <tt>wss://</tt> url of the tool, query string included as given
-     * @param  headers  headers to send with the handshake (such as <tt>Authorization</tt>)
+     * @param  url      the <code>ws://</code> or <code>wss://</code> url of the tool, query string included as given
+     * @param  headers  headers to send with the handshake (such as <code>Authorization</code>)
      * @param  listener receives what the tool sends on this connection
      * @return          completes with the connection once open, or fails with a {@link CliWebSocketHandshakeException}
      *                  when the tool rejects the handshake

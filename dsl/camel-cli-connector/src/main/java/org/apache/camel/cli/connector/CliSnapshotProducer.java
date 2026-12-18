@@ -20,11 +20,11 @@ import org.apache.camel.util.json.JsonObject;
 
 /**
  * Collects the snapshots a transport periodically sends to the tool.
- * <p/>
- * Each method returns <tt>null</tt> when the snapshot is not available (the dev console is not on the classpath). The
- * trace and receive snapshots return every message still held by Camel; a transport that sends them incrementally keeps
- * track of the last <tt>uid</tt> it has sent.
- * <p/>
+ * <p>
+ * Each method returns <code>null</code> when the snapshot is not available (the dev console is not on the classpath).
+ * The trace and receive snapshots return every message still held by Camel; a transport that sends them incrementally
+ * keeps track of the last <code>uid</code> it has sent.
+ * <p>
  * The methods may be called from another thread than {@link CliActionDispatcher}, while an action runs.
  *
  * @since 4.23
@@ -46,7 +46,7 @@ public interface CliSnapshotProducer {
     }
 
     /**
-     * Traced messages (<tt>traces</tt> array, each with a <tt>uid</tt>).
+     * Traced messages (<code>traces</code> array, each with a <code>uid</code>).
      */
     JsonObject trace() throws Exception;
 
@@ -66,7 +66,7 @@ public interface CliSnapshotProducer {
     JsonObject errors() throws Exception;
 
     /**
-     * Received messages (<tt>messages</tt> array, each with a <tt>uid</tt>).
+     * Received messages (<code>messages</code> array, each with a <code>uid</code>).
      */
     JsonObject receive() throws Exception;
 

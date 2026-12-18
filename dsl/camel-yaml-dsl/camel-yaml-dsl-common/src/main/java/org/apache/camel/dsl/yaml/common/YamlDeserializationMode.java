@@ -19,10 +19,9 @@ package org.apache.camel.dsl.yaml.common;
 public enum YamlDeserializationMode {
 
     /**
-     * This option configure the deserialization engine to strictly respect the model definition.
-     *
-     * </p>
-     * As example, a Split step is expected to have it's own steps to process the result of the split.
+     * This option configures the deserialization engine to strictly respect the model definition.
+     * <p>
+     * For example, a Split step is expected to have its own steps to process the result of the split.
      *
      * <pre>
      * {@code
@@ -39,10 +38,10 @@ public enum YamlDeserializationMode {
     CLASSIC,
 
     /**
-     * Mimics the Java Dsl.
-     * </p>
-     * When the deserializer is configured to use this mode, a route can be defined using a syntax that is closed to the
-     * Java DSL, as example, the following Java route:
+     * Mimics the Java DSL.
+     * <p>
+     * When the deserializer is configured to use this mode, a route can be defined using a syntax that is close to the
+     * Java DSL; for example, the following Java route:
      *
      * <pre>
      * {@code
@@ -67,7 +66,7 @@ public enum YamlDeserializationMode {
      *
      * As you may have noticed, there's no need to define the split's specific steps as the subsequent log processor is
      * automatically added to the step's outputs.
-     * </p>
+     * <p>
      * See https://issues.apache.org/jira/browse/CAMEL-16504
      */
     FLOW;

@@ -22,7 +22,7 @@ import org.snakeyaml.engine.v2.nodes.Node;
 
 /**
  * Resolves YAML node ids to SnakeYAML constructors.
- * <p/>
+ * <p>
  * Optional Camel modules should implement this SPI to contribute custom YAML route steps. Runtime integrations that
  * need to control how resolver implementations are discovered can provide a {@link YamlDeserializerResolverProvider}.
  */
@@ -39,7 +39,7 @@ public interface YamlDeserializerResolver extends Ordered {
 
     /**
      * Resolves a YAML step name or model class name to a SnakeYAML constructor.
-     * <p/>
+     * <p>
      * Return {@code null} when this resolver does not own the given id. Resolver implementations should not throw for
      * unsupported ids. If multiple resolvers return a constructor for the same id, the first resolver in precedence
      * order wins. The selected constructor may be cached by the YAML deserialization context for the lifetime of that
@@ -67,7 +67,7 @@ public interface YamlDeserializerResolver extends Ordered {
 
     /**
      * Gets the resolver precedence.
-     * <p/>
+     * <p>
      * Lower values have higher precedence. Component-provided resolvers should normally use an order at or above
      * {@link #ORDER_DEFAULT}. Use values below {@link #ORDER_DEFAULT} only when intentionally overriding a built-in
      * YAML DSL resolver.

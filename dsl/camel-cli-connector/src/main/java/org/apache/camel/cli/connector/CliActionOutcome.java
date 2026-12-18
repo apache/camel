@@ -26,9 +26,9 @@ import org.apache.camel.util.json.JsonObject;
 /**
  * The outcome of an action: its result, and the error when it failed. Both transports reply with it, so a tool gets the
  * same answer whether it uses files or a WebSocket.
- * <p/>
+ * <p>
  * An action failed when it threw an exception, is unknown, reported an error to {@link CliActionOutput}, or wrote a
- * result with the status <tt>error</tt> or <tt>failed</tt>.
+ * result with the status <code>error</code> or <code>failed</code>.
  */
 final class CliActionOutcome {
 
@@ -122,44 +122,44 @@ final class CliActionOutcome {
     }
 
     /**
-     * The result the action wrote, or <tt>null</tt>.
+     * The result the action wrote, or <code>null</code>.
      */
     JsonObject result() {
         return result;
     }
 
     /**
-     * Why the action failed, or <tt>null</tt> when it succeeded.
+     * Why the action failed, or <code>null</code> when it succeeded.
      */
     String error() {
         return error;
     }
 
     /**
-     * The kind of error, such as {@link #NOT_FOUND}, or <tt>null</tt>.
+     * The kind of error, such as {@link #NOT_FOUND}, or <code>null</code>.
      */
     String reason() {
         return reason;
     }
 
     /**
-     * The exception the action threw, or <tt>null</tt>.
+     * The exception the action threw, or <code>null</code>.
      */
     Throwable failure() {
         return failure;
     }
 
     /**
-     * Whether the error comes from the result itself, which reports a failure of its own (status <tt>error</tt> or
-     * <tt>failed</tt>), rather than from an exception, an unknown action or a reported error.
+     * Whether the error comes from the result itself, which reports a failure of its own (status <code>error</code> or
+     * <code>failed</code>), rather than from an exception, an unknown action or a reported error.
      */
     boolean failedResult() {
         return failedResult;
     }
 
     /**
-     * The error as a reply for the file transport: <tt>{"status":"failed","error":"..."}</tt>, the shape the CLI has
-     * read since Camel 4.23, with the result the action wrote before it failed, if any.
+     * The error as a reply for the file transport: <code>{"status":"failed","error":"..."}</code>, the shape the CLI
+     * has read since Camel 4.23, with the result the action wrote before it failed, if any.
      */
     JsonObject errorReply() {
         JsonObject reply = new JsonObject();

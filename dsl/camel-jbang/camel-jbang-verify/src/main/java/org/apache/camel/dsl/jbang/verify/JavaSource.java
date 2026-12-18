@@ -369,7 +369,7 @@ public record JavaSource(
         return tokens;
     }
 
-    /** The names of the methods a Java source declares: {@code String helper() {}. */
+    /** The names of the methods a Java source declares: {@code String helper() {}}. */
     public static Set<String> declaredMethods(String content) {
         String code = STRING.matcher(COMMENT.matcher(content).replaceAll(" ")).replaceAll("\"\"");
         Set<String> names = new HashSet<>();

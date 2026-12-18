@@ -21,9 +21,9 @@ import org.apache.camel.Service;
 
 /**
  * Moves actions from a tool to the {@link CliActionDispatcher}, and results and snapshots back to the tool.
- * <p/>
- * The default transport exchanges files in <tt>~/.camel</tt> with the Camel CLI. The transport is chosen with the
- * <tt>camel.cli.transport</tt> property.
+ * <p>
+ * The default transport exchanges files in <code>~/.camel</code> with the Camel CLI. The transport is chosen with the
+ * <code>camel.cli.transport</code> property.
  *
  * @since 4.23
  */

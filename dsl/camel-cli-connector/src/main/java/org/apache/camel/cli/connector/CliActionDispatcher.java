@@ -22,10 +22,10 @@ import org.apache.camel.util.json.JsonObject;
 
 /**
  * Executes the actions sent by a tool, such as the Camel CLI.
- * <p/>
+ * <p>
  * An action is the JSON document the Camel CLI writes to the action file, for example
- * <tt>{"action":"route","command":"stop","id":"route1"}</tt>.
- * <p/>
+ * <code>{"action":"route","command":"stop","id":"route1"}</code>.
+ * <p>
  * Implementations are not thread-safe: a transport must call {@link #dispatch(JsonObject, CliActionOutput)} from one
  * thread at a time. Snapshots ({@link CliSnapshotProducer}) may be collected on another thread while an action runs.
  *
@@ -38,7 +38,7 @@ public interface CliActionDispatcher {
      *
      * @param  action    the action
      * @param  output    receives the result of the action (not every action has a result)
-     * @return           <tt>false</tt> if the action is unknown
+     * @return           <code>false</code> if the action is unknown
      * @throws Exception if the action failed
      */
     boolean dispatch(JsonObject action, CliActionOutput output) throws Exception;

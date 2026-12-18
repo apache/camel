@@ -51,17 +51,17 @@ import org.slf4j.LoggerFactory;
 /**
  * Transport that dials out to a developer tool over a WebSocket, for tools that do not share the filesystem of the
  * integration or need events pushed instead of polled.
- * <p/>
- * Every frame is a JSON envelope <tt>{"v":1,"type":...}</tt>. The tool sends <tt>action</tt> frames holding the same
- * action JSON the Camel CLI writes to its action file, and gets <tt>result</tt> frames back correlated by
- * <tt>requestId</tt>. The transport sends a <tt>hello</tt> frame once the integration is started, and <tt>snapshot</tt>
- * frames (the content of the status, trace, ... files) while connected.
- * <p/>
+ * <p>
+ * Every frame is a JSON envelope <code>{"v":1,"type":...}</code>. The tool sends <code>action</code> frames holding the
+ * same action JSON the Camel CLI writes to its action file, and gets <code>result</code> frames back correlated by
+ * <code>requestId</code>. The transport sends a <code>hello</code> frame once the integration is started, and
+ * <code>snapshot</code> frames (the content of the status, trace, ... files) while connected.
+ * <p>
  * The connection is kept alive with pings, and re-established with an exponential backoff when it is lost.
- * <p/>
+ * <p>
  * The socket I/O is done by a {@link CliWebSocketClient}: the single one in the registry, if any, otherwise the JDK
- * client (<tt>camel.cli.websocket.client=jdk</tt> always uses the JDK client).
- * <p/>
+ * client (<code>camel.cli.websocket.client=jdk</code> always uses the JDK client).
+ * <p>
  * Threads: actions run one at a time on their own thread (the dispatcher is not thread-safe, and an action can block
  * for a long time); snapshots are collected on a second thread (the status of a large integration can take seconds);
  * connecting, parsing the incoming frames, heartbeats and every write to the socket run on a third thread (the
