@@ -400,6 +400,7 @@ public abstract class AbstractGenerateConfigurerMojo extends AbstractGeneratorMo
         ctx.put("type", fqn);
         ctx.put("pfqn", fqn);
         ctx.put("psn", psn);
+        ctx.put("importParent", false);
         ctx.put("hasSuper", false);
         ctx.put("component", false);
         ctx.put("extended", extended);
