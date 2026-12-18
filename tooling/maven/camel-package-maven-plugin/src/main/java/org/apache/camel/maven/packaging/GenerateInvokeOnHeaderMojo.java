@@ -171,8 +171,7 @@ public class GenerateInvokeOnHeaderMojo extends AbstractGeneratorMojo {
         Map<String, Object> ctx = new HashMap<>();
         ctx.put("pn", pn);
         ctx.put("cn", cn);
-        ctx.put("en", fqn);
-        ctx.put("pfqn", fqn);
+        ctx.put("en", fqn.substring(pos + 1));
         ctx.put("models", models);
         ctx.put("mojo", this);
         String source = velocity("velocity/invoke-on-header.vm", ctx);
