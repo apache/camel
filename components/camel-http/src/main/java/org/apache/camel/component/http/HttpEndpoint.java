@@ -666,7 +666,8 @@ public class HttpEndpoint extends HttpCommonEndpoint implements LineNumberAware 
     /**
      * A custom CookieStore that keeps the cookies of the HTTP responses and sends them with the next requests. By
      * default the endpoint uses the cookieStore of the component, or else its own BasicCookieStore, in memory, shared
-     * by all its messages. With bridgeEndpoint or a cookieHandler, the endpoint keeps no cookies and does not use it.
+     * by all its messages. With bridgeEndpoint, a cookieHandler, or an oauthProfile that acts on behalf of the caller
+     * of the exchange (a camel-oauth token exchange profile), the endpoint keeps no cookies and does not use it.
      */
     public void setCookieStore(CookieStore cookieStore) {
         this.cookieStore = cookieStore;
