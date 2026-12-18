@@ -102,9 +102,10 @@ public class GoogleVertexAIConfiguration implements Cloneable, GoogleCommonConfi
                             + " less random responses. It is set in the GenerateContentConfig of generateText,"
                             + " generateChat, generateChatStreaming, generateCode and generateMultimodal, where the"
                             + " CamelGoogleVertexAITopP header overrides it, and in the request that rawPredict and"
-                            + " streamRawPredict build from a plain text prompt for publisher anthropic or meta.",
-              defaultValue = "0.95")
-    private Float topP = 0.95f;
+                            + " streamRawPredict build from a plain text prompt for publisher anthropic or meta. Not"
+                            + " set by default, so the model uses its own default (the newer Claude models do not"
+                            + " accept both temperature and top-P).")
+    private Float topP;
 
     @UriParam(label = "producer",
               description = "The top-K value: for each token selection step, the K tokens with the highest"
@@ -256,7 +257,8 @@ public class GoogleVertexAIConfiguration implements Cloneable, GoogleCommonConfi
      * their probabilities equals this value. Lower values give less random responses. It is set in the
      * GenerateContentConfig of generateText, generateChat, generateChatStreaming, generateCode and generateMultimodal,
      * where the CamelGoogleVertexAITopP header overrides it, and in the request that rawPredict and streamRawPredict
-     * build from a plain text prompt for publisher anthropic or meta.
+     * build from a plain text prompt for publisher anthropic or meta. Not set by default, so the model uses its own
+     * default (the newer Claude models do not accept both temperature and top-P).
      */
     public void setTopP(Float topP) {
         this.topP = topP;

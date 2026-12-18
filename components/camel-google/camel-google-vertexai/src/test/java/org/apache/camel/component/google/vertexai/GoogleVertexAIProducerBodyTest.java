@@ -495,6 +495,92 @@ class GoogleVertexAIProducerBodyTest extends CamelTestSupport {
         assertEquals(2, exchange.getMessage().getHeader(GoogleVertexAIConstants.CHUNK_COUNT, Integer.class));
     }
 
+    @Test
+    void streamRawPredictAddsStreamWhenOnlyThePromptHasTheWord() {
+        String claudeRequest = "{\"max_tokens\":64,\"messages\":[{\"role\":\"user\",\"content\":\"stream\"}]}";
+
+        Exchange exchange = template.request(CLAUDE_STREAM, e -> e.getIn().setBody(claudeRequest));
+
+        assertNull(exchange.getException());
+        JsonNode request = MAPPER.readTree(predictionService.lastRequest());
+        assertTrue(request.get("stream").asBoolean());
+        assertEquals("stream", request.at("/messages/0/content").asString());
+    }
+
+    @Test
+    void streamRawPredictKeepsTheStreamOfTheRequest() {
+        String claudeRequest = "{\"max_tokens\":64,\"stream\":false,"
+                               + "\"messages\":[{\"role\":\"user\",\"content\":\"What is Camel?\"}]}";
+
+        Exchange exchange = template.request(CLAUDE_STREAM, e -> e.getIn().setBody(claudeRequest));
+
+        assertNull(exchange.getException());
+        JsonNode request = MAPPER.readTree(predictionService.lastRequest());
+        assertFalse(request.get("stream").asBoolean());
+    }
+
+    @Test
+    void aJsonRequestGetsTheAnthropicVersionWhenOnlyThePromptHasTheWord() {
+        String claudeRequest = "{\"max_tokens\":64,"
+                               + "\"messages\":[{\"role\":\"user\",\"content\":\"What is anthropic_version?\"}]}";
+
+        Exchange exchange = template.request(CLAUDE, e -> e.getIn().setBody(claudeRequest));
+
+        assertNull(exchange.getException());
+        JsonNode request = MAPPER.readTree(predictionService.lastRequest());
+        assertEquals("vertex-2023-10-16", request.get("anthropic_version").asString());
+    }
+
+    @Test
+    void aJsonRequestWithTheAnthropicVersionIsSentAsIs() {
+        String claudeRequest = "{\"anthropic_version\":\"vertex-2099-01-01\",\"max_tokens\":64,"
+                               + "\"messages\":[{\"role\":\"user\",\"content\":\"What is Camel?\"}]}";
+
+        Exchange exchange = template.request(CLAUDE, e -> e.getIn().setBody(claudeRequest));
+
+        assertNull(exchange.getException());
+        assertEquals(claudeRequest, predictionService.lastRequest());
+    }
+
+    @Test
+    void aPromptForClaudeHasNoTopPByDefault() {
+        Exchange exchange = template.request(CLAUDE, e -> e.getIn().setBody("What is Camel?"));
+
+        assertNull(exchange.getException());
+        JsonNode request = MAPPER.readTree(predictionService.lastRequest());
+        assertTrue(request.has("temperature"));
+        assertFalse(request.has("top_p"));
+    }
+
+    @Test
+    void aPromptForClaudeHasTheTopPOfTheOption() {
+        Exchange exchange = template.request(CLAUDE + "&topP=0.5", e -> e.getIn().setBody("What is Camel?"));
+
+        assertNull(exchange.getException());
+        JsonNode request = MAPPER.readTree(predictionService.lastRequest());
+        assertEquals(0.5, request.get("top_p").asDouble());
+    }
+
+    @Test
+    void aPromptForLlamaHasNoTopPByDefault() {
+        Exchange exchange = template.request(META, e -> e.getIn().setBody("What is Camel?"));
+
+        assertNull(exchange.getException());
+        JsonNode parameters = MAPPER.readTree(predictionService.lastRequest()).get("parameters");
+        assertTrue(parameters.has("temperature"));
+        assertFalse(parameters.has("topP"));
+    }
+
+    @Test
+    void aGeminiRequestHasNoTopPByDefault() {
+        Exchange exchange = template.request(GEMINI, e -> e.getIn().setBody("What is Apache Camel?"));
+
+        assertNull(exchange.getException());
+        JsonNode generationConfig = GEMINI_REQUESTS.get(GEMINI_REQUESTS.size() - 1).get("generationConfig");
+        assertTrue(generationConfig.has("temperature"));
+        assertFalse(generationConfig.has("topP"));
+    }
+
     /**
      * Checks that the exchange failed with an IllegalArgumentException whose message has all the given texts.
      */
