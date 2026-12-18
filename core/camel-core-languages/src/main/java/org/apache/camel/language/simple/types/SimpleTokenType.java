@@ -111,6 +111,20 @@ public final class SimpleTokenType {
     }
 
     /**
+     * Whether the type is the ( that starts a group in a predicate
+     */
+    public boolean isGroupStart() {
+        return type == TokenType.groupStart;
+    }
+
+    /**
+     * Whether the type is the ) that ends a group in a predicate
+     */
+    public boolean isGroupEnd() {
+        return type == TokenType.groupEnd;
+    }
+
+    /**
      * Whether the type is binary operator
      */
     public boolean isBinary() {

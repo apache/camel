@@ -215,7 +215,9 @@ public class WolfDefenderSemanticAdapter extends ServiceSupport implements Seman
             if (failure instanceof WolfDefenderException known) {
                 throw known;
             }
-            throw new WolfDefenderException("Model loading failed (" + failure.getClass().getSimpleName() + ")");
+            // loading reads only the model files, never submitted text, so the cause can be kept
+            throw new WolfDefenderException(
+                    "Model loading failed (" + failure.getClass().getSimpleName() + ")", failure);
         }
     }
 
@@ -347,7 +349,9 @@ public class WolfDefenderSemanticAdapter extends ServiceSupport implements Seman
 
         Worker(WolfDefenderInference inference, int maxCharacters, int maxTokens, long timeoutMillis) {
             super(1, 1, 0, TimeUnit.MILLISECONDS, new ArrayBlockingQueue<>(1), task -> {
+                // created on the first evaluation: do not take the context class loader of that route thread
                 Thread thread = new Thread(task, "Camel-wolf-defender");
+                thread.setContextClassLoader(WolfDefenderSemanticAdapter.class.getClassLoader());
                 thread.setDaemon(true);
                 return thread;
             });

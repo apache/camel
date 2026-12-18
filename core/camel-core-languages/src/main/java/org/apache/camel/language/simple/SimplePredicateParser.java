@@ -23,8 +23,10 @@ import java.util.Deque;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
+import java.util.StringJoiner;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicInteger;
+import java.util.regex.Pattern;
 
 import org.apache.camel.CamelContext;
 import org.apache.camel.Expression;
@@ -34,6 +36,9 @@ import org.apache.camel.language.simple.ast.BooleanExpression;
 import org.apache.camel.language.simple.ast.ChainExpression;
 import org.apache.camel.language.simple.ast.DoubleQuoteEnd;
 import org.apache.camel.language.simple.ast.DoubleQuoteStart;
+import org.apache.camel.language.simple.ast.GroupEnd;
+import org.apache.camel.language.simple.ast.GroupExpression;
+import org.apache.camel.language.simple.ast.ListExpression;
 import org.apache.camel.language.simple.ast.LiteralExpression;
 import org.apache.camel.language.simple.ast.LiteralNode;
 import org.apache.camel.language.simple.ast.LogicalExpression;
@@ -55,6 +60,7 @@ import org.apache.camel.language.simple.types.SimpleIllegalSyntaxException;
 import org.apache.camel.language.simple.types.SimpleParserException;
 import org.apache.camel.language.simple.types.SimpleToken;
 import org.apache.camel.language.simple.types.TokenType;
+import org.apache.camel.language.simple.types.UnaryOperatorType;
 import org.apache.camel.support.ExpressionToPredicateAdapter;
 import org.apache.camel.support.builder.PredicateBuilder;
 
@@ -63,6 +69,12 @@ import org.apache.camel.support.builder.PredicateBuilder;
  */
 public class SimplePredicateParser extends BaseSimpleParser {
 
+    private static final String BRACKETS_HINT
+            = "[ ] holds the list of in or !in, such as ${header.country} in ['DK', 'SE']: group a predicate with ( )";
+
+    /** A number in a list: digits, with a decimal part. */
+    private static final Pattern LIST_NUMBER = Pattern.compile("\\d+(\\.\\d+)?");
+
     {
         // a ! in front of a function negates it, in a predicate only (CAMEL-24984)
         tokenizer.setNotOperator(true);
@@ -70,6 +82,8 @@ public class SimplePredicateParser extends BaseSimpleParser {
 
     // use caches to avoid re-parsing the same expressions over and over again
     private final Map<String, Expression> cacheExpression;
+    // the ( or [ of the groups that are open while the nodes are created
+    private final Deque<String> groupOpenings = new ArrayDeque<>();
     private boolean skipFileFunctions;
 
     public SimplePredicateParser(CamelContext camelContext, String expression,
@@ -132,6 +146,7 @@ public class SimplePredicateParser extends BaseSimpleParser {
                     && !chainOperator()
                     && !otherOperator()
                     && !logicalOperator()
+                    && !groupOperator()
                     && !isBooleanValue()
                     && !token.getType().isWhitespace()
                     && !token.getType().isEol()) {
@@ -151,8 +166,17 @@ public class SimplePredicateParser extends BaseSimpleParser {
         removeIgnorableWhiteSpaceTokens();
         // turn the tokens into the ast model
         parseTokensAndCreateNodes();
-        // compact and stack blocks (eg function start/end, quotes start/end, etc.)
+        // compact and stack blocks (eg function start/end, quotes start/end, groups, etc.)
         prepareBlocks(nodes);
+        // compact and stack the operators, in the groups first and then around them
+        prepareExpressions(nodes);
+
+        return nodes;
+    }
+
+    private void prepareExpressions(List<SimpleNode> nodes) {
+        // what is in parentheses becomes one predicate first (CAMEL-28468)
+        prepareGroups(nodes);
         // compact and stack unary expressions
         prepareUnaryExpressions(nodes);
         // compact and stack chain expressions
@@ -165,8 +189,42 @@ public class SimplePredicateParser extends BaseSimpleParser {
         prepareOtherExpressions(nodes);
         // compact and stack logical expressions
         prepareLogicalExpressions(nodes);
+    }
 
-        return nodes;
+    /**
+     * Prepares each group, the part of a predicate in parentheses, into the one predicate it holds.
+     */
+    private void prepareGroups(List<SimpleNode> nodes) {
+        for (int i = 0; i < nodes.size(); i++) {
+            SimpleNode node = nodes.get(i);
+            if (node instanceof GroupExpression group && i > 0 && nodes.get(i - 1) instanceof BinaryExpression binary
+                    && (binary.getOperator() == BinaryOperatorType.IN
+                            || binary.getOperator() == BinaryOperatorType.NOT_IN)) {
+                // the values of in and !in, as in ('DK', 'SE') (CAMEL-28474)
+                nodes.set(i, new ListExpression(group));
+            } else if (node instanceof GroupExpression group) {
+                if (!"(".equals(group.getToken().getText())) {
+                    // [ ] is only the list of in and !in (CAMEL-28474)
+                    throw new SimpleParserException(BRACKETS_HINT, group.getToken().getIndex());
+                }
+                List<SimpleNode> inner = new ArrayList<>(group.getNodes());
+                prepareExpressions(inner);
+                if (inner.size() != 1 || !isPredicate(inner.get(0))) {
+                    throw new SimpleParserException(
+                            "( ) must hold one predicate, such as (${header.a} == 'x' || ${header.b} == 'x')",
+                            group.getToken().getIndex());
+                }
+                group.setNode(inner.get(0));
+            }
+        }
+    }
+
+    private static boolean isPredicate(SimpleNode node) {
+        return node instanceof BinaryExpression
+                || node instanceof LogicalExpression
+                || node instanceof GroupExpression
+                || node instanceof SimpleFunctionStart
+                || node instanceof UnaryExpression unary && unary.getOperator() == UnaryOperatorType.NOT;
     }
 
     /**
@@ -204,6 +262,9 @@ public class SimplePredicateParser extends BaseSimpleParser {
         AtomicBoolean startSingle = new AtomicBoolean();
         AtomicBoolean startDouble = new AtomicBoolean();
         AtomicInteger startFunction = new AtomicInteger();
+        AtomicInteger startGroup = new AtomicInteger();
+        SimpleNode lastGroup = null;
+        groupOpenings.clear();
 
         LiteralNode imageToken = null;
         for (SimpleToken token : tokens) {
@@ -213,7 +274,7 @@ public class SimplePredicateParser extends BaseSimpleParser {
             }
 
             // create a node from the token
-            SimpleNode node = createNode(token, startSingle, startDouble, startFunction);
+            SimpleNode node = createNode(token, startSingle, startDouble, startFunction, startGroup);
             if (node != null) {
                 // keep state of last single/double
                 if (node instanceof SingleQuoteStart) {
@@ -222,6 +283,8 @@ public class SimplePredicateParser extends BaseSimpleParser {
                     lastDouble = node;
                 } else if (node instanceof SimpleFunctionStart) {
                     lastFunction = node;
+                } else if (node instanceof GroupExpression) {
+                    lastGroup = node;
                 }
 
                 // a new token was created so the current image token need to be added first
@@ -261,6 +324,10 @@ public class SimplePredicateParser extends BaseSimpleParser {
             // we have a start function, but no ending function
             int index = evalIndex(lastFunction);
             throw new SimpleParserException("function has no ending token: missing } to close ${...}", index);
+        }
+        if (startGroup.get() > 0) {
+            int index = evalIndex(lastGroup);
+            throw new SimpleParserException("( has no ending ) to close it", index);
         }
     }
 
@@ -303,7 +370,7 @@ public class SimplePredicateParser extends BaseSimpleParser {
      */
     private SimpleNode createNode(
             SimpleToken token, AtomicBoolean startSingle, AtomicBoolean startDouble,
-            AtomicInteger startFunction) {
+            AtomicInteger startFunction, AtomicInteger startGroup) {
         if (token.getType().isFunctionStart()) {
             startFunction.incrementAndGet();
             return new SimpleFunctionStart(token, cacheExpression, skipFileFunctions);
@@ -351,6 +418,26 @@ public class SimplePredicateParser extends BaseSimpleParser {
             return new NullExpression(token);
         } else if (token.getType().isBooleanValue()) {
             return new BooleanExpression(token);
+        } else if (token.getType().isGroupStart()) {
+            startGroup.incrementAndGet();
+            groupOpenings.push(token.getText());
+            return new GroupExpression(token);
+        } else if (token.getType().isGroupEnd()) {
+            if (startGroup.get() == 0) {
+                throw new SimpleParserException(
+                        token.getText() + " has no " + ("]".equals(token.getText()) ? "[" : "(")
+                                                + " to close",
+                        token.getIndex());
+            }
+            startGroup.decrementAndGet();
+            // ( is closed by ) and [ by ] (CAMEL-28474)
+            String open = groupOpenings.pop();
+            String close = "[".equals(open) ? "]" : ")";
+            if (!close.equals(token.getText())) {
+                throw new SimpleParserException(
+                        open + " is closed by " + token.getText() + ": ( is closed by ) and [ by ]", token.getIndex());
+            }
+            return new GroupEnd(token);
         }
 
         // by returning null, we will let the parser determine what to do
@@ -489,10 +576,18 @@ public class SimplePredicateParser extends BaseSimpleParser {
      * This process prepares the logical expressions in the AST. This is done by linking the logical operator with both
      * the right and left hand side nodes, to have the AST graph updated and prepared properly.
      * <p>
+     * {@code &&} binds tighter than {@code ||}, as in Java: {@code a || b && c} is {@code a || (b && c)}. So the
+     * {@code &&} operators are linked first, and then the {@code ||} operators, each from left to right (CAMEL-28468).
+     * <p>
      * So when the AST node is later used to create the {@link Predicate}s to be used by Camel then the AST graph has a
      * linked and prepared graph of nodes which represent the input expression.
      */
     private void prepareLogicalExpressions(List<SimpleNode> nodes) {
+        prepareLogicalExpressions(nodes, LogicalOperatorType.AND);
+        prepareLogicalExpressions(nodes, LogicalOperatorType.OR);
+    }
+
+    private void prepareLogicalExpressions(List<SimpleNode> nodes, LogicalOperatorType type) {
         Deque<SimpleNode> stack = new ArrayDeque<>();
 
         SimpleNode left = null;
@@ -503,7 +598,7 @@ public class SimplePredicateParser extends BaseSimpleParser {
             SimpleNode token = nodes.get(i);
             SimpleNode right = i < nodes.size() - 1 ? nodes.get(i + 1) : null;
 
-            if (token instanceof LogicalExpression logical) {
+            if (token instanceof LogicalExpression logical && logical.getOperator() == type) {
                 // remember the logical operator
                 String operator = logical.getOperator().toString();
 
@@ -526,7 +621,7 @@ public class SimplePredicateParser extends BaseSimpleParser {
                             token.getToken().getIndex());
                 }
 
-                // pop previous as we need to replace it with this binary operator
+                // pop previous as we need to replace it with this logical operator
                 stack.pop();
                 stack.push(token);
                 // advantage after the right hand side
@@ -663,9 +758,9 @@ public class SimplePredicateParser extends BaseSimpleParser {
 
     protected boolean unaryOperator() {
         if (accept(TokenType.unaryOperator)) {
-            if ("!".equals(token.getText())) {
-                // ! is written in front of what it negates, and the tokenizer only makes it an operator when a
-                // function follows it, so leave that function to the next round of the grammar
+            if ("!".equals(token.getText()) || "not".equals(token.getText())) {
+                // ! (or not) is written in front of what it negates, and the tokenizer only makes it an operator when
+                // a function or a group follows it, so leave that to the next round of the grammar
                 return true;
             }
             nextToken();
@@ -725,8 +820,12 @@ public class SimplePredicateParser extends BaseSimpleParser {
                 }
             }
 
+            // in and !in also take a list in parentheses, as Python and SQL write it: in ('DK', 'SE') (CAMEL-28474)
+            boolean listSupported = operatorType == BinaryOperatorType.IN || operatorType == BinaryOperatorType.NOT_IN;
+
             // then we proceed in the grammar according to the parameter types supported by the given binary operator
-            if ((literalWithFunctionsSupported && singleQuotedLiteralWithFunctionsText())
+            if ((listSupported && listValue())
+                    || (literalWithFunctionsSupported && singleQuotedLiteralWithFunctionsText())
                     || (literalWithFunctionsSupported && doubleQuotedLiteralWithFunctionsText())
                     || (literalSupported && singleQuotedLiteralText())
                     || (literalSupported && doubleQuotedLiteralText())
@@ -737,12 +836,15 @@ public class SimplePredicateParser extends BaseSimpleParser {
                     || (minusSupported && minusValue())) {
                 // then after the right hand side value, there should be a whitespace if there is more tokens
                 nextToken();
-                if (!token.getType().isEol()) {
+                if (!token.getType().isEol() && !token.getType().isGroupEnd()) {
                     expect(TokenType.whiteSpace);
                 }
             } else {
+                // say only the values this operator accepts, so =~ does not offer a number or null (CAMEL-28474)
+                String forms = SimpleSyntaxHints.valueForms(literalSupported || literalWithFunctionsSupported,
+                        numericSupported, booleanSupported, nullSupported, functionSupported);
                 throw new SimpleParserException(
-                        SimpleSyntaxHints.unsupportedOperand("Binary", operatorType, expression, token.getIndex()),
+                        SimpleSyntaxHints.unsupportedOperand("Binary", operatorType, expression, token.getIndex(), forms),
                         token.getIndex());
             }
             return true;
@@ -765,7 +867,7 @@ public class SimplePredicateParser extends BaseSimpleParser {
                     || nullValue()) {
                 // then after the right hand side value, there should be a whitespace if there is more tokens
                 nextToken();
-                if (!token.getType().isEol()) {
+                if (!token.getType().isEol() && !token.getType().isGroupEnd()) {
                     expect(TokenType.whiteSpace);
                 }
             } else {
@@ -795,7 +897,7 @@ public class SimplePredicateParser extends BaseSimpleParser {
                     || nullValue()) {
                 // then after the right hand side value, there should be a whitespace if there is more tokens
                 nextToken();
-                if (!token.getType().isEol()) {
+                if (!token.getType().isEol() && !token.getType().isGroupEnd()) {
                     expect(TokenType.whiteSpace);
                 }
             } else {
@@ -827,7 +929,7 @@ public class SimplePredicateParser extends BaseSimpleParser {
                 // then after the right hand side value, there should be a whitespace if there is more tokens
                 // (do not accept more, as the token after the whitespace, such as an operator, is parsed next)
                 nextToken();
-                if (!token.getType().isEol()) {
+                if (!token.getType().isEol() && !token.getType().isGroupEnd()) {
                     expect(TokenType.whiteSpace);
                 }
             } else {
@@ -852,6 +954,18 @@ public class SimplePredicateParser extends BaseSimpleParser {
             // the right hand side may be negated, and the function it negates follows it (CAMEL-24984)
             if (accept(TokenType.unaryOperator) && "!".equals(token.getText())) {
                 nextToken();
+            } else if (accept(TokenType.unaryOperator) && "not".equals(token.getText())) {
+                // not is followed by a space (CAMEL-28474)
+                nextToken();
+                expectAndAcceptMore(TokenType.whiteSpace);
+            }
+            // or it is a group, which the grammar takes from here (CAMEL-28468); only ( opens one, as [ ] is the list
+            // of in and !in (CAMEL-28474)
+            if (accept(TokenType.groupStart)) {
+                if (!"(".equals(token.getText())) {
+                    throw new SimpleParserException(BRACKETS_HINT, token.getIndex());
+                }
+                return true;
             }
 
             // then we expect either some quoted text, another function, or a numeric, boolean or null value
@@ -863,13 +977,164 @@ public class SimplePredicateParser extends BaseSimpleParser {
                     || nullValue()) {
                 // then after the right hand side value, there should be a whitespace if there is more tokens
                 nextToken();
-                if (!token.getType().isEol()) {
+                if (!token.getType().isEol() && !token.getType().isGroupEnd()) {
                     expect(TokenType.whiteSpace);
                 }
             } else {
                 throw new SimpleParserException(
                         SimpleSyntaxHints.unsupportedOperand("Logical", operatorType, expression, token.getIndex()),
                         token.getIndex());
+            }
+            return true;
+        }
+        return false;
+    }
+
+    /**
+     * A list of values in parentheses or brackets, separated by commas: {@code ('DK', 'SE')}, {@code [1, -2, 3]} or
+     * {@code (${header.a}, 'b')}. Each value is followed by a comma or by the end of the list, so a missing comma, as
+     * in {@code (1 2)}, is an error and not another list.
+     */
+    protected boolean listValue() {
+        if (!accept(TokenType.groupStart)) {
+            return false;
+        }
+        int start = token.getIndex();
+        String open = token.getText();
+        String close = "[".equals(open) ? "]" : ")";
+        nextToken();
+        skipWhiteSpace();
+        if (token.getType().isGroupEnd()) {
+            // an empty list
+            return listEnd(start, open, close);
+        }
+        while (true) {
+            // a number holds the comma that follows it, as in 1,2, so it says whether one was taken
+            boolean comma = listItem(start, open, close);
+            nextToken();
+            skipWhiteSpace();
+            if (!comma && token.getType().isGroupEnd()) {
+                return listEnd(start, open, close);
+            } else if (!comma && ",".equals(token.getText())) {
+                comma = true;
+                nextToken();
+                skipWhiteSpace();
+            } else if (!comma && !token.getType().isEol()) {
+                throw new SimpleParserException(
+                        "The values in a list are separated by commas, such as ('DK', 'SE') or (1, 2): a comma is missing",
+                        token.getIndex());
+            }
+            if (token.getType().isEol()) {
+                throw new SimpleParserException(open + " has no ending " + close + " to close the list", start);
+            }
+            if (comma && (token.getType().isGroupEnd() || ",".equals(token.getText()))) {
+                throw new SimpleParserException("A comma in a list must be followed by a value", token.getIndex());
+            }
+        }
+    }
+
+    private void skipWhiteSpace() {
+        while (token.getType().isWhitespace()) {
+            nextToken();
+        }
+    }
+
+    private boolean listEnd(int start, String open, String close) {
+        if (!close.equals(token.getText())) {
+            throw new SimpleParserException(open + " has no ending " + close + " to close the list", start);
+        }
+        return true;
+    }
+
+    /**
+     * One value of a list: a quoted literal, a function, a number (which may be negative), a boolean or null. Returns
+     * whether the value took the comma after it, which a number does.
+     */
+    private boolean listItem(int start, String open, String close) {
+        if (accept(TokenType.minusValue)) {
+            // a negative number: the minus sign is written directly in front of the digits
+            nextToken();
+            if (!accept(TokenType.numericValue)) {
+                throw new SimpleParserException(listHint(start, open, close), token.getIndex());
+            }
+            return listNumber();
+        }
+        if (accept(TokenType.numericValue)) {
+            return listNumber();
+        }
+        if (singleQuotedLiteralWithFunctionsText()
+                || doubleQuotedLiteralWithFunctionsText()
+                || functionText()
+                || booleanValue()
+                || nullValue()) {
+            return false;
+        }
+        if (token.getType().isEol()) {
+            throw new SimpleParserException(open + " has no ending " + close + " to close the list", start);
+        }
+        throw new SimpleParserException(listHint(start, open, close), token.getIndex());
+    }
+
+    /**
+     * The tokenizer reads 1,2,3 as one number, as a comma may be a decimal separator: in a list the commas separate the
+     * numbers. Returns whether the token ends with a comma.
+     */
+    private boolean listNumber() {
+        String text = token.getText();
+        String[] parts = text.split(",", -1);
+        for (int i = 0; i < parts.length; i++) {
+            boolean last = i == parts.length - 1;
+            if (parts[i].isEmpty() && !last) {
+                throw new SimpleParserException("A comma in a list must be followed by a value", token.getIndex());
+            }
+            if (!parts[i].isEmpty() && !LIST_NUMBER.matcher(parts[i]).matches()) {
+                throw new SimpleParserException(parts[i] + " in a list is not a number", token.getIndex());
+            }
+        }
+        return text.endsWith(",");
+    }
+
+    /**
+     * The message for a list with a value that is not one: when the list holds text without quotes, as in (DK, SE), it
+     * shows the list with the text quoted, as Python, SQL and Groovy write it.
+     */
+    private String listHint(int start, String open, String close) {
+        String hint = "A list in " + open + " " + close
+                      + " holds values separated by commas, such as ('DK', 'SE'), ['DK', 'SE'], (1, 2) or (${header.a}, 'b')";
+        int end = expression.indexOf(close, start);
+        if (end < 0) {
+            return hint;
+        }
+        StringJoiner quoted = new StringJoiner(", ", open, close);
+        boolean unquoted = false;
+        for (String part : expression.substring(start + 1, end).split(",")) {
+            String value = part.trim();
+            if (value.isEmpty() || value.startsWith("'") || value.startsWith("\"") || value.startsWith("${")
+                    || value.matches("-?\\d+(\\.\\d+)?") || "true".equals(value) || "false".equals(value)
+                    || "null".equals(value)) {
+                quoted.add(value);
+            } else {
+                quoted.add("'" + value + "'");
+                unquoted = true;
+            }
+        }
+        return unquoted ? "Text values in a list must be quoted, as in Python, SQL and Groovy: write " + quoted : hint;
+    }
+
+    protected boolean groupOperator() {
+        // a ( or ) of a group; the parser checks that they come in pairs, and the AST what is in them (CAMEL-28468)
+        if ((accept(TokenType.groupStart) || accept(TokenType.groupEnd))
+                && ("[".equals(token.getText()) || "]".equals(token.getText()))) {
+            // the brackets of a list after in and !in are read by listValue, so these are somewhere else (CAMEL-28474)
+            throw new SimpleParserException(BRACKETS_HINT, token.getIndex());
+        }
+        if (accept(TokenType.groupStart)) {
+            return true;
+        }
+        if (accept(TokenType.groupEnd)) {
+            nextToken();
+            if (!token.getType().isEol() && !token.getType().isGroupEnd()) {
+                expect(TokenType.whiteSpace);
             }
             return true;
         }

@@ -16,6 +16,7 @@
  */
 package org.apache.camel.language.simple;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -30,9 +31,10 @@ import java.util.regex.Pattern;
  */
 public final class SimpleSyntaxHints {
 
-    public static final String OPERATORS = "==, =~, !=, !=~, <, <=, >, >=, equals, !equals, contains, !contains, ~~, !~~, "
-                                           + "regex, !regex, in, !in, is, !is, range, !range, startsWith, !startsWith, "
-                                           + "endsWith, !endsWith, && and ||";
+    public static final String OPERATORS = "==, !=, <, <=, >, >=, =~, !=~, ==~, equals, !equals, equalsIgnoreCase, "
+                                           + "!equalsIgnoreCase, contains, !contains, containsIgnoreCase, "
+                                           + "!containsIgnoreCase, regex, !regex, in, !in, is, !is, range, !range, "
+                                           + "startsWith, !startsWith, endsWith, !endsWith, && (and) and || (or)";
 
     /** The value forms an operator accepts on its right hand side. */
     public static final String VALUE_FORMS = "a quoted literal 'x', a number, true, false, null, or a function ${...}";
@@ -43,7 +45,7 @@ public final class SimpleSyntaxHints {
             "variable", "variableAs", "variables", "exception", "exchange", "camelContext",
             "camelId", "routeId", "routeGroup", "stepId", "id", "messageTimestamp", "threadName", "threadId",
             "hostname", "date", "date-with-timezone", "random", "skip", "collate", "join", "sum", "average", "min",
-            "max", "abs", "ceil", "floor", "replace", "substring", "substringBefore", "substringAfter",
+            "max", "abs", "ceil", "floor", "round", "replace", "substring", "substringBefore", "substringAfter",
             "substringBetween", "contains", "pad", "concat", "val", "length", "size", "empty", "newEmpty", "iif",
             "hash", "convertTo", "throwException", "assert", "load", "uuid", "env", "sys", "sysenv", "ref", "bean",
             "properties", "propertiesExist", "type", "messageAs", "messageHistory", "logExchange", "pretty",
@@ -96,10 +98,16 @@ public final class SimpleSyntaxHints {
                                                       + " ${file:name.noext}, ${file:onlyname}, ${file:onlyname.noext},"
                                                       + " ${file:ext}, ${file:parent}, ${file:size} and ${file:modified}";
 
+    /**
+     * The operators that make a function a predicate, as in ${body == 'x'}. The words and, or are not among them: they
+     * are operators only once a predicate is parsed, so ${header.foo and bar} stays a header named foo and bar
+     * (CAMEL-28474).
+     */
     private static final String[] OPERATOR_WORDS = {
-            "==", "!=", ">=", "<=", ">", "<", "=~", "!=~", "~~", "!~~", "contains",
-            "!contains", "regex", "!regex", "in", "!in", "is", "!is", "range", "!range", "startsWith", "!startsWith",
-            "endsWith", "!endsWith", "equals", "!equals", "&&", "||" };
+            "==", "!=", ">=", "<=", ">", "<", "=~", "!=~", "!~", "==~", "~~", "!~~", "contains",
+            "!contains", "containsIgnoreCase", "!containsIgnoreCase", "regex", "!regex", "in", "!in", "is", "!is",
+            "range", "!range", "startsWith", "!startsWith", "endsWith", "!endsWith", "equals", "!equals",
+            "equalsIgnoreCase", "!equalsIgnoreCase", "&&", "||" };
 
     private SimpleSyntaxHints() {
     }
@@ -133,7 +141,9 @@ public final class SimpleSyntaxHints {
         if (rest.charAt(0) == '=' || rest.charAt(0) == '$') {
             return null;
         }
-        for (String op : new String[] { "contains", "endsWith", "equals", "in", "is", "range", "regex", "startsWith", "~~" }) {
+        for (String op : new String[] {
+                "contains", "containsIgnoreCase", "endsWith", "equals", "equalsIgnoreCase", "in", "is", "range", "regex",
+                "startsWith", "~", "~~" }) {
             if (rest.equals(op)) {
                 return null;
             }
@@ -161,15 +171,24 @@ public final class SimpleSyntaxHints {
                 return "Unknown operator " + word + ": did you mean !=? Operators are " + OPERATORS;
             case "and":
             case "&":
-                return "Unknown operator " + word + ": use && for and, and || for or";
+                return "Unknown operator " + word + ": use && or and (in lower case) for and, and || or or for or";
             case "or":
             case "|":
-                return "Unknown operator " + word + ": use || for or, and && for and";
+                return "Unknown operator " + word + ": use || or or (in lower case) for or, and && or and for and";
             case "not":
             case "!":
-                return "Unknown operator " + word + ": ! negates a function and is written directly in front of it, "
-                       + "e.g. !${body.isEmpty()}; a comparison negates its operator instead, e.g. != or !contains";
+                String negatedOperator = negatedOperator(nextWord(expression, index));
+                if (negatedOperator != null) {
+                    return "Unknown operator " + word + " " + nextWord(expression, index) + ": " + negatedOperator;
+                }
+                return "Unknown operator " + word + ": ! (or not) negates a function or a group in parentheses and is "
+                       + "written in front of it, e.g. !${body.isEmpty()} or not (${header.a} == 'x'); a comparison "
+                       + "negates its operator instead, e.g. != or !contains";
             default:
+        }
+        String foreign = foreignOperator(word);
+        if (foreign != null) {
+            return "Unknown operator " + word + ": " + foreign;
         }
         String name = functionName(word);
         if (isKnownFunction(name)) {
@@ -255,30 +274,190 @@ public final class SimpleSyntaxHints {
         return -1;
     }
 
+    /**
+     * The value forms an operator accepts, such as {@code a quoted literal 'x' or a function ${...}} for =~
+     * (CAMEL-28474).
+     */
+    public static String valueForms(boolean literal, boolean number, boolean bool, boolean nul, boolean function) {
+        List<String> forms = new ArrayList<>();
+        if (literal) {
+            forms.add("a quoted literal 'x'");
+        }
+        if (number) {
+            forms.add("a number");
+        }
+        if (bool) {
+            forms.add("true, false");
+        }
+        if (nul) {
+            forms.add("null");
+        }
+        if (function) {
+            forms.add("a function ${...}");
+        }
+        if (forms.size() <= 2) {
+            return String.join(" or ", forms);
+        }
+        return String.join(", ", forms.subList(0, forms.size() - 1)) + ", or " + forms.get(forms.size() - 1);
+    }
+
     /** The message when an operator has no usable value next to it. */
     public static String unsupportedOperand(String kind, Object operator, String expression, int index) {
+        return unsupportedOperand(kind, operator, expression, index, VALUE_FORMS);
+    }
+
+    /** The message when an operator has no usable value next to it, with the value forms the operator accepts. */
+    public static String unsupportedOperand(String kind, Object operator, String expression, int index, String forms) {
         String word = wordAt(expression, index);
         String negated = negatedFunction(word);
         if (negated != null) {
             return "! negates a function, which is written as ${ }: " + word + " is written as " + negated;
+        }
+        String foreign = foreignValue(String.valueOf(operator), word);
+        if (foreign != null) {
+            return kind + " operator " + operator + " does not accept " + word + " on the right hand side: " + foreign;
         }
         if ("Logical".equals(kind)) {
             return kind + " operator " + operator + " needs a predicate on the right hand side, e.g. ${header.foo} == 'bar'"
                    + (word.isEmpty() ? "" : "; was: " + word);
         }
         if (word.isEmpty() || word.equals(String.valueOf(operator))) {
-            return kind + " operator " + operator + " needs a value on the right hand side: " + VALUE_FORMS;
+            return kind + " operator " + operator + " needs a value on the right hand side: " + forms;
         }
         return kind + " operator " + operator + " does not accept " + word + " on the right hand side: write it as "
-               + VALUE_FORMS + (isKnownFunction(functionName(word)) ? ", e.g. ${" + word + "}" : ", e.g. '" + word + "'");
+               + forms + (isKnownFunction(functionName(word)) ? ", e.g. ${" + word + "}" : ", e.g. '" + word + "'");
+    }
+
+    /** The word after the word at the given index, or an empty text. */
+    static String nextWord(String expression, int index) {
+        if (expression == null) {
+            return "";
+        }
+        int i = Math.min(Math.max(index, 0), expression.length());
+        while (i < expression.length() && !Character.isWhitespace(expression.charAt(i))) {
+            i++;
+        }
+        while (i < expression.length() && Character.isWhitespace(expression.charAt(i))) {
+            i++;
+        }
+        return wordAt(expression, i);
+    }
+
+    /**
+     * What to write for not followed by an operator, as Python and SQL write not in: not startsWith is !startsWith
+     * (CAMEL-28481). Null when the word is no operator.
+     */
+    private static String negatedOperator(String word) {
+        if (word.isEmpty()) {
+            return null;
+        }
+        String foreign = FOREIGN_NEGATED.get(word.toLowerCase(Locale.ROOT));
+        if (foreign != null) {
+            return foreign;
+        }
+        String operator = operatorIgnoringCase(word);
+        if (operator != null && Character.isLetter(operator.charAt(0))) {
+            return "a comparison is negated with ! in front of its operator: write !" + operator;
+        }
+        return null;
+    }
+
+    /** The operator word of Simple that the word is, ignoring case and underscores: startswith is startsWith. */
+    private static String operatorIgnoringCase(String word) {
+        String normalized = word.replace("_", "").toLowerCase(Locale.ROOT);
+        for (String op : OPERATOR_WORDS) {
+            if (op.toLowerCase(Locale.ROOT).equals(normalized)) {
+                return op;
+            }
+        }
+        return null;
+    }
+
+    /** The operators of Groovy, Perl, Python, SQL and Java a model writes, and what Simple writes (CAMEL-28481). */
+    private static final Map<String, String> FOREIGN_OPERATORS = Map.ofEntries(
+            Map.entry("matches", "Simple writes matches as regex (the whole value matches) or =~ (a part of the value"
+                                 + " matches): write ${...} regex 'DK|SE'"),
+            Map.entry("!matches", "Simple writes it as !regex (the whole value) or !~ (a part of the value): write"
+                                  + " ${...} !regex 'DK|SE'"),
+            Map.entry("like", "Simple has no like with % and _: write regex 'DK.*', startsWith 'DK', endsWith 'DK' or"
+                              + " contains 'DK'"),
+            Map.entry("!like", "Simple has no like with % and _: write !regex 'DK.*', !startsWith 'DK', !endsWith 'DK'"
+                               + " or !contains 'DK'"),
+            Map.entry("ilike", "Simple has no like with % and _: write =~ '(?i)^DK' or containsIgnoreCase 'dk'"),
+            Map.entry("eq", "write == (eq is Perl's)"),
+            Map.entry("ne", "write != (ne is Perl's)"),
+            Map.entry("lt", "write < (lt is Perl's)"),
+            Map.entry("le", "write <= (le is Perl's)"),
+            Map.entry("gt", "write > (gt is Perl's)"),
+            Map.entry("ge", "write >= (ge is Perl's)"),
+            Map.entry("between", "write range: ${header.n} range '1..5' is between 1 and 5, both included"),
+            Map.entry("isnull", "write is null: ${header.a} is null"),
+            Map.entry("isnotnull", "write !is null: ${header.a} !is null"),
+            Map.entry("isempty", "write ${header.a.isEmpty()}, or ${header.a} == ''"));
+
+    /** The operators that not may come before in other languages, and what Simple writes (CAMEL-28481). */
+    private static final Map<String, String> FOREIGN_NEGATED = Map.ofEntries(
+            Map.entry("matches", "Simple writes not matches as !regex (the whole value) or !~ (a part of the value):"
+                                 + " write ${...} !regex 'DK|SE'"),
+            Map.entry("like", "Simple has no like with % and _: write !regex 'DK.*', !startsWith 'DK', !endsWith 'DK'"
+                              + " or !contains 'DK'"),
+            Map.entry("between", "write !range: ${header.n} !range '1..5'"));
+
+    /**
+     * What to write for an operator of another language, or for a Simple operator in the wrong case. Null when the word
+     * is neither.
+     */
+    private static String foreignOperator(String word) {
+        String lower = word.toLowerCase(Locale.ROOT);
+        String foreign = FOREIGN_OPERATORS.get(lower.replace("_", ""));
+        if (foreign != null) {
+            return foreign;
+        }
+        String operator = operatorIgnoringCase(word);
+        if (operator != null && !operator.equals(word)) {
+            return "operators are case sensitive: write " + operator;
+        }
+        return null;
+    }
+
+    /** The values of other languages a model writes, and what Simple writes (CAMEL-28481). */
+    private static String foreignValue(String operator, String word) {
+        switch (word) {
+            case "None":
+            case "nil":
+            case "undefined":
+            case "NULL":
+            case "Null":
+                return "write null";
+            case "True":
+            case "TRUE":
+                return "write true";
+            case "False":
+            case "FALSE":
+                return "write false";
+            case "not":
+                if ("is".equals(operator)) {
+                    return "write !is null, as Python writes is not None and SQL is not null";
+                }
+                return null;
+            default:
+        }
+        if (word.length() > 2 && word.startsWith("/") && word.endsWith("/")) {
+            return "a regular expression is quoted: write '" + word.substring(1, word.length() - 1) + "'";
+        }
+        if (word.startsWith("{") && ("in".equals(operator) || "!in".equals(operator) || "not in".equals(operator))) {
+            return "a list is written in ( ) or [ ]: write ('DK', 'SE') or ['DK', 'SE']";
+        }
+        return null;
     }
 
     /** The comparison operators, with the spaces they must be surrounded by. */
     private static final String[] SPACED_OPERATORS = {
-            " >= ", " <= ", " > ", " < ", " == ", " != ", " =~ ", " !=~ ",
-            " contains ", " !contains ", " ~~ ", " !~~ ", " regex ", " !regex ",
-            " in ", " !in ", " is ", " !is ", " range ", " !range ",
-            " startsWith ", " !startsWith ", " endsWith ", " !endsWith ", " equals ", " !equals " };
+            " >= ", " <= ", " > ", " < ", " == ", " != ", " =~ ", " !=~ ", " !~ ", " ==~ ",
+            " contains ", " !contains ", " containsIgnoreCase ", " !containsIgnoreCase ", " ~~ ", " !~~ ", " regex ",
+            " !regex ", " in ", " !in ", " not in ", " is ", " !is ", " range ", " !range ",
+            " startsWith ", " !startsWith ", " endsWith ", " !endsWith ", " equals ", " !equals ",
+            " equalsIgnoreCase ", " !equalsIgnoreCase " };
 
     /**
      * Wraps the function references of a predicate written inside {@code ${ }} so that it can be parsed as one:
@@ -288,6 +467,10 @@ public final class SimpleSyntaxHints {
      * CAMEL-24921). An operator counts only when whitespace surrounds it outside quotes, brackets and parentheses,
      * which is what keeps {@code ${header.Content-Length}} and {@code ${date:now:yyyy-MM-dd}} a plain function, and an
      * operator in an index or an argument, as in {@code ${iif(header.a > 0, 'x', 'y')}}, where it is.
+     * <p>
+     * A part in parentheses that is a whole operand of {@code &&} or {@code ||}, as in
+     * {@code (header.a == 'x' || header.b == 'x') && header.c == 'x'}, is a group, and its predicate is wrapped the
+     * same way (CAMEL-28468).
      */
     public static String wrapFunctions(String text) {
         StringBuilder answer = new StringBuilder();
@@ -304,8 +487,8 @@ public final class SimpleSyntaxHints {
     }
 
     /**
-     * The index of the next logical operator ({@code &&} or {@code ||}) outside quotes, or -1. Simple has no word
-     * forms: {@code and} and {@code or} are refused by the parser with a message that says so.
+     * The index of the next logical operator ({@code &&}, {@code ||}, {@code and} or {@code or}) outside quotes, or -1.
+     * It is only called for a function that holds a predicate, as the words alone do not make one.
      */
     private static int logicalOperator(String text, int from) {
         boolean single = false;
@@ -322,7 +505,8 @@ public final class SimpleSyntaxHints {
             } else if (!single && !dubble && (c == ')' || c == ']')) {
                 depth--;
             } else if (!single && !dubble && depth == 0 && c == ' ') {
-                for (String op : new String[] { "&& ", "|| " }) {
+                // and, or are the words for && and || (CAMEL-28474)
+                for (String op : new String[] { "&& ", "|| ", "and ", "or " }) {
                     if (text.startsWith(op, i + 1)) {
                         return i + 1;
                     }
@@ -332,8 +516,59 @@ public final class SimpleSyntaxHints {
         return -1;
     }
 
+    /**
+     * Whether the predicate written inside {@code ${ }} is a group in parentheses, or a negated one, as in
+     * {@code ${(header.a == 'x' || header.b == 'x')}} or {@code ${!(header.a == 'x' || header.b == 'x')}}, which is a
+     * predicate even though no operator is outside the parentheses (CAMEL-28468).
+     */
+    public static boolean isGroup(String text) {
+        String trimmed = text.trim();
+        if (trimmed.startsWith("!")) {
+            trimmed = trimmed.substring(1);
+        }
+        String inside = groupInside(trimmed);
+        return inside != null && operatorsOutside(inside) != null;
+    }
+
+    /**
+     * The text inside the parentheses when the whole text is one group, as in {@code (a == 'x' || b == 'x')}, else
+     * null. A parenthesis inside quotes is text, and one that closes before the end, as in {@code (a) == b}, means the
+     * text is not one group.
+     */
+    private static String groupInside(String text) {
+        if (text.length() < 2 || text.charAt(0) != '(') {
+            return null;
+        }
+        boolean single = false;
+        boolean dubble = false;
+        int depth = 0;
+        for (int i = 0; i < text.length(); i++) {
+            char c = text.charAt(i);
+            if (c == '\'' && !dubble) {
+                single = !single;
+            } else if (c == '"' && !single) {
+                dubble = !dubble;
+            } else if (!single && !dubble && c == '(') {
+                depth++;
+            } else if (!single && !dubble && c == ')') {
+                depth--;
+                if (depth == 0) {
+                    return i == text.length() - 1 ? text.substring(1, i) : null;
+                }
+            }
+        }
+        return null;
+    }
+
     /** Wraps the left hand side of one comparison with {@code ${ }} when it is a function reference. */
     private static String wrapComparison(String text) {
+        // a group in parentheses, or a negated one, holds a predicate of its own, which is wrapped the same way, so
+        // ${(header.a == 'x' || header.b == 'x') && header.c == 'x'} is grouped as it is outside ${ } (CAMEL-28468)
+        String negation = text.startsWith("!") ? "!" : "";
+        String inside = groupInside(text.substring(negation.length()));
+        if (inside != null && !inside.isBlank()) {
+            return negation + "(" + wrapFunctions(inside.trim()) + ")";
+        }
         // the first operator outside quotes, so ${body == 'a > b'} is compared with ==
         String first = null;
         int firstAt = -1;

@@ -23,18 +23,21 @@ import org.apache.camel.component.mock.MockEndpoint;
 import org.junit.jupiter.api.Test;
 
 public class FileRecursiveDepthTest extends ContextTestSupport {
+    // write through a temp file in a hidden sub directory (skipped by the consumer) and rename it, so the consumer never
+    // polls a partly written (empty) file
+    private static final String PRODUCER_OPTIONS = "?tempFileName=.tmp/${file:name}";
 
     @Test
     public void testDepth() throws Exception {
         MockEndpoint mock = getMockEndpoint("mock:result");
         mock.expectedBodiesReceivedInAnyOrder("a2", "b2");
 
-        template.sendBodyAndHeader(fileUri("depth"), "a", Exchange.FILE_NAME, "a.txt");
-        template.sendBodyAndHeader(fileUri("depth"), "b", Exchange.FILE_NAME, "b.txt");
-        template.sendBodyAndHeader(fileUri("depth/foo"), "a2", Exchange.FILE_NAME, "a2.txt");
-        template.sendBodyAndHeader(fileUri("depth/foo/bar"), "a3", Exchange.FILE_NAME, "a.txt");
-        template.sendBodyAndHeader(fileUri("depth/bar"), "b2", Exchange.FILE_NAME, "b2.txt");
-        template.sendBodyAndHeader(fileUri("depth/bar/foo"), "b3", Exchange.FILE_NAME, "b.txt");
+        template.sendBodyAndHeader(fileUri("depth" + PRODUCER_OPTIONS), "a", Exchange.FILE_NAME, "a.txt");
+        template.sendBodyAndHeader(fileUri("depth" + PRODUCER_OPTIONS), "b", Exchange.FILE_NAME, "b.txt");
+        template.sendBodyAndHeader(fileUri("depth/foo" + PRODUCER_OPTIONS), "a2", Exchange.FILE_NAME, "a2.txt");
+        template.sendBodyAndHeader(fileUri("depth/foo/bar" + PRODUCER_OPTIONS), "a3", Exchange.FILE_NAME, "a.txt");
+        template.sendBodyAndHeader(fileUri("depth/bar" + PRODUCER_OPTIONS), "b2", Exchange.FILE_NAME, "b2.txt");
+        template.sendBodyAndHeader(fileUri("depth/bar/foo" + PRODUCER_OPTIONS), "b3", Exchange.FILE_NAME, "b.txt");
 
         // only expect 2 of the 6 sent, those at depth 2
         assertMockEndpointsSatisfied();
@@ -46,12 +49,12 @@ public class FileRecursiveDepthTest extends ContextTestSupport {
 
         mock.expectedBodiesReceivedInAnyOrder("a2", "b2", "a3", "b3");
 
-        template.sendBodyAndHeader(fileUri("depth2"), "a", Exchange.FILE_NAME, "a.txt");
-        template.sendBodyAndHeader(fileUri("depth2"), "b", Exchange.FILE_NAME, "b.txt");
-        template.sendBodyAndHeader(fileUri("depth2/bar"), "b2", Exchange.FILE_NAME, "b2.txt");
-        template.sendBodyAndHeader(fileUri("depth2/foo"), "a2", Exchange.FILE_NAME, "a2.txt");
-        template.sendBodyAndHeader(fileUri("depth2/foo/bar"), "a3", Exchange.FILE_NAME, "a3.txt");
-        template.sendBodyAndHeader(fileUri("depth2/bar/foo"), "b3", Exchange.FILE_NAME, "b3.txt");
+        template.sendBodyAndHeader(fileUri("depth2" + PRODUCER_OPTIONS), "a", Exchange.FILE_NAME, "a.txt");
+        template.sendBodyAndHeader(fileUri("depth2" + PRODUCER_OPTIONS), "b", Exchange.FILE_NAME, "b.txt");
+        template.sendBodyAndHeader(fileUri("depth2/bar" + PRODUCER_OPTIONS), "b2", Exchange.FILE_NAME, "b2.txt");
+        template.sendBodyAndHeader(fileUri("depth2/foo" + PRODUCER_OPTIONS), "a2", Exchange.FILE_NAME, "a2.txt");
+        template.sendBodyAndHeader(fileUri("depth2/foo/bar" + PRODUCER_OPTIONS), "a3", Exchange.FILE_NAME, "a3.txt");
+        template.sendBodyAndHeader(fileUri("depth2/bar/foo" + PRODUCER_OPTIONS), "b3", Exchange.FILE_NAME, "b3.txt");
 
         assertMockEndpointsSatisfied();
     }
@@ -62,12 +65,12 @@ public class FileRecursiveDepthTest extends ContextTestSupport {
 
         mock.expectedBodiesReceivedInAnyOrder("a", "b");
 
-        template.sendBodyAndHeader(fileUri("depth3"), "a", Exchange.FILE_NAME, "a.txt");
-        template.sendBodyAndHeader(fileUri("depth3"), "b", Exchange.FILE_NAME, "b.txt");
-        template.sendBodyAndHeader(fileUri("depth3/foo"), "a2", Exchange.FILE_NAME, "a.txt");
-        template.sendBodyAndHeader(fileUri("depth3/foo/bar"), "a3", Exchange.FILE_NAME, "a.txt");
-        template.sendBodyAndHeader(fileUri("depth3/bar"), "b2", Exchange.FILE_NAME, "b.txt");
-        template.sendBodyAndHeader(fileUri("depth3/bar/foo"), "b3", Exchange.FILE_NAME, "b.txt");
+        template.sendBodyAndHeader(fileUri("depth3" + PRODUCER_OPTIONS), "a", Exchange.FILE_NAME, "a.txt");
+        template.sendBodyAndHeader(fileUri("depth3" + PRODUCER_OPTIONS), "b", Exchange.FILE_NAME, "b.txt");
+        template.sendBodyAndHeader(fileUri("depth3/foo" + PRODUCER_OPTIONS), "a2", Exchange.FILE_NAME, "a.txt");
+        template.sendBodyAndHeader(fileUri("depth3/foo/bar" + PRODUCER_OPTIONS), "a3", Exchange.FILE_NAME, "a.txt");
+        template.sendBodyAndHeader(fileUri("depth3/bar" + PRODUCER_OPTIONS), "b2", Exchange.FILE_NAME, "b.txt");
+        template.sendBodyAndHeader(fileUri("depth3/bar/foo" + PRODUCER_OPTIONS), "b3", Exchange.FILE_NAME, "b.txt");
 
         assertMockEndpointsSatisfied();
     }

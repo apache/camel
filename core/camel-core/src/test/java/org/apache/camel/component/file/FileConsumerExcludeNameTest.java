@@ -26,6 +26,8 @@ import org.junit.jupiter.api.Test;
  * Unit test that file consumer will exclude pre and postfixes
  */
 public class FileConsumerExcludeNameTest extends ContextTestSupport {
+    // write through a temp file in a sub directory and rename it, so the consumer never polls a partly written (empty) file
+    private static final String PRODUCER_OPTIONS = "?tempFileName=tmp/${file:name}";
 
     @Test
     public void testExcludePreAndPostfixes() throws Exception {
@@ -38,7 +40,7 @@ public class FileConsumerExcludeNameTest extends ContextTestSupport {
     }
 
     private void prepareFiles() {
-        String url = fileUri();
+        String url = fileUri(PRODUCER_OPTIONS);
         template.sendBodyAndHeader(url, "Hello World", Exchange.FILE_NAME, "hello.xml");
         template.sendBodyAndHeader(url, "Reports1", Exchange.FILE_NAME, "report1.txt");
         template.sendBodyAndHeader(url, "Bye World", Exchange.FILE_NAME, "secret.txt");

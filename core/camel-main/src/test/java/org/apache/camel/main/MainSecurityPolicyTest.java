@@ -496,6 +496,8 @@ public class MainSecurityPolicyTest {
         RuntimeCamelException ex = assertThrows(RuntimeCamelException.class, main::start);
         assertTrue(ex.getMessage().contains("trustAllCertificates"));
         assertTrue(ex.getMessage().contains("keystorePassword"));
+        assertTrue(ex.getMessage().contains("camel.security.allowedProperties"));
+        assertFalse(ex.getMessage().contains("plaintext-password"));
     }
 
     @Test

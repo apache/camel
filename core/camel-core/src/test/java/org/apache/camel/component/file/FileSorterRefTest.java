@@ -45,6 +45,11 @@ public class FileSorterRefTest extends ContextTestSupport {
 
         template.sendBodyAndHeader(fileUri(), "Hello Copenhagen", Exchange.FILE_NAME, "copenhagen.txt");
 
+        // set the expectations before the route is added, as it starts polling at once and
+        // expectedBodiesReceived resets the bodies the mock has already received
+        MockEndpoint mock = getMockEndpoint("mock:result");
+        mock.expectedBodiesReceived("Hello Copenhagen", "Hello London", "Hello Paris");
+
         context.addRoutes(new RouteBuilder() {
             @Override
             public void configure() {
@@ -52,8 +57,6 @@ public class FileSorterRefTest extends ContextTestSupport {
             }
         });
 
-        MockEndpoint mock = getMockEndpoint("mock:result");
-        mock.expectedBodiesReceived("Hello Copenhagen", "Hello London", "Hello Paris");
         assertMockEndpointsSatisfied();
     }
 

@@ -34,16 +34,9 @@ import io.netty.channel.ChannelFutureListener;
 import io.netty.channel.ChannelHandler;
 import io.netty.channel.ChannelOption;
 import io.netty.channel.EventLoopGroup;
-import io.netty.channel.epoll.Epoll;
-import io.netty.channel.epoll.EpollDatagramChannel;
-import io.netty.channel.epoll.EpollDomainSocketChannel;
-import io.netty.channel.epoll.EpollSocketChannel;
 import io.netty.channel.group.ChannelGroup;
 import io.netty.channel.group.ChannelGroupFuture;
 import io.netty.channel.group.DefaultChannelGroup;
-import io.netty.channel.kqueue.KQueue;
-import io.netty.channel.kqueue.KQueueDomainSocketChannel;
-import io.netty.channel.kqueue.KQueueSocketChannel;
 import io.netty.channel.socket.nio.NioDatagramChannel;
 import io.netty.channel.socket.nio.NioSocketChannel;
 import io.netty.channel.unix.DomainSocketAddress;
@@ -503,27 +496,11 @@ public class NettyProducer extends DefaultAsyncProducer {
             // its okay to create a new bootstrap for each new channel
             Bootstrap clientBootstrap = new Bootstrap();
             if (configuration.getUnixDomainSocketPath() != null) {
-                if (KQueue.isAvailable()) {
-                    clientBootstrap.channel(KQueueDomainSocketChannel.class);
-                } else if (Epoll.isAvailable()) {
-                    clientBootstrap.channel(EpollDomainSocketChannel.class);
-                } else {
-                    throw new IllegalStateException(
-                            "Unable to use unix domain sockets - both Epoll and KQueue are not available");
-                }
+                clientBootstrap.channel(NettyNativeTransport.domainSocketChannel());
+            } else if (configuration.isNativeTransport()) {
+                clientBootstrap.channel(NettyNativeTransport.socketChannel());
             } else {
-                if (configuration.isNativeTransport()) {
-                    if (KQueue.isAvailable()) {
-                        clientBootstrap.channel(KQueueSocketChannel.class);
-                    } else if (Epoll.isAvailable()) {
-                        clientBootstrap.channel(EpollSocketChannel.class);
-                    } else {
-                        throw new IllegalStateException(
-                                "Unable to use native transport - both Epoll and KQueue are not available");
-                    }
-                } else {
-                    clientBootstrap.channel(NioSocketChannel.class);
-                }
+                clientBootstrap.channel(NioSocketChannel.class);
             }
             clientBootstrap.group(getWorkerGroup());
             if (configuration.getUnixDomainSocketPath() == null) {
@@ -563,7 +540,7 @@ public class NettyProducer extends DefaultAsyncProducer {
             // its okay to create a new bootstrap for each new channel
             Bootstrap connectionlessClientBootstrap = new Bootstrap();
             if (configuration.isNativeTransport()) {
-                connectionlessClientBootstrap.channel(EpollDatagramChannel.class);
+                connectionlessClientBootstrap.channel(NettyNativeTransport.datagramChannel());
             } else {
                 connectionlessClientBootstrap.channel(NioDatagramChannel.class);
             }

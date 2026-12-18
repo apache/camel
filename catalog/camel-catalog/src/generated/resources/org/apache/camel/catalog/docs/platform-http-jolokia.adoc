@@ -47,3 +47,9 @@ This component acts as a Jolokia agent exposing HTTP endpoints to access JMX ser
 WARNING: this may be exposing sensitive information, make sure to protect the access to the endpoints accurately.
 
 Make sure to https://jolokia.org/reference/html/manual/security.html#security-policy-location[include a security policy] as provided in Jolokia documentation to avoid any security problem.
+
+== Raw responses
+
+The responses of this component are always JSON. The `rawResponse` and `fileName` processing parameters, which
+Jolokia 2.7 added for raw (binary) responses, are not supported: they are ignored, and a request with them gets the
+normal JSON answer.

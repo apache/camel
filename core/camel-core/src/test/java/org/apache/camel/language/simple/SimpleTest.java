@@ -837,11 +837,9 @@ public class SimpleTest extends LanguageTestSupport {
         // set an empty body
         exchange.getIn().setBody(null);
 
-        SimpleIllegalSyntaxException e = assertThrows(SimpleIllegalSyntaxException.class,
-                () -> assertPredicate("${body} is null", false),
-                "Should have thrown an exception");
-
-        assertEquals(11, e.getIndex());
+        // is null, as Python and SQL write it (CAMEL-28474)
+        assertPredicate("${body} is null", true);
+        assertPredicate("${body} !is null", false);
     }
 
     @Test
@@ -3307,6 +3305,48 @@ public class SimpleTest extends LanguageTestSupport {
         expression = context.resolveLanguage("simple").createExpression("${abs(${header.myVal})}");
         s = expression.evaluate(exchange, String.class);
         assertEquals("222", s);
+    }
+
+    @Test
+    public void testRound() {
+        exchange.getMessage().setBody("5.5");
+        assertEquals(6L, evaluateAs("${round()}", Object.class));
+        assertEquals(6L, evaluateAs("${round(${body})}", Object.class));
+        assertEquals(5L, evaluateAs("${round(5.4)}", Object.class));
+        assertEquals(3L, evaluateAs("${round(2.5)}", Object.class));
+        assertEquals(-6L, evaluateAs("${round(-5.5)}", Object.class));
+        assertEquals(7L, evaluateAs("${round(7)}", Object.class));
+
+        // with digits: plain text with that many decimals, never an exponent
+        assertEquals("0.1929", evaluateAs("${round(0.19288491928237286,4)}", String.class));
+        assertEquals("0.0000", evaluateAs("${round(1.4072709914313566E-8,4)}", String.class));
+        assertEquals("0.0000000000", evaluateAs("${round(0,10)}", String.class));
+        assertEquals("6", evaluateAs("${round(5.5,0)}", String.class));
+        assertEquals("1.50", evaluateAs("${round(1.5, 2)}", String.class));
+
+        // a double from a header or exchange property, as the semantic language sets a probability
+        exchange.getMessage().setHeader("p", 1.4072709914313566E-8);
+        exchange.setProperty("q", 0.9995720086705611);
+        assertEquals("0.0000", evaluateAs("${round(${header.p},4)}", String.class));
+        assertEquals("Probability 0.9996 of 0.0000",
+                evaluateAs("Probability ${round(${exchangeProperty.q},4)} of ${round(${header.p},4)}", String.class));
+
+        // the digits can come from an expression, and an empty first argument is the message body
+        exchange.getMessage().setHeader("d", 2);
+        assertEquals("1.23", evaluateAs("${round(1.23456,${header.d})}", String.class));
+        exchange.getMessage().setBody("3.14159");
+        assertEquals("3.14", evaluateAs("${round(,2)}", String.class));
+
+        exchange.getMessage().setBody(null);
+        assertNull(evaluateAs("${round()}", Object.class));
+
+        Expression negative = context.resolveLanguage("simple").createExpression("${round(1.5,-1)}");
+        Exception e = assertThrows(Exception.class, () -> negative.evaluate(exchange, String.class));
+        assertTrue(e.getMessage().contains("The digits of round must be zero or more"), e.getMessage());
+    }
+
+    private <T> T evaluateAs(String simple, Class<T> type) {
+        return context.resolveLanguage("simple").createExpression(simple).evaluate(exchange, type);
     }
 
     @Test

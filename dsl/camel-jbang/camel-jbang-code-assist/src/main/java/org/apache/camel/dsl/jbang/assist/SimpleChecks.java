@@ -680,8 +680,10 @@ public final class SimpleChecks {
 
     /** A binary operator of Simple at the end of the text, after a function: the function is part of the condition. */
     private static final Pattern OPERATOR_AFTER_A_FUNCTION = Pattern.compile(
-            "}\\s*(?:==|!=|>=|<=|>|<|=~|!=~|contains|!contains|~~|regex|!regex|in|!in|range|!range|startsWith|endsWith"
-                                                                             + "|is|!is)\\s*$");
+            "}\\s*(?:==|!=|>=|<=|>|<|=~|!=~|!~|==~|contains|!contains|containsIgnoreCase|!containsIgnoreCase|~~|!~~"
+                                                                             + "|regex|!regex|in|!in|not in|range|!range|startsWith"
+                                                                             + "|!startsWith|endsWith|!endsWith|equals|!equals"
+                                                                             + "|equalsIgnoreCase|!equalsIgnoreCase|is|!is)\\s*$");
 
     /**
      * The top-level ternary written inside one function, or null when no function comes before the <tt>?</tt>: the

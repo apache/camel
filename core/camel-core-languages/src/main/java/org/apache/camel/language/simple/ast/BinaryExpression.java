@@ -22,6 +22,7 @@ import java.util.List;
 import java.util.Set;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
+import java.util.regex.PatternSyntaxException;
 
 import org.apache.camel.CamelContext;
 import org.apache.camel.Exchange;
@@ -74,9 +75,10 @@ public class BinaryExpression extends BaseSimpleNode {
         return true;
     }
 
-    /** The eleven operators that have one saying the opposite; the comparisons do not, and answer null. */
+    /** The operators that have one saying the opposite; the comparisons do not, and answer null. */
     private static final Set<String> NEGATED = Set.of(
-            "==", "=~", "~~", "contains", "endsWith", "equals", "in", "is", "range", "regex", "startsWith");
+            "==", "=~", "containsIgnoreCase", "contains", "endsWith", "equals", "equalsIgnoreCase", "in", "is", "range",
+            "regex", "startsWith");
 
     /**
      * The operator that says the opposite of this one, or null when it has none: {@code >} and the other comparisons
@@ -143,8 +145,15 @@ public class BinaryExpression extends BaseSimpleNode {
         } else if (operator == BinaryOperatorType.NOT_CONTAINS_IGNORECASE) {
             return createExpression(camelContext, leftExp, rightExp,
                     PredicateBuilder.not(PredicateBuilder.containsIgnoreCase(leftExp, rightExp)));
+        } else if (operator == BinaryOperatorType.IS && right instanceof NullExpression) {
+            // is null, as Python and SQL write it (CAMEL-28474)
+            return createExpression(camelContext, leftExp, rightExp, PredicateBuilder.isNull(leftExp));
+        } else if (operator == BinaryOperatorType.NOT_IS && right instanceof NullExpression) {
+            return createExpression(camelContext, leftExp, rightExp, PredicateBuilder.isNotNull(leftExp));
         } else if (operator == BinaryOperatorType.IS || operator == BinaryOperatorType.NOT_IS) {
             return createIsExpression(camelContext, expression, leftExp, rightExp);
+        } else if (operator == BinaryOperatorType.REGEX_FIND || operator == BinaryOperatorType.NOT_REGEX_FIND) {
+            return createRegexFindExpression(camelContext, leftExp, rightExp);
         } else if (operator == BinaryOperatorType.REGEX || operator == BinaryOperatorType.NOT_REGEX) {
             return createRegexExpression(camelContext, leftExp, rightExp);
         } else if (operator == BinaryOperatorType.IN || operator == BinaryOperatorType.NOT_IN) {
@@ -216,6 +225,15 @@ public class BinaryExpression extends BaseSimpleNode {
 
     private Expression createRegexExpression(
             final CamelContext camelContext, final Expression leftExp, final Expression rightExp) {
+        // a quoted literal is compiled once, here, so a bad one fails when the predicate is created (CAMEL-28474)
+        final Pattern literal = compileLiteralPattern();
+        if (literal != null) {
+            Predicate predicate = PredicateBuilder.regex(leftExp, literal);
+            if (operator == BinaryOperatorType.NOT_REGEX) {
+                predicate = PredicateBuilder.not(predicate);
+            }
+            return createExpression(camelContext, leftExp, rightExp, predicate);
+        }
         return new Expression() {
             @Override
             public <T> T evaluate(Exchange exchange, Class<T> type) {
@@ -238,6 +256,81 @@ public class BinaryExpression extends BaseSimpleNode {
         };
     }
 
+    /**
+     * =~ is true when the regex matches a part of the value, as in Groovy, Perl, Ruby and Bash, where regex (and ==~)
+     * must match the whole value (CAMEL-28474).
+     */
+    private Expression createRegexFindExpression(
+            final CamelContext camelContext, final Expression leftExp, final Expression rightExp) {
+        // a quoted literal is compiled once, here, so a bad one fails when the predicate is created
+        final Pattern literal = compileLiteralPattern();
+        return new Expression() {
+            @Override
+            public <T> T evaluate(Exchange exchange, Class<T> type) {
+                Pattern pattern = literal;
+                if (pattern == null) {
+                    String text = rightExp.evaluate(exchange, String.class);
+                    pattern = text != null ? Pattern.compile(text) : null;
+                }
+                String value = leftExp.evaluate(exchange, String.class);
+                // no pattern (such as a missing header), or no value, matches nothing
+                boolean answer = pattern != null && value != null && pattern.matcher(value).find();
+                if (operator == BinaryOperatorType.NOT_REGEX_FIND) {
+                    answer = !answer;
+                }
+                return camelContext.getTypeConverter().convertTo(type, answer);
+            }
+
+            @Override
+            public String toString() {
+                return left + " " + token.getText() + " " + right;
+            }
+        };
+    }
+
+    /**
+     * The regex of the right hand side when it is a quoted literal, compiled; null when it is a function, which is
+     * evaluated for each message.
+     */
+    private Pattern compileLiteralPattern() {
+        String text = literalText(right);
+        if (text == null) {
+            return null;
+        }
+        try {
+            return Pattern.compile(text);
+        } catch (PatternSyntaxException e) {
+            String message = token.getText() + " needs a valid regular expression on the right hand side: "
+                             + e.getDescription() + " near index " + e.getIndex() + " of " + text;
+            if (text.contains("${")) {
+                // the literal of a regex is text as written, so a function in it is not evaluated
+                message += ". The regular expression is the quoted text as written, where ${...} is not a function:"
+                           + " write a function on its own, such as " + token.getText() + " ${header.pattern}";
+            }
+            throw new SimpleParserException(message, right.getToken().getIndex());
+        }
+    }
+
+    /** The text of a quoted literal that holds no function, or null. */
+    private static String literalText(SimpleNode node) {
+        CompositeNodes block;
+        if (node instanceof SingleQuoteStart single) {
+            block = single.getBlock();
+        } else if (node instanceof DoubleQuoteStart dubble) {
+            block = dubble.getBlock();
+        } else {
+            return null;
+        }
+        StringBuilder sb = new StringBuilder();
+        for (SimpleNode child : block.getChildren()) {
+            if (!(child instanceof LiteralNode literal)) {
+                return null;
+            }
+            sb.append(literal.getText());
+        }
+        return sb.toString();
+    }
+
     private Expression createInExpression(
             final CamelContext camelContext, final Expression leftExp, final Expression rightExp) {
         return new Expression() {
@@ -246,10 +339,17 @@ public class BinaryExpression extends BaseSimpleNode {
                 // okay the in operator is a bit more complex as we need to build a list of values
                 // from the right hand side expression.
                 // each element on the right hand side must be separated by comma (default for create iterator)
-                Iterator<?> it = ObjectHelper.createIterator(rightExp.evaluate(exchange, Object.class));
+                Object rightValue = rightExp.evaluate(exchange, Object.class);
+                Iterator<?> it = ObjectHelper.createIterator(rightValue);
                 List<Object> values = new ArrayList<>();
                 while (it.hasNext()) {
-                    values.add(it.next());
+                    Object value = it.next();
+                    // 'DK, SE' is DK and SE: the space after a comma is not part of the value, any other space is, so
+                    // ' SE ' is the value ' SE ' as before (CAMEL-28474)
+                    if (rightValue instanceof String && value instanceof String text && !values.isEmpty()) {
+                        value = text.stripLeading();
+                    }
+                    values.add(value);
                 }
                 // then reuse value builder to create the in predicate with the list of values
                 ValueBuilder vb = new ValueBuilder(leftExp);

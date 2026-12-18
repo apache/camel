@@ -49,7 +49,9 @@ public enum BinaryOperatorType {
     ENDS_WITH,
     NOT_ENDS_WITH,
     EQUALS,
-    NOT_EQUALS;
+    NOT_EQUALS,
+    REGEX_FIND,
+    NOT_REGEX_FIND;
 
     private static final Logger LOG = LoggerFactory.getLogger(BinaryOperatorType.class);
 
@@ -57,7 +59,15 @@ public enum BinaryOperatorType {
         if ("==".equals(text)) {
             return EQ;
         } else if ("=~".equals(text)) {
+            // a regex that matches a part of the value, as in Groovy, Perl, Ruby and Bash (CAMEL-28474)
+            return REGEX_FIND;
+        } else if ("==~".equals(text)) {
+            // a regex that matches the whole value, as in Groovy
+            return REGEX;
+        } else if ("equalsIgnoreCase".equals(text)) {
             return EQ_IGNORE;
+        } else if ("!equalsIgnoreCase".equals(text)) {
+            return NOT_EQ_IGNORE;
         } else if (">".equals(text)) {
             return GT;
         } else if (">=".equals(text)) {
@@ -68,8 +78,8 @@ public enum BinaryOperatorType {
             return LTE;
         } else if ("!=".equals(text)) {
             return NOT_EQ;
-        } else if ("!=~".equals(text)) {
-            return NOT_EQ_IGNORE;
+        } else if ("!=~".equals(text) || "!~".equals(text)) {
+            return NOT_REGEX_FIND;
         } else if ("contains".equals(text)) {
             return CONTAINS;
         } else if ("!contains".equals(text)) {
@@ -77,9 +87,15 @@ public enum BinaryOperatorType {
         } else if ("not contains".equals(text)) {
             LOG.warn("Simple operator `not contains` is deprecated, use `!contains` instead");
             return NOT_CONTAINS;
+        } else if ("containsIgnoreCase".equals(text)) {
+            return CONTAINS_IGNORECASE;
+        } else if ("!containsIgnoreCase".equals(text)) {
+            return NOT_CONTAINS_IGNORECASE;
         } else if ("~~".equals(text)) {
+            LOG.warn("Simple operator `~~` is deprecated, use `containsIgnoreCase` instead");
             return CONTAINS_IGNORECASE;
         } else if ("!~~".equals(text)) {
+            LOG.warn("Simple operator `!~~` is deprecated, use `!containsIgnoreCase` instead");
             return NOT_CONTAINS_IGNORECASE;
         } else if ("regex".equals(text)) {
             return REGEX;
@@ -93,7 +109,7 @@ public enum BinaryOperatorType {
         } else if ("!in".equals(text)) {
             return NOT_IN;
         } else if ("not in".equals(text)) {
-            LOG.warn("Simple operator `not in` is deprecated, use `!in` instead");
+            // as Python and SQL write it (CAMEL-28474)
             return NOT_IN;
         } else if ("is".equals(text)) {
             return IS;
@@ -135,7 +151,7 @@ public enum BinaryOperatorType {
         if (operator == EQ) {
             return "==";
         } else if (operator == EQ_IGNORE) {
-            return "=~";
+            return "equalsIgnoreCase";
         } else if (operator == GT) {
             return ">";
         } else if (operator == GTE) {
@@ -147,15 +163,15 @@ public enum BinaryOperatorType {
         } else if (operator == NOT_EQ) {
             return "!=";
         } else if (operator == NOT_EQ_IGNORE) {
-            return "!=~";
+            return "!equalsIgnoreCase";
         } else if (operator == CONTAINS) {
             return "contains";
         } else if (operator == NOT_CONTAINS) {
             return "!contains";
         } else if (operator == CONTAINS_IGNORECASE) {
-            return "~~";
+            return "containsIgnoreCase";
         } else if (operator == NOT_CONTAINS_IGNORECASE) {
-            return "!~~";
+            return "!containsIgnoreCase";
         } else if (operator == REGEX) {
             return "regex";
         } else if (operator == NOT_REGEX) {
@@ -184,6 +200,10 @@ public enum BinaryOperatorType {
             return "equals";
         } else if (operator == NOT_EQUALS) {
             return "!equals";
+        } else if (operator == REGEX_FIND) {
+            return "=~";
+        } else if (operator == NOT_REGEX_FIND) {
+            return "!=~";
         }
         return "";
     }
@@ -272,14 +292,18 @@ public enum BinaryOperatorType {
             return new ParameterType[] { ParameterType.Literal, ParameterType.Function };
         } else if (operator == NOT_REGEX) {
             return new ParameterType[] { ParameterType.Literal, ParameterType.Function };
+        } else if (operator == REGEX_FIND || operator == NOT_REGEX_FIND) {
+            return new ParameterType[] { ParameterType.Literal, ParameterType.Function };
         } else if (operator == IN) {
             return null;
         } else if (operator == NOT_IN) {
             return null;
         } else if (operator == IS) {
-            return new ParameterType[] { ParameterType.LiteralWithFunction, ParameterType.Function };
+            // is null, as Python and SQL write it (CAMEL-28474)
+            return new ParameterType[] { ParameterType.LiteralWithFunction, ParameterType.Function, ParameterType.NullValue };
         } else if (operator == NOT_IS) {
-            return new ParameterType[] { ParameterType.LiteralWithFunction, ParameterType.Function };
+            return new ParameterType[] {
+                    ParameterType.LiteralWithFunction, ParameterType.Function, ParameterType.NullValue };
         } else if (operator == RANGE) {
             return new ParameterType[] { ParameterType.LiteralWithFunction, ParameterType.Function };
         } else if (operator == NOT_RANGE) {

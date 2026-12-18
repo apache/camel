@@ -27,11 +27,12 @@ import org.apache.camel.util.ObjectHelper;
 public class SimpleTokenizer {
 
     private static final String NOT_OPERATOR = "!";
+    private static final String NOT_WORD = "not";
 
     private boolean notOperator;
 
     // keep this number in sync with tokens list
-    private static final int NUMBER_OF_TOKENS = 57;
+    private static final int NUMBER_OF_TOKENS = 70;
 
     private static final SimpleTokenType[] KNOWN_TOKENS = new SimpleTokenType[NUMBER_OF_TOKENS];
 
@@ -57,67 +58,86 @@ public class SimpleTokenizer {
         KNOWN_TOKENS[12] = new SimpleTokenType(TokenType.escape, "\\");
 
         // binary operators
-        KNOWN_TOKENS[13] = new SimpleTokenType(TokenType.binaryOperator, "==");
-        KNOWN_TOKENS[14] = new SimpleTokenType(TokenType.binaryOperator, "=~");
-        KNOWN_TOKENS[15] = new SimpleTokenType(TokenType.binaryOperator, ">=");
-        KNOWN_TOKENS[16] = new SimpleTokenType(TokenType.binaryOperator, "<=");
-        KNOWN_TOKENS[17] = new SimpleTokenType(TokenType.binaryOperator, ">");
-        KNOWN_TOKENS[18] = new SimpleTokenType(TokenType.binaryOperator, "<");
-        KNOWN_TOKENS[19] = new SimpleTokenType(TokenType.binaryOperator, "!=~");
-        KNOWN_TOKENS[20] = new SimpleTokenType(TokenType.binaryOperator, "!=");
-        KNOWN_TOKENS[21] = new SimpleTokenType(TokenType.binaryOperator, "not is");
-        KNOWN_TOKENS[22] = new SimpleTokenType(TokenType.binaryOperator, "!is");
-        KNOWN_TOKENS[23] = new SimpleTokenType(TokenType.binaryOperator, "is");
-        KNOWN_TOKENS[24] = new SimpleTokenType(TokenType.binaryOperator, "not contains"); // deprecated
-        KNOWN_TOKENS[25] = new SimpleTokenType(TokenType.binaryOperator, "!contains");
-        KNOWN_TOKENS[26] = new SimpleTokenType(TokenType.binaryOperator, "contains");
-        KNOWN_TOKENS[27] = new SimpleTokenType(TokenType.binaryOperator, "!~~");
-        KNOWN_TOKENS[28] = new SimpleTokenType(TokenType.binaryOperator, "~~");
-        KNOWN_TOKENS[29] = new SimpleTokenType(TokenType.binaryOperator, "not regex"); // deprecated
-        KNOWN_TOKENS[30] = new SimpleTokenType(TokenType.binaryOperator, "!regex");
-        KNOWN_TOKENS[31] = new SimpleTokenType(TokenType.binaryOperator, "regex");
-        KNOWN_TOKENS[32] = new SimpleTokenType(TokenType.binaryOperator, "not in");
-        KNOWN_TOKENS[33] = new SimpleTokenType(TokenType.binaryOperator, "!in");
-        KNOWN_TOKENS[34] = new SimpleTokenType(TokenType.binaryOperator, "in");
-        KNOWN_TOKENS[35] = new SimpleTokenType(TokenType.binaryOperator, "not range"); // deprecated
-        KNOWN_TOKENS[36] = new SimpleTokenType(TokenType.binaryOperator, "!range");
-        KNOWN_TOKENS[37] = new SimpleTokenType(TokenType.binaryOperator, "range");
-        KNOWN_TOKENS[38] = new SimpleTokenType(TokenType.binaryOperator, "startsWith");
-        KNOWN_TOKENS[39] = new SimpleTokenType(TokenType.binaryOperator, "starts with");
-        KNOWN_TOKENS[40] = new SimpleTokenType(TokenType.binaryOperator, "!startsWith");
-        KNOWN_TOKENS[41] = new SimpleTokenType(TokenType.binaryOperator, "endsWith");
-        KNOWN_TOKENS[42] = new SimpleTokenType(TokenType.binaryOperator, "ends with");
-        KNOWN_TOKENS[43] = new SimpleTokenType(TokenType.binaryOperator, "!endsWith");
-        KNOWN_TOKENS[44] = new SimpleTokenType(TokenType.binaryOperator, "!equals");
-        KNOWN_TOKENS[45] = new SimpleTokenType(TokenType.binaryOperator, "equals");
+        // a regex that matches the whole value, as in Groovy (CAMEL-28474)
+        KNOWN_TOKENS[13] = new SimpleTokenType(TokenType.binaryOperator, "==~");
+        KNOWN_TOKENS[14] = new SimpleTokenType(TokenType.binaryOperator, "==");
+        KNOWN_TOKENS[15] = new SimpleTokenType(TokenType.binaryOperator, "=~");
+        KNOWN_TOKENS[16] = new SimpleTokenType(TokenType.binaryOperator, ">=");
+        KNOWN_TOKENS[17] = new SimpleTokenType(TokenType.binaryOperator, "<=");
+        KNOWN_TOKENS[18] = new SimpleTokenType(TokenType.binaryOperator, ">");
+        KNOWN_TOKENS[19] = new SimpleTokenType(TokenType.binaryOperator, "<");
+        KNOWN_TOKENS[20] = new SimpleTokenType(TokenType.binaryOperator, "!=~");
+        KNOWN_TOKENS[21] = new SimpleTokenType(TokenType.binaryOperator, "!=");
+        KNOWN_TOKENS[22] = new SimpleTokenType(TokenType.binaryOperator, "not is");
+        KNOWN_TOKENS[23] = new SimpleTokenType(TokenType.binaryOperator, "!is");
+        KNOWN_TOKENS[24] = new SimpleTokenType(TokenType.binaryOperator, "is");
+        KNOWN_TOKENS[25] = new SimpleTokenType(TokenType.binaryOperator, "not contains"); // deprecated
+        KNOWN_TOKENS[26] = new SimpleTokenType(TokenType.binaryOperator, "!containsIgnoreCase");
+        KNOWN_TOKENS[27] = new SimpleTokenType(TokenType.binaryOperator, "!contains");
+        KNOWN_TOKENS[28] = new SimpleTokenType(TokenType.binaryOperator, "containsIgnoreCase");
+        KNOWN_TOKENS[29] = new SimpleTokenType(TokenType.binaryOperator, "contains");
+        KNOWN_TOKENS[30] = new SimpleTokenType(TokenType.binaryOperator, "!~~");
+        // the negation of =~, as in Perl and Ruby (CAMEL-28474)
+        KNOWN_TOKENS[31] = new SimpleTokenType(TokenType.binaryOperator, "!~");
+        KNOWN_TOKENS[32] = new SimpleTokenType(TokenType.binaryOperator, "~~"); // deprecated
+        KNOWN_TOKENS[33] = new SimpleTokenType(TokenType.binaryOperator, "not regex"); // deprecated
+        KNOWN_TOKENS[34] = new SimpleTokenType(TokenType.binaryOperator, "!regex");
+        KNOWN_TOKENS[35] = new SimpleTokenType(TokenType.binaryOperator, "regex");
+        KNOWN_TOKENS[36] = new SimpleTokenType(TokenType.binaryOperator, "not in");
+        KNOWN_TOKENS[37] = new SimpleTokenType(TokenType.binaryOperator, "!in");
+        KNOWN_TOKENS[38] = new SimpleTokenType(TokenType.binaryOperator, "in");
+        KNOWN_TOKENS[39] = new SimpleTokenType(TokenType.binaryOperator, "not range"); // deprecated
+        KNOWN_TOKENS[40] = new SimpleTokenType(TokenType.binaryOperator, "!range");
+        KNOWN_TOKENS[41] = new SimpleTokenType(TokenType.binaryOperator, "range");
+        KNOWN_TOKENS[42] = new SimpleTokenType(TokenType.binaryOperator, "startsWith");
+        KNOWN_TOKENS[43] = new SimpleTokenType(TokenType.binaryOperator, "starts with");
+        KNOWN_TOKENS[44] = new SimpleTokenType(TokenType.binaryOperator, "!startsWith");
+        KNOWN_TOKENS[45] = new SimpleTokenType(TokenType.binaryOperator, "endsWith");
+        KNOWN_TOKENS[46] = new SimpleTokenType(TokenType.binaryOperator, "ends with");
+        KNOWN_TOKENS[47] = new SimpleTokenType(TokenType.binaryOperator, "!endsWith");
+        KNOWN_TOKENS[48] = new SimpleTokenType(TokenType.binaryOperator, "!equalsIgnoreCase");
+        KNOWN_TOKENS[49] = new SimpleTokenType(TokenType.binaryOperator, "!equals");
+        KNOWN_TOKENS[50] = new SimpleTokenType(TokenType.binaryOperator, "equalsIgnoreCase");
+        KNOWN_TOKENS[51] = new SimpleTokenType(TokenType.binaryOperator, "equals");
 
         // other operators
-        KNOWN_TOKENS[46] = new SimpleTokenType(TokenType.otherOperator, "?:");
+        KNOWN_TOKENS[52] = new SimpleTokenType(TokenType.otherOperator, "?:");
 
         // chain operators
-        KNOWN_TOKENS[47] = new SimpleTokenType(TokenType.chainOperator, "~>");
-        KNOWN_TOKENS[48] = new SimpleTokenType(TokenType.chainOperator, "?~>");
+        KNOWN_TOKENS[53] = new SimpleTokenType(TokenType.chainOperator, "~>");
+        KNOWN_TOKENS[54] = new SimpleTokenType(TokenType.chainOperator, "?~>");
 
         // unary operators
-        KNOWN_TOKENS[49] = new SimpleTokenType(TokenType.unaryOperator, "++");
-        KNOWN_TOKENS[50] = new SimpleTokenType(TokenType.unaryOperator, "--");
+        KNOWN_TOKENS[55] = new SimpleTokenType(TokenType.unaryOperator, "++");
+        KNOWN_TOKENS[56] = new SimpleTokenType(TokenType.unaryOperator, "--");
 
         // logical operators
-        KNOWN_TOKENS[51] = new SimpleTokenType(TokenType.logicalOperator, "&&");
-        KNOWN_TOKENS[52] = new SimpleTokenType(TokenType.logicalOperator, "||");
+        KNOWN_TOKENS[57] = new SimpleTokenType(TokenType.logicalOperator, "&&");
+        KNOWN_TOKENS[58] = new SimpleTokenType(TokenType.logicalOperator, "||");
+        // and, or and not as Python and SQL write them, only offered to a predicate (CAMEL-28474)
+        KNOWN_TOKENS[59] = new SimpleTokenType(TokenType.logicalOperator, "and");
+        KNOWN_TOKENS[60] = new SimpleTokenType(TokenType.logicalOperator, "or");
 
         // ternary operators
-        KNOWN_TOKENS[53] = new SimpleTokenType(TokenType.ternaryOperator, "?");
-        KNOWN_TOKENS[54] = new SimpleTokenType(TokenType.ternaryOperator, ":");
+        KNOWN_TOKENS[61] = new SimpleTokenType(TokenType.ternaryOperator, "?");
+        KNOWN_TOKENS[62] = new SimpleTokenType(TokenType.ternaryOperator, ":");
 
         //binary operator
         // it is added as the last item because unary -- has the priority
         // if unary not found it is highly possible - operator is run into.
-        KNOWN_TOKENS[55] = new SimpleTokenType(TokenType.minusValue, "-");
+        KNOWN_TOKENS[63] = new SimpleTokenType(TokenType.minusValue, "-");
 
         // the ! that negates a predicate, last so every operator that starts with one (!=, !contains, ...)
         // is matched first, and only offered to a predicate (CAMEL-24984)
-        KNOWN_TOKENS[56] = new SimpleTokenType(TokenType.unaryOperator, "!");
+        KNOWN_TOKENS[64] = new SimpleTokenType(TokenType.unaryOperator, "!");
+        KNOWN_TOKENS[65] = new SimpleTokenType(TokenType.unaryOperator, "not");
+
+        // the parentheses that group a part of a predicate, only offered to a predicate (CAMEL-28468)
+        KNOWN_TOKENS[66] = new SimpleTokenType(TokenType.groupStart, "(");
+        KNOWN_TOKENS[67] = new SimpleTokenType(TokenType.groupEnd, ")");
+        // the brackets of a list after in and !in, as Groovy and Python write it: in ['DK', 'SE'] (CAMEL-28474)
+        KNOWN_TOKENS[68] = new SimpleTokenType(TokenType.groupStart, "[");
+        KNOWN_TOKENS[69] = new SimpleTokenType(TokenType.groupEnd, "]");
     }
 
     /**
@@ -204,8 +224,8 @@ public class SimpleTokenizer {
         String text = expression.substring(index);
         for (int i = 0; i < NUMBER_OF_TOKENS; i++) {
             SimpleTokenType token = KNOWN_TOKENS[i];
-            if (NOT_OPERATOR.equals(token.getValue()) && !notOperator) {
-                // a predicate parser enables it; in an expression a ! is text, as in "Hello World!"
+            if (!notOperator && isPredicateOnly(token)) {
+                // a predicate parser enables them; in an expression a ! or a parenthesis is text, as in "Hello World!"
                 continue;
             }
             if (acceptType(token.getType(), filters)
@@ -315,6 +335,13 @@ public class SimpleTokenizer {
             // like the other infix operators, so text such as A~>B is not a chain
             return evalSurroundedBySpace(token, text, expression, index);
         }
+        if (token.isGroupStart() || token.isGroupEnd()) {
+            return evalGroup(token, text, expression, index);
+        }
+        if (token.isLogical() && Character.isLetter(token.getValue().charAt(0))) {
+            // and, or: a word, so like the infix operators it must be surrounded by spaces
+            return evalSurroundedBySpace(token, text, expression, index);
+        }
 
         return text.startsWith(token.getValue());
     }
@@ -345,18 +372,69 @@ public class SimpleTokenizer {
         return " ".equals(previousOne) && " ".equals(afterOne) && text.substring(0, len).equals(token.getValue());
     }
 
+    /**
+     * A ( starts a group where a predicate may start: first, or after whitespace, a ( or a !. A ) ends a group where a
+     * predicate may end: last, or before whitespace or a ). Whitespace is a space, a tab or a line break, as a
+     * predicate in XML or YAML is often split over lines. So a parenthesis in text, such as ${body.substring(1)}, is
+     * not one (CAMEL-28468). The [ and ] of a list follow the same rules, so ${body[country]} is not a list
+     * (CAMEL-28474).
+     */
+    private static boolean evalGroup(SimpleTokenType token, String text, String expression, int index) {
+        if (!text.startsWith(token.getValue())) {
+            return false;
+        }
+        if (token.isGroupStart()) {
+            if (index == 0) {
+                return true;
+            }
+            char before = expression.charAt(index - 1);
+            return Character.isWhitespace(before) || before == '(' || before == '!';
+        }
+        if (text.length() == 1) {
+            return true;
+        }
+        char after = text.charAt(1);
+        return Character.isWhitespace(after) || after == ')' || after == ']';
+    }
+
+    /**
+     * The tokens only a predicate has: !, not, and, or and the parentheses of a group. In an expression they are text.
+     */
+    private static boolean isPredicateOnly(SimpleTokenType token) {
+        return NOT_OPERATOR.equals(token.getValue()) || NOT_WORD.equals(token.getValue())
+                || token.getType() == TokenType.groupStart || token.getType() == TokenType.groupEnd
+                || token.isLogical() && Character.isLetter(token.getValue().charAt(0));
+    }
+
     private static boolean evalUnary(SimpleTokenType token, String text, String expression, int index) {
         int endLen = 1;
 
-        if (NOT_OPERATOR.equals(token.getValue())) {
-            // ! is written before what it negates, so the rule is the mirror of ++ and --: the next must be a
-            // function, and the previous must be nothing, a space or an opening parenthesis, which keeps a ! that
-            // belongs to text ("Hello!", "Warning!${body}") out of it
-            if (!text.startsWith("!${")) {
+        if (NOT_WORD.equals(token.getValue())) {
+            // not is the word for !, and is written before a function or a group with a space after it (CAMEL-28474)
+            if (!text.startsWith("not ${") && !text.startsWith("not (")) {
                 return false;
             }
-            String before = index > 0 ? expression.substring(index - 1, index) : "";
-            return before.isEmpty() || " ".equals(before) || "(".equals(before);
+            if (index == 0) {
+                return true;
+            }
+            // whitespace is a space, a tab or a line break (CAMEL-28468)
+            char before = expression.charAt(index - 1);
+            return Character.isWhitespace(before) || before == '(';
+        }
+
+        if (NOT_OPERATOR.equals(token.getValue())) {
+            // ! is written before what it negates, so the rule is the mirror of ++ and --: the next must be a
+            // function or a group, and the previous must be nothing, whitespace or an opening parenthesis, which keeps
+            // a ! that belongs to text ("Hello!", "Warning!${body}") out of it
+            if (!text.startsWith("!${") && !text.startsWith("!(")) {
+                return false;
+            }
+            if (index == 0) {
+                return true;
+            }
+            // whitespace is a space, a tab or a line break (CAMEL-28468)
+            char before = expression.charAt(index - 1);
+            return Character.isWhitespace(before) || before == '(';
         }
 
         // special check for unary as the previous must be a function end, and the next a whitespace

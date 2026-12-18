@@ -233,6 +233,78 @@ An endpoint that still sets `address` or `latlng` as separate options, including
   for `geocoder:latlng:`, failed with a `NullPointerException`. An empty latitude and longitude of the endpoint
   (`geocoder:latlng:`) also no longer hides the `CamelGeoCoderAddress` header.
 
+=== camel-core - simple language: && binds tighter than ||, and parentheses group (Breaking change)
+
+IMPORTANT: A predicate that has a `||` before an `&&`, without parentheses, can give a different answer without any
+error. Check such predicates, and add parentheses where the old answer was the one you meant.
+
+In a `simple` predicate that mixes `&&` and `||`, the `&&` now binds tighter, as in Java, JavaScript and SQL:
+`a || b && c` is `a || (b && c)`. Before, the operators were evaluated from left to right, so it was
+`(a || b) && c`. A predicate that uses only `&&`, or only `||`, is unchanged, as is one where every `&&` comes before
+the first `||`, such as `a && b || c`.
+
+The same applies to a predicate written inside one `${ }`, and to the condition of a ternary, such as
+`${header.a == 'x' || header.b == 'x' && header.c == 'x' ? 'yes' : 'no'}`.
+
+To keep the old answer of a predicate such as `a || b && c`, write the parentheses, which are now supported, both
+around the functions and inside one `${ }`:
+
+[source,java]
+----
+// before 4.25: (a || b) && c
+simple("${header.a} == 'x' || ${header.b} == 'x' && ${header.c} == 'x'")
+simple("${header.a == 'x' || header.b == 'x' && header.c == 'x' ? 'yes' : 'no'}")
+// the same in 4.25
+simple("(${header.a} == 'x' || ${header.b} == 'x') && ${header.c} == 'x'")
+simple("${(header.a == 'x' || header.b == 'x') && header.c == 'x' ? 'yes' : 'no'}")
+----
+
+=== camel-core - simple language: =~ is a regular expression, as in Groovy and Perl (Breaking change)
+
+The operators of the `simple` language now work as they do in Groovy, Perl and Python, which is how people and AI
+models write them.
+
+IMPORTANT: `=~` and `!=~` change meaning, on purpose, so that they work as in Groovy and Perl. Most predicates that
+use them to compare for equals ignoring case still parse, but now match a regular expression, so they can give a
+different answer without any error: `${header.foo} =~ 'ABC'` was true for `abc`, and is now false, and
+`${header.foo} =~ 'b'` was false for `abc`, and is now true. Others now fail when the route starts, see below.
+Replace every `=~` and `!=~` that compares for equals ignoring case with `equalsIgnoreCase` and `!equalsIgnoreCase`.
+
+* `=~` is now a regular expression that matches a part of the value, as `=~` is in Groovy, Perl, Ruby and Bash, and
+  `!=~` (also written `!~`) is its negation. Before, `=~` and `!=~` compared for equals ignoring case, which is now
+  written `equalsIgnoreCase` and `!equalsIgnoreCase`:
++
+[source,java]
+----
+// before 4.25
+simple("${header.foo} =~ 'bar'")
+// the same in 4.25
+simple("${header.foo} equalsIgnoreCase 'bar'")
+----
+* Like `regex`, the new `=~` takes a quoted literal or a function on its right hand side. These old uses of `=~` and
+  `!=~` now fail with a `SimpleIllegalSyntaxException` when the route starts:
+** a number or `null` on the right hand side, such as `+${body} =~ 123+` or `+${body} =~ null+`
+** a quoted literal that is not a valid regular expression, such as `+${body} =~ '['+`
+** a quoted literal with a function in it, such as `+${body} =~ 'a${header.x}c'+`: the regular expression is the
+   quoted text as written, where `${header.x}` is not a function, and here not a valid regular expression either.
+   Use a function on its own, such as `+${body} =~ ${header.pattern}+`, or `equalsIgnoreCase`, which still evaluates
+   the functions in a quoted literal.
+* A quoted literal of `regex`, `!regex`, `=~`, `!=~` and `==~` is compiled once, when the route starts. So a literal
+  that is not a valid regular expression, such as `+${body} regex '['+`, now fails when the route starts, instead of
+  with a `PatternSyntaxException` for each message.
+* `~~` and `!~~` are now written `containsIgnoreCase` and `!containsIgnoreCase`. The old forms still work, and log a
+  deprecation warning.
+* In `in` and `!in`, the spaces after a comma are no longer part of a value: `${header.country} in 'DK, SE'` is now
+  true for `SE`. Any other space is still part of the value, so `${header.country} in ' SE '` is false for `SE`.
+* `not in` inside a function negates `in`: `${header.foo not in 'DK'}` is now true when the header `foo` is `abc`.
+  Before, `foo not` was taken as the name of the header, so the answer was false.
+
+These are new, and were refused before: `==~` (the whole value matches a regular expression, the same as `regex`),
+a list in parentheses or brackets for `in` and `!in`, such as `in ('DK', 'SE')`, `in ['DK', 'SE']` or `in (-1, 0)`,
+with the values separated by commas, `is null` and `!is null`, and the words `and`, `or` and `not` for `&&`, `||`
+and `!`. The words are operators only in a predicate: in the name of a function, such as `${header.foo and bar}`,
+they are text, as before. `not in` is no longer deprecated.
+
 === camel-core - intercept no longer intercepts the steps of onCompletion and of other intercepts
 
 The xref:components:eips:intercept.adoc[intercept] is for the main route path. The `onCompletion` and the steps inside an
@@ -608,6 +680,22 @@ The default `replace` and `delete(key, expected)` of `KeyValueRepository` now ma
 The ftp and ftps consumer cannot use `streamDownload=true` together with `stepwise=true` (the default) when no
 `localWorkDirectory` is set. The consumer now fails at start with a message that says to set `stepwise=false`. Before,
 the route started, and each poll logged a WARN that the file could not be retrieved, so the route never processed a file.
+
+=== camel-kafka - closing the consumer waits at most commitTimeoutMs
+
+When the Kafka consumer is stopped, it is closed with a timeout of `commitTimeoutMs` (5 seconds by default) instead of
+the 30 seconds that the Kafka client waits by default. The close makes the last auto-commit and completes the pending
+async commits of the consumer: when the broker is gone, the stop of each consumer now waits at most `commitTimeoutMs`.
+Set a higher `commitTimeoutMs` when the last commit needs more time.
+
+Only the stop is bounded: when the consumer reconnects (`pollOnError=RECONNECT` or `breakOnFirstError`) or terminates
+on an error, the Kafka consumer is closed with `close()` as before.
+
+The bounded close calls `close(CloseOptions)` of the Kafka consumer. A consumer that a custom `KafkaClientFactory`
+returns is closed with `close()` instead (without the bound) when it overrides `close()` but not `close(CloseOptions)`,
+such as a `KafkaConsumer` subclass that releases its own resources in `close()`, or when it does not implement
+`close(CloseOptions)`, such as a wrapper built against a Kafka client older than 4.1. Override `close(CloseOptions)` as
+well to have the stop of such a consumer bounded.
 
 === camel-core - bean constructor and factory method arguments resolve #name
 
@@ -3104,6 +3192,14 @@ To keep a parameter inside a segment, use the Camel syntax: `/foo\{bar}` matches
 A typed parameter of Vert.x, such as `/foo/:id::integer`, works as before, but cannot be used in a path that also has
 a literal colon: such a route fails to start.
 
+=== camel-platform-http-jolokia - Jolokia 2.7 calls the MBean server as the principal jolokia
+
+Camel now uses Jolokia 2.7.0. Jolokia runs its own calls to the MBean server as a JAAS subject with a principal of
+the class `org.jolokia.server.core.auth.JolokiaAgentPrincipal`. Before, the name of this principal was
+`JolokiaAgentPrincipal`; now it is `jolokia`, which Jolokia takes from its new `jaasInternalRoleNames` option
+(default `jolokia`). A deployment that authorizes JMX operations by the name of the principal must now allow
+`jolokia`, or set the system property `-Djolokia.jaasInternalRoleNames=JolokiaAgentPrincipal` to keep the old name.
+
 === camel-odata - response headers CamelODataNextLink, CamelODataCount and CamelODataETag are cleared before each response
 
 The `CamelODataNextLink`, `CamelODataCount` and `CamelODataETag` headers are now removed before reading each OData
@@ -3305,3 +3401,47 @@ prefix of the subclass:
 A subclass written in the application, and a component registered with a name of its own, are still configured by
 the starter of their class, as are the schemes that share a class (`camel.component.http` still configures the
 `https` component).
+
+=== camel-netty, camel-netty-http - the Netty native transports are optional dependencies
+
+`camel-netty` no longer passes `netty-transport-native-epoll` and `netty-transport-native-kqueue` (and the
+`netty-transport-classes-epoll` and `netty-transport-classes-kqueue` jars that come with them) to the applications
+that depend on it: both are now optional dependencies. `camel-netty-http` does not depend on
+`netty-transport-native-epoll` at all any more.
+
+Only `nativeTransport=true` and `unixDomainSocketPath` use a native transport, so an application that uses neither
+needs no change, and an application that follows the "Native transport" section of the
+xref:components::netty-component.adoc[Netty component documentation] does not either: the dependency it tells you to
+add, with the classifier of your platform, brings the classes jar along. An application that relied on those jars
+arriving transitively through `camel-netty` or `camel-netty-http` has to declare them itself, epoll on Linux and
+Unix:
+
+[source,xml]
+----
+<dependency>
+    <groupId>io.netty</groupId>
+    <artifactId>netty-transport-native-epoll</artifactId>
+    <classifier>${os.detected.classifier}</classifier>
+</dependency>
+----
+
+and kqueue on macOS and BSD:
+
+[source,xml]
+----
+<dependency>
+    <groupId>io.netty</groupId>
+    <artifactId>netty-transport-native-kqueue</artifactId>
+    <classifier>${os.detected.classifier}</classifier>
+</dependency>
+----
+
+Without them, `nativeTransport=true` and `unixDomainSocketPath` fail with
+`Unable to use native transport - both Epoll and KQueue are not available` (respectively
+`Unable to use unix domain sockets - ...`), as they already did when the jar of the platform was missing.
+
+=== camel-netty - nativeTransport uses the native transport of the platform for UDP and for clientMode
+
+A UDP endpoint (`netty:udp:`) and a TCP consumer with `clientMode=true` used the epoll channels on every platform,
+while the event loops they run on are kqueue ones on macOS and BSD. Such an endpoint could not start there. They now
+select the transport the way the rest of the component does: kqueue when it is available, epoll otherwise.

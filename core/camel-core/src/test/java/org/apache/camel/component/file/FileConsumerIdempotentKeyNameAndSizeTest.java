@@ -43,7 +43,7 @@ public class FileConsumerIdempotentKeyNameAndSizeTest extends FileConsumerIdempo
         MockEndpoint mock = getMockEndpoint("mock:result");
         mock.expectedBodiesReceived("Hello World");
 
-        template.sendBodyAndHeader(fileUri(), "Hello World", Exchange.FILE_NAME, "report.txt");
+        template.sendBodyAndHeader(fileUri(PRODUCER_OPTIONS), "Hello World", Exchange.FILE_NAME, "report.txt");
 
         assertMockEndpointsSatisfied();
 
@@ -54,7 +54,7 @@ public class FileConsumerIdempotentKeyNameAndSizeTest extends FileConsumerIdempo
         mock.expectedBodiesReceived("Bye World");
 
         // create new file which has different length
-        template.sendBodyAndHeader(fileUri(), "Bye World", Exchange.FILE_NAME, "report.txt");
+        template.sendBodyAndHeader(fileUri(PRODUCER_OPTIONS), "Bye World", Exchange.FILE_NAME, "report.txt");
 
         assertMockEndpointsSatisfied();
     }

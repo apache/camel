@@ -27,8 +27,10 @@ public enum LogicalOperatorType {
     public static LogicalOperatorType asOperator(String text) {
         switch (text) {
             case "&&":
+            case "and":
                 return AND;
             case "||":
+            case "or":
                 return OR;
             default:
                 throw new IllegalArgumentException("Operator not supported: " + text);

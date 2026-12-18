@@ -43,6 +43,7 @@ import org.apache.camel.model.RouteDefinition;
 import org.apache.camel.model.RouteTemplateDefinition;
 import org.apache.camel.model.RouteTemplatesDefinition;
 import org.apache.camel.model.RoutesDefinition;
+import org.apache.camel.model.errorhandler.ErrorHandlerHelper;
 import org.apache.camel.model.rest.RestDefinition;
 import org.apache.camel.model.rest.RestsDefinition;
 import org.apache.camel.spi.DumpRoutesStrategy;
@@ -795,6 +796,14 @@ public class DefaultDumpRoutesStrategy extends ServiceSupport implements DumpRou
                 // the running routes to tell which changed
                 if (def.getChecksum() != null) {
                     jo.put("checksum", def.getChecksum());
+                }
+                // the error handler of the route: where its failures go and how often they are retried (CAMEL-28482)
+                Map<String, String> errorHandler
+                        = ErrorHandlerHelper.describe(ErrorHandlerHelper.errorHandlerOf(camelContext, def));
+                if (errorHandler != null) {
+                    JsonObject eh = new JsonObject();
+                    eh.putAll(errorHandler);
+                    jo.put("errorHandler", eh);
                 }
                 List<JsonObject> code = dumpAsJSon(lines);
                 jo.put("code", code);

@@ -16,6 +16,8 @@
  */
 package org.apache.camel.component.kafka;
 
+import java.lang.reflect.Method;
+import java.lang.reflect.Modifier;
 import java.time.Duration;
 import java.util.ArrayList;
 import java.util.Collection;
@@ -48,10 +50,10 @@ import org.apache.camel.component.kafka.consumer.support.subcription.TopicInfo;
 import org.apache.camel.support.BridgeExceptionHandlerToErrorHandler;
 import org.apache.camel.support.task.BackgroundTask;
 import org.apache.camel.support.task.TaskRunFailureException;
-import org.apache.camel.util.IOHelper;
 import org.apache.camel.util.ReflectionHelper;
 import org.apache.camel.util.TimeUtils;
 import org.apache.kafka.clients.CommonClientConfigs;
+import org.apache.kafka.clients.consumer.CloseOptions;
 import org.apache.kafka.clients.consumer.Consumer;
 import org.apache.kafka.clients.consumer.ConsumerRebalanceListener;
 import org.apache.kafka.clients.consumer.ConsumerRecords;
@@ -78,6 +80,15 @@ public class KafkaFetchRecords implements Runnable {
     }
 
     private static final Logger LOG = LoggerFactory.getLogger(KafkaFetchRecords.class);
+    // the default of commitTimeoutMs
+    private static final long DEFAULT_CLOSE_TIMEOUT_MS = 5000L;
+    // whether a Consumer class can be closed with close(CloseOptions), see canCloseWithTimeout
+    private static final ClassValue<Boolean> CLOSE_WITH_TIMEOUT = new ClassValue<>() {
+        @Override
+        protected Boolean computeValue(Class<?> type) {
+            return computeCanCloseWithTimeout(type);
+        }
+    };
 
     // There are a few of volatile fields here because they are usually read from other threads,
     // like from the health check thread. They are usually only read on those contexts.
@@ -192,7 +203,8 @@ public class KafkaFetchRecords implements Runnable {
                 LOG.info("Terminating KafkaConsumer thread {} receiving from {}", threadId, getPrintableTopic());
             }
 
-            safeConsumerClose();
+            // the loop also ends when the poll exception strategy gives up, but then the consumer is already closed
+            safeConsumerClose(!isKafkaConsumerRunnableAndNotStopped());
         } catch (RuntimeException | Error e) {
             // what the poll loop does not handle, such as an Error that a deserializer throws in poll (the Kafka client
             // only wraps a RuntimeException of a deserializer in a RecordDeserializationException): this task runs in an
@@ -522,16 +534,70 @@ public class KafkaFetchRecords implements Runnable {
     }
 
     private void safeConsumerClose() {
-        /*
-         IOHelper.close only catches IOExceptions, thus other Kafka exceptions may leak from the fetcher causing
-         unspecified behavior.
-         */
+        safeConsumerClose(false);
+    }
+
+    /**
+     * Closes the Kafka consumer, catching all exceptions: a Kafka exception that leaks from the fetcher causes
+     * unspecified behavior.
+     *
+     * @param stopping whether the consumer is closed because the route stops. A consumer that still has its partitions
+     *                 (stop() woke it up in poll) makes a last auto-commit or waits for its pending async commits in
+     *                 close: on stop that is bounded by commitTimeoutMs instead of the 30 s default of the Kafka
+     *                 client, so a broker that is gone does not hold the stop (CAMEL-28444). Otherwise (a reconnect, or
+     *                 a consumer that terminates on an error) the consumer is closed with close() as before, which
+     *                 waits for the pending async commits with the default timeout of the client.
+     */
+    private void safeConsumerClose(boolean stopping) {
+        if (consumer == null) {
+            return;
+        }
         try {
-            LOG.debug("Closing consumer {}", threadId);
-            IOHelper.close(consumer, "Kafka consumer (thread ID " + threadId + ")", LOG);
+            if (stopping && canCloseWithTimeout(consumer.getClass())) {
+                long timeout = getCloseTimeoutMs();
+                LOG.debug("Closing consumer {} with a timeout of {} ms", threadId, timeout);
+                try {
+                    consumer.close(CloseOptions.timeout(Duration.ofMillis(timeout)));
+                } catch (AbstractMethodError e) {
+                    // a Consumer implementation compiled against kafka-clients older than 4.1
+                    LOG.debug("Consumer {} does not implement close(CloseOptions): closing it with close()", threadId);
+                    consumer.close();
+                }
+            } else {
+                LOG.debug("Closing consumer {}", threadId);
+                consumer.close();
+            }
         } catch (Exception e) {
             LOG.error("Error closing the Kafka consumer: {} (this error will be ignored)", e.getMessage(), e);
         }
+    }
+
+    /**
+     * Whether a consumer of this class can be closed with close(CloseOptions) instead of close(). Only when close() and
+     * close(CloseOptions) are implemented at the same level: a consumer wrapper compiled against kafka-clients older
+     * than 4.1 does not implement close(CloseOptions) (such as the TracingConsumer of Brave), and a KafkaConsumer
+     * subclass that overrides only close() must still have its close() called, as KafkaConsumer does not call close()
+     * from close(CloseOptions).
+     */
+    static boolean canCloseWithTimeout(Class<?> type) {
+        return CLOSE_WITH_TIMEOUT.get(type);
+    }
+
+    private static boolean computeCanCloseWithTimeout(Class<?> type) {
+        try {
+            Method close = type.getMethod("close");
+            Method closeWithOptions = type.getMethod("close", CloseOptions.class);
+            return !Modifier.isAbstract(closeWithOptions.getModifiers())
+                    && close.getDeclaringClass().isAssignableFrom(closeWithOptions.getDeclaringClass());
+        } catch (Exception e) {
+            LOG.debug("Cannot check the close methods of {}: closing it with close()", type.getName(), e);
+            return false;
+        }
+    }
+
+    private long getCloseTimeoutMs() {
+        Long timeout = kafkaConsumer.getEndpoint().getConfiguration().getCommitTimeoutMs();
+        return timeout != null && timeout >= 0 ? timeout : DEFAULT_CLOSE_TIMEOUT_MS;
     }
 
     private void safeUnsubscribe() {

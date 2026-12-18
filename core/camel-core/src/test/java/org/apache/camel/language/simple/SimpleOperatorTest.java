@@ -202,22 +202,22 @@ public class SimpleOperatorTest extends LanguageTestSupport {
     @Test
     public void testEqualIgnoreOperator() {
         // string to string comparison
-        assertPredicate("${in.header.foo} =~ 'abc'", true);
-        assertPredicate("${in.header.foo} =~ 'ABC'", true);
-        assertPredicate("${in.header.foo} =~ 'Abc'", true);
-        assertPredicate("${in.header.foo} =~ 'Def'", false);
-        assertPredicate("${in.header.foo} =~ '1'", false);
+        assertPredicate("${in.header.foo} equalsIgnoreCase 'abc'", true);
+        assertPredicate("${in.header.foo} equalsIgnoreCase 'ABC'", true);
+        assertPredicate("${in.header.foo} equalsIgnoreCase 'Abc'", true);
+        assertPredicate("${in.header.foo} equalsIgnoreCase 'Def'", false);
+        assertPredicate("${in.header.foo} equalsIgnoreCase '1'", false);
 
         // integer to string comparison
-        assertPredicate("${in.header.bar} =~ '123'", true);
-        assertPredicate("${in.header.bar} =~ 123", true);
-        assertPredicate("${in.header.bar} =~ '444'", false);
-        assertPredicate("${in.header.bar} =~ 444", false);
-        assertPredicate("${in.header.bar} =~ '1'", false);
+        assertPredicate("${in.header.bar} equalsIgnoreCase '123'", true);
+        assertPredicate("${in.header.bar} equalsIgnoreCase 123", true);
+        assertPredicate("${in.header.bar} equalsIgnoreCase '444'", false);
+        assertPredicate("${in.header.bar} equalsIgnoreCase 444", false);
+        assertPredicate("${in.header.bar} equalsIgnoreCase '1'", false);
 
         // special with just minus sign
-        assertPredicate("${in.header.foo} =~ '-'", false);
-        assertPredicate("${in.header.bar} =~ '-'", false);
+        assertPredicate("${in.header.foo} equalsIgnoreCase '-'", false);
+        assertPredicate("${in.header.bar} equalsIgnoreCase '-'", false);
     }
 
     @Test
@@ -242,18 +242,18 @@ public class SimpleOperatorTest extends LanguageTestSupport {
     @Test
     public void testNotEqualIgnoreOperator() {
         // string to string comparison
-        assertPredicate("${in.header.foo} !=~ 'abc'", false);
-        assertPredicate("${in.header.foo} !=~ 'ABC'", false);
-        assertPredicate("${in.header.foo} !=~ 'Abc'", false);
-        assertPredicate("${in.header.foo} !=~ 'Def'", true);
-        assertPredicate("${in.header.foo} !=~ '1'", true);
+        assertPredicate("${in.header.foo} !equalsIgnoreCase 'abc'", false);
+        assertPredicate("${in.header.foo} !equalsIgnoreCase 'ABC'", false);
+        assertPredicate("${in.header.foo} !equalsIgnoreCase 'Abc'", false);
+        assertPredicate("${in.header.foo} !equalsIgnoreCase 'Def'", true);
+        assertPredicate("${in.header.foo} !equalsIgnoreCase '1'", true);
 
         // integer to string comparison
-        assertPredicate("${in.header.bar} !=~ '123'", false);
-        assertPredicate("${in.header.bar} !=~ 123", false);
-        assertPredicate("${in.header.bar} !=~ '444'", true);
-        assertPredicate("${in.header.bar} !=~ 444", true);
-        assertPredicate("${in.header.bar} !=~ '1'", true);
+        assertPredicate("${in.header.bar} !equalsIgnoreCase '123'", false);
+        assertPredicate("${in.header.bar} !equalsIgnoreCase 123", false);
+        assertPredicate("${in.header.bar} !equalsIgnoreCase '444'", true);
+        assertPredicate("${in.header.bar} !equalsIgnoreCase 444", true);
+        assertPredicate("${in.header.bar} !equalsIgnoreCase '1'", true);
     }
 
     @Test
@@ -365,8 +365,8 @@ public class SimpleOperatorTest extends LanguageTestSupport {
     public void testAgainstNegativeValue() {
         assertPredicate("${in.header.bar} == 123", true);
         assertPredicate("${in.header.bar} == -123", false);
-        assertPredicate("${in.header.bar} =~ 123", true);
-        assertPredicate("${in.header.bar} =~ -123", false);
+        assertPredicate("${in.header.bar} equalsIgnoreCase 123", true);
+        assertPredicate("${in.header.bar} equalsIgnoreCase -123", false);
         assertPredicate("${in.header.bar} > -123", true);
         assertPredicate("${in.header.bar} >= -123", true);
         assertPredicate("${in.header.bar} > 123", false);
@@ -381,14 +381,14 @@ public class SimpleOperatorTest extends LanguageTestSupport {
         assertPredicate("${in.header.strNum} !contains '123'", false);
         assertPredicate("${in.header.strNum} contains '-123'", false);
         assertPredicate("${in.header.strNum} !contains '-123'", true);
-        assertPredicate("${in.header.strNum} ~~ '123'", true);
-        assertPredicate("${in.header.strNum} ~~ '-123'", false);
+        assertPredicate("${in.header.strNum} containsIgnoreCase '123'", true);
+        assertPredicate("${in.header.strNum} containsIgnoreCase '-123'", false);
 
         exchange.getIn().setHeader("num", -123);
         assertPredicate("${in.header.num} == -123", true);
         assertPredicate("${in.header.num} == 123", false);
-        assertPredicate("${in.header.num} =~ -123", true);
-        assertPredicate("${in.header.num} =~ 123", false);
+        assertPredicate("${in.header.num} equalsIgnoreCase -123", true);
+        assertPredicate("${in.header.num} equalsIgnoreCase 123", false);
         assertPredicate("${in.header.num} > -123", false);
         assertPredicate("${in.header.num} >= -123", true);
         assertPredicate("${in.header.num} > 123", false);
@@ -403,8 +403,8 @@ public class SimpleOperatorTest extends LanguageTestSupport {
         assertPredicate("${in.header.strNumNegative} !contains '123'", false);
         assertPredicate("${in.header.strNumNegative} contains '-123'", true);
         assertPredicate("${in.header.strNumNegative} !contains '-123'", false);
-        assertPredicate("${in.header.strNumNegative} ~~ '123'", true);
-        assertPredicate("${in.header.strNumNegative} ~~ '-123'", true);
+        assertPredicate("${in.header.strNumNegative} containsIgnoreCase '123'", true);
+        assertPredicate("${in.header.strNumNegative} containsIgnoreCase '-123'", true);
     }
 
     @Test
@@ -559,6 +559,293 @@ public class SimpleOperatorTest extends LanguageTestSupport {
         assertPredicate("${in.header.foo} !~~ 'Ab'", false);
         assertPredicate("${in.header.foo} !~~ 'Abc'", false);
         assertPredicate("${in.header.foo} !~~ 'defG'", true);
+    }
+
+    @Test
+    public void testContainsIgnoreCaseWord() {
+        // CAMEL-28474: containsIgnoreCase is the name of ~~, which stays as a deprecated alias
+        assertPredicate("${in.header.foo} containsIgnoreCase 'Ab'", true);
+        assertPredicate("${in.header.foo} containsIgnoreCase 'defG'", false);
+        assertPredicate("${in.header.foo} !containsIgnoreCase 'Ab'", false);
+        assertPredicate("${in.header.foo} !containsIgnoreCase 'defG'", true);
+    }
+
+    @Test
+    public void testRegexFind() {
+        // CAMEL-28474: =~ is a regex that matches a part of the value, as in Groovy, Perl, Ruby and Bash
+        exchange.getIn().setHeader("country", "DK");
+        assertPredicate("${in.header.country} =~ 'DK|SE'", true);
+        assertPredicate("${in.header.country} =~ 'NO|DE'", false);
+        assertPredicate("${in.header.foo} =~ 'b'", true);
+        assertPredicate("${in.header.foo} =~ '^b'", false);
+        assertPredicate("${in.header.foo} =~ '(?i)ABC'", true);
+        assertPredicate("${in.header.bar} =~ '\\d{3}'", true);
+        // its negation, also written as !~ as in Perl and Ruby
+        assertPredicate("${in.header.country} !=~ 'DK|SE'", false);
+        assertPredicate("${in.header.country} !=~ 'NO|DE'", true);
+        assertPredicate("${in.header.country} !~ 'DK|SE'", false);
+        assertPredicate("${in.header.country} !~ 'NO|DE'", true);
+        // no value matches nothing
+        assertPredicate("${in.header.missing} =~ '.*'", false);
+        assertPredicate("${in.header.missing} !~ '.*'", true);
+    }
+
+    @Test
+    public void testRegexMatchWholeValue() {
+        // CAMEL-28474: ==~ is the same as regex, the whole value must match, as in Groovy
+        assertPredicate("${in.header.foo} ==~ 'abc'", true);
+        assertPredicate("${in.header.foo} ==~ 'b'", false);
+        assertPredicate("${in.header.foo} ==~ 'a.*'", true);
+        assertPredicate("${in.header.foo} regex 'b'", false);
+    }
+
+    @Test
+    public void testEqualsIgnoreCaseWord() {
+        // CAMEL-28474: equalsIgnoreCase is what =~ was
+        assertPredicate("${in.header.foo} equalsIgnoreCase 'ABC'", true);
+        assertPredicate("${in.header.foo} equalsIgnoreCase 'ABCD'", false);
+        assertPredicate("${in.header.foo} !equalsIgnoreCase 'ABC'", false);
+        assertPredicate("${in.header.foo} !equalsIgnoreCase 'ABCD'", true);
+    }
+
+    @Test
+    public void testInList() {
+        // CAMEL-28474: a list in parentheses, as Python and SQL write it
+        exchange.getIn().setHeader("country", "SE");
+        assertPredicate("${in.header.country} in ('DK', 'SE', 'NO', 'DE')", true);
+        assertPredicate("${in.header.country} in ('DK','NO')", false);
+        assertPredicate("${in.header.country} in (\"DK\", \"SE\")", true);
+        assertPredicate("${in.header.country} !in ('DK', 'SE')", false);
+        assertPredicate("${in.header.country} not in ('DK', 'NO')", true);
+        assertPredicate("${in.header.bar} in (100, 123, 200)", true);
+        assertPredicate("${in.header.bar} in (1,2,3)", false);
+        assertPredicate("${in.header.bar} in (123)", true);
+        assertPredicate("${in.header.country} in ('DK', ${in.header.country})", true);
+        assertPredicate("${in.header.country} in ()", false);
+        // a list, then more of the predicate
+        assertPredicate("${in.header.country} in ('DK', 'SE') && ${in.header.foo} == 'abc'", true);
+        assertPredicate("(${in.header.country} not in ('DK', 'SE') || ${in.header.foo} == 'abc')", true);
+        // and inside ${ }, also in a group (CAMEL-28468)
+        assertExpression("${header.country in ('DK', 'SE')}", "true");
+        assertExpression("${(header.country in ['DK', 'SE'] or header.foo == 'x') and header.foo == 'abc'}", "true");
+        assertExpression("${!(header.country in ('DK', 'NO'))}", "true");
+    }
+
+    @Test
+    public void testInBracketList() {
+        // CAMEL-28474: a list in brackets, as Groovy and Python write it
+        exchange.getIn().setHeader("country", "SE");
+        assertPredicate("${in.header.country} in ['DK', 'SE', 'NO', 'DE']", true);
+        assertPredicate("${in.header.country} in ['DK','NO']", false);
+        assertPredicate("${in.header.country} not in ['DK', 'NO']", true);
+        assertPredicate("${in.header.country} !in ['DK', 'SE']", false);
+        assertPredicate("${in.header.bar} in [100, 123, 200]", true);
+        assertPredicate("${in.header.country} in ['DK', 'SE'] && ${in.header.foo} == 'abc'", true);
+        assertPredicate("(${in.header.country} in ['DK', 'SE'] || ${in.header.foo} == 'x')", true);
+        // brackets in text, and in a function, are not a list
+        exchange.getIn().setHeader("text", "[a] b");
+        assertPredicate("${in.header.text} == '[a] b'", true);
+        assertPredicate("${in.header.text} contains '[a]'", true);
+        exchange.getIn().setBody(java.util.Map.of("country", "SE"));
+        assertPredicate("${body[country]} in ['DK', 'SE']", true);
+        assertPredicate("${body[country]} in ('DK', 'SE')", true);
+    }
+
+    @Test
+    public void testListMustQuoteText() {
+        // CAMEL-28474: text in a list is quoted, as in Python, SQL and Groovy; the message shows the list quoted
+        exchange.getIn().setHeader("country", "SE");
+        SimpleIllegalSyntaxException e = assertThrows(SimpleIllegalSyntaxException.class,
+                () -> assertPredicate("${in.header.country} in (DK, SE, NO)", true));
+        assertTrue(e.getMessage().contains("write ('DK', 'SE', 'NO')"), e.getMessage());
+        e = assertThrows(SimpleIllegalSyntaxException.class,
+                () -> assertPredicate("${in.header.country} in [DK, 'SE', 3]", true));
+        assertTrue(e.getMessage().contains("write ['DK', 'SE', 3]"), e.getMessage());
+        // the brackets do not close a list in parentheses, and are not a group
+        assertThrows(SimpleIllegalSyntaxException.class, () -> assertPredicate("${in.header.country} in ('DK', 'SE']", true));
+        assertThrows(SimpleIllegalSyntaxException.class,
+                () -> assertPredicate("[${in.header.country} == 'SE']", true));
+    }
+
+    @Test
+    public void testInTextTrimsTheValues() {
+        // CAMEL-28474: 'DK, SE' is DK and SE, so the space after a comma is not part of a value
+        exchange.getIn().setHeader("country", "SE");
+        assertPredicate("${in.header.country} in 'DK, SE'", true);
+        assertPredicate("${in.header.country} !in 'DK, SE, NO, DE'", false);
+        assertPredicate("${in.header.country} in 'DK,SE'", true);
+    }
+
+    @Test
+    public void testIsNullAsInPythonAndSql() {
+        // CAMEL-28474: is null, as Python and SQL write it
+        assertPredicate("${in.header.missing} is null", true);
+        assertPredicate("${in.header.foo} is null", false);
+        assertPredicate("${in.header.missing} !is null", false);
+        assertPredicate("${in.header.foo} !is null", true);
+        assertPredicate("${in.header.foo} is 'String'", true);
+    }
+
+    @Test
+    public void testLogicalWords() {
+        // CAMEL-28474: and, or, not are the words for &&, || and !, as Python and SQL write them
+        assertPredicate("${in.header.foo} == 'abc' and ${in.header.bar} == 123", true);
+        assertPredicate("${in.header.foo} == 'abc' and ${in.header.bar} == 124", false);
+        assertPredicate("${in.header.foo} == 'xyz' or ${in.header.bar} == 123", true);
+        assertPredicate("not ${in.header.missing}", true);
+        assertPredicate("not (${in.header.foo} == 'abc' or ${in.header.bar} == 1)", false);
+        assertPredicate("${in.header.foo} == 'abc' and not (${in.header.bar} == 1)", true);
+        // and binds tighter than or, as && does than ||
+        assertPredicate("${in.header.foo} == 'abc' or ${in.header.bar} == 1 and ${in.header.bar} == 2", true);
+        // the words are text in an expression, and in a quoted literal
+        assertExpression("${in.header.foo} and or not", "abc and or not");
+        exchange.getIn().setBody("this and that");
+        assertPredicate("${body} == 'this and that'", true);
+    }
+
+    @Test
+    public void testLogicalWordsInFunctionName() {
+        // CAMEL-28474: and, or in the name of a function are text: they do not make the function a predicate
+        exchange.getIn().setHeader("foo and bar", "abc");
+        exchange.getIn().setHeader("rock or roll", "music");
+        assertExpression("${header.foo and bar}", "abc");
+        assertExpression("${header.rock or roll}", "music");
+        // in a predicate inside the function they are operators
+        assertExpression("${header.foo == 'abc' and header.bar == 123}", "true");
+        assertExpression("${header.foo == 'xyz' or header.bar == 123}", "true");
+        assertExpression("${header.foo == 'xyz' or header.bar == 124}", "false");
+    }
+
+    @Test
+    public void testNotInInsideFunction() {
+        // CAMEL-28474: not in inside ${ } negates the membership (before, header.foo not was the name of the header)
+        assertExpression("${header.foo not in 'DK'}", "true");
+        assertExpression("${header.foo not in 'abc,DK'}", "false");
+    }
+
+    @Test
+    public void testListNeedsCommas() {
+        // CAMEL-28474: a missing comma is a syntax error, not another list
+        exchange.getIn().setBody("12");
+        assertThrows(SimpleIllegalSyntaxException.class, () -> assertPredicate("${body} in (1 2)", false));
+        exchange.getIn().setBody("abc");
+        assertThrows(SimpleIllegalSyntaxException.class, () -> assertPredicate("${body} in ('abc' 'xyz')", false));
+        assertThrows(SimpleIllegalSyntaxException.class, () -> assertPredicate("${body} in ['abc' 'xyz']", false));
+        assertThrows(SimpleIllegalSyntaxException.class,
+                () -> assertPredicate("${body} in (${body} 'xyz')", false));
+        assertThrows(SimpleIllegalSyntaxException.class, () -> assertPredicate("${body} in ('abc',, 'xyz')", false));
+        assertThrows(SimpleIllegalSyntaxException.class, () -> assertPredicate("${body} in (1,,2)", false));
+        assertThrows(SimpleIllegalSyntaxException.class, () -> assertPredicate("${body} in ('abc', )", false));
+        assertThrows(SimpleIllegalSyntaxException.class, () -> assertPredicate("${body} in (, 'abc')", false));
+        SimpleIllegalSyntaxException e = assertThrows(SimpleIllegalSyntaxException.class,
+                () -> assertPredicate("${body} in ('abc' 'xyz')", false));
+        assertTrue(e.getMessage().contains("comma"), e.getMessage());
+        // with commas, and spaces around them
+        assertPredicate("${body} in ('abc' , 'xyz')", true);
+        assertPredicate("${body} in ( 'xyz','abc' )", true);
+        assertPredicate("${body} in (true, null, 'abc')", true);
+        exchange.getIn().setBody("12");
+        assertPredicate("${body} in (1, 2)", false);
+        assertPredicate("${body} in (1,2,12)", true);
+    }
+
+    @Test
+    public void testListNegativeNumbers() {
+        // CAMEL-28474: a list takes negative numbers, as == does
+        exchange.getIn().setBody(-1);
+        assertPredicate("${body} in (-1, 0)", true);
+        assertPredicate("${body} in [0, -1]", true);
+        assertPredicate("${body} in (-1)", true);
+        assertPredicate("${body} in (1, 0)", false);
+        assertPredicate("${body} !in (-2, 0)", true);
+        assertThrows(SimpleIllegalSyntaxException.class, () -> assertPredicate("${body} in (- 1, 0)", false));
+    }
+
+    @Test
+    public void testListNumbersCompareTheSame() {
+        // CAMEL-28474: one number in a list compares as the numbers of a longer list do
+        exchange.getIn().setBody(2);
+        boolean one = evaluate("${body} in (2.0000000000000001)");
+        boolean two = evaluate("${body} in (2.0000000000000001, 9.0)");
+        assertEquals(one, two);
+        assertEquals(evaluate("${body} in (2.0)"), evaluate("${body} in (2.0, 9.0)"));
+        assertPredicate("${body} in (2)", true);
+        assertPredicate("${body} in (2, 9)", true);
+        assertPredicate("${body} in (3)", false);
+    }
+
+    private boolean evaluate(String predicate) {
+        return context.resolveLanguage("simple").createPredicate(predicate).matches(exchange);
+    }
+
+    @Test
+    public void testInTextStripsOnlyTheSpaceAfterAComma() {
+        // CAMEL-28474: the space after a comma is not part of a value; other spaces are, as before
+        exchange.getIn().setBody("SE");
+        assertPredicate("${body} in ' SE '", false);
+        assertPredicate("${body} in 'DK, SE'", true);
+        assertPredicate("${body} in 'DK,   SE'", true);
+        assertPredicate("${body} in 'DK, SE '", false);
+        exchange.getIn().setBody("SE ");
+        assertPredicate("${body} in 'SE ,DK'", true);
+        assertPredicate("${body} in 'DK, SE '", true);
+    }
+
+    @Test
+    public void testBracketsOnlyHoldAList() {
+        // CAMEL-28474: [ ] are the list of in and !in; a group is ( ), closed by )
+        exchange.getIn().setHeader("a", true);
+        exchange.getIn().setHeader("b", false);
+        assertThrows(SimpleIllegalSyntaxException.class,
+                () -> assertPredicate("${in.header.a} && [${in.header.b} == false)", true));
+        assertThrows(SimpleIllegalSyntaxException.class,
+                () -> assertPredicate("${in.header.a} && [${in.header.b} == false]", true));
+        assertThrows(SimpleIllegalSyntaxException.class,
+                () -> assertPredicate("${in.header.a} and [${in.header.b} == false]", true));
+        assertThrows(SimpleIllegalSyntaxException.class,
+                () -> assertPredicate("${in.header.a} && ![${in.header.b} == false]", true));
+        assertThrows(SimpleIllegalSyntaxException.class,
+                () -> assertPredicate("(${in.header.foo} == 'abc']", true));
+        assertThrows(SimpleIllegalSyntaxException.class,
+                () -> assertPredicate("${in.header.a} && (${in.header.b} == false]", true));
+        assertPredicate("${in.header.a} && (${in.header.b} == false)", true);
+        assertPredicate("(${in.header.foo} in ['abc', 'x'])", true);
+    }
+
+    @Test
+    public void testRegexLiteralCheckedWhenCreated() {
+        // CAMEL-28474: a regex literal is compiled once, when the predicate is created, so a bad one fails there
+        for (String op : new String[] { "=~", "!=~", "!~", "==~", "regex", "!regex" }) {
+            SimpleIllegalSyntaxException e = assertThrows(SimpleIllegalSyntaxException.class,
+                    () -> context.resolveLanguage("simple").createPredicate("${body} " + op + " '['"), op);
+            assertTrue(e.getMessage().contains("regular expression"), e.getMessage());
+        }
+        // a ${ } in a quoted literal is text: the regex is the text as written, so this is not a valid regex
+        SimpleIllegalSyntaxException e = assertThrows(SimpleIllegalSyntaxException.class,
+                () -> context.resolveLanguage("simple").createPredicate("${body} =~ 'a${header.x}c'"));
+        assertTrue(e.getMessage().contains("${...}"), e.getMessage());
+        // a function on the right is evaluated for each message
+        exchange.getIn().setHeader("pattern", "b+");
+        assertPredicate("${in.header.foo} =~ ${in.header.pattern}", true);
+        assertPredicate("${in.header.foo} !~ ${in.header.pattern}", false);
+        assertPredicate("${in.header.foo} regex ${in.header.pattern}", false);
+        assertPredicate("${in.header.foo} ==~ 'ab+c'", true);
+        assertPredicate("${in.header.foo} !regex 'ab+c'", false);
+        assertPredicate("${in.header.foo} =~ ''", true);
+    }
+
+    @Test
+    public void testRegexFindRefusesNumbersAndNull() {
+        // CAMEL-28474: =~ takes a quoted literal or a function, and the message says only these
+        exchange.getIn().setBody("123");
+        for (String text : new String[] { "${body} =~ 123", "${body} =~ null", "${body} !=~ 123" }) {
+            SimpleIllegalSyntaxException e = assertThrows(SimpleIllegalSyntaxException.class,
+                    () -> assertPredicate(text, true), text);
+            assertFalse(e.getMessage().contains("a number"), e.getMessage());
+            assertFalse(e.getMessage().contains("null,"), e.getMessage());
+            assertTrue(e.getMessage().contains("a quoted literal"), e.getMessage());
+        }
+        assertPredicate("${body} =~ '123'", true);
     }
 
     @Test
@@ -1025,11 +1312,10 @@ public class SimpleOperatorTest extends LanguageTestSupport {
         assertExpression("${body > 0 && body < 10 ? 'in && out' : 'no'}", "in && out");
         exchange.getIn().setBody("a && b");
         assertExpression("${body contains 'a && b' ? 'yes' : 'no'}", "yes");
-        // simple has no word forms, and says so, as it does outside a ternary
+        // and, or are the words for && and || (CAMEL-28474)
         exchange.getIn().setBody(5);
-        Exception e = assertThrows(Exception.class,
-                () -> context.resolveLanguage("simple").createExpression("${body > 0 and body < 10 ? 'in' : 'out'}"));
-        assertTrue(e.getMessage().contains("use && for and"), e.getMessage());
+        assertExpression("${body > 0 and body < 10 ? 'in' : 'out'}", "in");
+        assertExpression("${body < 0 or body > 10 ? 'out' : 'in'}", "in");
     }
 
     @Test

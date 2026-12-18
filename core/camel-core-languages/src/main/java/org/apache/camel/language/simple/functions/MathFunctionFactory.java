@@ -29,8 +29,8 @@ import static org.apache.camel.language.simple.SimpleFunctionHelper.ifStartsWith
 import static org.apache.camel.language.simple.SimpleFunctionHelper.splitArguments;
 
 /**
- * Built-in Simple math functions: {@code ${abs}}, {@code ${floor}}, {@code ${ceil}}, {@code ${sum}}, {@code ${max}},
- * {@code ${min}}, {@code ${average}}.
+ * Built-in Simple math functions: {@code ${abs}}, {@code ${floor}}, {@code ${ceil}}, {@code ${round}}, {@code ${sum}},
+ * {@code ${max}}, {@code ${min}}, {@code ${average}}.
  */
 public final class MathFunctionFactory implements SimpleLanguageFunctionFactory {
 
@@ -55,6 +55,23 @@ public final class MathFunctionFactory implements SimpleLanguageFunctionFactory 
             String value = StringHelper.beforeLast(remainder, ")");
             return MathExpressionBuilder.ceilExpression(
                     ObjectHelper.isNotEmpty(value) ? StringHelper.removeLeadingAndEndingQuotes(value) : null);
+        }
+        remainder = ifStartsWithReturnRemainder("round(", function);
+        if (remainder != null) {
+            String values = StringHelper.beforeLast(remainder, ")");
+            if (ObjectHelper.isEmpty(values)) {
+                return MathExpressionBuilder.roundExpression(null, null);
+            }
+            // a comma inside quotes or a nested function is part of the expression
+            String[] args = splitArguments(values);
+            if (args.length > 2) {
+                throw new IllegalArgumentException("Function round takes at most two arguments: round(exp,digits)");
+            }
+            // an empty first argument, such as ${round(,2)}, is the message body
+            String exp = ObjectHelper.isEmpty(args[0]) || args[0].isBlank()
+                    ? null : StringHelper.removeLeadingAndEndingQuotes(args[0].trim());
+            String digits = args.length == 2 ? StringHelper.removeLeadingAndEndingQuotes(args[1].trim()) : null;
+            return MathExpressionBuilder.roundExpression(exp, digits);
         }
         remainder = ifStartsWithReturnRemainder("sum(", function);
         if (remainder != null) {

@@ -117,6 +117,14 @@
             <scope>test</scope>
         </dependency>
 
+        <!-- runs the JS simple validator, to check it agrees with the Java parser -->
+        <dependency>
+            <groupId>org.graalvm.js</groupId>
+            <artifactId>js-language</artifactId>
+            <version>${graalvm-version}</version>
+            <scope>test</scope>
+        </dependency>
+
         <!-- for testing activemq component -->
         <dependency>
             <groupId>org.junit.jupiter</groupId>

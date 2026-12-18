@@ -59,8 +59,15 @@ import org.apache.camel.util.json.Jsoner;
 public final class ExpressionEvaluator {
 
     private static final Pattern PREDICATE_OPERATOR = Pattern.compile(
-            "\\s(==|=~|!=|!=~|>|>=|<|<=|~~|!~~|contains|!contains|regex|!regex|in|!in|is|!is|range|!range"
-                                                                      + "|startsWith|!startsWith|endsWith|!endsWith|equals|!equals|&&|\\|\\|)\\s");
+            "\\s(==|=~|!=|!=~|!~|==~|>|>=|<|<=|~~|!~~|contains|!contains|containsIgnoreCase|!containsIgnoreCase|regex"
+                                                                      + "|!regex|in|!in|is|!is|range|!range|startsWith|!startsWith|endsWith"
+                                                                      + "|!endsWith|equals|!equals|equalsIgnoreCase|!equalsIgnoreCase|&&|\\|\\|)\\s");
+
+    // and, or and not are also words of text, as in Hello ${body} and welcome: they make a predicate only when it
+    // starts with a function, a group or a negation, and they join two of these
+    private static final Pattern PREDICATE_START = Pattern.compile("^\\s*(\\$\\{|\\(|!|not\\s)");
+    private static final Pattern PREDICATE_WORD = Pattern.compile("[})'\"]\\s+(and|or)\\s+(\\$\\{|\\(|!|not\\s)");
+    private static final Pattern NOT_WORD = Pattern.compile("^\\s*not\\s+(\\$\\{|\\()");
 
     // a path that ends with a filter: $[?(@.sku == 'CAMEL-MUG')]
     private static final Pattern FILTER_ENDS_PATH = Pattern.compile("\\)]\\s*$");
@@ -141,7 +148,8 @@ public final class ExpressionEvaluator {
         if (expression == null || expression.contains(" ? ") || expression.contains(" ?: ")) {
             return false;
         }
-        return PREDICATE_OPERATOR.matcher(expression).find();
+        return PREDICATE_OPERATOR.matcher(expression).find() || NOT_WORD.matcher(expression).find()
+                || PREDICATE_START.matcher(expression).find() && PREDICATE_WORD.matcher(expression).find();
     }
 
     /**

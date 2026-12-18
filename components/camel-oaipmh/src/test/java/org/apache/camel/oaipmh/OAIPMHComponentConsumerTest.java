@@ -16,6 +16,8 @@
  */
 package org.apache.camel.oaipmh;
 
+import java.util.concurrent.TimeUnit;
+
 import org.apache.camel.builder.RouteBuilder;
 import org.apache.camel.component.mock.MockEndpoint;
 import org.apache.camel.oaipmh.utils.MockOaipmhServer;
@@ -44,7 +46,7 @@ public class OAIPMHComponentConsumerTest extends CamelTestSupport {
     public void testOAIPMH() throws Exception {
         MockEndpoint mock = getMockEndpoint("mock:result");
         mock.expectedMessageCount(532);
-        mock.assertIsSatisfied(10 * 1000);
+        MockEndpoint.assertIsSatisfied(context, 30, TimeUnit.SECONDS);
     }
 
     @Override
@@ -53,9 +55,9 @@ public class OAIPMHComponentConsumerTest extends CamelTestSupport {
             public void configure() {
 
                 from("oaipmh://localhost:" + mockOaipmhServer.getHttpPort() + "/oai/request?"
-                     + "delay=1000&"
+                     + "delay=500&"
                      + "from=2020-06-01T00:00:00Z&"
-                     + "initialDelay=1000")
+                     + "initialDelay=100")
                         .split(xpath(
                                 "/default:OAI-PMH/default:ListRecords/default:record/default:metadata/oai_dc:dc/dc:title/text()",
                                 new Namespaces("default", "http://www.openarchives.org/OAI/2.0/")

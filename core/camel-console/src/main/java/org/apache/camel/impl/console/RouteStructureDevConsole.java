@@ -79,7 +79,8 @@ public class RouteStructureDevConsole extends AbstractDevConsole {
             @Metadata(description = "The source line number (only present when known)") Integer line,
             @Metadata(description = "The route description (only present when configured)") String description,
             @Metadata(description = "The checksum of the route as written, the same in every run: the facts a tool keeps per line hold for this version of the route (only present when known, as it needs camel-xml-io)") String checksum,
-            @Metadata(description = "The route's structure, one entry per line: the route, its from and each step (only present when the dump succeeded)") List<CodeEntry> code) {
+            @Metadata(description = "The route's structure, one entry per line: the route, its from and each step (only present when the dump succeeded)") List<CodeEntry> code,
+            @Metadata(description = "The error handler of the route, as configured: type (deadLetterChannel, defaultErrorHandler, noErrorHandler, jtaTransactionErrorHandler, springTransactionErrorHandler or ref), and deadLetterUri, ref, redeliveryPolicyRef, maximumRedeliveries, redeliveryDelay, useExponentialBackOff and maximumRedeliveryDelay when set (only present when known)") Map<String, String> errorHandler) {
     }
 
     public record Response(@Metadata(description = "The routes") List<RouteEntry> routes) {
@@ -146,6 +147,10 @@ public class RouteStructureDevConsole extends AbstractDevConsole {
                 if (def.getChecksum() != null) {
                     sb.append(String.format("%n    Checksum: %s", def.getChecksum()));
                 }
+                Map<String, String> errorHandler = dumper.dumpErrorHandler(getCamelContext(), def.getRouteId());
+                if (ModelToStructureDumper.isErrorHandlerConfigured(errorHandler)) {
+                    sb.append(String.format("%n    Error handler: %s", ModelToStructureDumper.errorHandlerText(errorHandler)));
+                }
                 sb.append("\n\n");
                 // the body types line up in a column after the code (a long line pushes only its own types out)
                 int width = 0;
@@ -198,17 +203,20 @@ public class RouteStructureDevConsole extends AbstractDevConsole {
             }
 
             List<CodeEntry> code = null;
+            Map<String, String> errorHandler = null;
             try {
                 ModelToStructureDumper dumper = PluginHelper.getModelToStructureDumper(getCamelContext());
                 List<ModelDumpLine> lines
                         = dumper.dumpStructure(getCamelContext(), def.getRouteId(), brief);
                 code = buildCodeEntries(getCamelContext(), def.getRouteId(), lines, metric);
+                errorHandler = dumper.dumpErrorHandler(getCamelContext(), def.getRouteId());
             } catch (Exception e) {
                 // ignore
             }
 
             list.add(new RouteEntry(
-                    def.getRouteId(), def.getEndpointUrl(), source, line, def.getDescription(), def.getChecksum(), code));
+                    def.getRouteId(), def.getEndpointUrl(), source, line, def.getDescription(), def.getChecksum(), code,
+                    errorHandler));
             return null;
         };
         doCall(options, task);

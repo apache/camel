@@ -88,7 +88,7 @@ Each category can be configured to one of three enforcement levels:
 
 - **`allow`** — silently permit the configuration (no warning, no error)
 - **`warn`** — log a warning but allow startup to continue (this is the default)
-- **`fail`** — prevent application startup with a clear error message listing all violations
+- **`fail`** — stop startup and report all failures from the current check together
 
 == Proposal
 
@@ -166,7 +166,7 @@ When using the `prod` profile (`camel.main.profile = prod`), the global policy a
 defaults to `fail` — production applications refuse to start with insecure configurations unless
 the user explicitly overrides the policy.
 
-The `dev` profile keeps the default `warn` behavior.
+The `dev` profile defaults `insecureDevPolicy` to `allow` and keeps the global default of `warn`.
 
 === Detection Logic
 
@@ -177,23 +177,28 @@ The `dev` profile keeps the default `warn` behavior.
 3. Checks each property against the generated insecure-property map (for `insecure:*` categories)
 4. Checks if the value looks like a plain-text secret (for `secret` category) using heuristics:
    - Is the key a known secret key (matches `*.password`, `*.apiKey`, etc.)?
-   - Does the value look like a literal (not a placeholder like `${env:...}`, `{{...}}`, `RAW()`)?
+   - Does the value contain a plain-text literal? The check skips recognized placeholders.
 5. Applies the configured policy for each category
 6. Returns a list of `SecurityViolation` records
 
-Values that use property placeholders (`${...}`), vault references (`{{...}}`), environment
-variable references (`${env:...}`), or `RAW()` wrapping are considered safe and not flagged.
+The plain-text check skips property placeholders (`{{...}}`), including vault references,
+and references to environment variables (`${env:...}`) or system properties (`${sys:...}`).
+A literal wrapped in `RAW()` still counts as plain text.
 
 === Startup Enforcement
 
-The enforcement runs in `BaseMainSupport.enforceSecurityPolicies()` during startup,
-after property resolution but before route startup:
+`BaseMainSupport` and Spring Boot's `CamelSecurityPolicyAutoConfiguration` each collect
+properties and apply profile defaults in their own runtime. Both call `SecurityUtils.detectViolations()`
+with the effective policies and exemptions. The detector omits allowed and exempt properties.
 
-1. Resolve the effective policy for each category (category-specific overrides > global > profile default)
-2. Call `SecurityUtils.detectViolations()` with the resolved properties
-3. For `warn` violations: log each violation at WARN level
-4. For `fail` violations: collect all violations and throw `RuntimeCamelException` with a summary
-5. Store the `SecurityPolicyResult` as a context plugin for programmatic access
+`SecurityPolicyEnforcer` publishes a `SecurityPolicyResult` on the Camel context even when the
+list is empty. It logs each warning once and groups all failures from that check in a single
+`RuntimeCamelException`. The runtime supplies its logger and the spelling of the exemption
+property for the diagnostic.
+
+Camel Main checks route-defined beans after they become available. This second check appends
+violations to the published result and applies the policy only to the new violations.
+Spring Boot exposes the result of its configuration check as a Spring bean.
 
 === SecurityPolicyResult
 
@@ -235,6 +240,8 @@ Key files in the implementation:
   configuration model
 - `core/camel-main/src/main/java/org/apache/camel/main/SecurityPolicyResult.java` — result stored
   as context plugin
+- `core/camel-main/src/main/java/org/apache/camel/main/SecurityPolicyEnforcer.java` — shared
+  result publication, warning logging and failure reporting
 - `core/camel-main/src/main/java/org/apache/camel/main/BaseMainSupport.java` —
   `enforceSecurityPolicies()` method
 - `tooling/maven/camel-package-maven-plugin/.../UpdateSensitizeHelper.java` — code generation

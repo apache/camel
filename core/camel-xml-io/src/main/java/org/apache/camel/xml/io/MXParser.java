@@ -2182,8 +2182,12 @@ public class MXParser implements XmlPullParser {
             // [68] EntityRef ::= '&' Name ';'
             // scan name until ;
             if (!isNameStartChar(ch)) {
+                // a bare & is the most common mistake, as && in a predicate: say how XML writes it (CAMEL-28481)
+                String hint = ch == '&' || isS(ch)
+                        ? ": inside XML & is written &amp;, so && is &amp;&amp; (a simple predicate can also write and)"
+                        : "";
                 throw new XmlPullParserException(
-                        "entity reference names can not start with character '" + printable(ch) + "'", this, null);
+                        "entity reference names can not start with character '" + printable(ch) + "'" + hint, this, null);
             }
             while (true) {
                 ch = more();

@@ -71,6 +71,8 @@ public class LogicalExpression extends BaseSimpleNode {
     private static boolean isValidPredicateOperand(SimpleNode node) {
         return node instanceof BinaryExpression
                 || node instanceof LogicalExpression
+                // a part of the predicate in parentheses (CAMEL-28468)
+                || node instanceof GroupExpression
                 || node instanceof SimpleFunctionStart
                 // a negated function is a predicate too; ++ and -- are numeric (CAMEL-24984)
                 || node instanceof UnaryExpression unary && unary.getOperator() == UnaryOperatorType.NOT;
