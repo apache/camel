@@ -2395,7 +2395,7 @@ public class AggregateProcessor extends BaseProcessorSupport
             // a suspend keeps the groups (they are not completed), so there is nothing to wait for
             return 0;
         }
-        int size = getPendingExchangesSize();
+        int size = getPendingGroupsSize();
         if (size > 0 && completionInterval <= 0 && completionTimeout <= 0 && completionTimeoutExpression == null) {
             InflightRepository inflight = camelContext.getInflightRepository();
             if ((routeId != null ? inflight.size(routeId) : inflight.size()) == 0) {
@@ -2405,14 +2405,18 @@ public class AggregateProcessor extends BaseProcessorSupport
                 // during the wait (such as by a deferred seda consumer). Let the strategy end its wait (it still
                 // waits for the queue of the consumer and for the other routes it stops), as it then prepares the
                 // services again, which completes these groups
-                return 0;
+                size = 0;
             }
         }
-        return size;
+        return size + getInProgressPendingSize();
     }
 
     @Override
     public int getPendingExchangesSize() {
+        return getPendingGroupsSize() + getInProgressPendingSize();
+    }
+
+    private int getPendingGroupsSize() {
         if (completeAllOnStop) {
             // we want to regard all pending exchanges in the repo as inflight
             Set<String> keys = getAggregationRepository().getKeys();
@@ -2420,6 +2424,13 @@ public class AggregateProcessor extends BaseProcessorSupport
         } else {
             return 0;
         }
+    }
+
+    private int getInProgressPendingSize() {
+        // a group that was completed (by the interval, the timeout or the prepare of a stop) is no longer in the
+        // repository, but it is still pending until it has been sent to the rest of the route: the shutdown must wait
+        // for it, as otherwise it stops the consumers of the routes it is sent to before it arrives
+        return completeAllOnStop ? inProgressCompleteExchanges.size() : 0;
     }
 
     private void doForceCompletionOnStop() {
