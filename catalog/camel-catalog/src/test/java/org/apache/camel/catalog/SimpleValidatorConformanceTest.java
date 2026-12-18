@@ -17,8 +17,11 @@
 package org.apache.camel.catalog;
 
 import java.io.InputStream;
+import java.net.URL;
 import java.nio.charset.StandardCharsets;
+import java.security.MessageDigest;
 import java.util.ArrayList;
+import java.util.HexFormat;
 import java.util.List;
 
 import com.fasterxml.jackson.databind.JsonNode;
@@ -45,13 +48,20 @@ public class SimpleValidatorConformanceTest {
     private static final CamelCatalog CATALOG = new DefaultCamelCatalog();
     private static Context js;
     private static Value validator;
+    // where the JS validator was loaded from, to tell a stale copy from a fresh one when the test fails (CAMEL-28587)
+    private static String validatorSource;
 
     @BeforeAll
     public static void loadValidator() throws Exception {
         js = Context.newBuilder("js").option("engine.WarnInterpreterOnly", "false").build();
-        try (InputStream is = SimpleValidatorConformanceTest.class.getClassLoader()
-                .getResourceAsStream("org/apache/camel/catalog/simple/camel-simple-validator.js")) {
-            String script = new String(is.readAllBytes(), StandardCharsets.UTF_8);
+        String resource = "org/apache/camel/catalog/simple/camel-simple-validator.js";
+        URL url = SimpleValidatorConformanceTest.class.getClassLoader().getResource(resource);
+        try (InputStream is = SimpleValidatorConformanceTest.class.getClassLoader().getResourceAsStream(resource)) {
+            byte[] bytes = is.readAllBytes();
+            String script = new String(bytes, StandardCharsets.UTF_8);
+            validatorSource = url + ", " + bytes.length + " bytes, sha256 "
+                              + HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256").digest(bytes))
+                              + ", has isNegation (CAMEL-28480) " + script.contains("isNegation");
             js.eval(Source.newBuilder("js", script, "camel-simple-validator.js").build());
         }
         validator = js.getBindings("js").getMember("CamelSimpleValidator");
@@ -108,6 +118,7 @@ public class SimpleValidatorConformanceTest {
         }
         assertTrue(differences.isEmpty(), entries.size() + " expressions, " + differences.size()
                                           + " where the answer is not the one in simple-conformance.json:\n"
-                                          + String.join("\n", differences));
+                                          + String.join("\n", differences)
+                                          + "\nJS validator loaded from " + validatorSource);
     }
 }
