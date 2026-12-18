@@ -859,6 +859,16 @@ metadata filter. Before, the filter was silently ignored. A `camel-langchain4j-e
 `CamelLangchain4jEmbeddingStoreFilter` header on a `SEARCH` against a Weaviate store now fails, so remove the header
 for Weaviate, or use an embedding store that supports filtering by metadata.
 
+=== camel-langchain4j-embeddingstore - invalid Filter header and missing store fail early
+
+The `CamelLangchain4jEmbeddingStoreFilter` header must be a LangChain4j `Filter`. A value of another type that no type
+converter turns into a `Filter`, such as a `String`, now fails the exchange with an `IllegalArgumentException`. Before, it was ignored: `SEARCH` ran without a
+filter, and `REMOVE` deleted the ids in the body instead of the embeddings that the filter selects.
+
+A producer with neither `embeddingStore` nor `embeddingStoreFactory` set, or with a factory that creates no store,
+now fails to start with an `IllegalArgumentException`. Before, the route started and every message failed with a
+`NullPointerException`.
+
 === camel-ai-tool - enum values are written in the type of the parameter
 
 The JSON Schema that `ai-tool` generates from `parameter.NAME.enum` and `outputParameter.NAME.enum` now lists the

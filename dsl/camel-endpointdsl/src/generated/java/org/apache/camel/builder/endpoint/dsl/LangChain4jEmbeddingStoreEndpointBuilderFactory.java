@@ -478,8 +478,8 @@ public interface LangChain4jEmbeddingStoreEndpointBuilderFactory {
          * A LangChain4j Filter on the metadata of the embeddings, such as one
          * built with MetadataFilterBuilder. SEARCH returns only the matches
          * that the Filter accepts, and REMOVE deletes all the embeddings that
-         * it accepts and ignores the body. The value must be a Filter object: a
-         * String or another type is not converted and is ignored.
+         * it accepts and ignores the body. A value that is not a Filter and
+         * that no type converter turns into one fails the exchange.
          * 
          * The option is a: {@code
          * dev.langchain4j.store.embedding.filter.Filter} type.
