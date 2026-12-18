@@ -220,7 +220,7 @@ public final class YamlSupport {
 
     /**
      * Creates the query of an endpoint uri from the parameters, not encoded and in the order they are written. A value
-     * with & is put in RAW to keep it whole.
+     * with {@code &} is put in RAW to keep it whole.
      */
     public static String createQueryString(Map<String, Object> parameters) {
         Map<String, Object> options = new LinkedHashMap<>(parameters);
@@ -230,8 +230,9 @@ public final class YamlSupport {
 
     /**
      * Builds the uri with the factory, which puts the path parameters in the path and the other parameters in the
-     * query. A value with & is put in RAW to keep it whole in the query. In the path an & does no harm, and RAW would
-     * become part of the value, so a parameter that the factory puts in the path is built again as it is written.
+     * query. A value with {@code &} is put in RAW to keep it whole in the query. In the path an {@code &} does no harm,
+     * and RAW would become part of the value, so a parameter that the factory puts in the path is built again as it is
+     * written.
      */
     private static String buildUri(EndpointUriFactory factory, String scheme, Map<String, Object> parameters)
             throws URISyntaxException {

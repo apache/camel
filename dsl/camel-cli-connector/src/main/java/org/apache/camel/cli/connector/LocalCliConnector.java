@@ -112,8 +112,8 @@ import org.slf4j.LoggerFactory;
 
 /**
  * CLI Connector for local management of Camel integrations from Camel CLI.
- * <p/>
- * Executes the actions and collects the snapshots; the {@link CliConnectorTransport} (files in <tt>~/.camel</tt> by
+ * <p>
+ * Executes the actions and collects the snapshots; the {@link CliConnectorTransport} (files in <code>~/.camel</code> by
  * default) moves them between the tool and this connector.
  */
 public class LocalCliConnector extends ServiceSupport
@@ -197,7 +197,7 @@ public class LocalCliConnector extends ServiceSupport
     }
 
     /**
-     * Creates the transport for the <tt>camel.cli.transport</tt> property.
+     * Creates the transport for the <code>camel.cli.transport</code> property.
      */
     protected CliConnectorTransport createTransport(String name) {
         if ("websocket".equalsIgnoreCase(name)) {

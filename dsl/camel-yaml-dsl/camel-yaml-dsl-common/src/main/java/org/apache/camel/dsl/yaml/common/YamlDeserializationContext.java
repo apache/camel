@@ -70,7 +70,7 @@ public class YamlDeserializationContext extends StandardConstructor implements C
 
     /**
      * Adds a resolver owned by the YAML DSL runtime itself.
-     * <p/>
+     * <p>
      * Built-in resolvers are protected from accidental classpath or registry shadowing. External resolvers can still
      * override built-in ids by using an order lower than {@link YamlDeserializerResolver#ORDER_DEFAULT}.
      */

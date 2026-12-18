@@ -57,7 +57,7 @@ import org.xml.sax.SAXParseException;
 /**
  * The services, ports and operations of a WSDL 1.1 document with SOAP 1.1 or SOAP 1.2 bindings, read with the DOM
  * parser of the JDK. Only the WSDL structure is read: the XML schema of the types is not.
- * <p/>
+ * <p>
  * The WSDL may come from a remote server, so the parser refuses a DOCTYPE and never loads an external entity. A
  * {@code wsdl:import} of a local WSDL is only followed to a file, and of a remote WSDL only over http or https (not
  * from https down to http) to the host of the WSDL the user gave, so a remote WSDL can neither read a local file nor
@@ -97,7 +97,7 @@ public final class WsdlModel {
      * A fault of an operation.
      *
      * @param name    the name of the fault
-     * @param element the element of the fault detail, or <tt>null</tt>
+     * @param element the element of the fault detail, or {@code null}
      */
     public record Fault(String name, QName element) {
     }
@@ -107,11 +107,11 @@ public final class WsdlModel {
      *
      * @param name       the name of the operation
      * @param namespace  the namespace of the operation (of its port type), as the defaultOperationNamespace of cxf
-     * @param soapAction the SOAP action, or <tt>null</tt>
+     * @param soapAction the SOAP action, or {@code null}
      * @param style      document or rpc
      * @param use        literal or encoded
-     * @param input      the element of the request, or for rpc the wrapper element, or <tt>null</tt>
-     * @param output     the element of the response, or <tt>null</tt> for a one-way operation
+     * @param input      the element of the request, or for rpc the wrapper element, or {@code null}
+     * @param output     the element of the response, or {@code null} for a one-way operation
      * @param oneWay     whether the operation has no response
      * @param faults     the faults
      */
@@ -129,7 +129,7 @@ public final class WsdlModel {
      * @param soapVersion 1.1 or 1.2
      * @param style       the default style of the binding: document or rpc
      * @param transport   the transport of the binding
-     * @param address     the address of the port as the WSDL has it, or <tt>null</tt>
+     * @param address     the address of the port as the WSDL has it, or {@code null}
      * @param namespace   the namespace of the port type, which is the namespace of the operations
      * @param operations  the operations
      */
@@ -319,8 +319,8 @@ public final class WsdlModel {
     }
 
     /**
-     * Why the WSDL at {@code base} does not import the document at {@code imported}, or <tt>null</tt> when it does.
-     * <p/>
+     * Why the WSDL at {@code base} does not import the document at {@code imported}, or {@code null} when it does.
+     * <p>
      * A local WSDL only imports files. A remote WSDL only imports over http or https (http to https is fine, https down
      * to http is not), and only from the host of the WSDL the user gave ({@code root}): the WSDL documents of a service
      * are on the same server, while an import of another host would let a remote WSDL make the command call any host
@@ -329,7 +329,7 @@ public final class WsdlModel {
      * @param  root     the WSDL the user gave
      * @param  base     the WSDL with the import
      * @param  imported the location of the import, resolved against the base
-     * @return          the reason, or <tt>null</tt> when the import is followed
+     * @return          the reason, or {@code null} when the import is followed
      */
     static String refusedImport(URI root, URI base, URI imported) {
         String baseScheme = scheme(base);
@@ -864,7 +864,7 @@ public final class WsdlModel {
         }
 
         /**
-         * The QName of an attribute (such as tns:getOrder), resolved with the namespaces in scope, or <tt>null</tt>.
+         * The QName of an attribute (such as tns:getOrder), resolved with the namespaces in scope, or {@code null}.
          */
         private static QName qname(Element e, String attribute) throws WsdlException {
             if (!e.hasAttribute(attribute)) {

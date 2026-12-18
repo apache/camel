@@ -31,13 +31,13 @@ import org.apache.camel.util.json.JsonObject;
  * {@code camel cmd chaos-add}, {@code chaos-change}, {@code chaos-remove}, {@code chaos-clear} and {@code chaos-load}
  * (a scenario) send it, for example {@code {"action":"chaos","command":"add","rule":"endpoint=kafka:orders* error
  * rate=0.3 until=1m"}}.
- * <p/>
+ * <p>
  * It works only when chaos is switched on in the integration (profile {@code dev} or {@code camel.chaos.enabled=true},
  * never profile {@code prod}): only then has the context a {@code ChaosManager}, and the action never creates one. A
  * rule goes through the same parser as {@code camel.chaos.rules}; a rule that is not valid is reported as an error with
  * the reason, and an id that does not exist as not found. The chaos dev console only reads, so rules cannot be added
  * over HTTP.
- * <p/>
+ * <p>
  * camel-cli-connector does not depend on camel-chaos: with {@code camel run}, camel-chaos comes with {@code --chaos} or
  * {@code --dep camel:chaos} in the class loader of the integration, which the connector cannot link against. So the
  * manager is looked up by its class name through the class resolver of the context, and its public methods are called
