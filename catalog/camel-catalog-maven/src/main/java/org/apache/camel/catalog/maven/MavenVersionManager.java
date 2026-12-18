@@ -43,7 +43,7 @@ import org.slf4j.LoggerFactory;
 /**
  * A {@link VersionManager} that can load the resources using Maven to download needed artifacts from a local or remote
  * Maven repository.
- * <p/>
+ * <p>
  * This implementation uses Maven Resolver to download the Maven JARs.
  */
 public class MavenVersionManager implements VersionManager {
@@ -96,8 +96,8 @@ public class MavenVersionManager implements VersionManager {
 
     /**
      * Configures the directory for the download cache.
-     * <p/>
-     * The default folder is <tt>USER_HOME/.m2/repository</tt>
+     * <p>
+     * The default folder is {@code USER_HOME/.m2/repository}.
      *
      * @param directory the directory.
      */
@@ -115,8 +115,8 @@ public class MavenVersionManager implements VersionManager {
 
     /**
      * Sets the connection timeout in millis when downloading via http/https protocols.
-     * <p/>
-     * The default value is 10000
+     * <p>
+     * The default value is 10000.
      */
     public void setHttpClientTimeout(int timeout) {
         this.connectTimeout = timeout;
@@ -125,8 +125,8 @@ public class MavenVersionManager implements VersionManager {
 
     /**
      * Sets the read timeout in millis when downloading via http/https protocols.
-     * <p/>
-     * The default value is 1800000
+     * <p>
+     * The default value is 1800000.
      */
     public void setHttpClientRequestTimeout(int timeout) {
         this.requestTimeout = timeout;

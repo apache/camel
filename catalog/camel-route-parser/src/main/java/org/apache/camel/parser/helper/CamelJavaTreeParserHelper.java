@@ -50,8 +50,8 @@ import static org.apache.camel.parser.helper.ParserCommon.findLineNumber;
 
 /**
  * A Camel Java tree parser that only depends on the Roaster API.
- * <p/>
- * This implement is used for parsing the Camel routes and build a tree structure of the EIP nodes.
+ * <p>
+ * This implementation is used for parsing Camel routes and building a tree structure of the EIP nodes.
  *
  * @see        CamelJavaParserHelper for parser that can discover endpoints and simple expressions
  *
