@@ -78,7 +78,7 @@ public interface GenericFileOperations<T> {
      * override this, so the consumer can skip a file whose move target would be refused before the file is processed.
      *
      * @param  name the path
-     * @return      <tt>true</tt> if the path can be used, which is the default
+     * @return      <code>true</code> if the path can be used, which is the default
      */
     default boolean isWithinStartingDirectory(String name) {
         return true;

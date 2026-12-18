@@ -104,9 +104,9 @@ public abstract class GenericFileConsumer<T> extends ScheduledBatchPollingConsum
 
     /**
      * Use a custom processor to process the exchange.
-     * <p/>
+     * <p>
      * Only set this if you need to do custom processing, instead of the regular processing.
-     * <p/>
+     * <p>
      * This is for example used to browse file endpoints by leveraging the file consumer to poll the directory to gather
      * the list of exchanges. But to avoid processing the files regularly we can use a custom processor.
      *
@@ -349,7 +349,7 @@ public abstract class GenericFileConsumer<T> extends ScheduledBatchPollingConsum
      * the indexes are kept, not the exchanges, so an exchange that completed is not kept reachable for the rest of the
      * poll.
      *
-     * @return the batch indexes, or <tt>null</tt> when the done files are not kept (no done file with a fixed name)
+     * @return the batch indexes, or <code>null</code> when the done files are not kept (no done file with a fixed name)
      */
     private BitSet lastOfEachDoneFile(Queue<Object> exchanges, int total) {
         if (getKeptDoneFiles() == null) {
@@ -424,8 +424,8 @@ public abstract class GenericFileConsumer<T> extends ScheduledBatchPollingConsum
     }
 
     /**
-     * The done files with a fixed name kept for the files left by the last poll, or <tt>null</tt> if not used (no such
-     * done file, or a custom processor that does not complete the files).
+     * The done files with a fixed name kept for the files left by the last poll, or <code>null</code> if not used (no
+     * such done file, or a custom processor that does not complete the files).
      */
     GenericFileKeptDoneFiles getKeptDoneFiles() {
         return customProcessor == null ? keptDoneFiles : null;
@@ -468,7 +468,7 @@ public abstract class GenericFileConsumer<T> extends ScheduledBatchPollingConsum
      * Whether or not we can continue polling for more files
      *
      * @param  fileList the current list of gathered files
-     * @return          <tt>true</tt> to continue, <tt>false</tt> to stop due hitting maxMessagesPerPoll limit
+     * @return          <code>true</code> to continue, <code>false</code> to stop due hitting maxMessagesPerPoll limit
      */
     public boolean canPollMoreFiles(List<?> fileList) {
         // at this point we should not limit if we are not eager
@@ -497,7 +497,7 @@ public abstract class GenericFileConsumer<T> extends ScheduledBatchPollingConsum
      * {@code maxMessagesPerPoll} limit is in use, and nothing needs the whole directory: {@code preSort} sorts all its
      * files, and a done file is looked up among them.
      *
-     * @return <tt>true</tt> if the listing can stop at the limit
+     * @return <code>true</code> if the listing can stop at the limit
      */
     protected boolean canStopListingAtLimit() {
         return eagerLimitMaxMessagesPerPoll && maxMessagesPerPoll > 0
@@ -507,7 +507,7 @@ public abstract class GenericFileConsumer<T> extends ScheduledBatchPollingConsum
     /**
      * Override if required. Perform some checks (and perhaps actions) before we poll.
      *
-     * @return <tt>true</tt> to poll, <tt>false</tt> to skip this poll.
+     * @return <code>true</code> to poll, <code>false</code> to skip this poll.
      */
     protected boolean prePollCheck() throws Exception {
         return true;
@@ -528,14 +528,14 @@ public abstract class GenericFileConsumer<T> extends ScheduledBatchPollingConsum
      * @param  fileName current directory or file
      * @param  fileList current list of files gathered
      * @param  depth    the current depth of the directory (will start from 0)
-     * @return          whether or not to continue polling, <tt>false</tt> means the maxMessagesPerPoll limit has been
-     *                  hit
+     * @return          whether or not to continue polling, <code>false</code> means the maxMessagesPerPoll limit has
+     *                  been hit
      */
     protected abstract boolean pollDirectory(Exchange dynamic, String fileName, List<GenericFile<T>> fileList, int depth);
 
     /**
      * Sets the operations to be used.
-     * <p/>
+     * <p>
      * Can be used to set a fresh operations in case of recovery attempts
      *
      * @param operations the operations
@@ -546,15 +546,15 @@ public abstract class GenericFileConsumer<T> extends ScheduledBatchPollingConsum
 
     /**
      * Whether to ignore if the file cannot be retrieved.
-     * <p/>
+     * <p>
      * By default an {@link GenericFileOperationFailedException} is thrown if the file cannot be retrieved.
-     * <p/>
+     * <p>
      * This method allows to suppress this and just ignore that.
      *
      * @param  name     the file name
      * @param  exchange the exchange
      * @param  cause    optional exception occurred during retrieving file
-     * @return          <tt>true</tt> to ignore, <tt>false</tt> is the default.
+     * @return          <code>true</code> to ignore, <code>false</code> is the default.
      */
     protected boolean ignoreCannotRetrieveFile(String name, Exchange exchange, Exception cause) {
         return false;
@@ -564,8 +564,8 @@ public abstract class GenericFileConsumer<T> extends ScheduledBatchPollingConsum
      * Processes the exchange
      *
      * @param  exchange the exchange
-     * @return          <tt>true</tt> if the file was started to be processed, <tt>false</tt> if the file was not
-     *                  started to be processed, for some reason (not found, or aborted etc)
+     * @return          <code>true</code> if the file was started to be processed, <code>false</code> if the file was
+     *                  not started to be processed, for some reason (not found, or aborted etc)
      */
     protected boolean processExchange(final Exchange exchange) {
         GenericFile<T> file = getExchangeFileProperty(exchange);
@@ -687,16 +687,16 @@ public abstract class GenericFileConsumer<T> extends ScheduledBatchPollingConsum
 
     /**
      * Retrieves the file, and aborts if the file could not be retrieved (or cannot be retrieved and is ignored).
-     * <p/>
+     * <p>
      * The read lock has already been acquired by the begin strategy, and no {@link GenericFileOnCompletion} is
      * registered yet, so the abort must release the read lock here. The idempotent key, when it was added eagerly, is
      * removed here as well, for the original file: the begin strategy may have pre moved the file and bound the pre
      * moved file to the exchange (preMove), so the key cannot be derived from the exchange file later. Returning
-     * <tt>false</tt> marks the file as not started, so the file can be retried on a later poll (the same as when the
-     * read lock could not be acquired).
+     * <code>false</code> marks the file as not started, so the file can be retried on a later poll (the same as when
+     * the read lock could not be acquired).
      *
-     * @return <tt>true</tt> if the file was retrieved, <tt>false</tt> if the file was not retrieved and processing was
-     *         aborted
+     * @return <code>true</code> if the file was retrieved, <code>false</code> if the file was not retrieved and
+     *         processing was aborted
      */
     private boolean retrieveFileOrAbort(
             Exchange exchange, String name, GenericFile<T> target, String absoluteFileName, GenericFile<T> file) {
@@ -735,7 +735,7 @@ public abstract class GenericFileConsumer<T> extends ScheduledBatchPollingConsum
 
     /**
      * Removes the idempotent key that was added eagerly while polling the file, so the file can be consumed again.
-     * <p/>
+     * <p>
      * Uses the key of the original file (as {@link GenericFileOnCompletion} does on rollback), and not the file bound
      * to the exchange, which is the pre moved file when using preMove.
      */
@@ -860,7 +860,7 @@ public abstract class GenericFileConsumer<T> extends ScheduledBatchPollingConsum
      * @param  name        the file name
      * @param  isDirectory whether the file is a directory or a file
      * @param  files       files in the directory
-     * @return             <tt>true</tt> to include the file, <tt>false</tt> to skip it
+     * @return             <code>true</code> to include the file, <code>false</code> to skip it
      */
     protected boolean isValidFile(
             Exchange dynamic,
@@ -943,7 +943,7 @@ public abstract class GenericFileConsumer<T> extends ScheduledBatchPollingConsum
 
     /**
      * Strategy to determine whether the resolved path of a listed file stays within the configured starting directory.
-     * <p/>
+     * <p>
      * Consumers that build the path from a name supplied by a remote server must override this, as such a name is not
      * guaranteed to be a single path segment and can otherwise navigate outside the directory being polled. The local
      * file consumer overrides this to resolve symbolic links. The check is only consulted when
@@ -959,7 +959,7 @@ public abstract class GenericFileConsumer<T> extends ScheduledBatchPollingConsum
 
     /**
      * Strategy to determine whether a listed file stays within the configured starting directory.
-     * <p/>
+     * <p>
      * Checks the resolved path with {@link #isWithinStartingDirectory(String)} by default. Consumers whose listing
      * tells more about a file than its path, such as whether it is a symbolic link, override this. The check is only
      * consulted when {@link GenericFileEndpoint#isJailStartingDirectory()} is enabled.
@@ -984,8 +984,8 @@ public abstract class GenericFileConsumer<T> extends ScheduledBatchPollingConsum
 
     /**
      * Strategy to perform hidden file matching based on endpoint configuration.
-     * <p/>
-     * Will always return <tt>false</tt> for certain files/folders:
+     * <p>
+     * Will always return <code>false</code> for certain files/folders:
      * <ul>
      * <li>Starting with a dot (hidden)</li>
      * </ul>
@@ -1008,13 +1008,13 @@ public abstract class GenericFileConsumer<T> extends ScheduledBatchPollingConsum
 
     /**
      * Strategy to perform file matching based on endpoint configuration.
-     * <p/>
-     * Will always return <tt>false</tt> for certain files/folders:
+     * <p>
+     * Will always return <code>false</code> for certain files/folders:
      * <ul>
      * <li>Starting with a dot</li>
      * <li>lock files</li>
      * </ul>
-     * And then <tt>true</tt> for directories.
+     * And then <code>true</code> for directories.
      *
      * @param  file             the file
      * @param  name             the file name
@@ -1022,7 +1022,7 @@ public abstract class GenericFileConsumer<T> extends ScheduledBatchPollingConsum
      * @param  relativeFilePath the relative file name
      * @param  isDirectory      whether the file is a directory or a file
      * @param  files            files in the directory
-     * @return                  <tt>true</tt> if the file is matched, <tt>false</tt> if not
+     * @return                  <code>true</code> if the file is matched, <code>false</code> if not
      */
     protected boolean isMatched(
             Exchange dynamic,
@@ -1184,7 +1184,7 @@ public abstract class GenericFileConsumer<T> extends ScheduledBatchPollingConsum
      * @param  file         the file
      * @param  doneFileName the done file name (without any paths)
      * @param  files        files in the directory
-     * @return              <tt>true</tt> if the file is matched, <tt>false</tt> if not
+     * @return              <code>true</code> if the file is matched, <code>false</code> if not
      */
     protected abstract boolean isMatched(Supplier<GenericFile<T>> file, String doneFileName, T[] files);
 

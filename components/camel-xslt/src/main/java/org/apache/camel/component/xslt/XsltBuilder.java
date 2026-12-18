@@ -65,9 +65,9 @@ import static org.apache.camel.util.ObjectHelper.notNull;
 /**
  * Creates a <a href="http://camel.apache.org/processor.html">Processor</a> which performs an XSLT transformation of the
  * IN message body.
- * <p/>
+ * <p>
  * Will by default output the result as a String. You can choose which kind of output you want using the
- * <tt>outputXXX</tt> methods.
+ * <code>outputXXX</code> methods.
  */
 public class XsltBuilder implements Processor {
 
@@ -255,7 +255,7 @@ public class XsltBuilder implements Processor {
 
     /**
      * Should the output file be deleted when the {@link Exchange} is done.
-     * <p/>
+     * <p>
      * This option should only be used if you use {@link #outputFile()} as well.
      */
     public XsltBuilder deleteOutputFile() {
@@ -278,7 +278,7 @@ public class XsltBuilder implements Processor {
 
     /**
      * Used for caching {@link Transformer}s.
-     * <p/>
+     * <p>
      * By default no caching is in use.
      *
      * @param numberToCache the maximum number of transformers to cache
