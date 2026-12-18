@@ -106,6 +106,22 @@ class ToolArgumentAliasesTest {
     }
 
     @Test
+    void routeIdIsTheRouteFilterOfAiTrace() {
+        List<ToolArgumentAliases.Argument> declared = List.of(new ToolArgumentAliases.Argument("nameOrPid", false),
+                new ToolArgumentAliases.Argument("routeFilter", false));
+
+        ToolArgumentAliases.Resolved<String> alias = ToolArgumentAliases.resolve("camel_runtime_ai_trace", declared,
+                Map.of("routeId", "orders*"));
+        assertThat(alias.arguments()).containsExactly(entry("routeFilter", "orders*"));
+        assertThat(alias.renamed()).containsExactly(entry("routeFilter", "routeId"));
+
+        ToolArgumentAliases.Resolved<String> both = ToolArgumentAliases.resolve("camel_runtime_ai_trace", declared,
+                Map.of("routeId", "orders*", "routeFilter", "billing*"));
+        assertThat(both.arguments()).containsEntry("routeFilter", "billing*");
+        assertThat(both.ignored()).containsExactly("routeId");
+    }
+
+    @Test
     void aNullArgumentIsNotGiven() {
         Map<String, Object> args = new HashMap<>();
         args.put("term", null);

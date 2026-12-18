@@ -53,6 +53,23 @@ class ToolRegistryRuntimeActionsTest {
     }
 
     @Test
+    void browseRefusesALimitThatIsNotANumber() {
+        assertThatThrownBy(() -> ToolRegistry.execute("browse_endpoint", ctx,
+                Map.of("endpoint", "seda:orders", "limit", "abc")))
+                .isInstanceOf(ToolExecutionException.class)
+                .hasMessage("limit must be a whole number, got: abc");
+        assertThat(requests).isEmpty();
+    }
+
+    @Test
+    void spansWithAZeroLimitSendTheDefault() {
+        ToolRegistry.execute("get_spans", ctx, Map.of("limit", "0"));
+        ToolRegistry.execute("get_spans", ctx, Map.of("limit", "7"));
+
+        assertThat(requests).extracting(r -> r.getString("limit")).containsExactly("100", "7");
+    }
+
+    @Test
     void routeDumpSendsTheRouteIdAsFilter() {
         ToolRegistry.execute("get_route_dump", ctx, Map.of("routeId", "orders"));
 

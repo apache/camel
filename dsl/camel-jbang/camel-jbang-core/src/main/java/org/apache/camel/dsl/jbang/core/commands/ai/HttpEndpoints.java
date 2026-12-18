@@ -32,6 +32,7 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 
+import org.apache.camel.dsl.jbang.core.common.HeaderText;
 import org.apache.camel.util.json.JsonArray;
 import org.apache.camel.util.json.JsonObject;
 import org.apache.camel.util.json.Jsoner;
@@ -354,29 +355,17 @@ public final class HttpEndpoints {
     /** Headers as a JSON object, or one {@code name: value} (or {@code name=value}) per line. */
     static Map<String, String> parseHeaders(String headers) {
         Map<String, String> answer = new LinkedHashMap<>();
-        if (headers == null || headers.isBlank()) {
-            return answer;
-        }
-        String h = headers.trim();
-        if (h.startsWith("{")) {
-            try {
-                if (Jsoner.deserialize(h) instanceof Map<?, ?> map) {
-                    map.forEach((k, v) -> {
-                        if (k != null && v != null) {
-                            answer.put(k.toString(), v.toString());
-                        }
-                    });
-                    return answer;
-                }
-            } catch (Exception e) {
-                throw new ToolExecutionException("headers is not a valid JSON object: " + e.getMessage());
+        try {
+            Map<String, Object> parsed = HeaderText.parse("headers", headers);
+            if (parsed != null) {
+                parsed.forEach((k, v) -> {
+                    if (v != null) {
+                        answer.put(k, v.toString());
+                    }
+                });
             }
-        }
-        for (String line : h.split("\\r?\\n")) {
-            int idx = indexOfAny(line, ':', '=');
-            if (idx > 0) {
-                answer.put(line.substring(0, idx).trim(), line.substring(idx + 1).trim());
-            }
+        } catch (IllegalArgumentException e) {
+            throw new ToolExecutionException(e.getMessage());
         }
         return answer;
     }

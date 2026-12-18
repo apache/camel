@@ -53,6 +53,8 @@ public final class ToolArgumentAliases {
             "camel_catalog_example_file", pairs("name", "example"),
             // the registry tool behind camel_catalog_example_file, as camel ask names it
             "get_example_file", pairs("name", "example"),
+            // every other runtime tool that takes a route says routeId
+            "camel_runtime_ai_trace", pairs("routeId", "routeFilter"),
             // a path says more than a file name, so it wins when a call gives both
             "camel_validate_source", pairs("path", "file", "filename", "file", "name", "file", "source", "content",
                     "properties", "content"));

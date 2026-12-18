@@ -88,7 +88,7 @@ public class DependencyCheckTools {
                      required = false) String routes,
             @ToolArg(description = ToolArgDocs.RUNTIME, required = false) String runtime,
             @ToolArg(description = ToolArgDocs.CAMEL_VERSION
-                                   + " Also the version checked for CVEs when the pom.xml does not set it (parent-managed).",
+                                   + ". Also the version checked for CVEs when the pom.xml does not set it (parent-managed).",
                      required = false) String camelVersion,
             @ToolArg(description = ToolArgDocs.PLATFORM_BOM, required = false) String platformBom,
             @ToolArg(description = "If true (default), automatically sanitize POM content by masking credentials",

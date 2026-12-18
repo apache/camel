@@ -36,7 +36,7 @@ import org.apache.camel.catalog.LanguageValidationResult;
 import org.apache.camel.dsl.jbang.assist.SimpleChecks;
 import org.apache.camel.dsl.jbang.assist.YamlLines;
 import org.apache.camel.dsl.jbang.core.common.ActionClient;
-import org.apache.camel.dsl.jbang.core.common.RuntimeHelper;
+import org.apache.camel.dsl.jbang.core.common.HeaderText;
 import org.apache.camel.dsl.jbang.core.common.ScratchContextHelper;
 import org.apache.camel.impl.DefaultCamelContext;
 import org.apache.camel.main.download.DependencyDownloaderClassLoader;
@@ -115,32 +115,11 @@ public final class ExpressionEvaluator {
      * @throws ToolExecutionException when the text is neither
      */
     public static Map<String, Object> parseValues(String name, String text) {
-        if (text == null || text.isBlank()) {
-            return null;
-        }
-        String trimmed = text.strip();
-        Map<String, Object> answer = new LinkedHashMap<>();
-        if (trimmed.startsWith("{")) {
-            Object json;
-            try {
-                json = Jsoner.deserialize(trimmed);
-            } catch (DeserializationException e) {
-                throw new ToolExecutionException(name + " is not a valid JSON object: " + e.getMessage());
-            }
-            if (json instanceof Map<?, ?> map) {
-                map.forEach((k, v) -> answer.put(String.valueOf(k), v));
-                return answer.isEmpty() ? null : answer;
-            }
-        }
         try {
-            for (Object entry : RuntimeHelper.parseKeyValues(trimmed, "A line of " + name)) {
-                JsonObject jo = (JsonObject) entry;
-                answer.put(jo.getString("key"), jo.getString("value"));
-            }
+            return HeaderText.parse(name, text);
         } catch (IllegalArgumentException e) {
-            throw new ToolExecutionException(e.getMessage() + " (or pass a JSON object)");
+            throw new ToolExecutionException(e.getMessage());
         }
-        return answer.isEmpty() ? null : answer;
     }
 
     /** Whether a simple expression is a predicate: it has a comparison or logical operator and no ternary or elvis. */

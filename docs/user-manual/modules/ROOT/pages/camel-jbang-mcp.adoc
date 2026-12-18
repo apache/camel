@@ -1019,7 +1019,7 @@ accept `nameOrPid`). A call that names the integration with another argument the
 | `camel_runtime_heap_dump`
 | Write a heap dump (`.hprof`) from a running integration for deep memory analysis with tools such as Eclipse MAT,
   VisualVM or jhat. The dump is written to the process working directory, named by `file`; a `file` with a
-  directory is refused.
+  directory is refused. `live` is a boolean (default true; a live dump triggers a GC first).
 
 | `camel_runtime_memory_leak`
 | Diagnose memory leaks in a running Camel integration using Java Flight Recorder (JFR).
@@ -1027,7 +1027,8 @@ accept `nameOrPid`). A call that names the integration with another argument the
   (or `stop`, to end it early) returns the results, and `compare` compares the last two recordings (growth and
   trend per class). For a trend, record X seconds, then 2X seconds, then compare. `mode=dual` does all of this in one
   call that blocks for about three times the duration (90 seconds with its default of 30), longer than many MCP
-  clients wait: use it only with a client that waits that long.
+  clients wait: use it only with a client that waits that long. `duration` is a number of seconds (0 stops it
+  manually), `stacktrace` a boolean and `minSize` a number of bytes.
 
 | `camel_runtime_history`
 | Get the message history trace of the last completed exchange. Shows the route path, processors visited,
@@ -1048,7 +1049,7 @@ accept `nameOrPid`). A call that names the integration with another argument the
 | `camel_runtime_sql`
 | Execute a SQL statement against a DataSource of the running application: columns and rows for a SELECT,
   the update count otherwise. Lets the model look at the data a route reads or writes, or try a statement
-  before putting it in a route.
+  before putting it in a route. `maxRows` is a number (default 100).
 
 | `camel_runtime_http_endpoints`
 | The HTTP endpoints the application serves (Rest DSL and platform-http): method, path, consumes/produces, route
@@ -1058,7 +1059,8 @@ accept `nameOrPid`). A call that names the integration with another argument the
 | `camel_runtime_http_request`
 | Sends an HTTP request (method, path, headers, body) to the application's own server on localhost and its port,
   and returns the status, the headers and the body (cut at 6000 characters, the answer says when). Any other host
-  is refused, and redirects are not followed. `timeoutSeconds` bounds the wait (default 30, at most 120).
+  is refused, and redirects are not followed. `timeoutSeconds` bounds the wait (default 30, at most 120). `headers` is a JSON
+  object, or one `name=value` or `name: value` per line.
 
 | `camel_runtime_tool_groups`
 | Which runtime tool groups (`sql`, `tracing`, `resilience`, `http`, `chaos`) the application needs, from what its
@@ -1079,7 +1081,8 @@ accept `nameOrPid`). A call that names the integration with another argument the
 | Micrometer metrics: counters, gauges, timers and distributions (requires `--observe` or camel-micrometer).
 
 | `camel_runtime_spans`
-| OpenTelemetry spans with trace IDs, durations, route IDs and status (requires `--observe`).
+| OpenTelemetry spans with trace IDs, durations, route IDs and status (requires `--observe`). `limit` is a number
+  (default 100; 0 or less gives the default).
 
 | `camel_runtime_startup_steps`
 | Startup recorder steps with duration, level and type (requires `camel.main.startup-recorder=backlog`).
@@ -1248,7 +1251,9 @@ xref:camel-jbang-tui-local-models.adoc#_tool_groups_from_the_selected_integratio
 
 | `camel_runtime_send`
 | Send a test message to a Camel endpoint in the running application. Marked destructive: the message runs through
-  the routes and whatever they call.
+  the routes and whatever they call. `headers` is a JSON object, or one `name=value` or `name: value` per line (the
+  first `=` or `:` splits the line), the same on `camel_runtime_send`, `camel_runtime_http_request`,
+  `camel_eval_expression` and `camel_runtime_chaos_experiment`.
 
 | `camel_runtime_trace`
 | Enable, disable, or dump message tracing for the running Camel application.
@@ -1271,7 +1276,8 @@ a| Trace how a running application used AI. The answer starts with the GenAI cal
   console, the summary says how to turn it on. Then come the token usage, model ids, guardrail
   outcomes, completion reasons, streaming chunk counts and per-component latency of the AI components (Bedrock,
   LangChain4j, Docling, Textract, OpenAI, KServe, DJL, TensorFlow Serving, HuggingFace), from the message history
-  and the processor statistics. A process that does not answer is reported as an error.
+  and the processor statistics. A process that does not answer is reported as an error. `routeFilter` is a route id
+  (or `*` for all, the default); `routeId` is accepted for it, as on the other runtime tools.
 
 | `camel_runtime_ai_conversation`
 | The conversation of one agent run, by the `runId` that `camel_runtime_ai_trace` lists: the system instructions,

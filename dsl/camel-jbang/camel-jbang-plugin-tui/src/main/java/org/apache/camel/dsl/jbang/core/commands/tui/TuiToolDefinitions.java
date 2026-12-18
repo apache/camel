@@ -25,6 +25,7 @@ import java.util.Set;
 import org.apache.camel.dsl.jbang.core.commands.ai.ToolDescriptor;
 import org.apache.camel.dsl.jbang.core.commands.ai.ToolRegistry;
 import org.apache.camel.dsl.jbang.core.commands.tui.TuiToolRegistry.ToolDef;
+import org.apache.camel.dsl.jbang.core.common.HeaderText;
 import org.apache.camel.util.json.JsonArray;
 import org.apache.camel.util.json.JsonObject;
 
@@ -400,7 +401,7 @@ final class TuiToolDefinitions {
                 Map.of("endpoint", propDef("string",
                         "Endpoint URI, e.g. 'direct:myRoute', 'paho-mqtt5:temperature?brokerUrl=tcp://localhost:1883'"),
                         "body", propDef("string", "Message body to send"),
-                        "headers", propDef("string", "Message headers as key=value pairs separated by newlines"),
+                        "headers", propDef("string", HeaderText.DESC),
                         "reply", propDef("boolean", "Return the route's answer; default true for direct:")),
                 List.of("endpoint")), r::callSendMessage, CORE));
         // CAMEL-25307: the http tool group; the shared get_http_endpoints and http_request for the selected integration
@@ -416,7 +417,7 @@ final class TuiToolDefinitions {
                                     + "status, headers and body. Other hosts are refused.",
                 Map.of("method", propDef("string", "GET (default), POST, PUT, PATCH, DELETE"),
                         "path", propDef("string", "Path with query, e.g. /api/orders?status=open"),
-                        "headers", propDef("string", "JSON object or one 'name: value' per line"),
+                        "headers", propDef("string", HeaderText.DESC),
                         "body", propDef("string", "Request body")),
                 List.of("path")), args -> r.executeShared("http_request", args)));
         tools.add(tool(toolDef(

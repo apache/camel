@@ -1410,6 +1410,22 @@ and `detectedDependencies`: get them from `camel_dependency_check`.
 `camel_runtime_eip_stats` and `camel_runtime_config_drift`, which are `get_route_analysis`, `get_eip_stats` and
 `detect_config_drift`.
 
+=== camel-jbang-mcp - one format for headers and limits, typed arguments
+
+The tools of the Camel CLI MCP server (`camel mcp`) and of `camel ask` now read some arguments in one way. A script or
+prompt that calls these tools may see these differences:
+
+* `limit` of `camel_runtime_browse` and `camel_runtime_spans`: a value that is not a number now fails the call. Before,
+  it was ignored, and the default was used.
+* `headers` of `camel_runtime_send`, `camel_runtime_http_request`, `camel_eval_expression` and
+  `camel_runtime_chaos_experiment` is a JSON object, or one `name=value` or `name: value` per line. The first `=` or
+  `:` splits a line, so `a:b=c` is now the header `a` with the value `b=c`. A line without `=` or `:` now fails the
+  call of `camel_runtime_http_request` and `camel_runtime_chaos_experiment`. Before, it was skipped. The header values
+  of `camel_runtime_send` are now stripped of leading and trailing spaces. A JSON `null` value sends no header.
+* `maxRows`, `limit` and `duration` are now integers, `live` and `stacktrace` booleans, and `minSize` a number. A text
+  such as `"100"` or `"true"` still works, but a value that does not convert, such as `duration="1m"` or
+  `live="yes"`, now gets the generic "unable to convert value" error of the MCP server.
+
 === Camel CLI - camel run --mcp no longer offers the tools that the camel_* tools replaced
 
 The MCP server of `camel run --mcp` no longer offers ten tools that the shared `camel_*` tools replaced. `camel ask`

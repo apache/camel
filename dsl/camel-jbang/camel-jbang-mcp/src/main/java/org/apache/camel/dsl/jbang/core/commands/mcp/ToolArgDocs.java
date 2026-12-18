@@ -16,6 +16,8 @@
  */
 package org.apache.camel.dsl.jbang.core.commands.mcp;
 
+import org.apache.camel.dsl.jbang.core.commands.ai.CatalogVersion;
+
 /**
  * Shared description literals for {@code @ToolArg} annotations on MCP tools. Centralized to keep the MCP tool schema
  * payload (sent to clients on every session start) small.
@@ -28,15 +30,8 @@ final class ToolArgDocs {
     /** Runtime selector without default. */
     static final String RUNTIME_REQUIRED = "Runtime: main | spring-boot | quarkus";
 
-    /** Camel version for catalog lookups. */
-    static final String CAMEL_VERSION
-            = "Camel version to answer for; leave it out for the catalog's own, unless the project runs another Camel"
-              + " version";
-
-    /** Multi-runtime version selector; for quarkus use the Quarkus Platform version. */
-    static final String VERSION_QUERY = "Version: main/spring-boot uses Camel version (<major>.<minor>.<patch>); "
-                                        + "quarkus uses Quarkus Platform version (e.g., 3.31.3) "
-                                        + "from camel_version_list quarkusVersion. Defaults to catalog version.";
+    /** Camel version for catalog lookups: the text of every catalog tool. */
+    static final String CAMEL_VERSION = CatalogVersion.ARG_DESC;
 
     /** Platform BOM override. */
     static final String PLATFORM_BOM = "Platform BOM GAV (groupId:artifactId:version); overrides camelVersion.";

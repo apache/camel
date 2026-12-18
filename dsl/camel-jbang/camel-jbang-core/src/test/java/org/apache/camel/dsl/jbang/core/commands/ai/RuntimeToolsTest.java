@@ -214,7 +214,7 @@ class RuntimeToolsTest {
         List<JsonObject> headers = action.getCollection("headers");
         assertThat(headers).hasSize(2);
         assertThat(headers.get(0)).containsEntry("key", "id").containsEntry("value", "1");
-        assertThat(headers.get(1)).containsEntry("key", "origin").containsEntry("value", " web");
+        assertThat(headers.get(1)).containsEntry("key", "origin").containsEntry("value", "web");
     }
 
     @Test
@@ -223,7 +223,7 @@ class RuntimeToolsTest {
 
         assertThatThrownBy(() -> call("send_message", Map.of("endpoint", "direct:orders", "headers", "id")))
                 .isInstanceOf(IllegalArgumentException.class)
-                .hasMessage("Header must be in key=value format, was: id");
+                .hasMessage("A line of headers must be in key=value format, was: id (or pass a JSON object)");
     }
 
     @Test

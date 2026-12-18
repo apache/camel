@@ -27,6 +27,7 @@ import java.net.http.HttpResponse;
 import java.nio.charset.StandardCharsets;
 import java.time.Duration;
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -41,6 +42,7 @@ import org.apache.camel.tooling.model.ComponentModel;
 import org.apache.camel.util.TimeUtils;
 import org.apache.camel.util.URISupport;
 import org.apache.camel.util.json.JsonObject;
+import org.apache.camel.util.json.Jsoner;
 
 /**
  * One chaos experiment in one call (CAMEL-26786), as camel cmd chaos-experiment and the chaos_experiment tool run it:
@@ -151,6 +153,21 @@ public final class ChaosExperimentRun {
         }
     };
 
+    /** The headers of the feed, named after the file a file route is fed with: JSON stays JSON, lines stay lines. */
+    static String withFileName(String headers, String name) {
+        if (headers == null || headers.isBlank()) {
+            return "CamelFileName=" + name;
+        }
+        if (headers.stripLeading().startsWith("{")) {
+            // an empty JSON object parses to null: no headers but the file name
+            Map<String, Object> parsed = HeaderText.parse("headers", headers);
+            Map<String, Object> all = parsed != null ? new LinkedHashMap<>(parsed) : new LinkedHashMap<>();
+            all.put("CamelFileName", name);
+            return Jsoner.serialize(all);
+        }
+        return headers + "\n" + "CamelFileName=" + name;
+    }
+
     /** The longest wait as text, such as 2m: 2 minutes when empty. */
     public static long waitMillis(String text) {
         if (text == null || text.isBlank()) {
@@ -195,6 +212,8 @@ public final class ChaosExperimentRun {
         JsonObject status = feed != null ? integration.status() : null;
         ChaosHttpFeed.Target http = null;
         if (feed != null) {
+            // headers that do not parse fail here, not as a failed request at a time after the rules are added
+            HeaderText.parse("headers", feed.headers());
             // a feed that reaches no route makes an experiment without messages, whose verdict says nothing
             String why = checkFeed(status, feed.endpoint());
             if (why != null) {
@@ -211,8 +230,7 @@ public final class ChaosExperimentRun {
                     ? fileName(from, feed, clock.now()) : null;
             if (name != null) {
                 feed = new Feed(
-                        feed.endpoint(), feed.body(),
-                        (feed.headers() != null ? feed.headers() + "\n" : "") + "CamelFileName=" + name, feed.repeat(),
+                        feed.endpoint(), feed.body(), withFileName(feed.headers(), name), feed.repeat(),
                         feed.interval());
             }
         }

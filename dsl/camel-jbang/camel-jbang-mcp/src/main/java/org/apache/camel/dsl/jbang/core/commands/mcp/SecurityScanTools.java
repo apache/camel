@@ -95,7 +95,7 @@ public class SecurityScanTools {
             @ToolArg(description = "If true, add the security-sensitive components and their CVE advisories (default: false)",
                      required = false) Boolean includeContext,
             @ToolArg(description = ToolArgDocs.RUNTIME + " Only with includeContext.", required = false) String runtime,
-            @ToolArg(description = ToolArgDocs.CAMEL_VERSION + " Only with includeContext.",
+            @ToolArg(description = ToolArgDocs.CAMEL_VERSION + ". Only with includeContext.",
                      required = false) String camelVersion,
             @ToolArg(description = ToolArgDocs.PLATFORM_BOM + " Only with includeContext.",
                      required = false) String platformBom) {

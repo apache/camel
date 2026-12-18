@@ -411,6 +411,61 @@ class ChaosExperimentRunTest {
     }
 
     @Test
+    void aFileRouteIsFedWithNamedFilesWhenTheHeadersAreJson() throws Exception {
+        JsonObject status = statusWith(experiment("PENDING", true));
+        status.put("routes", new JsonArray(
+                List.of(
+                        new JsonObject(Map.of("routeId", "invoices", "from", "file://invoices?include=.*%5C.json")))));
+        integration.statuses.add(status);
+        integration.shows("FAIL", true);
+
+        ChaosExperimentRun.run(integration, null, RULE,
+                new ChaosExperimentRun.Feed("invoices", "{}", "{\"country\":\"DK\",\"retries\":2}", 5, null), 60_000,
+                null, clock);
+
+        assertThat(HeaderText.parse("headers", integration.sent.headers()))
+                .containsEntry("country", "DK")
+                .containsEntry("CamelFileName", "chaos-1000000.json")
+                .hasSize(3);
+    }
+
+    @Test
+    void aFileRouteIsFedWithNamedFilesWhenTheHeadersAreAnEmptyJsonObject() throws Exception {
+        // an agent passes {} for "no headers": the feed still names its files, and does not fail on the empty object
+        JsonObject status = statusWith(experiment("PENDING", true));
+        status.put("routes", new JsonArray(
+                List.of(
+                        new JsonObject(Map.of("routeId", "invoices", "from", "file://invoices?include=.*%5C.json")))));
+        integration.statuses.add(status);
+        integration.shows("FAIL", true);
+
+        ChaosExperimentRun.run(integration, null, RULE,
+                new ChaosExperimentRun.Feed("invoices", "{}", "{}", 5, null), 60_000, null, clock);
+
+        assertThat(HeaderText.parse("headers", integration.sent.headers()))
+                .containsExactly(Map.entry("CamelFileName", "chaos-1000000.json"));
+    }
+
+    @Test
+    void aJsonNullHeaderIsNotSentByTheHttpFeed() {
+        // the same as http_request: a JSON null is no header, not the text "null"
+        assertThat(ChaosHttpFeed.headers("{\"X-Id\": 7, \"X-Trace\": null}", "x"))
+                .containsExactly(Map.entry("X-Id", "7"));
+    }
+
+    @Test
+    void feedHeadersThatAreNotValidAreRefusedBeforeTheRulesAreAdded() {
+        integration.statuses.add(statusWith(experiment("PENDING", true)));
+
+        assertThatThrownBy(() -> ChaosExperimentRun.run(integration, null, RULE,
+                new ChaosExperimentRun.Feed("refunds", "{}", "oops", 5, null), 60_000, null, clock))
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessageContaining("A line of headers must be in key=value format, was: oops");
+        assertThat(integration.actions).isEmpty();
+        assertThat(integration.sent).isNull();
+    }
+
+    @Test
     void aReplayPutsBackTheFilesTheRouteTookAfterTheRulesAreAdded() throws Exception {
         JsonObject status = statusWith(experiment("PENDING", true));
         status.put("routes", new JsonArray(
