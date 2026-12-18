@@ -75,8 +75,8 @@ public interface Langchain4jEmbeddingsComponentBuilderFactory {
          * The LangChain4j EmbeddingModel that computes the embeddings, such as
          * an OpenAiEmbeddingModel or OllamaEmbeddingModel bean. Autowired when
          * the registry has exactly one EmbeddingModel. When it is not set, the
-         * model is created from provider or customProvider; with neither, every
-         * message fails.
+         * model is created from provider or customProvider; with neither, the
+         * producer fails to start.
          * 
          * The option is a:
          * &lt;code&gt;dev.langchain4j.model.embedding.EmbeddingModel&lt;/code&gt; type.

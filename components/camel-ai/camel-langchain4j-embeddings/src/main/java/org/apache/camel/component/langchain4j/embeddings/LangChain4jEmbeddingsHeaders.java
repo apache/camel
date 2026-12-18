@@ -32,29 +32,28 @@ public class LangChain4jEmbeddingsHeaders {
 
     /**
      * The number of input tokens of the embedded text, or of all the texts of a List body, as the provider reports it.
-     * Not set when the response has no token usage.
+     * Not set when the provider does not report it.
      */
     @Metadata(description = "The number of input tokens of the embedded text, or of all the texts of a List body, as the"
-                            + " provider reports it. Not set when the response has no token usage.",
+                            + " provider reports it. Not set when the provider does not report it.",
               javaType = "int")
     public static final String INPUT_TOKEN_COUNT = "CamelLangChain4jEmbeddingsInputTokenCount";
 
     /**
      * The number of output tokens, as the provider reports it. Embedding models such as OpenAI and Ollama report none,
-     * and the header is then null. Not set when the response has no token usage.
+     * and the header is then not set.
      */
     @Metadata(description = "The number of output tokens, as the provider reports it. Embedding models such as OpenAI"
-                            + " and Ollama report none, and the header is then null. Not set when the response has no"
-                            + " token usage.",
+                            + " and Ollama report none, and the header is then not set.",
               javaType = "int")
     public static final String OUTPUT_TOKEN_COUNT = "CamelLangChain4jEmbeddingsOutputTokenCount";
 
     /**
-     * The number of input and output tokens together, as the provider reports it. Not set when the response has no
-     * token usage.
+     * The number of input and output tokens together, as the provider reports it. Not set when the provider does not
+     * report it.
      */
     @Metadata(description = "The number of input and output tokens together, as the provider reports it. Not set when"
-                            + " the response has no token usage.",
+                            + " the provider does not report it.",
               javaType = "int")
     public static final String TOTAL_TOKEN_COUNT = "CamelLangChain4jEmbeddingsTotalTokenCount";
 

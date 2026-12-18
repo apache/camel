@@ -24,6 +24,7 @@ import dev.langchain4j.data.segment.TextSegment;
 import dev.langchain4j.model.embedding.EmbeddingModel;
 import dev.langchain4j.model.embedding.request.EmbeddingRequest;
 import dev.langchain4j.model.embedding.response.EmbeddingResponse;
+import dev.langchain4j.model.output.TokenUsage;
 import org.apache.camel.Exchange;
 import org.apache.camel.InvalidPayloadException;
 import org.apache.camel.Message;
@@ -47,6 +48,16 @@ public class LangChain4jEmbeddingsProducer extends DefaultProducer {
     @Override
     public LangChain4jEmbeddingsEndpoint getEndpoint() {
         return (LangChain4jEmbeddingsEndpoint) super.getEndpoint();
+    }
+
+    @Override
+    protected void doStart() throws Exception {
+        super.doStart();
+        // runs after the endpoint is created and autowired, so a model created from provider or customProvider is set
+        if (getEndpoint().getConfiguration().getEmbeddingModel() == null) {
+            throw new IllegalArgumentException(
+                    "No embedding model: set embeddingModel, or provider or customProvider to create the model");
+        }
     }
 
     @Override
@@ -215,11 +226,7 @@ public class LangChain4jEmbeddingsProducer extends DefaultProducer {
             message.setHeader(LangChain4jEmbeddingsHeaders.RESPONSE_MODEL, result.modelName());
         }
 
-        if (result.tokenUsage() != null) {
-            message.setHeader(LangChain4jEmbeddingsHeaders.INPUT_TOKEN_COUNT, result.tokenUsage().inputTokenCount());
-            message.setHeader(LangChain4jEmbeddingsHeaders.OUTPUT_TOKEN_COUNT, result.tokenUsage().outputTokenCount());
-            message.setHeader(LangChain4jEmbeddingsHeaders.TOTAL_TOKEN_COUNT, result.tokenUsage().totalTokenCount());
-        }
+        populateTokenCountHeaders(message, result.tokenUsage());
 
         message.setHeader(LangChain4jEmbeddingsHeaders.VECTOR, embedding.vector());
         message.setHeader(LangChain4jEmbeddingsHeaders.TEXT_SEGMENT, textSegment);
@@ -236,14 +243,25 @@ public class LangChain4jEmbeddingsProducer extends DefaultProducer {
             message.setHeader(LangChain4jEmbeddingsHeaders.RESPONSE_MODEL, result.modelName());
         }
 
-        if (result.tokenUsage() != null) {
-            message.setHeader(LangChain4jEmbeddingsHeaders.INPUT_TOKEN_COUNT, result.tokenUsage().inputTokenCount());
-            message.setHeader(LangChain4jEmbeddingsHeaders.OUTPUT_TOKEN_COUNT, result.tokenUsage().outputTokenCount());
-            message.setHeader(LangChain4jEmbeddingsHeaders.TOTAL_TOKEN_COUNT, result.tokenUsage().totalTokenCount());
-        }
+        populateTokenCountHeaders(message, result.tokenUsage());
 
         message.setHeader(LangChain4jEmbeddingsHeaders.EMBEDDINGS, embeddings);
         // Preserve text segments so downstream embedding store can associate them with embeddings
         message.setHeader(LangChain4jEmbeddingsHeaders.TEXT_SEGMENTS, segments);
+    }
+
+    private static void populateTokenCountHeaders(Message message, TokenUsage usage) {
+        if (usage == null) {
+            return;
+        }
+        if (usage.inputTokenCount() != null) {
+            message.setHeader(LangChain4jEmbeddingsHeaders.INPUT_TOKEN_COUNT, usage.inputTokenCount());
+        }
+        if (usage.outputTokenCount() != null) {
+            message.setHeader(LangChain4jEmbeddingsHeaders.OUTPUT_TOKEN_COUNT, usage.outputTokenCount());
+        }
+        if (usage.totalTokenCount() != null) {
+            message.setHeader(LangChain4jEmbeddingsHeaders.TOTAL_TOKEN_COUNT, usage.totalTokenCount());
+        }
     }
 }
