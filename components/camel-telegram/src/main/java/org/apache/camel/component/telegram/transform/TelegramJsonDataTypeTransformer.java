@@ -36,7 +36,10 @@ import tools.jackson.databind.json.JsonMapper;
  * {@code org.apache.camel.component.telegram.model} or one of its sub packages, such as {@code IncomingMessage},
  * {@code IncomingCallbackQuery}, {@code IncomingInlineQuery}, {@code Update} or {@code PreCheckoutQuery}) is serialized
  * with Jackson from its fields, using the field names of the Telegram Bot API and leaving out the fields that are not
- * set, so the JSON looks like the one Telegram sends. A {@link String} or {@code byte[]} body passes through unchanged.
+ * set. For an incoming update ({@code Update}, {@code IncomingMessage}, ...) the JSON has the field names and the
+ * structure of the Telegram Bot API. A {@code MessageResult} that the producer leaves in the body keeps the structure
+ * of the Camel model: the sent message is in the {@code message} field, next to {@code ok} and {@code result}. A
+ * {@link String} or {@code byte[]} body passes through unchanged.
  *
  * @since 4.25
  */

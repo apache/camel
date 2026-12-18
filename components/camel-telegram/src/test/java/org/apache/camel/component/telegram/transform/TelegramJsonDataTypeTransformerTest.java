@@ -23,6 +23,8 @@ import org.apache.camel.Exchange;
 import org.apache.camel.component.telegram.model.IncomingCallbackQuery;
 import org.apache.camel.component.telegram.model.IncomingInlineQuery;
 import org.apache.camel.component.telegram.model.IncomingMessage;
+import org.apache.camel.component.telegram.model.MessageResult;
+import org.apache.camel.component.telegram.model.MessageResultString;
 import org.apache.camel.component.telegram.model.Update;
 import org.apache.camel.component.telegram.model.payments.PreCheckoutQuery;
 import org.apache.camel.impl.DefaultCamelContext;
@@ -206,6 +208,40 @@ class TelegramJsonDataTypeTransformerTest {
     }
 
     @Test
+    void shouldTransformMessageResultWithTheStructureOfTheModel() {
+        Exchange exchange = new DefaultExchange(camelContext);
+        MessageResult messageResult = MAPPER.readValue("{\"ok\": true, \"result\": " + MESSAGE + "}", MessageResult.class);
+        exchange.getMessage().setBody(messageResult);
+
+        transformer.transform(exchange.getMessage(), DataType.ANY, new DataType(TRANSFORMER_NAME));
+
+        // the sent message is in the message field of the model, and the boolean result is always written
+        JsonNode parsed = MAPPER.readTree(exchange.getMessage().getBody(String.class));
+        Assertions.assertEquals(3, parsed.size());
+        Assertions.assertTrue(parsed.get("ok").asBoolean());
+        Assertions.assertFalse(parsed.get("result").asBoolean());
+        Assertions.assertEquals(425, parsed.get("message").get("message_id").asLong());
+        Assertions.assertEquals("Hello Camel", parsed.get("message").get("text").asString());
+        Assertions.assertEquals("application/json", exchange.getMessage().getHeader(Exchange.CONTENT_TYPE));
+    }
+
+    @Test
+    void shouldTransformMessageResultString() {
+        Exchange exchange = new DefaultExchange(camelContext);
+        MessageResultString messageResult
+                = MAPPER.readValue("{\"ok\": true, \"result\": \"https://t.me/invoice/abc\"}", MessageResultString.class);
+        exchange.getMessage().setBody(messageResult);
+
+        transformer.transform(exchange.getMessage(), DataType.ANY, new DataType(TRANSFORMER_NAME));
+
+        // the result field of the subclass replaces the boolean result field of MessageResult
+        JsonNode parsed = MAPPER.readTree(exchange.getMessage().getBody(String.class));
+        Assertions.assertEquals(2, parsed.size());
+        Assertions.assertTrue(parsed.get("ok").asBoolean());
+        Assertions.assertEquals("https://t.me/invoice/abc", parsed.get("result").asString());
+    }
+
+    @Test
     void shouldPassThroughString() {
         Exchange exchange = new DefaultExchange(camelContext);
         String json = "{\"text\": \"Hello Camel\"}";
@@ -256,6 +292,6 @@ class TelegramJsonDataTypeTransformerTest {
     void shouldLookupDataType() throws Exception {
         Transformer transformer = camelContext.getTransformerRegistry()
                 .resolveTransformer(new TransformerKey(DataType.ANY, new DataType(TRANSFORMER_NAME)));
-        Assertions.assertNotNull(transformer);
+        Assertions.assertInstanceOf(TelegramJsonDataTypeTransformer.class, transformer);
     }
 }
