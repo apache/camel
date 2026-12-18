@@ -24,7 +24,6 @@ import org.apache.camel.ProducerTemplate;
 import org.apache.camel.builder.RouteBuilder;
 import org.apache.camel.component.mock.MockEndpoint;
 import org.apache.camel.model.rest.RestConfigurationDefinition;
-import org.apache.camel.test.AvailablePortFinder;
 import org.apache.camel.test.junit6.CamelTestSupport;
 import org.eclipse.californium.core.CoapClient;
 import org.eclipse.californium.core.CoapResponse;
@@ -39,7 +38,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 
 abstract class CoAPRestComponentTestBase extends CamelTestSupport {
     @RegisterExtension
-    static AvailablePortFinder.Port coapport = CoAPTestPorts.findUdpPort();
+    static CoAPTestPorts.Port coapport = CoAPTestPorts.findUdpPort();
 
     @Produce("direct:start")
     protected ProducerTemplate sender;

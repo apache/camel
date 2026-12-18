@@ -23,7 +23,6 @@ import java.util.concurrent.TimeUnit;
 import org.apache.camel.CamelContext;
 import org.apache.camel.builder.RouteBuilder;
 import org.apache.camel.impl.DefaultCamelContext;
-import org.apache.camel.test.AvailablePortFinder;
 import org.eclipse.californium.core.CoapClient;
 import org.eclipse.californium.core.CoapResponse;
 import org.junit.jupiter.api.Test;
@@ -41,7 +40,7 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 class CoAPComponentStopDestroysServersTest {
 
     @RegisterExtension
-    static AvailablePortFinder.Port port = CoAPTestPorts.findUdpPort();
+    static CoAPTestPorts.Port port = CoAPTestPorts.findUdpPort();
 
     @Test
     void stoppingTheCamelContextReleasesTheServerThreads() throws Exception {
