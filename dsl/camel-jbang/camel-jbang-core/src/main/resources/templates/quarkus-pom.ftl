@@ -47,6 +47,7 @@
 [=BuildProperties]
 [/#if]
         <quarkus.package.jar.type>[=QuarkusPackageType]</quarkus.package.jar.type>
+        <resources-plugin.version>3.5.0</resources-plugin.version>
         <skipITs>true</skipITs>
         <surefire-plugin.version>3.5.5</surefire-plugin.version>
     </properties>
@@ -170,6 +171,10 @@
                         <arg>-parameters</arg>
                     </compilerArgs>
                 </configuration>
+            </plugin>
+            <plugin>
+                <artifactId>maven-resources-plugin</artifactId>
+                <version>${resources-plugin.version}</version>
             </plugin>
             <plugin>
                 <artifactId>maven-surefire-plugin</artifactId>
