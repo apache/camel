@@ -17,8 +17,10 @@
 package org.apache.camel.dsl.jbang.core.commands.mcp;
 
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Set;
 
 import jakarta.enterprise.context.ApplicationScoped;
@@ -98,7 +100,7 @@ public class AiTraceTools {
 
             List<AiComponentInfo> aiComponents = extractAiComponents(routeStructure);
             List<AiHeaderInfo> aiHeaders = extractAiHeaders(history);
-            List<AiProcessorStat> aiProcessorStats = extractAiProcessorStats(topProcessors);
+            List<AiProcessorStat> aiProcessorStats = extractAiProcessorStats(topProcessors, aiComponents);
             AiTraceSummary summary = buildSummary(aiComponents, aiHeaders, aiProcessorStats);
             JsonObject genAi = loadGenAi(ctx, Map.of(
                     "limit", String.valueOf(GenAiTraceReport.CONSOLE_LIMIT), "content", "true"));
@@ -175,89 +177,85 @@ public class AiTraceTools {
         }
     }
 
+    /**
+     * The endpoints of the AI components, from the route-structure console: {@code routes[].code[]} with the route id
+     * on the route and the node id as {@code id} of the step.
+     */
     List<AiComponentInfo> extractAiComponents(JsonObject routeStructure) {
         List<AiComponentInfo> result = new ArrayList<>();
-        collectAiComponentsRecursive(routeStructure, result);
-        return result;
-    }
-
-    private void collectAiComponentsRecursive(Object node, List<AiComponentInfo> result) {
-        if (node instanceof JsonObject jo) {
-            String uri = jo.getString("uri");
-            if (uri != null) {
+        for (JsonObject route : objects(routeStructure.get("routes"))) {
+            String routeId = route.getString("routeId");
+            for (JsonObject step : objects(route.get("code"))) {
+                String uri = step.getString("uri");
                 String scheme = extractScheme(uri);
                 if (scheme != null && AI_COMPONENT_SCHEMES.contains(scheme)) {
-                    result.add(new AiComponentInfo(
-                            scheme, uri,
-                            jo.getString("routeId"),
-                            jo.getString("nodeId")));
+                    result.add(new AiComponentInfo(scheme, uri, routeId, step.getString("id")));
                 }
             }
-            for (Object value : jo.values()) {
-                collectAiComponentsRecursive(value, result);
-            }
-        } else if (node instanceof JsonArray ja) {
-            for (Object item : ja) {
-                collectAiComponentsRecursive(item, result);
-            }
         }
+        return result;
     }
 
+    /**
+     * The AI headers of the last completed exchange, from the message history: {@code traces[].message.headers[]} as
+     * {@code key}, {@code type} and {@code value}.
+     */
     List<AiHeaderInfo> extractAiHeaders(JsonObject history) {
-        List<AiHeaderInfo> result = new ArrayList<>();
-        collectAiHeadersRecursive(history, result);
-        return result;
-    }
-
-    private void collectAiHeadersRecursive(Object node, List<AiHeaderInfo> result) {
-        if (node instanceof JsonObject jo) {
-            for (Map.Entry<String, Object> entry : jo.entrySet()) {
-                String key = entry.getKey();
-                if (isAiHeader(key) && entry.getValue() != null) {
-                    result.add(new AiHeaderInfo(
-                            key, truncateValue(entry.getValue().toString(), 200),
-                            categorizeHeader(key)));
-                }
-                collectAiHeadersRecursive(entry.getValue(), result);
+        // every step repeats the headers it was reached with: the latest step has the final value
+        Map<String, AiHeaderInfo> result = new LinkedHashMap<>();
+        for (JsonObject trace : objects(history.get("traces"))) {
+            if (!(trace.get("message") instanceof JsonObject message)) {
+                continue;
             }
-        } else if (node instanceof JsonArray ja) {
-            for (Object item : ja) {
-                collectAiHeadersRecursive(item, result);
+            for (JsonObject header : objects(message.get("headers"))) {
+                String key = header.getString("key");
+                Object value = header.get("value");
+                if (key != null && value != null && isAiHeader(key)) {
+                    result.put(key, new AiHeaderInfo(
+                            key, truncateValue(value.toString(), 200), categorizeHeader(key)));
+                }
             }
         }
+        return new ArrayList<>(result.values());
     }
 
-    List<AiProcessorStat> extractAiProcessorStats(JsonObject topProcessors) {
+    /**
+     * The statistics of the AI components, from the top console: {@code processors[]} has no endpoint, so a processor
+     * is matched with the AI components by its route and node id.
+     */
+    List<AiProcessorStat> extractAiProcessorStats(JsonObject topProcessors, List<AiComponentInfo> aiComponents) {
         List<AiProcessorStat> result = new ArrayList<>();
-        collectAiProcessorStatsRecursive(topProcessors, result);
+        for (JsonObject processor : objects(topProcessors.get("processors"))) {
+            String routeId = processor.getString("routeId");
+            String processorId = processor.getString("processorId");
+            AiComponentInfo component = aiComponents.stream()
+                    .filter(c -> Objects.equals(c.routeId(), routeId) && Objects.equals(c.nodeId(), processorId))
+                    .findFirst().orElse(null);
+            if (component == null) {
+                continue;
+            }
+            JsonObject stats = processor.get("statistics") instanceof JsonObject jo ? jo : new JsonObject();
+            result.add(new AiProcessorStat(
+                    processorId, component.uri(),
+                    Objects.toString(stats.get("exchangesTotal"), null),
+                    Objects.toString(stats.get("meanProcessingTime"), null),
+                    Objects.toString(stats.get("maxProcessingTime"), null),
+                    Objects.toString(stats.get("minProcessingTime"), null),
+                    Objects.toString(stats.get("lastProcessingTime"), null)));
+        }
         return result;
     }
 
-    private void collectAiProcessorStatsRecursive(Object node, List<AiProcessorStat> result) {
-        if (node instanceof JsonObject jo) {
-            String id = jo.getString("id");
-            String processorUri = jo.getString("uri");
-            if (processorUri != null) {
-                String scheme = extractScheme(processorUri);
-                if (scheme != null && AI_COMPONENT_SCHEMES.contains(scheme)) {
-                    result.add(new AiProcessorStat(
-                            id != null ? id : "unknown",
-                            processorUri,
-                            jo.getString("total"),
-                            jo.getString("mean"),
-                            jo.getString("max"),
-                            jo.getString("min"),
-                            jo.getString("last")));
+    private static List<JsonObject> objects(Object array) {
+        List<JsonObject> answer = new ArrayList<>();
+        if (array instanceof JsonArray ja) {
+            for (Object o : ja) {
+                if (o instanceof JsonObject jo) {
+                    answer.add(jo);
                 }
             }
-            for (Object value : jo.values()) {
-                collectAiProcessorStatsRecursive(value, result);
-            }
-        } else if (node instanceof JsonArray ja) {
-            for (Object item : ja) {
-                collectAiProcessorStatsRecursive(item, result);
-            }
         }
+        return answer;
     }
 
     private AiTraceSummary buildSummary(
