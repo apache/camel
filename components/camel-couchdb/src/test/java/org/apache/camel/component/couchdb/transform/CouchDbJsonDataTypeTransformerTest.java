@@ -21,6 +21,7 @@ import java.nio.charset.StandardCharsets;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
+import com.ibm.cloud.cloudant.v1.model.Document;
 import org.apache.camel.Exchange;
 import org.apache.camel.impl.DefaultCamelContext;
 import org.apache.camel.spi.DataType;
@@ -97,6 +98,26 @@ class CouchDbJsonDataTypeTransformerTest {
     }
 
     @Test
+    void shouldTransformCloudantDocument() {
+        Exchange exchange = new DefaultExchange(camelContext);
+        Document document = new Document.Builder()
+                .id("doc1")
+                .rev("1-abc")
+                .add("name", "Camel")
+                .build();
+        exchange.getMessage().setBody(document);
+
+        transformer.transform(exchange.getMessage(), DataType.ANY, new DataType(TRANSFORMER_NAME));
+
+        Assertions.assertInstanceOf(String.class, exchange.getMessage().getBody());
+        JsonObject parsed = JsonParser.parseString(exchange.getMessage().getBody(String.class)).getAsJsonObject();
+        Assertions.assertEquals("doc1", parsed.get("_id").getAsString());
+        Assertions.assertEquals("1-abc", parsed.get("_rev").getAsString());
+        Assertions.assertEquals("Camel", parsed.get("name").getAsString());
+        Assertions.assertEquals("application/json", exchange.getMessage().getHeader(Exchange.CONTENT_TYPE));
+    }
+
+    @Test
     void shouldPassThroughString() {
         Exchange exchange = new DefaultExchange(camelContext);
         String json = "{\"name\": \"Camel\"}";
@@ -132,7 +153,7 @@ class CouchDbJsonDataTypeTransformerTest {
     }
 
     @Test
-    void shouldLookupDataType() throws Exception {
+    void shouldLookupDataType() {
         Transformer transformer = camelContext.getTransformerRegistry()
                 .resolveTransformer(new TransformerKey(DataType.ANY, new DataType(TRANSFORMER_NAME)));
         Assertions.assertNotNull(transformer);
