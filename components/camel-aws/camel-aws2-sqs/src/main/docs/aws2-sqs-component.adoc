@@ -473,7 +473,8 @@ With `useExchangeId`, each message of a send batch message operation gets the Ex
 
 === Producer health check
 
-When producer health checks are enabled (they are disabled by default, see xref:manual::health-check.adoc[Health Check]),
+When producer health checks are enabled with `camel.health.producersEnabled=true` (they are disabled by default, see
+xref:manual::health-check.adoc[Health Check]),
 each `aws2-sqs` producer has a health check with the id `producer:aws2-sqs-<endpoint id>`. It reads the `QueueArn`
 attribute of the queue that the producer sends to, with `GetQueueAttributes`, which checks the credentials, the
 connection to Amazon SQS and that the queue exists. The check is DOWN on any SQS service error, and when the queue is

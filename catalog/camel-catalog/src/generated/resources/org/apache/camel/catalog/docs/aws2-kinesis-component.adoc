@@ -321,7 +321,8 @@ are not consumed again.
 
 === Producer health check
 
-When producer health checks are enabled (they are disabled by default, see xref:manual::health-check.adoc[Health Check]),
+When producer health checks are enabled with `camel.health.producersEnabled=true` (they are disabled by default, see
+xref:manual::health-check.adoc[Health Check]),
 each `aws2-kinesis` producer has a health check with the id `producer:aws2-kinesis-<endpoint id>`. It describes the
 stream that the producer writes to, with `DescribeStreamSummary`, which checks the credentials, the connection to Amazon
 Kinesis and that the stream exists. The status of the stream is in the `stream.status` detail of the check. The check is
