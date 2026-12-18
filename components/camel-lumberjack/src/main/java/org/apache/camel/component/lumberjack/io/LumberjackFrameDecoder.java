@@ -16,7 +16,9 @@
  */
 package org.apache.camel.component.lumberjack.io;
 
+import java.io.FilterOutputStream;
 import java.io.IOException;
+import java.io.OutputStream;
 import java.nio.charset.StandardCharsets;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -28,6 +30,8 @@ import io.netty.buffer.ByteBuf;
 import io.netty.buffer.ByteBufOutputStream;
 import io.netty.channel.ChannelHandlerContext;
 import io.netty.handler.codec.ByteToMessageDecoder;
+import io.netty.handler.codec.CorruptedFrameException;
+import io.netty.handler.codec.TooLongFrameException;
 import org.apache.camel.RuntimeCamelException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -64,7 +68,18 @@ final class LumberjackFrameDecoder extends ByteToMessageDecoder {
     private static final Logger LOG = LoggerFactory.getLogger(LumberjackFrameDecoder.class);
 
     private final ObjectMapper jackson = JsonMapper.builderWithJackson2Defaults().build();
+
+    /** Upper bound (in bytes) on any client-declared frame or string length; {@code <= 0} disables the check. */
+    private final int maxFrameSize;
+    /** Upper bound (in bytes) on the inflated output of a compressed (C) frame; {@code <= 0} disables the check. */
+    private final long maxDecompressedSize;
+
     private LumberjackWindow window;
+
+    LumberjackFrameDecoder(int maxFrameSize, long maxDecompressedSize) {
+        this.maxFrameSize = maxFrameSize;
+        this.maxDecompressedSize = maxDecompressedSize;
+    }
 
     @Override
     protected void decode(ChannelHandlerContext ctx, ByteBuf in, List<Object> out) throws Exception {
@@ -138,6 +153,7 @@ final class LumberjackFrameDecoder extends ByteToMessageDecoder {
 
         int sequenceNumber = in.readInt();
         int entriesCount = in.readInt();
+        checkDeclaredLength(entriesCount);
 
         Map<String, String> dataMessage = new LinkedHashMap<>();
 
@@ -175,6 +191,7 @@ final class LumberjackFrameDecoder extends ByteToMessageDecoder {
         }
 
         int windowSize = in.readInt();
+        checkDeclaredLength(windowSize);
         window = new LumberjackWindow(frameVersion, windowSize);
         return true;
     }
@@ -185,6 +202,11 @@ final class LumberjackFrameDecoder extends ByteToMessageDecoder {
         }
 
         int compressedPayloadLength = in.readInt();
+        if (compressedPayloadLength <= 0) {
+            throw new CorruptedFrameException(
+                    "Non-positive compressed payload length in Lumberjack frame: " + compressedPayloadLength);
+        }
+        checkDeclaredLength(compressedPayloadLength);
         if (!in.isReadable(compressedPayloadLength)) {
             return false;
         }
@@ -193,15 +215,16 @@ final class LumberjackFrameDecoder extends ByteToMessageDecoder {
         // inspired from logstash-input-beats : https://github.com/logstash-plugins/logstash-input-beats
         Inflater inflater = new Inflater();
         ByteBuf decompressed = ctx.alloc().buffer(compressedPayloadLength);
-        try (
-             ByteBufOutputStream buffOutput = new ByteBufOutputStream(decompressed);
-             InflaterOutputStream inflaterStream = new InflaterOutputStream(buffOutput, inflater)) {
-            in.readBytes(inflaterStream, compressedPayloadLength);
-        } finally {
-            inflater.end();
-        }
-
         try {
+            try (
+                 ByteBufOutputStream buffOutput = new ByteBufOutputStream(decompressed);
+                 InflaterOutputStream inflaterStream
+                         = new InflaterOutputStream(new LimitedOutputStream(buffOutput, maxDecompressedSize), inflater)) {
+                in.readBytes(inflaterStream, compressedPayloadLength);
+            } finally {
+                inflater.end();
+            }
+
             while (decompressed.readableBytes() > 0) {
                 decode(ctx, decompressed, out);
             }
@@ -222,6 +245,7 @@ final class LumberjackFrameDecoder extends ByteToMessageDecoder {
             return null;
         }
         int length = in.readInt();
+        checkDeclaredLength(length);
         if (!in.isReadable(length)) {
             return null;
         }
@@ -229,6 +253,25 @@ final class LumberjackFrameDecoder extends ByteToMessageDecoder {
         String str = in.toString(in.readerIndex(), length, StandardCharsets.UTF_8);
         in.skipBytes(length);
         return str;
+    }
+
+    /**
+     * Validate a client-declared length (a string length, entries count, window size or compressed payload length)
+     * before the decoder buffers or allocates that many bytes. A negative value is always rejected; when a positive
+     * {@link #maxFrameSize} is configured, a value above it is rejected as well. Rejection throws so the channel is
+     * closed.
+     *
+     * @param length the declared length read from the client
+     */
+    private void checkDeclaredLength(int length) {
+        if (length < 0) {
+            throw new CorruptedFrameException("Negative declared length in Lumberjack frame: " + length);
+        }
+        if (maxFrameSize > 0 && length > maxFrameSize) {
+            throw new TooLongFrameException(
+                    "Declared length " + length + " in Lumberjack frame exceeds the configured maxFrameSize of "
+                                            + maxFrameSize);
+        }
     }
 
     /**
@@ -253,6 +296,44 @@ final class LumberjackFrameDecoder extends ByteToMessageDecoder {
             out.add(window);
             // init window to handle other windows
             window = null;
+        }
+    }
+
+    /**
+     * An {@link OutputStream} that forwards to a delegate while counting the bytes written, and fails once the total
+     * would exceed a configured limit. It is used to bound the inflated output of a compressed (C) frame so that a
+     * small compressed payload cannot expand into an arbitrarily large buffer. A limit of {@code <= 0} disables the
+     * check.
+     */
+    private static final class LimitedOutputStream extends FilterOutputStream {
+        private final long limit;
+        private long written;
+
+        LimitedOutputStream(OutputStream out, long limit) {
+            super(out);
+            this.limit = limit;
+        }
+
+        @Override
+        public void write(int b) throws IOException {
+            checkLimit(1);
+            out.write(b);
+        }
+
+        @Override
+        public void write(byte[] b, int off, int len) throws IOException {
+            checkLimit(len);
+            out.write(b, off, len);
+        }
+
+        private void checkLimit(long additional) {
+            if (limit > 0) {
+                written += additional;
+                if (written > limit) {
+                    throw new TooLongFrameException(
+                            "Inflated Lumberjack frame exceeds the configured maxDecompressedSize of " + limit + " bytes");
+                }
+            }
         }
     }
 }

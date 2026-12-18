@@ -1149,6 +1149,16 @@ now read while the parts are uploaded, a stream that holds a connection of the s
 `includeBody=false`, without its `CamelAwsS3ContentLength` header) keeps that connection during the upload, so the
 client needs another free connection for the upload.
 
+=== camel-lumberjack - configurable frame and decompressed size limits
+
+The Lumberjack consumer accepts two new options on the endpoint, `maxFrameSize` and `maxDecompressedSize`,
+that bound how much memory a single frame from a client can use. `maxFrameSize` limits any length that a
+client declares in a frame (a string length, an entries count, a window size or a compressed payload
+length) before the server buffers that many bytes, and `maxDecompressedSize` limits the inflated size of a
+compressed frame. Both default to `1073741824` (1 GiB). A frame that declares a negative length, a length
+above `maxFrameSize`, or that inflates beyond `maxDecompressedSize`, is rejected and its connection is
+closed. Set either option to `0` (or a negative value) to keep the previous behaviour of no limit.
+
 === camel-micrometer - counter decrement is deprecated
 
 The `decrement` option and the `CamelMetricsCounterDecrement` header of the counter type are deprecated. Micrometer
