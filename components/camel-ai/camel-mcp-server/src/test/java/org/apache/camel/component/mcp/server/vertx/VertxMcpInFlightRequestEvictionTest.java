@@ -64,7 +64,7 @@ class VertxMcpInFlightRequestEvictionTest {
                 }),
                 (engine, client) -> {
                     CompletableFuture<McpSchema.CallToolResult> call = CompletableFuture.supplyAsync(
-                            () -> client.callTool(new McpSchema.CallToolRequest("slow", Map.of())));
+                            () -> client.callTool(McpSchema.CallToolRequest.builder("slow").arguments(Map.of()).build()));
                     try {
                         assertThat(toolStarted.await(20, TimeUnit.SECONDS)).isTrue();
 
@@ -86,7 +86,7 @@ class VertxMcpInFlightRequestEvictionTest {
         withEngineAndClient(
                 tool("fast", arguments -> new McpToolCallResult("done", false)),
                 (engine, client) -> {
-                    client.callTool(new McpSchema.CallToolRequest("fast", Map.of()));
+                    client.callTool(McpSchema.CallToolRequest.builder("fast").arguments(Map.of()).build());
 
                     // the request is over: no request left in flight, so the idle TTL applies again
                     await().atMost(20, TimeUnit.SECONDS).untilAsserted(() -> assertThat(engine.sessionCount()).isZero());

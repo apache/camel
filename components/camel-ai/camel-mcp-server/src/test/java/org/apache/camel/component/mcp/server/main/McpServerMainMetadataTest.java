@@ -88,7 +88,8 @@ class McpServerMainMetadataTest {
                 assertThat(client.listTools().tools())
                         .extracting(McpSchema.Tool::name)
                         .contains("say_hello");
-                assertThat(client.callTool(new McpSchema.CallToolRequest("say_hello", Map.of())).isError())
+                assertThat(
+                        client.callTool(McpSchema.CallToolRequest.builder("say_hello").arguments(Map.of()).build()).isError())
                         .isNotEqualTo(Boolean.TRUE);
             } finally {
                 if (client != null) {

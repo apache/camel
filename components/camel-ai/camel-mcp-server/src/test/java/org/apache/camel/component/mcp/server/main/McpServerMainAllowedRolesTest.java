@@ -118,7 +118,8 @@ class McpServerMainAllowedRolesTest {
         try {
             client.initialize();
 
-            McpSchema.CallToolResult result = client.callTool(new McpSchema.CallToolRequest("order_costs", Map.of()));
+            McpSchema.CallToolResult result
+                    = client.callTool(McpSchema.CallToolRequest.builder("order_costs").arguments(Map.of()).build());
 
             assertThat(result.isError()).isNotEqualTo(Boolean.TRUE);
             assertThat(result.content().toString()).contains("costs=42");
@@ -134,7 +135,8 @@ class McpServerMainAllowedRolesTest {
         try {
             client.initialize();
 
-            McpSchema.CallToolResult result = client.callTool(new McpSchema.CallToolRequest("order_costs", Map.of()));
+            McpSchema.CallToolResult result
+                    = client.callTool(McpSchema.CallToolRequest.builder("order_costs").arguments(Map.of()).build());
 
             assertThat(result.isError()).isEqualTo(Boolean.TRUE);
             // the generic refusal: neither the result of the route nor the roles the tool asks for
@@ -174,7 +176,7 @@ class McpServerMainAllowedRolesTest {
 
     private static McpSyncClient newClient(String token) {
         return McpClient.sync(HttpClientStreamableHttpTransport.builder("http://localhost:" + port)
-                .httpRequestCustomizer((builder, method, uri, body, context) -> builder
+                .addHttpRequestCustomizer((builder, method, uri, body, context) -> builder
                         .header("Authorization", "Bearer " + token))
                 .build())
                 .requestTimeout(Duration.ofSeconds(10))

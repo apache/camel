@@ -253,7 +253,7 @@ class McpServerMainOAuthKeycloakIT {
                     .contains("oauth_identity");
 
             McpSchema.CallToolResult result
-                    = client.callTool(new McpSchema.CallToolRequest("oauth_identity", Map.of()));
+                    = client.callTool(McpSchema.CallToolRequest.builder("oauth_identity").arguments(Map.of()).build());
             assertThat(result.isError()).isNotEqualTo(Boolean.TRUE);
             String content = result.content().toString();
             assertThat(content)
@@ -278,7 +278,7 @@ class McpServerMainOAuthKeycloakIT {
         try {
             client.initialize();
             McpSchema.CallToolResult result
-                    = client.callTool(new McpSchema.CallToolRequest("oauth_identity", Map.of()));
+                    = client.callTool(McpSchema.CallToolRequest.builder("oauth_identity").arguments(Map.of()).build());
 
             assertThat(result.isError()).isNotEqualTo(Boolean.TRUE);
             assertThat(result.content().toString())
@@ -699,7 +699,7 @@ class McpServerMainOAuthKeycloakIT {
 
     private static McpSyncClient newClient(String token) {
         return McpClient.sync(HttpClientStreamableHttpTransport.builder("http://localhost:" + PORT)
-                .httpRequestCustomizer(
+                .addHttpRequestCustomizer(
                         (builder, method, uri, body, context) -> builder.header("Authorization", "Bearer " + token))
                 .build())
                 .requestTimeout(Duration.ofSeconds(MCP_TIMEOUT_SECONDS))
