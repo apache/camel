@@ -16,10 +16,12 @@
  */
 package org.apache.camel.component.http;
 
+import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ConcurrentMap;
 
 import org.apache.camel.CamelContext;
+import org.apache.camel.Exchange;
 import org.apache.camel.spi.OAuthClientAuthenticationFactory;
 import org.apache.camel.spi.OAuthClientConfig;
 
@@ -35,7 +37,10 @@ import org.apache.camel.spi.OAuthClientConfig;
  */
 public class StubOAuthClientAuthenticationFactory implements OAuthClientAuthenticationFactory {
 
+    static final String CALLER_PROPERTY = "StubOAuthCaller";
+
     private static final ConcurrentMap<String, String> TOKEN_OVERRIDES = new ConcurrentHashMap<>();
+    private static final Set<String> ON_BEHALF_OF_CALLER = ConcurrentHashMap.newKeySet();
 
     static String tokenFor(String profileName) {
         return TOKEN_OVERRIDES.getOrDefault(profileName, "stub-token-for-" + profileName);
@@ -45,8 +50,16 @@ public class StubOAuthClientAuthenticationFactory implements OAuthClientAuthenti
         TOKEN_OVERRIDES.put(profileName, token);
     }
 
+    /**
+     * Makes the profile act on behalf of the caller, as a token exchange profile of camel-oauth does.
+     */
+    static void setOnBehalfOfCaller(String profileName) {
+        ON_BEHALF_OF_CALLER.add(profileName);
+    }
+
     static void resetTokens() {
         TOKEN_OVERRIDES.clear();
+        ON_BEHALF_OF_CALLER.clear();
     }
 
     @Override
@@ -57,6 +70,20 @@ public class StubOAuthClientAuthenticationFactory implements OAuthClientAuthenti
     @Override
     public String resolveToken(CamelContext context, String profileName) {
         return tokenFor(profileName);
+    }
+
+    /**
+     * Acts on behalf of the caller named by the {@link #CALLER_PROPERTY} exchange property, when set.
+     */
+    @Override
+    public String resolveToken(Exchange exchange, String profileName) {
+        String caller = exchange.getProperty(CALLER_PROPERTY, String.class);
+        return caller != null ? "stub-token-on-behalf-of-" + caller : tokenFor(profileName);
+    }
+
+    @Override
+    public boolean isOnBehalfOfCaller(CamelContext context, String profileName) {
+        return ON_BEHALF_OF_CALLER.contains(profileName);
     }
 
     @Override

@@ -109,8 +109,11 @@ public record McpToolCallContext(
     /** Exchange property containing the validated OAuth claims. */
     public static final String OAUTH_CLAIMS_PROPERTY = "CamelMcpOAuthClaims";
 
-    /** Exchange property containing the full validated OAuth result, shared with HTTP OAuth consumers. */
-    public static final String OAUTH_TOKEN_VALIDATION_RESULT_PROPERTY = "CamelOAuthTokenValidationResult";
+    /**
+     * Exchange property containing the full validated OAuth result, shared with HTTP OAuth consumers
+     * ({@link OAuthTokenValidationResult#EXCHANGE_PROPERTY}).
+     */
+    public static final String OAUTH_TOKEN_VALIDATION_RESULT_PROPERTY = OAuthTokenValidationResult.EXCHANGE_PROPERTY;
 
     /**
      * Canonical constructor; defensively copies the roles into an immutable collection so the stamped exchange property

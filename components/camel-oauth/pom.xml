@@ -35,6 +35,10 @@
     <properties>
         <firstVersion>4.12.0</firstVersion>
         <supportLevel>preview</supportLevel>
+        <!-- OAuthTokenExchangeKeycloakIT: Camel Test Infra has no Keycloak image for s390x, and its image for ppc64le
+             is 26.0, older than the standard token exchange of Keycloak 26.2 -->
+        <skipITs.s390x>true</skipITs.s390x>
+        <skipITs.ppc64le>true</skipITs.ppc64le>
     </properties>
 
     <dependencies>
@@ -103,6 +107,12 @@
             <artifactId>camel-vertx-http</artifactId>
             <scope>test</scope>
         </dependency>
+        <!-- to call an API on behalf of the user with the oauthProfile option -->
+        <dependency>
+            <groupId>org.apache.camel</groupId>
+            <artifactId>camel-http</artifactId>
+            <scope>test</scope>
+        </dependency>
         <dependency>
             <groupId>org.apache.camel</groupId>
             <artifactId>camel-servlet</artifactId>
@@ -128,6 +138,12 @@
             <groupId>org.keycloak</groupId>
             <artifactId>keycloak-admin-client</artifactId>
             <version>${keycloak-client-version}</version>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>org.apache.camel</groupId>
+            <artifactId>camel-test-infra-keycloak</artifactId>
+            <version>${project.version}</version>
             <scope>test</scope>
         </dependency>
         <dependency>

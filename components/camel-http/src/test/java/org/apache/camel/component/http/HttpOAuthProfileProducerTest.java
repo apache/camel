@@ -17,9 +17,13 @@
 package org.apache.camel.component.http;
 
 import java.net.URI;
+import java.util.List;
+import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.concurrent.atomic.AtomicReference;
 
 import org.apache.hc.client5.http.classic.methods.HttpGet;
+import org.apache.hc.client5.http.cookie.BasicCookieStore;
+import org.apache.hc.client5.http.protocol.HttpClientContext;
 import org.apache.hc.core5.http.impl.bootstrap.HttpServer;
 import org.apache.hc.core5.http.impl.bootstrap.ServerBootstrap;
 import org.apache.hc.core5.http.io.entity.StringEntity;
@@ -43,6 +47,9 @@ class HttpOAuthProfileProducerTest extends BaseHttpTest {
     /** The Authorization header value seen by the endpoint */
     private final AtomicReference<String> authorizationSeen = new AtomicReference<>();
 
+    /** The Cookie header values seen by the endpoint that sets a cookie, "none" for a request without one */
+    private final List<String> cookiesSeen = new CopyOnWriteArrayList<>();
+
     private HttpServer localServer;
 
     @Override
@@ -56,6 +63,13 @@ class HttpOAuthProfileProducerTest extends BaseHttpTest {
                             request.containsHeader("Authorization")
                                     ? request.getFirstHeader("Authorization").getValue() : null);
                     response.setCode(200);
+                    response.setEntity(new StringEntity("Hello World"));
+                })
+                .register("/session", (request, response, context) -> {
+                    cookiesSeen.add(
+                            request.containsHeader("Cookie") ? request.getFirstHeader("Cookie").getValue() : "none");
+                    response.setCode(200);
+                    response.setHeader("Set-Cookie", "SESSION=" + cookiesSeen.size() + "; Path=/");
                     response.setEntity(new StringEntity("Hello World"));
                 })
                 .create();
@@ -81,6 +95,64 @@ class HttpOAuthProfileProducerTest extends BaseHttpTest {
         assertThat(body).isEqualTo("Hello World");
         assertThat(authorizationSeen.get())
                 .as("the Authorization header must carry the stub token for profile '" + PROFILE + "'")
+                .isEqualTo(EXPECTED_HEADER_VALUE);
+    }
+
+    @Test
+    void theBearerTokenIsResolvedForTheExchangeBeingSent() {
+        String uri = "http://localhost:" + localServer.getLocalPort() + "/protected?oauthProfile=" + PROFILE;
+
+        template.send(uri, exchange -> exchange.setProperty(StubOAuthClientAuthenticationFactory.CALLER_PROPERTY, "alice"));
+        assertThat(authorizationSeen.get())
+                .as("the token must be resolved for the exchange that carries alice as the caller")
+                .isEqualTo("Bearer stub-token-on-behalf-of-alice");
+
+        template.send(uri, exchange -> exchange.setProperty(StubOAuthClientAuthenticationFactory.CALLER_PROPERTY, "bob"));
+        assertThat(authorizationSeen.get())
+                .as("the next exchange carries bob and must not get the token of alice")
+                .isEqualTo("Bearer stub-token-on-behalf-of-bob");
+    }
+
+    @Test
+    void theEndpointKeepsNoCookiesWhenTheProfileActsOnBehalfOfTheCaller() {
+        String profile = "on-behalf-of-caller";
+        StubOAuthClientAuthenticationFactory.setOnBehalfOfCaller(profile);
+        BasicCookieStore cookieStore = new BasicCookieStore();
+        HttpClientContext httpContext = HttpClientContext.create();
+        httpContext.setCookieStore(cookieStore);
+        context.getRegistry().bind("sharedCookieStore", cookieStore);
+        context.getRegistry().bind("sharedHttpContext", httpContext);
+        String uri = "http://localhost:" + localServer.getLocalPort() + "/session?oauthProfile=" + profile;
+
+        // an explicit cookie store, of the endpoint or of its HttpContext, would be shared between the callers too
+        for (String option : List.of("", "&cookieStore=#sharedCookieStore", "&httpContext=#sharedHttpContext")) {
+            fluentTemplate.to(uri + option).request(String.class);
+            fluentTemplate.to(uri + option).request(String.class);
+        }
+
+        assertThat(cookiesSeen).hasSize(6).containsOnly("none");
+        assertThat(cookieStore.getCookies()).isEmpty();
+    }
+
+    @Test
+    void theEndpointKeepsItsCookiesWithAProfileOfTheClientItself() {
+        String uri = "http://localhost:" + localServer.getLocalPort() + "/session?oauthProfile=" + PROFILE;
+
+        fluentTemplate.to(uri).request(String.class);
+        fluentTemplate.to(uri).request(String.class);
+
+        assertThat(cookiesSeen).containsExactly("none", "SESSION=1");
+    }
+
+    @Test
+    void thePollingConsumerResolvesTheTokenWithoutAnExchange() {
+        String uri = "http://localhost:" + localServer.getLocalPort() + "/protected?oauthProfile=" + PROFILE;
+
+        String body = consumer.receiveBody(uri, 5000, String.class);
+
+        assertThat(body).isEqualTo("Hello World");
+        assertThat(authorizationSeen.get())
+                .as("the polling consumer has no exchange of a caller, so the profile is resolved without one")
                 .isEqualTo(EXPECTED_HEADER_VALUE);
     }
 

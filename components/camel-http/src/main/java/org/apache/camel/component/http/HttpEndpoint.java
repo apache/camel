@@ -175,8 +175,9 @@ public class HttpEndpoint extends HttpCommonEndpoint implements LineNumberAware 
     @UriParam(label = "producer,advanced",
               description = "A custom CookieStore that keeps the cookies of the HTTP responses and sends them with the next"
                             + " requests. By default the endpoint uses the cookieStore of the component, or else its own"
-                            + " BasicCookieStore, in memory, shared by all its messages. With bridgeEndpoint or a cookieHandler,"
-                            + " the endpoint keeps no cookies and does not use it.")
+                            + " BasicCookieStore, in memory, shared by all its messages. With bridgeEndpoint, a cookieHandler,"
+                            + " or an oauthProfile that acts on behalf of the caller of the exchange (a camel-oauth token"
+                            + " exchange profile), the endpoint keeps no cookies and does not use it.")
     private CookieStore cookieStore;
     @UriParam(label = "producer,advanced", defaultValue = "true",
               description = "Whether to remove the expired cookies from the cookieStore before each request, so that the store"
@@ -438,7 +439,12 @@ public class HttpEndpoint extends HttpCommonEndpoint implements LineNumberAware 
                                 endpointUri.getAuthority());
                         return;
                     }
-                    String token = OAuthHelper.resolveOAuthToken(getCamelContext(), profile);
+                    // resolved for the exchange being sent, so that a profile can act on behalf of its caller; the
+                    // polling consumer sends a request without an exchange
+                    Exchange exchange = (Exchange) context.getAttribute("org.apache.camel.Exchange");
+                    String token = exchange != null
+                            ? OAuthHelper.resolveOAuthToken(exchange, profile)
+                            : OAuthHelper.resolveOAuthToken(getCamelContext(), profile);
                     if (token == null || token.isBlank()) {
                         throw new HttpException(
                                 "OAuth profile '" + profile + "' resolved a null or blank token");
@@ -660,7 +666,8 @@ public class HttpEndpoint extends HttpCommonEndpoint implements LineNumberAware 
     /**
      * A custom CookieStore that keeps the cookies of the HTTP responses and sends them with the next requests. By
      * default the endpoint uses the cookieStore of the component, or else its own BasicCookieStore, in memory, shared
-     * by all its messages. With bridgeEndpoint or a cookieHandler, the endpoint keeps no cookies and does not use it.
+     * by all its messages. With bridgeEndpoint, a cookieHandler, or an oauthProfile that acts on behalf of the caller
+     * of the exchange (a camel-oauth token exchange profile), the endpoint keeps no cookies and does not use it.
      */
     public void setCookieStore(CookieStore cookieStore) {
         this.cookieStore = cookieStore;

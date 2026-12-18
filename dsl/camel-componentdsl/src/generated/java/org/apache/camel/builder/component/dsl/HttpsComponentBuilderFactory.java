@@ -178,8 +178,9 @@ public interface HttpsComponentBuilderFactory {
         /**
          * A custom CookieStore for the endpoints that have no cookieStore of
          * their own, instead of a BasicCookieStore (in memory) per endpoint. An
-         * endpoint with bridgeEndpoint or a cookieHandler keeps no cookies and
-         * does not use it.
+         * endpoint with bridgeEndpoint, a cookieHandler, or an oauthProfile
+         * that acts on behalf of the caller of the exchange (a camel-oauth
+         * token exchange profile) keeps no cookies and does not use it.
          * 
          * The option is a:
          * &lt;code&gt;org.apache.hc.client5.http.cookie.CookieStore&lt;/code&gt; type.
