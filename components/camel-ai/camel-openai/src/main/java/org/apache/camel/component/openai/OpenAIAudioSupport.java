@@ -107,11 +107,20 @@ final class OpenAIAudioSupport {
     }
 
     static List<String> parseCommaSeparatedValues(String value) {
+        return split(value, ",");
+    }
+
+    static List<String> parseDataUrls(String value) {
+        // a data URL has its own comma before the payload, so only a comma that starts the next data URL separates
+        return split(value, "(?i),(?=\\s*data:)");
+    }
+
+    private static List<String> split(String value, String separator) {
         if (ObjectHelper.isEmpty(value)) {
             return List.of();
         }
         List<String> values = new ArrayList<>();
-        for (String item : value.split(",")) {
+        for (String item : value.split(separator)) {
             String trimmed = item.trim();
             if (!trimmed.isEmpty()) {
                 values.add(trimmed);

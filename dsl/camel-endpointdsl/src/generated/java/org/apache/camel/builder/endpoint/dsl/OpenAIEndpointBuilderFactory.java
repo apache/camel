@@ -279,8 +279,9 @@ public interface OpenAIEndpointBuilderFactory {
         /**
          * Comma-separated audio samples of the known speakers for diarized
          * transcription, 2 to 10 seconds each, in the order of
-         * audioKnownSpeakerNames. The API takes each sample as a data URL,
-         * whose own comma this option also splits on.
+         * audioKnownSpeakerNames. Each sample is a data URL (such as
+         * data:audio/wav;base64,...), so the list is split only at a comma
+         * followed by data:.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -3100,8 +3101,9 @@ public interface OpenAIEndpointBuilderFactory {
         /**
          * Comma-separated audio samples of the known speakers for diarized
          * transcription, 2 to 10 seconds each, in the order of
-         * audioKnownSpeakerNames. The API takes each sample as a data URL,
-         * whose own comma this option also splits on.
+         * audioKnownSpeakerNames. Each sample is a data URL (such as
+         * data:audio/wav;base64,...), so the list is split only at a comma
+         * followed by data:.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -5770,8 +5772,9 @@ public interface OpenAIEndpointBuilderFactory {
         /**
          * Comma-separated audio samples of the known speakers for diarized
          * transcription, 2 to 10 seconds each, in the order of
-         * audioKnownSpeakerNames. The API takes each sample as a data URL,
-         * whose own comma this option also splits on.
+         * audioKnownSpeakerNames. Each sample is a data URL (such as
+         * data:audio/wav;base64,...), so the list is split only at a comma
+         * followed by data:.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 

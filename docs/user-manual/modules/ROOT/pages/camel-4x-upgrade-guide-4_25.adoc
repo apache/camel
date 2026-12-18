@@ -1343,6 +1343,19 @@ the `OpenAIInvalidDataException` of the SDK. Before, the vectors were paired wit
 response, and a response without a vector for a single text gave an empty `List` body. OpenAI and OpenAI-compatible servers such as Ollama give one vector per text with
 its index: a server that does not, now fails the exchange rather than pairing a vector with the wrong text.
 
+=== camel-openai - audioKnownSpeakerReferences is split only before each data URL
+
+The `audioKnownSpeakerReferences` option and the `CamelOpenAIAudioKnownSpeakerReferences` header of the
+`audio-transcription` operation are now split only at a comma followed by `data:`, so the comma inside each data URL
+(`data:audio/wav;base64,...`) is kept. Before, the value was split at every comma, which cut each sample in two and
+made the option unusable. A value whose samples are not data URLs is now sent as one sample.
+
+=== camel-openai - the batch operation reads jsonSchema from a resource
+
+The `batch` operation now resolves a `jsonSchema` such as `resource:classpath:schemas/ticket.schema.json` when the
+endpoint starts, as the `chat-completion` and `responses` operations do. Before, it took the value as the schema itself
+and failed every exchange with `Invalid JSON schema content provided in header/option`.
+
 === camel-docling - the OAuth token of oauthProfile is resolved per request
 
 With `oauthProfile`, the endpoint used to resolve the access token once at startup and bake it into the
