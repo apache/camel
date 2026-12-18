@@ -50,16 +50,29 @@ class ScheduledRoutePolicyNonSuspendableConsumerTest extends NoBuilderTest {
 
     @Test
     void scheduledResumeStartsConsumerThatWasStoppedBySuspend() throws Exception {
-        context.addEndpoint("listener:in", new ListenerEndpoint());
+        List<String> changes = new CopyOnWriteArrayList<>();
+        context.addEndpoint("listener:in", new ListenerEndpoint(changes));
+        // one Quartz thread, so the resume job cannot run before the suspend job
         context.getComponent("quartz", QuartzComponent.class)
-                .setPropertiesFile("org/apache/camel/routepolicy/quartz/myquartz.properties");
+                .setPropertiesFile("org/apache/camel/routepolicy/quartz/myquartz-single-thread.properties");
         context.addRoutes(new RouteBuilder() {
             public void configure() {
-                SimpleScheduledRoutePolicy policy = new SimpleScheduledRoutePolicy();
-                long now = System.currentTimeMillis();
-                policy.setRouteSuspendDate(new Date(now + 500));
+                SimpleScheduledRoutePolicy policy = new SimpleScheduledRoutePolicy() {
+                    @Override
+                    public void onInit(Route route) {
+                        // the policy builds its triggers in a scheduler init task, when Camel is fully started; this
+                        // task runs just before it, so the dates count from the scheduling and a slow start cannot
+                        // make both jobs due at once
+                        QuartzComponent quartz = route.getCamelContext().getComponent("quartz", QuartzComponent.class);
+                        quartz.addScheduleInitTask(scheduler -> {
+                            long now = System.currentTimeMillis();
+                            setRouteSuspendDate(new Date(now + 500));
+                            setRouteResumeDate(new Date(now + 1500));
+                        });
+                        super.onInit(route);
+                    }
+                };
                 policy.setRouteSuspendRepeatCount(0);
-                policy.setRouteResumeDate(new Date(now + 2000));
                 policy.setRouteResumeRepeatCount(0);
 
                 from("listener:in").routeId("test").routePolicy(policy).to("mock:result");
@@ -67,16 +80,13 @@ class ScheduledRoutePolicyNonSuspendableConsumerTest extends NoBuilderTest {
         });
         context.start();
 
-        Consumer consumer = context.getRoute("test").getConsumer();
-
-        // the suspend stops the consumer, as it cannot be suspended
-        Awaitility.await().atMost(5, TimeUnit.SECONDS)
-                .untilAsserted(() -> assertTrue(ServiceHelper.isStopped(consumer), "consumer should be stopped"));
+        // the suspend stops the consumer, as it cannot be suspended, and the resume must start it again. The consumer
+        // records each change, so a short stopped window on a slow machine is not missed by polling its state.
+        Awaitility.await().atMost(30, TimeUnit.SECONDS).untilAsserted(() -> {
+            assertEquals(List.of("start", "stop", "start"), changes);
+            assertTrue(ServiceHelper.isStarted(context.getRoute("test").getConsumer()), "consumer should be started");
+        });
         assertEquals(ServiceStatus.Started, context.getRouteController().getRouteStatus("test"));
-
-        // the resume must start it again
-        Awaitility.await().atMost(5, TimeUnit.SECONDS)
-                .untilAsserted(() -> assertTrue(ServiceHelper.isStarted(consumer), "consumer should be started again"));
     }
 
     @Test
@@ -251,8 +261,24 @@ class ScheduledRoutePolicyNonSuspendableConsumerTest extends NoBuilderTest {
      */
     private static final class ListenerEndpoint extends DefaultEndpoint {
 
+        private final List<String> changes;
+
         ListenerEndpoint() {
+            this(null);
+        }
+
+        /**
+         * @param changes where the consumer adds "start" and "stop" each time it is started or stopped, or null
+         */
+        ListenerEndpoint(List<String> changes) {
             super("listener:in", null);
+            this.changes = changes;
+        }
+
+        private void record(String change) {
+            if (changes != null) {
+                changes.add(change);
+            }
         }
 
         @Override
@@ -263,6 +289,17 @@ class ScheduledRoutePolicyNonSuspendableConsumerTest extends NoBuilderTest {
         @Override
         public Consumer createConsumer(Processor processor) throws Exception {
             Consumer answer = new DefaultConsumer(this, processor) {
+                @Override
+                protected void doStart() throws Exception {
+                    super.doStart();
+                    record("start");
+                }
+
+                @Override
+                protected void doStop() throws Exception {
+                    super.doStop();
+                    record("stop");
+                }
             };
             configureConsumer(answer);
             return answer;
