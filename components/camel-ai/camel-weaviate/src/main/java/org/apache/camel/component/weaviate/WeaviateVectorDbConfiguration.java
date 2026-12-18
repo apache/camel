@@ -34,15 +34,17 @@ public class WeaviateVectorDbConfiguration implements Cloneable {
 
     @Metadata(label = "producer",
               description = "The scheme of the connection to Weaviate: http, or https to use TLS for both the HTTP (REST)"
-                            + " and the gRPC connection. With https, the ports stay 8080 and 50051 unless set in the host"
-                            + " and grpcPort options."
+                            + " and the gRPC connection. With https, both ports are 443 unless set in the host and"
+                            + " grpcPort options."
                             + " Not used when the client option is set.")
     @UriParam(defaultValue = "http")
     private String scheme = "http";
 
     @Metadata(label = "producer",
               description = "The host name or IP address of the Weaviate server, with an optional port for the HTTP (REST)"
-                            + " connection, such as localhost:8080, without a scheme. The port is 8080 if not given."
+                            + " connection and an optional scheme, such as localhost:8080, [::1]:8080 or"
+                            + " https://localhost:8443. A scheme in the host wins over the scheme option. Without a port,"
+                            + " the port is 443 with the https scheme and 8080 otherwise."
                             + " Not used when the client option is set.")
     @UriParam
     private String host;
@@ -55,10 +57,10 @@ public class WeaviateVectorDbConfiguration implements Cloneable {
     private String grpcHost;
 
     @Metadata(label = "producer",
-              description = "The port of the gRPC endpoint of Weaviate. Not used when the client option is set.",
-              defaultValue = "50051")
-    @UriParam(defaultValue = "50051")
-    private Integer grpcPort = 50051;
+              description = "The port of the gRPC endpoint of Weaviate. If not set, the port is 443 with the https scheme"
+                            + " and 50051 otherwise. Not used when the client option is set.")
+    @UriParam
+    private Integer grpcPort;
 
     @Metadata(label = "producer",
               description = "The API key to authenticate with Weaviate. The client sends it as a bearer token on the HTTP"
@@ -103,7 +105,8 @@ public class WeaviateVectorDbConfiguration implements Cloneable {
     }
 
     /**
-     * The port of the gRPC endpoint of Weaviate. Not used when the client option is set.
+     * The port of the gRPC endpoint of Weaviate. If not set, the port is 443 with the https scheme and 50051 otherwise.
+     * Not used when the client option is set.
      */
     public void setGrpcPort(Integer grpcPort) {
         this.grpcPort = grpcPort;
@@ -133,8 +136,8 @@ public class WeaviateVectorDbConfiguration implements Cloneable {
      */
     /**
      * The scheme of the connection to Weaviate: http, or https to use TLS for both the HTTP (REST) and the gRPC
-     * connection. With https, the ports stay 8080 and 50051 unless set in the host and grpcPort options. Not used when
-     * the client option is set.
+     * connection. With https, both ports are 443 unless set in the host and grpcPort options. Not used when the client
+     * option is set.
      */
     public void setScheme(String scheme) {
         this.scheme = scheme;
@@ -148,8 +151,10 @@ public class WeaviateVectorDbConfiguration implements Cloneable {
      * Set the weaviate server host.
      */
     /**
-     * The host name or IP address of the Weaviate server, with an optional port for the HTTP (REST) connection, such as
-     * localhost:8080, without a scheme. The port is 8080 if not given. Not used when the client option is set.
+     * The host name or IP address of the Weaviate server, with an optional port for the HTTP (REST) connection and an
+     * optional scheme, such as localhost:8080, [::1]:8080 or https://localhost:8443. A scheme in the host wins over the
+     * scheme option. Without a port, the port is 443 with the https scheme and 8080 otherwise. Not used when the client
+     * option is set.
      */
     public void setHost(String host) {
         this.host = host;
