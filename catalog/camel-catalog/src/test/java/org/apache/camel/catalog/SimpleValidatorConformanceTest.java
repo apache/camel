@@ -116,9 +116,37 @@ public class SimpleValidatorConformanceTest {
                                 + jsErrors);
             }
         }
-        assertTrue(differences.isEmpty(), entries.size() + " expressions, " + differences.size()
-                                          + " where the answer is not the one in simple-conformance.json:\n"
-                                          + String.join("\n", differences)
-                                          + "\nJS validator loaded from " + validatorSource);
+        assertTrue(differences.isEmpty(), () -> entries.size() + " expressions, " + differences.size()
+                                                + " where the answer is not the one in simple-conformance.json:\n"
+                                                + String.join("\n", differences)
+                                                + "\nJS validator loaded from " + validatorSource
+                                                + "\n" + probes());
+    }
+
+    /**
+     * What the JS engine gives for the small steps behind the 'not' and 'in' checks, to find the first value that is
+     * not the same on a platform where the test fails (CAMEL-28587). Only used to build the failure message.
+     */
+    private static String probes() {
+        StringBuilder sb = new StringBuilder("Platform: ").append(System.getProperty("os.arch")).append(", ")
+                .append(System.getProperty("java.vm.name")).append(" ").append(System.getProperty("java.version"))
+                .append(", ").append(js.getEngine().getImplementationName()).append(" ")
+                .append(js.getEngine().getVersion());
+        String[] snippets = {
+                "['not' === 'not', 'not (a)'.startsWith('not '), /\\s/.test(' '), typeof isNegation]",
+                "isNegation({ type: 'operator', value: 'not' })",
+                "Object.entries(CamelSimpleValidator.getOperators()).filter(([, o]) => o.kind === 'binary' || o.kind === 'logical')"
+                                                                  + ".map(([s]) => s).sort((a, b) => b.length - a.length)",
+                "CamelSimpleValidator.tokenize(\"not (${header.a} == 'x')\")",
+                "CamelSimpleValidator.validate(\"not (${header.a} == 'x')\", 'predicate')" };
+        for (String snippet : snippets) {
+            sb.append("\nJS probe ").append(snippet).append(" => ");
+            try {
+                sb.append(js.eval("js", "JSON.stringify(" + snippet + ")").asString());
+            } catch (Exception e) {
+                sb.append(e);
+            }
+        }
+        return sb.toString();
     }
 }
