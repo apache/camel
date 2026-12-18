@@ -496,8 +496,8 @@ The token exchange never falls back to another grant, and never sends a request 
 before any request to the identity provider, when it has no validated caller, such as in a route whose consumer has no
 `oauthProfile`, or when the validation profile of the caller does not have `retain-token=true`. A component that
 resolves its token without an exchange, for example once at startup, cannot use a token exchange profile: the profile
-is refused there. Today camel-http resolves the token for the exchange. The A2A client with the `http` bearer scheme
-sends its static `bearerToken` when the profile fails, so do not set both. When the identity provider refuses the
+is refused there, and the A2A client fails instead of sending its static `bearerToken`. Today camel-http resolves the
+token for the exchange. When the identity provider refuses the
 exchange, the exception names the `error` and `error_description` of its response, with the token of the caller masked
 if the response repeats it.
 
