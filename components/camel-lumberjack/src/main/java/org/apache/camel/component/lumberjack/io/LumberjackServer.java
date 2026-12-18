@@ -45,6 +45,8 @@ public final class LumberjackServer {
     private final SSLContext sslContext;
     private final ThreadFactory threadFactory;
     private final LumberjackMessageProcessor messageProcessor;
+    private final int maxFrameSize;
+    private final long maxDecompressedSize;
 
     private EventExecutorGroup executorService;
     private EventLoopGroup bossGroup;
@@ -52,12 +54,14 @@ public final class LumberjackServer {
     private Channel channel;
 
     public LumberjackServer(String host, int port, SSLContext sslContext, ThreadFactory threadFactory,
-                            LumberjackMessageProcessor messageProcessor) {
+                            LumberjackMessageProcessor messageProcessor, int maxFrameSize, long maxDecompressedSize) {
         this.host = host;
         this.port = port;
         this.sslContext = sslContext;
         this.threadFactory = threadFactory;
         this.messageProcessor = messageProcessor;
+        this.maxFrameSize = maxFrameSize;
+        this.maxDecompressedSize = maxDecompressedSize;
     }
 
     /**
@@ -76,7 +80,9 @@ public final class LumberjackServer {
         executorService = new DefaultEventExecutorGroup(WORKER_THREADS, threadFactory);
 
         // Create the channel initializer
-        ChannelHandler initializer = new LumberjackChannelInitializer(sslContext, executorService, messageProcessor);
+        ChannelHandler initializer
+                = new LumberjackChannelInitializer(
+                        sslContext, executorService, messageProcessor, maxFrameSize, maxDecompressedSize);
 
         // Bootstrap the netty server
         ServerBootstrap serverBootstrap = new ServerBootstrap()
