@@ -38,6 +38,12 @@ The directory is fixed when the endpoint is created: to write to a dynamic direc
 use `pollEnrich` with a simple expression (`pollEnrich().simple("...")` in Java), as `pollEnrich("...")` uses the
 uri as is.
 
+Camel still creates an endpoint without a directory, such as `file://?autoCreate=false`. Its producer writes a
+relative file name in the working directory of the JVM. With `jailStartingDirectory` enabled (the default), it refuses
+an absolute file name, such as `/data/out/report.txt`, as it refuses a name that goes above the working directory. To
+write files in an absolute directory, put the directory in the endpoint uri, such as `file:/data/out`, or set
+`jailStartingDirectory=false`.
+
 The `fileName` option of a consumer is a file name, not a pattern: `+fileName=*.csv+` only consumes a file named
 `+*.csv+`. To consume the files that match a pattern use `antInclude` (wildcards such as `+*.csv+`), `include` (a regular
 expression such as `+.*\.csv+`) or `includeExt` (file extensions such as `csv`). The consumer logs a WARN when a fixed

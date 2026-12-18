@@ -579,7 +579,13 @@ public class GenericFileProducer<T> extends DefaultAsyncProducer {
         String compatchBaseDir = GenericFileHelper.compactPathForContainment(baseDir, File.separatorChar);
         boolean within;
         if (endpoint.getConfiguration().needToNormalize()) {
-            within = GenericFileHelper.isWithinDirectory(compatchAnswer, compatchBaseDir);
+            if (baseDir.isEmpty() && !isStartingAtRootWithoutDirectory() && isAbsoluteLocalName(answer)) {
+                // without a directory a file endpoint starts in the working directory of the JVM, which an absolute
+                // name is not within
+                within = false;
+            } else {
+                within = GenericFileHelper.isWithinDirectory(compatchAnswer, compatchBaseDir);
+            }
         } else if (baseDir.isEmpty() && isAbsoluteName(answer)) {
             // without a directory a remote endpoint starts in the home directory of the login, which an absolute name
             // is not within
@@ -607,6 +613,16 @@ public class GenericFileProducer<T> extends DefaultAsyncProducer {
     }
 
     /**
+     * Whether an endpoint without a directory starts in the root directory of the file system that it writes to, so
+     * that a name starting at that root is within its starting directory. Only consulted for an endpoint whose names
+     * are normalized for the platform Camel runs on. A file endpoint without a directory starts in the working
+     * directory of the JVM, which an absolute name is not within.
+     */
+    protected boolean isStartingAtRootWithoutDirectory() {
+        return false;
+    }
+
+    /**
      * Whether the name starts at a root: with a / or a \, or with a drive such as C:/ or C:\ that a server on Windows
      * takes as absolute. A name such as a:b.txt does not.
      */
@@ -618,9 +634,27 @@ public class GenericFileProducer<T> extends DefaultAsyncProducer {
         if (first == '/' || first == '\\') {
             return true;
         }
-        boolean drive = name.length() >= 2 && name.charAt(1) == ':'
-                && (first >= 'a' && first <= 'z' || first >= 'A' && first <= 'Z');
-        return drive && (name.length() == 2 || name.charAt(2) == '/' || name.charAt(2) == '\\');
+        return hasDrive(name) && (name.length() == 2 || name.charAt(2) == '/' || name.charAt(2) == '\\');
+    }
+
+    /**
+     * Whether the name of a file on the file system that Camel runs on starts at a root, as
+     * {@link #isAbsoluteName(String)} tells. On Windows this also holds for any other name with a drive, such as
+     * C:name, which is relative to the current directory of that drive, not to the working directory of the JVM.
+     */
+    private static boolean isAbsoluteLocalName(String name) {
+        return isAbsoluteName(name) || FileUtil.isWindows() && hasDrive(name);
+    }
+
+    /**
+     * Whether the name starts with a drive: a letter and a colon, such as C:.
+     */
+    private static boolean hasDrive(String name) {
+        if (name.length() < 2 || name.charAt(1) != ':') {
+            return false;
+        }
+        char first = name.charAt(0);
+        return first >= 'a' && first <= 'z' || first >= 'A' && first <= 'Z';
     }
 
     private String evaluateName(Exchange exchange, Expression expression, Object value) {
