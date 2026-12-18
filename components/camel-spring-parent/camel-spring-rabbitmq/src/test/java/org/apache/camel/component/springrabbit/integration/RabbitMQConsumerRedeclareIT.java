@@ -86,12 +86,17 @@ public class RabbitMQConsumerRedeclareIT extends RabbitMQITSupport {
         rabbitTemplate.convertAndSend(exchange, "", "news 1");
         await().atMost(30, TimeUnit.SECONDS).until(() -> mock.getReceivedCounter() == 1);
 
-        closeConnections(CONNECTION_NAME);
-
         // the broker deletes the queue, as its consumer is gone
-        await().atMost(30, TimeUnit.SECONDS).pollInterval(100, TimeUnit.MILLISECONDS)
-                .until(() -> admin.getQueueProperties(queue) == null);
-        // the listener container reconnects: the queue is declared and bound again, and consumed
+        List<String> closed = closeConnections(CONNECTION_NAME);
+
+        // the listener container reconnects, so the broker lists a new connection. The test cannot wait for the queue
+        // to be missing, as the listener container can declare it again before the test sees that it is deleted
+        await().atMost(60, TimeUnit.SECONDS).until(() -> {
+            List<String> names = connectionNames(CONNECTION_NAME);
+            names.removeAll(closed);
+            return !names.isEmpty();
+        });
+        // the queue is declared and bound again, and consumed by the new connection
         await().atMost(60, TimeUnit.SECONDS).until(() -> consumers(admin, queue) > 0);
 
         rabbitTemplate.convertAndSend(exchange, "", "news 2");
@@ -105,29 +110,39 @@ public class RabbitMQConsumerRedeclareIT extends RabbitMQITSupport {
     }
 
     /**
-     * Closes the connections with the given name with the management API of RabbitMQ.
+     * Closes the connections with the given name with the management API of RabbitMQ, and returns their broker names.
      */
-    private void closeConnections(String connectionName) throws Exception {
+    private List<String> closeConnections(String connectionName) throws Exception {
         List<String> names = new ArrayList<>();
         // the management API lists a connection shortly after it is opened
         await().atMost(30, TimeUnit.SECONDS).until(() -> {
             names.clear();
-            String json = send(HttpRequest.newBuilder(
-                    URI.create(service.managementUri() + "/api/connections?columns=name,user_provided_name")).GET());
-            Matcher connection = CONNECTION.matcher(json);
-            while (connection.find()) {
-                String fields = connection.group();
-                Matcher name = NAME.matcher(fields);
-                if (fields.contains("\"user_provided_name\":\"" + connectionName + "\"") && name.find()) {
-                    names.add(name.group(1));
-                }
-            }
+            names.addAll(connectionNames(connectionName));
             return !names.isEmpty();
         });
         for (String name : names) {
             String path = URLEncoder.encode(name, StandardCharsets.UTF_8).replace("+", "%20");
             send(HttpRequest.newBuilder(URI.create(service.managementUri() + "/api/connections/" + path)).DELETE());
         }
+        return names;
+    }
+
+    /**
+     * Lists the broker names of the connections with the given name with the management API of RabbitMQ.
+     */
+    private List<String> connectionNames(String connectionName) throws Exception {
+        List<String> names = new ArrayList<>();
+        String json = send(HttpRequest.newBuilder(
+                URI.create(service.managementUri() + "/api/connections?columns=name,user_provided_name")).GET());
+        Matcher connection = CONNECTION.matcher(json);
+        while (connection.find()) {
+            String fields = connection.group();
+            Matcher name = NAME.matcher(fields);
+            if (fields.contains("\"user_provided_name\":\"" + connectionName + "\"") && name.find()) {
+                names.add(name.group(1));
+            }
+        }
+        return names;
     }
 
     private String send(HttpRequest.Builder request) throws Exception {
