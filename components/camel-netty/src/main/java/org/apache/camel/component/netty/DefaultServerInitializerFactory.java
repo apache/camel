@@ -110,6 +110,9 @@ public class DefaultServerInitializerFactory extends ServerInitializerFactory {
         pipeline.addLast(name, handler);
     }
 
+    // addLast(EventExecutorGroup, ...) is deprecated in Netty 4.2 (Netty points to addLast(String, ChannelHandler)), but
+    // it is still the only way to run this handler on a dedicated executor and keep the I/O thread free
+    @SuppressWarnings("deprecation")
     private void addToPipeline(String name, ChannelPipeline pipeline, EventExecutorGroup executor, ChannelHandler handler) {
         pipeline.addLast(executor, name, handler);
     }

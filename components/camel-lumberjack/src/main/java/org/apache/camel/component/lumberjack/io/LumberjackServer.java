@@ -26,7 +26,8 @@ import io.netty.channel.Channel;
 import io.netty.channel.ChannelHandler;
 import io.netty.channel.ChannelOption;
 import io.netty.channel.EventLoopGroup;
-import io.netty.channel.nio.NioEventLoopGroup;
+import io.netty.channel.MultiThreadIoEventLoopGroup;
+import io.netty.channel.nio.NioIoHandler;
 import io.netty.channel.socket.nio.NioServerSocketChannel;
 import io.netty.util.concurrent.DefaultEventExecutorGroup;
 import io.netty.util.concurrent.EventExecutorGroup;
@@ -69,9 +70,9 @@ public final class LumberjackServer {
         LOG.info("Starting the LUMBERJACK server (host={}, port={}).", host, port);
 
         // Create the group that will listen for incoming connections
-        bossGroup = new NioEventLoopGroup(1);
+        bossGroup = new MultiThreadIoEventLoopGroup(1, NioIoHandler.newFactory());
         // Create the group that will process the connections
-        workerGroup = new NioEventLoopGroup(WORKER_THREADS);
+        workerGroup = new MultiThreadIoEventLoopGroup(WORKER_THREADS, NioIoHandler.newFactory());
         // Create the executor service that will process the payloads without blocking netty threads
         executorService = new DefaultEventExecutorGroup(WORKER_THREADS, threadFactory);
 

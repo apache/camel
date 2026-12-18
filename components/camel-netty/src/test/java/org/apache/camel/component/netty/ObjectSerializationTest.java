@@ -20,7 +20,6 @@ import java.util.Date;
 import java.util.Properties;
 
 import io.netty.channel.ChannelHandler;
-import io.netty.handler.codec.serialization.ClassResolvers;
 import org.apache.camel.BindToRegistry;
 import org.apache.camel.CamelExecutionException;
 import org.apache.camel.Exchange;
@@ -81,7 +80,7 @@ public class ObjectSerializationTest extends BaseNettyTest {
         return new DefaultChannelHandlerFactory() {
             @Override
             public ChannelHandler newChannelHandler() {
-                return new ObjectDecoder(ClassResolvers.weakCachingResolver(null));
+                return new ObjectDecoder(ObjectDecoder.class.getClassLoader());
             }
         };
     }

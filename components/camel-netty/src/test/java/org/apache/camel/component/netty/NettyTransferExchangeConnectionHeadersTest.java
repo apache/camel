@@ -20,7 +20,6 @@ import java.io.File;
 import java.net.InetSocketAddress;
 
 import io.netty.channel.ChannelHandler;
-import io.netty.handler.codec.serialization.ClassResolvers;
 import org.apache.camel.BindToRegistry;
 import org.apache.camel.Exchange;
 import org.apache.camel.Message;
@@ -72,7 +71,7 @@ public class NettyTransferExchangeConnectionHeadersTest extends BaseNettyTest {
         return new DefaultChannelHandlerFactory() {
             @Override
             public ChannelHandler newChannelHandler() {
-                return new ObjectDecoder(ClassResolvers.weakCachingResolver(null));
+                return new ObjectDecoder(ObjectDecoder.class.getClassLoader());
             }
         };
     }

@@ -17,7 +17,8 @@
 package org.apache.camel.component.netty;
 
 import io.netty.channel.EventLoopGroup;
-import io.netty.channel.nio.NioEventLoopGroup;
+import io.netty.channel.MultiThreadIoEventLoopGroup;
+import io.netty.channel.nio.NioIoHandler;
 import org.apache.camel.util.concurrent.CamelThreadFactory;
 
 /**
@@ -75,7 +76,9 @@ public final class NettyWorkerPoolBuilder {
         if (nativeTransport) {
             workerPool = NettyNativeTransport.newEventLoopGroup(workerCount, new CamelThreadFactory(pattern, name, false));
         } else {
-            workerPool = new NioEventLoopGroup(workerCount, new CamelThreadFactory(pattern, name, false));
+            workerPool = new MultiThreadIoEventLoopGroup(
+                    workerCount, new CamelThreadFactory(pattern, name, false),
+                    NioIoHandler.newFactory());
         }
         return workerPool;
     }

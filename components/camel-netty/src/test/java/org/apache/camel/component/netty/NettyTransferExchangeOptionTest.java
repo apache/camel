@@ -19,7 +19,6 @@ package org.apache.camel.component.netty;
 import java.nio.charset.Charset;
 
 import io.netty.channel.ChannelHandler;
-import io.netty.handler.codec.serialization.ClassResolvers;
 import org.apache.camel.BindToRegistry;
 import org.apache.camel.Endpoint;
 import org.apache.camel.Exchange;
@@ -61,7 +60,7 @@ public class NettyTransferExchangeOptionTest extends BaseNettyTest {
         return new DefaultChannelHandlerFactory() {
             @Override
             public ChannelHandler newChannelHandler() {
-                return new ObjectDecoder(ClassResolvers.weakCachingResolver(null));
+                return new ObjectDecoder(ObjectDecoder.class.getClassLoader());
             }
         };
     }

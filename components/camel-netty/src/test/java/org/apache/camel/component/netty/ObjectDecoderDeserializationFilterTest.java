@@ -18,6 +18,8 @@ package org.apache.camel.component.netty;
 
 import java.io.InvalidClassException;
 import java.net.URI;
+import java.util.ArrayList;
+import java.util.List;
 
 import io.netty.buffer.ByteBuf;
 import io.netty.channel.embedded.EmbeddedChannel;
@@ -45,7 +47,7 @@ class ObjectDecoderDeserializationFilterTest {
     @Test
     void singleArgConstructorRejectsClassOutsideDefaultAllowList() {
         ByteBuf frame = encode(URI.create("http://example.com/"));
-        EmbeddedChannel channel = new EmbeddedChannel(new ObjectDecoder(ClassResolvers.weakCachingResolver(null)));
+        EmbeddedChannel channel = new EmbeddedChannel(new ObjectDecoder(ObjectDecoder.class.getClassLoader()));
         assertThatThrownBy(() -> channel.writeInbound(frame))
                 .isInstanceOf(DecoderException.class)
                 .hasRootCauseInstanceOf(InvalidClassException.class);
@@ -56,7 +58,7 @@ class ObjectDecoderDeserializationFilterTest {
     void defaultFilterRejectsClassOutsideAllowList() {
         ByteBuf frame = encode(URI.create("http://example.com/"));
         EmbeddedChannel channel
-                = new EmbeddedChannel(new ObjectDecoder(ClassResolvers.weakCachingResolver(null), null));
+                = new EmbeddedChannel(new ObjectDecoder(ObjectDecoder.class.getClassLoader(), null));
         assertThatThrownBy(() -> channel.writeInbound(frame))
                 .isInstanceOf(DecoderException.class)
                 .hasRootCauseInstanceOf(InvalidClassException.class);
@@ -70,6 +72,69 @@ class ObjectDecoderDeserializationFilterTest {
                 .hasToString("http://example.com/");
     }
 
+    @Test
+    void nullClassLoaderUsesTheDefault() {
+        assertThat(decode(encode("hello netty"), null, null)).isEqualTo("hello netty");
+    }
+
+    @Test
+    void nullClassLoaderKeepsTheFilter() {
+        ByteBuf frame = encode(URI.create("http://example.com/"));
+        EmbeddedChannel channel = new EmbeddedChannel(new ObjectDecoder((ClassLoader) null, null));
+        assertThatThrownBy(() -> channel.writeInbound(frame))
+                .isInstanceOf(DecoderException.class)
+                .hasRootCauseInstanceOf(InvalidClassException.class);
+        channel.finishAndReleaseAll();
+    }
+
+    @Test
+    void classLoaderIsUsedToResolveTheClasses() {
+        List<String> requested = new ArrayList<>();
+        ClassLoader recording = new ClassLoader(ObjectDecoder.class.getClassLoader()) {
+            @Override
+            public Class<?> loadClass(String name) throws ClassNotFoundException {
+                requested.add(name);
+                return super.loadClass(name);
+            }
+        };
+
+        assertThat(decode(encode(new ArrayList<>(List.of("a"))), recording, null)).isEqualTo(List.of("a"));
+        assertThat(requested).contains("java.util.ArrayList");
+    }
+
+    @Test
+    void classLoaderThatDoesNotKnowTheClassFailsTheDecoding() {
+        ClassLoader failing = new ClassLoader(null) {
+            @Override
+            public Class<?> loadClass(String name) throws ClassNotFoundException {
+                throw new ClassNotFoundException(name);
+            }
+        };
+
+        ByteBuf frame = encode(new ArrayList<>(List.of("a")));
+        EmbeddedChannel channel = new EmbeddedChannel(new ObjectDecoder(failing));
+        assertThatThrownBy(() -> channel.writeInbound(frame))
+                .isInstanceOf(DecoderException.class)
+                .hasRootCauseInstanceOf(ClassNotFoundException.class);
+        channel.finishAndReleaseAll();
+    }
+
+    @Test
+    @SuppressWarnings("deprecation")
+    void deprecatedClassResolverConstructorStillAppliesTheFilter() {
+        EmbeddedChannel allowed = new EmbeddedChannel(new ObjectDecoder(ClassResolvers.weakCachingResolver(null)));
+        assertThat(allowed.writeInbound(encode("hello netty"))).isTrue();
+        assertThat((Object) allowed.readInbound()).isEqualTo("hello netty");
+        allowed.finish();
+
+        ByteBuf frame = encode(URI.create("http://example.com/"));
+        EmbeddedChannel denied = new EmbeddedChannel(new ObjectDecoder(ClassResolvers.weakCachingResolver(null)));
+        assertThatThrownBy(() -> denied.writeInbound(frame))
+                .isInstanceOf(DecoderException.class)
+                .hasRootCauseInstanceOf(InvalidClassException.class);
+        denied.finishAndReleaseAll();
+    }
+
     private static ByteBuf encode(Object value) {
         EmbeddedChannel channel = new EmbeddedChannel(new ObjectEncoder());
         assertThat(channel.writeOutbound(value)).isTrue();
@@ -79,8 +144,11 @@ class ObjectDecoderDeserializationFilterTest {
     }
 
     private static Object decode(ByteBuf frame, String deserializationFilter) {
-        EmbeddedChannel channel = new EmbeddedChannel(
-                new ObjectDecoder(ClassResolvers.weakCachingResolver(null), deserializationFilter));
+        return decode(frame, ObjectDecoder.class.getClassLoader(), deserializationFilter);
+    }
+
+    private static Object decode(ByteBuf frame, ClassLoader classLoader, String deserializationFilter) {
+        EmbeddedChannel channel = new EmbeddedChannel(new ObjectDecoder(classLoader, deserializationFilter));
         assertThat(channel.writeInbound(frame)).isTrue();
         Object result = channel.readInbound();
         channel.finish();

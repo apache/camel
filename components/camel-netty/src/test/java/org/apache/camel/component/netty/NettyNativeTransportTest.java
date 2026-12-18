@@ -30,7 +30,13 @@ import java.util.concurrent.ThreadFactory;
 import java.util.stream.Stream;
 
 import io.netty.channel.EventLoopGroup;
-import io.netty.channel.nio.NioEventLoopGroup;
+import io.netty.channel.IoEventLoop;
+import io.netty.channel.IoHandle;
+import io.netty.channel.MultiThreadIoEventLoopGroup;
+import io.netty.channel.epoll.EpollIoHandle;
+import io.netty.channel.kqueue.KQueueIoHandle;
+import io.netty.channel.nio.NioIoHandle;
+import io.netty.util.concurrent.DefaultThreadFactory;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -75,6 +81,31 @@ public class NettyNativeTransportTest {
                 "Only " + NettyNativeTransport.class.getName() + " may refer to " + EPOLL_PACKAGE + " or "
                                            + KQUEUE_PACKAGE
                                            + ", otherwise camel-netty no longer runs without those optional jars");
+    }
+
+    @Test
+    public void buildsKQueueEventLoopsWhenKQueueIsAvailable() {
+        assumeTrue(NettyNativeTransport.isKQueueAvailable(), "kqueue is not available on this platform");
+
+        assertNativeEventLoopGroup(KQueueIoHandle.class);
+    }
+
+    @Test
+    public void buildsEpollEventLoopsWhenEpollIsAvailable() {
+        assumeTrue(!NettyNativeTransport.isKQueueAvailable() && NettyNativeTransport.isEpollAvailable(),
+                "epoll is not available on this platform, or kqueue is used instead");
+
+        assertNativeEventLoopGroup(EpollIoHandle.class);
+    }
+
+    private static void assertNativeEventLoopGroup(Class<? extends IoHandle> handle) {
+        EventLoopGroup group = NettyNativeTransport.newEventLoopGroup(1, new DefaultThreadFactory("native-test"));
+        try {
+            assertInstanceOf(MultiThreadIoEventLoopGroup.class, group);
+            assertTrue(assertInstanceOf(IoEventLoop.class, group.next()).isCompatible(handle));
+        } finally {
+            group.shutdownGracefully();
+        }
     }
 
     @Test
@@ -146,7 +177,9 @@ public class NettyNativeTransportTest {
 
         EventLoopGroup group = (EventLoopGroup) builderClass.getMethod("build").invoke(builder);
         try {
-            assertInstanceOf(NioEventLoopGroup.class, group);
+            assertInstanceOf(MultiThreadIoEventLoopGroup.class, group);
+            // the NIO handler, not a native one, drives the loops
+            assertTrue(assertInstanceOf(IoEventLoop.class, group.next()).isCompatible(NioIoHandle.class));
         } finally {
             group.shutdownGracefully();
         }
