@@ -48,6 +48,13 @@ public class Lambda2Configuration implements Cloneable, AwsCommonConfiguration {
     private LambdaClient awsLambdaClient;
     @UriParam
     private boolean pojoRequest;
+    @UriParam(label = "producer,security", defaultValue = "false", security = "insecure:dev", insecureValue = "true",
+              description = "Whether createFunction and updateFunction may take the code of the function from the local"
+                            + " .zip file named by the CamelAwsLambdaZipFile header. Disabled by default, and then a message"
+                            + " with this header fails; set the file as the message body instead. Enable it only when the"
+                            + " source of the header is trusted, since it lets a message choose the local file that is"
+                            + " uploaded.")
+    private boolean allowZipFileFromHeader;
     @UriParam(label = "security", security = "insecure:ssl")
     private boolean trustAllCertificates;
     @UriParam
@@ -172,6 +179,14 @@ public class Lambda2Configuration implements Cloneable, AwsCommonConfiguration {
      */
     public void setPojoRequest(boolean pojoRequest) {
         this.pojoRequest = pojoRequest;
+    }
+
+    public boolean isAllowZipFileFromHeader() {
+        return allowZipFileFromHeader;
+    }
+
+    public void setAllowZipFileFromHeader(boolean allowZipFileFromHeader) {
+        this.allowZipFileFromHeader = allowZipFileFromHeader;
     }
 
     public boolean isTrustAllCertificates() {

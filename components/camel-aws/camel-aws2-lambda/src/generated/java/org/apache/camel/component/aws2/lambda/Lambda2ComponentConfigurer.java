@@ -32,6 +32,8 @@ public class Lambda2ComponentConfigurer extends PropertyConfigurerSupport implem
         switch (ignoreCase ? name.toLowerCase() : name) {
         case "accesskey":
         case "accessKey": getOrCreateConfiguration(target).setAccessKey(property(camelContext, java.lang.String.class, value)); return true;
+        case "allowzipfilefromheader":
+        case "allowZipFileFromHeader": getOrCreateConfiguration(target).setAllowZipFileFromHeader(property(camelContext, boolean.class, value)); return true;
         case "autowiredenabled":
         case "autowiredEnabled": target.setAutowiredEnabled(property(camelContext, boolean.class, value)); return true;
         case "awslambdaclient":
@@ -85,6 +87,8 @@ public class Lambda2ComponentConfigurer extends PropertyConfigurerSupport implem
         switch (ignoreCase ? name.toLowerCase() : name) {
         case "accesskey":
         case "accessKey": return java.lang.String.class;
+        case "allowzipfilefromheader":
+        case "allowZipFileFromHeader": return boolean.class;
         case "autowiredenabled":
         case "autowiredEnabled": return boolean.class;
         case "awslambdaclient":
@@ -134,6 +138,8 @@ public class Lambda2ComponentConfigurer extends PropertyConfigurerSupport implem
         switch (ignoreCase ? name.toLowerCase() : name) {
         case "accesskey":
         case "accessKey": return getOrCreateConfiguration(target).getAccessKey();
+        case "allowzipfilefromheader":
+        case "allowZipFileFromHeader": return getOrCreateConfiguration(target).isAllowZipFileFromHeader();
         case "autowiredenabled":
         case "autowiredEnabled": return target.isAutowiredEnabled();
         case "awslambdaclient":

@@ -555,7 +555,47 @@ public interface ElasticsearchEndpointBuilderFactory {
             return this;
         }
         /**
-         * The class to use when deserializing the documents.
+         * Whether the CamelElasticsearchDocumentClass header, when set, is used
+         * instead of the documentClass option as the class to which the
+         * documents in the responses are deserialized. The header is ignored by
+         * default. Enable it only when the routes control the value of the
+         * header.
+         * 
+         * The option is a: <code>boolean</code> type.
+         * 
+         * Default: false
+         * Group: advanced
+         * 
+         * @param allowDocumentClassFromHeader the value to set
+         * @return the dsl builder
+         */
+        default AdvancedElasticsearchEndpointBuilder allowDocumentClassFromHeader(boolean allowDocumentClassFromHeader) {
+            doSetProperty("allowDocumentClassFromHeader", allowDocumentClassFromHeader);
+            return this;
+        }
+        /**
+         * Whether the CamelElasticsearchDocumentClass header, when set, is used
+         * instead of the documentClass option as the class to which the
+         * documents in the responses are deserialized. The header is ignored by
+         * default. Enable it only when the routes control the value of the
+         * header.
+         * 
+         * The option will be converted to a <code>boolean</code> type.
+         * 
+         * Default: false
+         * Group: advanced
+         * 
+         * @param allowDocumentClassFromHeader the value to set
+         * @return the dsl builder
+         */
+        default AdvancedElasticsearchEndpointBuilder allowDocumentClassFromHeader(String allowDocumentClassFromHeader) {
+            doSetProperty("allowDocumentClassFromHeader", allowDocumentClassFromHeader);
+            return this;
+        }
+        /**
+         * The class to use when deserializing the documents. The
+         * CamelElasticsearchDocumentClass header replaces this option when
+         * allowDocumentClassFromHeader is enabled.
          * 
          * The option is a: <code>java.lang.Class&lt;java.lang.Object&gt;</code>
          * type.
@@ -571,7 +611,9 @@ public interface ElasticsearchEndpointBuilderFactory {
             return this;
         }
         /**
-         * The class to use when deserializing the documents.
+         * The class to use when deserializing the documents. The
+         * CamelElasticsearchDocumentClass header replaces this option when
+         * allowDocumentClassFromHeader is enabled.
          * 
          * The option will be converted to a
          * <code>java.lang.Class&lt;java.lang.Object&gt;</code> type.
@@ -587,10 +629,12 @@ public interface ElasticsearchEndpointBuilderFactory {
             return this;
         }
         /**
-         * Enable automatically discover nodes from a running Elasticsearch
-         * cluster. If this option is used in conjunction with Spring Boot, then
-         * it's managed by the Spring Boot configuration (see: Disable Sniffer
-         * in Spring Boot).
+         * Whether to start the Sniffer of the Elasticsearch REST client, which
+         * reads the nodes of the cluster from its Nodes Info API at an interval
+         * and updates the nodes that the client uses. The nodes it finds get
+         * the scheme of the configured hosts: https when enableSSL is set. Not
+         * used when the client option of the component is set or autowired, as
+         * Spring Boot does.
          * 
          * The option is a: <code>boolean</code> type.
          * 
@@ -605,10 +649,12 @@ public interface ElasticsearchEndpointBuilderFactory {
             return this;
         }
         /**
-         * Enable automatically discover nodes from a running Elasticsearch
-         * cluster. If this option is used in conjunction with Spring Boot, then
-         * it's managed by the Spring Boot configuration (see: Disable Sniffer
-         * in Spring Boot).
+         * Whether to start the Sniffer of the Elasticsearch REST client, which
+         * reads the nodes of the cluster from its Nodes Info API at an interval
+         * and updates the nodes that the client uses. The nodes it finds get
+         * the scheme of the configured hosts: https when enableSSL is set. Not
+         * used when the client option of the component is set or autowired, as
+         * Spring Boot does.
          * 
          * The option will be converted to a <code>boolean</code> type.
          * 
@@ -795,6 +841,8 @@ public interface ElasticsearchEndpointBuilderFactory {
         }
         /**
          * The full qualified name of the class of the document to unmarshall.
+         * It is used only when the allowDocumentClassFromHeader option is
+         * enabled, otherwise it is ignored.
          * 
          * The option is a: {@code Class} type.
          * 

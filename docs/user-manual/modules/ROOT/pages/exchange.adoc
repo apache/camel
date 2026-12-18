@@ -1,4 +1,5 @@
 = Message Exchange
+:description: How Camel represents a request message and its reply or exception as an Exchange, for event messages and for request-reply.
 
 A request message and its corresponding reply or exception message is represented in Camel using the `Exchange` interface.
 This interface provides an abstraction for this pattern of communication between systems.

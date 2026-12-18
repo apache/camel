@@ -105,8 +105,12 @@ public class VertxHttpEndpoint extends DefaultEndpoint implements EndpointServic
     protected void doStart() throws Exception {
         super.doStart();
         if (webClient == null) {
-            WebClientOptions options = configuration.getWebClientOptions();
-            if (options == null) {
+            WebClientOptions options;
+            if (configuration.getWebClientOptions() != null) {
+                // a copy, as the options can be shared with other endpoints (component option), and the
+                // sslContextParameters of this endpoint must not end up in them
+                options = new WebClientOptions(configuration.getWebClientOptions());
+            } else {
                 options = new WebClientOptions();
                 options.setDecompressionSupported(configuration.isUseCompression());
                 options.setConnectTimeout(configuration.getConnectTimeout());

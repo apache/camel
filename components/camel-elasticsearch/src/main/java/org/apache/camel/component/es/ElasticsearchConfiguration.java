@@ -69,7 +69,11 @@ public class ElasticsearchConfiguration {
     private boolean useScroll;
     @UriParam(defaultValue = "" + ElasticsearchConstants.DEFAULT_SCROLL_KEEP_ALIVE_MS)
     private int scrollKeepAliveMs = ElasticsearchConstants.DEFAULT_SCROLL_KEEP_ALIVE_MS;
-    @UriParam(label = "advanced")
+    @UriParam(label = "advanced",
+              description = "Whether to start the Sniffer of the Elasticsearch REST client, which reads the nodes of the"
+                            + " cluster from its Nodes Info API at an interval and updates the nodes that the client uses. The"
+                            + " nodes it finds get the scheme of the configured hosts: https when enableSSL is set. Not used"
+                            + " when the client option of the component is set or autowired, as Spring Boot does.")
     private boolean enableSniffer;
     @UriParam(label = "advanced", defaultValue = "" + ElasticsearchConstants.DEFAULT_SNIFFER_INTERVAL)
     private int snifferInterval = ElasticsearchConstants.DEFAULT_SNIFFER_INTERVAL;
@@ -77,6 +81,12 @@ public class ElasticsearchConfiguration {
     private int sniffAfterFailureDelay = ElasticsearchConstants.DEFAULT_AFTER_FAILURE_DELAY;
     @UriParam(label = "advanced", defaultValue = "ObjectNode")
     private Class<?> documentClass = ObjectNode.class;
+    @UriParam(label = "advanced", defaultValue = "false", security = "insecure:serialization",
+              description = "Whether the CamelElasticsearchDocumentClass header, when set, is used instead of the"
+                            + " documentClass option as the class to which the documents in the responses are deserialized."
+                            + " The header is ignored by default. Enable it only when the routes control the value of the"
+                            + " header.")
+    private boolean allowDocumentClassFromHeader;
 
     /**
      * Starting index of the response.
@@ -323,7 +333,8 @@ public class ElasticsearchConfiguration {
     }
 
     /**
-     * The class to use when deserializing the documents.
+     * The class to use when deserializing the documents. The CamelElasticsearchDocumentClass header replaces this
+     * option when allowDocumentClassFromHeader is enabled.
      */
     public Class<?> getDocumentClass() {
         return documentClass;
@@ -331,6 +342,14 @@ public class ElasticsearchConfiguration {
 
     public void setDocumentClass(Class<?> documentClass) {
         this.documentClass = documentClass;
+    }
+
+    public boolean isAllowDocumentClassFromHeader() {
+        return allowDocumentClassFromHeader;
+    }
+
+    public void setAllowDocumentClassFromHeader(boolean allowDocumentClassFromHeader) {
+        this.allowDocumentClassFromHeader = allowDocumentClassFromHeader;
     }
 
     /**

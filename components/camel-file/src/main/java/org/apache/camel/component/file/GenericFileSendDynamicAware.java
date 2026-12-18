@@ -17,13 +17,15 @@
 package org.apache.camel.component.file;
 
 import java.util.Map;
+import java.util.Set;
 
 import org.apache.camel.Exchange;
 import org.apache.camel.Processor;
+import org.apache.camel.support.component.ExpressionOptionsDynamicAware;
 import org.apache.camel.support.component.SendDynamicAwareSupport;
 import org.apache.camel.util.URISupport;
 
-public abstract class GenericFileSendDynamicAware extends SendDynamicAwareSupport {
+public abstract class GenericFileSendDynamicAware extends SendDynamicAwareSupport implements ExpressionOptionsDynamicAware {
 
     public static final String PROP_FILE_NAME = "fileName";
     public static final String PROP_TEMP_FILE_NAME = "tempFileName";
@@ -32,6 +34,11 @@ public abstract class GenericFileSendDynamicAware extends SendDynamicAwareSuppor
     public static final String PROP_MOVE_FAILED = "moveFailed";
     public static final String PROP_PRE_MOVE = "preMove";
     public static final String PROP_MOVE_EXISTING = "moveExisting";
+
+    @Override
+    public Set<String> expressionPropertyNames() {
+        return GenericFilePollDynamicAware.EXPRESSION_PROPERTY_NAMES;
+    }
 
     @Override
     public boolean isLenientProperties() {

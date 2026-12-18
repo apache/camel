@@ -75,6 +75,9 @@ exchange headers in addition to the endpoint options. If the route consumes mess
 producers, strip these internal headers at the trust boundary -- for example with
 `removeHeaders("Camel*")` -- before the message reaches this component, so that a sender cannot
 override the API call. See xref:manual::security-model.adoc[the Camel security model] for details.
+The credential options and the standard parameters `oauthToken`, `key`, `quotaUser`, `userIp` and `callback`
+of the Google API are never set on the request from options or headers: the client always calls the API
+with the credential of the endpoint.
 ====
 
 

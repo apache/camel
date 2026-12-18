@@ -101,6 +101,7 @@ import software.amazon.awssdk.services.lambda.model.UpdateFunctionUrlConfigRespo
 
 public class AmazonLambdaClientMock implements LambdaClient {
 
+    public CreateFunctionRequest createFunctionRequest;
     public UpdateFunctionCodeRequest updateFunctionCodeRequest;
 
     public AmazonLambdaClientMock() {
@@ -129,6 +130,7 @@ public class AmazonLambdaClientMock implements LambdaClient {
 
     @Override
     public CreateFunctionResponse createFunction(CreateFunctionRequest createFunctionRequest) {
+        this.createFunctionRequest = createFunctionRequest;
 
         CreateFunctionResponse.Builder result = CreateFunctionResponse.builder();
 

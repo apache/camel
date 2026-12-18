@@ -313,7 +313,9 @@ signature is for the element `A` which also contains the first signature.
 The example shows that you can sign several elements and that for each
 element a signature is created as sibling. The elements to be signed
 must have an attribute of type ID. The ID type of the attribute must be
-defined in the XML schema (see option `schemaResourceUri`). You
+defined in the XML schema (see option `schemaResourceUri`). The
+`CamelXmlSignatureSchemaResourceUri` header replaces the schema for a
+message only when the option `allowSchemaFromHeader` is enabled. You
 specify a list of XPATH expressions pointing to attributes of type ID
 (see option `xpathsToIdAttributes`). These attributes determine the
 elements to be signed. The elements are signed by the same key given by

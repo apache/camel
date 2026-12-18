@@ -437,7 +437,36 @@ camel update run 4.9.0 --runtime=spring-boot --dry-run
 
 NOTE: Run from the project directory containing `pom.xml`.
 
+The version to update to is one of the versions that `camel update list` shows:
+
+* A release of the Camel Upgrade Recipes, such as 4.24.0: the migration recipe of this release (its `latest.yaml`),
+  which updates the project to the Camel version that this recipe sets (4.14.0 for the recipes 4.14.0.1, for
+  example). The recipes 4.8.0 have no `latest.yaml`: all their recipes run, which migrate the project up to Camel 4.7
+  without updating its Camel version.
+* A patch release of an LTS line, such as 4.18.6 or 4.22.3: the LTS recipe (`Camel418LTSMigrationRecipe`,
+  `CamelSpringBoot418LTSMigrationRecipe`, ...) of the newest release of the recipes, from 4.23.0, that updates to
+  exactly this version, such as the recipes 4.24.0 for 4.18.6 (the LTS recipes of the earlier releases are not
+  used). The recipes of a new Camel release come with a later release of the
+  Camel Upgrade Recipes.
+
+Without a version, `camel update run` updates a Camel Main or Spring Boot project to the Camel version of the Camel CLI:
+a 4.18.x CLI updates to its 4.18.x release, for example. A SNAPSHOT build of the CLI needs the version, and so does
+`--runtime=quarkus`.
+
+For Camel Main and Spring Boot, `camel update run` does not downgrade a project: it fails when the project (its
+`pom.xml`, and the ones of its modules and of its parents in the project, also with the profiles that are active by
+default) uses a newer Camel version than the version to update to. With `--download=false`, the Camel CLI downloads
+nothing, and runs Maven with `--offline`: the recipes must be in the local Maven repository, and for a patch release
+of an LTS line the list of their releases too (the recipes themselves may still read the metadata of the Maven
+repositories).
+
 Options: `--runtime` (camel-main, spring-boot, quarkus), `--repos` (extra Maven repos),
 `--dry-run` (preview only), `--extraActiveRecipes`, `--extraRecipeArtifactCoordinates`.
+
+For Camel Main and Spring Boot, the recipes run with the `org.openrewrite.maven:rewrite-maven-plugin` version that the
+recipes release declares: `rewrite-maven-plugin.version` in the `versions.properties` of `camel-upgrade-recipes` (from
+4.25.0; the Spring Boot recipes use the one of the `camel-upgrade-recipes` of the same version, and custom recipes of
+`--camelArtifact` or `--camelSpringBootArtifact` their own when they have one). The older recipes releases run with a
+version known to run them: 6.0.4 before 4.18.0, 6.46.1 from 4.18.0. `--openRewriteVersion` sets another version.
 
 TIP: Run `camel update run --help` for all options.

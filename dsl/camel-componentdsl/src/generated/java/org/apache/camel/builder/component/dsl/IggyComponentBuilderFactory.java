@@ -507,10 +507,10 @@ public interface IggyComponentBuilderFactory {
         }
     
         /**
-         * SSL configuration using an
-         * org.apache.camel.support.jsse.SSLContextParameters instance. This
-         * takes precedence over tlsEnabled and tlsCertificatePath when
-         * configured.
+         * Not supported: the Iggy Java client has no option for the TLS
+         * settings of an SSLContextParameters (trust store, key store,
+         * protocols and cipher suites), so the endpoint fails to start when
+         * this option is set. Use tlsEnabled and tlsCertificatePath instead.
          * 
          * The option is a:
          * &lt;code&gt;org.apache.camel.support.jsse.SSLContextParameters&lt;/code&gt; type.
@@ -560,7 +560,10 @@ public interface IggyComponentBuilderFactory {
     
         
         /**
-         * Enable usage of global SSL context parameters.
+         * Not supported: when true and a global SSLContextParameters is
+         * configured, the endpoints fail to start, as the Iggy Java client has
+         * no option for these TLS settings. Use tlsEnabled and
+         * tlsCertificatePath instead.
          * 
          * The option is a: &lt;code&gt;boolean&lt;/code&gt; type.
          * 

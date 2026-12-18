@@ -195,14 +195,6 @@ public class DefaultNettyHttpBinding implements NettyHttpBinding, Cloneable {
                 name = NettyHttpConstants.CONTENT_TYPE;
             }
 
-            if (name.equalsIgnoreCase("authorization")) {
-                String value = request.headers().get(name);
-                // store a special header that this request was authenticated using HTTP Basic
-                if (value != null && value.trim().startsWith("Basic")) {
-                    NettyHttpHelper.appendHeader(headers, NettyHttpConstants.HTTP_AUTHENTICATION, "Basic");
-                }
-            }
-
             // add the headers one by one, and use the header filter strategy
             List<String> values = request.headers().getAll(name);
             Iterator<?> it = ObjectHelper.createIterator(values, ",", true);

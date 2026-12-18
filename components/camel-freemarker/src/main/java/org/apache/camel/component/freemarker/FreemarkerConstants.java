@@ -23,8 +23,12 @@ import org.apache.camel.spi.Metadata;
  */
 public final class FreemarkerConstants {
 
-    @Metadata(description = "A URI for the template resource to use instead of the endpoint\n" +
-                            "configured.",
+    @Metadata(description = "The URI of a template that the producer renders in place of the template of resourceUri, in the"
+                            + " same form as resourceUri (a path on the classpath, or a URI with a scheme such as file: or"
+                            + " http:). Only used when allowTemplateFromHeader is true. The producer removes the header and renders"
+                            + " that template with the options of this endpoint: the whole value is the name of the template, so"
+                            + " it cannot set endpoint options. A URI with a scheme is read on each exchange, without the content"
+                            + " cache. The text of a CamelFreemarkerTemplate header is rendered instead if one is set.",
               javaType = "String")
     public static final String FREEMARKER_RESOURCE_URI = "CamelFreemarkerResourceUri";
     @Metadata(description = "The template to use instead of the endpoint configured.", javaType = "String")

@@ -44,6 +44,12 @@ public abstract class XmlSignatureConfiguration implements Cloneable {
     @UriParam(label = "producer")
     @Metadata(supportFileReference = true)
     private String schemaResourceUri;
+    @UriParam(label = "advanced",
+              description = "Whether a message can replace the schema of the endpoint with the CamelXmlSignatureSchemaResourceUri"
+                            + " header. The header value is loaded from the classpath when it has no scheme, and may use only"
+                            + " the classpath:, file:, http: and https: schemes. An empty header value is ignored. Enable it only"
+                            + " when the route sets this header, not when it is taken from incoming messages.")
+    private boolean allowSchemaFromHeader;
     @UriParam(label = "producer")
     private String outputXmlEncoding;
     @UriParam(label = "advanced")
@@ -152,10 +158,18 @@ public abstract class XmlSignatureConfiguration implements Cloneable {
      * Classpath to the XML Schema. Must be specified in the detached XML Signature case for determining the ID
      * attributes, might be set in the enveloped and enveloping case. If set, then the XML document is validated with
      * the specified XML schema. The schema resource URI can be overwritten by the header
-     * {@link XmlSignatureConstants#HEADER_SCHEMA_RESOURCE_URI}.
+     * {@link XmlSignatureConstants#HEADER_SCHEMA_RESOURCE_URI} when allowSchemaFromHeader is enabled.
      */
     public void setSchemaResourceUri(String schemaResourceUri) {
         this.schemaResourceUri = schemaResourceUri;
+    }
+
+    public boolean isAllowSchemaFromHeader() {
+        return allowSchemaFromHeader;
+    }
+
+    public void setAllowSchemaFromHeader(boolean allowSchemaFromHeader) {
+        this.allowSchemaFromHeader = allowSchemaFromHeader;
     }
 
     public String getOutputXmlEncoding() {

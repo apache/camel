@@ -124,4 +124,17 @@ public class BulkApiQueryManualIT extends AbstractBulkApiTestBase {
         // close the test job
         template().requestBody("direct:closeJob", jobInfo, JobInfo.class);
     }
+
+    @Test
+    public void testPkChunkingWithoutOptions() {
+        JobInfo jobInfo = new JobInfo();
+        jobInfo.setOperation(OperationEnum.QUERY);
+        jobInfo.setContentType(ContentType.CSV);
+        jobInfo.setObject(Merchandise__c.class.getSimpleName());
+        jobInfo = template().requestBodyAndHeader(
+                "direct:createJob", jobInfo, SalesforceEndpointConfig.PK_CHUNKING, true, JobInfo.class);
+        assertNotNull(jobInfo.getId(), "Missing JobId");
+
+        template().requestBody("direct:closeJob", jobInfo, JobInfo.class);
+    }
 }

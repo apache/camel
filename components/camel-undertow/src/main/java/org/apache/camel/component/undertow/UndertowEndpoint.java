@@ -51,6 +51,7 @@ import org.apache.camel.spi.UriEndpoint;
 import org.apache.camel.spi.UriParam;
 import org.apache.camel.spi.UriPath;
 import org.apache.camel.support.DefaultEndpoint;
+import org.apache.camel.support.http.HttpMethodRestrictHelper;
 import org.apache.camel.support.jsse.SSLContextParameters;
 import org.apache.camel.util.ObjectHelper;
 import org.slf4j.Logger;
@@ -90,7 +91,11 @@ public class UndertowEndpoint extends DefaultEndpoint
     private HeaderFilterStrategy headerFilterStrategy = new UndertowHeaderFilterStrategy();
     @UriParam(label = "security")
     private SSLContextParameters sslContextParameters;
-    @UriParam(label = "consumer")
+    @UriParam(label = "consumer",
+              description = "A comma-separated list of the HTTP methods that the consumer accepts, such as GET,POST."
+                            + " Each method is trimmed and compared ignoring case. A request with another method gets 405"
+                            + " Method Not Allowed. Use all, or leave the option unset, to accept all methods. A blank value"
+                            + " fails the consumer at startup.")
     private String httpMethodRestrict;
     @UriParam(label = "consumer", defaultValue = "false")
     private Boolean matchOnUriPrefix = Boolean.FALSE;
@@ -121,10 +126,13 @@ public class UndertowEndpoint extends DefaultEndpoint
     @UriParam(label = "consumer,websocket", defaultValue = "false")
     private boolean fireWebSocketChannelEvents;
     @UriParam(label = "consumer,advanced",
-              description = "Specifies a comma-delimited set of io.undertow.server.HttpHandler instances to lookup in"
-                            + " your Registry. These handlers are added to the Undertow handler chain (for example, to add security)."
-                            + " Important: You can not use different handlers with different Undertow endpoints using the same port number."
-                            + " The handlers is associated to the port number. If you need different handlers, then use different port numbers.")
+              description = "A comma-separated list of the names of beans in the registry that implement"
+                            + " CamelUndertowHttpHandler, an io.undertow.server.HttpHandler with a next handler, for example"
+                            + " to add security. The consumer wraps its handler with them: the last one in the list is the"
+                            + " outermost, so it handles a request first. On a WebSocket endpoint, they handle the upgrade"
+                            + " request. A handler bean can be shared by several endpoints, such as all the rest-dsl"
+                            + " consumers when it is set with endpointProperty of the rest configuration: a request then"
+                            + " continues with the handlers, the options and the route of the endpoint it was sent to.")
     private String handlers;
     @UriParam(label = "producer", defaultValue = "true",
               description = "If the option is true, UndertowProducer will set the Host header to the value contained in the current exchange Host header,"
@@ -204,6 +212,7 @@ public class UndertowEndpoint extends DefaultEndpoint
 
     @Override
     public Consumer createConsumer(Processor processor) throws Exception {
+        HttpMethodRestrictHelper.validate(httpMethodRestrict);
         return new UndertowConsumer(this, processor);
     }
 
@@ -428,7 +437,9 @@ public class UndertowEndpoint extends DefaultEndpoint
     }
 
     /**
-     * Timeout in milliseconds when sending to a websocket channel. The default timeout is 30000 (30 seconds).
+     * Timeout in milliseconds when sending to a websocket channel. The default timeout is 30000 (30 seconds). A message
+     * that is not sent to a peer within the timeout fails the exchange, and the connection to that peer is closed. Use
+     * 0 for no timeout.
      */
     public void setSendTimeout(Integer sendTimeout) {
         this.sendTimeout = sendTimeout;

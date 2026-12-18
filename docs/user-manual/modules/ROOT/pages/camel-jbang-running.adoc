@@ -20,6 +20,10 @@ This works for all DSLs (YAML, Java, XML).
 NOTE: Live reload is for development purposes. If you encounter JVM class loading issues,
 restart the integration. Java files are not live-reloadable in Spring Boot runtime.
 
+NOTE: With the Spring Boot and Quarkus runtimes, dev mode links the exported project to your source files. Windows only
+allows such symbolic links with Developer Mode turned on, or with administrator rights. Without them, `camel run` prints
+a warning and runs a copy of the files: restart it to pick up a change.
+
 === Source directory
 
 Use `--source-dir` for more flexibility — Camel watches the entire directory (including subfolders)

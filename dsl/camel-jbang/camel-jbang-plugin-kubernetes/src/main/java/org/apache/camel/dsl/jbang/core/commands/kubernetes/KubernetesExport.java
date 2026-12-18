@@ -49,6 +49,7 @@ import org.apache.camel.dsl.jbang.core.commands.kubernetes.traits.model.Containe
 import org.apache.camel.dsl.jbang.core.commands.kubernetes.traits.model.Traits;
 import org.apache.camel.dsl.jbang.core.common.CatalogLoader;
 import org.apache.camel.dsl.jbang.core.common.CommandLineHelper;
+import org.apache.camel.dsl.jbang.core.common.PathUtils;
 import org.apache.camel.dsl.jbang.core.common.RuntimeType;
 import org.apache.camel.dsl.jbang.core.common.RuntimeUtil;
 import org.apache.camel.dsl.jbang.core.common.Source;
@@ -196,15 +197,10 @@ public class KubernetesExport extends Export {
         }
 
         // special if user type: camel run . or camel run dirName
-        if (files != null && files.size() == 1) {
-            String name = FileUtil.stripTrailingSeparator(files.get(0));
-            if (getScheme(name) == null) {
-                Path first = Path.of(name);
-                if (Files.isDirectory(first)) {
-                    exportBaseDir = first;
-                    RunHelper.dirToFiles(name, files);
-                }
-            }
+        String dir = PathUtils.singleDirectory(files);
+        if (dir != null) {
+            exportBaseDir = Path.of(dir);
+            RunHelper.dirToFiles(dir, files);
         }
         if (exportBaseDir == null) {
             exportBaseDir = Paths.get(".");

@@ -2184,6 +2184,10 @@ public abstract class BaseMainSupport extends BaseService {
 
         HttpServerConfigurationProperties server = mainConfigurationProperties.httpServer();
 
+        // whether useGlobalSslContextParameters is explicit configured (must check before the properties are bound
+        // as binding removes them)
+        boolean explicitGlobalSsl = properties.stringPropertyNames().stream()
+                .anyMatch(k -> k.equalsIgnoreCase("useGlobalSslContextParameters"));
         setPropertiesOnTarget(camelContext, server, properties, PREFIX_SERVER,
                 mainConfigurationProperties.isAutoConfigurationFailFast(), true, autoConfiguredProperties);
 
@@ -2198,7 +2202,7 @@ public abstract class BaseMainSupport extends BaseService {
         // (unless the user has explicitly configured useGlobalSslContextParameters)
         if (!server.isUseGlobalSslContextParameters()
                 && camelContext.getSSLContextParameters() != null
-                && !properties.containsKey("useGlobalSslContextParameters")) {
+                && !explicitGlobalSsl) {
             server.setUseGlobalSslContextParameters(true);
         }
 
@@ -2232,6 +2236,10 @@ public abstract class BaseMainSupport extends BaseService {
 
         HttpManagementServerConfigurationProperties server = mainConfigurationProperties.httpManagementServer();
 
+        // whether useGlobalSslContextParameters is explicit configured (must check before the properties are bound
+        // as binding removes them)
+        boolean explicitGlobalSsl = properties.stringPropertyNames().stream()
+                .anyMatch(k -> k.equalsIgnoreCase("useGlobalSslContextParameters"));
         setPropertiesOnTarget(camelContext, server, properties, "camel.management.",
                 mainConfigurationProperties.isAutoConfigurationFailFast(), true, autoConfiguredProperties);
 
@@ -2244,7 +2252,7 @@ public abstract class BaseMainSupport extends BaseService {
         // (unless the user has explicitly configured useGlobalSslContextParameters)
         if (!server.isUseGlobalSslContextParameters()
                 && camelContext.getSSLContextParameters() != null
-                && !properties.containsKey("useGlobalSslContextParameters")) {
+                && !explicitGlobalSsl) {
             server.setUseGlobalSslContextParameters(true);
         }
 

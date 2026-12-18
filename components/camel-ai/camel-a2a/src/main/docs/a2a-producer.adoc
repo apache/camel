@@ -347,7 +347,7 @@ Override the remote agent's URL from the card using `host`/`port`/`basePath` con
 
 Priority without producer credentials: `host` config > card's `supportedInterfaces` URL > `agentCardSource` URL. When producer credentials are configured (`apiKey`, `bearerToken`, or `oauthProfile`) and `host` is not set, the producer sends credentialed requests only to the HTTP(S) `agentCardSource` origin. This avoids sending credentials to a URL supplied by the remote card's `supportedInterfaces` field. The `port` and `basePath` producer overrides are applied when `host` is configured. A `host` value without a scheme is treated as HTTPS.
 
-NOTE: The producer does not forward arbitrary inbound `Authorization` or `Cookie` headers. Only credentials resolved from the A2A endpoint configuration are applied to outgoing requests.
+NOTE: The producer does not forward arbitrary inbound `Authorization` or `Cookie` headers. Only credentials resolved from the A2A endpoint configuration are sent. An `Authorization`, `Cookie` or card-named `apiKey` header already on the message cannot satisfy a scheme. The call fails when none of the alternative security requirements of the card can be satisfied; every scheme of the selected requirement needs a credential. Configure `bearerToken`, `apiKey` or `oauthProfile` on the endpoint as appropriate. A custom `A2ASecuritySchemeHandler` contributes only the credential header of its scheme (`Authorization`, `Cookie`, or the `apiKey` header). When a requirement has several `apiKey` schemes in a cookie, their cookies are sent together in one `Cookie` header.
 
 === Redirect Handling
 

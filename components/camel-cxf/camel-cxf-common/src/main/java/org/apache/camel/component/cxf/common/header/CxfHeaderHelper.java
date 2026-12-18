@@ -41,6 +41,7 @@ public final class CxfHeaderHelper {
 
     private static final Map<String, String> CAMEL_TO_CXF_HEADERS = new HashMap<>();
     private static final Map<String, String> CXF_TO_CAMEL_HEADERS = new HashMap<>();
+    private static final Map<String, String> CXF_TO_CAMEL_RESPONSE_HEADERS = new HashMap<>();
 
     static {
         // initialize mappings between Camel and CXF header names
@@ -51,6 +52,11 @@ public final class CxfHeaderHelper {
         defineMapping(Exchange.HTTP_CHARACTER_ENCODING, Message.ENCODING);
         defineMapping(Exchange.HTTP_QUERY, Message.QUERY_STRING);
         defineMapping(Exchange.HTTP_RESPONSE_CODE, Message.RESPONSE_CODE);
+
+        // the request properties (URI, method, path and query string) have no meaning on a response
+        for (String cxfHeader : List.of(Message.CONTENT_TYPE, Message.ENCODING, Message.RESPONSE_CODE)) {
+            CXF_TO_CAMEL_RESPONSE_HEADERS.put(cxfHeader, CXF_TO_CAMEL_HEADERS.get(cxfHeader));
+        }
     }
 
     /**
@@ -172,7 +178,9 @@ public final class CxfHeaderHelper {
     }
 
     /**
-     * Propagates CXF headers to Camel headers.
+     * Propagates the headers of a CXF response to Camel headers. A header named after a CXF request property (request
+     * URI, HTTP method, path info or query string) keeps its name. The header filter strategy applies to the name of
+     * the header and to the Camel header name that it is mapped to.
      *
      * @param strategy        header filter strategy
      * @param responseHeaders CXF response headers
@@ -192,7 +200,12 @@ public final class CxfHeaderHelper {
                 return;
             }
 
-            String camelHeaderName = CXF_TO_CAMEL_HEADERS.getOrDefault(entry.getKey(), entry.getKey());
+            String camelHeaderName = CXF_TO_CAMEL_RESPONSE_HEADERS.getOrDefault(entry.getKey(), entry.getKey());
+            if (!camelHeaderName.equals(entry.getKey())
+                    && strategy.applyFilterToExternalHeaders(camelHeaderName, entry.getValue(), camelExchange)) {
+                LOG.trace("Drop external header: {}={} as {}", entry.getKey(), entry.getValue(), camelHeaderName);
+                return;
+            }
 
             LOG.trace("Populate external header: {}={} as {}", entry.getKey(), entry.getValue(), camelHeaderName);
             if (!camelHeaderName.startsWith(":")) {

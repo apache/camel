@@ -22,14 +22,11 @@ import java.net.URI;
 
 import com.atlassian.jira.rest.client.api.IssueRestClient;
 import com.atlassian.jira.rest.client.api.JiraRestClient;
-import com.atlassian.jira.rest.client.api.domain.Issue;
 import org.apache.camel.Exchange;
 import org.apache.camel.InvalidPayloadException;
 import org.apache.camel.WrappedFile;
 import org.apache.camel.component.jira.JiraEndpoint;
 import org.apache.camel.support.DefaultProducer;
-
-import static org.apache.camel.component.jira.JiraConstants.ISSUE_KEY;
 
 public class AttachFileProducer extends DefaultProducer {
     public AttachFileProducer(JiraEndpoint endpoint) {
@@ -38,11 +35,8 @@ public class AttachFileProducer extends DefaultProducer {
 
     @Override
     public void process(Exchange exchange) throws InvalidPayloadException {
-        String issueKey = exchange.getIn().getHeader(ISSUE_KEY, String.class);
-        if (issueKey == null) {
-            throw new IllegalArgumentException(
-                    "Missing exchange input header named 'CamelJiraIssueKey', it should specify the issue key to attach a file.");
-        }
+        String issueKey = JiraIssueKeys.requireIssueKey(exchange,
+                "Missing exchange input header named 'CamelJiraIssueKey', it should specify the issue key to attach a file.");
 
         // check for java.io.File first before using input stream for file content
         InputStream is = null;
@@ -62,10 +56,12 @@ public class AttachFileProducer extends DefaultProducer {
             name = exchange.getIn().getHeader(Exchange.FILE_NAME, exchange.getMessage().getMessageId(), String.class);
         }
 
-        JiraRestClient client = ((JiraEndpoint) getEndpoint()).getClient();
+        JiraEndpoint endpoint = (JiraEndpoint) getEndpoint();
+        JiraRestClient client = endpoint.getClient();
         IssueRestClient issueClient = client.getIssueClient();
-        Issue issue = issueClient.getIssue(issueKey).claim();
-        URI attachmentsUri = issue.getAttachmentsUri();
+        // read the issue first, so that an issue that does not exist fails the exchange
+        issueClient.getIssue(issueKey).claim();
+        URI attachmentsUri = JiraIssueUris.attachmentsUri(endpoint.getConfiguration().getJiraUrl(), issueKey);
         if (file != null) {
             issueClient.addAttachments(attachmentsUri, file);
         } else {

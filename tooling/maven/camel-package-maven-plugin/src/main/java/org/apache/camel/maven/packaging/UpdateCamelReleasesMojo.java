@@ -93,7 +93,7 @@ public class UpdateCamelReleasesMojo extends AbstractGeneratorMojo {
         JsonArray arr = new JsonArray();
         if ("Camel".equals(kind)) {
             // include old releases
-            arr.addAll(processOldReleases());
+            arr.addAll(processOldReleases(project.getBasedir()));
         }
         for (ReleaseModel r : releases) {
             // kind: legacy should be kind: lts
@@ -111,8 +111,12 @@ public class UpdateCamelReleasesMojo extends AbstractGeneratorMojo {
         addResourceDirectory(path);
     }
 
-    private JsonArray processOldReleases() throws Exception {
-        File f = new File("src/main/resources/org/apache/camel/catalog/releases/old-camel-releases.json");
+    /**
+     * Loads the old releases relative to the base directory of the project, as the goal runs with -pl from the root of
+     * the repository, where the working directory is not the project.
+     */
+    static JsonArray processOldReleases(File baseDir) throws Exception {
+        File f = new File(baseDir, "src/main/resources/org/apache/camel/catalog/releases/old-camel-releases.json");
         String json = PackageHelper.loadText(f);
         return Jsoner.deserialize(json, new JsonArray());
     }

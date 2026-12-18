@@ -134,7 +134,9 @@ public interface DockerEndpointBuilderFactory {
             return this;
         }
         /**
-         * Location containing the SSL certificate chain.
+         * The directory with the CA certificate, and the certificate and the
+         * key of the client (ca.pem, cert.pem and key.pem), used when secure or
+         * tlsVerify is enabled.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -162,7 +164,10 @@ public interface DockerEndpointBuilderFactory {
             return this;
         }
         /**
-         * Use HTTPS communication.
+         * Whether to connect to the Docker daemon with TLS (HTTPS), using the
+         * certificates in certPath, which is then required. Creating the client
+         * fails when certPath is not a directory with the files ca.pem,
+         * cert.pem and key.pem.
          * 
          * The option is a: <code>boolean</code> type.
          * 
@@ -177,7 +182,10 @@ public interface DockerEndpointBuilderFactory {
             return this;
         }
         /**
-         * Use HTTPS communication.
+         * Whether to connect to the Docker daemon with TLS (HTTPS), using the
+         * certificates in certPath, which is then required. Creating the client
+         * fails when certPath is not a directory with the files ca.pem,
+         * cert.pem and key.pem.
          * 
          * The option will be converted to a <code>boolean</code> type.
          * 
@@ -192,7 +200,10 @@ public interface DockerEndpointBuilderFactory {
             return this;
         }
         /**
-         * Check TLS.
+         * Whether to connect to the Docker daemon with TLS (HTTPS), as the
+         * DOCKER_TLS_VERIFY environment variable does for the Docker CLI. The
+         * same as secure: the certificates in certPath are then required, and
+         * the daemon is verified with the CA certificate in ca.pem.
          * 
          * The option is a: <code>boolean</code> type.
          * 
@@ -207,7 +218,10 @@ public interface DockerEndpointBuilderFactory {
             return this;
         }
         /**
-         * Check TLS.
+         * Whether to connect to the Docker daemon with TLS (HTTPS), as the
+         * DOCKER_TLS_VERIFY environment variable does for the Docker CLI. The
+         * same as secure: the certificates in certPath are then required, and
+         * the daemon is verified with the CA certificate in ca.pem.
          * 
          * The option will be converted to a <code>boolean</code> type.
          * 
@@ -680,7 +694,9 @@ public interface DockerEndpointBuilderFactory {
             return this;
         }
         /**
-         * Location containing the SSL certificate chain.
+         * The directory with the CA certificate, and the certificate and the
+         * key of the client (ca.pem, cert.pem and key.pem), used when secure or
+         * tlsVerify is enabled.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -708,7 +724,10 @@ public interface DockerEndpointBuilderFactory {
             return this;
         }
         /**
-         * Use HTTPS communication.
+         * Whether to connect to the Docker daemon with TLS (HTTPS), using the
+         * certificates in certPath, which is then required. Creating the client
+         * fails when certPath is not a directory with the files ca.pem,
+         * cert.pem and key.pem.
          * 
          * The option is a: <code>boolean</code> type.
          * 
@@ -723,7 +742,10 @@ public interface DockerEndpointBuilderFactory {
             return this;
         }
         /**
-         * Use HTTPS communication.
+         * Whether to connect to the Docker daemon with TLS (HTTPS), using the
+         * certificates in certPath, which is then required. Creating the client
+         * fails when certPath is not a directory with the files ca.pem,
+         * cert.pem and key.pem.
          * 
          * The option will be converted to a <code>boolean</code> type.
          * 
@@ -738,7 +760,10 @@ public interface DockerEndpointBuilderFactory {
             return this;
         }
         /**
-         * Check TLS.
+         * Whether to connect to the Docker daemon with TLS (HTTPS), as the
+         * DOCKER_TLS_VERIFY environment variable does for the Docker CLI. The
+         * same as secure: the certificates in certPath are then required, and
+         * the daemon is verified with the CA certificate in ca.pem.
          * 
          * The option is a: <code>boolean</code> type.
          * 
@@ -753,7 +778,10 @@ public interface DockerEndpointBuilderFactory {
             return this;
         }
         /**
-         * Check TLS.
+         * Whether to connect to the Docker daemon with TLS (HTTPS), as the
+         * DOCKER_TLS_VERIFY environment variable does for the Docker CLI. The
+         * same as secure: the certificates in certPath are then required, and
+         * the daemon is verified with the CA certificate in ca.pem.
          * 
          * The option will be converted to a <code>boolean</code> type.
          * 
@@ -1155,7 +1183,9 @@ public interface DockerEndpointBuilderFactory {
             return this;
         }
         /**
-         * Location containing the SSL certificate chain.
+         * The directory with the CA certificate, and the certificate and the
+         * key of the client (ca.pem, cert.pem and key.pem), used when secure or
+         * tlsVerify is enabled.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -1183,7 +1213,10 @@ public interface DockerEndpointBuilderFactory {
             return this;
         }
         /**
-         * Use HTTPS communication.
+         * Whether to connect to the Docker daemon with TLS (HTTPS), using the
+         * certificates in certPath, which is then required. Creating the client
+         * fails when certPath is not a directory with the files ca.pem,
+         * cert.pem and key.pem.
          * 
          * The option is a: <code>boolean</code> type.
          * 
@@ -1198,7 +1231,10 @@ public interface DockerEndpointBuilderFactory {
             return this;
         }
         /**
-         * Use HTTPS communication.
+         * Whether to connect to the Docker daemon with TLS (HTTPS), using the
+         * certificates in certPath, which is then required. Creating the client
+         * fails when certPath is not a directory with the files ca.pem,
+         * cert.pem and key.pem.
          * 
          * The option will be converted to a <code>boolean</code> type.
          * 
@@ -1213,7 +1249,10 @@ public interface DockerEndpointBuilderFactory {
             return this;
         }
         /**
-         * Check TLS.
+         * Whether to connect to the Docker daemon with TLS (HTTPS), as the
+         * DOCKER_TLS_VERIFY environment variable does for the Docker CLI. The
+         * same as secure: the certificates in certPath are then required, and
+         * the daemon is verified with the CA certificate in ca.pem.
          * 
          * The option is a: <code>boolean</code> type.
          * 
@@ -1228,7 +1267,10 @@ public interface DockerEndpointBuilderFactory {
             return this;
         }
         /**
-         * Check TLS.
+         * Whether to connect to the Docker daemon with TLS (HTTPS), as the
+         * DOCKER_TLS_VERIFY environment variable does for the Docker CLI. The
+         * same as secure: the certificates in certPath are then required, and
+         * the daemon is verified with the CA certificate in ca.pem.
          * 
          * The option will be converted to a <code>boolean</code> type.
          * 
@@ -1582,7 +1624,8 @@ public interface DockerEndpointBuilderFactory {
             return "CamelDockerRequestTimeout";
         }
         /**
-         * The location containing the SSL certificate chain.
+         * The directory with the certificates and the key of the client, used
+         * when secure or tlsVerify is enabled.
          * 
          * The option is a: {@code String} type.
          * 
@@ -1655,7 +1698,7 @@ public interface DockerEndpointBuilderFactory {
             return "CamelDockerSecure";
         }
         /**
-         * Check TLS.
+         * Whether to connect with TLS, the same as the secure option.
          * 
          * The option is a: {@code Boolean} type.
          * 

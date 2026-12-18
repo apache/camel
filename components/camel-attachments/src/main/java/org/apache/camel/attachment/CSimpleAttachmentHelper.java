@@ -18,6 +18,7 @@ package org.apache.camel.attachment;
 
 import java.io.File;
 import java.io.InputStream;
+import java.nio.charset.StandardCharsets;
 import java.util.Map;
 import java.util.Set;
 
@@ -99,6 +100,10 @@ public class CSimpleAttachmentHelper {
         return null;
     }
 
+    /**
+     * Sets the attachment with the given value. The value is the content of the attachment: a String is stored as its
+     * text, a File as the file, and any other value is converted to a byte array. A null value removes the attachment.
+     */
     public static Object setAttachment(Exchange exchange, String attachmentName, Object value) throws Exception {
         if (value != null) {
             AttachmentMessage am = toAttachmentMessage(exchange);
@@ -106,14 +111,7 @@ public class CSimpleAttachmentHelper {
             if (value instanceof File f) {
                 ds = new CamelFileDataSource(f, attachmentName);
             } else if (value instanceof String str) {
-                byte[] data;
-                if (ResourceHelper.hasScheme(str)) {
-                    InputStream is = ResourceHelper.resolveMandatoryResourceAsInputStream(exchange.getContext(), str);
-                    data = exchange.getContext().getTypeConverter().convertTo(byte[].class, is);
-                } else {
-                    data = str.getBytes();
-                }
-                ds = new ByteArrayDataSource(attachmentName, data);
+                ds = new ByteArrayDataSource(attachmentName, str.getBytes(StandardCharsets.UTF_8));
             } else {
                 byte[] data = exchange.getContext().getTypeConverter().convertTo(byte[].class, value);
                 ds = new ByteArrayDataSource(attachmentName, data);
@@ -123,6 +121,21 @@ public class CSimpleAttachmentHelper {
             AttachmentMessage am = toAttachmentMessage(exchange);
             am.removeAttachment(attachmentName);
         }
+        return null;
+    }
+
+    /**
+     * Sets the attachment with the content loaded from the given location, which is written in the function, such as
+     * {@code resource:file:/inbox/mydata.xml} or {@code resource:classpath:mydata.xml}.
+     */
+    public static Object setAttachmentFromResource(Exchange exchange, String attachmentName, String uri)
+            throws Exception {
+        byte[] data;
+        try (InputStream is = ResourceHelper.resolveMandatoryResourceAsInputStream(exchange.getContext(), uri)) {
+            data = exchange.getContext().getTypeConverter().convertTo(byte[].class, is);
+        }
+        AttachmentMessage am = toAttachmentMessage(exchange);
+        am.addAttachment(attachmentName, new DataHandler(new ByteArrayDataSource(attachmentName, data)));
         return null;
     }
 

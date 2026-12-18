@@ -16,6 +16,8 @@
  */
 package org.apache.camel.component.undertow.handlers;
 
+import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.locks.Lock;
@@ -26,6 +28,7 @@ import io.undertow.server.HttpServerExchange;
 import io.undertow.util.MimeMappings;
 import io.undertow.util.StatusCodes;
 import org.apache.camel.component.undertow.ExchangeHeaders;
+import org.apache.camel.support.http.HttpMethodRestrictHelper;
 
 /**
  * A HttpHandler build a mapping between HTTP methods and handlers and dispatch requests along the map.
@@ -51,7 +54,7 @@ public class CamelMethodHandler implements HttpHandler {
     public void handleRequest(HttpServerExchange exchange) throws Exception {
         HttpHandler handler = null;
         /* No need to lock methodMap for read access in this method */
-        MethodEntry entry = methodMap.get(exchange.getRequestMethod().toString());
+        MethodEntry entry = methodMap.get(exchange.getRequestMethod().toString().toUpperCase(Locale.ENGLISH));
         if (entry != null && (handler = entry.handler) != null) {
             handler.handleRequest(exchange);
         } else {
@@ -109,8 +112,8 @@ public class CamelMethodHandler implements HttpHandler {
     }
 
     private String[] splitMethods(String methods) {
-        String[] result = methods != null ? methods.split(",") : DEFAULT_METHODS;
-        return result.length == 0 ? DEFAULT_METHODS : result;
+        List<String> result = HttpMethodRestrictHelper.parse(methods);
+        return result == null ? DEFAULT_METHODS : result.toArray(new String[0]);
     }
 
     static class MethodEntry {

@@ -35,12 +35,12 @@ import org.w3c.dom.Element;
 import org.w3c.dom.NodeList;
 
 import org.apache.camel.dsl.jbang.core.common.CommandLineHelper;
+import org.apache.camel.dsl.jbang.core.common.PathUtils;
 import org.apache.camel.dsl.jbang.core.common.RuntimeType;
 import org.apache.camel.dsl.jbang.core.common.XmlHelper;
 import org.apache.camel.main.util.VersionHelper;
 import org.apache.camel.tooling.maven.MavenGav;
 import org.apache.camel.util.CamelCaseOrderedProperties;
-import org.apache.camel.util.FileUtil;
 import picocli.CommandLine;
 
 import static org.apache.camel.dsl.jbang.core.common.CamelJBangConstants.*;
@@ -93,15 +93,10 @@ public class DependencyList extends Export {
         exportBaseDir = Path.of(".");
 
         // special if user type: camel run . or camel run dirName
-        if (files != null && files.size() == 1) {
-            String name = FileUtil.stripTrailingSeparator(files.get(0));
-            if (getScheme(name) == null) {
-                Path first = Path.of(name);
-                if (Files.isDirectory(first)) {
-                    exportBaseDir = first;
-                    RunHelper.dirToFiles(name, files);
-                }
-            }
+        String dir = PathUtils.singleDirectory(files);
+        if (dir != null) {
+            exportBaseDir = Path.of(dir);
+            RunHelper.dirToFiles(dir, files);
         }
 
         Integer answer = doExport();

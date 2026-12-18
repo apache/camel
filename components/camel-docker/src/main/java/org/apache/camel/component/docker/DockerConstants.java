@@ -45,7 +45,8 @@ public final class DockerConstants {
      */
     @Metadata(description = "The request timeout for response (in seconds)", javaType = "Integer")
     public static final String DOCKER_API_REQUEST_TIMEOUT = "CamelDockerRequestTimeout";
-    @Metadata(description = "The location containing the SSL certificate chain", javaType = "String")
+    @Metadata(description = "The directory with the certificates and the key of the client, used when secure or tlsVerify is enabled",
+              javaType = "String")
     public static final String DOCKER_CERT_PATH = "CamelDockerCertPath";
     @Metadata(description = "The docker host", javaType = "String")
     public static final String DOCKER_HOST = "CamelDockerHost";
@@ -59,7 +60,8 @@ public final class DockerConstants {
     public static final String DOCKER_SECURE = "CamelDockerSecure";
     public static final String DOCKER_FOLLOW_REDIRECT_FILTER = "CamelDockerFollowRedirectFilter";
     public static final String DOCKER_LOGGING_FILTER = "CamelDockerLoggingFilter";
-    @Metadata(description = "Check TLS", javaType = "Boolean", defaultValue = "false")
+    @Metadata(description = "Whether to connect with TLS, the same as the secure option", javaType = "Boolean",
+              defaultValue = "false")
     public static final String DOCKER_TLSVERIFY = "CamelDockerTlsVerify";
     @Metadata(description = "Socket connection mode", javaType = "Boolean", defaultValue = "true")
     public static final String DOCKER_SOCKET_ENABLED = "CamelDockerSocketEnabled";

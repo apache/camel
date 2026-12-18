@@ -35,7 +35,12 @@ public interface JiraConstants {
     String ISSUE_COMMENT = "CamelJiraIssueComment";
     @Metadata(label = "consumer", description = "The name of the updated field (i.e Status)", javaType = "String")
     String ISSUE_CHANGED = "CamelJiraIssueChanged";
-    @Metadata(description = "The id of the issue", javaType = "String")
+    @Metadata(description = "The key of the issue, for example CAMEL-1234. Required by every producer type except"
+                            + " addIssue and addIssueLink. The producers accept an issue key (a project key that starts"
+                            + " with a letter and has letters, digits or underscores, a dash and a number) or a"
+                            + " numeric issue id, and fail the exchange for any other value. The watchUpdates consumer"
+                            + " sets it to the key of the changed issue.",
+              javaType = "String")
     String ISSUE_KEY = "CamelJiraIssueKey";
     @Metadata(label = "producer", description = "The priority's id of the issue", javaType = "Long")
     String ISSUE_PRIORITY_ID = "CamelJiraIssuePriorityId";

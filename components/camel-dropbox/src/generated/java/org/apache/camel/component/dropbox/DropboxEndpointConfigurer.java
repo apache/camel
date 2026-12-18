@@ -25,6 +25,8 @@ public class DropboxEndpointConfigurer extends PropertyConfigurerSupport impleme
         switch (ignoreCase ? name.toLowerCase() : name) {
         case "accesstoken":
         case "accessToken": target.getConfiguration().setAccessToken(property(camelContext, java.lang.String.class, value)); return true;
+        case "allowlocalpathfromheader":
+        case "allowLocalPathFromHeader": target.getConfiguration().setAllowLocalPathFromHeader(property(camelContext, boolean.class, value)); return true;
         case "apikey":
         case "apiKey": target.getConfiguration().setApiKey(property(camelContext, java.lang.String.class, value)); return true;
         case "apisecret":
@@ -62,6 +64,8 @@ public class DropboxEndpointConfigurer extends PropertyConfigurerSupport impleme
         switch (ignoreCase ? name.toLowerCase() : name) {
         case "accesstoken":
         case "accessToken": return java.lang.String.class;
+        case "allowlocalpathfromheader":
+        case "allowLocalPathFromHeader": return boolean.class;
         case "apikey":
         case "apiKey": return java.lang.String.class;
         case "apisecret":
@@ -100,6 +104,8 @@ public class DropboxEndpointConfigurer extends PropertyConfigurerSupport impleme
         switch (ignoreCase ? name.toLowerCase() : name) {
         case "accesstoken":
         case "accessToken": return target.getConfiguration().getAccessToken();
+        case "allowlocalpathfromheader":
+        case "allowLocalPathFromHeader": return target.getConfiguration().isAllowLocalPathFromHeader();
         case "apikey":
         case "apiKey": return target.getConfiguration().getApiKey();
         case "apisecret":

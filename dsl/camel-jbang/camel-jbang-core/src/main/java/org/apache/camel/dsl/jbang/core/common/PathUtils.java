@@ -19,10 +19,14 @@ package org.apache.camel.dsl.jbang.core.common;
 import java.io.IOException;
 import java.io.InputStream;
 import java.nio.file.Files;
+import java.nio.file.InvalidPathException;
 import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
 import java.util.Comparator;
+import java.util.List;
 import java.util.stream.Stream;
+
+import org.apache.camel.util.FileUtil;
 
 /**
  * Utility methods for working with Path and File objects.
@@ -31,6 +35,14 @@ public final class PathUtils {
 
     private PathUtils() {
         // Utility class
+    }
+
+    /**
+     * Whether the file or directory is hidden: its name starts with a dot, on every operating system, or the file
+     * system says so. On Windows, {@link Files#isHidden(Path)} only checks the hidden attribute (CAMEL-28390).
+     */
+    public static boolean isHidden(Path path) throws IOException {
+        return path.getFileName().toString().startsWith(".") || Files.isHidden(path);
     }
 
     /**
@@ -112,6 +124,32 @@ public final class PathUtils {
         } catch (IOException e) {
             return false;
         }
+    }
+
+    /**
+     * The directory that is given as the only file, such as camel run . or camel run dirName.
+     *
+     * @param  files the files, as given by the user
+     * @return       the directory without trailing separators (but the root of a drive on Windows keeps one, as C: is
+     *               the current directory of that drive), or null when the files are not a single local directory
+     */
+    public static String singleDirectory(List<String> files) {
+        if (files == null || files.size() != 1) {
+            return null;
+        }
+        String name = withoutTrailingSeparator(files.get(0));
+        try {
+            return SourceScheme.getScheme(name) == null && Files.isDirectory(Path.of(name)) ? name : null;
+        } catch (InvalidPathException e) {
+            // such as a wildcard on Windows
+            return null;
+        }
+    }
+
+    static String withoutTrailingSeparator(String dir) {
+        String name = FileUtil.stripTrailingSeparator(dir);
+        boolean driveRoot = name.length() == 2 && name.charAt(1) == ':' && dir.length() > 2;
+        return driveRoot ? dir.substring(0, 3) : name;
     }
 
     /**

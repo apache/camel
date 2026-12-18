@@ -57,7 +57,7 @@ public final class CommandHelper {
         try (Stream<Path> paths = Files.list(targetPath)) {
             paths.forEach(path -> {
                 try {
-                    boolean isHidden = Files.isHidden(path);
+                    boolean isHidden = PathUtils.isHidden(path);
                     if (Files.isDirectory(path) && (!keepHidden || !isHidden)) {
                         PathUtils.deleteDirectory(path);
                     } else if (Files.isRegularFile(path) && (!keepHidden || !isHidden)) {

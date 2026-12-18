@@ -137,27 +137,28 @@ public class BulkApiProcessor extends AbstractSalesforceProcessor {
                     SalesforceEndpointConfig.PK_CHUNKING, exchange, IGNORE_BODY, IS_OPTIONAL,
                     Boolean.class);
             if (pkChunking != null && pkChunking) {
-                List<String> values = new ArrayList<>();
-                values.add("true");
+                // Salesforce expects a single value: TRUE, or the options separated by semicolons
+                List<String> options = new ArrayList<>();
                 Integer chunkSize = getParameter(
                         SalesforceEndpointConfig.PK_CHUNKING_CHUNK_SIZE, exchange, IGNORE_BODY, IS_OPTIONAL,
                         Integer.class);
                 if (chunkSize != null) {
-                    values.add("chunkSize=" + chunkSize);
+                    options.add("chunkSize=" + chunkSize);
                 }
                 String startRow = getParameter(
                         SalesforceEndpointConfig.PK_CHUNKING_START_ROW, exchange, IGNORE_BODY, IS_OPTIONAL,
                         String.class);
                 if (startRow != null) {
-                    values.add("startRow=" + startRow);
+                    options.add("startRow=" + startRow);
                 }
                 String parent = getParameter(
                         SalesforceEndpointConfig.PK_CHUNKING_PARENT, exchange, IGNORE_BODY, IS_OPTIONAL,
                         String.class);
                 if (parent != null) {
-                    values.add("parent=" + parent);
+                    options.add("parent=" + parent);
                 }
-                headers.put("Sforce-Enable-PKChunking", values);
+                headers.put("Sforce-Enable-PKChunking",
+                        List.of(options.isEmpty() ? "TRUE" : String.join("; ", options)));
             }
         } catch (SalesforceException e) {
             throw new RuntimeException(e);

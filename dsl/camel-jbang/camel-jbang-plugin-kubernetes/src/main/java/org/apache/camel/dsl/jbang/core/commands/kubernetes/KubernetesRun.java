@@ -50,6 +50,7 @@ import org.apache.camel.dsl.jbang.core.commands.kubernetes.traits.BaseTrait;
 import org.apache.camel.dsl.jbang.core.commands.kubernetes.traits.MountTrait;
 import org.apache.camel.dsl.jbang.core.commands.kubernetes.traits.TraitHelper;
 import org.apache.camel.dsl.jbang.core.commands.kubernetes.traits.model.Traits;
+import org.apache.camel.dsl.jbang.core.common.PathUtils;
 import org.apache.camel.dsl.jbang.core.common.Printer;
 import org.apache.camel.dsl.jbang.core.common.QuarkusHelper.QuarkusPlatformBom;
 import org.apache.camel.dsl.jbang.core.common.RuntimeCompletionCandidates;
@@ -311,15 +312,10 @@ public class KubernetesRun extends KubernetesBaseCommand {
         computedTraits = TraitHelper.parseTraits(traits);
 
         Path baseDir = Path.of(".");
-        if (files.size() == 1) {
-            String name = FileUtil.stripTrailingSeparator(files.get(0));
-            if (getScheme(name) == null) {
-                Path first = Path.of(name);
-                if (Files.isDirectory(first)) {
-                    baseDir = first;
-                    RunHelper.dirToFiles(name, files);
-                }
-            }
+        String dir = PathUtils.singleDirectory(files);
+        if (dir != null) {
+            baseDir = Path.of(dir);
+            RunHelper.dirToFiles(dir, files);
         }
         // merge the properties from files
         if (properties != null) {

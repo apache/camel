@@ -30,12 +30,16 @@ import picocli.CommandLine;
 
 public class CamelUpdateMixin {
 
-    @CommandLine.Parameters(description = "The version to which the Camel project should be updated.", arity = "1")
+    @CommandLine.Parameters(description = "The version to which the Camel project should be updated: a release of the"
+                                          + " Camel upgrade recipes, or a patch release of an LTS line that their LTS"
+                                          + " recipes update to (camel update list shows them). The default is the Camel"
+                                          + " version of the Camel CLI; required with --runtime=quarkus.",
+                            arity = "0..1")
     String version;
 
     @CommandLine.Option(names = { "--openRewriteVersion" },
-                        description = "The version of OpenRewrite to use during the update process.",
-                        defaultValue = "6.0.4")
+                        description = "The version of the OpenRewrite Maven plugin (rewrite-maven-plugin) that runs the recipes. "
+                                      + "By default, the version the recipes declare, or for older recipes a version known to run them.")
     String openRewriteVersion;
 
     @CommandLine.Option(names = { "--camelArtifact" },

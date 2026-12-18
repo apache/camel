@@ -24,6 +24,7 @@ import java.security.cert.CertificateFactory;
 import java.time.Duration;
 import java.util.Collection;
 import java.util.List;
+import java.util.Set;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.atomic.AtomicReference;
 import java.util.function.Supplier;
@@ -74,6 +75,7 @@ import org.opensearch.client.opensearch.core.UpdateResponse;
 import org.opensearch.client.opensearch.indices.DeleteIndexRequest;
 import org.opensearch.client.opensearch.indices.DeleteIndexResponse;
 import org.opensearch.client.opensearch.indices.ExistsRequest;
+import org.opensearch.client.sniff.OpenSearchNodesSniffer;
 import org.opensearch.client.sniff.Sniffer;
 import org.opensearch.client.sniff.SnifferBuilder;
 import org.opensearch.client.transport.OpenSearchTransport;
@@ -214,10 +216,7 @@ class OpensearchProducer extends DefaultAsyncProducer {
                 configWaitForActiveShards = true;
             }
 
-            Class<?> documentClass = message.getHeader(OpensearchConstants.PARAM_DOCUMENT_CLASS, Class.class);
-            if (documentClass == null) {
-                documentClass = configuration.getDocumentClass();
-            }
+            Class<?> documentClass = resolveDocumentClass(message);
 
             ActionContext ctx = new ActionContext(
                     exchange, callback, transport, configIndexName, configWaitForActiveShards, configSize, configFrom);
@@ -280,6 +279,23 @@ class OpensearchProducer extends DefaultAsyncProducer {
                 ctx.getClient().ping()
                         .thenApply(BooleanResponse::value),
                 ctx);
+    }
+
+    /**
+     * The class to use when deserializing the documents: the document class header when allowDocumentClassFromHeader is
+     * enabled and the header is set, otherwise the documentClass option.
+     */
+    private Class<?> resolveDocumentClass(Message message) {
+        if (configuration.isAllowDocumentClassFromHeader()) {
+            Class<?> documentClass = message.getHeader(OpensearchConstants.PARAM_DOCUMENT_CLASS, Class.class);
+            if (documentClass != null) {
+                return documentClass;
+            }
+        } else if (message.getHeader(OpensearchConstants.PARAM_DOCUMENT_CLASS) != null) {
+            LOG.debug("Ignoring the {} header because allowDocumentClassFromHeader is not enabled",
+                    OpensearchConstants.PARAM_DOCUMENT_CLASS);
+        }
+        return configuration.getDocumentClass();
     }
 
     /**
@@ -497,7 +513,9 @@ class OpensearchProducer extends DefaultAsyncProducer {
         }
     }
 
-    private RestClient createClient() {
+    RestClient createClient() {
+        final OpenSearchNodesSniffer.Scheme sniffedNodesScheme
+                = configuration.isEnableSniffer() ? sniffedNodesScheme(configuration.getHostAddressesList()) : null;
         final RestClientBuilder builder = RestClient.builder(configuration.getHostAddressesList().toArray(new HttpHost[0]));
         // the credentials provider reads the nodes from the client, as the sniffer can change them
         final AtomicReference<RestClient> restClientRef = new AtomicReference<>();
@@ -564,6 +582,8 @@ class OpensearchProducer extends DefaultAsyncProducer {
         restClientRef.set(restClient);
         if (configuration.isEnableSniffer()) {
             SnifferBuilder snifferBuilder = Sniffer.builder(restClient);
+            snifferBuilder.setNodesSniffer(new OpenSearchNodesSniffer(
+                    restClient, OpenSearchNodesSniffer.DEFAULT_SNIFF_REQUEST_TIMEOUT, sniffedNodesScheme));
             snifferBuilder.setSniffIntervalMillis(configuration.getSnifferInterval());
             snifferBuilder.setSniffAfterFailureDelayMillis(configuration.getSniffAfterFailureDelay());
             sniffer = snifferBuilder.build();
@@ -572,15 +592,31 @@ class OpensearchProducer extends DefaultAsyncProducer {
     }
 
     /**
+     * The scheme of the nodes that the sniffer finds: the scheme of the configured hosts. The sniffer gives the same
+     * scheme to every node, so the configured hosts must not mix http and https.
+     */
+    static OpenSearchNodesSniffer.Scheme sniffedNodesScheme(Collection<HttpHost> hosts) {
+        Set<String> schemes = NodeScopedCredentialsProvider.schemesOf(hosts);
+        if (schemes.size() > 1) {
+            throw new IllegalArgumentException(
+                    "The hosts " + hosts + " mix http and https, which enableSniffer does not support:"
+                                               + " the nodes that the sniffer finds all get the same scheme");
+        }
+        return schemes.contains("https") ? OpenSearchNodesSniffer.Scheme.HTTPS : OpenSearchNodesSniffer.Scheme.HTTP;
+    }
+
+    /**
      * Creates the provider of the configured user and password, which offers them only to the given nodes - every node
-     * of the cluster, not only the first configured host - or returns null when no credentials are configured.
+     * of the cluster, not only the first configured host - over the schemes of the configured hosts, or returns null
+     * when no credentials are configured.
      */
     CredentialsProvider createCredentialsProvider(Supplier<? extends Collection<HttpHost>> nodes) {
         if (ObjectHelper.isEmpty(configuration.getUser()) || ObjectHelper.isEmpty(configuration.getPassword())) {
             return null;
         }
         return new NodeScopedCredentialsProvider(
-                new UsernamePasswordCredentials(configuration.getUser(), configuration.getPassword().toCharArray()), nodes);
+                new UsernamePasswordCredentials(configuration.getUser(), configuration.getPassword().toCharArray()),
+                NodeScopedCredentialsProvider.schemesOf(configuration.getHostAddressesList()), nodes);
     }
 
     private List<HttpHost> nodeHosts(RestClient restClient) {

@@ -318,6 +318,28 @@ public interface Aws2LambdaComponentBuilderFactory {
             return this;
         }
     
+        
+        /**
+         * Whether createFunction and updateFunction may take the code of the
+         * function from the local .zip file named by the CamelAwsLambdaZipFile
+         * header. Disabled by default, and then a message with this header
+         * fails; set the file as the message body instead. Enable it only when
+         * the source of the header is trusted, since it lets a message choose
+         * the local file that is uploaded.
+         * 
+         * The option is a: &lt;code&gt;boolean&lt;/code&gt; type.
+         * 
+         * Default: false
+         * Group: security
+         * 
+         * @param allowZipFileFromHeader the value to set
+         * @return the dsl builder
+         */
+        default Aws2LambdaComponentBuilder allowZipFileFromHeader(boolean allowZipFileFromHeader) {
+            doSetProperty("allowZipFileFromHeader", allowZipFileFromHeader);
+            return this;
+        }
+    
         /**
          * If using a profile credentials provider, this parameter will set the
          * profile name.
@@ -474,6 +496,7 @@ public interface Aws2LambdaComponentBuilderFactory {
             case "proxyPort": getOrCreateConfiguration((Lambda2Component) component).setProxyPort((java.lang.Integer) value); return true;
             case "proxyProtocol": getOrCreateConfiguration((Lambda2Component) component).setProxyProtocol((software.amazon.awssdk.core.Protocol) value); return true;
             case "accessKey": getOrCreateConfiguration((Lambda2Component) component).setAccessKey((java.lang.String) value); return true;
+            case "allowZipFileFromHeader": getOrCreateConfiguration((Lambda2Component) component).setAllowZipFileFromHeader((boolean) value); return true;
             case "profileCredentialsName": getOrCreateConfiguration((Lambda2Component) component).setProfileCredentialsName((java.lang.String) value); return true;
             case "secretKey": getOrCreateConfiguration((Lambda2Component) component).setSecretKey((java.lang.String) value); return true;
             case "sessionToken": getOrCreateConfiguration((Lambda2Component) component).setSessionToken((java.lang.String) value); return true;

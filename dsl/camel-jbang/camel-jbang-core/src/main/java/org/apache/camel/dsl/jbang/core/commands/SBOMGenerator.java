@@ -25,6 +25,7 @@ import java.util.Properties;
 import java.util.concurrent.TimeUnit;
 
 import org.apache.camel.dsl.jbang.core.common.*;
+import org.apache.camel.dsl.jbang.core.common.PathUtils;
 import org.apache.camel.util.CamelCaseOrderedProperties;
 import org.apache.camel.util.FileUtil;
 import picocli.CommandLine;
@@ -88,13 +89,10 @@ public class SBOMGenerator extends Export {
         exportBaseDir = Path.of(".");
 
         // special if user type: camel run . or camel run dirName
-        if (files != null && files.size() == 1) {
-            String name = FileUtil.stripTrailingSeparator(files.get(0));
-            Path first = Path.of(name);
-            if (Files.isDirectory(first)) {
-                exportBaseDir = first;
-                RunHelper.dirToFiles(name, files);
-            }
+        String dir = PathUtils.singleDirectory(files);
+        if (dir != null) {
+            exportBaseDir = Path.of(dir);
+            RunHelper.dirToFiles(dir, files);
         }
 
         Integer answer = doExport();

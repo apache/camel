@@ -28,7 +28,6 @@ import java.io.InputStream;
 import java.io.Reader;
 import java.io.StringWriter;
 import java.nio.charset.StandardCharsets;
-import java.nio.file.FileSystems;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
@@ -53,6 +52,7 @@ import org.apache.camel.dsl.jbang.core.common.ExampleHelper;
 import org.apache.camel.dsl.jbang.core.common.JavaVersionCompletionCandidates;
 import org.apache.camel.dsl.jbang.core.common.LauncherHelper;
 import org.apache.camel.dsl.jbang.core.common.LoggingLevelCompletionCandidates;
+import org.apache.camel.dsl.jbang.core.common.PathUtils;
 import org.apache.camel.dsl.jbang.core.common.Plugin;
 import org.apache.camel.dsl.jbang.core.common.PluginExporter;
 import org.apache.camel.dsl.jbang.core.common.PluginHelper;
@@ -657,15 +657,10 @@ public class Run extends CamelCommand {
         Path baseDir = exportBaseDir != null ? exportBaseDir : Path.of(".");
 
         // special if user type: camel run . or camel run dirName
-        if (sourceDir == null && files != null && files.size() == 1) {
-            String name = FileUtil.stripTrailingSeparator(files.get(0));
-            if (getScheme(name) == null) {
-                Path first = Path.of(name);
-                if (Files.isDirectory(first)) {
-                    baseDir = first;
-                    RunHelper.dirToFiles(name, files);
-                }
-            }
+        String singleDir = sourceDir == null ? PathUtils.singleDirectory(files) : null;
+        if (singleDir != null) {
+            baseDir = Path.of(singleDir);
+            RunHelper.dirToFiles(singleDir, files);
         }
 
         // auto-detect runtime from pom.xml before dispatch
@@ -863,7 +858,12 @@ public class Run extends CamelCommand {
         writeSetting(main, profileProperties, CAMEL_VERSION, new DefaultCamelCatalog().getCatalogVersion());
         writeSetting(main, profileProperties, SPRING_BOOT_VERSION, springBootVersion);
 
-        if (quarkusPlatform != null) {
+        // the Quarkus runtime runs on its platform, and a Quarkus version that is given is the one to use. Any other run
+        // has no platform to look up: its known dependencies that have the version of Quarkus (such as
+        // io.quarkus:quarkus-core, for a source that imports jakarta.inject.Inject) get the one of the camel-dependencies
+        // POM, as the other version placeholders of the known dependencies do
+        if (quarkusPlatform != null
+                && (RuntimeType.quarkus == runtime || quarkusPlatform.quarkusVersion() != null)) {
             QuarkusPlatformBom platformBoms
                     = quarkusPlatform.resolve(
                             camelVersion,
@@ -1205,16 +1205,10 @@ public class Run extends CamelCommand {
             });
             StringBuilder locations = new StringBuilder();
             for (String file : names) {
-                if (!file.startsWith("file:") && !file.startsWith("github:") && !file.startsWith("gist:")) {
-                    if (!file.startsWith("/")) {
-                        file = Paths.get(FileSystems.getDefault().getPath("").toAbsolutePath().toString(), file).toString();
-                    }
-                    file = "file://" + file;
-                }
                 if (!locations.isEmpty()) {
                     locations.append(",");
                 }
-                locations.append(file);
+                locations.append(propertiesLocation(file));
             }
             // there may be existing properties
             String loc = main.getInitialProperties().getProperty("camel.component.properties.location");
@@ -2080,6 +2074,20 @@ public class Run extends CamelCommand {
 
     protected void doAddInitialProperty(KameletMain main) {
         // noop
+    }
+
+    /**
+     * The location of a properties file for the properties component. A file without scheme is made absolute: an
+     * absolute path is kept as it is, also on Windows (CAMEL-28392).
+     */
+    static String propertiesLocation(String file) {
+        if (!file.startsWith("file:") && !file.startsWith("github:") && !file.startsWith("gist:")) {
+            if (!file.startsWith("/")) {
+                file = Path.of(file).toAbsolutePath().toString();
+            }
+            file = "file://" + file;
+        }
+        return file;
     }
 
     private void setupReload(KameletMain main, StringJoiner sjReload) {

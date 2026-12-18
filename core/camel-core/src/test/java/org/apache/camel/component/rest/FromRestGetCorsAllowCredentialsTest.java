@@ -26,6 +26,7 @@ import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
 
 public class FromRestGetCorsAllowCredentialsTest extends ContextTestSupport {
 
@@ -57,7 +58,8 @@ public class FromRestGetCorsAllowCredentialsTest extends ContextTestSupport {
         assertEquals(RestConfiguration.CORS_ACCESS_CONTROL_ALLOW_HEADERS,
                 out.getMessage().getHeader("Access-Control-Allow-Headers"));
         assertEquals(RestConfiguration.CORS_ACCESS_CONTROL_MAX_AGE, out.getMessage().getHeader("Access-Control-Max-Age"));
-        assertEquals("true", out.getMessage().getHeader("Access-Control-Allow-Credentials"));
+        // credentials are not allowed with the origin *
+        assertNull(out.getMessage().getHeader("Access-Control-Allow-Credentials"));
 
         assertMockEndpointsSatisfied();
     }
@@ -82,8 +84,10 @@ public class FromRestGetCorsAllowCredentialsTest extends ContextTestSupport {
         assertEquals(RestConfiguration.CORS_ACCESS_CONTROL_ALLOW_HEADERS,
                 out.getMessage().getHeader("Access-Control-Allow-Headers"));
         assertEquals(RestConfiguration.CORS_ACCESS_CONTROL_MAX_AGE, out.getMessage().getHeader("Access-Control-Max-Age"));
-        assertEquals("true", out.getMessage().getHeader("Access-Control-Allow-Credentials"));
-        assertEquals("mydomain", out.getMessage().getHeader("Access-Control-Allow-Origin"));
+        // the origin of the request is not sent back: no origin is configured, so it stays * without credentials
+        assertEquals(RestConfiguration.CORS_ACCESS_CONTROL_ALLOW_ORIGIN,
+                out.getMessage().getHeader("Access-Control-Allow-Origin"));
+        assertNull(out.getMessage().getHeader("Access-Control-Allow-Credentials"));
 
         assertMockEndpointsSatisfied();
     }

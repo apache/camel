@@ -95,13 +95,18 @@ public final class StreamSourceCache extends StreamSource implements StreamCache
 
     @Override
     public StreamCache copy(Exchange exchange) throws IOException {
+        StreamSourceCache answer = null;
         if (streamCache != null) {
-            return new StreamSourceCache(streamCache.copy(exchange));
+            answer = new StreamSourceCache(streamCache.copy(exchange));
+        } else if (readCache != null) {
+            answer = new StreamSourceCache(readCache.copy(exchange));
         }
-        if (readCache != null) {
-            return new StreamSourceCache(readCache.copy(exchange));
+        if (answer != null) {
+            // the copy keeps the identifiers of the XML (the system id is its base URI)
+            answer.setSystemId(getSystemId());
+            answer.setPublicId(getPublicId());
         }
-        return null;
+        return answer;
     }
 
     @Override

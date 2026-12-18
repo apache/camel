@@ -17,6 +17,7 @@
 package org.apache.camel.language.csimple.joor;
 
 import java.io.File;
+import java.nio.charset.StandardCharsets;
 
 import jakarta.activation.DataHandler;
 
@@ -28,7 +29,7 @@ import org.apache.camel.test.junit6.LanguageTestSupport;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 
-public class CSimpleAttachmentsTest extends LanguageTestSupport {
+class CSimpleAttachmentsTest extends LanguageTestSupport {
 
     @Override
     protected String getLanguageName() {
@@ -145,6 +146,64 @@ public class CSimpleAttachmentsTest extends LanguageTestSupport {
         assertExpression("${attachments.size}", 0);
 
         assertExpression("${setAttachment(logger.properties,resource:file:src/test/resources/log4j2.properties)}", null);
+
+        var map = exchange.getMessage(AttachmentMessage.class).getAttachments();
+        Object is1 = map.get("logger.properties").getContent();
+        String data = context.getTypeConverter().convertTo(String.class, is1);
+        Assertions.assertTrue(data.contains("target/camel-csimple-joor-test.log"));
+    }
+
+    @Test
+    void testSetAttachmentFromBodyWithUriTextKeepsText() throws Exception {
+        exchange.getMessage(AttachmentMessage.class).clearAttachments();
+        exchange.getMessage().setBody("file:src/test/resources/log4j2.properties");
+
+        assertExpression("${setAttachment(data.txt)}", null);
+
+        assertExpression("${attachments.size}", 1);
+        assertExpression("${attachmentContentAsText(data.txt)}", "file:src/test/resources/log4j2.properties");
+    }
+
+    @Test
+    void testSetAttachmentFromVariableWithUriTextKeepsText() throws Exception {
+        exchange.getMessage(AttachmentMessage.class).clearAttachments();
+        exchange.setVariable("myData", "classpath:log4j2.properties");
+
+        assertExpression("${setAttachment(data.txt,${variable.myData})}", null);
+
+        assertExpression("${attachments.size}", 1);
+        assertExpression("${attachmentContentAsText(data.txt)}", "classpath:log4j2.properties");
+    }
+
+    @Test
+    void testSetAttachmentFromBodyWithResourcePrefixKeepsText() throws Exception {
+        exchange.getMessage(AttachmentMessage.class).clearAttachments();
+        exchange.getMessage().setBody("resource:classpath:log4j2.properties");
+
+        assertExpression("${setAttachment(data.txt)}", null);
+
+        assertExpression("${attachments.size}", 1);
+        assertExpression("${attachmentContentAsText(data.txt)}", "resource:classpath:log4j2.properties");
+    }
+
+    @Test
+    void testSetAttachmentFromBodyWithNonAsciiTextIsUtf8() throws Exception {
+        exchange.getMessage(AttachmentMessage.class).clearAttachments();
+        String text = "Gr\u00fc\u00dfe \u65e5\u672c";
+        exchange.getMessage().setBody(text);
+
+        assertExpression("${setAttachment(data.txt)}", null);
+
+        var map = exchange.getMessage(AttachmentMessage.class).getAttachments();
+        byte[] data = context.getTypeConverter().convertTo(byte[].class, map.get("data.txt").getInputStream());
+        Assertions.assertArrayEquals(text.getBytes(StandardCharsets.UTF_8), data);
+    }
+
+    @Test
+    void testSetAttachmentClasspathResource() throws Exception {
+        exchange.getMessage(AttachmentMessage.class).clearAttachments();
+
+        assertExpression("${setAttachment(logger.properties,resource:classpath:log4j2.properties)}", null);
 
         var map = exchange.getMessage(AttachmentMessage.class).getAttachments();
         Object is1 = map.get("logger.properties").getContent();

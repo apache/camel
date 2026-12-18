@@ -24,8 +24,9 @@ public class XmlSignerEndpointUriFactory extends org.apache.camel.support.compon
     private static final Set<String> ENDPOINT_IDENTITY_PROPERTY_NAMES;
     private static final Map<String, String> MULTI_VALUE_PREFIXES;
     static {
-        Set<String> props = new HashSet<>(28);
+        Set<String> props = new HashSet<>(29);
         props.add("addKeyInfoReference");
+        props.add("allowSchemaFromHeader");
         props.add("baseUri");
         props.add("canonicalizationMethod");
         props.add("clearHeaders");

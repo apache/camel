@@ -31,8 +31,10 @@ public final class NettyHttpConstants {
     @Deprecated
     public static final String HTTP_RESPONSE_TEXT = Exchange.HTTP_RESPONSE_TEXT;
     @Metadata(description = """
-            If the user was authenticated using HTTP Basic then this header is added
-            with the value `Basic`.""",
+            Set by the consumer to the value `Basic` when Camel checked the HTTP Basic login of the
+            request (the endpoint has a `securityConfiguration` with the Basic constraint and the
+            resource is restricted). It is not set when Camel did not check the login, also when
+            the request has an `Authorization` header.""",
               javaType = "String")
     public static final String HTTP_AUTHENTICATION = "CamelHttpAuthentication";
 

@@ -37,7 +37,15 @@ public class FreemarkerComponent extends DefaultComponent {
 
     @Metadata(defaultValue = "true", description = "Sets whether to use resource content cache or not")
     private boolean contentCache = true;
-    @Metadata
+    @Metadata(
+              description = "Whether the producer reads the CamelFreemarkerResourceUri, CamelFreemarkerTemplate and"
+                            + " CamelFreemarkerDataModel headers. If false, the producer ignores all three headers. A template"
+                            + " from a header uses the SAFER class resolver of FreeMarker for the ?new built-in, unless the"
+                            + " Configuration has a class resolver other than the default, and can do all else that FreeMarker"
+                            + " allows, such as calling the methods of the objects in the data model and including other"
+                            + " templates. The CamelFreemarkerResourceUri header can name any resource, such as a file or an"
+                            + " http URL, and selects only the template: the options of the endpoint stay as they are. Enable"
+                            + " it only when the route sets these headers, not a message sender.")
     private boolean allowTemplateFromHeader;
     @Metadata
     private boolean allowContextMapAll;

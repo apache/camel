@@ -942,19 +942,19 @@ class ElasticsearchGetSearchDeleteExistsUpdateIT extends ElasticsearchTestSuppor
                         .toF("elasticsearch://elasticsearch?operation=Index&indexName=get-search&documentClass=%s",
                                 Product.class.getName());
                 from("direct:get")
-                        .to("elasticsearch://elasticsearch?operation=GetById&indexName=get-search");
+                        .to("elasticsearch://elasticsearch?operation=GetById&indexName=get-search&allowDocumentClassFromHeader=true");
                 from("direct:multiget")
-                        .to("elasticsearch://elasticsearch?operation=MultiGet&indexName=get-search");
+                        .to("elasticsearch://elasticsearch?operation=MultiGet&indexName=get-search&allowDocumentClassFromHeader=true");
                 from("direct:delete")
                         .to("elasticsearch://elasticsearch?operation=Delete&indexName=get-search");
                 from("direct:search")
-                        .to("elasticsearch://elasticsearch?operation=Search&indexName=get-search");
+                        .to("elasticsearch://elasticsearch?operation=Search&indexName=get-search&allowDocumentClassFromHeader=true");
                 from("direct:search-1")
                         .to("elasticsearch://elasticsearch?operation=Search");
                 from("direct:multiSearch")
-                        .to("elasticsearch://elasticsearch?operation=MultiSearch");
+                        .to("elasticsearch://elasticsearch?operation=MultiSearch&allowDocumentClassFromHeader=true");
                 from("direct:update")
-                        .to("elasticsearch://elasticsearch?operation=Update&indexName=get-search");
+                        .to("elasticsearch://elasticsearch?operation=Update&indexName=get-search&allowDocumentClassFromHeader=true");
                 from("direct:exists")
                         .to("elasticsearch://elasticsearch?operation=Exists");
             }

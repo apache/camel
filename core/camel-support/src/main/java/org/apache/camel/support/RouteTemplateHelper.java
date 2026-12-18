@@ -17,6 +17,9 @@
 package org.apache.camel.support;
 
 import java.io.File;
+import java.net.URI;
+import java.nio.file.Files;
+import java.nio.file.Path;
 
 import org.apache.camel.CamelContext;
 import org.apache.camel.spi.Resource;
@@ -70,7 +73,7 @@ public final class RouteTemplateHelper {
             if (ext != null && !ext.isEmpty()) {
                 res = resourceLoader.resolveResource(name);
             }
-            if (res == null || !res.exists()) {
+            if (res == null || !res.exists() || isDirectory(res)) {
                 if (!path.endsWith("/")) {
                     path += "/";
                 }
@@ -111,6 +114,20 @@ public final class RouteTemplateHelper {
                 LOG.warn("RouteTemplateLoaderListener error due to {}. This exception is ignored", e.getMessage(), e);
             }
             PluginHelper.getRoutesLoader(camelContext).loadRoutes(res);
+        }
+    }
+
+    /**
+     * Whether the resource is a directory on the file system. A location entry such as {@code file:/kamelets/lib-1.0}
+     * has a dot in its name, so it looks like a file with an extension. It must be searched for the template file
+     * rather than loaded as routes. Only {@code file} URIs can be checked; other resources are not seen as directories.
+     */
+    private static boolean isDirectory(Resource res) {
+        try {
+            URI uri = res.getURI();
+            return uri != null && "file".equals(uri.getScheme()) && Files.isDirectory(Path.of(uri));
+        } catch (IllegalArgumentException e) {
+            return false;
         }
     }
 }
