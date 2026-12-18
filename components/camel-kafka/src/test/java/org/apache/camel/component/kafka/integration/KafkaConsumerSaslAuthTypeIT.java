@@ -45,7 +45,7 @@ import org.junit.jupiter.api.Order;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.TestMethodOrder;
 import org.junit.jupiter.api.Timeout;
-import org.junit.jupiter.api.condition.EnabledIfSystemProperty;
+import org.junit.jupiter.api.condition.DisabledIfSystemProperty;
 import org.junit.jupiter.api.extension.RegisterExtension;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -62,9 +62,8 @@ import static org.junit.jupiter.api.Assertions.fail;
  * using the simplified configuration approach instead of manually constructing JAAS configuration strings.
  * </p>
  */
-@EnabledIfSystemProperty(named = "kafka.instance.type", matches = "local-kafka-container",
-                         disabledReason = "Requires Kafka container")
-@EnabledIfSystemProperty(named = "kafka.instance.type", matches = "kafka", disabledReason = "Requires Kafka container")
+@DisabledIfSystemProperty(named = "kafka.instance.type", matches = "remote|local-(strimzi|confluent|redpanda)-container",
+                          disabledReason = "Starts its own Apache Kafka container with a SASL_PLAINTEXT listener")
 @TestMethodOrder(MethodOrderer.OrderAnnotation.class)
 public class KafkaConsumerSaslAuthTypeIT {
     public static final String TOPIC = "test-sasl-auth-type";

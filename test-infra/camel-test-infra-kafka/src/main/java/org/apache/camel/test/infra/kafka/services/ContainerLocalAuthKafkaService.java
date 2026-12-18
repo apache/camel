@@ -16,7 +16,6 @@
  */
 package org.apache.camel.test.infra.kafka.services;
 
-import org.apache.camel.test.infra.common.services.ContainerEnvironmentUtil;
 import org.apache.camel.test.infra.common.services.ContainerService;
 import org.apache.camel.test.infra.kafka.common.KafkaProperties;
 import org.slf4j.Logger;
@@ -42,23 +41,28 @@ public class ContainerLocalAuthKafkaService implements KafkaService, ContainerSe
             LOG.debug("Using mountable file at: {}", mountableFile.getFilesystemPath());
             withCopyFileToContainer(mountableFile, "/tmp/kafka-jaas.config")
                     .withEnv("KAFKA_OPTS", "-Djava.security.auth.login.config=/tmp/kafka-jaas.config")
-                    .withEnv("KAFKA_LISTENERS", "PLAINTEXT://0.0.0.0:9093,BROKER://0.0.0.0:9092")
+                    // keep the listeners of KafkaContainer (PLAINTEXT on the mapped port 9092, BROKER and CONTROLLER),
+                    // only the PLAINTEXT listener that the clients connect to requires SASL
+                    .withEnv("KAFKA_LISTENER_SECURITY_PROTOCOL_MAP",
+                            "BROKER:PLAINTEXT,PLAINTEXT:SASL_PLAINTEXT,CONTROLLER:PLAINTEXT")
                     .withEnv("KAFKA_SASL_MECHANISM_INTER_BROKER_PROTOCOL", "PLAIN")
-                    .withEnv("KAFKA_LISTENER_SECURITY_PROTOCOL_MAP", "PLAINTEXT:SASL_PLAINTEXT,BROKER:PLAINTEXT")
                     .withEnv("KAFKA_SASL_ENABLED_MECHANISMS", "PLAIN");
         }
     }
 
+    /**
+     * A container whose client listener is bound to the given host port, so that a new container can be reached at the
+     * address of a previous one. The caller chooses a free port (for example with {@code AvailablePortFinder.find()} of
+     * camel-test-junit6) and passes the same port to each container.
+     */
     public static class StaticKafkaContainer extends TransientAuthenticatedKafkaContainer {
-        public StaticKafkaContainer(String jaasConfigFile) {
+        private static final int KAFKA_PORT = 9092;
+
+        public StaticKafkaContainer(String jaasConfigFile, int hostPort) {
             super(jaasConfigFile);
 
-            ContainerEnvironmentUtil.configurePort(this, true, 9093);
-        }
-
-        @Override
-        public String getBootstrapServers() {
-            return String.format("PLAINTEXT://%s:9093", this.getHost());
+            // KafkaContainer already exposes the client listener port, only fix its host port
+            addFixedExposedPort(hostPort, KAFKA_PORT);
         }
     }
 
