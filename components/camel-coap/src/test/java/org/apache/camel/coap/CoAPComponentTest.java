@@ -20,7 +20,6 @@ import org.apache.camel.Produce;
 import org.apache.camel.ProducerTemplate;
 import org.apache.camel.builder.RouteBuilder;
 import org.apache.camel.component.mock.MockEndpoint;
-import org.apache.camel.test.AvailablePortFinder;
 import org.eclipse.californium.core.CoapClient;
 import org.eclipse.californium.core.CoapResponse;
 import org.eclipse.californium.core.coap.CoAP;
@@ -33,7 +32,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 public class CoAPComponentTest extends CoAPTestSupport {
 
     @RegisterExtension
-    static AvailablePortFinder.Port TCP_PORT = AvailablePortFinder.find();
+    static CoAPTestPorts.Port TCP_PORT = CoAPTestPorts.findUdpPort();
 
     @Produce("direct:start")
     protected ProducerTemplate sender;

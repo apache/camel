@@ -16,7 +16,6 @@
  */
 package org.apache.camel.coap;
 
-import org.apache.camel.test.AvailablePortFinder;
 import org.apache.camel.test.junit6.CamelTestSupport;
 import org.apache.camel.util.FileUtil;
 import org.eclipse.californium.core.CoapClient;
@@ -26,7 +25,7 @@ import org.junit.jupiter.api.extension.RegisterExtension;
 public class CoAPTestSupport extends CamelTestSupport {
 
     @RegisterExtension
-    AvailablePortFinder.Port PORT = CoAPTestPorts.findUdpPort();
+    CoAPTestPorts.Port PORT = CoAPTestPorts.findUdpPort();
 
     @Override
     public void doPostSetup() {

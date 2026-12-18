@@ -16,44 +16,119 @@
  */
 package org.apache.camel.coap;
 
+import java.io.IOException;
 import java.net.DatagramSocket;
-import java.net.SocketException;
-import java.util.ArrayList;
-import java.util.List;
+import java.net.ServerSocket;
+import java.util.Set;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.ThreadLocalRandom;
 
-import org.apache.camel.test.AvailablePortFinder;
+import org.junit.jupiter.api.extension.AfterAllCallback;
+import org.junit.jupiter.api.extension.AfterEachCallback;
+import org.junit.jupiter.api.extension.BeforeAllCallback;
+import org.junit.jupiter.api.extension.ExtensionContext;
 
 /**
- * Finds test ports that are free for UDP as well as TCP. {@link AvailablePortFinder} only probes TCP, but CoAP over UDP
- * and DTLS binds a UDP socket on all interfaces, so a port that is free for TCP can still be taken for UDP.
+ * Finds test ports for the CoAP servers, which bind a UDP socket (CoAP over UDP and DTLS) or a TCP socket (CoAP over
+ * TCP and TLS) on all interfaces.
+ * <p>
+ * The ports come from a range below the ephemeral port range of the operating system (32768-60999 on Linux, 49152-65535
+ * on Windows and BSD). {@code AvailablePortFinder} gets its ports from the ephemeral range, where the operating system
+ * also picks the local port of every outgoing connection. A port found there is free when it is probed but not
+ * reserved, so a connection that another test opens in the meantime can take it, and then the server cannot bind it
+ * ("None of the server endpoints could be started").
  */
 final class CoAPTestPorts {
+
+    private static final int FROM_PORT = 15000;
+    private static final int TO_PORT = 32000;
+
+    private static final Set<Integer> RESERVED = ConcurrentHashMap.newKeySet();
 
     private CoAPTestPorts() {
     }
 
-    static AvailablePortFinder.Port findUdpPort() {
-        List<AvailablePortFinder.Port> rejected = new ArrayList<>();
-        try {
-            for (int i = 0; i < 100; i++) {
-                AvailablePortFinder.Port port = AvailablePortFinder.find();
-                if (isUdpPortFree(port.getPort())) {
-                    return port;
+    /**
+     * Finds a port that is free for both UDP and TCP and not used by another test of this JVM. A test that finds a port
+     * must release it ({@link Port#release()}, or by registering it as a JUnit extension).
+     */
+    static Port findUdpPort() {
+        ThreadLocalRandom random = ThreadLocalRandom.current();
+        for (int i = 0; i < 1000; i++) {
+            int port = random.nextInt(FROM_PORT, TO_PORT + 1);
+            if (RESERVED.add(port)) {
+                if (isTcpPortFree(port) && isUdpPortFree(port)) {
+                    return new Port(port);
                 }
-                // keep the rejected port reserved until we are done, so find() does not return it again
-                rejected.add(port);
+                RESERVED.remove(port);
             }
-            throw new IllegalStateException("Could not find a port that is free for both TCP and UDP");
-        } finally {
-            rejected.forEach(AvailablePortFinder.Port::release);
+        }
+        throw new IllegalStateException("Could not find a port that is free for both TCP and UDP");
+    }
+
+    private static boolean isTcpPortFree(int port) {
+        try (ServerSocket socket = new ServerSocket(port)) {
+            return true;
+        } catch (IOException e) {
+            return false;
         }
     }
 
     private static boolean isUdpPortFree(int port) {
         try (DatagramSocket socket = new DatagramSocket(port)) {
             return true;
-        } catch (SocketException e) {
+        } catch (IOException e) {
             return false;
+        }
+    }
+
+    /**
+     * A reserved test port. As a {@code @RegisterExtension} field it is released after all tests of the class when the
+     * field is static, and after each test when it is not.
+     */
+    static final class Port implements BeforeAllCallback, AfterEachCallback, AfterAllCallback, AutoCloseable {
+
+        private final int port;
+        private volatile boolean classScoped;
+
+        private Port(int port) {
+            this.port = port;
+        }
+
+        int getPort() {
+            return port;
+        }
+
+        void release() {
+            RESERVED.remove(port);
+        }
+
+        @Override
+        public void beforeAll(ExtensionContext context) {
+            // beforeAll only fires for a static @RegisterExtension field
+            classScoped = true;
+        }
+
+        @Override
+        public void afterEach(ExtensionContext context) {
+            if (!classScoped) {
+                release();
+            }
+        }
+
+        @Override
+        public void afterAll(ExtensionContext context) {
+            release();
+        }
+
+        @Override
+        public void close() {
+            release();
+        }
+
+        @Override
+        public String toString() {
+            return Integer.toString(port);
         }
     }
 }

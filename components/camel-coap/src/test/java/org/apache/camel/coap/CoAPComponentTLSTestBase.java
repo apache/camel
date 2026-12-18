@@ -21,6 +21,8 @@ import java.security.GeneralSecurityException;
 import java.security.KeyStore;
 import java.security.PrivateKey;
 import java.security.PublicKey;
+import java.util.ArrayList;
+import java.util.List;
 
 import javax.crypto.KeyGenerator;
 
@@ -35,7 +37,6 @@ import org.apache.camel.support.jsse.KeyStoreParameters;
 import org.apache.camel.support.jsse.SSLContextParameters;
 import org.apache.camel.support.jsse.SSLContextServerParameters;
 import org.apache.camel.support.jsse.TrustManagersParameters;
-import org.apache.camel.test.AvailablePortFinder;
 import org.apache.camel.test.junit6.CamelTestSupport;
 import org.eclipse.californium.core.coap.CoAP;
 import org.eclipse.californium.core.coap.MediaTypeRegistry;
@@ -43,30 +44,32 @@ import org.eclipse.californium.scandium.dtls.pskstore.AdvancedPskStore;
 import org.eclipse.californium.scandium.dtls.pskstore.AdvancedSinglePskStore;
 import org.eclipse.californium.scandium.dtls.x509.NewAdvancedCertificateVerifier;
 import org.eclipse.californium.scandium.dtls.x509.StaticNewAdvancedCertificateVerifier;
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.extension.RegisterExtension;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
 
 abstract class CoAPComponentTLSTestBase extends CamelTestSupport {
 
-    @RegisterExtension
-    AvailablePortFinder.Port PORT = CoAPTestPorts.findUdpPort();
-    @RegisterExtension
-    AvailablePortFinder.Port PORT2 = CoAPTestPorts.findUdpPort();
-    @RegisterExtension
-    AvailablePortFinder.Port PORT3 = CoAPTestPorts.findUdpPort();
-    @RegisterExtension
-    AvailablePortFinder.Port PORT4 = CoAPTestPorts.findUdpPort();
-    @RegisterExtension
-    AvailablePortFinder.Port PORT5 = CoAPTestPorts.findUdpPort();
-    @RegisterExtension
-    AvailablePortFinder.Port PORT6 = CoAPTestPorts.findUdpPort();
-    @RegisterExtension
-    AvailablePortFinder.Port PORT7 = CoAPTestPorts.findUdpPort();
-    @RegisterExtension
-    AvailablePortFinder.Port PORT8 = CoAPTestPorts.findUdpPort();
+    // The ports are found in createRouteBuilder(), right before the routes that bind them are built, and not when the
+    // test instance is created: the longer a probed port stays unused, the likelier an outgoing connection of another
+    // test takes it as its local port, and then the server cannot bind it.
+    private final List<CoAPTestPorts.Port> ports = new ArrayList<>();
+    private CoAPTestPorts.Port port;
+    private CoAPTestPorts.Port port2;
+    private CoAPTestPorts.Port port3;
+    private CoAPTestPorts.Port port4;
+    private CoAPTestPorts.Port port5;
+    private CoAPTestPorts.Port port6;
+    private CoAPTestPorts.Port port7;
+    private CoAPTestPorts.Port port8;
+
+    @AfterEach
+    void releasePorts() {
+        ports.forEach(CoAPTestPorts.Port::release);
+        ports.clear();
+    }
 
     @ParameterizedTest
     @ValueSource(strings = { "direct:start", "direct:selfsigned", /*"direct:clientauth",*/ "direct:ciphersuites" })
@@ -202,119 +205,131 @@ abstract class CoAPComponentTLSTestBase extends CamelTestSupport {
 
     @Override
     protected RouteBuilder createRouteBuilder() throws Exception {
-
         registerTLSConfiguration(context);
+
+        port = findPort();
+        port2 = findPort();
+        port3 = findPort();
+        port4 = findPort();
+        if (isRPKSupported()) {
+            port5 = findPort();
+            port6 = findPort();
+        }
+        if (isPSKSupported()) {
+            port7 = findPort();
+            port8 = findPort();
+        }
 
         return new RouteBuilder() {
             @Override
             public void configure() {
 
                 fromF(getProtocol() + "://localhost:%d/TestResource?sslContextParameters=#serviceSSLContextParameters",
-                        PORT.getPort())
+                        port.getPort())
                         .transform(body().prepend("Hello "));
 
                 fromF(getProtocol()
                       + "://localhost:%d/TestResource?alias=selfsigned&sslContextParameters=#selfSignedServiceSSLContextParameters",
-                        PORT2.getPort())
+                        port2.getPort())
                         .transform(body().prepend("Hello "));
 
                 fromF(getProtocol()
                       + "://localhost:%d/TestResource?sslContextParameters=#serviceSSLContextParameters&cipherSuites=TLS_ECDHE_ECDSA_WITH_AES_128_CCM_8",
-                        PORT4.getPort())
+                        port4.getPort())
                         .transform(body().prepend("Hello "));
 
                 from("direct:start")
                         .toF(getProtocol() + "://localhost:%d/TestResource?sslContextParameters=#clientSSLContextParameters",
-                                PORT.getPort())
+                                port.getPort())
                         .to("mock:result");
 
-                from("direct:notruststore").toF(getProtocol() + "://localhost:%d/TestResource", PORT.getPort())
+                from("direct:notruststore").toF(getProtocol() + "://localhost:%d/TestResource", port.getPort())
                         .to("mock:result");
 
                 from("direct:failedtrust")
                         .toF(getProtocol() + "://localhost:%d/TestResource?sslContextParameters=#clientSSLContextParameters2",
-                                PORT.getPort())
+                                port.getPort())
                         .to("mock:result");
 
                 from("direct:selfsigned")
                         .toF(getProtocol()
                              + "://localhost:%d/TestResource?sslContextParameters=#selfSignedClientSSLContextParameters",
-                                PORT2.getPort())
+                                port2.getPort())
                         .to("mock:result");
 
                 from("direct:clientauth")
                         .toF(getProtocol()
                              + "://localhost:%d/TestResource?sslContextParameters=#clientAuthClientSSLContextParameters",
-                                PORT3.getPort())
+                                port3.getPort())
                         .to("mock:result");
 
                 from("direct:failedclientauth")
                         .toF(getProtocol()
                              + "://localhost:%d/TestResource?sslContextParameters=#clientAuthClientSSLContextParameters2",
-                                PORT3.getPort())
+                                port3.getPort())
                         .to("mock:result");
 
                 from("direct:ciphersuites")
                         .toF(getProtocol()
                              + "://localhost:%d/TestResource?sslContextParameters=#clientSSLContextParameters&cipherSuites=TLS_ECDHE_ECDSA_WITH_AES_128_CCM_8",
-                                PORT4.getPort())
+                                port4.getPort())
                         .to("mock:result");
 
                 if (isRPKSupported()) {
                     fromF(getProtocol() + "://localhost:%d/TestResource?privateKey=#privateKey&publicKey=#publicKey",
-                            PORT5.getPort())
+                            port5.getPort())
                             .transform(body().prepend("Hello "));
 
                     fromF(getProtocol()
                           + "://localhost:%d/TestResource?privateKey=#privateKey&publicKey=#publicKey&clientAuthentication=NEEDED&advancedCertificateVerifier=#advancedCertificateVerifier",
-                            PORT6.getPort()).transform(body().prepend("Hello "));
+                            port6.getPort()).transform(body().prepend("Hello "));
 
                     from("direct:rpk")
                             .toF(getProtocol()
                                  + "://localhost:%d/TestResource?advancedCertificateVerifier=#advancedCertificateVerifier",
-                                    PORT5.getPort())
+                                    port5.getPort())
                             .to("mock:result");
 
-                    from("direct:rpknotruststore").toF(getProtocol() + "://localhost:%d/TestResource", PORT5.getPort())
+                    from("direct:rpknotruststore").toF(getProtocol() + "://localhost:%d/TestResource", port5.getPort())
                             .to("mock:result");
 
                     //                    from("direct:rpkfailedtrust")
                     //                            .toF(getProtocol()
                     //                                 + "://localhost:%d/TestResource?advancedCertificateVerifier=#failedAdvancedCertificateVerifier",
-                    //                                    PORT5)
+                    //                                    port5)
                     //                            .to("mock:result");
 
                     from("direct:rpkclientauth")
                             .toF(getProtocol()
                                  + "://localhost:%d/TestResource?advancedCertificateVerifier=#advancedCertificateVerifier&privateKey=#privateKey&publicKey=#publicKey",
-                                    PORT6.getPort())
+                                    port6.getPort())
                             .to("mock:result");
                 }
 
                 if (isPSKSupported()) {
-                    fromF(getProtocol() + "://localhost:%d/TestResource?advancedPskStore=#advancedPskStore", PORT7.getPort())
+                    fromF(getProtocol() + "://localhost:%d/TestResource?advancedPskStore=#advancedPskStore", port7.getPort())
                             .transform(body().prepend("Hello "));
 
                     fromF(getProtocol()
                           + "://localhost:%d/TestResource?sslContextParameters=#serviceSSLContextParameters&advancedPskStore=#advancedPskStore",
-                            PORT8.getPort())
+                            port8.getPort())
                             .transform(body().prepend("Hello "));
 
                     from("direct:psk")
                             .toF(getProtocol() + "://localhost:%d/TestResource?advancedPskStore=#advancedPskStore",
-                                    PORT7.getPort())
+                                    port7.getPort())
                             .to("mock:result");
 
                     from("direct:pskciphersuite")
                             .toF(getProtocol()
                                  + "://localhost:%d/TestResource?advancedPskStore=#advancedPskStore&cipherSuites=TLS_PSK_WITH_AES_128_GCM_SHA256",
-                                    PORT7.getPort())
+                                    port7.getPort())
                             .to("mock:result");
 
                     from("direct:pskx509")
                             .toF(getProtocol()
                                  + "://localhost:%d/TestResource?advancedPskStore=#advancedPskStore&sslContextParameters=#clientSSLContextParameters",
-                                    PORT8.getPort())
+                                    port8.getPort())
                             .to("mock:result");
                 }
 
@@ -438,6 +453,12 @@ abstract class CoAPComponentTLSTestBase extends CamelTestSupport {
 
         context.getRegistry().bind("advancedCertificateVerifier", advancedCertificateVerifier);
         context.getRegistry().bind("advancedPskStore", advancedPskStore);
+    }
+
+    private CoAPTestPorts.Port findPort() {
+        CoAPTestPorts.Port found = CoAPTestPorts.findUdpPort();
+        ports.add(found);
+        return found;
     }
 
     protected void sendBodyAndHeader(String endpointUri, final Object body, String headerName, String headerValue) {
