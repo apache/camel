@@ -111,6 +111,10 @@ final class QuarkusRunner {
                        + "quarkus.log.file.enabled=true\n"
                        + "quarkus.log.file.path=" + logFile + "\n"
                        + "quarkus.log.file.format=" + QUARKUS_LOG_FILE_FORMAT + "\n";
+            if (Files.isSymbolicLink(appProps)) {
+                // never write through a link into a file of the user (CAMEL-28407)
+                Files.delete(appProps);
+            }
             Files.writeString(appProps, content);
         }
 

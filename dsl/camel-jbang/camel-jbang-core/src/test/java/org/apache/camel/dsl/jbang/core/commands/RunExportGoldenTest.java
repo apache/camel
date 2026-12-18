@@ -27,6 +27,7 @@ import java.util.Arrays;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Properties;
 import java.util.TreeMap;
 import java.util.regex.Matcher;
@@ -43,6 +44,7 @@ import org.apache.camel.dsl.jbang.run.common.CamelHome;
 import org.apache.camel.dsl.jbang.run.common.ExportHelper;
 import org.apache.camel.dsl.jbang.run.common.PathUtils;
 import org.apache.camel.dsl.jbang.run.common.RuntimeType;
+import org.apache.camel.dsl.jbang.run.common.StringPrinter;
 import org.apache.camel.main.KameletMain;
 import org.apache.camel.util.FileUtil;
 import org.apache.maven.model.Dependency;
@@ -51,6 +53,8 @@ import org.apache.maven.model.io.xpp3.MavenXpp3Reader;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.condition.DisabledOnOs;
+import org.junit.jupiter.api.condition.OS;
 import org.junit.jupiter.api.io.TempDir;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.MethodSource;
@@ -390,6 +394,100 @@ class RunExportGoldenTest {
     }
 
     /**
+     * A run in dev mode of the files of a directory with an application.properties (CAMEL-28407): how the files are
+     * given, and the options of the run. With {@code baseDir}, the directory stands for the current directory.
+     */
+    record DevCase(String name, List<String> files, boolean baseDir, List<String> args) {
+        @Override
+        public String toString() {
+            return name;
+        }
+    }
+
+    static Stream<DevCase> devCases() {
+        return Stream.of(
+                new DevCase("quarkus-directory", List.of("demo"), false, List.of("--runtime=quarkus", "--port=0")),
+                new DevCase(
+                        "quarkus-files", List.of("demo/hello.camel.yaml", "demo/application.properties"), false,
+                        List.of("--runtime=quarkus", "--port=0")),
+                new DevCase(
+                        "quarkus-current-directory", List.of("demo/hello.camel.yaml"), true,
+                        List.of("--runtime=quarkus", "--port=0")),
+                new DevCase(
+                        "spring-boot-directory", List.of("demo"), false,
+                        List.of("--runtime=spring-boot", "--camel-version=4.13.0")));
+    }
+
+    /**
+     * CAMEL-28407: camel run --dev with Quarkus or Spring Boot exports the application.properties of the user into the
+     * application.properties of the project, which the run writes to (Quarkus appends its logging settings), so it is a
+     * copy, not a link to the file of the user, while the routes are links.
+     */
+    @ParameterizedTest(name = "{0}")
+    @MethodSource("devCases")
+    @DisabledOnOs(OS.WINDOWS)
+    void runInDevModeKeepsApplicationPropertiesOfUser(DevCase c, @TempDir Path dir) throws Exception {
+        Path demo = Files.createDirectories(dir.resolve("demo"));
+        Files.copy(GOLDEN.resolve("yaml/hello.camel.yaml"), demo.resolve("hello.camel.yaml"));
+        Path userProps = (c.baseDir() ? dir : demo).resolve("application.properties");
+        Files.writeString(userProps, "greeting=hey\n");
+
+        MavenRun run = new MavenRun();
+        List<String> args = new ArrayList<>(List.of(CamelCommandBaseTestSupport.quarkusExtRegistry(), "--dev"));
+        args.addAll(c.args());
+        CommandLineTestHelper.parse(run, args.toArray(new String[0]));
+        run.files = new ArrayList<>(c.files().stream().map(f -> dir.resolve(f).toString()).toList());
+        run.workDir = dir.resolve("work");
+        if (c.baseDir()) {
+            run.exportBaseDir = dir;
+        }
+
+        assertThat(run.doCall()).isZero();
+        assertThat(userProps).hasContent("greeting=hey");
+
+        Path runDir = run.started.stream().map(MavenRun::exportedProject).filter(Objects::nonNull).findFirst().orElseThrow();
+        try {
+            Path appProps = runDir.resolve("src/main/resources/application.properties");
+            assertThat(Files.isSymbolicLink(appProps)).as("%s should not be a symbolic link", appProps).isFalse();
+            assertThat(appProps).content().contains("greeting=hey");
+            if (c.name().startsWith("quarkus")) {
+                assertThat(appProps).content().contains("quarkus.log.file.enabled=true");
+            }
+            Path route = runDir.resolve("src/main/resources/camel/hello.camel.yaml");
+            assertThat(Files.isSymbolicLink(route)).as("%s should be a symbolic link", route).isTrue();
+        } finally {
+            PathUtils.deleteDirectory(runDir);
+        }
+    }
+
+    /**
+     * Two application.properties would both be the application.properties of the project: the run fails, rather than
+     * losing the keys of one of them.
+     */
+    @Test
+    void runFailsWithTwoApplicationProperties(@TempDir Path dir) throws Exception {
+        Path camel = Files.createDirectories(dir.resolve("camel"));
+        Files.copy(GOLDEN.resolve("yaml/hello.camel.yaml"), dir.resolve("hello.camel.yaml"));
+        Files.writeString(dir.resolve("application.properties"), "greeting=hey\n");
+        Files.writeString(camel.resolve("application.properties"), "farewell=bye\n");
+
+        StringPrinter printer = new StringPrinter();
+        MavenRun run = new MavenRun(printer);
+        CommandLineTestHelper.parse(run, CamelCommandBaseTestSupport.quarkusExtRegistry(), "--runtime=quarkus", "--dev",
+                "--port=0");
+        run.files = new ArrayList<>(
+                List.of(dir.resolve("hello.camel.yaml").toString(), camel.resolve("application.properties").toString()));
+        run.workDir = dir.resolve("work");
+        run.exportBaseDir = dir;
+
+        assertThat(run.doCall()).isNotZero();
+        // the conflict, not another failure of the run
+        assertThat(printer.getStderr()).contains("as both would be src/main/resources/application.properties");
+        assertThat(dir.resolve("application.properties")).hasContent("greeting=hey");
+        assertThat(camel.resolve("application.properties")).hasContent("farewell=bye");
+    }
+
+    /**
      * Runs as camel run with Maven does, but starts no process: Maven and the application are taken as done.
      */
     static class MavenRun extends Run {
@@ -398,6 +496,10 @@ class RunExportGoldenTest {
 
         MavenRun() {
             setCamelMain(new CamelJBangMain());
+        }
+
+        MavenRun(StringPrinter printer) {
+            setCamelMain(new CamelJBangMain().withPrinter(printer));
         }
 
         @Override
