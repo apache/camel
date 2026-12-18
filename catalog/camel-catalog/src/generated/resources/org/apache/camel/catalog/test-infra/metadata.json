@@ -139,7 +139,7 @@
   "groupId" : "org.apache.camel",
   "artifactId" : "camel-test-infra-google-bigquery",
   "version" : "4.25.0-SNAPSHOT",
-  "serviceVersion" : "0.12.0",
+  "serviceVersion" : "0.16.0",
   "uiSupported" : false
 }, {
   "service" : "org.apache.camel.test.infra.aws.common.services.AWSInfraService",
@@ -194,7 +194,7 @@
   "groupId" : "org.apache.camel",
   "artifactId" : "camel-test-infra-google-storage",
   "version" : "4.25.0-SNAPSHOT",
-  "serviceVersion" : "0.12.0",
+  "serviceVersion" : "0.16.0",
   "uiSupported" : false
 }, {
   "service" : "org.apache.camel.test.infra.rabbitmq.services.RabbitMQInfraService",
@@ -601,7 +601,7 @@
   "groupId" : "org.apache.camel",
   "artifactId" : "camel-test-infra-google-firestore",
   "version" : "4.25.0-SNAPSHOT",
-  "serviceVersion" : "0.12.0",
+  "serviceVersion" : "0.16.0",
   "uiSupported" : false
 }, {
   "service" : "org.apache.camel.test.infra.opensearch.services.OpenSearchInfraService",
@@ -671,14 +671,14 @@
   "uiSupported" : false
 }, {
   "service" : "org.apache.camel.test.infra.google.pubsub.services.GooglePubSubInfraService",
-  "description" : "Google Cloud Pub/Sub is a messaging service for event-driven systems",
+  "description" : "Local Google Cloud Pub/Sub service with Floci GCP",
   "implementation" : "org.apache.camel.test.infra.google.pubsub.services.GooglePubSubLocalContainerInfraService",
   "alias" : [ "google" ],
   "aliasImplementation" : [ "pub-sub" ],
   "groupId" : "org.apache.camel",
   "artifactId" : "camel-test-infra-google-pubsub",
   "version" : "4.25.0-SNAPSHOT",
-  "serviceVersion" : "emulators",
+  "serviceVersion" : "0.16.0",
   "uiSupported" : false
 }, {
   "service" : "org.apache.camel.test.infra.chatscript.services.ChatScriptInfraService",
@@ -832,7 +832,7 @@
   "groupId" : "org.apache.camel",
   "artifactId" : "camel-test-infra-google-secret-manager",
   "version" : "4.25.0-SNAPSHOT",
-  "serviceVersion" : "0.12.0",
+  "serviceVersion" : "0.16.0",
   "uiSupported" : false
 }, {
   "service" : "org.apache.camel.test.infra.ftp.services.FtpInfraService",
