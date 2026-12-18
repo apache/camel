@@ -2404,7 +2404,8 @@ public class AggregateProcessor extends BaseProcessorSupport
                 // completion can complete these groups during the wait, and the route is idle, so they were formed
                 // during the wait (such as by a deferred seda consumer). Let the strategy end its wait (it still
                 // waits for the queue of the consumer and for the other routes it stops), as it then prepares the
-                // services again, which completes these groups
+                // services again, which completes these groups. The completed groups still in progress are counted
+                // below, as the stop must wait until they have been sent
                 size = 0;
             }
         }

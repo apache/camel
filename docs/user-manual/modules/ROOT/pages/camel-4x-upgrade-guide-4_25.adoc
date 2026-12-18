@@ -411,7 +411,8 @@ to `force`. On a stop of the CamelContext, if the aggregator sends to a route th
 `seda`), the consumer of that route has already drained its queue and stopped its threads when the group is completed,
 so the group is not delivered there and the stop runs out of time, as with `forceCompletionOnStop`. A `direct` route
 still gets the group, and so does any route that keeps running when only the route of the aggregator stops. With a
-`completionInterval` or `completionTimeout`, the stop still waits for it as before.
+`completionInterval` or `completionTimeout`, the stop still waits for it as before, until the completed group has been
+sent.
 
 === camel-opentelemetry-metrics - a summary value that does not give a number fails the exchange
 
