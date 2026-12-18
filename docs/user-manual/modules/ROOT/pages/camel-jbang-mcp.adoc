@@ -1251,7 +1251,9 @@ xref:camel-jbang-tui-local-models.adoc#_tool_groups_from_the_selected_integratio
 
 | `camel_runtime_send`
 | Send a test message to a Camel endpoint in the running application. Marked destructive: the message runs through
-  the routes and whatever they call. `headers` is a JSON object, or one `name=value` or `name: value` per line (the first `=` or `:` splits the line), the same on `camel_runtime_send`, `camel_runtime_http_request`, `camel_eval_expression` and `camel_runtime_chaos_experiment`.
+  the routes and whatever they call. `headers` is a JSON object, or one `name=value` or `name: value` per line (the
+  first `=` or `:` splits the line), the same on `camel_runtime_send`, `camel_runtime_http_request`,
+  `camel_eval_expression` and `camel_runtime_chaos_experiment`.
 
 | `camel_runtime_trace`
 | Enable, disable, or dump message tracing for the running Camel application.

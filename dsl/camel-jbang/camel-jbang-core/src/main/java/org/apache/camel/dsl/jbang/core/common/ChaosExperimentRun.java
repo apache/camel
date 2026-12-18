@@ -159,7 +159,9 @@ public final class ChaosExperimentRun {
             return "CamelFileName=" + name;
         }
         if (headers.stripLeading().startsWith("{")) {
-            Map<String, Object> all = new LinkedHashMap<>(HeaderText.parse("headers", headers));
+            // an empty JSON object parses to null: no headers but the file name
+            Map<String, Object> parsed = HeaderText.parse("headers", headers);
+            Map<String, Object> all = parsed != null ? new LinkedHashMap<>(parsed) : new LinkedHashMap<>();
             all.put("CamelFileName", name);
             return Jsoner.serialize(all);
         }

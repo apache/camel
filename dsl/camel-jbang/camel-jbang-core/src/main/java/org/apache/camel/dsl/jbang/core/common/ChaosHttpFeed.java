@@ -224,7 +224,12 @@ public final class ChaosHttpFeed {
         Map<String, String> answer = new LinkedHashMap<>();
         Map<String, Object> parsed = HeaderText.parse("headers", headers);
         if (parsed != null) {
-            parsed.forEach((k, v) -> answer.put(k, String.valueOf(v)));
+            parsed.forEach((k, v) -> {
+                // a JSON null is no header, as with http_request
+                if (v != null) {
+                    answer.put(k, String.valueOf(v));
+                }
+            });
         }
         boolean typed = answer.keySet().stream().anyMatch(k -> k.equalsIgnoreCase("Content-Type"));
         String b = body != null ? body.stripLeading() : "";

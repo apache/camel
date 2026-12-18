@@ -195,4 +195,12 @@ class RuntimeHelperTest {
         assertEquals(fromLines.toString(), fromJson.toString());
         assertThrows(IllegalArgumentException.class, () -> RuntimeHelper.parseHeaders("nonsense"));
     }
+
+    @Test
+    void aJsonNullHeaderIsNotSent() {
+        // the same as http_request: a JSON null is no header, not the text "null"
+        JsonArray list = RuntimeHelper.parseHeaders("{\"a\": 1, \"b\": null}");
+        assertEquals(1, list.size());
+        assertEquals("a", ((JsonObject) list.get(0)).getString("key"));
+    }
 }

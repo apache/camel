@@ -223,8 +223,9 @@ public final class RuntimeHelper {
     /**
      * Sends a message to an endpoint of the integration.
      *
-     * @param  headers                  the headers as key=value pairs separated by newlines, or null
-     * @throws IllegalArgumentException when a header is not a key=value pair
+     * @param  headers                  the headers as a JSON object, or one name=value or name: value per line, or null
+     *                                  (see {@link HeaderText})
+     * @throws IllegalArgumentException when the headers are not valid JSON, or a line has no separator
      */
     public static JsonObject sendMessage(long pid, String endpoint, String body, String headers) {
         return sendMessage(pid, endpoint, body, headers, 0, null);
@@ -309,6 +310,10 @@ public final class RuntimeHelper {
         Map<String, Object> parsed = HeaderText.parse("headers", headers);
         if (parsed != null) {
             parsed.forEach((k, v) -> {
+                // a JSON null is no header, as with http_request
+                if (v == null) {
+                    return;
+                }
                 JsonObject jo = new JsonObject();
                 jo.put("key", k);
                 jo.put("value", String.valueOf(v));
