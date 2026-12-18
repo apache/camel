@@ -52,6 +52,24 @@ public final class McpStdioHarnessMain {
         main.configure().addRoutesBuilder(new RouteBuilder() {
             @Override
             public void configure() {
+                // These must not be visible to a client connected with the harness tag. They are defined before the tagged
+                // routes, so that when the last tagged route is registered all of them are too, and the tests that check
+                // they are not listed really test the tag filter.
+                from("ai-resource:hidden_resource?resourceUri=camel:///stdio/hidden"
+                     + "&description=Untagged stdio resource")
+                        .setBody(constant("hidden-resource"));
+
+                from("ai-resource:hidden_template?uriTemplate=camel:///stdio/hidden/{id}"
+                     + "&description=Untagged stdio resource template")
+                        .setBody(constant("hidden-template"));
+
+                from("ai-resource:other_template?uriTemplate=camel:///stdio/other/{id}&tags=untrusted"
+                     + "&description=Resource template with an unselected tag")
+                        .setBody(constant("other-template"));
+
+                from("ai-tool:hidden_tool?description=Untagged tool, must not be exposed")
+                        .setBody(constant("hidden"));
+
                 from("ai-tool:say_hello?tags=" + tags + "&description=Say hello"
                      + "&parameter.name=string&parameter.name.description=Who to greet&parameter.name.required=true")
                         .routeId("say-hello-route")
@@ -101,22 +119,6 @@ public final class McpStdioHarnessMain {
                             camelContext.getRouteController().startRoute("stdio-customer-template");
                             exchange.getMessage().setBody("started");
                         });
-
-                // These must not be visible to a client connected with the harness tag.
-                from("ai-resource:hidden_resource?resourceUri=camel:///stdio/hidden"
-                     + "&description=Untagged stdio resource")
-                        .setBody(constant("hidden-resource"));
-
-                from("ai-resource:hidden_template?uriTemplate=camel:///stdio/hidden/{id}"
-                     + "&description=Untagged stdio resource template")
-                        .setBody(constant("hidden-template"));
-
-                from("ai-resource:other_template?uriTemplate=camel:///stdio/other/{id}&tags=untrusted"
-                     + "&description=Resource template with an unselected tag")
-                        .setBody(constant("other-template"));
-
-                from("ai-tool:hidden_tool?description=Untagged tool, must not be exposed")
-                        .setBody(constant("hidden"));
             }
         });
         main.run();
