@@ -10533,6 +10533,10 @@
 											"type": "boolean",
 											"description": "Whether exchange variables are included (only present when not dumping)"
 										},
+										"includeAttachments": {
+											"type": "boolean",
+											"description": "Whether the metadata of the attachments is included (only present when not dumping)"
+										},
 										"includeException": {
 											"type": "boolean",
 											"description": "Whether exceptions are included (only present when not dumping)"
