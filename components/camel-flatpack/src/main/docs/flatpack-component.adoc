@@ -254,9 +254,10 @@ on a JMS queue.
 The `flatpack:application-json` data type transformer converts Flatpack `DataSet` payloads to JSON strings
 using Camel's built-in JSON serializer.
 
-With `splitRows=true` (the default), each message carries a single-row `DataSet` that the transformer
-converts to a JSON object. With `splitRows=false`, the whole `DataSet` is converted to a JSON array of
-objects. A `String` or `byte[]` body passes through unchanged.
+With `splitRows=true` (the default), each message carries a single-row `DataSet` (`DataSetRow`) that the
+transformer converts to a JSON object. With `splitRows=false`, the whole `DataSet` (or `DataSetList`) is
+converted to a JSON array of objects. A `List` of maps or a `Map` that was already converted by a type
+converter is also serialized. A `String` or `byte[]` body passes through unchanged.
 
 When the transformer converts a body, it sets the `Content-Type` header to `application/json`.
 

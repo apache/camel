@@ -17,7 +17,7 @@
 package org.apache.camel.component.flatpack;
 
 import java.util.ArrayList;
-import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
@@ -41,7 +41,7 @@ public final class FlatpackConverter {
 
     @Converter
     public static Map<String, Object> toMap(Record recordObj) {
-        Map<String, Object> map = new HashMap<>();
+        Map<String, Object> map = new LinkedHashMap<>();
         if (recordObj instanceof DataSet dataSet) {
             if (dataSet.getRecord().isEmpty()) {
                 throw new IllegalStateException(
@@ -61,7 +61,7 @@ public final class FlatpackConverter {
         dataSet.goTop();
 
         while (dataSet.next()) {
-            Map<String, Object> map = new HashMap<>();
+            Map<String, Object> map = new LinkedHashMap<>();
             putValues(map, dataSet);
             answer.add(map);
         }

@@ -16,6 +16,9 @@
  */
 package org.apache.camel.component.flatpack.transform;
 
+import java.util.List;
+import java.util.Map;
+
 import net.sf.flatpack.DataSet;
 import net.sf.flatpack.Record;
 import org.apache.camel.Exchange;
@@ -33,18 +36,19 @@ import org.apache.camel.util.json.Jsoner;
 
 /**
  * Transforms Flatpack {@link DataSet} and {@link Record} payloads to JSON strings. A {@link DataSetRow} body (from
- * {@code splitRows=true}) is converted to a {@link java.util.Map} via {@link FlatpackConverter#toMap(Record)} and
- * serialized as a JSON object. A full {@link DataSet} body (from {@code splitRows=false}) is converted to a
- * {@link java.util.List} of maps via {@link FlatpackConverter#toList(DataSet)} and serialized as a JSON array. A
- * {@link String} or {@code byte[]} body passes through unchanged.
+ * {@code splitRows=true}) is converted to a {@link Map} via {@link FlatpackConverter#toMap(Record)} and serialized as a
+ * JSON object. A full {@link DataSet} or {@link org.apache.camel.component.flatpack.DataSetList} body (from
+ * {@code splitRows=false}) is converted to a {@link List} of maps via {@link FlatpackConverter#toList(DataSet)} and
+ * serialized as a JSON array. A {@link Map} or {@link List} body that was already converted by a type converter is
+ * serialized directly. A {@link String} or {@code byte[]} body passes through unchanged.
  *
  * @since 4.25
  */
 @DataTypeTransformer(name = "flatpack:application-json",
                      description = "Transforms Flatpack DataSet payloads to JSON")
-@BodyTypes(transformerIn = @BodyType(value = { Carrier.TEXT, Carrier.BYTES, Carrier.LIST, Carrier.POJO },
-                                     description = "A Flatpack DataSet, a DataSetRow, a Record,"
-                                                   + " a String or a byte array"),
+@BodyTypes(transformerIn = @BodyType(value = { Carrier.TEXT, Carrier.BYTES, Carrier.LIST, Carrier.MAP, Carrier.POJO },
+                                     description = "A Flatpack DataSet, a DataSetList, a DataSetRow, a Record,"
+                                                   + " a List of Maps, a Map, a String or a byte array"),
            transformerOut = @BodyType(value = Carrier.TEXT, javaType = "java.lang.String", format = "json",
                                       description = "JSON as a String, with the Content-Type application/json"))
 public class FlatpackJsonDataTypeTransformer extends Transformer {
@@ -57,12 +61,17 @@ public class FlatpackJsonDataTypeTransformer extends Transformer {
             return;
         }
 
+        // DataSetRow before DataSet: both implement DataSet, but DataSetRow is a single row (splitRows=true)
         if (body instanceof DataSetRow record) {
             message.setBody(Jsoner.serialize(FlatpackConverter.toMap(record)));
         } else if (body instanceof DataSet dataSet) {
             message.setBody(Jsoner.serialize(FlatpackConverter.toList(dataSet)));
         } else if (body instanceof Record record) {
             message.setBody(Jsoner.serialize(FlatpackConverter.toMap(record)));
+        } else if (body instanceof List<?> list) {
+            message.setBody(Jsoner.serialize(list));
+        } else if (body instanceof Map<?, ?> map) {
+            message.setBody(Jsoner.serialize(map));
         } else {
             return;
         }
