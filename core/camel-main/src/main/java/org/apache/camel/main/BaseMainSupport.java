@@ -189,6 +189,8 @@ public abstract class BaseMainSupport extends BaseService {
     protected final MainConfigurationProperties mainConfigurationProperties = new MainConfigurationProperties();
     protected final OrderedLocationProperties wildcardProperties = new OrderedLocationProperties();
     private volatile boolean wildcardLifecycleStrategyAdded;
+    // whether the type converter registry was created with statistics, when the CamelContext was built
+    private boolean typeConverterStatisticsEnabledAtBuild;
     protected RoutesCollector routesCollector = new DefaultRoutesCollector();
     protected String propertyPlaceholderLocations;
     protected String defaultPropertyPlaceholderLocation = MainConstants.DEFAULT_PROPERTY_PLACEHOLDER_LOCATION;
@@ -978,17 +980,40 @@ public abstract class BaseMainSupport extends BaseService {
      */
     private void configureTypeConverterStatisticsEarly(
             CamelContext camelContext, OrderedLocationProperties earlyProperties) {
+        if (camelContext instanceof BaseService bs && !bs.isNew()) {
+            // the context is already built (e.g. camel-spring-main), so the type converter registry is already created
+            return;
+        }
         // Check programmatic configuration first (main.configure().withTypeConverterStatisticsEnabled(true))
         boolean enabled = mainConfigurationProperties.isTypeConverterStatisticsEnabled();
 
         Boolean configured = lookupEarlyOption(earlyProperties, "camel.main.typeConverterStatisticsEnabled");
         if (configured != null) {
-            enabled = configured;
-        }
-        if (enabled) {
-            mainConfigurationProperties.setTypeConverterStatisticsEnabled(true);
+            // a configured value wins over the value set in code, also when it is false
+            mainConfigurationProperties.setTypeConverterStatisticsEnabled(configured);
+            camelContext.setTypeConverterStatisticsEnabled(configured);
+        } else if (enabled) {
             camelContext.setTypeConverterStatisticsEnabled(true);
         }
+    }
+
+    /**
+     * The type converter registry is created with or without statistics when the CamelContext is built, so a different
+     * value of the option configured afterwards has no effect. The caller sets it back to the value the registry uses,
+     * so the option and the context tell what the statistics really do (CAMEL-27103).
+     *
+     * @return <code>true</code> if the value differs from the one the registry uses (a WARN is logged)
+     */
+    private boolean isTypeConverterStatisticsChangedAfterBuild(String optionName, boolean enabled) {
+        if (enabled == typeConverterStatisticsEnabledAtBuild) {
+            return false;
+        }
+        LOG.warn("The option {}={} is set after the CamelContext is built and has no effect, the type converter"
+                 + " statistics stay {}. Use camel.main.typeConverterStatisticsEnabled with true or false in the"
+                 + " properties, the OS environment variables or the JVM system properties, or set it in Java code"
+                 + " before Camel Main starts.",
+                optionName, enabled, typeConverterStatisticsEnabledAtBuild ? "enabled" : "disabled");
+        return true;
     }
 
     /**
@@ -1167,6 +1192,9 @@ public abstract class BaseMainSupport extends BaseService {
 
         // ensure camel context is build
         camelContext.build();
+        // the statistics can no longer change, keep camel.main in line with the context (it may have been set in code)
+        typeConverterStatisticsEnabledAtBuild = camelContext.isTypeConverterStatisticsEnabled();
+        mainConfigurationProperties.setTypeConverterStatisticsEnabled(typeConverterStatisticsEnabledAtBuild);
 
         // we want to capture startup events for import tasks during main bootstrap
         StartupStepRecorder recorder = camelContext.getCamelContextExtension().getStartupStepRecorder();
@@ -1490,6 +1518,12 @@ public abstract class BaseMainSupport extends BaseService {
             OrderedLocationProperties autoConfiguredProperties)
             throws Exception {
 
+        // a value set after the context is built (such as from a property placeholder) has no effect
+        if (isTypeConverterStatisticsChangedAfterBuild("camel.main.typeConverterStatisticsEnabled",
+                config.isTypeConverterStatisticsEnabled())) {
+            config.setTypeConverterStatisticsEnabled(typeConverterStatisticsEnabledAtBuild);
+        }
+
         // configure the common/default options
         DefaultConfigurationConfigurer.configure(camelContext, config);
 
@@ -1749,6 +1783,10 @@ public abstract class BaseMainSupport extends BaseService {
             setPropertiesOnTarget(camelContext, camelContext.getCamelContextExtension(), contextProperties,
                     "camel.context.",
                     mainConfigurationProperties.isAutoConfigurationFailFast(), true, autoConfiguredProperties);
+            if (isTypeConverterStatisticsChangedAfterBuild("camel.context.typeConverterStatisticsEnabled",
+                    camelContext.isTypeConverterStatisticsEnabled())) {
+                camelContext.setTypeConverterStatisticsEnabled(typeConverterStatisticsEnabledAtBuild);
+            }
         }
         if (!restProperties.isEmpty() || mainConfigurationProperties.hasRestConfiguration()) {
             RestConfigurationProperties rest = mainConfigurationProperties.rest();
