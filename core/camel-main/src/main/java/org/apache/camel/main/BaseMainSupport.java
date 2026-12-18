@@ -171,6 +171,9 @@ public abstract class BaseMainSupport extends BaseService {
     // the plugin of camel-sanitizer, which reads the camel.sanitizer options (camel-main does not depend on it)
     private static final String SANITIZER_PLUGIN = "org.apache.camel.sanitizer.SanitizerContextServicePlugin";
 
+    private static final SecurityPolicyEnforcer SECURITY_POLICY_ENFORCER
+            = new SecurityPolicyEnforcer(LOG, PREFIX_SECURITY + "allowedProperties");
+
     private static final String[] GROUP_PREFIXES = new String[] {
             "camel.context.", "camel.resilience4j.", "camel.faulttolerance.",
             "camel.rest.", "camel.vault.", "camel.threadpool.", "camel.health.",
@@ -3591,13 +3594,7 @@ public abstract class BaseMainSupport extends BaseService {
             propsMap.put(entry.getKey().toString(), entry.getValue());
         }
 
-        List<SecurityViolation> violations = detectSecurityViolations(camelContext, propsMap);
-
-        // store violations for health check access
-        camelContext.getCamelContextExtension()
-                .addContextPlugin(SecurityPolicyResult.class, new SecurityPolicyResult(violations));
-
-        applySecurityPolicies(violations);
+        SECURITY_POLICY_ENFORCER.enforce(camelContext, detectSecurityViolations(camelContext, propsMap));
     }
 
     /**
@@ -3621,21 +3618,7 @@ public abstract class BaseMainSupport extends BaseService {
             return;
         }
 
-        List<SecurityViolation> violations = detectSecurityViolations(camelContext, propsMap);
-        if (!violations.isEmpty()) {
-            // add them to the violations of the configuration properties, for health check access
-            SecurityPolicyResult result
-                    = camelContext.getCamelContextExtension().getContextPlugin(SecurityPolicyResult.class);
-            List<SecurityViolation> all = new ArrayList<>();
-            if (result != null) {
-                all.addAll(result.getViolations());
-            }
-            all.addAll(violations);
-            camelContext.getCamelContextExtension()
-                    .addContextPlugin(SecurityPolicyResult.class, new SecurityPolicyResult(all));
-        }
-
-        applySecurityPolicies(violations);
+        SECURITY_POLICY_ENFORCER.enforceAdditional(camelContext, detectSecurityViolations(camelContext, propsMap));
     }
 
     private static void collectBeanProperties(Map<String, Object> answer, String prefix, Map<?, ?> properties) {
@@ -3662,26 +3645,6 @@ public abstract class BaseMainSupport extends BaseService {
                 (k, v) -> MainHelper.containsSensitive(camelContext, k, v),
                 securityConfig::resolvePolicy,
                 allowedKeys);
-    }
-
-    private static void applySecurityPolicies(List<SecurityViolation> violations) {
-        // apply policy: warn or fail (policy is carried in each violation from detection)
-        List<String> failures = new ArrayList<>();
-        for (SecurityViolation v : violations) {
-            if ("fail".equals(v.policy())) {
-                failures.add(v.toString());
-            } else {
-                // default: warn
-                LOG.warn("SECURITY WARNING: {}", v);
-            }
-        }
-
-        if (!failures.isEmpty()) {
-            throw new RuntimeCamelException(
-                    "Security policy violations detected (policy=fail):\n - " + String.join("\n - ", failures)
-                                            + "\nTo allow specific properties, add them to camel.security.allowedProperties"
-                                            + " or change the policy to 'warn' or 'allow'.");
-        }
     }
 
     private static CamelSagaService resolveLraSagaService(CamelContext camelContext) throws Exception {
