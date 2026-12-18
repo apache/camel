@@ -549,7 +549,6 @@ public final class Guardrails {
          *
          * @return a new AgentConfiguration instance
          */
-        @SuppressWarnings("unchecked")
         public AgentConfiguration build() {
             if (!inputGuardrails.isEmpty()) {
                 config.withInputGuardrailClasses(new ArrayList<>(inputGuardrails));

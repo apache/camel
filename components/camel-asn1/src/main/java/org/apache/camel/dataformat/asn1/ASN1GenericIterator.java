@@ -91,7 +91,6 @@ public class ASN1GenericIterator<T> implements Iterator<T>, Closeable {
         }
     }
 
-    @SuppressWarnings("rawtypes")
     private Object createGenericTypeObject(ASN1Primitive current)
             throws NoSuchMethodException, IOException, InstantiationException, IllegalAccessException,
             InvocationTargetException {

@@ -169,7 +169,6 @@ public class KafkaProducer extends DefaultAsyncProducer implements RouteIdAware 
     }
 
     @Override
-    @SuppressWarnings("rawtypes")
     protected void doStart() throws Exception {
         CamelContextAware.trySetCamelContext(configuration.getHeaderSerializer(), getEndpoint().getCamelContext());
 

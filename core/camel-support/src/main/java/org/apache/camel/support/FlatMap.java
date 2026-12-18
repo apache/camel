@@ -163,7 +163,6 @@ class FlatMap<K, V> extends AbstractMap<K, V> {
                 }
 
                 @Override
-                @SuppressWarnings("unchecked")
                 public Entry<K, V> next() {
                     if (index >= size) {
                         throw new NoSuchElementException();
@@ -192,7 +191,6 @@ class FlatMap<K, V> extends AbstractMap<K, V> {
         }
     }
 
-    @SuppressWarnings("unchecked")
     private void removeAt(int pos) {
         int last = (size - 1) * 2;
         if (pos < last) {

@@ -597,7 +597,6 @@ public abstract class JavaDslModelWriterSupport {
         }
     }
 
-    @SuppressWarnings("unchecked")
     private <T> void writeBeanDefinitions(StringBuilder sb, List<T> list) {
         for (T item : list) {
             BeanFactoryDefinition<?> bean = (BeanFactoryDefinition<?>) item;
@@ -1185,7 +1184,6 @@ public abstract class JavaDslModelWriterSupport {
         }
     }
 
-    @SuppressWarnings("unchecked")
     private <T> void writeAllowableValues(StringBuilder sb, List<T> list) {
         sb.append(NL).append(indent()).append("    .allowableValues(");
         boolean first = true;
@@ -1202,7 +1200,6 @@ public abstract class JavaDslModelWriterSupport {
         sb.append(")");
     }
 
-    @SuppressWarnings("unchecked")
     private <T> void writeResponseHeaders(StringBuilder sb, List<T> list) {
         for (T item : list) {
             ResponseHeaderDefinition h = (ResponseHeaderDefinition) item;
@@ -1226,7 +1223,6 @@ public abstract class JavaDslModelWriterSupport {
         }
     }
 
-    @SuppressWarnings("unchecked")
     private <T> void writeTemplatedRouteParameters(StringBuilder sb, List<T> list) {
         for (T item : list) {
             TemplatedRouteParameterDefinition param = (TemplatedRouteParameterDefinition) item;
@@ -1236,7 +1232,6 @@ public abstract class JavaDslModelWriterSupport {
         }
     }
 
-    @SuppressWarnings("unchecked")
     private <T> void writeRestProperties(StringBuilder sb, String key, List<T> list) {
         for (T item : list) {
             RestPropertyDefinition prop = (RestPropertyDefinition) item;
@@ -1246,7 +1241,6 @@ public abstract class JavaDslModelWriterSupport {
         }
     }
 
-    @SuppressWarnings("unchecked")
     protected void doWriteStringList(StringBuilder sb, String wrapperKey, String itemKey, List<String> list) {
         // String lists are typically rendered as multiple method calls or comma-separated args
         if (list != null && !list.isEmpty() && !handledAttributes.contains(itemKey)) {
@@ -1336,7 +1330,7 @@ public abstract class JavaDslModelWriterSupport {
         }
     }
 
-    @SuppressWarnings({ "unchecked", "rawtypes" })
+    @SuppressWarnings({ "rawtypes" })
     protected void writeInterceptOutput(StringBuilder sb, ProcessorDefinition<?> output) {
         handledAttributes.clear();
         doWriteProcessorDefinitionRef(sb, (ProcessorDefinition) output);

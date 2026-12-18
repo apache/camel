@@ -216,7 +216,6 @@ public class Comprehend2ProducerDefaultCredsManualIT extends CamelTestSupport {
 
         MockEndpoint.assertIsSatisfied(context);
 
-        @SuppressWarnings("unchecked")
         List<?> entities = exchange.getIn().getBody(List.class);
         assertNotNull(entities);
         assertFalse(entities.isEmpty());

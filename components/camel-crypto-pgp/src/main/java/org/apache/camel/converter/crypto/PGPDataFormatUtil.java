@@ -114,7 +114,6 @@ public final class PGPDataFormatUtil {
                 if (secKey != null) {
                     if (passphrase == null && passphraseAccessor != null) {
                         // get passphrase from accessor // only primary/master key has user IDS
-                        @SuppressWarnings("unchecked")
                         Iterator<String> userIDs = keyring.getSecretKey().getUserIDs();
                         while (passphrase == null && userIDs.hasNext()) {
                             passphrase = passphraseAccessor.getPassphrase(userIDs.next());
@@ -241,8 +240,7 @@ public final class PGPDataFormatUtil {
     // http://bouncy-castle.1462172.n4.nabble.com/How-to-find-PGP-subkeys-td1465289.html
     private static String[] findFirstKeyUserIdContainingOneOfTheParts(List<String> useridParts, PGPPublicKey primaryKey) {
         String[] foundKeyUserIdForUserIdPart = null;
-        for (@SuppressWarnings("unchecked")
-        Iterator<String> iterator = primaryKey.getUserIDs(); iterator.hasNext();) {
+        for (Iterator<String> iterator = primaryKey.getUserIDs(); iterator.hasNext();) {
             String keyUserId = iterator.next();
             for (String userIdPart : useridParts) {
                 if (keyUserId.contains(userIdPart)) {
@@ -351,8 +349,7 @@ public final class PGPDataFormatUtil {
      */
     private static Boolean hasOneOfExpectedKeyFlags(PGPPublicKey key, int[] expectedKeyFlags) {
         boolean containsKeyFlags = false;
-        for (@SuppressWarnings("unchecked")
-        Iterator<PGPSignature> itsig = key.getSignatures(); itsig.hasNext();) {
+        for (Iterator<PGPSignature> itsig = key.getSignatures(); itsig.hasNext();) {
             PGPSignature sig = itsig.next();
             PGPSignatureSubpacketVector subPacks = sig.getHashedSubPackets();
             if (subPacks != null) {
@@ -384,7 +381,6 @@ public final class PGPDataFormatUtil {
      * @return                         public key or <code>null</code> if no fitting key is found
      * @throws PGPException
      */
-    @SuppressWarnings("unchecked")
     public static PGPPublicKey getPublicKeyWithKeyIdAndUserID(
             long keyId, List<String> userIdParts, PGPPublicKeyRingCollection publicKeyringCollection)
             throws PGPException {

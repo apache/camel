@@ -45,7 +45,6 @@ public class OAuthAsynchronousHttpClientFactory {
     private static final String JIRA_REST_CLIENT_VERSION
             = MavenUtils.getVersion("com.atlassian.jira", "jira-rest-java-client-api");
 
-    @SuppressWarnings("unchecked")
     public DisposableHttpClient createClient(final URI serverUri, final AuthenticationHandler authenticationHandler) {
         final HttpClientOptions options = new HttpClientOptions();
 

@@ -86,7 +86,6 @@ class MongoDbConsumerCursorRegenerationTest {
     }
 
     @BeforeEach
-    @SuppressWarnings("unchecked")
     void setUp() {
         MongoDatabase database = mock(MongoDatabase.class);
         ListCollectionNamesIterable names = mock(ListCollectionNamesIterable.class);

@@ -69,7 +69,6 @@ public class VertxHttpRequestWithPayloadTest extends VertxHttpTestSupport {
     }
 
     @Test
-    @SuppressWarnings("unchecked")
     public void testPostBodyAsMultiMap() throws Exception {
         MultiMap form = MultiMap.caseInsensitiveMultiMap();
         form.set("organization", "Apache");
@@ -92,7 +91,6 @@ public class VertxHttpRequestWithPayloadTest extends VertxHttpTestSupport {
     }
 
     @Test
-    @SuppressWarnings("unchecked")
     public void testPostBodyAsFormUrlEncoded() throws Exception {
         MockEndpoint mockEndpoint = getMockEndpoint("mock:result");
         mockEndpoint.expectedHeaderReceived("organization", "Apache");
@@ -105,7 +103,6 @@ public class VertxHttpRequestWithPayloadTest extends VertxHttpTestSupport {
     }
 
     @Test
-    @SuppressWarnings("unchecked")
     public void testPostBodyAsMultipartFormUpload() throws IOException {
         String fileContent = "Test Vert.x HTTP file upload";
         Path tmpFilePath = Files.createTempFile("camel-vertx-http", null);
