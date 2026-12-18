@@ -135,8 +135,12 @@ public class SimpleValidatorConformanceTest {
         String[] snippets = {
                 "['not' === 'not', 'not (a)'.startsWith('not '), /\\s/.test(' '), typeof isNegation]",
                 "isNegation({ type: 'operator', value: 'not' })",
+                // a let boolean set inside a loop, as unquoted in checkList and negated in checkOperands
+                "(function () { let u = false; for (let i = 0; i < 2; i++) { if (i === 1) u = true; } return u; })()",
+                // the unquoted words of a list are refused: one diagnostic is expected
+                "(function () { const d = []; checkList('(DK, SE)', 0, 0, d); return d; })()",
                 "Object.entries(CamelSimpleValidator.getOperators()).filter(([, o]) => o.kind === 'binary' || o.kind === 'logical')"
-                                                                  + ".map(([s]) => s).sort((a, b) => b.length - a.length)",
+                                                                                               + ".map(([s]) => s).sort((a, b) => b.length - a.length)",
                 "CamelSimpleValidator.tokenize(\"not (${header.a} == 'x')\")",
                 "CamelSimpleValidator.validate(\"not (${header.a} == 'x')\", 'predicate')" };
         for (String snippet : snippets) {
