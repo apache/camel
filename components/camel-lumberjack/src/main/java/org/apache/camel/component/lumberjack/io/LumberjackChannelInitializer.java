@@ -29,12 +29,16 @@ final class LumberjackChannelInitializer extends ChannelInitializer<Channel> {
     private final SSLContext sslContext;
     private final EventExecutorGroup messageExecutorService;
     private final LumberjackMessageProcessor messageProcessor;
+    private final int maxFrameSize;
+    private final long maxDecompressedSize;
 
     LumberjackChannelInitializer(SSLContext sslContext, EventExecutorGroup messageExecutorService,
-                                 LumberjackMessageProcessor messageProcessor) {
+                                 LumberjackMessageProcessor messageProcessor, int maxFrameSize, long maxDecompressedSize) {
         this.sslContext = sslContext;
         this.messageExecutorService = messageExecutorService;
         this.messageProcessor = messageProcessor;
+        this.maxFrameSize = maxFrameSize;
+        this.maxDecompressedSize = maxDecompressedSize;
     }
 
     @Override
@@ -52,6 +56,7 @@ final class LumberjackChannelInitializer extends ChannelInitializer<Channel> {
         pipeline.addLast(new LumberjackAckEncoder());
 
         // Add the lumberjack frame decoder and bridge to Camel
-        pipeline.addLast(messageExecutorService, new LumberjackFrameDecoder(), new LumberjackMessageHandler(messageProcessor));
+        pipeline.addLast(messageExecutorService, new LumberjackFrameDecoder(maxFrameSize, maxDecompressedSize),
+                new LumberjackMessageHandler(messageProcessor));
     }
 }
