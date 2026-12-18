@@ -366,7 +366,10 @@ class CamelBatDiscoveryTest {
             for (int i = 0; i < 2; i++) {
                 FakeJava.Result r = FakeJava.run(h.resolve("camel.bat"), env, "get");
                 assertEquals(0, r.exitCode(), r.stderr());
-                assertTrue(r.stdout().contains("ARGS=-Xmx512m|-XX:TieredStopAtLevel=1|-jar|"), r.stdout());
+                // neither the cache nor the CDS archive
+                assertTrue(r.stdout().contains("RAN=ARGS"), r.stdout());
+                assertFalse(r.stdout().contains("AOT"), r.stdout());
+                assertFalse(r.stdout().contains("SharedArchiveFile"), r.stdout());
             }
             assertTrue(Files.exists(marker));
         }
@@ -375,7 +378,12 @@ class CamelBatDiscoveryTest {
         assertTrue(r.stdout().contains("-XX:AOTMode=record"), r.stdout());
         assertFalse(Files.exists(marker));
         assertTrue(Files.exists(dir.resolve("get.aotfail")));
-        // the marker of the run is removed when its JVM ends
+        // this java records nothing: the marker of the run stays, closed, for the next run to see the failure
+        assertEquals(1, aotFiles(dir).stream().filter(f -> f.endsWith(".recording")).count(), aotFiles(dir).toString());
+
+        r = FakeJava.run(h.resolve("camel.bat"), env, "get");
+        assertTrue(r.stdout().contains("-XX:SharedArchiveFile="), r.stdout());
+        assertTrue(Files.exists(dir.resolve("get.noaot")));
         assertTrue(aotFiles(dir).stream().noneMatch(f -> f.endsWith(".recording")), aotFiles(dir).toString());
     }
 

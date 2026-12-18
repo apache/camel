@@ -249,17 +249,18 @@ if defined AOT_MARKER goto executeJavaNativeRecording
 set ERROR_CODE=%ERRORLEVEL%
 goto javaExecuted
 
-@REM The recording holds its marker open (handle 3) while the JVM runs, so another run sees that it records.
+@REM The recording holds its marker open (handle 3) while the JVM runs, so another run sees that it records. When the
+@REM JVM wrote no configuration, the marker stays, and the next run takes it for a failed recording.
 :executeJavaBatchRecording
 call "%JAVACMD%" %JAVA_OPTS% %JIT_OPTS% %CDS_OPTS% -jar "%LAUNCHER_JAR%" %* 3> "%AOT_MARKER%"
 set ERROR_CODE=%ERRORLEVEL%
-del /q "%AOT_MARKER%" 2> nul
+for %%f in ("%AOT_RECORD%") do if exist "%%~f" if not "%%~zf"=="0" del /q "%AOT_MARKER%" 2> nul
 goto javaExecuted
 
 :executeJavaNativeRecording
 "%JAVACMD%" %JAVA_OPTS% %JIT_OPTS% %CDS_OPTS% -jar "%LAUNCHER_JAR%" %* 3> "%AOT_MARKER%"
 set ERROR_CODE=%ERRORLEVEL%
-del /q "%AOT_MARKER%" 2> nul
+for %%f in ("%AOT_RECORD%") do if exist "%%~f" if not "%%~zf"=="0" del /q "%AOT_MARKER%" 2> nul
 
 :javaExecuted
 @REM End local scope for the variables with windows NT shell
