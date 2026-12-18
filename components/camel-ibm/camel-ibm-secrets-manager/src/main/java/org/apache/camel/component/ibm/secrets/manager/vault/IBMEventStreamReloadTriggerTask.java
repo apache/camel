@@ -22,6 +22,8 @@ import java.util.Arrays;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.HashSet;
+import java.util.Iterator;
+import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.TimeUnit;
@@ -223,8 +225,10 @@ public class IBMEventStreamReloadTriggerTask extends ServiceSupport implements C
             }
             lastCheckTime = Instant.now();
 
-            boolean reloadPending = false;
-            for (ConsumerRecord<String, String> record : records) {
+            ConsumerRecord<String, String> failed = null;
+            Iterator<ConsumerRecord<String, String>> remaining = records.iterator();
+            while (remaining.hasNext()) {
+                ConsumerRecord<String, String> record = remaining.next();
                 boolean processed = true;
                 try {
                     processed = onRecord(mapper, record);
@@ -236,16 +240,7 @@ public class IBMEventStreamReloadTriggerTask extends ServiceSupport implements C
                             record.topic(), e);
                 }
                 if (!processed) {
-                    reloadPending = true;
-                    // Keep the event uncommitted and seek back so the same live consumer retries it.
-                    TopicPartition partition = new TopicPartition(record.topic(), record.partition());
-                    try {
-                        consumer.seek(partition, record.offset());
-                    } catch (Exception e) {
-                        LOG.warn("Unable to seek back to failed IBM Event Streams offset {} of {}; "
-                                 + "the event may be redelivered after the consumer restarts",
-                                record.offset(), record.topic(), e);
-                    }
+                    failed = record;
                     LOG.warn("IBM secret refresh reload failed at offset {}; leaving the offset uncommitted for redelivery",
                             record.offset());
                     break;
@@ -254,30 +249,40 @@ public class IBMEventStreamReloadTriggerTask extends ServiceSupport implements C
                 try {
                     consumer.commitSync(Map.of(partition, new OffsetAndMetadata(record.offset() + 1)));
                 } catch (Exception e) {
-                    reloadPending = true;
+                    failed = record;
                     LOG.warn("Unable to commit IBM Event Streams offset {} of {}; the record may be redelivered",
                             record.offset(), record.topic(), e);
-                    try {
-                        consumer.seek(partition, record.offset());
-                    } catch (Exception seekError) {
-                        LOG.warn("Unable to seek back to uncommitted IBM Event Streams offset {} of {}; "
-                                 + "the event may be redelivered after the consumer restarts",
-                                record.offset(), record.topic(), seekError);
-                    }
                     break;
                 }
             }
-            if (reloadPending) {
-                // Keep the failed Kafka record at the current offset, but retry no more frequently than refreshPeriod.
+            if (failed != null) {
+                seekUnprocessed(consumer, failed, remaining);
                 if (!waitBeforeNextPoll(refreshPeriodMillis)) {
                     break;
                 }
-                retryDelay = POLL_RETRY_DELAY;
-            } else {
-                retryDelay = POLL_RETRY_DELAY;
             }
+            retryDelay = POLL_RETRY_DELAY;
         }
 
+    }
+
+    private static void seekUnprocessed(
+            KafkaConsumer<String, String> consumer, ConsumerRecord<String, String> failed,
+            Iterator<ConsumerRecord<String, String>> remaining) {
+        // poll() advanced every partition in the batch. Rewind each to its first uncommitted record.
+        Map<TopicPartition, Long> offsets = new LinkedHashMap<>();
+        offsets.put(new TopicPartition(failed.topic(), failed.partition()), failed.offset());
+        remaining.forEachRemaining(record -> offsets.putIfAbsent(
+                new TopicPartition(record.topic(), record.partition()), record.offset()));
+        offsets.forEach((partition, offset) -> {
+            try {
+                consumer.seek(partition, offset);
+            } catch (Exception e) {
+                LOG.warn("Unable to seek back to uncommitted IBM Event Streams offset {} of {}; "
+                         + "the event may be redelivered after the consumer restarts",
+                        offset, partition, e);
+            }
+        });
     }
 
     private static void logPollFailure(int failedPolls, long retryDelay, Throwable e) {

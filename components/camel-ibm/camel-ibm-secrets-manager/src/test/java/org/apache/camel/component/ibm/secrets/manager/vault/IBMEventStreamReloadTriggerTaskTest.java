@@ -19,6 +19,7 @@ package org.apache.camel.component.ibm.secrets.manager.vault;
 import java.lang.reflect.Field;
 import java.lang.reflect.Method;
 import java.time.Duration;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.BlockingQueue;
@@ -70,10 +71,13 @@ class IBMEventStreamReloadTriggerTaskTest {
     void rotationAfterARecordThatCannotBeReadStillTriggersTheReload(String unreadable) throws Exception {
         ScriptedConsumer scripted = new ScriptedConsumer();
         // an event that the task cannot read, then the rotation of a secret that the task watches
-        scripted.batches.add(unreadable);
-        scripted.batches.add(ROTATED);
+        scripted.addRecord(unreadable);
+        scripted.addRecord(ROTATED);
 
         runTask(scripted, "the record [" + unreadable + "]");
+        TopicPartition partition = new TopicPartition(TOPIC, 0);
+        assertEquals(List.of(Map.of(partition, new OffsetAndMetadata(1L)), Map.of(partition, new OffsetAndMetadata(2L))),
+                scripted.committedOffsets);
     }
 
     @Test
@@ -82,7 +86,7 @@ class IBMEventStreamReloadTriggerTaskTest {
         // what KafkaConsumer.poll throws when the broker rejects the credentials; the consumer authenticates again on a
         // later poll, here once the broker accepts them again
         scripted.failNextPoll = new SaslAuthenticationException("Authentication failed: Invalid username or password");
-        scripted.batches.add(ROTATED);
+        scripted.addRecord(ROTATED);
 
         Logger logger = (Logger) LogManager.getLogger(IBMEventStreamReloadTriggerTask.class);
         LogEventCaptor captor = new LogEventCaptor();
@@ -93,6 +97,7 @@ class IBMEventStreamReloadTriggerTaskTest {
             logger.removeAppender(captor);
         }
 
+        assertEquals(List.of(Map.of(new TopicPartition(TOPIC, 0), new OffsetAndMetadata(1L))), scripted.committedOffsets);
         assertTrue(captor.events.stream()
                 .anyMatch(event -> event.getLevel() == Level.WARN
                         && event.getMessage().getFormattedMessage().contains("SaslAuthenticationException")),
@@ -102,33 +107,77 @@ class IBMEventStreamReloadTriggerTaskTest {
     @Test
     void failedReloadDoesNotCommitTheKafkaOffset() throws Exception {
         ScriptedConsumer scripted = new ScriptedConsumer();
-        scripted.batches.add(ROTATED);
+        scripted.addRecord(ROTATED);
         ScriptedConsumer result = runTask(scripted, "a failed IBM reload", false);
         assertTrue(result.committedOffsets.isEmpty(), "a failed reload must leave the event uncommitted");
-        assertTrue(result.seekedOffsets.contains(0L), "the failed event must be retried by the live consumer");
+        assertEquals(Map.of(new TopicPartition(TOPIC, 0), 0L), result.seekedOffsets,
+                "the failed event must be retried by the live consumer");
+    }
+
+    @Test
+    void failedReloadRewindsOnlyUnprocessedRecordsAcrossPartitions() throws Exception {
+        ScriptedConsumer scripted = new ScriptedConsumer();
+        TopicPartition completed = new TopicPartition(TOPIC, 0);
+        TopicPartition failed = new TopicPartition(TOPIC, 1);
+        TopicPartition pending = new TopicPartition(TOPIC, 2);
+        Map<TopicPartition, List<ConsumerRecord<String, String>>> batch = new LinkedHashMap<>();
+        batch.put(completed, List.of(new ConsumerRecord<>(TOPIC, 0, 3L, "key", "{}")));
+        batch.put(failed, List.of(new ConsumerRecord<>(TOPIC, 1, 7L, "key", "{}"),
+                new ConsumerRecord<>(TOPIC, 1, 9L, "key", ROTATED),
+                new ConsumerRecord<>(TOPIC, 1, 10L, "key", ROTATED)));
+        batch.put(pending, List.of(new ConsumerRecord<>(TOPIC, 2, 20L, "key", ROTATED),
+                new ConsumerRecord<>(TOPIC, 2, 21L, "key", ROTATED)));
+        scripted.batches.add(new ConsumerRecords<>(batch, Map.of()));
+
+        runTask(scripted, "a failed reload in a multi-partition poll", false);
+
+        assertEquals(List.of(Map.of(completed, new OffsetAndMetadata(4L)), Map.of(failed, new OffsetAndMetadata(8L))),
+                scripted.committedOffsets);
+        assertEquals(Map.of(failed, 9L, pending, 20L), scripted.seekedOffsets);
+    }
+
+    @ParameterizedTest
+    @ValueSource(booleans = { false, true })
+    void failedCommitRewindsAllPendingPartitions(boolean failFirstSeek) throws Exception {
+        ScriptedConsumer scripted = new ScriptedConsumer();
+        TopicPartition failed = new TopicPartition(TOPIC, 0);
+        TopicPartition pending = new TopicPartition(TOPIC, 1);
+        Map<TopicPartition, List<ConsumerRecord<String, String>>> batch = new LinkedHashMap<>();
+        batch.put(failed, List.of(new ConsumerRecord<>(TOPIC, 0, 5L, "key", ROTATED)));
+        batch.put(pending, List.of(new ConsumerRecord<>(TOPIC, 1, 12L, "key", ROTATED)));
+        scripted.batches.add(new ConsumerRecords<>(batch, Map.of()));
+        scripted.failNextCommit = new IllegalStateException("simulated commit failure");
+        if (failFirstSeek) {
+            scripted.failNextSeek = new IllegalStateException("simulated seek failure");
+        }
+
+        runTask(scripted, "a failed commit in a multi-partition poll");
+
+        assertTrue(scripted.committedOffsets.isEmpty());
+        assertEquals(Map.of(failed, 5L, pending, 12L), scripted.seekedOffsets);
     }
 
     @Test
     void failedReloadSeekFailureDoesNotTerminateTaskThread() throws Exception {
         ScriptedConsumer scripted = new ScriptedConsumer();
-        scripted.batches.add(ROTATED);
+        scripted.addRecord(ROTATED);
         scripted.failNextSeek = new IllegalStateException("simulated seek failure");
 
         ScriptedConsumer result = runTask(scripted, "a failed IBM reload and seek", false);
-        assertTrue(result.seekedOffsets.contains(0L));
+        assertEquals(Map.of(new TopicPartition(TOPIC, 0), 0L), result.seekedOffsets);
         assertTrue(result.committedOffsets.isEmpty());
     }
 
     @Test
     void commitFailureSeekFailureDoesNotTerminateTaskThread() throws Exception {
         ScriptedConsumer scripted = new ScriptedConsumer();
-        scripted.batches.add(ROTATED);
+        scripted.addRecord(ROTATED);
         scripted.failNextCommit = new IllegalStateException("simulated commit failure");
         scripted.failNextSeek = new IllegalStateException("simulated seek failure");
 
         ScriptedConsumer result = runTask(scripted, "an IBM commit and seek failure");
         assertTrue(result.committedOffsets.isEmpty());
-        assertTrue(result.seekedOffsets.contains(0L));
+        assertEquals(Map.of(new TopicPartition(TOPIC, 0), 0L), result.seekedOffsets);
     }
 
     @Test
@@ -183,13 +232,13 @@ class IBMEventStreamReloadTriggerTaskTest {
 
     private static ScriptedConsumer runTask(ScriptedConsumer scripted, String before, boolean reloadSucceeds)
             throws Exception {
-        CountDownLatch reloaded = new CountDownLatch(1);
+        AtomicInteger reloadAttempts = new AtomicInteger();
         ExecutorService executor = Executors.newSingleThreadExecutor();
         try (DefaultCamelContext context = new DefaultCamelContext()) {
             context.addService(new DefaultContextReloadStrategy() {
                 @Override
                 public boolean tryReload(Object source) {
-                    reloaded.countDown();
+                    reloadAttempts.incrementAndGet();
                     return reloadSucceeds;
                 }
             });
@@ -203,6 +252,7 @@ class IBMEventStreamReloadTriggerTaskTest {
             ibm.setEventStreamGroupId("camel");
             ibm.setEventStreamPassword("secret");
             ibm.setEventStreamConsumerPollTimeout(100);
+            ibm.setRefreshPeriod(1);
             context.start();
 
             IBMEventStreamReloadTriggerTask task = new IBMEventStreamReloadTriggerTask();
@@ -213,20 +263,15 @@ class IBMEventStreamReloadTriggerTaskTest {
             task.kafkaConsumer = scripted;
             created.close(Duration.ZERO);
 
-            Future<?> running = executor.submit(task);
-            boolean reloadTriggered = reloaded.await(10, TimeUnit.SECONDS);
-            if (reloadSucceeds) {
-                assertTrue(scripted.commitObserved.await(5, TimeUnit.SECONDS),
-                        "successful reload did not commit its Kafka offset");
-            } else {
-                assertTrue(scripted.seekObserved.await(5, TimeUnit.SECONDS),
-                        "failed reload did not seek back for immediate redelivery");
+            try {
+                Future<?> running = executor.submit(task);
+                // Wait for the whole batch, including all seeks, before stopping the task.
+                assertTrue(scripted.polledAfterBatches.await(10, TimeUnit.SECONDS), "the task did not poll again");
+                assertEquals(1, reloadAttempts.get(), "expected one reload attempt after " + before);
+                assertFalse(running.isDone(), "the reload trigger task ended while Camel was running");
+            } finally {
+                task.stop();
             }
-            boolean taskEnded = running.isDone();
-
-            task.stop();
-            assertTrue(reloadTriggered, "the rotation of a watched secret did not trigger a reload after " + before);
-            assertFalse(taskEnded, "the reload trigger task ended while Camel was running");
             return scripted;
         } finally {
             executor.shutdownNow();
@@ -241,16 +286,15 @@ class IBMEventStreamReloadTriggerTaskTest {
     }
 
     /**
-     * A Kafka consumer that is never connected: each poll returns the next queued record value, or no record when none
-     * is queued within the poll timeout. A poll can be made to throw once instead.
+     * A Kafka consumer that is never connected: each poll returns the next queued batch, or no record when none is
+     * queued within the poll timeout. A poll can be made to throw once instead.
      */
     private static final class ScriptedConsumer extends KafkaConsumer<String, String> {
 
-        private final BlockingQueue<String> batches = new LinkedBlockingQueue<>();
+        private final BlockingQueue<ConsumerRecords<String, String>> batches = new LinkedBlockingQueue<>();
         private final List<Map<TopicPartition, OffsetAndMetadata>> committedOffsets = new CopyOnWriteArrayList<>();
-        private final List<Long> seekedOffsets = new CopyOnWriteArrayList<>();
-        private final CountDownLatch commitObserved = new CountDownLatch(1);
-        private final CountDownLatch seekObserved = new CountDownLatch(1);
+        private final Map<TopicPartition, Long> seekedOffsets = new LinkedHashMap<>();
+        private final CountDownLatch polledAfterBatches = new CountDownLatch(1);
         private volatile RuntimeException failNextPoll;
         private volatile RuntimeException failNextCommit;
         private volatile RuntimeException failNextSeek;
@@ -263,9 +307,14 @@ class IBMEventStreamReloadTriggerTaskTest {
                     ConsumerConfig.VALUE_DESERIALIZER_CLASS_CONFIG, StringDeserializer.class));
         }
 
+        void addRecord(String value) {
+            TopicPartition partition = new TopicPartition(TOPIC, 0);
+            batches.add(new ConsumerRecords<>(
+                    Map.of(partition, List.of(new ConsumerRecord<>(TOPIC, 0, offset++, "key", value))), Map.of()));
+        }
+
         @Override
         public void commitSync(Map<TopicPartition, OffsetAndMetadata> offsets) {
-            commitObserved.countDown();
             RuntimeException failure = failNextCommit;
             if (failure != null) {
                 failNextCommit = null;
@@ -276,8 +325,7 @@ class IBMEventStreamReloadTriggerTaskTest {
 
         @Override
         public void seek(TopicPartition partition, long offset) {
-            seekedOffsets.add(offset);
-            seekObserved.countDown();
+            seekedOffsets.put(partition, offset);
             RuntimeException failure = failNextSeek;
             if (failure != null) {
                 failNextSeek = null;
@@ -292,19 +340,16 @@ class IBMEventStreamReloadTriggerTaskTest {
                 failNextPoll = null;
                 throw failure;
             }
-            String value;
+            if (batches.isEmpty()) {
+                polledAfterBatches.countDown();
+            }
             try {
-                value = batches.poll(timeout.toMillis(), TimeUnit.MILLISECONDS);
+                ConsumerRecords<String, String> batch = batches.poll(timeout.toMillis(), TimeUnit.MILLISECONDS);
+                return batch == null ? ConsumerRecords.empty() : batch;
             } catch (InterruptedException e) {
                 Thread.currentThread().interrupt();
                 return ConsumerRecords.empty();
             }
-            if (value == null) {
-                return ConsumerRecords.empty();
-            }
-            TopicPartition partition = new TopicPartition(TOPIC, 0);
-            return new ConsumerRecords<>(
-                    Map.of(partition, List.of(new ConsumerRecord<>(TOPIC, 0, offset++, "key", value))), Map.of());
         }
     }
 
