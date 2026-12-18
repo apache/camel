@@ -212,9 +212,9 @@ public class SpringAiChatConfiguration implements Cloneable {
     private Map<String, Object> userMetadata;
 
     @UriParam(label = "advanced",
-              description = "Metadata (Spring AI Message metadata) to set on the system message of the "
-                            + "CamelSpringAiChatSystemMessage header; it is not set on the system message of the systemMessage "
-                            + "option. The CamelSpringAiChatSystemMetadata header replaces it.")
+              description = "Metadata (Spring AI Message metadata) to set on the system message of the systemMessage "
+                            + "option and of the CamelSpringAiChatSystemMessage header. The CamelSpringAiChatSystemMetadata "
+                            + "header replaces it for the system message of the CamelSpringAiChatSystemMessage header.")
     private Map<String, Object> systemMetadata;
 
     @UriParam(label = "rag", defaultValue = "Context:\\n\\{context}\\n\\nQuestion: \\{question}",
@@ -659,9 +659,9 @@ public class SpringAiChatConfiguration implements Cloneable {
     }
 
     /**
-     * Metadata (Spring AI Message metadata) to set on the system message of the CamelSpringAiChatSystemMessage header;
-     * it is not set on the system message of the systemMessage option. The CamelSpringAiChatSystemMetadata header
-     * replaces it.
+     * Metadata (Spring AI Message metadata) to set on the system message of the systemMessage option and of the
+     * CamelSpringAiChatSystemMessage header. The CamelSpringAiChatSystemMetadata header replaces it for the system
+     * message of the CamelSpringAiChatSystemMessage header.
      */
     public void setSystemMetadata(Map<String, Object> systemMetadata) {
         this.systemMetadata = systemMetadata;

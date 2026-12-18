@@ -55,6 +55,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.ai.chat.client.ChatClient;
 import org.springframework.ai.chat.client.ChatClientAttributes;
+import org.springframework.ai.chat.client.DefaultChatClient;
 import org.springframework.ai.chat.client.ResponseEntity;
 import org.springframework.ai.chat.client.advisor.MessageChatMemoryAdvisor;
 import org.springframework.ai.chat.client.advisor.SafeGuardAdvisor;
@@ -106,6 +107,7 @@ public class SpringAiChatProducer extends DefaultProducer {
     private SpringAiChatMcpManager mcpManager;
     private List<Advisor> memoryAdvisors;
     private boolean sessionMemory;
+    private SafeGuardAdvisor safeguardAdvisor;
 
     public SpringAiChatProducer(SpringAiChatEndpoint endpoint) {
         super(endpoint);
@@ -158,7 +160,12 @@ public class SpringAiChatProducer extends DefaultProducer {
             // Set default system message if configured
             String systemMessage = getEndpoint().getConfiguration().getSystemMessage();
             if (systemMessage != null) {
-                builder.defaultSystem(systemMessage);
+                Map<String, Object> systemMetadata = getEndpoint().getConfiguration().getSystemMetadata();
+                if (systemMetadata != null && !systemMetadata.isEmpty()) {
+                    builder.defaultSystem(s -> s.text(systemMessage).metadata(systemMetadata));
+                } else {
+                    builder.defaultSystem(systemMessage);
+                }
             }
 
             this.chatClient = builder.build();
@@ -657,6 +664,10 @@ public class SpringAiChatProducer extends DefaultProducer {
         if (systemMessage != null) {
             Map<String, Object> systemMetadata = getSystemMetadata(exchange);
             final String finalSystemMessage = systemMessage;
+            if (request instanceof DefaultChatClient.DefaultChatClientRequestSpec spec) {
+                // Spring AI merges into the metadata of the systemMessage option, which the header replaces
+                spec.getSystemMetadata().clear();
+            }
             request.system(s -> {
                 s.text(finalSystemMessage);
                 if (systemMetadata != null && !systemMetadata.isEmpty()) {
@@ -834,11 +845,17 @@ public class SpringAiChatProducer extends DefaultProducer {
                     ? order
                     : getEndpoint().getConfiguration().getSafeguardOrder();
 
-            // Build and add SafeGuard advisor if we have sensitive words
-            SafeGuardAdvisor safeguardAdvisor
+            SafeGuardAdvisor requestAdvisor
                     = buildSafeguardAdvisor(finalSensitiveWords, finalFailureResponse, finalOrder, true);
-            if (safeguardAdvisor != null) {
-                request.advisors(safeguardAdvisor);
+            if (requestAdvisor == null) {
+                return;
+            }
+            if (safeguardAdvisor != null
+                    && request instanceof DefaultChatClient.DefaultChatClientRequestSpec spec) {
+                // the advisor of the safeguardSensitiveWords option would run first and answer with its own response
+                spec.getAdvisors().replaceAll(a -> a == safeguardAdvisor ? requestAdvisor : a);
+            } else {
+                request.advisors(requestAdvisor);
             }
         }
     }
@@ -1651,7 +1668,7 @@ public class SpringAiChatProducer extends DefaultProducer {
         advisors.add(new SimpleLoggerAdvisor());
 
         // Add SafeGuardAdvisor if configured
-        SafeGuardAdvisor safeguardAdvisor = buildSafeguardAdvisor(
+        safeguardAdvisor = buildSafeguardAdvisor(
                 getEndpoint().getConfiguration().getSafeguardSensitiveWords(),
                 getEndpoint().getConfiguration().getSafeguardFailureResponse(),
                 getEndpoint().getConfiguration().getSafeguardOrder(),

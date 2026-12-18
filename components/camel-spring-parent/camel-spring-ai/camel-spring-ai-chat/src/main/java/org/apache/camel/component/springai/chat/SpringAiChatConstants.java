@@ -161,12 +161,13 @@ public final class SpringAiChatConstants {
 
     /**
      * Comma-separated words that block this request: a SafeGuardAdvisor for this request answers with the failure
-     * response, without calling the model, when the prompt contains one of them. A SafeGuardAdvisor of the
-     * safeguardSensitiveWords option stays in place.
+     * response, without calling the model, when the prompt contains one of them. It replaces the SafeGuardAdvisor of
+     * the safeguardSensitiveWords option for this request.
      */
     @Metadata(description = "Comma-separated words that block this request: a SafeGuardAdvisor for this request answers "
                             + "with the failure response, without calling the model, when the prompt contains one of "
-                            + "them. A SafeGuardAdvisor of the safeguardSensitiveWords option stays in place.",
+                            + "them. It replaces the SafeGuardAdvisor of the safeguardSensitiveWords option for this "
+                            + "request.",
               javaType = "String")
     public static final String SAFEGUARD_SENSITIVE_WORDS = "CamelSpringAiChatSafeguardSensitiveWords";
 
