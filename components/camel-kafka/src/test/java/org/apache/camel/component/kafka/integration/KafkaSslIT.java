@@ -30,6 +30,7 @@ import org.apache.camel.test.infra.core.CamelContextExtension;
 import org.apache.camel.test.infra.core.DefaultCamelContextExtension;
 import org.apache.camel.test.infra.core.annotations.RouteFixture;
 import org.apache.camel.test.infra.kafka.services.ContainerLocalSslKafkaService;
+import org.apache.camel.util.ObjectHelper;
 import org.apache.kafka.common.errors.SslAuthenticationException;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Order;
@@ -39,7 +40,6 @@ import org.junit.jupiter.api.condition.DisabledIfSystemProperty;
 import org.junit.jupiter.api.extension.RegisterExtension;
 
 import static org.junit.jupiter.api.Assertions.assertNotNull;
-import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
  * Tests the Camel Kafka producer and consumer with a broker that uses the SSL security protocol and requires the
@@ -157,7 +157,7 @@ public class KafkaSslIT {
                 e -> e.getMessage().setBody("refused"));
 
         assertNotNull(exchange.getException(), "The broker should refuse a client without a certificate");
-        assertTrue(hasCause(exchange.getException(), SslAuthenticationException.class),
+        assertNotNull(ObjectHelper.getException(SslAuthenticationException.class, exchange.getException()),
                 () -> "Expected an SslAuthenticationException, got: " + exchange.getException());
     }
 
@@ -170,17 +170,5 @@ public class KafkaSslIT {
         }
 
         MockEndpoint.assertIsSatisfied(30, TimeUnit.SECONDS, mock);
-    }
-
-    static boolean hasCause(Throwable throwable, Class<? extends Throwable> type) {
-        for (Throwable cause = throwable; cause != null; cause = cause.getCause()) {
-            if (type.isInstance(cause)) {
-                return true;
-            }
-            if (cause.getCause() == cause) {
-                break;
-            }
-        }
-        return false;
     }
 }

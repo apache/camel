@@ -27,6 +27,7 @@ import org.apache.camel.test.infra.core.DefaultCamelContextExtension;
 import org.apache.camel.test.infra.core.annotations.RouteFixture;
 import org.apache.camel.test.infra.kafka.services.ContainerLocalAuthKafkaService;
 import org.apache.camel.test.infra.kafka.services.ContainerLocalSslKafkaService;
+import org.apache.camel.util.ObjectHelper;
 import org.apache.kafka.common.errors.SaslAuthenticationException;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Order;
@@ -36,7 +37,6 @@ import org.junit.jupiter.api.condition.DisabledIfSystemProperty;
 import org.junit.jupiter.api.extension.RegisterExtension;
 
 import static org.junit.jupiter.api.Assertions.assertNotNull;
-import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
  * Tests the Camel Kafka producer and consumer with a broker that uses the SASL_SSL security protocol (SASL/PLAIN over
@@ -131,7 +131,7 @@ public class KafkaSaslSslIT {
                 e -> e.getMessage().setBody("refused"));
 
         assertNotNull(exchange.getException(), "The broker should refuse a client with invalid credentials");
-        assertTrue(KafkaSslIT.hasCause(exchange.getException(), SaslAuthenticationException.class),
+        assertNotNull(ObjectHelper.getException(SaslAuthenticationException.class, exchange.getException()),
                 () -> "Expected a SaslAuthenticationException, got: " + exchange.getException());
     }
 

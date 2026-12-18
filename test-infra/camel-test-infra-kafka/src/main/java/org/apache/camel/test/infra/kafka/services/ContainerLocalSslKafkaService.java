@@ -23,10 +23,8 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.Comparator;
-import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
-import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.TimeUnit;
 import java.util.stream.Stream;
@@ -168,25 +166,6 @@ public class ContainerLocalSslKafkaService implements KafkaService, ContainerSer
         return storeDirectory.resolve(name).toAbsolutePath().toString();
     }
 
-    /**
-     * The security properties for a plain Kafka client (producer, consumer or admin client) of this broker, without the
-     * SASL credentials
-     */
-    public Map<String, String> getClientSecurityProperties() {
-        Map<String, String> props = new LinkedHashMap<>();
-        props.put("security.protocol", securityProtocol);
-        props.put("ssl.truststore.location", getClientTruststoreLocation());
-        props.put("ssl.truststore.password", STORE_PASSWORD);
-        props.put("ssl.truststore.type", STORE_TYPE);
-        if (clientAuthentication) {
-            props.put("ssl.keystore.location", getClientKeystoreLocation());
-            props.put("ssl.keystore.password", STORE_PASSWORD);
-            props.put("ssl.keystore.type", STORE_TYPE);
-            props.put("ssl.key.password", STORE_PASSWORD);
-        }
-        return props;
-    }
-
     @Override
     public String getBootstrapServers() {
         return kafka.getBootstrapServers();
@@ -298,12 +277,14 @@ public class ContainerLocalSslKafkaService implements KafkaService, ContainerSer
         command.add(Path.of(System.getProperty("java.home"), "bin", "keytool").toString());
         command.addAll(args);
 
+        // the output goes to a file, so that waitFor is not blocked by a full pipe and its timeout applies
+        Path output = storeDirectory.resolve("keytool-output.txt");
         Process process = new ProcessBuilder(command)
                 .directory(storeDirectory.toFile())
                 .redirectErrorStream(true)
+                .redirectOutput(output.toFile())
                 .start();
         try {
-            String output = new String(process.getInputStream().readAllBytes(), StandardCharsets.UTF_8);
             if (!process.waitFor(60, TimeUnit.SECONDS)) {
                 process.destroyForcibly();
                 throw new IOException("keytool " + args.get(0) + " did not complete within 60 seconds");
@@ -311,7 +292,7 @@ public class ContainerLocalSslKafkaService implements KafkaService, ContainerSer
             if (process.exitValue() != 0) {
                 throw new IOException(
                         "keytool " + args.get(0) + " failed with exit code " + process.exitValue() + ": "
-                                      + output);
+                                      + Files.readString(output, StandardCharsets.UTF_8));
             }
         } catch (InterruptedException e) {
             Thread.currentThread().interrupt();
