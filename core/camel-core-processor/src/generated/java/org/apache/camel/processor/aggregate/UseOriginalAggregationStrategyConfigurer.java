@@ -2,7 +2,6 @@
 package org.apache.camel.processor.aggregate;
 
 import javax.annotation.processing.Generated;
-import java.util.Locale;
 
 import org.apache.camel.CamelContext;
 import org.apache.camel.spi.PropertyConfigurerGetter;

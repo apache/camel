@@ -2,9 +2,7 @@
 package org.apache.camel.component.beanclass;
 
 import javax.annotation.processing.Generated;
-import java.util.Locale;
 
-import org.apache.camel.CamelContext;
 import org.apache.camel.spi.PropertyConfigurerGetter;
 import org.apache.camel.spi.GeneratedPropertyConfigurer;
 import org.apache.camel.component.bean.BeanEndpointConfigurer;
