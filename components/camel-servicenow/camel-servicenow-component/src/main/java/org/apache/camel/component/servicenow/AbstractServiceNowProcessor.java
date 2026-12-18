@@ -237,9 +237,9 @@ public abstract class AbstractServiceNowProcessor implements Processor {
         Class<?> model = null;
 
         if (message != null) {
-            model = message.getHeader(ServiceNowConstants.REQUEST_MODEL, Class.class);
+            model = resolveModelHeader(message.getHeader(ServiceNowConstants.REQUEST_MODEL), config.getRequestModels());
             if (model == null) {
-                model = message.getHeader(ServiceNowConstants.MODEL, Class.class);
+                model = resolveModelHeader(message.getHeader(ServiceNowConstants.MODEL), config.getRequestModels());
             }
         }
 
@@ -256,15 +256,40 @@ public abstract class AbstractServiceNowProcessor implements Processor {
         Class<?> model = null;
 
         if (message != null) {
-            model = message.getHeader(ServiceNowConstants.RESPONSE_MODEL, Class.class);
+            model = resolveModelHeader(message.getHeader(ServiceNowConstants.RESPONSE_MODEL), config.getResponseModels());
             if (model == null) {
-                model = message.getHeader(ServiceNowConstants.MODEL, Class.class);
+                model = resolveModelHeader(message.getHeader(ServiceNowConstants.MODEL), config.getResponseModels());
             }
         }
 
         return model != null
                 ? model
                 : ObjectHelper.isEmpty(modelName) ? Map.class : config.getResponseModel(modelName, Map.class);
+    }
+
+    /**
+     * Resolves a model header value against the model classes the route declared through the models, requestModels and
+     * responseModels options. A header that already holds a {@link Class} chosen in route code is used as-is. A header
+     * that holds a class name is matched, by fully qualified or simple name, against the configured models, so the
+     * header selects a declared class instead of loading a class by name. Returns {@code null} when the value is empty
+     * or matches no configured model, so the caller falls back to the per-table configured model or to a {@link Map},
+     * as when the header is absent.
+     */
+    private static Class<?> resolveModelHeader(Object header, Map<String, Class<?>> configuredModels) {
+        if (header instanceof Class) {
+            return (Class<?>) header;
+        }
+
+        if (header != null && configuredModels != null) {
+            final String name = header.toString();
+            for (Class<?> type : configuredModels.values()) {
+                if (type.getName().equals(name) || type.getSimpleName().equals(name)) {
+                    return type;
+                }
+            }
+        }
+
+        return null;
     }
 
     protected String getApiVersion(Message message) {
