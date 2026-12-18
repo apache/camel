@@ -79,6 +79,10 @@ public class LangChain4jEmbeddingStoreProducer extends DefaultProducer {
             EmbeddingStore es = embeddingStoreFactory.createEmbeddingStore();
             getEndpoint().getConfiguration().setEmbeddingStore(es);
         }
+        if (getEndpoint().getConfiguration().getEmbeddingStore() == null) {
+            throw new IllegalArgumentException(
+                    "Either embeddingStore or embeddingStoreFactory must be set, and the factory must create an EmbeddingStore");
+        }
     }
 
     @Override
@@ -300,7 +304,7 @@ public class LangChain4jEmbeddingStoreProducer extends DefaultProducer {
         EmbeddingStore<TextSegment> store = getEndpoint().getConfiguration().getEmbeddingStore();
 
         // Check for filter-based removal first
-        Filter filter = in.getHeader(LangChain4jEmbeddingStoreHeaders.FILTER, Filter.class);
+        Filter filter = filterOf(in);
         if (filter != null) {
             store.removeAll(filter);
             return;
@@ -339,6 +343,20 @@ public class LangChain4jEmbeddingStoreProducer extends DefaultProducer {
         throw new IllegalArgumentException(
                 "REMOVE action requires either: a String body (single ID), a Collection<String> body (batch IDs), "
                                            + "or a CamelLangchain4jEmbeddingStoreFilter header (filter-based removal)");
+    }
+
+    private static Filter filterOf(Message in) {
+        Object value = in.getHeader(LangChain4jEmbeddingStoreHeaders.FILTER);
+        if (value == null) {
+            return null;
+        }
+        Filter filter = in.getHeader(LangChain4jEmbeddingStoreHeaders.FILTER, Filter.class);
+        if (filter != null) {
+            return filter;
+        }
+        throw new IllegalArgumentException(
+                "The " + LangChain4jEmbeddingStoreHeaders.FILTER + " header is a " + value.getClass().getName()
+                                           + ", but it must be a " + Filter.class.getName());
     }
 
     /**
@@ -384,7 +402,7 @@ public class LangChain4jEmbeddingStoreProducer extends DefaultProducer {
             throw new IllegalArgumentException("minScore must be between 0 and 1");
         }
 
-        Filter filter = in.getHeader(LangChain4jEmbeddingStoreHeaders.FILTER, Filter.class);
+        Filter filter = filterOf(in);
         EmbeddingSearchRequest embeddingSearchRequest = EmbeddingSearchRequest.builder()
                 .queryEmbedding(resolveEmbedding(exchange).embedding())
                 .maxResults(maxResults)

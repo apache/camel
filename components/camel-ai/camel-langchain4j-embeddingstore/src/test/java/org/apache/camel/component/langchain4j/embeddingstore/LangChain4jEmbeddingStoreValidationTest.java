@@ -17,15 +17,22 @@
 package org.apache.camel.component.langchain4j.embeddingstore;
 
 import java.util.List;
+import java.util.Map;
 import java.util.concurrent.atomic.AtomicInteger;
 
+import dev.langchain4j.data.document.Metadata;
 import dev.langchain4j.data.embedding.Embedding;
 import dev.langchain4j.data.segment.TextSegment;
 import dev.langchain4j.model.embedding.EmbeddingModel;
 import dev.langchain4j.model.output.Response;
+import dev.langchain4j.store.embedding.EmbeddingMatch;
+import dev.langchain4j.store.embedding.EmbeddingSearchRequest;
+import dev.langchain4j.store.embedding.filter.Filter;
+import dev.langchain4j.store.embedding.filter.MetadataFilterBuilder;
 import dev.langchain4j.store.embedding.inmemory.InMemoryEmbeddingStore;
 import org.apache.camel.CamelContext;
 import org.apache.camel.Exchange;
+import org.apache.camel.support.TypeConverterSupport;
 import org.apache.camel.test.junit6.CamelTestSupport;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -36,13 +43,14 @@ import static org.assertj.core.api.Assertions.assertThat;
 class LangChain4jEmbeddingStoreValidationTest extends CamelTestSupport {
 
     private final AtomicInteger modelCalls = new AtomicInteger();
+    private final InMemoryEmbeddingStore<TextSegment> store = new InMemoryEmbeddingStore<>();
 
     @Override
     protected CamelContext createCamelContext() throws Exception {
         CamelContext context = super.createCamelContext();
         LangChain4jEmbeddingStoreComponent component
                 = context.getComponent(LangChain4jEmbeddingStore.SCHEME, LangChain4jEmbeddingStoreComponent.class);
-        component.getConfiguration().setEmbeddingStore(new InMemoryEmbeddingStore<>());
+        component.getConfiguration().setEmbeddingStore(store);
         component.getConfiguration().setEmbeddingModel(new EmbeddingModel() {
             @Override
             public Response<Embedding> embed(TextSegment segment) {
@@ -91,5 +99,58 @@ class LangChain4jEmbeddingStoreValidationTest extends CamelTestSupport {
 
         assertThat(result.getException()).isInstanceOf(IllegalArgumentException.class).hasMessageContaining("minScore");
         assertThat(modelCalls).hasValue(0);
+    }
+
+    @Test
+    void rejectsNonFilterHeaderOnSearchBeforeEmbedding() {
+        Exchange result = fluentTemplate.to("langchain4j-embeddingstore:test?action=SEARCH")
+                .withBody("query")
+                .withHeader(LangChain4jEmbeddingStoreHeaders.FILTER, "sky == 'blue'")
+                .send();
+
+        assertThat(result.getException()).isInstanceOf(IllegalArgumentException.class)
+                .hasMessageContaining(LangChain4jEmbeddingStoreHeaders.FILTER)
+                .hasMessageContaining(String.class.getName());
+        assertThat(modelCalls).hasValue(0);
+    }
+
+    @Test
+    void rejectsNonFilterHeaderOnRemoveWithoutRemovingTheBodyId() {
+        store.add("keep", Embedding.from(new float[] { 1 }));
+
+        Exchange result = fluentTemplate.to("langchain4j-embeddingstore:test?action=REMOVE")
+                .withBody("keep")
+                .withHeader(LangChain4jEmbeddingStoreHeaders.FILTER, Map.of("sky", "blue"))
+                .send();
+
+        assertThat(result.getException()).isInstanceOf(IllegalArgumentException.class)
+                .hasMessageContaining(LangChain4jEmbeddingStoreHeaders.FILTER);
+        assertThat(store.search(EmbeddingSearchRequest.builder()
+                .queryEmbedding(Embedding.from(new float[] { 1 }))
+                .build()).matches())
+                .extracting(EmbeddingMatch::embeddingId)
+                .containsExactly("keep");
+    }
+
+    @Test
+    void removesWithAFilterThatATypeConverterCreates() {
+        context.getTypeConverterRegistry().addTypeConverter(Filter.class, String.class, new TypeConverterSupport() {
+            @Override
+            public <T> T convertTo(Class<T> type, Exchange exchange, Object value) {
+                return type.cast(MetadataFilterBuilder.metadataKey("sky").isEqualTo((String) value));
+            }
+        });
+        Embedding embedding = Embedding.from(new float[] { 1 });
+        String red = store.add(embedding, TextSegment.from("red", Metadata.from("sky", "red")));
+        store.add(embedding, TextSegment.from("blue", Metadata.from("sky", "blue")));
+
+        Exchange result = fluentTemplate.to("langchain4j-embeddingstore:test?action=REMOVE")
+                .withHeader(LangChain4jEmbeddingStoreHeaders.FILTER, "blue")
+                .send();
+
+        assertThat(result.getException()).isNull();
+        assertThat(store.search(EmbeddingSearchRequest.builder().queryEmbedding(embedding).build()).matches())
+                .extracting(EmbeddingMatch::embeddingId)
+                .containsExactly(red);
     }
 }
