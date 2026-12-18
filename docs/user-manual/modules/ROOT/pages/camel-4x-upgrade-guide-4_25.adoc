@@ -3397,6 +3397,18 @@ A subclass written in the application, and a component registered with a name of
 the starter of their class, as are the schemes that share a class (`camel.component.http` still configures the
 `https` component).
 
+=== camel-spring-boot - with camel.main.run-controller=true, stopping the CamelContext ends the application
+
+With `camel.main.run-controller=true`, stopping the `CamelContext` now ends the application, as with Camel Main: for
+example with `camel stop` of the Camel CLI, from JMX, or with `CamelContext.stop()` from Java code. Before, the thread
+of the run controller kept the JVM running with Camel stopped, so `camel stop` did not end the application. `camel run`
+and `camel export` with `--runtime=spring-boot` set this option when the integration has no HTTP server.
+
+This includes a restart of the `CamelContext` from JMX: the application ends instead of running the restarted
+`CamelContext`. An application that has to keep running with Camel stopped or restarted needs something other than the
+run controller to keep the JVM running, such as the embedded web server of `spring-boot-starter-web`. Applications that
+already have one are not affected.
+
 === camel-netty, camel-netty-http - the Netty native transports are optional dependencies
 
 `camel-netty` no longer passes `netty-transport-native-epoll` and `netty-transport-native-kqueue` (and the
