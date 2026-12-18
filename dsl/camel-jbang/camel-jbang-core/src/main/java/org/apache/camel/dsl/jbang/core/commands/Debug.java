@@ -158,6 +158,8 @@ public class Debug extends Run {
     private SuspendedRow suspendedRow = new SuspendedRow();
     private final AtomicBoolean waitForUser = new AtomicBoolean();
     private final AtomicLong debugCounter = new AtomicLong();
+    // the outcome of the last edit of the message, shown below the suspended message
+    private volatile String editStatus;
 
     @Override
     public Integer doCall() throws Exception {
@@ -289,7 +291,17 @@ public class Debug extends Run {
                 line = line.trim();
                 if ("q".equalsIgnoreCase(line) || "quit".equalsIgnoreCase(line) || "exit".equalsIgnoreCase(line)) {
                     quit.set(true);
+                } else if ("e".equalsIgnoreCase(line) || "edit".equalsIgnoreCase(line)) {
+                    // edit the message, and stay at the breakpoint
+                    if (waitForUser.get()) {
+                        editStatus = editMessage(suspendedRow);
+                        // show the message again (as it is now)
+                        debugCounter.decrementAndGet();
+                        waitForUser.set(false);
+                    }
+                    continue;
                 } else {
+                    editStatus = null;
                     // continue breakpoint
                     if (suspendedRow != null) {
                         // step to exit because it was the last
@@ -705,6 +717,124 @@ public class Debug extends Run {
         return version == null || VersionHelper.isGE(version, "4.8.3");
     }
 
+    private static boolean isEditSupported(String version) {
+        // the debug console can change the suspended message from Camel 4.25 (CAMEL-22358)
+        return version == null || VersionHelper.isGE(version, "4.25.0");
+    }
+
+    /**
+     * Opens the body and headers of the suspended message in an editor, and sends the changes to the debugger.
+     *
+     * @return what happened, to show below the message
+     */
+    private String editMessage(SuspendedRow row) {
+        if (row == null || row.editMessage == null || row.nodeId == null) {
+            return "There is no suspended message to edit.";
+        }
+        if (!isEditSupported(row.version)) {
+            return "Editing the message needs Camel 4.25 or newer in the integration.";
+        }
+        if (EnvironmentHelper.getActiveTerminal() != null) {
+            return "Editing the message is not possible in camel shell: run camel debug in a terminal of its own.";
+        }
+        DebugMessageEdit edit = new DebugMessageEdit(row.editMessage);
+        String text = edit.toText(row.nodeId, row.routeId);
+        Path file = null;
+        try {
+            // only the current user can read it (the message may have secrets)
+            file = Files.createTempFile("camel-debug-", ".txt");
+            Files.writeString(file, text);
+            String problem = openEditor(file);
+            if (problem != null) {
+                return problem + " The message is not changed.";
+            }
+            String edited = Files.readString(file);
+            if (edited.equals(text)) {
+                return "The message is not changed.";
+            }
+            List<DebugMessageEdit.Change> changes = edit.changes(edited);
+            if (changes.isEmpty()) {
+                return "The message is not changed.";
+            }
+            for (DebugMessageEdit.Change change : changes) {
+                String error = sendEditCommand(spawnPid, row.nodeId, change);
+                if (error != null) {
+                    String what = change.name() != null ? "header " + change.name() : "body";
+                    return "Cannot change the " + what + ": " + error;
+                }
+            }
+            return changes.size() == 1
+                    ? "The message is changed (1 change)."
+                    : "The message is changed (" + changes.size() + " changes).";
+        } catch (IllegalArgumentException e) {
+            return "The message is not changed: " + e.getMessage();
+        } catch (IOException e) {
+            return "Cannot edit the message: " + e.getMessage();
+        } finally {
+            if (file != null) {
+                FileUtil.deleteFile(file.toFile());
+            }
+        }
+    }
+
+    /**
+     * Opens the file in the editor of the user ($VISUAL, $EDITOR, or else nano, and notepad on Windows), and waits
+     * until it is closed.
+     *
+     * @return why the file could not be edited, or null when it was
+     */
+    private static String openEditor(Path file) {
+        String editor = System.getenv("VISUAL");
+        if (editor == null || editor.isBlank()) {
+            editor = System.getenv("EDITOR");
+        }
+        if (editor == null || editor.isBlank()) {
+            editor = FileUtil.isWindows() ? "notepad" : "nano";
+        }
+        List<String> cmd = new ArrayList<>(List.of(editor.trim().split("\\s+")));
+        cmd.add(file.toString());
+        try {
+            Process p = new ProcessBuilder(cmd).inheritIO().start();
+            int code = p.waitFor();
+            if (code != 0) {
+                return "The editor " + editor + " ended with exit code " + code + ".";
+            }
+            return null;
+        } catch (IOException e) {
+            return "Cannot start the editor " + editor + " (set the EDITOR environment variable): " + e.getMessage();
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+            return "The editor was interrupted.";
+        }
+    }
+
+    /**
+     * Sends a change of the suspended message to the debugger.
+     *
+     * @return why the change failed, or null when it went well
+     */
+    static String sendEditCommand(long pid, String nodeId, DebugMessageEdit.Change change) {
+        JsonObject root = new JsonObject();
+        root.put("action", "debug");
+        root.put("command", change.command());
+        root.put("breakpoint", nodeId);
+        if (change.name() != null) {
+            root.put("name", change.name());
+        }
+        if (change.value() != null) {
+            root.put("value", change.value());
+        }
+        if (change.type() != null) {
+            root.put("type", change.type());
+        }
+        try {
+            ActionResult result = ActionClient.send(pid, root, DEBUG_COMMAND_TIMEOUT);
+            return result.isOk() ? null : result.error();
+        } catch (IOException e) {
+            return e.getMessage();
+        }
+    }
+
     private static boolean isSkipOverSupported(String version) {
         // skip-over is Camel 4.14 or better
         return version == null || VersionHelper.isGE(version, "4.14.0");
@@ -768,6 +898,8 @@ public class Debug extends Run {
                         row.done = jo.getBoolean("done");
                         row.threadName = jo.getString("threadName");
                         row.message = jo.getMap("message");
+                        // all of the message, also the parts that are not shown, to edit it
+                        row.editMessage = row.message != null ? new JsonObject(row.message) : null;
                         row.exception = jo.getMap("exception");
                         row.exchangeId = row.message.getString("exchangeId");
                         row.exchangePattern = row.message.getString("exchangePattern");
@@ -869,11 +1001,16 @@ public class Debug extends Run {
                     }
                 }
 
+                String edit = isEditSupported(version) ? ", e = edit message" : "";
                 String msg;
                 if (!last && !first && isSkipOverSupported(version)) {
-                    msg = "    Breakpoint suspended (i = step into (default), o = step over, s = skip over, N = step to index). Press ENTER to continue (q = quit).";
+                    msg = "    Breakpoint suspended (i = step into (default), o = step over, s = skip over, N = step to index"
+                          + edit + "). Press ENTER to continue (q = quit).";
                 } else if (!last && !first && isStepOverSupported(version)) {
-                    msg = "    Breakpoint suspended (i = step into (default), o = step over). Press ENTER to continue (q = quit).";
+                    msg = "    Breakpoint suspended (i = step into (default), o = step over" + edit
+                          + "). Press ENTER to continue (q = quit).";
+                } else if (!edit.isEmpty()) {
+                    msg = "    Breakpoint suspended (e = edit message). Press ENTER to continue (q = quit).";
                 } else {
                     msg = "    Breakpoint suspended. Press ENTER to continue (q = quit).";
                 }
@@ -881,6 +1018,10 @@ public class Debug extends Run {
                     AnsiConsole.out().println(Ansi.ansi().a(Ansi.Attribute.INTENSITY_BOLD).a(msg).reset());
                 } else {
                     printer().println(msg);
+                }
+                String status = editStatus;
+                if (status != null) {
+                    printer().println("    " + status);
                 }
                 printer().println();
             }
@@ -1246,6 +1387,7 @@ public class Debug extends Run {
         JsonObject endpoint;
         JsonObject endpointService;
         JsonObject message;
+        JsonObject editMessage;
         JsonObject exception;
         List<Code> code = new ArrayList<>();
         List<History> history = new ArrayList<>();
