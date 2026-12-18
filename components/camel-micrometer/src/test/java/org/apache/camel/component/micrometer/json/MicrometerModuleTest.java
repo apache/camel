@@ -31,6 +31,8 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 
 class MicrometerModuleTest {
 
+    private static final Double GAUGE_VALUE = 7.5;
+
     private static final String JSON
             = """
                     {"version":"1.0.5",\
@@ -76,7 +78,7 @@ class MicrometerModuleTest {
     void theJsonOfEachMeterTypeIsUnchanged() {
         SimpleMeterRegistry registry = new SimpleMeterRegistry(SimpleConfig.DEFAULT, new MockClock());
         registry.counter("my.counter", "k", "v").increment(3);
-        registry.gauge("my.gauge", 7.5);
+        registry.gauge("my.gauge", GAUGE_VALUE);
         registry.timer("my.timer").record(2, TimeUnit.SECONDS);
         registry.summary("my.summary").record(4);
         registry.more().longTaskTimer("my.ltt");
