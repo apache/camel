@@ -110,6 +110,7 @@ To update a CouchDB document, its `id` and `rev` field must be part of the json 
 The `couchdb:application-json` data type transformer converts CouchDB response payloads to JSON strings. It accepts:
 
 * A Gson `JsonObject` or `JsonArray` body -- calls `toString()` on it, which produces valid JSON.
+* A Cloudant `Document` body (returned by the producer's GET method) -- serialises it as compact JSON.
 * A `String` or `byte[]` body -- passes through unchanged.
 * Other body types pass through unchanged without a `Content-Type` header.
 
