@@ -231,14 +231,18 @@ public class RuntimeTools {
     public JsonObject camel_runtime_route_source(
             @ToolArg(description = NAME_OR_PID_DESC, required = false) String nameOrPid,
             @ToolArg(description = "Filter source files by name (supports wildcards)", required = false) String filter,
-            @ToolArg(description = "Maximum number of routes to return (default: all)", required = false) Integer limit) {
-        return delegateToRegistry("get_route_source", nameOrPid, routeSourceArgs(filter, limit));
+            @ToolArg(description = "Maximum number of routes to return (default: all)", required = false) Integer limit,
+            @ToolArg(description = "Maximum number of characters of source code in all (default: 20000); what is cut"
+                                   + " is said in the answer",
+                     required = false) Integer maxChars) {
+        return delegateToRegistry("get_route_source", nameOrPid, routeSourceArgs(filter, limit, maxChars));
     }
 
-    static Map<String, String> routeSourceArgs(String filter, Integer limit) {
+    static Map<String, String> routeSourceArgs(String filter, Integer limit, Integer maxChars) {
         Map<String, String> args = new HashMap<>();
         args.put("filter", filter != null ? filter : "*");
         putIfSet(args, "limit", limit);
+        putIfSet(args, "maxChars", maxChars);
         return args;
     }
 

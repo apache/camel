@@ -112,10 +112,10 @@ class RuntimeToolsWiringTest {
 
     @Test
     void theOutputBoundsReachTheRegistry() {
-        assertThat(RuntimeTools.routeSourceArgs("orders*", 2)).containsEntry("filter", "orders*")
-                .containsEntry("limit", "2");
-        assertThat(RuntimeTools.routeSourceArgs(null, null)).containsEntry("filter", "*")
-                .doesNotContainKey("limit");
+        assertThat(RuntimeTools.routeSourceArgs("orders*", 2, 500)).containsEntry("filter", "orders*")
+                .containsEntry("limit", "2").containsEntry("maxChars", "500");
+        assertThat(RuntimeTools.routeSourceArgs(null, null, null)).containsEntry("filter", "*")
+                .doesNotContainKey("limit").doesNotContainKey("maxChars");
         assertThat(RuntimeTools.routeDumpArgs(null, "xml", 4)).containsEntry("routeId", "*")
                 .containsEntry("format", "xml").containsEntry("limit", "4");
         assertThat(RuntimeTools.routeDumpArgs(null, null, null)).doesNotContainKey("limit");
@@ -134,8 +134,9 @@ class RuntimeToolsWiringTest {
                 .containsExactly(String.class, String.class, String.class, Integer.class);
         assertThat(argTypes("camel_runtime_spans", String.class, Integer.class))
                 .containsExactly(String.class, Integer.class);
-        assertThat(argTypes("camel_runtime_route_source", String.class, String.class, Integer.class))
-                .containsExactly(String.class, String.class, Integer.class);
+        assertThat(argTypes("camel_runtime_route_source", String.class, String.class, Integer.class,
+                Integer.class))
+                .containsExactly(String.class, String.class, Integer.class, Integer.class);
         assertThat(argTypes("camel_runtime_route_dump", String.class, String.class, String.class, Integer.class))
                 .containsExactly(String.class, String.class, String.class, Integer.class);
         assertThat(argTypes("camel_runtime_route_structure", String.class, String.class, Boolean.class,
