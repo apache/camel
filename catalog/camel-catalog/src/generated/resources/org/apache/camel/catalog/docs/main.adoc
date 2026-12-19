@@ -307,7 +307,7 @@ The camel.management supports 31 options, which are listed below.
 
 
 === Camel Debugger configurations
-The camel.debug supports 15 options, which are listed below.
+The camel.debug supports 16 options, which are listed below.
 
 [width="100%",cols="2,5,^1,2",options="header"]
 |===
@@ -316,6 +316,7 @@ The camel.debug supports 15 options, which are listed below.
 | `camel.debug.bodyIncludeStreams` | Whether to include the message body of stream based messages. If enabled then beware the stream may not be re-readable later. See more about Stream Caching. | false | boolean
 | `camel.debug.bodyMaxChars` | The maximum number of characters of the message body that the debugger shows; a longer body is clipped. 0 means no limit, and a negative value leaves the body out. | 32768 | int
 | `camel.debug.breakpoints` | Allows to pre-configure breakpoints (node ids) to use with debugger on startup. Multiple ids can be separated by comma. Use special value _all_routes_ to add a breakpoint for the first node for every route, in other words this makes it easy to debug from the beginning of every route without knowing the exact node ids. |  | String
+| `camel.debug.debugTemplates` | Which routes created from route templates or Kamelets the debugger can stop in: none, custom (the templates and Kamelets that are not from the Kamelet catalog, such as the Kamelets of the project) or all (also the Kamelets of the catalog). With none, stepping runs a Kamelet as one step. The _all_routes_ breakpoints are not added to these routes: the debugger steps into them. | none | String
 | `camel.debug.enabled` | Whether to enable the debugger, which suspends exchanges at breakpoints so that tooling can inspect them and step through the routes. | false | boolean
 | `camel.debug.fallbackTimeout` | How long, in seconds, an exchange stays suspended at a breakpoint before it continues on its own, when the debugger does not resume it. | 300 | long
 | `camel.debug.includeException` | Whether to include the exception of a failed exchange in the message that the debugger shows. | true | boolean
