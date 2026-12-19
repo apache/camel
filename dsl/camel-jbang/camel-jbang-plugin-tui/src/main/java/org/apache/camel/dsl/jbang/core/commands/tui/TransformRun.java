@@ -105,21 +105,21 @@ final class TransformRun {
         /** The message at a step of the message history. */
         static Sample of(HistoryEntry step) {
             return new Sample(
-                    step.body, step.headers, step.exchangeVariables,
+                    body(step.body, step.bodyJson), step.headers, step.exchangeVariables,
                     label("history", step.routeId, step.nodeId), step.bodyType);
         }
 
         /** The message at a step of a trace. */
         static Sample of(TraceEntry step) {
             return new Sample(
-                    step.body, step.headers, step.exchangeVariables,
+                    body(step.body, step.bodyJson), step.headers, step.exchangeVariables,
                     label("trace", step.routeId, step.nodeId), step.bodyType);
         }
 
         /** The message that failed. */
         static Sample of(ErrorInfo error) {
             return new Sample(
-                    error.body, error.headers, error.variables,
+                    body(error.body, error.bodyJson), error.headers, error.variables,
                     label("error", error.routeId, error.nodeId), error.bodyType);
         }
 
@@ -153,6 +153,11 @@ final class TransformRun {
             } catch (Exception e) {
                 return false;
             }
+        }
+
+        /** A body that was data is tried as its JSON, where the message has it, rather than as its toString. */
+        private static String body(String text, String json) {
+            return json != null ? json : text;
         }
 
         /** Where a message comes from: history orders/log1, or only the kind when the step is not known. */

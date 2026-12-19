@@ -437,6 +437,14 @@ class TransformTabTest {
         assertThat(TransformRun.Sample.of(trace).from()).isEqualTo("trace log1");
         assertThat(TransformRun.Sample.of(trace).extras()).isEqualTo("2 headers");
         assertThat(TransformRun.Sample.of(new ErrorInfo()).from()).isEqualTo("error");
+        // a body that was data comes as JSON from Camel 4.25 on (CAMEL-28612): that is the sample, not its toString
+        ErrorInfo data = new ErrorInfo();
+        data.body = "[{sku=MUG}]";
+        data.bodyType = "ArrayList";
+        data.bodyJson = "[{\"sku\":\"MUG\"}]";
+        TransformRun.Sample sample = TransformRun.Sample.of(data);
+        assertThat(sample.body()).isEqualTo("[{\"sku\":\"MUG\"}]");
+        assertThat(sample.dataAsText()).isNull();
     }
 
     @Test
