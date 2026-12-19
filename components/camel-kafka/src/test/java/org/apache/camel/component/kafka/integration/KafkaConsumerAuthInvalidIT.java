@@ -17,7 +17,6 @@
 package org.apache.camel.component.kafka.integration;
 
 import java.util.Collections;
-import java.util.Map;
 import java.util.Properties;
 
 import org.apache.camel.CamelContext;
@@ -31,10 +30,7 @@ import org.apache.camel.test.infra.core.CamelContextExtension;
 import org.apache.camel.test.infra.core.DefaultCamelContextExtension;
 import org.apache.camel.test.infra.core.annotations.RouteFixture;
 import org.apache.camel.test.infra.kafka.services.ContainerLocalAuthKafkaService;
-import org.apache.camel.test.infra.kafka.services.KafkaService;
-import org.apache.camel.test.infra.kafka.services.KafkaServiceFactory;
 import org.apache.kafka.clients.admin.AdminClient;
-import org.apache.kafka.clients.admin.ConsumerGroupDescription;
 import org.apache.kafka.clients.producer.KafkaProducer;
 import org.apache.kafka.common.config.SaslConfigs;
 import org.junit.jupiter.api.AfterEach;
@@ -46,20 +42,18 @@ import org.junit.jupiter.api.Order;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.TestMethodOrder;
 import org.junit.jupiter.api.Timeout;
-import org.junit.jupiter.api.condition.EnabledIfSystemProperty;
+import org.junit.jupiter.api.condition.DisabledIfSystemProperty;
 import org.junit.jupiter.api.extension.RegisterExtension;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.fail;
 
 /**
  * A KafkaContainer that supports JAAS+SASL based authentication
  */
-@EnabledIfSystemProperty(named = "kafka.instance.type", matches = "local-kafka-container",
-                         disabledReason = "Requires Kafka container")
-@EnabledIfSystemProperty(named = "kafka.instance.type", matches = "kafka", disabledReason = "Requires Kafka container")
+@DisabledIfSystemProperty(named = "kafka.instance.type", matches = "remote|local-(strimzi|confluent|redpanda)-container",
+                          disabledReason = "Starts its own Apache Kafka container with a SASL_PLAINTEXT listener")
 @TestMethodOrder(MethodOrderer.OrderAnnotation.class)
 public class KafkaConsumerAuthInvalidIT {
     public static final String TOPIC = "test-auth-invalid-it";
@@ -70,7 +64,7 @@ public class KafkaConsumerAuthInvalidIT {
 
     @Order(1)
     @RegisterExtension
-    private static final KafkaService service = KafkaServiceFactory.createSingletonService();
+    private static final ContainerLocalAuthKafkaService service = new ContainerLocalAuthKafkaService("/kafka-jaas.config");
     @Order(2)
     @RegisterExtension
     private static final CamelContextExtension contextExtension = new DefaultCamelContextExtension();
@@ -97,7 +91,7 @@ public class KafkaConsumerAuthInvalidIT {
     @BeforeEach
     public void setKafkaAdminClient() {
         if (kafkaAdminClient == null) {
-            kafkaAdminClient = KafkaTestUtil.createAdminClient(service);
+            kafkaAdminClient = KafkaAdminUtil.createAuthAdminClient(service);
         }
     }
 
@@ -153,12 +147,7 @@ public class KafkaConsumerAuthInvalidIT {
         to.expectedMessageCount(0);
         to.assertIsSatisfied(10000);
 
-        final Map<String, ConsumerGroupDescription> allGroups
-                = assertDoesNotThrow(() -> KafkaAdminUtil.getConsumerGroupInfo("KafkaConsumerAuthInvalidIT",
-                        kafkaAdminClient));
-        final ConsumerGroupDescription groupInfo = allGroups.get("KafkaConsumerAuthInvalidIT");
-
-        Assertions.assertEquals(0, groupInfo.members().size(), "There should be no members in this group");
+        KafkaAdminUtil.assertGroupDoesNotExist("KafkaConsumerAuthInvalidIT", kafkaAdminClient);
 
         for (Exchange exchange : dlq.getExchanges()) {
             Assertions.assertEquals("should-no-work", exchange.getFromRouteId());
