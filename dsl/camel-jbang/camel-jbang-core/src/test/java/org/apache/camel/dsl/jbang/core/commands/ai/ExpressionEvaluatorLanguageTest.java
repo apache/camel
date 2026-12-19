@@ -142,6 +142,21 @@ class ExpressionEvaluatorLanguageTest {
         assertThat(result.getString("result")).contains("CAMEL-MUG");
     }
 
+    /** CAMEL-28598: the error of jsonpath, and the null of jq, for a field the body does not have, name what it has. */
+    @Test
+    @EnabledIfSystemProperty(named = "camel.test.download", matches = "true")
+    void aPathThatFindsNothingSaysWhatTheBodyHas() {
+        String body = "{\"orderId\":7,\"order\":{\"customer\":{\"id\":\"c-1\"}}}";
+        JsonObject jsonpath = ExpressionEvaluator.evaluate(new ToolContext(), "jsonpath", "$.customer.id", body);
+        assertThat(jsonpath.getString("note")).contains("the document has no field customer at the top level",
+                "a field customer is at $.order.customer");
+
+        JsonObject jq = ExpressionEvaluator.evaluate(new ToolContext(), "jq", ".customer.id", body);
+        assertThat(jq.getString("status")).isEqualTo("ok");
+        assertThat(jq.getString("note")).contains("a field customer is at .order.customer")
+                .doesNotContain("header");
+    }
+
     /**
      * The answer says the class and shape of the value: find gives the Map of one line, findAll a List of them, and as
      * text the two read almost alike (CAMEL-28597).

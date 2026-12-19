@@ -388,9 +388,11 @@ public final class ExpressionEvaluator {
      * not read as one is the note, also when the value is not null or the evaluation failed. So is a number added
      * inside ${...}: for ${exchangeProperty.CamelLoopIndex + 1001} the note said the property is not set, and the model
      * wrote the expression into its route, where the property is set and the function is still empty (local-model
-     * benchmark, qwen4, Dec 2026, contracts-soap-client step 1).
+     * benchmark, qwen4, Dec 2026, contracts-soap-client step 1). A path that finds nothing in the body says what the
+     * body has there instead ({@link #pathNote(Request, JsonObject)}).
      */
     static void addNullAndElvisNotes(ToolContext ctx, JsonObject result, Request r) {
+        String path = pathNote(r, result);
         boolean isNull = "ok".equals(result.getString("status")) && result.get("result") == null;
         if (isNull) {
             result.put("result", null);
@@ -399,10 +401,45 @@ public final class ExpressionEvaluator {
         String elvis = elvisNote(ctx, r.language(), r.expression());
         String sum = "simple".equals(r.language()) && r.expression() != null ? SimpleChecks.sumAsText(r.expression()) : null;
         String note = sum != null ? sum
-                : elvis != null ? elvis : isNull ? nullNote(r.language(), r.expression(), r.headers(), r.variables()) : null;
+                : elvis != null ? elvis
+                : path != null ? path
+                : isNull ? nullNote(r.language(), r.expression(), r.headers(), r.variables()) : null;
         if (note != null) {
             result.put("note", result.containsKey("note") ? result.getString("note") + "; " + note : note);
         }
+    }
+
+    /** The languages whose path of the body {@link DocumentPaths} follows. */
+    private static final Set<String> READS_PATHS = Set.of("jsonpath", "jq", "simple", "groovy");
+
+    /** What a path gives that finds nothing: an empty list, or a null for each element (Groovy's body.items.price). */
+    private static final Pattern NOTHING_FOUND = Pattern.compile("\\[((null, )*null)?]");
+
+    /**
+     * Where a path finds nothing in a body that is JSON, in terms of that body (CAMEL-28598): the fields of the object
+     * where the path stopped, where else a field of that name is, and the form that reads a field of each element of an
+     * array. The library answers null, an empty list, or an error in its own terms ("No results for path:
+     * $['customer']", or for simple on the body parsed into a Map that it is text to unmarshal first), and the model
+     * guessed again, a call each time. For jsonpath, jq, and the simple and Groovy paths of the body.
+     *
+     * @return the note when the evaluation failed or gave null or an empty list, and the path finds nothing in the
+     *         body, else null
+     */
+    static String pathNote(Request r, JsonObject result) {
+        if (r.isPredicate() || !READS_PATHS.contains(r.language())) {
+            return null;
+        }
+        Object value = result.get("result");
+        boolean nothing = "error".equals(result.getString("status"))
+                || "ok".equals(result.getString("status"))
+                        && (value == null || NOTHING_FOUND.matcher(value.toString()).matches());
+        String note = nothing ? DocumentPaths.missing(r.language(), r.expression(), jsonData(r.body())) : null;
+        if (note != null && "error".equals(result.getString("status"))
+                && ("simple".equals(r.language()) || "groovy".equals(r.language()))) {
+            // the error is the one on the text, which says to unmarshal it: that was tried, and does not help
+            return "on the body parsed from its JSON text, as after unmarshal: json, it fails too: " + note;
+        }
+        return note;
     }
 
     /**
@@ -540,13 +577,16 @@ public final class ExpressionEvaluator {
             String elvis = elvisNote(ctx, r.language(), r.expression());
             String filter = filterNote(r.language(), r.expression(), "error");
             String noBody = noBodyNote(r.language(), r.expression(), r.body());
-            if (hint == null && ignored == null && elvis == null && filter == null && noBody == null) {
+            JsonObject failed = new JsonObject();
+            failed.put("status", "error");
+            String path = pathNote(r, failed);
+            if (hint == null && ignored == null && elvis == null && filter == null && noBody == null && path == null) {
                 throw e;
             }
             throw new ToolExecutionException(
                     e.getMessage() + (hint != null ? "; " + hint : "") + (ignored != null ? "; " + ignored : "")
                                              + (elvis != null ? "; " + elvis : "") + (filter != null ? "; " + filter : "")
-                                             + (noBody != null ? "; " + noBody : ""));
+                                             + (noBody != null ? "; " + noBody : "") + (path != null ? "; " + path : ""));
         }
         JsonObject out = null;
         try {

@@ -236,7 +236,8 @@ advanced documentation pages. `camel_eval_expression` evaluates an expression in
 like `camel cmd eval`, or locally when no integration is selected, and returns the value with its Java class (and
 the shape of a Map or List) or the parser error,
 so the agent can try an expression before it answers or writes it; it takes the headers, variables, `resultType`
-and predicate mode the expression has in the route. Component lookups get the same treatment for endpoint URIs: every endpoint option
+and predicate mode the expression has in the route. A path that finds nothing in a JSON body (`jsonpath`, `jq`, or a simple or
+Groovy path of the body) is answered with what the body has there: the fields at that level, and where else a field of that name is. Component lookups get the same treatment for endpoint URIs: every endpoint option
 says whether it is part of the URI path or a query parameter, and the result spells out the URI rules for
 that component (its path options, the `?option=value&option=value` form, the YAML `uri` plus `parameters`
 form, placeholders, `RAW()`, and that component options belong in `application.properties`). With
