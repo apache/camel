@@ -350,6 +350,75 @@ class TransformTabTest {
     }
 
     /** A message of History or Errors is the sample, and its headers and variables go to the steps (CAMEL-28610). */
+    /** Ctrl+S writes the steps into the route of the message, once Enter confirms the diff (CAMEL-28613). */
+    @Test
+    void ctrlSWritesTheStepsIntoTheRouteOfTheMessage() throws Exception {
+        Path route = dir.resolve("orders.camel.yaml");
+        String yaml = """
+                - route:
+                    from:
+                      uri: timer:orders
+                      steps:
+                        - log:
+                            message: "${body}"
+                """;
+        Files.writeString(route, yaml);
+        TransformTab tab = echoTab();
+        tab.setInputValue("steps", "[{\"kind\": \"simple\", \"script\": \"${body}\"}]");
+        TransformRoute.Place place = new TransformRoute.Place(
+                "orders.camel.yaml:5", "route1", "log1", false,
+                dir.toString());
+        tab.trySample(new TransformRun.Sample("hello", Map.of(), Map.of(), "history route1/log1", null, place));
+        ran(tab);
+        List<Span> footer = new ArrayList<>();
+        tab.renderFooter(footer);
+        assertThat(footer.stream().map(Span::content).collect(Collectors.joining())).contains("Ctrl+S", "write to route");
+
+        ctrl(tab, 's');
+
+        JsonObject pending = tab.getTableDataAsJson().getMap("pendingWrite");
+        assertThat(pending.getInteger("line")).isEqualTo(5);
+        assertThat(TuiTestHelper.renderToString(tab, 150, 34))
+                .contains("Write 1 step into orders.camel.yaml before log1 (line 5)", "+ ", "- setBody:");
+        // Esc cancels: nothing is written
+        tab.handleEscape();
+        assertThat(tab.getTableDataAsJson().get("pendingWrite")).isNull();
+        assertThat(Files.readString(route)).isEqualTo(yaml);
+
+        ctrl(tab, 's');
+        tab.handleKeyEvent(KeyEvent.ofKey(KeyCode.ENTER));
+
+        assertThat(Files.readString(route)).contains("""
+                      steps:
+                        - setBody:
+                            expression:
+                              simple:
+                                expression: "${body}"
+                        - log:
+                """);
+    }
+
+    @Test
+    void ctrlSSaysWhyTheStepsCannotBeWritten() {
+        TransformTab tab = echoTab();
+        tab.setInputValue("sample", "hello");
+        tab.setInputValue("script", "x");
+        ran(tab);
+
+        ctrl(tab, 's');
+        // a typed sample has no place in a route
+        assertThat(tab.getTableDataAsJson().getString("notice")).contains("take one with t in History or Errors");
+
+        TransformRoute.Place place = new TransformRoute.Place("orders.camel.yaml:5", "r", "n", false, dir.toString());
+        tab.trySample(new TransformRun.Sample("hello", Map.of(), Map.of(), "history r/n", null, place));
+        tab.setInputValue("script", "fail");
+        ran(tab);
+        ctrl(tab, 's');
+        assertThat(tab.getTableDataAsJson().getString("notice")).isEqualTo(
+                "Step 1 fails: make it work before it goes into the route");
+        assertThat(tab.getTableDataAsJson().get("pendingWrite")).isNull();
+    }
+
     @Test
     void aMessageOfTheIntegrationIsTriedWithItsHeaders() throws Exception {
         List<Map<String, Object>> seen = new CopyOnWriteArrayList<>();

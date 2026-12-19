@@ -29,6 +29,15 @@ script, marshal the result. The line above the panes shows the steps, with a ✓
 The first step gets the sample; each next step gets the output of the one before, and Before shows it. A Map or List
 goes to the next step as JSON, as `marshal: json` would give it. A step without a script passes its input on.
 
+## Into the route
+When the steps work on a message of the integration (t in History or Errors), press **Ctrl+S** to write them into
+the route: they become route steps (unmarshal, setBody with the script, marshal) in the DSL of the route file (YAML,
+XML or Java), placed before the step the message was at. A diff shows what changes in the file: **Enter** writes it,
+**Esc** cancels. In dev mode the integration reloads the file.
+
+Ctrl+S needs every step to run fine first. A typed sample, or one from a file, has no place in a route: take a
+message with t to write the steps.
+
 ## Where it runs
 - In the selected integration, when one is running: the steps see its beans and Camel version
 - Otherwise in a local scratch context (a language or data format such as jq, groovy or csv is downloaded the first

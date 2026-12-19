@@ -17,6 +17,7 @@
 package org.apache.camel.dsl.jbang.core.commands.tui;
 
 import java.io.IOException;
+import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
@@ -75,6 +76,7 @@ class TransformTab extends AbstractTab {
     private final TextAreaState sample = new TextAreaState();
     private final TransformSteps steps = new TransformSteps();
     private final FolderBrowser fileBrowser = new FolderBrowser();
+    private final TransformWritePopup writePopup = new TransformWritePopup();
     private final TransformRun run;
 
     private Pane focus = Pane.SCRIPT;
@@ -127,8 +129,9 @@ class TransformTab extends AbstractTab {
 
     @Override
     public boolean claimsKey(KeyEvent ke) {
-        // Ctrl+F loads a sample from a file, as in Send Message; elsewhere it browses the integration's files
-        return ke.hasCtrl() && ke.isCharIgnoreCase('f');
+        // Ctrl+F loads a sample from a file, as in Send Message; elsewhere it browses the integration's files.
+        // Ctrl+S writes the steps into the route, as the source editor saves with it
+        return ke.hasCtrl() && (ke.isCharIgnoreCase('f') || ke.isCharIgnoreCase('s'));
     }
 
     @Override
@@ -162,6 +165,10 @@ class TransformTab extends AbstractTab {
 
     @Override
     public boolean handleEscape() {
+        if (writePopup.isVisible()) {
+            writePopup.close();
+            return true;
+        }
         if (fileBrowser.isVisible()) {
             fileBrowser.close();
             return true;
@@ -173,6 +180,13 @@ class TransformTab extends AbstractTab {
     public boolean handleKeyEvent(KeyEvent ke) {
         if (fileBrowser.isVisible()) {
             return fileBrowser.handleKeyEvent(ke);
+        }
+        if (writePopup.isVisible()) {
+            TransformRoute.Change confirmed = writePopup.handleKeyEvent(ke);
+            if (confirmed != null) {
+                write(confirmed);
+            }
+            return true;
         }
         boolean removing = ke.hasCtrl() && ke.isCharIgnoreCase('d');
         if (!removing) {
@@ -208,10 +222,12 @@ class TransformTab extends AbstractTab {
         return true;
     }
 
-    /** The keys of the steps: Ctrl+F, Ctrl+Left/Right, Ctrl+Up/Down, Ctrl+N and Ctrl+D. */
+    /** The keys of the steps: Ctrl+F, Ctrl+S, Ctrl+Left/Right, Ctrl+Up/Down, Ctrl+N and Ctrl+D. */
     private boolean handleStepKey(KeyEvent ke) {
         if (ke.isCharIgnoreCase('f')) {
             openFileBrowser();
+        } else if (ke.isCharIgnoreCase('s')) {
+            writeIntoRoute();
         } else if (ke.code() == KeyCode.LEFT || ke.isLeft() || ke.code() == KeyCode.RIGHT || ke.isRight()) {
             boolean left = ke.code() == KeyCode.LEFT || ke.isLeft();
             if (steps.move(left ? -1 : 1)) {
@@ -313,12 +329,79 @@ class TransformTab extends AbstractTab {
      */
     void trySample(TransformRun.Sample sample) {
         this.sample.setText(sample.body() != null ? sample.body() : "");
-        message = sample;
+        // the route file of the message is in the folder of the integration it came from (the selected one)
+        IntegrationInfo info = ctx.findSelectedIntegration();
+        message = sample.place() != null && info != null && info.directory != null
+                ? sample.withPlace(sample.place().withDirectory(info.directory)) : sample;
         sampleSource = sample.from();
         steps.select(1);
         focus = Pane.SCRIPT;
         stepChanged();
         run.runNow(request());
+    }
+
+    /**
+     * Ctrl+S: the steps written into the route the message came from, before the step it was at, shown as a diff to
+     * confirm (CAMEL-28613). A sample of no message, or steps that fail, say why instead.
+     */
+    void writeIntoRoute() {
+        if (message == null || message.place() == null) {
+            notice = "Ctrl+S writes the steps into the route of a message: take one with t in History or Errors";
+            return;
+        }
+        String why = notReadyToWrite();
+        if (why != null) {
+            notice = why;
+            return;
+        }
+        try {
+            writePopup.open(TransformRoute.change(message.place(), steps.toRun()), message.place().nodeId());
+        } catch (IllegalArgumentException | IOException e) {
+            notice = e.getMessage();
+        }
+    }
+
+    /** Why the steps are not ready to be written: one runs, has not run or fails; null when all ran fine. */
+    private String notReadyToWrite() {
+        if (run.isRunning()) {
+            return "The steps are running: Ctrl+S again when they are done";
+        }
+        for (int i = 0; i < steps.size(); i++) {
+            if (steps.get(i).step().isEmpty()) {
+                continue;
+            }
+            JsonObject answer = run.answer(i);
+            if (answer == null) {
+                return "Step " + (i + 1) + " has not run: F5 runs the steps";
+            }
+            if (!"ok".equals(answer.getString("status"))) {
+                return "Step " + (i + 1) + " fails: make it work before it goes into the route";
+            }
+        }
+        return null;
+    }
+
+    /** Writes the confirmed change, unless the file changed since it was shown. */
+    private void write(TransformRoute.Change change) {
+        try {
+            String now = Files.readString(change.file(), StandardCharsets.UTF_8);
+            if (!now.equals(change.before())) {
+                notice = change.file().getFileName() + " changed since the diff was shown: Ctrl+S again";
+                return;
+            }
+            Files.writeString(change.file(), change.after(), StandardCharsets.UTF_8);
+            IntegrationInfo info = ctx.findSelectedIntegration();
+            String then = info != null && info.devMode
+                    ? ": the integration reloads it" : ": restart the integration to use them";
+            notice = null;
+            if (ctx.notificationCallback != null) {
+                ctx.notificationCallback.accept("Wrote " + change.count() + (change.count() == 1 ? " step" : " steps")
+                                                + " into " + change.file().getFileName() + then,
+                        false);
+            }
+        } catch (IOException e) {
+            notice = "Cannot write " + change.file() + ": " + e.getMessage();
+        }
     }
 
     private void openFileBrowser() {
@@ -428,6 +511,17 @@ class TransformTab extends AbstractTab {
         if (notice != null) {
             root.put("notice", notice);
         }
+        if (message != null && message.place() != null) {
+            root.put("place", message.place().location());
+        }
+        if (writePopup.isVisible()) {
+            // what Ctrl+S writes, waiting for Enter (write) or Esc (cancel)
+            JsonObject pending = new JsonObject();
+            pending.put("file", writePopup.change().file().toString());
+            pending.put("line", writePopup.change().line());
+            pending.put("content", writePopup.change().after());
+            root.put("pendingWrite", pending);
+        }
         if (run.isRunning()) {
             root.put("running", true);
         } else {
@@ -474,6 +568,7 @@ class TransformTab extends AbstractTab {
         if (fileBrowser.isVisible()) {
             fileBrowser.render(frame, area);
         }
+        writePopup.render(frame, area);
     }
 
     /** The pane with the focus gets the most room: mostly the script, with its output live beside it. */
@@ -652,8 +747,15 @@ class TransformTab extends AbstractTab {
             fileBrowser.renderFooter(spans);
             return;
         }
+        if (writePopup.isVisible()) {
+            writePopup.renderFooter(spans);
+            return;
+        }
         hint(spans, "Tab", "pane");
         hint(spans, "F5", "run");
+        if (message != null && message.place() != null) {
+            hint(spans, "Ctrl+S", "write to route");
+        }
         if (steps.size() > 1) {
             hint(spans, TuiIcons.HINT_CTRL_H, "step");
         }
