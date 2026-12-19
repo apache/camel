@@ -143,6 +143,23 @@ class DataFormatInTheIntegrationTest {
         assertThat(result.getString("outputShape")).isEqualTo("a List of 2 elements, each a String");
     }
 
+    /**
+     * CAMEL-28605: the dataformat endpoint of an integration ignores an option the data format does not have, so it is
+     * an error that names the options it has, before the integration is asked.
+     */
+    @Test
+    void anUnknownOptionIsAnErrorBeforeTheIntegrationIsAsked() {
+        Map<String, Object> options = new LinkedHashMap<>();
+        options.put("useMap", true);
+        JsonObject result = DataFormatEvaluator.evaluate(ctx(),
+                new DataFormatEvaluator.Request("csv", false, "a,b", options));
+
+        assertThat(result.getString("status")).isEqualTo("error");
+        assertThat(result.getString("error")).startsWith("The data format csv has no option useMap; its options are: ")
+                .contains("useMaps");
+        assertThat(integration.lastAction()).isNull();
+    }
+
     /** The error of the data format in the integration is answered, as a local one is. */
     @Test
     void anErrorOfTheDataFormatIsAnswered() {

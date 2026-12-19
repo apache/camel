@@ -72,18 +72,15 @@ public final class DataFormatEvaluator {
      * @return     dataFormat, direction, status, the output with outputClass and outputShape, or the error
      */
     public static JsonObject evaluate(ToolContext ctx, Request request) {
-        JsonObject result = new JsonObject();
-        Map<String, Object> options = request.options() != null
-                ? new LinkedHashMap<>(request.options()) : new LinkedHashMap<>();
-        String name = resolve(ctx.catalog(), request.dataFormat(), options, result);
-        result.put("dataFormat", name);
-        result.put("direction", request.marshal() ? "marshal" : "unmarshal");
-        Object data = request.marshal() ? ExpressionEvaluator.jsonData(request.body()) : null;
-        if (data != null) {
-            addNote(result, "the body is JSON text, so the " + (data instanceof Map ? "Map" : "List")
-                            + " it parses to is marshalled, as a route has it after unmarshal: json");
+        Prepared prepared = prepare(ctx.catalog(), request);
+        JsonObject result = prepared.result();
+        Request r = prepared.request();
+        Object data = prepared.data();
+        String name = r.dataFormat();
+        if ("error".equals(result.getString("status"))) {
+            // an option the data format does not have
+            return result;
         }
-        Request r = new Request(name, request.marshal(), request.body(), options);
         if (ctx.hasProcess()) {
             String version = ActionClient.versionOf(ctx.pid());
             boolean older = version != null && !ActionClient.isAtLeast(version, 4, 25);
@@ -104,19 +101,86 @@ public final class DataFormatEvaluator {
         result.put("evaluatedIn", "a local scratch context (no integration selected)");
         locally(ctx, r, data, result);
         if ("error".equals(result.getString("status")) && result.get("unknownOption") != null) {
-            result.put("error", unknownOption(ctx.catalog(), name,
-                    (PropertyBindingException) result.remove("unknownOption")));
+            PropertyBindingException e = (PropertyBindingException) result.remove("unknownOption");
+            result.put("error", unknownOption(ctx.catalog(), name, List.of(e.getPropertyName())));
         }
         return result;
+    }
+
+    /**
+     * A request made ready to run: the name of the data format resolved, and for marshal the data of a JSON body.
+     *
+     * @param request the request with the resolved name and the options left after resolving it
+     * @param data    the Map or List to marshal, or null to send the body as text
+     * @param result  the answer so far: dataFormat, direction and the notes of both
+     */
+    public record Prepared(Request request, Object data, JsonObject result) {
+    }
+
+    /**
+     * Resolves the data format by its name in a route and, for marshal, the data of a JSON body; camel_eval_dataformat
+     * and camel transform message share it, so both answer the same for the same input.
+     */
+    public static Prepared prepare(CamelCatalog catalog, Request request) {
+        JsonObject result = new JsonObject();
+        Map<String, Object> options = request.options() != null
+                ? new LinkedHashMap<>(request.options()) : new LinkedHashMap<>();
+        String name = resolve(catalog, request.dataFormat(), options, result);
+        result.put("dataFormat", name);
+        result.put("direction", request.marshal() ? "marshal" : "unmarshal");
+        Object data = request.marshal() ? ExpressionEvaluator.jsonData(request.body()) : null;
+        if (data != null) {
+            addNote(result, "the body is JSON text, so the " + (data instanceof Map ? "Map" : "List")
+                            + " it parses to is marshalled, as a route has it after unmarshal: json");
+        }
+        List<String> unknown = unknownOptions(catalog, name, options);
+        if (!unknown.isEmpty()) {
+            result.put("status", "error");
+            result.put("error", unknownOption(catalog, name, unknown));
+        }
+        return new Prepared(new Request(name, request.marshal(), request.body(), options), data, result);
+    }
+
+    /**
+     * The options the catalog does not have for the data format, by their name in a route, case ignored as the binding
+     * does; none for a data format the catalog does not know, such as a bean of the registry. The dataformat endpoint
+     * of an integration ignores an option the data format does not have (its properties are lenient), so this is the
+     * one place that tells.
+     */
+    static List<String> unknownOptions(CamelCatalog catalog, String dataFormat, Map<String, Object> options) {
+        List<String> unknown = new ArrayList<>();
+        if (options.isEmpty()) {
+            return unknown;
+        }
+        DataFormatModel model;
+        try {
+            model = catalog.dataFormatModel(dataFormat);
+        } catch (Exception e) {
+            model = null;
+        }
+        if (model == null || model.getOptions().isEmpty()) {
+            return unknown;
+        }
+        List<String> known = new ArrayList<>();
+        model.getOptions().forEach(o -> known.add(o.getName().toLowerCase(Locale.ROOT)));
+        // id is the id of the node in a route, not an option of the data format
+        known.remove("id");
+        for (String name : options.keySet()) {
+            if (!known.contains(name.toLowerCase(Locale.ROOT))) {
+                unknown.add(name);
+            }
+        }
+        return unknown;
     }
 
     /**
      * The error of an option the data format does not have names the ones it has, so the next call can pick one rather
      * than guess again.
      */
-    static String unknownOption(CamelCatalog catalog, String dataFormat, PropertyBindingException e) {
+    static String unknownOption(CamelCatalog catalog, String dataFormat, List<String> unknown) {
         StringBuilder sb = new StringBuilder();
-        sb.append("The data format ").append(dataFormat).append(" has no option ").append(e.getPropertyName());
+        sb.append("The data format ").append(dataFormat).append(unknown.size() == 1 ? " has no option " : " has no options ")
+                .append(String.join(", ", unknown));
         try {
             DataFormatModel model = catalog.dataFormatModel(dataFormat);
             if (model != null && !model.getOptions().isEmpty()) {
@@ -162,53 +226,73 @@ public final class DataFormatEvaluator {
     private static void inProcess(ToolContext ctx, Request r, Object data, JsonObject result) {
         String raw;
         try {
-            raw = transformAction(ctx, r, data);
+            raw = ctx.executeAction("transform", root -> configureAction(root, r, data));
         } catch (ToolExecutionException e) {
             // the error of the data format in the integration, answered as a local one is
             result.put("status", "error");
             result.put("error", e.getMessage());
             return;
         }
-        readAnswer(raw, Jsoner.deserialize(raw, (JsonObject) null), result);
-    }
-
-    /** The transform action of the CLI connector, and its answer as the integration wrote it. */
-    private static String transformAction(ToolContext ctx, Request r, Object data) {
-        return ctx.executeAction("transform", root -> {
-            root.put("dataformat", r.dataFormat());
-            root.put("direction", r.marshal() ? "marshal" : "unmarshal");
-            // the transform action unescapes the body, as camel transform message escapes it
-            root.put("body", Jsoner.escape(r.body() != null ? r.body() : ""));
-            // the sample body as it is: one that starts with file: is not a file for the integration to read
-            root.put("bodyIsText", true);
-            if (data != null) {
-                root.put("data", data);
-            }
-            if (!r.options().isEmpty()) {
-                JsonArray list = new JsonArray();
-                r.options().forEach((k, v) -> {
-                    JsonObject jo = new JsonObject();
-                    jo.put("key", k);
-                    jo.put("value", v instanceof String ? v : Jsoner.serialize(v));
-                    list.add(jo);
-                });
-                root.put("options", list);
-            }
-        });
-    }
-
-    private static void readAnswer(String raw, JsonObject answer, JsonObject result) {
-        JsonObject message = answer != null ? answer.getMap("message") : null;
-        JsonObject body = message != null ? message.getMap("body") : null;
-        if (body == null) {
+        JsonObject reply = Jsoner.deserialize(raw, (JsonObject) null);
+        if (reply == null) {
             result.put("status", "error");
             result.put("error", raw);
             return;
         }
+        readAnswer(reply, result);
+    }
+
+    /**
+     * The transform action of the CLI connector for the request; camel_eval_dataformat and camel transform message
+     * share it.
+     */
+    public static void configureAction(JsonObject root, Request r, Object data) {
+        root.put("dataformat", r.dataFormat());
+        root.put("direction", r.marshal() ? "marshal" : "unmarshal");
+        // the transform action unescapes the body, as camel transform message escapes it
+        root.put("body", Jsoner.escape(r.body() != null ? r.body() : ""));
+        // the sample body as it is: one that starts with file: is not a file for the integration to read
+        root.put("bodyIsText", true);
+        if (data != null) {
+            root.put("data", data);
+        }
+        if (r.options() != null && !r.options().isEmpty()) {
+            JsonArray list = new JsonArray();
+            r.options().forEach((k, v) -> {
+                JsonObject jo = new JsonObject();
+                jo.put("key", k);
+                jo.put("value", v instanceof String ? v : Jsoner.serialize(v));
+                list.add(jo);
+            });
+            root.put("options", list);
+        }
+    }
+
+    /**
+     * The answer of the transform action as camel_eval_dataformat gives it: the output with outputClass and
+     * outputShape, or the error.
+     *
+     * @param reply  the reply of the transform action, a failed one too
+     * @param result the answer, from {@link #prepare}, which this completes
+     */
+    public static void readAnswer(JsonObject reply, JsonObject result) {
+        String status = reply.getString("status");
+        if ("failed".equals(status) || "error".equals(status)) {
+            result.put("status", "error");
+            result.put("error", ActionClient.result(reply).error());
+            return;
+        }
+        JsonObject message = reply.getMap("message");
+        JsonObject body = message != null ? message.getMap("body") : null;
+        if (body == null) {
+            result.put("status", "error");
+            result.put("error", reply.toJson());
+            return;
+        }
         result.put("status", "ok");
         Object value = body.get("value");
-        if (answer.get("bodyJson") != null) {
-            result.put("output", cut(json(answer.getString("bodyJson")), result));
+        if (reply.get("bodyJson") != null) {
+            result.put("output", cut(json(reply.getString("bodyJson")), result));
             addNote(result, "the output is shown as JSON");
         } else {
             result.put("output", value != null ? cut(Jsoner.unescape(value.toString()), result) : null);
@@ -216,8 +300,8 @@ public final class DataFormatEvaluator {
         if (body.get("type") != null && !"null".equals(body.getString("type"))) {
             result.put("outputClass", body.getString("type"));
         }
-        if (answer.get("bodyShape") != null) {
-            result.put("outputShape", answer.getString("bodyShape"));
+        if (reply.get("bodyShape") != null) {
+            result.put("outputShape", reply.getString("bodyShape"));
         }
     }
 
