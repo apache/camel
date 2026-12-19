@@ -537,6 +537,12 @@ camel eval expression myApp --language=simple --template='${header.myHeader}'
 
 Use `--predicate` to evaluate as a boolean predicate instead of a value expression.
 
+TIP: In the Camel TUI, the xref:camel-jbang-tui-observe.adoc#_transform[Transform tab] shows the sample, the
+expression and its output side by side, and runs the expression as you type, with data formats as steps before and
+after it.
+
+image::jbang/camel-tui-observe-transform.png[A message of History tried in three steps: unmarshal json, a groovy script that reads its header CamelFileName, and marshal jacksonXml, all run in the integration; the panes show step 3, with the output of step 2 as its Before and the XML as its After]
+
 == Transforming route DSL format
 
 The `camel transform route` command converts between the YAML, XML and Java DSL formats —

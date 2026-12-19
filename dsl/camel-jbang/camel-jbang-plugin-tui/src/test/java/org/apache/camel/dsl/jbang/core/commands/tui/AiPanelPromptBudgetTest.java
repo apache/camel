@@ -86,7 +86,9 @@ class AiPanelPromptBudgetTest {
     // raised from 11100 with the core budget for camel_eval_expression (CAMEL-28604), measured ~11134
     // raised from 11250 for camel_eval_dataformat (CAMEL-24908), measured ~11372: a model tries the data format of a
     // mapping on a sample body, rather than reloading the route to read the log; full mode only
-    static final int FULL_BUDGET_TOKENS = 11_400;
+    // raised from 11400 for the fields of the Transform tab in tui_set_input (CAMEL-28606, CAMEL-28608), measured
+    // ~11401: an agent fills the sample and the steps of a mapping as the user does
+    static final int FULL_BUDGET_TOKENS = 11_450;
     /** Measured ~5.5k tokens for 28 tools: the core set (~4.7k) plus every tool group (CAMEL-24834). */
     // the SQL group adds tui_execute_sql and tui_update_row (~385 tokens), each group one guidance line in the prompt
     // (~130 for all three); an integration rarely has all of them, and the groups only load for the integration that

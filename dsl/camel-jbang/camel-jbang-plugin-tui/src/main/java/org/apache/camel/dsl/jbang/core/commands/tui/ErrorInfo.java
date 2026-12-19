@@ -39,6 +39,8 @@ class ErrorInfo {
     String[] messageHistory;
     String body;
     String bodyType;
+    /** The body as JSON when it was data (a Map or a List), from Camel 4.25 on (CAMEL-28612); else null. */
+    String bodyJson;
     long bodySize = -1;
     final Map<String, Object> headers = new LinkedHashMap<>();
     final Map<String, String> headerTypes = new LinkedHashMap<>();

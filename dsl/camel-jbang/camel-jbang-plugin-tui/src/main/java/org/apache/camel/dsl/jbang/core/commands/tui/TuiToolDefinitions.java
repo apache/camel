@@ -465,7 +465,9 @@ final class TuiToolDefinitions {
         addSemanticTools(tools, r);
         tools.add(tool(toolDef(
                 "tui_set_input",
-                "Edit without submitting. SQL: sql. HTTP: path/body/method/content-type/accept. Spans/Classpath: filter. "
+                "Edit without submitting. SQL: sql. Transform (runs): sample, steps (JSON [{kind,script}]), "
+                                 + "step (number), kind (language, unmarshal, marshal), script. "
+                                 + "HTTP: path/body/method/content-type/accept. Spans/Classpath: filter. "
                                  + "Semantic: input, inputMode(text/json), parameter.<name> (maps/lists as JSON); "
                                  + "Sample: sample (exchange JSON), sample.{body,headers,variables}. "
                                  + "Audit: audit.{view,filter,page(latest/older),eventId,case}. "

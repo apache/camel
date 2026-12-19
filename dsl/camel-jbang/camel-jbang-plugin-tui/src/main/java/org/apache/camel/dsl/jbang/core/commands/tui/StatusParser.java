@@ -53,7 +53,17 @@ final class StatusParser {
             Map<String, Object> exchangeProperties,
             Map<String, String> exchangePropertyTypes,
             Map<String, Object> exchangeVariables,
-            Map<String, String> exchangeVariableTypes) {
+            Map<String, String> exchangeVariableTypes,
+            String bodyJson) {
+    }
+
+    /**
+     * The JSON of a body that is data (a Map or a List), as the dump of the message gives it next to its text since
+     * Camel 4.25 (CAMEL-28612), or null.
+     */
+    static String bodyJson(JsonObject body) {
+        Object json = body.get("json");
+        return json != null ? Jsoner.serialize(json) : null;
     }
 
     @SuppressWarnings("unchecked")
@@ -1092,6 +1102,7 @@ final class StatusParser {
             entry.body = md.body();
             entry.bodyType = md.bodyType();
             entry.bodySize = md.bodySize();
+            entry.bodyJson = md.bodyJson();
             if (entry.body != null) {
                 entry.bodyPreview = entry.body.replace("\n", " ").replace("\r", "");
             }
@@ -1201,6 +1212,7 @@ final class StatusParser {
             entry.body = md.body();
             entry.bodyType = md.bodyType();
             entry.bodySize = md.bodySize();
+            entry.bodyJson = md.bodyJson();
             entry.exchangeProperties = md.exchangeProperties();
             entry.exchangePropertyTypes = md.exchangePropertyTypes();
             entry.exchangeVariables = md.exchangeVariables();
@@ -1267,11 +1279,13 @@ final class StatusParser {
             headers = new LinkedHashMap<>((Map<String, Object>) headersObj);
         }
 
+        String bodyJson = null;
         Object bodyObj = message.get("body");
-        if (bodyObj instanceof JsonObject bodyJson) {
-            body = bodyText(bodyJson.get("value"));
-            bodyType = TuiHelper.shortTypeName(bodyJson.getString("type"));
-            if (bodyJson.get("size") instanceof Number n) {
+        if (bodyObj instanceof JsonObject bj) {
+            body = bodyText(bj.get("value"));
+            bodyJson = bodyJson(bj);
+            bodyType = TuiHelper.shortTypeName(bj.getString("type"));
+            if (bj.get("size") instanceof Number n) {
                 bodySize = n.longValue();
             }
         } else if (bodyObj != null) {
@@ -1316,7 +1330,7 @@ final class StatusParser {
 
         return new MessageData(
                 headers, headerTypes, body, bodyType, bodySize,
-                exchangeProperties, exchangePropertyTypes, exchangeVariables, exchangeVariableTypes);
+                exchangeProperties, exchangePropertyTypes, exchangeVariables, exchangeVariableTypes, bodyJson);
     }
 
     @SuppressWarnings("unchecked")
@@ -1591,6 +1605,7 @@ final class StatusParser {
                 Object bodyObj = msg.get("body");
                 if (bodyObj instanceof JsonObject bodyJson) {
                     ei.body = bodyText(bodyJson.get("value"));
+                    ei.bodyJson = bodyJson(bodyJson);
                     ei.bodyType = TuiHelper.shortTypeName(bodyJson.getString("type"));
                     if (bodyJson.get("size") instanceof Number n) {
                         ei.bodySize = n.longValue();
