@@ -548,7 +548,11 @@ passed as the file name, is answered with the argument the source goes in.
   language, as in a route: `java.lang.String` for an XPath function such as `string()` or `local-name()`,
   which the `xpath` language otherwise evaluates as nodes. An XPath that fails that way
   (`Can not convert #STRING to a NodeList`) gets a hint with the argument to pass. An integration before
-  Camel 4.24 ignores `resultType`, which the answer notes.
+  Camel 4.24 ignores `resultType`, which the answer notes. `options` sets any option of the language by its name
+  in a route, as a JSON object, such as `{"namespace": {"o": "urn:acme:order"}}` for an XPath with prefixes
+  (also as the route's list of `key` and `value`), `{"suppressExceptions": true}` for jsonpath or `{"trim": false}`
+  for simple: the expression is then created as a route creates it, and an option the language does not have is
+  an error that names it. An integration before Camel 4.25 ignores `options`, which the answer notes.
   A null value is answered with `nullResult: true` and a note, since the
   answer leaves out null fields; an elvis operator without a space on both sides inside `${...}` (`${header.limit ?:10}`
   reads a header named `limit ?:10`), or inside `${...}` for an integration older than Camel 4.24, gets a note with
@@ -563,6 +567,12 @@ passed as the file name, is answered with the argument the source goes in.
   `body.items*.sku`, or a split for simple). That is for `jsonpath` and `jq`, a simple expression that is one path of
   the body (`${body.order.id}`, `${body[order][id]}`) and a Groovy path of the body (`body.order.id`), which read the
   body parsed from its JSON text.
+  An `xpath` that finds nothing in an XML body (empty text, no nodes, or an unbound prefix) gets the same kind of note:
+  the child elements and attributes where the path stopped, and where else an element of that name is. When the
+  elements are in a namespace, which a name without a prefix does not match, the note gives the XPath with prefixes
+  and the `options` that bind them (`/o:order/o:id` with `{"namespace": {"o": "urn:acme:order"}}`), which is the
+  `namespace` option of the xpath in a route (`namespace: [{key: o, value: urn:acme:order}]`), or the form that needs
+  no namespaces (`/*[local-name()='order']/*[local-name()='id']`). A prefix bound to another namespace is named.
 
 | `camel_dependency_for_class`
 | Which Maven dependency provides a class, and how to declare it. Local first: the known dependencies

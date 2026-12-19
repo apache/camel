@@ -1415,6 +1415,11 @@ public class LocalCliConnector extends ServiceSupport
             if (resultType != null && !resultType.isBlank()) {
                 params.put("resultType", resultType);
             }
+            // the options of the language as a route sets them, such as the namespace of an xpath (CAMEL-28604)
+            JsonObject options = root.getMap("options");
+            if (options != null && !options.isEmpty()) {
+                params.put("options", options);
+            }
             JsonObject json = (JsonObject) dc.call(DevConsole.MediaType.JSON, params);
             writeOutput(json);
         } else {

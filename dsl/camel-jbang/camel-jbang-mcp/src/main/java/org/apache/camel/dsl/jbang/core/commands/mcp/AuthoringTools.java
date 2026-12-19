@@ -459,11 +459,14 @@ public class AuthoringTools {
             @ToolArg(description = org.apache.camel.dsl.jbang.core.commands.ai.AuthoringTools.EVAL_PREDICATE_DESC,
                      required = false) Boolean predicate,
             @ToolArg(description = org.apache.camel.dsl.jbang.core.commands.ai.AuthoringTools.EVAL_RESULT_TYPE_DESC,
-                     required = false) String resultType) {
+                     required = false) String resultType,
+            @ToolArg(description = org.apache.camel.dsl.jbang.core.commands.ai.AuthoringTools.EVAL_OPTIONS_DESC,
+                     required = false) Object options) {
         // the same expression on the same message gets the same answer: the third identical call gets a short note
         return callDeterministic(connection, "camel_eval_expression", args("expression", expression, "language",
                 language, "body", body, "name", name, "headers", limited("headers", jsonText(headers)), "variables",
-                limited("variables", jsonText(variables)), "predicate", predicate, "resultType", resultType));
+                limited("variables", jsonText(variables)), "predicate", predicate, "resultType", resultType, "options",
+                limited("options", jsonText(options))));
     }
 
     /**

@@ -16,6 +16,7 @@
  */
 package org.apache.camel.impl.console;
 
+import java.util.LinkedHashMap;
 import java.util.Map;
 
 import org.apache.camel.Exchange;
@@ -101,6 +102,18 @@ public class EvalLanguageDevConsole extends AbstractDevConsole {
               javaType = "java.lang.String")
     public static final String RESULT_TYPE = "resultType";
 
+    /**
+     * Options of the language, as a map of option names to values, as the expression has them in a route, such as
+     * namespace for xpath (a map of prefixes to URIs) or suppressExceptions for jsonpath (a value that is not a map is
+     * ignored)
+     */
+    @Metadata(label = "query",
+              description = "Options of the language, as a map of option names to values, as the expression has them in a"
+                            + " route, such as namespace for xpath (a map of prefixes to URIs) or suppressExceptions for"
+                            + " jsonpath (a value that is not a map is ignored)",
+              javaType = "java.lang.String")
+    public static final String OPTIONS = "options";
+
     public EvalLanguageDevConsole() {
         super("camel", "eval-language", "Evaluate Language",
               "Evaluates an expression or predicate of a Camel language (simple by default) against a message with the given body, headers and variables, and returns the result");
@@ -133,7 +146,7 @@ public class EvalLanguageDevConsole extends AbstractDevConsole {
                 boolean predicate = optionBoolean(options, PREDICATE, false);
                 template = resolvePlaceholders(template);
                 if (predicate) {
-                    Predicate pre = getCamelContext().resolveLanguage(language).createPredicate(template);
+                    Predicate pre = createPredicate(language, template, options);
                     out = pre.matches(dummy) ? "true" : "false";
                 } else {
                     Expression exp = createExpression(language, template, options);
@@ -162,7 +175,16 @@ public class EvalLanguageDevConsole extends AbstractDevConsole {
      * The expression, with the resultType option of the language when one is given, as a route passes it: an XPath
      * function such as string() or count() then gives its value, where the default result of xpath is nodes.
      */
-    private Expression createExpression(String language, String template, Map<String, Object> options) {
+    private Expression createExpression(String language, String template, Map<String, Object> options)
+            throws Exception {
+        Map<String, Object> languageOptions = languageOptions(options);
+        if (languageOptions != null) {
+            String resultType = optionString(options, RESULT_TYPE);
+            if (resultType != null && !resultType.isBlank()) {
+                languageOptions.putIfAbsent(RESULT_TYPE, resultType.strip());
+            }
+            return LanguageOptions.createExpression(getCamelContext(), language, template, languageOptions);
+        }
         Language lan = getCamelContext().resolveLanguage(language);
         String resultType = optionString(options, RESULT_TYPE);
         if (resultType == null || resultType.isBlank()) {
@@ -173,6 +195,23 @@ public class EvalLanguageDevConsole extends AbstractDevConsole {
             throw new IllegalArgumentException("resultType " + resultType + " is not a class on the classpath");
         }
         return lan.createExpression(template, new Object[] { type });
+    }
+
+    private Predicate createPredicate(String language, String template, Map<String, Object> options) throws Exception {
+        Map<String, Object> languageOptions = languageOptions(options);
+        return languageOptions != null
+                ? LanguageOptions.createPredicate(getCamelContext(), language, template, languageOptions)
+                : getCamelContext().resolveLanguage(language).createPredicate(template);
+    }
+
+    /** The options of the language as a route sets them (CAMEL-28604), or null when there are none. */
+    private static Map<String, Object> languageOptions(Map<String, Object> options) {
+        if (options.get(OPTIONS) instanceof Map<?, ?> map && !map.isEmpty()) {
+            Map<String, Object> answer = new LinkedHashMap<>();
+            map.forEach((k, v) -> answer.put(String.valueOf(k), v));
+            return answer;
+        }
+        return null;
     }
 
     /**
@@ -244,7 +283,7 @@ public class EvalLanguageDevConsole extends AbstractDevConsole {
                 boolean predicate = optionBoolean(options, PREDICATE, false);
                 template = resolvePlaceholders(template);
                 if (predicate) {
-                    Predicate pre = getCamelContext().resolveLanguage(language).createPredicate(template);
+                    Predicate pre = createPredicate(language, template, options);
                     out = pre.matches(dummy) ? "true" : "false";
                 } else {
                     Expression exp = createExpression(language, template, options);

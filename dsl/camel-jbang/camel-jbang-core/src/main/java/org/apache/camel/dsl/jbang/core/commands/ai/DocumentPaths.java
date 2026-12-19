@@ -17,6 +17,7 @@
 package org.apache.camel.dsl.jbang.core.commands.ai;
 
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Locale;
@@ -518,7 +519,7 @@ final class DocumentPaths {
             return sb.toString();
         }
         // only when the name is nowhere: customer is not customerId when the document has a customer elsewhere
-        String close = closeName(map, name);
+        String close = closeName(map.keySet(), name);
         if (close != null) {
             sb.append("; did you mean ").append(w.syntax().render(with(at, Step.field(close)))).append('?');
         }
@@ -547,12 +548,12 @@ final class DocumentPaths {
         }
     }
 
-    /** A key of the object that is the name written another way (case, _ or -, a typo of a letter or two), or null. */
-    private static String closeName(Map<?, ?> map, String name) {
+    /** A name of the list that is the name written another way (case, _ or -, a typo of a letter or two), or null. */
+    static String closeName(Collection<?> names, String name) {
         String plain = plain(name);
         String best = null;
         int bestDistance = Integer.MAX_VALUE;
-        for (Object k : map.keySet()) {
+        for (Object k : names) {
             String key = String.valueOf(k);
             int d = plain.equals(plain(key)) ? 0 : distance(name.toLowerCase(Locale.ROOT), key.toLowerCase(Locale.ROOT));
             int allowed = Math.min(name.length(), key.length()) <= 4 ? 1 : 2;

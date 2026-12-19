@@ -16,6 +16,7 @@
  */
 package org.apache.camel.dsl.jbang.core.commands.ai;
 
+import java.util.List;
 import java.util.Map;
 
 import org.apache.camel.util.json.JsonObject;
@@ -168,5 +169,55 @@ class ExpressionEvaluatorNotesTest {
         assertThat(ExpressionEvaluator.pathNote(new ExpressionEvaluator.Request("groovy", "body.items.price", rows), nulls))
                 .isEqualTo("the document has no field price in body.items; it has sku; no field price is anywhere in"
                            + " the document");
+    }
+
+    /** CAMEL-28604: an XPath that finds nothing gives empty text and no error; the note says why. */
+    @Test
+    void anXPathThatFindsNothingSaysWhatTheBodyHas() {
+        String body = "<order xmlns=\"urn:acme:order\"><id>7</id></order>";
+        JsonObject ns = ExpressionEvaluator.evaluate(new ToolContext(), new ExpressionEvaluator.Request(
+                "xpath", "/order/id", body, null, null, null, "java.lang.String"));
+        assertThat(ns.getString("status")).isEqualTo("ok");
+        assertThat(ns.getString("note")).contains("/ns:order/ns:id with options {\"namespace\": {\"ns\":"
+                                                  + " \"urn:acme:order\"}} reads it",
+                "namespace: [{key: ns, value: urn:acme:order}]", "or /*[local-name()='order']/*[local-name()='id']");
+
+        JsonObject local = ExpressionEvaluator.evaluate(new ToolContext(), new ExpressionEvaluator.Request(
+                "xpath", "/*[local-name()='order']/*[local-name()='id']", body, null, null, null, "java.lang.String"));
+        assertThat(local.getString("result")).isEqualTo("7");
+        assertThat(local.get("note")).isNull();
+
+        JsonObject prefix = ExpressionEvaluator.evaluate(new ToolContext(), "xpath", "/o:order/o:id", body);
+        assertThat(prefix.getString("status")).isEqualTo("error");
+        assertThat(prefix.getString("note")).startsWith("its prefixes are not bound");
+
+        // the options of the language as a route sets them: the namespace option of the xpath
+        JsonObject bound = ExpressionEvaluator.evaluate(new ToolContext(), new ExpressionEvaluator.Request(
+                "xpath", "/o:order/o:id", body, null, null, null, "java.lang.String",
+                Map.of("namespace", Map.of("o", "urn:acme:order"))));
+        assertThat(bound.getString("status")).isEqualTo("ok");
+        assertThat(bound.getString("result")).isEqualTo("7");
+        assertThat(bound.get("note")).isNull();
+        // as YAML has it: a list of key and value
+        JsonObject yaml = ExpressionEvaluator.evaluate(new ToolContext(), new ExpressionEvaluator.Request(
+                "xpath", "/o:order/o:id/text()", body, null, null, null, null,
+                Map.of("namespace", List.of(Map.of("key", "o", "value", "urn:acme:order")))));
+        assertThat(yaml.getString("result")).isEqualTo("7");
+        JsonObject wrong = ExpressionEvaluator.evaluate(new ToolContext(), new ExpressionEvaluator.Request(
+                "xpath", "/o:order/o:id", body, null, null, null, "java.lang.String",
+                Map.of("namespace", Map.of("o", "urn:acme:orders"))));
+        assertThat(wrong.getString("note")).isEqualTo("the prefix o is bound to urn:acme:orders, but the element"
+                                                      + " /*[local-name()='order'] is in the namespace urn:acme:order");
+        // an option the language does not have is an error that names it
+        JsonObject unknown = ExpressionEvaluator.evaluate(new ToolContext(), new ExpressionEvaluator.Request(
+                "xpath", "/order", body, null, null, null, null, Map.of("nope", "x")));
+        assertThat(unknown.getString("status")).isEqualTo("error");
+        assertThat(unknown.getString("error")).contains("nope");
+
+        JsonObject missing = ExpressionEvaluator.evaluate(new ToolContext(), "xpath", "/order/client",
+                "<order><customer/></order>");
+        assertThat(missing.getString("note")).isEqualTo("the element /order has no child element client; its child"
+                                                        + " elements are customer; no element client is anywhere in"
+                                                        + " the document");
     }
 }

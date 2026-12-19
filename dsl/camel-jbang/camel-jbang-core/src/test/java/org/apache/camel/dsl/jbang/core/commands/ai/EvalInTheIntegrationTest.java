@@ -195,6 +195,25 @@ class EvalInTheIntegrationTest {
         assertThat(predicate.getString("result")).isEqualTo("true");
     }
 
+    /** CAMEL-28604: the options of the language go to the eval action, and the integration sets them as a route. */
+    @Test
+    void theOptionsOfTheLanguageGoToTheAction() throws Exception {
+        JsonObject result = ExpressionEvaluator.evaluate(ctx(), new ExpressionEvaluator.Request(
+                "simple", " ${body} ", "abc", null, null, null, null, Map.of("trim", false)));
+
+        JsonObject sent = integration.lastAction().getMap("options");
+        assertThat(sent.getBoolean("trim")).isFalse();
+        assertThat(result.getString("result")).isEqualTo(" abc ");
+        assertThat(result.get("note")).isNull();
+
+        // an integration before Camel 4.25 ignores them: the answer says so
+        Files.writeString(CommandLineHelper.getCamelDir().resolve(PID + "-status.json"),
+                "{\"context\": {\"name\": \"orders\", \"version\": \"4.24.0\"}}");
+        JsonObject older = ExpressionEvaluator.evaluate(ctx(), new ExpressionEvaluator.Request(
+                "simple", "${body}", "abc", null, null, null, null, Map.of("trim", false)));
+        assertThat(older.getString("note")).contains("the integration runs Camel 4.24.0, which ignores options");
+    }
+
     /** A JSON list or object keeps its type, so a groovy headers.rows[0].total works in the integration too. */
     @Test
     void aJsonValueKeepsItsType() {
@@ -340,6 +359,9 @@ class EvalInTheIntegrationTest {
         options.put("variables", values(root, "variables"));
         if (root.getString("resultType") != null) {
             options.put("resultType", root.getString("resultType"));
+        }
+        if (root.getMap("options") != null) {
+            options.put("options", root.getMap("options"));
         }
         return console.call(DevConsole.MediaType.JSON, options);
     }

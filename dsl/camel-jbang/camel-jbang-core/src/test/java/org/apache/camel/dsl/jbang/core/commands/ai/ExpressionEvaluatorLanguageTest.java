@@ -16,6 +16,8 @@
  */
 package org.apache.camel.dsl.jbang.core.commands.ai;
 
+import java.util.Map;
+
 import org.apache.camel.util.json.JsonObject;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.condition.EnabledIfSystemProperty;
@@ -155,6 +157,18 @@ class ExpressionEvaluatorLanguageTest {
         assertThat(jq.getString("status")).isEqualTo("ok");
         assertThat(jq.getString("note")).contains("a field customer is at .order.customer")
                 .doesNotContain("header");
+    }
+
+    /** CAMEL-28604: any option of a language, as a route sets it: jsonpath answers null for no match, not an error. */
+    @Test
+    @EnabledIfSystemProperty(named = "camel.test.download", matches = "true")
+    void theOptionsOfAnyLanguageAreSetAsARouteSetsThem() {
+        JsonObject result = ExpressionEvaluator.evaluate(new ToolContext(), new ExpressionEvaluator.Request(
+                "jsonpath", "$.nope", "{\"a\": 1}", null, null, null, null, Map.of("suppressExceptions", true)));
+
+        assertThat(result.getString("status")).isEqualTo("ok");
+        assertThat(result.get("result")).isNull();
+        assertThat(result.getString("note")).startsWith("the document has no field nope at the top level");
     }
 
     /**

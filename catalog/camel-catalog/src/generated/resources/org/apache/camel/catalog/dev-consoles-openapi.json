@@ -1979,6 +1979,10 @@
 										"default": "simple",
 										"description": "The name of the language, such as simple, jsonpath or xpath"
 									},
+									"options": {
+										"type": "string",
+										"description": "Options of the language, as a map of option names to values, as the expression has them in a route, such as namespace for xpath (a map of prefixes to URIs) or suppressExceptions for jsonpath (a value that is not a map is ignored)"
+									},
 									"predicate": {
 										"type": "boolean",
 										"default": false,
