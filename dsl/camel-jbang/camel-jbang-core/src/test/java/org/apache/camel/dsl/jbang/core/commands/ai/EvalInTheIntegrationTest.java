@@ -207,6 +207,24 @@ class EvalInTheIntegrationTest {
         assertThat(header.get("value")).isInstanceOf(List.class);
     }
 
+    /** The class and shape of the value come from the integration, as it answers them (CAMEL-28597). */
+    @Test
+    void theClassAndShapeOfTheResultComeFromTheIntegration() {
+        Map<String, Object> headers = ExpressionEvaluator.parseValues("headers",
+                "{\"rows\": [{\"sku\": \"ABC\", \"total\": 3}]}");
+        JsonObject result = ExpressionEvaluator.evaluate(ctx(), new ExpressionEvaluator.Request(
+                "simple", "${header.rows}", null, headers, null, null, null));
+
+        assertThat(result.getString("evaluatedIn")).startsWith("the running integration");
+        assertThat(result.getString("status")).isEqualTo("ok");
+        assertThat(result.getString("resultClass")).isNotBlank();
+        assertThat(result.getString("resultShape")).isEqualTo("a List of 1 element, a Map of 2 keys: sku, total");
+
+        JsonObject text = ExpressionEvaluator.evaluate(ctx(), "simple", "${body}", "ABC");
+        assertThat(text.getString("resultClass")).isEqualTo("java.lang.String");
+        assertThat(text.get("resultShape")).isNull();
+    }
+
     /**
      * An integration before Camel 4.24 reads every value of a header as text, and has no resultType: the list goes as
      * JSON text, and the answer says that resultType is not used there.

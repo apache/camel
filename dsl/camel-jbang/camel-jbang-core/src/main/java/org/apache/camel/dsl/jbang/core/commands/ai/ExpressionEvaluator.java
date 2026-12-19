@@ -42,6 +42,7 @@ import org.apache.camel.impl.DefaultCamelContext;
 import org.apache.camel.main.download.DependencyDownloaderClassLoader;
 import org.apache.camel.main.download.MavenDependencyDownloader;
 import org.apache.camel.spi.Language;
+import org.apache.camel.support.BodyFacts;
 import org.apache.camel.support.DefaultExchange;
 import org.apache.camel.tooling.model.LanguageModel;
 import org.apache.camel.util.json.DeserializationException;
@@ -326,6 +327,7 @@ public final class ExpressionEvaluator {
         result.remove("syntaxErrorAt");
         result.put("status", "ok");
         result.put("result", parsed.get("result"));
+        copyResultClass(parsed, result);
         result.put("evaluatedIn", "a local scratch context, with the body parsed from its JSON text");
         if (parsed.get("downloaded") != null) {
             result.put("downloaded", parsed.get("downloaded"));
@@ -560,6 +562,8 @@ public final class ExpressionEvaluator {
         if ("success".equals(out.getString("status"))) {
             result.put("status", "ok");
             result.put("result", out.get("result"));
+            // an integration on a Camel before 4.25 answers without them
+            copyResultClass(out, result);
             return;
         }
         result.put("status", "error");
@@ -650,21 +654,22 @@ public final class ExpressionEvaluator {
             if (r.variables() != null) {
                 r.variables().forEach(exchange::setVariable);
             }
-            Object value;
             if (r.isPredicate()) {
                 Predicate p = language.createPredicate(r.expression());
                 p.init(context);
-                value = p.matches(exchange);
+                result.put("status", "ok");
+                result.put("result", String.valueOf(p.matches(exchange)));
             } else {
                 // the resultType of a route goes to the language as its first property, as the reifiers pass it
                 Expression e = r.resultType() != null
                         ? language.createExpression(r.expression(), new Object[] { resultType(context, r.resultType()) })
                         : language.createExpression(r.expression());
                 e.init(context);
-                value = e.evaluate(exchange, Object.class);
+                Object value = e.evaluate(exchange, Object.class);
+                result.put("status", "ok");
+                result.put("result", text(exchange, value, e));
+                putResultClass(result, value);
             }
-            result.put("status", "ok");
-            result.put("result", text(exchange, value));
         } catch (Exception e) {
             result.put("status", "error");
             result.put("error", rootCause(e));
@@ -685,14 +690,52 @@ public final class ExpressionEvaluator {
 
     /**
      * The value as text, the way the integration answers it: converted by the context, so an XPath node list shows its
-     * XML instead of the name of its class.
+     * XML instead of the name of its class. An object the type converter has no text for, other than its toString(), is
+     * asked of the expression as text instead: a DataSonnet Document gives its content that way, where its toString()
+     * shows the wrapper.
      */
-    private static String text(Exchange exchange, Object value) {
+    private static String text(Exchange exchange, Object value, Expression expression) {
         if (value == null) {
             return null;
         }
         String text = exchange.getContext().getTypeConverter().tryConvertTo(String.class, exchange, value);
-        return text != null ? text : value.toString();
+        if (text == null || BodyFacts.shape(value) == null && BodyFacts.isOnlyToString(value, text)) {
+            try {
+                String asText = expression.evaluate(exchange, String.class);
+                if (asText != null) {
+                    return asText;
+                }
+            } catch (Exception e) {
+                // the value was given: its toString() is the text then
+            }
+            return text != null ? text : value.toString();
+        }
+        return text;
+    }
+
+    /**
+     * The Java class of the value, and the shape of a value that is data: as text a List of one Map and the Map read
+     * almost alike, and a model wrote the one where the next step needed the other (CAMEL-28597). Nothing for null.
+     */
+    private static void putResultClass(JsonObject result, Object value) {
+        if (value == null) {
+            return;
+        }
+        result.put("resultClass", value.getClass().getName());
+        String shape = BodyFacts.shape(value);
+        if (shape != null) {
+            result.put("resultShape", shape);
+        }
+    }
+
+    /** The class and shape of the result from another answer: the integration's, or the one on the parsed body. */
+    private static void copyResultClass(JsonObject from, JsonObject result) {
+        if (from.get("resultClass") != null) {
+            result.put("resultClass", from.get("resultClass"));
+        }
+        if (from.get("resultShape") != null) {
+            result.put("resultShape", from.get("resultShape"));
+        }
     }
 
     /**
