@@ -66,7 +66,7 @@ class TransformTabTest {
      * says fail fails.
      */
     private TransformTab echoTab() {
-        return new TransformTab(ctx, (step, input) -> {
+        return new TransformTab(ctx, (step, input, headers, variables) -> {
             asked.add(step.kind() + ":" + step.script());
             JsonObject answer = new JsonObject();
             if (step.script().contains("fail")) {
@@ -123,7 +123,7 @@ class TransformTabTest {
     void anAnswerToOlderStepsIsDropped() throws Exception {
         CountDownLatch firstStarted = new CountDownLatch(1);
         CountDownLatch release = new CountDownLatch(1);
-        TransformTab tab = new TransformTab(ctx, (step, input) -> {
+        TransformTab tab = new TransformTab(ctx, (step, input, headers, variables) -> {
             if ("old".equals(step.script())) {
                 firstStarted.countDown();
                 try {
@@ -347,6 +347,96 @@ class TransformTabTest {
         tab.handleKeyEvent(KeyEvent.ofKey(KeyCode.TAB, KeyModifiers.SHIFT));
         type(tab, " ");
         assertThat(tab.getTableDataAsJson().getString("sampleFile")).isEqualTo("order.json (edited)");
+    }
+
+    /** A message of History or Errors is the sample, and its headers and variables go to the steps (CAMEL-28610). */
+    @Test
+    void aMessageOfTheIntegrationIsTriedWithItsHeaders() throws Exception {
+        List<Map<String, Object>> seen = new CopyOnWriteArrayList<>();
+        TransformTab tab = new TransformTab(ctx, (step, input, headers, variables) -> {
+            seen.add(headers);
+            JsonObject answer = new JsonObject();
+            answer.put("status", "ok");
+            answer.put("result", input + " from " + headers.get("CamelFileName"));
+            return answer;
+        });
+        tab.setInputValue("steps", "[{\"script\": \"a\"}, {\"script\": \"b\"}]");
+        tab.setInputValue("step", "2");
+        ran(tab);
+        seen.clear();
+
+        tab.trySample(new TransformRun.Sample(
+                "{\"sku\": \"MUG\"}", Map.of("CamelFileName", "orders.json"),
+                Map.of("tenant", "acme"), "error orders/toStock"));
+        ran(tab);
+
+        assertThat(tab.steps().selectedIndex()).isZero();
+        assertThat(tab.focus()).isEqualTo(TransformTab.Pane.SCRIPT);
+        assertThat(seen).isNotEmpty().allSatisfy(h -> assertThat(h).containsEntry("CamelFileName", "orders.json"));
+        JsonObject data = tab.getTableDataAsJson();
+        assertThat(data.getString("sampleFrom")).isEqualTo("error orders/toStock");
+        Map<String, Object> headers = data.getMap("headers");
+        Map<String, Object> variables = data.getMap("variables");
+        assertThat(headers).containsEntry("CamelFileName", "orders.json");
+        assertThat(variables).containsEntry("tenant", "acme");
+        String screen = TuiTestHelper.renderToString(tab, 120, 36);
+        assertThat(screen).contains("sample error orders/toStock (1 header, 1 variable) ›", "Before · message");
+
+        // a sample of a file is a message of its own: no headers
+        Path file = dir.resolve("other.json");
+        Files.writeString(file, "{}");
+        tab.loadSample(file);
+        data = tab.getTableDataAsJson();
+        assertThat(data.get("headers")).isNull();
+        assertThat(data.getString("sampleFile")).isEqualTo("other.json");
+    }
+
+    /** A Map or List body is kept as its toString by History and Errors: Transform says so, until it is JSON. */
+    @Test
+    void aListBodyKeptAsTextIsNoted() {
+        TransformTab tab = echoTab();
+        tab.trySample(new TransformRun.Sample(
+                "[{sku=MUG, qty=2}]", Map.of(), Map.of(), "error orders/toStock",
+                "java.util.ArrayList"));
+        ran(tab);
+
+        assertThat(TuiTestHelper.renderToString(tab, 120, 36)).contains("note: the body was data in");
+
+        // edited into JSON, the note goes
+        tab.setInputValue("step", "1");
+        tab.handleKeyEvent(KeyEvent.ofKey(KeyCode.TAB, KeyModifiers.SHIFT));
+        for (int i = 0; i < 20; i++) {
+            tab.handleKeyEvent(KeyEvent.ofKey(KeyCode.BACKSPACE));
+            tab.handleKeyEvent(KeyEvent.ofKey(KeyCode.DELETE));
+        }
+        type(tab, "[{\"sku\": \"MUG\"}]");
+        assertThat(TuiTestHelper.renderToString(tab, 120, 36)).doesNotContain("note: the body was");
+
+        assertThat(TransformRun.Sample.dataAsText("java.util.LinkedHashMap", "{sku=MUG}")).isNotNull();
+        assertThat(TransformRun.Sample.dataAsText("java.lang.String", "{sku=MUG}")).isNull();
+        // as Errors keeps the class: its short name
+        assertThat(TransformRun.Sample.dataAsText("ArrayList", "[{sku=MUG}]"))
+                .startsWith("the body was data in the route (ArrayList)");
+        assertThat(TransformRun.Sample.dataAsText(null, "{sku=MUG}")).isNull();
+    }
+
+    @Test
+    void aSampleSaysWhereItsMessageComesFrom() {
+        ErrorInfo error = new ErrorInfo();
+        error.routeId = "orders";
+        error.nodeId = "toStock";
+        error.body = "x";
+        assertThat(TransformRun.Sample.of(error).from()).isEqualTo("error orders/toStock");
+        assertThat(TransformRun.Sample.of(error).extras()).isEmpty();
+        HistoryEntry step = new HistoryEntry();
+        step.routeId = "orders";
+        assertThat(TransformRun.Sample.of(step).from()).isEqualTo("history orders");
+        TraceEntry trace = new TraceEntry();
+        trace.nodeId = "log1";
+        trace.headers = Map.of("a", 1, "b", 2);
+        assertThat(TransformRun.Sample.of(trace).from()).isEqualTo("trace log1");
+        assertThat(TransformRun.Sample.of(trace).extras()).isEqualTo("2 headers");
+        assertThat(TransformRun.Sample.of(new ErrorInfo()).from()).isEqualTo("error");
     }
 
     @Test

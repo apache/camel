@@ -126,6 +126,9 @@ Toggle sections of the detail view:
 * *w* -- toggle word wrap
 * *n* -- toggle description/processor labels
 
+Press *t* on a step to try its message in the <<_transform,Transform>> tab: the body at that step is the sample there,
+with its headers and variables, so a mapping is worked out on the message the route really has.
+
 === Waterfall View
 
 Press *g* to switch to the waterfall view -- a horizontal bar chart showing how long each
@@ -207,6 +210,9 @@ message, or at the same endpoint with the same HTTP status, such as
 `step=callStock error exception=java.net.ConnectException message="Connection refused" until=10`. Change it if needed,
 and Enter adds it after you confirm. Fix the bug, then prove the fix against the same failure without waiting for it
 to happen again.
+
+Press *t* on an error to try its message in the <<_transform,Transform>> tab: the body
+that failed is the sample there, with its headers and variables, to work out the mapping that fits it.
 
 This combination of error details + visual diagram replay gives you a complete picture of
 what went wrong and why -- without leaving the terminal.
@@ -580,6 +586,8 @@ The Transform tab (under More > Data) works out a data mapping by trying it. It 
 tools have them: the input of a step (*Before*), its *Script*, and what the script makes of it (*After*).
 
 * Type or paste the sample, or press *Ctrl+F* to load it from a file: the sample need not come from Camel.
+* Or press *t* on a step in History or on an error in Errors: the message there is the sample, and its headers and
+  variables go with it, so `${header.CamelFileName}` reads them as in the route.
 * Write the script: it runs as you type, and *F5* runs it at once, as in SQL Query.
 * *After* shows the output, its Java class and the shape of a `Map` or `List`, or the error.
 * *Tab* moves between the panes, and the pane with the focus gets the most room. In a small terminal the script is a

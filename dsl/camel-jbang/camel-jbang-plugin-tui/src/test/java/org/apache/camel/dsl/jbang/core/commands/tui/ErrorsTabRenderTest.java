@@ -394,6 +394,34 @@ class ErrorsTabRenderTest {
 
     // ---- Helper methods ----
 
+    /** t opens Transform with the message that failed, its headers and variables (CAMEL-28610). */
+    @Test
+    void tTriesTheMessageThatFailedInTransform() {
+        addError("ID-001", "orders", "toStock", "java.io.IOException", "timeout", false);
+        ErrorInfo ei = info.errors.get(0);
+        ei.body = "{\"sku\": \"MUG\"}";
+        ei.headers.put("CamelFileName", "orders.json");
+        List<TransformRun.Sample> tried = new ArrayList<>();
+        ctx.tryInTransform = tried::add;
+        ErrorsTab tab = new ErrorsTab(ctx);
+        tab.onTabSelected();
+        renderToString(tab, 160, 30);
+        assertTrue(footer(tab).contains("try in Transform"), footer(tab));
+
+        assertTrue(tab.handleKeyEvent(KeyEvent.ofChar('t', KeyModifiers.NONE)));
+
+        assertEquals(1, tried.size());
+        assertEquals("{\"sku\": \"MUG\"}", tried.get(0).body());
+        assertEquals("orders.json", tried.get(0).headers().get("CamelFileName"));
+        assertEquals("error orders/toStock", tried.get(0).from());
+    }
+
+    private static String footer(ErrorsTab tab) {
+        List<Span> spans = new ArrayList<>();
+        tab.renderFooter(spans);
+        return spans.stream().map(Span::content).reduce("", String::concat);
+    }
+
     private void addError(
             String exchangeId, String routeId, String nodeId,
             String exceptionType, String message, boolean handled) {

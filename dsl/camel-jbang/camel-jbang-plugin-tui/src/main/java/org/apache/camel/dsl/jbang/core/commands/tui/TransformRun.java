@@ -78,14 +78,110 @@ final class TransformRun {
         }
     }
 
-    /** The steps to run, in order, on the sample. */
-    record Request(List<Step> steps, String sample) {
+    /**
+     * The steps to run, in order, on the sample; with the headers and variables of the message it came from, which the
+     * expressions read as in the route (null for a sample that came from no message).
+     */
+    record Request(List<Step> steps, String sample, Map<String, Object> headers, Map<String, Object> variables) {
+
+        Request(List<Step> steps, String sample) {
+            this(steps, sample, null, null);
+        }
     }
 
-    /** Runs one step on its input: the answer of camel_eval_expression, or of camel_eval_dataformat. */
+    /**
+     * A message of the integration to try the steps on: the body as the sample, and its headers and variables.
+     *
+     * @param from     where the message comes from, as the breadcrumb says it: a step of the History, or an error
+     * @param bodyType the Java class of the body in the route, or null when not known
+     */
+    record Sample(String body, Map<String, Object> headers, Map<String, Object> variables, String from,
+            String bodyType) {
+
+        Sample(String body, Map<String, Object> headers, Map<String, Object> variables, String from) {
+            this(body, headers, variables, from, null);
+        }
+
+        /** The message at a step of the message history. */
+        static Sample of(HistoryEntry step) {
+            return new Sample(
+                    step.body, step.headers, step.exchangeVariables,
+                    label("history", step.routeId, step.nodeId), step.bodyType);
+        }
+
+        /** The message at a step of a trace. */
+        static Sample of(TraceEntry step) {
+            return new Sample(
+                    step.body, step.headers, step.exchangeVariables,
+                    label("trace", step.routeId, step.nodeId), step.bodyType);
+        }
+
+        /** The message that failed. */
+        static Sample of(ErrorInfo error) {
+            return new Sample(
+                    error.body, error.headers, error.variables,
+                    label("error", error.routeId, error.nodeId), error.bodyType);
+        }
+
+        /**
+         * What to know about the body when it was data in the route (a Map or a List, after unmarshal) and its text is
+         * not JSON: the message keeps the text of such a body, its toString ({sku=MUG}), and a script that reads it as
+         * data fails on that text; null otherwise.
+         */
+        String dataAsText() {
+            return dataAsText(bodyType, body);
+        }
+
+        /** As {@link #dataAsText()}, for the text of the sample as it is now (the user may have edited it). */
+        static String dataAsText(String bodyType, String body) {
+            String type = bodyType != null ? bodyType : "";
+            // Errors keeps the short name of the class (ArrayList), History the full one (java.util.ArrayList)
+            String name = type.substring(type.lastIndexOf('.') + 1);
+            boolean data = name.endsWith("[]") || name.endsWith("Map") || name.endsWith("List") || name.endsWith("Set")
+                    || name.endsWith("Collection");
+            if (!data || body == null || body.isBlank() || isJson(body)) {
+                return null;
+            }
+            return "the body was data in the route (" + type + "), and the message keeps its text (its toString), not"
+                   + " JSON: edit it into JSON, or try the step on the message before the unmarshal";
+        }
+
+        static boolean isJson(String text) {
+            try {
+                Jsoner.deserialize(text.strip());
+                return true;
+            } catch (Exception e) {
+                return false;
+            }
+        }
+
+        /** Where a message comes from: history orders/log1, or only the kind when the step is not known. */
+        private static String label(String kind, String routeId, String nodeId) {
+            String where = routeId != null && nodeId != null ? routeId + "/" + nodeId
+                    : routeId != null ? routeId : nodeId;
+            return where != null ? kind + " " + where : kind;
+        }
+
+        /** The headers and variables as one line, such as 2 headers, 1 variable; empty for none. */
+        String extras() {
+            List<String> parts = new ArrayList<>();
+            if (headers != null && !headers.isEmpty()) {
+                parts.add(headers.size() + (headers.size() == 1 ? " header" : " headers"));
+            }
+            if (variables != null && !variables.isEmpty()) {
+                parts.add(variables.size() + (variables.size() == 1 ? " variable" : " variables"));
+            }
+            return String.join(", ", parts);
+        }
+    }
+
+    /**
+     * Runs one step on its input: the answer of camel_eval_expression, or of camel_eval_dataformat. The headers and
+     * variables are those of the message the sample came from, or null.
+     */
     @FunctionalInterface
     interface Evaluator {
-        JsonObject evaluate(Step step, String input);
+        JsonObject evaluate(Step step, String input, Map<String, Object> headers, Map<String, Object> variables);
     }
 
     private final MonitorContext ctx;
@@ -146,7 +242,7 @@ final class TransformRun {
                     done.add(null);
                     continue;
                 }
-                JsonObject answer = evaluate(step, input);
+                JsonObject answer = evaluate(step, input, request);
                 done.add(answer);
                 if ("ok".equals(answer.getString("status"))) {
                     input = outputText(answer);
@@ -166,9 +262,9 @@ final class TransformRun {
         }
     }
 
-    private JsonObject evaluate(Step step, String input) {
+    private JsonObject evaluate(Step step, String input, Request request) {
         try {
-            return evaluator.evaluate(step, input);
+            return evaluator.evaluate(step, input, request.headers(), request.variables());
         } catch (Exception e) {
             JsonObject failed = new JsonObject();
             failed.put("status", "error");
@@ -186,7 +282,8 @@ final class TransformRun {
     }
 
     /** The answer of camel_eval_expression or camel_eval_dataformat: in the selected integration, else locally. */
-    private JsonObject evaluateInCamel(Step step, String input) {
+    private JsonObject evaluateInCamel(
+            Step step, String input, Map<String, Object> headers, Map<String, Object> variables) {
         Long pid = pidOf(ctx.selectedPid);
         if (pid != null) {
             toolContext.selectProcess(pid);
@@ -201,7 +298,7 @@ final class TransformRun {
                     spec.name(), MARSHAL.equals(step.kind()), input != null ? input : "", spec.options()));
         }
         return ExpressionEvaluator.evaluate(toolContext,
-                new ExpressionEvaluator.Request(step.kind(), step.script(), input));
+                new ExpressionEvaluator.Request(step.kind(), step.script(), input, headers, variables, null, null));
     }
 
     /**

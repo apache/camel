@@ -27,6 +27,7 @@ import dev.tamboui.layout.Rect;
 import dev.tamboui.style.Color;
 import dev.tamboui.terminal.Frame;
 import dev.tamboui.text.Span;
+import dev.tamboui.tui.event.KeyCode;
 import dev.tamboui.tui.event.KeyEvent;
 import org.apache.camel.util.json.JsonObject;
 import org.junit.jupiter.api.BeforeEach;
@@ -164,6 +165,33 @@ class HistoryTabRenderTest {
 
         assertTrue(tab.handleKeyEvent(KeyEvent.ofChar('f')));
         assertTrue(!tab.isHistoryFollow());
+    }
+
+    /** t opens Transform with the message at the selected step of the message history (CAMEL-28610). */
+    @Test
+    void tTriesTheMessageOfTheSelectedStepInTransform() {
+        HistoryEntry step = new HistoryEntry();
+        step.exchangeId = "EX-1";
+        step.routeId = "orders";
+        step.nodeId = "log1";
+        step.direction = "-->";
+        step.body = "sku,qty";
+        step.headers = new HashMap<>();
+        step.headers.put("type", "csv");
+        List<TransformRun.Sample> tried = new ArrayList<>();
+        ctx.tryInTransform = tried::add;
+        HistoryTab tab = new HistoryTab(ctx, traces, new HashMap<>());
+        tab.historyEntries = List.of(step);
+        tab.handleKeyEvent(KeyEvent.ofKey(KeyCode.HOME));
+        TuiTestHelper.renderToString(tab, 140, 30);
+        assertTrue(footer(tab).contains("try in Transform"), footer(tab));
+
+        assertTrue(tab.handleKeyEvent(KeyEvent.ofChar('t')));
+
+        assertEquals(1, tried.size());
+        assertEquals("sku,qty", tried.get(0).body());
+        assertEquals("csv", tried.get(0).headers().get("type"));
+        assertEquals("history orders/log1", tried.get(0).from());
     }
 
     private static String footer(HistoryTab tab) {

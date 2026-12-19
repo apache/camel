@@ -350,7 +350,10 @@ class TabRegistry {
         return true;
     }
 
-    /** The actions of a tab that open another tab: SQL Trace edits its query in SQL Query, ! opens Chaos. */
+    /**
+     * The actions of a tab that open another tab: SQL Trace edits its query in SQL Query, ! opens Chaos, t tries a
+     * message in Transform.
+     */
     private void wireCrossTabActions(MonitorContext ctx) {
         ctx.chaosHere = target -> {
             selectMoreTab(moreTabIndex("Chaos"));
@@ -359,6 +362,10 @@ class TabRegistry {
         ctx.chaosRule = rule -> {
             selectMoreTab(moreTabIndex("Chaos"));
             chaosTab.openRule(rule);
+        };
+        ctx.tryInTransform = sample -> {
+            selectMoreTab(moreTabIndex("Transform"));
+            transformTab.trySample(sample);
         };
         ctx.openFromAbout = target -> {
             if (target.endpoint() != null) {

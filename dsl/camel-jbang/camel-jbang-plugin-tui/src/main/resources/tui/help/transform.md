@@ -4,11 +4,16 @@ Work out a data mapping by trying it: the input of a step (Before), its script, 
 (After), side by side.
 
 ## Usage
-- Type or paste a sample message in **Before**, or press **Ctrl+F** to load it from a file
+- Type or paste a sample message in **Before**, press **Ctrl+F** to load it from a file, or **t** in History or Errors
 - Write the script of the step: it runs as you type, and **F5** runs it at once
 - **After** shows the output, its Java class and the shape of a Map or List, or the error
 - Use **Tab** (and **Shift+Tab**) to move between the panes; the pane with the focus gets the most room
 - In **After**, use **Up/Down** and **PgUp/PgDn** to scroll
+
+## A real message
+Press **t** on a step in History, or on an error in Errors: Transform opens with that message as the sample. Its
+headers and variables go with it, so `${header.CamelFileName}` reads them as in the route. The line above the panes
+says where the message came from, and Before how many headers and variables it has.
 
 ## Steps
 A mapping is mostly more than one step, as in a route: unmarshal the sample with a data format, transform it with a

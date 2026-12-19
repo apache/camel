@@ -79,6 +79,8 @@ class TransformTab extends AbstractTab {
 
     private Pane focus = Pane.SCRIPT;
     private String sampleSource;
+    /** The message of the integration the sample came from (t in History or Errors), or null. */
+    private TransformRun.Sample message;
     private String notice;
     private int beforeScroll;
     private int afterScroll;
@@ -298,9 +300,25 @@ class TransformTab extends AbstractTab {
         run.runSoon(request());
     }
 
-    /** What to run now: the steps on the sample. */
+    /** What to run now: the steps on the sample, with the headers and variables of its message. */
     TransformRun.Request request() {
-        return new TransformRun.Request(steps.toRun(), sample.text());
+        return message != null
+                ? new TransformRun.Request(steps.toRun(), sample.text(), message.headers(), message.variables())
+                : new TransformRun.Request(steps.toRun(), sample.text());
+    }
+
+    /**
+     * Tries the steps on a message of the integration (t on a step in History, or on an error in Errors): its body is
+     * the sample, and its headers and variables go with it, as the route has them.
+     */
+    void trySample(TransformRun.Sample sample) {
+        this.sample.setText(sample.body() != null ? sample.body() : "");
+        message = sample;
+        sampleSource = sample.from();
+        steps.select(1);
+        focus = Pane.SCRIPT;
+        stepChanged();
+        run.runNow(request());
     }
 
     private void openFileBrowser() {
@@ -322,6 +340,7 @@ class TransformTab extends AbstractTab {
             }
             sample.setText(Files.readString(file));
             sampleSource = file.getFileName().toString();
+            message = null;
             notice = null;
             focus = Pane.SCRIPT;
             run.runNow(request());
@@ -337,6 +356,7 @@ class TransformTab extends AbstractTab {
             case "sample", "body" -> {
                 sample.setText(text);
                 sampleSource = null;
+                message = null;
             }
             case "script", "expression" -> {
                 steps.selected().script().setText(text);
@@ -378,7 +398,15 @@ class TransformTab extends AbstractTab {
     public JsonObject getTableDataAsJson() {
         JsonObject root = new JsonObject();
         root.put("sample", sample.text());
-        if (sampleSource != null) {
+        if (message != null) {
+            root.put("sampleFrom", sampleSource);
+            if (message.headers() != null && !message.headers().isEmpty()) {
+                root.put("headers", new JsonObject(message.headers()));
+            }
+            if (message.variables() != null && !message.variables().isEmpty()) {
+                root.put("variables", new JsonObject(message.variables()));
+            }
+        } else if (sampleSource != null) {
             root.put("sampleFile", sampleSource);
         }
         JsonArray list = new JsonArray();
@@ -462,6 +490,10 @@ class TransformTab extends AbstractTab {
         List<Span> spans = new ArrayList<>();
         spans.add(Span.styled(" sample ", Theme.muted()));
         spans.add(Span.raw(sampleSource != null ? sampleSource : sample.text().isBlank() ? "(none)" : "typed"));
+        String extras = message != null ? message.extras() : "";
+        if (!extras.isEmpty()) {
+            spans.add(Span.styled(" (" + extras + ")", Theme.muted()));
+        }
         for (int i = 0; i < steps.size(); i++) {
             spans.add(Span.styled(" › ", Theme.muted()));
             String label = steps.get(i).step().label();
@@ -496,7 +528,9 @@ class TransformTab extends AbstractTab {
     private void renderBefore(Frame frame, Rect area) {
         int index = steps.selectedIndex();
         if (index == 0) {
-            String title = sampleSource != null ? " Before · " + sampleSource + " " : " Before · sample ";
+            // the breadcrumb says where a message came from, and what goes with its body: the title is narrow
+            String title = message != null ? " Before · message "
+                    : sampleSource != null ? " Before · " + sampleSource + " " : " Before · sample ";
             renderEditor(frame, area, sample, Pane.BEFORE, title,
                     "Type or paste a sample message, or Ctrl+F to load a file");
             return;
@@ -554,9 +588,17 @@ class TransformTab extends AbstractTab {
     private void renderAfter(Frame frame, Rect area) {
         int index = steps.selectedIndex();
         int failed = failedBefore(index);
-        List<Line> lines = failed >= 0 && run.answer(index) == null
-                ? List.of(Line.from(Span.styled("Not run: step " + (failed + 1) + " failed", Theme.muted())))
-                : TransformRun.afterLines(run.answer(index), steps.selected().script().text().isBlank());
+        List<Line> lines = new ArrayList<>(
+                failed >= 0 && run.answer(index) == null
+                        ? List.of(Line.from(Span.styled("Not run: step " + (failed + 1) + " failed", Theme.muted())))
+                        : TransformRun.afterLines(run.answer(index), steps.selected().script().text().isBlank()));
+        String asText = message != null && index == 0
+                ? TransformRun.Sample.dataAsText(message.bodyType(), sample.text()) : null;
+        if (asText != null) {
+            // a Map or List body of History or Errors is its toString: say so before the output that fails on it
+            lines.add(0, Line.from(Span.styled("note: " + asText, Theme.warning())));
+            lines.add(1, Line.from(""));
+        }
         afterScroll = renderText(frame, area, afterTitle(), Pane.AFTER, lines, afterScroll);
     }
 

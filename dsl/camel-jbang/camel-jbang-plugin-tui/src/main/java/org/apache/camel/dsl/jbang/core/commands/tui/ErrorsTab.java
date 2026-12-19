@@ -466,6 +466,10 @@ class ErrorsTab extends AbstractTableTab {
             return;
         }
         hint(spans, "Esc", "back");
+        if (ctx.tryInTransform != null && selectedError() != null) {
+            // before the keys of the view: the footer is cut at the width of the terminal
+            hint(spans, "t", "try in Transform");
+        }
         hint(spans, "PgUp/Dn", "detail");
         if (!wordWrap) {
             hint(spans, TuiIcons.HINT_H, "h-scroll");
@@ -494,11 +498,21 @@ class ErrorsTab extends AbstractTableTab {
         return true;
     }
 
-    /** The keys that act on the selected error: fix with AI (Shift+F8), and a chaos rule of it (!). */
+    /**
+     * The keys that act on the selected error: fix with AI (Shift+F8), a chaos rule of it (!), and try its message in
+     * Transform (t).
+     */
     private boolean handleErrorActionKey(KeyEvent ke) {
         if (ke.isKey(KeyCode.F8) && ke.hasShift()) {
             // fix with AI: the selected error, on the source line it happened at
             askAiToFixSelectedError();
+            return true;
+        }
+        ErrorInfo failed = ke.isChar('t') && !diagram.isShowDiagram() && ctx.tryInTransform != null
+                ? selectedError() : null;
+        if (failed != null) {
+            // the message that failed, to work out the mapping that fits it (CAMEL-28610)
+            ctx.tryInTransform.accept(TransformRun.Sample.of(failed));
             return true;
         }
         String rule = ke.isChar('!') && !diagram.isShowDiagram() ? chaosRuleOfSelectedError() : null;
