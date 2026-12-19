@@ -35,51 +35,54 @@ import static org.apache.camel.dsl.jbang.core.commands.tui.TuiHelper.hint;
 import static org.apache.camel.dsl.jbang.core.commands.tui.TuiHelper.hintLast;
 
 /**
- * Shows what Ctrl+S in the Transform tab writes into the route file, as a unified diff (removed lines on red, added
- * lines on green, as the source editor's F7 overlay and the AI's file writes show it), for the user to confirm with
- * Enter or cancel with Esc. Nothing is written before Enter.
+ * Shows a change the Transform tab is about to make as a unified diff (removed lines on red, added lines on green, as
+ * the source editor's F7 overlay and the AI's file writes show it), for the user to confirm with Enter or cancel with
+ * Esc: the steps Ctrl+S writes into the route file (CAMEL-28613), and the script the AI fixed after Shift+F8
+ * (CAMEL-28614). Nothing changes before Enter.
  */
-final class TransformWritePopup {
+final class TransformDiffPopup {
 
-    private TransformRoute.Change change;
+    private boolean visible;
     private String title = "";
+    private String confirmLabel = "apply";
     private List<EditDiff.DiffEntry> entries = List.of();
     private int scrollY;
     private int pageSize = 10;
 
     boolean isVisible() {
-        return change != null;
+        return visible;
     }
 
-    TransformRoute.Change change() {
-        return change;
-    }
-
-    void open(TransformRoute.Change change, String nodeId) {
-        this.change = change;
-        this.entries = EditDiff.unifiedDiff(change.before().lines().toList(), change.after().lines().toList(), 3);
-        this.title = " Write " + change.count() + (change.count() == 1 ? " step" : " steps") + " into "
-                     + change.file().getFileName() + " before " + nodeId + " (line " + change.line() + ")  "
-                     + EditDiff.summary(entries) + " ";
+    /**
+     * Shows the change from before to after.
+     *
+     * @param title        what the change is; the size of the diff is added to it
+     * @param confirmLabel what Enter does, as the footer says it
+     */
+    void open(String title, String before, String after, String confirmLabel) {
+        this.entries = EditDiff.unifiedDiff(before.lines().toList(), after.lines().toList(), 3);
+        this.title = " " + title + "  " + EditDiff.summary(entries) + " ";
+        this.confirmLabel = confirmLabel;
         this.scrollY = 0;
+        this.visible = true;
     }
 
     void close() {
-        change = null;
+        visible = false;
     }
 
     /**
      * Enter confirms, Esc cancels, the arrows and pages scroll the diff.
      *
-     * @return the change to write, when Enter confirmed it; null otherwise
+     * @return true when Enter confirmed, false when Esc cancelled, null for any other key
      */
-    TransformRoute.Change handleKeyEvent(KeyEvent ke) {
+    Boolean handleKeyEvent(KeyEvent ke) {
         if (ke.isConfirm()) {
-            TransformRoute.Change confirmed = change;
             close();
-            return confirmed;
+            return Boolean.TRUE;
         } else if (ke.isCancel()) {
             close();
+            return Boolean.FALSE;
         } else if (ke.isUp()) {
             scrollY = Math.max(0, scrollY - 1);
         } else if (ke.isDown()) {
@@ -93,7 +96,7 @@ final class TransformWritePopup {
     }
 
     void render(Frame frame, Rect area) {
-        if (change == null) {
+        if (!visible) {
             return;
         }
         Style accent = Theme.warning();
@@ -113,7 +116,7 @@ final class TransformWritePopup {
     }
 
     void renderFooter(List<Span> spans) {
-        hint(spans, "Enter", "write");
+        hint(spans, "Enter", confirmLabel);
         hint(spans, TuiIcons.HINT_SCROLL, "scroll");
         hintLast(spans, "Esc", "cancel");
     }

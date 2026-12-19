@@ -21,6 +21,7 @@ import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.TimeUnit;
@@ -350,6 +351,115 @@ class TransformTabTest {
     }
 
     /** A message of History or Errors is the sample, and its headers and variables go to the steps (CAMEL-28610). */
+    /** Shift+F8 asks the AI to fix the selected step, with its input, script and error (CAMEL-28614). */
+    @Test
+    void shiftF8AsksTheAiToFixTheStep() {
+        List<String> questions = new CopyOnWriteArrayList<>();
+        ctx.askAiCallback = new MonitorContext.AskAi() {
+            @Override
+            public void fixProblem(Path file, int line, String problem, String lineText) {
+            }
+
+            @Override
+            public void ask(String question) {
+                questions.add(question);
+            }
+        };
+        TransformTab tab = echoTab();
+        tab.setInputValue("sample", "hello");
+        tab.setInputValue("script", "fail here");
+        ran(tab);
+        List<Span> footer = new ArrayList<>();
+        tab.renderFooter(footer);
+        assertThat(footer.stream().map(Span::content).collect(Collectors.joining())).contains("Shift+F8", "fix with AI");
+
+        assertThat(ctx.transformFixOffered).isFalse();
+
+        tab.handleKeyEvent(KeyEvent.ofKey(KeyCode.F8, KeyModifiers.SHIFT));
+
+        // from now on the AI panel offers the tool that hands the fix back
+        assertThat(ctx.transformFixOffered).isTrue();
+
+        assertThat(questions).singleElement().satisfies(q -> assertThat(q).contains(
+                "Fix the script of step 1", "an expression in the simple language", "Its input:\n```\nhello\n```",
+                "The script now:\n```\nfail here\n```", "It fails: it failed", "camel_eval_expression",
+                "tui_transform_script with step=1"));
+    }
+
+    /** In confirm mode the AI's fix shows as a diff of the script: Enter applies it, and the AI gets the new answer. */
+    @Test
+    void theAiFixIsAppliedOnceTheUserConfirmsTheDiff() throws Exception {
+        TransformTab tab = echoTab();
+        tab.setInputValue("sample", "hello");
+        tab.setInputValue("script", "fail here");
+        ran(tab);
+
+        CompletableFuture<JsonObject> result = CompletableFuture.supplyAsync(
+                () -> tab.proposeFix(1, "${body}", McpFacade.WriteMode.CONFIRM));
+        await().atMost(10, TimeUnit.SECONDS).until(() -> {
+            String screen = TuiTestHelper.renderToString(tab, 150, 34);
+            return screen.contains("AI fixes the script of step 1");
+        });
+        JsonObject pending = tab.getTableDataAsJson().getMap("pendingFix");
+        assertThat(pending.getString("script")).isEqualTo("${body}");
+        tab.handleKeyEvent(KeyEvent.ofKey(KeyCode.ENTER));
+
+        JsonObject answer = result.get(10, TimeUnit.SECONDS);
+        assertThat(answer.getString("status")).isEqualTo("applied");
+        JsonObject stepAnswer = answer.getMap("answer");
+        assertThat(stepAnswer.getString("result")).isEqualTo("hello|${BODY}");
+        assertThat(tab.steps().selected().script().text()).isEqualTo("${body}");
+    }
+
+    @Test
+    void theAiFixTheUserRejectsChangesNothing() throws Exception {
+        TransformTab tab = echoTab();
+        tab.setInputValue("sample", "hello");
+        tab.setInputValue("script", "fail here");
+        ran(tab);
+
+        CompletableFuture<JsonObject> result = CompletableFuture.supplyAsync(
+                () -> tab.proposeFix(1, "${body}", McpFacade.WriteMode.CONFIRM));
+        await().atMost(10, TimeUnit.SECONDS).until(() -> {
+            TuiTestHelper.renderToString(tab, 150, 34);
+            return tab.getTableDataAsJson().get("pendingFix") != null;
+        });
+        tab.handleEscape();
+
+        assertThat(result.get(10, TimeUnit.SECONDS).getString("status")).isEqualTo("rejected");
+        assertThat(tab.steps().selected().script().text()).isEqualTo("fail here");
+        // a step that does not exist is no fix
+        assertThat(tab.proposeFix(3, "x", McpFacade.WriteMode.AUTO).getString("status")).isEqualTo("error");
+    }
+
+    /** In live mode the AI's fix is typed into the script pane; auto applies it at once. */
+    @Test
+    void theAiFixIsTypedInLiveModeAndAppliedInAutoMode() throws Exception {
+        TransformTab tab = echoTab();
+        tab.setInputValue("steps", "[{\"script\": \"fail one\"}, {\"script\": \"fail two\"}]");
+        tab.setInputValue("sample", "hello");
+        ran(tab);
+
+        CompletableFuture<JsonObject> live = CompletableFuture.supplyAsync(
+                () -> tab.proposeFix(2, "${body} two", McpFacade.WriteMode.LIVE));
+        await().atMost(20, TimeUnit.SECONDS).until(() -> {
+            TuiTestHelper.renderToString(tab, 150, 34);
+            return live.isDone();
+        });
+        assertThat(live.get().getString("status")).isEqualTo("applied");
+        assertThat(tab.steps().selectedIndex()).isEqualTo(1);
+        assertThat(tab.steps().selected().script().text()).isEqualTo("${body} two");
+
+        CompletableFuture<JsonObject> auto = CompletableFuture.supplyAsync(
+                () -> tab.proposeFix(1, "${body} one", McpFacade.WriteMode.AUTO));
+        await().atMost(10, TimeUnit.SECONDS).until(() -> {
+            TuiTestHelper.renderToString(tab, 150, 34);
+            return auto.isDone();
+        });
+        assertThat(auto.get().getString("status")).isEqualTo("applied");
+        assertThat(tab.steps().get(0).script().text()).isEqualTo("${body} one");
+    }
+
     /** Ctrl+S writes the steps into the route of the message, once Enter confirms the diff (CAMEL-28613). */
     @Test
     void ctrlSWritesTheStepsIntoTheRouteOfTheMessage() throws Exception {

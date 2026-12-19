@@ -29,6 +29,17 @@ script, marshal the result. The line above the panes shows the steps, with a ✓
 The first step gets the sample; each next step gets the output of the one before, and Before shows it. A Map or List
 goes to the next step as JSON, as `marshal: json` would give it. A step without a script passes its input on.
 
+## Fix with AI
+Press **Shift+F8** to ask the AI to fix the script of the selected step: the AI panel opens with a question that
+holds the input of the step, its script, and the error or what it gives now. Add what you want it to give, and send.
+The AI tries its fix with camel_eval_expression or camel_eval_dataformat, then hands the script back, as the AI panel's
+**/write** mode says:
+- **confirm**: a diff shows the change of the script; **Enter** applies it, **Esc** rejects it
+- **auto**: the script is applied
+- **live**: the script is typed into the script pane; **Esc** cancels it
+
+The steps then run with the new script, and the AI is told what the step gives.
+
 ## Into the route
 When the steps work on a message of the integration (t in History or Errors), press **Ctrl+S** to write them into
 the route: they become route steps (unmarshal, setBody with the script, marshal) in the DSL of the route file (YAML,
