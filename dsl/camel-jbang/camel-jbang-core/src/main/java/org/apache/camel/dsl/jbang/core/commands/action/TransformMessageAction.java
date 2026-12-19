@@ -19,8 +19,11 @@ package org.apache.camel.dsl.jbang.core.commands.action;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.text.SimpleDateFormat;
+import java.util.Collection;
 import java.util.Date;
+import java.util.Iterator;
 import java.util.List;
+import java.util.Map;
 
 import org.aesh.command.CommandDefinition;
 import org.aesh.command.option.Mixin;
@@ -33,9 +36,13 @@ import org.apache.camel.dsl.jbang.core.common.ActionClient.ActionResult;
 import org.apache.camel.dsl.jbang.core.common.CliException;
 import org.apache.camel.dsl.jbang.core.common.CliExitCode;
 import org.apache.camel.dsl.jbang.core.common.CommandLineHelper;
+import org.apache.camel.dsl.jbang.core.common.CompletionCandidates;
+import org.apache.camel.dsl.jbang.core.common.TerminalWidthHelper;
 import org.apache.camel.dsl.jbang.core.common.TimeoutConverter;
 import org.apache.camel.dsl.jbang.run.common.PathUtils;
 import org.apache.camel.dsl.jbang.run.common.VersionHelper;
+import org.apache.camel.dsl.jbang.run.common.XmlHelper;
+import org.apache.camel.support.BodyFacts;
 import org.apache.camel.util.StringHelper;
 import org.apache.camel.util.TimeUtils;
 import org.apache.camel.util.json.JsonArray;
@@ -44,12 +51,25 @@ import org.apache.camel.util.json.Jsoner;
 import org.jline.jansi.Ansi;
 
 @CommandDefinition(name = "message",
-                   description = "Transform message from one format to another via an existing running Camel integration",
+                   description = "Transform message from one format to another, in an empty Camel that it starts in the background",
                    generateHelp = true,
                    footer = {
                            "Examples:",
-                           "  camel transform message --body='Hello World' --language=simple --template='Bye ${body}'" })
+                           "  camel transform message --body='Hello World' --language=simple --template='Bye ${body}'",
+                           "  camel transform message --body=file:orders.csv --dataformat=csv --option=useMaps=true --compare",
+                           "  camel transform message --body='[{\"sku\": \"MUG\"}]' --dataformat=jacksonXml --direction=marshal --compare" })
 public class TransformMessageAction extends ActionWatchCommand {
+
+    public static class DirectionCompletionCandidates extends CompletionCandidates {
+
+        public DirectionCompletionCandidates() {
+        }
+
+        @Override
+        public Iterator<String> iterator() {
+            return List.of("unmarshal", "marshal").iterator();
+        }
+    }
 
     @Option(name = "camel-version", description = "To run using a different Camel version than the default version.")
     String camelVersion;
@@ -112,6 +132,14 @@ public class TransformMessageAction extends ActionWatchCommand {
     @Option(name = "pretty", hasValue = false, description = "Pretty print message body when using JSon or XML format")
     boolean pretty;
 
+    @Option(name = "direction", defaultValue = "unmarshal", completer = DirectionCompletionCandidates.class,
+            description = "Whether the data format unmarshals or marshals; to marshal, a body of JSON is marshalled as the Map or List it parses to, as a route has it after unmarshal: json")
+    String direction = "unmarshal";
+
+    @Option(name = "compare", hasValue = false,
+            description = "Show the input and the output message body side by side (one under the other in a narrow terminal), with the Java class of each")
+    boolean compare;
+
     @Mixin
     MavenResolverMixin mavenResolver;
 
@@ -132,6 +160,20 @@ public class TransformMessageAction extends ActionWatchCommand {
                 printer().printErr("Both template and one of language/component must be configured");
                 return CliExitCode.USAGE;
             }
+        }
+
+        if (!"unmarshal".equals(direction) && !"marshal".equals(direction)) {
+            printer().printErr("--direction is unmarshal or marshal, not " + direction);
+            return CliExitCode.USAGE;
+        }
+        boolean marshal = isMarshal();
+        if (marshal && dataformat == null) {
+            printer().printErr("--direction=marshal is for a data format: configure --dataformat");
+            return CliExitCode.USAGE;
+        }
+        if (marshal && camelVersion != null && !VersionHelper.isGE(camelVersion, "4.25.0")) {
+            printer().printErr("--direction=marshal requires Camel version 4.25 or newer");
+            return CliExitCode.USAGE;
         }
 
         // does files exists
@@ -195,6 +237,13 @@ public class TransformMessageAction extends ActionWatchCommand {
         }
         if (dataformat != null) {
             root.put("dataformat", dataformat);
+            root.put("direction", isMarshal() ? "marshal" : "unmarshal");
+        }
+        // the input as text, for the side by side view and to marshal the data of JSON
+        String input = inputText();
+        Object data = isMarshal() ? jsonData(input) : null;
+        if (data != null) {
+            root.put("data", data);
         }
         if (template != null) {
             root.put("template", Jsoner.escape(template));
@@ -264,7 +313,12 @@ public class TransformMessageAction extends ActionWatchCommand {
             if (!showException && cause != null) {
                 cause = null;
             }
-            if (output == null) {
+            if (output == null && compare && message != null && cause == null) {
+                if (watch) {
+                    clearScreen();
+                }
+                printer().println(compareView(input, data, jo, message));
+            } else if (output == null) {
                 if (watch) {
                     clearScreen();
                 }
@@ -279,6 +333,94 @@ public class TransformMessageAction extends ActionWatchCommand {
 
         String status = jo.getString("status");
         return "failed".equals(status) || "error".equals(status) ? CliExitCode.FAILURE : CliExitCode.OK;
+    }
+
+    private boolean isMarshal() {
+        return "marshal".equals(direction);
+    }
+
+    /** The body as text, read from the file of a body that starts with file:. */
+    private String inputText() throws Exception {
+        if (body != null && body.startsWith("file:")) {
+            Path f = Path.of(body.substring(5));
+            if (!Files.exists(f)) {
+                throw new CliException(CliExitCode.FILE_NOT_FOUND, "Body file does not exist: " + f);
+            }
+            return Files.readString(f);
+        }
+        return body;
+    }
+
+    /** The Map or List of a JSON body, or null for a body that is not a JSON object or array. */
+    static Object jsonData(String text) {
+        if (text == null) {
+            return null;
+        }
+        String t = text.strip();
+        if (!t.startsWith("{") && !t.startsWith("[")) {
+            return null;
+        }
+        try {
+            Object data = Jsoner.deserialize(t);
+            return data instanceof Map || data instanceof Collection ? data : null;
+        } catch (Exception e) {
+            return null;
+        }
+    }
+
+    /**
+     * The input and the output side by side, each under its Java class (and the shape of a Map or List), so the change
+     * of shape is seen by eye: a JSON text in, a Map out.
+     */
+    private String compareView(String input, Object data, JsonObject jo, JsonObject message) {
+        String inTitle;
+        String inText;
+        if (data != null) {
+            String shape = BodyFacts.shape(data);
+            inTitle = "Input: " + data.getClass().getName() + (shape != null ? "\n" + shape : "");
+            inText = Jsoner.serialize(data).replace("\\/", "/");
+        } else {
+            inTitle = "Input: java.lang.String";
+            inText = input;
+        }
+        JsonObject out = message.getMap("body");
+        String type = out != null ? out.getString("type") : null;
+        String shape = jo.getString("bodyShape");
+        String outTitle = "Output: " + (type != null ? type : "null") + (shape != null ? "\n" + shape : "");
+        String outText;
+        if (jo.getString("bodyJson") != null) {
+            outText = jo.getString("bodyJson").replace("\\/", "/");
+        } else {
+            Object value = out != null ? out.get("value") : null;
+            outText = value != null ? Jsoner.unescape(value.toString()) : "null";
+        }
+        if (pretty) {
+            inText = prettyText(inText);
+            outText = prettyText(outText);
+        }
+        return SideBySideView.render(inTitle, inText, outTitle, outText, TerminalWidthHelper.getTerminalWidth(),
+                loggingColor);
+    }
+
+    /**
+     * JSON or XML pretty printed, without color, as a column of the view has a width to keep; other text, such as CSV,
+     * as it is.
+     */
+    static String prettyText(String text) {
+        if (text == null) {
+            return null;
+        }
+        String t = text.strip();
+        try {
+            if (t.startsWith("{") || t.startsWith("[")) {
+                return Jsoner.prettyPrint(t, 2).stripTrailing();
+            } else if (t.startsWith("<")) {
+                return XmlHelper.prettyPrint(t, 2).stripTrailing();
+            }
+        } catch (Exception e) {
+            // not JSON or XML after all: as it is
+        }
+        return text;
     }
 
     private void printStatusLine(JsonObject jo) {

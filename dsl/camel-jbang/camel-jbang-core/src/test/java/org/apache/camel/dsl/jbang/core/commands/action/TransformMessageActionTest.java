@@ -18,6 +18,7 @@ package org.apache.camel.dsl.jbang.core.commands.action;
 
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.List;
 import java.util.Map;
 
 import org.apache.camel.dsl.jbang.core.commands.CamelJBangMain;
@@ -138,6 +139,113 @@ class TransformMessageActionTest extends ActionCommandTestSupport {
                 .isEqualTo(CliExitCode.FILE_NOT_FOUND);
 
         assertThat(printer.getStderr()).contains("Template file does not exist: " + template);
+    }
+
+    /** CAMEL-28599: marshal sends the direction, and a body of JSON as the data it parses to. */
+    @Test
+    void marshalSendsTheDataOfAJsonBody() throws Exception {
+        TransformMessageAction command
+                = command("--body=[{\"sku\": \"MUG\"}]", "--dataformat=jacksonXml", "--direction=marshal");
+
+        assertThat(callWithResponse(command::doWatchCall, answer("success", "<ArrayList/>"))).isEqualTo(CliExitCode.OK);
+
+        JsonObject action = readActionFile(TEST_PID);
+        assertThat(action.getString("dataformat")).isEqualTo("jacksonXml");
+        assertThat(action.getString("direction")).isEqualTo("marshal");
+        assertThat(action.get("data")).isEqualTo(List.of(Map.of("sku", "MUG")));
+    }
+
+    @Test
+    void unmarshalIsTheDirectionOfADataFormat() throws Exception {
+        TransformMessageAction command = command("--body=a,b", "--dataformat=csv");
+
+        assertThat(callWithResponse(command::doWatchCall, answer("success", "[[a, b]]"))).isEqualTo(CliExitCode.OK);
+
+        JsonObject action = readActionFile(TEST_PID);
+        assertThat(action.getString("direction")).isEqualTo("unmarshal");
+        assertThat(action.get("data")).isNull();
+    }
+
+    @Test
+    void marshalNeedsADataFormat() throws Exception {
+        assertThat(command("--body=Hello", "--language=simple", "--template=Bye", "--direction=marshal").doCall())
+                .isEqualTo(CliExitCode.USAGE);
+        assertThat(printer.getStderr()).contains("--direction=marshal is for a data format: configure --dataformat");
+    }
+
+    @Test
+    void anUnknownDirectionIsAUsageError() throws Exception {
+        assertThat(command("--body={}", "--dataformat=json", "--direction=sideways").doCall())
+                .isEqualTo(CliExitCode.USAGE);
+        assertThat(printer.getStderr()).contains("--direction is unmarshal or marshal, not sideways");
+    }
+
+    @Test
+    void marshalNeedsCamel425() throws Exception {
+        assertThat(command("--body={}", "--dataformat=json", "--direction=marshal", "--camel-version=4.24.0").doCall())
+                .isEqualTo(CliExitCode.USAGE);
+        assertThat(printer.getStderr()).contains("--direction=marshal requires Camel version 4.25 or newer");
+    }
+
+    /** CAMEL-28599: the input and the output side by side, each under its class and shape. */
+    @Test
+    void compareShowsTheInputAndTheOutputSideBySide() throws Exception {
+        Path csv = dir.resolve("orders.csv");
+        Files.writeString(csv, "sku,qty\nMUG,2\n");
+        TransformMessageAction command = command("--body=file:" + csv, "--dataformat=csv", "--option=useMaps=true",
+                "--compare");
+        JsonObject answer = answer("success", "[{sku=MUG, qty=2}]");
+        JsonObject message = answer.getMap("message");
+        JsonObject body = message.getMap("body");
+        body.put("type", "java.util.ArrayList");
+        answer.put("bodyShape", "a List of 1 element, a Map of 2 keys: sku, qty");
+        answer.put("bodyJson", "[{\"sku\":\"MUG\",\"qty\":\"2\"}]");
+
+        assertThat(callWithResponse(command::doWatchCall, answer)).isEqualTo(CliExitCode.OK);
+
+        String out = printer.getStdout();
+        assertThat(out).contains("Message transformed (success)");
+        assertThat(out.lines().filter(l -> l.contains("Input: java.lang.String")).findFirst()).hasValueSatisfying(
+                l -> assertThat(l).endsWith(" │ Output: java.util.ArrayList"));
+        assertThat(out).contains(" │ a List of 1 element, a Map of 2 keys: sku, qty");
+        assertThat(out.lines().filter(l -> l.startsWith("sku,qty")).findFirst())
+                .hasValueSatisfying(l -> assertThat(l).endsWith(" │ [{\"sku\":\"MUG\",\"qty\":\"2\"}]"));
+        assertThat(out).doesNotContain("Body");
+    }
+
+    @Test
+    void compareShowsTheDataOfAMarshalAsItsClass() throws Exception {
+        TransformMessageAction command = command("--body={\"a\": \"x/y\"}", "--dataformat=jacksonXml", "--direction=marshal",
+                "--compare");
+
+        assertThat(callWithResponse(command::doWatchCall, answer("success", "<LinkedHashMap><a>x/y</a></LinkedHashMap>")))
+                .isEqualTo(CliExitCode.OK);
+
+        String out = printer.getStdout();
+        assertThat(out).contains("Input: org.apache.camel.util.json.JsonObject", "a Map of 1 key: a",
+                "Output: java.lang.String", "{\"a\":\"x/y\"}", "<LinkedHashMap><a>x/y</a></LinkedHashMap>");
+    }
+
+    /** Pretty prints JSON and XML for the view, and leaves other text, such as CSV, as it is. */
+    @Test
+    void prettyTextOfTheView() {
+        assertThat(TransformMessageAction.prettyText("{\"a\":1}")).isEqualTo("{\n  \"a\": 1\n}");
+        assertThat(TransformMessageAction.prettyText("<a><b>1</b></a>")).startsWith("<a>\n  <b>").endsWith("</a>");
+        assertThat(TransformMessageAction.prettyText("sku,qty\nMUG,2\n")).isEqualTo("sku,qty\nMUG,2\n");
+        assertThat(TransformMessageAction.prettyText("[not json")).isEqualTo("[not json");
+    }
+
+    /** A failed transformation shows the exception as before, not the view. */
+    @Test
+    void compareOfAFailureShowsTheException() throws Exception {
+        TransformMessageAction command = command("--body=x", "--dataformat=json", "--compare");
+        JsonObject answer = answer("failed", null);
+        answer.put("exception",
+                new JsonObject(Map.of("type", "java.io.IOException", "message", "Unrecognized token 'x'")));
+
+        assertThat(callWithResponse(command::doWatchCall, answer)).isEqualTo(CliExitCode.FAILURE);
+
+        assertThat(printer.getStdout()).contains("Failed (exception)", "Unrecognized token 'x'").doesNotContain("Input:");
     }
 
     private TransformMessageAction command(String... args) {
