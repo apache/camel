@@ -1745,6 +1745,18 @@ A route that connects to a local server that does not use TLS, such as Pinecone 
 explicitly. A route that connects to an index in the Pinecone cloud needs no change. The control plane (REST) is
 unaffected: it still uses the scheme of the `host` option.
 
+=== camel-pinecone - FETCH and DELETE_BY_ID use the namespace header
+
+The `FETCH` and `DELETE_BY_ID` actions of `camel-pinecone` now work on the namespace in the `CamelPineconeNamespace`
+header, as `UPSERT`, `UPDATE`, `QUERY` and `QUERY_BY_ID` already did. Before, they ignored the header and always worked
+on the default namespace. Without the header, they still work on the default namespace.
+
+A route that sets the header and relies on `FETCH` or `DELETE_BY_ID` reaching the default namespace must remove the
+header before these actions.
+
+`CREATE_POD_INDEX` now also accepts the similarity metric in upper case, such as `COSINE`, as
+`CREATE_SERVERLESS_INDEX` already did. Before, it failed with an `IllegalArgumentException`.
+
 === camel-alibaba-ots - a BINARY value of a row arrives as a byte[]
 
 A row operation of the `alibaba-ots` producer now gives a `BINARY` value of the row as a `byte[]`. This holds for a
