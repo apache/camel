@@ -18,14 +18,17 @@ package org.apache.camel.component.qdrant.transform;
 
 import java.util.Arrays;
 import java.util.Map;
+import java.util.UUID;
 
 import dev.langchain4j.data.document.Metadata;
 import dev.langchain4j.data.embedding.Embedding;
 import dev.langchain4j.data.segment.TextSegment;
+import io.qdrant.client.grpc.Common;
 import io.qdrant.client.grpc.JsonWithInt.Value;
 import io.qdrant.client.grpc.Points;
 import org.apache.camel.Exchange;
 import org.apache.camel.ai.CamelLangchain4jAttributes;
+import org.apache.camel.component.qdrant.QdrantHeaders;
 import org.apache.camel.impl.DefaultCamelContext;
 import org.apache.camel.spi.BodyType.Carrier;
 import org.apache.camel.spi.BodyTypes;
@@ -66,6 +69,34 @@ class QdrantEmbeddingsDataTypeTransformerTest {
             assertThat(payload.get("source").getStringValue()).isEqualTo("doc.txt");
             assertThat(payload.get("index").getIntegerValue()).isEqualTo(3L);
             assertThat(payload.get("score").getDoubleValue()).isEqualTo(0.75);
+        }
+    }
+
+    @Test
+    void convertsIntegerAndStringPointIds() throws Exception {
+        UUID uuid = UUID.randomUUID();
+
+        try (DefaultCamelContext context = new DefaultCamelContext()) {
+            context.start();
+
+            for (Object pointId : Arrays.asList(1, "7", uuid.toString(), 3L, uuid)) {
+                Exchange exchange = new DefaultExchange(context);
+                exchange.getMessage().setHeader(CamelLangchain4jAttributes.CAMEL_LANGCHAIN4J_EMBEDDING_VECTOR,
+                        new Embedding(new float[] { 0.1f, 0.2f, 0.3f }));
+                exchange.getMessage().setHeader(QdrantHeaders.POINT_ID, pointId);
+                exchange.getMessage().setBody(TextSegment.from("hello"));
+
+                new QdrantEmbeddingsDataTypeTransformer().transform(exchange.getMessage(), DataType.ANY, DataType.ANY);
+
+                Common.PointId id = exchange.getMessage().getBody(Points.PointStruct.class).getId();
+                if (pointId instanceof Number number) {
+                    assertThat(id.getNum()).isEqualTo(number.longValue());
+                } else if ("7".equals(pointId)) {
+                    assertThat(id.getNum()).isEqualTo(7L);
+                } else {
+                    assertThat(id.getUuid()).isEqualTo(uuid.toString());
+                }
+            }
         }
     }
 
