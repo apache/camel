@@ -22,6 +22,7 @@ import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.io.LineNumberReader;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.Comparator;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -419,11 +420,19 @@ public final class MainHelper {
             }
         }
 
-        try {
-            // keep a reference of the original keys
-            OrderedLocationProperties backup = new OrderedLocationProperties();
-            backup.putAll(properties);
+        // keep a reference of the original keys (and values, which may be encrypted)
+        OrderedLocationProperties backup = new OrderedLocationProperties();
+        backup.putAll(properties);
 
+        // decrypt the encrypted values (camel-jasypt) of the options, which is done before the try block,
+        // as an error must not be ignored
+        MainPropertyValueDecryptor decryptor
+                = context.getCamelContextExtension().getContextPlugin(MainPropertyValueDecryptor.class);
+        Map<String, Object> encrypted = decryptor != null
+                ? decryptor.decrypt(properties, optionPrefix)
+                : Collections.emptyMap();
+
+        try {
             rc = PropertyBindingSupport.build()
                     .withMandatory(failIfNotSet)
                     .withRemoveParameters(true)
@@ -444,7 +453,8 @@ public final class MainHelper {
                     autoConfiguredProperties.put(loc, key, entry.getValue());
                 }
             }
-        } catch (PropertyBindingException e) {
+        } catch (PropertyBindingException pbe) {
+            PropertyBindingException e = MainPropertyValueDecryptor.hideDecryptedValue(pbe, encrypted);
             String key = e.getOptionKey();
             if (key == null) {
                 String prefix = e.getOptionPrefix();
@@ -474,6 +484,9 @@ public final class MainHelper {
                 LOG.debug("Error configuring properties on bean: {}. This exception is ignored as failIfNotSet=false.", target,
                         e);
             }
+        } finally {
+            // the options left over are logged, so they must have their encrypted value
+            MainPropertyValueDecryptor.restore(properties, encrypted);
         }
 
         return rc;
@@ -525,6 +538,11 @@ public final class MainHelper {
             }
             // skip properties as its already keyPrefix earlier
             if ("properties".equals(name)) {
+                return;
+            }
+            // skip jasypt, as it is not a component, but configures the properties parser of camel-jasypt
+            // (with the same options as with Spring Boot), which is done before the components are configured
+            if ("camel.component.".equals(keyPrefix) && "jasypt".equals(name)) {
                 return;
             }
 

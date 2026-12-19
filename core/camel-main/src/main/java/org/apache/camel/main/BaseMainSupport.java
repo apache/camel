@@ -51,6 +51,7 @@ import org.apache.camel.Component;
 import org.apache.camel.Configuration;
 import org.apache.camel.ExtendedCamelContext;
 import org.apache.camel.NoSuchLanguageException;
+import org.apache.camel.NoSuchServiceException;
 import org.apache.camel.NonManagedService;
 import org.apache.camel.PropertiesLookupListener;
 import org.apache.camel.PropertyBindingException;
@@ -58,6 +59,7 @@ import org.apache.camel.RuntimeCamelException;
 import org.apache.camel.Service;
 import org.apache.camel.StartupStep;
 import org.apache.camel.cluster.CamelClusterService;
+import org.apache.camel.component.properties.PropertiesParser;
 import org.apache.camel.console.DevConsole;
 import org.apache.camel.console.DevConsoleRegistry;
 import org.apache.camel.health.HealthCheck;
@@ -165,6 +167,7 @@ public abstract class BaseMainSupport extends BaseService {
     private static final String PREFIX_ERROR_REGISTRY = "camel.errorRegistry.";
     private static final String PREFIX_AI_OBSERVABILITY = "camel.aiObservability.";
     private static final String PREFIX_CHAOS = "camel.chaos.";
+    private static final String PREFIX_JASYPT = "camel.component.jasypt.";
     // the plugin of camel-chaos, which reads the camel.chaos options (camel-main does not depend on camel-chaos)
     private static final String CHAOS_PLUGIN = "org.apache.camel.component.chaos.ChaosContextServicePlugin";
     private static final String PREFIX_SANITIZER = "camel.sanitizer.";
@@ -630,8 +633,13 @@ public abstract class BaseMainSupport extends BaseService {
         // gathers the properties (key=value) that was auto-configured
         final OrderedLocationProperties autoConfiguredProperties = new OrderedLocationProperties();
 
+        // jasypt is first, as the options of the others (such as the vault) may have encrypted values
+        StartupStep step = recorder.beginStep(BaseMainSupport.class, "configureJasypt", "Configure Jasypt");
+        doConfigureJasypt(camelContext, autoConfiguredProperties);
+        recorder.endStep(step);
+
         // need to pre-load vault configuration as they are used eager during property placeholder resolutions
-        StartupStep step = recorder.beginStep(BaseMainSupport.class, "configureVault", "Configure Vault");
+        step = recorder.beginStep(BaseMainSupport.class, "configureVault", "Configure Vault");
         doConfigureVaultFromMainConfiguration(camelContext, mainConfigurationProperties, autoConfiguredProperties);
         recorder.endStep(step);
 
@@ -1443,6 +1451,72 @@ public abstract class BaseMainSupport extends BaseService {
             setter.apply(str);
             autoConfiguredProperties.put(loc, optionName, value.toString());
         }
+    }
+
+    /**
+     * Configures camel-jasypt from the camel.component.jasypt options (the same options as with Spring Boot), which
+     * decrypts the encrypted values, written as ENC(...), of property placeholders and of the options that are bound.
+     */
+    protected void doConfigureJasypt(CamelContext camelContext, OrderedLocationProperties autoConfiguredProperties)
+            throws Exception {
+        OrderedLocationProperties prop = (OrderedLocationProperties) camelContext.getPropertiesComponent()
+                .loadProperties(name -> startsWithIgnoreCase(name, PREFIX_JASYPT), MainHelper::optionKey);
+        // load properties from ENV and JVM (override existing)
+        overrideWithEnvironmentAndSystemProperties(prop, PREFIX_JASYPT);
+        if (prop.isEmpty()) {
+            return;
+        }
+
+        OrderedLocationProperties properties = new OrderedLocationProperties();
+        for (String key : prop.stringPropertyNames()) {
+            String option = key.substring(PREFIX_JASYPT.length());
+            String value = prop.getProperty(key);
+            validateOptionAndValue(key, option, value);
+            properties.put(prop.getLocation(key), optionKey(option), value);
+        }
+
+        // these two are options of camel-main (as with Spring Boot), and not of the parser
+        boolean enabled = jasyptOption(camelContext, properties, "enabled", autoConfiguredProperties);
+        boolean decryptOptions = jasyptOption(camelContext, properties, "earlyDecryptionEnabled", autoConfiguredProperties);
+        if (!enabled) {
+            LOG.debug("Jasypt is disabled with {}enabled=false", PREFIX_JASYPT);
+            return;
+        }
+
+        PropertiesParser parser;
+        try {
+            parser = ResolverHelper.resolveMandatoryBootstrapService(camelContext, "jasypt-properties-parser",
+                    PropertiesParser.class, "camel-jasypt");
+        } catch (NoSuchServiceException e) {
+            throw new IllegalArgumentException(
+                    "The options " + PREFIX_JASYPT + "* need camel-jasypt on the classpath", e);
+        }
+        setPropertiesOnTarget(camelContext, parser, properties, PREFIX_JASYPT,
+                mainConfigurationProperties.isAutoConfigurationFailFast(), true, autoConfiguredProperties);
+
+        if (!MainPropertyValueDecryptor.installParser(camelContext, parser)) {
+            return;
+        }
+        if (decryptOptions) {
+            camelContext.getCamelContextExtension().addContextPlugin(MainPropertyValueDecryptor.class,
+                    new MainPropertyValueDecryptor(parser));
+        }
+    }
+
+    /**
+     * Removes the boolean option (true by default) of camel-main from the camel.component.jasypt options.
+     */
+    private static boolean jasyptOption(
+            CamelContext camelContext, OrderedLocationProperties properties, String name,
+            OrderedLocationProperties autoConfiguredProperties) {
+        String key = findKeyIgnoreCase(properties, name);
+        if (key == null) {
+            return true;
+        }
+        String loc = properties.getLocation(key);
+        Object value = properties.remove(key);
+        autoConfiguredProperties.put(loc, PREFIX_JASYPT + name, value);
+        return !Boolean.FALSE.equals(CamelContextHelper.parseBoolean(camelContext, value.toString()));
     }
 
     protected void doConfigureVaultFromMainConfiguration(
