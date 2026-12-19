@@ -16,9 +16,11 @@
  */
 package org.apache.camel.dsl.jbang.core.commands.ai;
 
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
+import org.apache.camel.catalog.DefaultCamelCatalog;
 import org.apache.camel.util.json.JsonArray;
 import org.apache.camel.util.json.JsonObject;
 import org.apache.camel.util.json.Jsoner;
@@ -72,6 +74,23 @@ class DataFormatEvaluatorTest {
                 .startsWith("The data format jackson has no option prettyPrnt; its options are: ")
                 .contains("prettyPrint", "unmarshalType")
                 .doesNotContain(" id,");
+    }
+
+    /**
+     * CAMEL-28605: the options of the catalog, case ignored as the binding does; none for a data format it does not
+     * know.
+     */
+    @Test
+    void theUnknownOptionsOfADataFormat() {
+        DefaultCamelCatalog catalog = new DefaultCamelCatalog();
+        Map<String, Object> options = new LinkedHashMap<>();
+        options.put("useMaps", "true");
+        options.put("USEORDEREDMAPS", "true");
+        options.put("useMap", "true");
+        options.put("id", "x");
+
+        assertThat(DataFormatEvaluator.unknownOptions(catalog, "csv", options)).containsExactly("useMap", "id");
+        assertThat(DataFormatEvaluator.unknownOptions(catalog, "myOwnFormat", options)).isEmpty();
     }
 
     @Test

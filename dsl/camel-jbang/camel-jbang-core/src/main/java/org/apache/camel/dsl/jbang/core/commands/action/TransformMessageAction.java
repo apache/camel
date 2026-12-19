@@ -19,9 +19,9 @@ package org.apache.camel.dsl.jbang.core.commands.action;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.text.SimpleDateFormat;
-import java.util.Collection;
 import java.util.Date;
 import java.util.Iterator;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
@@ -29,8 +29,11 @@ import org.aesh.command.CommandDefinition;
 import org.aesh.command.option.Mixin;
 import org.aesh.command.option.Option;
 import org.aesh.command.option.OptionList;
+import org.apache.camel.catalog.CamelCatalog;
+import org.apache.camel.catalog.DefaultCamelCatalog;
 import org.apache.camel.dsl.jbang.core.commands.MavenResolverMixin;
 import org.apache.camel.dsl.jbang.core.commands.Run;
+import org.apache.camel.dsl.jbang.core.commands.ai.DataFormatEvaluator;
 import org.apache.camel.dsl.jbang.core.common.ActionClient;
 import org.apache.camel.dsl.jbang.core.common.ActionClient.ActionResult;
 import org.apache.camel.dsl.jbang.core.common.CliException;
@@ -140,6 +143,10 @@ public class TransformMessageAction extends ActionWatchCommand {
             description = "Show the input and the output message body side by side (one under the other in a narrow terminal), with the Java class of each")
     boolean compare;
 
+    @Option(name = "json", hasValue = false,
+            description = "Output the answer of the data format as JSON, as the AI tool camel_eval_dataformat gives it: dataFormat, direction, status, output, outputClass, outputShape and note, or the error")
+    boolean json;
+
     @Mixin
     MavenResolverMixin mavenResolver;
 
@@ -147,6 +154,7 @@ public class TransformMessageAction extends ActionWatchCommand {
     volatile long pid;
 
     private MessageTableHelper tableHelper;
+    private CamelCatalog catalog;
 
     @Override
     public Integer doCall() throws Exception {
@@ -173,6 +181,14 @@ public class TransformMessageAction extends ActionWatchCommand {
         }
         if (marshal && camelVersion != null && !VersionHelper.isGE(camelVersion, "4.25.0")) {
             printer().printErr("--direction=marshal requires Camel version 4.25 or newer");
+            return CliExitCode.USAGE;
+        }
+        if (json && dataformat == null) {
+            printer().printErr("--json is for a data format: configure --dataformat");
+            return CliExitCode.USAGE;
+        }
+        if (json && compare) {
+            printer().printErr("--json and --compare are two outputs: configure one of them");
             return CliExitCode.USAGE;
         }
 
@@ -235,20 +251,31 @@ public class TransformMessageAction extends ActionWatchCommand {
         if (component != null) {
             root.put("component", component);
         }
-        if (dataformat != null) {
-            root.put("dataformat", dataformat);
-            root.put("direction", isMarshal() ? "marshal" : "unmarshal");
-        }
         // the input as text, for the side by side view and to marshal the data of JSON
         String input = inputText();
-        Object data = isMarshal() ? jsonData(input) : null;
-        if (data != null) {
-            root.put("data", data);
+        Object data = null;
+        DataFormatEvaluator.Prepared prepared = null;
+        if (dataformat != null) {
+            // as the AI tool camel_eval_dataformat does, so both answer the same for the same input
+            prepared = DataFormatEvaluator.prepare(catalog(),
+                    new DataFormatEvaluator.Request(dataformat, isMarshal(), input, optionMap()));
+            if ("error".equals(prepared.result().getString("status"))) {
+                // an option the data format does not have, which the integration would ignore
+                if (json) {
+                    printer().println(Jsoner.prettyPrint(prepared.result().toJson(), 2));
+                } else {
+                    printer().printErr(prepared.result().getString("error"));
+                }
+                return CliExitCode.USAGE;
+            }
+            DataFormatEvaluator.configureAction(root, prepared.request(), prepared.data());
+            data = prepared.data();
+        } else {
+            root.put("body", Jsoner.escape(body));
         }
         if (template != null) {
             root.put("template", Jsoner.escape(template));
         }
-        root.put("body", Jsoner.escape(body));
         if (headers != null) {
             JsonArray arr = new JsonArray();
             for (String h : headers) {
@@ -262,17 +289,14 @@ public class TransformMessageAction extends ActionWatchCommand {
             }
             root.put("headers", arr);
         }
-        if (options != null) {
+        if (options != null && dataformat == null) {
             JsonArray arr = new JsonArray();
-            for (String h : options) {
+            optionMap().forEach((k, v) -> {
                 JsonObject jo = new JsonObject();
-                if (!h.contains("=")) {
-                    throw CliException.usage("Option must be in key=value format, was: " + h);
-                }
-                jo.put("key", StringHelper.before(h, "="));
-                jo.put("value", StringHelper.after(h, "="));
+                jo.put("key", k);
+                jo.put("value", v);
                 arr.add(jo);
-            }
+            });
             root.put("options", arr);
         }
         // the Camel this command started
@@ -283,6 +307,16 @@ public class TransformMessageAction extends ActionWatchCommand {
             String error
                     = result.status() == ActionClient.Status.TIMEOUT ? "Transform timeout: " + result.error() : result.error();
             throw new CliException(result.exitCode(), error);
+        }
+        if (json) {
+            JsonObject answer = prepared.result();
+            answer.put("evaluatedIn", "an empty Camel this command started (pid " + pid + ")");
+            DataFormatEvaluator.readAnswer(jo, answer);
+            if (watch) {
+                clearScreen();
+            }
+            printer().println(Jsoner.prettyPrint(answer.toJson(), 2));
+            return "ok".equals(answer.getString("status")) ? CliExitCode.OK : CliExitCode.FAILURE;
         }
         printStatusLine(jo);
         String exchangeId = jo.getString("exchangeId");
@@ -339,6 +373,31 @@ public class TransformMessageAction extends ActionWatchCommand {
         return "marshal".equals(direction);
     }
 
+    /** The options by their name, from key=value. */
+    private Map<String, Object> optionMap() {
+        Map<String, Object> map = new LinkedHashMap<>();
+        if (options != null) {
+            for (String h : options) {
+                if (!h.contains("=")) {
+                    throw CliException.usage("Option must be in key=value format, was: " + h);
+                }
+                map.put(StringHelper.before(h, "="), StringHelper.after(h, "="));
+            }
+        }
+        return map;
+    }
+
+    /**
+     * The catalog of this CLI, which names the options of a data format; one of another --camel-version would be
+     * downloaded for each call, and the options of a data format seldom change.
+     */
+    private CamelCatalog catalog() {
+        if (catalog == null) {
+            catalog = new DefaultCamelCatalog();
+        }
+        return catalog;
+    }
+
     /** The body as text, read from the file of a body that starts with file:. */
     private String inputText() throws Exception {
         if (body != null && body.startsWith("file:")) {
@@ -349,23 +408,6 @@ public class TransformMessageAction extends ActionWatchCommand {
             return Files.readString(f);
         }
         return body;
-    }
-
-    /** The Map or List of a JSON body, or null for a body that is not a JSON object or array. */
-    static Object jsonData(String text) {
-        if (text == null) {
-            return null;
-        }
-        String t = text.strip();
-        if (!t.startsWith("{") && !t.startsWith("[")) {
-            return null;
-        }
-        try {
-            Object data = Jsoner.deserialize(t);
-            return data instanceof Map || data instanceof Collection ? data : null;
-        } catch (Exception e) {
-            return null;
-        }
     }
 
     /**

@@ -7282,7 +7282,7 @@ Usage: camel transform message [-h] [--camel-version=<camel-version>]
                                 [--show-headers] [--show-body]
                                 [--show-exception] [--timeout=<timeout>]
                                 [--logging-color] [--pretty]
-                                [--direction=<direction>] [--compare]
+                                [--direction=<direction>] [--compare] [--json]
                                 [--download] [--repo=<repo>] [--fresh] [--watch]
                                 [--duration=<duration>]
 
@@ -7339,6 +7339,10 @@ Options:
       --compare             Show the input and the output message body side by
                             side (one under the other in a narrow terminal),
                             with the Java class of each
+      --json                Output the answer of the data format as JSON, as the
+                            AI tool camel_eval_dataformat gives it: dataFormat,
+                            direction, status, output, outputClass, outputShape
+                            and note, or the error
       --download            Whether to allow automatic downloading JAR
                             dependencies (over the internet)
                             Default: true
