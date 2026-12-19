@@ -1,21 +1,36 @@
 # Transform
 
-Work out a data mapping by trying it: the sample message (Before), the script, and what the script makes of the sample
+Work out a data mapping by trying it: the input of a step (Before), its script, and what the script makes of it
 (After), side by side.
 
 ## Usage
 - Type or paste a sample message in **Before**, or press **Ctrl+F** to load it from a file
-- Write the script in **Script**: it runs as you type, and **F5** runs it at once
+- Write the script of the step: it runs as you type, and **F5** runs it at once
 - **After** shows the output, its Java class and the shape of a Map or List, or the error
-- Use **Ctrl+Left/Right** to pick the language: simple, jsonpath, jq, xpath or groovy
 - Use **Tab** (and **Shift+Tab**) to move between the panes; the pane with the focus gets the most room
 - In **After**, use **Up/Down** and **PgUp/PgDn** to scroll
 
-## Where it runs
-- In the selected integration, when one is running: the script sees its beans and Camel version
-- Otherwise in a local scratch context (a language such as jq or groovy is downloaded the first time)
+## Steps
+A mapping is mostly more than one step, as in a route: unmarshal the sample with a data format, transform it with a
+script, marshal the result. The line above the panes shows the steps, with a ✓ or ✗ for how each went.
 
-It is the same evaluation as the AI tool camel_eval_expression, with its notes: a JSON path that finds nothing says
-what the body has, and a JSON body is also tried as the data that unmarshal: json would give a route.
+- **Ctrl+N** adds a step after the selected one
+- **Ctrl+D** removes the selected step (press it twice when the step has a script)
+- **Ctrl+Left/Right** selects the step before or after: the panes show that step
+- **Ctrl+Up/Down** changes what the step is: simple, jsonpath, jq, xpath or groovy, or unmarshal or marshal
+- The script of unmarshal and marshal is a data format and its options, as in a route: `csv useMaps=true`,
+  `jacksonXml prettyPrint=true`, or the options as JSON: `csv {"delimiter": ";"}`
+
+The first step gets the sample; each next step gets the output of the one before, and Before shows it. A Map or List
+goes to the next step as JSON, as `marshal: json` would give it. A step without a script passes its input on.
+
+## Where it runs
+- In the selected integration, when one is running: the steps see its beans and Camel version
+- Otherwise in a local scratch context (a language or data format such as jq, groovy or csv is downloaded the first
+  time)
+
+It is the same evaluation as the AI tools camel_eval_expression and camel_eval_dataformat, with their notes: a JSON
+path that finds nothing says what the body has, and a JSON body is also tried as the data that unmarshal: json would
+give a route.
 
 In a small terminal the script is a strip on top, with Before and After below it.

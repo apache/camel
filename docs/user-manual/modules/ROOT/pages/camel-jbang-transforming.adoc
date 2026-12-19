@@ -538,7 +538,8 @@ camel eval expression myApp --language=simple --template='${header.myHeader}'
 Use `--predicate` to evaluate as a boolean predicate instead of a value expression.
 
 TIP: In the Camel TUI, the xref:camel-jbang-tui-observe.adoc#_transform[Transform tab] shows the sample, the
-expression and its output side by side, and runs the expression as you type.
+expression and its output side by side, and runs the expression as you type, with data formats as steps before and
+after it.
 
 == Transforming route DSL format
 

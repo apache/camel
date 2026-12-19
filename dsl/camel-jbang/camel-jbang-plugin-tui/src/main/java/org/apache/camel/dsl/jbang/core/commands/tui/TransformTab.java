@@ -42,15 +42,18 @@ import dev.tamboui.widgets.block.Title;
 import dev.tamboui.widgets.input.TextArea;
 import dev.tamboui.widgets.input.TextAreaState;
 import dev.tamboui.widgets.paragraph.Paragraph;
+import org.apache.camel.util.json.JsonArray;
 import org.apache.camel.util.json.JsonObject;
 
 import static org.apache.camel.dsl.jbang.core.commands.tui.TuiHelper.hint;
 
 /**
- * Transform: works out a data mapping by trying it. Three panes, as other mapping tools have them: the sample message
- * (before), the script, and what the script makes of the sample (after). The script runs as the user types, in the
- * selected integration or else in a local scratch context, with the same evaluation as the AI tool
- * camel_eval_expression ({@link TransformRun}), so the user and the AI see the same answer.
+ * Transform: works out a data mapping by trying it. Three panes, as other mapping tools have them: the input of a step
+ * (before), its script, and what the script makes of it (after). A mapping has steps, as a route has them: unmarshal
+ * with a data format, a script in a language, marshal; the first step gets the sample, each next one the output of the
+ * one before. The steps run as the user types, in the selected integration or else in a local scratch context, with the
+ * evaluation of the AI tools camel_eval_expression and camel_eval_dataformat ({@link TransformRun}), so the user and
+ * the AI see the same answer.
  */
 class TransformTab extends AbstractTab {
 
@@ -70,15 +73,17 @@ class TransformTab extends AbstractTab {
     private static final String EDITED = " (edited)";
 
     private final TextAreaState sample = new TextAreaState();
-    private final TextAreaState script = new TextAreaState();
+    private final TransformSteps steps = new TransformSteps();
     private final FolderBrowser fileBrowser = new FolderBrowser();
     private final TransformRun run;
 
     private Pane focus = Pane.SCRIPT;
-    private int language;
     private String sampleSource;
     private String notice;
+    private int beforeScroll;
     private int afterScroll;
+    /** The step that Ctrl+D removes when pressed again, as it has a script; -1 for none. */
+    private int removeArmed = -1;
 
     TransformTab(MonitorContext ctx) {
         this(ctx, null);
@@ -94,17 +99,18 @@ class TransformTab extends AbstractTab {
         return run;
     }
 
+    TransformSteps steps() {
+        return steps;
+    }
+
     Pane focus() {
         return focus;
     }
 
-    String language() {
-        return TransformRun.LANGUAGES.get(language);
-    }
-
     @Override
     public String description() {
-        return "Try an expression on a sample message: the sample, the script and its output side by side";
+        return "Try a mapping on a sample message: unmarshal, script and marshal steps, with the input, the script and"
+               + " the output of a step side by side";
     }
 
     @Override
@@ -114,7 +120,7 @@ class TransformTab extends AbstractTab {
 
     @Override
     public boolean isTextInputActive() {
-        return fileBrowser.isVisible() || focus != Pane.AFTER;
+        return fileBrowser.isVisible() || focus == Pane.SCRIPT || focus == Pane.BEFORE && steps.selectedIndex() == 0;
     }
 
     @Override
@@ -128,13 +134,13 @@ class TransformTab extends AbstractTab {
         if (fileBrowser.isVisible() || text == null) {
             return fileBrowser.isVisible();
         }
-        if (focus == Pane.AFTER) {
-            // a paste is a sample: there is nothing to paste into in the output
+        if (focus == Pane.SCRIPT) {
+            steps.selected().script().insert(text);
+        } else {
+            // a paste outside the script is a sample, the input of the first step
+            steps.select(1);
             focus = Pane.BEFORE;
-        }
-        TextAreaState target = focus == Pane.BEFORE ? sample : script;
-        target.insert(text);
-        if (focus == Pane.BEFORE) {
+            sample.insert(text);
             sampleEdited();
         }
         edited();
@@ -148,7 +154,7 @@ class TransformTab extends AbstractTab {
 
     @Override
     public void onIntegrationChanged() {
-        // the same script on the same sample, now in the integration that is selected
+        // the same steps on the same sample, now in the integration that is selected
         run.runSoon(request());
     }
 
@@ -166,6 +172,10 @@ class TransformTab extends AbstractTab {
         if (fileBrowser.isVisible()) {
             return fileBrowser.handleKeyEvent(ke);
         }
+        boolean removing = ke.hasCtrl() && ke.isCharIgnoreCase('d');
+        if (!removing) {
+            removeArmed = -1;
+        }
         if (ke.code() == KeyCode.TAB || ke.isFocusNext() || ke.isFocusPrevious()) {
             int step = ke.isFocusPrevious() || ke.hasShift() ? -1 : 1;
             focus = Pane.values()[(focus.ordinal() + step + Pane.values().length) % Pane.values().length];
@@ -175,21 +185,78 @@ class TransformTab extends AbstractTab {
             run.runNow(request());
             return true;
         }
-        if (ke.hasCtrl() && ke.isCharIgnoreCase('f')) {
-            openFileBrowser();
-            return true;
-        }
-        boolean left = ke.code() == KeyCode.LEFT || ke.isLeft();
-        if (ke.hasCtrl() && (left || ke.code() == KeyCode.RIGHT || ke.isRight())) {
-            int count = TransformRun.LANGUAGES.size();
-            language = (language + (left ? -1 : 1) + count) % count;
-            run.runNow(request());
+        if (ke.hasCtrl() && handleStepKey(ke)) {
             return true;
         }
         if (focus == Pane.AFTER) {
-            return scrollAfter(ke);
+            afterScroll = scroll(ke, afterScroll);
+            return true;
         }
-        TextAreaState target = focus == Pane.BEFORE ? sample : script;
+        if (focus == Pane.BEFORE && steps.selectedIndex() > 0) {
+            // the input of a later step is the output of the one before: it is read, not typed
+            int scrolled = scroll(ke, beforeScroll);
+            if (scrolled == beforeScroll && ke.code() == KeyCode.CHAR) {
+                notice = "Before is the output of step " + steps.selectedIndex()
+                         + ": the sample is the input of step 1 (Ctrl+←)";
+            }
+            beforeScroll = scrolled;
+            return true;
+        }
+        editText(ke);
+        return true;
+    }
+
+    /** The keys of the steps: Ctrl+F, Ctrl+Left/Right, Ctrl+Up/Down, Ctrl+N and Ctrl+D. */
+    private boolean handleStepKey(KeyEvent ke) {
+        if (ke.isCharIgnoreCase('f')) {
+            openFileBrowser();
+        } else if (ke.code() == KeyCode.LEFT || ke.isLeft() || ke.code() == KeyCode.RIGHT || ke.isRight()) {
+            boolean left = ke.code() == KeyCode.LEFT || ke.isLeft();
+            if (steps.move(left ? -1 : 1)) {
+                stepChanged();
+            }
+        } else if (ke.code() == KeyCode.UP || ke.code() == KeyCode.DOWN) {
+            steps.cycleKind(ke.code() == KeyCode.UP ? -1 : 1);
+            notice = null;
+            run.runNow(request());
+        } else if (ke.isCharIgnoreCase('n')) {
+            steps.add();
+            focus = Pane.SCRIPT;
+            stepChanged();
+            run.runSoon(request());
+        } else if (ke.isCharIgnoreCase('d')) {
+            removeStep();
+        } else {
+            return false;
+        }
+        return true;
+    }
+
+    private void removeStep() {
+        int index = steps.selectedIndex();
+        if (steps.size() == 1) {
+            notice = "The only step: there is nothing to remove";
+            return;
+        }
+        if (!steps.selected().script().text().isBlank() && removeArmed != index) {
+            removeArmed = index;
+            notice = "Ctrl+D again removes step " + (index + 1) + " (" + steps.selected().step().label() + ")";
+            return;
+        }
+        removeArmed = -1;
+        steps.remove();
+        stepChanged();
+        run.runNow(request());
+    }
+
+    private void stepChanged() {
+        notice = null;
+        beforeScroll = 0;
+        afterScroll = 0;
+    }
+
+    private void editText(KeyEvent ke) {
+        TextAreaState target = focus == Pane.BEFORE ? sample : steps.selected().script();
         String before = target.text();
         if (ke.isConfirm()) {
             target.insert('\n');
@@ -202,7 +269,21 @@ class TransformTab extends AbstractTab {
             }
             edited();
         }
-        return true;
+    }
+
+    private static int scroll(KeyEvent ke, int offset) {
+        if (ke.isUp()) {
+            return Math.max(0, offset - 1);
+        } else if (ke.isDown()) {
+            return offset + 1;
+        } else if (ke.isKey(KeyCode.PAGE_UP)) {
+            return Math.max(0, offset - 10);
+        } else if (ke.isKey(KeyCode.PAGE_DOWN)) {
+            return offset + 10;
+        } else if (ke.isKey(KeyCode.HOME)) {
+            return 0;
+        }
+        return offset;
     }
 
     /** A sample loaded from a file and then changed is no longer the file, but still says where it came from. */
@@ -212,31 +293,14 @@ class TransformTab extends AbstractTab {
         }
     }
 
-    private boolean scrollAfter(KeyEvent ke) {
-        if (ke.isUp()) {
-            afterScroll = Math.max(0, afterScroll - 1);
-        } else if (ke.isDown()) {
-            afterScroll++;
-        } else if (ke.isKey(KeyCode.PAGE_UP)) {
-            afterScroll = Math.max(0, afterScroll - 10);
-        } else if (ke.isKey(KeyCode.PAGE_DOWN)) {
-            afterScroll += 10;
-        } else if (ke.isKey(KeyCode.HOME)) {
-            afterScroll = 0;
-        } else {
-            return false;
-        }
-        return true;
-    }
-
     private void edited() {
         notice = null;
         run.runSoon(request());
     }
 
-    /** What to evaluate now: the script in the chosen language on the sample. */
+    /** What to run now: the steps on the sample. */
     TransformRun.Request request() {
-        return new TransformRun.Request(language(), script.text(), sample.text());
+        return new TransformRun.Request(steps.toRun(), sample.text());
     }
 
     private void openFileBrowser() {
@@ -273,18 +337,34 @@ class TransformTab extends AbstractTab {
             case "sample", "body" -> {
                 sample.setText(text);
                 sampleSource = null;
-                focus = Pane.SCRIPT;
             }
             case "script", "expression" -> {
-                script.setText(text);
+                steps.selected().script().setText(text);
                 focus = Pane.SCRIPT;
             }
-            case "language" -> {
-                int index = TransformRun.LANGUAGES.indexOf(text.strip().toLowerCase(Locale.ROOT));
-                if (index < 0) {
+            case "kind", "language" -> {
+                if (!steps.setKind(text)) {
                     return false;
                 }
-                language = index;
+            }
+            case "step" -> {
+                try {
+                    if (!steps.select(Integer.parseInt(text.strip()))) {
+                        return false;
+                    }
+                } catch (NumberFormatException e) {
+                    return false;
+                }
+                stepChanged();
+            }
+            case "steps" -> {
+                try {
+                    steps.setAll(text);
+                } catch (IllegalArgumentException e) {
+                    notice = e.getMessage();
+                    return false;
+                }
+                stepChanged();
             }
             default -> {
                 return false;
@@ -297,23 +377,32 @@ class TransformTab extends AbstractTab {
     @Override
     public JsonObject getTableDataAsJson() {
         JsonObject root = new JsonObject();
-        root.put("language", language());
-        root.put("languages", new ArrayList<>(TransformRun.LANGUAGES));
         root.put("sample", sample.text());
         if (sampleSource != null) {
             root.put("sampleFile", sampleSource);
         }
-        root.put("script", script.text());
+        JsonArray list = new JsonArray();
+        for (int i = 0; i < steps.size(); i++) {
+            TransformRun.Step step = steps.get(i).step();
+            JsonObject jo = new JsonObject();
+            jo.put("kind", step.kind());
+            jo.put("script", step.script());
+            JsonObject answer = run.answer(i);
+            if (answer != null) {
+                jo.put("answer", answer);
+            }
+            list.add(jo);
+        }
+        root.put("steps", list);
+        root.put("step", steps.selectedIndex() + 1);
+        root.put("kinds", new ArrayList<>(TransformRun.KINDS));
         root.put("focus", focus.name().toLowerCase(Locale.ROOT));
         if (notice != null) {
             root.put("notice", notice);
         }
         if (run.isRunning()) {
             root.put("running", true);
-        }
-        JsonObject answer = run.answer();
-        if (answer != null) {
-            root.put("answer", answer);
+        } else {
             root.put("elapsed", run.elapsed());
         }
         return root;
@@ -335,12 +424,13 @@ class TransformTab extends AbstractTab {
             List<Rect> cols = Layout.horizontal()
                     .constraints(paneWeights())
                     .split(body);
-            renderSample(frame, cols.get(0));
+            renderBefore(frame, cols.get(0));
             renderScript(frame, cols.get(1));
             renderAfter(frame, cols.get(2));
         } else {
+            int lines = steps.selected().script().lineCount();
             int scriptHeight = focus == Pane.SCRIPT
-                    ? Math.min(Math.max(3, script.lineCount() + 2), Math.max(3, body.height() / 2))
+                    ? Math.min(Math.max(3, lines + 2), Math.max(3, body.height() / 2))
                     : 3;
             List<Rect> parts = Layout.vertical()
                     .constraints(Constraint.length(scriptHeight), Constraint.fill())
@@ -350,7 +440,7 @@ class TransformTab extends AbstractTab {
                     .constraints(focus == Pane.BEFORE ? Constraint.fill(3) : Constraint.fill(2),
                             focus == Pane.AFTER ? Constraint.fill(3) : Constraint.fill(2))
                     .split(parts.get(1));
-            renderSample(frame, cols.get(0));
+            renderBefore(frame, cols.get(0));
             renderAfter(frame, cols.get(1));
         }
         if (fileBrowser.isVisible()) {
@@ -367,13 +457,26 @@ class TransformTab extends AbstractTab {
         };
     }
 
+    /** The chain on one line: the sample, then each step with how it went, the selected one in brackets. */
     private void renderBreadcrumb(Frame frame, Rect area) {
         List<Span> spans = new ArrayList<>();
         spans.add(Span.styled(" sample ", Theme.muted()));
         spans.add(Span.raw(sampleSource != null ? sampleSource : sample.text().isBlank() ? "(none)" : "typed"));
-        spans.add(Span.styled("  ›  ", Theme.muted()));
-        spans.add(Span.styled("[" + language() + "]", Style.EMPTY.fg(Theme.accent()).bold()));
-        spans.add(Span.styled("  ›  in ", Theme.muted()));
+        for (int i = 0; i < steps.size(); i++) {
+            spans.add(Span.styled(" › ", Theme.muted()));
+            String label = steps.get(i).step().label();
+            if (i == steps.selectedIndex()) {
+                spans.add(Span.styled("[" + label + "]", Style.EMPTY.fg(Theme.accent()).bold()));
+            } else {
+                spans.add(Span.raw(label));
+            }
+            JsonObject answer = run.answer(i);
+            if (answer != null) {
+                boolean ok = "ok".equals(answer.getString("status"));
+                spans.add(Span.styled(ok ? " ✓" : " ✗", ok ? Theme.success() : Theme.error()));
+            }
+        }
+        spans.add(Span.styled("  ·  in ", Theme.muted()));
         spans.add(Span.raw(whereLabel()));
         if (notice != null) {
             spans.add(Span.styled("   " + notice, Theme.error()));
@@ -381,7 +484,7 @@ class TransformTab extends AbstractTab {
         frame.renderWidget(Paragraph.from(Line.from(spans)), area);
     }
 
-    /** Where the script runs: the selected integration, or a local scratch context when none is selected. */
+    /** Where the steps run: the selected integration, or a local scratch context when none is selected. */
     private String whereLabel() {
         IntegrationInfo info = ctx.findSelectedIntegration();
         if (info != null && TransformRun.pidOf(ctx.selectedPid) != null) {
@@ -390,15 +493,37 @@ class TransformTab extends AbstractTab {
         return "a local scratch context";
     }
 
-    private void renderSample(Frame frame, Rect area) {
-        String title = sampleSource != null ? " Before · " + sampleSource + " " : " Before ";
-        renderEditor(frame, area, sample, Pane.BEFORE, title,
-                "Type or paste a sample message, or Ctrl+F to load a file");
+    private void renderBefore(Frame frame, Rect area) {
+        int index = steps.selectedIndex();
+        if (index == 0) {
+            String title = sampleSource != null ? " Before · " + sampleSource + " " : " Before · sample ";
+            renderEditor(frame, area, sample, Pane.BEFORE, title,
+                    "Type or paste a sample message, or Ctrl+F to load a file");
+            return;
+        }
+        // the input of a later step: the output of the step before, as that step gave it
+        String input = run.input(index);
+        List<Line> lines = new ArrayList<>();
+        if (input != null) {
+            for (String line : TransformRun.output(input).split("\n", -1)) {
+                lines.add(Line.from(line));
+            }
+        } else if (run.answer(index - 1) == null && run.input(index - 1) == null) {
+            lines.add(Line.from(Span.styled("Step " + index + " did not run", Theme.muted())));
+        } else {
+            JsonObject answer = run.answer(index - 1);
+            boolean failed = answer != null && !"ok".equals(answer.getString("status"));
+            lines.add(Line.from(Span.styled(failed ? "Step " + index + " failed: see its After" : "(empty)",
+                    Theme.muted())));
+        }
+        // the breadcrumb names the step: the title is short, as the Before pane is narrow while the script has the focus
+        beforeScroll = renderText(frame, area, " Before · from step " + index + " ", Pane.BEFORE, lines, beforeScroll);
     }
 
     private void renderScript(Frame frame, Rect area) {
-        renderEditor(frame, area, script, Pane.SCRIPT, " Script · " + language() + " ",
-                TransformRun.placeholder(language()));
+        TransformSteps.Edit step = steps.selected();
+        String title = " Step " + (steps.selectedIndex() + 1) + " of " + steps.size() + " · " + step.kind() + " ";
+        renderEditor(frame, area, step.script(), Pane.SCRIPT, title, TransformRun.placeholder(step.kind()));
     }
 
     private void renderEditor(
@@ -427,28 +552,49 @@ class TransformTab extends AbstractTab {
     }
 
     private void renderAfter(Frame frame, Rect area) {
-        boolean focused = focus == Pane.AFTER && !fileBrowser.isVisible();
+        int index = steps.selectedIndex();
+        int failed = failedBefore(index);
+        List<Line> lines = failed >= 0 && run.answer(index) == null
+                ? List.of(Line.from(Span.styled("Not run: step " + (failed + 1) + " failed", Theme.muted())))
+                : TransformRun.afterLines(run.answer(index), steps.selected().script().text().isBlank());
+        afterScroll = renderText(frame, area, afterTitle(), Pane.AFTER, lines, afterScroll);
+    }
+
+    /** The first step before the given one that failed, which stopped the steps after it; -1 for none. */
+    private int failedBefore(int index) {
+        for (int i = 0; i < index; i++) {
+            JsonObject answer = run.answer(i);
+            if (answer != null && !"ok".equals(answer.getString("status"))) {
+                return i;
+            }
+        }
+        return -1;
+    }
+
+    /** Draws read-only text in a pane; returns the scroll offset, kept within the text. */
+    private int renderText(Frame frame, Rect area, String title, Pane pane, List<Line> lines, int scroll) {
+        boolean focused = focus == pane && !fileBrowser.isVisible();
         Block block = Block.builder()
-                .title(Title.from(afterTitle()))
+                .title(Title.from(title))
                 .borders(Borders.ALL)
                 .borderType(BorderType.ROUNDED)
                 .borderStyle(ctx.paneBorder(focused))
                 .build();
-        List<Line> lines = TransformRun.afterLines(run.answer(), script.text().isBlank());
-        afterScroll = Math.min(afterScroll, Math.max(0, lines.size() - 1));
+        int offset = Math.min(scroll, Math.max(0, lines.size() - 1));
         frame.renderWidget(Paragraph.builder()
                 .text(Text.from(lines))
                 .overflow(Overflow.WRAP_WORD)
-                .scroll(afterScroll)
+                .scroll(offset)
                 .block(block)
                 .build(), area);
+        return offset;
     }
 
     private String afterTitle() {
         if (run.isRunning()) {
             return " After · running… ";
         }
-        JsonObject answer = run.answer();
+        JsonObject answer = run.answer(steps.selectedIndex());
         if (answer == null) {
             return " After ";
         }
@@ -466,10 +612,17 @@ class TransformTab extends AbstractTab {
         }
         hint(spans, "Tab", "pane");
         hint(spans, "F5", "run");
-        hint(spans, TuiIcons.HINT_CTRL_H, "language");
+        if (steps.size() > 1) {
+            hint(spans, TuiIcons.HINT_CTRL_H, "step");
+        }
+        hint(spans, TuiIcons.HINT_CTRL_V, "kind");
+        hint(spans, "Ctrl+N", "add step");
+        if (steps.size() > 1) {
+            hint(spans, "Ctrl+D", "remove step");
+        }
         hint(spans, "Ctrl+F", "sample file");
-        if (focus == Pane.AFTER) {
-            hint(spans, "↑↓", "scroll");
+        if (focus == Pane.AFTER || focus == Pane.BEFORE && steps.selectedIndex() > 0) {
+            hint(spans, TuiIcons.HINT_SCROLL, "scroll");
         }
     }
 }

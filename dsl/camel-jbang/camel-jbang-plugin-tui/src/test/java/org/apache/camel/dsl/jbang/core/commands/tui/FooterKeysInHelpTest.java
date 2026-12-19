@@ -139,6 +139,7 @@ class FooterKeysInHelpTest {
             case TuiIcons.HINT_SCROLL, "↑/↓" -> "Up/Down";
             case TuiIcons.HINT_H, "←/→" -> "Left/Right";
             case TuiIcons.HINT_CTRL_H, "Ctrl+←/→" -> "Ctrl+Left/Right";
+            case TuiIcons.HINT_CTRL_V, "Ctrl+↑/↓" -> "Ctrl+Up/Down";
             default -> k;
         };
     }

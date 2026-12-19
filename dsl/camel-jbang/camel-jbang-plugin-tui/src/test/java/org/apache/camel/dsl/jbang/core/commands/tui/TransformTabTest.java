@@ -36,15 +36,17 @@ import org.apache.camel.util.json.JsonObject;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.condition.EnabledIfSystemProperty;
 import org.junit.jupiter.api.io.TempDir;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.awaitility.Awaitility.await;
 
 class TransformTabTest {
 
     private MonitorContext ctx;
-    private final List<TransformRun.Request> asked = new CopyOnWriteArrayList<>();
+    private final List<String> asked = new CopyOnWriteArrayList<>();
 
     @TempDir
     Path dir;
@@ -59,13 +61,21 @@ class TransformTabTest {
         ctx.backgroundExecutor.shutdownNow();
     }
 
-    /** A tab whose evaluation echoes the request: the script in upper case, as text. */
+    /**
+     * A tab whose evaluation echoes what it was asked: the input, a bar, and the script in upper case. A script that
+     * says fail fails.
+     */
     private TransformTab echoTab() {
-        return new TransformTab(ctx, request -> {
-            asked.add(request);
+        return new TransformTab(ctx, (step, input) -> {
+            asked.add(step.kind() + ":" + step.script());
             JsonObject answer = new JsonObject();
+            if (step.script().contains("fail")) {
+                answer.put("status", "error");
+                answer.put("error", "it failed");
+                return answer;
+            }
             answer.put("status", "ok");
-            answer.put("result", request.script().toUpperCase() + " on " + request.sample());
+            answer.put("result", input + "|" + step.script().toUpperCase());
             answer.put("resultClass", "java.lang.String");
             return answer;
         });
@@ -75,6 +85,18 @@ class TransformTabTest {
         for (char c : text.toCharArray()) {
             tab.handleKeyEvent(KeyEvent.ofChar(c));
         }
+    }
+
+    private static void ctrl(TransformTab tab, KeyCode code) {
+        tab.handleKeyEvent(KeyEvent.ofKey(code, KeyModifiers.CTRL));
+    }
+
+    private static void ctrl(TransformTab tab, char c) {
+        tab.handleKeyEvent(KeyEvent.ofChar(c, KeyModifiers.CTRL));
+    }
+
+    private static void ran(TransformTab tab) {
+        await().atMost(10, TimeUnit.SECONDS).until(() -> !tab.run().isRunning());
     }
 
     private static String text(List<Line> lines) {
@@ -91,19 +113,18 @@ class TransformTabTest {
 
         type(tab, "${body}");
 
-        await().atMost(10, TimeUnit.SECONDS).until(() -> tab.run().answer() != null && !tab.run().isRunning());
-        assertThat(tab.run().answer().getString("result")).isEqualTo("${BODY} on hello");
+        await().atMost(10, TimeUnit.SECONDS).until(() -> tab.run().answer(0) != null && !tab.run().isRunning());
+        assertThat(tab.run().answer(0).getString("result")).isEqualTo("hello|${BODY}");
         // the script runs once the user stops typing, not on every key
-        assertThat(asked).extracting(TransformRun.Request::script).doesNotContain("$", "${", "${b");
-        assertThat(asked.get(asked.size() - 1)).isEqualTo(new TransformRun.Request("simple", "${body}", "hello"));
+        assertThat(asked).doesNotContain("simple:$", "simple:${", "simple:${b").endsWith("simple:${body}");
     }
 
     @Test
-    void anAnswerToAnOlderScriptIsDropped() throws Exception {
+    void anAnswerToOlderStepsIsDropped() throws Exception {
         CountDownLatch firstStarted = new CountDownLatch(1);
         CountDownLatch release = new CountDownLatch(1);
-        TransformTab tab = new TransformTab(ctx, request -> {
-            if ("old".equals(request.script())) {
+        TransformTab tab = new TransformTab(ctx, (step, input) -> {
+            if ("old".equals(step.script())) {
                 firstStarted.countDown();
                 try {
                     release.await(10, TimeUnit.SECONDS);
@@ -113,7 +134,7 @@ class TransformTabTest {
             }
             JsonObject answer = new JsonObject();
             answer.put("status", "ok");
-            answer.put("result", request.script());
+            answer.put("result", step.script());
             return answer;
         });
         tab.setInputValue("script", "old");
@@ -121,25 +142,149 @@ class TransformTabTest {
         tab.setInputValue("script", "new");
         release.countDown();
 
-        await().atMost(10, TimeUnit.SECONDS).until(() -> !tab.run().isRunning());
-        assertThat(tab.run().answer().getString("result")).isEqualTo("new");
+        ran(tab);
+        assertThat(tab.run().answer(0).getString("result")).isEqualTo("new");
     }
 
     @Test
-    void ctrlLeftAndRightPickTheLanguage() {
+    void theStepsRunInOrderEachOnTheOutputOfTheOneBefore() {
         TransformTab tab = echoTab();
-        assertThat(tab.language()).isEqualTo("simple");
+        tab.setInputValue("sample", "in");
 
-        tab.handleKeyEvent(KeyEvent.ofKey(KeyCode.RIGHT, KeyModifiers.CTRL));
-        assertThat(tab.language()).isEqualTo("jsonpath");
-        tab.handleKeyEvent(KeyEvent.ofKey(KeyCode.LEFT, KeyModifiers.CTRL));
-        tab.handleKeyEvent(KeyEvent.ofKey(KeyCode.LEFT, KeyModifiers.CTRL));
-        assertThat(tab.language()).isEqualTo("groovy");
+        assertThat(tab.setInputValue("steps", """
+                [{"kind": "unmarshal", "script": "csv"}, {"kind": "groovy", "script": "g"},
+                 {"kind": "marshal", "script": "json"}]""")).isTrue();
+        ran(tab);
 
-        assertThat(tab.setInputValue("language", "jq")).isTrue();
-        assertThat(tab.language()).isEqualTo("jq");
-        assertThat(tab.setInputValue("language", "cobol")).isFalse();
-        assertThat(tab.language()).isEqualTo("jq");
+        assertThat(tab.run().answer(2).getString("result")).isEqualTo("in|CSV|G|JSON");
+        assertThat(tab.run().input(0)).isEqualTo("in");
+        assertThat(tab.run().input(2)).isEqualTo("in|CSV|G");
+        JsonObject data = tab.getTableDataAsJson();
+        assertThat(data.getInteger("step")).isEqualTo(1);
+        List<JsonObject> steps = data.getCollection("steps");
+        assertThat(steps).extracting(s -> s.getString("kind")).containsExactly("unmarshal", "groovy", "marshal");
+        JsonObject second = steps.get(1).getMap("answer");
+        assertThat(second.getString("result")).isEqualTo("in|CSV|G");
+    }
+
+    @Test
+    void aFailedStepStopsTheStepsAfterIt() {
+        TransformTab tab = echoTab();
+        tab.setInputValue("steps", "[{\"script\": \"a\"}, {\"script\": \"fail\"}, {\"script\": \"c\"}]");
+        ran(tab);
+
+        assertThat(tab.run().answer(1).getString("status")).isEqualTo("error");
+        assertThat(tab.run().answer(2)).isNull();
+        assertThat(asked).doesNotContain("simple:c");
+
+        tab.setInputValue("step", "3");
+        String screen = TuiTestHelper.renderToString(tab, 120, 36);
+        assertThat(screen).contains("Step 2 failed: see its After", "Not run: step 2 failed",
+                "simple ✓ › simple ✗ › [simple]");
+    }
+
+    @Test
+    void aStepWithoutAScriptPassesItsInputOn() {
+        TransformTab tab = echoTab();
+        tab.setInputValue("sample", "in");
+        tab.setInputValue("steps", "[{\"script\": \"a\"}, {\"kind\": \"jq\"}, {\"script\": \"c\"}]");
+        ran(tab);
+
+        assertThat(tab.run().answer(1)).isNull();
+        assertThat(tab.run().answer(2).getString("result")).isEqualTo("in|A|C");
+    }
+
+    @Test
+    void ctrlNAddsAStepAndCtrlDRemovesIt() {
+        TransformTab tab = echoTab();
+        tab.steps().setKind("unmarshal");
+        type(tab, "csv");
+
+        ctrl(tab, 'n');
+
+        // after an unmarshal comes a script, mostly
+        assertThat(tab.steps().size()).isEqualTo(2);
+        assertThat(tab.steps().selectedIndex()).isEqualTo(1);
+        assertThat(tab.steps().selected().kind()).isEqualTo("simple");
+
+        // an empty step goes at once
+        ctrl(tab, 'd');
+        assertThat(tab.steps().size()).isEqualTo(1);
+
+        // a step with a script needs Ctrl+D twice
+        ctrl(tab, 'n');
+        type(tab, "${body}");
+        ctrl(tab, 'd');
+        assertThat(tab.steps().size()).isEqualTo(2);
+        assertThat(tab.getTableDataAsJson().getString("notice")).isEqualTo("Ctrl+D again removes step 2 (simple)");
+        ctrl(tab, 'd');
+        assertThat(tab.steps().size()).isEqualTo(1);
+
+        // the only step stays
+        ctrl(tab, 'd');
+        assertThat(tab.steps().size()).isEqualTo(1);
+        assertThat(tab.getTableDataAsJson().getString("notice")).startsWith("The only step");
+    }
+
+    @Test
+    void anotherKeyBetweenTwoCtrlDKeepsTheStep() {
+        TransformTab tab = echoTab();
+        ctrl(tab, 'n');
+        type(tab, "x");
+        ctrl(tab, 'd');
+        type(tab, "y");
+        ctrl(tab, 'd');
+
+        assertThat(tab.steps().size()).isEqualTo(2);
+    }
+
+    @Test
+    void ctrlLeftAndRightSelectTheStepAndCtrlUpAndDownItsKind() {
+        TransformTab tab = echoTab();
+        tab.setInputValue("steps", "[{\"kind\": \"simple\"}, {\"kind\": \"groovy\"}]");
+
+        ctrl(tab, KeyCode.RIGHT);
+        assertThat(tab.steps().selectedIndex()).isEqualTo(1);
+        ctrl(tab, KeyCode.RIGHT);
+        assertThat(tab.steps().selectedIndex()).isEqualTo(1);
+
+        ctrl(tab, KeyCode.DOWN);
+        assertThat(tab.steps().selected().kind()).isEqualTo("unmarshal");
+        ctrl(tab, KeyCode.DOWN);
+        ctrl(tab, KeyCode.DOWN);
+        assertThat(tab.steps().selected().kind()).isEqualTo("simple");
+        ctrl(tab, KeyCode.UP);
+        assertThat(tab.steps().selected().kind()).isEqualTo("marshal");
+
+        ctrl(tab, KeyCode.LEFT);
+        assertThat(tab.steps().selectedIndex()).isZero();
+        assertThat(tab.setInputValue("kind", "jq")).isTrue();
+        assertThat(tab.steps().selected().kind()).isEqualTo("jq");
+        assertThat(tab.setInputValue("kind", "cobol")).isFalse();
+        assertThat(tab.setInputValue("step", "7")).isFalse();
+        assertThat(tab.setInputValue("steps", "[{\"kind\": \"cobol\"}]")).isFalse();
+        assertThat(tab.getTableDataAsJson().getString("notice")).contains("not cobol");
+    }
+
+    @Test
+    void beforeOfALaterStepIsTheOutputOfTheOneBefore() {
+        TransformTab tab = echoTab();
+        tab.setInputValue("sample", "in");
+        tab.setInputValue("steps", "[{\"kind\": \"unmarshal\", \"script\": \"csv\"}, {\"script\": \"b\"}]");
+        ran(tab);
+
+        ctrl(tab, KeyCode.RIGHT);
+        String screen = TuiTestHelper.renderToString(tab, 120, 36);
+
+        assertThat(screen).contains("Before · from step 1", "in|CSV", "Step 2 of 2 · simple",
+                "unmarshal csv ✓ › [simple] ✓");
+        // read, not typed into
+        tab.handleKeyEvent(KeyEvent.ofKey(KeyCode.TAB, KeyModifiers.SHIFT));
+        assertThat(tab.focus()).isEqualTo(TransformTab.Pane.BEFORE);
+        assertThat(tab.isTextInputActive()).isFalse();
+        type(tab, "x");
+        assertThat(tab.getTableDataAsJson().getString("sample")).isEqualTo("in");
+        assertThat(tab.getTableDataAsJson().getString("notice")).startsWith("Before is the output of step 1");
     }
 
     @Test
@@ -163,13 +308,16 @@ class TransformTabTest {
     }
 
     @Test
-    void aPasteInTheOutputIsASample() {
+    void aPasteOutsideTheScriptIsASample() {
         TransformTab tab = echoTab();
+        tab.setInputValue("steps", "[{\"script\": \"a\"}, {\"script\": \"b\"}]");
+        tab.setInputValue("step", "2");
         tab.handleKeyEvent(KeyEvent.ofKey(KeyCode.TAB));
 
         assertThat(tab.handlePaste("{\"id\": 1}")).isTrue();
 
         assertThat(tab.focus()).isEqualTo(TransformTab.Pane.BEFORE);
+        assertThat(tab.steps().selectedIndex()).isZero();
         assertThat(tab.getTableDataAsJson().getString("sample")).isEqualTo("{\"id\": 1}");
     }
 
@@ -219,13 +367,14 @@ class TransformTabTest {
         TransformTab tab = echoTab();
         tab.setInputValue("sample", "hello");
         tab.setInputValue("script", "${body}");
-        await().atMost(10, TimeUnit.SECONDS).until(() -> tab.run().answer() != null && !tab.run().isRunning());
+        ran(tab);
 
         String screen = TuiTestHelper.renderToString(tab, 120, 36);
 
         String[] rows = screen.split("\n");
-        assertThat(rows[1]).contains("Before", "Script · simple", "After · ");
-        assertThat(screen).contains("${BODY} on hello", "→ java.lang.String", "in a local scratch context");
+        assertThat(rows[0]).contains("sample typed › [simple] ✓", "in a local scratch context");
+        assertThat(rows[1]).contains("Before · sample", "Step 1 of 1 · simple", "After · ");
+        assertThat(screen).contains("hello|${BODY}", "→ java.lang.String");
     }
 
     @Test
@@ -235,7 +384,7 @@ class TransformTabTest {
         String screen = TuiTestHelper.renderToString(tab, 80, 24);
 
         String[] rows = screen.split("\n");
-        assertThat(rows[1]).contains("Script · simple").doesNotContain("Before");
+        assertThat(rows[1]).contains("Step 1 of 1 · simple").doesNotContain("Before");
         assertThat(rows[4]).contains("Before", "After");
     }
 
@@ -256,6 +405,21 @@ class TransformTabTest {
     }
 
     @Test
+    void theOutputOfADataFormatShowsItsClassAndShape() {
+        JsonObject answer = new JsonObject();
+        answer.put("status", "ok");
+        answer.put("dataFormat", "csv");
+        answer.put("output", "[{\"sku\":\"MUG\"}]");
+        answer.put("outputClass", "java.util.ArrayList");
+        answer.put("outputShape", "a List of 1 element");
+
+        String text = text(TransformRun.afterLines(answer, false));
+
+        assertThat(text).contains("\"sku\": \"MUG\"", "→ java.util.ArrayList · a List of 1 element");
+        assertThat(TransformRun.outputText(answer)).isEqualTo("[{\"sku\":\"MUG\"}]");
+    }
+
+    @Test
     void theOutputOfAnErrorIsTheSyntaxErrorAndItsHint() {
         JsonObject answer = new JsonObject();
         answer.put("status", "error");
@@ -266,7 +430,38 @@ class TransformTabTest {
         String text = text(TransformRun.afterLines(answer, false));
 
         assertThat(text).contains("Unknown function: bodyy", "hint: did you mean body").doesNotContain("evaluation failed");
-        assertThat(text(TransformRun.afterLines(null, true))).contains("Write a script");
+        assertThat(text(TransformRun.afterLines(null, true))).contains("Write the script of this step");
+    }
+
+    @Test
+    void aMapOrListGoesToTheNextStepAsJson() {
+        JsonObject answer = new JsonObject();
+        answer.put("status", "ok");
+        answer.put("result", List.of(Map.of("sku", "MUG")));
+        assertThat(TransformRun.outputText(answer)).isEqualTo("[{\"sku\":\"MUG\"}]");
+
+        answer.put("result", null);
+        assertThat(TransformRun.outputText(answer)).isNull();
+    }
+
+    @Test
+    void theScriptOfADataFormatIsItsNameAndOptions() {
+        TransformRun.DataFormatSpec csv = TransformRun.DataFormatSpec.parse(" csv useMaps=true,delimiter=; ");
+        assertThat(csv.name()).isEqualTo("csv");
+        assertThat(csv.options()).containsEntry("useMaps", "true").containsEntry("delimiter", ";");
+
+        TransformRun.DataFormatSpec lines = TransformRun.DataFormatSpec.parse("csv\nuseMaps=true\nskipHeaderRecord=true");
+        assertThat(lines.options()).containsOnlyKeys("useMaps", "skipHeaderRecord");
+
+        TransformRun.DataFormatSpec json = TransformRun.DataFormatSpec.parse("csv {\"useMaps\": true}");
+        assertThat(json.options()).containsEntry("useMaps", true);
+        assertThat(TransformRun.DataFormatSpec.parse("csv{\"useMaps\": true}").name()).isEqualTo("csv");
+
+        assertThat(TransformRun.DataFormatSpec.parse("jacksonXml").options()).isEmpty();
+        assertThatThrownBy(() -> TransformRun.DataFormatSpec.parse("csv useMaps"))
+                .hasMessage("the option useMaps has no value: write it as name=value, as in csv useMaps=true");
+        assertThat(new TransformRun.Step("unmarshal", "csv useMaps=true").label()).isEqualTo("unmarshal csv");
+        assertThat(new TransformRun.Step("marshal", "").label()).isEqualTo("marshal ?");
     }
 
     @Test
@@ -277,43 +472,52 @@ class TransformTabTest {
     }
 
     @Test
-    void anAgentReadsTheScreen() {
-        TransformTab tab = echoTab();
-        tab.setInputValue("sample", "hello");
-        tab.setInputValue("expression", "${body}");
-        await().atMost(10, TimeUnit.SECONDS).until(() -> tab.run().answer() != null && !tab.run().isRunning());
-
-        JsonObject data = tab.getTableDataAsJson();
-
-        assertThat(data.getString("language")).isEqualTo("simple");
-        assertThat(data.getString("script")).isEqualTo("${body}");
-        JsonObject answer = data.getMap("answer");
-        assertThat(answer.getString("result")).isEqualTo("${BODY} on hello");
-        List<String> languages = data.getCollection("languages");
-        assertThat(languages).containsExactlyElementsOf(TransformRun.LANGUAGES);
-    }
-
-    @Test
     void theFooterNamesTheKeys() {
+        TransformTab tab = echoTab();
         List<Span> spans = new ArrayList<>();
-        echoTab().renderFooter(spans);
-
+        tab.renderFooter(spans);
         String footer = spans.stream().map(Span::content).collect(Collectors.joining());
+        assertThat(footer).contains("Tab", "pane", "F5", "run", "kind", "Ctrl+N", "add step", "Ctrl+F", "sample file")
+                .doesNotContain("remove step", "C-←→");
 
-        assertThat(footer).contains("Tab", "pane", "F5", "run", "language", "Ctrl+F", "sample file");
+        ctrl(tab, 'n');
+        spans.clear();
+        tab.renderFooter(spans);
+        footer = spans.stream().map(Span::content).collect(Collectors.joining());
+        assertThat(footer).contains("C-←→", "step", "Ctrl+D", "remove step");
     }
 
     @Test
-    void withoutAnIntegrationTheScriptRunsInALocalScratchContext() {
+    void withoutAnIntegrationTheStepsRunInALocalScratchContext() {
         TransformTab tab = new TransformTab(ctx);
         tab.setInputValue("sample", "hello");
-        tab.setInputValue("script", "${body.toUpperCase()}");
+        tab.setInputValue("steps", """
+                [{"kind": "simple", "script": "${body.toUpperCase()}"}, {"kind": "simple", "script": "${body} !"}]""");
 
-        await().atMost(30, TimeUnit.SECONDS).until(() -> tab.run().answer() != null && !tab.run().isRunning());
+        await().atMost(30, TimeUnit.SECONDS).until(() -> tab.run().answer(1) != null && !tab.run().isRunning());
 
-        JsonObject answer = tab.run().answer();
+        JsonObject answer = tab.run().answer(1);
         assertThat(answer.getString("status")).as(answer.toJson()).isEqualTo("ok");
-        assertThat(answer.getString("result")).isEqualTo("HELLO");
+        assertThat(answer.getString("result")).isEqualTo("HELLO !");
         assertThat(answer.getString("evaluatedIn")).startsWith("a local scratch context");
+    }
+
+    /** A mapping as a route has it: unmarshal the CSV, transform with groovy, marshal to JSON (downloads csv). */
+    @Test
+    @EnabledIfSystemProperty(named = "camel.test.download", matches = "true")
+    void aCsvIsUnmarshalledTransformedAndMarshalled() {
+        TransformTab tab = new TransformTab(ctx);
+        tab.setInputValue("sample", "sku,qty\nMUG,2\nCAP,1\n");
+        tab.setInputValue("steps", """
+                [{"kind": "unmarshal", "script": "csv useMaps=true"},
+                 {"kind": "groovy", "script": "body.collect { [item: it.sku, count: it.qty as int] }"},
+                 {"kind": "marshal", "script": "json"}]""");
+
+        await().atMost(120, TimeUnit.SECONDS).until(() -> tab.run().answer(2) != null && !tab.run().isRunning());
+
+        for (int i = 0; i < 3; i++) {
+            assertThat(tab.run().answer(i).getString("status")).as(tab.run().answer(i).toJson()).isEqualTo("ok");
+        }
+        assertThat(tab.run().answer(2).getString("output")).contains("\"item\"", "MUG", "\"count\"");
     }
 }
