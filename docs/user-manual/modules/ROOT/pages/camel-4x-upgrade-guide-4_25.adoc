@@ -3599,9 +3599,21 @@ of the run controller kept the JVM running with Camel stopped, so `camel stop` d
 and `camel export` with `--runtime=spring-boot` set this option when the integration has no HTTP server.
 
 This includes a restart of the `CamelContext` from JMX: the application ends instead of running the restarted
-`CamelContext`. An application that has to keep running with Camel stopped or restarted needs something other than the
-run controller to keep the JVM running, such as the embedded web server of `spring-boot-starter-web`. Applications that
-already have one are not affected.
+`CamelContext`. It also includes a stop of the Spring application context that stops the `CamelContext`, such as
+`ConfigurableApplicationContext.stop()` or a CRaC checkpoint. A Spring pause does not stop the `CamelContext`, so it is
+not affected. The application ends once the graceful shutdown of Camel has completed.
+
+Applications with an embedded web server, such as `spring-boot-starter-web`, are not affected: they keep running after
+the `CamelContext` is stopped, as before, because the web server keeps the JVM running. An application that has to keep
+running with Camel stopped or restarted needs something other than the run controller to keep the JVM running, such as
+that web server.
+
+=== camel-spring-boot - the CamelContext cannot be started while the Spring application context is closing
+
+With or without `camel.main.run-controller`, starting the `CamelContext` once the Spring application context is closing,
+for example from JMX while the application is ending, now fails with
+`Cannot start CamelContext: the Spring application context is closing`. Before, the `CamelContext` started, but Spring
+Boot did not stop it, so its in-flight exchanges were killed when the JVM exited.
 
 === camel-netty, camel-netty-http - the Netty native transports are optional dependencies
 
