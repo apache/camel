@@ -112,7 +112,7 @@ class DocumentPathsTest {
         assertThat(DocumentPaths.missing("jsonpath", "$.items[0:1]", ORDER)).isNull();
         assertThat(DocumentPaths.missing("jq", ".nope | length", ORDER)).isNull();
         assertThat(DocumentPaths.missing("jq", "[.items[].nope]", ORDER)).isNull();
-        assertThat(DocumentPaths.missing("simple", "${body[nope]}", ORDER)).isNull();
+        assertThat(DocumentPaths.missing("xpath", "/nope", ORDER)).isNull();
         assertThat(DocumentPaths.missing("jsonpath", "$.nope", "not data")).isNull();
     }
 
@@ -123,5 +123,51 @@ class DocumentPathsTest {
                 .isEqualTo("the document has no field total in $[0]; it has order; a field total is at"
                            + " $[*].order.total");
         assertThat(DocumentPaths.missing("jq", ".[0].total", rows)).endsWith("a field total is at .[].order.total");
+    }
+
+    @Test
+    void aSimplePathOfTheBodyIsWrittenInTheFormOfTheExpression() {
+        assertThat(DocumentPaths.missing("simple", "${body.customer.id}", ORDER))
+                .isEqualTo("the document has no field customer at the top level; it has orderId, customerId, items,"
+                           + " order, note; a field customer is at ${body.order.customer}");
+        assertThat(DocumentPaths.missing("simple", "${body[customer][id]}", ORDER))
+                .endsWith("a field customer is at ${body[order][customer]}");
+        assertThat(DocumentPaths.missing("simple", "${body?.order?.customer?.nme}", ORDER))
+                .contains("did you mean ${body.order.customer.name}?");
+        // simple has no wildcard: a split reads each element
+        assertThat(DocumentPaths.missing("simple", "${body[items][sku]}", ORDER))
+                .isEqualTo("${body[items]} is a List of 2 elements, not a Map, so it has no field sku;"
+                           + " ${body[items][0][sku]} reads it of the first; to read it of each element, split"
+                           + " ${body[items]} (in the split the element is the body: ${body[sku]})");
+        assertThat(DocumentPaths.missing("simple", "${body.items[5]}", ORDER))
+                .isEqualTo("${body.items} is a List of 2 elements, so it has no element [5]");
+        assertThat(DocumentPaths.missing("simple", "${body[order][customer][id]}", ORDER)).isNull();
+        assertThat(DocumentPaths.missing("simple", "${body[items][last]}", ORDER)).isNull();
+        assertThat(DocumentPaths.missing("simple", "${body.nope.size()}", ORDER)).isNull();
+        assertThat(DocumentPaths.missing("simple", "${body[nope]} and more", ORDER)).isNull();
+        assertThat(DocumentPaths.missing("simple", "${header.nope}", ORDER)).isNull();
+    }
+
+    @Test
+    void aGroovyPathReadsAFieldOfEachElementOfAList() {
+        assertThat(DocumentPaths.missing("groovy", "body.customer.id", ORDER))
+                .endsWith("a field customer is at body.order.customer");
+        assertThat(DocumentPaths.missing("groovy", "body?.customer?.id", ORDER))
+                .startsWith("the document has no field customer at the top level");
+        // body.items.sku is the list of the skus, as body.items*.sku
+        assertThat(DocumentPaths.missing("groovy", "body.items.sku", ORDER)).isNull();
+        assertThat(DocumentPaths.missing("groovy", "body.items*.sku", ORDER)).isNull();
+        assertThat(DocumentPaths.missing("groovy", "body.items.price", ORDER))
+                .isEqualTo("the document has no field price in body.items; it has sku; no field price is anywhere"
+                           + " in the document");
+        assertThat(DocumentPaths.missing("groovy", "body['order']['customer'].nme", ORDER))
+                .contains("did you mean body.order.customer.name?");
+        assertThat(DocumentPaths.missing("groovy", "request.body.items[2]", ORDER))
+                .isEqualTo("body.items is a List of 2 elements, so it has no element [2]");
+        assertThat(DocumentPaths.missing("groovy", "body.customerId.value", ORDER))
+                .isEqualTo("body.customerId is text (\"c-1\") in the document, not a Map, so it has no field value");
+        assertThat(DocumentPaths.missing("groovy", "body.items.find { it.sku == 'X' }", ORDER)).isNull();
+        assertThat(DocumentPaths.missing("groovy", "body.nope.size()", ORDER)).isNull();
+        assertThat(DocumentPaths.missing("groovy", "headers.nope", ORDER)).isNull();
     }
 }

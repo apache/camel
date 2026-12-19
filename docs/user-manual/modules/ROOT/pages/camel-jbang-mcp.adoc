@@ -553,10 +553,13 @@ passed as the file name, is answered with the argument the source goes in.
   answer leaves out null fields; an elvis operator without a space on both sides inside `${...}` (`${header.limit ?:10}`
   reads a header named `limit ?:10`), or inside `${...}` for an integration older than Camel 4.24, gets a note with
   the expression rewritten.
-  A `jsonpath` or `jq` path that finds nothing in a JSON body (an error, null or an empty list) gets a note in terms
-  of that body: the fields of the object where the path stopped, where else in the body a field of that name is
+  A path that finds nothing in a JSON body (an error, null or an empty list) gets a note in terms of that body: the
+  fields of the object where the path stopped, where else in the body a field of that name is
   (`a field customer is at $.order.customer`), a field written another way (`did you mean $.orderId?`), and for a
-  field read of an array, the path that reads it of each element (`$.items[*].sku`, `.items[].sku`).
+  field read of an array, the path that reads it of each element (`$.items[*].sku`, `.items[].sku`,
+  `body.items*.sku`, or a split for simple). That is for `jsonpath` and `jq`, a simple expression that is one path of
+  the body (`${body.order.id}`, `${body[order][id]}`) and a Groovy path of the body (`body.order.id`), which read the
+  body parsed from its JSON text.
 
 | `camel_dependency_for_class`
 | Which Maven dependency provides a class, and how to declare it. Local first: the known dependencies

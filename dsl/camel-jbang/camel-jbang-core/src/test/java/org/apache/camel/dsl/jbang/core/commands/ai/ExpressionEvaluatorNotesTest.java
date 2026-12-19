@@ -155,5 +155,18 @@ class ExpressionEvaluatorNotesTest {
                 .isNull();
         assertThat(ExpressionEvaluator.pathNote(new ExpressionEvaluator.Request("xpath", "/customer", body), failed))
                 .isNull();
+
+        // simple and Groovy fail on the text with "unmarshal it first", which was tried: the note says so
+        assertThat(ExpressionEvaluator.pathNote(new ExpressionEvaluator.Request("simple", "${body.customer.id}", body),
+                failed)).isEqualTo("on the body parsed from its JSON text, as after unmarshal: json, it fails too: the"
+                                   + " document has no field customer at the top level; it has orderId, order; a field"
+                                   + " customer is at ${body.order.customer}");
+        JsonObject nulls = new JsonObject();
+        nulls.put("status", "ok");
+        nulls.put("result", "[null, null]");
+        String rows = "{\"items\":[{\"sku\":\"MUG\"},{\"sku\":\"CAP\"}]}";
+        assertThat(ExpressionEvaluator.pathNote(new ExpressionEvaluator.Request("groovy", "body.items.price", rows), nulls))
+                .isEqualTo("the document has no field price in body.items; it has sku; no field price is anywhere in"
+                           + " the document");
     }
 }
