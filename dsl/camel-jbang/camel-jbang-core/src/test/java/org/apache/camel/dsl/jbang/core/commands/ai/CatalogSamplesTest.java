@@ -186,6 +186,37 @@ public class CatalogSamplesTest {
         }
     }
 
+    /**
+     * The q4p night (qwen4, Dec 2026): the answer for request-reply was named requestReply and placed as a step, and
+     * the model wrote a requestReply: step, which the validator refused. A pattern page of the book is not a step: the
+     * answer says so, and for request-reply how it is written.
+     */
+    @Test
+    void aPatternPageIsNotAStep() {
+        CamelCatalog catalog = new DefaultCamelCatalog();
+        JsonObject o = CatalogSamples.sample(catalog, "eip", "request-reply", 2);
+        assertThat(o.getString("name")).isEqualTo("requestReply");
+        assertThat(o.getString("placement")).contains("not a step", "there is no requestReply: step in a route",
+                "pattern: InOut", "variableReceive");
+        assertThat(o.get("note")).isNull();
+        assertThat((JsonArray) o.get("samples")).isNotEmpty();
+        assertThat(CatalogSamples.sample(catalog, "event-message", 1).getString("placement"))
+                .contains("there is no eventMessage: step in a route", "pattern: InOnly");
+        // every pattern page with shipped samples, and none of the EIPs, top-level entries and settings
+        for (String key : CatalogSamples.names()) {
+            String placement = CatalogSamples.sample(catalog, "eip", key, 1).getString("placement");
+            boolean model = catalog.eipModel(key) != null;
+            if (model || CatalogSamples.TOP_LEVEL.contains(key)) {
+                assertThat(placement).as(key).doesNotContain("a pattern of the Enterprise Integration Patterns book");
+            } else {
+                assertThat(placement).as(key).startsWith("a pattern of the Enterprise Integration Patterns book")
+                        .contains("there is no " + key + ": step in a route");
+            }
+        }
+        assertThat(CatalogSamples.sample(catalog, "eip", "split", 1).getString("placement"))
+                .isEqualTo("a step inside the steps of a route (or of another EIP)");
+    }
+
     @Test
     void kebabCaseAndPartsResolveToTheEip() {
         JsonObject o = CatalogSamples.sample("circuit-breaker", 1);
