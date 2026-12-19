@@ -56,8 +56,22 @@
       "defaultValue": "simple",
       "description": "The name of the language, such as simple, jsonpath or xpath"
     },
-    "predicate": {
+    "options": {
       "index": 3,
+      "kind": "option",
+      "displayName": "Options",
+      "group": "query",
+      "label": "query",
+      "required": false,
+      "type": "string",
+      "javaType": "java.lang.String",
+      "deprecated": false,
+      "autowired": false,
+      "secret": false,
+      "description": "Options of the language, as a map of option names to values, as the expression has them in a route, such as namespace for xpath (a map of prefixes to URIs) or suppressExceptions for jsonpath (a value that is not a map is ignored)"
+    },
+    "predicate": {
+      "index": 4,
       "kind": "option",
       "displayName": "Predicate",
       "group": "query",
@@ -72,7 +86,7 @@
       "description": "Whether to evaluate the template as a predicate, with a true or false result, instead of as an expression"
     },
     "resultType": {
-      "index": 4,
+      "index": 5,
       "kind": "option",
       "displayName": "Result Type",
       "group": "query",
@@ -86,7 +100,7 @@
       "description": "Optional type of the result, as a class name such as java.lang.String, passed to the language as its resultType option, as in a route (not used for a predicate)"
     },
     "template": {
-      "index": 5,
+      "index": 6,
       "kind": "option",
       "displayName": "Template",
       "group": "query",
@@ -100,7 +114,7 @@
       "description": "The expression or predicate to evaluate, in the given language. Property placeholders ({{key}}) are resolved first. Nothing is evaluated when it is not set"
     },
     "variables": {
-      "index": 6,
+      "index": 7,
       "kind": "option",
       "displayName": "Variables",
       "group": "query",

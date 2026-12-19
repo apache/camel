@@ -55,7 +55,10 @@ class AiPanelPromptBudgetTest {
     // raised from 5200 for the headers, variables, predicate and resultType arguments of camel_eval_expression
     // (CAMEL-26400), measured ~5233 (~114 for the four): without them an XPath function or a header lookup cannot be
     // checked the way the route runs it
-    static final int CORE_BUDGET_TOKENS = 5_300;
+    // raised from 5300 for the options argument of camel_eval_expression (CAMEL-28604), measured ~5315: the options of
+    // the language as a route sets them (the namespace of an xpath, suppressExceptions of a jsonpath), without which an
+    // XPath of a SOAP body cannot be tried in the form the route has
+    static final int CORE_BUDGET_TOKENS = 5_400;
     /** Measured ~6.9k tokens for 47 tools. */
     // raised from 7500 with tui_write_file and tui_validate_source
     // and from 7900 with the shared camel_* set (camel_catalog_find, camel_run and camel_error_diagnose added)
@@ -80,7 +83,8 @@ class AiPanelPromptBudgetTest {
     // file comes in parts, as a 3.6 MB file was an answer of about a million tokens
     // raised from 10950 for camel_test_run (CAMEL-28261), measured ~11054 (~132 for the tool): a model that writes a
     // Citrus test runs it, and no longer stops the app with camel_control to "run the test"; full mode only
-    static final int FULL_BUDGET_TOKENS = 11_100;
+    // raised from 11100 with the core budget for camel_eval_expression (CAMEL-28604), measured ~11134
+    static final int FULL_BUDGET_TOKENS = 11_250;
     /** Measured ~5.5k tokens for 28 tools: the core set (~4.7k) plus every tool group (CAMEL-24834). */
     // the SQL group adds tui_execute_sql and tui_update_row (~385 tokens), each group one guidance line in the prompt
     // (~130 for all three); an integration rarely has all of them, and the groups only load for the integration that
@@ -91,7 +95,8 @@ class AiPanelPromptBudgetTest {
     // raised from 5750 with the core budget for camel_catalog_doc (CAMEL-25541), measured ~5820
     // raised from 5900 with the core budget for camel_eval_expression (CAMEL-26400), measured ~6011
     // raised from 6050 for the offset and limit arguments of camel_get_files (CAMEL-26932), measured ~6069
-    static final int CORE_WITH_GROUPS_BUDGET_TOKENS = 6_100;
+    // raised from 6100 with the core budget for camel_eval_expression (CAMEL-28604), measured ~6109
+    static final int CORE_WITH_GROUPS_BUDGET_TOKENS = 6_200;
 
     record Prefix(String mode, int tools, long promptChars, long toolChars) {
 
@@ -199,8 +204,9 @@ class AiPanelPromptBudgetTest {
             // raised from 11000 for tui_diagram_zoom, measured ~11068; both raised by 150 with the core budget for
             // camel_eval_expression (CAMEL-26400), measured ~6361 and ~11182; both raised by 50 for the offset and
             // limit arguments of camel_get_files (CAMEL-26932), measured ~6419 and ~11259; full raised by 150 for
-            // camel_test_run (CAMEL-28261)
-            assertTrue(prefix.totalTokens() <= (AiPanel.TOOL_MODE_CORE.equals(mode) ? 6450 : 11450));
+            // camel_test_run (CAMEL-28261); both raised by 100 and 150 for the options argument of
+            // camel_eval_expression (CAMEL-28604), measured ~6459 and ~11471
+            assertTrue(prefix.totalTokens() <= (AiPanel.TOOL_MODE_CORE.equals(mode) ? 6550 : 11600));
         }
     }
 

@@ -82,9 +82,11 @@ final class XmlPaths {
      * @param  expression the XPath
      * @param  xml        the document as text
      * @param  error      the error of the evaluation, or null
+     * @param  namespaces the prefixes the evaluation binds (its namespace option), or null for none
      * @return            the note, or null
      */
-    static String missing(String expression, String xml, String error) {
+    static String missing(String expression, String xml, String error, Map<String, String> namespaces) {
+        Map<String, String> bound = namespaces != null ? namespaces : Map.of();
         Path path = expression != null ? path(expression.strip()) : null;
         if (path == null || xml == null || !xml.strip().startsWith("<")) {
             return null;
@@ -116,6 +118,15 @@ final class XmlPaths {
             if (!step.anyNamespace() && step.prefix() == null && element.getNamespaceURI() != null) {
                 outsideNamespace = true;
             }
+            String uri = step.prefix() != null ? bound.get(step.prefix()) : null;
+            if (uri != null && !uri.equals(element.getNamespaceURI())) {
+                List<Element> to = new ArrayList<>(found);
+                to.add(element);
+                return "the prefix " + step.prefix() + " is bound to " + uri + ", but the element " + render(to)
+                       + (element.getNamespaceURI() != null
+                               ? " is in the namespace " + element.getNamespaceURI()
+                               : " is in no namespace, so its step has no prefix: " + step.name());
+            }
             found.add(element);
             at = element;
         }
@@ -123,7 +134,7 @@ final class XmlPaths {
         if (last != null && path.attribute() != null && !hasAttribute(last, path.attribute())) {
             return noAttribute(last, found, path.attribute());
         }
-        if (outsideNamespace || unbound.find()) {
+        if (outsideNamespace || unbound.find() && !bound.containsKey(unbound.group(1))) {
             return namespaceNote(path, found, outsideNamespace);
         }
         if (last != null && path.text() && ownText(last).isBlank() && !children(last).isEmpty()) {
@@ -318,13 +329,16 @@ final class XmlPaths {
                 .reduce((a, b) -> a + ", " + b).orElse("");
         String yaml = bindings.entrySet().stream().map(b -> "{key: " + b.getKey() + ", value: " + b.getValue() + "}")
                 .reduce((a, b) -> a + ", " + b).orElse("");
+        String json = bindings.entrySet().stream().map(b -> "\"" + b.getKey() + "\": \"" + b.getValue() + "\"")
+                .reduce((a, b) -> a + ", " + b).orElse("");
         String why = outsideNamespace
                 ? "the elements of this path are in a namespace (" + namespaces + "), and a name without a prefix in an"
                   + " XPath is in no namespace, so it finds nothing"
-                : "this evaluation binds no namespace prefix (it takes no namespaces); the elements of this path are in "
+                : "its prefixes are not bound; the elements of this path are in "
                   + (bindings.size() == 1 ? "the namespace " : "the namespaces ") + namespaces;
-        return why + "; " + here + end + " reads it in this evaluation, and in a route " + route + end
-               + " with the namespace option of the xpath: namespace: [" + yaml + "]";
+        return why + "; " + route + end + " with options {\"namespace\": {" + json + "}} reads it, as a route does"
+               + " with the namespace option of the xpath: namespace: [" + yaml + "]; or " + here + end
+               + ", which needs no namespaces";
     }
 
     private static void appendPosition(StringBuilder sb, Step step) {

@@ -39,6 +39,7 @@ import org.apache.camel.dsl.jbang.core.common.ActionClient;
 import org.apache.camel.dsl.jbang.core.common.HeaderText;
 import org.apache.camel.dsl.jbang.core.common.ScratchContextHelper;
 import org.apache.camel.impl.DefaultCamelContext;
+import org.apache.camel.impl.console.LanguageOptions;
 import org.apache.camel.main.download.DependencyDownloaderClassLoader;
 import org.apache.camel.main.download.MavenDependencyDownloader;
 import org.apache.camel.spi.Language;
@@ -90,13 +91,24 @@ public final class ExpressionEvaluator {
      *                   for the other languages
      * @param resultType the class of the result, such as java.lang.String, as the resultType of the language in a
      *                   route, or null for the language's own (nodes for xpath)
+     * @param options    the options of the language as the expression has them in a route, such as the namespace of an
+     *                   xpath, or null for none
      */
     public record Request(
             String language, String expression, String body, Map<String, Object> headers,
-            Map<String, Object> variables, Boolean predicate, String resultType) {
+            Map<String, Object> variables, Boolean predicate, String resultType, Map<String, Object> options) {
 
         public Request(String language, String expression, String body) {
             this(language, expression, body, null, null, null, null);
+        }
+
+        public Request(String language, String expression, String body, Map<String, Object> headers,
+                       Map<String, Object> variables, Boolean predicate, String resultType) {
+            this(language, expression, body, headers, variables, predicate, resultType, null);
+        }
+
+        boolean hasOptions() {
+            return options != null && !options.isEmpty();
         }
 
         boolean isPredicate() {
@@ -171,7 +183,9 @@ public final class ExpressionEvaluator {
             addNote(result, "resultType is not used for a predicate, which gives true or false");
             resultType = null;
         }
-        Request r = new Request(lang, expression, body, request.headers(), request.variables(), predicate, resultType);
+        Request r = new Request(
+                lang, expression, body, request.headers(), request.variables(), predicate, resultType,
+                request.options());
         if (ctx.hasProcess()) {
             result.put("evaluatedIn", "the running integration (pid " + ctx.pid() + ")");
             try {
@@ -407,6 +421,25 @@ public final class ExpressionEvaluator {
         }
     }
 
+    /** The prefixes an xpath binds with its namespace option, as a map or as a list of key and value, else null. */
+    private static Map<String, String> namespaces(Request r) {
+        Object value = r.hasOptions() ? r.options().get("namespace") : null;
+        if (value == null && r.hasOptions()) {
+            value = r.options().get("namespaces");
+        }
+        Map<String, String> answer = new LinkedHashMap<>();
+        if (value instanceof Map<?, ?> map) {
+            map.forEach((k, v) -> answer.put(String.valueOf(k), String.valueOf(v)));
+        } else if (value instanceof Collection<?> list) {
+            for (Object element : list) {
+                if (element instanceof Map<?, ?> entry && entry.get("key") != null) {
+                    answer.put(String.valueOf(entry.get("key")), String.valueOf(entry.get("value")));
+                }
+            }
+        }
+        return answer.isEmpty() ? null : answer;
+    }
+
     /** The languages whose path of the body {@link DocumentPaths} follows. */
     private static final Set<String> READS_PATHS = Set.of("jsonpath", "jq", "simple", "groovy");
 
@@ -432,7 +465,7 @@ public final class ExpressionEvaluator {
             Object text = result.get("result");
             boolean nothing = "error".equals(result.getString("status"))
                     || "ok".equals(result.getString("status")) && (text == null || text.toString().isBlank());
-            return nothing ? XmlPaths.missing(r.expression(), r.body(), result.getString("error")) : null;
+            return nothing ? XmlPaths.missing(r.expression(), r.body(), result.getString("error"), namespaces(r)) : null;
         }
         if (!READS_PATHS.contains(r.language())) {
             return null;
@@ -554,6 +587,11 @@ public final class ExpressionEvaluator {
         String ignored = before424 && r.resultType() != null
                 ? "the integration runs Camel " + version + ", which ignores resultType (taken from Camel 4.24 on)"
                 : null;
+        if (r.hasOptions() && version != null && !ActionClient.isAtLeast(version, 4, 25)) {
+            String options = "the integration runs Camel " + version + ", which ignores options (taken from Camel 4.25"
+                             + " on); evaluate without selecting it to try them";
+            ignored = ignored != null ? ignored + "; " + options : options;
+        }
         if (ignored != null) {
             addNote(result, ignored);
         }
@@ -575,6 +613,9 @@ public final class ExpressionEvaluator {
                 }
                 if (r.resultType() != null) {
                     root.put("resultType", r.resultType());
+                }
+                if (r.hasOptions()) {
+                    root.put("options", new JsonObject(r.options()));
                 }
             });
         } catch (ToolExecutionException e) {
@@ -702,7 +743,22 @@ public final class ExpressionEvaluator {
                 r.variables().forEach(exchange::setVariable);
             }
             Object value;
-            if (r.isPredicate()) {
+            if (r.hasOptions()) {
+                // the options of the language as a route sets them, on the model of the expression (CAMEL-28604)
+                Map<String, Object> options = new LinkedHashMap<>(r.options());
+                if (r.resultType() != null && !r.isPredicate()) {
+                    options.putIfAbsent("resultType", r.resultType());
+                }
+                if (r.isPredicate()) {
+                    Predicate p = LanguageOptions.createPredicate(context, r.language(), r.expression(), options);
+                    p.init(context);
+                    value = p.matches(exchange);
+                } else {
+                    Expression e = LanguageOptions.createExpression(context, r.language(), r.expression(), options);
+                    e.init(context);
+                    value = e.evaluate(exchange, Object.class);
+                }
+            } else if (r.isPredicate()) {
                 Predicate p = language.createPredicate(r.expression());
                 p.init(context);
                 value = p.matches(exchange);

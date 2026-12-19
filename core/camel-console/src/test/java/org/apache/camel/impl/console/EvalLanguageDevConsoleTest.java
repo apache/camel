@@ -181,4 +181,52 @@ public class EvalLanguageDevConsoleTest extends AbstractDevConsoleTest {
         Assertions.assertEquals("success", out.getString("status"));
         Assertions.assertEquals("Hi World", out.getString("result"));
     }
+
+    @Test
+    public void testEvalWithOptionsOfTheLanguage() {
+        DevConsole con = assertConsoleExists("eval-language", "camel");
+
+        // CAMEL-28604: an option of the language as a route sets it, on the model of the expression
+        JsonObject out = callJson(con, Map.of(
+                "language", "simple",
+                "template", " ${body} ",
+                "body", "abc",
+                "options", Map.of("trim", false)));
+        Assertions.assertEquals("success", out.getString("status"));
+        Assertions.assertEquals(" abc ", out.getString("result"));
+
+        // with the resultType, as in a route, also as an option
+        out = callJson(con, Map.of(
+                "language", "simple",
+                "template", "${body}",
+                "body", "0042",
+                "resultType", "java.lang.Integer",
+                "options", Map.of("trim", true)));
+        Assertions.assertEquals("42", out.getString("result"));
+        out = callJson(con, Map.of(
+                "language", "simple",
+                "template", "${body}",
+                "body", "0042",
+                "options", Map.of("resultType", "java.lang.Integer")));
+        Assertions.assertEquals("42", out.getString("result"));
+
+        // a predicate
+        out = callJson(con, Map.of(
+                "language", "simple",
+                "template", "${body} == 'abc'",
+                "body", "abc",
+                "predicate", "true",
+                "options", Map.of("trim", true)));
+        Assertions.assertEquals("true", out.getString("result"));
+
+        // an option the language does not have is named in the error
+        out = callJson(con, Map.of(
+                "language", "simple",
+                "template", "${body}",
+                "body", "abc",
+                "options", Map.of("nope", "x")));
+        Assertions.assertEquals("failed", out.getString("status"));
+        JsonObject failure = out.getMap("exception");
+        Assertions.assertTrue(failure.getString("message").contains("nope"), failure.getString("message"));
+    }
 }
