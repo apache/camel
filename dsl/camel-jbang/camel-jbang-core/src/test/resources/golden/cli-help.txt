@@ -2056,11 +2056,11 @@ Usage: camel debug [-h] [--remote-attach] [--breakpoint=<breakpoint>]
                     [--output=<output>] [--stop-on-exit]
                     [--log-lines=<log-lines>] [--timestamp] [--ago] [--mask]
                     [--source] [--show-exchange-properties]
-                    [--show-exchange-variables] [--show-headers] [--show-body]
-                    [--show-exception] [--pretty] [--runtime=<runtime>]
-                    [--source-dir=<source-dir>] [--data-dir=<data-dir>]
-                    [--resource-dir=<resource-dir>] [--background]
-                    [--background-wait] [--empty]
+                    [--show-exchange-variables] [--show-attachments]
+                    [--show-headers] [--show-body] [--show-exception] [--pretty]
+                    [--runtime=<runtime>] [--source-dir=<source-dir>]
+                    [--data-dir=<data-dir>] [--resource-dir=<resource-dir>]
+                    [--background] [--background-wait] [--empty]
                     [--java-version=<java-version>]
                     [--camel-version=<camel-version>]
                     [--camel-spring-boot-version=<camel-spring-boot-version>]
@@ -2129,6 +2129,9 @@ Options:
                             Default: false
       --show-exchange-variables
                             Show exchange variables in debug messages
+                            Default: true
+      --show-attachments    Show the metadata of the attachments (name, content
+                            type, file name and headers) in debug messages
                             Default: true
       --show-headers        Show message headers in debug messages
                             Default: true
@@ -7158,9 +7161,10 @@ Usage: camel trace [-h] [--action=<action>] [--sort=<sort>] [--json]
                     [--duration=<duration>] [--prefix=<prefix>] [--source]
                     [--depth=<depth>] [--tail=<tail>] [--since=<since>] [--find]
                     [--grep] [--show-exchange-properties]
-                    [--show-exchange-variables] [--show-headers] [--show-body]
-                    [--show-exception] [--logging-color] [--compact] [--latest]
-                    [--mask] [--pretty] [<name>]
+                    [--show-exchange-variables] [--show-attachments]
+                    [--show-headers] [--show-body] [--show-exception]
+                    [--logging-color] [--compact] [--latest] [--mask] [--pretty]
+                    [<name>]
 
 Options:
   -h, --help                Display this help and exit
@@ -7213,6 +7217,9 @@ Options:
                             Default: false
       --show-exchange-variables
                             Show exchange variables in traced messages
+                            Default: true
+      --show-attachments    Show the metadata of the attachments (name, content
+                            type, file name and headers) in traced messages
                             Default: true
       --show-headers        Show message headers in traced messages
                             Default: true

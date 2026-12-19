@@ -22,11 +22,14 @@ import java.util.List;
 import jakarta.activation.DataHandler;
 
 import org.apache.camel.Message;
+import org.apache.camel.trait.message.AttachmentDetails;
 
 /**
  * Represents an attachment as part of a {@link Message}.
+ * <p/>
+ * The tracer and the debugger of Camel show its metadata ({@link AttachmentDetails}).
  */
-public interface Attachment {
+public interface Attachment extends AttachmentDetails {
 
     /**
      * Return a DataHandler for the content within this attachment.
@@ -34,6 +37,24 @@ public interface Attachment {
      * @return DataHandler for the content
      */
     DataHandler getDataHandler();
+
+    /**
+     * The content type of the content within this attachment, from its {@link DataHandler}.
+     */
+    @Override
+    default String getContentType() {
+        DataHandler dh = getDataHandler();
+        return dh != null ? dh.getContentType() : null;
+    }
+
+    /**
+     * The name of the file of the content within this attachment (its data source), from its {@link DataHandler}.
+     */
+    @Override
+    default String getFileName() {
+        DataHandler dh = getDataHandler();
+        return dh != null ? dh.getName() : null;
+    }
 
     /**
      * Get all the headers for this header name. Returns null if no headers for this header name are available.
@@ -49,6 +70,7 @@ public interface Attachment {
      * @param  name the name of this header
      * @return      a list of all header values
      */
+    @Override
     List<String> getHeaderAsList(String name);
 
     /**
@@ -56,6 +78,7 @@ public interface Attachment {
      *
      * @return a collection of all header names
      */
+    @Override
     Collection<String> getHeaderNames();
 
     /**

@@ -307,7 +307,7 @@ The camel.management supports 31 options, which are listed below.
 
 
 === Camel Debugger configurations
-The camel.debug supports 15 options, which are listed below.
+The camel.debug supports 16 options, which are listed below.
 
 [width="100%",cols="2,5,^1,2",options="header"]
 |===
@@ -318,6 +318,7 @@ The camel.debug supports 15 options, which are listed below.
 | `camel.debug.breakpoints` | Allows to pre-configure breakpoints (node ids) to use with debugger on startup. Multiple ids can be separated by comma. Use special value _all_routes_ to add a breakpoint for the first node for every route, in other words this makes it easy to debug from the beginning of every route without knowing the exact node ids. |  | String
 | `camel.debug.enabled` | Whether to enable the debugger, which suspends exchanges at breakpoints so that tooling can inspect them and step through the routes. | false | boolean
 | `camel.debug.fallbackTimeout` | How long, in seconds, an exchange stays suspended at a breakpoint before it continues on its own, when the debugger does not resume it. | 300 | long
+| `camel.debug.includeAttachments` | Whether to include the metadata of the attachments (name, content type, file name and headers, but not their data) in the message that the debugger shows at a breakpoint. | true | boolean
 | `camel.debug.includeException` | Whether to include the exception of a failed exchange in the message that the debugger shows. | true | boolean
 | `camel.debug.includeExchangeProperties` | Whether to include the exchange properties in the message that the debugger shows at a breakpoint. | true | boolean
 | `camel.debug.includeExchangeVariables` | Whether to include the exchange variables in the message that the debugger shows at a breakpoint. | true | boolean
@@ -331,7 +332,7 @@ The camel.debug supports 15 options, which are listed below.
 
 
 === Camel Tracer configurations
-The camel.trace supports 14 options, which are listed below.
+The camel.trace supports 15 options, which are listed below.
 
 [width="100%",cols="2,5,^1,2",options="header"]
 |===
@@ -341,6 +342,7 @@ The camel.trace supports 14 options, which are listed below.
 | `camel.trace.bodyIncludeStreams` | Whether to include the message body of stream based messages. If enabled then beware the stream may not be re-readable later. See more about Stream Caching. | false | boolean
 | `camel.trace.bodyMaxChars` | The maximum number of characters of the message body in a traced message; a longer body is clipped. 0 means no limit, and a negative value leaves the body out. | 32768 | int
 | `camel.trace.enabled` | Whether to enable the backlog tracer, which keeps the last traced messages of the steps of the routes in memory for tooling to read. | false | boolean
+| `camel.trace.includeAttachments` | Whether to include the metadata of the attachments (name, content type, file name and headers, but not their data) in the traced message | true | boolean
 | `camel.trace.includeException` | Whether to include the exception in the traced message, if the exchange failed. | true | boolean
 | `camel.trace.includeExchangeProperties` | Whether to include the exchange properties in the traced message | true | boolean
 | `camel.trace.includeExchangeVariables` | Whether to include the exchange variables in the traced message | true | boolean

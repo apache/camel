@@ -24,6 +24,7 @@ NOTE: This requires to enabled JMX by including `camel-management` JAR in the cl
 |`bodyMaxChars` |`32kb` |To limit the message body to a maximum size in the traced message. Use 0 or negative value to use unlimited size.
 |`includeExchangeProperties` |`true`|Whether to include the exchange properties in the traced message.
 |`includeExchangeVariables` |`true`|Whether to include the exchange variables in the traced message.
+|`includeAttachments` |`true`|Whether to include the metadata of the attachments (name, content type, file name and headers, but not their data) in the traced message.
 |`standby` | `false` |Whether the debugger is standby. If a debugger is in standby then the debugger is activated during startup and are ready to be enabled manually via JMX or calling the enableDebugger method.
 |`enabled` |`false` |Whether the debugger is enabled or not.
 |`singleStepMode` |`false` |Whether currently in single step mode of a single Exchange.

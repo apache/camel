@@ -32,3 +32,12 @@ And if you want to add an attachment, to a Camel `Message` you can do as shown:
 AttachmentMessage attMsg = exchange.getIn(AttachmentMessage.class);
 attMsg.addAttachment("message1.xml", new DataHandler(new CamelFileDataSource(new File("myMessage1.xml"))));
 ----
+
+== Tracing and debugging
+
+The xref:manual::backlog-tracer.adoc[Backlog Tracer] and the xref:manual::backlog-debugger.adoc[Backlog Debugger]
+include the metadata of the attachments in the traced messages: the name, the content type, the file name and the
+headers of each attachment. The data of an attachment is never read or included. The Camel CLI shows them with
+`camel trace` and `camel debug`.
+
+Set `camel.trace.includeAttachments` (or `camel.debug.includeAttachments`) to `false` to leave them out.

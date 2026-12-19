@@ -84,6 +84,7 @@ public class BacklogTracer extends ServiceSupport implements org.apache.camel.sp
     private volatile boolean bodyIncludeFiles = true;
     private volatile boolean includeExchangeProperties = true;
     private volatile boolean includeExchangeVariables = true;
+    private volatile boolean includeAttachments = true;
     private volatile boolean includeException = true;
     private volatile boolean traceRests;
     private volatile boolean traceTemplates;
@@ -192,7 +193,8 @@ public class BacklogTracer extends ServiceSupport implements org.apache.camel.sp
         String fromRouteId = exchange.getFromRouteId();
         String source = LoggerHelper.getLineNumberLoggerName(node);
         JsonObject data = MessageHelper.dumpAsJSonObject(exchange.getIn(), isIncludeExchangeProperties(),
-                isIncludeExchangeVariables(), true, true, isBodyIncludeStreams(), isBodyIncludeFiles(), getBodyMaxChars());
+                isIncludeExchangeVariables(), isIncludeAttachments(), true, true, isBodyIncludeStreams(), isBodyIncludeFiles(),
+                getBodyMaxChars());
         DefaultBacklogTracerEventMessage event = new DefaultBacklogTracerEventMessage(
                 camelContext, first, last, incrementTraceCounter(), timestamp, source, fromRouteId, fromRouteId, toNode,
                 toNodeParentId, null, null, toNodeShortName, toNodeLabel, level,
@@ -467,6 +469,16 @@ public class BacklogTracer extends ServiceSupport implements org.apache.camel.sp
     @Override
     public void setIncludeExchangeVariables(boolean includeExchangeVariables) {
         this.includeExchangeVariables = includeExchangeVariables;
+    }
+
+    @Override
+    public boolean isIncludeAttachments() {
+        return includeAttachments;
+    }
+
+    @Override
+    public void setIncludeAttachments(boolean includeAttachments) {
+        this.includeAttachments = includeAttachments;
     }
 
     @Override

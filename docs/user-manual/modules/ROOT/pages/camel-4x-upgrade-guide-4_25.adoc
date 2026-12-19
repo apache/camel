@@ -3583,3 +3583,14 @@ built, also when it is `false`: it now wins over `setTypeConverterStatisticsEnab
 in Java code, where the statistics were counted before. A different value set after the `CamelContext` is built (for
 example through `camel.context.typeConverterStatisticsEnabled`) has no effect, as before, but it is now set back to the
 value in use and a WARN is logged.
+
+=== camel-core - the tracer and the debugger include the metadata of attachments
+
+The backlog tracer and the backlog debugger now include the metadata of the attachments of a message (name, content
+type, file name and headers, but not their data) in the traced messages, under `attachments`. Set
+`camel.trace.includeAttachments` or `camel.debug.includeAttachments` to `false` to leave them out.
+
+The SPI interfaces `org.apache.camel.spi.BacklogTracer` and `org.apache.camel.spi.BacklogDebugger` have the new methods
+`isIncludeAttachments` and `setIncludeAttachments`, which a custom implementation must implement.
+`org.apache.camel.attachment.Attachment` (camel-attachments) extends the new
+`org.apache.camel.trait.message.AttachmentDetails`, with default methods for `getContentType` and `getFileName`.

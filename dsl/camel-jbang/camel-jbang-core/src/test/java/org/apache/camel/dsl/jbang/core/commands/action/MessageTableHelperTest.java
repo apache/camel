@@ -20,8 +20,10 @@ import org.apache.camel.util.json.JsonArray;
 import org.apache.camel.util.json.JsonObject;
 import org.junit.jupiter.api.Test;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class MessageTableHelperTest {
@@ -112,5 +114,65 @@ class MessageTableHelperTest {
 
         assertNotNull(result);
         assertTrue(result.contains("my-exchange-id-12345"), "Exchange ID should appear in output");
+    }
+
+    @Test
+    void testAttachmentsAppearsWhenEnabled() {
+        MessageTableHelper helper = new MessageTableHelper();
+
+        String result = helper.getDataAsTable("exch-4", "InOnly", null, null, null, rootWithAttachment(), null);
+
+        assertNotNull(result);
+        assertTrue(result.contains("Attachment"), result);
+        assertTrue(result.contains("text/plain"), result);
+        assertTrue(result.contains("report.txt (Content-ID=part1)"), result);
+    }
+
+    @Test
+    void testAttachmentsHiddenWhenDisabled() {
+        MessageTableHelper helper = new MessageTableHelper();
+        helper.setShowAttachments(false);
+
+        String result = helper.getDataAsTable("exch-5", "InOnly", null, null, null, rootWithAttachment(), null);
+
+        assertNotNull(result);
+        assertFalse(result.contains("Attachment"), result);
+    }
+
+    @Test
+    void testAttachmentDetails() {
+        JsonObject attachment = new JsonObject();
+        attachment.put("name", "logo");
+        assertNull(MessageTableHelper.attachmentDetails(attachment));
+        attachment.put("fileName", "logo.png");
+        assertEquals("logo.png", MessageTableHelper.attachmentDetails(attachment));
+        JsonArray headers = new JsonArray();
+        JsonObject header = new JsonObject();
+        header.put("key", "orderId");
+        header.put("value", "123, 456");
+        headers.add(header);
+        attachment.put("headers", headers);
+        assertEquals("logo.png (orderId=123, 456)", MessageTableHelper.attachmentDetails(attachment));
+        attachment.remove("fileName");
+        assertEquals("(orderId=123, 456)", MessageTableHelper.attachmentDetails(attachment));
+    }
+
+    private static JsonObject rootWithAttachment() {
+        JsonObject root = new JsonObject();
+        root.put("exchangeType", "DefaultExchange");
+        JsonObject attachment = new JsonObject();
+        attachment.put("name", "report");
+        attachment.put("contentType", "text/plain");
+        attachment.put("fileName", "report.txt");
+        JsonArray headers = new JsonArray();
+        JsonObject header = new JsonObject();
+        header.put("key", "Content-ID");
+        header.put("value", "part1");
+        headers.add(header);
+        attachment.put("headers", headers);
+        JsonArray attachments = new JsonArray();
+        attachments.add(attachment);
+        root.put("attachments", attachments);
+        return root;
     }
 }

@@ -182,6 +182,16 @@ public class ManagedBacklogTracer implements ManagedBacklogTracerMBean {
     }
 
     @Override
+    public boolean isIncludeAttachments() {
+        return backlogTracer.isIncludeAttachments();
+    }
+
+    @Override
+    public void setIncludeAttachments(boolean includeAttachments) {
+        backlogTracer.setIncludeAttachments(includeAttachments);
+    }
+
+    @Override
     public boolean isTraceRests() {
         return backlogTracer.isTraceRests();
     }
