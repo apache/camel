@@ -116,7 +116,7 @@ results in:
 http://localhost:8080/odata/Products(101)
 ----
 
-The key is treated as an OData key expression. The component does not automatically add quotes or otherwise change the supplied key value.
+The key is treated as an OData key expression. The component does not automatically add quotes or otherwise change the supplied key value, except that it percent-encodes a `?` or `#` in it, so these characters stay in the key instead of starting the query or the fragment of the URI.
 
 For example, a string key can be supplied as `'ABC-123'`, while a composite key can be supplied as `ProductID=101,CategoryID=5`.
 

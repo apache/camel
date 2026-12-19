@@ -54,6 +54,7 @@ import org.junit.jupiter.api.extension.RegisterExtension;
 import org.junit.jupiter.api.io.TempDir;
 
 import static com.github.tomakehurst.wiremock.client.WireMock.aResponse;
+import static com.github.tomakehurst.wiremock.client.WireMock.absent;
 import static com.github.tomakehurst.wiremock.client.WireMock.containing;
 import static com.github.tomakehurst.wiremock.client.WireMock.delete;
 import static com.github.tomakehurst.wiremock.client.WireMock.equalTo;
@@ -271,7 +272,8 @@ public class ODataProducerTest extends CamelTestSupport {
         exchange.getMessage().setHeader(HttpConstants.HTTP_METHOD, "POST");
         exchange.getMessage().setHeader("Accept", "text/plain");
         exchange.getMessage().setHeader(Exchange.HTTP_RAW_QUERY, "rawUnexpected=true");
-        exchange.getMessage().setHeader("CamelRestHttpUri", "http://malicious.example/rest");
+        exchange.getMessage().setHeader(Exchange.REST_HTTP_URI, "http://malicious.example/rest");
+        exchange.getMessage().setHeader(Exchange.REST_HTTP_QUERY, "restUnexpected=true");
 
         producer.process(exchange);
 
@@ -281,9 +283,55 @@ public class ODataProducerTest extends CamelTestSupport {
         assertEquals("unexpected=true", exchange.getMessage().getHeader(Exchange.HTTP_QUERY));
         assertEquals("POST", exchange.getMessage().getHeader(HttpConstants.HTTP_METHOD));
         assertEquals("text/plain", exchange.getMessage().getHeader("Accept"));
+        assertEquals("restUnexpected=true", exchange.getMessage().getHeader(Exchange.REST_HTTP_QUERY));
 
         wireMock.verify(getRequestedFor(urlPathEqualTo("/odata/Products"))
-                .withHeader("Accept", equalTo("application/json")));
+                .withHeader("Accept", equalTo("application/json"))
+                .withQueryParam("unexpected", absent())
+                .withQueryParam("rawUnexpected", absent())
+                .withQueryParam("restUnexpected", absent()));
+    }
+
+    @Test
+    void testProcessReadEntryEncodesQueryAndFragmentCharactersOfTheKey() throws Exception {
+        wireMock.stubFor(get(urlPathEqualTo("/odata/Products('A%20B%3FC%23D')"))
+                .willReturn(aResponse()
+                        .withStatus(200)
+                        .withHeader("Content-Type", "application/json")
+                        .withBody("{\"ID\":\"A B?C#D\"}")));
+
+        Exchange exchange = endpoint.createExchange();
+        exchange.getMessage().setHeader(ODataConstants.OPERATION, ODataOperation.READ_ENTRY);
+        exchange.getMessage().setHeader(ODataConstants.KEY, "'A B?C#D'");
+        exchange.getMessage().setHeader(ODataConstants.SELECT, "ID");
+
+        producer.process(exchange);
+
+        assertEquals(200, exchange.getMessage().getHeader(Exchange.HTTP_RESPONSE_CODE));
+
+        wireMock.verify(getRequestedFor(urlPathEqualTo("/odata/Products('A%20B%3FC%23D')"))
+                .withQueryParam("$select", equalTo("ID")));
+    }
+
+    @Test
+    void testProcessReadEntrySendsAnEncodedKeyAsGiven() throws Exception {
+        wireMock.stubFor(get(urlPathEqualTo("/odata/Products('A%2FB')"))
+                .willReturn(aResponse()
+                        .withStatus(200)
+                        .withHeader("Content-Type", "application/json")
+                        .withBody("{\"ID\":\"A/B\"}")));
+
+        Exchange exchange = endpoint.createExchange();
+        exchange.getMessage().setHeader(ODataConstants.OPERATION, ODataOperation.READ_ENTRY);
+        exchange.getMessage().setHeader(ODataConstants.KEY, "'A%2FB'");
+        exchange.getMessage().setHeader(ODataConstants.SELECT, "ID");
+
+        producer.process(exchange);
+
+        assertEquals(200, exchange.getMessage().getHeader(Exchange.HTTP_RESPONSE_CODE));
+
+        wireMock.verify(getRequestedFor(urlPathEqualTo("/odata/Products('A%2FB')"))
+                .withQueryParam("$select", equalTo("ID")));
     }
 
     @Test
