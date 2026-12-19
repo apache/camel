@@ -953,11 +953,14 @@ accept `nameOrPid`). A call that names the integration with another argument the
   type (`variedBodyTypes`), and those reached with bodies of more than one kind (`mixedBodyKinds`), which need attention.
 
 | `camel_runtime_route_source`
-| Get the source code of routes in the running Camel application. Supports wildcard filtering.
+| Get the source code of routes in the running Camel application. Supports wildcard filtering. `limit` is the most
+  routes to return (all by default). Each route repeats the whole file it was loaded from, so the code is cut at
+  `maxChars` characters in all (20,000 by default); a route that lost lines says `codeTruncated`, and the answer
+  says what was cut.
 
 | `camel_runtime_route_dump`
 | Dump route definitions in XML, YAML or Java DSL format. `routeId` takes a route id or a pattern such as `orders*`
-  (all routes when omitted).
+  (all routes when omitted). `limit` is the most routes to return (all by default).
 
 | `camel_runtime_route_structure`
 | Show the route structure as a tree of processors, for the routes `routeId` names (a route id or a pattern, all
@@ -967,7 +970,8 @@ accept `nameOrPid`). A call that names the integration with another argument the
   `yaml`, `text`, `binary` or the media type), to compare with the format the catalog says a step takes, and for a
   step that calls a Kamelet the data type the Kamelet turns the body into (`kameletInput`, with `takesBody` false when
   its transformer does not take the body);
-  `varied=true` keeps only the steps reached with more than one body type or format.
+  `varied=true` keeps only the steps reached with more than one body type or format. `limit` is the most routes to
+  return (all by default).
 
 | `camel_runtime_processor_detail`
 | Show the configured options of every processor in a route: each processor's type, id, and configured options
@@ -1037,7 +1041,8 @@ accept `nameOrPid`). A call that names the integration with another argument the
 | Get the message history trace of the last completed exchange. Shows the route path, processors visited,
   headers, body, and timing. It is recorded when message history is on and the tracer is enabled or on standby,
   which is the default of `camel run` (dev profile); elsewhere set `camel.main.message-history=true` and
-  `camel.trace.standby=true`.
+  `camel.trace.standby=true`. `summary=true` gives only the steps, each with route, node, elapsed, and the body's type
+  and size.
 
 | `camel_runtime_thread_dump`
 | Get a JVM thread dump showing thread names, states, and stack traces.
@@ -1290,7 +1295,8 @@ a| Trace how a running application used AI. The answer starts with the GenAI cal
   characters and the answer at 6,000, and it says what was cut.
 
 | `camel_runtime_browse`
-| Browse messages in a Camel endpoint (e.g., messages queued in a SEDA endpoint).
+| Browse messages in a Camel endpoint (e.g., messages queued in a SEDA endpoint). `limit` is the most messages to
+  return (50 by default) and `bodyMaxChars` the most characters of each body (32768 by default).
 |===
 
 == Available Prompts
