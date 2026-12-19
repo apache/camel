@@ -2029,6 +2029,10 @@
 											"type": "string",
 											"description": "The shape of a result that is data: the keys of a Map, the size of a List and what its elements are (only present for a Map, a collection or an array)"
 										},
+										"resultJson": {
+											"type": "string",
+											"description": "The result as JSON, which reads better than its text for a Map or a List (only present for a Map, a collection or an array that JSON can hold)"
+										},
 										"exception": {
 											"type": "object",
 											"additionalProperties": true,

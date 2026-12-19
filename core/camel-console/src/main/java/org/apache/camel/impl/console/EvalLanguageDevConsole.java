@@ -30,6 +30,7 @@ import org.apache.camel.support.DefaultExchange;
 import org.apache.camel.support.MessageHelper;
 import org.apache.camel.support.console.AbstractDevConsole;
 import org.apache.camel.util.json.JsonRecordSupport;
+import org.apache.camel.util.json.Jsoner;
 
 @DevConsole(name = "eval-language", displayName = "Evaluate Language",
             description = "Evaluates an expression or predicate of a Camel language (simple by default) against a message with the given body, headers and variables, and returns the result",
@@ -41,6 +42,7 @@ public class EvalLanguageDevConsole extends AbstractDevConsole {
             @Metadata(description = "The result as text (only present on success)") String result,
             @Metadata(description = "The Java class of the result, such as java.util.ArrayList (only present on success, for an expression whose result is not null)") String resultClass,
             @Metadata(description = "The shape of a result that is data: the keys of a Map, the size of a List and what its elements are (only present for a Map, a collection or an array)") String resultShape,
+            @Metadata(description = "The result as JSON, which reads better than its text for a Map or a List (only present for a Map, a collection or an array that JSON can hold)") String resultJson,
             @Metadata(description = "The exception, as an opaque JSON object (only present on failure)") Map<String, Object> exception) {
     }
 
@@ -250,6 +252,18 @@ public class EvalLanguageDevConsole extends AbstractDevConsole {
         return template;
     }
 
+    /**
+     * The data as JSON, as the transform action gives a body that is data (CAMEL-24908): the text of a Map or a List is
+     * its toString, which reads almost like JSON but is not ({sku=MUG}). Null for a value JSON does not have.
+     */
+    static String json(Object value) {
+        try {
+            return Jsoner.serialize(value);
+        } catch (RuntimeException e) {
+            return null;
+        }
+    }
+
     @Override
     protected Map<String, Object> doCallJson(Map<String, Object> options) {
         String language = optionString(options, LANGUAGE);
@@ -261,6 +275,7 @@ public class EvalLanguageDevConsole extends AbstractDevConsole {
         String result = null;
         String resultClass = null;
         String resultShape = null;
+        String resultJson = null;
         Map<String, Object> exception = null;
 
         String template = optionString(options, TEMPLATE);
@@ -302,10 +317,13 @@ public class EvalLanguageDevConsole extends AbstractDevConsole {
                 result = out;
                 resultClass = value != null ? value.getClass().getName() : null;
                 resultShape = BodyFacts.shape(value);
+                if (resultShape != null) {
+                    resultJson = json(value);
+                }
             }
         }
 
-        Response response = new Response(status, result, resultClass, resultShape, exception);
+        Response response = new Response(status, result, resultClass, resultShape, resultJson, exception);
         return JsonRecordSupport.toJsonObject(response);
     }
 }

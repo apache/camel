@@ -560,6 +560,9 @@ passed as the file name, is answered with the argument the source goes in.
   The value comes with its Java class in `resultClass`, and a Map, List or array with its shape in `resultShape`
   (`a List of 1 element, a Map of 2 keys: sku, qty`): as text a List of one Map reads almost as the Map, and the
   next step of the route depends on which it is. An integration before Camel 4.25 answers without them.
+  A Map, List or array that JSON can hold is shown as JSON (`[{"sku":"MUG","qty":2}]`), with the note
+  `the result is shown as JSON`: its text is the `toString` of the Map (`[{sku=MUG, qty=2}]`), which reads almost like
+  JSON but is not. An integration before Camel 4.25 gives the text.
   A path that finds nothing in a JSON body (an error, null or an empty list) gets a note in terms of that body: the
   fields of the object where the path stopped, where else in the body a field of that name is
   (`a field customer is at $.order.customer`), a field written another way (`did you mean $.orderId?`), and for a

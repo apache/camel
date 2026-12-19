@@ -238,10 +238,30 @@ class EvalInTheIntegrationTest {
         assertThat(result.getString("status")).isEqualTo("ok");
         assertThat(result.getString("resultClass")).isNotBlank();
         assertThat(result.getString("resultShape")).isEqualTo("a List of 1 element, a Map of 2 keys: sku, total");
+        // as JSON, as the integration gives it from Camel 4.25 on (CAMEL-28607)
+        assertThat(result.getString("result")).isEqualTo("[{\"sku\":\"ABC\",\"total\":3}]");
+        assertThat(result.getString("note")).isEqualTo("the result is shown as JSON");
 
         JsonObject text = ExpressionEvaluator.evaluate(ctx(), "simple", "${body}", "ABC");
         assertThat(text.getString("resultClass")).isEqualTo("java.lang.String");
         assertThat(text.get("resultShape")).isNull();
+    }
+
+    /** An integration before Camel 4.25 answers without the JSON of the result: the result stays its text. */
+    @Test
+    void anIntegrationBefore425GivesTheTextOfTheResult() throws Exception {
+        try (FakeIntegration older = new FakeIntegration(
+                PID + 1, root -> Map.of("status", "success", "result", "{sku=ABC}",
+                        "resultClass", "java.util.LinkedHashMap", "resultShape", "a Map of 1 key: sku"))) {
+            ToolContext ctx = new ToolContext();
+            ctx.selectProcess(PID + 1);
+
+            JsonObject result = ExpressionEvaluator.evaluate(ctx, "simple", "${header.line}", "ABC");
+
+            assertThat(result.getString("result")).isEqualTo("{sku=ABC}");
+            assertThat(result.getString("resultShape")).isEqualTo("a Map of 1 key: sku");
+            assertThat(result.get("note")).isNull();
+        }
     }
 
     /**
@@ -324,10 +344,11 @@ class EvalInTheIntegrationTest {
             JsonObject result = ExpressionEvaluator.evaluate(ctx, "groovy", "body.find { it.sku == 'ABC' }",
                     "[{\"sku\": \"ABC\", \"qty\": 10}]");
             assertThat(result.getString("status")).isEqualTo("ok");
-            assertThat(result.getString("result")).isEqualTo("{sku=ABC, qty=10}");
+            assertThat(result.getString("result")).isEqualTo("{\"sku\":\"ABC\",\"qty\":10}");
             assertThat(result.getString("evaluatedIn"))
                     .isEqualTo("a local scratch context, with the body parsed from its JSON text");
-            assertThat(result.getString("note")).endsWith("; on the text itself it fails: " + error);
+            assertThat(result.getString("note")).endsWith("; on the text itself it fails: " + error
+                                                          + "; the result is shown as JSON");
             // a body that is no JSON: the error of the integration
             assertThatThrownBy(() -> ExpressionEvaluator.evaluate(ctx, "groovy", "body.find { it.sku == 'ABC' }", "ABC"))
                     .isInstanceOf(ToolExecutionException.class).hasMessage(error);

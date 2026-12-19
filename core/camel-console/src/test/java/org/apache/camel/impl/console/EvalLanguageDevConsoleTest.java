@@ -17,6 +17,7 @@
 package org.apache.camel.impl.console;
 
 import java.util.ArrayList;
+import java.util.Date;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -254,17 +255,21 @@ public class EvalLanguageDevConsoleTest extends AbstractDevConsoleTest {
         Assertions.assertEquals("{sku=CAMEL-MUG, qty=3}", out.getString("result"));
         Assertions.assertEquals("java.util.LinkedHashMap", out.getString("resultClass"));
         Assertions.assertEquals("a Map of 2 keys: sku, qty", out.getString("resultShape"));
+        // and as JSON, which the text of a Map is not
+        Assertions.assertEquals("{\"sku\":\"CAMEL-MUG\",\"qty\":3}", out.getString("resultJson"));
 
         out = callJson(con, Map.of("template", "${header.lines}", "body", "", "headers", headers));
         Assertions.assertEquals("[{sku=CAMEL-MUG, qty=3}]", out.getString("result"));
         Assertions.assertEquals("java.util.ArrayList", out.getString("resultClass"));
         Assertions.assertEquals("a List of 1 element, a Map of 2 keys: sku, qty", out.getString("resultShape"));
+        Assertions.assertEquals("[{\"sku\":\"CAMEL-MUG\",\"qty\":3}]", out.getString("resultJson"));
 
         // a value that is not data has its class only
         out = callJson(con, Map.of("template", "${header.qty}", "body", "", "headers", headers));
         Assertions.assertEquals("3", out.getString("result"));
         Assertions.assertEquals("java.lang.Integer", out.getString("resultClass"));
         Assertions.assertNull(out.get("resultShape"));
+        Assertions.assertNull(out.get("resultJson"));
 
         // a predicate and a null result have neither
         out = callJson(con, Map.of("template", "${header.qty} > 2", "body", "", "headers", headers, "predicate", true));
@@ -277,5 +282,24 @@ public class EvalLanguageDevConsoleTest extends AbstractDevConsoleTest {
         // the text mode says it too
         String text = callText(con, Map.of("template", "${header.lines}", "body", "", "headers", headers));
         Assertions.assertTrue(text.endsWith("(java.util.ArrayList: a List of 1 element, a Map of 2 keys: sku, qty)"), text);
+    }
+
+    @Test
+    public void testEvalResultJsonOnlyForDataJsonCanHold() {
+        DevConsole con = assertConsoleExists("eval-language", "camel");
+
+        Map<String, Object> headers = new LinkedHashMap<>();
+        headers.put("when", Map.of("at", new Date(0)));
+        headers.put("ids", new int[] { 1, 2 });
+
+        // a Map with a value JSON does not have: its text only
+        JsonObject out = callJson(con, Map.of("template", "${header.when}", "body", "", "headers", headers));
+        Assertions.assertEquals("success", out.getString("status"));
+        Assertions.assertNotNull(out.get("resultShape"));
+        Assertions.assertNull(out.get("resultJson"));
+
+        // an array is data
+        out = callJson(con, Map.of("template", "${header.ids}", "body", "", "headers", headers));
+        Assertions.assertEquals("[1,2]", out.getString("resultJson"));
     }
 }
