@@ -19,13 +19,17 @@ package org.apache.camel.impl.console;
 import java.io.LineNumberReader;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
+import java.util.Set;
 
 import org.apache.camel.Exchange;
 import org.apache.camel.ExchangePropertyKey;
 import org.apache.camel.MessageHistory;
 import org.apache.camel.NamedRoute;
+import org.apache.camel.NoTypeConversionAvailableException;
 import org.apache.camel.Route;
+import org.apache.camel.TypeConversionException;
 import org.apache.camel.spi.BacklogDebugger;
 import org.apache.camel.spi.BacklogTracerEventMessage;
 import org.apache.camel.spi.Metadata;
@@ -70,21 +74,46 @@ public class DebugDevConsole extends AbstractDevConsole {
     }
 
     /**
-     * The debugger command to run: enable, disable, attach, detach, resume, step, stepover, skipover, add or remove
-     * (case insensitive). When set, the command runs and the console returns no state
+     * The debugger command to run: enable, disable, attach, detach, resume, step, stepover, skipover, add, remove,
+     * setbody, removebody, setheader, removeheader, setvariable, removevariable, setproperty or removeproperty (case
+     * insensitive). When set, the command runs and the console returns no state
      */
     @Metadata(label = "query",
-              description = "The debugger command to run: enable, disable, attach, detach, resume, step, stepover, skipover, add or remove (case insensitive). When set, the command runs and the console returns no state",
+              description = "The debugger command to run: enable, disable, attach, detach, resume, step, stepover, skipover, add, remove, setbody, removebody, setheader, removeheader, setvariable, removevariable, setproperty or removeproperty (case insensitive). When set, the command runs and the console returns no state",
               javaType = "java.lang.String")
     public static final String COMMAND = "command";
     /**
      * The node ID of the breakpoint, for the add, remove and step commands. remove without a breakpoint removes all
-     * breakpoints
+     * breakpoints. For the commands that change the suspended message (setbody, setheader, setvariable, setproperty and
+     * their remove commands): the node where the message is suspended, which can be left out when only one message is
+     * suspended
      */
     @Metadata(label = "query",
-              description = "The node ID of the breakpoint, for the add, remove and step commands. remove without a breakpoint removes all breakpoints",
+              description = "The node ID of the breakpoint, for the add, remove and step commands. remove without a breakpoint removes all breakpoints. For the commands that change the suspended message (setbody, setheader, setvariable, setproperty and their remove commands): the node where the message is suspended, which can be left out when only one message is suspended",
               javaType = "java.lang.String")
     public static final String BREAKPOINT = "breakpoint";
+    /**
+     * The name of the header, variable or exchange property, for the setheader, removeheader, setvariable,
+     * removevariable, setproperty and removeproperty commands
+     */
+    @Metadata(label = "query",
+              description = "The name of the header, variable or exchange property, for the setheader, removeheader, setvariable, removevariable, setproperty and removeproperty commands",
+              javaType = "java.lang.String")
+    public static final String NAME = "name";
+    /**
+     * The new value, for the setbody, setheader, setvariable and setproperty commands
+     */
+    @Metadata(label = "query", description = "The new value, for the setbody, setheader, setvariable and setproperty commands",
+              javaType = "java.lang.String")
+    public static final String VALUE = "value";
+    /**
+     * The Java type to convert the value to, for the setbody, setheader, setvariable and setproperty commands, such as
+     * java.lang.Integer. Without it the value is a String
+     */
+    @Metadata(label = "query",
+              description = "The Java type to convert the value to, for the setbody, setheader, setvariable and setproperty commands, such as java.lang.Integer. Without it the value is a String",
+              javaType = "java.lang.String")
+    public static final String TYPE = "type";
     /**
      * For the step command without a breakpoint, in single-step mode: the position in the message history to step
      * forward to. 0 or unset steps once
@@ -120,7 +149,7 @@ public class DebugDevConsole extends AbstractDevConsole {
         int num = optionInt(options, POSITION, 0);
 
         if (ObjectHelper.isNotEmpty(command)) {
-            doCommand(command, breakpoint, num);
+            doCommand(command, breakpoint, num, options);
             return "";
         }
 
@@ -165,7 +194,7 @@ public class DebugDevConsole extends AbstractDevConsole {
         return sb.toString();
     }
 
-    private void doCommand(String command, String breakpoint, int position) {
+    private void doCommand(String command, String breakpoint, int position, Map<String, Object> options) {
         BacklogDebugger backlog = getCamelContext().hasService(BacklogDebugger.class);
         if (backlog == null) {
             return;
@@ -194,6 +223,8 @@ public class DebugDevConsole extends AbstractDevConsole {
             backlog.stepOver();
         } else if ("skipover".equalsIgnoreCase(command)) {
             backlog.skipOver();
+        } else if (EDIT_COMMANDS.contains(command.toLowerCase(Locale.ROOT))) {
+            doEditCommand(backlog, command.toLowerCase(Locale.ROOT), breakpoint, options);
         } else if ("add".equalsIgnoreCase(command) && ObjectHelper.isNotEmpty(breakpoint)) {
             backlog.addBreakpoint(breakpoint);
         } else if ("remove".equalsIgnoreCase(command)) {
@@ -203,6 +234,80 @@ public class DebugDevConsole extends AbstractDevConsole {
                 backlog.removeAllBreakpoints();
             }
         }
+    }
+
+    // the commands that change the suspended message (CAMEL-22358)
+    private static final Set<String> EDIT_COMMANDS = Set.of("setbody", "removebody", "setheader", "removeheader",
+            "setvariable", "removevariable", "setproperty", "removeproperty");
+
+    /**
+     * Changes the message suspended at a breakpoint (CAMEL-22358).
+     *
+     * @throws IllegalArgumentException when no message is suspended at the node, an option is missing, or the value
+     *                                  cannot be converted to the type
+     */
+    private void doEditCommand(BacklogDebugger backlog, String command, String breakpoint, Map<String, Object> options) {
+        String nodeId = breakpoint;
+        if (ObjectHelper.isEmpty(nodeId)) {
+            Set<String> ids = backlog.getSuspendedBreakpointNodeIds();
+            if (ids.size() != 1) {
+                throw new IllegalArgumentException(
+                        "The breakpoint option is required to " + command + " when " + ids.size()
+                                                   + " messages are suspended");
+            }
+            nodeId = ids.iterator().next();
+        }
+        Exchange exchange = backlog.getSuspendedExchange(nodeId);
+        if (exchange == null) {
+            throw new IllegalArgumentException("No message is suspended at node " + nodeId);
+        }
+        String name = optionString(options, NAME);
+        String value = optionString(options, VALUE);
+        Class<?> type = resolveType(optionString(options, TYPE));
+        if (!command.endsWith("body") && ObjectHelper.isEmpty(name)) {
+            throw new IllegalArgumentException("The name option is required to " + command);
+        }
+        try {
+            // convert here, as the debugger converts a variable or exchange property to the type of its old value
+            switch (command) {
+                case "setbody" -> backlog.setMessageBodyOnBreakpoint(nodeId, convert(exchange, type, value));
+                case "removebody" -> backlog.removeMessageBodyOnBreakpoint(nodeId);
+                case "setheader" -> backlog.setMessageHeaderOnBreakpoint(nodeId, name, convert(exchange, type, value));
+                case "removeheader" -> backlog.removeMessageHeaderOnBreakpoint(nodeId, name);
+                case "setvariable" ->
+                    backlog.setExchangeVariableOnBreakpoint(nodeId, name, convert(exchange, type, value), null);
+                case "removevariable" -> backlog.removeExchangeVariableOnBreakpoint(nodeId, name);
+                case "setproperty" ->
+                    backlog.setExchangePropertyOnBreakpoint(nodeId, name, convert(exchange, type, value), null);
+                default -> backlog.removeExchangePropertyOnBreakpoint(nodeId, name);
+            }
+        } catch (NoTypeConversionAvailableException | TypeConversionException e) {
+            throw new IllegalArgumentException(
+                    "Cannot convert the value to " + type.getName() + ": " + e.getMessage(), e);
+        }
+    }
+
+    private static Object convert(Exchange exchange, Class<?> type, String value)
+            throws NoTypeConversionAvailableException {
+        if (type == null || value == null || type == String.class) {
+            return value;
+        }
+        return exchange.getContext().getTypeConverter().mandatoryConvertTo(type, exchange, value);
+    }
+
+    private Class<?> resolveType(String type) {
+        if (ObjectHelper.isEmpty(type) || "null".equals(type)) {
+            return null;
+        }
+        // the debugger shows the canonical name, which is byte[] for a byte array
+        if ("byte[]".equals(type)) {
+            return byte[].class;
+        }
+        Class<?> answer = getCamelContext().getClassResolver().resolveClass(type);
+        if (answer == null) {
+            throw new IllegalArgumentException("Cannot find the class of type " + type);
+        }
+        return answer;
     }
 
     private boolean stepToPosition(BacklogDebugger backlog, int position) {
@@ -268,7 +373,7 @@ public class DebugDevConsole extends AbstractDevConsole {
         int num = optionInt(options, POSITION, 0);
 
         if (ObjectHelper.isNotEmpty(command)) {
-            doCommand(command, breakpoint, num);
+            doCommand(command, breakpoint, num, options);
             Response empty = new Response(
                     null, null, null, null, null, null, null, null, null, null, null, null, null, null);
             return JsonRecordSupport.toJsonObject(empty);
