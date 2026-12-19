@@ -134,12 +134,79 @@ exchange:
 |cml.properties |key for property |String |To look up a property using the
 xref:ROOT:properties-component.adoc[Properties] component (property placeholders).
 
-|cml.header |the header name |String |Will return the message header.
+|cml.header |the header name, and an optional media type |String |Will return the message header.
 
-|cml.exchangeProperty |key for property |String |Will return the exchange property.
+|cml.exchangeProperty |key for property, and an optional media type |String |Will return the exchange property.
 
-|cml.variable |the variable name |String |Will return the exchange variable.
+|cml.variable |the variable name, and an optional media type |String |Will return the exchange variable.
 |===
+
+==== Reading a header, variable or property as JSON or XML
+
+Without a media type, `cml.header`, `cml.variable` and `cml.exchangeProperty` return the value as a Java object.
+A value that holds JSON or XML as text, such as the result of an `enrich` or `pollEnrich` stored in a variable,
+therefore stays a string, and `cml.variable('customer').name` fails with _attempted to index a string_.
+
+Give the media type as second argument to read the value with that format: `cml.variable('customer', 'application/json')`,
+`cml.header('order', 'application/xml')`. The value can be a `String`, a `byte[]`, an `InputStream` or anything else that
+Camel converts to a `String`. A `null` value stays `null`.
+
+The next example joins the body with a customer that an `enrich` stores in the variable `customer`:
+
+[tabs]
+====
+Java::
++
+[source,java]
+----
+from("direct:order")
+    .enrich().constant("direct:customer").variableReceive("customer")
+    .transform(datasonnet("{ orderId: body.orderId, customer: cml.variable('customer', 'application/json').name }",
+            String.class, "application/json", "application/json"));
+----
+
+XML::
++
+[source,xml]
+----
+<route>
+    <from uri="direct:order"/>
+    <enrich variableReceive="customer">
+        <constant>direct:customer</constant>
+    </enrich>
+    <transform>
+        <datasonnet bodyMediaType="application/json" outputMediaType="application/json" resultType="java.lang.String">
+            { orderId: body.orderId, customer: cml.variable('customer', 'application/json').name }
+        </datasonnet>
+    </transform>
+</route>
+----
+
+YAML::
++
+[source,yaml]
+----
+- route:
+    from:
+      uri: direct:order
+      steps:
+        - enrich:
+            variableReceive: customer
+            expression:
+              constant:
+                expression: direct:customer
+        - transform:
+            expression:
+              datasonnet:
+                expression: "{ orderId: body.orderId, customer: cml.variable('customer', 'application/json').name }"
+                bodyMediaType: application/json
+                outputMediaType: application/json
+                resultType: java.lang.String
+----
+====
+
+The `ds.read` function of DataSonnet does the same for a value that is already a string, for example
+`ds.read(cml.variable('customer'), 'application/json')`; it does not accept a `byte[]` or an `InputStream`.
 
 === Null Handling Functions
 
