@@ -87,6 +87,16 @@ meta-schema validation and per-call argument/result validation. It does not skip
 conversion. With this opt-out, an MCP server can refuse to publish a tool with an invalid schema while its
 Camel route continues running. Correct the schema or route data before removing the opt-out.
 
+=== camel-mcp-server - the stdio transport answers once the routes are warmed up
+
+With the stdio transport (`camel.server.mcp-transport=stdio`, for instance `camel run --mcp-stdio`), the MCP server
+starts reading stdin only once the routes are warmed up, which is when the `ai-tool`, `ai-resource` and `ai-prompt`
+routes register their tools, resources and prompts. A client that lists or calls them right after `initialize` no
+longer gets an empty list or `Unknown tool`. The reply to `initialize` now waits for the route warm-up. With the
+supervising route controller, it waits until the supervised routes are started. Routes with `autoStartup=false`,
+supervised routes started after an initial delay and supervised routes that start on a retry still register later,
+and the client is told with a `list_changed` notification.
+
 === camel-a2a - generated agent cards advertise the consumer interface
 
 Generated consumer agent cards now publish a `supportedInterfaces` entry for the configured protocol binding.
