@@ -84,7 +84,9 @@ class AiPanelPromptBudgetTest {
     // raised from 10950 for camel_test_run (CAMEL-28261), measured ~11054 (~132 for the tool): a model that writes a
     // Citrus test runs it, and no longer stops the app with camel_control to "run the test"; full mode only
     // raised from 11100 with the core budget for camel_eval_expression (CAMEL-28604), measured ~11134
-    static final int FULL_BUDGET_TOKENS = 11_250;
+    // raised from 11250 for camel_eval_dataformat (CAMEL-24908), measured ~11372: a model tries the data format of a
+    // mapping on a sample body, rather than reloading the route to read the log; full mode only
+    static final int FULL_BUDGET_TOKENS = 11_400;
     /** Measured ~5.5k tokens for 28 tools: the core set (~4.7k) plus every tool group (CAMEL-24834). */
     // the SQL group adds tui_execute_sql and tui_update_row (~385 tokens), each group one guidance line in the prompt
     // (~130 for all three); an integration rarely has all of them, and the groups only load for the integration that
@@ -205,8 +207,9 @@ class AiPanelPromptBudgetTest {
             // camel_eval_expression (CAMEL-26400), measured ~6361 and ~11182; both raised by 50 for the offset and
             // limit arguments of camel_get_files (CAMEL-26932), measured ~6419 and ~11259; full raised by 150 for
             // camel_test_run (CAMEL-28261); both raised by 100 and 150 for the options argument of
-            // camel_eval_expression (CAMEL-28604), measured ~6459 and ~11471
-            assertTrue(prefix.totalTokens() <= (AiPanel.TOOL_MODE_CORE.equals(mode) ? 6550 : 11600));
+            // camel_eval_expression (CAMEL-28604), measured ~6459 and ~11471; full raised by 150 for
+            // camel_eval_dataformat (CAMEL-24908), measured ~11709
+            assertTrue(prefix.totalTokens() <= (AiPanel.TOOL_MODE_CORE.equals(mode) ? 6550 : 11750));
         }
     }
 

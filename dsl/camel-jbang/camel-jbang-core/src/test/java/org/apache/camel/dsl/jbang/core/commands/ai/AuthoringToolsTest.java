@@ -84,7 +84,7 @@ class AuthoringToolsTest {
                 "camel_get_files",
                 "camel_write_file", "camel_edit_file", "camel_run", "camel_test_run", "camel_control", "camel_get_log",
                 "camel_get_errors",
-                "camel_eval_expression", "camel_dependency_for_class", "camel_project_overview",
+                "camel_eval_expression", "camel_eval_dataformat", "camel_dependency_for_class", "camel_project_overview",
                 "camel_save_project_summary"), names);
         for (ToolDescriptor td : shared) {
             assertTrue(td.name().startsWith("camel_"), td.name());
@@ -98,7 +98,7 @@ class AuthoringToolsTest {
         }
         for (String reading : List.of("camel_catalog_doc", "camel_catalog_sample", "camel_get_files", "camel_get_log",
                 "camel_get_errors",
-                "camel_eval_expression", "camel_dependency_for_class", "camel_validate_source",
+                "camel_eval_expression", "camel_eval_dataformat", "camel_dependency_for_class", "camel_validate_source",
                 "camel_project_overview")) {
             assertTrue(ToolRegistry.findTool(reading).isReadOnly(), reading);
         }

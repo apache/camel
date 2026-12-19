@@ -209,6 +209,32 @@ class AuthoringToolsTest {
      * CAMEL-26400: the headers, variables, predicate and resultType of camel_eval_expression reach the shared tool; a
      * client sends headers as a JSON object (the schema takes any JSON) or as key=value lines.
      */
+    /**
+     * CAMEL-24908: a data format tried on a sample body, its options as a JSON object; the output comes with its class
+     * and shape.
+     */
+    @Test
+    void evalDataformatTakesTheDirectionAndOptions(@TempDir Path home) {
+        // a home of its own: without a name the tool picks the only running integration of the machine
+        Path previousHome = CommandLineHelper.getHomeDir();
+        CommandLineHelper.useHomeDir(home.toString());
+        try {
+            JsonObject rows = tools.camel_eval_dataformat(null, "json", "[{\"sku\":\"MUG\"}]", null, null, null);
+            assertThat(rows.getString("status")).isEqualTo("ok");
+            assertThat(rows.getString("outputShape")).isEqualTo("a List of 1 element, a Map of 1 key: sku");
+
+            JsonObject text = tools.camel_eval_dataformat(null, "json", "{\"a\":1}", "marshal",
+                    Map.of("prettyPrint", true), null);
+            assertThat(text.getString("status")).isEqualTo("ok");
+            assertThat(text.getString("output")).isEqualTo("{\n  \"a\" : 1\n}");
+
+            assertThatThrownBy(() -> tools.camel_eval_dataformat(null, "json", "{}", "sideways", null, null))
+                    .isInstanceOf(ToolCallException.class).hasMessageContaining("marshal or unmarshal");
+        } finally {
+            CommandLineHelper.useHomeDir(previousHome.toString());
+        }
+    }
+
     @Test
     void evalTakesHeadersVariablesPredicateAndResultType(@TempDir Path home) {
         // a home of its own: without a name the tool picks the only running integration of the machine
