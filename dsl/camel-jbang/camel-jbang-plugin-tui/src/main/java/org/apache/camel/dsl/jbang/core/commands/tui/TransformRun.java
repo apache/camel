@@ -432,7 +432,9 @@ final class TransformRun {
             String type = answer.getString(dataFormat ? "outputClass" : "resultClass");
             if (type != null) {
                 String shape = answer.getString(dataFormat ? "outputShape" : "resultShape");
-                lines.add(Line.from(Span.styled("→ " + type + (shape != null ? " · " + shape : ""), Theme.muted())));
+                // the short name, as History and Errors show it: InputStreamCache, not its package
+                lines.add(Line.from(Span.styled(
+                        "→ " + TuiHelper.shortTypeName(type) + (shape != null ? " · " + shape : ""), Theme.muted())));
             } else if (!dataFormat && answer.get("result") == null) {
                 lines.add(Line.from(Span.styled("→ null", Theme.muted())));
             }

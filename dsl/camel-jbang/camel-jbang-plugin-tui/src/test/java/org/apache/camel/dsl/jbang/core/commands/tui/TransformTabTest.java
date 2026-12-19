@@ -472,7 +472,7 @@ class TransformTabTest {
         String[] rows = screen.split("\n");
         assertThat(rows[0]).contains("sample typed › [simple] ✓", "in a local scratch context");
         assertThat(rows[1]).contains("Before · sample", "Step 1 of 1 · simple", "After · ");
-        assertThat(screen).contains("hello|${BODY}", "→ java.lang.String");
+        assertThat(screen).contains("hello|${BODY}", "→ String");
     }
 
     @Test
@@ -498,7 +498,7 @@ class TransformTabTest {
 
         String text = text(TransformRun.afterLines(answer, false));
 
-        assertThat(text).contains("{\n  \"id\": 7\n}", "→ java.util.LinkedHashMap · Map of 1 key: id",
+        assertThat(text).contains("{\n  \"id\": 7\n}", "→ LinkedHashMap · Map of 1 key: id",
                 "note: the body is JSON text", "ran in the running integration (pid 42)");
     }
 
@@ -513,8 +513,21 @@ class TransformTabTest {
 
         String text = text(TransformRun.afterLines(answer, false));
 
-        assertThat(text).contains("\"sku\": \"MUG\"", "→ java.util.ArrayList · a List of 1 element");
+        assertThat(text).contains("\"sku\": \"MUG\"", "→ ArrayList · a List of 1 element");
         assertThat(TransformRun.outputText(answer)).isEqualTo("[{\"sku\":\"MUG\"}]");
+    }
+
+    @Test
+    void theOutputOfAMarshalShowsTheShortNameOfItsClass() {
+        JsonObject answer = new JsonObject();
+        answer.put("status", "ok");
+        answer.put("dataFormat", "jacksonXml");
+        answer.put("output", "<item/>");
+        answer.put("outputClass", "org.apache.camel.converter.stream.InputStreamCache");
+
+        String text = text(TransformRun.afterLines(answer, false));
+
+        assertThat(text).contains("→ InputStreamCache").doesNotContain("org.apache.camel");
     }
 
     @Test
