@@ -109,7 +109,6 @@ public class SftpBulkRequestsIT extends SftpServerTestSupport {
     }
 
     @Test
-    @SuppressWarnings("deprecation")
     public void testBulkRequestsDeprecatedBackwardCompatibility() {
         // Test backward compatibility: bulkRequests should still work
         Integer bulkRequests = 4;

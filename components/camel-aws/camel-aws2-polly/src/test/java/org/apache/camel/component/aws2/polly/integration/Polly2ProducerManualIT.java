@@ -131,7 +131,6 @@ public class Polly2ProducerManualIT extends CamelTestSupport {
 
         MockEndpoint.assertIsSatisfied(context);
 
-        @SuppressWarnings("unchecked")
         List<?> lexicons = exchange.getIn().getBody(List.class);
         assertNotNull(lexicons);
     }

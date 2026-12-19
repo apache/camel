@@ -903,7 +903,6 @@ public class Lambda2Producer extends DefaultProducer {
         message.setHeader(Lambda2Constants.IS_TRUNCATED, ObjectHelper.isNotEmpty(result.nextMarker()));
     }
 
-    @SuppressWarnings("unchecked")
     private void createFunctionUrlConfig(LambdaClient lambdaClient, Exchange exchange) throws InvalidPayloadException {
         CreateFunctionUrlConfigRequest request = null;
         CreateFunctionUrlConfigResponse result;
@@ -971,7 +970,6 @@ public class Lambda2Producer extends DefaultProducer {
         message.setHeader(Lambda2Constants.FUNCTION_ARN, result.functionArn());
     }
 
-    @SuppressWarnings("unchecked")
     private void updateFunctionUrlConfig(LambdaClient lambdaClient, Exchange exchange) throws InvalidPayloadException {
         UpdateFunctionUrlConfigRequest request = null;
         UpdateFunctionUrlConfigResponse result;
@@ -1133,7 +1131,6 @@ public class Lambda2Producer extends DefaultProducer {
         message.setHeader(Lambda2Constants.FUNCTION_ARN, result.functionArn());
     }
 
-    @SuppressWarnings("unchecked")
     private void updateFunctionConfiguration(LambdaClient lambdaClient, Exchange exchange) throws InvalidPayloadException {
         UpdateFunctionConfigurationRequest request = null;
         UpdateFunctionConfigurationResponse result;

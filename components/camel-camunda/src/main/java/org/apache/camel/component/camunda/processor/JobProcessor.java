@@ -32,7 +32,6 @@ public class JobProcessor extends AbstractBaseProcessor {
         super(endpoint);
     }
 
-    @SuppressWarnings("unchecked")
     @Override
     public void process(Exchange exchange) throws Exception {
         JobRequest message = null;

@@ -109,7 +109,6 @@ class KafkaResumeAdapterTest {
     }
 
     @Test
-    @SuppressWarnings("unchecked")
     void testResumeReturnsFalseToKeepCacheEntries() {
         // KafkaResumeAdapter.resume() must return false so that the cache entry is retained
         // (true = invalidate according to the ResumeCache.forEach contract).
@@ -154,7 +153,6 @@ class KafkaResumeAdapterTest {
     }
 
     @Test
-    @SuppressWarnings("unchecked")
     void testResumeSkipsSeekForUnassignedPartition() {
         // KafkaResumeAdapter.resume() must skip seek() if the partition is not in the current assignment
         // to avoid IllegalStateException from the Kafka consumer.

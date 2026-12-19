@@ -845,7 +845,6 @@ public abstract class AbstractWatsonxAiHandler implements WatsonxAiOperationHand
         return List.of(value.toString().split("\\s*,\\s*"));
     }
 
-    @SuppressWarnings("unchecked")
     private static ForecastData toForecastData(Object value, String header) {
         if (value == null || value instanceof ForecastData) {
             return (ForecastData) value;

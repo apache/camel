@@ -280,7 +280,6 @@ public class OpenFeatureEndpoint extends DefaultEndpoint {
         return new MutableContext(attributes);
     }
 
-    @SuppressWarnings("unchecked")
     private static Value toValue(Object obj) {
         if (obj == null) {
             return new Value();
