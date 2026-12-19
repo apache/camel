@@ -1373,6 +1373,15 @@ The `batch` operation now resolves a `jsonSchema` such as `resource:classpath:sc
 endpoint starts, as the `chat-completion` and `responses` operations do. Before, it took the value as the schema itself
 and failed every exchange with `Invalid JSON schema content provided in header/option`.
 
+=== camel-openai - mcpToolRefresh=false also keeps the tools of an MCP server across a reconnect
+
+With `mcpToolRefresh=false`, a reconnect to an MCP server (`mcpReconnect=true`, the default) now keeps the tools
+listed when the endpoint started: their names, descriptions, input schemas and `returnDirect` flags. Before, the
+reconnect listed the tools again and published them, so that a tool added, removed or changed by the server after
+startup reached the model. When the tools listed after the reconnect differ, a WARN is logged. A server that was
+unreachable at startup still publishes the tools of its first listing. Set `mcpToolRefresh=true` (the default) to
+follow the tools of the server.
+
 === camel-docling - the OAuth token of oauthProfile is resolved per request
 
 With `oauthProfile`, the endpoint used to resolve the access token once at startup and bake it into the
