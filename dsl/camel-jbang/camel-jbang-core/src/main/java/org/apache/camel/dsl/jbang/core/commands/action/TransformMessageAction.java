@@ -21,6 +21,7 @@ import java.nio.file.Path;
 import java.text.SimpleDateFormat;
 import java.util.Collection;
 import java.util.Date;
+import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
 
@@ -35,6 +36,7 @@ import org.apache.camel.dsl.jbang.core.common.ActionClient.ActionResult;
 import org.apache.camel.dsl.jbang.core.common.CliException;
 import org.apache.camel.dsl.jbang.core.common.CliExitCode;
 import org.apache.camel.dsl.jbang.core.common.CommandLineHelper;
+import org.apache.camel.dsl.jbang.core.common.CompletionCandidates;
 import org.apache.camel.dsl.jbang.core.common.TerminalWidthHelper;
 import org.apache.camel.dsl.jbang.core.common.TimeoutConverter;
 import org.apache.camel.dsl.jbang.run.common.PathUtils;
@@ -55,8 +57,19 @@ import org.jline.jansi.Ansi;
                            "Examples:",
                            "  camel transform message --body='Hello World' --language=simple --template='Bye ${body}'",
                            "  camel transform message --body=file:orders.csv --dataformat=csv --option=useMaps=true --compare",
-                           "  camel transform message --body='[{\"sku\": \"MUG\"}]' --dataformat=jacksonXml --marshal --compare" })
+                           "  camel transform message --body='[{\"sku\": \"MUG\"}]' --dataformat=jacksonXml --direction=marshal --compare" })
 public class TransformMessageAction extends ActionWatchCommand {
+
+    public static class DirectionCompletionCandidates extends CompletionCandidates {
+
+        public DirectionCompletionCandidates() {
+        }
+
+        @Override
+        public Iterator<String> iterator() {
+            return List.of("unmarshal", "marshal").iterator();
+        }
+    }
 
     @Option(name = "camel-version", description = "To run using a different Camel version than the default version.")
     String camelVersion;
@@ -119,9 +132,9 @@ public class TransformMessageAction extends ActionWatchCommand {
     @Option(name = "pretty", hasValue = false, description = "Pretty print message body when using JSon or XML format")
     boolean pretty;
 
-    @Option(name = "marshal", hasValue = false,
-            description = "Marshal with the data format, instead of unmarshal; a body of JSON is marshalled as the Map or List it parses to, as a route has it after unmarshal: json")
-    boolean marshal;
+    @Option(name = "direction", defaultValue = "unmarshal", completer = DirectionCompletionCandidates.class,
+            description = "Whether the data format unmarshals or marshals; to marshal, a body of JSON is marshalled as the Map or List it parses to, as a route has it after unmarshal: json")
+    String direction = "unmarshal";
 
     @Option(name = "compare", hasValue = false,
             description = "Show the input and the output message body side by side (one under the other in a narrow terminal), with the Java class of each")
@@ -149,12 +162,17 @@ public class TransformMessageAction extends ActionWatchCommand {
             }
         }
 
+        if (!"unmarshal".equals(direction) && !"marshal".equals(direction)) {
+            printer().printErr("--direction is unmarshal or marshal, not " + direction);
+            return CliExitCode.USAGE;
+        }
+        boolean marshal = isMarshal();
         if (marshal && dataformat == null) {
-            printer().printErr("--marshal is for a data format: configure --dataformat");
+            printer().printErr("--direction=marshal is for a data format: configure --dataformat");
             return CliExitCode.USAGE;
         }
         if (marshal && camelVersion != null && !VersionHelper.isGE(camelVersion, "4.25.0")) {
-            printer().printErr("--marshal requires Camel version 4.25 or newer");
+            printer().printErr("--direction=marshal requires Camel version 4.25 or newer");
             return CliExitCode.USAGE;
         }
 
@@ -219,11 +237,11 @@ public class TransformMessageAction extends ActionWatchCommand {
         }
         if (dataformat != null) {
             root.put("dataformat", dataformat);
-            root.put("direction", marshal ? "marshal" : "unmarshal");
+            root.put("direction", isMarshal() ? "marshal" : "unmarshal");
         }
         // the input as text, for the side by side view and to marshal the data of JSON
         String input = inputText();
-        Object data = marshal ? jsonData(input) : null;
+        Object data = isMarshal() ? jsonData(input) : null;
         if (data != null) {
             root.put("data", data);
         }
@@ -315,6 +333,10 @@ public class TransformMessageAction extends ActionWatchCommand {
 
         String status = jo.getString("status");
         return "failed".equals(status) || "error".equals(status) ? CliExitCode.FAILURE : CliExitCode.OK;
+    }
+
+    private boolean isMarshal() {
+        return "marshal".equals(direction);
     }
 
     /** The body as text, read from the file of a body that starts with file:. */

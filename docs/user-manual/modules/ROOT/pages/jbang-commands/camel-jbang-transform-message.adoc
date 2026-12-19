@@ -24,13 +24,13 @@ camel transform message [options]
 | `--compare` | Show the input and the output message body side by side (one under the other in a narrow terminal), with the Java class of each |  | boolean
 | `--component` | The component to use for message transformation |  | String
 | `--dataformat` | The dataformat to use for message transformation |  | String
+| `--direction` | Whether the data format unmarshals or marshals; to marshal, a body of JSON is marshalled as the Map or List it parses to, as a route has it after unmarshal: json | unmarshal | String
 | `--download` | Whether to allow automatic downloading JAR dependencies (over the internet) | true | boolean
 | `--duration` | How long to keep watching or following, in millis or as a duration such as 30s (default: until Enter is pressed) |  | long
 | `--fresh` | Make sure we use fresh (i.e. non-cached) resources | false | boolean
 | `--header` | Message header (key=value) |  | List
 | `--language` | The language to use for message transformation |  | String
 | `--logging-color` | Use colored logging | true | boolean
-| `--marshal` | Marshal with the data format, instead of unmarshal; a body of JSON is marshalled as the Map or List it parses to, as a route has it after unmarshal: json |  | boolean
 | `--option` | Option for additional configuration of the used language, component or dataformat (key=value) |  | List
 | `--output` | File to store output. If none provide then output is printed to console. |  | String
 | `--pretty` | Pretty print message body when using JSon or XML format |  | boolean

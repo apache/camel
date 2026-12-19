@@ -406,15 +406,15 @@ NOTE: Some data formats require complex options that cannot be set from the comm
 
 ==== Marshalling
 
-By default a data format unmarshals. Use `--marshal` to go the other way, from data to text or bytes. A body of
+By default a data format unmarshals. Use `--direction=marshal` to go the other way, from data to text or bytes. A body of
 JSON is marshalled as the `Map` or `List` it parses to, as a route has it after `unmarshal: json`:
 
 [source,bash]
 ----
-$ camel transform message --body='[{"sku": "MUG", "qty": 2}]' --dataformat=csv --marshal
+$ camel transform message --body='[{"sku": "MUG", "qty": 2}]' --dataformat=csv --direction=marshal
 ----
 
-A body that is not JSON, such as the text to encode with `base64`, is marshalled as text. `--marshal` requires
+A body that is not JSON, such as the text to encode with `base64`, is marshalled as text. `--direction=marshal` requires
 Camel 4.25 or newer.
 
 ==== Comparing the input and the output

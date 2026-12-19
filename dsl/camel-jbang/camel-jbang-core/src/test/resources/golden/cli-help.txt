@@ -7281,9 +7281,10 @@ Usage: camel transform message [-h] [--camel-version=<camel-version>]
                                 [--output=<output>] [--show-exchange-properties]
                                 [--show-headers] [--show-body]
                                 [--show-exception] [--timeout=<timeout>]
-                                [--logging-color] [--pretty] [--marshal]
-                                [--compare] [--download] [--repo=<repo>]
-                                [--fresh] [--watch] [--duration=<duration>]
+                                [--logging-color] [--pretty]
+                                [--direction=<direction>] [--compare]
+                                [--download] [--repo=<repo>] [--fresh] [--watch]
+                                [--duration=<duration>]
 
 Options:
   -h, --help                Display this help and exit
@@ -7329,9 +7330,12 @@ Options:
                             Default: true
       --pretty              Pretty print message body when using JSon or XML
                             format
-      --marshal             Marshal with the data format, instead of unmarshal;
-                            a body of JSON is marshalled as the Map or List it
-                            parses to, as a route has it after unmarshal: json
+      --direction=<direction>
+                            Whether the data format unmarshals or marshals; to
+                            marshal, a body of JSON is marshalled as the Map or
+                            List it parses to, as a route has it after
+                            unmarshal: json
+                            Default: unmarshal
       --compare             Show the input and the output message body side by
                             side (one under the other in a narrow terminal),
                             with the Java class of each
@@ -7352,7 +7356,7 @@ Options:
 Examples:
   camel transform message --body='Hello World' --language=simple --template='Bye ${body}'
   camel transform message --body=file:orders.csv --dataformat=csv --option=useMaps=true --compare
-  camel transform message --body='[{"sku": "MUG"}]' --dataformat=jacksonXml --marshal --compare
+  camel transform message --body='[{"sku": "MUG"}]' --dataformat=jacksonXml --direction=marshal --compare
 
 == camel transform route --help
 Transform Camel routes to XML, YAML or Java format

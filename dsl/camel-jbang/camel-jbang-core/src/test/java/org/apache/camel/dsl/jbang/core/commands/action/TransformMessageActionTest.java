@@ -144,7 +144,8 @@ class TransformMessageActionTest extends ActionCommandTestSupport {
     /** CAMEL-28599: marshal sends the direction, and a body of JSON as the data it parses to. */
     @Test
     void marshalSendsTheDataOfAJsonBody() throws Exception {
-        TransformMessageAction command = command("--body=[{\"sku\": \"MUG\"}]", "--dataformat=jacksonXml", "--marshal");
+        TransformMessageAction command
+                = command("--body=[{\"sku\": \"MUG\"}]", "--dataformat=jacksonXml", "--direction=marshal");
 
         assertThat(callWithResponse(command::doWatchCall, answer("success", "<ArrayList/>"))).isEqualTo(CliExitCode.OK);
 
@@ -167,16 +168,23 @@ class TransformMessageActionTest extends ActionCommandTestSupport {
 
     @Test
     void marshalNeedsADataFormat() throws Exception {
-        assertThat(command("--body=Hello", "--language=simple", "--template=Bye", "--marshal").doCall())
+        assertThat(command("--body=Hello", "--language=simple", "--template=Bye", "--direction=marshal").doCall())
                 .isEqualTo(CliExitCode.USAGE);
-        assertThat(printer.getStderr()).contains("--marshal is for a data format: configure --dataformat");
+        assertThat(printer.getStderr()).contains("--direction=marshal is for a data format: configure --dataformat");
+    }
+
+    @Test
+    void anUnknownDirectionIsAUsageError() throws Exception {
+        assertThat(command("--body={}", "--dataformat=json", "--direction=sideways").doCall())
+                .isEqualTo(CliExitCode.USAGE);
+        assertThat(printer.getStderr()).contains("--direction is unmarshal or marshal, not sideways");
     }
 
     @Test
     void marshalNeedsCamel425() throws Exception {
-        assertThat(command("--body={}", "--dataformat=json", "--marshal", "--camel-version=4.24.0").doCall())
+        assertThat(command("--body={}", "--dataformat=json", "--direction=marshal", "--camel-version=4.24.0").doCall())
                 .isEqualTo(CliExitCode.USAGE);
-        assertThat(printer.getStderr()).contains("--marshal requires Camel version 4.25 or newer");
+        assertThat(printer.getStderr()).contains("--direction=marshal requires Camel version 4.25 or newer");
     }
 
     /** CAMEL-28599: the input and the output side by side, each under its class and shape. */
@@ -207,7 +215,7 @@ class TransformMessageActionTest extends ActionCommandTestSupport {
 
     @Test
     void compareShowsTheDataOfAMarshalAsItsClass() throws Exception {
-        TransformMessageAction command = command("--body={\"a\": \"x/y\"}", "--dataformat=jacksonXml", "--marshal",
+        TransformMessageAction command = command("--body={\"a\": \"x/y\"}", "--dataformat=jacksonXml", "--direction=marshal",
                 "--compare");
 
         assertThat(callWithResponse(command::doWatchCall, answer("success", "<LinkedHashMap><a>x/y</a></LinkedHashMap>")))
