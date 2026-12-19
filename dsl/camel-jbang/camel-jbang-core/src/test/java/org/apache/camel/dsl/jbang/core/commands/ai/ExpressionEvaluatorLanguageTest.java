@@ -133,6 +133,48 @@ class ExpressionEvaluatorLanguageTest {
         assertThat(broken.get("note")).isNull();
     }
 
+    /**
+     * CAMEL-28609: an expression that fails on the parsed body too is answered with the error there, which is the error
+     * of a route after unmarshal: json, and not with the advice to unmarshal the text first, which was tried.
+     */
+    @Test
+    void anExpressionThatFailsOnTheParsedBodyTooGivesThatError() {
+        JsonObject result = ExpressionEvaluator.evaluate(new ToolContext(), "groovy",
+                "body.collect { [item: it.skuu.toUpperCase()] }", "[{\"sku\": \"MUG\"}, {\"sku\": \"CAP\"}]");
+
+        assertThat(result.getString("status")).isEqualTo("error");
+        assertThat(result.getString("error")).contains("toUpperCase()", "null object").doesNotContain("unmarshal");
+        assertThat(result.getString("evaluatedIn")).isEqualTo(ExpressionEvaluator.PARSED_BODY);
+        assertThat(result.getString("note")).startsWith("the body is JSON text, so this is the error on that text parsed"
+                                                        + " into a List, as a route has the body after unmarshal: json, or"
+                                                        + " in a split over that data; on the text itself it fails: No"
+                                                        + " such property: skuu for class: java.lang.String")
+                .doesNotContain("not parsed data");
+
+        // a field read on the body itself, where the syntax check of Groovy (on a null body) reports a null object
+        JsonObject field = ExpressionEvaluator.evaluate(new ToolContext(), "groovy", "body.skuu.toUpperCase()",
+                "{\"sku\": \"MUG\"}");
+        assertThat(field.getString("evaluatedIn")).isEqualTo(ExpressionEvaluator.PARSED_BODY);
+        assertThat(field.getString("error")).doesNotContain("unmarshal");
+        assertThat(field.getString("note")).contains("parsed into a Map");
+
+        // the same error on both, as a syntax error is, stays the error on the text
+        JsonObject same = ExpressionEvaluator.evaluate(new ToolContext(), "groovy", "body.collect {",
+                "{\"sku\": \"A\"}");
+        assertThat(same.getString("status")).isEqualTo("error");
+        assertThat(same.getString("evaluatedIn")).as(same.toJson()).isNotEqualTo(ExpressionEvaluator.PARSED_BODY);
+        assertThat(same.get("note")).isNull();
+    }
+
+    @Test
+    void theAdviceToUnmarshalIsLeftOutOfAnError() {
+        assertThat(ExpressionEvaluator.withoutUnmarshalAdvice("No such property: sku for class: java.lang.String (the body"
+                                                              + " is text (a String), not parsed data: unmarshal it first)"))
+                .isEqualTo("No such property: sku for class: java.lang.String");
+        assertThat(ExpressionEvaluator.withoutUnmarshalAdvice("Cannot invoke method foo() on null object (at line 1)"))
+                .isEqualTo("Cannot invoke method foo() on null object (at line 1)");
+    }
+
     @Test
     @EnabledIfSystemProperty(named = "camel.test.download", matches = "true")
     void jsonpathIsDownloadedAndEvaluated() {

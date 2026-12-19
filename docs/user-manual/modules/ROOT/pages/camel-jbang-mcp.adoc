@@ -563,6 +563,10 @@ passed as the file name, is answered with the argument the source goes in.
   A Map, List or array that JSON can hold is shown as JSON (`[{"sku":"MUG","qty":2}]`), with the note
   `the result is shown as JSON`: its text is the `toString` of the Map (`[{sku=MUG, qty=2}]`), which reads almost like
   JSON but is not. An integration before Camel 4.25 gives the text.
+  An expression in simple or Groovy that reads the body and fails on a body passed as JSON text is evaluated again
+  on that text parsed into a Map or List, as a route has the body after `unmarshal: json`. The answer is then the
+  value there, or the error there when the expression fails on the parsed body too, with a note on what it gives on
+  the text.
   A path that finds nothing in a JSON body (an error, null or an empty list) gets a note in terms of that body: the
   fields of the object where the path stopped, where else in the body a field of that name is
   (`a field customer is at $.order.customer`), a field written another way (`did you mean $.orderId?`), and for a
