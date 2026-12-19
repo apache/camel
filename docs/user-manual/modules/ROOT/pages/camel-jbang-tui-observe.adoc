@@ -574,6 +574,25 @@ When your integration includes a DataSource, two SQL tabs appear under More > Da
 
 image::jbang/camel-tui-observe-sql-query.png[A query in the SQL Query tab against the DataSource of the integration, with the key column marked]
 
+=== Transform
+
+The Transform tab (under More > Data) works out a data mapping by trying it. It has three panes, as other mapping
+tools have them: the sample message (*Before*), the *Script*, and what the script makes of the sample (*After*).
+
+* Type or paste the sample, or press *Ctrl+F* to load it from a file: the sample need not come from Camel.
+* Write the script: it runs as you type, and *F5* runs it at once, as in SQL Query. *Ctrl+Left/Right* picks the
+  language: simple, jsonpath, jq, xpath or groovy.
+* *After* shows the output, its Java class and the shape of a `Map` or `List`, or the error.
+* *Tab* moves between the panes, and the pane with the focus gets the most room. In a small terminal the script is a
+  strip on top, with Before and After below it.
+
+The script runs in the selected integration when one is running, so it sees the integration's beans and Camel version.
+Otherwise it runs in a local scratch context, and a language such as jq or groovy is downloaded the first time. It is
+the same evaluation as the AI tool `camel_eval_expression`, so you and the AI see the same answer, with the same notes:
+a JSON path that finds nothing says what the body has, and a JSON body is also tried as the data `unmarshal: json`
+gives a route. From the command line, xref:camel-jbang-transforming.adoc#_evaluating_expressions[camel eval expression]
+does the same.
+
 === Memory Leak Detection
 
 The Memory Leak tab (under More > JVM) uses Java Flight Recorder (JFR) to diagnose memory leaks

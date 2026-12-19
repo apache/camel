@@ -79,6 +79,7 @@ class FooterKeysInHelpTest {
         assertThat(isDocumented("PgUp/Dn", keys)).isTrue();
         assertThat(isDocumented("↑↓", Set.of("Up/Down"))).isTrue();
         assertThat(isDocumented("↑↓", helpKeys("| ↑ / ↓ | select |"))).isTrue();
+        assertThat(isDocumented(TuiIcons.HINT_CTRL_H, helpKeys("- **Ctrl+Left/Right** — language"))).isTrue();
         assertThat(isDocumented("x", keys)).isFalse();
     }
 
@@ -137,6 +138,7 @@ class FooterKeysInHelpTest {
             case "PgUp/Dn" -> "PgUp/PgDn";
             case TuiIcons.HINT_SCROLL, "↑/↓" -> "Up/Down";
             case TuiIcons.HINT_H, "←/→" -> "Left/Right";
+            case TuiIcons.HINT_CTRL_H, "Ctrl+←/→" -> "Ctrl+Left/Right";
             default -> k;
         };
     }

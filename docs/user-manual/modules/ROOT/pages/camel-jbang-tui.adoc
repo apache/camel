@@ -82,7 +82,8 @@ The *More* menu (key *0*) opens a popup with tabs organized into groups:
 * *Routing* -- Browse Endpoints, Consumers, HTTP, Inflight, Producers, Route Controller
 * *Observability* -- Chaos, Circuit Breaker, Health, JFR, Metrics, Network Services, Exchange Events, Recovery Tasks, OpenTelemetry Spans
 * *AI* -- Semantic (definitions, expert contracts, relationships, sample evaluation, Audit and Monitoring), Ollama (listed when an Ollama server is detected)
-* *Data* -- JDBC DataSource, Kafka, Secrets, SQL Query, SQL Trace
+* *Data* -- JDBC DataSource, Kafka, Secrets, SQL Query, SQL Trace, Transform (try an expression on a sample
+message)
 * *JVM* -- Classpath, Heap Memory Histogram, Memory Usage, Memory Leak, Process, Startup, Threads
 * *Project* -- Beans, Catalog, Configuration, CVE Audit, Maven Dependencies, Tests (listed once a Citrus test was run
 from the run options form), Type Converters, Data Type Transformers
