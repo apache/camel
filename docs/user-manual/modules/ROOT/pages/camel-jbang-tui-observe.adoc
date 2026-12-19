@@ -602,6 +602,13 @@ with a ✓ or ✗ each, and *Ctrl+Left/Right* selects the step the panes show: i
 
 image::jbang/camel-tui-observe-transform.png[A message of History tried in three steps: unmarshal json, a groovy script that reads its header CamelFileName, and marshal jacksonXml, all run in the integration; the panes show step 3, with the output of step 2 as its Before and the XML as its After]
 
+*Shift+F8* asks the AI to fix the script of the selected step, as in the Source editor: the AI panel opens with a
+question that holds the input of the step, its script, and the error or what it gives now, for you to add what you
+want and send. The AI tries a fix with `camel_eval_expression` or `camel_eval_dataformat`, then hands the script back
+with `tui_transform_script`, which follows the `/write` mode of the AI panel: in `confirm` a diff of the script waits
+for *Enter*, in `auto` it is applied, and in `live` it is typed into the script pane. The steps run with it, and the
+AI is told what the step gives then.
+
 Once the steps work on a message of the integration (*t* in History or Errors), *Ctrl+S* writes them into the
 route: they become route steps (`unmarshal`, `setBody` with the script, `marshal`) in the DSL of the route file
 (YAML, XML or Java), placed before the step the message was at, with its indentation. A diff shows the change to the

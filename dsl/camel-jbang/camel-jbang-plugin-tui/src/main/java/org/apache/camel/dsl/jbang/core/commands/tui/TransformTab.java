@@ -23,6 +23,7 @@ import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
+import java.util.concurrent.TimeUnit;
 
 import dev.tamboui.layout.Constraint;
 import dev.tamboui.layout.Layout;
@@ -76,7 +77,14 @@ class TransformTab extends AbstractTab {
     private final TextAreaState sample = new TextAreaState();
     private final TransformSteps steps = new TransformSteps();
     private final FolderBrowser fileBrowser = new FolderBrowser();
-    private final TransformWritePopup writePopup = new TransformWritePopup();
+    private final TransformDiffPopup diffPopup = new TransformDiffPopup();
+    /** The steps Ctrl+S writes into the route, while their diff waits for Enter; or null. */
+    private TransformRoute.Change pendingChange;
+    private final TransformAiFix aiFix = new TransformAiFix();
+    /** The script the AI fixed, while its diff waits for Enter (confirm) or it is typed (live); or null. */
+    private TransformAiFix.Proposal fix;
+    private String fixOld;
+    private EditReplay replay;
     private final TransformRun run;
 
     private Pane focus = Pane.SCRIPT;
@@ -165,8 +173,13 @@ class TransformTab extends AbstractTab {
 
     @Override
     public boolean handleEscape() {
-        if (writePopup.isVisible()) {
-            writePopup.close();
+        if (replay != null) {
+            cancelReplay();
+            return true;
+        }
+        if (diffPopup.isVisible()) {
+            diffPopup.close();
+            decided(false);
             return true;
         }
         if (fileBrowser.isVisible()) {
@@ -181,11 +194,19 @@ class TransformTab extends AbstractTab {
         if (fileBrowser.isVisible()) {
             return fileBrowser.handleKeyEvent(ke);
         }
-        if (writePopup.isVisible()) {
-            TransformRoute.Change confirmed = writePopup.handleKeyEvent(ke);
+        if (replay != null) {
+            // the AI's fix is being typed: Esc cancels it (handleEscape), other keys wait for it
+            return true;
+        }
+        if (diffPopup.isVisible()) {
+            Boolean confirmed = diffPopup.handleKeyEvent(ke);
             if (confirmed != null) {
-                write(confirmed);
+                decided(confirmed);
             }
+            return true;
+        }
+        if (ke.isKey(KeyCode.F8) && ke.hasShift()) {
+            askAiToFix();
             return true;
         }
         boolean removing = ke.hasCtrl() && ke.isCharIgnoreCase('d');
@@ -355,7 +376,12 @@ class TransformTab extends AbstractTab {
             return;
         }
         try {
-            writePopup.open(TransformRoute.change(message.place(), steps.toRun()), message.place().nodeId());
+            TransformRoute.Change change = TransformRoute.change(message.place(), steps.toRun());
+            pendingChange = change;
+            diffPopup.open("Write " + change.count() + (change.count() == 1 ? " step" : " steps") + " into "
+                           + change.file().getFileName() + " before " + message.place().nodeId() + " (line "
+                           + change.line() + ")",
+                    change.before(), change.after(), "write");
         } catch (IllegalArgumentException | IOException e) {
             notice = e.getMessage();
         }
@@ -379,6 +405,155 @@ class TransformTab extends AbstractTab {
             }
         }
         return null;
+    }
+
+    /** Enter (true) or Esc (false) on the diff: of the steps to write into the route, or of the AI's fix. */
+    private void decided(boolean confirmed) {
+        if (pendingChange != null) {
+            TransformRoute.Change change = pendingChange;
+            pendingChange = null;
+            if (confirmed) {
+                write(change);
+            }
+        } else if (fix != null) {
+            TransformAiFix.Proposal proposal = fix;
+            fix = null;
+            if (confirmed) {
+                applyFix(proposal);
+            } else {
+                proposal.decided().complete(false);
+            }
+        }
+    }
+
+    /**
+     * Shift+F8: asks the AI to fix the script of the selected step, with its input, its script and what it gives or the
+     * error (CAMEL-28614). The question waits in the AI panel for the user to add to it and send it.
+     */
+    void askAiToFix() {
+        if (ctx.askAiCallback == null) {
+            notice = "Fix with AI needs the AI panel (F8)";
+            return;
+        }
+        int index = steps.selectedIndex();
+        String input = run.input(index);
+        if (input == null && index == 0) {
+            input = sample.text();
+        }
+        ctx.transformFixOffered = true;
+        ctx.askAiCallback.ask(TransformAiFix.prompt(
+                index + 1, steps.selected().step(), input, run.answer(index),
+                message != null ? message.headers() : null, whereLabel()));
+    }
+
+    /**
+     * Takes the script the AI fixed (it waits on the tool thread) to show or apply it, following the /write mode of the
+     * AI panel: confirm shows the diff of the script, auto applies it, live types it into the script pane.
+     */
+    JsonObject proposeFix(int step, String script, McpFacade.WriteMode mode) {
+        JsonObject result = new JsonObject();
+        result.put("step", step);
+        if (step < 1 || step > steps.size()) {
+            result.put("status", "error");
+            result.put("message", "There is no step " + step + ": the Transform tab has steps 1 to " + steps.size());
+            return result;
+        }
+        if (!aiFix.propose(step, script, mode)) {
+            result.put("status", "rejected");
+            result.put("message", "The user rejected the new script of step " + step + "; the step is unchanged and"
+                                  + " nothing is pending. Do not retry unless the user asks for it.");
+            return result;
+        }
+        // the step runs with the new script: what it gives is the answer (the run started when it was applied)
+        long until = MonotonicClock.millis() + TimeUnit.SECONDS.toMillis(30);
+        while (run.isRunning() && MonotonicClock.millis() < until) {
+            try {
+                Thread.sleep(50);
+            } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
+                break;
+            }
+        }
+        result.put("status", "applied");
+        JsonObject answer = run.answer(step - 1);
+        if (answer != null) {
+            result.put("answer", answer);
+        }
+        return result;
+    }
+
+    /** On the UI thread: takes a fix the AI handed back, and types the one of live mode. */
+    private void takeFix() {
+        TransformAiFix.Proposal proposal = aiFix.take();
+        if (proposal != null) {
+            startFix(proposal);
+        }
+        if (replay != null) {
+            replay.tick(MonotonicClock.millis());
+            if (replay.phase() == EditReplay.Phase.FINISHED) {
+                replay = null;
+                TransformAiFix.Proposal typed = fix;
+                fix = null;
+                applyFix(typed);
+            }
+        }
+    }
+
+    private void startFix(TransformAiFix.Proposal proposal) {
+        if (proposal.step() < 1 || proposal.step() > steps.size() || fix != null || pendingChange != null) {
+            proposal.decided().complete(false);
+            return;
+        }
+        steps.select(proposal.step());
+        stepChanged();
+        focus = Pane.SCRIPT;
+        TextAreaState script = steps.selected().script();
+        String old = script.text();
+        switch (proposal.mode()) {
+            case AUTO -> applyFix(proposal);
+            case LIVE -> {
+                fix = proposal;
+                fixOld = old;
+                replay = new EditReplay();
+                replay.start(TransformAiFix.editor(script, () -> replay != null),
+                        EditDiff.hunks(old.lines().toList(), proposal.script().lines().toList(), 3));
+            }
+            default -> {
+                fix = proposal;
+                diffPopup.open("AI fixes the script of step " + proposal.step() + " ("
+                               + steps.selected().step().label() + ")",
+                        old, proposal.script(), "apply");
+            }
+        }
+    }
+
+    /** Puts the fixed script in its step and runs the steps, unless the tool gave up waiting meanwhile. */
+    private void applyFix(TransformAiFix.Proposal proposal) {
+        if (proposal.decided().isDone()) {
+            if (fixOld != null && replay == null) {
+                // typed after the tool gave up: back to the script it had
+                steps.get(proposal.step() - 1).script().setText(fixOld);
+            }
+            fixOld = null;
+            return;
+        }
+        steps.get(proposal.step() - 1).script().setText(proposal.script());
+        fixOld = null;
+        notice = null;
+        run.runNow(request());
+        proposal.decided().complete(true);
+    }
+
+    /** Esc while the AI's fix is typed: the script it had, and the AI is told the user rejected it. */
+    private void cancelReplay() {
+        replay.abort();
+        replay = null;
+        TransformAiFix.Proposal proposal = fix;
+        fix = null;
+        steps.get(proposal.step() - 1).script().setText(fixOld);
+        fixOld = null;
+        proposal.decided().complete(false);
+        run.runNow(request());
     }
 
     /** Writes the confirmed change, unless the file changed since it was shown. */
@@ -514,13 +689,21 @@ class TransformTab extends AbstractTab {
         if (message != null && message.place() != null) {
             root.put("place", message.place().location());
         }
-        if (writePopup.isVisible()) {
+        if (pendingChange != null) {
             // what Ctrl+S writes, waiting for Enter (write) or Esc (cancel)
             JsonObject pending = new JsonObject();
-            pending.put("file", writePopup.change().file().toString());
-            pending.put("line", writePopup.change().line());
-            pending.put("content", writePopup.change().after());
+            pending.put("file", pendingChange.file().toString());
+            pending.put("line", pendingChange.line());
+            pending.put("content", pendingChange.after());
             root.put("pendingWrite", pending);
+        }
+        if (fix != null) {
+            // the script the AI fixed, waiting for Enter (confirm) or being typed (live)
+            JsonObject pending = new JsonObject();
+            pending.put("step", fix.step());
+            pending.put("script", fix.script());
+            pending.put("typing", replay != null);
+            root.put("pendingFix", pending);
         }
         if (run.isRunning()) {
             root.put("running", true);
@@ -534,6 +717,7 @@ class TransformTab extends AbstractTab {
 
     @Override
     public void render(Frame frame, Rect area) {
+        takeFix();
         if (area.height() < 6 || area.width() < 20) {
             return;
         }
@@ -568,7 +752,7 @@ class TransformTab extends AbstractTab {
         if (fileBrowser.isVisible()) {
             fileBrowser.render(frame, area);
         }
-        writePopup.render(frame, area);
+        diffPopup.render(frame, area);
     }
 
     /** The pane with the focus gets the most room: mostly the script, with its output live beside it. */
@@ -747,14 +931,21 @@ class TransformTab extends AbstractTab {
             fileBrowser.renderFooter(spans);
             return;
         }
-        if (writePopup.isVisible()) {
-            writePopup.renderFooter(spans);
+        if (replay != null) {
+            hint(spans, "Esc", "cancel the AI's fix");
+            return;
+        }
+        if (diffPopup.isVisible()) {
+            diffPopup.renderFooter(spans);
             return;
         }
         hint(spans, "Tab", "pane");
         hint(spans, "F5", "run");
         if (message != null && message.place() != null) {
             hint(spans, "Ctrl+S", "write to route");
+        }
+        if (ctx.askAiCallback != null) {
+            hint(spans, "Shift+F8", "fix with AI");
         }
         if (steps.size() > 1) {
             hint(spans, TuiIcons.HINT_CTRL_H, "step");

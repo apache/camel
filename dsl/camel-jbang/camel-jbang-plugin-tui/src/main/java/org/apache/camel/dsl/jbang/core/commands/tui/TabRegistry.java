@@ -286,6 +286,10 @@ class TabRegistry {
         return activeTab() instanceof AbstractDiagramTab tab && tab.isFlowFrameDue();
     }
 
+    TransformTab transformTab() {
+        return transformTab;
+    }
+
     MonitorTab activeTab() {
         int selected = tabsState.selected();
         return selected == TAB_MORE ? activeMoreTab : primaryTab(selected);
