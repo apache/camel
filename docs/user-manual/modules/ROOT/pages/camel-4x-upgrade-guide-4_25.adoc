@@ -952,6 +952,23 @@ The token count headers (`CamelLangChain4jEmbeddingsInputTokenCount`, `CamelLang
 that count: OpenAI and Ollama report no output tokens, so `CamelLangChain4jEmbeddingsOutputTokenCount` is now absent.
 `getHeader(...)` still returns `null`; only code that checks that the header exists sees the difference.
 
+=== camel-langchain4j-chat - RAG data leaves the body list unchanged, and no null token count headers
+
+With `CHAT_MULTIPLE_MESSAGES` and the `CamelLangChain4jChatAugmentedData` header, the producer now sends a copy of the
+body list with the augmented last message. Before, it replaced the last message in the body list itself: an immutable
+list failed with an `UnsupportedOperationException`, and a conversation history that the route reused kept the RAG text
+of each call.
+
+The RAG data is now only injected into a `UserMessage` with a single text content, with every chat operation. Any other
+message, such as a `SystemMessage` body with `CHAT_SINGLE_MESSAGE` or a `UserMessage` with an image, is sent unchanged.
+Before, such a body failed with a `ClassCastException` or a `RuntimeException` from LangChain4j.
+
+The token count headers (`CamelLangChain4jChatInputTokenCount`, `CamelLangChain4jChatOutputTokenCount` and
+`CamelLangChain4jChatTotalTokenCount`) are no longer set with a `null` value when the provider does not report that
+count. `getHeader(...)` still returns `null`; only code that checks that the header exists sees the difference. The
+producer now also removes these headers before each call, so a count from an earlier chat call on the same message no
+longer remains when the response reports no token usage or not that count.
+
 === camel-spring-ai-vector-store - ADD of a vector adds no metadata, and DELETE without ids does not look at the filter
 
 ADD of a `float[]` or a List of `float[]` body (the output of spring-ai-embeddings) no longer puts the vector in the
