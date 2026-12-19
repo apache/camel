@@ -25,6 +25,7 @@ import org.apache.camel.Predicate;
 import org.apache.camel.spi.Language;
 import org.apache.camel.spi.Metadata;
 import org.apache.camel.spi.annotations.DevConsole;
+import org.apache.camel.support.BodyFacts;
 import org.apache.camel.support.DefaultExchange;
 import org.apache.camel.support.MessageHelper;
 import org.apache.camel.support.console.AbstractDevConsole;
@@ -38,6 +39,8 @@ public class EvalLanguageDevConsole extends AbstractDevConsole {
     public record Response(
             @Metadata(description = "The evaluation status, success or failed (only present when a template was given)") String status,
             @Metadata(description = "The result as text (only present on success)") String result,
+            @Metadata(description = "The Java class of the result, such as java.util.ArrayList (only present on success, for an expression whose result is not null)") String resultClass,
+            @Metadata(description = "The shape of a result that is data: the keys of a Map, the size of a List and what its elements are (only present for a Map, a collection or an array)") String resultShape,
             @Metadata(description = "The exception, as an opaque JSON object (only present on failure)") Map<String, Object> exception) {
     }
 
@@ -138,6 +141,7 @@ public class EvalLanguageDevConsole extends AbstractDevConsole {
             }
 
             String out;
+            String type = null;
             try {
                 boolean predicate = optionBoolean(options, PREDICATE, false);
                 template = resolvePlaceholders(template);
@@ -146,7 +150,13 @@ public class EvalLanguageDevConsole extends AbstractDevConsole {
                     out = pre.matches(dummy) ? "true" : "false";
                 } else {
                     Expression exp = createExpression(language, template, options);
-                    out = exp.evaluate(dummy, String.class);
+                    Object value = exp.evaluate(dummy, Object.class);
+                    out = text(dummy, value, exp);
+                    type = value != null ? value.getClass().getName() : null;
+                    String shape = BodyFacts.shape(value);
+                    if (shape != null) {
+                        type = type + ": " + shape;
+                    }
                 }
             } catch (Exception e) {
                 out = "Error: " + e.getMessage();
@@ -154,6 +164,9 @@ public class EvalLanguageDevConsole extends AbstractDevConsole {
             sb.append(String.format("%nEvaluating (%s): %s", language, template));
             sb.append("\n");
             sb.append(out);
+            if (type != null) {
+                sb.append(String.format("%n(%s)", type));
+            }
         }
         return sb.toString();
     }
@@ -202,6 +215,31 @@ public class EvalLanguageDevConsole extends AbstractDevConsole {
     }
 
     /**
+     * The value as text, as the type converter gives it, so an XPath node list shows its XML; the value itself is kept,
+     * so the answer can say what class it is, which the text does not tell (CAMEL-28597). An object the type converter
+     * has no text for, other than its toString(), is asked of the expression as text instead, as before: a DataSonnet
+     * Document gives its content that way, and its toString() would show the wrapper.
+     */
+    private static String text(Exchange exchange, Object value, Expression expression) {
+        if (value == null) {
+            return null;
+        }
+        String text = exchange.getContext().getTypeConverter().tryConvertTo(String.class, exchange, value);
+        if (text == null || BodyFacts.shape(value) == null && BodyFacts.isOnlyToString(value, text)) {
+            try {
+                String asText = expression.evaluate(exchange, String.class);
+                if (asText != null) {
+                    return asText;
+                }
+            } catch (Exception e) {
+                // the value was given: its toString() is the text then
+            }
+            return text != null ? text : value.toString();
+        }
+        return text;
+    }
+
+    /**
      * Resolves property placeholders in the template first, as the route loaders do before a language parses the text,
      * so that {{myPeriod}} or ${body} > {{myThreshold}} evaluate as they would in a route (CAMEL-24698).
      */
@@ -221,6 +259,8 @@ public class EvalLanguageDevConsole extends AbstractDevConsole {
 
         String status = null;
         String result = null;
+        String resultClass = null;
+        String resultShape = null;
         Map<String, Object> exception = null;
 
         String template = optionString(options, TEMPLATE);
@@ -238,6 +278,7 @@ public class EvalLanguageDevConsole extends AbstractDevConsole {
 
             Exception cause = null;
             String out = null;
+            Object value = null;
             try {
                 boolean predicate = optionBoolean(options, PREDICATE, false);
                 template = resolvePlaceholders(template);
@@ -246,7 +287,8 @@ public class EvalLanguageDevConsole extends AbstractDevConsole {
                     out = pre.matches(dummy) ? "true" : "false";
                 } else {
                     Expression exp = createExpression(language, template, options);
-                    out = exp.evaluate(dummy, String.class);
+                    value = exp.evaluate(dummy, Object.class);
+                    out = text(dummy, value, exp);
                 }
             } catch (Exception e) {
                 cause = e;
@@ -258,10 +300,12 @@ public class EvalLanguageDevConsole extends AbstractDevConsole {
             } else {
                 status = "success";
                 result = out;
+                resultClass = value != null ? value.getClass().getName() : null;
+                resultShape = BodyFacts.shape(value);
             }
         }
 
-        Response response = new Response(status, result, exception);
+        Response response = new Response(status, result, resultClass, resultShape, exception);
         return JsonRecordSupport.toJsonObject(response);
     }
 }

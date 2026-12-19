@@ -16,7 +16,9 @@
  */
 package org.apache.camel.impl.console;
 
+import java.util.ArrayList;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 
 import org.apache.camel.console.DevConsole;
@@ -149,7 +151,8 @@ public class EvalLanguageDevConsoleTest extends AbstractDevConsoleTest {
                 "template", "${body}",
                 "body", "0042",
                 "resultType", "java.lang.Integer"));
-        Assertions.assertTrue(text.endsWith("\n42"), text);
+        // the value, then its class (CAMEL-28597)
+        Assertions.assertTrue(text.endsWith("\n42\n(java.lang.Integer)"), text);
     }
 
     @Test
@@ -228,5 +231,51 @@ public class EvalLanguageDevConsoleTest extends AbstractDevConsoleTest {
         Assertions.assertEquals("failed", out.getString("status"));
         JsonObject failure = out.getMap("exception");
         Assertions.assertTrue(failure.getString("message").contains("nope"), failure.getString("message"));
+    }
+
+    /**
+     * The class and shape of the result go with its text: as text a List of one Map reads almost as the Map
+     * (CAMEL-28597).
+     */
+    @Test
+    public void testEvalGivesTheClassAndShapeOfTheResult() {
+        DevConsole con = assertConsoleExists("eval-language", "camel");
+
+        Map<String, Object> line = new LinkedHashMap<>();
+        line.put("sku", "CAMEL-MUG");
+        line.put("qty", 3);
+        Map<String, Object> headers = new LinkedHashMap<>();
+        headers.put("line", line);
+        headers.put("lines", new ArrayList<>(List.of(line)));
+        headers.put("qty", 3);
+
+        JsonObject out = callJson(con, Map.of("template", "${header.line}", "body", "", "headers", headers));
+        Assertions.assertEquals("success", out.getString("status"));
+        Assertions.assertEquals("{sku=CAMEL-MUG, qty=3}", out.getString("result"));
+        Assertions.assertEquals("java.util.LinkedHashMap", out.getString("resultClass"));
+        Assertions.assertEquals("a Map of 2 keys: sku, qty", out.getString("resultShape"));
+
+        out = callJson(con, Map.of("template", "${header.lines}", "body", "", "headers", headers));
+        Assertions.assertEquals("[{sku=CAMEL-MUG, qty=3}]", out.getString("result"));
+        Assertions.assertEquals("java.util.ArrayList", out.getString("resultClass"));
+        Assertions.assertEquals("a List of 1 element, a Map of 2 keys: sku, qty", out.getString("resultShape"));
+
+        // a value that is not data has its class only
+        out = callJson(con, Map.of("template", "${header.qty}", "body", "", "headers", headers));
+        Assertions.assertEquals("3", out.getString("result"));
+        Assertions.assertEquals("java.lang.Integer", out.getString("resultClass"));
+        Assertions.assertNull(out.get("resultShape"));
+
+        // a predicate and a null result have neither
+        out = callJson(con, Map.of("template", "${header.qty} > 2", "body", "", "headers", headers, "predicate", true));
+        Assertions.assertEquals("true", out.getString("result"));
+        Assertions.assertNull(out.get("resultClass"));
+        out = callJson(con, Map.of("template", "${header.missing}", "body", ""));
+        Assertions.assertEquals("success", out.getString("status"));
+        Assertions.assertNull(out.get("resultClass"));
+
+        // the text mode says it too
+        String text = callText(con, Map.of("template", "${header.lines}", "body", "", "headers", headers));
+        Assertions.assertTrue(text.endsWith("(java.util.ArrayList: a List of 1 element, a Map of 2 keys: sku, qty)"), text);
     }
 }
