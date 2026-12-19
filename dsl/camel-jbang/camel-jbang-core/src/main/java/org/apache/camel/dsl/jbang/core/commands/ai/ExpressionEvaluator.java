@@ -206,6 +206,7 @@ public final class ExpressionEvaluator {
         addNullAndElvisNotes(ctx, result, r);
         addFilterNote(result, lang, expression);
         addXPathHint(result, lang, expression);
+        showResultAsJson(result);
         return result;
     }
 
@@ -827,6 +828,11 @@ public final class ExpressionEvaluator {
         String shape = BodyFacts.shape(value);
         if (shape != null) {
             result.put("resultShape", shape);
+            try {
+                result.put("resultJson", Jsoner.serialize(value));
+            } catch (RuntimeException e) {
+                // a value JSON does not have: the result is its text
+            }
         }
     }
 
@@ -837,6 +843,23 @@ public final class ExpressionEvaluator {
         }
         if (from.get("resultShape") != null) {
             result.put("resultShape", from.get("resultShape"));
+        }
+        // the integration gives it from Camel 4.25 on (CAMEL-28607)
+        if (from.get("resultJson") != null) {
+            result.put("resultJson", from.get("resultJson"));
+        }
+    }
+
+    /**
+     * A result that is data is shown as JSON, as camel_eval_dataformat shows its output: the text of a Map or a List is
+     * its toString, which reads almost like JSON but is not ({sku=MUG}), so a model took it for text, and the next step
+     * of a mapping cannot take it as data (CAMEL-28607). Done last, as the notes read the result as text.
+     */
+    static void showResultAsJson(JsonObject result) {
+        Object json = result.remove("resultJson");
+        if (json != null && "ok".equals(result.getString("status"))) {
+            result.put("result", DataFormatEvaluator.json(json.toString()));
+            addNote(result, "the result is shown as JSON");
         }
     }
 

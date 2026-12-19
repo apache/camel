@@ -105,7 +105,7 @@ class ExpressionEvaluatorLanguageTest {
         JsonObject one = ExpressionEvaluator.evaluate(new ToolContext(), "groovy", "body.find { it.sku == 'ABC' }",
                 "[{\"sku\": \"ABC\", \"qty\": 10}, {\"sku\": \"DEF\", \"qty\": 20}]");
         assertThat(one.getString("status")).isEqualTo("ok");
-        assertThat(one.getString("result")).isEqualTo("{sku=ABC, qty=10}");
+        assertThat(one.getString("result")).isEqualTo("{\"sku\":\"ABC\",\"qty\":10}");
         assertThat(one.getString("evaluatedIn")).isEqualTo("a local scratch context, with the body parsed from its JSON text");
         assertThat(one.getString("note")).startsWith("the body is JSON text, so this is the result on that text parsed into"
                                                      + " a List, as a route has the body after unmarshal: json, or in a split"
@@ -179,13 +179,16 @@ class ExpressionEvaluatorLanguageTest {
     void theClassAndShapeOfTheResultAreGiven() {
         String lines = "[{\"sku\": \"ABC\", \"qty\": 10}, {\"sku\": \"DEF\", \"qty\": 20}]";
         JsonObject one = ExpressionEvaluator.evaluate(new ToolContext(), "groovy", "body.find { it.sku == 'ABC' }", lines);
-        assertThat(one.getString("result")).isEqualTo("{sku=ABC, qty=10}");
+        // shown as JSON, which their text is not (CAMEL-28607)
+        assertThat(one.getString("result")).isEqualTo("{\"sku\":\"ABC\",\"qty\":10}");
+        assertThat(one.getString("note")).endsWith("; the result is shown as JSON");
+        assertThat(one.get("resultJson")).isNull();
         assertThat(one.getString("resultClass")).isEqualTo("java.util.LinkedHashMap");
         assertThat(one.getString("resultShape")).isEqualTo("a Map of 2 keys: sku, qty");
 
         JsonObject all = ExpressionEvaluator.evaluate(new ToolContext(), "groovy", "body.findAll { it.sku == 'ABC' }",
                 lines);
-        assertThat(all.getString("result")).isEqualTo("[{sku=ABC, qty=10}]");
+        assertThat(all.getString("result")).isEqualTo("[{\"sku\":\"ABC\",\"qty\":10}]");
         assertThat(all.getString("resultClass")).isEqualTo("java.util.ArrayList");
         assertThat(all.getString("resultShape")).isEqualTo("a List of 1 element, a Map of 2 keys: sku, qty");
 
@@ -193,6 +196,8 @@ class ExpressionEvaluatorLanguageTest {
         JsonObject text = ExpressionEvaluator.evaluate(new ToolContext(), "simple", "${body}", "3");
         assertThat(text.getString("resultClass")).isEqualTo("java.lang.String");
         assertThat(text.get("resultShape")).isNull();
+        assertThat(text.getString("result")).isEqualTo("3");
+        assertThat(text.get("note")).isNull();
         JsonObject number = ExpressionEvaluator.evaluate(new ToolContext(), "simple", "${body[qty]}",
                 "{\"qty\": 3}");
         assertThat(number.getString("resultClass")).isEqualTo("java.lang.Integer");
