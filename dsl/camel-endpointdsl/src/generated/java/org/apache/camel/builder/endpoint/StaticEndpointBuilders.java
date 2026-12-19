@@ -4771,10 +4771,12 @@ public class StaticEndpointBuilders {
      * Syntax: <code>couchbase:protocol://hostname:port</code>
      * 
      * Path parameter: protocol (required)
-     * The scheme of the endpoint address, such as http, which is needed to
-     * parse the address. The connection to the cluster does not use it: the SDK
-     * connects to the hostname and the additionalHosts with its default ports,
-     * unless connectionString is set
+     * The scheme of the endpoint address, needed to parse it. A secure scheme
+     * (couchbases or https) makes the SDK connect to the cluster with TLS; a
+     * plain scheme (couchbase or http) connects without TLS. The hostname and
+     * the additionalHosts are used with the SDK default ports; the port in the
+     * address is not used for the connection. Not used when connectionString is
+     * set
      * 
      * Path parameter: hostname (required)
      * The host name of a node of the Couchbase cluster, which the SDK
@@ -4805,10 +4807,12 @@ public class StaticEndpointBuilders {
      * Syntax: <code>couchbase:protocol://hostname:port</code>
      * 
      * Path parameter: protocol (required)
-     * The scheme of the endpoint address, such as http, which is needed to
-     * parse the address. The connection to the cluster does not use it: the SDK
-     * connects to the hostname and the additionalHosts with its default ports,
-     * unless connectionString is set
+     * The scheme of the endpoint address, needed to parse it. A secure scheme
+     * (couchbases or https) makes the SDK connect to the cluster with TLS; a
+     * plain scheme (couchbase or http) connects without TLS. The hostname and
+     * the additionalHosts are used with the SDK default ports; the port in the
+     * address is not used for the connection. Not used when connectionString is
+     * set
      * 
      * Path parameter: hostname (required)
      * The host name of a node of the Couchbase cluster, which the SDK
