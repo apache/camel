@@ -404,6 +404,64 @@ $ camel transform message --body=file:daltons.csv --dataformat=csv --option=capt
 
 NOTE: Some data formats require complex options that cannot be set from the command line.
 
+==== Marshalling
+
+By default a data format unmarshals. Use `--marshal` to go the other way, from data to text or bytes. A body of
+JSON is marshalled as the `Map` or `List` it parses to, as a route has it after `unmarshal: json`:
+
+[source,bash]
+----
+$ camel transform message --body='[{"sku": "MUG", "qty": 2}]' --dataformat=csv --marshal
+----
+
+A body that is not JSON, such as the text to encode with `base64`, is marshalled as text. `--marshal` requires
+Camel 4.25 or newer.
+
+==== Comparing the input and the output
+
+Use `--compare` to see the input and the output side by side, each under its Java class, and the shape of a `Map`
+or `List`. That shows the change of shape by eye, such as a CSV text in and a `List` of `Map` out. In a terminal
+too narrow for two columns, the output is shown under the input.
+
+Given this CSV file (`orders.csv`):
+
+[source,text]
+----
+sku,qty
+MUG,2
+TEE,1
+----
+
+[source,bash]
+----
+$ camel transform message --body=file:orders.csv --dataformat=csv --option=useMaps=true --compare --pretty
+----
+
+Output:
+
+[source,text]
+----
+2026-12-19 12:04:31.112  55793 --- Message transformed (success) (12ms)
+Input: java.lang.String                                    │ Output: java.util.ArrayList
+                                                           │ a List of 2 elements, each a Map of 2 keys: sku, qty
+───────────────────────                                    │ ────────────────────────────────────────────────────
+sku,qty                                                    │ [
+MUG,2                                                      │   {
+TEE,1                                                      │     "sku" : "MUG",
+                                                           │     "qty" : "2"
+                                                           │   },
+                                                           │   {
+                                                           │     "sku" : "TEE",
+                                                           │     "qty" : "1"
+                                                           │   }
+                                                           │ ]
+----
+
+When the transformation fails, the exception is shown as without `--compare`.
+
+TIP: An AI agent tries a data format with the `camel_eval_dataformat` tool of the MCP server, which answers with
+the output, its Java class and its shape (see xref:camel-jbang-mcp.adoc[Camel MCP]).
+
 == Converting DataWeave to DataSonnet
 
 Migrating from MuleSoft? `camel transform dataweave` converts DataWeave (`.dwl`) scripts to
