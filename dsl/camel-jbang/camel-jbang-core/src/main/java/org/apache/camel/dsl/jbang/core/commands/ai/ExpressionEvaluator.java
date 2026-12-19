@@ -424,7 +424,17 @@ public final class ExpressionEvaluator {
      *         body, else null
      */
     static String pathNote(Request r, JsonObject result) {
-        if (r.isPredicate() || !READS_PATHS.contains(r.language())) {
+        if (r.isPredicate()) {
+            return null;
+        }
+        if ("xpath".equals(r.language())) {
+            // an XPath that finds nothing gives empty text, or no nodes, and no error (CAMEL-28604)
+            Object text = result.get("result");
+            boolean nothing = "error".equals(result.getString("status"))
+                    || "ok".equals(result.getString("status")) && (text == null || text.toString().isBlank());
+            return nothing ? XmlPaths.missing(r.expression(), r.body(), result.getString("error")) : null;
+        }
+        if (!READS_PATHS.contains(r.language())) {
             return null;
         }
         Object value = result.get("result");
@@ -577,6 +587,7 @@ public final class ExpressionEvaluator {
             String noBody = noBodyNote(r.language(), r.expression(), r.body());
             JsonObject failed = new JsonObject();
             failed.put("status", "error");
+            failed.put("error", e.getMessage());
             String path = pathNote(r, failed);
             if (hint == null && ignored == null && elvis == null && filter == null && noBody == null && path == null) {
                 throw e;

@@ -560,6 +560,11 @@ passed as the file name, is answered with the argument the source goes in.
   `body.items*.sku`, or a split for simple). That is for `jsonpath` and `jq`, a simple expression that is one path of
   the body (`${body.order.id}`, `${body[order][id]}`) and a Groovy path of the body (`body.order.id`), which read the
   body parsed from its JSON text.
+  An `xpath` that finds nothing in an XML body (empty text, no nodes, or an unbound prefix) gets the same kind of note:
+  the child elements and attributes where the path stopped, and where else an element of that name is. When the
+  elements are in a namespace, which a name without a prefix does not match, the note gives the XPath that reads them
+  in the evaluation (`/*[local-name()='order']/*[local-name()='id']`), and the one for a route, with prefixes and the
+  `namespace` option of the xpath (`namespace: [{key: o, value: urn:acme:order}]`).
 
 | `camel_dependency_for_class`
 | Which Maven dependency provides a class, and how to declare it. Local first: the known dependencies
