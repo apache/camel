@@ -2336,12 +2336,12 @@ Options:
                             document at /q/openapi.json; port 8080 by default)
                             Default: false
       --health              Deprecated: use --observe instead. Health check at
-                            /q/health on local HTTP server (port 8080 by
+                            /observe/health on local HTTP server (port 8080 by
                             default)
                             Default: false
       --metrics             Deprecated: use --observe instead. Metrics
-                            (Micrometer and Prometheus) at /q/metrics on local
-                            HTTP server (port 8080 by default)
+                            (Micrometer and Prometheus) at /observe/metrics on
+                            local HTTP server (port 8080 by default)
                             Default: false
       --observe             Enable observability services (health, metrics, dev
                             console, and lightweight Camel-only tracing in the
@@ -3865,12 +3865,12 @@ Options:
                             document at /q/openapi.json; port 8080 by default)
                             Default: false
       --health              Deprecated: use --observe instead. Health check at
-                            /q/health on local HTTP server (port 8080 by
+                            /observe/health on local HTTP server (port 8080 by
                             default)
                             Default: false
       --metrics             Deprecated: use --observe instead. Metrics
-                            (Micrometer and Prometheus) at /q/metrics on local
-                            HTTP server (port 8080 by default)
+                            (Micrometer and Prometheus) at /observe/metrics on
+                            local HTTP server (port 8080 by default)
                             Default: false
       --observe             Enable observability services (health, metrics, dev
                             console, and lightweight Camel-only tracing in the
@@ -6341,12 +6341,12 @@ Options:
                             document at /q/openapi.json; port 8080 by default)
                             Default: false
       --health              Deprecated: use --observe instead. Health check at
-                            /q/health on local HTTP server (port 8080 by
+                            /observe/health on local HTTP server (port 8080 by
                             default)
                             Default: false
       --metrics             Deprecated: use --observe instead. Metrics
-                            (Micrometer and Prometheus) at /q/metrics on local
-                            HTTP server (port 8080 by default)
+                            (Micrometer and Prometheus) at /observe/metrics on
+                            local HTTP server (port 8080 by default)
                             Default: false
       --observe             Enable observability services (health, metrics, dev
                             console, and lightweight Camel-only tracing in the
