@@ -574,6 +574,20 @@ passed as the file name, is answered with the argument the source goes in.
   `namespace` option of the xpath in a route (`namespace: [{key: o, value: urn:acme:order}]`), or the form that needs
   no namespaces (`/*[local-name()='order']/*[local-name()='id']`). A prefix bound to another namespace is named.
 
+| `camel_eval_dataformat`
+| Tries a data format on a sample body, as `marshal` or `unmarshal` does in a route, in the running integration
+  (which has the classes of the project, such as an `unmarshalType`), or locally when none is named, where the data
+  format is downloaded on first use like a language of `camel_eval_expression`. `dataFormat` is its name in a route
+  (`json` is Jackson, or the data format of the `library` option), `direction` is `unmarshal` (the default) or
+  `marshal`, and `options` sets its options by their name in a route, as a JSON object (`{"useMaps": true}` for
+  `csv`, `{"prettyPrint": true}` for `json`); an option it does not have is an error that lists the ones it has.
+  To marshal, the body is the JSON of the data, which is marshalled as the Map or List it parses to, as a route has
+  it after `unmarshal: json`. The answer is the output (data as JSON), its Java class in `outputClass`, and the shape
+  of a Map or List in `outputShape` (`a List of 1 element, a Map of 2 keys: sku, qty`), or the error of the data
+  format, so an agent that writes a mapping sees what the next step of the route gets without reloading it.
+  A body that starts with `file:` is text, not a file to read. An integration before Camel 4.25 only unmarshals:
+  a marshal, or a body that starts with `file:`, runs locally instead, which the answer notes.
+
 | `camel_dependency_for_class`
 | Which Maven dependency provides a class, and how to declare it. Local first: the known dependencies
   `camel run` downloads by itself (nothing to declare there), then a Camel component's artifact for each
@@ -940,7 +954,8 @@ application through the file-based IPC protocol in `~/.camel/`. All tools accept
 parameter; when omitted, the server auto-discovers the running Camel process (this works when exactly one
 process is running). The MCP server itself is never one of them: it is not listed, not selected when no name is
 given, and a call that names its pid is refused. A call may also give the integration as `name`, `pid` or
-`integration` (and `camel_get_log`, `camel_get_errors`, `camel_control` and `camel_eval_expression`, which take `name`,
+`integration` (and `camel_get_log`, `camel_get_errors`, `camel_control`, `camel_eval_expression` and
+`camel_eval_dataformat`, which take `name`,
 accept `nameOrPid`). A call that names the integration with another argument the tool does not take, such as
 `process` or `app`, is refused rather than run against the one integration that runs.
 

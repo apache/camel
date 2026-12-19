@@ -358,7 +358,7 @@ public final class ExpressionEvaluator {
      * The body as data when it is the text of a JSON object or array, else null: as unmarshal: json gives it to a
      * route, maps, lists, text, whole numbers as Integer or Long, and the others as Double.
      */
-    private static Object jsonData(String body) {
+    static Object jsonData(String body) {
         String text = body != null ? body.strip() : "";
         if (!text.startsWith("{") && !text.startsWith("[")) {
             return null;
@@ -889,11 +889,11 @@ public final class ExpressionEvaluator {
     }
 
     /**
-     * Downloads the component of a language and keeps its class loader, so the next call does not download again.
-     * Returns null when there is nothing to download (an unknown name) or the download fails, appending the reason to
-     * {@code failure}.
+     * Downloads the component of a language (or of a data format) and keeps its class loader, so the next call does not
+     * download again. Returns null when there is nothing to download (an unknown name) or the download fails, appending
+     * the reason to {@code failure}.
      */
-    private static ClassLoader download(String gav, StringBuilder failure) {
+    static ClassLoader download(String gav, StringBuilder failure) {
         if (gav == null) {
             return null;
         }
@@ -916,6 +916,11 @@ public final class ExpressionEvaluator {
                 return null;
             }
         });
+    }
+
+    /** The class loader of an artifact downloaded by an earlier call, or null. */
+    static ClassLoader downloaded(String gav) {
+        return gav != null ? DOWNLOADED.get(gav) : null;
     }
 
     /** The class loaders of the languages downloaded so far, so the next call does not download again. */

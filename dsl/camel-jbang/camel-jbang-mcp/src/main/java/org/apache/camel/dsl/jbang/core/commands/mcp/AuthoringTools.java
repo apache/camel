@@ -469,6 +469,27 @@ public class AuthoringTools {
                 limited("options", jsonText(options))));
     }
 
+    @ToolGuardrails(input = McpArgumentGuardrail.class, output = McpArgumentGuardrail.class)
+    @Tool(annotations = @Tool.Annotations(readOnlyHint = true, destructiveHint = false, openWorldHint = false),
+          description = "Tries a data format on a sample body, as marshal or unmarshal in a route: in the running "
+                        + "integration when there is one, else locally (downloaded when needed). Returns the output, "
+                        + "its Java class and the shape of a Map or List, or the error. An expression or script: "
+                        + "camel_eval_expression.")
+    public JsonObject camel_eval_dataformat(
+            McpConnection connection,
+            @ToolArg(description = "Name as in a route, e.g. json, csv, jacksonXml, base64", required = true) String dataFormat,
+            @ToolArg(description = "Sample body: text to unmarshal, or JSON of the data to marshal",
+                     required = true) String body,
+            @ToolArg(description = "unmarshal (default) or marshal", required = false) String direction,
+            // Object, so the schema takes any JSON: a client sends a JSON object
+            @ToolArg(description = "Options of the data format as in a route, a JSON object",
+                     required = false) Object options,
+            @ToolArg(description = NAME_DESC, required = false) String name) {
+        // the same data format on the same body gets the same answer: the third identical call gets a short note
+        return callDeterministic(connection, "camel_eval_dataformat", args("dataFormat", dataFormat, "body", body,
+                "direction", direction, "options", limited("options", jsonText(options)), "name", name));
+    }
+
     /**
      * The text of an argument held to the length limit of the string arguments: McpSecurityInterceptor checks the
      * arguments that are strings, and a JSON object is not one.

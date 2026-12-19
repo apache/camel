@@ -89,6 +89,7 @@ import org.apache.camel.spi.RoutesLoader;
 import org.apache.camel.spi.RuntimeEndpointRegistry;
 import org.apache.camel.spi.ShutdownPrepared;
 import org.apache.camel.spi.annotations.PeriodicTask;
+import org.apache.camel.support.BodyFacts;
 import org.apache.camel.support.FileWatcherResourceReloadStrategy;
 import org.apache.camel.support.LoadOnDemandReloadStrategy;
 import org.apache.camel.support.MessageHelper;
@@ -563,10 +564,16 @@ public class LocalCliConnector extends ServiceSupport
         String body = Jsoner.unescape(root.getString("body"));
         InputStream is = null;
         Object b = body;
-        if (body.startsWith("file:")) {
+        // the AI tool sends a sample body as text, which is never a file to read (CAMEL-24908)
+        if (body.startsWith("file:") && !root.getBooleanOrDefault("bodyIsText", false)) {
             File file = new File(body.substring(5));
             is = new FileInputStream(file);
             b = IOHelper.loadText(is);
+        }
+        // the body as data, a Map or a List, to marshal as a route has it after unmarshal: json (CAMEL-24908)
+        Object bodyData = root.get("data");
+        if (bodyData instanceof Map || bodyData instanceof Collection) {
+            b = bodyData;
         }
         final Object inputBody = b;
         Map<String, Object> map = null;
@@ -692,7 +699,9 @@ public class LocalCliConnector extends ServiceSupport
                 if (inputHeaders != null) {
                     out.getMessage().setHeaders(inputHeaders);
                 }
-                String uri = "dataformat:" + dataformat + ":unmarshal";
+                // unmarshal, or marshal (CAMEL-24908)
+                String direction = "marshal".equals(root.getString("direction")) ? "marshal" : "unmarshal";
+                String uri = "dataformat:" + dataformat + ":" + direction;
                 if (inputOptions != null) {
                     uri = URISupport.appendParametersToURI(uri, inputOptions);
                 }
@@ -751,6 +760,18 @@ public class LocalCliConnector extends ServiceSupport
             // avoid double wrap
             jo.put("message", MessageHelper.dumpAsJSonObject(out.getMessage(), true, true, true, true, true, true,
                     BODY_MAX_CHARS).getMap("message"));
+            // the shape of a body that is data, a Map or a List (CAMEL-24908)
+            Object outBody = out.getMessage().getBody();
+            String shape = BodyFacts.shape(outBody);
+            if (shape != null) {
+                jo.put("bodyShape", shape);
+                // and as JSON, which reads better than its toString
+                try {
+                    jo.put("bodyJson", Jsoner.serialize(outBody));
+                } catch (RuntimeException e) {
+                    // a value JSON does not have: the message has its text
+                }
+            }
             writeOutput(jo);
         }
         camelContext.getCamelContextExtension().getExchangeFactory().release(out);

@@ -524,6 +524,37 @@ public final class AuthoringTools {
                             args.get("resultType"), options)).toJson();
                 }));
 
+        registry.accept(tool("camel_eval_dataformat",
+                "Tries a data format on a sample body, as marshal or unmarshal in a route: in the running integration "
+                                                      + "when there is one, else locally (downloaded when needed). Returns the "
+                                                      + "output, its Java class and the shape of a Map or List, or the error. "
+                                                      + "An expression or script: camel_eval_expression.")
+                .param("dataFormat", "string", "Name as in a route, e.g. json, csv, jacksonXml, base64", true)
+                .param("body", "string", "Sample body: text to unmarshal, or JSON of the data to marshal", true)
+                .param("direction", "string", "unmarshal (default) or marshal", false)
+                .param("options", "string", "Options of the data format as in a route, a JSON object", false)
+                .param("name", "string", NAME_DESC, false)
+                .deterministicIf(args -> true)
+                .repeatHint("Change the data format, its options or the body to learn something new.")
+                .executor((ctx, args) -> {
+                    String dataFormat = required(args, "dataFormat");
+                    String direction = args.get("direction");
+                    if (direction != null && !direction.isBlank()
+                            && !"marshal".equals(direction.strip()) && !"unmarshal".equals(direction.strip())) {
+                        throw new ToolExecutionException("direction is marshal or unmarshal, not " + direction);
+                    }
+                    Map<String, Object> options = ExpressionEvaluator.parseValues("options", args.get("options"));
+                    String name = args.get("name");
+                    if (name != null && !name.isBlank()) {
+                        ctx.selectProcess(name);
+                    } else {
+                        ctx.selectSingleProcessIfNone();
+                    }
+                    return DataFormatEvaluator.evaluate(ctx, new DataFormatEvaluator.Request(
+                            dataFormat, direction != null && "marshal".equals(direction.strip()),
+                            required(args, "body"), options)).toJson();
+                }));
+
         registry.accept(tool("camel_dependency_for_class",
                 "Which Maven dependency provides a class, and how to declare it: the known dependencies camel run "
                                                            + "downloads by itself (nothing to declare there), a Camel component's "
