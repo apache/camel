@@ -595,6 +595,9 @@ public class LocalCliConnector extends ServiceSupport
         }
         final Map<String, Object> inputOptions = map2;
         Exchange out = camelContext.getCamelContextExtension().getExchangeFactory().create(false);
+        // a probe of the CLI (camel_eval_dataformat, camel transform message), not a message of the integration: it
+        // emits no events, so a failed transform is no error in the error registry of the integration (CAMEL-28611)
+        out.getExchangeExtension().setNotifyEvent(true);
         try {
             if (source != null) {
                 Integer sourceLine = LoggerHelper.extractSourceLocationLineNumber(source);

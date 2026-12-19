@@ -56,6 +56,7 @@ class LocalCliConnectorTransformActionTest {
         disabled.setEnabled(false);
         context.getCamelContextExtension().addContextPlugin(CliConnectorFactory.class, disabled);
         context.getRegistry().bind("lines", new LinesDataFormat());
+        context.getErrorRegistry().setEnabled(true);
         context.start();
         connector = new LocalCliConnector(new DefaultCliConnectorFactory()) {
             @Override
@@ -134,6 +135,19 @@ class LocalCliConnectorTransformActionTest {
 
         assertThat(answer.getString("status")).as(answer.toJson()).isEqualTo("success");
         assertThat(answer.getString("bodyShape")).isEqualTo("a List of 1 element, a String");
+    }
+
+    /**
+     * A transform that fails is a failed probe of the CLI, not an error of the integration: the error registry does not
+     * record it (CAMEL-28611).
+     */
+    @Test
+    void aFailedTransformIsNoErrorOfTheIntegration() throws Exception {
+        // marshal takes a List: text fails
+        JsonObject answer = transform(request("marshal", "not a list"));
+
+        assertThat(answer.getString("status")).as(answer.toJson()).isEqualTo("failed");
+        assertThat(context.getErrorRegistry().size()).isZero();
     }
 
     private JsonObject transform(JsonObject request) throws Exception {
