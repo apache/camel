@@ -600,9 +600,7 @@ its name and options, as in a route: `csv useMaps=true`. The steps run one after
 and each next step the output of the one before, a `Map` or `List` as JSON. The line above the panes shows the steps
 with a ✓ or ✗ each, and *Ctrl+Left/Right* selects the step the panes show: its Before is the output of the step before.
 
-----
- sample orders.csv › unmarshal csv ✓ › [groovy] ✓ › marshal jacksonXml ✓  ·  in a local scratch context
-----
+image::jbang/camel-tui-observe-transform.png[A message of History tried in three steps: unmarshal json, a groovy script that reads its header CamelFileName, and marshal jacksonXml, all run in the integration; the panes show step 3, with the output of step 2 as its Before and the XML as its After]
 
 The steps run in the selected integration when one is running, so they see the integration's beans and Camel version.
 Otherwise they run in a local scratch context, and a language or data format such as jq, groovy or csv is downloaded
