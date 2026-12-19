@@ -125,6 +125,14 @@
         "type": "string",
         "description": "The result as text (only present on success)"
       },
+      "resultClass": {
+        "type": "string",
+        "description": "The Java class of the result, such as java.util.ArrayList (only present on success, for an expression whose result is not null)"
+      },
+      "resultShape": {
+        "type": "string",
+        "description": "The shape of a result that is data: the keys of a Map, the size of a List and what its elements are (only present for a Map, a collection or an array)"
+      },
       "exception": {
         "type": "object",
         "additionalProperties": true,

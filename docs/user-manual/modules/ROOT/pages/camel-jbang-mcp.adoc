@@ -553,6 +553,9 @@ passed as the file name, is answered with the argument the source goes in.
   answer leaves out null fields; an elvis operator without a space on both sides inside `${...}` (`${header.limit ?:10}`
   reads a header named `limit ?:10`), or inside `${...}` for an integration older than Camel 4.24, gets a note with
   the expression rewritten.
+  The value comes with its Java class in `resultClass`, and a Map, List or array with its shape in `resultShape`
+  (`a List of 1 element, a Map of 2 keys: sku, qty`): as text a List of one Map reads almost as the Map, and the
+  next step of the route depends on which it is. An integration before Camel 4.25 answers without them.
   A path that finds nothing in a JSON body (an error, null or an empty list) gets a note in terms of that body: the
   fields of the object where the path stopped, where else in the body a field of that name is
   (`a field customer is at $.order.customer`), a field written another way (`did you mean $.orderId?`), and for a
