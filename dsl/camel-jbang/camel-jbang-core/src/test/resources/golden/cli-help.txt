@@ -7248,8 +7248,8 @@ Options:
 
 transform commands:
     dataweave  Convert DataWeave scripts to DataSonnet format
-    message    Transform message from one format to another via an existing
-               running Camel integration
+    message    Transform message from one format to another, in an empty Camel
+               that it starts in the background
     route      Transform Camel routes to XML, YAML or Java format
 
 == camel transform dataweave --help
@@ -7270,8 +7270,8 @@ Examples:
   camel transform dataweave --input=script.dwl --output=script.ds
 
 == camel transform message --help
-Transform message from one format to another via an existing running Camel
-integration
+Transform message from one format to another, in an empty Camel that it starts
+in the background
 Usage: camel transform message [-h] [--camel-version=<camel-version>]
                                 --body=<body> [--header=<header>]
                                 [--source=<source>] [--language=<language>]

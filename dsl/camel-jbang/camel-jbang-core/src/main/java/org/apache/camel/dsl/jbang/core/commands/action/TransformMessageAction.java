@@ -49,7 +49,7 @@ import org.apache.camel.util.json.Jsoner;
 import org.jline.jansi.Ansi;
 
 @CommandDefinition(name = "message",
-                   description = "Transform message from one format to another via an existing running Camel integration",
+                   description = "Transform message from one format to another, in an empty Camel that it starts in the background",
                    generateHelp = true,
                    footer = {
                            "Examples:",
