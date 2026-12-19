@@ -94,33 +94,47 @@ final class TransformRun {
      *
      * @param from     where the message comes from, as the breadcrumb says it: a step of the History, or an error
      * @param bodyType the Java class of the body in the route, or null when not known
+     * @param place    the step of the route the message was at, which Ctrl+S writes the steps before; or null
      */
     record Sample(String body, Map<String, Object> headers, Map<String, Object> variables, String from,
-            String bodyType) {
+            String bodyType, TransformRoute.Place place) {
 
         Sample(String body, Map<String, Object> headers, Map<String, Object> variables, String from) {
-            this(body, headers, variables, from, null);
+            this(body, headers, variables, from, null, null);
+        }
+
+        Sample(String body, Map<String, Object> headers, Map<String, Object> variables, String from,
+               String bodyType) {
+            this(body, headers, variables, from, bodyType, null);
+        }
+
+        /** The same message, at the place in the route (with the folder of the integration known). */
+        Sample withPlace(TransformRoute.Place at) {
+            return new Sample(body, headers, variables, from, bodyType, at);
         }
 
         /** The message at a step of the message history. */
         static Sample of(HistoryEntry step) {
             return new Sample(
                     body(step.body, step.bodyJson), step.headers, step.exchangeVariables,
-                    label("history", step.routeId, step.nodeId), step.bodyType);
+                    label("history", step.routeId, step.nodeId), step.bodyType,
+                    new TransformRoute.Place(step.location, step.routeId, step.nodeId, step.first || step.last, null));
         }
 
         /** The message at a step of a trace. */
         static Sample of(TraceEntry step) {
             return new Sample(
                     body(step.body, step.bodyJson), step.headers, step.exchangeVariables,
-                    label("trace", step.routeId, step.nodeId), step.bodyType);
+                    label("trace", step.routeId, step.nodeId), step.bodyType,
+                    new TransformRoute.Place(step.location, step.routeId, step.nodeId, step.first || step.last, null));
         }
 
         /** The message that failed. */
         static Sample of(ErrorInfo error) {
             return new Sample(
                     body(error.body, error.bodyJson), error.headers, error.variables,
-                    label("error", error.routeId, error.nodeId), error.bodyType);
+                    label("error", error.routeId, error.nodeId), error.bodyType,
+                    new TransformRoute.Place(error.location, error.routeId, error.nodeId, false, null));
         }
 
         /**
