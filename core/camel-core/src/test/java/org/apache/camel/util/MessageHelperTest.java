@@ -17,6 +17,11 @@
 package org.apache.camel.util;
 
 import java.io.OutputStream;
+import java.util.ArrayList;
+import java.util.Date;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicInteger;
 
@@ -30,6 +35,8 @@ import org.apache.camel.support.DefaultExchange;
 import org.apache.camel.support.DefaultHeaderFilterStrategy;
 import org.apache.camel.support.DefaultMessage;
 import org.apache.camel.support.MessageHelper;
+import org.apache.camel.util.json.JsonObject;
+import org.apache.camel.util.json.Jsoner;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -265,6 +272,56 @@ public class MessageHelperTest {
         String out = MessageHelper.dumpAsJSon(message, true);
         assertNotNull(out);
         assertTrue(out.contains("Hello World"));
+    }
+
+    /** A Map or List body is in the dump as JSON too, next to its text (CAMEL-28612). */
+    @Test
+    public void testMessageDumpBodyAsJsonForData() {
+        CamelContext context = new DefaultCamelContext();
+        context.start();
+        message = new DefaultExchange(context).getIn();
+        Map<String, Object> line = new LinkedHashMap<>();
+        line.put("sku", "MUG");
+        line.put("qty", 2);
+        message.setBody(new ArrayList<>(List.of(line)));
+
+        JsonObject body = body(message, 1000);
+
+        assertEquals("[{sku=MUG, qty=2}]", body.getString("value"));
+        assertEquals("[{\"sku\":\"MUG\",\"qty\":2}]", Jsoner.serialize(body.get("json")));
+        // the whole dump is JSON that reads back
+        assertNotNull(MessageHelper.dumpAsJSon(message, true));
+        context.stop();
+    }
+
+    @Test
+    public void testMessageDumpBodyAsJsonOnlyForDataJsonCanHold() {
+        CamelContext context = new DefaultCamelContext();
+        context.start();
+        message = new DefaultExchange(context).getIn();
+
+        // text, bytes: no json
+        message.setBody("[1,2]");
+        assertNull(body(message, 1000).get("json"));
+        message.setBody("[1,2]".getBytes());
+        assertNull(body(message, 1000).get("json"));
+        // a Map with a value JSON cannot hold: the text says it
+        message.setBody(Map.of("when", new Date()));
+        assertNull(body(message, 1000).get("json"));
+        // larger than bodyMaxChars: JSON cut short is no JSON
+        message.setBody(List.of("abcdefghij", "abcdefghij"));
+        assertNull(body(message, 10).get("json"));
+        assertNotNull(body(message, 0).get("json"));
+        // an array of objects
+        message.setBody(new String[] { "a", "b" });
+        assertEquals("[\"a\",\"b\"]", Jsoner.serialize(body(message, 1000).get("json")));
+        context.stop();
+    }
+
+    private static JsonObject body(Message message, int maxChars) {
+        JsonObject dump = MessageHelper.dumpAsJSonObject(message, false, false, true, true, false, false, maxChars);
+        JsonObject msg = dump.getMap("message");
+        return msg.getMap("body");
     }
 
     @Test
