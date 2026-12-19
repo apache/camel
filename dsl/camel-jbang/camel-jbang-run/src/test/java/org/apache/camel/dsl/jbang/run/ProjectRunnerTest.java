@@ -22,6 +22,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Properties;
 import java.util.stream.Stream;
 
 import org.apache.camel.catalog.DefaultCamelCatalog;
@@ -51,11 +52,12 @@ class ProjectRunnerTest {
     private final DependencyResolver resolver = request -> {
         Path settings = request.workDir.resolve(ExportHelper.RUN_SETTINGS_FILE);
         Files.createDirectories(settings.getParent());
+        // escaped, as a Windows path has backslashes
         Files.writeString(settings, """
-                camel.main.routesIncludePattern=file:%s
+                %s
                 dependency=camel:timer
                 dependency=camel:log
-                """.formatted(request.files.get(0)));
+                """.formatted(ExportHelper.propertyLine("camel.main.routesIncludePattern", "file:" + request.files.get(0))));
         return 0;
     };
 
@@ -298,6 +300,43 @@ class ProjectRunnerTest {
         } finally {
             integration.stop();
         }
+    }
+
+    @Test
+    void aCamelMainDevRunLoadsTheRoutesFromTheFilesItWatches() throws Exception {
+        // the route reload of dev mode watches the route files, and replaces the routes of the file that changed, so
+        // the project loads them from there rather than from their copies in the JAR (CAMEL-28398)
+        RunRequest request = request();
+        request.dev = true;
+
+        RunningIntegration integration = new ProjectRunner(context).start(request);
+        try {
+            Path project = Path.of(started.get(0).command().get(3)).getParent();
+            assertThat(exportedProperties(project).getProperty("camel.main.routesIncludePattern"))
+                    .isEqualTo("file:" + dir.resolve("hello.camel.yaml").toAbsolutePath().normalize());
+        } finally {
+            integration.stop();
+        }
+    }
+
+    @Test
+    void aCamelMainRunWithoutDevModeLoadsTheRoutesFromTheJar() throws Exception {
+        RunningIntegration integration = new ProjectRunner(context).start(request());
+        try {
+            Path project = Path.of(started.get(0).command().get(3)).getParent();
+            // Camel Main loads the copies in camel/ by default (classpath:camel/*)
+            assertThat(exportedProperties(project).getProperty("camel.main.routesIncludePattern")).isNull();
+        } finally {
+            integration.stop();
+        }
+    }
+
+    private static Properties exportedProperties(Path project) throws Exception {
+        Properties answer = new Properties();
+        try (InputStream is = Files.newInputStream(project.resolve("src/main/resources/application.properties"))) {
+            answer.load(is);
+        }
+        return answer;
     }
 
     @Test

@@ -514,7 +514,9 @@ Limitations compared to the `jbang` runtime:
 - `--sanitizer` adds `camel-sanitizer`; with Spring Boot it is switched on with `-Dcamel.sanitizer.enabled=true` unless
   the profile is `prod`. It is not supported with Quarkus yet.
 - Dev mode reloads YAML and XML route files from the original source directory; Java sources cannot
-  be live-reloaded (Spring Boot uses dev-tools and Quarkus its dev mode instead).
+  be live-reloaded (Spring Boot uses dev-tools and Quarkus its dev mode instead). With Camel Main, a reload also removes
+  the routes of Java `RouteBuilder` classes (stop and run again to get them back), and it does not work for a route file
+  whose path contains a character such as `+`, `,`, `*`, `?`, `{{` or a URL escape like `%20`.
 - Quarkus versions are locked to a specific Camel version (`camel version list --runtime=quarkus`)
 - Spring Boot is more flexible — you can choose different versions:
 
