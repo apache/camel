@@ -355,6 +355,29 @@ class EvalInTheIntegrationTest {
         }
     }
 
+    /**
+     * CAMEL-28609: a name that the parsed body has not either fails there too, and that error is the answer, not the
+     * error of the integration with its advice to unmarshal the text.
+     */
+    @Test
+    void aFieldThatTheParsedBodyHasNotEitherGivesTheErrorThere() throws Exception {
+        String error = "No such property: skuu for class: java.lang.String (the body is text (a String), not parsed"
+                       + " data: unmarshal it first (unmarshal: json) to read its fields)";
+        try (FakeIntegration failing = new FakeIntegration(
+                PID + 1, root -> Map.of("status", "failed", "exception", Map.of("message", error)))) {
+            ToolContext ctx = new ToolContext();
+            ctx.selectProcess(PID + 1);
+
+            JsonObject result = ExpressionEvaluator.evaluate(ctx, "groovy", "body.collect { it.skuu.toUpperCase() }",
+                    "[{\"sku\": \"ABC\"}]");
+            assertThat(result.getString("status")).isEqualTo("error");
+            assertThat(result.getString("error")).contains("toUpperCase()").doesNotContain("unmarshal");
+            assertThat(result.getString("evaluatedIn")).isEqualTo(ExpressionEvaluator.PARSED_BODY);
+            assertThat(result.getString("note"))
+                    .endsWith("; on the text itself it fails: No such property: skuu for class: java.lang.String");
+        }
+    }
+
     private static JsonObject keyValue(String key, Object value) {
         JsonObject jo = new JsonObject();
         jo.put("key", key);

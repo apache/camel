@@ -218,6 +218,9 @@ public final class ExpressionEvaluator {
                                        + " whose message has none (after a timer, for example); pass body to evaluate"
                                        + " against a value";
 
+    /** Where an expression was evaluated again, on the body parsed from its JSON text. */
+    static final String PARSED_BODY = "a local scratch context, with the body parsed from its JSON text";
+
     /** The languages whose expressions read the fields of a body that is data, a Map or a List, and not of text. */
     private static final Set<String> READS_DATA = Set.of("simple", "groovy", "mvel", "spel", "js", "javascript",
             "python", "java", "joor", "jactl");
@@ -322,7 +325,8 @@ public final class ExpressionEvaluator {
      * http-client step 1, where the model then added an unmarshal to a route whose body was a Map already.
      *
      * @return true when the expression gave a value on the parsed body: the result is that value, with a note that says
-     *         so and what the expression gives on the text
+     *         so and what the expression gives on the text; also true when it fails there too with another error, which
+     *         is then the answer ({@link #failsOnTheParsedBodyToo})
      */
     private static boolean evaluateOnParsedBody(ToolContext ctx, Request r, JsonObject result, String error) {
         if (!READS_DATA.contains(r.language()) || r.expression() == null || !r.expression().contains("body")) {
@@ -335,7 +339,7 @@ public final class ExpressionEvaluator {
         JsonObject parsed = new JsonObject();
         evaluateLocally(ctx, r, data, parsed);
         if (!"ok".equals(parsed.getString("status"))) {
-            return false;
+            return failsOnTheParsedBodyToo(result, parsed, data, error);
         }
         result.remove("error");
         result.remove("syntaxError");
@@ -343,7 +347,7 @@ public final class ExpressionEvaluator {
         result.put("status", "ok");
         result.put("result", parsed.get("result"));
         copyResultClass(parsed, result);
-        result.put("evaluatedIn", "a local scratch context, with the body parsed from its JSON text");
+        result.put("evaluatedIn", PARSED_BODY);
         if (parsed.get("downloaded") != null) {
             result.put("downloaded", parsed.get("downloaded"));
         }
@@ -353,6 +357,45 @@ public final class ExpressionEvaluator {
                         + " a split over that data"
                         + (failure.isEmpty() ? "" : "; on the text itself it fails: " + failure));
         return true;
+    }
+
+    /**
+     * The error on the parsed body, as the answer, when the expression fails there too with another error
+     * (CAMEL-28609): that is the error a route gets after unmarshal: json. The error on the text says the body is text
+     * to unmarshal first, which was tried, so a model added an unmarshal to a route that had one: for example
+     * body.collect { it.skuu.toUpperCase() }, where the name is wrong. The same error on both, as a syntax error is,
+     * stays the error on the text.
+     *
+     * @return true when the result is now the error on the parsed body
+     */
+    private static boolean failsOnTheParsedBodyToo(JsonObject result, JsonObject parsed, Object data, String error) {
+        String onData = firstLine(parsed.getString("error"));
+        String onText = withoutUnmarshalAdvice(firstLine(error));
+        // the syntax check does not depend on the body (for Groovy it runs the script on a null body), so a syntax
+        // error fails alike on both, and only the errors tell them apart
+        if (onData.isEmpty() || withoutUnmarshalAdvice(onData).equals(onText)) {
+            return false;
+        }
+        result.put("status", "error");
+        result.put("error", parsed.getString("error"));
+        result.put("evaluatedIn", PARSED_BODY);
+        if (parsed.get("downloaded") != null) {
+            result.put("downloaded", parsed.get("downloaded"));
+        }
+        addNote(result, "the body is JSON text, so this is the error on that text parsed into a "
+                        + (data instanceof Map ? "Map" : "List") + ", as a route has the body after unmarshal: json, or in"
+                        + " a split over that data" + (onText.isEmpty() ? "" : "; on the text itself it fails: " + onText));
+        return true;
+    }
+
+    private static String firstLine(String text) {
+        return text != null ? text.lines().findFirst().orElse("").strip() : "";
+    }
+
+    /** An error without the advice of the language to unmarshal the text first, which was tried. */
+    static String withoutUnmarshalAdvice(String error) {
+        int advice = error.indexOf(" (");
+        return advice > 0 && error.indexOf("not parsed data", advice) > 0 ? error.substring(0, advice) : error;
     }
 
     /**
@@ -479,7 +522,8 @@ public final class ExpressionEvaluator {
                         && (value == null || NOTHING_FOUND.matcher(value.toString()).matches());
         String note = nothing ? DocumentPaths.missing(r.language(), r.expression(), jsonData(r.body())) : null;
         if (note != null && "error".equals(result.getString("status"))
-                && ("simple".equals(r.language()) || "groovy".equals(r.language()))) {
+                && ("simple".equals(r.language()) || "groovy".equals(r.language()))
+                && !PARSED_BODY.equals(result.getString("evaluatedIn"))) {
             // the error is the one on the text, which says to unmarshal it: that was tried, and does not help
             return "on the body parsed from its JSON text, as after unmarshal: json, it fails too: " + note;
         }
