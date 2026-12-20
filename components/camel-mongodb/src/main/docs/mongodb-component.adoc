@@ -239,7 +239,9 @@ YAML::
 ----
 ====
 
-Please note that the default _id is treated by Mongo as and `ObjectId` type, so you may need to convert it properly.
+The body is compared with `_id` as it is, so its type must match the type of `_id`. A document with a `String`
+`_id` is found with a `String` body, without a conversion. The `_id` that MongoDB generates is an `ObjectId`:
+convert a body that holds its hex text to `ObjectId` first.
 
 [tabs]
 ====
@@ -431,6 +433,65 @@ from("direct:findAll")
     .to("mongodb:myDb?database=flights&collection=tickets&operation=findAll")
     .to("mock:resultFindAll");
 ----
+
+====== Example with a query selector written as JSON
+
+The `CamelMongoDbCriteria` header can also be a JSON `String`, which the producer converts to `Bson`.
+This works for every operation that reads the header, and lets XML and YAML routes build a query selector:
+
+[tabs]
+====
+Java::
++
+[source,java]
+----
+from("direct:findByName")
+    .setHeader("CamelMongoDbCriteria", simple("{\"name\": ${safeQuote(${header.name})}}"))
+    .to("mongodb:myDb?database=flights&collection=tickets&operation=findAll");
+----
+
+XML::
++
+[source,xml]
+----
+<route>
+  <from uri="direct:findByName"/>
+  <setHeader name="CamelMongoDbCriteria">
+    <simple>{"name": ${safeQuote(${header.name})}}</simple>
+  </setHeader>
+  <to uri="mongodb:myDb?database=flights&amp;collection=tickets&amp;operation=findAll"/>
+</route>
+----
+
+YAML::
++
+[source,yaml]
+----
+- route:
+    from:
+      uri: direct:findByName
+      steps:
+        - setHeader:
+            name: CamelMongoDbCriteria
+            expression:
+              simple:
+                expression: '{"name": ${safeQuote(${header.name})}}'
+        - to:
+            uri: mongodb:myDb
+            parameters:
+              database: flights
+              collection: tickets
+              operation: findAll
+----
+====
+
+[CAUTION]
+====
+The query selector is JSON text, so a value from the message can change the query. A value written into the JSON
+as is can end the string with a `"` and add operators, such as `$ne`, to the query. Keeping the values in their
+place is the job of the route: `safeQuote` writes a text value as one JSON string, with its quotes escaped. Or
+build the query selector in Java, with `Filters.eq`.
+====
 
 ====== Example with option _outputType=MongoIterable_ and batch size
 
@@ -808,7 +869,7 @@ Object result = template.requestBodyAndHeaders("direct:update", updateObj, heade
 [source,java]
 ----
 // route: from("direct:update").to("mongodb:myDb?database=science&collection=notableScientists&operation=update");
-String updateObj = "[{\"filterField\": true}, {\"$set\", {\"scientist\", \"Darwin\"}}]";
+String updateObj = "[{\"filterField\": true}, {\"$set\": {\"scientist\": \"Darwin\"}}]";
 Object result = template.requestBodyAndHeader("direct:update", updateObj, "CamelMongoDbMultiUpdate", true);
 ----
 
