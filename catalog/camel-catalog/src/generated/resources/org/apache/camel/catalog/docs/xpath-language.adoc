@@ -384,6 +384,33 @@ YAML::
 Notice how we can reuse the namespace prefixes, *foo* in this case, in
 the XPath expression for easier namespace-based XPath expressions.
 
+== XML comments
+
+Camel parses the message into a `Document` without its comments, so an expression such as `//comment()` matches
+nothing, and `count(//comment())` is `0`.
+
+To keep the comments, set the exchange property `CamelDocumentBuilderFactory` (`Exchange.DOCUMENT_BUILDER_FACTORY`)
+to a `DocumentBuilderFactory` that keeps them. Camel then uses this factory for every conversion of the exchange
+to a `Document`. It replaces the hardened factory of Camel, so turn on secure processing and disallow DOCTYPE
+declarations on it as well:
+
+._Java-only: a DocumentBuilderFactory that keeps the comments_
+[source,java]
+----
+DocumentBuilderFactory factory = DocumentBuilderFactory.newInstance();
+factory.setNamespaceAware(true);
+factory.setIgnoringComments(false);
+factory.setFeature(XMLConstants.FEATURE_SECURE_PROCESSING, true);
+factory.setFeature("http://apache.org/xml/features/disallow-doctype-decl", true);
+
+from("direct:start")
+    .setProperty(Exchange.DOCUMENT_BUILDER_FACTORY, constant(factory))
+    .setHeader("note", xpath("string(//comment())", String.class))
+    .to("mock:result");
+----
+
+You can also set the body to a `Document` that you parsed yourself.
+
 == Stream-based message bodies
 
 If the message body is stream based, which means the input it receives
