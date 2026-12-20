@@ -875,6 +875,21 @@ YAML::
 ----
 ====
 
+A path that selects a JSON object or array, such as `$.metadata`, returns a Java `Map` or `List`.
+Inserted into the template as is, it is written as `{a=x, b=[1, 2]}`, which is not JSON.
+Wrap the function in `toJson` to write it as JSON:
+
+[source,text]
+----
+{
+  "roll": ${jsonpath($.id)},
+  "metadata": ${toJson(${jsonpath($.metadata)})},
+  "tags": ${toJson(${jsonpath($.tags)})}
+}
+----
+
+`toJson` leaves a text value as it is, so keep the quotes around text values, as `fullname` has above.
+
 The `simpleJsonpath` function is using Camel's built in JSON library from `camel-util-json` that is a basic JSON parser.
 The syntax for the path is similar to Camel's bean OGNL syntax to use a dot notation to walk down a nested structure.
 
