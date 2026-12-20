@@ -933,6 +933,10 @@
     {
       "source": "pollEnrich-eip.adoc",
       "yaml": "- route:\n    from:\n      uri: timer:files\n      parameters:\n        repeatCount: 1\n      steps:\n        - setBody:\n            expression:\n              constant:\n                expression: start\n        - loop:\n            doWhile: true\n            expression:\n              simple:\n                expression: \"${body} != null\"\n            steps:\n              - pollEnrich:\n                  expression:\n                    constant:\n                      expression: file:inbox\n                  timeout: \"1000\"\n              - filter:\n                  expression:\n                    simple:\n                      expression: \"${body} != null\"\n                  steps:\n                    - to:\n                        uri: direct:processFile\n        - log:\n            message: All files are processed\n"
+    },
+    {
+      "source": "pollEnrich-eip.adoc",
+      "yaml": "- route:\n    from:\n      uri: timer:files\n      parameters:\n        repeatCount: 1\n      steps:\n        - setBody:\n            expression:\n              constant:\n                expression: start\n        - loop:\n            doWhile: true\n            expression:\n              simple:\n                expression: \"${body} != null\"\n            steps:\n              - enrich:\n                  expression:\n                    constant:\n                      expression: direct:pollOne\n              - filter:\n                  expression:\n                    simple:\n                      expression: \"${body} != null\"\n                  steps:\n                    - to:\n                        uri: direct:processFile\n        - log:\n            message: All files are processed\n- route:\n    from:\n      uri: direct:pollOne\n      steps:\n        - pollEnrich:\n            expression:\n              constant:\n                expression: file:inbox\n            timeout: \"1000\"\n        - convertBodyTo:\n            type: java.lang.String\n"
     }
   ],
   "process": [
