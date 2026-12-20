@@ -405,6 +405,10 @@ this number of files.
 
 === Using charset
 
+WARNING: Use the `charset` option only for text files. With `charset` set, the producer reads the message body as text
+and encodes it with the charset. This corrupts a binary file, such as an image, a zip or a PDF file, or makes the write
+fail. Leave `charset` unset for binary files.
+
 The `charset` option allows configuring the encoding of the files on
 both the consumer and producer endpoints. For example, if you read utf-8
 files and want to convert the files to iso-8859-1, you can do:
@@ -993,6 +997,8 @@ The read locks `changed`, `fileLock`, `rename`, `idempotent-changed` and `idempo
 millis), the consumer skips the file, and tries it again on the next poll. `readLockTimeout` must be higher than
 `readLockCheckInterval`, or the route fails to start. The consumer acquires the read locks one file after the other,
 so a file that waits for its lock delays the files after it.
+A `threads()` step after `from` does not speed this up: the polling thread acquires the read lock of each file before
+it routes the file, so only the routing runs in parallel.
 
 ==== The changed read lock
 

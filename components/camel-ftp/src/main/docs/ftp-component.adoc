@@ -342,6 +342,10 @@ lock takes at least 5 seconds for each file.
 files.
 * It only reads the file information, so it does not need write access on the server.
 
+As with the File component, the consumer acquires the read locks one file after the other. A `threads()` step after
+`from` does not speed this up: the polling thread acquires the read lock of each file before it routes the file, so
+only the routing runs in parallel.
+
 When moving files using `move` or `preMove` option the files are
 restricted to the FTP_ROOT folder. That prevents you from moving files
 outside the FTP area. If you want to move files to another area, you can
@@ -410,6 +414,10 @@ upload is complete, and a redelivery replaces the temporary file left by the fai
 
 FTP and FTPS transfer files in ASCII mode by default (`binary=false`), which converts line endings and so corrupts any
 file that is not text. Set `binary=true` for such files.
+
+Do not set the `charset` option for such files either. With `charset` set, the producer reads the message body as text
+and encodes it with the charset, which corrupts a binary file, such as an image, a zip or a PDF file. This applies to
+FTP, FTPS and SFTP.
 
 === Using Local Work Directory
 
