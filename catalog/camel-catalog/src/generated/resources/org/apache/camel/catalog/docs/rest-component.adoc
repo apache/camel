@@ -50,6 +50,24 @@ The following components support the REST producer:
 
 == Usage
 
+=== Rest component or Rest DSL
+
+The xref:manual::rest-dsl.adoc[Rest DSL] (`rest()`) creates a route that starts from a `rest:` endpoint.
+It also adds these features to that route:
+
+* binding between JSON or XML and POJOs (`bindingMode`, `type` and `outType`)
+* client request and response validation (`clientRequestValidation` and `clientResponseValidation`)
+* CORS headers and the answer to `OPTIONS` requests (`enableCORS`)
+* default values of query parameters
+* the OpenAPI document of the service (with `camel-openapi-java`)
+
+A route that starts with `from("rest:...")` gets none of these features.
+It is a plain HTTP consumer on the REST transport (such as `platform-http`), and the route gets the request body as it is.
+Use the Rest DSL to build a REST service.
+
+`to("rest:...")` is the REST client.
+It has a binding of its own, see <<_rest_producer_binding,Rest producer binding>>.
+
 === Path and uriTemplate syntax
 
 The path and uriTemplate option is defined using a REST syntax where you

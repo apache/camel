@@ -5422,7 +5422,7 @@
           },
           "delayer" : {
             "type" : "string",
-            "description" : "Whether to slow down processing messages by a given delay in msec."
+            "description" : "A debugging aid that sleeps (blocking the thread) the given delay in millis before each step of the route. This is not the Delay EIP: to delay messages, use the Delay EIP."
           },
           "description" : {
             "type" : "string"

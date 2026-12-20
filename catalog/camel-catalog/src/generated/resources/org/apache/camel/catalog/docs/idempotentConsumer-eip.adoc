@@ -63,11 +63,36 @@ xref:ROOT:infinispan-component.adoc[InfinispanRemoteIdempotentRepository]
 * xref:ROOT:jpa-component.adoc[JpaMessageIdRepository]
 * xref:ROOT:kafka-component.adoc[KafkaIdempotentRepository]
 * xref:ROOT:mongodb-component.adoc[MongoDbIdempotentRepository]
-* xref:ROOT:spring-redis-component.adoc[RedisIdempotentRepository]
-xref:ROOT:spring-redis-component.adoc[RedisStringIdempotentRepository]
+* xref:ROOT:spring-redis-component.adoc[SpringRedisIdempotentRepository]
+xref:ROOT:spring-redis-component.adoc[SpringRedisStringIdempotentRepository]
 * xref:manual::spring.adoc[SpringCacheIdempotentRepository]
 * xref:ROOT:sql-component.adoc[JdbcMessageIdRepository]
 xref:ROOT:sql-component.adoc[JdbcOrphanLockAwareIdempotentRepository]
+
+=== Several consumers and clusters
+
+The idempotent consumer calls `add` on the repository, and only the caller that added the key processes the message.
+Whether this holds across JVMs depends on the repository:
+
+* `MemoryIdempotentRepository`, `FileIdempotentRepository` and `CaffeineIdempotentRepository` add atomically only
+within one JVM. Several applications do not share them.
+* `JdbcMessageIdRepository` adds the key in a transaction, and the primary key of the table rejects a second insert of
+the same key. Keep the primary key on `processorName` and `messageId` when you create the table yourself.
+* `HazelcastIdempotentRepository`, `InfinispanRemoteIdempotentRepository`, `SpringRedisIdempotentRepository` and
+`SpringRedisStringIdempotentRepository` add the key atomically in the shared store.
+* `KafkaIdempotentRepository` is eventually consistent. Two applications can both accept the same key before they see
+each other's add, see xref:ROOT:kafka-component.adoc[Kafka].
+
+=== Managing the repository
+
+The `IdempotentRepository` API has `remove(key)` to forget one key, so a message with that key is processed again.
+`clear()` forgets all the keys.
+
+With xref:manual::jmx.adoc[JMX] enabled, each idempotent consumer is a managed processor with:
+
+* the `DuplicateMessageCount` attribute: the number of duplicate messages it has detected
+* the `resetDuplicateMessageCount` operation, which sets this count back to 0
+* the `clear` operation, which clears the repository
 
 == Example
 

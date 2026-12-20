@@ -192,7 +192,16 @@ property `Exchange.ON_COMPLETION` with a boolean value of `true`.
 === onCompletion with global level
 
 This works just like the route level except from the fact that they are
-defined globally. An example below:
+defined globally.
+
+A global `onCompletion` is not global to the `CamelContext`. It applies to the routes of the same `RouteBuilder`
+(Java), the routes of the same file (YAML), or the routes inside the same `<camelContext>` (classic Spring XML).
+The XML DSL (`<routes>` or `<camel>` files) has no global `onCompletion`: use a route configuration instead.
+For an `onCompletion` on every route, use a xref:route-configuration.adoc[route configuration] without an id.
+It applies to all routes that do not select a route configuration of their own
+(see xref:route-configuration.adoc#_default_route_configurations[Default route configurations]).
+
+An example below:
 
 [tabs]
 ====
