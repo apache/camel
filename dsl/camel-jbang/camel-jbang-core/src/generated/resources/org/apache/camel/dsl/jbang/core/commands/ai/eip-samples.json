@@ -1730,6 +1730,10 @@
     },
     {
       "source": "throttle-eip.adoc",
+      "yaml": "- route:\n    from:\n      uri: seda:orders\n      parameters:\n        concurrentConsumers: 10\n      steps:\n        - throttle:\n            mode: ConcurrentRequests\n            expression:\n              constant:\n                expression: \"1\"\n            correlationExpression:\n              header:\n                expression: customerId\n        - to:\n            uri: bean:orderService\n"
+    },
+    {
+      "source": "throttle-eip.adoc",
       "yaml": "- route:\n    from:\n      uri: seda:a\n      steps:\n        - throttle:\n            mode: ConcurrentRequests\n            expression:\n              constant:\n                expression: \"3\"\n        - to:\n            uri: mock:result\n"
     }
   ],
