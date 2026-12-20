@@ -71,12 +71,18 @@ final class MainPropertyValueDecryptor {
     }
 
     /**
+     * The original (encrypted) and the decrypted value of an option.
+     */
+    record Decrypted(Object original, String decrypted) {
+    }
+
+    /**
      * Decrypts the values in place.
      *
-     * @return the original values of the decrypted options, by their key
+     * @return the original and decrypted values of the decrypted options, by their key
      */
-    Map<String, Object> decrypt(OrderedLocationProperties properties, String optionPrefix) {
-        Map<String, Object> originals = new LinkedHashMap<>();
+    Map<String, Decrypted> decrypt(OrderedLocationProperties properties, String optionPrefix) {
+        Map<String, Decrypted> answer = new LinkedHashMap<>();
         for (String key : properties.stringPropertyNames()) {
             String value = properties.getProperty(key);
             String decrypted;
@@ -90,20 +96,20 @@ final class MainPropertyValueDecryptor {
                         e);
             }
             if (decrypted != null && !decrypted.equals(value)) {
-                originals.put(key, value);
+                answer.put(key, new Decrypted(value, decrypted));
                 properties.put(properties.getLocation(key), key, decrypted);
             }
         }
-        return originals;
+        return answer;
     }
 
     /**
      * Puts the original values back of the options that are left over (not bound), as they are logged.
      */
-    static void restore(OrderedLocationProperties properties, Map<String, Object> originals) {
-        originals.forEach((key, value) -> {
+    static void restore(OrderedLocationProperties properties, Map<String, Decrypted> decrypted) {
+        decrypted.forEach((key, value) -> {
             if (properties.containsKey(key)) {
-                properties.put(properties.getLocation(key), key, value);
+                properties.put(properties.getLocation(key), key, value.original());
             }
         });
     }
@@ -111,23 +117,36 @@ final class MainPropertyValueDecryptor {
     /**
      * The error with the original (encrypted) value, when the option that could not be bound has a decrypted value, as
      * the error is logged. The cause is hidden when its message has the decrypted value (a type conversion error).
+     * <p>
+     * The error has the name of the property on the bean it is bound to, which is the last part of the key of a nested
+     * option (number for inner.number), so the option is found by the decrypted value, and by its name when more than
+     * one option has that value.
      */
-    static PropertyBindingException hideDecryptedValue(PropertyBindingException e, Map<String, Object> originals) {
+    static PropertyBindingException hideDecryptedValue(PropertyBindingException e, Map<String, Decrypted> decrypted) {
         Object value = e.getValue();
-        if (value == null || originals.isEmpty()) {
+        if (value == null || decrypted.isEmpty()) {
             return e;
         }
-        String original = null;
-        for (Map.Entry<String, Object> entry : originals.entrySet()) {
-            if (entry.getKey().equalsIgnoreCase(e.getPropertyName())) {
-                original = entry.getValue().toString();
+        String text = value.toString();
+        String name = e.getPropertyName();
+        Decrypted match = null;
+        for (Map.Entry<String, Decrypted> entry : decrypted.entrySet()) {
+            boolean sameValue = text.equals(entry.getValue().decrypted());
+            boolean sameName = isKeyOf(entry.getKey(), name);
+            if (sameValue && sameName) {
+                match = entry.getValue();
+                break;
+            }
+            if (match == null && (sameValue || sameName)) {
+                match = entry.getValue();
             }
         }
-        if (original == null) {
+        if (match == null) {
             return e;
         }
+        String original = match.original().toString();
         Throwable cause = e.getCause();
-        if (cause != null && hasText(cause, value.toString())) {
+        if (cause != null && hasText(cause, text)) {
             cause = new RuntimeCamelException(
                     "Cannot bind the decrypted value (" + cause.getClass().getName()
                                               + ", the message is not shown as it has the decrypted value)");
@@ -136,6 +155,17 @@ final class MainPropertyValueDecryptor {
                 ? new PropertyBindingException(
                         e.getTarget(), e.getPropertyName(), original, e.getOptionPrefix(), e.getOptionKey(), cause)
                 : new PropertyBindingException(e.getTarget(), e.getPropertyName(), original);
+    }
+
+    /**
+     * Whether the key (inner.number) is the key of the property with the name (number).
+     */
+    private static boolean isKeyOf(String key, String name) {
+        if (name == null) {
+            return false;
+        }
+        return key.equalsIgnoreCase(name) || key.regionMatches(true, key.length() - name.length() - 1, "." + name, 0,
+                name.length() + 1);
     }
 
     private static boolean hasText(Throwable cause, String text) {

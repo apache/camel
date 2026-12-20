@@ -20,6 +20,7 @@ public class JasyptMainBean {
 
     private String secret;
     private String placeholder;
+    private String password;
 
     public String getSecret() {
         return secret;
@@ -35,5 +36,13 @@ public class JasyptMainBean {
 
     public void setPlaceholder(String placeholder) {
         this.placeholder = placeholder;
+    }
+
+    public String getPassword() {
+        return password;
+    }
+
+    public void setPassword(String password) {
+        this.password = password;
     }
 }

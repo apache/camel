@@ -105,6 +105,30 @@ class MainJasyptTest {
         }
     }
 
+    @Test
+    void testBindingErrorOfNestedOptionDoesNotShowDecryptedValue() throws Exception {
+        try (CamelContext context = new DefaultCamelContext()) {
+            context.getCamelContextExtension().addContextPlugin(MainPropertyValueDecryptor.class,
+                    new MainPropertyValueDecryptor(new FakeParser()));
+
+            // an unknown option (a typo) and a value that does not convert, on a nested bean
+            for (String key : new String[] { "inner.passwrd", "inner.number" }) {
+                OrderedLocationProperties properties = new OrderedLocationProperties();
+                properties.put("application.properties", key, "ENC(cheetah)");
+
+                MyBean bean = new MyBean();
+                bean.setInner(new MyBean());
+                PropertyBindingException e = assertThrows(PropertyBindingException.class,
+                        () -> MainHelper.setPropertiesOnTarget(context, bean, properties, "camel.beans.myBean.", true,
+                                true, new OrderedLocationProperties()));
+                assertTrue(e.getMessage().contains("ENC(cheetah)"), e.getMessage());
+                assertFalse(hasMessage(e, "=cheetah") || hasMessage(e, "'cheetah'") || hasMessage(e, " cheetah")
+                        || hasMessage(e, "\"cheetah\""),
+                        "The decrypted value is in the error: " + e.getMessage());
+            }
+        }
+    }
+
     private static boolean hasMessage(Throwable e, String text) {
         for (Throwable t = e; t != null; t = t.getCause()) {
             if (t.getMessage() != null && t.getMessage().contains(text)) {
@@ -131,6 +155,7 @@ class MainJasyptTest {
         private String secret;
         private String name;
         private int number;
+        private MyBean inner;
 
         public String getSecret() {
             return secret;
@@ -154,6 +179,14 @@ class MainJasyptTest {
 
         public void setNumber(int number) {
             this.number = number;
+        }
+
+        public MyBean getInner() {
+            return inner;
+        }
+
+        public void setInner(MyBean inner) {
+            this.inner = inner;
         }
     }
 }

@@ -16,6 +16,10 @@
  */
 package org.apache.camel.component.jasypt;
 
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.UUID;
+
 import org.apache.camel.CamelContext;
 import org.apache.camel.component.properties.PropertiesComponent;
 import org.apache.camel.component.properties.PropertiesParser;
@@ -24,6 +28,9 @@ import org.jasypt.encryption.pbe.StandardPBEStringEncryptor;
 import org.jasypt.iv.RandomIvGenerator;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
+import org.junit.jupiter.api.parallel.ResourceLock;
+import org.junit.jupiter.api.parallel.Resources;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -143,9 +150,57 @@ public class JasyptMainTest {
         assertTrue(hasMessage(e, "camel.component.jasypt.unknown"), "Unexpected error: " + e);
     }
 
+    @Test
+    public void testPasswordFromFileConfigurations(@TempDir Path dir) throws Exception {
+        // a mounted file, such as a Kubernetes secret
+        Files.writeString(dir.resolve("jasypt.properties"), "camel.component.jasypt.password = secret\n");
+        main = newMain(null);
+        main.addInitialProperty("camel.main.fileConfigurations", dir + "/*.properties");
+        main.addInitialProperty("my.secret", encrypted("secret", null, "tiger"));
+        main.addInitialProperty("camel.beans.myBean.secret", encrypted("secret", null, "lion"));
+        main.start();
+
+        CamelContext context = main.getCamelContext();
+        assertEquals("tiger", context.resolvePropertyPlaceholders("{{my.secret}}"));
+        JasyptMainBean bean = context.getRegistry().lookupByNameAndType("myBean", JasyptMainBean.class);
+        assertEquals("lion", bean.getSecret());
+        assertEquals("tiger", bean.getPlaceholder());
+    }
+
+    @Test
+    @ResourceLock(Resources.SYSTEM_PROPERTIES)
+    public void testProdProfile() {
+        String name = "camel.jasypt.test.password." + UUID.randomUUID();
+        System.setProperty(name, "secret");
+        try {
+            // the master password from a JVM system property, and an encrypted secret option
+            main = newMain("sys:" + name);
+            main.addInitialProperty("camel.main.profile", "prod");
+            main.addInitialProperty("camel.beans.myBean.password", encrypted("secret", null, "lion"));
+            main.start();
+
+            JasyptMainBean bean = main.getCamelContext().getRegistry().lookupByNameAndType("myBean", JasyptMainBean.class);
+            assertEquals("lion", bean.getPassword());
+        } finally {
+            System.clearProperty(name);
+        }
+    }
+
+    @Test
+    public void testProdProfilePlainTextPassword() {
+        // the master password as a plain literal is still a plain-text secret
+        main = newMain("secret");
+        main.addInitialProperty("camel.main.profile", "prod");
+
+        Exception e = assertThrows(Exception.class, main::start);
+        assertTrue(hasMessage(e, "[camel.component.jasypt.password]"), "Unexpected error: " + e);
+    }
+
     private static Main newMain(String password) {
         Main main = new Main();
-        main.addInitialProperty("camel.component.jasypt.password", password);
+        if (password != null) {
+            main.addInitialProperty("camel.component.jasypt.password", password);
+        }
         main.addInitialProperty("camel.beans.myBean", "#class:" + JasyptMainBean.class.getName());
         main.addInitialProperty("camel.beans.myBean.placeholder", "{{?my.secret}}");
         return main;

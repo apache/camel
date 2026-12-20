@@ -35,7 +35,8 @@
     <properties>
         <firstVersion>2.5.0</firstVersion>
         <label>security</label>
-
+        <!-- JasyptMainEnvTest sets OS environment variables -->
+        <camel.surefire.fork.additional-vmargs>--add-opens java.base/java.util=ALL-UNNAMED</camel.surefire.fork.additional-vmargs>
     </properties>
 
     <dependencies>

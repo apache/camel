@@ -190,6 +190,14 @@ above, but also `camel.main`, `camel.ssl`, `camel.vault` or `camel.beans` option
 and the summary of the configuration at startup shows the encrypted value. Set `earlyDecryptionEnabled` to `false` to
 only decrypt the values used with property placeholders, such as `camel.component.kafka.sasl-jaas-config = {{my.secret}}`.
 
+With Camel Main and the Camel CLI, the `camel.component.jasypt` options can also be set as OS environment variables
+(such as `CAMEL_COMPONENT_JASYPT_PASSWORD` and `CAMEL_COMPONENT_JASYPT_RANDOM_IV_GENERATOR_ALGORITHM`), as JVM system
+properties, and in the files of `camel.main.fileConfigurations` (such as a mounted Kubernetes secret).
+
+The security policy (see the `prod` profile) does not report the master password as a plain-text secret when it is
+looked up with `sysenv:` or `sys:`, nor the encrypted values of the Camel options when they are decrypted. A master
+password written as plain text is still reported.
+
 The Camel CLI downloads `camel-jasypt` when `camel run` finds a `camel.component.jasypt` option, and `camel export`
 adds the dependency to the exported project.
 

@@ -428,7 +428,7 @@ public final class MainHelper {
         // as an error must not be ignored
         MainPropertyValueDecryptor decryptor
                 = context.getCamelContextExtension().getContextPlugin(MainPropertyValueDecryptor.class);
-        Map<String, Object> encrypted = decryptor != null
+        Map<String, MainPropertyValueDecryptor.Decrypted> decrypted = decryptor != null
                 ? decryptor.decrypt(properties, optionPrefix)
                 : Collections.emptyMap();
 
@@ -454,7 +454,7 @@ public final class MainHelper {
                 }
             }
         } catch (PropertyBindingException pbe) {
-            PropertyBindingException e = MainPropertyValueDecryptor.hideDecryptedValue(pbe, encrypted);
+            PropertyBindingException e = MainPropertyValueDecryptor.hideDecryptedValue(pbe, decrypted);
             String key = e.getOptionKey();
             if (key == null) {
                 String prefix = e.getOptionPrefix();
@@ -486,7 +486,7 @@ public final class MainHelper {
             }
         } finally {
             // the options left over are logged, so they must have their encrypted value
-            MainPropertyValueDecryptor.restore(properties, encrypted);
+            MainPropertyValueDecryptor.restore(properties, decrypted);
         }
 
         return rc;
