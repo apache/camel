@@ -28,9 +28,6 @@ Packages that are part of the JDK, such as `javax.net.ssl` and `javax.xml.parser
 Camel 4.0 is built on Spring Framework 6 and Spring Boot 3, which also use Jakarta EE.
 Camel 4 does not run on Spring Framework 5 or Spring Boot 2.
 
-OSGi and Apache Karaf are not supported in this project.
-Camel on Karaf is the separate https://github.com/apache/camel-karaf[Camel Karaf] project.
-
 == Removed Components
 
 The following components have been removed:
