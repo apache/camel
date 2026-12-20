@@ -199,18 +199,13 @@ You append query options to the URI by using the following format,
 
 === Using ActiveMQ
 
-The JMS component reuses Spring's `JmsTemplate` for sending messages.
-This is not ideal for use in a non-J2EE container and typically requires
-some caching in the JMS provider to avoid
-http://activemq.apache.org/jmstemplate-gotchas.html[poor performance].
+The JMS component reuses Spring's `JmsTemplate` for sending messages. Without a connection pool, `JmsTemplate` opens
+and closes a connection, a session and a producer for every message, which leads to
+https://activemq.apache.org/components/classic/documentation/jmstemplate-gotchas[poor performance]. Put a pool around
+the connection factory, as shown in _Connecting to a broker_ above.
 
-If you intend to use http://activemq.apache.org/[Apache ActiveMQ] as
-your message broker, the recommendation is that you do one of the
-following: 
-
-* Use the ActiveMQ component, which is already
-optimized to use ActiveMQ efficiently
-* Use the `PoolingConnectionFactory` in ActiveMQ.
+For ActiveMQ Classic, the xref:activemq-component.adoc[ActiveMQ] component creates the connection factory, and pools it
+with pooled-jms by default (its `usePooledConnection` option).
 
 === Transactions and Cache Levels
 
@@ -815,7 +810,7 @@ The possible values are defined in the `enum` class,
 === Message format when sending
 
 The exchange sent over the JMS wire must conform to the
-http://java.sun.com/j2ee/1.4/docs/api/javax/jms/Message.html[JMS Message
+https://jakarta.ee/specifications/messaging/3.1/apidocs/jakarta.messaging/jakarta/jms/Message.html[JMS Message
 spec].
 
 For the `exchange.in.header` the following rules apply for the header
@@ -869,17 +864,75 @@ message descriptor field `JMS_IBM_MQMD_MsgId`, unless the `allowAdditionalHeader
 `WMQ_MQMD_WRITE_ENABLED` property set to `true`, see
 <<_setting_jms_provider_options_on_the_destination,Setting JMS provider options on the destination>>.
 
+=== Quality of service
+
+By default, the JMS provider sets the priority, the delivery mode and the expiration of the messages that the producer
+sends, with its own defaults. The `JMSPriority`, `JMSDeliveryMode` and `JMSExpiration` headers of the Camel message are
+not used. Two options change that:
+
+* `preserveMessageQos=true`: the producer sends each message with the values of these headers. You can set all of them
+or only some. `JMSPriority` is 0 (lowest) to 9 (highest), `JMSDeliveryMode` is `1` or `NON_PERSISTENT`, or `2` or
+`PERSISTENT`, and `JMSExpiration` is the time in milliseconds since the epoch at which the message expires (not a time to
+live). Without a `JMSExpiration` header, the `timeToLive` of the endpoint is used.
+* `explicitQosEnabled=true`: the producer sends the messages with the `priority`, `deliveryMode` (or
+`deliveryPersistent`) and `timeToLive` options of the endpoint. Setting one of these options turns it on, unless
+`explicitQosEnabled` is set as well.
+
+For example, to send one message with the highest priority:
+
+[tabs]
+====
+Java::
++
+[source,java]
+----
+from("direct:urgent")
+    .setHeader("JMSPriority", constant(9))
+    .to("jms:queue:orders?preserveMessageQos=true");
+----
+
+XML::
++
+[source,xml]
+----
+<route>
+    <from uri="direct:urgent"/>
+    <setHeader name="JMSPriority">
+        <constant>9</constant>
+    </setHeader>
+    <to uri="jms:queue:orders?preserveMessageQos=true"/>
+</route>
+----
+
+YAML::
++
+[source,yaml]
+----
+- route:
+    from:
+      uri: direct:urgent
+      steps:
+        - setHeader:
+            name: JMSPriority
+            expression:
+              constant:
+                expression: "9"
+        - to:
+            uri: jms:queue:orders
+            parameters:
+              preserveMessageQos: true
+----
+====
+
+To send all the messages of an endpoint with the same values, set the options of the endpoint instead, such as
+`jms:queue:orders?priority=9&timeToLive=60000`.
+
+With `preserveMessageQos=true`, a message without a `JMSDeliveryMode` or `JMSPriority` header is sent with the values
+of the JMS message (`PERSISTENT` and the default priority of the JMS provider), not with the `deliveryMode`,
+`deliveryPersistent` or `priority` options of the endpoint, and the `deliveryDelay` option is not applied. This is
+tracked in https://issues.apache.org/jira/browse/CAMEL-27885[CAMEL-27885].
+
 === Message format when receiving
-
-Camel adds the following properties to the `Exchange` when it receives a
-message:
-
-[width="100%",cols="10%,10%,80%",options="header",]
-|=======================================================================
-|Property |Type |Description
-|`org.apache.camel.jms.replyDestination` |`jakarta.jms.Destination` |The
-reply destination.
-|=======================================================================
 
 Camel adds the following JMS properties to the In message headers when
 it receives a JMS message:
@@ -912,7 +965,7 @@ and 9 as the highest).
 |=======================================================================
 
 As all the above information is standard JMS, you can check the
-http://java.sun.com/javaee/5/docs/api/javax/jms/Message.html[JMS
+https://jakarta.ee/specifications/messaging/3.1/apidocs/jakarta.messaging/jakarta/jms/Message.html[JMS
 documentation] for further details.
 
 When `pollEnrich` or a `ConsumerTemplate` receives a message from a JMS endpoint, Camel reads the body and the
@@ -1118,6 +1171,28 @@ them to the created JMS message to avoid the accidental loops
 in the routes (in scenarios when the message will be forwarded to
 another JMS endpoint).
 
+=== Browsing a queue
+
+A `jms` endpoint of a queue is a browsable endpoint: it reads the messages of the queue with a JMS `QueueBrowser`,
+which does not consume them. A topic cannot be browsed. The `browseLimit` option (100 by default, `0` for no limit) is
+the maximum number of messages that browsing reads into memory and returns. When the endpoint has a `selector`, only
+the matching messages are browsed.
+
+._Java-only: browsing the messages of a queue_
+[source,java]
+----
+BrowsableEndpoint endpoint = context.getEndpoint("jms:queue:orders?browseLimit=10", BrowsableEndpoint.class);
+for (Exchange exchange : endpoint.getExchanges()) {
+    log.info("Pending order: {}", exchange.getMessage().getBody(String.class));
+}
+----
+
+The Camel CLI browses the queues of the `jms` endpoints of a running integration with `camel cmd browse`, for example
+`camel cmd browse --endpoint=jms:queue:orders`.
+
+The xref:browse-component.adoc[Browse] component is not for JMS queues: it keeps the exchanges that were sent to a
+`browse:` endpoint in memory.
+
 === Configuring different JMS providers
 
 You can configure as many JMS component instances as you wish, each with its own connection factory, and give each a
@@ -1168,6 +1243,38 @@ See
 http://static.springsource.org/spring/docs/3.0.x/spring-framework-reference/html/xsd-config.html#xsd-config-body-schemas-jee[The
 jee schema] in the Spring reference documentation for more details about
 JNDI lookup.
+
+=== Acknowledgement modes
+
+The `acknowledgementModeName` option sets the JMS acknowledgement mode of the sessions of the consumer. With the
+default `consumerType=Default`, Spring's `DefaultMessageListenerContainer` receives the messages and acknowledges them:
+
+[width="100%",cols="30%,70%",options="header"]
+|===
+| Mode | What happens
+| `AUTO_ACKNOWLEDGE` (default) | The message is acknowledged when it is received, before the route processes it. When
+the route fails, the message is not delivered again.
+| `CLIENT_ACKNOWLEDGE` | The message is acknowledged after the route has processed it. When the route fails, the
+session is recovered, and the broker delivers the message again.
+| `DUPS_OK_ACKNOWLEDGE` | The JMS client acknowledges the messages lazily. When the route fails, the message is not
+delivered again, but a message can be delivered twice when the client fails.
+| `transacted=true` | The session is transacted, and `acknowledgementModeName` is not used. The message is committed
+after the route has processed it, and rolled back when the route fails, so that the broker delivers it again. See
+_Enabling Transacted Consumption_ below.
+|===
+
+The route fails when its exchange ends with an exception. When the error handler handles the exception, for example
+a dead letter channel, the route does not fail, and the message is acknowledged.
+
+The acknowledgement does not wait for the route in these cases:
+
+* With `asyncConsumer=true`, the consumer can return before the route has completed, and the message is then
+acknowledged. Use `transacted=true` or keep `asyncConsumer` off when a failed message must be delivered again.
+* With `consumerType=Simple`, the route runs in a thread pool by default, and the message is acknowledged before the
+route processes it (https://issues.apache.org/jira/browse/CAMEL-27885[CAMEL-27885]).
+
+For a vendor-specific acknowledgement mode, set its integer value in Java with `setAcknowledgementMode` of the
+`JmsComponent`.
 
 === Connection errors of the consumer
 
@@ -1351,6 +1458,23 @@ YAML::
             uri: bean:MyClass
 ----
 ====
+
+=== Prefetch and concurrent consumers
+
+Most JMS clients send messages to a consumer before it asks for them, and buffer them in the client (prefetch). A
+prefetched message waits for the consumer that holds it, also when other consumers of the queue are idle. With
+`concurrentConsumers` (or `maxConcurrentConsumers`) and a large prefetch, one consumer can hold many messages while
+the other consumers get none, and a slow message delays the messages buffered behind it.
+
+When the messages take long to process, lower the prefetch of the client, in the connection factory:
+
+* ActiveMQ Artemis: `consumerWindowSize`, the size in bytes of the buffer of each consumer (1 MiB by default). With
+`0`, a consumer has no buffer and receives one message at a time, for example
+`tcp://localhost:61616?consumerWindowSize=0`, or the `consumerWindowSize` property of the `ActiveMQConnectionFactory`.
+* ActiveMQ Classic: the prefetch policy, 1000 messages per consumer of a queue by default, for example
+`tcp://localhost:61616?jms.prefetchPolicy.queuePrefetch=1`.
+
+Other brokers have similar settings in their client library.
 
 === Request-reply over JMS
 
@@ -1553,8 +1677,8 @@ seconds from the `requestTimeout` option. You can control this by
 setting a higher/lower value. However, the time to live value is still
 set on the xref:jms-component.adoc[JMS] message being sent. So that requires the
 clocks to be synchronized between the systems. If they are not, then you
-may want to disable the time to live value being set. This is now
-possible using the `disableTimeToLive` option from *Camel 2.8* onwards.
+may want to disable the time to live value being set, with the
+`disableTimeToLive` option.
 So if you set this option to `disableTimeToLive=true`, then Camel does
 *not* set any time to live value when sending xref:jms-component.adoc[JMS]
 messages. *But* the request timeout is still active. So for example, if
@@ -1674,7 +1798,7 @@ YAML::
 ----
 ====
 
-When you do fire and forget (InOut) over xref:jms-component.adoc[JMS] with Camel,
+When you do fire and forget (InOnly) over xref:jms-component.adoc[JMS] with Camel,
 then Camel by default does *not* set any time to live value on the
 message. You can configure a value by using the `timeToLive` option. For
 example, to indicate a 5 sec., you set `timeToLive=5000`. The option
@@ -1701,7 +1825,7 @@ component, also when `username` and `password` are set on the component, or set 
 A producer endpoint with its own `connectionFactory`, or with other credentials, sends outside the transaction of the
 consumer.
 
-Transactions and [Request Reply] over JMS
+==== Transactions and Request Reply over JMS
 
 When using Request Reply over JMS, you cannot
 use a single transaction; JMS will not send any messages until a commit
@@ -1718,7 +1842,7 @@ The `transacted` property applies *only* to the InOnly message
 Exchange Pattern (MEP).
 
 You can leverage the
-http://static.springsource.org/spring/docs/3.0.x/javadoc-api/org/springframework/jms/listener/AbstractPollingMessageListenerContainer.html#setSessionTransacted(boolean)[DMLC
+https://docs.spring.io/spring-framework/docs/current/javadoc-api/org/springframework/jms/listener/AbstractPollingMessageListenerContainer.html#setSessionTransacted(boolean)[DMLC
 transacted session API] using the following properties on
 component/endpoint:
 
@@ -1730,15 +1854,12 @@ when using local transactions without a configured TransactionManager.
 When a TransactionManager is configured, no caching happens at DMLC
 level, and it is necessary to rely on a pooled connection factory. For more
 details about this kind of setup, see
-http://tmielke.blogspot.com/2012/03/camel-jms-with-transactions-lessons.html[here]
-and
-http://forum.springsource.org/showthread.php?123631-JMS-DMLC-not-caching%20connection-when-using-TX-despite-cacheLevel-CACHE_CONSUMER&p=403530&posted=1#post403530[here].
+http://tmielke.blogspot.com/2012/03/camel-jms-with-transactions-lessons.html[this blog post].
 
 === Using JMSReplyTo for late replies
 
-When using Camel as a JMS listener, it sets an Exchange property with
-the value of the ReplyTo `jakarta.jms.Destination` object, having the key
-`ReplyTo`. You can obtain this `Destination` as follows:
+When Camel consumes a JMS message, it puts the reply destination of the message, a `jakarta.jms.Destination`, in the
+`JMSReplyTo` header. You can obtain this `Destination` as follows:
 
 ._Java-only: uses JMS `Destination` object and Camel Java API_
 [source,java]
@@ -1746,22 +1867,9 @@ the value of the ReplyTo `jakarta.jms.Destination` object, having the key
 Destination replyDestination = exchange.getIn().getHeader("JMSReplyTo", Destination.class);
 ----
 
-And then later use it to send a reply using regular JMS or Camel.
-
-._Java-only: uses `JmsEndpoint` and `ProducerTemplate` Java API_
-[source,java]
-----
-// we need to pass in the JMS component, and in this sample we use ActiveMQ
-JmsEndpoint endpoint = JmsEndpoint.newInstance(replyDestination, activeMQComponent);
-// now we have the endpoint we can use regular Camel API to send a message to it
-template.sendBody(endpoint, "Here is the late reply.");
-----
-
-A different solution to sending a reply is to provide the
-`replyDestination` object in the same Exchange property when sending.
-Camel will then pick up this property and use it for the real
-destination. The endpoint URI must include a dummy destination, however.
-For example:
+And then later use it to send a reply using regular JMS or Camel. To send the reply with Camel, set the
+`replyDestination` object in the `CamelJmsDestination` header. Camel then sends the message to this destination,
+instead of the destination of the endpoint URI, which can be a dummy destination. For example:
 
 ._Java-only: uses `ProducerTemplate` and `Processor` to set the JMS destination object programmatically_
 [source,java]
