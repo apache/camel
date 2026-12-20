@@ -69,5 +69,6 @@ plugin org.apache.camel:camel-repackager-maven-plugin
 # application.properties
 camel.main.name=mixed
 greeting=hello
+camel.main.routesIncludePattern=file:${basedir}/src/test/resources/golden/mixed/route.camel.yaml
 camel.main.basePackageScan=org.example.project.cameljbang
 camel.main.profile=dev

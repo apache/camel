@@ -112,10 +112,13 @@ public class KafkaShareConfiguration extends KafkaClientConfiguration {
     private Integer fetchWaitMaxMs = 500;
     // max.partition.fetch.bytes
     @UriParam(label = "consumer", defaultValue = "1048576",
-              description = "The maximum amount of data per partition that the broker returns "
-                            + "(max.partition.fetch.bytes). The share consumer of the Kafka client in use (4.4) reads "
-                            + "this setting but does not send it in its fetch requests, so a fetch is limited by "
-                            + "fetchMaxBytes and maxPollRecords only.")
+              description = "Deprecated: this option has no effect on the share consumer. The maximum amount of data "
+                            + "per partition that the broker returns (max.partition.fetch.bytes). The share consumer "
+                            + "of the Kafka client in use (4.4) reads this setting but does not send it in its fetch "
+                            + "requests, so a fetch is limited by fetchMaxBytes and maxPollRecords only.")
+    @Metadata(deprecationNote = "The share consumer of the Kafka client does not use max.partition.fetch.bytes: it is not"
+                                + " sent in the fetch requests. Use fetchMaxBytes and maxPollRecords instead.")
+    @Deprecated(since = "4.25")
     private Integer maxPartitionFetchBytes = 1048576;
     // request.timeout.ms
     @UriParam(label = "consumer", defaultValue = "30000",
@@ -331,15 +334,21 @@ public class KafkaShareConfiguration extends KafkaClientConfiguration {
         this.fetchWaitMaxMs = fetchWaitMaxMs;
     }
 
+    @Deprecated(since = "4.25")
     public Integer getMaxPartitionFetchBytes() {
         return maxPartitionFetchBytes;
     }
 
     /**
-     * The maximum amount of data per partition that the broker returns (max.partition.fetch.bytes). The share consumer
-     * of the Kafka client in use (4.4) reads this setting but does not send it in its fetch requests, so a fetch is
-     * limited by fetchMaxBytes and maxPollRecords only.
+     * Deprecated: this option has no effect on the share consumer. The maximum amount of data per partition that the
+     * broker returns (max.partition.fetch.bytes). The share consumer of the Kafka client in use (4.4) reads this
+     * setting but does not send it in its fetch requests, so a fetch is limited by fetchMaxBytes and maxPollRecords
+     * only.
+     *
+     * @deprecated The share consumer does not use max.partition.fetch.bytes. Use {@link #setFetchMaxBytes(Integer)} and
+     *             {@link #setMaxPollRecords(Integer)} instead.
      */
+    @Deprecated(since = "4.25")
     public void setMaxPartitionFetchBytes(Integer maxPartitionFetchBytes) {
         this.maxPartitionFetchBytes = maxPartitionFetchBytes;
     }

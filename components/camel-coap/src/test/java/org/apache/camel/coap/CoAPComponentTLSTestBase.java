@@ -18,6 +18,7 @@ package org.apache.camel.coap;
 
 import java.io.IOException;
 import java.security.GeneralSecurityException;
+import java.security.KeyPairGenerator;
 import java.security.KeyStore;
 import java.security.PrivateKey;
 import java.security.PublicKey;
@@ -40,6 +41,7 @@ import org.apache.camel.support.jsse.TrustManagersParameters;
 import org.apache.camel.test.junit6.CamelTestSupport;
 import org.eclipse.californium.core.coap.CoAP;
 import org.eclipse.californium.core.coap.MediaTypeRegistry;
+import org.eclipse.californium.elements.auth.RawPublicKeyIdentity;
 import org.eclipse.californium.scandium.dtls.pskstore.AdvancedPskStore;
 import org.eclipse.californium.scandium.dtls.pskstore.AdvancedSinglePskStore;
 import org.eclipse.californium.scandium.dtls.x509.NewAdvancedCertificateVerifier;
@@ -72,7 +74,7 @@ abstract class CoAPComponentTLSTestBase extends CamelTestSupport {
     }
 
     @ParameterizedTest
-    @ValueSource(strings = { "direct:start", "direct:selfsigned", /*"direct:clientauth",*/ "direct:ciphersuites" })
+    @ValueSource(strings = { "direct:start", "direct:selfsigned", "direct:clientauth", "direct:ciphersuites" })
     @DisplayName("Test calls with/without certificates")
     void testCall(String endpointUri) throws Exception {
         MockEndpoint mock = getMockEndpoint("mock:result");
@@ -105,6 +107,18 @@ abstract class CoAPComponentTLSTestBase extends CamelTestSupport {
         mock.expectedMessageCount(0);
         sendBodyAndHeader(endpointUri, "Camel CoAP", CoAPConstants.COAP_METHOD, "POST");
         MockEndpoint.assertIsSatisfied(context);
+    }
+
+    @Test
+    void testClientAuthWithoutClientCertificate() throws Exception {
+        // only with DTLS: over TLS 1.3 (coaps+tcp) the client learns that the server refused it only after it sent the
+        // request, and the producer then waits for the exchange lifetime (247 seconds), as it has no timeout option
+        if ("coaps".equals(getProtocol())) {
+            MockEndpoint mock = getMockEndpoint("mock:result");
+            mock.expectedMessageCount(0);
+            sendBodyAndHeader("direct:noclientcert", "Camel CoAP", CoAPConstants.COAP_METHOD, "POST");
+            MockEndpoint.assertIsSatisfied(context);
+        }
     }
 
     @Test
@@ -233,6 +247,12 @@ abstract class CoAPComponentTLSTestBase extends CamelTestSupport {
                         port2.getPort())
                         .transform(body().prepend("Hello "));
 
+                // a server that requires client authentication (the server parameters of its sslContextParameters)
+                fromF(getProtocol()
+                      + "://localhost:%d/TestResource?sslContextParameters=#clientAuthServiceSSLContextParameters",
+                        port3.getPort())
+                        .transform(body().prepend("Hello "));
+
                 fromF(getProtocol()
                       + "://localhost:%d/TestResource?sslContextParameters=#serviceSSLContextParameters&cipherSuites=TLS_ECDHE_ECDSA_WITH_AES_128_CCM_8",
                         port4.getPort())
@@ -269,6 +289,12 @@ abstract class CoAPComponentTLSTestBase extends CamelTestSupport {
                                 port3.getPort())
                         .to("mock:result");
 
+                // trusts the server, but has no certificate of its own, which the server requires
+                from("direct:noclientcert")
+                        .toF(getProtocol() + "://localhost:%d/TestResource?sslContextParameters=#clientSSLContextParameters",
+                                port3.getPort())
+                        .to("mock:result");
+
                 from("direct:ciphersuites")
                         .toF(getProtocol()
                              + "://localhost:%d/TestResource?sslContextParameters=#clientSSLContextParameters&cipherSuites=TLS_ECDHE_ECDSA_WITH_AES_128_CCM_8",
@@ -293,11 +319,11 @@ abstract class CoAPComponentTLSTestBase extends CamelTestSupport {
                     from("direct:rpknotruststore").toF(getProtocol() + "://localhost:%d/TestResource", port5.getPort())
                             .to("mock:result");
 
-                    //                    from("direct:rpkfailedtrust")
-                    //                            .toF(getProtocol()
-                    //                                 + "://localhost:%d/TestResource?advancedCertificateVerifier=#failedAdvancedCertificateVerifier",
-                    //                                    port5)
-                    //                            .to("mock:result");
+                    from("direct:rpkfailedtrust")
+                            .toF(getProtocol()
+                                 + "://localhost:%d/TestResource?advancedCertificateVerifier=#failedAdvancedCertificateVerifier",
+                                    port5.getPort())
+                            .to("mock:result");
 
                     from("direct:rpkclientauth")
                             .toF(getProtocol()
@@ -435,6 +461,11 @@ abstract class CoAPComponentTLSTestBase extends CamelTestSupport {
         NewAdvancedCertificateVerifier advancedCertificateVerifier = StaticNewAdvancedCertificateVerifier.builder()
                 .setTrustAllRPKs().setTrustAllCertificates().build();
 
+        // trusts only the raw public key of another key pair, so not the one of the service
+        KeyPairGenerator otherKeyPairGenerator = KeyPairGenerator.getInstance(publicKey.getAlgorithm());
+        NewAdvancedCertificateVerifier failedAdvancedCertificateVerifier = StaticNewAdvancedCertificateVerifier.builder()
+                .setTrustedRPKs(new RawPublicKeyIdentity(otherKeyPairGenerator.generateKeyPair().getPublic())).build();
+
         KeyGenerator keyGenerator = KeyGenerator.getInstance("AES");
         AdvancedPskStore advancedPskStore
                 = new AdvancedSinglePskStore("some-identity", keyGenerator.generateKey().getEncoded());
@@ -452,6 +483,7 @@ abstract class CoAPComponentTLSTestBase extends CamelTestSupport {
         context.getRegistry().bind("publicKey", publicKey);
 
         context.getRegistry().bind("advancedCertificateVerifier", advancedCertificateVerifier);
+        context.getRegistry().bind("failedAdvancedCertificateVerifier", failedAdvancedCertificateVerifier);
         context.getRegistry().bind("advancedPskStore", advancedPskStore);
     }
 

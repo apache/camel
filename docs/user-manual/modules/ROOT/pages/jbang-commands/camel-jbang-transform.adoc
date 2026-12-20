@@ -19,7 +19,7 @@ camel transform [options]
 |===
 | Subcommand | Description
 | xref:jbang-commands/camel-jbang-transform-dataweave.adoc[dataweave] | Convert DataWeave scripts to DataSonnet format
-| xref:jbang-commands/camel-jbang-transform-message.adoc[message] | Transform message from one format to another via an existing running Camel integration
+| xref:jbang-commands/camel-jbang-transform-message.adoc[message] | Transform message from one format to another, in an empty Camel that it starts in the background
 | xref:jbang-commands/camel-jbang-transform-route.adoc[route] | Transform Camel routes to XML, YAML or Java format
 |===
 

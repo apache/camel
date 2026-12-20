@@ -7255,8 +7255,8 @@ Options:
 
 transform commands:
     dataweave  Convert DataWeave scripts to DataSonnet format
-    message    Transform message from one format to another via an existing
-               running Camel integration
+    message    Transform message from one format to another, in an empty Camel
+               that it starts in the background
     route      Transform Camel routes to XML, YAML or Java format
 
 == camel transform dataweave --help
@@ -7277,8 +7277,8 @@ Examples:
   camel transform dataweave --input=script.dwl --output=script.ds
 
 == camel transform message --help
-Transform message from one format to another via an existing running Camel
-integration
+Transform message from one format to another, in an empty Camel that it starts
+in the background
 Usage: camel transform message [-h] [--camel-version=<camel-version>]
                                 --body=<body> [--header=<header>]
                                 [--source=<source>] [--language=<language>]
@@ -7288,8 +7288,9 @@ Usage: camel transform message [-h] [--camel-version=<camel-version>]
                                 [--output=<output>] [--show-exchange-properties]
                                 [--show-headers] [--show-body]
                                 [--show-exception] [--timeout=<timeout>]
-                                [--logging-color] [--pretty] [--download]
-                                [--repo=<repo>] [--fresh] [--watch]
+                                [--logging-color] [--pretty]
+                                [--direction=<direction>] [--compare] [--json]
+                                [--download] [--repo=<repo>] [--fresh] [--watch]
                                 [--duration=<duration>]
 
 Options:
@@ -7336,6 +7337,19 @@ Options:
                             Default: true
       --pretty              Pretty print message body when using JSon or XML
                             format
+      --direction=<direction>
+                            Whether the data format unmarshals or marshals; to
+                            marshal, a body of JSON is marshalled as the Map or
+                            List it parses to, as a route has it after
+                            unmarshal: json
+                            Default: unmarshal
+      --compare             Show the input and the output message body side by
+                            side (one under the other in a narrow terminal),
+                            with the Java class of each
+      --json                Output the answer of the data format as JSON, as the
+                            AI tool camel_eval_dataformat gives it: dataFormat,
+                            direction, status, output, outputClass, outputShape
+                            and note, or the error
       --download            Whether to allow automatic downloading JAR
                             dependencies (over the internet)
                             Default: true
@@ -7352,6 +7366,8 @@ Options:
 
 Examples:
   camel transform message --body='Hello World' --language=simple --template='Bye ${body}'
+  camel transform message --body=file:orders.csv --dataformat=csv --option=useMaps=true --compare
+  camel transform message --body='[{"sku": "MUG"}]' --dataformat=jacksonXml --direction=marshal --compare
 
 == camel transform route --help
 Transform Camel routes to XML, YAML or Java format

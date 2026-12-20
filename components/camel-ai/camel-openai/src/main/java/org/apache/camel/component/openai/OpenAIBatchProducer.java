@@ -50,6 +50,7 @@ import org.apache.camel.WrappedFile;
 import org.apache.camel.component.ai.observability.GenAiErrorSupport;
 import org.apache.camel.component.openai.OpenAIResponsesInputBuilder.InputSpec;
 import org.apache.camel.support.DefaultProducer;
+import org.apache.camel.support.ResourceHelper;
 import org.apache.camel.util.ObjectHelper;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -86,10 +87,27 @@ public class OpenAIBatchProducer extends DefaultProducer {
     @Override
     protected void doStart() throws Exception {
         super.doStart();
-        String outputClass = getEndpoint().getConfiguration().getOutputClass();
+        OpenAIConfiguration config = getEndpoint().getConfiguration();
+        String outputClass = config.getOutputClass();
         if (ObjectHelper.isNotEmpty(outputClass)) {
             outputClassResolved = getEndpoint().getCamelContext().getClassResolver().resolveMandatoryClass(outputClass);
         }
+        if (ObjectHelper.isNotEmpty(config.getJsonSchema())) {
+            String resolved = getEndpoint().getCamelContext().resolvePropertyPlaceholders(config.getJsonSchema());
+            String content = resolveResourceContent(resolved);
+            config.setJsonSchema(content != null ? content : resolved);
+        }
+    }
+
+    private String resolveResourceContent(String property) {
+        try (InputStream is = ResourceHelper.resolveResourceAsInputStream(getEndpoint().getCamelContext(), property)) {
+            if (is != null) {
+                return getEndpoint().getCamelContext().getTypeConverter().convertTo(String.class, is);
+            }
+        } catch (Exception e) {
+            // treat as inline schema
+        }
+        return null;
     }
 
     @Override

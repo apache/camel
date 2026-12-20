@@ -934,11 +934,14 @@ public interface KafkaShareEndpointBuilderFactory {
             return this;
         }
         /**
-         * The maximum amount of data per partition that the broker returns
+         * Deprecated: this option has no effect on the share consumer. The
+         * maximum amount of data per partition that the broker returns
          * (max.partition.fetch.bytes). The share consumer of the Kafka client
          * in use (4.4) reads this setting but does not send it in its fetch
          * requests, so a fetch is limited by fetchMaxBytes and maxPollRecords
-         * only.
+         * only. Deprecation note: The share consumer of the Kafka client does
+         * not use max.partition.fetch.bytes: it is not sent in the fetch
+         * requests. Use fetchMaxBytes and maxPollRecords instead.
          * 
          * The option is a: <code>java.lang.Integer</code> type.
          * 
@@ -948,16 +951,20 @@ public interface KafkaShareEndpointBuilderFactory {
          * @param maxPartitionFetchBytes the value to set
          * @return the dsl builder
          */
+        @Deprecated
         default KafkaShareEndpointBuilder maxPartitionFetchBytes(Integer maxPartitionFetchBytes) {
             doSetProperty("maxPartitionFetchBytes", maxPartitionFetchBytes);
             return this;
         }
         /**
-         * The maximum amount of data per partition that the broker returns
+         * Deprecated: this option has no effect on the share consumer. The
+         * maximum amount of data per partition that the broker returns
          * (max.partition.fetch.bytes). The share consumer of the Kafka client
          * in use (4.4) reads this setting but does not send it in its fetch
          * requests, so a fetch is limited by fetchMaxBytes and maxPollRecords
-         * only.
+         * only. Deprecation note: The share consumer of the Kafka client does
+         * not use max.partition.fetch.bytes: it is not sent in the fetch
+         * requests. Use fetchMaxBytes and maxPollRecords instead.
          * 
          * The option will be converted to a <code>java.lang.Integer</code>
          * type.
@@ -968,6 +975,7 @@ public interface KafkaShareEndpointBuilderFactory {
          * @param maxPartitionFetchBytes the value to set
          * @return the dsl builder
          */
+        @Deprecated
         default KafkaShareEndpointBuilder maxPartitionFetchBytes(String maxPartitionFetchBytes) {
             doSetProperty("maxPartitionFetchBytes", maxPartitionFetchBytes);
             return this;

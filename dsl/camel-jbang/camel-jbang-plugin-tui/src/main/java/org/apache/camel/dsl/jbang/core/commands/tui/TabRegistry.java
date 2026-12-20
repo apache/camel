@@ -104,6 +104,7 @@ class TabRegistry {
     private SqlTraceTab sqlTraceTab;
     private TypeConvertersTab typeConvertersTab;
     private TransformersTab transformersTab;
+    private TransformTab transformTab;
     private SecretsTab secretsTab;
     private OllamaTab ollamaTab;
 
@@ -136,6 +137,7 @@ class TabRegistry {
         sqlTraceTab = new SqlTraceTab(ctx);
         typeConvertersTab = new TypeConvertersTab(ctx);
         transformersTab = new TransformersTab(ctx);
+        transformTab = new TransformTab(ctx);
         secretsTab = new SecretsTab(ctx);
         endpointsTab = new EndpointsTab(ctx, dataService.metrics());
         networkTab = new NetworkTab(ctx, dataService.metrics());
@@ -245,6 +247,8 @@ class TabRegistry {
                 new MoreTab(
                         TuiIcons.TAB_SQL_TRACE, "SQL Trace", "S&QL Trace", sqlTraceTab, "Data",
                         List.of(), info -> !info.dataSources.isEmpty()),
+                // no integration is needed: without one the script runs in a local scratch context
+                new MoreTab(TuiIcons.TAB_TRANSFORM, "Transform", "T&ransform", transformTab, "Data"),
                 // JVM
                 new MoreTab(TuiIcons.TAB_CLASSPATH, "Classpath", "&Classpath", classpathTab, "JVM"),
                 new MoreTab(TuiIcons.TAB_HEAP, "Heap Memory Histogram", "Heap &Memory Histogram", heapHistogramTab, "JVM"),
@@ -280,6 +284,10 @@ class TabRegistry {
     /** The tab on screen is a route diagram with messages moving through it: it is time for its next frame. */
     boolean isFlowFrameDue() {
         return activeTab() instanceof AbstractDiagramTab tab && tab.isFlowFrameDue();
+    }
+
+    TransformTab transformTab() {
+        return transformTab;
     }
 
     MonitorTab activeTab() {
@@ -346,7 +354,10 @@ class TabRegistry {
         return true;
     }
 
-    /** The actions of a tab that open another tab: SQL Trace edits its query in SQL Query, ! opens Chaos. */
+    /**
+     * The actions of a tab that open another tab: SQL Trace edits its query in SQL Query, ! opens Chaos, t tries a
+     * message in Transform.
+     */
     private void wireCrossTabActions(MonitorContext ctx) {
         ctx.chaosHere = target -> {
             selectMoreTab(moreTabIndex("Chaos"));
@@ -355,6 +366,10 @@ class TabRegistry {
         ctx.chaosRule = rule -> {
             selectMoreTab(moreTabIndex("Chaos"));
             chaosTab.openRule(rule);
+        };
+        ctx.tryInTransform = sample -> {
+            selectMoreTab(moreTabIndex("Transform"));
+            transformTab.trySample(sample);
         };
         ctx.openFromAbout = target -> {
             if (target.endpoint() != null) {

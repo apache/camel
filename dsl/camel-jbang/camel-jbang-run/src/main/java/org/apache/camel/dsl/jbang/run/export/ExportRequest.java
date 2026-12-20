@@ -227,6 +227,13 @@ public class ExportRequest {
     public boolean consoleForRun;
 
     /**
+     * Set by camel run --dev with Camel Main: the exported project loads the routes from the files they were copied
+     * from, rather than from their copies in the project, as the route reload of the run watches those files and
+     * replaces the routes of the file that changed, which it finds by the location of the file (CAMEL-28398).
+     */
+    public boolean routesFromSourceFiles;
+
+    /**
      * Developer console on the local HTTP server (port 8080 by default): /q/dev with Camel Main, /actuator/camel with
      * Spring Boot, and /q/camel/dev-console with Quarkus. The exported project only has the console with the dev
      * profile.
@@ -396,6 +403,7 @@ public class ExportRequest {
         this.openapi = other.openapi;
         this.observe = other.observe;
         this.consoleForRun = other.consoleForRun;
+        this.routesFromSourceFiles = other.routesFromSourceFiles;
         this.console = other.console;
         this.exportDir = other.exportDir;
         this.workDir = other.workDir;

@@ -1057,9 +1057,39 @@ public final class MessageHelper {
                     jb.put("value", Jsoner.escape(data));
                 }
             }
+            Object json = bodyAsJson(body, maxChars);
+            if (json != null) {
+                jb.put("json", json);
+            }
         }
 
         return root;
+    }
+
+    /**
+     * A body that is data (a Map, a collection or an array of objects) as JSON, next to its text: the text of such a
+     * body is its toString ({sku=MUG}), which reads almost like JSON but is not, so a tool cannot take it as data
+     * (CAMEL-28612).
+     *
+     * @return the body as JSON data (maps, lists, text, numbers, booleans), or null for another body, for data that
+     *         JSON cannot hold (such as a Date) and for data longer than maxChars as JSON text, as JSON cut short is no
+     *         JSON
+     */
+    static Object bodyAsJson(Object body, int maxChars) {
+        if (!(body instanceof Map || body instanceof Collection || body instanceof Object[])) {
+            return null;
+        }
+        try {
+            String text = Jsoner.serialize(body);
+            if (maxChars > 0 && text.length() > maxChars) {
+                return null;
+            }
+            // as JSON types only, so the dump serializes whatever the body held
+            return Jsoner.deserialize(text);
+        } catch (Exception e) {
+            // data that JSON cannot hold: the text of the body says it
+            return null;
+        }
     }
 
     /**

@@ -548,11 +548,52 @@ passed as the file name, is answered with the argument the source goes in.
   language, as in a route: `java.lang.String` for an XPath function such as `string()` or `local-name()`,
   which the `xpath` language otherwise evaluates as nodes. An XPath that fails that way
   (`Can not convert #STRING to a NodeList`) gets a hint with the argument to pass. An integration before
-  Camel 4.24 ignores `resultType`, which the answer notes.
+  Camel 4.24 ignores `resultType`, which the answer notes. `options` sets any option of the language by its name
+  in a route, as a JSON object, such as `{"namespace": {"o": "urn:acme:order"}}` for an XPath with prefixes
+  (also as the route's list of `key` and `value`), `{"suppressExceptions": true}` for jsonpath or `{"trim": false}`
+  for simple: the expression is then created as a route creates it, and an option the language does not have is
+  an error that names it. An integration before Camel 4.25 ignores `options`, which the answer notes.
   A null value is answered with `nullResult: true` and a note, since the
   answer leaves out null fields; an elvis operator without a space on both sides inside `${...}` (`${header.limit ?:10}`
   reads a header named `limit ?:10`), or inside `${...}` for an integration older than Camel 4.24, gets a note with
   the expression rewritten.
+  The value comes with its Java class in `resultClass`, and a Map, List or array with its shape in `resultShape`
+  (`a List of 1 element, a Map of 2 keys: sku, qty`): as text a List of one Map reads almost as the Map, and the
+  next step of the route depends on which it is. An integration before Camel 4.25 answers without them.
+  A Map, List or array that JSON can hold is shown as JSON (`[{"sku":"MUG","qty":2}]`), with the note
+  `the result is shown as JSON`: its text is the `toString` of the Map (`[{sku=MUG, qty=2}]`), which reads almost like
+  JSON but is not. An integration before Camel 4.25 gives the text.
+  An expression in simple or Groovy that reads the body and fails on a body passed as JSON text is evaluated again
+  on that text parsed into a Map or List, as a route has the body after `unmarshal: json`. The answer is then the
+  value there, or the error there when the expression fails on the parsed body too, with a note on what it gives on
+  the text.
+  A path that finds nothing in a JSON body (an error, null or an empty list) gets a note in terms of that body: the
+  fields of the object where the path stopped, where else in the body a field of that name is
+  (`a field customer is at $.order.customer`), a field written another way (`did you mean $.orderId?`), and for a
+  field read of an array, the path that reads it of each element (`$.items[*].sku`, `.items[].sku`,
+  `body.items*.sku`, or a split for simple). That is for `jsonpath` and `jq`, a simple expression that is one path of
+  the body (`${body.order.id}`, `${body[order][id]}`) and a Groovy path of the body (`body.order.id`), which read the
+  body parsed from its JSON text.
+  An `xpath` that finds nothing in an XML body (empty text, no nodes, or an unbound prefix) gets the same kind of note:
+  the child elements and attributes where the path stopped, and where else an element of that name is. When the
+  elements are in a namespace, which a name without a prefix does not match, the note gives the XPath with prefixes
+  and the `options` that bind them (`/o:order/o:id` with `{"namespace": {"o": "urn:acme:order"}}`), which is the
+  `namespace` option of the xpath in a route (`namespace: [{key: o, value: urn:acme:order}]`), or the form that needs
+  no namespaces (`/*[local-name()='order']/*[local-name()='id']`). A prefix bound to another namespace is named.
+
+| `camel_eval_dataformat`
+| Tries a data format on a sample body, as `marshal` or `unmarshal` does in a route, in the running integration
+  (which has the classes of the project, such as an `unmarshalType`), or locally when none is named, where the data
+  format is downloaded on first use like a language of `camel_eval_expression`. `dataFormat` is its name in a route
+  (`json` is Jackson, or the data format of the `library` option), `direction` is `unmarshal` (the default) or
+  `marshal`, and `options` sets its options by their name in a route, as a JSON object (`{"useMaps": true}` for
+  `csv`, `{"prettyPrint": true}` for `json`); an option it does not have is an error that lists the ones it has.
+  To marshal, the body is the JSON of the data, which is marshalled as the Map or List it parses to, as a route has
+  it after `unmarshal: json`. The answer is the output (data as JSON), its Java class in `outputClass`, and the shape
+  of a Map or List in `outputShape` (`a List of 1 element, a Map of 2 keys: sku, qty`), or the error of the data
+  format, so an agent that writes a mapping sees what the next step of the route gets without reloading it.
+  A body that starts with `file:` is text, not a file to read. An integration before Camel 4.25 only unmarshals:
+  a marshal, or a body that starts with `file:`, runs locally instead, which the answer notes.
 
 | `camel_dependency_for_class`
 | Which Maven dependency provides a class, and how to declare it. Local first: the known dependencies
@@ -920,7 +961,8 @@ application through the file-based IPC protocol in `~/.camel/`. All tools accept
 parameter; when omitted, the server auto-discovers the running Camel process (this works when exactly one
 process is running). The MCP server itself is never one of them: it is not listed, not selected when no name is
 given, and a call that names its pid is refused. A call may also give the integration as `name`, `pid` or
-`integration` (and `camel_get_log`, `camel_get_errors`, `camel_control` and `camel_eval_expression`, which take `name`,
+`integration` (and `camel_get_log`, `camel_get_errors`, `camel_control`, `camel_eval_expression` and
+`camel_eval_dataformat`, which take `name`,
 accept `nameOrPid`). A call that names the integration with another argument the tool does not take, such as
 `process` or `app`, is refused rather than run against the one integration that runs.
 

@@ -57,6 +57,20 @@ still needs the version.
 of `camel run --background`, no longer inherits this option nor the class data sharing options of the command; it
 still inherits the other `-D` and `-X` options, such as `-Xmx`.
 
+=== Camel CLI - an AOT cache for the short commands on Java 25
+
+On Java 25 or newer, `bin/camel.sh` and `bin/camel.bat` give the short commands an AOT cache of the JVM instead of a
+class data sharing archive. The first run of a command records what it loads, and takes longer; the JVM prints its
+own messages on the error output in that run, so the output of the command stays as it is. The second run creates the
+cache in the background. CDS or AOT options (such as `-Xshare:off`) in `JAVA_OPTS`, `JDK_JAVA_OPTIONS` or
+`JAVA_TOOL_OPTIONS` turn the AOT cache off, as the JVM does not start with both. The caches are in
+`${XDG_CACHE_HOME:-~/.cache}/camel-cli/aot` (`%LOCALAPPDATA%\camel-cli\aot` on Windows). `CAMEL_CDS=false` turns them
+off, as it turns off the class data sharing archives. Java 21 to 24, and the other commands, keep the class data
+sharing archive.
+
+The scripts now also follow a `java` that is a symbolic link (such as `update-alternatives` on Linux, or Homebrew) to
+the `release` file of its JDK, to read the Java version without running `java -version`.
+
 === Camel CLI - camel debug steps into the Kamelets of the integration
 
 When the debugger is at a step that calls a Kamelet or a route template of the integration, such as a
@@ -958,6 +972,23 @@ The token count headers (`CamelLangChain4jEmbeddingsInputTokenCount`, `CamelLang
 that count: OpenAI and Ollama report no output tokens, so `CamelLangChain4jEmbeddingsOutputTokenCount` is now absent.
 `getHeader(...)` still returns `null`; only code that checks that the header exists sees the difference.
 
+=== camel-langchain4j-chat - RAG data leaves the body list unchanged, and no null token count headers
+
+With `CHAT_MULTIPLE_MESSAGES` and the `CamelLangChain4jChatAugmentedData` header, the producer now sends a copy of the
+body list with the augmented last message. Before, it replaced the last message in the body list itself: an immutable
+list failed with an `UnsupportedOperationException`, and a conversation history that the route reused kept the RAG text
+of each call.
+
+The RAG data is now only injected into a `UserMessage` with a single text content, with every chat operation. Any other
+message, such as a `SystemMessage` body with `CHAT_SINGLE_MESSAGE` or a `UserMessage` with an image, is sent unchanged.
+Before, such a body failed with a `ClassCastException` or a `RuntimeException` from LangChain4j.
+
+The token count headers (`CamelLangChain4jChatInputTokenCount`, `CamelLangChain4jChatOutputTokenCount` and
+`CamelLangChain4jChatTotalTokenCount`) are no longer set with a `null` value when the provider does not report that
+count. `getHeader(...)` still returns `null`; only code that checks that the header exists sees the difference. The
+producer now also removes these headers before each call, so a count from an earlier chat call on the same message no
+longer remains when the response reports no token usage or not that count.
+
 === camel-spring-ai-vector-store - ADD of a vector adds no metadata, and DELETE without ids does not look at the filter
 
 ADD of a `float[]` or a List of `float[]` body (the output of spring-ai-embeddings) no longer puts the vector in the
@@ -1289,6 +1320,13 @@ also those that were processed before the error.
 A batch that always fails is now consumed again and again, and the consumer does not go past it. Handle such records in
 the route, for example send them to a dead letter topic, so the batch can complete.
 
+=== camel-kafka-share - maxPartitionFetchBytes is deprecated
+
+The `maxPartitionFetchBytes` option is deprecated. It has no effect: the share consumer of kafka-clients 4.4 reads
+`max.partition.fetch.bytes`, but does not send it in its fetch requests. A fetch is limited by `fetchMaxBytes` and
+`maxPollRecords` only. Remove the option, and use these two options to limit a fetch. Camel still passes the
+value to the Kafka client, so nothing changes at runtime.
+
 === camel-iggy - sslContextParameters fails the endpoint
 
 The `sslContextParameters` option of `iggy`, and `useGlobalSslContextParameters` of its component, never had an
@@ -1348,6 +1386,28 @@ of different sizes, now fails the exchange with an `IllegalStateException`, and 
 the `OpenAIInvalidDataException` of the SDK. Before, the vectors were paired with the texts in the order of the
 response, and a response without a vector for a single text gave an empty `List` body. OpenAI and OpenAI-compatible servers such as Ollama give one vector per text with
 its index: a server that does not, now fails the exchange rather than pairing a vector with the wrong text.
+
+=== camel-openai - audioKnownSpeakerReferences is split only before each data URL
+
+The `audioKnownSpeakerReferences` option and the `CamelOpenAIAudioKnownSpeakerReferences` header of the
+`audio-transcription` operation are now split only at a comma followed by `data:`, so the comma inside each data URL
+(`data:audio/wav;base64,...`) is kept. Before, the value was split at every comma, which cut each sample in two and
+made the option unusable. A value whose samples are not data URLs is now sent as one sample.
+
+=== camel-openai - the batch operation reads jsonSchema from a resource
+
+The `batch` operation now resolves a `jsonSchema` such as `resource:classpath:schemas/ticket.schema.json` when the
+endpoint starts, as the `chat-completion` and `responses` operations do. Before, it took the value as the schema itself
+and failed every exchange with `Invalid JSON schema content provided in header/option`.
+
+=== camel-openai - mcpToolRefresh=false also keeps the tools of an MCP server across a reconnect
+
+With `mcpToolRefresh=false`, a reconnect to an MCP server (`mcpReconnect=true`, the default) now keeps the tools
+listed when the endpoint started: their names, descriptions, input schemas and `returnDirect` flags. Before, the
+reconnect listed the tools again and published them, so that a tool added, removed or changed by the server after
+startup reached the model. When the tools listed after the reconnect differ, a WARN is logged. A server that was
+unreachable at startup still publishes the tools of its first listing. Set `mcpToolRefresh=true` (the default) to
+follow the tools of the server.
 
 === camel-docling - the OAuth token of oauthProfile is resolved per request
 
@@ -1720,6 +1780,18 @@ uses TLS, matching the default of the Pinecone client. Before, it defaulted to `
 A route that connects to a local server that does not use TLS, such as Pinecone Local, must now set `tls=false`
 explicitly. A route that connects to an index in the Pinecone cloud needs no change. The control plane (REST) is
 unaffected: it still uses the scheme of the `host` option.
+
+=== camel-pinecone - FETCH and DELETE_BY_ID use the namespace header
+
+The `FETCH` and `DELETE_BY_ID` actions of `camel-pinecone` now work on the namespace in the `CamelPineconeNamespace`
+header, as `UPSERT`, `UPDATE`, `QUERY` and `QUERY_BY_ID` already did. Before, they ignored the header and always worked
+on the default namespace. Without the header, they still work on the default namespace.
+
+A route that sets the header and relies on `FETCH` or `DELETE_BY_ID` reaching the default namespace must remove the
+header before these actions.
+
+`CREATE_POD_INDEX` now also accepts the similarity metric in upper case, such as `COSINE`, as
+`CREATE_SERVERLESS_INDEX` already did. Before, it failed with an `IllegalArgumentException`.
 
 === camel-alibaba-ots - a BINARY value of a row arrives as a byte[]
 
