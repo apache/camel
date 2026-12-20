@@ -16,6 +16,8 @@
  */
 package org.apache.camel.component.alibaba.oss;
 
+import java.time.Instant;
+import java.util.Date;
 import java.util.Map;
 
 import com.aliyun.sdk.service.oss2.OSSClient;
@@ -68,7 +70,7 @@ class HeadObjectTest extends CamelTestSupport {
         Mockito.when(result.contentLength()).thenReturn(1024L);
         Mockito.when(result.contentType()).thenReturn("text/plain");
         Mockito.when(result.contentMd5()).thenReturn("content-md5");
-        Mockito.when(result.lastModified()).thenReturn("2024-01-01T00:00:00Z");
+        Mockito.when(result.lastModified()).thenReturn("Mon, 01 Jan 2024 00:00:00 GMT");
         Mockito.when(result.storageClass()).thenReturn("Standard");
         Mockito.when(result.metadata()).thenReturn(java.util.Map.of("custom", "value"));
         Mockito.when(result.statusCode()).thenReturn(200);
@@ -89,6 +91,7 @@ class HeadObjectTest extends CamelTestSupport {
                 .containsEntry("eTag", "eb733a00c0c9d336e65691a37ab54293")
                 .containsEntry("contentLength", 1024L)
                 .containsEntry("contentType", "text/plain")
-                .containsEntry("storageClass", "Standard");
+                .containsEntry("storageClass", "Standard")
+                .containsEntry("lastModified", Date.from(Instant.parse("2024-01-01T00:00:00Z")));
     }
 }

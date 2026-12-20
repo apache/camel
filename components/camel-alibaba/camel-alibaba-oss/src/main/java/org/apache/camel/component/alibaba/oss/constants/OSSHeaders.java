@@ -121,7 +121,8 @@ public final class OSSHeaders {
     /**
      * The date and time that the object was last modified
      */
-    @Metadata(label = "common", description = "The date and time that the object was last modified", javaType = "String")
+    @Metadata(label = "common", description = "The date and time that the object was last modified",
+              javaType = "java.util.Date")
     public static final String LAST_MODIFIED = "CamelAlibabaOssLastModified";
     /**
      * The entity tag (ETag) of the object, which identifies its content. It is the MD5 hash of the content only for an

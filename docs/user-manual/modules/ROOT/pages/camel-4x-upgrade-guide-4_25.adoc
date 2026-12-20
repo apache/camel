@@ -1904,6 +1904,22 @@ more now fails before the read, with a message that names `includeBody=false`. T
 poll. Before, the `OutOfMemoryError` of the read stopped the consumer. An `IOException` of the read of the content is no
 longer wrapped in a `RuntimeException`.
 
+=== camel-alibaba-oss - lastModified is a java.util.Date
+
+The consumer and `getObject` of `alibaba-oss` now set the `CamelAlibabaOssLastModified` header to a `java.util.Date` or
+to null. Before, it was a text or null. The same holds under the key `lastModified` for the `Map` of `headObject`, of
+`copyObject` and of each object of `listObjects`. The new value is null when the component gets no time that it can
+read. When the header is null, the default merge of `pollEnrich` can bring back the value of an object that the route
+read before. The old text had a form that depended on the operation, such as `Tue, 15 Dec 2026 10:00:00 GMT` or
+`2026-12-15T10:00:00.000Z`.
+
+Check each route that reads this header or this key. A `java.util.Date` has another text form than the old text, for
+example in a log line or in an idempotent key. So a route with a persistent idempotent repository can consume an object
+once more. The new text form can leave out the milliseconds, and it can depend on the default time zone of the JVM. A
+JSON data format can write a `java.util.Date` as a number. A comparison of the new value with a text can give a wrong
+answer without an error. Compare it with a date, as in `${header.CamelAlibabaOssLastModified} > ${date:now-24h}`. The
+`date` function of Simple can format the value, as in `${date:header.CamelAlibabaOssLastModified:yyyy-MM-dd}`.
+
 === camel-huaweicloud-functiongraph - log lines about the region and the XCffLogType property
 
 A producer whose `endpoint` option is set without the `region` option now logs a WARN when it starts, as the URN of
