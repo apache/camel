@@ -18,9 +18,11 @@ package org.apache.camel.cli.connector;
 
 import java.io.InputStream;
 import java.io.OutputStream;
+import java.math.BigDecimal;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicReference;
 
@@ -56,6 +58,7 @@ class LocalCliConnectorTransformActionTest {
         disabled.setEnabled(false);
         context.getCamelContextExtension().addContextPlugin(CliConnectorFactory.class, disabled);
         context.getRegistry().bind("lines", new LinesDataFormat());
+        context.getRegistry().bind("classes", new ClassesDataFormat());
         context.getErrorRegistry().setEnabled(true);
         context.start();
         connector = new LocalCliConnector(new DefaultCliConnectorFactory()) {
@@ -115,6 +118,30 @@ class LocalCliConnectorTransformActionTest {
         assertThat(body.getString("value")).isEqualTo("a\\nb");
     }
 
+    /**
+     * CAMEL-28618: the data of the action file is read as JsonObject and JsonArray with BigDecimal numbers; the data
+     * format gets the classes that unmarshal: json gives a route, or jacksonXml names the root <JsonArray>.
+     */
+    @Test
+    void theDataHasTheClassesOfUnmarshalJson() throws Exception {
+        JsonObject order = new JsonObject();
+        order.put("sku", "MUG");
+        order.put("qty", new BigDecimal("2"));
+        order.put("price", new BigDecimal("9.95"));
+        order.put("tags", new JsonArray(List.of("blue")));
+        JsonObject request = request("marshal", "[{\"sku\": \"MUG\", \"qty\": 2, \"price\": 9.95, \"tags\": [\"blue\"]}]");
+        request.put("dataformat", "classes");
+        request.put("data", new JsonArray(List.of(order)));
+
+        JsonObject answer = transform(request);
+
+        assertThat(answer.getString("status")).as(answer.toJson()).isEqualTo("success");
+        JsonObject message = answer.getMap("message");
+        JsonObject body = message.getMap("body");
+        assertThat(body.getString("value")).isEqualTo(
+                "ArrayList[LinkedHashMap{sku=String, qty=Integer, price=Double, tags=ArrayList[String]}]");
+    }
+
     @Test
     void withoutADirectionItUnmarshals() throws Exception {
         JsonObject request = request(null, "a");
@@ -168,6 +195,35 @@ class LocalCliConnectorTransformActionTest {
     }
 
     /** Text to its lines, and a List back to text, one element a line. */
+    /** Writes the classes of the data it marshals, as ArrayList[LinkedHashMap{key=Integer}]. */
+    private static final class ClassesDataFormat extends ServiceSupport implements DataFormat {
+
+        @Override
+        public void marshal(Exchange exchange, Object graph, OutputStream stream) throws Exception {
+            stream.write(classes(graph).getBytes(StandardCharsets.UTF_8));
+        }
+
+        private static String classes(Object value) {
+            String name = value.getClass().getSimpleName();
+            if (value instanceof Map<?, ?> map) {
+                List<String> entries = new ArrayList<>();
+                map.forEach((k, v) -> entries.add(k + "=" + classes(v)));
+                return name + "{" + String.join(", ", entries) + "}";
+            }
+            if (value instanceof List<?> list) {
+                List<String> elements = new ArrayList<>();
+                list.forEach(v -> elements.add(classes(v)));
+                return name + "[" + String.join(", ", elements) + "]";
+            }
+            return name;
+        }
+
+        @Override
+        public Object unmarshal(Exchange exchange, InputStream stream) {
+            throw new UnsupportedOperationException();
+        }
+    }
+
     private static final class LinesDataFormat extends ServiceSupport implements DataFormat {
 
         @Override
