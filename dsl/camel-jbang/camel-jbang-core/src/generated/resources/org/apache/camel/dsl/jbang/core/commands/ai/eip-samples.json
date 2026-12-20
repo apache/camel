@@ -175,6 +175,10 @@
     {
       "source": "circuitBreaker-eip.adoc",
       "yaml": "- route:\n    from:\n      uri: timer:stock?period=1000\n      steps:\n        - circuitBreaker:\n            steps:\n              - to:\n                  uri: direct:supplier\n            onFallback:\n              steps:\n                - choice:\n                    when:\n                      - expression:\n                          simple:\n                            expression: \"${exchangeProperty.CamelCircuitBreakerResponseRejected} == true\"\n                        steps:\n                          - setBody:\n                              expression:\n                                constant:\n                                  expression: \"supplier is down, using the last known stock\"\n                    otherwise:\n                      steps:\n                        - setBody:\n                            expression:\n                              constant:\n                                expression: \"stock check failed, will try again\"\n"
+    },
+    {
+      "source": "circuitBreaker-eip.adoc",
+      "yaml": "- route:\n    from:\n      uri: direct:start\n      steps:\n        - loadBalance:\n            failoverLoadBalancer: {}\n            steps:\n              - to:\n                  uri: direct:service-a\n              - to:\n                  uri: direct:service-b\n- route:\n    from:\n      uri: direct:service-a\n      steps:\n        - circuitBreaker:\n            resilience4jConfiguration:\n              throwExceptionWhenHalfOpenOrOpenState: true\n            steps:\n              - to:\n                  uri: http:\/\/service-a\/api\n- route:\n    from:\n      uri: direct:service-b\n      steps:\n        - circuitBreaker:\n            resilience4jConfiguration:\n              throwExceptionWhenHalfOpenOrOpenState: true\n            steps:\n              - to:\n                  uri: http:\/\/service-b\/api\n"
     }
   ],
   "claimCheck": [
@@ -412,6 +416,10 @@
     }
   ],
   "errorHandler": [
+    {
+      "source": "error-handler.adoc",
+      "yaml": "- onException:\n    exception:\n      - java.lang.Exception\n    handled:\n      constant:\n        expression: \"true\"\n    steps:\n      - log:\n          message: \"Cannot read the inbox: ${exception.message}\"\n- route:\n    from:\n      uri: file:inbox\n      parameters:\n        directoryMustExist: true\n        autoCreate: false\n        bridgeErrorHandler: true\n      steps:\n        - to:\n            uri: direct:orders\n"
+    },
     {
       "source": "error-handler.adoc",
       "yaml": "- route:\n    from:\n      uri: direct:order\n      steps:\n        - doTry:\n            steps:\n              - to:\n                  uri: direct:inventory\n              - doCatch:\n                  exception:\n                    - java.io.IOException\n                  steps:\n                    - setBody:\n                        constant: Inventory not available\n- route:\n    errorHandler:\n      defaultErrorHandler:\n        redeliveryPolicy:\n          maximumRedeliveries: 3\n          redeliveryDelay: \"1000\"\n    from:\n      uri: direct:inventory\n      steps:\n        - bean:\n            ref: inventory\n            method: reserve\n"
@@ -953,6 +961,10 @@
     {
       "source": "recipientList-eip.adoc",
       "yaml": "- route:\n    from:\n      uri: jms:queue:a\n      steps:\n        - recipientList:\n            expression:\n              header:\n                expression: foo\n"
+    },
+    {
+      "source": "recipientList-eip.adoc",
+      "yaml": "- route:\n    from:\n      uri: jms:queue:a\n      steps:\n        - recipientList:\n            expression:\n              method:\n                ref: myRouter\n                method: route\n"
     },
     {
       "source": "recipientList-eip.adoc",
