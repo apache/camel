@@ -104,8 +104,15 @@ extending `org.apache.camel.component.kafka.consumer.errorhandler.DefaultPollExc
 
 By default, Camel will poll using the *ERROR_HANDLER* to process exceptions.
 How Camel handles a message that results in an exception can be altered using the `breakOnFirstError` attribute in the configuration.
-Instead of continuing to poll the next message, Camel will instead commit the offset so that the message that caused the exception will be retried.
-This is similar to the *RETRY* polling strategy above.
+By default, a record that fails is logged and skipped, and the consumer continues with the next record.
+With `breakOnFirstError=true`, the consumer stops routing the records of the poll at the failed record.
+It closes its Kafka consumer, creates a new one, and polls again from the last committed offset.
+So the record that failed is consumed again when its offset was not committed.
+
+What is committed at the break depends on the `CommitManager`. With a synchronous or asynchronous commit manager,
+Camel commits the offset of the records before the failed one. With the default `NoopCommitManager`, Camel commits
+nothing at the break: the new Kafka consumer starts from the offset that the route (with `KafkaManualCommit`) or the
+Kafka client (with `autoCommitEnable=true`) committed last. Records before the failed one can then be processed again.
 
 You can configure this on the component level, either programmatically in Java, or via configuration properties:
 
@@ -124,8 +131,58 @@ Or using configuration properties:
 camel.component.kafka.break-on-first-error=true
 ----
 
-It is recommended that you read the section below "Using manual commit with Kafka consumer" to understand how `breakOnFirstError`
+It is recommended that you read the section below "Manual commits with the Kafka consumer" to understand how `breakOnFirstError`
 will work based on the `CommitManager` that is configured.
+
+==== Retrying a failed record
+
+A consumer thread routes the records of a poll one at a time, and waits for each exchange to complete. The
+redeliveries of the error handler (`maximumRedeliveries` and `redeliveryDelay`) run on that thread too, before the
+next record. Kafka expects the consumer to poll again within `maxPollIntervalMs` (5 minutes by default). Keep the time
+to route all the records of one poll below it, redeliveries included: a poll returns up to `maxPollRecords` (500 by
+default) records. Otherwise Kafka considers the consumer failed and rebalances the group, and the records whose offset
+was not committed are consumed again.
+
+With `breakOnFirstError=true`, the new Kafka consumer polls again at once, with no delay. A record that always fails
+(a poison record) is then consumed again and again, and the records after it in the partition are not processed. Use
+the error handler to retry with a delay, and a Dead Letter Channel to move such a record out of the way. After the
+last redelivery, the Dead Letter Channel sends the record to its dead letter endpoint, for example another Kafka
+topic. The exchange is then handled, and the consumer continues with the next record.
+
+[tabs]
+====
+Java::
++
+[source,java]
+----
+errorHandler(deadLetterChannel("kafka:orders-dlq")
+    .maximumRedeliveries(3)
+    .redeliveryDelay(2000));
+
+from("kafka:orders?groupId=orders")
+    .to("bean:orderService");
+----
+
+YAML::
++
+[source,yaml]
+----
+- errorHandler:
+    deadLetterChannel:
+      deadLetterUri: kafka:orders-dlq
+      redeliveryPolicy:
+        maximumRedeliveries: 3
+        redeliveryDelay: "2000"
+- route:
+    from:
+      uri: kafka:orders
+      parameters:
+        groupId: orders
+      steps:
+        - to:
+            uri: bean:orderService
+----
+====
 
 === The Kafka idempotent repository
 
@@ -400,6 +457,27 @@ Without either, the consumer uses a generated group id, a new one at each start,
 
 This only suits a consumer that must receive every record in each instance, from the time it starts. Set `groupId` on
 the other consumers.
+
+=== Consumer threads, ordering and parallelism
+
+The consumer runs `consumersCount` threads (1 by default), and each thread has its own Kafka consumer in the group.
+A thread polls records and routes them one at a time, in the order of their partition. It waits for each exchange to
+complete before it routes the next record.
+
+Kafka assigns each partition to one consumer of the group. So the number of partitions limits the parallelism: with
+three partitions, at most three consumers get records, counting the consumers of all the application instances. To
+process more records in parallel, add partitions to the topic and raise `consumersCount` or the number of instances.
+
+The order of the records holds within a partition, not across partitions. A step that hands the exchange over to an
+asynchronous endpoint, such as `seda`, completes the exchange for the consumer once the message is queued. The
+consumer then routes the next record while the previous ones are still processed, so the records are no longer
+processed in order. Their offsets can also be committed while the messages wait in the in-memory queue, and they are
+lost if the application crashes. The `parallelProcessing` option of EIPs such as Split or Multicast processes the parts
+of one record in parallel; the consumer still waits for the EIP to complete before the next record.
+
+Suspending the route pauses the Kafka consumers after the records of the current poll are routed. The threads keep
+polling with the partitions paused, so the consumers stay in the group and the group does not rebalance. On resume,
+the consumers continue from the committed offsets.
 
 === Where a new consumer group starts reading
 

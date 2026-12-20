@@ -127,6 +127,41 @@ to keep running on the other nodes in the cluster.
 NOTE: When running in clustered node, no checking is done to ensure
 unique job name/group for endpoints.
 
+A clustered scheduler keeps its jobs and triggers in a database with the JDBC job store. All the nodes use the same
+database, and Quartz fires each trigger on one node only. For example, in a properties file that you set with the
+`propertiesFile` option (such as `classpath:quartz.properties`):
+
+[source,properties]
+----
+org.quartz.scheduler.instanceName = MyScheduler
+org.quartz.scheduler.instanceId = AUTO
+org.quartz.threadPool.threadCount = 5
+org.quartz.jobStore.class = org.quartz.impl.jdbcjobstore.JobStoreTX
+org.quartz.jobStore.driverDelegateClass = org.quartz.impl.jdbcjobstore.PostgreSQLDelegate
+org.quartz.jobStore.dataSource = myDS
+org.quartz.jobStore.isClustered = true
+org.quartz.dataSource.myDS.provider = hikaricp
+org.quartz.dataSource.myDS.driver = org.postgresql.Driver
+org.quartz.dataSource.myDS.URL = jdbc:postgresql://dbhost:5432/quartz
+org.quartz.dataSource.myDS.user = quartz
+org.quartz.dataSource.myDS.password = secret
+org.quartz.dataSource.myDS.maxConnections = 5
+----
+
+The database needs the tables of Quartz, created with the SQL scripts of the Quartz distribution, and the application
+needs the JDBC driver and HikariCP on the classpath. Every node uses the same `instanceName`, and `instanceId = AUTO`
+gives each node its own id.
+
+With `spring-boot-starter-quartz`, configure the scheduler of Spring Boot instead (see
+"Using your own scheduler" above), for example with `spring.quartz.job-store-type = jdbc` and
+`spring.quartz.properties.org.quartz.jobStore.isClustered = true`.
+
+Use the same CamelContext name on every node: a job keeps the name of the CamelContext that scheduled it, and another
+node runs it only in a CamelContext with that name.
+
+To run a whole route on one node only, for any kind of consumer, see xref:manual::clustering.adoc[Clustering] and the
+xref:master-component.adoc[Master] component, for example `master:myLock:quartz:myGroup/myTimer?cron=0+0/5+*+*+*+?`.
+
 === Keeping the trigger when the route stops
 
 With `deleteJob=false` (also with `pauseJob=true`), the route keeps its trigger in the scheduler when it stops, and

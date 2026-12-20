@@ -154,6 +154,14 @@ it is a Request Reply message, we wait for the
 response. When the consumer on the `seda:input` queue is complete, it
 copies the response to the original message response.
 
+The producer waits when the exchange expects a reply (exchange pattern `InOut`), as `waitForTaskToComplete` is
+`IfReplyExpected` by default. Many callers create `InOut` exchanges: HTTP consumers (also with the REST DSL), CXF web
+services, MINA with `sync=true`, and `ProducerTemplate.requestBody()` in Java code. The producer waits up to
+`timeout` (30 seconds by default). After that, the exchange fails with an `ExchangeTimedOutException`.
+
+To hand off a message without waiting, send it as `InOnly`, for example `to(ExchangePattern.InOnly, "seda:input")`, or
+set `waitForTaskToComplete=Never` on the endpoint. The example below shows the first one.
+
 === Concurrent consumers
 
 By default, the SEDA endpoint uses a single consumer thread, but you can
@@ -226,6 +234,8 @@ processing in another thread, and return a constant reply in this thread
 to the original caller.
 
 We send a _Hello World_ message and expect the reply to be _OK_.
+The message is sent to the SEDA queue as `InOnly`: when the caller expects a reply (for example with
+`ProducerTemplate.requestBody()`), a plain `to("seda:next")` waits for the `seda:next` route to complete.
 
 [tabs]
 ====
@@ -234,7 +244,7 @@ Java::
 [source,java]
 ----
 from("direct:start")
-    .to("seda:next")
+    .to(ExchangePattern.InOnly, "seda:next")
     .transform(constant("OK"));
 
 from("seda:next").to("mock:result");
@@ -246,7 +256,7 @@ XML::
 ----
 <route>
   <from uri="direct:start"/>
-  <to uri="seda:next"/>
+  <to uri="seda:next" pattern="InOnly"/>
   <transform>
     <constant>OK</constant>
   </transform>
@@ -267,8 +277,11 @@ YAML::
       steps:
         - to:
             uri: seda:next
+            pattern: InOnly
         - transform:
-            constant: "OK"
+            expression:
+              constant:
+                expression: "OK"
 - route:
     from:
       uri: seda:next

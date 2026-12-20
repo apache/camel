@@ -19,6 +19,10 @@ Users of Apache ActiveMQ Artemis should use the JMS component.
 ====
 The camel-activemq component is best intended for ActiveMQ 5.x classic brokers. If you use ActiveMQ 6.x brokers,
 then use the camel-activemq6 component instead.
+
+The ActiveMQ support of Spring Boot (`spring-boot-starter-activemq`) uses the ActiveMQ Classic 6.x client
+(`org.apache.activemq:activemq-client`), and Spring Boot manages its version. With that starter, use the camel-activemq6
+component, which uses the same client.
 ====
 
 [TIP]
