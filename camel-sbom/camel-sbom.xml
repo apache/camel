@@ -123652,29 +123652,29 @@ introspection of method/constructor parameter names, without having to add expli
         </reference>
       </externalReferences>
     </component>
-    <component type="library" bom-ref="pkg:maven/org.citrusframework/citrus-jbang@5.0.0?type=jar">
+    <component type="library" bom-ref="pkg:maven/org.citrusframework/citrus-jbang@5.0.2?type=jar">
       <publisher>Citrus Framework Community</publisher>
       <group>org.citrusframework</group>
       <name>citrus-jbang</name>
-      <version>5.0.0</version>
+      <version>5.0.2</version>
       <description>Citrus JBang</description>
       <scope>required</scope>
       <hashes>
-        <hash alg="MD5">c4953b7ddf070d9a21f6a26f1df74549</hash>
-        <hash alg="SHA-1">0a5eb85225a5b5ec20bf3140064f4dee020540db</hash>
-        <hash alg="SHA-256">01a29865aa7464206a72e43b15dd42c4ac6d6f10d4462e0d2bd18f1246420c50</hash>
-        <hash alg="SHA-512">c4d84e53ed4daa76eb355017aa192ab1eeaded91dac180cbdc35e037d644ce86dfde351a68cebbda34657f427b038377e60bc10a338a77ab9fde360788cf68fc</hash>
-        <hash alg="SHA-384">3ff6d317e3c4d07f402c354aee202e64e0a7478098184215fa589ac9f84269e7fd91551b348cfbecff5a1ec6e20a7eea</hash>
-        <hash alg="SHA3-384">a94d30ba2186dd7e588fa0af2ea14096e191b8a2810dfbb538832b8548677c6bda9414f836d8112cba650d2c277828f3</hash>
-        <hash alg="SHA3-256">7a58156498a51aac45747f7bfaaf3f536dedfa02beec5124bfbb3d6c22118531</hash>
-        <hash alg="SHA3-512">afeb6e7ce31ba1ce067ab4eeb264142fbaf35b1deb5c143e35d904d8b23b641174c511cc632ee4acbecfaeb3b771eb56dcfe08dbacd3ccd7c277c54b7df1220a</hash>
+        <hash alg="MD5">58e88026554c49918a210adca7af821f</hash>
+        <hash alg="SHA-1">734bf5f6b35c44cf781ebc5c61e7481b2c980890</hash>
+        <hash alg="SHA-256">0cd5c2003d2461d67f365cb16b0bf513af1d7473fa5d043cc975f6fe1c2245b6</hash>
+        <hash alg="SHA-512">7b8216c15f10e937f84bfb9396fbe209048e7c3928cd2a7b729f5dbbc395735949e9637ab9adffc5ab1b7e5af44a5b7a72e55ba940fcf814616c7005251420cb</hash>
+        <hash alg="SHA-384">a1d30cc2e5fca8e08b13e427263c0c65eb7785ae88cd50548a6545a2f6b83881e1e2fa2d260e166f1b14b32273025bc7</hash>
+        <hash alg="SHA3-384">e500e8fee46d1ff24efe7ec5c78af39ceca39a6561bdad8f126b5fb2ffcabb33dcc752c7b593039403f5edf08f39328f</hash>
+        <hash alg="SHA3-256">461f154495f31020937d518434fbece2fd155ac9bbce0edd66487493e1fe8339</hash>
+        <hash alg="SHA3-512">0e1ea0431a62fe770b7f13c36406f0551812ec727f5fb3b11093a06e7eecaa87e5a8e862ed7a8166a2cc769c3b20b825b99421060a3581c46d4a82d24d202441</hash>
       </hashes>
       <licenses>
         <license>
           <id>Apache-2.0</id>
         </license>
       </licenses>
-      <purl>pkg:maven/org.citrusframework/citrus-jbang@5.0.0?type=jar</purl>
+      <purl>pkg:maven/org.citrusframework/citrus-jbang@5.0.2?type=jar</purl>
       <externalReferences>
         <reference type="website">
           <url>https://citrusframework.org/citrus-tools/citrus-jbang</url>
@@ -123687,29 +123687,29 @@ introspection of method/constructor parameter names, without having to add expli
         </reference>
       </externalReferences>
     </component>
-    <component type="library" bom-ref="pkg:maven/org.citrusframework/citrus-base@5.0.0?type=jar">
+    <component type="library" bom-ref="pkg:maven/org.citrusframework/citrus-base@5.0.2?type=jar">
       <publisher>Citrus Framework Community</publisher>
       <group>org.citrusframework</group>
       <name>citrus-base</name>
-      <version>5.0.0</version>
+      <version>5.0.2</version>
       <description>Citrus base and default implementation</description>
       <scope>required</scope>
       <hashes>
-        <hash alg="MD5">0f5879c821b309c5770e8a0b69d682f4</hash>
-        <hash alg="SHA-1">e580f73a90255bfe2e39df536be8d8085865a2fc</hash>
-        <hash alg="SHA-256">c2c7ea335947aaa31644d2a0ba3bbb86dc5260b4703e81aa75f5463a7b2a0325</hash>
-        <hash alg="SHA-512">d445dcb7cfb05bdc96547cdd0798055e116d778c72597e2cc0a1ad0dd9daf0ecd9ef520a779c3f9bc33b16c4eaa89c8ffe05a690bbd9ae0e6421737a52bf900e</hash>
-        <hash alg="SHA-384">c44289f3154e64e3f2ecad245dfb1197c45e10253d5a68deef95a0d45eb24a663439354bf700481ee5b3d5d306cff631</hash>
-        <hash alg="SHA3-384">51abfc9a8522d1c2b585dec4e732bf45330f2cb456ec75f85756e6248ae2fcae838987cdd841d096919264d982ffa350</hash>
-        <hash alg="SHA3-256">15dc04573a66fb78c8804dd8182b0a2fb57ae35bb9a98628fa0a99df9c70d211</hash>
-        <hash alg="SHA3-512">ddc79415672586f2b40b428bb4bed3f424c69a653a7c5f09449fc133ec517e9fd55469f2e6327210c3aaf4f31c130ba81d4fdfd700a77c453c006a43c21f7688</hash>
+        <hash alg="MD5">db209de0694f3d17998157941d171caa</hash>
+        <hash alg="SHA-1">ae1ecdf2a069fd3adb6d3967d7d6d8457dcf10bc</hash>
+        <hash alg="SHA-256">85c598ac32f124c5ebea56041bd67bde0034cd8dc360a51b265fcdfd04288ff6</hash>
+        <hash alg="SHA-512">9700ddbfafad3a5865f2eae83b6bfaefce57c648456c6b197c6299906ffc45a9307f58b87e0f9f89837c8c70bfe15286c86dc804e79bce4cd522c4ef15ccb716</hash>
+        <hash alg="SHA-384">05f42e361a844de4207cc4c983913187775b21be3bb946f4d7f7a41b493a064db0fccae5bf01ba3fa0383d0a5fbd2158</hash>
+        <hash alg="SHA3-384">98a0022935b445fe1df60d5b72c2d9467d540d22e3e204ce7bd7c5c6221cd85034cceea1a9ff0bdb15b972dd12a17df1</hash>
+        <hash alg="SHA3-256">6b033eee51a4318f4b131a90b828a47e5fcfd1f26d4e88211de5285b95f451fa</hash>
+        <hash alg="SHA3-512">dadcd47e31c02b4c2cd35ee8c2aee939f1fd496c87208c178b7556466691afad1a18d593ad13e714cb99050e7a0d8489575053b9580bcceaec785496fce3baf2</hash>
       </hashes>
       <licenses>
         <license>
           <id>Apache-2.0</id>
         </license>
       </licenses>
-      <purl>pkg:maven/org.citrusframework/citrus-base@5.0.0?type=jar</purl>
+      <purl>pkg:maven/org.citrusframework/citrus-base@5.0.2?type=jar</purl>
       <externalReferences>
         <reference type="website">
           <url>https://citrusframework.org/citrus-core-parent/citrus-base</url>
@@ -123722,29 +123722,29 @@ introspection of method/constructor parameter names, without having to add expli
         </reference>
       </externalReferences>
     </component>
-    <component type="library" bom-ref="pkg:maven/org.citrusframework/citrus-api@5.0.0?type=jar">
+    <component type="library" bom-ref="pkg:maven/org.citrusframework/citrus-api@5.0.2?type=jar">
       <publisher>Citrus Framework Community</publisher>
       <group>org.citrusframework</group>
       <name>citrus-api</name>
-      <version>5.0.0</version>
+      <version>5.0.2</version>
       <description>Citrus API and basic interfaces</description>
       <scope>required</scope>
       <hashes>
-        <hash alg="MD5">4d0233ca556480939569772c4744a1b3</hash>
-        <hash alg="SHA-1">ded36c96d2fd2b455dca5bebca232074c7ba0bc7</hash>
-        <hash alg="SHA-256">f419ddce71d09a56f02e8379e7a2436544721fe8bc44ea74da789914d0bda315</hash>
-        <hash alg="SHA-512">0977a545be7867b2d57dfaaf7045328cbeed2cd53665de5575f38780e4ef3825d0195323ed493ce2eb6083a4c3bab79c93df032768d7c648ddd345b2ca0447ac</hash>
-        <hash alg="SHA-384">8ba46370add581a82fa2f10385c3f440ffcd15fd0962dcb48e53dc086ffb452a231b4eb916c9421ee34f3981ff9787e8</hash>
-        <hash alg="SHA3-384">88e517f43053a3e5d53a0ca8fedaf15345c28d7d4b69c6a2c9d45cfdc8ee88deb0b3a07a4b7128033e23889243df157d</hash>
-        <hash alg="SHA3-256">f98dc8c67892834e5ed67a631822e4bc865dd7a8832c6f03ddd9a6901dcd6252</hash>
-        <hash alg="SHA3-512">85a5542897d8c7e4d44d41e2253cb308d7e9d255e1f6b67b6583c03394036bcd8cdfaf69372ec85a1437066744d79a059b62ae0b7f55e0aaccd740de2b3bdc94</hash>
+        <hash alg="MD5">9565d5c44313fccd5128ff5bf885741e</hash>
+        <hash alg="SHA-1">0c82fd6e485e9981bcef2951a652753aa46c4491</hash>
+        <hash alg="SHA-256">57b62b12eee8d69a54979150fdff038a42231917a5daef06fbb7d4ac9ceb7482</hash>
+        <hash alg="SHA-512">46f93a20571c177f15236459069c2b2e1c258ca99de51d1bc0853d25635e7cec91a42f988384b3054647e9d1178cc225ddbcaef3170f7e96cd02f5c212a7eb3a</hash>
+        <hash alg="SHA-384">31678e601fba08bd2af7fbb36a381954065bb6d45db532d2a78eaac1c36ff8e8b2bf3755ca99e23b7a0ec41731698479</hash>
+        <hash alg="SHA3-384">b2df3e5ca8f52b91fe607d37b051101ba618344a1f3bcf33815ff1a2ef4989eef6468a12a06d35382697be4217fc57eb</hash>
+        <hash alg="SHA3-256">efd2eeee460bbecdef9f5e09c6d38cacdb0eda1124a7c93f356590bfa73a848f</hash>
+        <hash alg="SHA3-512">b6aeaf83ac2f0f31b28257071c94d266f3bc899ea73a3f18390fd8336cd63f143b9e6740e2e1f7bd031ac841e10309ed385cf804752829f2b4197cf90c2ef98f</hash>
       </hashes>
       <licenses>
         <license>
           <id>Apache-2.0</id>
         </license>
       </licenses>
-      <purl>pkg:maven/org.citrusframework/citrus-api@5.0.0?type=jar</purl>
+      <purl>pkg:maven/org.citrusframework/citrus-api@5.0.2?type=jar</purl>
       <externalReferences>
         <reference type="website">
           <url>https://citrusframework.org/citrus-core-parent/citrus-api</url>
@@ -123757,29 +123757,29 @@ introspection of method/constructor parameter names, without having to add expli
         </reference>
       </externalReferences>
     </component>
-    <component type="library" bom-ref="pkg:maven/org.citrusframework/citrus-main@5.0.0?type=jar">
+    <component type="library" bom-ref="pkg:maven/org.citrusframework/citrus-main@5.0.2?type=jar">
       <publisher>Citrus Framework Community</publisher>
       <group>org.citrusframework</group>
       <name>citrus-main</name>
-      <version>5.0.0</version>
+      <version>5.0.2</version>
       <description>Citrus Main CLI</description>
       <scope>required</scope>
       <hashes>
-        <hash alg="MD5">0a3a6641400b37f396cb4be2c88a8966</hash>
-        <hash alg="SHA-1">27b6a13394dd5e888b3dc04e495c712343ef8f01</hash>
-        <hash alg="SHA-256">4a73b88593dc55e87087cd06c4cad7f6f5fefac331ac555792a0a8ff3434676b</hash>
-        <hash alg="SHA-512">cc3ee5d836f4d21760c69bb31eadeac54f3368a755aa84b2e71b7e87c7e550c1cf8f78cd583fcb1cbd0858a3508973bc9b8f4a52f28cd371192be1c7bb3beba2</hash>
-        <hash alg="SHA-384">dc53e909248992587c162f5f8ad7756fae974848306c76a05df533b09440644b0ff09a2d61752b6d0bf95bb177176b9d</hash>
-        <hash alg="SHA3-384">e1bdc1dd4576f2048da1948cb28d05d878648789a8ea79d576459c8888c4c51063af776c73fe0ebcb97c0b66d5992cde</hash>
-        <hash alg="SHA3-256">1446c66bc20c52d145fa492b71475bab1c58ec6215549d324b86e33391a2d5ee</hash>
-        <hash alg="SHA3-512">b4d60f2de5f4b02b1ea409fe54a4cbef80b9fd8820cb0c21418a4aa8b48ecf4322aa0488113c2aa3b4465f065034841fd64013b1ac1f0ae913447227df9aaba9</hash>
+        <hash alg="MD5">44f795e2c5aedfbc3a32ecb1bd0e4273</hash>
+        <hash alg="SHA-1">6882a0bea13a44ce00e0b04a51be607d675af1dc</hash>
+        <hash alg="SHA-256">5efbee7e1f90ccd323f79cd4bbb03324ff3735df858bebcf9be5b04085779abe</hash>
+        <hash alg="SHA-512">dbe9ff39a77964e4af7311d9cb59ffc018045d385a660ffb46552744739c696a31abc303f1e2c18ffba3c42647c13bae348dc8235d2351079d324274ce2383ae</hash>
+        <hash alg="SHA-384">8c1bdcbac0eeff550ef2c9219f163f17e3d5d5f472829c20ffd36f228451afdefa031eb9169091dfe1ebf05978af3e55</hash>
+        <hash alg="SHA3-384">e563ffa83549d5783ca0e8c26260eb17b0e8b71e8b2300361f561a000fc35a1c533dd86e163bf833d96f6fe223d89428</hash>
+        <hash alg="SHA3-256">b27c701f0c4930076e0cb97af23346bb836f1d0c697274190589abffb035d5f8</hash>
+        <hash alg="SHA3-512">62d501e8cf26068d4d704f0fc0e9f626c09819527304936cf935670123eac37c0d22dd197cdbd91f27e2fc8380f08c206b19404ebba876e59c61d15aa34204df</hash>
       </hashes>
       <licenses>
         <license>
           <id>Apache-2.0</id>
         </license>
       </licenses>
-      <purl>pkg:maven/org.citrusframework/citrus-main@5.0.0?type=jar</purl>
+      <purl>pkg:maven/org.citrusframework/citrus-main@5.0.2?type=jar</purl>
       <externalReferences>
         <reference type="website">
           <url>https://citrusframework.org/citrus-runtime/citrus-main</url>
@@ -123792,29 +123792,29 @@ introspection of method/constructor parameter names, without having to add expli
         </reference>
       </externalReferences>
     </component>
-    <component type="library" bom-ref="pkg:maven/org.citrusframework/citrus-junit-jupiter@5.0.0?type=jar">
+    <component type="library" bom-ref="pkg:maven/org.citrusframework/citrus-junit-jupiter@5.0.2?type=jar">
       <publisher>Citrus Framework Community</publisher>
       <group>org.citrusframework</group>
       <name>citrus-junit-jupiter</name>
-      <version>5.0.0</version>
+      <version>5.0.2</version>
       <description>Citrus JUnit Jupiter framework integration</description>
       <scope>required</scope>
       <hashes>
-        <hash alg="MD5">f36842738064d07aed6e16f23b92ead0</hash>
-        <hash alg="SHA-1">88656488f3d14f3dc8eaa0e65a2b3a29c7963390</hash>
-        <hash alg="SHA-256">060e789d5f7ac8db6bb2766e034a7dbc08c831cc1f88e3dd50c3140fa222ae60</hash>
-        <hash alg="SHA-512">e07d08f68507ec149cea6c53014ddcd39336410c0aee66b1986478f11f0ab35d169df362235b45f9813960ad5e0d615385bc1dddb6d1f5ee8564c9d7fe636e8c</hash>
-        <hash alg="SHA-384">5dcdc2a1e0fd75df5b55b96e368bcd47cfd38f21a07d920e9e543573234e325fef154fd9e42ab4f9471cfa839b6b9296</hash>
-        <hash alg="SHA3-384">0ebab49bc26ca596fa058d0d33d84bac322529b0f360d532e7ab15dca0fb2cbf4664924cf69ca0c109b792ec5daa2d3e</hash>
-        <hash alg="SHA3-256">0d8542a239b1b607fb7af96f4eb14e44ca1c92320eca30852f1bdde9d7566c8c</hash>
-        <hash alg="SHA3-512">b60d01afd40473ba96bb5130c39033a405e7c2cce3d2d9ebf4c673a1c19ca96f3922ed4a949c850e49af0baad5b7fb24307ce463413da678edb4ac197ce6b7ef</hash>
+        <hash alg="MD5">2534284e70c266d2b14214d5efa1fd99</hash>
+        <hash alg="SHA-1">6ebf8cf0c0d6c8c887049379851589b5635cfd37</hash>
+        <hash alg="SHA-256">ea6b7ca8fb4e5302ab6212267444ea8490990b0d8a6cd9926f13a01476f48b8b</hash>
+        <hash alg="SHA-512">35e1f1cd10152a83f8148638e7f701432624a778981e5ec74c4eb9cda4d0d04c2863522848412d2d30e71c866a8837b9f068de03752449c6ccd313ec2688baf4</hash>
+        <hash alg="SHA-384">7354c8b2317bc6784f8b416d42f671b36a971a859fee67c58a05e2474ea9dd405bba257b6dd3d49b03e6609d0fdd15dd</hash>
+        <hash alg="SHA3-384">2c9de9d6cc9c2c3abf72a4db37c9dce927bc9a597661f95ddb8085dd8307f18e0cdafb383a789e3f5b0a64ef9db5d782</hash>
+        <hash alg="SHA3-256">bc1f67744ba17c2a7fc8a3debb9455aa6d6dab08a0089abbba6524816f172687</hash>
+        <hash alg="SHA3-512">52f9cf774917d5a07e49019577f4369c74a8b4434f5e2e98480dc52bbec19c0954ba236a9daec0ac2c920cb3d181af5a1d3fae4a21d7d7e9f43c57b2ef9d9db4</hash>
       </hashes>
       <licenses>
         <license>
           <id>Apache-2.0</id>
         </license>
       </licenses>
-      <purl>pkg:maven/org.citrusframework/citrus-junit-jupiter@5.0.0?type=jar</purl>
+      <purl>pkg:maven/org.citrusframework/citrus-junit-jupiter@5.0.2?type=jar</purl>
       <externalReferences>
         <reference type="website">
           <url>https://citrusframework.org/citrus-runtime/citrus-junit-jupiter</url>
@@ -123827,29 +123827,29 @@ introspection of method/constructor parameter names, without having to add expli
         </reference>
       </externalReferences>
     </component>
-    <component type="library" bom-ref="pkg:maven/org.citrusframework/citrus-junit@5.0.0?type=jar">
+    <component type="library" bom-ref="pkg:maven/org.citrusframework/citrus-junit@5.0.2?type=jar">
       <publisher>Citrus Framework Community</publisher>
       <group>org.citrusframework</group>
       <name>citrus-junit</name>
-      <version>5.0.0</version>
+      <version>5.0.2</version>
       <description>Citrus JUnit framework integration</description>
       <scope>required</scope>
       <hashes>
-        <hash alg="MD5">4a5c283e14a39c39edad69a6779a32b6</hash>
-        <hash alg="SHA-1">8b3e48ad1fb787e835d94fb43462610f4d2219b1</hash>
-        <hash alg="SHA-256">0b85fc7aa8715f64f43c16062c14ff4f1a20ad52b9abe08c5b6c4c4f1426bbd1</hash>
-        <hash alg="SHA-512">beb3c1210a0cd3ea8548b451a4708f28c263f4eb6e17695549a9c6953cb0725203fde476195362d9f20f4a3684fe4cafbf5cb56f1ace77e8f357735bec90fe29</hash>
-        <hash alg="SHA-384">9e0137908c7b2f80fedaa1787f7078931467c32b4da870bb30e996d8f97f1a64965d90e5095b0b62c2ee78c8fd48ef39</hash>
-        <hash alg="SHA3-384">9d319a904c4c8e6308da4f8ad1826e2b03680a85d044b3da18a574345ef751a9bec1b63fccb02ef7dbd6c5341e366586</hash>
-        <hash alg="SHA3-256">583465931755d54ed096dc8bc25c278bb78d5fa2f28a3ca684bb5f9db11bbe1c</hash>
-        <hash alg="SHA3-512">ebc6508d693ec67e9b7e9087b1a786ba39b31451b2473fa0363e44fc050d9cc2c6262e0827cbff9329220bf530ab8e635de8d905d65d0e12929eb5fd332f0f3d</hash>
+        <hash alg="MD5">856f06a6d944c3cccf8f9a54cb13aefe</hash>
+        <hash alg="SHA-1">457db349da77eb8dfc0529f0d3d266d2fcd805d0</hash>
+        <hash alg="SHA-256">8f75e406a8b5d0165b2fb925a3a68779049fc0a6f6bea421fe33fee9911f7f4f</hash>
+        <hash alg="SHA-512">3e3646f58e8d9756592101f7629195d36ba8b3681dfd6dbc7c91f316658946587058335b514c99f235a2cdec0fdb400c39b8d9db2e1d20973ba27ea0864ce87d</hash>
+        <hash alg="SHA-384">dac83b4c73dfa90a6e9ffc363d740a56570689790ac9befdc813085d278549911aed257992e170938c0b96e486225539</hash>
+        <hash alg="SHA3-384">0cec8a98fb93196e96f8f1feeae1f4f2837099b3a7b643103e97d8a470e948e014c50e79d3d7e8a624683843933fa0aa</hash>
+        <hash alg="SHA3-256">4d638ea365965276b4caea7095d817ff9905ed86ec907995773afd9cab8de9d9</hash>
+        <hash alg="SHA3-512">d426ebda1a34d23fa468727ee62bab06e60ceee954d9a752c0d9ddac5232731f543b75d3d83f0d4c4efa8c7dbff09e139de69e4fab80b409198cfd58e21b155d</hash>
       </hashes>
       <licenses>
         <license>
           <id>Apache-2.0</id>
         </license>
       </licenses>
-      <purl>pkg:maven/org.citrusframework/citrus-junit@5.0.0?type=jar</purl>
+      <purl>pkg:maven/org.citrusframework/citrus-junit@5.0.2?type=jar</purl>
       <externalReferences>
         <reference type="website">
           <url>https://citrusframework.org/citrus-runtime/citrus-junit</url>
@@ -123862,29 +123862,29 @@ introspection of method/constructor parameter names, without having to add expli
         </reference>
       </externalReferences>
     </component>
-    <component type="library" bom-ref="pkg:maven/org.citrusframework/citrus-testng@5.0.0?type=jar">
+    <component type="library" bom-ref="pkg:maven/org.citrusframework/citrus-testng@5.0.2?type=jar">
       <publisher>Citrus Framework Community</publisher>
       <group>org.citrusframework</group>
       <name>citrus-testng</name>
-      <version>5.0.0</version>
+      <version>5.0.2</version>
       <description>Citrus TestNG framework integration</description>
       <scope>required</scope>
       <hashes>
-        <hash alg="MD5">68234922112a913867737b30752b7676</hash>
-        <hash alg="SHA-1">52b647f1e8eb75571f41ff573991a50ca2c46538</hash>
-        <hash alg="SHA-256">181f17fccff66ccb499018a69d3a2207847c2d97d4242660df3d843e845d8bcb</hash>
-        <hash alg="SHA-512">ed2dcded46f37f30c53759ef4b76a446cf0c6ca11be4210c1e1a9e83c08a9b1fb6750125060ed831c528399750dc2281a0cbe43801985457931b630588d8b04d</hash>
-        <hash alg="SHA-384">ab8b002f46e7f18d237e7615679d1e3c16af6ac9a1cb4fc05c7488aa48dbbe6a871e5f1ca3f4e0dbc10319fdd6ca95b9</hash>
-        <hash alg="SHA3-384">9587eb2462b236c54379e33517676c040d93956a741cccee139d043efa661e2c9cc29a94afed846876f12e7ffecdef35</hash>
-        <hash alg="SHA3-256">4cfdf8b2c7bef781003fc60214062914facc10a7d3555462b508701c4e96ae48</hash>
-        <hash alg="SHA3-512">f37aaa72090a504fd53f421606fb9dcdff187ce0f1324dcfa80edc621ca2a75c42afdbe4101215374141e947390c621fa6a0fc4acbe8aa608bc0a3ae35488d96</hash>
+        <hash alg="MD5">e342bfeac86afca4f48cd81ffe982171</hash>
+        <hash alg="SHA-1">19e2a8a4517fad08669bb90e06a2afba52fe0a00</hash>
+        <hash alg="SHA-256">8a6f6932b34f27d3d2bf9a3f5fb3fe1af4aa4e8fc31de6a28db60938647ad5c2</hash>
+        <hash alg="SHA-512">3526fcc40b4f8333e480b2a4e4ef7976de58785c9f2e8cc5ab081a9144000a963eda6ee919e14e62eb67841ce001c8b8009a654fd4461f388d8dc5c0486e66dd</hash>
+        <hash alg="SHA-384">9acc1f164e1fa7bc2403c57837c6bd378fa2d719d3a5044fd4a5011f46397ce40532b6ac607bd5ff95fd0c89356541bb</hash>
+        <hash alg="SHA3-384">3e4132dcbf4fae0834f4f08b6ee6f3a2ea8774c567d78e630bb4d07354e1abeff1dda802ce422104a6ee3bf7f1829f2d</hash>
+        <hash alg="SHA3-256">beceb08bff89c1aea1de0f1aa89231ffcc0feaeb6d10d01449f92e5dea99b6dd</hash>
+        <hash alg="SHA3-512">2f9fd83e1c7f3d76a6412f4719486d89b09cf4bf2b53c852c01ba8eb5f4503be3dc249d2947618a08d21627e6583aafb01b203d7aeeab8f5ad1f67ee79950144</hash>
       </hashes>
       <licenses>
         <license>
           <id>Apache-2.0</id>
         </license>
       </licenses>
-      <purl>pkg:maven/org.citrusframework/citrus-testng@5.0.0?type=jar</purl>
+      <purl>pkg:maven/org.citrusframework/citrus-testng@5.0.2?type=jar</purl>
       <externalReferences>
         <reference type="website">
           <url>https://citrusframework.org/citrus-runtime/citrus-testng</url>
@@ -124000,29 +124000,29 @@ introspection of method/constructor parameter names, without having to add expli
         </reference>
       </externalReferences>
     </component>
-    <component type="library" bom-ref="pkg:maven/org.citrusframework/citrus-cucumber@5.0.0?type=jar">
+    <component type="library" bom-ref="pkg:maven/org.citrusframework/citrus-cucumber@5.0.2?type=jar">
       <publisher>Citrus Framework Community</publisher>
       <group>org.citrusframework</group>
       <name>citrus-cucumber</name>
-      <version>5.0.0</version>
+      <version>5.0.2</version>
       <description>Citrus Cucumber BDD framework integration</description>
       <scope>required</scope>
       <hashes>
-        <hash alg="MD5">ddc40dc4fe151b96e9256cd41a30869e</hash>
-        <hash alg="SHA-1">0c5fce44177af75cd0d46f6bc5a8659ba7de62c6</hash>
-        <hash alg="SHA-256">a739798d9dac06e6321f2eb3a0fb2569043cffa3f9be5691e8db03940e7b1537</hash>
-        <hash alg="SHA-512">a65188ab7a1e8f8311cf3c151f90b6c81cab51de3cfd39d8ac82e1e1e8adb62c7d7bed31246dbb09f4b407a7703dcc4cf5284f83b051907c2af45da2043c971d</hash>
-        <hash alg="SHA-384">3cdd0451743d80808d9de75b34cacb56b3d48ba54e5733ce2054344342064179528c741e4d50af9ec244b51ed4e6f9d3</hash>
-        <hash alg="SHA3-384">26b05ea365c58d41699297f62e509656c5080cf7463334713cc8405bd57e887cc390f59c220e446bb367503906759b05</hash>
-        <hash alg="SHA3-256">9996363f7785b5281cd2faaf32cad81809f03abb58a037dee576ff7a4d4d96b2</hash>
-        <hash alg="SHA3-512">e0fb6e9e5fef6c9993b40008d00cbe87107d482406047ef0fed2cd8426c837c9cb8791461e3c4fa2cd0c8503d1fbc17455ab22b056f66b70ffc857e67a77de07</hash>
+        <hash alg="MD5">ce051f73231394cec6c6179ec064a254</hash>
+        <hash alg="SHA-1">d2f57f48665ed7e1f092f803c0abec76f39659d7</hash>
+        <hash alg="SHA-256">ef868c7134aa40041cc3d90f8d4eb504352c78424707e57e3adb4950093df2bd</hash>
+        <hash alg="SHA-512">c2483271afedd61523b175375ebf09523afb11995e9b18731e805f4ce00a2ccaf767ff7c4f157bcee878e251c64a98defb30cd0b501424183ddfd39239b3868f</hash>
+        <hash alg="SHA-384">dd72f1b66b58703f2890a88771e58764fe2e11ca98fcb56eeb054256a5d3b88ef50b1d1d43edb9e459cb3b3aa2b1c492</hash>
+        <hash alg="SHA3-384">85c84bad2c81d4bff87a7753b970d73169861d92b6a99ba3d50fea16efcb5a735b66e31901570b5d6eca2aa01e667fdb</hash>
+        <hash alg="SHA3-256">974f96e63a45d6f2a2ebec02878593a9edc8ab02ea9888f5eab2b4dbc4ced51f</hash>
+        <hash alg="SHA3-512">f00c600ff0e13525acfd8370c49c878fe50eba3d4126e4ba6863385c09e0f5e9d387762519326f79dfe2abbf2173afdad6d337cfebdcf98e139913be0a92ee2d</hash>
       </hashes>
       <licenses>
         <license>
           <id>Apache-2.0</id>
         </license>
       </licenses>
-      <purl>pkg:maven/org.citrusframework/citrus-cucumber@5.0.0?type=jar</purl>
+      <purl>pkg:maven/org.citrusframework/citrus-cucumber@5.0.2?type=jar</purl>
       <externalReferences>
         <reference type="website">
           <url>https://citrusframework.org/citrus-runtime/citrus-cucumber</url>
@@ -124707,29 +124707,29 @@ introspection of method/constructor parameter names, without having to add expli
         </reference>
       </externalReferences>
     </component>
-    <component type="library" bom-ref="pkg:maven/org.citrusframework/citrus-xml@5.0.0?type=jar">
+    <component type="library" bom-ref="pkg:maven/org.citrusframework/citrus-xml@5.0.2?type=jar">
       <publisher>Citrus Framework Community</publisher>
       <group>org.citrusframework</group>
       <name>citrus-xml</name>
-      <version>5.0.0</version>
+      <version>5.0.2</version>
       <description>Citrus XML integration</description>
       <scope>required</scope>
       <hashes>
-        <hash alg="MD5">07002e19b33a098e39ca95187c18ab08</hash>
-        <hash alg="SHA-1">4984a2ca963e83e9d34753e3b52a228091f9c0d4</hash>
-        <hash alg="SHA-256">6c82dd08101cc8a212d9c41823afc7167059e810129b2438a9f640c755e6f5a4</hash>
-        <hash alg="SHA-512">57134c857aee157c0ef8998e07f3911b99030c838ccd99d9715029e988ae894baad853e1fc1c096a7c63db834d4806f21358c641c456b64e3fd66fa4884492ba</hash>
-        <hash alg="SHA-384">cbabd241e834b6509c7b893622ebb8ddd37ca0d296495d1131d43ae17475eef6e06b2b86022815d48a255ee3cd985911</hash>
-        <hash alg="SHA3-384">6b38e27ef5c30233f986529cc8dd3e4cfee5059a4ccf983185b79b081c940295bd40f3db8bfe603f9c84d64d466acb52</hash>
-        <hash alg="SHA3-256">fb24847ee70a98b640fdfb6641a02556b1f614b7f92699618c68846ebe97ca9a</hash>
-        <hash alg="SHA3-512">7da6a4031f7d89b0b978a55fb890c1d4e1237f9d92b5b1b80d393de1d3e68fc0bbffb429ad51ad910f49000444f70993dae86622b7a0a5b06f207cc427d37043</hash>
+        <hash alg="MD5">35638b20cf31f7847699392ead5c40d0</hash>
+        <hash alg="SHA-1">e35512e127cba75ef05ddfb6e478ea98bb35db71</hash>
+        <hash alg="SHA-256">ff95d91a9644f96592375782d30d5616dcb2b3674823d20871d60d708f56c243</hash>
+        <hash alg="SHA-512">1c266d9bfb3ebaa8c2f628019d43c6db6c67ce1ab300adf0755fb7eff782e56098ead53e23931edb5f6e149f5163635a7d32de992392fe13162c72b59cc94397</hash>
+        <hash alg="SHA-384">075e4e796e00e34c74b65900f91fa0669f983d9699312dc8df707f651fbdebcccd8318503f409b5af935542d975add2a</hash>
+        <hash alg="SHA3-384">1a5d077014ec556cd7ec890dd3efaf740c825aa4d6eb7b1cf3e7e5e14dec1e0fda6c43a71869263efb695f0389e3e14f</hash>
+        <hash alg="SHA3-256">30426abec8f2ada04a33322f32c6d5b5befa09a72cfa1418e268b3ac9a37974f</hash>
+        <hash alg="SHA3-512">49305f50bb099372acca4a1ee8ce45a661312e6c499622c887f7778679beb25bd7532e88f095331107655292c9198ccc8d7804d49918ca126cad42d97c96b88b</hash>
       </hashes>
       <licenses>
         <license>
           <id>Apache-2.0</id>
         </license>
       </licenses>
-      <purl>pkg:maven/org.citrusframework/citrus-xml@5.0.0?type=jar</purl>
+      <purl>pkg:maven/org.citrusframework/citrus-xml@5.0.2?type=jar</purl>
       <externalReferences>
         <reference type="website">
           <url>https://citrusframework.org/citrus-runtime/citrus-xml</url>
@@ -124742,29 +124742,29 @@ introspection of method/constructor parameter names, without having to add expli
         </reference>
       </externalReferences>
     </component>
-    <component type="library" bom-ref="pkg:maven/org.citrusframework/citrus-yaml@5.0.0?type=jar">
+    <component type="library" bom-ref="pkg:maven/org.citrusframework/citrus-yaml@5.0.2?type=jar">
       <publisher>Citrus Framework Community</publisher>
       <group>org.citrusframework</group>
       <name>citrus-yaml</name>
-      <version>5.0.0</version>
+      <version>5.0.2</version>
       <description>Citrus YAML integration</description>
       <scope>required</scope>
       <hashes>
-        <hash alg="MD5">c15cb7d3e08c6d157ca61afbff50be69</hash>
-        <hash alg="SHA-1">023c5ec101ead2ab4986a52c79fa4b0beb1781c5</hash>
-        <hash alg="SHA-256">4a5b7e833b4a4712f8875a000b3f7f8afcb7cfd04fbfd79cc48f8a9fc5a088b3</hash>
-        <hash alg="SHA-512">f7df56b0296a4f7245efd28dc02d5d23198e5269aa34509157690cb0cc7ea05249fb9912fd2725e0673f195c702c8e27f5fcbf4419f59873608eca84747eac0e</hash>
-        <hash alg="SHA-384">cf86534ef032677bd08d23f909d96cacac16587b283a30162e9c25f8ebce7b6af8fceae22dd9a1d26e362f9806ea2a18</hash>
-        <hash alg="SHA3-384">c5dce9597af8ad77fa01a7cb4477301e8137ee2a009fd2ad9775b3325dda1e92c5c719e641bd8f1e592fefce9c1b9f9d</hash>
-        <hash alg="SHA3-256">93016971a176ed7d4ae45f69db3de38b287dabb283362cffd722b33b41ee905b</hash>
-        <hash alg="SHA3-512">45870b526a80b899cb077e8f18e6087e22b8dcdb4cd39db9feb41b8e8f705dc4bb51c619f3586005835d225e0ac5b81f4508bce7980ff8a3185acbe2a7406e5f</hash>
+        <hash alg="MD5">1ca2e320ae5123a5497d6c73ba27e419</hash>
+        <hash alg="SHA-1">bc8abfa124358a7580e8a78a39c61b62327a8321</hash>
+        <hash alg="SHA-256">c4bdfee681aa0fa301a8941a3b7d1bc33ca2ee175bb5f56bafab369db2413078</hash>
+        <hash alg="SHA-512">77d99a5436bc66756c3dde1963199bcfc6d024ed2b72415fc8d6d60283ecf63eb7b5fb514ebf538ea0b3201873f5db7bdcc35feb2b695b9dc3fb6192ccd72c31</hash>
+        <hash alg="SHA-384">2850a2516004b9b59ccdcf7c3fe054c9a31951b74210986448e9877fbc6debfbbaf2604de57dfb5e483673894afe322d</hash>
+        <hash alg="SHA3-384">3ddc509875cda7095c881d257eaec1583ef88af21bfce39a35ee72f7e2d1eb0fac23e09bef5d233be5c9f127b7f79dde</hash>
+        <hash alg="SHA3-256">dbea583ab058eb1c0d99d45cd5af290580687c2ddf20774e9e5714dbfe608080</hash>
+        <hash alg="SHA3-512">450280b2dce18a561d4cfafbeda36350699a13d43ec7fd9cef783aec8c6c70d32420ec42c930b50520af5596fa99f53ae8bfdb756060c6c333bf19530c6c11e5</hash>
       </hashes>
       <licenses>
         <license>
           <id>Apache-2.0</id>
         </license>
       </licenses>
-      <purl>pkg:maven/org.citrusframework/citrus-yaml@5.0.0?type=jar</purl>
+      <purl>pkg:maven/org.citrusframework/citrus-yaml@5.0.2?type=jar</purl>
       <externalReferences>
         <reference type="website">
           <url>https://citrusframework.org/citrus-runtime/citrus-yaml</url>
@@ -124777,29 +124777,29 @@ introspection of method/constructor parameter names, without having to add expli
         </reference>
       </externalReferences>
     </component>
-    <component type="library" bom-ref="pkg:maven/org.citrusframework/citrus-validation-text@5.0.0?type=jar">
+    <component type="library" bom-ref="pkg:maven/org.citrusframework/citrus-validation-text@5.0.2?type=jar">
       <publisher>Citrus Framework Community</publisher>
       <group>org.citrusframework</group>
       <name>citrus-validation-text</name>
-      <version>5.0.0</version>
+      <version>5.0.2</version>
       <description>Citrus message validation components</description>
       <scope>required</scope>
       <hashes>
-        <hash alg="MD5">5f4a1008ebf18f10bce14dc348483810</hash>
-        <hash alg="SHA-1">7ee2d737453154b02318b905771249ed2118ed16</hash>
-        <hash alg="SHA-256">3c02e5fa17c0269b614233aac7e62e474c0838b6395a9c6593eb7e494dcfd17b</hash>
-        <hash alg="SHA-512">2e8a4ffc5b71c9ed665b3f55b5e7a6af1e8368e283dc9d1f08c880195650b715464c664306bc21897915c1e7cac6cfe826b33043aa491d63cbdc8e1e9855132b</hash>
-        <hash alg="SHA-384">d91f92572c3ff2c123bb455739d2423ea8dd66f28eca1dab4769355b5e74501d897b2b662a5f4123f372bb8d4e9c0003</hash>
-        <hash alg="SHA3-384">840a88dab5737ee29a50565642594adf500e5f7b0ade21a6f6a5288ed4e16a210be4bf52cce9f95fdb8b5595f2984ec1</hash>
-        <hash alg="SHA3-256">0b40570c6c26baa690fda7949cb8a73e72476e658374aa98a109e63056816a65</hash>
-        <hash alg="SHA3-512">8408ee1ac9002203b113b0393ae4873d53af7d20cad0b20263514c64905860a9054670e9a6ce55754bbb868e823a56d7a3243f0cd5dc16c7bd662450f6467f16</hash>
+        <hash alg="MD5">2a3e2b211140dcd5fd9eba0a63643aa0</hash>
+        <hash alg="SHA-1">ba92678d728d1b05e3272bb569165d210fddb617</hash>
+        <hash alg="SHA-256">fe3f37ca53abfddb0233734b42a7f103690a326f852595966c27f0bf41f05413</hash>
+        <hash alg="SHA-512">c7d077f529fa740983079641ce4b4b7c56747c2c6b7a69cb393992ad168162e7ce05e588c98f6d7f91c0521f6fc8667d7535a90d9dc4395fb953772bd451b0ca</hash>
+        <hash alg="SHA-384">d183a65db0a28f31a9bc16ce1e6d75af7d36487dcea0104ef99915092ca1a52a727bb70e0488f2e5d89af28fa7befa67</hash>
+        <hash alg="SHA3-384">da6e861efd5968ca0e74a33d2eb2e424db8808d18ca8c32afab25b1997a6d19adcdfed35db8dd7b2d9ab493ab431697f</hash>
+        <hash alg="SHA3-256">95c9dc699ebf77c0a7468034c89bdaa75023002e1fcfb2f0b92a5f6b11bcff01</hash>
+        <hash alg="SHA3-512">776e75ebfca35caedeb5ea0e39eac765941f4bb13817c670d8b2b456666f8b25213be4c2c4da653e55715af34523944c119bf9b099f97385ef6b5f6fb51df136</hash>
       </hashes>
       <licenses>
         <license>
           <id>Apache-2.0</id>
         </license>
       </licenses>
-      <purl>pkg:maven/org.citrusframework/citrus-validation-text@5.0.0?type=jar</purl>
+      <purl>pkg:maven/org.citrusframework/citrus-validation-text@5.0.2?type=jar</purl>
       <externalReferences>
         <reference type="website">
           <url>https://citrusframework.org/citrus-validation/citrus-validation-text</url>
@@ -124812,29 +124812,29 @@ introspection of method/constructor parameter names, without having to add expli
         </reference>
       </externalReferences>
     </component>
-    <component type="library" bom-ref="pkg:maven/org.citrusframework/citrus-validation-json@5.0.0?type=jar">
+    <component type="library" bom-ref="pkg:maven/org.citrusframework/citrus-validation-json@5.0.2?type=jar">
       <publisher>Citrus Framework Community</publisher>
       <group>org.citrusframework</group>
       <name>citrus-validation-json</name>
-      <version>5.0.0</version>
+      <version>5.0.2</version>
       <description>Citrus message validation components</description>
       <scope>required</scope>
       <hashes>
-        <hash alg="MD5">33eb693cc5d1c21d8b39cc07c64fe992</hash>
-        <hash alg="SHA-1">be93f47f273d9b0f3d69add6519cdcf88095f266</hash>
-        <hash alg="SHA-256">240e80de5784c57096614640fd7b29bcf18d26f2a8b949886a421fac44d2682a</hash>
-        <hash alg="SHA-512">2de42757fabfbdd16262af3b6c83cf876ca5e5dbffeb59474ce0787711e7192ad8ce0952a49ba8515e5f992f9ce060eda5e145776222ce9bf0482d780debc5eb</hash>
-        <hash alg="SHA-384">413911891430361bb7af2aee045140c33b3b50343fbdbdd639f77544f52fc431cfd82477b656f58995bc026cc7f9b2f6</hash>
-        <hash alg="SHA3-384">55d256509f00f05d0e1d4399796e2ac9301f0312f61b471a480eacbb8ca81d49550c9bbb198149336f4e03fa9bcc1246</hash>
-        <hash alg="SHA3-256">5a79c6aae9a4862680cc25fcb2133a40a486bded0b0f24ecb55885b624c66a22</hash>
-        <hash alg="SHA3-512">558d6be19b39bf0f9ea6834921ec485135659dd34aba5114391e3ac5b3251d8fd05cfca9873ace2baafa8c3c07bdffc2129ca88652b54020305832aebde19243</hash>
+        <hash alg="MD5">a01869cc5217f3550067e1c248431b53</hash>
+        <hash alg="SHA-1">1ae077fcf32033b84474037ca1a9280a22f391c9</hash>
+        <hash alg="SHA-256">951bcec78e080899ba27a21a476d62d1b045487dda114762992d8c4d630ee48e</hash>
+        <hash alg="SHA-512">a2e34523f382de3e3fc6351d9b3d6441fd04581b25c81dfe9024b338d492f4523d14509e6f76dbcaead418c1792870e33297cf8d829e0e7f4016c9beb9b96d4e</hash>
+        <hash alg="SHA-384">72b7a65b1e72e793cfd3541897da550f2aa281deda29db589f470ee1994278ab364abbd46720f66f3caafa8eedd622aa</hash>
+        <hash alg="SHA3-384">93e4886919f635d73ec6be80e60dfadd066de4b592cdb3526a2518b1687384d3ba669c3ece9ad3e92faee46bfb14f81e</hash>
+        <hash alg="SHA3-256">d7550917ba6cb04ce1be8322ebc7ce6ee2ed3f10d9e935ea1f3624126e7f4852</hash>
+        <hash alg="SHA3-512">28653caca6209c03898fda1ec823aa6d9455529c8cd1ea9c6e3c64b44e5cf28bf3cad686908d71e5eff7b7adfe7a60935abba7e6b9f2e81f080e9a3772b41287</hash>
       </hashes>
       <licenses>
         <license>
           <id>Apache-2.0</id>
         </license>
       </licenses>
-      <purl>pkg:maven/org.citrusframework/citrus-validation-json@5.0.0?type=jar</purl>
+      <purl>pkg:maven/org.citrusframework/citrus-validation-json@5.0.2?type=jar</purl>
       <externalReferences>
         <reference type="website">
           <url>https://citrusframework.org/citrus-validation/citrus-validation-json</url>
@@ -124957,29 +124957,29 @@ introspection of method/constructor parameter names, without having to add expli
         </reference>
       </externalReferences>
     </component>
-    <component type="library" bom-ref="pkg:maven/org.citrusframework/citrus-validation-yaml@5.0.0?type=jar">
+    <component type="library" bom-ref="pkg:maven/org.citrusframework/citrus-validation-yaml@5.0.2?type=jar">
       <publisher>Citrus Framework Community</publisher>
       <group>org.citrusframework</group>
       <name>citrus-validation-yaml</name>
-      <version>5.0.0</version>
+      <version>5.0.2</version>
       <description>Citrus message validation components</description>
       <scope>required</scope>
       <hashes>
-        <hash alg="MD5">54d22bd7850035b5e9f36c0f17fc8ae4</hash>
-        <hash alg="SHA-1">a1f90d2c5f828ca95bee04767cc3d29978b475ed</hash>
-        <hash alg="SHA-256">d8eb7ce57cdb6021b0150f04df39b5b9935683a30f8beb0be6cea74e73253049</hash>
-        <hash alg="SHA-512">b7656871e129ec1d2be13d812f54998be87f0b776e6ee01ee4e13ac5995091976074b807e79bfd80cb39309296de69a25942aac8656c39bdb52b5c42910b8a26</hash>
-        <hash alg="SHA-384">f6cb061eed236e1e212980f6ccc3b75976a87ac7fab9ddfee361fb04e84b5f8dd1c6f2101fc782bc5f2a51d74d81e31c</hash>
-        <hash alg="SHA3-384">1d6eaee1de1c22ac7526001805a1307b21ec15005926150aa6305bddf39e97a4c8fba8abe0287c6872b9c6b42da09a3b</hash>
-        <hash alg="SHA3-256">76979c8dffc3e45c5e40d4d8ce29665903247442302794ee5852eacbacc01e94</hash>
-        <hash alg="SHA3-512">e86e6e35b018ffef323ed88f8682c4a2d38814d487b7e39d8be1a15c217fe005a8ff8025449b0f32b382a681eb71d07cc2fe611fbbd540acaef9e4313a763c49</hash>
+        <hash alg="MD5">b2a54ad65e0bb29d681b6f57e9918fca</hash>
+        <hash alg="SHA-1">aa02caa4e311a77f8f260f7a0c03d971ca7009ce</hash>
+        <hash alg="SHA-256">1267a54f4a4f870f94b4554e0ca1ccdbc8bb738509b1a888787496271cdb4360</hash>
+        <hash alg="SHA-512">244b963f1e78d90d134e2550ebad0580904e13d1076d83588db48dcc702bdb4f35bbb88fef6746e778333c3222ca8dbdb710b7da6adee51de4f176d1b985594c</hash>
+        <hash alg="SHA-384">b42f98e9bfd2b8474f4d85aecee0e2d8b420f29c184cf1c3d37f769b02b0229b7eca7244304c774e2661dbfd2cccc9d8</hash>
+        <hash alg="SHA3-384">d45a2ba05b6cab55978cfd30eb3438340372febb778ed4ef49d687fef6b83d2d45e0835d22562b333d029f452ac73398</hash>
+        <hash alg="SHA3-256">46f96fff918fb2ff86a5a10c0578c57d54d3a652c7a57a52da4a5adb87b92ca9</hash>
+        <hash alg="SHA3-512">8ba304e160e5b0daed51047d3b3776168ffedd6513a09a8333f92944b06f69d0eb1406327028ffbb006b40258cd4e8ddf296026dc1f14d29a1ae20ffc3c104c2</hash>
       </hashes>
       <licenses>
         <license>
           <id>Apache-2.0</id>
         </license>
       </licenses>
-      <purl>pkg:maven/org.citrusframework/citrus-validation-yaml@5.0.0?type=jar</purl>
+      <purl>pkg:maven/org.citrusframework/citrus-validation-yaml@5.0.2?type=jar</purl>
       <externalReferences>
         <reference type="website">
           <url>https://citrusframework.org/citrus-validation/citrus-validation-yaml</url>
@@ -124992,29 +124992,29 @@ introspection of method/constructor parameter names, without having to add expli
         </reference>
       </externalReferences>
     </component>
-    <component type="library" bom-ref="pkg:maven/org.citrusframework/citrus-validation-xml@5.0.0?type=jar">
+    <component type="library" bom-ref="pkg:maven/org.citrusframework/citrus-validation-xml@5.0.2?type=jar">
       <publisher>Citrus Framework Community</publisher>
       <group>org.citrusframework</group>
       <name>citrus-validation-xml</name>
-      <version>5.0.0</version>
+      <version>5.0.2</version>
       <description>Citrus message validation components</description>
       <scope>required</scope>
       <hashes>
-        <hash alg="MD5">a2c676cf95932fbca296fc8c837be583</hash>
-        <hash alg="SHA-1">2584d6bb3baaa03eb3b6b3a70cac2b388f3be9d1</hash>
-        <hash alg="SHA-256">9fbe6ff4c3cd71b22f9169db5e4b8f765572ad5df2cc24b165b6c9e12b6dfccb</hash>
-        <hash alg="SHA-512">7932cf57b52ed0caee9d97084414a2c1a79a1f7f811ac0c4dbe8be0066738cb7669743c7de8a095435d05f585d5d3ff7f77fdb0f52ec3afc576498a2b8671167</hash>
-        <hash alg="SHA-384">0616a99acbfe740eb4e1bb2b2731a402c39f97dd7cfc20d9cd748446b0a9e65e93b2d10d1da2fce8d2558bd9d06ff246</hash>
-        <hash alg="SHA3-384">40124bd10bc508397dfb2862acd8282db75ac0eb52a02ff7756b279b12c58c18831c2fd520c76105aa2a35e19d94feb8</hash>
-        <hash alg="SHA3-256">8f50809d2014bbd18ad16e83144da7878c94dc8f76851397f59521e40a73e719</hash>
-        <hash alg="SHA3-512">b884f2f666260fb42488c1ec6bd338ef5290be4aa5cd2792395674841c6eb9daad700c7b676f0a1d1b349378696b2dc90cb5ed03992f24c060f691bb29ca33a8</hash>
+        <hash alg="MD5">6947bb5d013ff21b0d39bb2d91045409</hash>
+        <hash alg="SHA-1">171685a6b8d537679daba58e6ff457bb9f9a96ac</hash>
+        <hash alg="SHA-256">f51a09e1a2993a2444284b75c213de4eedcb5db4ee42dd07a7293fb1b7c78980</hash>
+        <hash alg="SHA-512">a894a7de037dc98770f724aa4f51b79bb05a45bb8510f76952b9df132cc7d2c0e92076ee066c25e557c1c980a6af63c7cb6190d9f56675cd21c4c53014b9b657</hash>
+        <hash alg="SHA-384">f6604994cda0ed0b4f9fa5081672c492249ec0d4d65903f4733c8acb2a1cd55c4e8791aaa6d447115c78496ee83f9641</hash>
+        <hash alg="SHA3-384">08b2cd7cd88ea3e4b123a588dede4bcb826d321ccda8d0121aac3f2b89e680d1a35737f5441072dbc60636314ba480aa</hash>
+        <hash alg="SHA3-256">30ea3c22e1cd845544fc4448461c6f3a1764c318f06744bef661ce4d6f1027e1</hash>
+        <hash alg="SHA3-512">207cb512a8db0cd3ff12dd79f0c295288fb0d6192887f79b88820babf2854053ca8c2322259e56b5b19b5f66c9a91067c6e679fd8fe2f2050e462b62c717514a</hash>
       </hashes>
       <licenses>
         <license>
           <id>Apache-2.0</id>
         </license>
       </licenses>
-      <purl>pkg:maven/org.citrusframework/citrus-validation-xml@5.0.0?type=jar</purl>
+      <purl>pkg:maven/org.citrusframework/citrus-validation-xml@5.0.2?type=jar</purl>
       <externalReferences>
         <reference type="website">
           <url>https://citrusframework.org/citrus-validation/citrus-validation-xml</url>
@@ -125141,22 +125141,22 @@ introspection of method/constructor parameter names, without having to add expli
         </reference>
       </externalReferences>
     </component>
-    <component type="library" bom-ref="pkg:maven/org.apache.logging.log4j/log4j-iostreams@2.25.4?type=jar">
+    <component type="library" bom-ref="pkg:maven/org.apache.logging.log4j/log4j-iostreams@2.25.5?type=jar">
       <publisher>The Apache Software Foundation</publisher>
       <group>org.apache.logging.log4j</group>
       <name>log4j-iostreams</name>
-      <version>2.25.4</version>
+      <version>2.25.5</version>
       <description>The Apache Log4j streams to log event converters</description>
       <scope>required</scope>
       <hashes>
-        <hash alg="MD5">7792272b46948678a197f3b114e44744</hash>
-        <hash alg="SHA-1">dec308aae3fa966a959210eb310a38f4d59b57f3</hash>
-        <hash alg="SHA-256">8e2d337cb7fd69b93b7fe526f9f2c55ae41f4811f6b0a2d27e3fb9a81511d8a4</hash>
-        <hash alg="SHA-512">1a44c46da1dfeae9df704d1d80ca8c478031492864a6ceb3afcce2c116f90d7b2df33f475caefcea518c4399e03a8931bc22588ea698bd5cfc88e0870e424955</hash>
-        <hash alg="SHA-384">e7900a478c4d33ac9937575e83825927820acb4d3c94b16f620da512ded3176ad31bbb7571e72a0cf3402e5ed8ffff44</hash>
-        <hash alg="SHA3-384">afcde89b7fe5562b75f3c2b144046de88ad85c6dd55caa476e6906d8d253b7c300a602032aff69f6081c06b35cafb6bc</hash>
-        <hash alg="SHA3-256">21333b3a0c7027f9c3addc6c3169476643bc16374d25a0d66a568676a32507c0</hash>
-        <hash alg="SHA3-512">6f9c367ebdbfff6f486172e68fc9632feef21ac324b1123e02c6e6c30148d6dbd9658f609a72412715294c2f9bd6af1b50c2d94b0aaf820af189e556d065138d</hash>
+        <hash alg="MD5">528b17e983268442caae9467137da92c</hash>
+        <hash alg="SHA-1">52e0dba3bf81ee44c1d900cca14f813e74b97919</hash>
+        <hash alg="SHA-256">cbcd7b0687cdacfc0c400168d0e3d92629a893f9c6daac90db78987b98c2fa6a</hash>
+        <hash alg="SHA-512">d28ebb282ed82a2d4947a3fafac9ca79360a561d26ccf50322696f291d369f2fe0b6421a22eaadec30fcd1afcc70997c8bfa77296d570aac16532051aca59c99</hash>
+        <hash alg="SHA-384">26ad7d91e2ecbc934331add3ce8fed3eec263f21728eca98b0c58cc0a475a888c7dbf69914fb9b67a8a29c311aebe666</hash>
+        <hash alg="SHA3-384">17ce1d897a943fe6aba6e9141e1cb107a4c41492ddf28eaf36e45017bb1918f01e90dd0daec3bf692b208d5935114398</hash>
+        <hash alg="SHA3-256">ab3c8054ee129a23f78558ae86c6506df5e94ac6d93545a1ed147a3666f191c4</hash>
+        <hash alg="SHA3-512">ac4bd59e0258195990e1cf6d319cc907c822efd4cc1e712f01141e832941021c2bca23f9a94cedbb00bbfc1670f47a417747bbc3fa98fdd29f629b2cdfa35072</hash>
       </hashes>
       <licenses>
         <license>
@@ -125164,7 +125164,7 @@ introspection of method/constructor parameter names, without having to add expli
           <url>https://www.apache.org/licenses/LICENSE-2.0</url>
         </license>
       </licenses>
-      <purl>pkg:maven/org.apache.logging.log4j/log4j-iostreams@2.25.4?type=jar</purl>
+      <purl>pkg:maven/org.apache.logging.log4j/log4j-iostreams@2.25.5?type=jar</purl>
       <externalReferences>
         <reference type="website">
           <url>https://logging.apache.org/log4j/2.x/</url>
@@ -145318,7 +145318,7 @@ introspection of method/constructor parameter names, without having to add expli
     </dependency>
     <dependency ref="pkg:maven/org.apache.camel/camel-jbang-plugin-test@4.22.4-SNAPSHOT?type=jar">
       <dependency ref="pkg:maven/org.apache.camel/camel-jbang-core@4.22.4-SNAPSHOT?type=jar"/>
-      <dependency ref="pkg:maven/org.citrusframework/citrus-jbang@5.0.0?type=jar"/>
+      <dependency ref="pkg:maven/org.citrusframework/citrus-jbang@5.0.2?type=jar"/>
       <dependency ref="pkg:maven/org.apache.camel/camel-tooling-maven@4.22.4-SNAPSHOT?type=jar"/>
     </dependency>
     <dependency ref="pkg:maven/org.slf4j/jcl-over-slf4j@2.0.18?type=jar">
@@ -145328,61 +145328,61 @@ introspection of method/constructor parameter names, without having to add expli
       <dependency ref="pkg:maven/commons-logging/commons-logging@1.3.5?type=jar"/>
       <dependency ref="pkg:maven/org.jspecify/jspecify@1.0.1?type=jar"/>
     </dependency>
-    <dependency ref="pkg:maven/org.citrusframework/citrus-jbang@5.0.0?type=jar">
-      <dependency ref="pkg:maven/org.citrusframework/citrus-base@5.0.0?type=jar"/>
-      <dependency ref="pkg:maven/org.citrusframework/citrus-main@5.0.0?type=jar"/>
-      <dependency ref="pkg:maven/org.citrusframework/citrus-xml@5.0.0?type=jar"/>
-      <dependency ref="pkg:maven/org.citrusframework/citrus-yaml@5.0.0?type=jar"/>
-      <dependency ref="pkg:maven/org.citrusframework/citrus-validation-text@5.0.0?type=jar"/>
-      <dependency ref="pkg:maven/org.citrusframework/citrus-validation-json@5.0.0?type=jar"/>
-      <dependency ref="pkg:maven/org.citrusframework/citrus-validation-yaml@5.0.0?type=jar"/>
-      <dependency ref="pkg:maven/org.citrusframework/citrus-validation-xml@5.0.0?type=jar"/>
+    <dependency ref="pkg:maven/org.citrusframework/citrus-jbang@5.0.2?type=jar">
+      <dependency ref="pkg:maven/org.citrusframework/citrus-base@5.0.2?type=jar"/>
+      <dependency ref="pkg:maven/org.citrusframework/citrus-main@5.0.2?type=jar"/>
+      <dependency ref="pkg:maven/org.citrusframework/citrus-xml@5.0.2?type=jar"/>
+      <dependency ref="pkg:maven/org.citrusframework/citrus-yaml@5.0.2?type=jar"/>
+      <dependency ref="pkg:maven/org.citrusframework/citrus-validation-text@5.0.2?type=jar"/>
+      <dependency ref="pkg:maven/org.citrusframework/citrus-validation-json@5.0.2?type=jar"/>
+      <dependency ref="pkg:maven/org.citrusframework/citrus-validation-yaml@5.0.2?type=jar"/>
+      <dependency ref="pkg:maven/org.citrusframework/citrus-validation-xml@5.0.2?type=jar"/>
       <dependency ref="pkg:maven/org.apache.httpcomponents.client5/httpclient5@5.6.3?type=jar"/>
       <dependency ref="pkg:maven/tools.jackson.core/jackson-databind@3.2.1?type=jar"/>
       <dependency ref="pkg:maven/info.picocli/picocli@4.7.7?type=jar"/>
       <dependency ref="pkg:maven/com.github.freva/ascii-table@1.12.1?type=jar"/>
       <dependency ref="pkg:maven/org.apache.logging.log4j/log4j-api@2.25.4?type=jar"/>
       <dependency ref="pkg:maven/org.apache.logging.log4j/log4j-core@2.25.4?type=jar"/>
-      <dependency ref="pkg:maven/org.apache.logging.log4j/log4j-iostreams@2.25.4?type=jar"/>
+      <dependency ref="pkg:maven/org.apache.logging.log4j/log4j-iostreams@2.25.5?type=jar"/>
       <dependency ref="pkg:maven/org.apache.logging.log4j/log4j-slf4j2-impl@2.25.4?type=jar"/>
       <dependency ref="pkg:maven/org.slf4j/jcl-over-slf4j@2.0.18?type=jar"/>
       <dependency ref="pkg:maven/org.slf4j/jul-to-slf4j@2.0.18?type=jar"/>
       <dependency ref="pkg:maven/org.fusesource.jansi/jansi@2.4.3?type=jar"/>
       <dependency ref="pkg:maven/org.slf4j/slf4j-api@2.0.18?type=jar"/>
     </dependency>
-    <dependency ref="pkg:maven/org.citrusframework/citrus-base@5.0.0?type=jar">
-      <dependency ref="pkg:maven/org.citrusframework/citrus-api@5.0.0?type=jar"/>
+    <dependency ref="pkg:maven/org.citrusframework/citrus-base@5.0.2?type=jar">
+      <dependency ref="pkg:maven/org.citrusframework/citrus-api@5.0.2?type=jar"/>
       <dependency ref="pkg:maven/org.apache.commons/commons-lang3@3.20.0?type=jar"/>
       <dependency ref="pkg:maven/commons-codec/commons-codec@1.22.1?type=jar"/>
       <dependency ref="pkg:maven/com.github.mifmif/generex@1.0.2?type=jar"/>
       <dependency ref="pkg:maven/org.slf4j/slf4j-api@2.0.18?type=jar"/>
     </dependency>
-    <dependency ref="pkg:maven/org.citrusframework/citrus-api@5.0.0?type=jar">
+    <dependency ref="pkg:maven/org.citrusframework/citrus-api@5.0.2?type=jar">
       <dependency ref="pkg:maven/jakarta.annotation/jakarta.annotation-api@3.0.0?type=jar"/>
       <dependency ref="pkg:maven/commons-codec/commons-codec@1.22.1?type=jar"/>
       <dependency ref="pkg:maven/org.slf4j/slf4j-api@2.0.18?type=jar"/>
     </dependency>
-    <dependency ref="pkg:maven/org.citrusframework/citrus-main@5.0.0?type=jar">
-      <dependency ref="pkg:maven/org.citrusframework/citrus-junit-jupiter@5.0.0?type=jar"/>
-      <dependency ref="pkg:maven/org.citrusframework/citrus-junit@5.0.0?type=jar"/>
-      <dependency ref="pkg:maven/org.citrusframework/citrus-testng@5.0.0?type=jar"/>
-      <dependency ref="pkg:maven/org.citrusframework/citrus-cucumber@5.0.0?type=jar"/>
+    <dependency ref="pkg:maven/org.citrusframework/citrus-main@5.0.2?type=jar">
+      <dependency ref="pkg:maven/org.citrusframework/citrus-junit-jupiter@5.0.2?type=jar"/>
+      <dependency ref="pkg:maven/org.citrusframework/citrus-junit@5.0.2?type=jar"/>
+      <dependency ref="pkg:maven/org.citrusframework/citrus-testng@5.0.2?type=jar"/>
+      <dependency ref="pkg:maven/org.citrusframework/citrus-cucumber@5.0.2?type=jar"/>
       <dependency ref="pkg:maven/org.slf4j/slf4j-api@2.0.18?type=jar"/>
     </dependency>
-    <dependency ref="pkg:maven/org.citrusframework/citrus-junit-jupiter@5.0.0?type=jar">
-      <dependency ref="pkg:maven/org.citrusframework/citrus-base@5.0.0?type=jar"/>
+    <dependency ref="pkg:maven/org.citrusframework/citrus-junit-jupiter@5.0.2?type=jar">
+      <dependency ref="pkg:maven/org.citrusframework/citrus-base@5.0.2?type=jar"/>
       <dependency ref="pkg:maven/org.junit.jupiter/junit-jupiter-api@6.1.2?type=jar"/>
       <dependency ref="pkg:maven/org.junit.jupiter/junit-jupiter-engine@6.1.2?type=jar"/>
       <dependency ref="pkg:maven/org.junit.platform/junit-platform-launcher@6.1.2?type=jar"/>
       <dependency ref="pkg:maven/org.slf4j/slf4j-api@2.0.18?type=jar"/>
     </dependency>
-    <dependency ref="pkg:maven/org.citrusframework/citrus-junit@5.0.0?type=jar">
-      <dependency ref="pkg:maven/org.citrusframework/citrus-base@5.0.0?type=jar"/>
+    <dependency ref="pkg:maven/org.citrusframework/citrus-junit@5.0.2?type=jar">
+      <dependency ref="pkg:maven/org.citrusframework/citrus-base@5.0.2?type=jar"/>
       <dependency ref="pkg:maven/junit/junit@4.13.2?type=jar"/>
       <dependency ref="pkg:maven/org.slf4j/slf4j-api@2.0.18?type=jar"/>
     </dependency>
-    <dependency ref="pkg:maven/org.citrusframework/citrus-testng@5.0.0?type=jar">
-      <dependency ref="pkg:maven/org.citrusframework/citrus-base@5.0.0?type=jar"/>
+    <dependency ref="pkg:maven/org.citrusframework/citrus-testng@5.0.2?type=jar">
+      <dependency ref="pkg:maven/org.citrusframework/citrus-base@5.0.2?type=jar"/>
       <dependency ref="pkg:maven/org.testng/testng@7.12.0?type=jar"/>
       <dependency ref="pkg:maven/org.slf4j/slf4j-api@2.0.18?type=jar"/>
     </dependency>
@@ -145393,8 +145393,8 @@ introspection of method/constructor parameter names, without having to add expli
     </dependency>
     <dependency ref="pkg:maven/org.jcommander/jcommander@1.83?type=jar"/>
     <dependency ref="pkg:maven/org.webjars/jquery@3.7.1?type=jar"/>
-    <dependency ref="pkg:maven/org.citrusframework/citrus-cucumber@5.0.0?type=jar">
-      <dependency ref="pkg:maven/org.citrusframework/citrus-base@5.0.0?type=jar"/>
+    <dependency ref="pkg:maven/org.citrusframework/citrus-cucumber@5.0.2?type=jar">
+      <dependency ref="pkg:maven/org.citrusframework/citrus-base@5.0.2?type=jar"/>
       <dependency ref="pkg:maven/io.cucumber/cucumber-java@7.34.3?type=jar"/>
       <dependency ref="pkg:maven/jakarta.xml.bind/jakarta.xml.bind-api@4.0.5?type=jar"/>
       <dependency ref="pkg:maven/org.slf4j/slf4j-api@2.0.18?type=jar"/>
@@ -145481,23 +145481,23 @@ introspection of method/constructor parameter names, without having to add expli
       <dependency ref="pkg:maven/io.cucumber/query@14.7.0?type=jar"/>
     </dependency>
     <dependency ref="pkg:maven/io.cucumber/ci-environment@12.0.0?type=jar"/>
-    <dependency ref="pkg:maven/org.citrusframework/citrus-xml@5.0.0?type=jar">
-      <dependency ref="pkg:maven/org.citrusframework/citrus-base@5.0.0?type=jar"/>
+    <dependency ref="pkg:maven/org.citrusframework/citrus-xml@5.0.2?type=jar">
+      <dependency ref="pkg:maven/org.citrusframework/citrus-base@5.0.2?type=jar"/>
       <dependency ref="pkg:maven/jakarta.xml.bind/jakarta.xml.bind-api@4.0.5?type=jar"/>
       <dependency ref="pkg:maven/org.glassfish.jaxb/jaxb-runtime@4.0.9?type=jar"/>
       <dependency ref="pkg:maven/org.slf4j/slf4j-api@2.0.18?type=jar"/>
     </dependency>
-    <dependency ref="pkg:maven/org.citrusframework/citrus-yaml@5.0.0?type=jar">
-      <dependency ref="pkg:maven/org.citrusframework/citrus-base@5.0.0?type=jar"/>
+    <dependency ref="pkg:maven/org.citrusframework/citrus-yaml@5.0.2?type=jar">
+      <dependency ref="pkg:maven/org.citrusframework/citrus-base@5.0.2?type=jar"/>
       <dependency ref="pkg:maven/org.yaml/snakeyaml@2.6?type=jar"/>
       <dependency ref="pkg:maven/org.slf4j/slf4j-api@2.0.18?type=jar"/>
     </dependency>
-    <dependency ref="pkg:maven/org.citrusframework/citrus-validation-text@5.0.0?type=jar">
-      <dependency ref="pkg:maven/org.citrusframework/citrus-base@5.0.0?type=jar"/>
+    <dependency ref="pkg:maven/org.citrusframework/citrus-validation-text@5.0.2?type=jar">
+      <dependency ref="pkg:maven/org.citrusframework/citrus-base@5.0.2?type=jar"/>
       <dependency ref="pkg:maven/org.slf4j/slf4j-api@2.0.18?type=jar"/>
     </dependency>
-    <dependency ref="pkg:maven/org.citrusframework/citrus-validation-json@5.0.0?type=jar">
-      <dependency ref="pkg:maven/org.citrusframework/citrus-base@5.0.0?type=jar"/>
+    <dependency ref="pkg:maven/org.citrusframework/citrus-validation-json@5.0.2?type=jar">
+      <dependency ref="pkg:maven/org.citrusframework/citrus-base@5.0.2?type=jar"/>
       <dependency ref="pkg:maven/org.springframework/spring-core@7.0.8?type=jar"/>
       <dependency ref="pkg:maven/com.fasterxml.jackson.core/jackson-annotations@2.22?type=jar"/>
       <dependency ref="pkg:maven/tools.jackson.core/jackson-core@3.2.1?type=jar"/>
@@ -145523,13 +145523,13 @@ introspection of method/constructor parameter names, without having to add expli
       <dependency ref="pkg:maven/tools.jackson.core/jackson-databind@3.2.1?type=jar"/>
       <dependency ref="pkg:maven/org.snakeyaml/snakeyaml-engine@3.0.1?type=jar"/>
     </dependency>
-    <dependency ref="pkg:maven/org.citrusframework/citrus-validation-yaml@5.0.0?type=jar">
-      <dependency ref="pkg:maven/org.citrusframework/citrus-base@5.0.0?type=jar"/>
+    <dependency ref="pkg:maven/org.citrusframework/citrus-validation-yaml@5.0.2?type=jar">
+      <dependency ref="pkg:maven/org.citrusframework/citrus-base@5.0.2?type=jar"/>
       <dependency ref="pkg:maven/org.yaml/snakeyaml@2.6?type=jar"/>
       <dependency ref="pkg:maven/org.slf4j/slf4j-api@2.0.18?type=jar"/>
     </dependency>
-    <dependency ref="pkg:maven/org.citrusframework/citrus-validation-xml@5.0.0?type=jar">
-      <dependency ref="pkg:maven/org.citrusframework/citrus-base@5.0.0?type=jar"/>
+    <dependency ref="pkg:maven/org.citrusframework/citrus-validation-xml@5.0.2?type=jar">
+      <dependency ref="pkg:maven/org.citrusframework/citrus-base@5.0.2?type=jar"/>
       <dependency ref="pkg:maven/org.springframework/spring-core@7.0.8?type=jar"/>
       <dependency ref="pkg:maven/org.springframework.ws/spring-xml@5.0.2?type=jar"/>
       <dependency ref="pkg:maven/jakarta.xml.bind/jakarta.xml.bind-api@4.0.5?type=jar"/>
@@ -145552,7 +145552,7 @@ introspection of method/constructor parameter names, without having to add expli
       <dependency ref="pkg:maven/jakarta.activation/jakarta.activation-api@2.1.4?type=jar"/>
     </dependency>
     <dependency ref="pkg:maven/net.sf.jtidy/jtidy@r938?type=jar"/>
-    <dependency ref="pkg:maven/org.apache.logging.log4j/log4j-iostreams@2.25.4?type=jar">
+    <dependency ref="pkg:maven/org.apache.logging.log4j/log4j-iostreams@2.25.5?type=jar">
       <dependency ref="pkg:maven/org.apache.logging.log4j/log4j-api@2.25.4?type=jar"/>
     </dependency>
     <dependency ref="pkg:maven/org.slf4j/jul-to-slf4j@2.0.18?type=jar">
