@@ -349,6 +349,52 @@ from("direct:start")
 ----
 
 
+A query parameter can take its value from the message. Write the value as `\{name}`, and the producer takes the value
+from the header `name`, or from the variable `name` when there is no such header. Write `\{name?}` for an optional
+parameter: the producer leaves it out when there is no value. A required `\{name}` without a value is not left out:
+the request still has it, with the placeholder text as its value.
+
+The endpoint URI stays the same for every message, so use `to`, not `toD`. In XML, write `&` as `+&amp;+`.
+
+[tabs]
+====
+Java::
++
+[source,java]
+----
+from("direct:orders")
+  .to("rest:get:orders?status={status}&page={page?}");
+----
+
+XML::
++
+[source,xml]
+----
+<route>
+  <from uri="direct:orders"/>
+  <to uri="rest:get:orders?status={status}&amp;page={page?}"/>
+</route>
+----
+
+YAML::
++
+[source,yaml]
+----
+- route:
+    from:
+      uri: direct:orders
+      steps:
+        - to:
+            uri: rest:get:orders
+            parameters:
+              status: "{status}"
+              page: "{page?}"
+----
+====
+
+With the header `status` set to `open` and no `page`, the request has the query `status=open`.
+
+
 === Rest producer binding
 
 The REST producer supports binding using JSON or XML like the rest-dsl does.
