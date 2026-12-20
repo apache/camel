@@ -792,7 +792,7 @@ header on the Camel Message as shown below:
 ----
 SSLSession session = exchange.getIn().getHeader("CamelNettySSLSession", SSLSession.class);
 // get the first certificate which is client certificate
-javax.security.cert.X509Certificate cert = session.getPeerCertificateChain()[0];
+java.security.cert.X509Certificate cert = (java.security.cert.X509Certificate) session.getPeerCertificates()[0];
 Principal principal = cert.getSubjectX500Principal();
 ----
 
