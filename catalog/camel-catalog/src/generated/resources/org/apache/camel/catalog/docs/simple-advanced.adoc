@@ -668,6 +668,20 @@ whitespace characters.
 </setBody>
 ----
 
+The Java DSL trims as well. A line break at the end of the text, such as `"${body}\n"` in Java code, is removed.
+To keep it, write the escape `\\n` in the Java string. Simple turns it into a line break after the text is trimmed.
+Or turn trimming off with `trim(false)`:
+
+[source,java]
+----
+// the line break is trimmed away
+.setBody(simple("${body}\n"))
+
+// the line break is kept
+.setBody(simple("${body}\\n"))
+.setBody(expression().simple().expression("${body}\n").trim(false).end())
+----
+
 == Loading script from external resource
 
 You can externalize the script and have Camel load it from a resource

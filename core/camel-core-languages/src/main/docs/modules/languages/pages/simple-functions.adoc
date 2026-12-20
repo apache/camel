@@ -382,7 +382,10 @@ but throws a `SimpleAssertionException` with the message `Must be Hello` when th
 
 === Date & Time Functions
 
-The date functions is used for parsing and formatting with date and times.
+The date functions format dates and times. They do not parse text.
+A header, variable or exchange property used as a date must hold a `java.util.Date` or a `long` with the millis.
+A text value such as `2024-05-01` fails with `Cannot find Date/long object`.
+Convert such a value to a `Date` first, for example in a processor or a bean.
 
 [width="100%",cols="10%,10%,80%",options="header",]
 |====
