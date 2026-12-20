@@ -48,7 +48,7 @@ include::partial$component-endpoint-headers.adoc[]
 
 === Exchange Properties
 
-When the timer is fired, it adds the following information as properties
+With `includeMetadata=true`, when the timer fires, the consumer adds the following information as properties
 to the `Exchange`:
 
 [width="100%",cols="10%,10%,80%",options="header",]
@@ -65,6 +65,12 @@ to the `Exchange`:
 
 |`Exchange.TIMER_COUNTER` |`Long` |The current fire counter. Starts from 1.
 |===
+
+`Exchange.TIMER_TIME` is only set when the `time` option is set.
+The consumer also sets the headers `CamelTimerFiredTime` (a `Date`) and `CamelMessageTimestamp`
+(the same time, in milliseconds since the epoch).
+
+With the default `includeMetadata=false` (since Camel 4.1), the consumer sets none of these properties, nor the headers.
 
 === Long-running routes and overlapping fires
 

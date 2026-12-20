@@ -436,14 +436,31 @@ such as `seda:foo?multipleConsumers=true&concurrentConsumers=5`, and still each 
 their own copy of the message. The `multipleConsumers=true` option must be specified
 on every consumer.
 
-=== Extracting queue information.
+=== Queue size
 
-If needed, information such as queue size, etc. can be obtained without
-using JMX in this fashion:
+`getEndpoint(String)` returns an `Endpoint`. Ask for the `SedaEndpoint` type to read the number of
+messages in the queue:
 
 ._Java-only: programmatic access to `SedaEndpoint` internals_
 [source,java]
 ----
-SedaEndpoint seda = context.getEndpoint("seda:xxxx");
-int size = seda.getExchanges().size();
+SedaEndpoint seda = context.getEndpoint("seda:xxxx", SedaEndpoint.class);
+int size = seda.getCurrentQueueSize();
 ----
+
+The endpoints share the queue by its name, so any `seda:xxxx` endpoint gives the same size, whatever its options.
+`getExchanges()` returns a copy of the queue: use it to browse the messages, not to count them.
+
+For example, a timer route that logs the size of the `orders` queue every 10 seconds:
+
+[source,java]
+----
+from("timer:queueSize?period=10000")
+    .process(e -> {
+        SedaEndpoint seda = e.getContext().getEndpoint("seda:orders", SedaEndpoint.class);
+        e.getMessage().setBody(seda.getCurrentQueueSize());
+    })
+    .log("seda:orders holds ${body} messages");
+----
+
+With JMX enabled, the same value is the `CurrentQueueSize` attribute of the endpoint MBean.

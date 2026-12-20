@@ -639,6 +639,32 @@ YAML::
 
 `myStrategy` object should be a subclass of `HeaderFilterStrategy` and must be placed in the Camel registry, either manually or by registration as a bean in Spring, as it is `CamelContext` aware.
 
+=== Sending several records at once
+
+With `useIterator=true` (the default), the producer does not send a body that is an `Iterable` or an `Iterator`
+as one record. It sends one record per element, and the exchange continues once Kafka has acknowledged all of them.
+A Jackson JSON array node is also sent as one record per element. Set `useIterator=false` to send such a body as one record.
+
+An element can be an `Exchange` or a `Message`, for example the `List<Exchange>` that the Aggregate EIP builds with
+`AggregationStrategies.groupedExchange()`. For such an element, the producer reads these headers from the element:
+
+* `CamelKafkaKey`: the key of the record. The `key` option is only used when the element has no such header.
+* `CamelKafkaOverrideTopic`: the topic of the record.
+* `CamelKafkaPartitionKey`: the partition, unless the `partitionKey` option is set.
+* `CamelKafkaOverrideTimestamp`: the timestamp of the record.
+
+For any other element, such as a `String`, every record goes to the topic of the message that holds the body, with
+the key of the `key` option. The `CamelKafkaKey` header of that message is not used.
+
+By default, every record gets the Kafka headers made from the message that holds the body. Set
+`batchWithIndividualHeaders=true` to make the Kafka headers of each record from its own `Exchange` or `Message` element.
+
+With `recordMetadata=true`, the `CamelKafkaRecordMeta` header holds the `RecordMetadata` of every record, and each
+`Exchange` or `Message` element gets the metadata of its own record.
+
+NOTE: The Kafka producer has no request-reply. With the `InOut` exchange pattern, the exchange continues once Kafka has
+acknowledged the record, and the body is unchanged.
+
 === Kafka Transaction
 
 You need to add `transactionalId=<tx-id>` or `transacted=true` to enable Kafka transactions with the producer.
