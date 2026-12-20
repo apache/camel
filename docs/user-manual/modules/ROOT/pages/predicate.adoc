@@ -169,7 +169,7 @@ For a flag that is known when the route is built, the Java DSL has `PredicateBui
 
 [source,java]
 ----
-boolean auditEnabled = ...;
+boolean auditEnabled = Boolean.getBoolean("audit.enabled");
 
 from("jms:queue:order")
     .filter(PredicateBuilder.constant(auditEnabled))
