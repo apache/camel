@@ -381,6 +381,11 @@ The Splitter will by default return the original input message.
 
 You can control this by using a custom `AggregationStrategy`.
 
+NOTE: An xref:aggregate-eip.adoc[Aggregate] EIP inside the split block does not change what the Split EIP returns.
+The aggregator works on copies of the split messages, and sends the combined message to its own outputs.
+That message never becomes the result of the Split EIP.
+To combine the split messages into the result, use the `AggregationStrategy` of the Split EIP, as shown in <<_aggregating,Aggregating>>.
+
 === Doing something after the last split message
 
 The split messages are copies of the input message, and the Splitter returns the original input message when it is
@@ -725,6 +730,30 @@ The bean should just return something that the splitter can work with when split
 
 TIP: The bean method `splitMe` uses `Exchange` as parameter, however, Camel supports
 xref:manual:ROOT:bean-binding.adoc[Bean Parameter Binding], which allows using other parameters types instead.
+
+The bean can also return a `List` of `Message` objects, to give each split message headers of its own.
+A returned `Message` replaces the whole message of the split exchange, headers included.
+So the split message has only the headers set on the returned `Message`, and not the headers of the input message.
+Copy the headers you still need, such as `CamelFileName`:
+
+[source,java]
+----
+public class MyCustomSplitter {
+
+    public List<Message> splitMe(Exchange exchange) {
+        String fileName = exchange.getMessage().getHeader(Exchange.FILE_NAME, String.class);
+        List<Message> answer = new ArrayList<>();
+        for (String line : exchange.getMessage().getBody(String.class).split("\n")) {
+            Message message = new DefaultMessage(exchange.getContext());
+            message.setHeader(Exchange.FILE_NAME, fileName);
+            message.setHeader("lineLength", line.length());
+            message.setBody(line);
+            answer.add(message);
+        }
+        return answer;
+    }
+}
+----
 
 ==== Reading one element at a time
 
