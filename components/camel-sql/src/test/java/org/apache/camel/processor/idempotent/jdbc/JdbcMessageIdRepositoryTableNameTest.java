@@ -31,7 +31,10 @@ class JdbcMessageIdRepositoryTableNameTest {
 
     @BeforeEach
     void setUp() {
-        dataSource = new EmbeddedDatabaseBuilder().setType(EmbeddedDatabaseType.H2).build();
+        dataSource = new EmbeddedDatabaseBuilder()
+                .setType(EmbeddedDatabaseType.H2)
+                .generateUniqueName(true)
+                .build();
     }
 
     @AfterEach
@@ -50,5 +53,26 @@ class JdbcMessageIdRepositoryTableNameTest {
         assertEquals(query, repository.getQueryString());
         assertEquals(JdbcMessageIdRepository.DEFAULT_INSERT_STRING.replace("CAMEL_MESSAGEPROCESSED", "CUSTOM_TABLE"),
                 repository.getInsertString());
+    }
+
+    @Test
+    void tableNameKeepsAQueryAllStringThatIsSet() {
+        JdbcCachedMessageIdRepository repository = new JdbcCachedMessageIdRepository(dataSource, "myProcessor");
+        String query = JdbcCachedMessageIdRepository.DEFAULT_QUERY_ALL_STRING.replace("CAMEL_MESSAGEPROCESSED", "OTHER_TABLE");
+        repository.setQueryAllString(query);
+        repository.setTableName("CUSTOM_TABLE");
+        repository.init();
+
+        assertEquals(query, repository.getQueryAllString());
+    }
+
+    @Test
+    void tableNameRewritesTheDefaultQueryAllString() {
+        JdbcCachedMessageIdRepository repository = new JdbcCachedMessageIdRepository(dataSource, "myProcessor");
+        repository.setTableName("CUSTOM_TABLE");
+        repository.init();
+
+        assertEquals(JdbcCachedMessageIdRepository.DEFAULT_QUERY_ALL_STRING.replace("CAMEL_MESSAGEPROCESSED", "CUSTOM_TABLE"),
+                repository.getQueryAllString());
     }
 }
