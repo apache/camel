@@ -20,7 +20,9 @@ import java.nio.file.Path;
 import java.util.List;
 import java.util.function.Function;
 
+import org.apache.camel.dsl.jbang.core.common.CommandLineHelper;
 import org.apache.camel.dsl.jbang.core.common.CommandLineTestHelper;
+import org.apache.camel.dsl.jbang.core.common.CommandTree;
 import org.apache.camel.dsl.jbang.run.common.RuntimeType;
 import org.apache.camel.dsl.jbang.run.export.ExportRequest;
 import org.junit.jupiter.api.Test;
@@ -78,6 +80,35 @@ class ExportOptionsTest extends CamelCommandBaseTestSupport {
         // an option with a default value that was not given
         assertThat(request.given("java-version")).isFalse();
         assertThat(request.javaVersion).isEqualTo("21");
+    }
+
+    @Test
+    void optionsFromTheUserConfigurationAreNotGiven() throws Exception {
+        // camel config set: the user configuration is the default of the options, so it must not win over the
+        // application.properties of the project (CAMEL-28004)
+        useTestHomeDir();
+        UserConfigHelper.createUserConfig(
+                "runtime=spring-boot\ngav=com.foo:acme:1.0-SNAPSHOT\ncamel-version=4.12.0\njava-version=25\nmaven-wrapper=false");
+
+        CamelJBangMain main = new CamelJBangMain().withPrinter(printer);
+        Export export = main.command(new Export());
+        CommandTree tree = new CommandTree(main).addSubcommand("export", new CommandTree(export));
+        CommandLineHelper.augmentWithUserConfiguration(tree, printer);
+        tree.parse("export", "--camel-version", "4.18.0", "--java=21", "--maven-wrapper", "hello.camel.yaml");
+
+        ExportRequest request = export.toRequest();
+        // given on the command line: a value after a space, an alias, and a flag without a value
+        assertThat(request.given("camel-version")).isTrue();
+        assertThat(request.camelVersion).isEqualTo("4.18.0");
+        assertThat(request.given("java-version")).isTrue();
+        assertThat(request.javaVersion).isEqualTo("21");
+        assertThat(request.given("maven-wrapper")).isTrue();
+        assertThat(request.mavenWrapper).isTrue();
+        // only in the user configuration: the value is used, but the option is not given
+        assertThat(request.given("runtime")).isFalse();
+        assertThat(request.runtime).isEqualTo(RuntimeType.springBoot);
+        assertThat(request.given("gav")).isFalse();
+        assertThat(request.gav).isEqualTo("com.foo:acme:1.0-SNAPSHOT");
     }
 
     private record CommandAndOptions(CamelCommand command, ExportOptions options, Function<CamelCommand, List<String>> files) {

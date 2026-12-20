@@ -86,6 +86,9 @@ Camel CLI uses two configuration files:
 The local file is laid over the global one: a key of the local file wins, and the other keys of the global file
 still apply. With `repos` in the global file and `runtime` in the local one, a command in that directory uses both.
 
+The values of these files are defaults of the options. An option given on the command line wins over them, and so does
+the same `camel.jbang` setting in the `application.properties` of the project with `camel run` and `camel export`.
+
 Commands target global by default. Use `--global=false` for local configuration.
 
 NOTE: These files were previously named `.camel-jbang-user.properties` (global) and

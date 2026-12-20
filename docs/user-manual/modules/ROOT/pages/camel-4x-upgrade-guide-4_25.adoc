@@ -34,7 +34,9 @@ with `camel.jbang.camel-version=4.10.0` in the file, `camel export --camel-versi
 4.10.0. This applies to `--runtime`, `--gav`, `--parent-pom`, `--java-version`, `--camel-version`,
 `--kamelets-version`, `--local-kamelet-dir`, `--spring-boot-version`, `--camel-spring-boot-version`, `--maven-wrapper`,
 `--camel-wrapper`, `--dir`, `--open-api`, `--exclude` and the Maven settings options. An option that is not given still
-takes its value from the file.
+takes its value from the file. A value of the user configuration (`camel config set`) is not given on the command line:
+the file wins over it, with `camel export` and also with `camel run`, where in 4.24 the user configuration won over the
+file.
 
 === Camel CLI - camel update run uses the rewrite-maven-plugin version of the upgrade recipes
 
