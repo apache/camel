@@ -36,7 +36,7 @@ option, e.g., by setting `fileName=thefilename`.
 dynamic part of the filename.
 The directory is fixed when the endpoint is created: to write to a dynamic directory use `toD`, and to read from one
 use `pollEnrich` with a simple expression (`pollEnrich().simple("...")` in Java), as `pollEnrich("...")` uses the
-uri as is.
+uri as is. See xref:eips:pollEnrich-eip.adoc[Poll Enrich] for reading a file in the middle of a route.
 
 Camel still creates an endpoint without a directory, such as `+file://?autoCreate=false+`. Its producer writes a
 relative file name in the working directory of the JVM. With `jailStartingDirectory` enabled (the default), it refuses
@@ -819,6 +819,86 @@ good at detecting this. You may also want to look at the `doneFileName`
 option, which uses a marker file (_done file_) to signal when a file is
 done and ready to be consumed.
 
+=== Read locks
+
+A read lock keeps the consumer from picking up a file that another process is still writing. The consumer acquires
+the read lock before it processes the file. The `readLock` option selects the read lock, and the default is `none`:
+
+[width="100%",cols="1,3",options="header"]
+|===
+| readLock | How it works
+| `none` | No read lock is used.
+| `markerFile` | Camel creates a marker file (the file name with the `.camelLock` extension), and does not pick up a
+file that already has one.
+| `changed` | Checks the length and the modification time of the file, until they stay the same between two checks.
+| `fileLock` | Uses `java.nio.channels.FileLock`. Not supported on Windows.
+| `rename` | Tries to rename the file, to test whether another process still holds it.
+| `idempotent` | Adds the file to the `idempotentRepository`, and skips the file when it is there already. See
+"Consuming from several nodes" below.
+| `idempotent-changed` | `idempotent` and `changed` together.
+| `idempotent-rename` | `idempotent` and `rename` together.
+|===
+
+The read locks `changed`, `fileLock`, `rename`, `idempotent-changed` and `idempotent-rename` check again every
+`readLockCheckInterval` (default 1000 millis). When the lock is not granted within `readLockTimeout` (default 10000
+millis), the consumer skips the file, and tries it again on the next poll. `readLockTimeout` must be higher than
+`readLockCheckInterval`, or the route fails to start. The consumer acquires the read locks one file after the other,
+so a file that waits for its lock delays the files after it.
+
+==== The changed read lock
+
+Use `readLock=changed` when other applications write files directly into the directory. It has a few gotchas:
+
+* It takes at least `readLockCheckInterval` for each file. The first check only records the length and the
+modification time, and the next check compares them.
+* `readLockMinLength` is 1 by default, so an empty file is never consumed. The read lock waits until
+`readLockTimeout`, skips the file, and does the same again on every poll. Set `readLockMinLength=0` to consume empty
+files.
+* With `readLockMinAge`, the read lock takes a file as soon as its modification time is older than this age. It does
+not compare the length and the modification time then. A newer file waits until it is old enough.
+* A file that keeps changing for longer than `readLockTimeout` is skipped. For slow writers, raise
+`readLockCheckInterval` and `readLockTimeout` together, with the timeout at least 2 or 3 times the interval.
+
+For example, to also consume empty files, and to wait up to 30 seconds for a file to stop changing:
+
+[tabs]
+====
+Java::
++
+[source,java]
+----
+from("file:inbox?readLock=changed&readLockCheckInterval=2000&readLockTimeout=30000&readLockMinLength=0")
+    .to("bean:processInbox");
+----
+
+XML::
++
+[source,xml]
+----
+<route>
+  <from uri="file:inbox?readLock=changed&amp;readLockCheckInterval=2000&amp;readLockTimeout=30000&amp;readLockMinLength=0"/>
+  <to uri="bean:processInbox"/>
+</route>
+----
+
+YAML::
++
+[source,yaml]
+----
+- route:
+    from:
+      uri: file:inbox
+      parameters:
+        readLock: changed
+        readLockCheckInterval: 2000
+        readLockTimeout: 30000
+        readLockMinLength: 0
+      steps:
+        - to:
+            uri: bean:processInbox
+----
+====
+
 === Symbolic links and the starting directory
 
 With `jailStartingDirectory` enabled (the default), symbolic links are resolved when checking that a file stays within
@@ -1312,6 +1392,48 @@ consumed before:
 DEBUG FileConsumer is idempotent and the file has been consumed before. Will skip this file: target\idempotent\report.txt
 ----
 
+=== Consuming a changed file again
+
+With `noop=true`, the file stays in the directory, and the consumer turns on `idempotent` to not read it again on the
+next poll. The idempotent key is the absolute file name. So when the file is changed, or written again with the same
+name, the consumer skips it. To consume the file again after a change, add the modification time to the key:
+
+[tabs]
+====
+Java::
++
+[source,java]
+----
+from("file:inbox?noop=true&idempotentKey=${file:name}-${file:modified}")
+    .to("bean:processInbox");
+----
+
+XML::
++
+[source,xml]
+----
+<route>
+  <from uri="file:inbox?noop=true&amp;idempotentKey=${file:name}-${file:modified}"/>
+  <to uri="bean:processInbox"/>
+</route>
+----
+
+YAML::
++
+[source,yaml]
+----
+- route:
+    from:
+      uri: file:inbox
+      parameters:
+        noop: true
+        idempotentKey: "${file:name}-${file:modified}"
+      steps:
+        - to:
+            uri: bean:processInbox
+----
+====
+
 === Idempotent Repository
 
 ==== Using a file-based idempotent repository
@@ -1451,6 +1573,63 @@ YAML::
             uri: bean:processInbox
 ----
 ====
+
+=== Consuming from several nodes
+
+When consumers on several nodes read the same shared directory, two nodes can pick up the same file. The `markerFile`
+read lock is not guaranteed to prevent this across nodes, and `fileLock` only works when the shared file system
+supports distributed file locks. There are two better ways.
+
+The first is an idempotent read lock (`readLock=idempotent`, `idempotent-changed` or `idempotent-rename`) with an
+idempotent repository that all the nodes share. A node adds the file to the repository before it processes the file,
+and a node that cannot add it skips the file. The idempotent read locks need the `idempotentRepository` option, or the
+route fails to start. Use a repository that keeps its keys outside the JVM, such as the JDBC, JPA, Hazelcast,
+Infinispan or Redis ones. `MemoryIdempotentRepository` and `FileIdempotentRepository` only work within one JVM. See
+the xref:eips:idempotentConsumer-eip.adoc[Idempotent Consumer] EIP for the repositories.
+
+By default, the key stays in the repository after the file was processed (`readLockRemoveOnCommit=false`), so another
+node does not pick up the file in a race. When processing fails, the key is removed (`readLockRemoveOnRollback=true`),
+so the file can be picked up again.
+
+[tabs]
+====
+Java::
++
+[source,java]
+----
+from("file:/shared/inbox?readLock=idempotent&idempotentRepository=#myRepo")
+    .to("bean:processInbox");
+----
+
+XML::
++
+[source,xml]
+----
+<route>
+  <from uri="file:/shared/inbox?readLock=idempotent&amp;idempotentRepository=#myRepo"/>
+  <to uri="bean:processInbox"/>
+</route>
+----
+
+YAML::
++
+[source,yaml]
+----
+- route:
+    from:
+      uri: file:/shared/inbox
+      parameters:
+        readLock: idempotent
+        idempotentRepository: "#myRepo"
+      steps:
+        - to:
+            uri: bean:processInbox
+----
+====
+
+The second way is to run the consumer on one node at a time. The xref:master-component.adoc[Master] component, or a
+clustered route policy, starts the consumer on the leader node only, and another node takes over when the leader
+stops. See xref:manual::clustering.adoc[Clustering].
 
 === Filtering Strategies
 

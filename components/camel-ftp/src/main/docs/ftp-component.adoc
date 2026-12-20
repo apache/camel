@@ -330,6 +330,18 @@ consumer is created, also with `poll` and `pollEnrich`, with `IllegalArgumentExc
 The `readLock` option is not checked when a custom `exclusiveReadLockStrategy` or `processStrategy`
 is set, as it does not apply then.
 
+`readLock=changed` works on remote files as on local files (see the xref:file-component.adoc[File] component), with
+these differences:
+
+* With ftp and ftps, each check lists the directory of the file on the server, to read the length and the
+modification time of the file. This is slow when the directory holds many files. Set `fastExistsCheck=true` to list
+only the file, if the server supports it. With sftp, each check reads the attributes of the file in one request.
+* The defaults are higher: `readLockCheckInterval` is 5000 millis and `readLockTimeout` is 20000 millis. So the read
+lock takes at least 5 seconds for each file.
+* `readLockMinLength` is 1 by default, so an empty file is never consumed. Set `readLockMinLength=0` to consume empty
+files.
+* It only reads the file information, so it does not need write access on the server.
+
 When moving files using `move` or `preMove` option the files are
 restricted to the FTP_ROOT folder. That prevents you from moving files
 outside the FTP area. If you want to move files to another area, you can
