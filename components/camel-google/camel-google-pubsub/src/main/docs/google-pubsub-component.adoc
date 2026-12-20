@@ -90,6 +90,12 @@ The component will acknowledge the message once exchange processing has been com
 If the route throws an exception, the exchange is marked as failed, and the component will NACK the message.
 It will be redelivered immediately.
 
+An exception that the route handles does not fail the exchange, so the component ACKs the message and Pub/Sub does not
+redeliver it. This is the case with `doTry` and `doCatch`, with `onException(...).handled(true)`, and with a Dead Letter
+Channel error handler. Only an exception that is still on the exchange when it completes makes the component NACK the
+message. So a message that a Dead Letter Channel handled does not reach the dead-letter topic of the subscription (see
+<<Delivery Attempts and Dead Letter Queues>>). To decide yourself, use `ackMode=NONE` (see <<Manual Acknowledgement>>).
+
 The component acks or nacks the message it received, also when the route changed or removed the
 `GooglePubsubConstants.ACK_ID` header (the Acknowledgement ID of the message), or replaced the message.
 With manual acknowledgement and the synchronous consumer, the Acknowledgement IDs are taken from the exchange given to
