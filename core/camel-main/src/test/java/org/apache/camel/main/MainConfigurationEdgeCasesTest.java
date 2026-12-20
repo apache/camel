@@ -23,6 +23,7 @@ import org.apache.camel.CamelContext;
 import org.apache.camel.Service;
 import org.apache.camel.impl.engine.DefaultManagementStrategy;
 import org.apache.camel.impl.event.DefaultEventFactory;
+import org.apache.camel.spi.CamelMDCService;
 import org.apache.camel.spi.CamelMetricsService;
 import org.apache.camel.spi.EventFactory;
 import org.apache.camel.support.service.ServiceSupport;
@@ -72,6 +73,38 @@ public class MainConfigurationEdgeCasesTest {
         }
     }
 
+    public static class MyMdcService extends ServiceSupport implements CamelMDCService {
+        private CamelContext camelContext;
+        private String customExchangeHeaders;
+        private String customExchangeProperties;
+
+        @Override
+        public CamelContext getCamelContext() {
+            return camelContext;
+        }
+
+        @Override
+        public void setCamelContext(CamelContext camelContext) {
+            this.camelContext = camelContext;
+        }
+
+        public String getCustomExchangeHeaders() {
+            return customExchangeHeaders;
+        }
+
+        public void setCustomExchangeHeaders(String customExchangeHeaders) {
+            this.customExchangeHeaders = customExchangeHeaders;
+        }
+
+        public String getCustomExchangeProperties() {
+            return customExchangeProperties;
+        }
+
+        public void setCustomExchangeProperties(String customExchangeProperties) {
+            this.customExchangeProperties = customExchangeProperties;
+        }
+    }
+
     @Test
     public void testTraceRestsDefault() {
         Main main = new Main();
@@ -109,6 +142,58 @@ public class MainConfigurationEdgeCasesTest {
         main.start();
         try {
             assertFalse(service.isStarted());
+        } finally {
+            main.stop();
+        }
+    }
+
+    @Test
+    public void testMdcFromJavaApi() {
+        MyMdcService service = new MyMdcService();
+        Main main = new Main();
+        main.bind("myMdc", service);
+        assertFalse(main.configure().hasMdcConfiguration());
+        main.configure().mdc().withEnabled(true).withCustomExchangeHeaders("foo").withCustomExchangeProperties("bar");
+        assertTrue(main.configure().hasMdcConfiguration());
+        assertSame(main.configure(), main.configure().mdc().end());
+        main.start();
+        try {
+            assertTrue(service.isStarted());
+            assertEquals("foo", service.getCustomExchangeHeaders());
+            assertEquals("bar", service.getCustomExchangeProperties());
+        } finally {
+            main.stop();
+        }
+    }
+
+    @Test
+    public void testMdcDisabledFromJavaApi() {
+        MyMdcService service = new MyMdcService();
+        Main main = new Main();
+        main.bind("myMdc", service);
+        main.configure().mdc().withEnabled(false).withCustomExchangeHeaders("foo");
+        assertTrue(main.configure().hasMdcConfiguration());
+        main.start();
+        try {
+            assertFalse(service.isStarted());
+        } finally {
+            main.stop();
+        }
+    }
+
+    @Test
+    public void testMdcPropertiesTakePrecedenceOverJavaApi() {
+        MyMdcService service = new MyMdcService();
+        Main main = new Main();
+        main.bind("myMdc", service);
+        main.configure().mdc().withEnabled(true).withCustomExchangeHeaders("fromJava")
+                .withCustomExchangeProperties("javaProp");
+        main.addProperty("camel.mdc.customExchangeHeaders", "fromProp");
+        main.start();
+        try {
+            assertTrue(service.isStarted());
+            assertEquals("fromProp", service.getCustomExchangeHeaders());
+            assertEquals("javaProp", service.getCustomExchangeProperties());
         } finally {
             main.stop();
         }

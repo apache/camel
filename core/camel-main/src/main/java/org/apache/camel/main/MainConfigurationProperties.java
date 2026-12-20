@@ -327,6 +327,16 @@ public class MainConfigurationProperties extends DefaultConfigurationProperties<
     }
 
     /**
+     * To configure MDC.
+     */
+    public MdcConfigurationProperties mdc() {
+        if (mdcConfigurationProperties == null) {
+            mdcConfigurationProperties = new MdcConfigurationProperties(this);
+        }
+        return mdcConfigurationProperties;
+    }
+
+    /**
      * Whether there has been any MDC configuration specified
      */
     public boolean hasMdcConfiguration() {
