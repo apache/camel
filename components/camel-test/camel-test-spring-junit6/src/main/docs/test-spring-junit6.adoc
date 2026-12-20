@@ -223,7 +223,7 @@ The following annotations can be used with `camel-spring-junit6` unit testing.
 
 
 
-== Migrating Camel Spring Tests from JUnit 4 to JUnit 5
+== Migrating Camel Spring Tests from JUnit 4 to JUnit 6
 
 Find below some hints to help in migrating Camel Spring tests from JUnit 4 to JUnit 6.
 
@@ -243,7 +243,7 @@ TIP: It's possible to run JUnit 5 & JUnit 6 based Camel Spring tests side by sid
 
 === Migration steps
 
-* Migration steps from camel-test-junit6 should have been applied first
+* Migration steps from xref:components:others:test-junit6.adoc[camel-test-junit6] should have been applied first
 * Imports of `org.apache.camel.test.spring.\*` should be replaced with `org.apache.camel.test.spring.junit6.*`
 * Usage of `@RunWith(CamelSpringRunner.class)` should be replaced with `@CamelSpringTest`
 * Usage of `@BootstrapWith(CamelTestContextBootstrapper.class)` should be replaced with `@CamelSpringTest`

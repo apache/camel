@@ -54,6 +54,101 @@ public class SimpleMockTest extends CamelTestSupport {
 }
 ----
 
+== Writing tests
+
+The base class `CamelTestSupport` creates the `CamelContext`, adds the routes and starts it.
+The sections below cover common testing needs.
+
+=== Binding beans to the registry
+
+Routes often refer to beans by name, such as `bean("myBean")` or an endpoint option with `#bean:myDataSource`.
+To bind these beans in the test, override the `bindToRegistry` method:
+
+._Java-only: binding beans with CamelTestSupport_
+[source,java]
+----
+@Override
+protected void bindToRegistry(Registry registry) throws Exception {
+    registry.bind("myBean", new MyBean());
+}
+----
+
+You can also annotate a field or a method of the test class with `@BindToRegistry`:
+
+._Java-only: binding beans with an annotation_
+[source,java]
+----
+@BindToRegistry("myBean")
+private final MyBean myBean = new MyBean();
+----
+
+Both are applied after the `CamelContext` is created, and before the routes are added and started.
+
+TIP: To replace a bean in a Camel Main application, see xref:components:others:test-main-junit5.adoc#_replace_an_existing_bean[Replace an existing bean] in Test Main JUnit5.
+
+=== Testing several RouteBuilders
+
+The `createRouteBuilder` method returns a single `RouteBuilder`.
+When the routes to test are in several classes, override `createRouteBuilders` instead:
+
+._Java-only: adding several RouteBuilders_
+[source,java]
+----
+@Override
+protected RoutesBuilder[] createRouteBuilders() {
+    return new RoutesBuilder[] { new OrderRoute(), new InvoiceRoute() };
+}
+----
+
+=== Testing a Processor
+
+You can test a `Processor` without a route.
+Create an `Exchange` with `TestSupport.createExchangeWithBody`, call the processor, and check the message:
+
+._Java-only: unit testing a Processor_
+[source,java]
+----
+@Test
+public void testProcessor() throws Exception {
+    Exchange exchange = TestSupport.createExchangeWithBody(context, "Hello");
+
+    new MyProcessor().process(exchange);
+
+    assertEquals("Hello World", exchange.getMessage().getBody(String.class));
+}
+----
+
+The processor is called directly, so no error handler or other EIP is involved.
+
+=== Evaluating a predicate
+
+To check a predicate in a given language, evaluate it on an `Exchange`:
+
+._Java-only: evaluating a predicate_
+[source,java]
+----
+@Test
+public void testPredicate() {
+    Exchange exchange = TestSupport.createExchangeWithBody(context, "Hello World");
+
+    TestSupport.assertPredicate(context, "simple", "${body} contains 'World'", exchange, true);
+}
+----
+
+`TestSupport.assertExpression` does the same for an expression and its expected value.
+
+=== The test lifecycle
+
+By default, each test method gets its own `CamelContext`.
+It is created and started before the test method, and stopped after it.
+Mock endpoints and other state do not carry over from one test method to the next.
+
+When the test class is annotated with `@TestInstance(Lifecycle.PER_CLASS)`, all test methods share one `CamelContext`.
+It is created before the first test method, and stopped after the last one.
+Mock endpoints keep their received messages and expectations between the test methods.
+Reset them at the start of each test method, for example with `MockEndpoint.resetMocks(context)`.
+Camel logs a warning that this mode is deprecated.
+
 == Migrating Camel Tests from JUnit 4 to JUnit 5
 
 Find below some hints to help in migrating camel tests from JUnit 4 to JUnit 5.

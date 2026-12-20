@@ -330,6 +330,73 @@ mock.message(0).header("num").expression(o -> {
 This example is a bit silly, and in a real use-case you would use custom functions
 in advanced testing where you need to do some special coding based on business logic and data.
 
+=== Stubbing replies
+
+A mock endpoint records the messages it receives, and by default it does not change them.
+It can also stand in for a real system and return a reply, or fail.
+Use one of these methods:
+
+[width="100%",cols="1m,2",options="header",]
+|===
+|Method |Description
+|whenAnyExchangeReceived(Processor)
+|Calls the processor for every message received.
+
+|whenExchangeReceived(int, Processor)
+|Calls the processor only for the message with the given index. The index starts at 1 for the first message. It takes precedence over the processor of the other methods.
+
+|returnReplyBody(Expression)
+|Sets the message body to the result of the expression.
+
+|returnReplyHeader(String, Expression)
+|Sets the header to the result of the expression.
+|===
+
+The processor works on the exchange of the route, so the reply is what the next step of the route, or the caller, gets.
+The mock records a copy of the message before the processor runs, so the expectations check the message as it arrived.
+An exception thrown by the processor is set on the exchange, which lets you test the error handling of the route.
+
+`whenAnyExchangeReceived`, `returnReplyBody` and `returnReplyHeader` all set the same processor, so the last call wins.
+To set both the body and a header, use a single `whenAnyExchangeReceived` processor.
+Calling `reset()` on the mock endpoint removes the processors.
+
+The example below tests the route `from("direct:start").to("mock:inventory")`.
+The first call to the stub fails, and the next calls get a reply:
+
+._Java-only: stubbing replies on a mock endpoint_
+[source,java]
+----
+@Test
+public void testStubReplies() throws Exception {
+    MockEndpoint inventory = getMockEndpoint("mock:inventory");
+    inventory.expectedMessageCount(2);
+    inventory.whenExchangeReceived(1, exchange -> {
+        throw new IOException("Inventory system is down");
+    });
+    inventory.whenAnyExchangeReceived(exchange -> {
+        exchange.getMessage().setBody("In stock");
+        exchange.getMessage().setHeader("quantity", 5);
+    });
+
+    assertThrows(CamelExecutionException.class,
+            () -> template.requestBody("direct:start", "Camel", String.class));
+    String reply = template.requestBody("direct:start", "Camel", String.class);
+    assertEquals("In stock", reply);
+
+    MockEndpoint.assertIsSatisfied(context);
+}
+----
+
+To return a fixed or computed body, use `returnReplyBody` with an expression from `org.apache.camel.builder.Builder`:
+
+._Java-only: returning a reply body_
+[source,java]
+----
+getMockEndpoint("mock:inventory").returnReplyBody(simple("${body} is in stock"));
+----
+
+When the endpoint is mocked with `mockEndpointsAndSkip` (see below), the stub replaces the reply of the real endpoint.
+
 === Mocking existing endpoints
 
 Camel now allows you to automatically mock existing endpoints in your
@@ -388,6 +455,14 @@ include::{examplesdir}/core/camel-core/src/test/java/org/apache/camel/processor/
 The pattern supported can be a wildcard or a regular expression. See
 more details about this at Intercept as it is the
 same matching function used by Camel.
+
+The auto mocking, with `adviceWith` or with the test kit (below), applies to the whole `CamelContext`, not only to the route you advice:
+
+* It applies to the endpoints of all routes.
+* It applies to messages sent with a `ProducerTemplate`, such as `template.sendBody("direct:start", ...)` in the test.
+  With `mockEndpoints()`, this message is also received by `mock:direct:start`.
+* It never mocks the input of a route (`from`), so the route still consumes from the real endpoint.
+  To replace the input endpoint, use `replaceFromWith` (see xref:manual::advice-with.adoc[AdviceWith]).
 
 [NOTE]
 Mind that mocking endpoints causes the messages to be copied when they
@@ -481,6 +556,10 @@ The same example using the Test Kit
 ----
 include::{examplesdir}/components/camel-test/camel-test-junit6/src/test/java/org/apache/camel/test/junit6/patterns/IsMockEndpointsAndSkipJUnit6Test.java[tags=e1]
 ----
+
+WARNING: Use a pattern that matches only the endpoints to skip.
+The pattern `*` also matches `direct:start`, which the test uses to send messages to the route.
+The `ProducerTemplate` then sends the message only to `mock:direct:start`, and the route never receives it.
 
 === Limiting the number of messages to keep
 

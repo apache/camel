@@ -21,9 +21,9 @@ the most commonly used methods:
 [width="100%",cols="1m,4",options="header",]
 |=======================================================================
 |Method |Description
-| mockEndpoints | Mocks all endpoints in the route.
-| mockEndpoints(patterns) | Mocks all endpoints in the route that matches the patterns. You can use wildcards and regular expressions in the given pattern to match multiple endpoints.
-| mockEndpointsAndSkip(patterns) | Mocks all endpoints and skip sending to the endpoint in the route that matches the patterns. You can use wildcards and regular expressions in the given pattern to match multiple endpoints.
+| mockEndpoints | Mocks all endpoints in the CamelContext, not only in the adviced route.
+| mockEndpoints(patterns) | Mocks all endpoints in the CamelContext that match the patterns. You can use wildcards and regular expressions in the given pattern to match multiple endpoints.
+| mockEndpointsAndSkip(patterns) | Mocks all endpoints in the CamelContext that match the patterns, and skip sending to the original endpoints. You can use wildcards and regular expressions in the given pattern to match multiple endpoints.
 | replaceFromWith(uri) | To replace the route input with a new endpoint.
 | weaveByUri(pattern) | Manipulates the route at the nodes sending to endpoints matching the pattern.
 | weaveById(pattern) | Manipulates the route at the node IDs that matches the pattern.
@@ -246,6 +246,17 @@ public void testMockEndpoints() throws Exception {
     MockEndpoint.assertIsSatisfied(context);
 }
 ----
+
+The mocking applies to the whole `CamelContext`, and not only to the route you advice:
+
+* It applies to the endpoints of all routes.
+* It applies to messages sent with a `ProducerTemplate`, such as `template.sendBody("direct:start", ...)` in the test.
+* It never mocks the input of a route (`from`), so the route still consumes from the real endpoint.
+  Use `replaceFromWith` to replace the input endpoint.
+
+With `mockEndpointsAndSkip`, the message is sent only to the mock endpoint.
+The pattern `*` also matches `direct:start`, which the test uses to send messages to the route.
+The route then never receives the message, so use a pattern that matches only the endpoints to skip.
 
 Replacing the input endpoints, or mocking endpoints in Camel routes by using `adviceWith` is just the beginning
 of the route manipulation capabilities available. The following section covers how to go even deeper.
