@@ -207,6 +207,32 @@ does not choose one of them (in a Spring application context, it uses the `@Prim
 `SpringTransactionPolicy` that has the transaction manager to use, as with `transacted("txRequired")` in the next
 section.
 
+=== JMS endpoints and transacted routes
+
+The xref:ROOT:jms-component.adoc[JMS] and ActiveMQ components have a `transacted` option of their own, which is not
+the same as `transacted` in the route:
+
+* `transacted=true` on the JMS endpoint (or component) makes the consumer receive and process each message in a JMS
+transaction. When the route fails, the transaction rolls back, and the broker redelivers the message. With one broker
+and no other resource, this is all you need.
+* `transacted` in the route runs the route in a transaction of a Spring or JTA transaction manager, for example to
+include a database.
+* `transacted` in the route does not make the JMS consumer transacted. Without `transacted=true` on the endpoint, and
+with the default acknowledgement mode, the consumer acknowledges the message when it receives it, and the broker does
+not redeliver it when the route fails.
+
+A message that the route sends with the JMS component is part of the transaction of the consumer when the producer uses
+the same connection factory, see
+xref:ROOT:jms-component.adoc#_enabling_transacted_consumption[Enabling Transacted Consumption].
+Otherwise, a producer with `transacted=true` sends in a local JMS transaction that is synchronized with the
+transaction of the route (such as a database transaction) and commits right after it. A producer without `transacted`
+sends the message at once, also when the route rolls back later.
+
+With a database transaction manager and a transacted JMS consumer, there are two transactions: the database commits
+first, and the JMS transaction commits after it. When the application stops between the two commits, the database has
+the changes, and the broker redelivers the message. Use an xref:idempotentConsumer-eip.adoc[Idempotent Consumer] to
+detect the redelivered message, or a JTA transaction manager with XA to make it one transaction.
+
 === Using different transaction propagations
 
 In some rare situations, you may need to use multiple transactions with the same exchange.

@@ -1689,7 +1689,7 @@ then process the message using the Camel route. To do this, just ensure
 that you set the following properties on the component/endpoint:
 
 * `transacted` = true
-* `transactionManager` = a _Transsaction Manager_ - typically the
+* `transactionManager` = a _Transaction Manager_ - typically the
 `JmsTransactionManager`
 
 See the Transactional Client EIP pattern
