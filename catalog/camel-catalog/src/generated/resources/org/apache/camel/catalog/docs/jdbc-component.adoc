@@ -294,6 +294,8 @@ exchange.getMessage().setBody("select * from customer order by ID");
 Exchange out = template.send(endpoint, exchange);
 ----
 
+=== Reading large results
+
 If you want to work on the rows one by one instead of the entire
 ResultSet at once, you need to use the Splitter EIP
 such as:
@@ -358,9 +360,17 @@ For a statement with side effects that returns rows (such as an `INSERT` or `DEL
 reports success (and a consumer such as JMS acknowledges its message) although the change is not committed: use
 another output type, such as `SelectList`, when a failed commit must fail the exchange.
 
-Whether the rows are loaded as needed depends on the JDBC driver. For example, the PostgreSQL driver fetches
-`statement.fetchSize` rows at a time only when auto-commit is off (as `resetAutoCommit=true` sets it); otherwise it
-loads all the rows when the statement is executed.
+Whether the rows are loaded as needed depends on the JDBC driver. The `statement.fetchSize` option tells the driver how
+many rows to fetch at a time, and `statement.maxRows` limits the number of rows that the database returns:
+
+* The PostgreSQL driver fetches `statement.fetchSize` rows at a time only when auto-commit is off (as
+  `resetAutoCommit=true` sets it); otherwise, or with the default fetch size of 0, it loads all the rows when the
+  statement is executed.
+* The MySQL Connector/J driver loads all the rows by default. Set `statement.fetchSize=-2147483648`
+  (`Integer.MIN_VALUE`) to read the rows one at a time, or add `useCursorFetch=true` to the JDBC URL and set
+  `statement.fetchSize` above 0. When the rows are read one at a time, the connection runs no other query until all
+  the rows are read or the result set is closed.
+* The Oracle driver fetches 10 rows at a time by default: set a larger `statement.fetchSize` for a large result.
 
 === Polling the database every minute
 
