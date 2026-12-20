@@ -240,6 +240,30 @@ A failover URI connects to one broker at a time. To use several active brokers a
 component for each broker, and spread the messages over them with the xref:eips:loadBalance-eip.adoc[Load Balancer]
 EIP.
 
+== Exchanging messages with AMQP 1.0 clients that are not JMS
+
+The AMQP component sends and receives JMS messages with the Qpid JMS client, which maps each JMS message type to
+an AMQP body section. A client that is not JMS, such as an AMQP 1.0 library of another language, sees these sections:
+
+[width="100%",cols="35%,25%,40%",options="header"]
+|===
+|Body of the Camel message |JMS message |AMQP body section
+|`String` |`TextMessage` |`amqp-value` with a string
+|`byte[]`, `InputStream` or a file |`BytesMessage` |`data`
+|`Map` |`MapMessage` |`amqp-value` with a map
+|===
+
+A client that reads only `data` sections gets no body from a text message. To send the body as a `data`
+section, set `jmsMessageType=Bytes`, or convert the body to `byte[]` before the `amqp` endpoint.
+
+A received message with a `data` section becomes a `BytesMessage`, and the body is a `byte[]`. When the
+content type of the message is text, such as `text/plain` or `application/json`, it becomes a `TextMessage`
+with a `String` body instead. An `amqp-value` with a string becomes a `TextMessage` as well.
+
+The message headers become JMS properties, which Qpid JMS sends as AMQP application properties. The default
+`jmsKeyFormatStrategy` writes `.` and `-` in a header name as `_DOT_` and `_HYPHEN_`, so a client that is not JMS
+sees those names.
+
 == Using topics
 
 To have using topics working with `camel-amqp` you need to configure the

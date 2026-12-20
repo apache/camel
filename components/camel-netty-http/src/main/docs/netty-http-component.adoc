@@ -863,3 +863,71 @@ void processResponse(final Exchange exchange) {
     ByteBufUtil.writeUtf8(buf, string.toUpperCase(Locale.US));
 }
 ----
+
+=== Calling an HTTP service from an HTTP route
+
+A route that starts from a `netty-http` consumer has the `CamelHttp*` headers of the incoming request.
+When the route calls another HTTP service with `netty-http`, the producer uses them:
+
+* The consumer sets `CamelHttpPath` to the path below its own path, and the producer appends it to the path of its
+  endpoint. A request to `/api/orders/1` on `netty-http:http://0.0.0.0:8080/api?matchOnUriPrefix=true` then calls
+  `/backend/orders/1` on `netty-http:http://backend:9090/backend`.
+* The producer takes the query string from `CamelHttpRawQuery` or `CamelHttpQuery` instead of the query of its endpoint.
+* The producer uses the HTTP method of the incoming request, from `CamelHttpMethod`.
+* The consumer maps the query parameters to message headers, and the producer sends these as HTTP headers as well.
+
+The reverse proxy above works because of this. To call the service on the path of the endpoint only, remove the
+headers first:
+
+[tabs]
+====
+Java::
++
+[source,java]
+----
+from("netty-http:http://0.0.0.0:8080/api?matchOnUriPrefix=true")
+    .removeHeaders("CamelHttp*")
+    .to("netty-http:http://backend:9090/backend");
+----
+
+XML::
++
+[source,xml]
+----
+<route>
+    <from uri="netty-http:http://0.0.0.0:8080/api?matchOnUriPrefix=true"/>
+    <removeHeaders pattern="CamelHttp*"/>
+    <to uri="netty-http:http://backend:9090/backend"/>
+</route>
+----
+
+YAML::
++
+[source,yaml]
+----
+- route:
+    from:
+      uri: netty-http:http://0.0.0.0:8080/api
+      parameters:
+        matchOnUriPrefix: true
+      steps:
+        - removeHeaders:
+            pattern: CamelHttp*
+        - to:
+            uri: netty-http:http://backend:9090/backend
+----
+====
+
+To pass the request on as it is, keep the headers and set `bridgeEndpoint=true` on the producer.
+It then does not send the headers that repeat the query parameters, so the service gets each of them once.
+
+By default, the producer throws a `NettyHttpOperationFailedException` when the service answers with a status code
+outside `okStatusCodeRange`. The route then fails, and the caller does not get the body of that response.
+Set `throwExceptionOnFailure=false` to send the response of the service back to the caller, with its status code
+and body:
+
+[source,java]
+----
+from("netty-http:http://0.0.0.0:8080/api?matchOnUriPrefix=true")
+    .to("netty-http:http://backend:9090/backend?bridgeEndpoint=true&throwExceptionOnFailure=false");
+----
