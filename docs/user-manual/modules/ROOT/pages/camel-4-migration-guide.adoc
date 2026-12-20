@@ -29,7 +29,10 @@ Camel 4.0 is built on Spring Framework 6 and Spring Boot 3, which also use Jakar
 Camel 4 does not run on Spring Framework 5 or Spring Boot 2.
 
 OSGi and Apache Karaf are not supported in this project.
-Camel on Karaf is the separate https://github.com/apache/camel-karaf[Camel Karaf] project.
+Since Camel 4.0, the Camel jars are plain jars without OSGi bundle metadata.
+To run Camel in Apache Karaf, use the separate https://github.com/apache/camel-karaf[Camel Karaf] project.
+It provides the Camel features for Karaf (`feature:repo-add camel <version>`), and needs Karaf 4.4.6 or later.
+OSGi Blueprint XML is supported only by Camel Karaf.
 
 == Removed Components
 
@@ -57,7 +60,7 @@ The following components have been removed:
 | camel-johnzon                        | camel-jackson, camel-fastjson, camel-gson
 | camel-microprofile-metrics           | camel-micrometer, camel-opentelemetry
 | camel-milo                           | camel-plc4x
-| camel-opentracing                    | camel-micrometer, camel-opentelemetry
+| camel-opentracing                    | camel-opentelemetry2, camel-micrometer-observability
 | camel-rabbitmq                       | spring-rabbitmq-component
 | camel-rest-swagger                   | camel-openapi-rest
 | camel-restdsl-swagger-plugin         | camel-restdsl-openapi-plugin
@@ -71,13 +74,12 @@ The following components have been removed:
 | camel-vm                             | camel-seda
 | camel-weka                           | none
 | camel-xstream                        | camel-jacksonxml
-| camel-zipkin                         | camel-micrometer, camel-opentelemetry
+| camel-zipkin                         | camel-opentelemetry2, camel-micrometer-observability
 |===
 
-The `camel-opentelemetry` component is deprecated.
-The current replacements for `camel-opentracing` and `camel-zipkin` are
-xref:components:others:opentelemetry2.adoc[camel-opentelemetry2] and
+For tracing, use xref:components:others:opentelemetry2.adoc[camel-opentelemetry2] or
 xref:components:others:micrometer-observability.adoc[camel-micrometer-observability].
+The `camel-opentelemetry` component is deprecated, and `camel-micrometer` is for metrics, not tracing.
 
 The `camel-milo` component was added back in Camel 4.16, see xref:components::milo-client-component.adoc[Milo Client].
 
