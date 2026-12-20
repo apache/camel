@@ -524,6 +524,10 @@
   "intercept": [
     {
       "source": "intercept.adoc",
+      "yaml": "- routeConfiguration:\n    interceptFrom:\n      - interceptFrom:\n          uri: \"rest*\"\n          steps:\n            - to:\n                uri: log:incoming\n"
+    },
+    {
+      "source": "intercept.adoc",
       "yaml": "- intercept:\n    steps:\n      - to:\n          uri: log:hello\n- route:\n    from:\n      uri: jms:queue:order\n      steps:\n        - to:\n            uri: bean:validateOrder\n        - to:\n            uri: bean:processOrder\n"
     },
     {
