@@ -75,7 +75,9 @@ You can pass in a timeout value that determines which method to use:
 The timeout values are in milliseconds.
 
 For example, to read the file `data.txt` from the inbox directory, waiting up to 10 seconds for it. Without an
-`AggregationStrategy`, the polled message is the result, so the content of the file becomes the message body:
+`AggregationStrategy`, the body of the polled message becomes the message body, so here the content of the file.
+The message keeps its own headers and gets the headers of the polled message (such as `CamelFileName`), which win when
+both have the same header:
 
 [tabs]
 ====

@@ -5255,7 +5255,7 @@
       }, {
         "name" : "aggregationStrategy",
         "type" : "string",
-        "description" : "Sets the AggregationStrategy to be used to merge the reply from the external service, into a single outgoing message. By default Camel will use the reply from the external service as outgoing message.",
+        "description" : "Sets the AggregationStrategy to be used to merge the reply from the external service, into a single outgoing message. By default Camel will use the reply from the external service as outgoing message, but keeps the headers of the incoming message that the reply does not have.",
         "title" : "Aggregation Strategy",
         "displayName" : "Aggregation Strategy",
         "kind" : "attribute",
