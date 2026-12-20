@@ -46,6 +46,22 @@ However, the thread pool size and other configurations can be configured using _
 - To achieve synchronous aggregation, use an instance of `SynchronousExecutorService` for the
 `executorService` option. The aggregated output will execute in the same thread that called the aggregator.
 
+== Concurrency
+
+The aggregator adds one incoming message to a group at a time, also when several threads send messages to it, and for
+all the correlation keys. Getting the group from the repository, calling the `AggregationStrategy` and storing the
+group run under one lock. So a slow `AggregationStrategy` or repository slows down the aggregation of every key.
+
+With `optimisticLocking` set to `true`, the aggregator does not use this lock, and the messages of different
+correlation keys are aggregated in parallel. The `AggregationStrategy` is then called by several threads at the same
+time. The aggregation repository must implement `OptimisticLockingAggregationRepository`, or the aggregator fails to
+start. The default memory repository does, and so do the JDBC, Hazelcast, Redis and JCache repositories. When two
+messages change the same group at the same time, the repository detects the conflict, and the aggregator tries the
+message again, as configured with `optimisticLockRetryPolicy`.
+
+The `parallelProcessing` and `executorService` options do not change this: they only apply to sending the completed
+groups (see <<_worker_pools,Worker pools>>).
+
 == What happens to the incoming message
 
 The aggregator adds a copy of each incoming message to its group.
