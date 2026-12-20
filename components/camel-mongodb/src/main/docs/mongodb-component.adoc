@@ -588,6 +588,22 @@ Long count = template.requestBodyAndHeader("direct:count", query,
         "CamelMongoDbCollection", "dynamicCollectionName");
 ----
 
+===== findDistinct
+
+Returns the distinct values of one field as a `List` in the OUT message body. Set the name of the field in the
+`CamelMongoDbDistinctQueryField` header. The IN message body is an optional query filter, of type `Bson` or a type
+convertible to it. The `CamelMongoDbResultPageSize` header holds the number of values.
+
+._Java-only: Java test API with distinct field header_
+
+[source,java]
+----
+// route: from("direct:distinct").to("mongodb:myDb?database=science&collection=notableScientists&operation=findDistinct");
+Bson filter = Filters.eq("country", "UK");
+List<?> names = template.requestBodyAndHeader("direct:distinct", filter, "CamelMongoDbDistinctQueryField", "scientist",
+        List.class);
+----
+
 ===== Specifying a `fields` filter (projection)
 
 Query operations will, by default, return the matching objects in their
@@ -873,6 +889,53 @@ String updateObj = "[{\"filterField\": true}, {\"$set\": {\"scientist\": \"Darwi
 Object result = template.requestBodyAndHeader("direct:update", updateObj, "CamelMongoDbMultiUpdate", true);
 ----
 
+===== findOneAndUpdate
+
+Updates the first document that matches the filter, and returns one document in the OUT message body: the document
+before the update by default, or `null` when no document matches. Give the filter and the update as with `update`:
+the filter in the `CamelMongoDbCriteria` header and the update in the body, or a `List` of the two in the body.
+
+These headers set the options of the operation:
+
+* `CamelMongoDbUpsert`: `true` to insert a document when none matches.
+* `CamelMongoDbReturnDocumentType`: `AFTER` to return the document after the update (`ReturnDocument`).
+* `CamelMongoDbSortBy`: the sort order that picks the document when several match.
+* `CamelMongoDbFieldsProjection`: the fields of the returned document.
+* `CamelMongoDbOperationOption`: a `FindOneAndUpdateOptions` of the driver. When set, the four headers above are not used.
+
+._Java-only: Java test API with criteria header_
+
+[source,java]
+----
+// route: from("direct:findOneAndUpdate").to("mongodb:myDb?database=science&collection=notableScientists&operation=findOneAndUpdate");
+Map<String, Object> headers = new HashMap<>();
+headers.put("CamelMongoDbCriteria", Filters.eq("scientist", "Darwin"));
+headers.put("CamelMongoDbReturnDocumentType", ReturnDocument.AFTER);
+Document updated = template.requestBodyAndHeaders("direct:findOneAndUpdate", Updates.set("country", "UK"), headers,
+        Document.class);
+----
+
+===== findOneAndReplace
+
+Replaces the first document that matches the filter in the `CamelMongoDbCriteria` header with the document in the
+IN message body. It returns the document before the replacement in the OUT message body, or `null` when no document
+matches. The same headers as for `findOneAndUpdate` set the options, with a `FindOneAndReplaceOptions` in
+`CamelMongoDbOperationOption`.
+
+The following example replaces the document of a scientist found by name, and inserts it when there is none:
+
+._Java-only: Java test API with criteria header_
+
+[source,java]
+----
+// route: from("direct:findOneAndReplace").to("mongodb:myDb?database=science&collection=notableScientists&operation=findOneAndReplace");
+Map<String, Object> headers = new HashMap<>();
+headers.put("CamelMongoDbCriteria", Filters.eq("scientist", "Darwin"));
+headers.put("CamelMongoDbUpsert", true);
+Document replacement = new Document("scientist", "Darwin").append("country", "UK");
+Document previous = template.requestBodyAndHeaders("direct:findOneAndReplace", replacement, headers, Document.class);
+----
+
 ==== Delete operations
 
 ===== remove
@@ -896,6 +959,21 @@ Object result = template.requestBody("direct:remove", conditionField);
 A header with key `CamelMongoDbRecordsAffected` is returned with type `long`,
 containing the number of records deleted (from
 `DeleteResult.getDeletedCount()`).
+
+===== findOneAndDelete
+
+Deletes the first document that matches the filter in the IN message body, of type `Bson` or a type convertible to
+it. It returns the deleted document in the OUT message body, or `null` when no document matches. The
+`CamelMongoDbSortBy` and `CamelMongoDbFieldsProjection` headers, or a `FindOneAndDeleteOptions` in
+`CamelMongoDbOperationOption`, set the options.
+
+._Java-only: Java test API with Bson filter_
+
+[source,java]
+----
+// route: from("direct:findOneAndDelete").to("mongodb:myDb?database=science&collection=notableScientists&operation=findOneAndDelete");
+Document deleted = template.requestBody("direct:findOneAndDelete", Filters.eq("scientist", "Darwin"), Document.class);
+----
 
 ==== Bulk Write Operations
 
@@ -1369,7 +1447,19 @@ YAML::
 Change Streams allow applications to access real-time data changes without the complexity and risk of tailing the MongoDB oplog.
 Applications can use change streams to subscribe to all data changes on a collection and immediately react to them.
 Because change streams use the aggregation framework, applications can also filter for specific changes or transform the notifications at will.
-The exchange body will contain the full document of any change.
+The message body depends on the type of the change, which is in the `CamelMongoDbStreamOperationType` header:
+
+[width="100%",cols="20%,80%",options="header",]
+|===
+|Operation type |Message body
+|`insert`, `replace` |The full document.
+|`update` |`null`, unless the `fullDocument` option is set, for example to `updateLookup` (the current version of the
+document).
+|`delete` |A document with only the `_id` of the deleted document.
+|Other types, such as `drop` |`null`.
+|===
+
+The `_id` header holds the id of the changed document, when the change belongs to one document.
 
 To configure Change Streams Consumer you need to specify `consumerType`, `database`, `collection`
 and optional JSON property `streamFilter` to filter events.
