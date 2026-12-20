@@ -409,22 +409,24 @@ the key `SOAPAction` (case-insensitive).
 [#cxf-loggingout-interceptor-in-message-mode]
 ==== How to enable CXF's LoggingOutInterceptor in RAW mode
 
-CXF's `LoggingOutInterceptor` outputs outbound message that goes on the
-wire to logging system (Java Util Logging). Since the
-`LoggingOutInterceptor` is in `PRE_STREAM` phase (but `PRE_STREAM` phase
-is removed in `RAW` mode), you have to configure
-`LoggingOutInterceptor` to be run during the `WRITE` phase. The
-following is an example.
+CXF's `org.apache.cxf.ext.logging.LoggingOutInterceptor` (from `cxf-rt-features-logging`) writes the outbound
+message that goes on the wire to the log. It logs through SLF4J at `INFO` level, to a logger named
+`org.apache.cxf.services.<port type>.<event type>`, for example `org.apache.cxf.services.HelloService.RESP_OUT`.
 
-._Java-only: configuring `LoggingOutInterceptor` in the WRITE phase for RAW mode_
+In `RAW` mode, Camel removes the interceptors of most phases, including `PRE_STREAM` where this interceptor runs.
+Camel keeps `org.apache.cxf.ext.logging.LoggingOutInterceptor` though, so add it to the out interceptors of the
+endpoint as it is. Its constructor takes no phase.
+
+The class `org.apache.cxf.interceptor.LoggingOutInterceptor` of older examples is no longer in CXF 4.
+
+._Java-only: configuring `LoggingOutInterceptor` for RAW mode_
 [source,java]
 ----
 import java.util.List;
 import org.apache.camel.builder.RouteBuilder;
 import org.apache.camel.component.cxf.common.DataFormat;
 import org.apache.camel.component.cxf.jaxws.CxfEndpoint;
-import org.apache.cxf.interceptor.LoggingOutInterceptor;
-import org.apache.cxf.phase.Phase;
+import org.apache.cxf.ext.logging.LoggingOutInterceptor;
 import jakarta.enterprise.context.SessionScoped;
 import jakarta.enterprise.inject.Produces;
 import jakarta.inject.Named;
@@ -438,7 +440,7 @@ CxfEndpoint soapMtomEnabledServerPayloadModeEndpoint() {
     final CxfEndpoint result = new CxfEndpoint();
     result.setServiceClass(HelloService.class);
     result.setDataFormat(DataFormat.RAW);
-    result.setOutFaultInterceptors(List.of(new LoggingOutInterceptor(Phase.WRITE)));;
+    result.setOutInterceptors(List.of(new LoggingOutInterceptor()));
     result.setAddress("/helloworld");
     return result;
 }
@@ -448,10 +450,7 @@ The same configuration in Spring XML:
 
 [source,xml]
 ----
-<bean id="loggingOutInterceptor" class="org.apache.cxf.interceptor.LoggingOutInterceptor">
-    <!--  it really should have been user-prestream, but CXF does have such a phase! -->
-    <constructor-arg value="write"/>
-</bean>
+<bean id="loggingOutInterceptor" class="org.apache.cxf.ext.logging.LoggingOutInterceptor"/>
 
 <cxf:cxfEndpoint id="serviceEndpoint" address="http://localhost:${LoggingInterceptorInMessageModeTest.port2}/LoggingInterceptorInMessageModeTest/helloworld"
     serviceClass="org.apache.camel.component.cxf.HelloService">
@@ -669,7 +668,7 @@ Here is an example of configuring user defined Message Header Filters:
     <property name="messageHeaderFilters">
         <list>
             <!--  SoapMessageHeaderFilter is the built-in filter.  It can be removed by omitting it. -->
-            <bean class="org.apache.camel.component.cxf.common.header.SoapMessageHeaderFilter"/>
+            <bean class="org.apache.camel.component.cxf.transport.header.SoapMessageHeaderFilter"/>
 
             <!--  Add custom filter here -->
             <bean class="org.apache.camel.component.cxf.soap.headers.CustomHeaderFilter"/>
@@ -700,14 +699,18 @@ _Type_: `boolean`
 _Default_: `false`
 |=======================================================================
 
-===  How to make the Camel CXF component use log4j instead of java.util.logging
+=== How CXF chooses its logging framework
 
-CXF's default logger is `java.util.logging`. If you want to change it to
-log4j, proceed as follows. Create a file, in the classpath, named
-`META-INF/cxf/org.apache.cxf.logger`. This file should contain the
-fully qualified name of the class,
-`org.apache.cxf.common.logging.Log4jLogger`, with no comments, on a
-single line.
+CXF picks its logger when it starts, in this order:
+
+. the class named by the system property `org.apache.cxf.Logger`;
+. the class named in a classpath file `META-INF/cxf/org.apache.cxf.Logger` (one line, the fully qualified class name);
+. `org.apache.cxf.common.logging.Slf4jLogger`, when SLF4J is on the classpath with a binding (not the NOP or JDK14
+  binding);
+. otherwise `java.util.logging`.
+
+So when the application has an SLF4J binding, such as Logback or `log4j-slf4j2-impl` for Log4j 2, CXF logs through
+SLF4J without any configuration. CXF 4 has no `Log4jLogger` class any more.
 
 ===  How to let Camel CXF response start with xml processing instruction
 
@@ -750,6 +753,10 @@ As an alternative, you can add a message header for it as demonstrated in https:
 ----
 
 === Configure the CXF endpoints with Spring
+
+The `cxf:cxfEndpoint` element of the `http://camel.apache.org/schema/cxf/jaxws` namespace is in the
+`camel-cxf-spring-soap` JAR. Add that dependency to use the Spring XML below. The `rsServer` and `rsClient` elements of
+the CXF REST component are in `camel-cxf-spring-rest`.
 
 You can configure the CXF endpoint with the Spring configuration file
 shown below, and you can also embed the endpoint into the `camelContext`
