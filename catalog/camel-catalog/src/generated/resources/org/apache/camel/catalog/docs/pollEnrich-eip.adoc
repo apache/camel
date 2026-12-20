@@ -399,6 +399,96 @@ header or a variable first.
 To evaluate the whole uri on the message instead, with an endpoint for each file name, set `allowOptimisedComponents` to
 `false`.
 
+==== Reading all the files of a directory
+
+Each call of `pollEnrich` returns one message, which is one file.
+It does not read all the files of the directory.
+
+To read every file on a schedule, make the file consumer the input of the route, and set how often it polls with the
+`delay` option. To get all the files of a poll in one message, use the xref:aggregate-eip.adoc[Aggregate] EIP with
+`completionFromBatchConsumer`.
+
+To read all the files on demand, call `pollEnrich` with a timeout in a xref:loop-eip.adoc[Loop] that runs while the
+body is not `null`. When no file is left, `pollEnrich` sets the body to `null` after the timeout, and the loop ends.
+The loop checks the body before the first call too, so the message must have a body when the loop starts:
+
+[tabs]
+====
+Java::
++
+[source,java]
+----
+from("timer:files?repeatCount=1")
+    .setBody(constant("start"))
+    .loopDoWhile(body().isNotNull())
+        .pollEnrich("file:inbox", 1000)
+        .filter(body().isNotNull())
+            .to("direct:processFile")
+        .end()
+    .end()
+    .log("All files are processed");
+----
+
+XML::
++
+[source,xml]
+----
+<route>
+    <from uri="timer:files?repeatCount=1"/>
+    <setBody>
+        <constant>start</constant>
+    </setBody>
+    <loop doWhile="true">
+        <simple>${body} != null</simple>
+        <pollEnrich timeout="1000">
+            <constant>file:inbox</constant>
+        </pollEnrich>
+        <filter>
+            <simple>${body} != null</simple>
+            <to uri="direct:processFile"/>
+        </filter>
+    </loop>
+    <log message="All files are processed"/>
+</route>
+----
+
+YAML::
++
+[source,yaml]
+----
+- route:
+    from:
+      uri: timer:files
+      parameters:
+        repeatCount: 1
+      steps:
+        - setBody:
+            expression:
+              constant:
+                expression: start
+        - loop:
+            doWhile: true
+            expression:
+              simple:
+                expression: "${body} != null"
+            steps:
+              - pollEnrich:
+                  expression:
+                    constant:
+                      expression: file:inbox
+                  timeout: "1000"
+              - filter:
+                  expression:
+                    simple:
+                      expression: "${body} != null"
+                  steps:
+                    - to:
+                        uri: direct:processFile
+        - log:
+            message: All files are processed
+----
+====
+
 == See More
 
 - xref:poll-eip.adoc[Poll EIP]

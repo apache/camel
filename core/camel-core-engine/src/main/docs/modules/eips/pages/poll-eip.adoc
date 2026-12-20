@@ -205,6 +205,9 @@ and then `poll` or `pollEnrich` will then pick the top file after the sorting.
 
 This improves performance for use-cases without need for sorting first.
 
+Each call of `poll` or `pollEnrich` returns one file. To read all the files of a directory, see
+xref:pollEnrich-eip.adoc#_reading_all_the_files_of_a_directory[Reading all the files of a directory].
+
 ==== The file name of a dynamic uri
 
 With the file based components (file, ftp, ftps, sftp, smb and azure-files), Camel reuses one endpoint for every
