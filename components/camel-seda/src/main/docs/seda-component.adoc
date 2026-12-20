@@ -261,6 +261,22 @@ YAML::
 
 The throttle waits on the consumer thread for a permit, and releases it when the exchange completes.
 
+=== When the caller's message is committed
+
+When the producer does not wait (an `InOnly` exchange), it puts a copy of the exchange in the queue, and hands over the
+on completions of the exchange to the copy. These are the tasks that run when the exchange is done, such as a file
+consumer moving or deleting the file, or a message consumer acknowledging or rolling back the message. So they run
+when the SEDA route has completed the copy, with its outcome: when the SEDA route fails, the file or message of the
+caller is rolled back, although the caller route has completed.
+
+* While the copy waits in the queue, the on completions wait too, also when the queue has no consumer.
+* With `failIfNoConsumers=true` and no consumer, the caller's exchange fails, and the on completions stay with it.
+* With `discardIfNoConsumers=true` and no consumer, nothing is queued, and the on completions stay with the caller.
+* When the copy cannot be added to the queue (for example, the queue is full), the on completions go back to the
+  caller.
+* With `waitForTaskToComplete=Always` (or an `InOut` exchange), the producer waits for the copy, and the on
+  completions stay with the caller.
+
 === Thread pools
 
 Be aware that adding a thread pool to a SEDA endpoint by doing something

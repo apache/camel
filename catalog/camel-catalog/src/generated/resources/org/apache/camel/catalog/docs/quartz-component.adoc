@@ -248,6 +248,43 @@ valid URI syntax:
 |`+` | _Space_
 |===
 
+=== Changing the schedule at runtime
+
+The trigger of a route is created from the `cron` option of its endpoint when the endpoint starts. To change the
+schedule, the recommended way is a route template with the cron as a parameter: remove the route, and add it again
+with the new value. When the trigger still exists in the scheduler (for example, with `deleteJob=false`), the endpoint
+reschedules it with the new cron.
+
+._Java-only: add the route again with a new cron_
+[source,java]
+----
+routeTemplate("reportTemplate").templateParameter("cron")
+    .from("quartz://myGroup/report?cron={{cron}}")
+    .to("direct:report");
+
+// later, to change the schedule
+context.getRouteController().stopRoute("report");
+context.removeRoute("report");
+context.addRouteFromTemplate("report", "reportTemplate", Map.of("cron", "0 0/10 * * * ?"));
+----
+
+Or reschedule the trigger with the Quartz API. The trigger key has the name and group of the endpoint URI
+(`quartz://groupName/timerName`):
+
+._Java-only: reschedule the trigger of `quartz://myGroup/report`_
+[source,java]
+----
+Scheduler scheduler = context.getComponent("quartz", QuartzComponent.class).getScheduler();
+TriggerKey key = TriggerKey.triggerKey("report", "myGroup");
+Trigger trigger = TriggerBuilder.newTrigger().withIdentity(key)
+    .withSchedule(CronScheduleBuilder.cronSchedule("0 0/10 * * * ?"))
+    .build();
+scheduler.rescheduleJob(key, trigger);
+----
+
+The new schedule is kept when the route is stopped and started again, as the route only pauses and resumes its
+trigger. The cron of the URI applies again when the route is added again, or when the application restarts.
+
 === Specifying time zone
 
 The Quartz Scheduler allows you to configure time zone per trigger. For
