@@ -298,6 +298,109 @@ an object given to an endpoint DSL option, such as a `DataSource`, which is a be
 route without an id of its own gets an id such as `route3`, which can move to another route when routes are added to or
 removed from its file: match such routes by their checksum.
 
+== Managing routes at runtime
+
+You can add, update, stop, start and remove routes while Camel is running.
+The routes belong to the `CamelContext` of one JVM.
+When you run several instances of an application, change the routes in each instance.
+
+=== Adding routes
+
+Add routes with `addRoutes`, also after Camel has started. When Camel runs, the new routes start right away:
+
+[source,java]
+----
+camelContext.addRoutes(new RouteBuilder() {
+    @Override
+    public void configure() {
+        from("direct:orders").routeId("orders")
+            .to("log:orders");
+    }
+});
+----
+
+=== Updating routes
+
+`updateRoutes` of the `RoutesLoader` loads routes from a resource, such as a YAML or XML DSL file.
+A route with the id of an existing route replaces it: Camel stops and removes the old route, and starts the new one.
+You can create the resource from a `String` with `ResourceHelper.fromString`.
+The file extension of its location selects the DSL, so the YAML DSL needs `camel-yaml-dsl` on the classpath:
+
+[source,java]
+----
+String yaml = """
+    - route:
+        id: orders
+        from:
+          uri: direct:new-orders
+          steps:
+            - to:
+                uri: log:orders
+    """;
+Resource resource = ResourceHelper.fromString("orders.yaml", yaml);
+PluginHelper.getRoutesLoader(camelContext).updateRoutes(resource);
+----
+
+This is also how to change the `from` endpoint of a route: load the route again with the same id.
+In Java, stop and remove the route, then add the new route.
+
+=== Removing routes
+
+A route must be stopped before it can be removed.
+`removeRoute` does not throw an exception for a route that is not stopped: it returns `false` and leaves the route
+as it was. It also returns `false` when there is no route with that id.
+
+[source,java]
+----
+camelContext.getRouteController().stopRoute("orders");
+boolean removed = camelContext.removeRoute("orders");
+----
+
+=== Starting a route later
+
+A route with `autoStartup` set to `false` does not start with Camel:
+
+[tabs]
+====
+Java::
++
+[source,java]
+----
+from("file:inbox").routeId("import").autoStartup(false)
+    .to("log:import");
+----
+
+XML::
++
+[source,xml]
+----
+<route id="import" autoStartup="false">
+    <from uri="file:inbox"/>
+    <to uri="log:import"/>
+</route>
+----
+
+YAML::
++
+[source,yaml]
+----
+- route:
+    id: import
+    autoStartup: false
+    from:
+      uri: file:inbox
+      steps:
+        - to:
+            uri: log:import
+----
+====
+
+You can start it, and stop it again, in several ways:
+
+* From Java, with the xref:route-controller.adoc[Route Controller]: `camelContext.getRouteController().startRoute("import")`.
+* From a route, with the xref:components::controlbus-component.adoc[Control Bus]: `controlbus:route?routeId=import&action=start`.
+* From the command line, with the xref:camel-jbang.adoc[Camel CLI]: `camel cmd start-route --id=import`.
+
 == More Information
 
 Check the xref:dsl.adoc[list of supported languages] that you can use for writing Camel routes.

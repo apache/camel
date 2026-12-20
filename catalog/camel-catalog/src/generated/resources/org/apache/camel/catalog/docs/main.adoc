@@ -1388,6 +1388,50 @@ camel.beans.myprojects[2] = Quarkus
 
 The List is registered in the Camel Registry with the name `myprojects`.
 
+== Running until the work is done
+
+`Main.run()` starts Camel and blocks until Camel is stopped, for example when the JVM is terminated.
+`Main.start()` starts Camel and returns right away. Your own code then decides when to call `stop()`.
+
+A batch job that must stop when its work is done can use `run()` with one of these options:
+
+[width="100%",cols="1,3",options="header"]
+|===
+| Option | Description
+| `camel.main.durationMaxSeconds` | Stop after this many seconds.
+| `camel.main.durationMaxIdleSeconds` | Stop when Camel has been idle for this many seconds: no message was created or completed, and no message is inflight.
+| `camel.main.durationMaxMessages` | Stop after this many messages are done (completed or failed).
+| `camel.main.durationMaxAction` | What to do when a limit is hit: `shutdown` (the default) stops Camel and the JVM, and `stop` only stops the routes.
+|===
+
+For example, to import the files in a directory and stop when there have been no new files for 10 seconds:
+
+[source,properties]
+----
+camel.main.durationMaxIdleSeconds = 10
+----
+
+`camel.main.duration` is an alias of `durationMaxSeconds` that accepts a time unit, such as `5m`.
+`camel.main.durationHitExitCode` sets the exit code of the JVM when a limit is hit.
+
+These options apply to the whole application. To stop or suspend one route after a number of messages or seconds,
+use a `DurationRoutePolicy` on that route. It has no idle timeout:
+
+[source,java]
+----
+DurationRoutePolicy policy = new DurationRoutePolicy();
+policy.setMaxMessages(100);
+policy.setAction(DurationRoutePolicy.Action.STOP_ROUTE);
+
+from("file:inbox").routeId("import").routePolicy(policy)
+    .to("log:import");
+----
+
+A polling consumer, such as the xref:components::file-component.adoc[File] component, can tell the route that there is
+nothing to poll: with `sendEmptyMessageWhenIdle=true` it sends a message without a body when a poll finds nothing.
+The route can then stop itself, for example with the xref:components::controlbus-component.adoc[Control Bus]
+(`controlbus:route?routeId=current&action=stop`).
+
 == Examples
 
 You can find a set of examples using `camel-main` in https://github.com/apache/camel-examples[Camel Examples]

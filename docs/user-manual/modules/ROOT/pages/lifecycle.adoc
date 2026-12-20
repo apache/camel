@@ -12,6 +12,9 @@ When you use Camel you typically have to start the
 components and endpoints and activate the routing rules until the
 context is stopped again.
 
+To run Camel until a batch of work is done and then stop, see "Running until the work is done" in
+xref:components:others:main.adoc[Camel Main].
+
 == CamelContext Lifecycle
 
 The `CamelContext` provides methods to control its lifecycle:
