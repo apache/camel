@@ -10,3 +10,45 @@
 *Since Camel {since}*
 
 This module is used for running classic Spring XML (not Spring Boot) via a main class extended from `camel-main`.
+
+== Running Camel with Spring Main
+
+The `org.apache.camel.spring.Main` class creates a Spring `ApplicationContext` from Spring XML files, and starts the
+`CamelContext` defined in them. It keeps running until the JVM is stopped.
+
+Add `camel-spring-main` as dependency, and `camel-spring-xml` when the XML files use `<camelContext>`.
+
+By default, `Main` loads all the `META-INF/spring/*.xml` files from the classpath.
+You can run it from your own main class:
+
+[source,java]
+----
+import org.apache.camel.spring.Main;
+
+public class MyApplication {
+
+    public static void main(String[] args) throws Exception {
+        Main main = new Main();
+        main.setApplicationContextUri("META-INF/spring/my-camel.xml");
+        main.run(args);
+    }
+}
+----
+
+You can also run `org.apache.camel.spring.Main` directly, for example with the `exec-maven-plugin`:
+
+[source,bash]
+----
+mvn compile exec:java -Dexec.mainClass=org.apache.camel.spring.Main
+----
+
+`Main` has these command line options, among others:
+
+[width="100%",cols="1,3",options="header"]
+|===
+| Option | Description
+| `-ac` or `-applicationContext` | The Spring XML files to load from the classpath, separated by `;`. The default is `META-INF/spring/*.xml`.
+| `-fa` or `-fileApplicationContext` | The Spring XML files to load from the file system, separated by `;`.
+| `-d` or `-duration` | Run for this number of seconds, then stop.
+| `-h` or `-help` | List all the options.
+|===

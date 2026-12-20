@@ -12,6 +12,25 @@ xref:camel-4x-upgrade-guide.adoc[Camel 4.x Upgrade Guide].
 
 Camel 4 supports Java 17. Support for Java 11 is dropped.
 
+== Jakarta EE 10, Spring 6 and Spring Boot 3
+
+Camel 4 uses Jakarta EE 10 instead of Java EE.
+The Java EE APIs moved from `javax` packages to `jakarta` packages, for example:
+
+* `javax.jms` is now `jakarta.jms`
+* `javax.servlet` is now `jakarta.servlet`
+* `javax.persistence` is now `jakarta.persistence`
+* `javax.xml.bind` is now `jakarta.xml.bind`
+
+Change these imports in your code, and use versions of your libraries that are built for Jakarta EE.
+Packages that are part of the JDK, such as `javax.net.ssl` and `javax.xml.parsers`, do not change.
+
+Camel 4.0 is built on Spring Framework 6 and Spring Boot 3, which also use Jakarta EE.
+Camel 4 does not run on Spring Framework 5 or Spring Boot 2.
+
+OSGi and Apache Karaf are not supported in this project.
+Camel on Karaf is the separate https://github.com/apache/camel-karaf[Camel Karaf] project.
+
 == Removed Components
 
 The following components have been removed:
@@ -54,6 +73,13 @@ The following components have been removed:
 | camel-xstream                        | camel-jacksonxml
 | camel-zipkin                         | camel-micrometer, camel-opentelemetry
 |===
+
+The `camel-opentelemetry` component is deprecated.
+The current replacements for `camel-opentracing` and `camel-zipkin` are
+xref:components:others:opentelemetry2.adoc[camel-opentelemetry2] and
+xref:components:others:micrometer-observability.adoc[camel-micrometer-observability].
+
+The `camel-milo` component was added back in Camel 4.16, see xref:components::milo-client-component.adoc[Milo Client].
 
 == Logging
 
@@ -114,6 +140,17 @@ This can be done by many other advanced Camel features such as `RoutesLoader` or
 ----
 RoutesLoader loader = camelContext.getCamelContextExtension().getContextPlugin(RoutesLoader.class);
 ----
+
+The `adapt()` calls of Camel 3 map to Camel 4 as follows:
+
+[options="header"]
+|===
+| Camel 3 | Camel 4
+| `context.adapt(ExtendedCamelContext.class)` | `context.getCamelContextExtension()`
+| `context.adapt(ExtendedCamelContext.class).getRoutesLoader()` | `PluginHelper.getRoutesLoader(context)`, and the same for the other plugins, such as `PluginHelper.getPackageScanClassResolver(context)`
+| `context.adapt(ModelCamelContext.class)` | A cast: `(ModelCamelContext) context`. `DefaultCamelContext` implements `ModelCamelContext`.
+| `exchange.adapt(ExtendedExchange.class)` | `exchange.getExchangeExtension()`
+|===
 
 == EIP Changes
 
