@@ -452,6 +452,9 @@ we specified a pattern in the `interceptFrom` as `jms*` (uses a wildcard).
 
 The pattern syntax is documented in more details later.
 
+In a transacted route, `interceptFrom` runs before the transaction starts, so outside of it.
+See xref:transactional-client.adoc#_transaction_boundaries[Transaction boundaries].
+
 [[Intercept-InterceptSendToEndpoint]]
 == Using `interceptSendToEndpoint`
 

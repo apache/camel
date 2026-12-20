@@ -233,6 +233,29 @@ first, and the JMS transaction commits after it. When the application stops betw
 the changes, and the broker redelivers the message. Use an xref:idempotentConsumer-eip.adoc[Idempotent Consumer] to
 detect the redelivered message, or a JTA transaction manager with XA to make it one transaction.
 
+=== Transaction boundaries
+
+Spring and JTA transactions are bound to the thread. The transaction of a route covers:
+
+* The steps of the route, also the ones written before `transacted`.
+* The routes that these steps call with xref:ROOT:direct-component.adoc[Direct], as they run in the same thread.
+
+A transacted route that is called with Direct from a route that is not transacted starts its own transaction. The
+transaction ends when the called route returns, so the steps of the caller after the call are outside of it.
+
+These run outside the transaction:
+
+* `interceptFrom` runs before the transaction of its route starts. When the route is called with Direct from a
+transacted route, it runs in the transaction of the caller.
+* `onCompletion` runs after the transaction has ended (committed or rolled back), also with `mode=BeforeConsumer`.
+* A message that the route hands to another thread, such as with xref:ROOT:seda-component.adoc[SEDA] or a
+xref:wireTap-eip.adoc[Wire Tap], is routed outside the transaction.
+
+In a transacted route, the xref:delay-eip.adoc[Delay], xref:throttle-eip.adoc[Throttle] and
+xref:threads-eip.adoc[Threads] EIPs do not hand the message to another thread: they run in the thread of the
+transaction. The transaction stays open while the message waits, so the wait counts towards the timeout of the
+transaction, when it has one.
+
 === Using different transaction propagations
 
 In some rare situations, you may need to use multiple transactions with the same exchange.
