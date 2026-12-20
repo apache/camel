@@ -29,10 +29,7 @@ Camel 4.0 is built on Spring Framework 6 and Spring Boot 3, which also use Jakar
 Camel 4 does not run on Spring Framework 5 or Spring Boot 2.
 
 OSGi and Apache Karaf are not supported in this project.
-Since Camel 4.0, the Camel jars are plain jars without OSGi bundle metadata.
-To run Camel in Apache Karaf, use the separate https://github.com/apache/camel-karaf[Camel Karaf] project.
-It provides the Camel features for Karaf (`feature:repo-add camel <version>`), and needs Karaf 4.4.6 or later.
-OSGi Blueprint XML is supported only by Camel Karaf.
+Camel on Karaf is the separate https://github.com/apache/camel-karaf[Camel Karaf] project.
 
 == Removed Components
 
