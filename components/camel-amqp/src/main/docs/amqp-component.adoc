@@ -201,6 +201,45 @@ camel.component.amqp.broker-url = amqp://localhost:5672?amqp.traceFrames=true
 
 For reference, take a look at the https://qpid.apache.org/releases/qpid-jms-2.11.0/docs/index.html[QPID JMS client configuration]
 
+=== Connecting to several brokers (failover)
+
+To connect to one of several brokers, and to reconnect to another one when the connection breaks, use a `failover:`
+URI of Qpid JMS as the `brokerUrl`:
+
+[source,properties]
+----
+camel.component.amqp.broker-url = failover:(amqp://host1:5672,amqp://host2:5672)?failover.maxReconnectAttempts=20
+----
+
+The options in the query of a failover URI have two prefixes:
+
+* `failover.` options configure the failover itself, such as `failover.maxReconnectAttempts` or
+  `failover.reconnectDelay`.
+* `failover.nested.` options are added to each broker URI in the list, such as the TLS options of the transport.
+
+The `useSsl`, keystore and truststore options of the component build a single `amqps://host:port` URI, and are not
+used together with `brokerUrl`. For TLS with failover, use `amqps` broker URIs and put the TLS options into the URI:
+
+[source,properties]
+----
+camel.component.amqp.broker-url = failover:(amqps://host1:5671,amqps://host2:5671)?failover.nested.transport.trustStoreLocation=/etc/certs/truststore.p12&failover.nested.transport.trustStorePassword=changeit
+----
+
+By default, Qpid JMS tries to connect forever, also for the first connection, so a broker that cannot be reached
+gives no error. Set `failover.maxReconnectAttempts` to give up after that many attempts, and
+`failover.startupMaxReconnectAttempts` for a different limit before the first connection succeeds. Qpid JMS logs a
+WARN every `failover.warnAfterReconnectAttempts` attempts (10 by default), without the reason. It logs the error of
+each attempt at TRACE level only, on the `org.apache.qpid.jms.provider.failover` logger. To see why the connection
+fails, enable that logger, or try a URI of a single broker without `failover:`.
+
+A broker can send a list of failover servers when the client connects, such as Apache ActiveMQ Artemis in a high
+availability setup. By default, Qpid JMS replaces its own list with it. Set `failover.amqpOpenServerListAction` to
+`ADD` to add those servers to the list of the URI, or to `IGNORE` to keep only the list of the URI.
+
+A failover URI connects to one broker at a time. To use several active brokers at the same time, create one AMQP
+component for each broker, and spread the messages over them with the xref:eips:loadBalance-eip.adoc[Load Balancer]
+EIP.
+
 == Using topics
 
 To have using topics working with `camel-amqp` you need to configure the

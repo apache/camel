@@ -484,10 +484,87 @@ YAML::
 ----
 ====
 
+=== Acknowledgement, retries and dead lettering
+
+With the default `acknowledgeMode=AUTO`, the listener container acknowledges a message when the route has processed
+it. When the route fails, the container retries and then rejects the message:
+
+* A failure that the Camel error handler handles, such as with a dead letter channel or `onException` with
+  `handled(true)`, is a success for the listener container: it acknowledges the message.
+* When the exchange still fails, the listener container runs the route again, up to `maximumRetryAttempts` times (5
+  by default), `retryDelay` milliseconds apart (1000 by default). These retries run in the consumer: RabbitMQ does
+  not deliver the message again.
+* After the last retry, with `rejectAndDontRequeue=true` (the default), the consumer rejects the message without
+  requeue. RabbitMQ then dead-letters it when the queue has a dead letter exchange (see `deadLetterExchange`), and
+  discards it otherwise.
+* With `rejectAndDontRequeue=false`, Spring AMQP logs the WARN `Message(s) dropped on recovery` and acknowledges the
+  message. It is not requeued.
+* A custom `retry` interceptor replaces `maximumRetryAttempts`, `retryDelay` and `rejectAndDontRequeue`.
+
+For example, to retry 3 times, 2 seconds apart, and then dead-letter the message to an auto-declared dead letter queue:
+
+[tabs]
+====
+Java::
++
+[source,java]
+----
+from("spring-rabbitmq:orders?queues=order-queue&maximumRetryAttempts=3&retryDelay=2000"
+     + "&deadLetterExchange=orders-dlx&deadLetterQueue=order-dlq&deadLetterRoutingKey=order")
+    .to("bean:orderService");
+----
+
+YAML::
++
+[source,yaml]
+----
+- route:
+    from:
+      uri: spring-rabbitmq:orders
+      parameters:
+        queues: order-queue
+        maximumRetryAttempts: 3
+        retryDelay: 2000
+        deadLetterExchange: orders-dlx
+        deadLetterQueue: order-dlq
+        deadLetterRoutingKey: order
+      steps:
+        - to:
+            uri: bean:orderService
+----
+====
+
+The dead letter options are used by auto-declare only. For a queue that Camel does not declare, set its dead letter
+exchange yourself, such as with a policy in RabbitMQ.
+
+With `asyncConsumer=true`, the listener container may acknowledge a message before the route is done. A failure is
+then not retried or rejected, but handled by the exception handler of the consumer.
+
+With `acknowledgeMode=NONE`, RabbitMQ considers each message acknowledged when it delivers it. A message that the
+route fails to process is not delivered again.
+
+The `prefetchCount` option (250 by default) is how many unacknowledged messages RabbitMQ sends to each consumer at a
+time. Lower it when the route is slow, so that the messages are spread over the other consumers, and fewer messages
+are delivered again after a reconnect.
+
+=== Polling consumer
+
+The polling consumer, used by `pollEnrich` or `ConsumerTemplate.receive`, receives one message per call, from the single
+queue of the `queues` option. It receives the message without a listener container: the message is acknowledged when it
+is received, and the `acknowledgeMode`, retry and dead letter options do not apply.
+
+._Java-only: receive one message with a timeout_
+[source,java]
+----
+from("timer:poll?period=5000")
+    .pollEnrich("spring-rabbitmq:orders?queues=order-queue", 1000)
+    .to("log:order");
+----
+
 === Manual Acknowledgement
 
 If we need to manually acknowledge a message for some use case, we can
-do it by setting and acknowledgeMode to Manual and using the below snippet
+do it by setting acknowledgeMode to MANUAL and using the below snippet
 of code to get Channel and deliveryTag to manually acknowledge the message:
 
 ._Java-only: inline Processor with Spring RabbitMQ API_

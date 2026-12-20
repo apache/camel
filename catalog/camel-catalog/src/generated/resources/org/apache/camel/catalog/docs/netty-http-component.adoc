@@ -182,6 +182,95 @@ invoking the route, unless the endpoint is restricted to the `OPTIONS` method wi
 `httpMethodRestrict`. All other HTTP methods are authenticated when `oauthProfile` is set.
 ====
 
+=== Using HTTPS
+
+An `https` URL turns on TLS: `netty-http:https://foo.com/bar` is the same as setting `ssl=true`. The default port is
+then 443.
+
+A producer without `sslContextParameters`, `keyStoreResource` or `trustStoreResource` uses the default `SSLContext` of
+the JVM, and so the default trust store of the JVM. To call a server with a certificate of a private CA, or a
+self-signed one, set `sslContextParameters` with trust managers (see
+xref:manual::camel-configuration-utilities.adoc[the JSSE Configuration Utility]):
+
+[tabs]
+====
+Java::
++
+[source,java]
+----
+from("direct:start")
+    .to("netty-http:https://foo.com/bar?sslContextParameters=#mySsl&hostnameVerification=true");
+----
+
+XML::
++
+[source,xml]
+----
+<route>
+  <from uri="direct:start"/>
+  <to uri="netty-http:https://foo.com/bar?sslContextParameters=#mySsl&amp;hostnameVerification=true"/>
+</route>
+----
+
+YAML::
++
+[source,yaml]
+----
+- route:
+    from:
+      uri: direct:start
+      steps:
+        - to:
+            uri: netty-http:https://foo.com/bar
+            parameters:
+              sslContextParameters: "#mySsl"
+              hostnameVerification: true
+----
+====
+
+The `trustStoreResource` option is an alternative to `sslContextParameters`, but it is used only together with a
+`keyStoreResource`, and with one `passphrase` for both. For a trust store alone, use `sslContextParameters`.
+
+Instead of an endpoint option, you can use the global SSL configuration of Camel with
+`useGlobalSslContextParameters` on the component:
+
+[source,properties]
+----
+camel.ssl.enabled = true
+camel.ssl.trustStore = file:/etc/certs/truststore.p12
+camel.ssl.trustStorePassword = changeit
+camel.component.netty-http.use-global-ssl-context-parameters = true
+----
+
+Set `hostnameVerification=true` on a producer as well, so that it checks that the certificate matches the host (see
+<<Verifying the host name of the server>>).
+
+With the xref:manual::rest-dsl.adoc[Rest DSL], set the scheme to `https`. The consumers then need a key store with
+the certificate of the server: set `sslContextParameters` with key managers on the `netty-http` component, or use the
+global SSL configuration with `useGlobalSslContextParameters`:
+
+._Java-only: Rest DSL over HTTPS_
+[source,java]
+----
+restConfiguration()
+    .component("netty-http")
+    .scheme("https")
+    .port(8443);
+----
+
+Or in `application.properties`:
+
+[source,properties]
+----
+camel.rest.component = netty-http
+camel.rest.scheme = https
+camel.rest.port = 8443
+camel.ssl.enabled = true
+camel.ssl.keyStore = file:/etc/certs/server.p12
+camel.ssl.keystorePassword = changeit
+camel.component.netty-http.use-global-ssl-context-parameters = true
+----
+
 === Verifying the host name of the server
 
 Set `hostnameVerification=true` on a producer that calls an `https` URL to check that the certificate of the server

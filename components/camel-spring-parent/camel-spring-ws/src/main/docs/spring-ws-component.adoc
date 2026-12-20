@@ -138,6 +138,109 @@ The body is sent as the payload of the request. It can be anything that converts
 such as XML in a `String` or `byte[]`, a DOM `Document`, a `File` (also from the `file` or `ftp` consumers) or an
 `InputStream`.
 
+The `CamelSpringWebserviceEndpointUri` header sets the address of a single request. The producer passes its value to
+Spring WS as it is: Camel does not parse it as an endpoint URI, so a query string in it goes to the server and is
+not read as endpoint options.
+
+=== Calling a web service over HTTPS
+
+Use an `https` address and set `sslContextParameters` to the TLS configuration, for example a trust store with the
+certificate of a private CA (see xref:manual::camel-configuration-utilities.adoc[the JSSE Configuration Utility]):
+
+._Java-only: SSLContextParameters with a trust store_
+[source,java]
+----
+KeyStoreParameters truststore = new KeyStoreParameters();
+truststore.setResource("file:/etc/certs/truststore.p12");
+truststore.setPassword("changeit");
+
+TrustManagersParameters trustManagers = new TrustManagersParameters();
+trustManagers.setKeyStore(truststore);
+
+SSLContextParameters ssl = new SSLContextParameters();
+ssl.setTrustManagers(trustManagers);
+
+context.getRegistry().bind("mySsl", ssl);
+----
+
+[tabs]
+====
+Java::
++
+[source,java]
+----
+from("direct:example")
+    .to("spring-ws:https://foo.com/bar?sslContextParameters=#mySsl");
+----
+
+XML::
++
+[source,xml]
+----
+<route>
+  <from uri="direct:example"/>
+  <to uri="spring-ws:https://foo.com/bar?sslContextParameters=#mySsl"/>
+</route>
+----
+
+YAML::
++
+[source,yaml]
+----
+- route:
+    from:
+      uri: direct:example
+      steps:
+        - to:
+            uri: spring-ws:https://foo.com/bar
+            parameters:
+              sslContextParameters: "#mySsl"
+----
+====
+
+Instead of an endpoint option, you can use the global SSL configuration of Camel with
+`useGlobalSslContextParameters` on the component:
+
+[source,properties]
+----
+camel.ssl.enabled = true
+camel.ssl.trustStore = file:/etc/certs/truststore.p12
+camel.ssl.trustStorePassword = changeit
+camel.component.spring-ws.use-global-ssl-context-parameters = true
+----
+
+Without `sslContextParameters`, the producer uses the default trust store of the JVM.
+
+The producer applies `sslContextParameters` only to the default message sender of Spring WS
+(`HttpUrlConnectionMessageSender`). With any other message sender, such as `HttpComponentsMessageSender` or a
+subclass of `HttpUrlConnectionMessageSender`, it logs a warning and does not apply it: configure TLS on that message
+sender yourself. The JDK checks the host name of the server as for any `HttpsURLConnection`. To change that check,
+use a custom `messageSender` (see <<Using a custom MessageSender and MessageFactory>>).
+
+=== Handling SOAP faults
+
+When the service answers with a SOAP fault, the producer fails the exchange with a
+`org.springframework.ws.soap.client.SoapFaultClientException`. This is the default of the `WebServiceTemplate`; a
+custom `webServiceTemplate` with another fault message resolver behaves differently. Catch the exception with
+`onException` or `doTry` / `doCatch`, and read the fault from it:
+
+._Java-only: reading a SOAP fault in doCatch_
+[source,java]
+----
+from("direct:example")
+    .doTry()
+        .to("spring-ws:http://foo.com/bar")
+    .doCatch(SoapFaultClientException.class)
+        .process(exchange -> {
+            SoapFaultClientException e = exchange.getProperty(Exchange.EXCEPTION_CAUGHT, SoapFaultClientException.class);
+            String reason = e.getFaultStringOrReason();
+            QName code = e.getFaultCode();
+            SoapFaultDetail detail = e.getSoapFault().getFaultDetail();
+            // ...
+        })
+    .end();
+----
+
 === Sending SOAP and WS-Addressing action headers
 
 When a remote web service requires a SOAP action or use of the
