@@ -77,7 +77,8 @@ java -jar camel-launcher-<version>.jar run hello.java
    The scripts run `java -jar lib/camel-launcher-<version>.jar`: a JAR with the classes of this module, whose manifest
    names the other JARs of `lib/` as its class path (`src/main/assembly/launcher-jar.xml`). Classes of the class path,
    unlike the classes of the nested JARs, can be kept in a class data sharing archive, which the scripts turn on (one
-   archive per command, in `${XDG_CACHE_HOME:-~/.cache}/camel-cli/cds`; `CAMEL_CDS=false` turns it off).
+   archive per command, in `${XDG_CACHE_HOME:-~/.cache}/camel-cli/cds`; `CAMEL_CDS=false` turns it off). On Java 25
+   or newer, the short commands use an AOT cache instead (in `${XDG_CACHE_HOME:-~/.cache}/camel-cli/aot`).
 
 ## Benefits
 
