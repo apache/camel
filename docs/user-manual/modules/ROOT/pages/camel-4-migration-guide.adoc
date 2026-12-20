@@ -530,6 +530,37 @@ The default delay (on Slack consumer) is changed from 0.5s to 10s to avoid being
 The option `replyTimeout` in `camel-spring-rabbitmq` has been fixed and the default value from 5 to 30 seconds
 (this is the default used by Spring).
 
+=== camel-rabbitmq to camel-spring-rabbitmq
+
+The `camel-rabbitmq` component is removed: use `camel-spring-rabbitmq` instead. The options of `camel-rabbitmq` in
+Camel 3.x map as follows:
+
+[width="100%",cols="40%,60%",options="header",]
+|===
+|camel-rabbitmq (Camel 3.x) |camel-spring-rabbitmq
+|`hostname`, `portNumber`, `username`, `password`, `vhost`, `addresses`, `sslProtocol` and the other connection options
+|A Spring AMQP `ConnectionFactory`, set with the `connectionFactory` option. Spring Boot creates one from the
+`spring.rabbitmq.*` properties.
+|`exchangeName`, `exchangeType`, `routingKey` |The same names.
+|`queue` |`queues` (separated by comma).
+|`autoAck=true` (the default): a message is acknowledged when it is delivered
+|`acknowledgeMode=NONE`. The default `AUTO` acknowledges a message when the route processed it, as `autoAck=false` did.
+|`declare` |`autoDeclare` for consumers, and `autoDeclareProducer` for producers (`false` by default).
+|`skipExchangeDeclare`, `skipQueueDeclare`, `skipQueueBind`
+|`skipDeclareExchange`, `skipDeclareQueue`, `skipBindQueue`. With `skipDeclareQueue`, the queues are still bound to the
+exchange, unless `skipBindQueue` is set too.
+|`prefetchEnabled` with `prefetchCount` |`prefetchCount` (250 by default).
+|`concurrentConsumers` |`concurrentConsumers`, and `maxConcurrentConsumers`.
+|`publisherAcknowledgements` |`confirm=enabled`, with a `ConnectionFactory` that has publisher confirms.
+|`requestTimeout` |`replyTimeout`.
+|`deadLetterExchange`, `deadLetterExchangeType`, `deadLetterQueue`, `deadLetterRoutingKey` |The same names.
+|`args` with the `arg.exchange.`, `arg.queue.` and `arg.binding.` prefixes |`args` with the same prefixes.
+|The `CamelRabbitmqRoutingKey` header |The `CamelSpringRabbitmqRoutingOverrideKey` header.
+|The `CamelRabbitmqExchangeOverrideName` header |The `CamelSpringRabbitmqExchangeOverrideName` header.
+|`mandatory`, `immediate`, `guaranteedDeliveries`
+|No equivalent: RabbitMQ drops a message that no binding routes to a queue.
+|===
+
 
 == Camel Spring Boot
 
