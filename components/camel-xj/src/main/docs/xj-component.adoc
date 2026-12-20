@@ -233,6 +233,76 @@ And get the following output:
 </person>
 ----
 
+This stylesheet keeps only the values that have a name, and flattens the nested objects and arrays:
+`x` and `needsWater` become direct children of `<person>`, the `roles` and `state` levels are lost,
+and the array item `a`, which has no name, is dropped.
+
+To keep the structure, use a stylesheet that also turns the objects and arrays into elements,
+and gives each array item, which has no name, an `<item>` element:
+
+[source,xml]
+----
+<?xml version="1.0" encoding="UTF-8" ?>
+<xsl:stylesheet version="1.0"
+                xmlns:xsl="http://www.w3.org/1999/XSL/Transform"
+                xmlns:xj="http://camel.apache.org/component/xj"
+                exclude-result-prefixes="xj">
+
+    <xsl:output omit-xml-declaration="no" encoding="UTF-8" method="xml" indent="yes"/>
+
+    <xsl:template match="/object">
+        <person>
+            <xsl:apply-templates select="object"/>
+        </person>
+    </xsl:template>
+
+    <!-- a value with a name becomes an element of that name, an array item without a name an <item> element -->
+    <xsl:template match="object">
+        <xsl:variable name="name">
+            <xsl:choose>
+                <xsl:when test="string-length(@xj:name) > 0">
+                    <xsl:value-of select="@xj:name"/>
+                </xsl:when>
+                <xsl:otherwise>item</xsl:otherwise>
+            </xsl:choose>
+        </xsl:variable>
+        <xsl:element name="{$name}">
+            <xsl:choose>
+                <xsl:when test="@xj:type = 'object' or @xj:type = 'array'">
+                    <xsl:apply-templates select="object"/>
+                </xsl:when>
+                <xsl:otherwise>
+                    <xsl:value-of select="text()"/>
+                </xsl:otherwise>
+            </xsl:choose>
+        </xsl:element>
+    </xsl:template>
+</xsl:stylesheet>
+----
+
+With the same input, this gives:
+
+[source,xml]
+----
+<?xml version="1.0" encoding="UTF-8"?>
+<person>
+    <firstname>camel</firstname>
+    <lastname>apache</lastname>
+    <personalnumber>42</personalnumber>
+    <active>true</active>
+    <ranking>3.1415926</ranking>
+    <roles>
+        <item>a</item>
+        <item>
+            <x>null</x>
+        </item>
+    </roles>
+    <state>
+        <needsWater>true</needsWater>
+    </state>
+</person>
+----
+
 
 === Converting XML to JSON
 
