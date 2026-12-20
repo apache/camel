@@ -56,6 +56,7 @@ public class EhcacheAggregationRepository extends ServiceSupport
     private static final String RECOVERY_KEY_PREFIX = "camel-recovery:";
 
     private CamelContext camelContext;
+    @Metadata(description = "The Ehcache CacheManager in which the cache is configured.", required = true)
     private CacheManager cacheManager;
     @Metadata(description = "Name of the Ehcache cache that holds the exchanges. The cache must be configured in the"
                             + " CacheManager, with String keys and DefaultExchangeHolder values.",

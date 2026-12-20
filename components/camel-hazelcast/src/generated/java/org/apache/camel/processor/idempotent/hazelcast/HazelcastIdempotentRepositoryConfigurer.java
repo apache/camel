@@ -2,6 +2,7 @@
 package org.apache.camel.processor.idempotent.hazelcast;
 
 import javax.annotation.processing.Generated;
+import java.util.Locale;
 
 import org.apache.camel.CamelContext;
 import org.apache.camel.spi.PropertyConfigurerGetter;
@@ -16,17 +17,37 @@ public class HazelcastIdempotentRepositoryConfigurer extends org.apache.camel.su
 
     @Override
     public boolean configure(CamelContext camelContext, Object obj, String name, Object value, boolean ignoreCase) {
-        return false;
+        org.apache.camel.processor.idempotent.hazelcast.HazelcastIdempotentRepository target = (org.apache.camel.processor.idempotent.hazelcast.HazelcastIdempotentRepository) obj;
+        switch (ignoreCase ? name.toLowerCase(Locale.ROOT) : name) {
+        case "hazelcastinstance":
+        case "hazelcastInstance": target.setHazelcastInstance(property(camelContext, com.hazelcast.core.HazelcastInstance.class, value)); return true;
+        case "repositoryname":
+        case "repositoryName": target.setRepositoryName(property(camelContext, java.lang.String.class, value)); return true;
+        default: return false;
+        }
     }
 
     @Override
     public Class<?> getOptionType(String name, boolean ignoreCase) {
-        return null;
+        switch (ignoreCase ? name.toLowerCase(Locale.ROOT) : name) {
+        case "hazelcastinstance":
+        case "hazelcastInstance": return com.hazelcast.core.HazelcastInstance.class;
+        case "repositoryname":
+        case "repositoryName": return java.lang.String.class;
+        default: return null;
+        }
     }
 
     @Override
     public Object getOptionValue(Object obj, String name, boolean ignoreCase) {
-        return null;
+        org.apache.camel.processor.idempotent.hazelcast.HazelcastIdempotentRepository target = (org.apache.camel.processor.idempotent.hazelcast.HazelcastIdempotentRepository) obj;
+        switch (ignoreCase ? name.toLowerCase(Locale.ROOT) : name) {
+        case "hazelcastinstance":
+        case "hazelcastInstance": return target.getHazelcastInstance();
+        case "repositoryname":
+        case "repositoryName": return target.getRepositoryName();
+        default: return null;
+        }
     }
 }
 

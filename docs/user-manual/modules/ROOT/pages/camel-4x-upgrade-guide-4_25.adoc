@@ -552,6 +552,12 @@ that failed, and they were not consumed again. The consumer now logs a WARN, and
 the next poll, together with the rows of the poll that were processed (unless `onConsume` or `onConsumeFailed` changed
 them so that the query of the consumer no longer selects them).
 
+=== camel-sql - tableName keeps the SQL statements that are set
+
+When `tableName` is set on `JdbcMessageIdRepository` or `JdbcKeyValueRepository`, only the SQL statements that are
+still the default ones use the new table name. A statement that is set, such as `queryString` or `selectString`, is
+now used as it is; before, the repository replaced it with the default statement for the table name.
+
 === camel-support - KeyValueRepository stores text as text and binary as byte[], never Java serialization
 
 A `KeyValueRepository` now stores a `String`, a `byte[]` or `null`, and nothing else. Every store, in memory or not,
