@@ -387,6 +387,31 @@ class TransformTabTest {
     }
 
     /** In confirm mode the AI's fix shows as a diff of the script: Enter applies it, and the AI gets the new answer. */
+    /** F7 shows in After what the step changed, and F7 again its output. */
+    @Test
+    void f7ShowsWhatTheStepChanged() {
+        TransformTab tab = echoTab();
+        tab.setInputValue("sample", "hello");
+        tab.setInputValue("script", "${body}");
+        ran(tab);
+        List<Span> footer = new ArrayList<>();
+        tab.renderFooter(footer);
+        assertThat(footer.stream().map(Span::content).collect(Collectors.joining())).contains("F7", "diff");
+
+        tab.handleKeyEvent(KeyEvent.ofKey(KeyCode.F7));
+
+        String screen = TuiTestHelper.renderToString(tab, 120, 36);
+        assertThat(screen).contains("After · diff with Before +1 -1", "- hello", "+ hello|${BODY}");
+        JsonObject diff = tab.getTableDataAsJson().getMap("diff");
+        assertThat(diff.getString("summary")).isEqualTo("+1 -1");
+        assertThat(diff.getInteger("step")).isEqualTo(1);
+
+        tab.handleKeyEvent(KeyEvent.ofKey(KeyCode.F7));
+
+        assertThat(TuiTestHelper.renderToString(tab, 120, 36)).doesNotContain("diff with Before").contains("hello|${BODY}");
+        assertThat(tab.getTableDataAsJson().get("diff")).isNull();
+    }
+
     @Test
     void theAiFixIsAppliedOnceTheUserConfirmsTheDiff() throws Exception {
         TransformTab tab = echoTab();

@@ -589,7 +589,9 @@ tools have them: the input of a step (*Before*), its *Script*, and what the scri
 * Or press *t* on a step in History or on an error in Errors: the message there is the sample, and its headers and
   variables go with it, so `${header.CamelFileName}` reads them as in the route.
 * Write the script: it runs as you type, and *F5* runs it at once, as in SQL Query.
-* *After* shows the output, its Java class and the shape of a `Map` or `List`, or the error.
+* *After* shows the output, its Java class and the shape of a `Map` or `List`, or the error. *F7* shows there what
+  the step changed instead: the diff of its input and its output (JSON pretty printed, with its keys sorted on both
+  sides and without the comma at the end of a line), so a mapping that changes a few fields of a large body shows just those. *F7* again shows the output.
 * *Tab* moves between the panes, and the pane with the focus gets the most room. In a small terminal the script is a
   strip on top, with Before and After below it.
 

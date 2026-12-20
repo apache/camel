@@ -94,6 +94,8 @@ class TransformTab extends AbstractTab {
     private String notice;
     private int beforeScroll;
     private int afterScroll;
+    // F7: the After pane shows what the step changed, the diff of its input and its output
+    private boolean diff;
     /** The step that Ctrl+D removes when pressed again, as it has a script; -1 for none. */
     private int removeArmed = -1;
 
@@ -220,6 +222,11 @@ class TransformTab extends AbstractTab {
         }
         if (ke.isKey(KeyCode.F5)) {
             run.runNow(request());
+            return true;
+        }
+        if (ke.isKey(KeyCode.F7)) {
+            diff = !diff;
+            afterScroll = 0;
             return true;
         }
         if (ke.hasCtrl() && handleStepKey(ke)) {
@@ -689,6 +696,22 @@ class TransformTab extends AbstractTab {
         if (message != null && message.place() != null) {
             root.put("place", message.place().location());
         }
+        if (diff) {
+            // F7: what the selected step changed, as the After pane shows it
+            List<EditDiff.DiffEntry> changes
+                    = TransformDiff.of(run.input(steps.selectedIndex()), run.answer(steps.selectedIndex()));
+            JsonObject shown = new JsonObject();
+            shown.put("step", steps.selectedIndex() + 1);
+            if (changes != null) {
+                shown.put("summary", EditDiff.summary(changes));
+                JsonArray lines = new JsonArray();
+                changes.forEach(e -> lines.add(e.type() + " " + e.text()));
+                shown.put("lines", lines);
+            } else {
+                shown.put("summary", "the step has no output");
+            }
+            root.put("diff", shown);
+        }
         if (pendingChange != null) {
             // what Ctrl+S writes, waiting for Enter (write) or Esc (cancel)
             JsonObject pending = new JsonObject();
@@ -866,6 +889,18 @@ class TransformTab extends AbstractTab {
 
     private void renderAfter(Frame frame, Rect area) {
         int index = steps.selectedIndex();
+        List<EditDiff.DiffEntry> changes = diff ? TransformDiff.of(run.input(index), run.answer(index)) : null;
+        if (changes != null && !run.isRunning()) {
+            Block block = Block.builder()
+                    .title(Title.from(" After · diff with Before " + EditDiff.summary(changes) + " "))
+                    .borders(Borders.ALL)
+                    .borderType(BorderType.ROUNDED)
+                    .borderStyle(ctx.paneBorder(focus == Pane.AFTER && !fileBrowser.isVisible()))
+                    .build();
+            frame.renderWidget(block, area);
+            afterScroll = EditDiff.render(frame, block.inner(area), changes, afterScroll);
+            return;
+        }
         int failed = failedBefore(index);
         List<Line> lines = new ArrayList<>(
                 failed >= 0 && run.answer(index) == null
@@ -941,6 +976,7 @@ class TransformTab extends AbstractTab {
         }
         hint(spans, "Tab", "pane");
         hint(spans, "F5", "run");
+        hint(spans, "F7", diff ? "output" : "diff");
         if (message != null && message.place() != null) {
             hint(spans, "Ctrl+S", "write to route");
         }
