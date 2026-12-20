@@ -20,8 +20,8 @@ package org.apache.camel.spi;
  * A {@link org.apache.camel.TypeConverter} which is capable of annotation scanning for
  * {@link org.apache.camel.Converter} classes and adding these as type converters.
  * <p>
- * This is using Camel 2.x style, and it is recommended to migrate to @Converter(loader = true) for fast type converter
- * mode.
+ * This is using Camel 2.x style, and it is recommended to migrate to @Converter(generateLoader = true) for fast type
+ * converter mode.
  *
  * @since 3.1
  */
