@@ -2071,8 +2071,11 @@ public abstract class GenericFileEndpoint<T> extends ScheduledPollEndpoint imple
                                                    + " to ensure that the read lock procedure has enough time to acquire the lock.");
             }
         }
-        if ("idempotent".equals(readLock) && idempotentRepository == null) {
-            throw new IllegalArgumentException("IdempotentRepository must be configured when using readLock=idempotent");
+        if (isIdempotentReadLock() && idempotentRepository == null) {
+            throw new IllegalArgumentException(
+                    "IdempotentRepository must be configured when using readLock=" + readLock
+                                               + ": set the idempotentRepository option (the read lock does not use the default"
+                                               + " repository of idempotent=true or noop=true)");
         }
         if ("fileLock".equals(readLock) && FileUtil.isWindows()) {
             throw new IllegalArgumentException("The readLock=fileLock option is not supported on Windows");
