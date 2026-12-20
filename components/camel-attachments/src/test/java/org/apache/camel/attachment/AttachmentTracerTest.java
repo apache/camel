@@ -16,11 +16,18 @@
  */
 package org.apache.camel.attachment;
 
+import java.io.IOException;
+import java.net.URI;
+import java.net.URL;
+import java.net.URLConnection;
+import java.net.URLStreamHandler;
 import java.nio.charset.StandardCharsets;
 import java.util.List;
 import java.util.Map;
+import java.util.concurrent.atomic.AtomicInteger;
 
 import jakarta.activation.DataHandler;
+import jakarta.activation.URLDataSource;
 
 import org.apache.camel.Exchange;
 import org.apache.camel.builder.RouteBuilder;
@@ -47,6 +54,9 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 public class AttachmentTracerTest extends CamelTestSupport {
 
     private static final String DATA = "the data of the attachment";
+
+    // a URL to attach (not in a header, so the URL is not in the trace as a header)
+    private volatile URL remoteUrl;
 
     @Test
     public void testTracerIncludesAttachments() throws Exception {
@@ -131,6 +141,87 @@ public class AttachmentTracerTest extends CamelTestSupport {
         assertNull(((JsonObject) jo.getMap("message")).getCollection("attachments"));
     }
 
+    @Test
+    public void testTracerDoesNotOpenUrlDataSource() throws Exception {
+        // a URLDataSource answers its content type by opening the URL, and its name has the query of the URL
+        AtomicInteger connections = new AtomicInteger();
+        URL url = URL.of(
+                URI.create("http://example.invalid/files/report.pdf?X-Amz-Credential=AKIAEXAMPLE&X-Amz-Signature=s3cr3t"),
+                new URLStreamHandler() {
+                    @Override
+                    protected URLConnection openConnection(URL u) throws IOException {
+                        connections.incrementAndGet();
+                        throw new IOException("The tracer must not open the URL " + u);
+                    }
+                });
+
+        BacklogTracer tracer = context.getCamelContextExtension().getContextPlugin(BacklogTracer.class);
+        tracer.setEnabled(true);
+
+        getMockEndpoint("mock:result").expectedMessageCount(1);
+        remoteUrl = url;
+        template.sendBody("direct:start", "Hello World");
+        MockEndpoint.assertIsSatisfied(context);
+
+        BacklogTracerEventMessage event = lastEvent(tracer);
+        assertEquals(0, connections.get(), "The tracer opened the URL of the attachment");
+
+        JsonArray attachments = attachments(event);
+        assertNotNull(attachments, "The traced message has no attachments: " + event.toJSon(0));
+        assertEquals(3, attachments.size());
+        JsonObject remote = (JsonObject) attachments.get(1);
+        assertEquals("remote", remote.getString("name"));
+        assertNull(remote.getString("contentType"));
+        assertEquals("report.pdf", remote.getString("fileName"));
+
+        // the query of the URL (which can hold a secret) is not in the trace
+        String json = event.toJSon(0);
+        String xml = event.toXml(0);
+        assertFalse(json.contains("X-Amz"), json);
+        assertFalse(json.contains("s3cr3t"), json);
+        assertFalse(xml.contains("X-Amz"), xml);
+        assertFalse(xml.contains("s3cr3t"), xml);
+        assertTrue(xml.contains("<attachment name=\"remote\" type=\"" + DefaultAttachment.class.getName()
+                                + "\" fileName=\"report.pdf\"/>"),
+                xml);
+
+        // the other attachments are unchanged
+        JsonObject report = (JsonObject) attachments.get(2);
+        assertEquals("text/plain", report.getString("contentType"));
+        assertEquals("report.txt", report.getString("fileName"));
+        assertEquals(0, connections.get());
+    }
+
+    @Test
+    public void testUrlDataSourceDetails() throws Exception {
+        AtomicInteger connections = new AtomicInteger();
+        URLStreamHandler handler = new URLStreamHandler() {
+            @Override
+            protected URLConnection openConnection(URL u) throws IOException {
+                connections.incrementAndGet();
+                throw new IOException("The URL must not be opened: " + u);
+            }
+        };
+
+        Attachment attachment = new DefaultAttachment(
+                new URLDataSource(URL.of(URI.create("https://example.invalid/a/b/data.csv?token=s3cr3t#top"), handler)));
+        assertNull(attachment.getContentType());
+        assertEquals("data.csv", attachment.getFileName());
+
+        // a DataHandler created from a URL has a URLDataSource too
+        attachment = new DefaultAttachment(
+                new DataHandler(URL.of(URI.create("https://example.invalid/data.csv?token=s3cr3t"), handler)));
+        assertNull(attachment.getContentType());
+        assertEquals("data.csv", attachment.getFileName());
+
+        // no file name in the path
+        attachment = new DefaultAttachment(
+                new URLDataSource(URL.of(URI.create("https://example.invalid/?token=s3cr3t"), handler)));
+        assertNull(attachment.getFileName());
+
+        assertEquals(0, connections.get());
+    }
+
     private static BacklogTracerEventMessage lastEvent(BacklogTracer tracer) {
         List<BacklogTracerEventMessage> events = tracer.dumpAllTracedMessages();
         assertFalse(events.isEmpty());
@@ -161,6 +252,10 @@ public class AttachmentTracerTest extends CamelTestSupport {
                             am.addAttachmentObject("report.txt", report);
                             am.addAttachment("logo", new DataHandler(
                                     new ByteArrayDataSource("logo.png", DATA.getBytes(StandardCharsets.UTF_8))));
+                            URL url = remoteUrl;
+                            if (url != null) {
+                                am.addAttachment("remote", new DataHandler(new URLDataSource(url)));
+                            }
                         })
                         .to("mock:result");
             }

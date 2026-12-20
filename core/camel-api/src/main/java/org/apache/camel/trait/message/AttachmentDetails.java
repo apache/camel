@@ -25,6 +25,9 @@ import org.jspecify.annotations.Nullable;
  * The metadata of an attachment stored on a message with {@link MessageTrait#ATTACHMENTS} (such as a file of an email,
  * or a part of a multipart/form-data HTTP request), which the tracer and the debugger can show without depending on
  * camel-attachments. Only the metadata, never the data of the attachment.
+ * <p/>
+ * The methods must not read the data of the attachment, nor open its data source (such as a URL), and must not include
+ * secrets (such as the query of a URL) in the values they return.
  *
  * @since 4.25
  */

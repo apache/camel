@@ -37,7 +37,9 @@ attMsg.addAttachment("message1.xml", new DataHandler(new CamelFileDataSource(new
 
 The xref:manual::backlog-tracer.adoc[Backlog Tracer] and the xref:manual::backlog-debugger.adoc[Backlog Debugger]
 include the metadata of the attachments in the traced messages: the name, the content type, the file name and the
-headers of each attachment. The data of an attachment is never read or included. The Camel CLI shows them with
-`camel trace` and `camel debug`.
+headers of each attachment. The data of an attachment is never read or included, and its data source is never
+opened: an attachment from a URL (`jakarta.activation.URLDataSource`) has no content type (as only opening the URL
+tells it) and its file name is the last segment of the path of the URL, without its query. The Camel CLI shows them
+with `camel trace` and `camel debug`.
 
 Set `camel.trace.includeAttachments` (or `camel.debug.includeAttachments`) to `false` to leave them out.
