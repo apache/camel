@@ -798,6 +798,52 @@ the overhead of mapping and let Camel just pass through the JMS message.
 For instance, it even allows you to route `jakarta.jms.ObjectMessage` JMS
 messages with classes you do *not* have on the classpath.
 
+To forward a message from one queue to another as it was received, set `mapJmsMessage=false` on the consumer and
+`forceSendOriginalMessage=true` on the producer:
+
+[tabs]
+====
+Java::
++
+[source,java]
+----
+from("jms:queue:in?mapJmsMessage=false")
+    .to("jms:queue:out?forceSendOriginalMessage=true");
+----
+
+XML::
++
+[source,xml]
+----
+<route>
+  <from uri="jms:queue:in?mapJmsMessage=false"/>
+  <to uri="jms:queue:out?forceSendOriginalMessage=true"/>
+</route>
+----
+
+YAML::
++
+[source,yaml]
+----
+- route:
+    from:
+      uri: jms:queue:in
+      parameters:
+        mapJmsMessage: false
+      steps:
+        - to:
+            uri: jms:queue:out
+            parameters:
+              forceSendOriginalMessage: true
+----
+====
+
+The forwarded message keeps the body and the properties of the received message. It is still a new message for the
+JMS provider: the provider sets a new `JMSMessageID` and `JMSTimestamp` when it sends the message, as well as the other
+header fields that the send method sets, such as `JMSDestination` and `JMSExpiration`. With
+`includeSentJMSMessageID=true` on the producer, the `JMSMessageID` header of the exchange is the ID of the message that
+was sent (only for `InOnly` messages).
+
 === Using a custom MessageConverter
 
 You can use the `messageConverter` option to do the mapping yourself in
