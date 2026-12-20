@@ -33,16 +33,24 @@ context.addService(service);
 The configuration of the _Cluster Service_ depends on the implementation you have chose.
 Out of the box camel provides the following implementations:
 
-[cols="1,1,2", options="header"]
+[cols="1,1,2,2", options="header"]
 |====
-|Type       |Module           | Class
-|consul     |camel-consul     | org.apache.camel.component.consul.cluster.ConsulClusterService
-|file       |camel-file       | org.apache.camel.component.file.cluster.FileLockClusterService
-|infinispan |camel-infinispan | org.apache.camel.component.infinispan.cluster.InfinispanClusterService
-|jgroups-raft |camel-jgroups-raft | org.apache.camel.component.jgroups.raft.cluster.JGroupsRaftClusterService
-|kubernetes |camel-kubernetes | org.apache.camel.component.kubernetes.cluster.KubernetesClusterService
-|zookeeper  |camel-zookeeper  | org.apache.camel.component.zookeeper.cluster.ZooKeeperClusterService
+|Type       |Module           | Class | Spring Boot starter
+|consul     |camel-consul     | org.apache.camel.component.consul.cluster.ConsulClusterService | camel-consul-cluster-service-starter
+|file       |camel-file       | org.apache.camel.component.file.cluster.FileLockClusterService | camel-file-cluster-service-starter
+|infinispan |camel-infinispan | org.apache.camel.component.infinispan.cluster.InfinispanClusterService | camel-infinispan-cluster-service-starter
+|jgroups-raft |camel-jgroups-raft | org.apache.camel.component.jgroups.raft.cluster.JGroupsRaftClusterService | camel-jgroups-raft-cluster-service-starter
+|kubernetes |camel-kubernetes | org.apache.camel.component.kubernetes.cluster.KubernetesClusterService | camel-kubernetes-cluster-service-starter
+|zookeeper  |camel-zookeeper  | org.apache.camel.component.zookeeper.cluster.ZooKeeperClusterService | camel-zookeeper-cluster-service-starter
 |====
+
+With Spring Boot, add the starter of the cluster service, and configure it with the `camel.cluster.<type>.*`
+properties (see the examples below). The component starter (such as `camel-file-starter`) does not set up the cluster
+service.
+
+NOTE: There is no cluster service that uses a database (JDBC) for the leader election. Use one of the services above,
+such as the `file` service on a shared file system, or the `kubernetes` service when the applications run on
+Kubernetes.
 
 Configuration options:
 
@@ -152,7 +160,7 @@ For more information about NFS mount options, see http://linux.die.net/man/5/nfs
 
 === Configuration examples:
 
-- *Spring Boot*
+- *Spring Boot*, with the `camel-file-cluster-service-starter` dependency
 +
 [source,properties]
 ----

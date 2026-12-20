@@ -124,7 +124,8 @@ from("direct:foo").bean(new ExampleBean());
 // Explicit selection of bean method to be invoked.
 from("direct:bar").bean(new ExampleBean(), "myMethod");
 
-// Camel will create a singleton instance of the bean, and reuse the instance for the following calls (see scope)
+// Uses the bean of this type from the registry if there is exactly one, otherwise Camel creates an instance
+// and reuses it for the following calls (see scope)
 from("direct:cheese").bean(ExampleBean.class);
 ----
 
