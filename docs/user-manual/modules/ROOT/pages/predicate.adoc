@@ -165,18 +165,15 @@ from("jms:queue:order")
     .to("direct:next");
 ----
 
-For a flag that is known when the route is built, the Java DSL has `PredicateBuilder.constant(boolean)`:
+For a flag that is known when the route is built, the Java DSL has `PredicateBuilder.constant(boolean)`, a predicate
+that is always `true` or always `false`:
 
 [source,java]
 ----
-boolean auditEnabled = Boolean.getBoolean("audit.enabled");
-
-from("jms:queue:order")
-    .filter(PredicateBuilder.constant(auditEnabled))
-        .to("jms:queue:audit")
-    .end()
-    .to("bean:orderService");
+Predicate audit = PredicateBuilder.constant(Boolean.getBoolean("audit.enabled"));
 ----
+
+Then use it in the route, such as `.filter(audit)`.
 
 == Negating a Predicate
 
