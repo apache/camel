@@ -17,6 +17,10 @@ IMPORTANT: See the xref:manual:ROOT:using-propertyplaceholder.adoc[Property Plac
 The Properties component requires to load the properties (key=value pairs) from an external source such as `.properties` files.
 The component is pluggable, and you can configure to use other sources or write a custom implementation (for example to load from a database).
 
+Camel Main loads `application.properties` from the classpath by default.
+See xref:others:main.adoc#_where_properties_are_loaded_from[Where properties are loaded from] for the default
+locations and how to change them.
+
 
 == Defining location of properties files
 

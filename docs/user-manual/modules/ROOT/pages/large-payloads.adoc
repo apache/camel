@@ -57,6 +57,26 @@ converted before it is clipped to the maximum number of characters
 To process a large file record by record, split it in streaming mode, for example
 `split(body().tokenize("\n")).streaming()`.
 
+== Data formats
+
+When a route marshals with any data format, Camel writes the result into a stream cache. The same happens when a
+route unmarshals with the xref:components:dataformats:gzipDeflater-dataformat.adoc[GZip Deflater],
+xref:components:dataformats:zipDeflater-dataformat.adoc[Zip Deflater],
+xref:components:dataformats:zipFile-dataformat.adoc[Zip File],
+xref:components:dataformats:tarFile-dataformat.adoc[Tar File],
+xref:components:dataformats:crypto-dataformat.adoc[Crypto] or xref:components:dataformats:pgp-dataformat.adoc[PGP]
+data formats. With spooling enabled, a large result is written to a temporary file.
+Without spooling the whole result is kept in memory, and a result larger than about 2 GB fails, as that is the
+maximum size of a Java byte array. With stream caching disabled, the result is always a byte array.
+
+The GZip Deflater, Zip Deflater, Zip File and Tar File data formats stop unmarshalling with an `IOException` when the
+decompressed data is larger than `maxDecompressedSize`. The default is 1073741824 bytes (1 GB). Raise it for larger
+content, or set it to `-1` for no limit.
+
+A zip or tar file with many entries can be split into one message per entry, with `usingIterator=true` and the
+Split EIP in streaming mode. Each entry is copied into a stream cache of its own, and `maxDecompressedSize` applies to
+each entry.
+
 == Components
 
 The following table describes how the most common components handle large payloads, and which options make them
