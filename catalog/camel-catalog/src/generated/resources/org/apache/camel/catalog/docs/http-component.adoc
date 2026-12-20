@@ -1481,27 +1481,34 @@ When the component or the endpoint has a `clientConnectionManager`, Camel uses t
 
 == Removing http protocol headers in the Camel Message
 
-In camel there are a number of components that use the http protocol
-headers to do their business.
+The HTTP consumers put the request line of the incoming request on the message as headers. This applies to
+platform-http, servlet, jetty, undertow and netty-http, and so to every REST DSL service. The HTTP producer reads the
+same headers to build the request it sends:
 
-The components include camel-http, camel-jetty, camel-cxf, etc.
+[cols="1,3",options="header"]
+|===
+| Header | What the HTTP producer does with it
 
-If you are using these component, you may pay attention to the HTTP protocol headers:
+| `CamelHttpUri` | Calls this URI instead of the endpoint URI. Ignored when `bridgeEndpoint=true`.
+| `CamelHttpPath` | Appends this path to the URI.
+| `CamelHttpQuery` | Uses this query string instead of the one of the endpoint URI.
+| `CamelHttpRawQuery` | Uses this query string as it is. It wins over `CamelHttpQuery`.
+| `CamelHttpMethod` | Uses this HTTP method, unless the endpoint has the `httpMethod` option.
+| `Content-Type` | Gives the Content-Type of the request body.
+|===
 
-[source,text]
-----
-  Exchange.CONTENT_ENCODING
-  Exchange.CONTENT_TYPE
-  Exchange.HTTP_BASE_URI
-  Exchange.HTTP_CHARACTER_ENCODING
-  Exchange.HTTP_METHOD
-  Exchange.HTTP_PATH
-  Exchange.HTTP_QUERY
-  Exchange.HTTP_RESPONSE_CODE
-----
+So a route that receives an HTTP request and then calls another HTTP service does not call the URL in the `to`
+as it is. The path, the query string and the method of the incoming request are used for the outgoing call. The
+`CamelHttpUri` header of a consumer holds only the path of the incoming request, without a host. The producer then
+fails with `Invalid url`.
 
-If you don't want these headers to bother your other endpoints, you can
-remove these headers using xref:eips:removeHeaders-eip.adoc[Remove Headers] EIP as follows:
+To call the endpoint URI as written, do one of these before the call:
+
+* Remove the headers with the xref:eips:removeHeaders-eip.adoc[Remove Headers] EIP, as shown below. The pattern
+`CamelHttp*` keeps `Content-Type`.
+* Set `skipControlHeaders=true` on the HTTP endpoint, so it ignores these headers.
+* Set `bridgeEndpoint=true` when the route is a proxy that forwards the request. The producer then ignores
+`CamelHttpUri` but still appends `CamelHttpPath` and uses the query string of the request.
 
 [tabs]
 ====
