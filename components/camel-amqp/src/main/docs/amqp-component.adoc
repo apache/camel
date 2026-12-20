@@ -47,7 +47,8 @@ include::partial$component-endpoint-headers.adoc[]
 == Usage
 
 As AMQP component is inherited from JMS component, the usage of the
-former is almost identical to the latter:
+former is almost identical to the latter. See the xref:jms-component.adoc[JMS] component for request/reply, durable and
+shared subscriptions, transactions and connection pooling.
 
 *Using AMQP component*
 
@@ -266,21 +267,27 @@ sees those names.
 
 == Using topics
 
-To have using topics working with `camel-amqp` you need to configure the
-component to use `topic://` as topic prefix, as shown below:
+To use topics with `camel-amqp`, the connection factory must add the `topic://` prefix to the address of each topic.
+The connection factory that the component creates does it by default, from `brokerUrl` or from `host` and `port`:
+
+[source,properties]
+----
+camel.component.amqp.broker-url = amqp://localhost:5672
+----
+
+Set `useTopicPrefix=false` on the component when the broker does not want the prefix. The factory methods
+`AMQPComponent#amqpComponent(String)` and `AMQPComponent#amqpComponent(String, String, String)` add the prefix too.
+
+A `connectionFactory` that you set yourself is not changed by `useTopicPrefix`: set the prefix on it, as shown below:
 
 [source,xml]
 ----
- <bean id="amqp" class="org.apache.camel.component.amqp.AmqpComponent">
-   <property name="connectionFactory">
-     <bean class="org.apache.qpid.jms.JmsConnectionFactory" factory-method="createFromURL">
-       <property name="remoteURI" value="amqp://localhost:5672" />
-       <property name="topicPrefix" value="topic://" />  <!-- only necessary when connecting to ActiveMQ over AMQP 1.0 -->
-     </bean>
-   </property>
- </bean>
+<bean id="amqp" class="org.apache.camel.component.amqp.AMQPComponent">
+  <property name="connectionFactory">
+    <bean class="org.apache.qpid.jms.JmsConnectionFactory">
+      <property name="remoteURI" value="amqp://localhost:5672"/>
+      <property name="topicPrefix" value="topic://"/>
+    </bean>
+  </property>
+</bean>
 ----
-
-
-Keep in mind that the factory methods `AMQPComponent#amqpComponent(String)` and `AMQPComponent#amqpComponent(String, String, String)` configure
-the Topic prefix as `topic://` by default, so you don't have to configure it explicitly.

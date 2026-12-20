@@ -403,6 +403,14 @@ is in role when one of the user roles is equal to one of the listed names.
 The comparison is case-sensitive, whitespace around each name and blank
 entries are ignored, and a value of `*` accepts any role.
 
+The patterns match the path of the request relative to the path of the endpoint. For the endpoint `/foo` below,
+`/admin/*` restricts `/foo/admin/x`, and a request to `/foo` itself has the empty path, which `/*` matches. When
+there are inclusions and none of them matches the path, the path is not restricted.
+
+The roles of a user are the names of the JAAS principals of the login whose class name contains `role` (ignoring
+case). To use other principal classes, set the `roleClassNames` property (a comma-separated list of class names) of
+the `SecurityAuthenticator`.
+
 To use this constraint, we just need to refer to the bean id as shown
 below:
 
@@ -442,6 +450,50 @@ YAML::
             uri: direct:secured
 ----
 ====
+
+==== Using HTTP Basic Authentication with the Rest DSL
+
+Each operation of the Rest DSL is a consumer of its own, at the full path of the operation. So a security constraint
+sees the empty path for every request: path patterns such as `/admin/*` or `/public/*` do not match it, and an
+inclusion of `/*` applies its roles to all the operations.
+
+To require a login for all the REST operations, set the realm as an endpoint property of the REST configuration:
+
+[tabs]
+====
+Java::
++
+[source,java]
+----
+restConfiguration()
+    .component("netty-http")
+    .port(8080)
+    .endpointProperty("securityConfiguration.realm", "someRealm");
+----
+
+XML::
++
+[source,xml]
+----
+<restConfiguration component="netty-http" port="8080">
+  <endpointProperty key="securityConfiguration.realm" value="someRealm"/>
+</restConfiguration>
+----
+
+YAML::
++
+[source,yaml]
+----
+- restConfiguration:
+    component: netty-http
+    port: "8080"
+    endpointProperty:
+      - key: securityConfiguration.realm
+        value: someRealm
+----
+====
+
+For OAuth bearer tokens instead of HTTP Basic, see <<OAuth Bearer token validation>>.
 
 == Examples
 
