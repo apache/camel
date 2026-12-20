@@ -238,8 +238,10 @@ Projects using `camel-test-spring` would need to use `camel-test-spring-junit6`.
 </dependency>
 ----
 
-TIP: It's possible to run JUnit 5 & JUnit 6 based Camel Spring tests side by side including the following dependencies `camel-test-spring-junit5`,
-`camel-test-spring-junit6` and `junit-vintage-engine`. This configuration allows migrating Camel tests one by one.
+TIP: You can migrate the Camel Spring tests one by one: `camel-test-spring-junit5` and `camel-test-spring-junit6` use
+different packages, so a project can have both. Both kinds of tests run on the JUnit Jupiter engine, so `junit-vintage-engine`
+is not needed (it runs JUnit 4 tests). Import the JUnit 6 BOM (`org.junit:junit-bom`) in `dependencyManagement`, so that
+all JUnit artifacts have the same version: mixed JUnit 5 and JUnit 6 jars fail the test discovery with a `NoSuchMethodError`.
 
 === Migration steps
 
