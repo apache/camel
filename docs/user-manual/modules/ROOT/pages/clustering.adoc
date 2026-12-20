@@ -137,6 +137,29 @@ For more information about NFS mount options, see http://linux.die.net/man/5/nfs
 | retryPeriodMillis | The time between two subsequent attempts to check and acquire the leadership. It is randomized using the jitter factor | 2000 | long
 |===
 
+==== Leadership handover on Kubernetes
+
+The leader is the pod named in the lease resource. The members of the cluster are the pods that match `clusterLabels`
+and are running and ready.
+
+* The leader renews the lease every `retryPeriodMillis` (randomized with `jitterFactor`). When it cannot renew the
+  lease, the pod stops being the leader `renewDeadlineMillis` after its last successful renewal, and its clustered
+  routes stop.
+* Another pod takes the lease only when the pod named in it is no longer a member (the pod is gone, not running or not
+  ready), or when the leader gave the lease up. A lease that is not renewed does not make another pod the leader.
+* A pod that takes the lease from a pod that is no longer a member waits `leaseDurationMillis` before it acts as the
+  leader, so the old leader has time to stop. A pod that takes a lease that was given up acts as the leader at once.
+* A leader gives the lease up when its cluster service stops, after it has stopped acting as the leader.
+
+The service checks the options at startup: `leaseDurationMillis` must be greater than `renewDeadlineMillis`, which
+must be greater than `jitterFactor` times `retryPeriodMillis`. With these margins, the old leader stops before the new
+one starts.
+
+Leadership rests on these timings, not on fencing. A long JVM pause, such as a garbage collection, or a route that takes
+long to stop can let two pods do the work of the leader for a short time. Make the work of a clustered route
+idempotent (for example with the Idempotent Consumer EIP), or protect it with a lock of its own, such as a database
+lock.
+
 === ZooKeeperClusterService
 
 [options="header", cols="15,55,15,15"]
