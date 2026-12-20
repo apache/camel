@@ -52,3 +52,31 @@ mvn compile exec:java -Dexec.mainClass=org.apache.camel.spring.Main
 | `-d` or `-duration` | Run for this number of seconds, then stop.
 | `-h` or `-help` | List all the options.
 |===
+
+The `mvn camel:run` goal of the xref:manual::camel-maven-plugin.adoc[Camel Maven Plugin] also runs
+`org.apache.camel.spring.Main`, unless you set its `mainClass` option or `camel-kamelet-main` is on the classpath.
+Set `-Dcamel.applicationContextUri` to load other Spring XML files.
+
+=== Using an existing ApplicationContext
+
+`Main` creates the Spring `ApplicationContext` itself. To use one that you created, set it with
+`setApplicationContext`. `Main` then starts it, and closes it when `Main` stops:
+
+[source,java]
+----
+ClassPathXmlApplicationContext context = new ClassPathXmlApplicationContext("META-INF/spring/my-camel.xml");
+
+Main main = new Main();
+main.setApplicationContext(context);
+main.run(args);
+----
+
+When `Main` creates the context, it can give it a parent context that holds shared beans. Set the parent with
+`setParentApplicationContext`, or with `setParentApplicationContextUri` for a Spring XML file on the classpath. The XML
+files of `Main` can then refer to the beans of the parent.
+
+=== More than one CamelContext
+
+`Main` runs one `CamelContext`. When the XML files define more than one, `Main` fails with
+`Multiple CamelContext detected. Set allowMultipleCamelContexts=true to allow multiple CamelContexts`. With
+`main.setAllowMultipleCamelContexts(true)`, `Main` uses the first `CamelContext` it finds.

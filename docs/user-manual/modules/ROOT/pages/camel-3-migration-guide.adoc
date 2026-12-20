@@ -139,6 +139,9 @@ All deprecated APIs and components from Camel 2.x have been removed in Camel 3.
 
 The Camel `Main` class has been moved out of `camel-core` into `camel-main` so you should add that as dependency if you use Main.
 
+The `Main` class for Spring XML files is `org.apache.camel.spring.Main`. It is in `camel-spring-main` since Camel 3.2,
+and was in `camel-spring` before.
+
 === Properties component
 
 The `properties` component has configuring custom prefix and suffix tokens removed as if in use, they had potential issues with clashing with simple languages and elsewhere. The default tokens are now hardcoded and always in use.
