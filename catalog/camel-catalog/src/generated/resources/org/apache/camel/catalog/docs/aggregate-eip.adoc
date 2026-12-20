@@ -46,6 +46,26 @@ However, the thread pool size and other configurations can be configured using _
 - To achieve synchronous aggregation, use an instance of `SynchronousExecutorService` for the
 `executorService` option. The aggregated output will execute in the same thread that called the aggregator.
 
+== What happens to the incoming message
+
+The aggregator adds a copy of each incoming message to its group.
+The aggregated message is a new exchange, which is processed in its own unit of work.
+This has two consequences:
+
+- The aggregator is done with the incoming exchange once its message is in the group.
+When the route of the incoming exchange completes, its consumer commits: a file is moved, a JMS message is acknowledged,
+or a transaction is committed.
+This happens whatever becomes of the group later.
+- A failure while processing the aggregated exchange goes to the error handler of the route.
+If the error handler does not handle it, the aggregator logs it with its `ExceptionHandler`.
+The failure is never returned to the senders of the incoming messages, also not with `SynchronousExecutorService`.
+
+The default repository keeps the groups in memory. They are lost when Camel crashes, or when it stops without
+`forceCompletionOnStop` or `completeAllOnStop`.
+To keep them, use a persistent repository (see <<_aggregate_with_persistent_repository,Aggregate with persistent repository>>).
+A repository that supports recovery (`RecoverableAggregationRepository`) also sends an aggregated exchange that failed
+again.
+
 == Aggregating
 
 The `AggregationStrategy` is used for aggregating the old, and the new exchanges together into a single exchange;
