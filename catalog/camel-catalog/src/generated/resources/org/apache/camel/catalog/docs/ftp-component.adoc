@@ -359,6 +359,25 @@ a line feed cannot be sent as the argument of one command. The `ftp` and `ftps` 
 `GenericFileOperationFailedException` before they send any command for it, for example when the producer writes a file
 whose `CamelFileName` header has a line break. Remove or replace these characters in the name before the producer.
 
+=== File names with non-ASCII characters
+
+The `ftp` and `ftps` components send file and directory names, and read directory listings, in the control encoding
+of the FTP client. Apache Commons Net uses ISO-8859-1 by default. When the server uses UTF-8 for names, a name with
+other characters is garbled, and the consumer or the producer does not find the file. Set the control encoding with
+the `ftpClient.` parameters:
+
+* `ftpClient.controlEncoding=UTF-8` always uses UTF-8.
+* `ftpClient.autodetectUTF8=true` sends the `FEAT` command when the client connects, and uses UTF-8 when the server
+lists `UTF8` in its reply. The client does not send `OPTS UTF8 ON`.
+
+[source,text]
+----
+ftp://admin@myserver/inbox?password=secret&ftpClient.controlEncoding=UTF-8
+----
+
+The `charset` option is the encoding of the file content, not of the file names.
+For `sftp`, set the encoding of the file names with the `filenameEncoding` option, which is UTF-8 by default.
+
 [[FTP-DefaultWhenConsumingFiles]]
 === Default when consuming files
 

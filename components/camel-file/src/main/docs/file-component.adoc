@@ -1919,6 +1919,14 @@ YAML::
 
 Camel supports pluggable sorting strategies. They are described below.
 
+NOTE: The `sorter` and `sortBy` options only set the order in which the consumer hands the files of a poll to the
+route. When the route continues on another thread, such as after a `threads()` step or in an EIP with
+`parallelProcessing`, the consumer goes on with the next file, and a later file can be done before an earlier one.
+With `threads()`, the polling thread also routes a file itself when the queue of the thread pool is full. A `seda`
+endpoint with several concurrent consumers changes the order in the same way. When the order matters, set
+`synchronous=true`, so the poll waits until the route has finished with each file, and do not hand the files to
+several concurrent consumers.
+
 ==== Sorting using Comparator
 
 This strategy it to use the build in `java.util.Comparator` in Java. You can then configure the

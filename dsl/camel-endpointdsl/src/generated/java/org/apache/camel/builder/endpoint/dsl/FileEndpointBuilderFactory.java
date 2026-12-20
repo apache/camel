@@ -2511,7 +2511,9 @@ public interface FileEndpointBuilderFactory {
          * Whether the consumer fails to start when the starting directory does
          * not exist. The autoCreate option, which is enabled by default,
          * creates the missing directory, so this only has an effect when
-         * autoCreate is false.
+         * autoCreate is false. The route then fails to start, so
+         * bridgeErrorHandler and onException cannot handle the missing
+         * directory: use directoryMustExist for that.
          * 
          * The option is a: <code>boolean</code> type.
          * 
@@ -2529,7 +2531,9 @@ public interface FileEndpointBuilderFactory {
          * Whether the consumer fails to start when the starting directory does
          * not exist. The autoCreate option, which is enabled by default,
          * creates the missing directory, so this only has an effect when
-         * autoCreate is false.
+         * autoCreate is false. The route then fails to start, so
+         * bridgeErrorHandler and onException cannot handle the missing
+         * directory: use directoryMustExist for that.
          * 
          * The option will be converted to a <code>boolean</code> type.
          * 
