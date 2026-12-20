@@ -7,6 +7,9 @@ Work out a data mapping by trying it: the input of a step (Before), its script, 
 - Type or paste a sample message in **Before**, press **Ctrl+F** to load it from a file, or **t** in History or Errors
 - Write the script of the step: it runs as you type, and **F5** runs it at once
 - **After** shows the output, its Java class and the shape of a Map or List, or the error
+- **F7** shows in **After** what the step changed: the diff of its input and its output, with the changed lines
+  marked; the keys of JSON are sorted on both sides and the commas at the
+  end of a line left out, so a changed or added field is one line (**F7** again shows the output)
 - Use **Tab** (and **Shift+Tab**) to move between the panes; the pane with the focus gets the most room
 - In **After**, use **Up/Down** and **PgUp/PgDn** to scroll
 
