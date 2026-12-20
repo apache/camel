@@ -705,6 +705,60 @@ YAML::
 Notice how the common shared route is separated into the route `direct:commonCustomerNewOrder`.
 Which can be called from both Rest DSL and regular Camel routes.
 
+== Testing Rest DSL routes
+
+With inline routes (the default), a `direct` route that one REST service calls is part of that rest route. It is not
+a route of its own, so a test that sends to `direct:customerNewOrder` fails with a
+`DirectConsumerNotAvailableException`.
+
+You can test the REST services in one of these ways:
+
+* Call the REST service over HTTP, as a client does. Start the HTTP server of the test on a free port, such as with
+  `AvailablePortFinder` of `camel-test-junit6`. With Spring Boot, use
+  `@SpringBootTest(webEnvironment = WebEnvironment.RANDOM_PORT)`, and read the port from the `local.server.port`
+  property.
+* Turn inline routes off in the test, with `inlineRoutes(false)` in the rest configuration or
+  `camel.rest.inline-routes = false`. The `direct` routes are then routes of their own, and the test can send to them.
+  The binding of the Rest DSL runs in the rest route, so a message sent to the `direct` route is not bound: send it the
+  POJO, not the JSON text.
+* Replace the HTTP input of the rest route with xref:advice-with.adoc[AdviceWith], and send to the new endpoint. The
+  binding of the Rest DSL still runs. An inlined rest route takes the route ID of the `direct` route, so give the
+  `direct` route an ID.
+
+For example, with this REST service:
+
+[source,java]
+----
+restConfiguration().bindingMode(RestBindingMode.json);
+
+rest("/customers/")
+    .post("/neworder").type(OrderPojo.class).to("direct:customerNewOrder");
+
+from("direct:customerNewOrder").routeId("newOrder")
+    .to("bean:orderService");
+----
+
+The test replaces the input of the route `newOrder` with `direct:start`, and sends JSON to it:
+
+[source,java]
+----
+public class NewOrderTest extends CamelTestSupport {
+
+    public NewOrderTest() {
+        testConfiguration().withUseAdviceWith(true);
+    }
+
+    @Test
+    public void testNewOrder() throws Exception {
+        AdviceWith.adviceWith(context, "newOrder", a -> a.replaceFromWith("direct:start"));
+        context.start();
+
+        String reply = template.requestBody("direct:start", "{\"id\": 123, \"amount\": 2}", String.class);
+        // assert on the reply
+    }
+}
+----
+
 == Disabling REST services
 
 While developing REST services using Rest DSL, you may want to temporary disabled some REST endpoints,
