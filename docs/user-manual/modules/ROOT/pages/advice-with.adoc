@@ -426,6 +426,16 @@ Notice the `weaveByToUri` method is using a wildcard (`*`) to match the two bran
 TIP: You can also use `mockEndpoints` to auto mock instead of `weaveByToUri` in the example above.
 The `weave` methods have a lot more power to manipulate the route, such as message transformation, routing the message or much more.
 
+The xref:components:eips:bean-eip.adoc[Bean] EIP (`.bean(...)`) calls the bean directly and has no endpoint.
+So `mockEndpoints` and `weaveByToUri` do not see it; only `to("bean:...")` is an endpoint.
+Select the Bean EIP by its type to replace it with a mock:
+
+._Java-only: replacing a Bean EIP with a mock endpoint_
+[source,java]
+----
+weaveByType(BeanDefinition.class).replace().to("mock:bean");
+----
+
 === weaveAddFirst and weaveAddLast
 
 The `weaveAddFirst` and `weaveAddLast` is a shorthand to easily add nodes to the route.
