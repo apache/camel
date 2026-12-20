@@ -276,6 +276,67 @@ moved (`delete`, `move`, `moveFailed`) on that thread, when it is done with the 
 The ftp and ftps consumers run one operation at a time on their connection, so such a delete or move waits until the
 consumer is done with its current operation (such as the download of the next file), and the other way around.
 
+=== Consuming one remote directory from several nodes
+
+When consumers on several nodes poll the same remote directory, two nodes can pick up the same file. The idempotent
+read locks of the xref:file-component.adoc[File] component do not work here: ftp, ftps and sftp support only the
+read locks `none`, `rename` and `changed` (see "limitations" below). Use one of these ways instead.
+
+The first is `idempotent=true` with an `idempotentRepository` that all the nodes share, such as the JDBC, JPA,
+Hazelcast, Infinispan or Redis ones. `MemoryIdempotentRepository` (the default) and `FileIdempotentRepository` only work
+within one JVM. See the xref:eips:idempotentConsumer-eip.adoc[Idempotent Consumer] EIP for the repositories.
+
+* With `idempotentEager=true` (the default), a node adds the file to the repository when it lists the directory, before
+  it downloads the file. A node that cannot add it skips the file.
+* By default, the key is the path of the file. Set `idempotentKey` to use another key, for example
+  `${file:name}-${file:modified}`.
+* When the route fails to process the file, the key is removed, so the file can be picked up again.
+* `idempotentRepository` and `idempotentKey` have no effect without `idempotent=true`: the consumer logs a WARN then.
+
+[tabs]
+====
+Java::
++
+[source,java]
+----
+from("sftp://scott@sftp.example.com/inbox?password=RAW(tiger)&idempotent=true&idempotentRepository=#myRepo")
+    .to("bean:processInbox");
+----
+
+XML::
++
+[source,xml]
+----
+<route>
+  <from uri="sftp://scott@sftp.example.com/inbox?password=RAW(tiger)&amp;idempotent=true&amp;idempotentRepository=#myRepo"/>
+  <to uri="bean:processInbox"/>
+</route>
+----
+
+YAML::
++
+[source,yaml]
+----
+- route:
+    from:
+      uri: sftp://scott@sftp.example.com/inbox
+      parameters:
+        password: "RAW(tiger)"
+        idempotent: true
+        idempotentRepository: "#myRepo"
+      steps:
+        - to:
+            uri: bean:processInbox
+----
+====
+
+The second way is to run the consumer on one node at a time. The xref:master-component.adoc[Master] component, or a
+clustered route policy, starts the consumer on the leader node only, and another node takes over when the leader
+stops. See xref:manual::clustering.adoc[Clustering].
+
+An Idempotent Consumer EIP in the route, after `from`, runs only after the consumer has downloaded the file. It stops
+the file from being processed twice, but each node still downloads it.
+
 === A server that stops answering
 
 When the FTP/FTPS server stops answering on an open connection (it hangs, or a firewall drops the connection without
@@ -402,6 +463,92 @@ By default, a consumer that cannot connect or log in logs a WARN once and skips 
 successful poll: its xref:manual::health-check.adoc[health check] stays UP for the whole outage. With
 `throwExceptionOnConnectFailed=true` the failed connection fails the poll, so the health check reports the consumer
 DOWN and the `pollStrategy` gets the error. This applies to FTP, FTPS and SFTP.
+
+==== When the server cannot be reached or the login fails
+
+By default, a consumer that cannot connect or log in skips the poll, and the skipped poll counts as a poll that found
+no files:
+
+* With `sendEmptyMessageWhenIdle=true`, the consumer routes an empty message.
+* A `pollEnrich` gets no file, as from an empty directory.
+* With `backoffIdleThreshold` and `backoffMultiplier`, it counts as an idle poll.
+
+Each poll tries to connect again. A poll makes up to `maximumReconnectAttempts` more attempts (3 by default),
+`reconnectDelay` apart, when the connection fails. A login that the server rejects is not retried in the same poll, but
+the next poll tries again, by default 500 millis later (`delay`). A server that locks an account after a number of
+failed logins, as many SFTP servers do, can then lock the account. Set a longer `delay`, use the backoff options, or
+stop the consumer.
+
+With `throwExceptionOnConnectFailed=true`, the failure fails the poll, with a `GenericFileOperationFailedException`:
+
+* The `rollback` method of the `pollStrategy` gets the exception. A custom `pollStrategy` can stop the consumer there.
+* With `backoffErrorThreshold` and `backoffMultiplier`, it counts as a failed poll.
+* With `bridgeErrorHandler=true`, the error handler of the route gets the exception, so an `onException` can handle it.
+
+In this example, after three failed polls in a row the consumer skips the next 20 polls, and `onException` logs each
+failure:
+
+[tabs]
+====
+Java::
++
+[source,java]
+----
+onException(GenericFileOperationFailedException.class)
+    .handled(true)
+    .log(LoggingLevel.WARN, "Cannot reach the server: ${exception.message}");
+
+from("sftp://scott@sftp.example.com/inbox?password=RAW(tiger)&throwExceptionOnConnectFailed=true"
+        + "&bridgeErrorHandler=true&backoffErrorThreshold=3&backoffMultiplier=20")
+    .to("bean:processInbox");
+----
+
+XML::
++
+[source,xml]
+----
+<onException>
+  <exception>org.apache.camel.component.file.GenericFileOperationFailedException</exception>
+  <handled>
+    <constant>true</constant>
+  </handled>
+  <log loggingLevel="WARN" message="Cannot reach the server: ${exception.message}"/>
+</onException>
+
+<route>
+  <from uri="sftp://scott@sftp.example.com/inbox?password=RAW(tiger)&amp;throwExceptionOnConnectFailed=true&amp;bridgeErrorHandler=true&amp;backoffErrorThreshold=3&amp;backoffMultiplier=20"/>
+  <to uri="bean:processInbox"/>
+</route>
+----
+
+YAML::
++
+[source,yaml]
+----
+- onException:
+    exception:
+      - org.apache.camel.component.file.GenericFileOperationFailedException
+    handled:
+      constant:
+        expression: "true"
+    steps:
+      - log:
+          loggingLevel: WARN
+          message: "Cannot reach the server: ${exception.message}"
+- route:
+    from:
+      uri: sftp://scott@sftp.example.com/inbox
+      parameters:
+        password: "RAW(tiger)"
+        throwExceptionOnConnectFailed: true
+        bridgeErrorHandler: true
+        backoffErrorThreshold: 3
+        backoffMultiplier: 20
+      steps:
+        - to:
+            uri: bean:processInbox
+----
+====
 
 ==== Uploads interrupted by a broken connection
 
