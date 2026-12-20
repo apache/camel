@@ -544,9 +544,10 @@ public interface LangChain4jChatEndpointBuilderFactory {
          * The contents retrieved for RAG (retrieval-augmented generation),
          * which the DefaultContentInjector of LangChain4j appends to the user
          * message after the line 'Answer using the following information:'.
-         * With CHAT_MULTIPLE_MESSAGES only the last message gets them, and only
-         * when it is a UserMessage. LangChain4jRagAggregatorStrategy sets it,
-         * turning the retrieved Strings into Content.
+         * Only a UserMessage with a single text content gets them, and with
+         * CHAT_MULTIPLE_MESSAGES only when it is the last message; other
+         * messages are sent unchanged. LangChain4jRagAggregatorStrategy sets
+         * it, turning the retrieved Strings into Content.
          * 
          * The option is a: {@code
          * java.util.List<dev.langchain4j.rag.content.Content>} type.

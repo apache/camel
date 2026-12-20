@@ -42,6 +42,8 @@ class TraceEntry implements StepOrder.Step {
     long epochMs;
     String body;
     String bodyType;
+    /** The body as JSON when it was data (a Map or a List), from Camel 4.25 on (CAMEL-28612); else null. */
+    String bodyJson;
     long bodySize = -1;
     String bodyPreview;
     Map<String, Object> headers;

@@ -18,6 +18,7 @@ package org.apache.camel.dsl.jbang.core.commands.tui;
 
 import java.util.List;
 import java.util.Map;
+import java.util.concurrent.atomic.AtomicReference;
 
 import org.apache.camel.dsl.jbang.core.commands.LlmClient;
 import org.apache.camel.dsl.jbang.core.commands.ai.AppFeatures;
@@ -120,6 +121,25 @@ class AiPanelToolGroupsTest {
             panel.refreshToolGroupsForTesting();
             assertTrue(toolNames(panel).contains("tui_get_monitoring"));
             assertFalse(toolNames(panel).contains("tui_get_audit"));
+        }
+    }
+
+    /** The tool that hands a fixed script back to the Transform tab comes with Shift+F8 there (CAMEL-28614). */
+    @Test
+    void theTransformFixToolIsOfferedOnceShiftF8AskedForAFix() {
+        for (String mode : List.of(AiPanel.TOOL_MODE_CORE, AiPanel.TOOL_MODE_FULL)) {
+            MonitorContext ctx = new MonitorContext(new AtomicReference<>(List.of()), new AtomicReference<>(List.of()));
+            AiPanel panel = panel(mode, new FakeApp());
+            panel.setToolRegistryForTesting(new TuiToolRegistry(
+                    new McpFacade(
+                            ctx, new AtomicReference<>(List.of()), null, null, null, null, null, null, null, null, null, null,
+                            null)));
+            panel.refreshToolGroupsForTesting();
+            assertFalse(toolNames(panel).contains(TransformAiFix.TOOL), mode);
+
+            ctx.transformFixOffered = true;
+
+            assertTrue(toolNames(panel).contains(TransformAiFix.TOOL), mode);
         }
     }
 

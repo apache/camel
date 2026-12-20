@@ -96,6 +96,13 @@ class MonitorContext {
     Consumer<ChaosHere.Target> chaosHere;
     // ! on the Errors tab: opens the Chaos screen with a rule that makes the selected error again (CAMEL-26723)
     Consumer<String> chaosRule;
+    /**
+     * Whether Shift+F8 on the Transform tab asked the AI for a fix: from then on the AI panel offers the model the tool
+     * that hands the fixed script back (CAMEL-28614), so questions before it do not pay for its schema.
+     */
+    volatile boolean transformFixOffered;
+    // t on a step in History or on an error in Errors: opens Transform with that message as the sample (CAMEL-28610)
+    Consumer<TransformRun.Sample> tryInTransform;
     // opens what a line of About is about (Enter): a route on the Diagram, an endpoint on the Endpoint tab
     Consumer<AboutView.Target> openFromAbout;
     // the exchanges chaos rules faulted, for the marks on the Activity, Errors and Inspect tabs
@@ -436,5 +443,6 @@ class MonitorContext {
         default void askNow(String question) {
             ask(question);
         }
+
     }
 }

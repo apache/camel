@@ -605,8 +605,8 @@ public class DefaultNettyHttpBinding implements NettyHttpBinding, Cloneable {
             } else {
                 response = new DefaultFullHttpResponse(
                         HttpVersion.HTTP_1_1, HttpResponseStatus.valueOf(code), Unpooled.buffer(0),
-                        DefaultHttpHeadersFactory.headersFactory().withValidation(false),
-                        DefaultHttpHeadersFactory.trailersFactory().withValidation(false));
+                        DefaultHttpHeadersFactory.headersFactory().withValidation(true),
+                        DefaultHttpHeadersFactory.trailersFactory().withValidation(true));
             }
         }
 

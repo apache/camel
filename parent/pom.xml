@@ -313,7 +313,6 @@
         <jedis-client-version>8.1.0</jedis-client-version>
         <jetty-version>12.1.16</jetty-version>
         <jetty-plugin-version>${jetty-version}</jetty-plugin-version>
-        <jetty-runner-groupId>org.eclipse.jetty</jetty-runner-groupId>
         <jettison-version>1.5.7</jettison-version>
         <jgit-version>7.8.0.202609011348-r</jgit-version>
         <jgroups-version>5.5.8.Final</jgroups-version>
@@ -4376,8 +4375,8 @@
                     </configuration>
                 </plugin>
                 <plugin>
-                    <groupId>${jetty-runner-groupId}</groupId>
-                    <artifactId>jetty-maven-plugin</artifactId>
+                    <groupId>org.eclipse.jetty.ee10</groupId>
+                    <artifactId>jetty-ee10-maven-plugin</artifactId>
                     <version>${jetty-plugin-version}</version>
                 </plugin>
                 <plugin>

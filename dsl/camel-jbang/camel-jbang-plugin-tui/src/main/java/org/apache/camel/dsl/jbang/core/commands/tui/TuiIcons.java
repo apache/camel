@@ -126,6 +126,7 @@ final class TuiIcons {
     static final String HINT_NAV = "↑↓←→";
     static final String HINT_H = "←→";
     static final String HINT_CTRL_H = "C-←→";
+    static final String HINT_CTRL_V = "C-↑↓";
 
     // ---- Primary tab bar ----
     static final String TAB_OVERVIEW = CAMEL;
@@ -176,6 +177,7 @@ final class TuiIcons {
     static final String TAB_TYPE_CONVERTERS = "🔄";
     static final String TAB_SECRETS = "🔑";
     static final String TAB_TRANSFORMERS = "🔀";
+    static final String TAB_TRANSFORM = "🧩";
 
     /** Icons for {@link TabRegistry#TAB_OVERVIEW}..{@link TabRegistry#TAB_MORE} (in order). */
     static final List<String> PRIMARY_TAB_ICONS = List.of(

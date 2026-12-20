@@ -33,6 +33,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Scanner;
+import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.CopyOnWriteArrayList;
 
@@ -379,5 +380,39 @@ public class BodyFactsTest extends ContextTestSupport {
         Exchange answer = new DefaultExchange(context);
         answer.getMessage().setBody(body);
         return answer;
+    }
+
+    /** As text a List of one Map reads almost as the Map, so the shape says which it is (CAMEL-28597). */
+    @Test
+    public void testShape() {
+        Map<String, Object> line = new LinkedHashMap<>();
+        line.put("sku", "CAMEL-MUG");
+        line.put("qty", 3);
+        assertEquals("a Map of 2 keys: sku, qty", BodyFacts.shape(line));
+        assertEquals("a List of 1 element, a Map of 2 keys: sku, qty", BodyFacts.shape(List.of(line)));
+        assertEquals("a List of 2 elements, each a Map of 2 keys: sku, qty", BodyFacts.shape(List.of(line, line)));
+        assertEquals("a List of 2 elements, each a Map, the first of 2 keys: sku, qty",
+                BodyFacts.shape(List.of(line, Map.of("id", 1))));
+        assertEquals("a List of 3 elements: Integer, String, LinkedHashMap",
+                BodyFacts.shape(Arrays.asList(1, "two", line)));
+        assertEquals("a List of 2 elements, each an Integer", BodyFacts.shape(List.of(1, 2)));
+        assertEquals("a List of 2 elements: String, null", BodyFacts.shape(Arrays.asList("a", null)));
+        assertEquals("a Set of 1 element, a String", BodyFacts.shape(Set.of("a")));
+        assertEquals("an array of 2 elements, each a String", BodyFacts.shape(new String[] { "a", "b" }));
+        assertEquals("an empty List", BodyFacts.shape(List.of()));
+        assertEquals("an empty Map", BodyFacts.shape(Map.of()));
+
+        Map<String, Object> wide = new LinkedHashMap<>();
+        for (int i = 1; i <= 22; i++) {
+            wide.put("k" + i, i);
+        }
+        assertTrue(BodyFacts.shape(wide).startsWith("a Map of 22 keys: k1, k2, "));
+        assertTrue(BodyFacts.shape(wide).endsWith(", k19, k20 and 2 more"));
+
+        // a value that is not data has no shape: its class says what it is
+        assertNull(BodyFacts.shape(null));
+        assertNull(BodyFacts.shape("[{sku=CAMEL-MUG}]"));
+        assertNull(BodyFacts.shape(42));
+        assertNull(BodyFacts.shape("bytes".getBytes()));
     }
 }

@@ -16,6 +16,7 @@
  */
 package org.apache.camel.impl.console;
 
+import java.util.LinkedHashMap;
 import java.util.Map;
 
 import org.apache.camel.Exchange;
@@ -24,10 +25,12 @@ import org.apache.camel.Predicate;
 import org.apache.camel.spi.Language;
 import org.apache.camel.spi.Metadata;
 import org.apache.camel.spi.annotations.DevConsole;
+import org.apache.camel.support.BodyFacts;
 import org.apache.camel.support.DefaultExchange;
 import org.apache.camel.support.MessageHelper;
 import org.apache.camel.support.console.AbstractDevConsole;
 import org.apache.camel.util.json.JsonRecordSupport;
+import org.apache.camel.util.json.Jsoner;
 
 @DevConsole(name = "eval-language", displayName = "Evaluate Language",
             description = "Evaluates an expression or predicate of a Camel language (simple by default) against a message with the given body, headers and variables, and returns the result",
@@ -37,6 +40,9 @@ public class EvalLanguageDevConsole extends AbstractDevConsole {
     public record Response(
             @Metadata(description = "The evaluation status, success or failed (only present when a template was given)") String status,
             @Metadata(description = "The result as text (only present on success)") String result,
+            @Metadata(description = "The Java class of the result, such as java.util.ArrayList (only present on success, for an expression whose result is not null)") String resultClass,
+            @Metadata(description = "The shape of a result that is data: the keys of a Map, the size of a List and what its elements are (only present for a Map, a collection or an array)") String resultShape,
+            @Metadata(description = "The result as JSON, which reads better than its text for a Map or a List (only present for a Map, a collection or an array that JSON can hold)") String resultJson,
             @Metadata(description = "The exception, as an opaque JSON object (only present on failure)") Map<String, Object> exception) {
     }
 
@@ -98,6 +104,18 @@ public class EvalLanguageDevConsole extends AbstractDevConsole {
               javaType = "java.lang.String")
     public static final String RESULT_TYPE = "resultType";
 
+    /**
+     * Options of the language, as a map of option names to values, as the expression has them in a route, such as
+     * namespace for xpath (a map of prefixes to URIs) or suppressExceptions for jsonpath (a value that is not a map is
+     * ignored)
+     */
+    @Metadata(label = "query",
+              description = "Options of the language, as a map of option names to values, as the expression has them in a"
+                            + " route, such as namespace for xpath (a map of prefixes to URIs) or suppressExceptions for"
+                            + " jsonpath (a value that is not a map is ignored)",
+              javaType = "java.lang.String")
+    public static final String OPTIONS = "options";
+
     public EvalLanguageDevConsole() {
         super("camel", "eval-language", "Evaluate Language",
               "Evaluates an expression or predicate of a Camel language (simple by default) against a message with the given body, headers and variables, and returns the result");
@@ -125,15 +143,22 @@ public class EvalLanguageDevConsole extends AbstractDevConsole {
             }
 
             String out;
+            String type = null;
             try {
                 boolean predicate = optionBoolean(options, PREDICATE, false);
                 template = resolvePlaceholders(template);
                 if (predicate) {
-                    Predicate pre = getCamelContext().resolveLanguage(language).createPredicate(template);
+                    Predicate pre = createPredicate(language, template, options);
                     out = pre.matches(dummy) ? "true" : "false";
                 } else {
                     Expression exp = createExpression(language, template, options);
-                    out = exp.evaluate(dummy, String.class);
+                    Object value = exp.evaluate(dummy, Object.class);
+                    out = text(dummy, value, exp);
+                    type = value != null ? value.getClass().getName() : null;
+                    String shape = BodyFacts.shape(value);
+                    if (shape != null) {
+                        type = type + ": " + shape;
+                    }
                 }
             } catch (Exception e) {
                 out = "Error: " + e.getMessage();
@@ -141,6 +166,9 @@ public class EvalLanguageDevConsole extends AbstractDevConsole {
             sb.append(String.format("%nEvaluating (%s): %s", language, template));
             sb.append("\n");
             sb.append(out);
+            if (type != null) {
+                sb.append(String.format("%n(%s)", type));
+            }
         }
         return sb.toString();
     }
@@ -149,7 +177,16 @@ public class EvalLanguageDevConsole extends AbstractDevConsole {
      * The expression, with the resultType option of the language when one is given, as a route passes it: an XPath
      * function such as string() or count() then gives its value, where the default result of xpath is nodes.
      */
-    private Expression createExpression(String language, String template, Map<String, Object> options) {
+    private Expression createExpression(String language, String template, Map<String, Object> options)
+            throws Exception {
+        Map<String, Object> languageOptions = languageOptions(options);
+        if (languageOptions != null) {
+            String resultType = optionString(options, RESULT_TYPE);
+            if (resultType != null && !resultType.isBlank()) {
+                languageOptions.putIfAbsent(RESULT_TYPE, resultType.strip());
+            }
+            return LanguageOptions.createExpression(getCamelContext(), language, template, languageOptions);
+        }
         Language lan = getCamelContext().resolveLanguage(language);
         String resultType = optionString(options, RESULT_TYPE);
         if (resultType == null || resultType.isBlank()) {
@@ -160,6 +197,48 @@ public class EvalLanguageDevConsole extends AbstractDevConsole {
             throw new IllegalArgumentException("resultType " + resultType + " is not a class on the classpath");
         }
         return lan.createExpression(template, new Object[] { type });
+    }
+
+    private Predicate createPredicate(String language, String template, Map<String, Object> options) throws Exception {
+        Map<String, Object> languageOptions = languageOptions(options);
+        return languageOptions != null
+                ? LanguageOptions.createPredicate(getCamelContext(), language, template, languageOptions)
+                : getCamelContext().resolveLanguage(language).createPredicate(template);
+    }
+
+    /** The options of the language as a route sets them (CAMEL-28604), or null when there are none. */
+    private static Map<String, Object> languageOptions(Map<String, Object> options) {
+        if (options.get(OPTIONS) instanceof Map<?, ?> map && !map.isEmpty()) {
+            Map<String, Object> answer = new LinkedHashMap<>();
+            map.forEach((k, v) -> answer.put(String.valueOf(k), v));
+            return answer;
+        }
+        return null;
+    }
+
+    /**
+     * The value as text, as the type converter gives it, so an XPath node list shows its XML; the value itself is kept,
+     * so the answer can say what class it is, which the text does not tell (CAMEL-28597). An object the type converter
+     * has no text for, other than its toString(), is asked of the expression as text instead, as before: a DataSonnet
+     * Document gives its content that way, and its toString() would show the wrapper.
+     */
+    private static String text(Exchange exchange, Object value, Expression expression) {
+        if (value == null) {
+            return null;
+        }
+        String text = exchange.getContext().getTypeConverter().tryConvertTo(String.class, exchange, value);
+        if (text == null || BodyFacts.shape(value) == null && BodyFacts.isOnlyToString(value, text)) {
+            try {
+                String asText = expression.evaluate(exchange, String.class);
+                if (asText != null) {
+                    return asText;
+                }
+            } catch (Exception e) {
+                // the value was given: its toString() is the text then
+            }
+            return text != null ? text : value.toString();
+        }
+        return text;
     }
 
     /**
@@ -173,6 +252,18 @@ public class EvalLanguageDevConsole extends AbstractDevConsole {
         return template;
     }
 
+    /**
+     * The data as JSON, as the transform action gives a body that is data (CAMEL-24908): the text of a Map or a List is
+     * its toString, which reads almost like JSON but is not ({sku=MUG}). Null for a value JSON does not have.
+     */
+    static String json(Object value) {
+        try {
+            return Jsoner.serialize(value);
+        } catch (RuntimeException e) {
+            return null;
+        }
+    }
+
     @Override
     protected Map<String, Object> doCallJson(Map<String, Object> options) {
         String language = optionString(options, LANGUAGE);
@@ -182,6 +273,9 @@ public class EvalLanguageDevConsole extends AbstractDevConsole {
 
         String status = null;
         String result = null;
+        String resultClass = null;
+        String resultShape = null;
+        String resultJson = null;
         Map<String, Object> exception = null;
 
         String template = optionString(options, TEMPLATE);
@@ -199,15 +293,17 @@ public class EvalLanguageDevConsole extends AbstractDevConsole {
 
             Exception cause = null;
             String out = null;
+            Object value = null;
             try {
                 boolean predicate = optionBoolean(options, PREDICATE, false);
                 template = resolvePlaceholders(template);
                 if (predicate) {
-                    Predicate pre = getCamelContext().resolveLanguage(language).createPredicate(template);
+                    Predicate pre = createPredicate(language, template, options);
                     out = pre.matches(dummy) ? "true" : "false";
                 } else {
                     Expression exp = createExpression(language, template, options);
-                    out = exp.evaluate(dummy, String.class);
+                    value = exp.evaluate(dummy, Object.class);
+                    out = text(dummy, value, exp);
                 }
             } catch (Exception e) {
                 cause = e;
@@ -219,10 +315,15 @@ public class EvalLanguageDevConsole extends AbstractDevConsole {
             } else {
                 status = "success";
                 result = out;
+                resultClass = value != null ? value.getClass().getName() : null;
+                resultShape = BodyFacts.shape(value);
+                if (resultShape != null) {
+                    resultJson = json(value);
+                }
             }
         }
 
-        Response response = new Response(status, result, exception);
+        Response response = new Response(status, result, resultClass, resultShape, resultJson, exception);
         return JsonRecordSupport.toJsonObject(response);
     }
 }

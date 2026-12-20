@@ -1979,6 +1979,10 @@
 										"default": "simple",
 										"description": "The name of the language, such as simple, jsonpath or xpath"
 									},
+									"options": {
+										"type": "string",
+										"description": "Options of the language, as a map of option names to values, as the expression has them in a route, such as namespace for xpath (a map of prefixes to URIs) or suppressExceptions for jsonpath (a value that is not a map is ignored)"
+									},
 									"predicate": {
 										"type": "boolean",
 										"default": false,
@@ -2016,6 +2020,18 @@
 										"result": {
 											"type": "string",
 											"description": "The result as text (only present on success)"
+										},
+										"resultClass": {
+											"type": "string",
+											"description": "The Java class of the result, such as java.util.ArrayList (only present on success, for an expression whose result is not null)"
+										},
+										"resultShape": {
+											"type": "string",
+											"description": "The shape of a result that is data: the keys of a Map, the size of a List and what its elements are (only present for a Map, a collection or an array)"
+										},
+										"resultJson": {
+											"type": "string",
+											"description": "The result as JSON, which reads better than its text for a Map or a List (only present for a Map, a collection or an array that JSON can hold)"
 										},
 										"exception": {
 											"type": "object",

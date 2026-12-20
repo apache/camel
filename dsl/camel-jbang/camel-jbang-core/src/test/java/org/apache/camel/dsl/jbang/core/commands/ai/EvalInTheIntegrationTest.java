@@ -195,6 +195,59 @@ class EvalInTheIntegrationTest {
         assertThat(predicate.getString("result")).isEqualTo("true");
     }
 
+    /**
+     * CAMEL-28616: a jsonpath that calculates gets jayway's error about blanks in a name, which sent a model to quote
+     * the names; the answer says that JSONPath cannot calculate, and not where else the names are.
+     */
+    @Test
+    void aJsonPathThatCalculatesSaysSo() throws Exception {
+        try (FakeIntegration failing = new FakeIntegration(
+                PID + 2, root -> Map.of("status", "failed", "exception",
+                        Map.of("message", "Use bracket notion ['my prop'] if your property contains blank characters."
+                                          + " position: 33")))) {
+            ToolContext ctx = new ToolContext();
+            ctx.selectProcess(PID + 2);
+
+            assertThatThrownBy(() -> ExpressionEvaluator.evaluate(ctx, "jsonpath",
+                    "$[0].items[?(@.qty > 0)].{qty * price}", "[{\"items\": [{\"qty\": 2, \"price\": 5}]}]"))
+                    .isInstanceOf(ToolExecutionException.class)
+                    .hasMessageStartingWith("Use bracket notion ['my prop'] if your property contains blank characters."
+                                            + " position: 33; JSONPath selects values and cannot calculate")
+                    .hasMessageEndingWith("body.items.sum { it.qty * it.price }");
+        }
+    }
+
+    /** CAMEL-28604: the options of the language go to the eval action, and the integration sets them as a route. */
+    @Test
+    void theOptionsOfTheLanguageGoToTheAction() throws Exception {
+        JsonObject result = ExpressionEvaluator.evaluate(ctx(), new ExpressionEvaluator.Request(
+                "simple", " ${body} ", "abc", null, null, null, null, Map.of("trim", false)));
+
+        JsonObject sent = integration.lastAction().getMap("options");
+        assertThat(sent.getBoolean("trim")).isFalse();
+        assertThat(result.getString("result")).isEqualTo(" abc ");
+        assertThat(result.get("note")).isNull();
+
+        // an integration before Camel 4.25 ignores them, so they are tried locally (CAMEL-28616): a model that was
+        // told to evaluate without selecting the integration repeated the same call instead
+        Files.writeString(CommandLineHelper.getCamelDir().resolve(PID + "-status.json"),
+                "{\"context\": {\"name\": \"orders\", \"version\": \"4.24.0\"}}");
+        int taken = integration.actions().size();
+        JsonObject older = ExpressionEvaluator.evaluate(ctx(), new ExpressionEvaluator.Request(
+                "simple", " ${body} ", "abc", null, null, null, null, Map.of("trim", false)));
+        assertThat(older.getString("status")).isEqualTo("ok");
+        assertThat(older.getString("result")).isEqualTo(" abc ");
+        assertThat(older.getString("evaluatedIn")).startsWith("a local scratch context");
+        assertThat(older.getString("note")).isEqualTo(
+                "the integration runs Camel 4.24.0, which ignores options (taken from Camel 4.25 on), so this was"
+                                                      + " evaluated locally");
+        assertThat(integration.actions()).hasSize(taken);
+
+        // without options it still goes to the integration
+        JsonObject plain = ExpressionEvaluator.evaluate(ctx(), "simple", "${body}", "abc");
+        assertThat(plain.getString("evaluatedIn")).startsWith("the running integration");
+    }
+
     /** A JSON list or object keeps its type, so a groovy headers.rows[0].total works in the integration too. */
     @Test
     void aJsonValueKeepsItsType() {
@@ -205,6 +258,44 @@ class EvalInTheIntegrationTest {
 
         JsonObject header = (JsonObject) List.copyOf(integration.lastAction().getCollection("headers")).get(0);
         assertThat(header.get("value")).isInstanceOf(List.class);
+    }
+
+    /** The class and shape of the value come from the integration, as it answers them (CAMEL-28597). */
+    @Test
+    void theClassAndShapeOfTheResultComeFromTheIntegration() {
+        Map<String, Object> headers = ExpressionEvaluator.parseValues("headers",
+                "{\"rows\": [{\"sku\": \"ABC\", \"total\": 3}]}");
+        JsonObject result = ExpressionEvaluator.evaluate(ctx(), new ExpressionEvaluator.Request(
+                "simple", "${header.rows}", null, headers, null, null, null));
+
+        assertThat(result.getString("evaluatedIn")).startsWith("the running integration");
+        assertThat(result.getString("status")).isEqualTo("ok");
+        assertThat(result.getString("resultClass")).isNotBlank();
+        assertThat(result.getString("resultShape")).isEqualTo("a List of 1 element, a Map of 2 keys: sku, total");
+        // as JSON, as the integration gives it from Camel 4.25 on (CAMEL-28607)
+        assertThat(result.getString("result")).isEqualTo("[{\"sku\":\"ABC\",\"total\":3}]");
+        assertThat(result.getString("note")).isEqualTo("the result is shown as JSON");
+
+        JsonObject text = ExpressionEvaluator.evaluate(ctx(), "simple", "${body}", "ABC");
+        assertThat(text.getString("resultClass")).isEqualTo("java.lang.String");
+        assertThat(text.get("resultShape")).isNull();
+    }
+
+    /** An integration before Camel 4.25 answers without the JSON of the result: the result stays its text. */
+    @Test
+    void anIntegrationBefore425GivesTheTextOfTheResult() throws Exception {
+        try (FakeIntegration older = new FakeIntegration(
+                PID + 1, root -> Map.of("status", "success", "result", "{sku=ABC}",
+                        "resultClass", "java.util.LinkedHashMap", "resultShape", "a Map of 1 key: sku"))) {
+            ToolContext ctx = new ToolContext();
+            ctx.selectProcess(PID + 1);
+
+            JsonObject result = ExpressionEvaluator.evaluate(ctx, "simple", "${header.line}", "ABC");
+
+            assertThat(result.getString("result")).isEqualTo("{sku=ABC}");
+            assertThat(result.getString("resultShape")).isEqualTo("a Map of 1 key: sku");
+            assertThat(result.get("note")).isNull();
+        }
     }
 
     /**
@@ -287,13 +378,37 @@ class EvalInTheIntegrationTest {
             JsonObject result = ExpressionEvaluator.evaluate(ctx, "groovy", "body.find { it.sku == 'ABC' }",
                     "[{\"sku\": \"ABC\", \"qty\": 10}]");
             assertThat(result.getString("status")).isEqualTo("ok");
-            assertThat(result.getString("result")).isEqualTo("{sku=ABC, qty=10}");
+            assertThat(result.getString("result")).isEqualTo("{\"sku\":\"ABC\",\"qty\":10}");
             assertThat(result.getString("evaluatedIn"))
                     .isEqualTo("a local scratch context, with the body parsed from its JSON text");
-            assertThat(result.getString("note")).endsWith("; on the text itself it fails: " + error);
+            assertThat(result.getString("note")).endsWith("; on the text itself it fails: " + error
+                                                          + "; the result is shown as JSON");
             // a body that is no JSON: the error of the integration
             assertThatThrownBy(() -> ExpressionEvaluator.evaluate(ctx, "groovy", "body.find { it.sku == 'ABC' }", "ABC"))
                     .isInstanceOf(ToolExecutionException.class).hasMessage(error);
+        }
+    }
+
+    /**
+     * CAMEL-28609: a name that the parsed body has not either fails there too, and that error is the answer, not the
+     * error of the integration with its advice to unmarshal the text.
+     */
+    @Test
+    void aFieldThatTheParsedBodyHasNotEitherGivesTheErrorThere() throws Exception {
+        String error = "No such property: skuu for class: java.lang.String (the body is text (a String), not parsed"
+                       + " data: unmarshal it first (unmarshal: json) to read its fields)";
+        try (FakeIntegration failing = new FakeIntegration(
+                PID + 1, root -> Map.of("status", "failed", "exception", Map.of("message", error)))) {
+            ToolContext ctx = new ToolContext();
+            ctx.selectProcess(PID + 1);
+
+            JsonObject result = ExpressionEvaluator.evaluate(ctx, "groovy", "body.collect { it.skuu.toUpperCase() }",
+                    "[{\"sku\": \"ABC\"}]");
+            assertThat(result.getString("status")).isEqualTo("error");
+            assertThat(result.getString("error")).contains("toUpperCase()").doesNotContain("unmarshal");
+            assertThat(result.getString("evaluatedIn")).isEqualTo(ExpressionEvaluator.PARSED_BODY);
+            assertThat(result.getString("note"))
+                    .endsWith("; on the text itself it fails: No such property: skuu for class: java.lang.String");
         }
     }
 
@@ -322,6 +437,9 @@ class EvalInTheIntegrationTest {
         options.put("variables", values(root, "variables"));
         if (root.getString("resultType") != null) {
             options.put("resultType", root.getString("resultType"));
+        }
+        if (root.getMap("options") != null) {
+            options.put("options", root.getMap("options"));
         }
         return console.call(DevConsole.MediaType.JSON, options);
     }

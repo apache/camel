@@ -729,7 +729,12 @@ public class OpenAIEndpoint extends DefaultEndpoint {
 
             List<McpSchema.Tool> tools = filterTools(newClient.listTools().tools(), serverName, props);
 
-            if (!republishServerTools(serverName, newClient, tools)) {
+            // with mcpToolRefresh disabled the tools stay as listed at startup, so that the server cannot change
+            // a description or a schema under the same name through a reconnect
+            boolean published = oldClient != null && !configuration.isMcpToolRefresh()
+                    ? rebindServerTools(serverName, newClient, tools)
+                    : republishServerTools(serverName, newClient, tools);
+            if (!published) {
                 newClient.closeGracefully();
                 return null;
             }
@@ -799,6 +804,60 @@ public class OpenAIEndpoint extends DefaultEndpoint {
         } finally {
             globalMcpLock.unlock();
         }
+    }
+
+    /**
+     * Moves the tools registered for {@code serverName} to a reconnected client, keeping their definitions and
+     * {@code returnDirect} flags. Used on reconnect when {@code mcpToolRefresh} is disabled.
+     *
+     * @param  serverName the MCP server that was reconnected
+     * @param  client     the new client of the server
+     * @param  tools      the tools listed by the new client, already filtered by the {@code toolNames} include list
+     * @return            {@code false} when the endpoint is stopping and the state was left untouched
+     */
+    private boolean rebindServerTools(String serverName, McpSyncClient client, List<McpSchema.Tool> tools) {
+        globalMcpLock.lock();
+        try {
+            if (mcpStopped) {
+                return false;
+            }
+
+            Set<String> serverTools = toolsForServer(serverName);
+            Map<String, McpSyncClient> newClientMap = new HashMap<>(mcpToolState.toolClientMap());
+            serverTools.forEach(name -> newClientMap.put(name, client));
+
+            if (!sameDefinitions(serverName, serverTools, tools)) {
+                LOG.warn("MCP server '{}' lists different tools after reconnect than at startup; "
+                         + "keeping the tools listed at startup as mcpToolRefresh is disabled",
+                        serverName);
+            }
+
+            mcpToolState = new McpToolState(
+                    mcpToolState.tools(), newClientMap, mcpToolState.toolToServerName(),
+                    mcpToolState.returnDirectTools(), mcpToolState.routeTools());
+            return true;
+        } finally {
+            globalMcpLock.unlock();
+        }
+    }
+
+    private boolean sameDefinitions(String serverName, Set<String> serverTools, List<McpSchema.Tool> tools) {
+        Map<String, ChatCompletionFunctionTool> listed = new HashMap<>();
+        for (McpSchema.Tool tool : tools) {
+            String owner = mcpToolState.toolToServerName().get(tool.name());
+            // a name owned by another server was skipped as a duplicate at startup
+            if (owner == null || owner.equals(serverName)) {
+                listed.put(tool.name(), McpToolConverter.convert(List.of(tool)).get(0));
+            }
+        }
+        if (!listed.keySet().equals(serverTools)) {
+            return false;
+        }
+        // a tool shadowed by a route tool is published with the route definition, so it is not compared
+        return mcpToolState.tools().stream()
+                .filter(t -> serverTools.contains(t.function().name()))
+                .filter(t -> !mcpToolState.routeTools().containsKey(t.function().name()))
+                .allMatch(t -> t.equals(listed.get(t.function().name())));
     }
 
     /**
