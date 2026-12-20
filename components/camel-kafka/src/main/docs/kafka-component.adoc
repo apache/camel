@@ -479,6 +479,26 @@ Since kafka headers allow only `byte[]` values, in order camel exchange header t
 otherwise header will be skipped.
 The following header value types are supported: `String`, `Integer`, `Long`, `Double`, `Boolean`, `byte[]`.
 Note: all headers propagated *from* kafka *to* camel exchange will contain `byte[]` value by default.
+
+The default header serializer writes the values as follows:
+
+[width="100%",cols="20%,80%",options="header",]
+|===
+|Type |Bytes in the Kafka header
+|`String` |The text in the default charset of the JVM (UTF-8 by default)
+|`Integer` |4 bytes, binary big-endian
+|`Long` |8 bytes, binary big-endian
+|`Double` |8 bytes, binary big-endian (IEEE 754)
+|`Boolean` |The text `true` or `false`
+|`byte[]` |As is
+|Other types |Converted to `byte[]` with the type converter; the header is skipped when that fails
+|===
+
+On the consumer side, with the default header deserializer, a header value is the `byte[]` of the Kafka header.
+Read a text header with `getHeader("name", String.class)`. A number that a Camel producer wrote as an `Integer` or
+`Long` is binary, not text: read it with `KafkaSerdeHelper.numericHeader` or a custom `headerDeserializer`, as shown in
+<<The Kafka idempotent repository>>.
+
 To override default functionality, these uri parameters can be set: `headerDeserializer` for `from` route and `headerSerializer` for `to` route. For example:
 
 [tabs]

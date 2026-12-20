@@ -232,12 +232,13 @@ attributeMap.put("barcode", AttributeValue.builder().s("9002811220001").build())
 
 from("direct:start")
   .setHeader("CamelAwsDdbOperation",  constant("PutItem"))
-  .setHeader("CamelAwsDdbConsistentRead", constant("true"))
   .setHeader("CamelAwsDdbReturnValues", constant("ALL_OLD"))
   .setHeader("CamelAwsDdbItem", constant(attributeMap))
-  .setHeader("CamelAwsDdbAttributeNames", constant(attributeMap.keySet()))
   .to("aws2-ddb://" + tableName + "?amazonDDBClient=#client");
 ----
+
+PutItem does not read the `CamelAwsDdbConsistentRead` and `CamelAwsDdbAttributeNames` headers. To build the item from a
+JSON body, use the <<JSON data type transformer>>.
 
 - UpdateItem: this operation will update an entry into DynamoDB
 
@@ -271,11 +272,14 @@ from("direct:get")
       keyMap.put("table-key", AttributeValue.builder().s("1").build());
 
       exchange.getIn().setHeader("CamelAwsDdbOperation", "GetItem");
-      exchange.getIn().setHeader("CamelAwsDdbAttributeNames", constant(List.of("table-key", "message")));
+      exchange.getIn().setHeader("CamelAwsDdbAttributeNames", List.of("table-key", "message"));
       exchange.getIn().setHeader("CamelAwsDdbKey", keyMap);
   })
   .to("aws2-ddb://" + tableName + "?amazonDDBClient=#client&consistentRead=true");
 ----
+
+The `CamelAwsDdbAttributeNames` header limits the attributes of the item that GetItem returns. Leave it out to get the
+whole item.
 
 - DeleteItem: this operation will delete an entry from DynamoDB
 
