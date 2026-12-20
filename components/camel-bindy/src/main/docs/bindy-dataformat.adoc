@@ -1939,6 +1939,79 @@ from("file://inbox?charset=Cp922")
   .to("direct:handleOrders");
 ----
 
+==== Large files
+
+Unmarshal reads the lines of the file one at a time, but it keeps the objects
+of all the records in one `List` until the end of the file. For a large CSV
+file, split the file into lines first, in streaming mode, and unmarshal each
+line on its own. Each split message then has one object of the `classType`
+class as its body.
+
+[tabs]
+====
+Java::
++
+[source,java]
+----
+BindyCsvDataFormat bindy = new BindyCsvDataFormat(Order.class);
+
+from("file://inbox")
+    .split().tokenize("\n", false, true).streaming()
+        .unmarshal(bindy)
+        .to("direct:handleSingleOrder")
+    .end();
+----
+
+XML::
++
+[source,xml]
+----
+<route>
+  <from uri="file://inbox"/>
+  <split streaming="true">
+    <tokenize token="\n" skipFirst="true"/>
+    <unmarshal>
+      <bindy type="Csv" classType="com.acme.model.Order"/>
+    </unmarshal>
+    <to uri="direct:handleSingleOrder"/>
+  </split>
+</route>
+----
+
+YAML::
++
+[source,yaml]
+----
+- route:
+    from:
+      uri: file://inbox
+      steps:
+        - split:
+            expression:
+              tokenize:
+                token: "\n"
+                skipFirst: true
+            streaming: true
+            steps:
+              - unmarshal:
+                  bindy:
+                    type: Csv
+                    classType: com.acme.model.Order
+              - to:
+                  uri: direct:handleSingleOrder
+----
+====
+
+The last argument of `tokenize` (`skipFirst` in XML and YAML) skips the first
+line of the file, which is the header line here. Do not use
+`skipFirstLine = true` in the `@CsvRecord` of the model for this: Bindy applies it
+to each unmarshal, so it would skip the only line of each split message, which
+then fails with `No records have been defined in the CSV`. In Java, `body().tokenize("\n", 1, true)` is the same expression, for use in
+`split(...)`.
+
+This works because Bindy reads one record per line: a CSV record with a quoted
+value that spans several lines is not supported.
+
 === Marshaling
 
 To generate CSV records from a collection of model objects, you create

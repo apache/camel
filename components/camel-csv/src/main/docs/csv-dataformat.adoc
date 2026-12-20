@@ -14,6 +14,10 @@ http://commons.apache.org/proper/commons-csv/[Apache Commons CSV] to
 handle CSV payloads (Comma Separated Values) such as those
 exported/imported by Excel.
 
+It reads and writes CSV text only. It does not read or write Excel workbooks
+(`.xls` or `.xlsx` files): the `EXCEL` value of the `format` option is the CSV
+dialect that Excel uses when it saves a sheet as CSV.
+
 
 == Options
 
@@ -358,8 +362,8 @@ Java::
 [source,java]
 ----
 from("direct:start")
-    .marshal(new CsvDataFormat().setDelimiter(&#39;|&#39;))
-    .to("mock:result")
+    .marshal(new CsvDataFormat().setDelimiter('|'))
+    .to("mock:result");
 ----
 
 XML::
@@ -474,21 +478,7 @@ Java::
 [source,java]
 ----
 CsvDataFormat csv = new CsvDataFormat();
-CSVStrategy strategy = CSVStrategy.DEFAULT_STRATEGY;
-strategy.setDelimiter('|');
-csv.setStrategy(strategy);
-
-from("direct:start")
-  .unmarshal(csv)
-  .to("bean:myCsvHandler?method=doHandleCsv");
-----
-+
-Or, possibly:
-+
-[source,java]
-----
-CsvDataFormat csv = new CsvDataFormat();
-csv.setDelimiter("|");
+csv.setDelimiter('|');
 
 from("direct:start")
   .unmarshal(csv)
@@ -527,19 +517,186 @@ YAML::
 
 ====
 
+=== Unmarshalling rows into Maps
 
-*Issue in CSVConfig*
+Set `useMaps` to get each row as a `Map` of the column names to the values,
+instead of a `List`. Set `useOrderedMaps` instead to keep the columns in the
+order of the file. The column names come from the `header` option. Without
+`header`, they come from the first line of the CSV, which is then not returned
+as a row.
 
-It looks like that
+Considering the following CSV:
 
-._Java-only: Java programmatic configuration_
+[source,text]
+----
+id,item,qty
+1,apple,3
+2,pear,5
+----
+
+and this route definition:
+
+[tabs]
+====
+Java::
++
 [source,java]
 ----
-CSVConfig csvConfig = new CSVConfig();
-csvConfig.setDelimiter(';');
+CsvDataFormat csv = new CsvDataFormat();
+csv.setUseOrderedMaps(true);
+
+from("file:inbox")
+    .unmarshal(csv)
+    .split(body())
+        .log("${body[item]}: ${body[qty]}")
+    .end();
 ----
 
-This doesn't work. You have to set the delimiter as a String!
+XML::
++
+[source,xml]
+----
+<route>
+  <from uri="file:inbox"/>
+  <unmarshal>
+    <csv useOrderedMaps="true"/>
+  </unmarshal>
+  <split>
+    <simple>${body}</simple>
+    <log message="${body[item]}: ${body[qty]}"/>
+  </split>
+</route>
+----
+
+YAML::
++
+[source,yaml]
+----
+- route:
+    from:
+      uri: file:inbox
+      steps:
+        - unmarshal:
+            csv:
+              useOrderedMaps: true
+        - split:
+            expression:
+              simple:
+                expression: "${body}"
+            steps:
+              - log:
+                  message: "${body[item]}: ${body[qty]}"
+----
+====
+
+The body after unmarshal is a `List<Map<String, String>>` with the rows
+`{id=1, item=apple, qty=3}` and `{id=2, item=pear, qty=5}`.
+
+=== Changing rows and writing them back
+
+To change the rows of a CSV file, unmarshal it into Maps, change the Maps, and
+marshal the `List` again. Set `headerFromMapKeys` on the data format that
+marshals, so the output starts with a header line made from the keys of the
+first Map:
+
+._Java-only: Java Processor_
+[source,java]
+----
+CsvDataFormat read = new CsvDataFormat();
+read.setUseOrderedMaps(true);
+
+CsvDataFormat write = new CsvDataFormat();
+write.setHeaderFromMapKeys(true);
+
+from("file:inbox")
+    .unmarshal(read)
+    .process(exchange -> {
+        List<Map<String, String>> rows = exchange.getMessage().getBody(List.class);
+        for (Map<String, String> row : rows) {
+            int qty = Integer.parseInt(row.get("qty"));
+            row.put("qty", String.valueOf(qty * 2));
+        }
+    })
+    .marshal(write)
+    .to("file:outbox");
+----
+
+With the CSV of the previous example, the file written to `outbox` is:
+
+----
+id,item,qty
+1,apple,6
+2,pear,10
+----
+
+=== Reading large files
+
+By default, unmarshal reads all the rows into one `List`, so the whole file is
+in memory. Set `lazyLoad` to get an `Iterator` instead, which reads the next row
+from the file only when it is asked for it. Split the `Iterator` with
+`streaming`, otherwise the Split EIP reads all the rows before it sends the
+first one. The data format closes the file when the exchange is complete.
+
+`lazyLoad` works together with `useMaps` and `useOrderedMaps`:
+
+[tabs]
+====
+Java::
++
+[source,java]
+----
+CsvDataFormat csv = new CsvDataFormat();
+csv.setLazyLoad(true);
+csv.setUseMaps(true);
+
+from("file:inbox")
+    .unmarshal(csv)
+    .split(body()).streaming()
+        .to("direct:row")
+    .end();
+----
+
+XML::
++
+[source,xml]
+----
+<route>
+  <from uri="file:inbox"/>
+  <unmarshal>
+    <csv lazyLoad="true" useMaps="true"/>
+  </unmarshal>
+  <split streaming="true">
+    <simple>${body}</simple>
+    <to uri="direct:row"/>
+  </split>
+</route>
+----
+
+YAML::
++
+[source,yaml]
+----
+- route:
+    from:
+      uri: file:inbox
+      steps:
+        - unmarshal:
+            csv:
+              lazyLoad: true
+              useMaps: true
+        - split:
+            expression:
+              simple:
+                expression: "${body}"
+            streaming: true
+            steps:
+              - to:
+                  uri: direct:row
+----
+====
+
+Each split message has one row as its body: a `Map` here, or a `List` of the
+values without `useMaps`.
 
 == Dependencies
 

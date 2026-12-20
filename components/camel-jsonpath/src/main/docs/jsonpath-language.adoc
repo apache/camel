@@ -749,6 +749,142 @@ YAML::
 
 Then each book is logged as a String JSON value.
 
+=== Splitting large JSON files
+
+IMPORTANT: JSONPath reads the whole JSON document into memory before it evaluates
+the expression. Turning on `streaming` in the Split EIP does not change this: the
+result of the JSONPath expression is already a complete `List` when the
+splitter starts. For a JSON file that is too large for memory, split it without
+JSONPath, as shown below.
+
+When the file has one JSON document per line (JSON Lines, often `.jsonl`), split
+it by line in streaming mode, and unmarshal each line with the
+xref:dataformats:jackson3-dataformat.adoc[Jackson] data format. You can also use
+JSONPath on each line, as each line is a small JSON document.
+
+[tabs]
+====
+Java::
++
+[source,java]
+----
+from("file:inbox?antInclude=*.jsonl")
+    .split(body().tokenize("\n")).streaming()
+        .unmarshal().json(Order.class)
+        .to("direct:order")
+    .end();
+----
+
+XML::
++
+[source,xml]
+----
+<route>
+  <from uri="file:inbox?antInclude=*.jsonl"/>
+  <split streaming="true">
+    <tokenize token="\n"/>
+    <unmarshal>
+      <json unmarshalType="com.acme.Order"/>
+    </unmarshal>
+    <to uri="direct:order"/>
+  </split>
+</route>
+----
+
+YAML::
++
+[source,yaml]
+----
+- route:
+    from:
+      uri: file:inbox
+      parameters:
+        antInclude: "*.jsonl"
+      steps:
+        - split:
+            expression:
+              tokenize:
+                token: "\n"
+            streaming: true
+            steps:
+              - unmarshal:
+                  json:
+                    unmarshalType: com.acme.Order
+              - to:
+                  uri: direct:order
+----
+====
+
+When the file is one large JSON array, read it with a Jackson `MappingIterator`
+from a bean, which parses one element of the array at a time, and split the
+iterator in streaming mode:
+
+._Java-only: Java bean with Jackson_
+[source,java]
+----
+import java.io.InputStream;
+import java.util.Iterator;
+
+import tools.jackson.databind.ObjectReader;
+import tools.jackson.databind.json.JsonMapper;
+
+public class OrderReader {
+
+    private final ObjectReader reader = JsonMapper.builder().build().readerFor(Order.class);
+
+    public Iterator<Order> read(InputStream body) {
+        return reader.readValues(body);
+    }
+}
+----
+
+[tabs]
+====
+Java::
++
+[source,java]
+----
+from("file:inbox")
+    .split(method(OrderReader.class, "read")).streaming()
+        .to("direct:order")
+    .end();
+----
+
+XML::
++
+[source,xml]
+----
+<route>
+  <from uri="file:inbox"/>
+  <split streaming="true">
+    <method beanType="com.acme.OrderReader" method="read"/>
+    <to uri="direct:order"/>
+  </split>
+</route>
+----
+
+YAML::
++
+[source,yaml]
+----
+- route:
+    from:
+      uri: file:inbox
+      steps:
+        - split:
+            expression:
+              method:
+                beanType: com.acme.OrderReader
+                method: read
+            streaming: true
+            steps:
+              - to:
+                  uri: direct:order
+----
+====
+
+The Split EIP closes the iterator when it is done.
+
 === Unpack a single-element array into an object
 
 It is possible to unpack a single-element array into an object:
