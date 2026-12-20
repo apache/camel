@@ -75,6 +75,59 @@ See xref:manual::endpoint.adoc#_configuring_parameter_values_using_raw_values_su
 
 - Provide an implementation of `com.azure.core.credential.TokenCredential` into the Camel's Registry, e.g., using the `com.azure.identity.DefaultAzureCredentialBuilder().build();` API.
 See the documentation https://docs.microsoft.com/en-us/azure/active-directory/authentication/overview-authentication[here about Azure-AD authentication].
+- Set `fullyQualifiedNamespace` to the namespace of the Service Bus, such as `mynamespace.servicebus.windows.net`.
+A credential has no namespace of its own (unlike a connection string), so without it the client fails to build with `'fullyQualifiedNamespace' cannot be null`.
+
+For example, with a service principal (a client secret of an app registration in Microsoft Entra ID):
+
+._Java-only: binding a TokenCredential in the registry_
+[source,java]
+----
+TokenCredential credential = new ClientSecretCredentialBuilder()
+        .tenantId("my-tenant-id")
+        .clientId("my-client-id")
+        .clientSecret("my-client-secret")
+        .build();
+context.getRegistry().bind("myCredential", credential);
+----
+
+[tabs]
+====
+Java::
++
+[source,java]
+----
+from("azure-servicebus:myQueue?credentialType=TOKEN_CREDENTIAL&tokenCredential=#myCredential"
+        + "&fullyQualifiedNamespace=mynamespace.servicebus.windows.net")
+    .to("log:received");
+----
+
+XML::
++
+[source,xml]
+----
+<route>
+  <from uri="azure-servicebus:myQueue?credentialType=TOKEN_CREDENTIAL&amp;tokenCredential=#myCredential&amp;fullyQualifiedNamespace=mynamespace.servicebus.windows.net"/>
+  <to uri="log:received"/>
+</route>
+----
+
+YAML::
++
+[source,yaml]
+----
+- route:
+    from:
+      uri: azure-servicebus:myQueue
+      parameters:
+        credentialType: TOKEN_CREDENTIAL
+        tokenCredential: "#myCredential"
+        fullyQualifiedNamespace: mynamespace.servicebus.windows.net
+      steps:
+        - to:
+            uri: log:received
+----
+====
 
 *AZURE_IDENTITY*:
 
@@ -92,6 +145,27 @@ When clients are bound to the Camel registry, they will be autowired into the Se
 In the producer, this component accepts a message body of `String`, `byte[]` and `BinaryData` types. Or `List<String>`, `List<byte[]>` and `List<BinaryData>` to send batch messages.
 
 In the consumer, the returned message body will be of type `com.azure.core.util.BinaryData`, which converts to `String`, `byte[]` and `InputStream`.
+
+The producer sends the message headers as application properties of the Service Bus message, but only headers with a value of type `String`, `Boolean`, `Byte`, `Short`, `Integer`, `Long`, `Float`, `Double`, `Character`, `Date` or `UUID`.
+Headers of other types, and headers whose names start with `Camel` or `camel`, are not sent.
+
+=== Consumer: settlement and concurrency
+
+How the consumer settles a message depends on `serviceBusReceiveMode`:
+
+* `PEEK_LOCK` (the default): Service Bus locks the message while the route processes it.
+When the exchange completes, the consumer completes the message, which removes it from the queue or subscription.
+When the exchange fails, the consumer abandons the message, so Service Bus delivers it again, up to the maximum delivery count of the queue or subscription.
+With `enableDeadLettering=true`, it dead-letters the message instead.
+* `RECEIVE_AND_DELETE`: Service Bus deletes the message when it delivers it, so the message of a failed exchange is lost.
+
+In `PEEK_LOCK` mode, the consumer renews the lock while the exchange is in progress, for at most `maxAutoLockRenewDuration` (default 5 minutes).
+An exchange that takes longer loses the lock, and Service Bus delivers the message again.
+
+The consumer hands at most `maxConcurrentCalls` messages to the route at the same time (default 1), so by default the route processes one message at a time.
+Set it higher to process messages in parallel.
+With `sessionEnabled=true`, the consumer processes up to `maxConcurrentSessions` sessions at the same time, each with up to `maxConcurrentCalls` messages.
+`prefetchCount` (default 0, no prefetch) fetches messages ahead of the ones in progress; in `PEEK_LOCK` mode their lock already runs while they wait.
 
 === Azure ServiceBus Producer operations
 [width="100%",cols="10%,90%",options="header",]

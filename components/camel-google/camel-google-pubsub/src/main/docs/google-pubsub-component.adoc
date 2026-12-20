@@ -101,6 +101,20 @@ to the exception handler (with `bridgeErrorHandler=true`, to the error handler o
 again every 5 seconds until the cause is gone. Meanwhile, with the consumer health checks of Camel enabled, the
 readiness check of the consumer of the route (`consumer:<routeId>`) is DOWN with the failure.
 
+==== Concurrency and ack deadline
+
+By default, the consumer starts `concurrentConsumers` subscribers (default 1), each with its own streaming pull.
+The Pub/Sub client library calls the route on a thread pool of its own, by default 5 threads per subscriber.
+So the messages are processed in parallel, and not in the order they were published.
+With message ordering enabled on the subscription, the client library delivers the messages of one ordering key one at a time.
+While a message is processed, the client library extends its ack deadline, for at most `maxAckExtensionPeriod` seconds (default 3600).
+
+With `synchronousPull=true`, each of the `concurrentConsumers` loops sends pull requests of up to `maxMessagesPerPoll` messages (default 1).
+The loop processes the messages of one pull response one after the other, on its own thread.
+The synchronous pull does not extend the ack deadline of the messages.
+A message that still waits in the batch when the ack deadline of the subscription expires is delivered again.
+Keep `maxMessagesPerPoll` times the processing time of one message below the ack deadline of the subscription.
+
 === Delivery Attempts and Dead Letter Queues
 
 When a subscription has a https://cloud.google.com/pubsub/docs/dead-letter-topics[dead-letter policy] configured,
@@ -191,6 +205,47 @@ It is up for the route to convert/unmarshall the contents.
 By default, this component acquires credentials using `GoogleCredentials.getApplicationDefault()`.
 This behavior can be disabled by setting _authenticate_ option to `false`, in which case requests to Google API will be made without authentication details. This is only desirable when developing against an emulator.
 This behavior can be altered by supplying a path to a service account key file.
+
+The `serviceAccountKey` option (on the component or on the endpoint) is loaded as a resource, so it takes these forms:
+
+* a path without a prefix, or with `classpath:`, loads the key file from the classpath
+* `file:` loads the key file from the file system
+* `http:` or `https:` downloads the key file
+* `base64:` followed by the content of the key file, base64 encoded on one line
+* `ref:` followed by the name of a bean of type `String` in the registry, whose value is the content of the key file
+
+For example, with the key file base64 encoded in the environment variable `GCP_KEY_B64`:
+
+[source,properties]
+----
+camel.component.google-pubsub.service-account-key=base64:{{env:GCP_KEY_B64}}
+----
+
+==== Using the Pub/Sub emulator
+
+To use the https://cloud.google.com/pubsub/docs/emulator[Pub/Sub emulator], set the `endpoint` option to the host and port of the emulator, and `authenticate` to `false`.
+The component then connects to the emulator over a plain-text gRPC connection, without credentials.
+
+[source,properties]
+----
+camel.component.google-pubsub.endpoint=localhost:8085
+camel.component.google-pubsub.authenticate=false
+----
+
+Or in Java:
+
+[source,java]
+----
+GooglePubsubComponent pubsub = context.getComponent("google-pubsub", GooglePubsubComponent.class);
+pubsub.setEndpoint("localhost:8085");
+pubsub.setAuthenticate(false);
+----
+
+The `endpoint` option is a component option only: an `endpoint` parameter in an endpoint URI fails as an unknown option.
+The `pubsubEndpoint` endpoint option is something else: it sets a regional Pub/Sub endpoint of Google Cloud.
+
+The component does not create topics or subscriptions.
+Create them in the emulator before the routes start, for example with the Pub/Sub admin client of the Google Cloud Java client.
 
 ==== Workload Identity on GKE and other Google-managed environments
 
