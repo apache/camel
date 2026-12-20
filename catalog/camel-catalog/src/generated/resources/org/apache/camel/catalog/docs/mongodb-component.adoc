@@ -70,6 +70,10 @@ The endpoint uses the first client it finds in this order:
 . the `mongoConnection` client of the component, which is autowired when the registry holds exactly one `MongoClient`
 . the `MongoClient` bean named by the endpoint path (`connectionBean`)
 
+The endpoint path is a bean name, not an address. `mongodb:localhost:27017` does not connect to localhost: when none of
+the earlier steps gives a client, it looks up a bean named `localhost:27017`, and fails when there is none. To give the
+address in the URI, use the `hosts` or `connectionUriString` option.
+
 A client the endpoint creates from `connectionUriString` or `hosts` belongs to that endpoint: each such endpoint has its
 own client and connection pool, and closes it when it stops (for example when its route is removed or reloaded, or when
 the CamelContext stops). The endpoint never closes a client it did not create. To share one client between endpoints,
@@ -113,31 +117,73 @@ include::partial$component-endpoint-headers.adoc[]
 == Usage
 
 [[MongoDB-ConfigurationofdatabaseinSpringXML]]
-=== Configuration of a database in Spring XML
+=== Binding a MongoClient bean
 
-The following Spring XML creates a bean defining the connection to a
-MongoDB instance.
+To share one client between endpoints, create a `MongoClient` with `MongoClients.create` and bind it in the registry.
+The connection string can also set the write concern and the read preference. Use the bean name as the endpoint
+path, such as `myDb` in `mongodb:myDb?database=flights&collection=tickets&operation=findById`. When the registry holds
+only this `MongoClient`, the component autowires it, and the path is not used.
 
-The `MongoClient` object can also define the write concern and the read preference:
+[tabs]
+====
+Java::
++
+[source,java]
+----
+MongoClient client = MongoClients.create(
+        "mongodb://localhost:27017/?w=majority&readPreference=secondaryPreferred");
+context.getRegistry().bind("myDb", client);
+----
 
+Spring XML::
++
 [source,xml]
 ----
-<beans xmlns="http://www.springframework.org/schema/beans"
-xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" 
-xmlns:context="http://www.springframework.org/schema/context"
-xmlns:mongo="http://www.springframework.org/schema/data/mongo"
-xsi:schemaLocation="http://www.springframework.org/schema/context
-      http://www.springframework.org/schema/context/spring-context.xsd
-      http://www.springframework.org/schema/data/mongo
-      http://www.springframework.org/schema/data/mongo/spring-mongo.xsd
-      http://www.springframework.org/schema/beans
-      http://www.springframework.org/schema/beans/spring-beans.xsd">
-
-  <mongo:mongo-client id="mongoBean" host="${mongo.url}" port="${mongo.port}" credentials="${mongo.user}:${mongo.pass}@${mongo.dbname}">
-    <mongo:client-options write-concern="NORMAL" />
-  </mongo:mongo-client>
-</beans>
+<bean id="myDb" class="com.mongodb.client.MongoClients" factory-method="create" destroy-method="close">
+  <constructor-arg type="java.lang.String"
+                   value="mongodb://localhost:27017/?w=majority&amp;readPreference=secondaryPreferred"/>
+</bean>
 ----
+
+YAML::
++
+[source,yaml]
+----
+- beans:
+    - name: myDb
+      type: com.mongodb.client.MongoClients
+      factoryMethod: create
+      destroyMethod: close
+      constructors:
+        0: "mongodb://localhost:27017/?w=majority&readPreference=secondaryPreferred"
+----
+====
+
+The endpoint does not close a client it did not create, so the application closes it, as `destroy-method` and
+`destroyMethod` do above.
+This example needs only `camel-mongodb` and the MongoDB driver. The `mongo:mongo-client` XML element of older
+examples comes from Spring Data MongoDB, and needs `spring-data-mongodb` on the classpath.
+
+=== Spring Boot
+
+With Spring Boot, add `spring-boot-starter-mongodb` next to `camel-mongodb-starter`. Spring Boot then creates one
+`MongoClient` bean, named `mongo`, from the `spring.mongodb.*` properties, unless the application defines its own
+`MongoClient` bean. As it is the only `MongoClient` in the registry, Camel autowires it on the component, and every
+endpoint that does not set its own client (`mongoConnection`, `hosts` or `connectionUriString`) uses it:
+
+[source,properties]
+----
+spring.mongodb.uri=mongodb://localhost:27017/?w=majority
+----
+
+[source,java]
+----
+from("direct:findById")
+    .to("mongodb:mongo?database=flights&collection=tickets&operation=findById");
+----
+
+Spring Boot 4 renamed the `spring.data.mongodb.*` properties of earlier versions to `spring.mongodb.*`. With more than
+one `MongoClient` bean nothing is autowired: name the bean in the endpoint path instead.
 
 === MongoDB operations - producer endpoints
 
