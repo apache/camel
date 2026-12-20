@@ -253,6 +253,98 @@ or for https://activemq.apache.org/virtual-destinations.html[ActiveMQ Classic] f
 You can find more details about durable messaging for ActiveMQ Classic http://activemq.apache.org/how-do-durable-queues-and-topics-work.html[here].
 ====
 
+==== One client id for several durable subscriptions
+
+A client id belongs to one JMS connection. The broker refuses a second connection with a client id that is in use
+(`InvalidClientIDException`). The listener container of each consumer endpoint creates its own connection from the
+connection factory. So set `clientId` on the endpoint that needs it. If you set it on the component, or on a connection
+factory that several routes use, each route opens a connection with the same client id, and only the first one
+connects.
+
+To keep several durable subscriptions under one client id, let those routes share one connection: a Spring
+`SingleConnectionFactory` with the client id set on it. Do not set `clientId` on these endpoints: Spring refuses to set
+another client id on the shared connection.
+
+[tabs]
+====
+Application properties::
++
+[source,properties]
+----
+camel.beans.durableCF = #class:org.springframework.jms.connection.SingleConnectionFactory
+camel.beans.durableCF.targetConnectionFactory = #bean:myConnectionFactory
+camel.beans.durableCF.clientId = orders-app
+----
+
+Spring XML::
++
+[source,xml]
+----
+<bean id="durableCF" class="org.springframework.jms.connection.SingleConnectionFactory">
+  <property name="targetConnectionFactory" ref="myConnectionFactory"/>
+  <property name="clientId" value="orders-app"/>
+</bean>
+----
+====
+
+Each route then refers to that connection factory, with its own subscription name:
+
+[tabs]
+====
+Java::
++
+[source,java]
+----
+from("jms:topic:orders?connectionFactory=#durableCF&durableSubscriptionName=orders")
+    .to("direct:orders");
+
+from("jms:topic:invoices?connectionFactory=#durableCF&durableSubscriptionName=invoices")
+    .to("direct:invoices");
+----
+
+XML::
++
+[source,xml]
+----
+<route>
+  <from uri="jms:topic:orders?connectionFactory=#durableCF&amp;durableSubscriptionName=orders"/>
+  <to uri="direct:orders"/>
+</route>
+<route>
+  <from uri="jms:topic:invoices?connectionFactory=#durableCF&amp;durableSubscriptionName=invoices"/>
+  <to uri="direct:invoices"/>
+</route>
+----
+
+YAML::
++
+[source,yaml]
+----
+- route:
+    from:
+      uri: jms:topic:orders
+      parameters:
+        connectionFactory: "#durableCF"
+        durableSubscriptionName: orders
+      steps:
+        - to:
+            uri: direct:orders
+- route:
+    from:
+      uri: jms:topic:invoices
+      parameters:
+        connectionFactory: "#durableCF"
+        durableSubscriptionName: invoices
+      steps:
+        - to:
+            uri: direct:invoices
+----
+====
+
+The `useSingleConnection` option of the xref:activemq-component.adoc[ActiveMQ] component does not do this: it shares
+one connection per endpoint, a client id cannot be set on that connection, and it is not used when `connectionFactory`
+is set.
+
 === Message Header Mapping
 
 When using message headers, the JMS specification states that header
