@@ -48,7 +48,9 @@ empty message.
 NOTE: To read an HTML form upload (`multipart/form-data`) that a servlet consumer receives, use the
 `attachmentMultipartBinding` option of the xref:ROOT:servlet-component.adoc[Servlet] component instead. This data
 format makes the first part the message body, whatever form field it is. It keys the other parts by file name or
-Content-ID, not by form field name.
+Content-ID, not by form field name. Since Camel 4.10, the
+xref:ROOT:platform-http-component.adoc#_file_attachments_handling[Platform HTTP] component also reads file uploads
+without this data format.
 
 == Options
 
@@ -217,6 +219,57 @@ Content-Disposition: attachment; filename="Attachment File Name"
 [binary content]
 ------=_Part_0_1134128170.1447659361365
 ----
+
+=== Unmarshalling
+
+The message to unmarshal must have the `Content-Type` header set to a `multipart/*` type, as marshal sets it. Without
+it, unmarshal leaves the message alone. With `headersInline` set to true, the MIME headers are read from the body
+instead.
+
+Unmarshal turns the parts into a message with attachments:
+
+* The first part becomes the message body, as an `InputStream`. Its content type is set in the `Content-Type` header,
+  unless it is `application/octet-stream`.
+* The other parts become attachments. The key of an attachment is the file name of its part, without any path. A part
+  without a file name is keyed by its `Content-ID`, without the `<>`. A part with neither gets a generated key, such as
+  `5d0b6e42-0c1c-4f2a-9b55-6f2a0c1e7d10@camel.apache.org`.
+
+The xref:languages:simple-functions.adoc#_attachment_functions[attachment functions] of the Simple language read the
+attachments, for example `${attachmentsKeys}` for the keys and `${attachmentContentAsText(report.txt)}` for the text
+of one attachment:
+
+[tabs]
+====
+Java::
++
+[source,java]
+----
+from("direct:start")
+    .unmarshal().mimeMultipart()
+    .log("Attachments: ${attachmentsKeys}")
+    .log("Report: ${attachmentContentAsText(report.txt)}");
+----
+
+YAML::
++
+[source,yaml]
+----
+- route:
+    from:
+      uri: direct:start
+      steps:
+        - unmarshal:
+            mimeMultipart: {}
+        - log:
+            message: "Attachments: ${attachmentsKeys}"
+        - log:
+            message: "Report: ${attachmentContentAsText(report.txt)}"
+----
+====
+
+To process each attachment as a message of its own, split the message with `SplitAttachmentsExpression`, as shown in
+xref:ROOT:mail-component.adoc#_how_to_split_a_mail_message_with_attachments[How to split a mail message with
+attachments].
 
 == Dependencies
 
