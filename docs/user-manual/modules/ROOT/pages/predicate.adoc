@@ -135,6 +135,49 @@ from("jms:queue:order")
    .end();
 ----
 
+== Using an expression as a predicate
+
+Many places that need a predicate, such as `when` in a xref:components:eips:choice-eip.adoc[Content Based Router] or a
+xref:components:eips:filter-eip.adoc[Filter], also accept an expression whose value is not a boolean. Examples are the
+xref:components:languages:header-language.adoc[Header] language, or a Simple expression without an operator, such as
+`+${header.approved}+`. Camel then turns the value into `true` or `false`:
+
+* a `Boolean` is used as is;
+* a `String` is `false` when it is empty, blank or `false` (ignoring case), and `true` otherwise, so also `"no"` and
+`"0"` are `true`;
+* a `Collection` is `true` when it is not empty;
+* an XML `NodeList` is `true` when it is not empty;
+* any other value is `true` when it is not `null`. A number is `true`, also `0`, and so is an empty `Map`.
+
+Some languages have their own rules, such as xref:components:languages:xpath-language.adoc[XPath], which evaluates
+the expression as an XPath boolean.
+
+A `Predicate` object that you store in a header or variable is not evaluated by these rules: it is a value that is not
+`null`, so it is always `true`. Store the result of the predicate instead:
+
+._Java-only: storing the result of a predicate_
+[source,java]
+----
+Predicate isWidget = header("type").isEqualTo("widget");
+
+from("jms:queue:order")
+    .process(exchange -> exchange.getMessage().setHeader("isWidget", isWidget.matches(exchange)))
+    .to("direct:next");
+----
+
+For a flag that is known when the route is built, the Java DSL has `PredicateBuilder.constant(boolean)`:
+
+[source,java]
+----
+boolean auditEnabled = ...;
+
+from("jms:queue:order")
+    .filter(PredicateBuilder.constant(auditEnabled))
+        .to("jms:queue:audit")
+    .end()
+    .to("bean:orderService");
+----
+
 == Negating a Predicate
 
 You can use the *not* method on the `PredicateBuilder` to negate a
