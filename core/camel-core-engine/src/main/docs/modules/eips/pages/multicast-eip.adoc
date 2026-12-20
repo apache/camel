@@ -83,6 +83,17 @@ By default, Multicast EIP runs in single threaded mode, which means
 that the next multicasted message is processed only when the previous is finished.
 This means that `direct:b` must be done before Camel will call `direct:c` and so on.
 
+=== Each step in the block is one output
+
+Every step inside the Multicast block is one output, and each output gets its own copy of the message.
+This is also true for steps that are not a `to`, such as `setHeader`, `setBody` or `process`.
+So the steps in the block do not see each other's changes:
+a header set by a `setHeader` in the block is not seen by the `to` that follows it.
+
+To run several steps in sequence for one output, group them in a xref:pipeline-eip.adoc[Pipeline],
+or move them to a route of their own and send to it with `direct`.
+See xref:pipeline-eip.adoc#_when_using_a_pipeline_is_necessary[When using a pipeline is necessary] for an example.
+
 === Multicasting with parallel processing
 
 You can enable parallel processing with Multicast EIP so each multicasted message
@@ -405,6 +416,13 @@ allows you to create a deep copy of the message body in the `Processor`.
 Notice the `onPrepare` can be used for any kind of custom logic that
 you would like to execute before the xref:manual::exchange.adoc[Exchange] is
 being multicasted.
+
+The `onPrepare` processor is called once for each output, with the copy for that output.
+The copy does not tell which output it is for: the `CamelMulticastIndex` and `CamelToEndpoint`
+exchange properties are not set when `onPrepare` is called.
+If each output needs its own preparation, make it the first step of a xref:pipeline-eip.adoc[Pipeline]
+for that output. The xref:recipientList-eip.adoc[Recipient List] EIP sets the `CamelToEndpoint`
+exchange property before it calls `onPrepare`, so there `onPrepare` can tell the recipients apart.
 
 == See Also
 

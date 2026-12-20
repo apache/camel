@@ -701,6 +701,10 @@
     {
       "source": "loop-eip.adoc",
       "yaml": "- route:\n    from:\n      uri: direct:start\n      steps:\n        - loop:\n            doWhile: true\n            expression:\n              simple:\n                expression: \"${body.length} <= 5\"\n            steps:\n              - to:\n                  uri: mock:loop\n              - transform:\n                  expression:\n                    simple:\n                      expression: \"A${body}\"\n        - to:\n            uri: mock:result\n"
+    },
+    {
+      "source": "loop-eip.adoc",
+      "yaml": "- route:\n    from:\n      uri: direct:start\n      steps:\n        - to:\n            uri: direct:fetchPage\n        - loop:\n            doWhile: true\n            expression:\n              simple:\n                expression: \"${header.morePages}\"\n            steps:\n              - to:\n                  uri: direct:fetchPage\n        - to:\n            uri: mock:result\n"
     }
   ],
   "marshal": [

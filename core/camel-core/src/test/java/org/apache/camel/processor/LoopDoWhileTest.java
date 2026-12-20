@@ -42,6 +42,38 @@ public class LoopDoWhileTest extends ContextTestSupport {
         assertMockEndpointsSatisfied();
     }
 
+    @Test
+    public void testLoopDoWhileZeroIterations() throws Exception {
+        // the predicate is evaluated before the first iteration, so a false predicate runs the body zero times
+        getMockEndpoint("mock:result").expectedBodiesReceived("AAAAAA");
+        getMockEndpoint("mock:loop").expectedMessageCount(0);
+
+        template.sendBody("direct:simple", "AAAAAA");
+
+        assertMockEndpointsSatisfied();
+    }
+
+    @Test
+    public void testLoopDoWhileRunOnceThenLoop() throws Exception {
+        getMockEndpoint("mock:page").expectedBodiesReceived("page 1", "page 2", "page 3");
+        getMockEndpoint("mock:pages").expectedMessageCount(1);
+
+        template.sendBodyAndHeader("direct:pages", "start", "lastPage", 3);
+
+        assertMockEndpointsSatisfied();
+    }
+
+    @Test
+    public void testLoopDoWhileRunOnceThenLoopSinglePage() throws Exception {
+        // the page before the loop is fetched even when there are no more pages
+        getMockEndpoint("mock:page").expectedBodiesReceived("page 1");
+        getMockEndpoint("mock:pages").expectedMessageCount(1);
+
+        template.sendBodyAndHeader("direct:pages", "start", "lastPage", 1);
+
+        assertMockEndpointsSatisfied();
+    }
+
     @Override
     protected RouteBuilder createRouteBuilder() {
         return new RouteBuilder() {
@@ -52,6 +84,23 @@ public class LoopDoWhileTest extends ContextTestSupport {
                 from("direct:functional").loopDoWhile().body(String.class, b -> b.length() <= 5).to("mock:loop").transform()
                         .body(String.class, b -> b += "A").end()
                         .to("mock:result");
+
+                // the run once, then loop example of loop-eip.adoc
+                from("direct:pages")
+                        .to("direct:fetchPage")
+                        .loopDoWhile(simple("${header.morePages}"))
+                            .to("direct:fetchPage")
+                        .end()
+                        .to("mock:pages");
+                from("direct:fetchPage")
+                        .process(e -> {
+                            int page = e.getMessage().getHeader("page", 0, Integer.class) + 1;
+                            int lastPage = e.getMessage().getHeader("lastPage", Integer.class);
+                            e.getMessage().setHeader("page", page);
+                            e.getMessage().setHeader("morePages", page < lastPage);
+                            e.getMessage().setBody("page " + page);
+                        })
+                        .to("mock:page");
             }
         };
     }

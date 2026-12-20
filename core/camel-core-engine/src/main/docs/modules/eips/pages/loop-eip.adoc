@@ -31,6 +31,8 @@ In the copy mode, then the Loop EIP uses a copy of the original `Exchange` in ea
 So the result from the previous iteration will *not* be used for the next iteration.
 
 In the while mode, then the Loop EIP will keep looping until the expression evaluates to `false` or `null`.
+The predicate is evaluated before every iteration, also before the first one.
+So if the predicate is `false` from the start, the loop body does not run at all.
 
 NOTE: The Loop EIP is not intended to be looping a very high number. So keep the number of loops to a reasonable
 number such as 10000 or less. A very high number can degrade performance.
@@ -250,6 +252,8 @@ However, if we do *not* enable copy mode, then mock:loop will receive `_"AB"_`, 
 == Looping using while
 
 The loop can act like a while loop that loops until the expression evaluates to `false` or `null`.
+Despite the name `loopDoWhile`, it works like a Java `while` loop, not a `do ... while` loop:
+the predicate is evaluated before every iteration, so the loop can run zero times.
 
 For example, the route below loops while the length of the message body is five or fewer characters.
 Notice that the DSL uses `loopDoWhile`.
@@ -307,6 +311,66 @@ YAML::
                   expression:
                     simple:
                       expression: "A${body}"
+        - to:
+            uri: mock:result
+----
+====
+
+=== Running the body once before the predicate is checked
+
+To run a step at least once, like a `do ... while` loop, call it once before the loop,
+and again at the end of the loop body.
+
+In the example below, `direct:fetchPage` fetches a page of data and sets the `morePages` header.
+The first page is always fetched, and the next pages are fetched while the header is `true`.
+
+[tabs]
+====
+Java::
++
+[source,java]
+----
+from("direct:start")
+    .to("direct:fetchPage") // always runs once
+    .loopDoWhile(simple("${header.morePages}"))
+        .to("direct:fetchPage") // runs again while there are more pages
+    .end() // end loop
+    .to("mock:result");
+----
+
+XML::
++
+[source,xml]
+----
+<route>
+  <from uri="direct:start"/>
+  <to uri="direct:fetchPage"/>
+  <loop doWhile="true">
+    <simple>${header.morePages}</simple>
+    <to uri="direct:fetchPage"/>
+  </loop>
+  <to uri="mock:result"/>
+</route>
+----
+
+YAML::
++
+[source,yaml]
+----
+- route:
+    from:
+      uri: direct:start
+      steps:
+        - to:
+            uri: direct:fetchPage
+        - loop:
+            doWhile: true
+            expression:
+              simple:
+                expression: "${header.morePages}"
+            steps:
+              - to:
+                  uri: direct:fetchPage
         - to:
             uri: mock:result
 ----
