@@ -418,7 +418,7 @@ YAML::
 ====
 
 A path parameter must be a whole path segment, between two `/`.
-A segment such as `{filename}.{content-type}` is not two parameters: depending on the component, it does not match,
+A segment such as `+{filename}.{content-type}+` is not two parameters: depending on the component, it does not match,
 or it gives one parameter with a wrong name.
 
 For example the following defines a path for getting an item as a file, where `filename` is the whole last segment:
