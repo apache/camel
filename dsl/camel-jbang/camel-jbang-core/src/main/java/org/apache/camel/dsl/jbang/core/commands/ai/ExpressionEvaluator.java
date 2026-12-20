@@ -187,7 +187,15 @@ public final class ExpressionEvaluator {
         Request r = new Request(
                 lang, expression, body, request.headers(), request.variables(), predicate, resultType,
                 request.options());
-        if (ctx.hasProcess()) {
+        String older = ctx.hasProcess() && r.hasOptions() ? beforeOptions(ctx) : null;
+        if (older != null) {
+            // an integration before Camel 4.25 ignores the options: an answer that only said so had a model repeat the
+            // same call until its budget ran out, so the options are tried here instead
+            addNote(result, "the integration runs Camel " + older + ", which ignores options (taken from Camel 4.25"
+                            + " on), so this was evaluated locally");
+            result.put("evaluatedIn", "a local scratch context (the options need Camel 4.25)");
+            evaluateLocally(ctx, r, result);
+        } else if (ctx.hasProcess()) {
             result.put("evaluatedIn", "the running integration (pid " + ctx.pid() + ")");
             try {
                 evaluateInProcess(ctx, r, result);
@@ -205,6 +213,10 @@ public final class ExpressionEvaluator {
         }
         addNullAndElvisNotes(ctx, result, r);
         addFilterNote(result, lang, expression);
+        String calculation = calculationNote(lang, expression);
+        if (calculation != null) {
+            addNote(result, calculation);
+        }
         addXPathHint(result, lang, expression);
         showResultAsJson(result);
         return result;
@@ -513,7 +525,8 @@ public final class ExpressionEvaluator {
                     || "ok".equals(result.getString("status")) && (text == null || text.toString().isBlank());
             return nothing ? XmlPaths.missing(r.expression(), r.body(), result.getString("error"), namespaces(r)) : null;
         }
-        if (!READS_PATHS.contains(r.language())) {
+        if (!READS_PATHS.contains(r.language()) || calculationNote(r.language(), r.expression()) != null) {
+            // a path that calculates gets the note that JSONPath cannot, not where its names are
             return null;
         }
         Object value = result.get("result");
@@ -559,6 +572,11 @@ public final class ExpressionEvaluator {
     /** Adds a note to the result of an evaluation, after the note it has already. */
     private static void addNote(JsonObject result, String note) {
         result.put("note", result.containsKey("note") ? result.getString("note") + "; " + note : note);
+    }
+
+    /** That a jsonpath cannot calculate, when it tries to, else null. */
+    static String calculationNote(String lang, String expression) {
+        return "jsonpath".equals(lang) ? JsonPathChecks.calculation(expression) : null;
     }
 
     /** Adds the note about a jsonpath filter to the result of an evaluation, after the note it has already. */
@@ -612,7 +630,9 @@ public final class ExpressionEvaluator {
             // it, also when the parser only says that a space is missing (r27 rest-code-first step 1)
             return SimpleChecks.filterInFunction(expression);
         }
-        if (!"jsonpath".equals(lang) || expression == null || !expression.contains("[?(") || !"ok".equals(status)) {
+        if (!"jsonpath".equals(lang) || expression == null || !expression.contains("[?(") || !"ok".equals(status)
+                || calculationNote(lang, expression) != null) {
+            // a path that calculates gets the note that JSONPath cannot, not how its filter gives one element
             return null;
         }
         String problem = JsonPathChecks.filterProblem(expression, false);
@@ -627,6 +647,12 @@ public final class ExpressionEvaluator {
                + " java.lang.String or java.lang.Integer, gives the one value when one element matches";
     }
 
+    /** The Camel version of the selected integration when it is before 4.25, which has no options of a language. */
+    private static String beforeOptions(ToolContext ctx) {
+        String version = ActionClient.versionOf(ctx.pid());
+        return version != null && !ActionClient.isAtLeast(version, 4, 25) ? version : null;
+    }
+
     private static void evaluateInProcess(ToolContext ctx, Request r, JsonObject result) {
         // an integration before Camel 4.24 reads the value of a header or variable as text, and has no resultType
         String version = ActionClient.versionOf(ctx.pid());
@@ -634,11 +660,6 @@ public final class ExpressionEvaluator {
         String ignored = before424 && r.resultType() != null
                 ? "the integration runs Camel " + version + ", which ignores resultType (taken from Camel 4.24 on)"
                 : null;
-        if (r.hasOptions() && version != null && !ActionClient.isAtLeast(version, 4, 25)) {
-            String options = "the integration runs Camel " + version + ", which ignores options (taken from Camel 4.25"
-                             + " on); evaluate without selecting it to try them";
-            ignored = ignored != null ? ignored + "; " + options : options;
-        }
         if (ignored != null) {
             addNote(result, ignored);
         }
@@ -673,17 +694,20 @@ public final class ExpressionEvaluator {
             String elvis = elvisNote(ctx, r.language(), r.expression());
             String filter = filterNote(r.language(), r.expression(), "error");
             String noBody = noBodyNote(r.language(), r.expression(), r.body());
+            String calculation = calculationNote(r.language(), r.expression());
             JsonObject failed = new JsonObject();
             failed.put("status", "error");
             failed.put("error", e.getMessage());
             String path = pathNote(r, failed);
-            if (hint == null && ignored == null && elvis == null && filter == null && noBody == null && path == null) {
+            if (hint == null && ignored == null && elvis == null && filter == null && noBody == null && path == null
+                    && calculation == null) {
                 throw e;
             }
             throw new ToolExecutionException(
                     e.getMessage() + (hint != null ? "; " + hint : "") + (ignored != null ? "; " + ignored : "")
                                              + (elvis != null ? "; " + elvis : "") + (filter != null ? "; " + filter : "")
-                                             + (noBody != null ? "; " + noBody : "") + (path != null ? "; " + path : ""));
+                                             + (noBody != null ? "; " + noBody : "") + (path != null ? "; " + path : "")
+                                             + (calculation != null ? "; " + calculation : ""));
         }
         JsonObject out = null;
         try {
