@@ -103,7 +103,10 @@ public class RestartProcess extends ProcessBaseCommand {
             cmd = camelRunCmd;
             relaunchDir = camelRun.directory();
         } else if (cmd.isEmpty()) {
-            throw CliException.failure("Cannot restart: command line not available for PID " + pid);
+            // known only now, once the integration has stopped
+            throw CliException.failure("Stopped Camel integration: " + displayName + " (PID: " + pid
+                                       + "), but cannot restart it: its command line is not available, and its"
+                                       + " camel run (PID: " + camelRun.process().pid() + ") keeps running");
         }
 
         // re-launch, with its output in a log file that stays (the path is printed)

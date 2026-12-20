@@ -345,6 +345,56 @@ class RestartProcessTest extends ProcessCommandTestSupport {
         assertTrue(out.contains("Restarted Camel integration: myApp (PID: "), out);
     }
 
+    /**
+     * CAMEL-28443: the integration's own command line is not known, but the one of its camel run is. When that camel
+     * run runs on once the integration stopped, nothing can be relaunched, and the failure says that the integration
+     * was stopped.
+     */
+    @Test
+    void testCommandLineNotAvailableOfACamelRunThatRunsOn(@TempDir Path dir) throws Exception {
+        long camelRunPid = TEST_PID + 1;
+        Path runDir = Files.createDirectories(dir.resolve(".camel-jbang-run").resolve("1797526630888"));
+        Files.writeString(runDir.resolve(".camel-run-pid"), Long.toString(camelRunPid));
+        JsonObject status = buildContextStatus("myApp", 5);
+        JsonObject runtime = new JsonObject();
+        runtime.put("directory", dir.toString());
+        status.put("runtime", runtime);
+        writeStatusFile(TEST_PID, status);
+
+        RestartProcess restart = new CamelJBangMain().withPrinter(printer).command(new RestartProcess());
+        restart.name = "myApp";
+        restart.timeout = 10000;
+        restart.camelRunGrace = 100;
+
+        try (MockedStatic<ProcessHandle> mocked = mockStatic(ProcessHandle.class)) {
+            ProcessHandle ph = mockProcessHandle(TEST_PID);
+            when(ph.info().command()).thenReturn(Optional.empty());
+            when(ph.info().arguments()).thenReturn(Optional.empty());
+            ProcessHandle camelRun = mock(ProcessHandle.class, RETURNS_DEEP_STUBS);
+            when(camelRun.pid()).thenReturn(camelRunPid);
+            when(camelRun.info().command()).thenReturn(Optional.of("/bin/sh"));
+            when(camelRun.info().arguments()).thenReturn(Optional.of(new String[] { "camel-run.sh" }));
+            // it runs on
+            when(camelRun.onExit()).thenReturn(new CompletableFuture<>());
+            when(ph.parent()).thenReturn(Optional.of(camelRun));
+            ProcessHandle current = mockCurrentHandle();
+            mocked.when(ProcessHandle::current).thenReturn(current);
+            mocked.when(ProcessHandle::allProcesses).thenAnswer(inv -> Stream.of(ph));
+            mocked.when(() -> ProcessHandle.of(TEST_PID)).thenReturn(Optional.of(ph), Optional.empty());
+            mocked.when(() -> ProcessHandle.of(camelRunPid)).thenReturn(Optional.of(camelRun));
+
+            CliException e = assertThrows(CliException.class, restart::doCall);
+
+            assertEquals(CliExitCode.FAILURE, e.getExitCode());
+            assertEquals("Stopped Camel integration: myApp (PID: " + TEST_PID + "), but cannot restart it: its command"
+                         + " line is not available, and its camel run (PID: " + camelRunPid + ") keeps running",
+                    e.getMessage());
+            verify(ph).destroy();
+            verify(camelRun, never()).destroy();
+            verify(camelRun, never()).destroyForcibly();
+        }
+    }
+
     @Test
     void testFindCamelRun(@TempDir Path dir) throws Exception {
         // pids no process has, as the lookup compares them with the pid of this JVM
