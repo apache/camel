@@ -23,7 +23,7 @@ import org.apache.camel.spi.StepListener;
  * Rule R1 of the exchange sanitizer: the callback of each call of the processor of a step is called exactly once, and
  * {@code process(exchange, callback)} does not throw. With rule R2 on, it also tells R2 which step runs on a thread, so
  * a report of R2 names the step where a commit was handed over.
- * <p/>
+ * <p>
  * The record of a call ({@link StepCall}) is the state of the call that camel-core keeps in the callback of the call,
  * so it lives as long as anything can still call that callback. It holds ids, names, threads and stacks, never the
  * exchange. Until its callback comes, the call is also in the table of the pending calls of the sanitizer, for the

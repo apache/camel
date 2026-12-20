@@ -28,7 +28,7 @@ import java.util.function.Supplier;
  * The tie between a test class and the CamelContexts built for it, used by the JUnit extension
  * ({@link org.apache.camel.sanitizer.junit.CamelSanitizer}). Internal: it is public only for the extension, and is not
  * an API.
- * <p/>
+ * <p>
  * The extension opens a session for a test class and marks the thread that runs the class with it. A CamelContext built
  * on a marked thread gets the sanitizer (unless {@code camel.sanitizer.enabled=false} or profile {@code prod}), and its
  * violations are charged to the session. When the class ends the session is closed: the contexts tied to it are untied

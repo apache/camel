@@ -26,7 +26,7 @@ import org.apache.camel.spi.Synchronization;
  * sampled watch windows of {@link Overlaps}. A step is called ({@link #onStepCall}, before its processor), the callback
  * of a step continues the exchange ({@link #onStepCallback}, before the callback goes on), and an on completion runs
  * ({@link #onCompletionRun}, before it runs). The return of {@code process} and its throw are not points.
- * <p/>
+ * <p>
  * It is installed after the step listeners of R1 and of the contract of R3, so at a callback they have reported a
  * violation of the call before this thread comes to its point. It is installed only when the sampling is on
  * ({@code camel.sanitizer.overlapSampling} more than 0), so with the sampling off it costs nothing.
