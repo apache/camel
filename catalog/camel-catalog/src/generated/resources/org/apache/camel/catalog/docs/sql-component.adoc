@@ -208,6 +208,69 @@ YAML::
 ----
 ====
 
+=== Consuming rows
+
+The SQL consumer runs the query on each poll, every `delay` milliseconds (500 by default).
+By default, it routes each row as its own exchange, with the row as the body: a `Map` of the column names and their
+values.
+With `useIterator=false`, it routes all the rows of a poll as one exchange with a `List` body.
+Set `routeEmptyResultSet=true` to route an empty `List` when a poll finds no rows.
+
+`maxMessagesPerPoll` limits the number of rows that a poll reads (it sets the JDBC `maxRows`).
+To run the query only once, set `repeatCount=1`.
+The `batch` option is for the producer only: the consumer does not use it.
+
+The consumer does not remember which rows it has read: each poll runs the same query again.
+Change or delete the rows that were consumed, so that the next poll does not read them again:
+
+* `onConsume` runs after the exchange of a row was processed successfully.
+  Its named parameters, such as `:#id`, take their values from the columns of the row.
+* `onConsumeFailed` runs after the exchange of a row failed.
+* `onConsumeBatchComplete` runs once after all the rows of a poll were processed.
+  It cannot have parameters, and it does not run when the exchange of a row failed.
+
+[tabs]
+====
+Java::
++
+[source,java]
+----
+from("sql:select * from orders where status = 'NEW'"
+        + "?onConsume=update orders set status = 'DONE' where id = :#id"
+        + "&onConsumeFailed=update orders set status = 'FAILED' where id = :#id")
+    .to("jms:queue:orders");
+----
+
+XML::
++
+[source,xml]
+----
+<route>
+  <from uri="sql:select * from orders where status = 'NEW'?onConsume=update orders set status = 'DONE' where id = :#id&amp;onConsumeFailed=update orders set status = 'FAILED' where id = :#id"/>
+  <to uri="jms:queue:orders"/>
+</route>
+----
+
+YAML::
++
+[source,yaml]
+----
+- route:
+    from:
+      uri: "sql:select * from orders where status = 'NEW'"
+      parameters:
+        onConsume: "update orders set status = 'DONE' where id = :#id"
+        onConsumeFailed: "update orders set status = 'FAILED' where id = :#id"
+      steps:
+        - to:
+            uri: jms:queue:orders
+----
+====
+
+`expectedUpdateCount` makes the `onConsume` or `onConsumeFailed` query fail when it updates another number of rows.
+When such a query fails, the exception handler of the consumer handles the failure, and the next row is processed.
+With `breakBatchOnConsumeFail=true`, the failure ends the poll instead, and the remaining rows are not routed.
+
 === Using StreamList
 
 The producer supports `outputType=StreamList` that uses an iterator to stream the output of the query.
