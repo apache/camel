@@ -668,7 +668,7 @@ whitespace characters.
 </setBody>
 ----
 
-The Java DSL trims as well. A line break at the end of the text, such as `"${body}\n"` in Java code, is removed.
+The Java DSL trims as well. A line break at the end of the text, such as `"$\{body}\n"` in Java code, is removed.
 To keep it, write the escape `\\n` in the Java string. Simple turns it into a line break after the text is trimmed.
 Or turn trimming off with `trim(false)`:
 
