@@ -2147,7 +2147,11 @@ A workaround is to use a custom DestinationResolver:
 JmsComponent wmq = new JmsComponent(connectionFactory);
 
 wmq.setDestinationResolver((session, destinationName, pubSubDomain) -> {
-    MQQueueSession wmqSession = (MQQueueSession) session;
-    return wmqSession.createQueue("queue:///" + destinationName + "?targetClient=1");
+    return session.createQueue("queue:///" + destinationName + "?targetClient=1");
 });
 ----
+
+Do not cast the session to an IBM MQ class such as `MQQueueSession`. A pooled connection factory
+(`JmsPoolConnectionFactory`) or Spring's `CachingConnectionFactory` hands out a wrapper or a proxy of the session,
+so the cast fails with a `ClassCastException`. The wrapper passes `createQueue` on to the IBM MQ session, which parses
+the `queue:///` name itself.
