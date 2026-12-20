@@ -528,6 +528,15 @@ Where we use the xpath function concat to prefix the order name with
 `foo-`. In this case we have to specify that we want a `String` as result
 type, so the concat function works.
 
+A `String` result type evaluates the expression as `XPathConstants.STRING`.
+When the expression selects several nodes, the result is the string value of the first node only.
+For example, `/order/item` with `String` as result type gives only the first `item`.
+To get all the matches:
+
+* Use `NodeList` (the default) as result type, and convert or iterate the nodes.
+* Use the xref:eips:split-eip.adoc[Split] EIP with the expression, to process one node at a time.
+* With `saxon=true`, join the values in the expression: `string-join(/order/item, ',')`.
+
 == Using XPath on Headers
 
 Some users may have XML stored in a header. To apply an XPath to a
@@ -701,6 +710,76 @@ in the line with `xmlns:foo="http://example.com/person"`:
 ----
 
 This namespace uses `foo` as prefix, so the `<xpath>` expression uses `foo:` to use this namespace.
+
+=== Default namespaces
+
+A default namespace is declared without a prefix, as in `<order xmlns="http://acme.com/order">`.
+In XPath 1.0, a name without a prefix only matches elements in no namespace.
+So `/order/item` matches nothing in this message:
+
+[source,xml]
+----
+<order xmlns="http://acme.com/order">
+  <item>Camel</item>
+</order>
+----
+
+Bind a prefix of your choice to the URI of the default namespace, and use that prefix in the expression:
+
+[tabs]
+====
+Java::
++
+[source,java]
+----
+Namespaces ns = new Namespaces("o", "http://acme.com/order");
+
+from("direct:start")
+    .filter(xpath("/o:order/o:item", ns))
+        .to("mock:result");
+----
+
+XML::
++
+[source,xml]
+----
+<routes xmlns="http://camel.apache.org/schema/xml-io" xmlns:o="http://acme.com/order">
+  <route>
+    <from uri="direct:start"/>
+    <filter>
+      <xpath>/o:order/o:item</xpath>
+      <to uri="mock:result"/>
+    </filter>
+  </route>
+</routes>
+----
+
+YAML::
++
+[source,yaml]
+----
+- route:
+    from:
+      uri: direct:start
+      steps:
+        - filter:
+            expression:
+              xpath:
+                expression: /o:order/o:item
+                namespace:
+                  - key: o
+                    value: http://acme.com/order
+            steps:
+              - to:
+                  uri: mock:result
+----
+====
+
+Other ways to match elements in a default namespace:
+
+* Match on the local name only, ignoring the namespace: `/*[local-name()='order']/*[local-name()='item']`.
+* With `saxon=true` (XPath 2.0 and later), use the namespace wildcard: `/*:order/*:item`.
+See <<_using_saxon_with_xpathbuilder,Using Saxon with XPathBuilder>>.
 
 == Using @XPath Annotation for Bean Integration
 
@@ -892,7 +971,8 @@ Some points to take into account:
 * The implicit XML namespace
 (`xmlns:xml="http://www.w3.org/XML/1998/namespace"`) is suppressed from
 the output because it adds no value
-* Default namespaces are listed under the `DEFAULT` keyword in the output
+* Default namespaces are listed under the `DEFAULT` keyword in the output.
+`DEFAULT` is a namespace declared without a prefix (`xmlns="..."`): to match its elements, see <<_default_namespaces,Default namespaces>>.
 * Keep in mind that namespaces can be remapped under different scopes.
 Think of a top-level `a` prefix which in inner elements can be assigned
 a different namespace, or the default namespace changing in inner
