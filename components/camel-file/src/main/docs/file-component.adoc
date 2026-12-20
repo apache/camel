@@ -36,7 +36,7 @@ option, e.g., by setting `fileName=thefilename`.
 dynamic part of the filename.
 The directory is fixed when the endpoint is created: to write to a dynamic directory use `toD`, and to read from one
 use `pollEnrich` with a simple expression (`pollEnrich().simple("...")` in Java), as `pollEnrich("...")` uses the
-uri as is. See xref:eips:pollEnrich-eip.adoc[Poll Enrich] for reading a file in the middle of a route.
+uri as is. See <<_reading_a_file_in_the_middle_of_a_route,Reading a file in the middle of a route>>.
 
 Camel still creates an endpoint without a directory, such as `+file://?autoCreate=false+`. Its producer writes a
 relative file name in the working directory of the JVM. With `jailStartingDirectory` enabled (the default), it refuses
@@ -306,6 +306,75 @@ processed successfully to another location such as an error folder of your
 choice.
 For example, to move the files in an error folder with a timestamp you can use
 `moveFailed=/error/${``file:name.noext``}-${date:now:yyyyMMddHHmmssSSS}.${``file:ext`}.
+
+A file goes to `moveFailed` only when the exchange has failed at the end of the route.
+An exception that is handled does not fail the exchange, so the file is committed as a success:
+it is moved with the `move` option (by default into `.camel`), or deleted with `delete=true`.
+The exception is handled when:
+
+* an `onException` has `handled(true)` or `continued(true)`
+* a `doTry` ... `doCatch` catches it
+* the xref:eips:dead-letter-channel.adoc[Dead Letter Channel] error handler moves the message to its dead letter
+  endpoint, which handles the exception by default
+
+To move the file to `moveFailed`, leave the exception not handled, such as with `handled(false)`, or throw it again
+from the `doCatch` block. The `onException` below logs the error, and the file still goes to the `.error` folder:
+
+[tabs]
+====
+Java::
++
+[source,java]
+----
+onException(ValidationException.class)
+    .handled(false)
+    .log("Invalid file ${file:name}: ${exception.message}");
+
+from("file:inbox?moveFailed=.error")
+    .to("direct:validate");
+----
+
+XML::
++
+[source,xml]
+----
+<onException>
+    <exception>org.apache.camel.ValidationException</exception>
+    <handled>
+        <constant>false</constant>
+    </handled>
+    <log message="Invalid file ${file:name}: ${exception.message}"/>
+</onException>
+
+<route>
+    <from uri="file:inbox?moveFailed=.error"/>
+    <to uri="direct:validate"/>
+</route>
+----
+
+YAML::
++
+[source,yaml]
+----
+- onException:
+    exception:
+      - org.apache.camel.ValidationException
+    handled:
+      constant:
+        expression: "false"
+    steps:
+      - log:
+          message: "Invalid file ${file:name}: ${exception.message}"
+- route:
+    from:
+      uri: file:inbox
+      parameters:
+        moveFailed: .error
+      steps:
+        - to:
+            uri: direct:validate
+----
+====
 
 [TIP]
 ====
@@ -794,6 +863,86 @@ YAML::
               fileName: report.txt
 ----
 ====
+
+=== Reading a file in the middle of a route
+
+A `to("file:...")` only writes files: the file producer never reads one.
+Reading is done by a file consumer, which polls the directory.
+A consumer in `from` polls on its own schedule, and a missing file is not an error: a later poll may find it.
+
+To read a given file while a message is routed, use the xref:eips:pollEnrich-eip.adoc[Poll Enrich] EIP.
+It polls the directory once, and the content of the file becomes the message body.
+Set a timeout: without one, `pollEnrich` waits until the file is there.
+When no file is found within the timeout, the body is `null`, so check for it:
+
+[tabs]
+====
+Java::
++
+[source,java]
+----
+from("direct:start")
+    .pollEnrich().simple("file:inbox?fileName=${header.name}&delete=true").timeout(5000)
+    .choice()
+        .when(simple("${body} == null"))
+            .log("File ${header.name} not found")
+        .otherwise()
+            .to("direct:process")
+    .end();
+----
+
+XML::
++
+[source,xml]
+----
+<route>
+    <from uri="direct:start"/>
+    <pollEnrich timeout="5000">
+        <simple>file:inbox?fileName=${header.name}&amp;delete=true</simple>
+    </pollEnrich>
+    <choice>
+        <when>
+            <simple>${body} == null</simple>
+            <log message="File ${header.name} not found"/>
+        </when>
+        <otherwise>
+            <to uri="direct:process"/>
+        </otherwise>
+    </choice>
+</route>
+----
+
+YAML::
++
+[source,yaml]
+----
+- route:
+    from:
+      uri: direct:start
+      steps:
+        - pollEnrich:
+            expression:
+              simple:
+                expression: "file:inbox?fileName=${header.name}&delete=true"
+            timeout: "5000"
+        - choice:
+            when:
+              - expression:
+                  simple:
+                    expression: "${body} == null"
+                steps:
+                  - log:
+                      message: "File ${header.name} not found"
+            otherwise:
+              steps:
+                - to:
+                    uri: direct:process
+----
+====
+
+`delete=true` deletes the file once the message is done. Without it, the file is moved into the `.camel` folder.
+To leave the file where it is, use `noop=true&idempotent=false`, as explained in
+xref:eips:pollEnrich-eip.adoc#_poll_enrich_with_dynamic_endpoints[Poll Enrich with Dynamic Endpoints].
 
 === Filename Expression
 
@@ -1380,6 +1529,13 @@ YAML::
           uri: bean:processInbox
 ----
 ====
+
+The 1000 entries matter when the files stay in the directory, as they do with `noop=true`.
+When the directory holds more than 1000 files, the least recently used keys are dropped from the cache.
+The consumer then reads those files again on a later poll.
+Use a repository that stores the keys, such as the file-based one in <<_idempotent_repository,Idempotent Repository>>.
+Or bind a memory repository with a larger cache, such as `MemoryIdempotentRepository.memoryIdempotentRepository(10000)`,
+and refer to it with the `idempotentRepository` option.
 
 NOTE: The `idempotentKey` and `idempotentRepository` options are used only with `idempotent=true` (`noop=true` turns
 it on), or by the idempotent read locks (`readLock=idempotent`, `idempotent-changed` and `idempotent-rename`). Set
