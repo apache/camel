@@ -451,6 +451,86 @@ YAML::
 ----
 ====
 
+=== What the split messages share
+
+Each split message is a new `Exchange`, which is a copy of the input exchange with the split part as its message body.
+The copy is shallow: the headers, exchange properties and variables are copied into new maps, but their values are not copied.
+
+* Setting or removing a header, property or variable in a split message does not affect the other split messages,
+  or the input message.
+* A mutable value is the same object in all the split messages and in the input message.
+  For example, when an exchange property holds an `AtomicInteger` or a `List` before the split, all the split messages
+  update the same instance. The change is also visible after the split.
+  With parallel processing, such an object must be thread-safe.
+* The split parts are not copied either. When the body is a `List` of objects, each split message gets the object of the list
+  as its body. A change to that object is also visible in the input message that the Split EIP returns.
+
+To give each split message its own copy, use `onPrepare` with a `Processor` that makes a deep copy.
+The processor is called for each split message, before it is routed:
+
+[tabs]
+====
+Java::
++
+[source,java]
+----
+from("direct:start")
+    .split(body()).onPrepare(new DeepCopyOrder())
+        .to("direct:order")
+    .end();
+----
+
+XML::
++
+[source,xml]
+----
+<route>
+    <from uri="direct:start"/>
+    <split onPrepare="deepCopyOrder">
+        <simple>${body}</simple>
+        <to uri="direct:order"/>
+    </split>
+</route>
+----
+
+YAML::
++
+[source,yaml]
+----
+- route:
+    from:
+      uri: direct:start
+      steps:
+        - split:
+            expression:
+              simple:
+                expression: "${body}"
+            onPrepare: deepCopyOrder
+            steps:
+              - to:
+                  uri: direct:order
+- beans:
+    - name: deepCopyOrder
+      type: com.example.DeepCopyOrder
+----
+====
+
+In XML and YAML, `onPrepare` refers to the `Processor` bean by its name in the registry.
+A processor that copies the body could look like this:
+
+._Java-only: a Processor is Java code_
+[source,java]
+----
+public class DeepCopyOrder implements Processor {
+
+    @Override
+    public void process(Exchange exchange) {
+        Order order = exchange.getMessage().getBody(Order.class);
+        exchange.getMessage().setBody(new Order(order));
+    }
+}
+----
+
 === Aggregating
 
 The `AggregationStrategy` is used for aggregating all the split exchanges together

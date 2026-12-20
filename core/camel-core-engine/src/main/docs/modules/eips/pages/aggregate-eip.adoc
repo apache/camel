@@ -257,6 +257,9 @@ exchanges are completed.
 exchanges its complete.
 * _completionPredicate_: Runs a xref:manual::predicate.adoc[Predicate] when a new
 exchange is aggregated to determine if we are complete or not.
+The predicate is evaluated on the aggregated exchange, after the new exchange is aggregated.
+When _eagerCheckCompletion_ is enabled, it is evaluated on the new incoming exchange instead,
+before it is aggregated (the new exchange is still added to the group).
 The configured aggregationStrategy can implement the
 Predicate interface and will be used as the completionPredicate if no
 completionPredicate is configured. The configured aggregationStrategy can
@@ -989,6 +992,115 @@ public final class MyUserAppender {
 
 Notice that the return type is a `List` which we want to contain the name of the users.
 The first parameter is the `List` of names, and the second parameter is the incoming `com.foo.User` type.
+
+=== Split then aggregate
+
+To split a message, process the parts and combine the results, prefer the `AggregationStrategy` of the
+xref:split-eip.adoc[Split] EIP itself, as shown in xref:split-eip.adoc#_split_and_aggregate_example[Split and aggregate example].
+The Split EIP knows when all the parts are done, so it needs no correlation key and no completion condition.
+To combine every N parts into one message, use the `group` option of the Split EIP
+(see xref:split-eip.adoc#_chunking_with_group[Chunking with group]).
+
+A separate aggregator after the split does not know how many parts there are.
+When you need one, configure it as follows:
+
+* Correlate on a key that all the parts of the same input message share, such as a header set before the split.
+  The parts have the headers of the input message.
+* Complete the group with the exchange property `CamelSplitComplete`, which is `true` on the last part only,
+  and enable `eagerCheckCompletion`.
+  Without it, the predicate is evaluated on the aggregated exchange.
+  Many aggregation strategies keep the first exchange of the group as the aggregated exchange, where `CamelSplitComplete` is `false`.
+* Or complete the group with `completionTimeout`, once no part has arrived for a while.
+  It also serves as a safety net with the predicate, when the last part never arrives.
+
+The `CamelSplitComplete` property only works when the last part arrives last.
+With `parallelProcessing` on the Split EIP, or an asynchronous endpoint between the Split and the aggregator,
+the last part can arrive before the others.
+
+The example below collects the lines of each file, using the file name as the correlation key:
+
+[tabs]
+====
+Java::
++
+[source,java]
+----
+from("file:inbox")
+    .split(body().tokenize("\n"))
+        .to("direct:line");
+
+from("direct:line")
+    .aggregate(header(Exchange.FILE_NAME), new GroupedBodyAggregationStrategy())
+        .completionPredicate(exchangeProperty(Exchange.SPLIT_COMPLETE))
+        .eagerCheckCompletion()
+        .completionTimeout(60000)
+        .to("direct:file");
+----
+
+XML::
++
+[source,xml]
+----
+<route>
+    <from uri="file:inbox"/>
+    <split>
+        <tokenize token="\n"/>
+        <to uri="direct:line"/>
+    </split>
+</route>
+<route>
+    <from uri="direct:line"/>
+    <aggregate aggregationStrategy="groupedBodies" eagerCheckCompletion="true" completionTimeout="60000">
+        <correlationExpression>
+            <header>CamelFileName</header>
+        </correlationExpression>
+        <completionPredicate>
+            <exchangeProperty>CamelSplitComplete</exchangeProperty>
+        </completionPredicate>
+        <to uri="direct:file"/>
+    </aggregate>
+</route>
+----
+
+YAML::
++
+[source,yaml]
+----
+- route:
+    from:
+      uri: file:inbox
+      steps:
+        - split:
+            expression:
+              tokenize:
+                token: "\n"
+            steps:
+              - to:
+                  uri: direct:line
+- route:
+    from:
+      uri: direct:line
+      steps:
+        - aggregate:
+            correlationExpression:
+              header:
+                expression: CamelFileName
+            completionPredicate:
+              exchangeProperty:
+                expression: CamelSplitComplete
+            aggregationStrategy: groupedBodies
+            eagerCheckCompletion: true
+            completionTimeout: "60000"
+            steps:
+              - to:
+                  uri: direct:file
+- beans:
+    - name: groupedBodies
+      type: org.apache.camel.processor.aggregate.GroupedBodyAggregationStrategy
+----
+====
+
+If the split is large, see also xref:aggregate-eip.adoc#_aggregating_after_large_split[Aggregating after large split].
 
 === Aggregating after large split
 
