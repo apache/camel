@@ -535,6 +535,80 @@ XML::
 ----
 ====
 
+=== Inserting many rows in one batch
+
+With `batch=true`, one exchange is one JDBC batch. The body is a `List` with one item per row, and the component sends
+all the rows with one `executeBatch()`. With named parameters, each item is a `java.util.Map` with the values of one
+row. A parameter that the `Map` does not have is taken from the message headers. Unless the exchange is transacted, the
+batch is committed at the end, or rolled back when it fails (see `batchAutoCommitDisabled`). The header
+`CamelSqlUpdateCount` holds the sum of the update counts, as explained in <<_treatment_of_the_message_body,Treatment of
+the message body>>.
+
+When each row arrives as a message of its own, group the rows with the
+xref:eips:aggregate-eip.adoc[Aggregate] EIP first. In the route below, each body is a `Map` with the keys `sku` and
+`qty`. The aggregator collects the bodies in a `List`, of up to 100 rows, or the rows that arrived within one second.
+The SQL component then inserts each `List` in one batch.
+
+[tabs]
+====
+Java::
++
+[source,java]
+----
+from("direct:stock")
+    .aggregate(constant(true), new GroupedBodyAggregationStrategy())
+        .completionSize(100)
+        .completionTimeout(1000)
+        .to("sql:INSERT INTO stock (sku, qty) VALUES (:#sku, :#qty)?batch=true")
+        .log("Inserted ${header.CamelSqlUpdateCount} rows");
+----
+
+XML::
++
+[source,xml]
+----
+<route>
+  <from uri="direct:stock"/>
+  <aggregate aggregationStrategy="groupedBodies" completionSize="100" completionTimeout="1000">
+    <correlationExpression>
+      <constant>true</constant>
+    </correlationExpression>
+    <to uri="sql:INSERT INTO stock (sku, qty) VALUES (:#sku, :#qty)?batch=true"/>
+    <log message="Inserted ${header.CamelSqlUpdateCount} rows"/>
+  </aggregate>
+</route>
+----
+
+YAML::
++
+[source,yaml]
+----
+- route:
+    from:
+      uri: direct:stock
+      steps:
+        - aggregate:
+            correlationExpression:
+              constant:
+                expression: "true"
+            aggregationStrategy: groupedBodies
+            completionSize: 100
+            completionTimeout: "1000"
+            steps:
+              - to:
+                  uri: "sql:INSERT INTO stock (sku, qty) VALUES (:#sku, :#qty)"
+                  parameters:
+                    batch: true
+              - log:
+                  message: "Inserted ${header.CamelSqlUpdateCount} rows"
+- beans:
+    - name: groupedBodies
+      type: org.apache.camel.processor.aggregate.GroupedBodyAggregationStrategy
+----
+====
+
+In XML, bind a `GroupedBodyAggregationStrategy` bean with the name `groupedBodies`.
+
 === Using expression parameters in producers
 
 In the given route below, we want to get all the projects from the

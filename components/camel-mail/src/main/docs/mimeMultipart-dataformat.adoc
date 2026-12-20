@@ -45,6 +45,11 @@ caching is not enabled, a message body that is actually not a MIME
 message with MIME headers in the message body will be replaced by an
 empty message.
 
+NOTE: To read an HTML form upload (`multipart/form-data`) that a servlet consumer receives, use the
+`attachmentMultipartBinding` option of the xref:ROOT:servlet-component.adoc[Servlet] component instead. This data
+format makes the first part the message body, whatever form field it is. It keys the other parts by file name or
+Content-ID, not by form field name.
+
 == Options
 
 // dataformat options: START

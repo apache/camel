@@ -172,6 +172,10 @@ map on the headers with the key `CamelJdbcParameters`. When `CamelJdbcParameters
 of an earlier query with plain `?` placeholders in the same route), the named parameters take their values from the
 message headers.
 
+Camel does not escape the values that a route writes into the SQL text, such as with
+`simple("insert into customer values('${body[NAME]}')")`. A value with a quote breaks the statement, or changes it. Bind
+the values as parameters instead.
+
 === Using plain ? placeholders
 
 A query with plain `?` placeholders (and no named parameters) takes the values of the placeholders, in order, only from
@@ -417,7 +421,13 @@ another data source (ETL operations). In the following example, we
 retrieve new customer records from the source table every hour,
 filter/transform them and move them to a destination table:
 
-._Java-only: ETL route using inline Processor to filter and transform results_
+Each row is a `Map` with the column names as keys. The route sets the row as the `CamelJdbcParameters` header, so
+that the insert takes its values from the named parameters `:?ID` and `:?NAME`:
+
+[tabs]
+====
+Java::
++
 [source,java]
 ----
 from("timer://MoveNewCustomersEveryHour?period=3600000")
@@ -425,9 +435,75 @@ from("timer://MoveNewCustomersEveryHour?period=3600000")
     .to("jdbc:testdb")
     .split(body())
         .process(new MyCustomerProcessor()) //filter/transform results as needed
-        .setBody(simple("insert into processed_customer values('${body[ID]}','${body[NAME]}')"))
-        .to("jdbc:testdb");
+        .setHeader(JdbcConstants.JDBC_PARAMETERS, body())
+        .setBody(constant("insert into processed_customer values(:?ID, :?NAME)"))
+        .to("jdbc:testdb?useHeadersAsParameters=true");
 ----
+
+XML::
++
+[source,xml]
+----
+<route>
+  <from uri="timer://MoveNewCustomersEveryHour?period=3600000"/>
+  <setBody>
+    <constant>select * from customer where create_time > (sysdate-1/24)</constant>
+  </setBody>
+  <to uri="jdbc:testdb"/>
+  <split>
+    <simple>${body}</simple>
+    <!-- filter/transform results as needed -->
+    <process ref="myCustomerProcessor"/>
+    <setHeader name="CamelJdbcParameters">
+      <simple>${body}</simple>
+    </setHeader>
+    <setBody>
+      <constant>insert into processed_customer values(:?ID, :?NAME)</constant>
+    </setBody>
+    <to uri="jdbc:testdb?useHeadersAsParameters=true"/>
+  </split>
+</route>
+----
+
+YAML::
++
+[source,yaml]
+----
+- route:
+    from:
+      uri: timer://MoveNewCustomersEveryHour
+      parameters:
+        period: 3600000
+      steps:
+        - setBody:
+            expression:
+              constant:
+                expression: "select * from customer where create_time > (sysdate-1/24)"
+        - to:
+            uri: jdbc:testdb
+        - split:
+            expression:
+              simple:
+                expression: "${body}"
+            steps:
+              # filter/transform results as needed
+              - process:
+                  ref: myCustomerProcessor
+              - setHeader:
+                  name: CamelJdbcParameters
+                  expression:
+                    simple:
+                      expression: "${body}"
+              - setBody:
+                  expression:
+                    constant:
+                      expression: "insert into processed_customer values(:?ID, :?NAME)"
+              - to:
+                  uri: jdbc:testdb
+                  parameters:
+                    useHeadersAsParameters: true
+----
+====
 
 == Secret Rotation
 

@@ -184,6 +184,84 @@ If you issue your own certificates, you have to import the CA certificates
 into the JVM's Java trust/key store files, override the default JVM
 trust/key store files (see `SSLNOTES.txt` in JavaMail for details).
 
+=== Connecting to common mail servers
+
+Most mail providers accept mails to send on one of two ports:
+
+* Port 587 starts in plain text and switches to TLS with STARTTLS. Use `smtp` with port 587, and set
+`mail.smtp.starttls.enable=true`. With `mail.smtp.starttls.required=true` as well, the connection fails when the server
+does not offer STARTTLS, so the password is never sent in plain text.
+* Port 465 uses TLS from the start. Use `smtps`, whose default port is 465.
+
+Set the `from` option to the address of the account. Its default is `camel@localhost`, and many servers only accept the
+address of the account you log in with.
+
+[tabs]
+====
+Java::
++
+[source,java]
+----
+from("direct:mail")
+    .to("smtp://smtp.example.com:587?username=me@example.com&password=RAW({{mail.password}})"
+        + "&from=me@example.com&to=you@example.com"
+        + "&mail.smtp.starttls.enable=true&mail.smtp.starttls.required=true");
+----
+
+XML::
++
+[source,xml]
+----
+<route>
+  <from uri="direct:mail"/>
+  <to uri="smtp://smtp.example.com:587?username=me@example.com&amp;password=RAW({{mail.password}})&amp;from=me@example.com&amp;to=you@example.com&amp;mail.smtp.starttls.enable=true&amp;mail.smtp.starttls.required=true"/>
+</route>
+----
+
+YAML::
++
+[source,yaml]
+----
+- route:
+    from:
+      uri: direct:mail
+      steps:
+        - to:
+            uri: smtp://smtp.example.com:587
+            parameters:
+              username: me@example.com
+              password: "{{mail.password}}"
+              from: me@example.com
+              to: you@example.com
+              mail.smtp.starttls.enable: true
+              mail.smtp.starttls.required: true
+----
+====
+
+Each endpoint option whose name starts with `mail.` is a Jakarta Mail property. A few that help with mail servers:
+
+* To choose the TLS versions, set them in `sslContextParameters`, or set the Jakarta Mail property
+`mail.<protocol>.ssl.protocols`, such as `mail.smtps.ssl.protocols=TLSv1.3`.
+* When the server offers an authentication mechanism that fails, turn it off with
+`mail.<protocol>.auth.<mechanism>.disable=true`, such as `mail.imaps.auth.plain.disable=true`.
+* For OAuth2 (`XOAUTH2`), set `mail.<protocol>.auth.mechanisms=XOAUTH2`, and set the `authenticator` option to a
+`MailAuthenticator` that returns the user name and the access token as password. Camel calls it each time it
+connects, so it can return a new token when the old one expired. For Microsoft Exchange Online,
+xref:others:mail-microsoft-oauth.adoc[Mail Microsoft OAuth] provides one.
+
+._Java-only: a MailAuthenticator for XOAUTH2_
+[source,java]
+----
+public class MyTokenAuthenticator extends MailAuthenticator {
+
+    @Override
+    public PasswordAuthentication getPasswordAuthentication() {
+        // fetchAccessToken is your own code that gets a valid OAuth2 access token
+        return new PasswordAuthentication("me@example.com", fetchAccessToken());
+    }
+}
+----
+
 === Mail Message Content
 
 Camel uses the message exchange's IN body as the
@@ -575,6 +653,26 @@ producer.start();
 producer.process(exchange);
 ----
 
+In a route, add the attachment in a processor just before the mail endpoint. The route below mails each PDF file
+that is dropped in the `reports` directory, as an attachment:
+
+._Java-only: a route that mails a file as attachment_
+[source,java]
+----
+from("file:reports?include=.*\\.pdf")
+    .process(exchange -> {
+        AttachmentMessage message = exchange.getMessage(AttachmentMessage.class);
+        String name = message.getHeader(Exchange.FILE_NAME_ONLY, String.class);
+        byte[] data = message.getBody(byte[].class);
+        message.addAttachment(name, new DataHandler(new ByteArrayDataSource(data, "application/pdf")));
+        message.setBody("The report is attached.");
+    })
+    .to("smtp://mymailserver.com?username=james&password=secret&from=james@mymailserver.com"
+        + "&to=claus@example.com&subject=Report");
+----
+
+`ByteArrayDataSource` is `jakarta.mail.util.ByteArrayDataSource` and `DataHandler` is `jakarta.activation.DataHandler`.
+
 === SSL example
 
 In this sample, we want to poll our Google Mail inbox for mails. To
@@ -682,8 +780,14 @@ public void process(Exchange exchange) throws Exception {
 ----
 
 As you can see the API to handle attachments is a bit clunky, but it's
-there, so you can get the `javax.activation.DataHandler` so you can
+there, so you can get the `jakarta.activation.DataHandler` so you can
 handle the attachments using standard API.
+
+NOTE: The consumer does not read the content of an IMAP attachment when it receives the mail. It is read from the
+server when the route reads the attachment, which needs the folder to be open. By default the consumer closes the
+folder after each poll (`closeFolder=true`). So read the attachments before the exchange goes to another thread, such
+as with `seda`, `threads` or the Aggregate EIP, or when the route polls the mails with `pollEnrich`. Otherwise set
+`closeFolder=false` and keep `disconnect=false` (the default), so the folder stays open between polls.
 
 === How to split a mail message with attachments
 

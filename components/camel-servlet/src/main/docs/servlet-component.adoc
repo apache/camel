@@ -163,7 +163,23 @@ xref:http-component.adoc[HTTP Component].
 ==== Camel Spring Boot / Camel Quarkus
 
 When running camel-servlet on the Spring Boot or Camel Quarkus runtimes, `CamelHttpTransportServlet` is configured for
-you automatically and is driven by configuration properties. Refer to the camel-servlet configuration documentation for these runtimes.
+you automatically and is driven by configuration properties.
+
+On Camel Spring Boot, the servlet is mapped to `/camel/*` by default. A route `from("servlet:hello")` is then served at
+http://localhost:8080/camel/hello. Change the mapping with the `camel.servlet.mapping.context-path` property:
+
+[source,properties]
+----
+camel.servlet.mapping.context-path=/api/*
+----
+
+The route is then served at http://localhost:8080/api/hello. The Spring Boot `server.servlet.context-path` property, when
+set, comes in front of this path.
+
+On Camel Quarkus, the servlet has no default mapping. Set it with the `quarkus.camel.servlet.url-patterns` property, such
+as `quarkus.camel.servlet.url-patterns=/*`.
+
+Refer to the camel-servlet configuration documentation for these runtimes for the other options.
 
 ==== Servlet container / application server
 
@@ -175,6 +191,51 @@ For example, to define a route that exposes an HTTP service under the path `/ser
 [source,xml]
 ----
 <web-app>
+  <servlet>
+    <servlet-name>CamelServlet</servlet-name>
+    <servlet-class>org.apache.camel.component.servlet.CamelHttpTransportServlet</servlet-class>
+  </servlet>
+
+  <servlet-mapping>
+    <servlet-name>CamelServlet</servlet-name>
+    <url-pattern>/services/*</url-pattern>
+  </servlet-mapping>
+</web-app>
+----
+
+==== Starting the CamelContext in a WAR
+
+`CamelHttpTransportServlet` does not create a `CamelContext`. It passes each request to a servlet consumer of a running
+`CamelContext`, and answers 404 when no consumer matches the path. The web application must create and start the
+`CamelContext`, and stop it when the application is undeployed.
+
+The recommended way is a Camel Spring Boot application packaged as a WAR. Spring Boot starts the `CamelContext`, and the
+servlet is configured as in the Camel Spring Boot section above, without a `web.xml`. The Camel CLI generates such a
+project, see
+xref:manual::camel-jbang-projects.adoc#_packaging_a_spring_boot_application_as_a_war[Packaging a Spring Boot application as a WAR]:
+
+[source,bash]
+----
+camel export --runtime=spring-boot --packaging=war --gav=com.foo:acme:1.0-SNAPSHOT
+----
+
+A legacy application with routes in Spring XML can start the `CamelContext` with the Spring `ContextLoaderListener`
+in `web.xml`. The `camel-context.xml` file holds a `<camelContext>` with the routes, and needs `camel-spring-xml`.
+Spring starts the `CamelContext` when the web application starts, and stops it when the web application stops.
+
+._XML-only: web.xml that starts a Spring XML CamelContext_
+[source,xml]
+----
+<web-app>
+  <context-param>
+    <param-name>contextConfigLocation</param-name>
+    <param-value>classpath:camel-context.xml</param-value>
+  </context-param>
+
+  <listener>
+    <listener-class>org.springframework.web.context.ContextLoaderListener</listener-class>
+  </listener>
+
   <servlet>
     <servlet-name>CamelServlet</servlet-name>
     <servlet-class>org.apache.camel.component.servlet.CamelHttpTransportServlet</servlet-class>
@@ -243,6 +304,44 @@ The Rest DSL consumers of the servlet component use the endpoint options set wit
 A custom `httpBinding` set with `endpointProperty("httpBinding", "#myBinding")` is used as it is. A custom `httpBinding`
 set on the component is used only when it extends `org.apache.camel.component.servlet.ServletRestHttpBinding`, which
 maps the path placeholders such as `+{id}+` to headers.
+
+The paths of the Rest DSL services are relative to the servlet mapping, as the path of a `servlet:` endpoint is. The
+`contextPath` of the REST configuration does not change which requests a servlet consumer receives. Camel uses it in the
+URLs it shows for the services, such as the server URL of the OpenAPI document that `apiContextPath` serves. Set it to the
+servlet mapping, such as `/camel` on Camel Spring Boot, so that these URLs are the ones the clients call.
+
+=== Multipart uploads
+
+To receive an HTML form upload (`multipart/form-data`), set `attachmentMultipartBinding=true` on the endpoint. Each part
+of the request becomes an attachment of the message, keyed by its form field name, with the part headers (such as
+`Content-Disposition`) as attachment headers. The form fields without a file are attachments too. This option turns on
+`disableStreamCache`.
+
+Camel reads the parts with `HttpServletRequest.getParts()`, which works only when `CamelHttpTransportServlet` has a
+multipart configuration:
+
+* In `web.xml`, add `<multipart-config/>` to the `<servlet>` element of `CamelHttpTransportServlet`.
+* On Camel Spring Boot, the servlet gets the multipart configuration of the `spring.servlet.multipart.*` properties.
+* On Camel Quarkus, the servlet gets the multipart configuration of the `quarkus.camel.servlet.multipart.*` properties.
+
+Use `fileNameExtWhitelist` to accept only some file name extensions. A file with another extension is not bound as an
+attachment. The example below stores the file of the form field `file`:
+
+._Java-only: reading an uploaded file_
+[source,java]
+----
+from("servlet:upload?attachmentMultipartBinding=true&fileNameExtWhitelist=pdf,txt")
+    .process(exchange -> {
+        AttachmentMessage message = exchange.getMessage(AttachmentMessage.class);
+        // "file" is the name of the form field
+        DataHandler file = message.getAttachment("file");
+        exchange.getMessage().setBody(file.getInputStream());
+    })
+    .to("file:uploads");
+----
+
+To read the `HttpServletRequest` itself, use `exchange.getMessage(HttpMessage.class).getRequest()`, with
+`org.apache.camel.http.common.HttpMessage`.
 
 === Servlet asynchronous support
 
