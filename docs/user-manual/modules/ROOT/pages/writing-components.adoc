@@ -177,6 +177,57 @@ public void process(Exchange exchange) throws Exception {
 The xref:Endpoint-dsl.adoc[Endpoint DSL] has builders only for the components that come with Camel.
 Your own component has no builder there, so use its URI as a string, also in an `EndpointRouteBuilder`.
 
+=== Giving the producer beans of the application
+
+A producer often needs a client or another bean of the application. The endpoint creates the producer with `new` in
+`createProducer`, and the component creates the endpoint the same way. No framework injects anything into them, so
+`@Autowired` or `@Inject` on a field of a producer or an endpoint does nothing, and the field stays `null`.
+
+Give the bean to the component instead, and pass it through the endpoint to the producer:
+
+[source,java]
+----
+public class MyComponent extends DefaultComponent {
+
+    @Metadata(autowired = true)
+    private MyClient client;
+
+    // getter and setter of client
+
+    @Override
+    protected Endpoint createEndpoint(String uri, String remaining, Map<String, Object> parameters) throws Exception {
+        MyEndpoint answer = new MyEndpoint(uri, this);
+        answer.setClient(client);
+        setProperties(answer, parameters);
+        return answer;
+    }
+}
+
+public class MyEndpoint extends DefaultEndpoint {
+
+    private MyClient client;
+
+    // getter and setter of client
+
+    @Override
+    public Producer createProducer() throws Exception {
+        return new MyProducer(this, client);
+    }
+}
+----
+
+The component gets the bean in one of these ways:
+
+* `@Metadata(autowired = true)` on the option: when the option is not set, Camel sets it to the bean of that type, if
+  the registry has exactly one. This needs the configurer that the
+  xref:camel-component-maven-plugin.adoc[Camel Component Maven Plugin] generates.
+* Register the component as a bean named after its scheme, for example with a Spring `@Bean("my")` method that sets
+  the client. Camel looks up the scheme in the registry before it creates the component from its
+  `META-INF/services` file.
+* A `ComponentCustomizer` bean, see xref:component.adoc#_customizing_a_component[Customizing a component].
+* With Spring and Spring Boot, Camel creates the component from its `META-INF/services` file through the Spring bean
+  factory. So `@Autowired` works on a field of the component, but still not on the endpoint or the producer.
+
 == Annotating your Endpoint
 
 If you want to benefit from the automatic generation
