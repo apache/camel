@@ -124,7 +124,7 @@ The xref:exchange.adoc[Exchange] is the message container that flows through a r
 An Exchange holds:
 
 * *In Message* — the current message being processed. Most processors read and modify the In message directly.
-* *Exchange Properties* — a `Map<String, Object>` of metadata scoped to the exchange. Properties are _not_ propagated to external systems — they are only visible within the route. Use properties to pass state between processors in the same route.
+* *Exchange Properties* — a `Map<String, Object>` of metadata that belongs to the exchange. Properties follow the exchange into routes called with xref:components::direct-component.adoc[Direct] (same exchange) and are copied to routes called with xref:components::seda-component.adoc[SEDA]. Producers never send them to external systems.
 * *Exception* — set when processing fails. Used by xref:error-handler.adoc[error handlers] and xref:exception-clause.adoc[exception clauses] to determine how to handle the failure.
 
 The xref:exchange-pattern.adoc[Exchange Pattern] (MEP) determines whether the exchange is one-way (`InOnly`) or request-reply (`InOut`). For `InOut`, Camel returns the final message as the reply to the caller.
@@ -154,7 +154,10 @@ A xref:exchange.adoc[Message] has three parts:
 * *Headers* — a `Map<String, Object>` of metadata. Headers are propagated to and from external systems by producers and consumers. For example, the File component sets `CamelFileName`, and the HTTP component maps HTTP headers. Camel-internal headers use the `Camel` prefix.
 * *Attachments* — binary attachments (used mainly with mail and SOAP components).
 
-NOTE: Headers and exchange properties are different. Headers travel with the message and can be sent to external systems. Exchange properties are route-scoped and never leave the exchange.
+NOTE: Headers and exchange properties are different. Headers travel with the message and can be sent to external systems. Exchange properties belong to the exchange and are never sent to external systems.
+
+A producer may replace the message and its headers, for example with the reply of a request/reply call.
+Store a value that you need later in an exchange property or a xref:variables.adoc[variable], not in a header.
 
 === Component
 

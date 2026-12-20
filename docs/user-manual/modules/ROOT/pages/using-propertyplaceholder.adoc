@@ -187,6 +187,78 @@ YAML::
 In the example above then the FTP route or the JMS route should only be started. So if the FTP is enabled then JMS should be disabled, and vice versa.
 We can do this be negating the `autoStartup` in the JMS route, by using `!integration.ftpEnabled` as the key.
 
+=== When a placeholder is resolved
+
+A `{\{key}}` placeholder is resolved once, when Camel creates the route, bean or component that uses it.
+The value comes from the configured property sources, such as `application.properties`.
+
+A placeholder is not an exchange property, a header or the message body.
+So `exchange.getProperty("key")` does not return its value.
+
+To look up a property for each message, use `${properties:key}` in the xref:components:languages:simple-language.adoc[Simple] language.
+The key can be computed from the message, such as `${properties:greet.${header.lang}}`.
+This also works in the URI of xref:components:eips:toD-eip.adoc[toD]:
+
+[source,properties]
+----
+greet.en = Hello
+greet.da = Hej
+topic.eu = orders-eu
+----
+
+[tabs]
+====
+
+Java::
++
+[source,java]
+----
+from("direct:greet")
+    .setBody(simple("${properties:greet.${header.lang}}"))
+    .toD("kafka:${properties:topic.${header.region}}");
+----
+
+XML::
++
+[source,xml]
+----
+<route>
+    <from uri="direct:greet"/>
+    <setBody>
+        <simple>${properties:greet.${header.lang}}</simple>
+    </setBody>
+    <toD uri="kafka:${properties:topic.${header.region}}"/>
+</route>
+----
+
+YAML::
++
+[source,yaml]
+----
+- route:
+    from:
+      uri: direct:greet
+      steps:
+        - setBody:
+            expression:
+              simple:
+                expression: "${properties:greet.${header.lang}}"
+        - toD:
+            uri: "kafka:${properties:topic.${header.region}}"
+----
+====
+
+`PropertiesComponent.addOverrideProperty` changes the value that later `${properties:key}` lookups return.
+A `{\{key}}` placeholder that a route already resolved keeps its old value.
+The route must be created again to use the new value, for example by a xref:context-reload.adoc[context reload].
+
+To list the properties and their values, call `loadProperties()` on the `PropertiesComponent`:
+
+[source,java]
+----
+Properties props = camelContext.getPropertiesComponent().loadProperties();
+----
+
 
 == Using property placeholders
 
