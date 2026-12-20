@@ -3591,7 +3591,8 @@ checks are disabled by default, so nothing changes unless they are enabled with 
 deployment that has enabled them now gets a check for each SQS and Kinesis producer:
 
 * `producer:aws2-sqs-<endpoint id>` calls `GetQueueAttributes` on the queue and needs the `sqs:GetQueueAttributes`
-permission;
+permission. With `operation=listQueues` or `operation=deleteQueue` on the endpoint, it calls `ListQueues` instead and
+needs the `sqs:ListQueues` permission;
 * `producer:aws2-kinesis-<endpoint id>` calls `DescribeStreamSummary` on the stream and needs the
 `kinesis:DescribeStreamSummary` permission. It is also DOWN while the stream is `CREATING` or `DELETING`.
 

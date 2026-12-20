@@ -480,6 +480,13 @@ attribute of the queue that the producer sends to, with `GetQueueAttributes`, wh
 connection to Amazon SQS and that the queue exists. The check is DOWN on any SQS service error, and when the queue is
 not found (for example when it does not exist and `autoCreateQueue` is `false`).
 
+The `listQueues` and `deleteQueue` operations do not need the queue of the endpoint to exist: `listQueues` works on the
+account, and the queue is gone once `deleteQueue` has run. When the `operation` option of the endpoint is one of them,
+the check calls `ListQueues` with `MaxResults` 1 instead, which checks the credentials and the connection only, and needs
+the `sqs:ListQueues` permission. The check goes by the `operation` option of the endpoint, as it cannot know the
+operation that a message selects with the `CamelAwsSqsOperation` header: a route that only lists queues through the
+header should set `operation=listQueues` on the endpoint as well.
+
 `GetQueueAttributes` needs the `sqs:GetQueueAttributes` permission on the queue, which `sqs:SendMessage` does not imply.
 With a policy that grants only the sending actions, the check is DOWN with an `AccessDenied` error although the route
 sends messages. Either grant `sqs:GetQueueAttributes` as well, or disable the check on the component, for example with

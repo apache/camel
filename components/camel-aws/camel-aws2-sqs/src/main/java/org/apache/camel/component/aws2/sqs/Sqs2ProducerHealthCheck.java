@@ -26,12 +26,18 @@ import software.amazon.awssdk.awscore.exception.AwsServiceException;
 import software.amazon.awssdk.regions.Region;
 import software.amazon.awssdk.services.sqs.SqsClient;
 import software.amazon.awssdk.services.sqs.model.GetQueueAttributesRequest;
+import software.amazon.awssdk.services.sqs.model.ListQueuesRequest;
 import software.amazon.awssdk.services.sqs.model.QueueAttributeName;
 
 /**
  * Health check of an aws2-sqs producer: reads the QueueArn attribute of the queue that the producer sends to, which
  * checks the credentials, the connection to Amazon SQS and that the queue exists. It needs the sqs:GetQueueAttributes
  * permission on the queue.
+ * <p>
+ * When the operation of the endpoint is listQueues or deleteQueue, the producer does not need the queue of the URI to
+ * exist (listQueues works on the account, and the queue is gone once deleteQueue has run), so the check lists at most
+ * one queue of the account instead, which checks the credentials and the connection only. The check uses the operation
+ * of the endpoint, as it cannot know the operation that a message selects with the CamelAwsSqsOperation header.
  */
 public class Sqs2ProducerHealthCheck extends AbstractHealthCheck {
 
@@ -52,17 +58,22 @@ public class Sqs2ProducerHealthCheck extends AbstractHealthCheck {
                 builder.down();
                 return;
             }
-            // the same queue URL the producer sends to: it is looked up again when the queue did not exist at start
-            String queueUrl = sqs2Endpoint.getQueueUrl();
-            if (ObjectHelper.isEmpty(queueUrl)) {
-                builder.message("The queue " + configuration.getQueueName() + " does not exist");
-                builder.down();
-                return;
+            if (usesQueue(configuration.getOperation())) {
+                // the same queue URL the producer sends to: it is looked up again when the queue did not exist at start
+                String queueUrl = sqs2Endpoint.getQueueUrl();
+                if (ObjectHelper.isEmpty(queueUrl)) {
+                    builder.message("The queue " + configuration.getQueueName() + " does not exist");
+                    builder.down();
+                    return;
+                }
+                sqs2Endpoint.getClient().getQueueAttributes(GetQueueAttributesRequest.builder()
+                        .queueUrl(queueUrl)
+                        .attributeNames(QueueAttributeName.QUEUE_ARN)
+                        .build());
+            } else {
+                // the operation does not need the queue of the URI: check the account, and do not look up the queue
+                sqs2Endpoint.getClient().listQueues(ListQueuesRequest.builder().maxResults(1).build());
             }
-            sqs2Endpoint.getClient().getQueueAttributes(GetQueueAttributesRequest.builder()
-                    .queueUrl(queueUrl)
-                    .attributeNames(QueueAttributeName.QUEUE_ARN)
-                    .build());
         } catch (AwsServiceException e) {
             builder.message(e.getMessage());
             builder.error(e);
@@ -81,6 +92,14 @@ public class Sqs2ProducerHealthCheck extends AbstractHealthCheck {
             return;
         }
         builder.up();
+    }
+
+    /**
+     * Whether the producer needs the queue of the URI to exist for the given operation of the endpoint (null is sending
+     * a single message).
+     */
+    static boolean usesQueue(Sqs2Operations operation) {
+        return operation != Sqs2Operations.listQueues && operation != Sqs2Operations.deleteQueue;
     }
 
 }
