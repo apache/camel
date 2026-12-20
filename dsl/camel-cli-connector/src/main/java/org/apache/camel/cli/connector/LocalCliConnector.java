@@ -28,6 +28,7 @@ import java.lang.management.MemoryPoolMXBean;
 import java.lang.management.MemoryType;
 import java.lang.management.RuntimeMXBean;
 import java.lang.management.ThreadMXBean;
+import java.math.BigDecimal;
 import java.net.URL;
 import java.net.URLClassLoader;
 import java.nio.file.Files;
@@ -573,7 +574,7 @@ public class LocalCliConnector extends ServiceSupport
         // the body as data, a Map or a List, to marshal as a route has it after unmarshal: json (CAMEL-24908)
         Object bodyData = root.get("data");
         if (bodyData instanceof Map || bodyData instanceof Collection) {
-            b = bodyData;
+            b = asUnmarshalled(bodyData);
         }
         final Object inputBody = b;
         Map<String, Object> map = null;
@@ -2251,4 +2252,33 @@ public class LocalCliConnector extends ServiceSupport
         ServiceHelper.stopService(producer, consumer);
     }
 
+    /**
+     * The data of the action as unmarshal: json gives it to a route: a LinkedHashMap, an ArrayList, and whole numbers
+     * as Integer or Long, the others as Double. The action file is read with Jsoner, whose JsonObject and JsonArray a
+     * data format names otherwise: jacksonXml wrote the root element as <JsonArray> where the route writes <ArrayList>
+     * (CAMEL-28618).
+     */
+    static Object asUnmarshalled(Object value) {
+        if (value instanceof Map<?, ?> map) {
+            Map<String, Object> answer = new LinkedHashMap<>();
+            map.forEach((k, v) -> answer.put(String.valueOf(k), asUnmarshalled(v)));
+            return answer;
+        }
+        if (value instanceof Collection<?> list) {
+            List<Object> answer = new ArrayList<>(list.size());
+            list.forEach(v -> answer.add(asUnmarshalled(v)));
+            return answer;
+        }
+        if (value instanceof BigDecimal n) {
+            if (n.scale() > 0) {
+                return n.doubleValue();
+            }
+            try {
+                return n.intValueExact();
+            } catch (ArithmeticException e) {
+                return n.toBigInteger().bitLength() < 64 ? n.longValue() : n.toBigInteger();
+            }
+        }
+        return value;
+    }
 }
