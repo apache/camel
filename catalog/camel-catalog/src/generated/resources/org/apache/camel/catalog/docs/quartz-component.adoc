@@ -281,6 +281,63 @@ Note: Start and end dates may be affected by time drifts and unpredictable behav
 daylight-saving time changes.
 Exercise caution, especially in environments where precise timing is critical.
 
+=== Firing at startup
+
+A simple trigger (no `cron`) fires when the scheduler starts, then every `trigger.repeatInterval` milliseconds. With
+`trigger.repeatCount=0`, it fires only once. A route added after the CamelContext has started fires after
+`triggerStartDelay` (500 ms by default).
+
+A cron trigger fires only at its next scheduled time. To also fire it once when the application starts, set a negative
+`triggerStartDelay` of at least one period of the cron expression. The start time of the trigger is then in the past,
+so Quartz has missed a fire time, and the misfire instruction of the endpoint (`MISFIRE_INSTRUCTION_FIRE_ONCE_NOW`)
+fires it once, right away. After that, the trigger follows the cron expression. For example, a daily job at midnight that
+also runs at every startup (minus one day is `-86400000` milliseconds):
+
+[tabs]
+====
+Java::
++
+[source,java]
+----
+from("quartz://daily?cron=0+0+0+*+*+?&triggerStartDelay=-86400000")
+    .to("direct:report");
+----
+
+XML::
++
+[source,xml]
+----
+<route>
+  <from uri="quartz://daily?cron=0+0+0+*+*+?&amp;triggerStartDelay=-86400000"/>
+  <to uri="direct:report"/>
+</route>
+----
+
+YAML::
++
+[source,yaml]
+----
+- route:
+    from:
+      uri: quartz://daily
+      parameters:
+        cron: "0 0 0 * * ?"
+        triggerStartDelay: -86400000
+      steps:
+        - to:
+            uri: direct:report
+----
+====
+
+This works when the endpoint creates its trigger at every start: with the in-memory job store (the default), or with a
+persistent job store and the default `deleteJob=true`. A trigger that `deleteJob=false` keeps in a persistent job store
+is not created again, so the negative start delay does not apply to it.
+
+To fire only a run that was missed while the application was down, keep the trigger instead: use a persistent job
+store (such as the JDBC job store, see "Clustering" above) with `deleteJob=false` (see "Keeping the trigger when the
+route stops"). When the application starts again after a missed fire time, Quartz fires the trigger once
+(`MISFIRE_INSTRUCTION_FIRE_ONCE_NOW`). When no fire time was missed, it waits for the next one.
+
 === Configuring misfire instructions
 
 The quartz scheduler can be configured with a misfire instruction

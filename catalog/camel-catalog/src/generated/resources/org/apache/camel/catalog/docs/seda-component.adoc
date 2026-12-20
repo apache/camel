@@ -199,6 +199,68 @@ As for the difference between the two, note a _thread pool_ can
 increase/shrink dynamically at runtime depending on load, whereas the
 number of concurrent consumers is always fixed.
 
+The consumer threads poll the queue while the route runs. Stopping or removing the route ends them.
+
+`concurrentConsumers` limits the threads that poll the queue, not the exchanges in flight. A consumer thread routes the
+exchange until the route continues asynchronously, for example at an asynchronous producer or at a `delay` (which is
+asynchronous by default, `asyncDelayed`). Then the thread polls the queue again before that exchange completes, so
+more exchanges than `concurrentConsumers` can be in flight. To cap them, add a throttle in concurrent requests mode
+at the start of the route, or keep the steps synchronous (such as `delay(...).syncDelayed()`):
+
+[tabs]
+====
+Java::
++
+[source,java]
+----
+from("seda:stageName?concurrentConsumers=5")
+    .throttle(5).concurrentRequestsMode()
+    .delay(1000)
+    .to("log:out");
+----
+
+XML::
++
+[source,xml]
+----
+<route>
+  <from uri="seda:stageName?concurrentConsumers=5"/>
+  <throttle mode="ConcurrentRequests">
+    <constant>5</constant>
+  </throttle>
+  <delay>
+    <constant>1000</constant>
+  </delay>
+  <to uri="log:out"/>
+</route>
+----
+
+YAML::
++
+[source,yaml]
+----
+- route:
+    from:
+      uri: seda:stageName
+      parameters:
+        concurrentConsumers: 5
+      steps:
+        - throttle:
+            mode: ConcurrentRequests
+            expression:
+              constant:
+                expression: "5"
+        - delay:
+            expression:
+              constant:
+                expression: "1000"
+        - to:
+            uri: log:out
+----
+====
+
+The throttle waits on the consumer thread for a permit, and releases it when the exchange completes.
+
 === Thread pools
 
 Be aware that adding a thread pool to a SEDA endpoint by doing something
