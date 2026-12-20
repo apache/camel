@@ -148,3 +148,9 @@ You can test a bean as plain Java code, without Camel.
 
 In both cases, by default all exchanges share one instance, also when they run at the same time.
 Keep processors and beans stateless, or make them thread-safe.
+
+Keep the state of one message on the exchange, not in fields of the processor or bean: in the message body and
+headers, in exchange properties, or in xref:variables.adoc[variables]. Do not use a `ThreadLocal` either. The thread
+that routes an exchange can change at an asynchronous step, such as the xref:components:eips:threads-eip.adoc[Threads]
+EIP, a `delay`, or an asynchronous producer. To get one bean instance per exchange, see
+xref:components:eips:bean-eip.adoc#_bean_scope[Bean scope].

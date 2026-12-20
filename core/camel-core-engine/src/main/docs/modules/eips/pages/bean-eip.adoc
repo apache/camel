@@ -44,6 +44,13 @@ When using `request` scope the bean is created or looked up once per request (ex
 while processing a request, and you want to call the same bean instance multiple times while processing the request.
 The bean does not have to be thread-safe as the instance is only called from the same request.
 
+Request scope keeps the bean that it gets for an exchange, but it does not always get a new one. With `ref`, it looks
+up the bean in the registry once per exchange, and a singleton bean of the registry (such as a Spring `@Bean`, or a
+bean bound in Camel Main) is the same object every time. With `beanType`, it uses the single bean of that type in the
+registry, if there is one. Camel creates a new instance per exchange only with `beanType`, when the registry has no
+bean of that type and the class has a public no-argument constructor. Otherwise, use a bean that the registry creates
+at each lookup (a prototype bean).
+
 When using `prototype` scope, then the bean will be looked up or created per call. However, in case of lookup then this is delegated
 to the bean registry such as Spring or CDI (if in use), which depends on their configuration can act as either singleton or prototype scope.
 However, when using `prototype` then behaviour is dependent on the delegated registry (such as Spring, Quarkus or CDI).

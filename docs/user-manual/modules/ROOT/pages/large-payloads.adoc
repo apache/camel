@@ -142,6 +142,23 @@ cache as it arrives (a temporary file when spooling is enabled), and the route s
 received.
 | A `File` or `InputStream` response body is streamed to the client.
 
+| xref:components::servlet-component.adoc[Servlet],
+xref:components::jetty-component.adoc[Jetty]
+| The request body is copied into a stream cache (a temporary file when spooling is enabled) before the route starts.
+With `disableStreamCache=true` the body is the raw request stream, which the route's stream caching then handles;
+disable stream caching on the route to pass it on without any copy. Jetty writes the parts of a multipart request to
+files in `filesLocation`, above `fileSizeThreshold` (0 by default, so every part), and limits them with `maxFileSize`
+and `maxRequestSize`.
+| A stream response body is streamed to the client with chunked transfer encoding. With `chunked=false` the whole
+body is copied first, to set the `Content-Length` header.
+
+| xref:components::undertow-component.adoc[Undertow]
+| By default the whole request body is loaded into memory. With `useStreaming=true` the body is the request stream,
+which the route's stream caching then handles.
+| By default the whole request body and the whole response are loaded into memory. With `useStreaming=true` an
+`InputStream` body is sent with chunked transfer encoding, and the response body is a stream, which must be read or
+closed to release the connection.
+
 | xref:components::vertx-http-component.adoc[Vert.x HTTP]
 | The whole response is loaded into memory.
 | The whole request body is loaded into memory, unless it is a Vert.x `ReadStream`.
@@ -160,6 +177,72 @@ multipart uploads. See the Spring Boot documentation.
 
 On Camel Main, the Camel CLI and Quarkus, `useStreaming=true` does not accept multipart requests; use a separate
 endpoint for multipart uploads.
+
+=== Rest DSL
+
+The xref:rest-dsl.adoc[Rest DSL] creates a route for each operation, from the HTTP consumer to the endpoint in `to`,
+usually a `direct` route. Both routes use stream caching, unless it is turned off. To stream a large request through
+an operation:
+
+* set `streamCache` to `false` on the operation, and on the route that it calls;
+* set the streaming option of the HTTP consumer with `endpointProperty` of the rest configuration, such as
+`disableStreamCache=true` for Servlet and Jetty, or `useStreaming=true` for Platform HTTP;
+* keep the binding mode of the operation `off` (the default). The `json`, `xml` and `auto` binding modes read the whole
+request body as a `String`.
+
+[tabs]
+====
+XML::
++
+[source,xml]
+----
+<restConfiguration component="servlet">
+  <endpointProperty key="disableStreamCache" value="true"/>
+</restConfiguration>
+
+<rest path="/files">
+  <put path="/{name}" streamCache="false">
+    <to uri="direct:upload"/>
+  </put>
+</rest>
+
+<route streamCache="false">
+  <from uri="direct:upload"/>
+  <to uri="file:/data/uploads?fileName=${header.name}"/>
+</route>
+----
+
+YAML::
++
+[source,yaml]
+----
+- restConfiguration:
+    component: servlet
+    endpointProperty:
+      - key: disableStreamCache
+        value: "true"
+- rest:
+    path: /files
+    put:
+      - path: "/{name}"
+        streamCache: false
+        to:
+          uri: direct:upload
+- route:
+    streamCache: false
+    from:
+      uri: direct:upload
+      steps:
+        - to:
+            uri: file:/data/uploads
+            parameters:
+              fileName: "${header.name}"
+----
+====
+
+The Java DSL of the Rest DSL has no method for the `streamCache` option of an operation. In Java, turn stream caching
+off for the whole CamelContext (`camel.main.streamCachingEnabled = false`), and turn it on with `streamCache("true")`
+for the routes that need it.
 
 == Examples
 
