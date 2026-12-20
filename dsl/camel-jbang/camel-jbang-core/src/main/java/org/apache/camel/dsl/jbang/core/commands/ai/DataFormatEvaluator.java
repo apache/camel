@@ -95,6 +95,7 @@ public final class DataFormatEvaluator {
             } else {
                 result.put("evaluatedIn", "the running integration (pid " + ctx.pid() + ")");
                 inProcess(ctx, r, data, result);
+                addFeatureHint(ctx, r, result);
                 return result;
             }
         }
@@ -104,7 +105,35 @@ public final class DataFormatEvaluator {
             PropertyBindingException e = (PropertyBindingException) result.remove("unknownOption");
             result.put("error", unknownOption(ctx.catalog(), name, List.of(e.getPropertyName())));
         }
+        addFeatureHint(ctx, r, result);
         return result;
+    }
+
+    /**
+     * The names of the Jackson features, to the error of one the data format does not know: from the Jackson of this
+     * process, or of the data format downloaded to run it here.
+     */
+    private static void addFeatureHint(ToolContext ctx, Request r, JsonObject result) {
+        if (!"error".equals(result.getString("status")) || result.getString("error") == null
+                || !result.getString("error").contains(" feature: ")) {
+            return;
+        }
+        String error = result.getString("error");
+        String gav = artifact(ctx.catalog(), r.dataFormat());
+        // the data format downloaded to run it here, else this process's own, else downloaded now (it ran in the
+        // integration)
+        ClassLoader known = ExpressionEvaluator.downloaded(gav);
+        String hint = known != null ? DataFormatNotes.features(error, known, r.marshal()) : null;
+        if (hint == null) {
+            hint = DataFormatNotes.features(error, DataFormatEvaluator.class.getClassLoader(), r.marshal());
+        }
+        if (hint == null && known == null && gav != null) {
+            ClassLoader downloaded = ExpressionEvaluator.download(gav, new StringBuilder());
+            hint = downloaded != null ? DataFormatNotes.features(error, downloaded, r.marshal()) : null;
+        }
+        if (hint != null) {
+            result.put("hint", hint);
+        }
     }
 
     /**
@@ -132,6 +161,12 @@ public final class DataFormatEvaluator {
         if (data != null) {
             addNote(result, "the body is JSON text, so the " + (data instanceof Map ? "Map" : "List")
                             + " it parses to is marshalled, as a route has it after unmarshal: json");
+        }
+        for (String note : new String[] {
+                DataFormatNotes.xmlOfData(name, request.marshal(), data), DataFormatNotes.csvHeader(name, options) }) {
+            if (note != null) {
+                addNote(result, note);
+            }
         }
         List<String> unknown = unknownOptions(catalog, name, options);
         if (!unknown.isEmpty()) {

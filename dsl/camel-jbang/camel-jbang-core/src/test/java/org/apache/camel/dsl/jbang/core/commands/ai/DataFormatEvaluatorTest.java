@@ -65,6 +65,88 @@ class DataFormatEvaluatorTest {
         assertThat(result.get("outputShape")).isNull();
     }
 
+    /**
+     * CAMEL-28616: an unknown Jackson feature names the types only, and a model guessed the name in ten spellings; the
+     * hint says which type has the name, or the names of the type meant, or the names like it.
+     */
+    @Test
+    void anUnknownJacksonFeatureGetsTheNamesOfItsType() {
+        // a name of another type than the one given
+        JsonObject other = evaluate("json", true, "{\"a\":1}", Map.of("enableFeatures", "MapperFeature.WRAP_ROOT_VALUE"));
+        assertThat(other.getString("status")).as(other.toJson()).isEqualTo("error");
+        assertThat(other.getString("error")).startsWith("Enable feature: MapperFeature.WRAP_ROOT_VALUE cannot be converted");
+        assertThat(other.getString("hint")).startsWith("a feature is NAME or TYPE.NAME, with TYPE one of SerializationFeature,")
+                .endsWith("; WRAP_ROOT_VALUE is a SerializationFeature: SerializationFeature.WRAP_ROOT_VALUE");
+
+        // a type without the name: its names
+        JsonObject type = evaluate("json", true, "{\"a\":1}", Map.of("enableFeatures", "SerializationFeature.PRETTY"));
+        assertThat(type.getString("hint")).contains("; SerializationFeature has no PRETTY, its names are: ")
+                .contains("INDENT_OUTPUT", "WRAP_ROOT_VALUE").doesNotContain("MapperFeature.");
+
+        // no type: the names that share a word
+        JsonObject words = evaluate("json", false, "{\"a\":1}", Map.of("disableFeatures", "FAIL_ON_UNKNOWN"));
+        assertThat(words.getString("hint")).contains("; no type has FAIL_ON_UNKNOWN, names like it: ")
+                .contains("DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES");
+
+        // nothing like it: the names to marshal with
+        JsonObject none = evaluate("json", true, "{\"a\":1}", Map.of("enableFeatures", "XYZ"));
+        assertThat(none.getString("hint")).contains("; no type has XYZ, the names to marshal with are: ")
+                .contains("SerializationFeature.INDENT_OUTPUT", "StreamWriteFeature.")
+                .doesNotContain("DeserializationFeature.");
+
+        // a name with two dots
+        JsonObject dots = evaluate("json", true, "{\"a\":1}", Map.of("enableFeatures", "XmlMapper.Feature.WRAP_ROOT_VALUE"));
+        assertThat(dots.getString("error")).endsWith("cannot contain more than one '.'");
+        assertThat(dots.getString("hint"))
+                .endsWith("WRAP_ROOT_VALUE is a SerializationFeature: SerializationFeature.WRAP_ROOT_VALUE");
+    }
+
+    /** The XML features are not in the Jackson of this process: no hint from it, rather than one without them. */
+    @Test
+    void theFeatureHintNeedsTheTypesTheErrorNames() {
+        String error = "Enable feature: XmlWriteFeature.WRAP_ROOT_VALUE cannot be converted to an accepted enum of types"
+                       + " [SerializationFeature,DeserializationFeature,MapperFeature,DateTimeFeature,EnumFeature,"
+                       + "JsonNodeFeature,StreamReadFeature,StreamWriteFeature,XmlReadFeature,XmlWriteFeature]";
+        assertThat(DataFormatNotes.features(error, getClass().getClassLoader(), true)).isNull();
+        assertThat(DataFormatNotes.features("Cannot marshal", getClass().getClassLoader(), true)).isNull();
+    }
+
+    /**
+     * CAMEL-28616: jacksonXml writes the class name as the root of a Map, and no option renames it; a model tried to,
+     * in many calls, where XML of a given shape is built instead.
+     */
+    @Test
+    void aJacksonXmlMarshalOfDataSaysHowToShapeTheXml() {
+        DefaultCamelCatalog catalog = new DefaultCamelCatalog();
+        JsonObject map = DataFormatEvaluator.prepare(catalog,
+                new DataFormatEvaluator.Request("jacksonXml", true, "{\"parcels\": [{\"sku\": \"MUG\"}]}", null)).result();
+        assertThat(map.getString("note")).contains("jacksonXml writes a Map or List with the name of its Java class as the"
+                                                   + " root element (<LinkedHashMap>, <ArrayList>)")
+                .contains("no option renames them", "groovy MarkupBuilder", "@JacksonXmlRootElement");
+
+        // unmarshal, or marshal of text, has no Map to name
+        assertThat(DataFormatEvaluator.prepare(catalog,
+                new DataFormatEvaluator.Request("jacksonXml", false, "<a/>", null)).result().getString("note")).isNull();
+        assertThat(DataFormatEvaluator.prepare(catalog,
+                new DataFormatEvaluator.Request("json", true, "{\"a\": 1}", null)).result().getString("note"))
+                .doesNotContain("jacksonXml");
+    }
+
+    /** CAMEL-28616: csv header: true named one column true, which looked like an answer. */
+    @Test
+    void csvHeaderTrueSaysThatHeaderTakesTheNames() {
+        DefaultCamelCatalog catalog = new DefaultCamelCatalog();
+        JsonObject result = DataFormatEvaluator.prepare(catalog,
+                new DataFormatEvaluator.Request("csv", false, "sku,qty\nMUG,2", Map.of("header", "true"))).result();
+        assertThat(result.getString("note")).isEqualTo(
+                "header takes the names of the columns, such as header: sku,qty,price (header: true names one column"
+                                                       + " true); to take the names from the first line, use useMaps:"
+                                                       + " true (a Map for each line) without header");
+        assertThat(DataFormatEvaluator.prepare(catalog,
+                new DataFormatEvaluator.Request("csv", false, "sku,qty", Map.of("header", "sku,qty"))).result()
+                .getString("note")).isNull();
+    }
+
     @Test
     void anUnknownOptionNamesTheOptions() {
         JsonObject result = evaluate("json", false, "{\"a\":1}", Map.of("prettyPrnt", true));

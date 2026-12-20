@@ -33,6 +33,15 @@ class ExpressionEvaluatorLanguageTest {
 
     private static final String STOCK = "[{\"sku\":\"CAMEL-MUG\",\"qty\":42},{\"sku\":\"CAMEL-CAP\",\"qty\":0}]";
 
+    /** CAMEL-28616: a path that calculates gets the note that JSONPath cannot, and not the one about its filter. */
+    @Test
+    void aJsonPathThatCalculatesHasNoFilterNote() {
+        assertThat(ExpressionEvaluator.filterNote("jsonpath", "$[0].items[?(@.qty > 0)].{qty*price}", "ok")).isNull();
+        assertThat(ExpressionEvaluator.calculationNote("jsonpath", "$[0].items[?(@.qty > 0)].{qty*price}"))
+                .startsWith("JSONPath selects values and cannot calculate");
+        assertThat(ExpressionEvaluator.calculationNote("simple", "${body} * 2")).isNull();
+    }
+
     /** A jsonpath filter gives a list: the answer says how a route gets the one element (r20 REST runs). */
     @Test
     void aJsonPathFilterSaysHowToGetTheOneElement() {

@@ -75,6 +75,22 @@ class JsonPathChecksTest {
                           + " when none or several do)"));
     }
 
+    /** CAMEL-28616: JSONPath selects values; braces and arithmetic are no JSONPath, and the answer says what is. */
+    @Test
+    void aPathThatCalculatesIsNoJsonPath() {
+        for (String path : List.of("$[0].items[?(@.qty > 0)].{qty*price}", "$[0].items[?(@.qty > 0)].{qty * price}",
+                "$.items[*].qty * $.items[*].price", "$.total + 1", "$.items[*].(qty*price)")) {
+            assertThat(JsonPathChecks.calculation(path)).as(path)
+                    .startsWith("JSONPath selects values and cannot calculate")
+                    .contains("groovy", "body.items.sum { it.qty * it.price }");
+        }
+        // wildcards, filters, names in quotes, placeholders and functions are JSONPath
+        for (String path : List.of("$.items[*].qty", "$..*", "$[?(@.qty * 2 > 4)]", "$['a+b']", "$.items[*].qty.sum()",
+                "$[?(@.id == '${header.id}')]", "$.items[?(@.price > ${header.min})].sku", "$..book[-1:]")) {
+            assertThat(JsonPathChecks.calculation(path)).as(path).isNull();
+        }
+    }
+
     @Test
     void andOutsideAFilterIsNoJsonPath() {
         String yaml = """

@@ -44,6 +44,10 @@ public final class JsonPathChecks {
     // where a Jayway message points in the path it compiled (not "error on position", which is in the filter)
     private static final Pattern POSITION = Pattern.compile("(?<!on )(position:? )(\\d+)");
     // an index after a filter: $[?(@.orderId == 'ORD-1')][0]
+    // the parts of a path that are no calculation: a ${...} placeholder, a name in quotes, and the wildcards .* and [*]
+    private static final Pattern NO_CALCULATION = Pattern.compile("\\$\\{[^}]*}|'[^']*'|\"[^\"]*\"|\\.\\*|\\[\\s*\\*\\s*]");
+    // an operator between two operands: qty*price, @.qty * @.price, (a + b)
+    private static final Pattern ARITHMETIC = Pattern.compile("[\\w@)\\]]\\s*[*/+]\\s*[\\w@($]");
     private static final Pattern INDEX_AFTER_FILTER = Pattern.compile("(\\[\\?\\(.*\\)])\\s*\\[\\s*-?\\d+\\s*]");
     private static final String ONE_ELEMENT = "set resultType: java.util.Map (the element when one matches, null when"
                                               + " none or several do)";
@@ -155,6 +159,28 @@ public final class JsonPathChecks {
                    + FILTER_IS_THE_CONDITION;
         }
         return null;
+    }
+
+    /**
+     * JSONPath selects values and cannot calculate: a model tried sum(qty * price) as $[0].items[*].{qty*price}, which
+     * jayway answers with an empty list, and as {qty * price}, which it answers with "Use bracket notion ['my prop'] if
+     * your property contains blank characters", and it went on guessing the syntax (CAMEL-28616). Braces and arithmetic
+     * outside a filter are no JSONPath.
+     *
+     * @return what to use instead, or null when the path has neither
+     */
+    static String calculation(String text) {
+        if (text == null) {
+            return null;
+        }
+        String path = NO_CALCULATION.matcher(outsideFilters(text)).replaceAll("");
+        if (path.indexOf('{') < 0 && path.indexOf('}') < 0 && !ARITHMETIC.matcher(path).find()) {
+            return null;
+        }
+        return "JSONPath selects values and cannot calculate: {...} and arithmetic such as qty * price are no JSONPath"
+               + " (its functions, such as $.items[*].qty.sum(), only sum, average or count values it selects). To"
+               + " calculate, use a language that can, such as groovy on the body unmarshalled from JSON:"
+               + " body.items.sum { it.qty * it.price }";
     }
 
     /**

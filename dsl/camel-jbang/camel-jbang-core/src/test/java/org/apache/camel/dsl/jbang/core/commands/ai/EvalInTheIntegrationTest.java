@@ -195,6 +195,28 @@ class EvalInTheIntegrationTest {
         assertThat(predicate.getString("result")).isEqualTo("true");
     }
 
+    /**
+     * CAMEL-28616: a jsonpath that calculates gets jayway's error about blanks in a name, which sent a model to quote
+     * the names; the answer says that JSONPath cannot calculate, and not where else the names are.
+     */
+    @Test
+    void aJsonPathThatCalculatesSaysSo() throws Exception {
+        try (FakeIntegration failing = new FakeIntegration(
+                PID + 2, root -> Map.of("status", "failed", "exception",
+                        Map.of("message", "Use bracket notion ['my prop'] if your property contains blank characters."
+                                          + " position: 33")))) {
+            ToolContext ctx = new ToolContext();
+            ctx.selectProcess(PID + 2);
+
+            assertThatThrownBy(() -> ExpressionEvaluator.evaluate(ctx, "jsonpath",
+                    "$[0].items[?(@.qty > 0)].{qty * price}", "[{\"items\": [{\"qty\": 2, \"price\": 5}]}]"))
+                    .isInstanceOf(ToolExecutionException.class)
+                    .hasMessageStartingWith("Use bracket notion ['my prop'] if your property contains blank characters."
+                                            + " position: 33; JSONPath selects values and cannot calculate")
+                    .hasMessageEndingWith("body.items.sum { it.qty * it.price }");
+        }
+    }
+
     /** CAMEL-28604: the options of the language go to the eval action, and the integration sets them as a route. */
     @Test
     void theOptionsOfTheLanguageGoToTheAction() throws Exception {
@@ -206,12 +228,24 @@ class EvalInTheIntegrationTest {
         assertThat(result.getString("result")).isEqualTo(" abc ");
         assertThat(result.get("note")).isNull();
 
-        // an integration before Camel 4.25 ignores them: the answer says so
+        // an integration before Camel 4.25 ignores them, so they are tried locally (CAMEL-28616): a model that was
+        // told to evaluate without selecting the integration repeated the same call instead
         Files.writeString(CommandLineHelper.getCamelDir().resolve(PID + "-status.json"),
                 "{\"context\": {\"name\": \"orders\", \"version\": \"4.24.0\"}}");
+        int taken = integration.actions().size();
         JsonObject older = ExpressionEvaluator.evaluate(ctx(), new ExpressionEvaluator.Request(
-                "simple", "${body}", "abc", null, null, null, null, Map.of("trim", false)));
-        assertThat(older.getString("note")).contains("the integration runs Camel 4.24.0, which ignores options");
+                "simple", " ${body} ", "abc", null, null, null, null, Map.of("trim", false)));
+        assertThat(older.getString("status")).isEqualTo("ok");
+        assertThat(older.getString("result")).isEqualTo(" abc ");
+        assertThat(older.getString("evaluatedIn")).startsWith("a local scratch context");
+        assertThat(older.getString("note")).isEqualTo(
+                "the integration runs Camel 4.24.0, which ignores options (taken from Camel 4.25 on), so this was"
+                                                      + " evaluated locally");
+        assertThat(integration.actions()).hasSize(taken);
+
+        // without options it still goes to the integration
+        JsonObject plain = ExpressionEvaluator.evaluate(ctx(), "simple", "${body}", "abc");
+        assertThat(plain.getString("evaluatedIn")).startsWith("the running integration");
     }
 
     /** A JSON list or object keeps its type, so a groovy headers.rows[0].total works in the integration too. */
