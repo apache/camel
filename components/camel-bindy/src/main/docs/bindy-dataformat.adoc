@@ -1187,6 +1187,37 @@ public class OrderFooter {
 }
 ----
 
+The header and footer records are not part of the body. Unmarshal returns the
+`Order` records in the body, and puts the header and footer records in the
+message headers `CamelBindyFixedLengthHeader` and `CamelBindyFixedLengthFooter`.
+Each is a `Map` from the class name to the object:
+
+._Java-only: Java Processor_
+[source,java]
+----
+Map<String, Object> header = exchange.getMessage().getHeader("CamelBindyFixedLengthHeader", Map.class);
+OrderHeader orderHeader = (OrderHeader) header.get(OrderHeader.class.getName());
+----
+
+To marshal a header and a footer record, set the same two headers before the
+marshal, with a `Map` of the class name to the object. Bindy writes the header
+record first and the footer record last. It does not fill in the footer for
+you, so set values such as the number of records yourself:
+
+._Java-only: Java Processor_
+[source,java]
+----
+OrderFooter orderFooter = new OrderFooter();
+orderFooter.setNumberOfRecordsInTheFile(orders.size());
+
+exchange.getMessage().setHeader("CamelBindyFixedLengthHeader", Map.of(OrderHeader.class.getName(), orderHeader));
+exchange.getMessage().setHeader("CamelBindyFixedLengthFooter", Map.of(OrderFooter.class.getName(), orderFooter));
+----
+
+Instead of the headers, the body can be a `List` of `Map` rows, with the header
+row first and the footer row last. The `skipHeader` and `skipFooter` options
+leave these records out, on both marshal and unmarshal.
+
 *case 7: Skipping content when parsing a fixed length record*
 
 It is common to integrate with systems that provide fixed-length records

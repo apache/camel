@@ -280,6 +280,50 @@ a key that only later rows have is not written. A body whose first row is not
 a Map (such as a List of Lists) gets no header line, and `skipHeaderRecord`
 leaves the header line out.
 
+==== Writing a header line with `header`, and appending to a file
+
+When `header` is set, marshal writes its names as the first line, and then
+the rows. This is the same for Map rows and List rows, and Map values are
+written in the order of `header`. Set `skipHeaderRecord` to keep the columns
+of `header` without writing that line.
+
+The header line is written on every marshal. So when each exchange is
+appended to one file with `fileExist=Append`, every exchange adds its own
+header line. To write the header line only once, marshal with
+`skipHeaderRecord` when the file already exists:
+
+._Java-only: Java predicate_
+[source,java]
+----
+CsvDataFormat withHeader = new CsvDataFormat();
+withHeader.setHeader(new String[] {"id", "name"});
+
+CsvDataFormat withoutHeader = new CsvDataFormat();
+withoutHeader.setHeader(new String[] {"id", "name"});
+withoutHeader.setSkipHeaderRecord(true);
+
+from("direct:orders")
+    .choice()
+        .when(exchange -> Files.exists(Path.of("out/orders.csv")))
+            .marshal(withoutHeader)
+        .otherwise()
+            .marshal(withHeader)
+    .end()
+    .to("file:out?fileName=orders.csv&fileExist=Append");
+----
+
+Two exchanges, with the rows `{id=1, name=Alice}` and `{id=2, name=Bob}`,
+then give:
+
+----
+id,name
+1,Alice
+2,Bob
+----
+
+The check and the write are two steps, so use this when one exchange at a
+time writes to the file.
+
 === File Poller of CSV, then unmarshaling
 
 Given a bean which can handle the incoming data...
