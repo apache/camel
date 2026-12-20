@@ -149,6 +149,54 @@ Mock endpoints keep their received messages and expectations between the test me
 Reset them at the start of each test method, for example with `MockEndpoint.resetMocks(context)`.
 Camel logs a warning that this mode is deprecated.
 
+=== Configuring the test
+
+To configure the test, override `configureTest` and `configureContext`.
+Call the `super` method first: `CamelTestSupport` sets the routes, the beans and its defaults there.
+
+._Java-only: configuring the test_
+[source,java]
+----
+@Override
+public void configureTest(TestExecutionConfiguration testExecutionConfiguration) {
+    super.configureTest(testExecutionConfiguration);
+    testExecutionConfiguration.withUseAdviceWith(true);
+}
+
+@Override
+public void configureContext(CamelContextConfiguration camelContextConfiguration) {
+    super.configureContext(camelContextConfiguration);
+    camelContextConfiguration
+            .withRouteFilterIncludePattern("order*")
+            .withMockEndpoints("kafka:*");
+}
+----
+
+The options of `TestExecutionConfiguration`:
+
+* `withUseAdviceWith(true)`: the `CamelContext` is not started, so you can change the routes with
+xref:manual::advice-with.adoc[Advice With] first. Start it in the test with `context.start()`.
+* `withUseRouteBuilder(false)`: the routes of `createRouteBuilder` are not added, and the `CamelContext` is not
+started. The test adds the routes and starts the `CamelContext` itself.
+* `withJMX(true)`: turns on JMX, which is off by default. Route coverage turns it on too.
+* `withDumpRoute("yaml")`: writes the routes of each test to `target/camel-route-dump`, in `yaml` or `xml`.
+* `withDumpRouteCoverage(true)`: writes the route coverage of each test to `target/camel-route-coverage`.
+
+The options of `CamelContextConfiguration`:
+
+* `withRouteFilterIncludePattern("order*")`: only adds the routes whose route id matches the pattern. Use it to test
+some of the routes of a `RouteBuilder`. `withRouteFilterExcludePattern` leaves out the routes that match.
+A pattern is an exact route id, a wildcard such as `order*`, or a regular expression. Separate several patterns
+with a comma. Exclude takes precedence over include.
+* `withMockEndpoints("kafka:*")`: also sends the messages for the endpoints that match the pattern to a mock endpoint,
+see xref:components::mock-component.adoc[Mock].
+* `withMockEndpointsAndSkip("kafka:*")`: the same, but does not send the messages to the original endpoints.
+* `withStubEndpoints("kafka:*")`: replaces the endpoints that match the pattern with
+xref:components::stub-component.adoc[Stub] endpoints, which keep the messages in memory.
+* `withAutoStartupExcludePatterns("kafka:*")`: the routes whose route id or input endpoint matches the pattern are
+not started with the `CamelContext`.
+* `withShutdownTimeout(5)`: the timeout in seconds to stop the `CamelContext` after the test, 10 by default.
+
 == Migrating Camel Tests from JUnit 5 to JUnit 6
 
 Find below some hints to help in migrating camel tests from JUnit 5 to JUnit 6.
