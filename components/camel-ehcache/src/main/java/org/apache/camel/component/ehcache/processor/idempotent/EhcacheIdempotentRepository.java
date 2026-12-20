@@ -25,6 +25,7 @@ import org.apache.camel.spi.IdempotentRepository;
 import org.apache.camel.spi.InMemoryStrategy;
 import org.apache.camel.spi.Metadata;
 import org.apache.camel.support.service.ServiceSupport;
+import org.apache.camel.util.ObjectHelper;
 import org.ehcache.Cache;
 import org.ehcache.CacheManager;
 
@@ -40,7 +41,16 @@ public class EhcacheIdempotentRepository extends ServiceSupport implements Idemp
               defaultValue = "EhcacheIdempotentRepository")
     private String cacheName;
     private Cache<String, Boolean> cache;
-    private EhcacheManager cacheManager;
+    @Metadata(description = "The Ehcache CacheManager in which the cache is configured.", required = true)
+    private CacheManager cacheManager;
+    private EhcacheManager ehcacheManager;
+
+    /**
+     * Creates a new Ehcache idempotent repository. A {@link CacheManager} must be set before starting.
+     */
+    public EhcacheIdempotentRepository() {
+        this.cacheName = EhcacheIdempotentRepository.class.getSimpleName();
+    }
 
     public EhcacheIdempotentRepository(CacheManager cacheManager) {
         this(cacheManager, EhcacheIdempotentRepository.class.getSimpleName());
@@ -48,7 +58,15 @@ public class EhcacheIdempotentRepository extends ServiceSupport implements Idemp
 
     public EhcacheIdempotentRepository(CacheManager cacheManager, String repositoryName) {
         this.cacheName = repositoryName;
-        this.cacheManager = new EhcacheManager(cacheManager, false, null);
+        this.cacheManager = cacheManager;
+    }
+
+    public CacheManager getCacheManager() {
+        return cacheManager;
+    }
+
+    public void setCacheManager(CacheManager cacheManager) {
+        this.cacheManager = cacheManager;
     }
 
     public void setCacheName(String cacheName) {
@@ -98,12 +116,17 @@ public class EhcacheIdempotentRepository extends ServiceSupport implements Idemp
 
     @Override
     protected void doStart() throws Exception {
-        cacheManager.start();
-        cache = cacheManager.getCache(cacheName, String.class, Boolean.class);
+        ObjectHelper.notNull(cacheManager, "cacheManager", this);
+        ehcacheManager = new EhcacheManager(cacheManager, false, null);
+        ehcacheManager.start();
+        cache = ehcacheManager.getCache(cacheName, String.class, Boolean.class);
     }
 
     @Override
     protected void doStop() throws Exception {
-        cacheManager.stop();
+        if (ehcacheManager != null) {
+            ehcacheManager.stop();
+            ehcacheManager = null;
+        }
     }
 }

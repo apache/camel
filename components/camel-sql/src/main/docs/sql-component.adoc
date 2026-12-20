@@ -934,6 +934,7 @@ processor name from the database. It takes one parameter, the processor name (`S
 
 The option `tableName` can be used to use the default SQL queries but with a different table name.
 However, if you want to customize the SQL queries, then you can configure each of them individually.
+A statement that is set individually is kept as it is; `tableName` only changes the statements that are still the default.
 
 ==== Orphan Lock aware Jdbc IdempotentRepository
 

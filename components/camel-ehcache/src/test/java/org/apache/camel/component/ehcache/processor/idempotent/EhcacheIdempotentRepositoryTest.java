@@ -24,6 +24,7 @@ import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 public class EhcacheIdempotentRepositoryTest extends EhcacheTestSupport {
@@ -44,6 +45,26 @@ public class EhcacheIdempotentRepositoryTest extends EhcacheTestSupport {
 
         key01 = generateRandomString();
         key02 = generateRandomString();
+    }
+
+    @Test
+    void testConfiguredWithSetters() {
+        EhcacheIdempotentRepository bean = new EhcacheIdempotentRepository();
+        bean.setCacheManager(cacheManager);
+        bean.setCacheName(IDEMPOTENT_TEST_CACHE_NAME);
+        bean.start();
+        try {
+            assertTrue(bean.add(key01));
+            assertTrue(cache.containsKey(key01));
+        } finally {
+            bean.stop();
+        }
+    }
+
+    @Test
+    void testStartWithoutCacheManagerFails() {
+        EhcacheIdempotentRepository bean = new EhcacheIdempotentRepository();
+        assertThrows(IllegalArgumentException.class, bean::start);
     }
 
     @Test

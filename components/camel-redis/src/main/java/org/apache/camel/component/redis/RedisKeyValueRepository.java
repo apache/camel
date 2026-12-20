@@ -124,9 +124,8 @@ public class RedisKeyValueRepository extends ServiceSupport implements KeyValueR
     @Metadata(label = "advanced",
               description = "An existing Redisson client to connect to Redis with. When set, the endpoint option is not used.")
     private RedissonClient redisson;
-    @Metadata(description = "Address of a single Redis server, as host:port (the repository adds the redis:// scheme). Not used"
-                            + " when redisson is set.",
-              required = true)
+    @Metadata(description = "Address of a single Redis server, as host:port (the repository adds the redis:// scheme). Required"
+                            + " when redisson is not set, and not used when it is.")
     private String endpoint;
     @Metadata(description = "Key prefix used to namespace entries in Redis", defaultValue = "camel-kvr:")
     private String keyPrefix = "camel-kvr:";

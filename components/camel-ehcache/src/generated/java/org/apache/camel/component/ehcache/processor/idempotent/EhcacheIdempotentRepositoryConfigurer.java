@@ -19,6 +19,8 @@ public class EhcacheIdempotentRepositoryConfigurer extends org.apache.camel.supp
     public boolean configure(CamelContext camelContext, Object obj, String name, Object value, boolean ignoreCase) {
         org.apache.camel.component.ehcache.processor.idempotent.EhcacheIdempotentRepository target = (org.apache.camel.component.ehcache.processor.idempotent.EhcacheIdempotentRepository) obj;
         switch (ignoreCase ? name.toLowerCase(Locale.ROOT) : name) {
+        case "cachemanager":
+        case "cacheManager": target.setCacheManager(property(camelContext, org.ehcache.CacheManager.class, value)); return true;
         case "cachename":
         case "cacheName": target.setCacheName(property(camelContext, java.lang.String.class, value)); return true;
         default: return false;
@@ -28,6 +30,8 @@ public class EhcacheIdempotentRepositoryConfigurer extends org.apache.camel.supp
     @Override
     public Class<?> getOptionType(String name, boolean ignoreCase) {
         switch (ignoreCase ? name.toLowerCase(Locale.ROOT) : name) {
+        case "cachemanager":
+        case "cacheManager": return org.ehcache.CacheManager.class;
         case "cachename":
         case "cacheName": return java.lang.String.class;
         default: return null;
@@ -38,6 +42,8 @@ public class EhcacheIdempotentRepositoryConfigurer extends org.apache.camel.supp
     public Object getOptionValue(Object obj, String name, boolean ignoreCase) {
         org.apache.camel.component.ehcache.processor.idempotent.EhcacheIdempotentRepository target = (org.apache.camel.component.ehcache.processor.idempotent.EhcacheIdempotentRepository) obj;
         switch (ignoreCase ? name.toLowerCase(Locale.ROOT) : name) {
+        case "cachemanager":
+        case "cacheManager": return target.getCacheManager();
         case "cachename":
         case "cacheName": return target.getCacheName();
         default: return null;
