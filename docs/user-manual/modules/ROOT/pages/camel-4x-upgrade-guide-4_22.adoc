@@ -666,6 +666,18 @@ they refer to the same `ConnectionConfiguration` instance (for example the same 
 `XmppEndpoint.createConnection()` now creates a new connection on every call, instead of returning the connection of
 the endpoint, and an endpoint no longer disconnects a connection when it stops.
 
+=== camel-spring-boot - with camel.main.run-controller=true, stopping the CamelContext ends the application
+
+With `camel.main.run-controller=true`, stopping the `CamelContext` now ends the application, as with Camel Main: for
+example with `camel stop` of the Camel CLI, from JMX, or with `CamelContext.stop()` from Java code. Before, the thread
+of the run controller kept the JVM running with Camel stopped, so `camel stop` did not end the application. `camel run`
+and `camel export` with `--runtime=spring-boot` set this option when the integration has no HTTP server.
+
+This includes a restart of the `CamelContext` from JMX: the application ends instead of running the restarted
+`CamelContext`. An application that has to keep running with Camel stopped or restarted needs something other than the
+run controller to keep the JVM running, such as the embedded web server of `spring-boot-starter-web`. Applications that
+already have one are not affected.
+
 == Upgrading from 4.22.2 to 4.22.3
 
 === Undertow servlet implementation
