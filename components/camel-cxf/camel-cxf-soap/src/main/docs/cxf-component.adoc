@@ -525,6 +525,40 @@ To return one of the common request headers anyway, set it under another name, o
 subclass of `DefaultCxfBinding` that overrides `isHttpRequestHeader`. The `cxf` producer sends the headers of the
 message to the service, the common request headers such as `Authorization` included.
 
+=== HTTP headers of the request
+
+The `cxf` producer sends the headers of the message as HTTP request headers, except the ones the
+`headerFilterStrategy` filters. The default `CxfHeaderFilterStrategy` filters these headers, compared without regard
+to case:
+
+* headers whose name starts with `Camel` or `camel`
+* `Content-Type` and `Content-Length`
+* `Cache-Control`, `Connection`, `Date`, `Pragma`, `Trailer`, `Transfer-Encoding`, `Upgrade`, `Via` and `Warning`
+* `RequestContext`, `ResponseContext` and `org.apache.cxf.message.Message.PROTOCOL_HEADERS`
+
+All other headers with a value are sent. These include the headers that came with the message from the consumer,
+such as the headers of a JMS message, or of an incoming HTTP request.
+
+To filter more headers, set your own `CxfHeaderFilterStrategy` with the `headerFilterStrategy` option.
+The `outFilterPattern` is a regular expression that must match the whole header name. It applies in addition to the
+default filters:
+
+._Java-only: a CxfHeaderFilterStrategy that also filters the JMS and X-Internal headers_
+[source,java]
+----
+import org.apache.camel.component.cxf.transport.header.CxfHeaderFilterStrategy;
+
+CxfHeaderFilterStrategy filter = new CxfHeaderFilterStrategy();
+filter.setOutFilterPattern("(?i)(JMS|X-Internal-).*");
+getContext().getRegistry().bind("myCxfHeaderFilter", filter);
+
+from("jms:queue:orders")
+    .to("cxf:bean:orderService?headerFilterStrategy=#myCxfHeaderFilter");
+----
+
+To filter exact header names, add them with `filter.getOutFilter().add("Authorization")`. Setting `outFilter`
+replaces the default names, and setting `outFilterStartsWith` replaces the default `Camel` and `camel` prefixes.
+
 === Description of CxfHeaderFilterStrategy options
 
 There are _in-band_ and _out-of-band_ on-the-wire headers from the
@@ -1085,6 +1119,26 @@ public static class InsertResponseOutHeaderProcessor implements Processor {
     }
 
 }
+----
+
+A message that did not come from a `cxf` consumer has no SOAP header list, for example a request built in a route
+that starts from `direct` or a timer. Create the list and set it as the `Header.HEADER_LIST` header before the `cxf`
+producer. The producer sends each `SoapHeader` in the list as a SOAP header of the request, unless the
+`headerFilterStrategy` drops it (see `relayHeaders` in the CxfHeaderFilterStrategy options):
+
+._Java-only: adding a SOAP header to a new request in POJO mode_
+[source,java]
+----
+from("direct:start")
+    .process(exchange -> {
+        String xml = "<AuthHeader xmlns=\"http://example.com/auth\"><user>camel</user></AuthHeader>";
+        SoapHeader authHeader = new SoapHeader(new QName("http://example.com/auth", "AuthHeader"),
+                DOMUtils.readXml(new StringReader(xml)).getDocumentElement());
+        List<SoapHeader> soapHeaders = new ArrayList<>();
+        soapHeaders.add(authHeader);
+        exchange.getIn().setHeader(Header.HEADER_LIST, soapHeaders);
+    })
+    .to("cxf:bean:serviceEndpoint");
 ----
 
 === How to get and set SOAP headers in PAYLOAD mode
