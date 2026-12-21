@@ -169,6 +169,15 @@ example, 'foo bar':
 simple("${body['foo bar'].name}")
 ----
 
+The key or index can be a nested function, which is evaluated first, such as the index from the
+xref:eips:loop-eip.adoc[Loop] EIP:
+
+[source,java]
+----
+simple("${header.items[${exchangeProperty.CamelLoopIndex}]}")
+simple("${body[${header.index}].name}")
+----
+
 You can access the `Map` or `List` objects directly using their key name
 (with or without dots) :
 

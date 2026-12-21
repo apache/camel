@@ -85,6 +85,13 @@ YAML::
 ----
 ====
 
+== Large bodies
+
+When the body is a stream or a file, the tokenizer reads it as a stream, with a literal token and with `regex=true`.
+It holds the text up to the next token in memory, so the xref:eips:split-eip.adoc[Split] EIP with `streaming` can
+split a large file. A token that never matches, such as a regular expression that does not match the end of the
+records, makes the whole body one piece, which is then read into memory.
+
 == Charset of a stream or file body
 
 When the body is a stream or a file, the tokenizer reads it as text in the charset of the `CamelCharsetName`
