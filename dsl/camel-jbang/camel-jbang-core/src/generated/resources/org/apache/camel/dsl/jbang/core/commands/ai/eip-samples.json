@@ -8,6 +8,10 @@
   "aggregate": [
     {
       "source": "aggregate-eip.adoc",
+      "yaml": "- route:\n    from:\n      uri: jms:topic:orders\n      steps:\n        - to:\n            uri: direct:combine\n- route:\n    from:\n      uri: jms:topic:payments\n      steps:\n        - to:\n            uri: direct:combine\n- route:\n    from:\n      uri: direct:combine\n      steps:\n        - aggregate:\n            correlationExpression:\n              header:\n                expression: orderId\n            aggregationStrategy: groupedBodies\n            completionSize: 2\n            completionTimeout: \"30000\"\n            steps:\n              - to:\n                  uri: direct:orderAndPayment\n- beans:\n    - name: groupedBodies\n      type: org.apache.camel.processor.aggregate.GroupedBodyAggregationStrategy\n"
+    },
+    {
+      "source": "aggregate-eip.adoc",
       "yaml": "- route:\n    from:\n      uri: direct:start\n      steps:\n        - aggregate:\n            aggregationStrategy: groupedExchangeStrategy\n            completionTimeout: \"500\"\n            correlationExpression:\n              constant:\n                expression: \"true\"\n            steps:\n              - to:\n                  uri: mock:result\n- beans:\n    - name: groupedExchangeStrategy\n      type: org.apache.camel.processor.aggregate.GroupedExchangeAggregationStrategy\n"
     },
     {
@@ -37,6 +41,10 @@
     {
       "source": "aggregate-eip.adoc",
       "yaml": "- route:\n    from:\n      uri: direct:start\n      steps:\n        - aggregate:\n            aggregationStrategy: myAppender\n            aggregationStrategyMethodName: append\n            aggregationStrategyMethodAllowNull: true\n            completionSize: 3\n            correlationExpression:\n              constant:\n                expression: \"true\"\n            steps:\n              - to:\n                  uri: mock:result\n"
+    },
+    {
+      "source": "aggregate-eip.adoc",
+      "yaml": "- route:\n    from:\n      uri: file:inbox\n      steps:\n        - split:\n            expression:\n              tokenize:\n                token: \"\\n\"\n            steps:\n              - to:\n                  uri: direct:line\n- route:\n    from:\n      uri: direct:line\n      steps:\n        - aggregate:\n            correlationExpression:\n              header:\n                expression: CamelFileName\n            completionPredicate:\n              exchangeProperty:\n                expression: CamelSplitComplete\n            aggregationStrategy: groupedBodies\n            eagerCheckCompletion: true\n            completionTimeout: \"60000\"\n            steps:\n              - to:\n                  uri: direct:file\n- beans:\n    - name: groupedBodies\n      type: org.apache.camel.processor.aggregate.GroupedBodyAggregationStrategy\n"
     }
   ],
   "bean": [
@@ -1559,6 +1567,10 @@
     {
       "source": "split-eip.adoc",
       "yaml": "- route:\n    from:\n      uri: file:inbox\n      steps:\n        - split:\n            expression:\n              tokenize:\n                token: \"\\n\"\n            streaming: true\n            steps:\n              - to:\n                  uri: direct:line\n              - filter:\n                  expression:\n                    simple:\n                      expression: \"${exchangeProperty.CamelSplitComplete}\"\n                  steps:\n                    - log:\n                        message: \"File ${file:name} done: ${exchangeProperty.CamelSplitSize} lines\"\n"
+    },
+    {
+      "source": "split-eip.adoc",
+      "yaml": "- route:\n    from:\n      uri: direct:start\n      steps:\n        - split:\n            expression:\n              simple:\n                expression: \"${body}\"\n            onPrepare: deepCopyOrder\n            steps:\n              - to:\n                  uri: direct:order\n- beans:\n    - name: deepCopyOrder\n      type: com.example.DeepCopyOrder\n"
     },
     {
       "source": "split-eip.adoc",
