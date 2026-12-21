@@ -138,6 +138,12 @@ The body is sent as the payload of the request. It can be anything that converts
 such as XML in a `String` or `byte[]`, a DOM `Document`, a `File` (also from the `file` or `ftp` consumers) or an
 `InputStream`.
 
+The payload must be one XML element: Spring WS puts it in the SOAP Body. XML with several elements at the top, such as
+`<ID>123</ID><Currency>USD</Currency>`, fails with a `WebServiceTransformerException` (`The markup in the document
+following the root element must be well-formed`). For a service that expects several elements directly in the SOAP
+Body, post the whole SOAP envelope with the xref:http-component.adoc[HTTP] component, with the
+`Content-Type: text/xml` and `SOAPAction` headers (SOAP 1.1).
+
 The `CamelSpringWebserviceEndpointUri` header sets the address of a single request. The producer passes its value to
 Spring WS as it is: Camel does not parse it as an endpoint URI, so a query string in it goes to the server and is
 not read as endpoint options.
