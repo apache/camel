@@ -41,7 +41,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 /**
  * CAMEL-22347: camel-jasypt configured with the camel.component.jasypt options (as with Spring Boot) in Camel Main.
  */
-public class JasyptMainTest {
+class JasyptMainTest {
 
     private Main main;
 

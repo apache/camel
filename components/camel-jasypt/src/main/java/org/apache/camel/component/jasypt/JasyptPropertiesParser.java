@@ -64,6 +64,8 @@ public class JasyptPropertiesParser extends DefaultPropertiesParser {
     private final Lock lock = new ReentrantLock();
     private StringEncryptor encryptor;
     private String password;
+    // the password as configured, such as sysenv:NAME, which getPassword returns instead of the password it resolves to
+    private String configuredPassword;
     private String algorithm;
     private String randomSaltGeneratorAlgorithm;
     private String randomIvGeneratorAlgorithm;
@@ -232,8 +234,12 @@ public class JasyptPropertiesParser extends DefaultPropertiesParser {
         this.providerName = providerName;
     }
 
+    /**
+     * The master password as configured: a lookup (sysenv:NAME or sys:name) is returned as such, and not the password
+     * it resolves to.
+     */
     public String getPassword() {
-        return password;
+        return configuredPassword;
     }
 
     /**
@@ -241,6 +247,7 @@ public class JasyptPropertiesParser extends DefaultPropertiesParser {
      * property (sys:name).
      */
     public void setPassword(String password) {
+        this.configuredPassword = password;
         // lookup password as either environment or JVM system property
         if (password.startsWith("sysenv:")) {
             password = System.getenv(StringHelper.after(password, "sysenv:"));

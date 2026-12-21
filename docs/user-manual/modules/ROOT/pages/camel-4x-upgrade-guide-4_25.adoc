@@ -3467,6 +3467,17 @@ Since Hazelcast 5.5, the CP Subsystem (`IAtomicLong`, `FencedLock`, etc.) is an 
 so application code using CP structures on the same `HazelcastInstance` with Hazelcast Community Edition will now fail.
 Running cluster members of different minor versions during a rolling upgrade is also an Enterprise-only feature.
 
+=== camel-main - camel-jasypt is configured with the camel.component.jasypt options
+
+Camel Main and the Camel CLI now configure camel-jasypt from the `camel.component.jasypt` options in
+`application.properties`, the same options as with Spring Boot. Before, such an option failed the startup, as there is
+no component named `jasypt`, and camel-jasypt could only be configured in Java.
+
+When these options are set, the encrypted values (`ENC(...)`) of the Camel options (such as `camel.component.*`,
+`camel.main` or `camel.beans`) are decrypted too, as `earlyDecryptionEnabled` defaults to `true` (with Spring Boot it
+defaults to `false`). A properties parser that is set on the properties component in Java is kept, and the
+`camel.component.jasypt` options are not used then. See the xref:components:others:jasypt.adoc[Jasypt] documentation.
+
 === camel-direct, camel-kamelet - a producer waiting for a consumer stops waiting on a forced shutdown
 
 A `direct` or `kamelet` producer that waits for the consumer of a stopped route (`block=true`, the default) now stops

@@ -38,7 +38,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
  */
 @Isolated
 @DisabledOnOs(OS.WINDOWS)
-public class JasyptMainEnvTest {
+class JasyptMainEnvTest {
 
     private final Map<String, String> previous = new HashMap<>();
     private Main main;
