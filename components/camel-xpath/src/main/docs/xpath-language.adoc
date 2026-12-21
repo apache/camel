@@ -384,6 +384,33 @@ YAML::
 Notice how we can reuse the namespace prefixes, *foo* in this case, in
 the XPath expression for easier namespace-based XPath expressions.
 
+== XML comments
+
+Camel parses the message into a `Document` without its comments, so an expression such as `//comment()` matches
+nothing, and `count(//comment())` is `0`.
+
+To keep the comments, set the exchange property `CamelDocumentBuilderFactory` (`Exchange.DOCUMENT_BUILDER_FACTORY`)
+to a `DocumentBuilderFactory` that keeps them. Camel then uses this factory for every conversion of the exchange
+to a `Document`. It replaces the hardened factory of Camel, so turn on secure processing and disallow DOCTYPE
+declarations on it as well:
+
+._Java-only: a DocumentBuilderFactory that keeps the comments_
+[source,java]
+----
+DocumentBuilderFactory factory = DocumentBuilderFactory.newInstance();
+factory.setNamespaceAware(true);
+factory.setIgnoringComments(false);
+factory.setFeature(XMLConstants.FEATURE_SECURE_PROCESSING, true);
+factory.setFeature("http://apache.org/xml/features/disallow-doctype-decl", true);
+
+from("direct:start")
+    .setProperty(Exchange.DOCUMENT_BUILDER_FACTORY, constant(factory))
+    .setHeader("note", xpath("string(//comment())", String.class))
+    .to("mock:result");
+----
+
+You can also set the body to a `Document` that you parsed yourself.
+
 == Stream-based message bodies
 
 If the message body is stream based, which means the input it receives
@@ -527,6 +554,15 @@ Using `@XPath` annotation:
 Where we use the xpath function concat to prefix the order name with
 `foo-`. In this case we have to specify that we want a `String` as result
 type, so the concat function works.
+
+A `String` result type evaluates the expression as `XPathConstants.STRING`.
+When the expression selects several nodes, the result is the string value of the first node only.
+For example, `/order/item` with `String` as result type gives only the first `item`.
+To get all the matches:
+
+* Use `NodeList` (the default) as result type, and convert or iterate the nodes.
+* Use the xref:eips:split-eip.adoc[Split] EIP with the expression, to process one node at a time.
+* With `saxon=true`, join the values in the expression: `string-join(/order/item, ',')`.
 
 == Using XPath on Headers
 
@@ -702,6 +738,76 @@ in the line with `xmlns:foo="http://example.com/person"`:
 
 This namespace uses `foo` as prefix, so the `<xpath>` expression uses `foo:` to use this namespace.
 
+=== Default namespaces
+
+A default namespace is declared without a prefix, as in `<order xmlns="http://acme.com/order">`.
+In XPath 1.0, a name without a prefix only matches elements in no namespace.
+So `/order/item` matches nothing in this message:
+
+[source,xml]
+----
+<order xmlns="http://acme.com/order">
+  <item>Camel</item>
+</order>
+----
+
+Bind a prefix of your choice to the URI of the default namespace, and use that prefix in the expression:
+
+[tabs]
+====
+Java::
++
+[source,java]
+----
+Namespaces ns = new Namespaces("o", "http://acme.com/order");
+
+from("direct:start")
+    .filter(xpath("/o:order/o:item", ns))
+        .to("mock:result");
+----
+
+XML::
++
+[source,xml]
+----
+<routes xmlns="http://camel.apache.org/schema/xml-io" xmlns:o="http://acme.com/order">
+  <route>
+    <from uri="direct:start"/>
+    <filter>
+      <xpath>/o:order/o:item</xpath>
+      <to uri="mock:result"/>
+    </filter>
+  </route>
+</routes>
+----
+
+YAML::
++
+[source,yaml]
+----
+- route:
+    from:
+      uri: direct:start
+      steps:
+        - filter:
+            expression:
+              xpath:
+                expression: /o:order/o:item
+                namespace:
+                  - key: o
+                    value: http://acme.com/order
+            steps:
+              - to:
+                  uri: mock:result
+----
+====
+
+Other ways to match elements in a default namespace:
+
+* Match on the local name only, ignoring the namespace: `/*[local-name()='order']/*[local-name()='item']`.
+* With `saxon=true` (XPath 2.0 and later), use the namespace wildcard: `/*:order/*:item`.
+See <<_using_saxon,Using Saxon>>.
+
 == Using @XPath Annotation for Bean Integration
 
 You can use xref:manual::bean-integration.adoc[Bean Integration] to invoke a
@@ -765,73 +871,117 @@ Evaluating with a `String` result is a common requirement and make this simpler:
 String name = XPathBuilder.xpath("foo/bar").evaluate(context, "<foo><bar>cheese</bar></foo>");
 ----
 
-== Using Saxon with XPathBuilder
+Create the builder once and reuse it: it compiles the XPath expression and keeps the compiled expressions for the next
+calls. A `String` body is parsed into a DOM `Document` on every call. To evaluate several expressions on the same
+payload, parse it once and pass the `Document`:
 
-You need to add *camel-saxon* as dependency to your project.
+._Java-only: XPathBuilder API_
 
-It's now easier to use http://saxon.sourceforge.net/[Saxon] with the
-XPathBuilder which can be done in several ways as shown below
-
-* Using a custom XPathFactory
-* Using ObjectModel
-
-The easy one
-
-=== Setting a custom XPathFactory using System Property
-
-Camel now supports reading the
-http://java.sun.com/j2se/1.5.0/docs/api/javax/xml/xpath/XPathFactory.html#newInstance(java.lang.String)[JVM
-system property `javax.xml.xpath.XPathFactory`] that can be used to set
-a custom XPathFactory to use.
-
-This unit test shows how this can be done to use Saxon instead:
-
-Camel will log at `INFO` level if it uses a non-default `XPathFactory`
-such as:
-
+[source,java]
 ----
-XPathBuilder  INFO  Using system property javax.xml.xpath.XPathFactory:http://saxon.sf.net/jaxp/xpath/om with value:
-                    net.sf.saxon.xpath.XPathFactoryImpl when creating XPathFactory
+private final XPathBuilder customerXPath = XPathBuilder.xpath("/order/customer", String.class);
+private final XPathBuilder totalXPath = XPathBuilder.xpath("/order/total", Double.class);
+
+public void handle(CamelContext context, String xml) {
+    Document doc = context.getTypeConverter().convertTo(Document.class, xml);
+    String customer = customerXPath.evaluate(context, doc, String.class);
+    Double total = totalXPath.evaluate(context, doc, Double.class);
+}
 ----
 
-To use Apache Xerces, you can configure the system property
+== Using Saxon
 
+To use https://www.saxonica.com/[Saxon] as the XPath engine, for example for XPath 2.0 and later functions such as
+`tokenize` or `string-join`, add the `camel-saxon` dependency and set the `saxon` option to `true`.
 
+On one expression:
+
+[tabs]
+====
+Java::
++
+[source,java]
 ----
--Djavax.xml.xpath.XPathFactory=org.apache.xpath.jaxp.XPathFactoryImpl
+from("direct:start")
+    .setBody(XPathBuilder.xpath("tokenize(/order/items, ',')[2]", String.class).saxon())
+    .to("mock:result");
 ----
 
-=== Enabling Saxon from XML DSL
+XML::
++
+[source,xml]
+----
+<route>
+  <from uri="direct:start"/>
+  <setBody>
+    <xpath saxon="true" resultType="java.lang.String">tokenize(/order/items, ',')[2]</xpath>
+  </setBody>
+  <to uri="mock:result"/>
+</route>
+----
 
-Similarly to Java DSL, to enable Saxon from XML DSL, you have three
-options:
+YAML::
++
+[source,yaml]
+----
+- route:
+    from:
+      uri: direct:start
+      steps:
+        - setBody:
+            expression:
+              xpath:
+                expression: "tokenize(/order/items, ',')[2]"
+                saxon: true
+                resultType: java.lang.String
+        - to:
+            uri: mock:result
+----
+====
 
-Referring to a custom factory:
+For all the XPath expressions that do not set the `saxon` option themselves, set it on the language, for example in
+`application.properties`:
+
+[source,properties]
+----
+camel.language.xpath.saxon=true
+----
+
+Instead of `saxon`, you can also refer to a Saxon `XPathFactory` bean with `factoryRef`:
 
 [source,xml]
 ----
 <xpath factoryRef="saxonFactory" resultType="java.lang.String">current-dateTime()</xpath>
 ----
 
-And declare a bean with the factory:
+where the bean is declared as:
 
 [source,xml]
 ----
 <bean id="saxonFactory" class="net.sf.saxon.xpath.XPathFactoryImpl"/>
 ----
 
-Specifying the object model:
+Or set the Saxon object model with `objectModel`:
 
 [source,xml]
 ----
 <xpath objectModel="http://saxon.sf.net/jaxp/xpath/om" resultType="java.lang.String">current-dateTime()</xpath>
 ----
 
-And the recommended approach is to set `saxon=true` as shown:
+When `saxon` is `true`, the `factoryRef` and `objectModel` options are not used.
 
-[source,xml]
+=== Setting the default XPathFactory with a system property
+
+The expressions that set neither `saxon`, `factoryRef` nor `objectModel` use a default `XPathFactory`, which Camel
+creates once for the JVM. When a JVM system property named `javax.xml.xpath.XPathFactory:<object model URI>` is set,
+Camel creates this factory with `XPathFactory.newInstance(<object model URI>)`, which takes the class name from the
+value of that system property. A system property named `javax.xml.xpath.XPathFactory`, without an object model URI,
+is not used.
+
+For example, to use another JAXP XPath implementation for DOM documents, such as Apache Xalan:
+
 ----
-<xpath saxon="true" resultType="java.lang.String">current-dateTime()</xpath>
+-Djavax.xml.xpath.XPathFactory:http://java.sun.com/jaxp/xpath/dom=org.apache.xpath.jaxp.XPathFactoryImpl
 ----
 
 == Namespace auditing to aid debugging
@@ -892,7 +1042,8 @@ Some points to take into account:
 * The implicit XML namespace
 (`xmlns:xml="http://www.w3.org/XML/1998/namespace"`) is suppressed from
 the output because it adds no value
-* Default namespaces are listed under the `DEFAULT` keyword in the output
+* Default namespaces are listed under the `DEFAULT` keyword in the output.
+`DEFAULT` is a namespace declared without a prefix (`xmlns="..."`): to match its elements, see <<_default_namespaces,Default namespaces>>.
 * Keep in mind that namespaces can be remapped under different scopes.
 Think of a top-level `a` prefix which in inner elements can be assigned
 a different namespace, or the default namespace changing in inner

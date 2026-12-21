@@ -16,6 +16,11 @@ The Jetty component provides HTTP-based endpoints
 for consuming and producing HTTP requests. That is, the Jetty component
 behaves as a simple Web server.
 
+NOTE: The Jetty consumer starts its own Jetty server, on the host and port of its URI.
+In Spring Boot or Quarkus, this is a second HTTP server next to the one of the runtime, and the two cannot use the same port.
+To serve HTTP from the server of the runtime, use xref:platform-http-component.adoc[Platform HTTP]
+(`camel-platform-http-starter` on Spring Boot).
+
 *Stream*
 
 Jetty is stream-based, which means the input it receives is
@@ -470,14 +475,48 @@ access the certificate's key entry in the keystore (this is the same
 password that is supplied to the `keystore` command's `-keypass`
 option).
 
-For details of how to configure SSL on a Jetty endpoint, read the
-following documentation at the Jetty Site:
-http://docs.codehaus.org/display/JETTY/How+to+configure+SSL[http://docs.codehaus.org/display/JETTY/How+to+configure+SSL]
+Instead of the system properties, you can set the component options `keystore`, `sslPassword` and `sslKeyPassword`.
+The system properties take precedence. Both are only used by https endpoints without `sslContextParameters`.
 
-Camel doesn't expose some SSL properties directly, such as needClientAuth
-for mutual authentication requiring a client certificate or wantClientAuth
-for mutual authentication where a client doesn't need a certificate but can
-have one.
+==== Requiring a client certificate
+
+To require a client certificate (mutual TLS), set `clientAuthentication` to `REQUIRE` in the server parameters of the
+`sslContextParameters`, and add a trust store that holds the certificates of the clients, or of the authority that
+signed them. With `WANT` the server asks for a certificate but also accepts a client without one. See
+xref:manual::camel-configuration-utilities.adoc#_setting_client_authentication_on_the_server_side[Setting Client
+Authentication on the Server Side].
+
+._Java-only: an https endpoint that requires a client certificate_
+[source,java]
+----
+KeyStoreParameters keyStore = new KeyStoreParameters();
+keyStore.setResource("server.p12");
+keyStore.setPassword("changeit");
+KeyManagersParameters keyManagers = new KeyManagersParameters();
+keyManagers.setKeyStore(keyStore);
+keyManagers.setKeyPassword("changeit");
+
+KeyStoreParameters trustStore = new KeyStoreParameters();
+trustStore.setResource("clients-truststore.p12");
+trustStore.setPassword("changeit");
+TrustManagersParameters trustManagers = new TrustManagersParameters();
+trustManagers.setKeyStore(trustStore);
+
+SSLContextServerParameters serverParameters = new SSLContextServerParameters();
+serverParameters.setClientAuthentication("REQUIRE");
+
+SSLContextParameters scp = new SSLContextParameters();
+scp.setKeyManagers(keyManagers);
+scp.setTrustManagers(trustManagers);
+scp.setServerParameters(serverParameters);
+context.getRegistry().bind("serverSsl", scp);
+
+from("jetty:https://0.0.0.0:8443/myservice?sslContextParameters=#serverSsl")
+    .to("direct:process");
+----
+
+Without `sslContextParameters`, set `needClientAuth` (or `wantClientAuth`) in the `sslSocketConnectorProperties` of the
+component, as shown in the next section.
 
 ==== Configuring general SSL properties
 
@@ -616,61 +655,48 @@ YAML::
 === Jetty handlers and security configuration
 
 You can configure a list of Jetty handlers on the endpoint, which can be
-useful for enabling advanced Jetty security features. These handlers are
-configured in Spring XML as follows:
+useful for enabling advanced Jetty security features. Jetty 12 builds a
+`Constraint` with `Constraint.Builder`, so create the security handler in
+Java and bind it in the registry. This example requires HTTP Basic
+authentication with users of the `user` role:
 
-._XML-only: Spring bean definitions for Jetty JAAS security handler_
-[source,xml]
+._Java-only: a Jetty 12 security handler with HTTP Basic authentication_
+[source,java]
 ----
-<bean id="userRealm" class="org.mortbay.jetty.plus.jaas.JAASUserRealm">
-    <property name="name" value="tracker-users"/>
-    <property name="loginModuleName" value="ldaploginmodule"/>
-</bean>
+import java.io.File;
+import java.util.List;
 
-<bean id="constraint" class="org.mortbay.jetty.security.Constraint">
-    <property name="name" value="BASIC"/>
-    <property name="roles" value="tracker-users"/>
-    <property name="authenticate" value="true"/>
-</bean>
+import org.eclipse.jetty.ee10.servlet.security.ConstraintMapping;
+import org.eclipse.jetty.ee10.servlet.security.ConstraintSecurityHandler;
+import org.eclipse.jetty.security.Constraint;
+import org.eclipse.jetty.security.HashLoginService;
+import org.eclipse.jetty.security.authentication.BasicAuthenticator;
+import org.eclipse.jetty.util.resource.URLResourceFactory;
 
-<bean id="constraintMapping" class="org.mortbay.jetty.security.ConstraintMapping">
-    <property name="constraint" ref="constraint"/>
-    <property name="pathSpec" value="/*"/>
-</bean>
+Constraint constraint = new Constraint.Builder()
+        .name("BASIC")
+        .roles("user")
+        .authorization(Constraint.Authorization.SPECIFIC_ROLE)
+        .build();
 
-<bean id="securityHandler" class="org.mortbay.jetty.security.SecurityHandler">
-    <property name="userRealm" ref="userRealm"/>
-    <property name="constraintMappings" ref="constraintMapping"/>
-</bean>
+ConstraintMapping mapping = new ConstraintMapping();
+mapping.setPathSpec("/*");
+mapping.setConstraint(constraint);
+
+// users, passwords and roles, one per line, for example: donald: duck, user
+HashLoginService loginService = new HashLoginService("MyRealm",
+        new URLResourceFactory().newResource(new File("realm.properties").toURI()));
+
+ConstraintSecurityHandler securityHandler = new ConstraintSecurityHandler();
+securityHandler.setAuthenticator(new BasicAuthenticator());
+securityHandler.setConstraintMappings(List.of(mapping));
+securityHandler.setLoginService(loginService);
+
+context.getRegistry().bind("securityHandler", securityHandler);
 ----
 
-You can configure a list of Jetty handlers as follows:
-
-._XML-only: Spring bean definitions for Jetty constraint-based security handler_
-[source,xml]
-----
-<bean id="constraint" class="org.eclipse.jetty.http.security.Constraint">
-    <property name="name" value="BASIC"/>
-    <property name="roles" value="tracker-users"/>
-    <property name="authenticate" value="true"/>
-</bean>
-
-<bean id="constraintMapping" class="org.eclipse.jetty.security.ConstraintMapping">
-    <property name="constraint" ref="constraint"/>
-    <property name="pathSpec" value="/*"/>
-</bean>
-
-<bean id="securityHandler" class="org.eclipse.jetty.security.ConstraintSecurityHandler">
-    <property name="authenticator">
-        <bean class="org.eclipse.jetty.security.authentication.BasicAuthenticator"/>
-    </property>
-    <property name="constraintMappings">
-        <list>
-            <ref bean="constraintMapping"/>
-        </list>
-    </property>
-</bean>
-----
+To authenticate against JAAS, use the Jetty `org.eclipse.jetty.security.jaas.JAASLoginService`
+instead of the `HashLoginService`.
 
 You can then define the endpoint as:
 
@@ -710,6 +736,28 @@ YAML::
 
 If you need more handlers, set the `handlers` option equal to a
 comma-separated list of bean IDs.
+
+=== Logging the requests (access log)
+
+Set the `requestLog` option of the component to a Jetty `RequestLog` to log each request that the Jetty servers of the
+component receive. This example writes the log with SLF4J, to the `accesslog` logger:
+
+._Java-only: a Jetty request log that writes to SLF4J_
+[source,java]
+----
+import org.eclipse.jetty.server.CustomRequestLog;
+import org.eclipse.jetty.server.Slf4jRequestLogWriter;
+
+Slf4jRequestLogWriter writer = new Slf4jRequestLogWriter();
+writer.setLoggerName("accesslog");
+CustomRequestLog requestLog = new CustomRequestLog(writer, CustomRequestLog.EXTENDED_NCSA_FORMAT);
+
+JettyHttpComponent12 jetty = context.getComponent("jetty", JettyHttpComponent12.class);
+jetty.setRequestLog(requestLog);
+----
+
+With Camel Main or Spring Boot, bind the `CustomRequestLog` as a bean, for example `myRequestLog`, and refer to it
+with `camel.component.jetty.request-log=#myRequestLog`.
 
 === How to return a custom HTTP 500 reply message
 

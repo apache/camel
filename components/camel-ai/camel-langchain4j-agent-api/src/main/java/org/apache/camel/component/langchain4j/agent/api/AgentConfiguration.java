@@ -629,6 +629,14 @@ public class AgentConfiguration {
      * configuration has been applied but before {@code build()} is called. This provides an escape hatch for
      * configuring any AiServices builder option that is not directly exposed on this configuration class.
      *
+     * <p>
+     * As the customizer runs after the standard configuration, a builder option that it sets can replace the value that
+     * this configuration set. In particular, the builder keeps only one {@code chatRequestTransformer}: a customizer
+     * that sets one replaces the transformer that applies the response format of the structured output (see
+     * {@link AbstractAgent#setResponseFormat}, used by the {@code jsonSchema} and {@code outputClass} options of the
+     * langchain4j-agent component), and the model no longer gets the schema.
+     * </p>
+     *
      * @param  aiServicesCustomizer the customizer to apply to the AiServices builder
      * @return                      this configuration instance for method chaining
      */

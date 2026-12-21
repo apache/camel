@@ -378,6 +378,41 @@ public interface CustomerServiceResource {
 }
 ----
 
+==== HTTP response headers with the Default binding style
+
+With the `Default` binding style, the headers of the Camel message do not become HTTP response headers. When the
+message body is not a `jakarta.ws.rs.core.Response`, only these headers reach the HTTP response:
+
+* `CamelHttpResponseCode`: the HTTP status code.
+* `Content-Type`: the content type of the response.
+* `org.apache.cxf.message.Message.PROTOCOL_HEADERS` (`CxfConstants.PROTOCOL_HEADERS`): a `Map` from the HTTP header
+name to a `List<String>` of values, or to one value.
+
+To send other response headers, use one of these:
+
+* Put them in the `CxfConstants.PROTOCOL_HEADERS` map, as shown below. With `synchronous=true` the consumer ignores this
+map and the `Content-Type` header: build a `Response` instead.
+* Set the message body to a `jakarta.ws.rs.core.Response` that has the status, the headers and the entity. The consumer
+sends it as it is, and ignores the `CamelHttpResponseCode` and `Content-Type` headers.
+* Use the `SimpleConsumer` binding style, which sends the Camel headers that the `HeaderFilterStrategy` allows. The
+HTTP headers of the request, and the parameters that became headers, are on the message too, so the response
+includes them unless the route removes them.
+
+._Java-only: set HTTP response headers with the Default binding style_
+[source,java]
+----
+from("cxfrs:bean:rsServer")
+    .process(exchange -> {
+        Map<String, List<String>> headers = new HashMap<>();
+        headers.put("Cache-Control", List.of("no-cache"));
+        headers.put("Location", List.of("/customerservice/customers/123"));
+        exchange.getMessage().setHeader(CxfConstants.PROTOCOL_HEADERS, headers);
+        exchange.getMessage().setHeader(Exchange.HTTP_RESPONSE_CODE, 201);
+        exchange.getMessage().setHeader(Exchange.CONTENT_TYPE, "application/json");
+        exchange.getMessage().setBody("{\"id\": 123}");
+    });
+----
+
 === How to invoke the REST service through camel-cxfrs producer
 
 The `camel-cxfrs` producer calls the REST service with one of the two client APIs of the
@@ -473,3 +508,120 @@ assertEquals("John", response.getName(), "Get a wrong customer name");
 assertEquals(200, exchange.getMessage().getHeader(Exchange.HTTP_RESPONSE_CODE), "Get a wrong response code");
 assertEquals("value", exchange.getMessage().getHeader("key"), "Get a wrong header value");
 ----
+
+=== HTTP errors returned to the producer
+
+With `throwExceptionOnFailure=true` (the default), a response with an HTTP status code greater than 207 fails the
+exchange with a `CxfOperationException` (in `org.apache.camel.component.cxf.common`). It holds:
+
+* the status code (`getStatusCode()`) and status text (`getStatusText()`);
+* the response headers (`getResponseHeaders()`) and the response entity as a `String` (`getResponseBody()`);
+* for a redirect (3xx), the `Location` header (`getRedirectLocation()`).
+
+When `synchronous` is true, the producer checks the status code only when it reads the response as a
+`jakarta.ws.rs.core.Response`. CXF itself can also fail the exchange for a status code of 300 or more, for example
+with the proxy-based API when the resource method does not return a `Response`.
+
+[tabs]
+====
+Java::
++
+[source,java]
+----
+from("direct:customer")
+    .doTry()
+        .to("cxfrs:bean:customerClient")
+    .doCatch(CxfOperationException.class)
+        .log("Service replied ${exception.statusCode}: ${exception.responseBody}")
+    .end();
+----
+
+XML::
++
+[source,xml]
+----
+<route>
+    <from uri="direct:customer"/>
+    <doTry>
+        <to uri="cxfrs:bean:customerClient"/>
+        <doCatch>
+            <exception>org.apache.camel.component.cxf.common.CxfOperationException</exception>
+            <log message="Service replied ${exception.statusCode}: ${exception.responseBody}"/>
+        </doCatch>
+    </doTry>
+</route>
+----
+
+YAML::
++
+[source,yaml]
+----
+- route:
+    from:
+      uri: direct:customer
+      steps:
+        - doTry:
+            steps:
+              - to:
+                  uri: cxfrs:bean:customerClient
+              - doCatch:
+                  exception:
+                    - org.apache.camel.component.cxf.common.CxfOperationException
+                  steps:
+                    - log:
+                        message: "Service replied ${exception.statusCode}: ${exception.responseBody}"
+----
+====
+
+With `throwExceptionOnFailure=false`, the exchange does not fail on such a status code. The message body is the
+response entity, and the `CamelHttpResponseCode` header holds the status code.
+
+=== Configuring the HTTP client of the producer
+
+The producer sends its requests with the HTTP conduit of CXF. By default, the conduit waits 30 seconds to connect and
+60 seconds for the reply (the `ConnectionTimeout` and `ReceiveTimeout` of the CXF `HTTPClientPolicy`). To change them,
+write a `CxfRsConfigurer` and set it with the `cxfRsConfigurer` option. Its `configureClient` method receives each
+client that the producer creates:
+
+._Java-only: setting the timeouts of the producer in a `CxfRsConfigurer`_
+[source,java]
+----
+public class TimeoutConfigurer implements CxfRsConfigurer {
+
+    @Override
+    public void configure(AbstractJAXRSFactoryBean factoryBean) {
+    }
+
+    @Override
+    public void configureClient(Client client) {
+        HTTPConduit conduit = (HTTPConduit) WebClient.getConfig(client).getConduit();
+        HTTPClientPolicy policy = new HTTPClientPolicy();
+        policy.setConnectionTimeout(5000);
+        policy.setReceiveTimeout(120000);
+        conduit.setClient(policy);
+    }
+
+    @Override
+    public void configureServer(Server server) {
+    }
+}
+----
+
+Bind it in the registry, for example as `timeoutConfigurer`, and refer to it from the endpoint:
+`cxfrs:bean:customerClient?cxfRsConfigurer=#timeoutConfigurer`.
+
+The same `HTTPClientPolicy` controls chunking (`setAllowChunking`, `setChunkingThreshold`). For HTTPS, set the
+`sslContextParameters` and `hostnameVerifier` options of the endpoint.
+
+=== The address of the consumer
+
+The `cxfrs` consumer needs an HTTP server, and its address depends on where it runs:
+
+* On Spring Boot, `camel-cxf-rest-starter` serves the consumer through the CXF servlet. The address is a path, such as
+`cxfrs:/api`, and the service is served under `cxf.path` (default `/services`), for example at
+`\http://localhost:8080/services/api`.
+* In a standalone application, such as Camel Main, the address is a full URL, such as
+`cxfrs://http://0.0.0.0:9000/api`. Add a CXF HTTP transport to the classpath, `cxf-rt-transports-http-jetty` or
+`cxf-rt-transports-http-undertow`, as `camel-cxf-rest` does not include one.
+
+The xref:others:cxf-platform-http.adoc[CXF Platform HTTP] module serves only `cxf` (SOAP) consumers, not `cxfrs`.
