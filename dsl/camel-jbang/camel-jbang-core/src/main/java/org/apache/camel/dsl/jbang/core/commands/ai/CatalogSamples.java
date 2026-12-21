@@ -669,12 +669,21 @@ public final class CatalogSamples {
         String partOf = PART_OF.get(normalize(given));
         answer.put("name", key);
         answer.put("kind", "eip");
+        boolean pattern = isPatternPage(catalog, key);
         if (partOf != null) {
             answer.put("partOf", partOf);
-        } else if (!key.equalsIgnoreCase(normalize(given))) {
+        } else if (!pattern && !key.equalsIgnoreCase(normalize(given))) {
             answer.put("note", "'" + given + "' is done with the " + key + " EIP");
         }
-        answer.put("placement", placement(key));
+        if (pattern) {
+            // the q4p night (qwen4, Dec 2026): the answer for request-reply was named requestReply and placed as a
+            // step, and the model wrote a requestReply: step, which the validator refused
+            String writtenAs = PATTERN_WRITTEN_AS.get(key);
+            answer.put("placement", PATTERN_PLACEMENT.formatted(key)
+                                    + (writtenAs != null ? "; it is written as " + writtenAs : ""));
+        } else {
+            answer.put("placement", placement(key));
+        }
         // the kind of error handler asked for, not the errorHandler it is a part of: noErrorHandler handles nothing
         // (r25: the note showed on 7 noErrorHandler answers)
         String kind = ERROR_HANDLERS.stream().filter(h -> h.equalsIgnoreCase(normalize(given))).findFirst().orElse(key);
@@ -877,6 +886,34 @@ public final class CatalogSamples {
     /** Whether the answer for this EIP says when it acts: the error handlers that handle, and onException. */
     static boolean actsOnExceptions(String name) {
         return "onException".equals(name) || ERROR_HANDLERS.contains(name) && !"noErrorHandler".equals(name);
+    }
+
+    /**
+     * Where a pattern page of the Enterprise Integration Patterns book goes: its name (requestReply, eventMessage,
+     * scatterGather) is the name of the page, not a step (two are options: messageHistory of route, keyValueRepository
+     * of cache).
+     */
+    static final String PATTERN_PLACEMENT = "a pattern of the Enterprise Integration Patterns book, not a step:"
+                                            + " there is no %s: step in a route; write it as the samples do, with"
+                                            + " the steps and options they use";
+
+    /** How the pattern pages whose name invites a step of its own are written in a route. */
+    static final Map<String, String> PATTERN_WRITTEN_AS = Map.of(
+            "requestReply", "a to: with pattern: InOut (or the endpoint parameter exchangePattern: InOut): after the"
+                            + " to: the body is the reply; variableReceive: <name> on the to: keeps the sent message"
+                            + " as the body and puts the reply in ${variable.<name>}",
+            "eventMessage", "a to: with pattern: InOnly (or the endpoint parameter exchangePattern: InOnly): the route"
+                            + " sends the message and does not wait for a reply",
+            "resilience4j", "circuitBreaker:, with resilience4jConfiguration: inside it for its settings",
+            "faultTolerance", "circuitBreaker:, with faultToleranceConfiguration: inside it for its settings");
+
+    /**
+     * Whether the name of a shipped sample is a pattern page of the book (requestReply, eventMessage), which the
+     * catalog has no EIP model for, so no route writes it as a step. The top-level entries (beans) have no model
+     * either.
+     */
+    static boolean isPatternPage(CamelCatalog catalog, String key) {
+        return catalog != null && !TOP_LEVEL.contains(key) && catalog.eipModel(key) == null;
     }
 
     static String placement(String key) {
