@@ -142,6 +142,11 @@ For more information about NFS mount options, see http://linux.die.net/man/5/nfs
 The leader is the pod named in the lease resource. The members of the cluster are the pods that match `clusterLabels`
 and are running and ready.
 
+`clusterLabels` is a label selector on the pods, and all its pairs must match. Set the labels in the pod template of
+the Deployment, not only on the Deployment itself. Without `clusterLabels`, every pod of the namespace is a member. A
+pod whose own labels do not match, or whose `podName` is not its name, is not a member and never becomes the leader:
+it logs `The list of cluster members ... does not contain the current Pod`.
+
 * The leader renews the lease every `retryPeriodMillis` (randomized with `jitterFactor`). When it cannot renew the
   lease, the pod stops being the leader `renewDeadlineMillis` after its last successful renewal, and its clustered
   routes stop.
