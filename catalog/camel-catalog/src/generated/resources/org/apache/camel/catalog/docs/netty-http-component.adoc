@@ -407,6 +407,11 @@ The patterns match the path of the request relative to the path of the endpoint.
 `/admin/*` restricts `/foo/admin/x`, and a request to `/foo` itself has the empty path, which `/*` matches. When
 there are inclusions and none of them matches the path, the path is not restricted.
 
+An inclusion matches the path with or without one trailing slash, and the empty path the same as `/`: `/admin`
+restricts both `/foo/admin` and `/foo/admin/`, and so does `/admin/`. This also applies to an inclusion that is a
+regular expression, such as `/(admin|reports)`. An exclusion matches the path only as it is: `/public` does not exclude
+`/public/`.
+
 The roles of a user are the names of the JAAS principals of the login whose class name contains `role` (ignoring
 case). To use other principal classes, set the `roleClassNames` property (a comma-separated list of class names) of
 the `SecurityAuthenticator`.
