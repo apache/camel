@@ -50,7 +50,9 @@ class CatalogDocExamplesTest {
     /** Examples that show what only the runtime knows, by page and a text found in the example. */
     private static final Map<String, String> EXAMPLES_SKIPPED = Map.of(
             "simple-advanced", "${foo", // a custom simple function registered at runtime
-            "yaml-dsl", "myStep:"); // a step contributed by a custom YAML deserializer
+            "yaml-dsl", "myStep:", // a step contributed by a custom YAML deserializer
+            // the wss:// address, which the component reads but its syntax (host:port/path) cannot describe
+            "vertx-websocket-component", "wss://example.com");
 
     private static CamelCatalog catalog;
 
