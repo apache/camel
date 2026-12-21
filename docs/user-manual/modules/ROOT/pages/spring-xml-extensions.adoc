@@ -199,7 +199,9 @@ Spring finds the Camel XML namespace through the `META-INF/spring.handlers` and 
 the `camel-spring-xml` JAR.
 
 The error `Unable to locate Spring NamespaceHandler for XML schema namespace [http://camel.apache.org/schema/spring]`,
-or an error that Spring cannot find the Camel XSD, means that this JAR is not on the classpath.
+or an error that Spring cannot find the Camel XSD, such as
+`SAXParseException: cvc-complex-type.2.4.c: The matching wildcard is strict, but no declaration can be found for element 'camelContext'`,
+means that this JAR is not on the classpath.
 Add the `camel-spring-xml` dependency, or `camel-spring-boot-xml-starter` on Spring Boot, as shown in the
 "Using Spring XML" section above.
 
