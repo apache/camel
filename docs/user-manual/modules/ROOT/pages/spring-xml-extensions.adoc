@@ -190,3 +190,71 @@ You can also use the ANT style for inclusion and exclusion, as mentioned above i
 See more details at xref:advanced-configuration-of-camelcontext-using-spring.adoc[Camel Spring XML Auto Configuration]
 and https://github.com/apache/camel-spring-boot-examples/tree/main/xml-import[Spring Boot classic XML] example.
 
+
+== Troubleshooting
+
+=== Unable to locate Spring NamespaceHandler
+
+Spring finds the Camel XML namespace through the `META-INF/spring.handlers` and `META-INF/spring.schemas` files in
+the `camel-spring-xml` JAR.
+
+The error `Unable to locate Spring NamespaceHandler for XML schema namespace [http://camel.apache.org/schema/spring]`,
+or an error that Spring cannot find the Camel XSD, such as
+`SAXParseException: cvc-complex-type.2.4.c: The matching wildcard is strict, but no declaration can be found for element 'camelContext'`,
+means that this JAR is not on the classpath.
+Add the `camel-spring-xml` dependency, or `camel-spring-boot-xml-starter` on Spring Boot, as shown in the
+"Using Spring XML" section above.
+
+=== Uber JAR
+
+An uber JAR (fat JAR) puts the content of many JARs into one JAR.
+Several Spring and Camel JARs have their own `META-INF/spring.handlers` and `META-INF/spring.schemas` files.
+The uber JAR must have all their lines, not only the file of one JAR.
+
+With the `maven-shade-plugin`, append these files with the `AppendingTransformer`:
+
+[source,xml]
+----
+<transformers>
+  <transformer implementation="org.apache.maven.plugins.shade.resource.AppendingTransformer">
+    <resource>META-INF/spring.handlers</resource>
+  </transformer>
+  <transformer implementation="org.apache.maven.plugins.shade.resource.AppendingTransformer">
+    <resource>META-INF/spring.schemas</resource>
+  </transformer>
+</transformers>
+----
+
+=== The IDE and the XSD
+
+At runtime, Spring reads the Camel XSD from the `camel-spring-xml` JAR.
+The `META-INF/spring.schemas` file maps `http://camel.apache.org/schema/spring/camel-spring.xsd` to the copy in the JAR.
+
+An IDE can download the XSD from the website instead, which can be from another Camel version than yours.
+The IDE can then accept an option that fails at startup, or flag an option that works.
+Check the `camel-spring.xsd` in the `camel-spring-xml` JAR of your Camel version.
+
+=== Mixed Camel versions
+
+A `NoSuchMethodError`, `NoClassDefFoundError` or `ClassNotFoundException` at startup often means that the classpath
+has Camel JARs of different versions. All Camel JARs must have the same version.
+
+Import the `camel-bom` and leave out the versions of the Camel dependencies:
+
+[source,xml]
+----
+<dependencyManagement>
+  <dependencies>
+    <dependency>
+      <groupId>org.apache.camel</groupId>
+      <artifactId>camel-bom</artifactId>
+      <version>${camel.version}</version>
+      <type>pom</type>
+      <scope>import</scope>
+    </dependency>
+  </dependencies>
+</dependencyManagement>
+----
+
+On Spring Boot, import `org.apache.camel.springboot:camel-spring-boot-bom` instead.
+Run `mvn dependency:tree` to see which versions end up on the classpath.

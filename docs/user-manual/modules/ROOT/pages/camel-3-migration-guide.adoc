@@ -139,6 +139,9 @@ All deprecated APIs and components from Camel 2.x have been removed in Camel 3.
 
 The Camel `Main` class has been moved out of `camel-core` into `camel-main` so you should add that as dependency if you use Main.
 
+The `Main` class for Spring XML files is `org.apache.camel.spring.Main`. It is in `camel-spring-main` since Camel 3.2,
+and was in `camel-spring` before.
+
 === Properties component
 
 The `properties` component has configuring custom prefix and suffix tokens removed as if in use, they had potential issues with clashing with simple languages and elsewhere. The default tokens are now hardcoded and always in use.
@@ -156,6 +159,11 @@ The implementation is still named `org.apache.camel.component.properties.Propert
 === Removed components
 
 We have removed all deprecated components from Camel 2.x, including the old `camel-http`, `camel-hdfs`, `camel-mina`, `camel-mongodb`, `camel-netty`, `camel-netty-http`, `camel-quartz`, `camel-restlet` and `camel-rx` components.
+
+There is no replacement for `camel-restlet`. For a REST service, use the xref:rest-dsl.adoc[Rest DSL] with
+xref:components::platform-http-component.adoc[Platform HTTP] or xref:components::servlet-component.adoc[Servlet].
+A `restlet:` producer endpoint becomes an xref:components::http-component.adoc[HTTP] endpoint, with the `httpMethod`
+option to set the HTTP method.
 
 We removed `camel-jibx` component which wasn't working on JDK 8.
 
@@ -580,11 +588,21 @@ The class `org.apache.camel.management.JmxSystemPropertyKeys` has been moved to 
 
 The class `org.apache.camel.builder.xml.XPathBuilder` has been moved to `org.apache.camel.language.xpath.XPathBuilder` and in the `camel-xpath` JAR.
 
+The class `org.apache.camel.builder.xml.Namespaces` has been moved to `org.apache.camel.support.builder.Namespaces` and in the `camel-support` JAR.
+
 The annotation `org.apache.camel.language.XPath` has been moved to `org.apache.camel.language.xpath.XPath` and in the `camel-xpath` JAR.
 
 The exception `org.apache.camel.builder.xml.InvalidXPathExpression` has been renamed to `org.apache.camel.language.xpath.InvalidXPathException` and in the `camel-xpath` JAR.
 
 The annotation `org.apache.camel.language.Bean` has been moved to `org.apache.camel.language.bean.Bean` and in the `camel-bean` JAR.
+
+The class `org.apache.camel.component.bean.BeanInvocation` has been removed. To call a method with arguments chosen at
+runtime, name them in the method option, such as `.bean(ExampleBean.class, "methodName(${header.a}, ${header.b})")`
+(see xref:bean-binding.adoc[Bean Binding]), or set the method name in the `CamelBeanMethodName` header.
+
+The interface `org.apache.camel.EndpointConfiguration` and the method `Endpoint.getEndpointConfiguration()` have been
+removed. Use the getters of the endpoint class, or the `endpointProperties(uri)` method of the `RuntimeCamelCatalog` to
+read the options of an endpoint URI.
 
 The annotation `org.apache.camel.language.Simple` has been moved to `org.apache.camel.language.simple.Simple`.
 
@@ -731,6 +749,21 @@ The class `org.apache.camel.impl.ThrottlingInflightRoutePolicy` has been moved t
 The class `XsltAggregationStrategy` has been moved from `org.apache.camel.util.toolbox.XsltAggregationStrategy` in the camel-core JAR to `org.apache.camel.component.xslt.XsltAggregationStrategy` and moved to the `camel-xslt` JAR.
 
 When using the option `groupedExchange` on the aggregator EIP then the output of the aggregation is now longer also stored in the exchange property `Exchange.GROUPED_EXCHANGE`. This behaviour was already deprecated from Camel 2.13 onwards.
+
+The interface `AggregationStrategy` has been moved from `org.apache.camel.processor.aggregate.AggregationStrategy` to
+`org.apache.camel.AggregationStrategy` in the `camel-api` JAR.
+
+The interfaces `CompletionAwareAggregationStrategy`, `TimeoutAwareAggregationStrategy`,
+`PreCompletionAwareAggregationStrategy` and `OptimisticLockingAwareAggregationStrategy` have been removed. Their methods
+are now default methods of `AggregationStrategy`, which you override instead:
+
+* `onCompletion` instead of `CompletionAwareAggregationStrategy`
+* `timeout` instead of `TimeoutAwareAggregationStrategy`
+* `preComplete`, together with `canPreComplete` returning `true`, instead of `PreCompletionAwareAggregationStrategy`
+* `onOptimisticLockFailure` instead of `OptimisticLockingAwareAggregationStrategy`
+
+The built-in strategies, such as `UseLatestAggregationStrategy` and `GroupedBodyAggregationStrategy`, stay in the
+`org.apache.camel.processor.aggregate` package, now in the `camel-base` JAR.
 
 === Fallback type converters
 
