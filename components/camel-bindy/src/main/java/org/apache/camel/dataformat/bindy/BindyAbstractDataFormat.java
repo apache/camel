@@ -221,7 +221,10 @@ public abstract class BindyAbstractDataFormat extends ServiceSupport implements 
 
     @Override
     protected void doStart() throws Exception {
-        // noop
+        if (classType != null) {
+            // fail on start, as the model factory is only created on the first message
+            BindyAbstractFactory.checkLinkFields(classType);
+        }
     }
 
     @Override

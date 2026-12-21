@@ -214,8 +214,14 @@ public class BindyCsvFactory extends BindyAbstractFactory implements BindyFactor
             CamelContext camelContext, Map<String, Object> model, int line, int pos, int counterMandatoryFields, String data,
             DataField dataField)
             throws Exception {
-        org.apache.camel.util.ObjectHelper.notNull(dataField,
-                "No position " + pos + " defined for the field: " + data + ", line: " + line);
+        if (dataField == null) {
+            throw new IllegalArgumentException(
+                    "Line " + line + " has a value at position " + pos + " (" + data + "), but the model has no @DataField"
+                                               + " at position " + pos
+                                               + ": the line has more values than the model, or a value in a gap"
+                                               + " between the positions. Set @CsvRecord(skipField = true) to ignore"
+                                               + " the values that have no @DataField.");
+        }
 
         if (dataField.trim()) {
             data = data.trim();

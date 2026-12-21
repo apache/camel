@@ -417,6 +417,10 @@ public class Client {
 }
 ----
 
+The type of a `@Link` field must be a concrete class with a no-arg constructor, as Bindy creates the linked object.
+A model with an interface or an abstract class as the type of a `@Link` field is rejected with an
+`IllegalArgumentException` when the data format starts.
+
 === 3. DataField
 
 The DataField annotation defines the property of the field. Each
@@ -549,7 +553,7 @@ on the same position is rejected with an `IllegalArgumentException`.
 
 The positions can have gaps (for example `1`, `2`, `4`) to skip columns of the CSV: on unmarshal, set
 `@CsvRecord(skipField = true)`, as a line with a value in a column that has no `@DataField` is otherwise rejected
-with "No position 3 defined ...". On marshal, the fields are written next to each other: no empty column is written
+with an `IllegalArgumentException` that names the line and the position. On marshal, the fields are written next to each other: no empty column is written
 for a gap, so the positions `1`, `2`, `4` give three columns.
 
 *case 2: pattern*

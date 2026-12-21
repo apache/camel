@@ -20,6 +20,7 @@ import org.apache.camel.CamelExecutionException;
 import org.apache.camel.builder.RouteBuilder;
 import org.apache.camel.component.mock.MockEndpoint;
 import org.apache.camel.dataformat.bindy.model.csv.MyCsvRecordDuplicatePosition;
+import org.apache.camel.dataformat.bindy.model.csv.MyCsvRecordLinkInterface;
 import org.apache.camel.dataformat.bindy.model.csv.MyCsvRecordPositionGap;
 import org.apache.camel.model.dataformat.BindyType;
 import org.apache.camel.test.junit6.CamelTestSupport;
@@ -100,5 +101,46 @@ public class BindyCsvDataFieldPositionTest extends CamelTestSupport {
         assertTrue(message.contains(MyCsvRecordDuplicatePosition.class.getName()), message);
         assertTrue(message.contains("city"), message);
         assertTrue(message.contains("country"), message);
+    }
+
+    @Test
+    public void testMoreValuesThanModelIsRejectedWithClearMessage() throws Exception {
+        context.addRoutes(new RouteBuilder() {
+            @Override
+            public void configure() {
+                from("direct:gap").unmarshal().bindy(BindyType.Csv, MyCsvRecordPositionGap.class).to("mock:result");
+            }
+        });
+
+        // positions 1, 2 and 4 only: the third value has no @DataField
+        CamelExecutionException e = assertThrows(CamelExecutionException.class,
+                () -> template.sendBody("direct:gap", "Camel,Amsterdam,extra,NL"));
+
+        IllegalArgumentException cause = assertInstanceOf(IllegalArgumentException.class, e.getCause());
+        String message = cause.getMessage();
+        assertTrue(message.contains("position 3 (extra)"), message);
+        assertTrue(message.contains("no @DataField"), message);
+        assertTrue(message.contains("skipField = true"), message);
+    }
+
+    @Test
+    public void testLinkToInterfaceFailsOnStart() {
+        Exception e = assertThrows(Exception.class, () -> context.addRoutes(new RouteBuilder() {
+            @Override
+            public void configure() {
+                from("direct:link").unmarshal().bindy(BindyType.Csv, MyCsvRecordLinkInterface.class)
+                        .to("mock:result");
+            }
+        }));
+
+        Throwable cause = e;
+        while (cause != null && !(cause instanceof IllegalArgumentException)) {
+            cause = cause.getCause();
+        }
+        assertNotNull(cause, "expected an IllegalArgumentException in the cause chain of " + e);
+        String message = cause.getMessage();
+        assertTrue(message.contains("@Link field linked"), message);
+        assertTrue(message.contains(MyCsvRecordLinkInterface.Linked.class.getName()), message);
+        assertTrue(message.contains("concrete class"), message);
     }
 }

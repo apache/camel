@@ -17,6 +17,7 @@
 package org.apache.camel.dataformat.bindy;
 
 import java.lang.reflect.Field;
+import java.lang.reflect.Modifier;
 import java.lang.reflect.ParameterizedType;
 import java.lang.reflect.Type;
 import java.text.NumberFormat;
@@ -94,6 +95,7 @@ public abstract class BindyAbstractFactory implements BindyFactory {
                 if (LOG.isDebugEnabled()) {
                     LOG.debug("Class linked: {}, Field: {}", field.getType(), field);
                 }
+                checkLinkFieldType(field);
 
                 models.add(field.getType());
                 modelClassNames.add(field.getType().getName());
@@ -118,6 +120,46 @@ public abstract class BindyAbstractFactory implements BindyFactory {
                 loadModels(clazz);
             }
 
+        }
+    }
+
+    /**
+     * Checks that the types of the {@link Link} fields of the model, and of the classes it links, can be created by
+     * Bindy, so a model with an interface or an abstract class as a link fails when the data format starts, and not on
+     * the first message.
+     *
+     * @param  root                     the model class
+     * @throws IllegalArgumentException if a {@link Link} field does not have a concrete class as type
+     */
+    public static void checkLinkFields(Class<?> root) {
+        checkLinkFields(root, new HashSet<>());
+    }
+
+    private static void checkLinkFields(Class<?> model, Set<Class<?>> visited) {
+        if (!visited.add(model)) {
+            return;
+        }
+        for (Field field : model.getDeclaredFields()) {
+            if (field.getAnnotation(Link.class) != null) {
+                checkLinkFieldType(field);
+                checkLinkFields(field.getType(), visited);
+            }
+            if (field.getAnnotation(OneToMany.class) != null
+                    && field.getGenericType() instanceof ParameterizedType listType
+                    && listType.getActualTypeArguments()[0] instanceof Class<?> clazz) {
+                checkLinkFields(clazz, visited);
+            }
+        }
+    }
+
+    private static void checkLinkFieldType(Field field) {
+        Class<?> type = field.getType();
+        if (type.isInterface() || type.isPrimitive() || type.isArray() || Modifier.isAbstract(type.getModifiers())) {
+            throw new IllegalArgumentException(
+                    "The @Link field " + field.getName() + " of " + field.getDeclaringClass().getName() + " has the type "
+                                               + type.getName()
+                                               + ", which Bindy cannot create: @Link needs a concrete class with a"
+                                               + " no-arg constructor");
         }
     }
 
