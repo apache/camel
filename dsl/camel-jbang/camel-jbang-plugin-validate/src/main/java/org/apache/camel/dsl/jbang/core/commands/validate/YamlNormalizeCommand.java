@@ -31,6 +31,8 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 import org.aesh.command.CommandDefinition;
 import org.aesh.command.option.Arguments;
@@ -58,6 +60,11 @@ public class YamlNormalizeCommand extends CamelCommand {
     // the top-level elements of a file that apply to the routes of that file only
     private static final Set<String> SCOPED = Set.of("onException", "errorHandler", "onCompletion", "intercept",
             "interceptFrom", "interceptSendToEndpoint");
+    // the top-level blocks that a feature adds to the YAML DSL and that are not part of the route model, so the dump the
+    // output is written from does not have them: they are copied from the input file as they are (CAMEL-28472)
+    private static final Set<String> KEPT = Set.of("semantic");
+    // the key of a top-level entry, as route in "- route:"
+    private static final Pattern ENTRY_KEY = Pattern.compile("- ([\\w-]+):");
 
     @Mixin
     MavenResolverMixin mavenResolver;
@@ -203,16 +210,23 @@ public class YamlNormalizeCommand extends CamelCommand {
         }
         String routes = KameletNormalizer.withoutTemplates(normalized, kameletIds);
 
-        // what was dumped for each input file that is not a Kamelet
+        // what was dumped for each input file that is not a Kamelet, after the blocks of the file the dump does not have
         Map<String, String> perFile = new LinkedHashMap<>();
+        StringBuilder allKept = new StringBuilder();
         for (String n : matched) {
             if (!kamelets.containsKey(n)) {
                 String text = readFile(perFileDir.resolve(names.get(sourcePath(n))).toString());
+                String content = readFile(n);
+                String kept = content != null ? keptBlocks(content) : "";
+                allKept.append(kept);
                 if (text != null) {
-                    perFile.put(n, KameletNormalizer.withoutTemplates(text, kameletIds));
+                    perFile.put(n, kept + KameletNormalizer.withoutTemplates(text, kameletIds));
+                } else if (!kept.isEmpty()) {
+                    perFile.put(n, kept);
                 }
             }
         }
+        routes = allKept + routes;
 
         Path outPath = output != null ? Path.of(output) : null;
         if (outPath != null && isDirectory(outPath)) {
@@ -307,6 +321,55 @@ public class YamlNormalizeCommand extends CamelCommand {
             }
         }
         return answer;
+    }
+
+    /**
+     * The top-level blocks of a YAML DSL file that are copied to the output as they are ({@code - semantic:}), with the
+     * comment lines just above each of them, in the order of the file. These are not part of the route model, so the
+     * dump does not have them.
+     */
+    static String keptBlocks(String yaml) {
+        StringBuilder answer = new StringBuilder();
+        List<String> block = null;
+        // the blank lines and the top-level comment lines since the last line of a block
+        List<String> pending = new ArrayList<>();
+        for (String line : yaml.split("\n")) {
+            line = line.endsWith("\r") ? line.substring(0, line.length() - 1) : line;
+            if (line.isBlank() || line.startsWith("#")) {
+                pending.add(line);
+            } else if (line.startsWith("- ") || line.startsWith("---") || line.startsWith("...")) {
+                appendBlock(answer, block);
+                block = null;
+                Matcher m = ENTRY_KEY.matcher(line);
+                if (m.lookingAt() && KEPT.contains(m.group(1))) {
+                    block = new ArrayList<>();
+                    for (String p : pending) {
+                        if (!p.isBlank()) {
+                            block.add(p);
+                        }
+                    }
+                    block.add(line);
+                }
+                pending.clear();
+            } else {
+                // a line of the current entry
+                if (block != null) {
+                    block.addAll(pending);
+                    block.add(line);
+                }
+                pending.clear();
+            }
+        }
+        appendBlock(answer, block);
+        return answer.toString();
+    }
+
+    private static void appendBlock(StringBuilder answer, List<String> block) {
+        if (block != null) {
+            for (String line : block) {
+                answer.append(line).append('\n');
+            }
+        }
     }
 
     /**
