@@ -524,6 +524,13 @@ myQuery = {"query":{"match":{"body":"Hello \\{{name\\}}"}}}
 
 If for some reason, the backslash character before the double curly brackets must not be interpreted as an escape character, it is possible to add another backslash in front of it to escape it, it will then be seen as a backslash.
 
+Placeholders are resolved in all the text of a route: the endpoint URIs, the options of the EIPs, and the text of the
+expressions, also of `constant(...)` and `simple(...)`. So a text that comes from outside the application, such as a
+value read from a database or a file, must not become part of the route text, where a `+{{+` in it is taken as a
+placeholder. Pass it in the message body or a header instead, for example with a processor or
+`setHeader("query", () -> sql)`, and refer to it with `${body}` or `${header.query}`. Simple uses the value of the
+header as it is.
+
 === Using property placeholders multiple times
 
 You can of course also use placeholders several times:
@@ -745,6 +752,10 @@ tag as shown below:
 Notice how the hello bean is using pure Spring property placeholders using
 the `${}` notation. And in the Camel routes we use the Camel
 placeholder notation with `{\{key}}`.
+
+Spring resolves `${key}` placeholders only in the Spring beans. Camel reads the routes of `<camelContext>`, so a
+`${key}` in a route, such as in the `uri` of `<from>`, is not resolved: it stays as it is, and the endpoint gets the
+text `${key}`. Use `{\{key}}` in the routes. With the bridge bean, Camel resolves it from the Spring properties.
 
 
 == Property Placeholder Functions
