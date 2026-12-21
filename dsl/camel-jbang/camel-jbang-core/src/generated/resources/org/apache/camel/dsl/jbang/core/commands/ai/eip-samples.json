@@ -1265,6 +1265,10 @@
     {
       "source": "routes.adoc",
       "yaml": "- route:\n    precondition: \"'{{format}}' == 'xml'\"\n    from:\n      uri: \"direct:in\"\n      steps:\n        - unmarshal:\n            jaxb:\n              contextPath: com.foo.model\n        - to:\n            uri: direct:out\n"
+    },
+    {
+      "source": "routes.adoc",
+      "yaml": "- route:\n    id: import\n    autoStartup: false\n    from:\n      uri: file:inbox\n      steps:\n        - to:\n            uri: log:import\n"
     }
   ],
   "routeConfiguration": [
