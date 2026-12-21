@@ -33,6 +33,59 @@ Maven users will need to add the following dependency to their `pom.xml` for thi
 </dependency>
 ----
 
+== Configure individual test methods
+
+*Since Camel 4.25*
+
+Use `org.apache.camel.test.main.junit5.CamelTest` instead of JUnit's `@Test` to configure a Camel Main
+context for an individual method. It can be used on its own or together with `@CamelMainTest` on the
+test class. Class and nested-class configuration is applied first; method properties override class
+properties. Existing `@Configure`, `@ReplaceInRegistry` and Camel injection annotations remain supported.
+
+Every `@CamelTest` method gets a new context, started before `@BeforeEach` and closed after `@AfterEach`,
+even with `@TestInstance(PER_CLASS)`. Ordinary `@Test` methods retain the existing lifecycle and share
+their class context when using `PER_CLASS`.
+
+[source,java]
+----
+import org.apache.camel.BeanInject;
+import org.apache.camel.CamelContext;
+import org.apache.camel.test.main.junit5.CamelMainTest;
+import org.apache.camel.test.main.junit5.CamelTest;
+
+@CamelMainTest(properties = "greeting=Hello")
+class GreetingTest {
+    @BeanInject
+    CamelContext context;
+
+    @CamelTest(routeLocations = "classpath:routes/greeting.camel.yaml",
+               properties = "greeting=Welcome",
+               mockEndpoints = "http:*")
+    void welcome() {
+        // Exercise the routes using this method's configuration.
+    }
+}
+----
+
+The `value` shorthand and `routeLocations` both append route locations to the
+`camel.main.routesIncludePattern` override property. If neither is specified, a resource named
+`TestClass.camel.yaml` in the test class's package is loaded if present. Add the appropriate route DSL
+dependency, such as `camel-yaml-dsl`, to the test classpath.
+
+The `propertyLocations` attribute appends locations to the `camel.component.properties.location`
+override property. By default, an optional `TestClass.properties` resource in the test class's package
+is used. Explicit locations are required unless marked `;optional=true`. Method property overrides
+take precedence over properties loaded from files.
+
+The `mockEndpoints` and `stubEndpoints` arrays accept Camel endpoint patterns (exact URI, wildcard or
+regular expression). They replace matching endpoints *before the original component or endpoint is
+created*, including consumer and dynamic endpoints. This differs from `@CamelMainTest`'s
+`mockEndpoints` and `mockEndpointsAndSkip`, which instantiate the original endpoint first.
+Mock replacement skips delivery to the original endpoint, and mock patterns take precedence over
+stub patterns. Replacement URIs are `mock:original-uri` or `stub:original-uri` without query parameters;
+existing mock and stub URIs are not replaced again. Select patterns carefully: a mock endpoint cannot
+serve as a route consumer.
+
 == Specify a main class
 
 Most of the time, a Camel Main application has a main class from which all the Camel related classes are found.

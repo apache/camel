@@ -32,7 +32,9 @@ import org.junit.jupiter.api.extension.ExtendWith;
 /**
  * {@code @CamelMainTest} is an annotation allowing to mark a test class as a test of a Camel Main application. A
  * specific Camel context is created, initialized and started under the same conditions as a Camel Main application. The
- * annotation can be inherited from a parent class.
+ * annotation can be inherited from a parent class. Use {@link CamelTest} on individual methods to override properties,
+ * load route resources, or replace endpoints in a context dedicated to that method, including when the test instance
+ * lifecycle is {@code PER_CLASS}.
  * <p/>
  * In the next example, the annotation {@code CamelMainTest} on the test class {@code SomeTest} indicates that the main
  * class of the Camel Main application to simulate is {@code SomeMainClass} and has one additional configuration class
@@ -49,6 +51,7 @@ import org.junit.jupiter.api.extension.ExtendWith;
  * </pre>
  *
  * @see AdviceRouteMapping
+ * @see CamelTest
  */
 @Target(ElementType.TYPE)
 @Retention(RetentionPolicy.RUNTIME)
