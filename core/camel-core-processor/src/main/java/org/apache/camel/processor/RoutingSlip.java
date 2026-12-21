@@ -73,6 +73,10 @@ public class RoutingSlip extends BaseProcessorSupport implements Traceable, IdAw
     protected final CamelContext camelContext;
     protected AsyncProcessor errorHandler;
     protected Set<String> allowedSchemes;
+    // the normalized uris of the recent steps of the current start (none when caching is disabled). Each step reads it
+    // once and adds its uri to the cache it read, and stopping the processor detaches the cache, so an exchange that is
+    // still running then cannot keep its uri on the processor
+    private volatile RecipientUriCache uriCache;
 
     /**
      * The iterator to be used for retrieving the next routing slip(s) to be used.
@@ -261,8 +265,9 @@ public class RoutingSlip extends BaseProcessorSupport implements Traceable, IdAw
             boolean prototype = cacheSize < 0;
             Endpoint endpoint;
             try {
+                final RecipientUriCache cache = uriCache;
                 Object recipient = iter.next(exchange);
-                recipient = prepareRecipient(exchange, recipient);
+                recipient = ProcessorHelper.prepareRecipient(exchange, recipient, cache);
                 // enforce the optional allowed-schemes allow-list on the resolved dynamic recipient (CAMEL-24298)
                 ProcessorHelper.checkAllowedSchemes(allowedSchemes, recipient);
                 Endpoint existing = getExistingEndpoint(exchange, recipient);
@@ -276,6 +281,10 @@ public class RoutingSlip extends BaseProcessorSupport implements Traceable, IdAw
                 // if no endpoint was resolved then try the next
                 if (endpoint == null) {
                     continue;
+                }
+                if (cache != null) {
+                    // keep only a uri that passed the allowed schemes and resolved to an endpoint
+                    cache.put(recipient);
                 }
             } catch (Exception e) {
                 // error resolving endpoint so we should break out
@@ -466,8 +475,9 @@ public class RoutingSlip extends BaseProcessorSupport implements Traceable, IdAw
                 Endpoint nextEndpoint;
                 boolean prototype = cacheSize < 0;
                 try {
+                    final RecipientUriCache cache = uriCache;
                     Object recipient = iter.next(stepExchange);
-                    recipient = prepareRecipient(stepExchange, recipient);
+                    recipient = ProcessorHelper.prepareRecipient(stepExchange, recipient, cache);
                     // enforce the optional allowed-schemes allow-list on the resolved dynamic recipient (CAMEL-24298)
                     ProcessorHelper.checkAllowedSchemes(allowedSchemes, recipient);
                     Endpoint existing = getExistingEndpoint(stepExchange, recipient);
@@ -481,6 +491,10 @@ public class RoutingSlip extends BaseProcessorSupport implements Traceable, IdAw
                     // if no endpoint was resolved then try the next
                     if (nextEndpoint == null) {
                         continue;
+                    }
+                    if (cache != null) {
+                        // keep only a uri that passed the allowed schemes and resolved to an endpoint
+                        cache.put(recipient);
                     }
                 } catch (Exception e) {
                     // error resolving endpoint so we should break out
@@ -562,10 +576,12 @@ public class RoutingSlip extends BaseProcessorSupport implements Traceable, IdAw
         }
 
         ServiceHelper.startService(producerCache, errorHandler);
+        uriCache = cacheSize < 0 ? null : new RecipientUriCache();
     }
 
     @Override
     protected void doStop() throws Exception {
+        uriCache = null;
         ServiceHelper.stopService(producerCache, errorHandler);
     }
 
