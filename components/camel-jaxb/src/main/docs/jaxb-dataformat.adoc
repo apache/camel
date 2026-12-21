@@ -284,6 +284,116 @@ from("direct:start")
 property on the JAXB Marshaller. If you don't want the JAXB Marshaller to generate
 the XML declaration, you can set this option to be `true`. The default value of this property is `false`.
 
+==== Writing a large XML file
+
+To write a large XML file without holding all the data in memory, write the file in parts:
+the start tag of the root element, then each element, and then the end tag.
+Each element is marshalled with `fragment` enabled, so it has no XML declaration of its own,
+and is appended to the file. No special streaming writer is needed for this.
+
+In the example below, the `findOrders` method of the `orderService` bean returns an `Iterator` of `Order` objects.
+The xref:eips:split-eip.adoc[Split] EIP in streaming mode takes one order at a time from the iterator.
+The data can also come from a component that streams its result,
+such as the xref:ROOT:sql-component.adoc[SQL] component with `outputType=StreamList`.
+
+[tabs]
+====
+Java::
++
+[source,java]
+----
+JaxbDataFormat jaxb = new JaxbDataFormat("com.mycompany.model");
+jaxb.setFragment(true);
+
+from("direct:export")
+    // the XML declaration and the start tag of the root element, in a new file
+    .setBody(constant("<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<orders>\n"))
+    .to("file:export?fileName=orders.xml&fileExist=Override")
+    // returns an Iterator of Order objects
+    .to("bean:orderService?method=findOrders")
+    // each order is marshalled on its own and appended to the file
+    .split(body()).streaming()
+        .marshal(jaxb)
+        .to("file:export?fileName=orders.xml&fileExist=Append")
+    .end()
+    // the end tag of the root element
+    .setBody(constant("</orders>\n"))
+    .to("file:export?fileName=orders.xml&fileExist=Append");
+----
+
+XML::
++
+[source,xml]
+----
+<route>
+    <from uri="direct:export"/>
+    <setBody>
+        <constant><![CDATA[<?xml version="1.0" encoding="UTF-8"?><orders>]]></constant>
+    </setBody>
+    <to uri="file:export?fileName=orders.xml&amp;fileExist=Override"/>
+    <to uri="bean:orderService?method=findOrders"/>
+    <split streaming="true">
+        <simple>${body}</simple>
+        <marshal>
+            <jaxb contextPath="com.mycompany.model" fragment="true"/>
+        </marshal>
+        <to uri="file:export?fileName=orders.xml&amp;fileExist=Append"/>
+    </split>
+    <setBody>
+        <constant><![CDATA[</orders>]]></constant>
+    </setBody>
+    <to uri="file:export?fileName=orders.xml&amp;fileExist=Append"/>
+</route>
+----
+
+YAML::
++
+[source,yaml]
+----
+- route:
+    from:
+      uri: direct:export
+      steps:
+        - setBody:
+            expression:
+              constant:
+                expression: '<?xml version="1.0" encoding="UTF-8"?><orders>'
+        - to:
+            uri: file:export
+            parameters:
+              fileName: orders.xml
+              fileExist: Override
+        - to:
+            uri: bean:orderService
+            parameters:
+              method: findOrders
+        - split:
+            streaming: true
+            expression:
+              simple:
+                expression: "${body}"
+            steps:
+              - marshal:
+                  jaxb:
+                    contextPath: com.mycompany.model
+                    fragment: true
+              - to:
+                  uri: file:export
+                  parameters:
+                    fileName: orders.xml
+                    fileExist: Append
+        - setBody:
+            expression:
+              constant:
+                expression: "</orders>"
+        - to:
+            uri: file:export
+            parameters:
+              fileName: orders.xml
+              fileExist: Append
+----
+====
+
 === Ignoring Non-XML Characters
 
 `JaxbDataFormat` supports ignoring

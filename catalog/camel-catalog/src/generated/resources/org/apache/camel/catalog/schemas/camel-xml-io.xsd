@@ -9564,8 +9564,9 @@ should be resolved. You can separate multiple schema files by using the ',' char
           <xs:annotation>
             <xs:documentation xml:lang="en">
 <![CDATA[
-Whether to ignore headers that were not unmarshalled. If false, such headers are stored in the header
-org.apache.camel.dataformat.soap.UNMARSHALLED_HEADER_LIST. Default value: false
+Whether to ignore the SOAP headers. If true, unmarshal does not store the SOAP header elements in the header
+org.apache.camel.dataformat.soap.UNMARSHALLED_HEADER_LIST, and marshal does not write the content of that header into
+the SOAP header. Default value: false
 ]]>
             </xs:documentation>
           </xs:annotation>

@@ -189,22 +189,41 @@ Springdoc, which serves the Swagger UI.
 
 == useXForwardHeaders and API URL resolution
 
-The OpenApi specification allows you to specify the host, port & path that is serving the API. In OpenApi V2 this is done
-via the `host` field and in OpenAPI V3 it is part of the `servers` field.
+The OpenAPI document lists the URL of the API in its `servers` field.
+By default, Camel computes this URL once, when the document is generated at startup, from the REST configuration:
 
-By default, the value for these fields is determined by `X-Forwarded` headers, `X-Forwarded-Host` & `X-Forwarded-Proto`.
-
-This can be overridden by specifying your own host, port & scheme on the REST configuration.
+* the scheme is the `schemes` API property, else the `scheme` of the REST configuration, else `http`
+* the host is the `host` API property, else `apiHost`, else `host` and `port`, else `localhost`
+* the path is the `base.path` API property, else the `contextPath`
 
 ._Java-only: programmatic restConfiguration builder API_
 [source,java]
 ----
 restConfiguration().component("netty-http")
-    .useXForwardHeaders(false)
-    .apiProperty("schemes", "https");
+    .apiProperty("schemes", "https")
     .host("localhost")
     .port(8080);
 ----
+
+The `useXForwardHeaders` option is `false` by default (since Camel 4.5), so `X-Forwarded` headers are ignored.
+Set it to `true` when Camel runs behind a reverse proxy that sends these headers.
+Then the document is generated again for each request, and its `servers` field comes from the request headers:
+
+* the host is `X-Forwarded-Host`, else the `Host` header
+* there is one server for each scheme in `X-Forwarded-Proto` (a comma-separated list)
+* `X-Forwarded-Prefix` is added in front of the path
+
+Without an `X-Forwarded-Proto` header, the server URL is only the path.
+
+._Java-only: programmatic restConfiguration builder API_
+[source,java]
+----
+restConfiguration().component("netty-http")
+    .useXForwardHeaders(true);
+----
+
+For example, with `contextPath` set to `/myapi`, a request with the headers `X-Forwarded-Host: example.com`,
+`X-Forwarded-Proto: https` and `X-Forwarded-Prefix: /proxy` gives the server URL `https://example.com/proxy/myapi`.
 
 == Custom model converters
 
