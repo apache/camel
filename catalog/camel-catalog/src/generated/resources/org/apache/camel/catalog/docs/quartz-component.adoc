@@ -162,6 +162,10 @@ node runs it only in a CamelContext with that name.
 To run a whole route on one node only, for any kind of consumer, see xref:manual::clustering.adoc[Clustering] and the
 xref:master-component.adoc[Master] component, for example `master:myLock:quartz:myGroup/myTimer?cron=0+0/5+*+*+*+?`.
 
+A trigger that fires only once (no `cron` and `trigger.repeatCount=0`) is removed from the job store by Quartz after it
+has fired. A node that starts later does not find it, and schedules it again, so it fires once more. To run such a job
+once for the whole cluster, use the Master component, which starts the route on one node only.
+
 === Keeping the trigger when the route stops
 
 With `deleteJob=false` (also with `pauseJob=true`), the route keeps its trigger in the scheduler when it stops, and
