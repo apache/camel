@@ -177,6 +177,12 @@ marshal it first, for example with `marshal().json()` as in the example above.
 Except for an `HttpEntity` body, the `Content-Type` header of the message gives the Content-Type of the request. With
 a `Content-Encoding` header of `gzip`, a `String`, `byte[]` or `InputStream` body is compressed.
 
+A `String`, `byte[]` or `File` body is sent with a `Content-Length` header. An `InputStream` body, and a body of any
+other type that is converted to an `InputStream`, is sent with `Transfer-Encoding: chunked`, as its length is not
+known (except a `ByteArrayInputStream`, such as a cached stream, which is sent with its length). When the server does
+not accept a chunked request, convert the body to a `byte[]` first, with `convertBodyTo(byte[].class)` before the
+`to`. This reads the whole body into memory.
+
 ==== Sending a form
 
 camel-http does not turn a `Map` into a form. Set the body to a `String` of URL-encoded `name=value` pairs joined
@@ -816,6 +822,12 @@ YAML::
 
 There is also support for proxy authentication via the
 `proxyAuthUsername` and `proxyAuthPassword` options.
+
+Camel connects to the proxy with plain HTTP (`proxyAuthScheme=http`, the default), also when the endpoint is an
+`https` URL: the TLS connection to the server runs through the tunnel that the proxy opens. Set
+`proxyAuthScheme=https` only for a proxy that itself listens with TLS. Before Camel 4.18.5, 4.22.1 and 4.23.0, an
+`https` endpoint made Camel connect to the proxy with TLS, which fails on a plain HTTP proxy:
+set `proxyAuthScheme=http` on those versions.
 
 ==== Using proxy settings outside of URI
 
