@@ -390,7 +390,7 @@ filter are in lower case: `filter.getOutFilter().remove("cache-control")`. A nam
 === Message Body
 
 The response of the server replaces the message body, so the next step of the route reads the response as the body,
-such as `${body}`, or `exchange.getMessage().getBody(String.class)` in a processor. The response code is in the
+such as `+${body}+`, or `exchange.getMessage().getBody(String.class)` in a processor. The response code is in the
 `CamelHttpResponseCode` header, and the response headers are added to the message headers, unless
 `skipResponseHeaders=true`.
 
@@ -1030,7 +1030,7 @@ When `followRedirects=true`, a redirect to another host does not receive the cre
 When the server asks for the credentials, they are offered only to the scheme, host and port of the endpoint URI. A
 request that the `CamelHttpUri` header sends to another host gets no credentials, and the server answers
 `401 Unauthorized`. To call a host that is computed per message, put the URL in the endpoint with
-xref:eips:toD-eip.adoc[toD], such as `toD("https://${header.host}/orders?authUsername={{user}}&authPassword=RAW({{password}})")`,
+xref:eips:toD-eip.adoc[toD], such as `+toD("https://${header.host}/orders?authUsername={{user}}&authPassword=RAW({{password}})")+`,
 instead of the header.
 
 The following example sends a bearer token, read from a property, with each request:
