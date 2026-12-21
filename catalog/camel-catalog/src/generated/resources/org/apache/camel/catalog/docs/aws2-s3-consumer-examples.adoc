@@ -283,7 +283,9 @@ are not deleted, the next polls consume them again: use the Idempotent Consumer 
 skip the duplicates.
 
 The `fileName` option is not a pattern: it is the key of one object, for example `fileName=reports/summary.pdf`. With
-`fileName` set, the consumer does not list the bucket, and each poll (every `delay`) gets that one object. To get an
+`fileName` set, the consumer does not list the bucket, and each poll (every `delay`) gets that one object. While no
+object has that key, each poll fails and the consumer logs a WARN; with `bridgeErrorHandler=true` the failure goes to
+the error handler of the route instead. To get an
 object whose key is only known at runtime, use the `getObject` operation of the producer, see
 xref:aws2-s3-producer-operations.adoc[Producer Operations].
 

@@ -100,6 +100,11 @@ YAML::
 ----
 ====
 
+When no object has the key, `getObject` and `headObject` fail with the AWS SDK `NoSuchKeyException` (S3 answers
+403 instead when the credentials may not list the bucket). Use `headObject` to check that an object exists, and catch
+the exception with `doTry`/`doCatch` or `onException`. `headBucket` does not fail when the bucket does not exist: it
+sets the `CamelAwsS3BucketExists` header to `false`.
+
 To get several objects, list them with `listObjects`, split the list, and get each object. The body of `listObjects` is
 a list of `S3Object`, one page of up to 1,000 objects (see <<listPaging>>):
 
