@@ -31,6 +31,8 @@ import org.apache.kafka.clients.admin.AdminClientConfig;
 import org.apache.kafka.clients.admin.ConsumerGroupDescription;
 import org.apache.kafka.clients.admin.KafkaAdminClient;
 import org.apache.kafka.common.config.SaslConfigs;
+import org.apache.kafka.common.errors.GroupIdNotFoundException;
+import org.apache.kafka.common.errors.UnknownTopicOrPartitionException;
 import org.junit.jupiter.api.Assertions;
 
 public final class KafkaAdminUtil {
@@ -59,6 +61,32 @@ public final class KafkaAdminUtil {
 
         final ConsumerGroupDescription groupInfo = allGroups.get("KafkaConsumerAuthIT");
         Assertions.assertNotNull(groupInfo, "There should be at least one group named KafkaConsumerAuthIT");
+    }
+
+    /**
+     * Asserts that no consumer ever joined the given consumer group. A Kafka 4 broker answers GROUP_ID_NOT_FOUND when
+     * describing a consumer group that does not exist, instead of describing a dead group without members.
+     */
+    public static void assertGroupDoesNotExist(String groupId, AdminClient kafkaAdminClient) {
+        ExecutionException e = Assertions.assertThrows(ExecutionException.class,
+                () -> getConsumerGroupInfo(groupId, kafkaAdminClient));
+        Assertions.assertInstanceOf(GroupIdNotFoundException.class, e.getCause(),
+                "The consumer group " + groupId + " should not exist");
+    }
+
+    /**
+     * Deletes the topic and waits for the deletion. A topic that does not exist (for example because the test never
+     * produced to it) is ignored.
+     */
+    public static void deleteTopic(String topic, AdminClient kafkaAdminClient)
+            throws InterruptedException, ExecutionException, TimeoutException {
+        try {
+            kafkaAdminClient.deleteTopics(Collections.singletonList(topic)).all().get(30, TimeUnit.SECONDS);
+        } catch (ExecutionException e) {
+            if (!(e.getCause() instanceof UnknownTopicOrPartitionException)) {
+                throw e;
+            }
+        }
     }
 
     public static AdminClient createAuthAdminClient(KafkaService service) {

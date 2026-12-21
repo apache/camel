@@ -89,6 +89,72 @@ final class FakeJava {
     }
 
     /**
+     * The program of {@link #writeFakeAotJdk(Path, String)}: it does what the JVM does with the files of an AOT cache
+     * (a recording writes the configuration, a creation reads it and writes the cache, and fails when
+     * FAKE_AOT_CREATE_FAILS is set), and prints its arguments as the fake of {@link #writeFakeJava} does.
+     */
+    private static final String FAKE_AOT_SOURCE = """
+            import java.nio.file.Files;
+            import java.nio.file.Path;
+
+            public class FakeAot {
+                public static void main(String[] args) throws Exception {
+                    String mode = null;
+                    String conf = null;
+                    String cache = null;
+                    StringBuilder sb = new StringBuilder("ARGS=");
+                    for (String a : args) {
+                        sb.append(a).append('|');
+                        if (a.startsWith("-XX:AOTMode=")) {
+                            mode = a.substring("-XX:AOTMode=".length());
+                        } else if (a.startsWith("-XX:AOTConfiguration=")) {
+                            conf = a.substring("-XX:AOTConfiguration=".length());
+                        } else if (a.startsWith("-XX:AOTCache=")) {
+                            cache = a.substring("-XX:AOTCache=".length());
+                        }
+                    }
+                    if ("record".equals(mode)) {
+                        Files.writeString(Path.of(conf), "configuration");
+                    } else if ("create".equals(mode)) {
+                        if (System.getenv("FAKE_AOT_CREATE_FAILS") != null) {
+                            System.exit(1);
+                        }
+                        Files.writeString(Path.of(cache), "cache of " + Files.readString(Path.of(conf)));
+                    }
+                    System.out.println(sb);
+                }
+            }
+            """;
+
+    /**
+     * A fake JDK of the given version, which has the release file, and a bin/java that runs a program (with the java of
+     * this JVM) which writes the files of an AOT cache as the JVM does.
+     *
+     * @return the java of the fake JDK
+     */
+    static Path writeFakeAotJdk(Path jdk, String version) throws IOException {
+        Path bin = Files.createDirectories(jdk.resolve("bin"));
+        Files.writeString(jdk.resolve("release"), "JAVA_VERSION=\"" + version + "\"\n");
+        Path source = jdk.resolve("FakeAot.java");
+        Files.writeString(source, FAKE_AOT_SOURCE, StandardCharsets.UTF_8);
+        Path realJava = Path.of(System.getProperty("java.home"), "bin", WINDOWS ? "java.exe" : "java");
+        if (WINDOWS) {
+            Path exe = bin.resolve("java.bat");
+            Files.writeString(exe, "@echo off\r\n"
+                                   + "\"" + realJava + "\" \"" + source + "\" %*\r\n"
+                                   + "exit /b %ERRORLEVEL%\r\n",
+                    StandardCharsets.UTF_8);
+            return exe;
+        }
+        Path exe = bin.resolve("java");
+        Files.writeString(exe, "#!/bin/sh\n"
+                               + "exec '" + realJava + "' '" + source + "' \"$@\"\n",
+                StandardCharsets.UTF_8);
+        Files.setPosixFilePermissions(exe, Set.of(OWNER_READ, OWNER_WRITE, OWNER_EXECUTE));
+        return exe;
+    }
+
+    /**
      * A launcher home with the layout of the distribution: the script in bin/ and the launcher JAR in lib/.
      *
      * @return the bin/ directory, which has the script

@@ -62,7 +62,7 @@ public class PollEnrichDefinition extends ExpressionNode
     private String variableReceive;
     @XmlAttribute
     @Metadata(javaType = "org.apache.camel.AggregationStrategy",
-              description = "Sets the AggregationStrategy to be used to merge the reply from the external service, into a single outgoing message. By default Camel will use the reply from the external service as outgoing message.")
+              description = "Sets the AggregationStrategy to be used to merge the reply from the external service, into a single outgoing message. By default Camel will use the reply from the external service as outgoing message, but keeps the headers of the incoming message that the reply does not have.")
     private String aggregationStrategy;
     @XmlAttribute
     @Metadata(label = "advanced",
@@ -179,7 +179,8 @@ public class PollEnrichDefinition extends ExpressionNode
 
     /**
      * Sets the AggregationStrategy to be used to merge the reply from the external service, into a single outgoing
-     * message. By default Camel will use the reply from the external service as outgoing message.
+     * message. By default Camel will use the reply from the external service as outgoing message, but keeps the headers
+     * of the incoming message that the reply does not have.
      */
     @Override
     public PollEnrichDefinition aggregationStrategy(AggregationStrategy aggregationStrategy) {
@@ -201,7 +202,8 @@ public class PollEnrichDefinition extends ExpressionNode
 
     /**
      * Sets the AggregationStrategy to be used to merge the reply from the external service, into a single outgoing
-     * message. By default Camel will use the reply from the external service as outgoing message.
+     * message. By default Camel will use the reply from the external service as outgoing message, but keeps the headers
+     * of the incoming message that the reply does not have.
      */
     @Override
     public PollEnrichDefinition aggregationStrategy(String aggregationStrategy) {

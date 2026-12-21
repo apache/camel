@@ -48,7 +48,9 @@ public interface FileEndpointBuilderFactory {
          * consumer uses it when the file content is read as text, and the
          * producer writes text with this charset. When writing, Camel may have
          * to read the whole message into memory to convert it to the charset,
-         * so do not use it with big messages.
+         * so do not use it with big messages. Use it only for text files: the
+         * producer reads the body as text and encodes it with the charset,
+         * which corrupts a binary file such as an image, a zip or a PDF file.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -2509,7 +2511,9 @@ public interface FileEndpointBuilderFactory {
          * Whether the consumer fails to start when the starting directory does
          * not exist. The autoCreate option, which is enabled by default,
          * creates the missing directory, so this only has an effect when
-         * autoCreate is false.
+         * autoCreate is false. The route then fails to start, so
+         * bridgeErrorHandler and onException cannot handle the missing
+         * directory: use directoryMustExist for that.
          * 
          * The option is a: <code>boolean</code> type.
          * 
@@ -2527,7 +2531,9 @@ public interface FileEndpointBuilderFactory {
          * Whether the consumer fails to start when the starting directory does
          * not exist. The autoCreate option, which is enabled by default,
          * creates the missing directory, so this only has an effect when
-         * autoCreate is false.
+         * autoCreate is false. The route then fails to start, so
+         * bridgeErrorHandler and onException cannot handle the missing
+         * directory: use directoryMustExist for that.
          * 
          * The option will be converted to a <code>boolean</code> type.
          * 
@@ -2892,7 +2898,9 @@ public interface FileEndpointBuilderFactory {
          * consumer uses it when the file content is read as text, and the
          * producer writes text with this charset. When writing, Camel may have
          * to read the whole message into memory to convert it to the charset,
-         * so do not use it with big messages.
+         * so do not use it with big messages. Use it only for text files: the
+         * producer reads the body as text and encodes it with the charset,
+         * which corrupts a binary file such as an image, a zip or a PDF file.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -3823,7 +3831,9 @@ public interface FileEndpointBuilderFactory {
          * consumer uses it when the file content is read as text, and the
          * producer writes text with this charset. When writing, Camel may have
          * to read the whole message into memory to convert it to the charset,
-         * so do not use it with big messages.
+         * so do not use it with big messages. Use it only for text files: the
+         * producer reads the body as text and encodes it with the charset,
+         * which corrupts a binary file such as an image, a zip or a PDF file.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 

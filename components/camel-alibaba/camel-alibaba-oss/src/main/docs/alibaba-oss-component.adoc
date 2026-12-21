@@ -54,6 +54,10 @@ include::partial$component-endpoint-headers.adoc[]
 - copyObject - source and destination bucket/object names are *required*
 - headObject - `bucketName` and `objectName` parameters are *required*
 
+The producer has no default operation.
+It takes the operation from the `CamelAlibabaOssOperation` header, else from the exchange property of the same name, else from the `operation` option.
+When none of them has a value, the producer fails with the message `Operation name not found`.
+
 === A file without an object name
 
 Without an object name, `putObject` stores a `java.io.File` under its file name.
@@ -91,18 +95,61 @@ Each of its entries needs a name and a value.
 If not, the put fails, and it sends no request.
 The `Map` of `headObject` has the same five values, under the keys `contentType`, `contentEncoding`, `contentDisposition`, `cacheControl` and `metadata`.
 
+=== The time of the last change of an object
+
+The consumer and `getObject` set the `CamelAlibabaOssLastModified` header from the object.
+It is a `java.util.Date`, or null when the component gets no time that it can read.
+When it is null, the default merge of `pollEnrich` can bring back the value of an object that the route read before.
+The `Map` of `headObject` and of `copyObject`, and the `Map` of each object of `listObjects`, have this time under the key `lastModified`, also as a `java.util.Date` or null.
+A route can format the value with the `date` function of the Simple language, as in `${date:header.CamelAlibabaOssLastModified:yyyy-MM-dd}`.
+It can also compare the value with another date, as in `${header.CamelAlibabaOssLastModified} > ${date:now-24h}`.
+A comparison of the value with a text can give a wrong answer without an error.
+
 === Listing buckets and objects
 
 `listBuckets` returns every bucket, and `listObjects` returns every matching object, or at most `maxKeys` of them. When more objects match, `listObjects` sets the `CamelAlibabaOssNextContinuationToken` header. Set its value as the `CamelAlibabaOssContinuationToken` header of the next `listObjects` to list the next objects.
+
+=== The result of each operation
+
+`getObject` gives the content of the object as the body, and sets the headers of the object.
+Each other operation replaces the body with its result:
+
+[cols="1,4"]
+|===
+|Operation |Body
+
+|`putObject`
+|A `Map` with the keys `bucketName`, `objectKey`, `eTag`, `contentMd5`, `versionId` and `statusCode`
+
+|`copyObject`
+|A `Map` with the keys `eTag`, `lastModified`, `statusCode` and `requestId`
+
+|`headObject`
+|A `Map` with the keys `eTag`, `contentLength`, `contentType`, `contentEncoding`, `contentDisposition`, `cacheControl`, `contentMd5`, `lastModified`, `storageClass`, `metadata`, `statusCode` and `requestId`
+
+|`deleteObject`
+|A `Map` with the keys `statusCode`, `requestId`, `deleteMarker` and `versionId`
+
+|`listObjects`
+|A `List` with one `Map` for each object, with the keys `bucketName`, `objectKey`, `size`, `eTag` and `lastModified`
+
+|`listBuckets`
+|A `List` with one `Map` for each bucket, with the keys `name`, `region` and `storageClass`
+|===
+
+A `Map` has each of its keys, also when the value is null.
+A route that still needs its body after such an operation can store it first, for example in a variable.
 
 === Consumer
 
 The consumer polls objects from a bucket using `listObjectsV2`, gets each object, and optionally deletes objects after they have been processed when `deleteAfterRead` is enabled.
 The consumer deletes the object it consumed, whatever the route does with the headers of the message.
 A failed delete goes to the exception handler of the consumer.
+Without `deleteAfterRead`, the consumer deletes nothing, so a later poll can consume an object again.
 The consumer sets the bucket of the object in the `CamelAlibabaOssObjectBucket` header, and its key in the `CamelAlibabaOssObjectKey` header.
 A producer after the consumer uses the bucket of its own endpoint.
 To write to another bucket, a route can also set the `CamelAlibabaOssBucketName` header.
+To store a consumed object under its own name, a route can set the `CamelAlibabaOssObjectName` header to the value of the `CamelAlibabaOssObjectKey` header.
 
 The consumer gets each listed object right before it routes the exchange of the object.
 A consumer that stops during a poll gets no further object of that poll, unless `shutdownRunningTask` is `CompleteAllTasks`.
@@ -117,7 +164,8 @@ The body of the exchange of an object is a `byte[]`, or with `includeBody=false`
 
 By default (`includeBody=true`), the consumer and `getObject` read the content of an object into a `byte[]`, which is the body.
 So an object needs at least as much memory as its size.
-An object of 2 GiB or more does not fit into a `byte[]`, so its read fails: get such an object with `includeBody=false`.
+The component does not read an object whose `Content-Length` header gives more than 2147483639 bytes, which is just under 2 GiB, into a `byte[]`: get such an object with `includeBody=false`.
+Without that header, there is no such check, and the read of a large object can fail with an `OutOfMemoryError`.
 
 With `includeBody=false`, the body is the `InputStream` of the content of the object instead.
 The component closes the stream when the exchange is done.
@@ -180,7 +228,7 @@ In YAML, the object name is the `objectName` option, which the producer uses whe
 ----
 ====
 
-The `getObject` operation returns the content of the object as a `byte[]` in the message body, or as a stream with `includeBody=false`, with its metadata in headers. `listObjects` and `listBuckets` return a `List<Map>`, and the other operations return the response metadata as a `Map`.
+`putObject` replaces the body with the `Map` of its result, <<_the_result_of_each_operation,see above>>.
 
 === Consume objects from a bucket
 

@@ -514,6 +514,33 @@ ignored, so the server used HTTPS anyway. It is now honoured, and that server us
 
 If you set one of them to `false` and rely on that server serving HTTPS, remove the option or set it to `true`.
 
+=== camel-spring-boot - with camel.main.run-controller=true, stopping the CamelContext ends the application
+
+With `camel.main.run-controller=true`, stopping the `CamelContext` now ends the application, as with Camel Main: for
+example with `camel stop` of the Camel CLI, from JMX, or with `CamelContext.stop()` from Java code. Before, the thread
+of the run controller kept the JVM running with Camel stopped, so `camel stop` did not end the application. `camel run`
+and `camel export` with `--runtime=spring-boot` set this option when the integration has no HTTP server.
+
+This includes a restart of the `CamelContext` from JMX: the application ends instead of running the restarted
+`CamelContext`. It also includes a stop of the Spring application context that stops the `CamelContext`, such as
+`ConfigurableApplicationContext.stop()` or a CRaC checkpoint. A Spring pause does not stop the `CamelContext`, so it is
+not affected. The application ends once the graceful shutdown of Camel has completed.
+
+Applications with an embedded web server, such as `spring-boot-starter-web`, are not affected: they keep running after
+the `CamelContext` is stopped, as before, because the web server keeps the JVM running. An application that has to keep
+running with Camel stopped or restarted needs something other than the run controller to keep the JVM running, such as
+that web server.
+
+With `camel.main.duration-max-idle-seconds`, the application still keeps running after a stop by other means, as in
+4.22.3: the idle checker runs on a thread that keeps the JVM running until the idle limit itself stops Camel.
+
+=== camel-spring-boot - the CamelContext cannot be started while the Spring application context is closing
+
+With or without `camel.main.run-controller`, starting the `CamelContext` once the Spring application context is closing,
+for example from JMX while the application is ending, now fails with
+`Cannot start CamelContext: the Spring application context is closing`. Before, the `CamelContext` started, but Spring
+Boot did not stop it, so its in-flight exchanges were killed when the JVM exited.
+
 === camel-netty-http, camel-servlet, camel-jetty, camel-undertow, camel-atmosphere-websocket, camel-platform-http - httpMethodRestrict compares whole method names
 
 The `httpMethodRestrict` option of the HTTP consumers is a comma-separated list of HTTP method names. These
@@ -3798,6 +3825,11 @@ stylesheet-driven external fetches.
 
 Users of Saxon Professional or Enterprise editions who rely on Java extension functions
 called from XSLT stylesheets must now explicitly set `secureProcessing=false` on the endpoint.
+
+Saxon-HE is affected as well, as secure processing turns off the Saxon feature `allow-external-functions`. A
+stylesheet that uses `xsl:result-document` fails to compile (`XTSE0010`), and `system-property()` of a Java system
+property and `environment-variable()` return an empty string. To allow them, set `secureProcessing=false`, or set
+`http://saxon.sf.net/feature/allow-external-functions` to `true` in `saxonConfigurationProperties`.
 
 === camel-core - InMemorySagaCoordinator now propagates finalization outcome
 

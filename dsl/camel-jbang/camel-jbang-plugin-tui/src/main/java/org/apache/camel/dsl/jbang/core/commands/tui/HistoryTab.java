@@ -169,6 +169,9 @@ class HistoryTab extends AbstractTab {
             diagram.toggleDiagram(this::loadDiagramForCurrentView);
             return true;
         }
+        if (ke.isChar('t') && !diagram.isShowDiagram() && tryInTransform()) {
+            return true;
+        }
 
         boolean tracerActive = !traces.get().isEmpty();
 
@@ -901,6 +904,12 @@ class HistoryTab extends AbstractTab {
         return new SubViewBar.Spec(null, views, toggles, false);
     }
 
+    private void hintTryInTransform(List<Span> spans) {
+        if (ctx.tryInTransform != null && selectedSample() != null) {
+            hint(spans, "t", "try in Transform");
+        }
+    }
+
     @Override
     public void renderFooter(List<Span> spans) {
         if (diagram.isShowDiagram()) {
@@ -946,6 +955,7 @@ class HistoryTab extends AbstractTab {
             }
             hint(spans, "g", "waterfall");
             hint(spans, "d", "diagram");
+            hintTryInTransform(spans);
             if (!showWaterfall) {
                 hintShowBhpv(spans, showTraceBody, showTraceHeaders, showTraceProperties, showTraceVariables);
             }
@@ -965,6 +975,7 @@ class HistoryTab extends AbstractTab {
             }
             hint(spans, "g", "waterfall");
             hint(spans, "d", "diagram");
+            hintTryInTransform(spans);
             if (!showWaterfall) {
                 hintShowBhpv(spans, showHistoryBody, showHistoryHeaders, showHistoryProperties, showHistoryVariables);
             }
@@ -1869,6 +1880,31 @@ class HistoryTab extends AbstractTab {
             }
         }
         return new ArrayList<>(seen);
+    }
+
+    /** Opens Transform with the message of the selected step as the sample (t); false when no step is selected. */
+    private boolean tryInTransform() {
+        TransformRun.Sample sample = ctx.tryInTransform != null ? selectedSample() : null;
+        if (sample == null) {
+            return false;
+        }
+        ctx.tryInTransform.accept(sample);
+        return true;
+    }
+
+    /** The message at the selected step: of the trace that is open, or of the message history; null for none. */
+    TransformRun.Sample selectedSample() {
+        if (!traces.get().isEmpty()) {
+            if (!traceDetailView || traceSelectedExchangeId == null) {
+                return null;
+            }
+            List<TraceEntry> steps = getTraceStepsDepthFirst(traceSelectedExchangeId);
+            Integer sel = traceStepTableState.selected();
+            return sel != null && sel >= 0 && sel < steps.size() ? TransformRun.Sample.of(steps.get(sel)) : null;
+        }
+        List<HistoryEntry> current = reorderHistoryDepthFirst(historyEntries);
+        Integer sel = historyTableState.selected();
+        return sel != null && sel >= 0 && sel < current.size() ? TransformRun.Sample.of(current.get(sel)) : null;
     }
 
     private List<TraceEntry> getTraceStepsDepthFirst(String exchangeId) {

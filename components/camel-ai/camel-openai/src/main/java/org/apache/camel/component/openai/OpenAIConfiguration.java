@@ -518,8 +518,8 @@ public class OpenAIConfiguration implements Cloneable {
 
     @UriParam
     @Metadata(description = "Comma-separated audio samples of the known speakers for diarized transcription, 2 to 10 "
-                            + "seconds each, in the order of audioKnownSpeakerNames. The API takes each sample as a "
-                            + "data URL, whose own comma this option also splits on.")
+                            + "seconds each, in the order of audioKnownSpeakerNames. Each sample is a data URL (such "
+                            + "as data:audio/wav;base64,...), so the list is split only at a comma followed by data:.")
     private String audioKnownSpeakerReferences;
 
     @UriParam
@@ -1396,8 +1396,8 @@ public class OpenAIConfiguration implements Cloneable {
 
     /**
      * Comma-separated audio samples of the known speakers for diarized transcription, 2 to 10 seconds each, in the
-     * order of audioKnownSpeakerNames. The API takes each sample as a data URL, whose own comma this option also splits
-     * on.
+     * order of audioKnownSpeakerNames. Each sample is a data URL (such as data:audio/wav;base64,...), so the list is
+     * split only at a comma followed by data:.
      */
     public void setAudioKnownSpeakerReferences(String audioKnownSpeakerReferences) {
         this.audioKnownSpeakerReferences = audioKnownSpeakerReferences;

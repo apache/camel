@@ -26,7 +26,7 @@ import org.apache.camel.util.json.JsonObject;
 /**
  * Assertions for chaos in a test (CAMEL-26724): a finding of a chaos session becomes a regression test. They throw an
  * {@link AssertionError} with the report, so they work with any test framework.
- * <p/>
+ * <p>
  * Chaos is switched on in a test with {@code camel.chaos.enabled=true} (and {@code camel.chaos.seed} for the same
  * faults each time), with the rules of {@code camel.chaos.rules} or {@code camel.chaos.scenario}, or added with
  * {@link ChaosManager#addRule(String)}.

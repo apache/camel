@@ -38,6 +38,10 @@ import dev.langchain4j.data.segment.TextSegment;
 import io.grpc.Server;
 import io.grpc.ServerBuilder;
 import io.grpc.stub.StreamObserver;
+import io.pinecone.proto.DeleteRequest;
+import io.pinecone.proto.DeleteResponse;
+import io.pinecone.proto.FetchRequest;
+import io.pinecone.proto.FetchResponse;
 import io.pinecone.proto.QueryRequest;
 import io.pinecone.proto.QueryResponse;
 import io.pinecone.proto.ScoredVector;
@@ -77,6 +81,9 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * <p>
  * CAMEL-26300: UPSERT and UPDATE store the CamelPineconeMetadata header, in which the pinecone:embeddings data type
  * transformer puts the text that the pinecone:rag transformer reads.
+ * <p>
+ * CAMEL-27860: FETCH and DELETE_BY_ID use the CamelPineconeNamespace header, and CREATE_POD_INDEX takes the similarity
+ * metric in upper case.
  */
 class PineconeVectorDbProducerTest extends CamelTestSupport {
 
@@ -85,6 +92,8 @@ class PineconeVectorDbProducerTest extends CamelTestSupport {
     // the client keeps a connection per index name for the JVM, so each test has its own index
     private final String indexName = "camel-" + UUID.randomUUID();
     private final List<Object> requests = new CopyOnWriteArrayList<>();
+    // the bodies of the create index requests to the control plane
+    private final List<String> createIndexRequests = new CopyOnWriteArrayList<>();
     // the vectors of the fake index by id, which UPSERT stores and QUERY returns as its matches
     private final Map<String, Vector> vectors = Collections.synchronizedMap(new LinkedHashMap<>());
     private HttpServer controlPlane;
@@ -120,9 +129,24 @@ class PineconeVectorDbProducerTest extends CamelTestSupport {
                 reply.onNext(response.build());
                 reply.onCompleted();
             }
+
+            @Override
+            public void fetch(FetchRequest request, StreamObserver<FetchResponse> reply) {
+                requests.add(request);
+                reply.onNext(FetchResponse.newBuilder().setNamespace(request.getNamespace()).build());
+                reply.onCompleted();
+            }
+
+            @Override
+            public void delete(DeleteRequest request, StreamObserver<DeleteResponse> reply) {
+                requests.add(request);
+                reply.onNext(DeleteResponse.getDefaultInstance());
+                reply.onCompleted();
+            }
         }).build().start();
         controlPlane = HttpServer.create(new InetSocketAddress("localhost", 0), 0);
         controlPlane.createContext("/indexes/", this::describeIndex);
+        controlPlane.createContext("/indexes", this::createIndex);
         controlPlane.start();
 
         CamelContext context = super.createCamelContext();
@@ -338,6 +362,44 @@ class PineconeVectorDbProducerTest extends CamelTestSupport {
         assertEquals(List.of(), requests);
     }
 
+    @Test
+    void fetchAndDeleteByIdUseTheNamespaceHeader() {
+        // CAMEL-27860: before, FETCH and DELETE_BY_ID always worked on the default namespace
+        Exchange fetch = fluentTemplate.to("pinecone:test?action=FETCH")
+                .withHeader(PineconeVectorDbHeaders.NAMESPACE, "tenant-1")
+                .withBody(List.of("vector-1"))
+                .request(Exchange.class);
+        Exchange delete = fluentTemplate.to("pinecone:test?action=DELETE_BY_ID")
+                .withHeader(PineconeVectorDbHeaders.NAMESPACE, "tenant-1")
+                .withBody(List.of("vector-1"))
+                .request(Exchange.class);
+
+        assertNull(fetch.getException());
+        assertNull(delete.getException());
+        assertEquals(2, requests.size(), requests::toString);
+        FetchRequest fetchRequest = assertInstanceOf(FetchRequest.class, requests.get(0));
+        assertEquals(List.of("vector-1"), fetchRequest.getIdsList());
+        assertEquals("tenant-1", fetchRequest.getNamespace());
+        DeleteRequest deleteRequest = assertInstanceOf(DeleteRequest.class, requests.get(1));
+        assertEquals(List.of("vector-1"), deleteRequest.getIdsList());
+        assertEquals("tenant-1", deleteRequest.getNamespace());
+    }
+
+    @Test
+    void createPodIndexTakesTheMetricInUpperCase() {
+        // CAMEL-27860: the client lower-cases the metric of a serverless index only, so COSINE failed for a pod index
+        Exchange result = fluentTemplate.to("pinecone:test?action=CREATE_POD_INDEX")
+                .withHeader(PineconeVectorDbHeaders.COLLECTION_SIMILARITY_METRIC, "COSINE")
+                .withHeader(PineconeVectorDbHeaders.COLLECTION_DIMENSION, 3)
+                .withHeader(PineconeVectorDbHeaders.INDEX_POD_ENVIRONMENT, "us-east-1-aws")
+                .withHeader(PineconeVectorDbHeaders.INDEX_POD_TYPE, "p1.x1")
+                .request(Exchange.class);
+
+        assertNull(result.getException());
+        assertEquals(1, createIndexRequests.size(), createIndexRequests::toString);
+        assertTrue(createIndexRequests.get(0).contains("\"metric\":\"cosine\""), createIndexRequests.get(0));
+    }
+
     private static Struct text(String text) {
         return Struct.newBuilder().putFields("text_segment", Value.newBuilder().setStringValue(text).build()).build();
     }
@@ -345,6 +407,11 @@ class PineconeVectorDbProducerTest extends CamelTestSupport {
     private Object singleRequest() {
         assertEquals(1, requests.size(), requests::toString);
         return requests.get(0);
+    }
+
+    private void createIndex(HttpExchange http) throws IOException {
+        createIndexRequests.add(new String(http.getRequestBody().readAllBytes(), StandardCharsets.UTF_8));
+        describeIndex(http);
     }
 
     private void describeIndex(HttpExchange http) throws IOException {

@@ -25,7 +25,7 @@ import org.slf4j.LoggerFactory;
 
 /**
  * File filter using {@link AntPathMatcher}.
- * <p/>
+ * <p>
  * Exclude take precedence over includes. If a file match both exclude and include it will be regarded as excluded.
  */
 public class AntPathMatcherFileFilter implements FileFilter {
@@ -45,7 +45,7 @@ public class AntPathMatcherFileFilter implements FileFilter {
      * Accepts the given file by the path name
      *
      * @param  path the path
-     * @return      <tt>true</tt> if accepted, <tt>false</tt> if not
+     * @return      <code>true</code> if accepted, <code>false</code> if not
      */
     public boolean acceptPathName(String path) {
         // must use single / as path separators
@@ -85,8 +85,8 @@ public class AntPathMatcherFileFilter implements FileFilter {
     }
 
     /**
-     * @return <tt>true</tt> if case sensitive pattern matching is on, <tt>false</tt> if case sensitive pattern matching
-     *         is off.
+     * @return <code>true</code> if case sensitive pattern matching is on, <code>false</code> if case sensitive pattern
+     *         matching is off.
      */
     public boolean isCaseSensitive() {
         return caseSensitive;
@@ -94,10 +94,10 @@ public class AntPathMatcherFileFilter implements FileFilter {
 
     /**
      * Sets Whether or not pattern matching should be case sensitive
-     * <p/>
-     * Is by default turned on <tt>true</tt>.
+     * <p>
+     * Is by default turned on <code>true</code>.
      *
-     * @param caseSensitive <tt>false</tt> to disable case sensitive pattern matching
+     * @param caseSensitive <code>false</code> to disable case sensitive pattern matching
      */
     public void setCaseSensitive(boolean caseSensitive) {
         this.caseSensitive = caseSensitive;

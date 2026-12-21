@@ -44,7 +44,7 @@ import org.apache.camel.spi.GeneratedPropertyConfigurer;
 #if ( $hasOptionsMap )
 import org.apache.camel.util.CaseInsensitiveMap;
 #end
-#if ( !$psn.contains(".") )
+#if ( $importParent )
 import ${pfqn};
 #end
 

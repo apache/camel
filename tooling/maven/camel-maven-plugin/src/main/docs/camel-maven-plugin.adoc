@@ -154,7 +154,9 @@ To use this goal, you can add the following to your Camel application `pom.xml` 
 ----
 
 For example to use this with the `maven-assembly-plugin` you can do as below.
-Remember to specify the class name of *your* main class where it says `com.foo.NameOfMainClass`:
+Remember to specify the class name of *your* main class where it says `com.foo.NameOfMainClass`.
+The `jar-with-dependencies` descriptor and the execution of the `single` goal in the `package` phase are both needed:
+without them, `mvn package` builds no fat jar.
 
 [source,xml]
 ----
@@ -176,13 +178,65 @@ Remember to specify the class name of *your* main class where it says `com.foo.N
         <groupId>org.apache.maven.plugins</groupId>
         <artifactId>maven-assembly-plugin</artifactId>
         <configuration>
+          <descriptorRefs>
+            <descriptorRef>jar-with-dependencies</descriptorRef>
+          </descriptorRefs>
           <archive>
             <manifest>
               <mainClass>com.foo.NameOfMainClass</mainClass>
             </manifest>
           </archive>
         </configuration>
+        <executions>
+          <execution>
+            <id>make-assembly</id>
+            <phase>package</phase>
+            <goals>
+              <goal>single</goal>
+            </goals>
+          </execution>
+        </executions>
       </plugin>
     </plugins>
   </build>
 ----
+
+`mvn package` then builds the fat jar `target/<artifactId>-<version>-jar-with-dependencies.jar`, which you run with
+`java -jar`.
+
+The `maven-shade-plugin` with the `ServicesResourceTransformer` merges the files below `META-INF/services`, the
+`TypeConverterLoader` files of Camel included, so it does not lose type converters.
+
+=== Alternative: camel-repackager-maven-plugin
+
+The `camel-repackager-maven-plugin` builds an executable jar that keeps each dependency as a separate jar inside it
+(in `BOOT-INF/lib`, with the loader of Spring Boot). Nothing is merged or overwritten, so the `camel:prepare-fatjar`
+goal is not needed:
+
+[source,xml]
+----
+  <build>
+    <plugins>
+      <plugin>
+        <groupId>org.apache.camel</groupId>
+        <artifactId>camel-repackager-maven-plugin</artifactId>
+        <version>${camel.version}</version>
+        <executions>
+          <execution>
+            <id>repackage-executable</id>
+            <phase>package</phase>
+            <goals>
+              <goal>repackage</goal>
+            </goals>
+            <configuration>
+              <mainClass>com.foo.NameOfMainClass</mainClass>
+            </configuration>
+          </execution>
+        </executions>
+      </plugin>
+    </plugins>
+  </build>
+----
+
+`mvn package` replaces `target/<artifactId>-<version>.jar` with the executable jar, and keeps the original jar as
+`<artifactId>-<version>.jar.original`. A project that `camel export --runtime=camel-main` generates uses this plugin.

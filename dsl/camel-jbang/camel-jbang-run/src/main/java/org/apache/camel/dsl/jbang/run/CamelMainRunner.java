@@ -117,6 +117,8 @@ final class CamelMainRunner {
         eq.javaLiveReload = false;
         eq.symbolicLink = false;
         eq.runtime = RuntimeType.main;
+        // dev mode reloads the routes of the files it watches, so they are loaded from there (CAMEL-28398)
+        eq.routesFromSourceFiles = request.dev;
 
         printer().println("Running using Camel Main (preparing and downloading files)");
 

@@ -1910,6 +1910,8 @@ public class EndpointSchemaGeneratorMojo extends AbstractGeneratorMojo {
             ctx.put("type", en);
             ctx.put("pfqn", pfqn);
             ctx.put("psn", psn);
+            // the parent configurer is referenced by its simple name, so it needs the import
+            ctx.put("importParent", !psn.contains("."));
             ctx.put("hasSuper", hasSuper);
             ctx.put("component", component);
             ctx.put("extended", extended);

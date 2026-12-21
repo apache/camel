@@ -189,42 +189,131 @@ output directory, containing a single Zip entry named "report.txt".
 == Unmarshal
 
 In this example we unmarshal a Zip file payload from an ActiveMQ queue
-called MY_QUEUE to its original format, and forward it for processing to
-the `UnZippedMessageProcessor`.
+called MY_QUEUE to its original format, and write it to the `outbox` directory.
+The outgoing `CamelFileName` message header is set to the name of the Zip entry,
+without its path.
 
-._Java-only: inline Processor class_
+[tabs]
+====
+Java::
++
 [source,java]
 ----
 from("activemq:queue:MY_QUEUE")
     .unmarshal().zipFile()
-    .process(new UnZippedMessageProcessor());
+    .to("file:outbox");
 ----
 
-If the zip file has more than one entry, the usingIterator option of
-ZipFileDataFormat to be true, and you can use splitter to do the further
-work.
+XML::
++
+[source,xml]
+----
+<route>
+    <from uri="activemq:queue:MY_QUEUE"/>
+    <unmarshal>
+        <zipFile/>
+    </unmarshal>
+    <to uri="file:outbox"/>
+</route>
+----
 
-._Java-only: Java programmatic data format configuration_
+YAML::
++
+[source,yaml]
+----
+- route:
+    from:
+      uri: activemq:queue:MY_QUEUE
+      steps:
+        - unmarshal:
+            zipFile: {}
+        - to:
+            uri: file:outbox
+----
+====
+
+This works for a Zip file with one file entry only: a Zip file with more file
+entries fails with an `IllegalStateException`. To read a Zip file with several
+entries, set the `usingIterator` option to `true`, and split the result with
+the Split EIP in streaming mode. Each entry then becomes a message of its own:
+
+[tabs]
+====
+Java::
++
 [source,java]
 ----
 ZipFileDataFormat zipFile = new ZipFileDataFormat();
 zipFile.setUsingIterator(true);
 
-from("file:src/test/resources/org/apache/camel/dataformat/zipfile/?delay=1000&noop=true")
+from("file:inbox")
     .unmarshal(zipFile)
     .split(bodyAs(Iterator.class)).streaming()
-        .process(new UnZippedMessageProcessor())
+        .to("file:outbox")
     .end();
 ----
 
-Or you can use the ZipSplitter as an expression for splitter directly like this:
+XML::
++
+[source,xml]
+----
+<route>
+    <from uri="file:inbox"/>
+    <unmarshal>
+        <zipFile usingIterator="true"/>
+    </unmarshal>
+    <split streaming="true">
+        <simple>${body}</simple>
+        <to uri="file:outbox"/>
+    </split>
+</route>
+----
+
+YAML::
++
+[source,yaml]
+----
+- route:
+    from:
+      uri: file:inbox
+      steps:
+        - unmarshal:
+            zipFile:
+              usingIterator: true
+        - split:
+            expression:
+              simple:
+                expression: "${body}"
+            streaming: true
+            steps:
+              - to:
+                  uri: file:outbox
+----
+====
+
+Each split message has:
+
+* the content of the entry as its body, an `InputStream`. The entry is binary
+  data, so convert it to a `String` only when you know it is text.
+* the name of the entry, without its path, in the `CamelFileName` header. The
+  `file:outbox` endpoint above writes all the entries into `outbox`, without
+  their folders.
+* the full name of the entry, with its path, in the `zipFileName` header.
+* the size of the entry in the `CamelFileLength` header.
+
+The folder entries of the Zip file are skipped, unless you set
+`allowEmptyDirectory` to `true`: then a folder entry is a message with an empty
+body.
+
+Or you can use the `ZipSplitter` as an expression for the splitter directly,
+which gives the same messages:
 
 ._Java-only: Java ZipSplitter class_
 [source,java]
 ----
-from("file:src/test/resources/org/apache/camel/dataformat/zipfile?delay=1000&noop=true")
+from("file:inbox")
     .split(new ZipSplitter()).streaming()
-        .process(new UnZippedMessageProcessor())
+        .to("file:outbox")
     .end();
 ----
 

@@ -20,6 +20,7 @@ import java.io.File;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
+import java.net.URLDecoder;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.InvalidPathException;
@@ -114,6 +115,8 @@ abstract class Exporter {
 
     protected final ExportRequest request;
     protected final ExportContext exportContext;
+    // where a dev run loads the routes of the files copied to camel/ from (see addRouteLocations)
+    private final Set<String> routeLocations = new LinkedHashSet<>();
 
     protected Exporter(ExportRequest request, ExportContext context) {
         this.request = new ExportRequest(request);
@@ -860,6 +863,9 @@ abstract class Exporter {
                             Files.createDirectories(out.getParent());
                             ExportHelper.safeCopy(getClass().getClassLoader(), scheme, source, out, true);
                             deferSymlinks(copies);
+                            if (camel) {
+                                addRouteLocations(scheme, copies);
+                            }
                         }
                     } else {
                         // need to append package name in java source file
@@ -1006,6 +1012,54 @@ abstract class Exporter {
     }
 
     /**
+     * Records where a dev run loads the routes of the files copied to camel/ from (see
+     * {@link ExportRequest#routesFromSourceFiles}): these are the routes that Camel Main loads from camel/ by default
+     * (classpath:camel/*), which an explicit camel.main.routesIncludePattern replaces. A local file is loaded from
+     * where it is, which the route reload watches, and a file copied from the classpath from its copy in camel/. A file
+     * that was not copied (its source does not exist) is left out, as before.
+     * <p>
+     * A local file whose path Camel would read differently (such as a folder named c++) is also loaded from its copy:
+     * see {@link #readAsWritten(String)}.
+     */
+    private void addRouteLocations(String scheme, Map<Path, Path> copies) {
+        for (Map.Entry<Path, Path> copy : copies.entrySet()) {
+            Path target = copy.getKey();
+            Path from = copy.getValue();
+            if (!Files.isRegularFile(target)) {
+                continue;
+            }
+            String file = from.toAbsolutePath().normalize().toString();
+            if ((scheme == null || "file".equals(scheme)) && Files.isRegularFile(from) && readAsWritten(file)) {
+                routeLocations.add("file:" + file);
+            } else {
+                // the classpath resolver URL-decodes the name too (a+b.camel.yaml)
+                String name = target.getFileName().toString();
+                routeLocations.add("classpath:camel/" + name.replace("%", "%25").replace("+", "%2B"));
+            }
+        }
+    }
+
+    /**
+     * Whether Camel Main reads a file: location of this path, in camel.main.routesIncludePattern, as written: the
+     * pattern is a list split on commas, with ant wildcards (* and ?) and property placeholders ({{ }}), and outside
+     * Windows a backslash is taken as a separator. Its resource loader also URL-decodes the location, and keeps it as
+     * it is when it cannot be decoded (a % that is not an escape, as in 100%), while the route reload reads it as it
+     * is: a path that decodes to another one (a + or an escape such as %41) cannot be written so that both find the
+     * file.
+     */
+    static boolean readAsWritten(String path) {
+        if (path.contains(",") || path.contains("*") || path.contains("?") || path.contains("{{") || path.contains("}}")
+                || File.separatorChar != '\\' && path.indexOf('\\') >= 0) {
+            return false;
+        }
+        try {
+            return URLDecoder.decode(path, StandardCharsets.UTF_8).equals(path);
+        } catch (IllegalArgumentException e) {
+            return true;
+        }
+    }
+
+    /**
      * The files that a source is copied to, each with the file it is copied from. A directory gives its regular files,
      * not those of its subdirectories, as {@link ExportHelper#safeCopy(Path, Path, boolean)} copies only those.
      */
@@ -1092,6 +1146,13 @@ abstract class Exporter {
                 v = Arrays.stream(v.split(","))
                         .filter(n -> !n.endsWith(".java") && !n.startsWith("file:") && !n.startsWith("classpath:"))
                         .collect(Collectors.joining(","));
+                if (request.routesFromSourceFiles && !routeLocations.isEmpty()) {
+                    // camel run --dev: the routes load from the files that the route reload watches, rather than from
+                    // their copies in camel/, else the reload of a changed file keeps the routes of its copy, and the
+                    // routes clash on their ids (CAMEL-28398); the other routes, such as those from GitHub, stay
+                    v = Stream.concat(routeLocations.stream(), Arrays.stream(v.split(",")).filter(n -> !n.isBlank()))
+                            .collect(Collectors.joining(","));
+                }
             }
             if (!v.isBlank()) {
                 String line = applicationPropertyLine(k, v);

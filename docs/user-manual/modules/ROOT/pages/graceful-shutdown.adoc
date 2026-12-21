@@ -153,6 +153,13 @@ That bound is per consumer: with several routes that consume from a broker that 
 waits for them one after the other until its own timeout elapses. Then the shutdown interrupts the suspend in
 progress, and the consumers that it suspends after that wait for their listener container at most 100 milliseconds.
 
+=== Graceful shutdown on Spring Boot
+
+On Spring Boot, the embedded web server shuts down before Camel. With the graceful shutdown of the web server
+(`server.shutdown=graceful`, the default), the web server stops taking new requests and waits for its active requests
+to complete (at most `spring.lifecycle.timeout-per-shutdown-phase`, 30 seconds by default).
+Then Camel shuts down its routes, with its own timeout (`camel.main.shutdown-timeout`, 45 seconds by default).
+
 === JMX managed
 
 The `ShutdownStrategy` is JMX aware, so you can manage it from a
@@ -224,6 +231,9 @@ from another thread instead, or use the xref:components::controlbus-component.ad
 (`controlbus:route?routeId=current&action=stop`), which does so for the route of the message.
 
 TIP: Routes can also be stopped via JMX or external tools such as https://hawt.io/[Hawtio].
+
+To stop the application when its work is done, such as after a number of messages or when it is idle, see "Running
+until the work is done" in xref:components:others:main.adoc[Camel Main].
 
 === Stopping and marking routes as failed due to an exception
 

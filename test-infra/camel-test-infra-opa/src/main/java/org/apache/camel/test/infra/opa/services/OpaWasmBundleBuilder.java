@@ -33,13 +33,13 @@ import org.testcontainers.images.builder.Transferable;
 
 /**
  * Compiles Rego into the WebAssembly bundle that {@code evaluationMode=wasm} evaluates.
- * <p/>
+ * <p>
  * This is the other half of what this module is for. The service next door runs an OPA server so the REST tests can
  * talk to it; in-process evaluation has no server to talk to, but the Rego still has to be compiled, and
  * {@code opa build -t wasm} needs the OPA binary. Rather than commit the compiled artifact - which drifts silently
  * against the {@code .rego} beside it, and has no business in a source release - a test asks for a bundle and gets one
  * built from the policy it is actually asserting on.
- * <p/>
+ * <p>
  * The image is the one already pinned in {@code container.properties}, so the compiler and the server the REST tests
  * use never disagree about their OPA version.
  */

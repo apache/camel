@@ -443,8 +443,8 @@ public class AuthoringTools {
     @Tool(annotations = @Tool.Annotations(readOnlyHint = true, destructiveHint = false, openWorldHint = false),
           description = "Evaluates an expression: in the running integration when there is one, else locally, in any "
                         + "language (jsonpath, jq, xpath, groovy: its component is downloaded when needed). Returns "
-                        + "the value (true/false for a predicate) or the syntax error, so check an expression before "
-                        + "answering or writing it.")
+                        + "the value and its Java class (true/false for a predicate), with the shape of a Map or List, "
+                        + "or the syntax error, so check an expression before answering or writing it.")
     public JsonObject camel_eval_expression(
             McpConnection connection,
             @ToolArg(description = "e.g. ${random(1,10)} or ${body} ?: 'none'", required = true) String expression,
@@ -459,11 +459,35 @@ public class AuthoringTools {
             @ToolArg(description = org.apache.camel.dsl.jbang.core.commands.ai.AuthoringTools.EVAL_PREDICATE_DESC,
                      required = false) Boolean predicate,
             @ToolArg(description = org.apache.camel.dsl.jbang.core.commands.ai.AuthoringTools.EVAL_RESULT_TYPE_DESC,
-                     required = false) String resultType) {
+                     required = false) String resultType,
+            @ToolArg(description = org.apache.camel.dsl.jbang.core.commands.ai.AuthoringTools.EVAL_OPTIONS_DESC,
+                     required = false) Object options) {
         // the same expression on the same message gets the same answer: the third identical call gets a short note
         return callDeterministic(connection, "camel_eval_expression", args("expression", expression, "language",
                 language, "body", body, "name", name, "headers", limited("headers", jsonText(headers)), "variables",
-                limited("variables", jsonText(variables)), "predicate", predicate, "resultType", resultType));
+                limited("variables", jsonText(variables)), "predicate", predicate, "resultType", resultType, "options",
+                limited("options", jsonText(options))));
+    }
+
+    @ToolGuardrails(input = McpArgumentGuardrail.class, output = McpArgumentGuardrail.class)
+    @Tool(annotations = @Tool.Annotations(readOnlyHint = true, destructiveHint = false, openWorldHint = false),
+          description = "Tries a data format on a sample body, as marshal or unmarshal in a route: in the running "
+                        + "integration when there is one, else locally (downloaded when needed). Returns the output, "
+                        + "its Java class and the shape of a Map or List, or the error. An expression or script: "
+                        + "camel_eval_expression.")
+    public JsonObject camel_eval_dataformat(
+            McpConnection connection,
+            @ToolArg(description = "Name as in a route, e.g. json, csv, jacksonXml, base64", required = true) String dataFormat,
+            @ToolArg(description = "Sample body: text to unmarshal, or JSON of the data to marshal",
+                     required = true) String body,
+            @ToolArg(description = "unmarshal (default) or marshal", required = false) String direction,
+            // Object, so the schema takes any JSON: a client sends a JSON object
+            @ToolArg(description = "Options of the data format as in a route, a JSON object",
+                     required = false) Object options,
+            @ToolArg(description = NAME_DESC, required = false) String name) {
+        // the same data format on the same body gets the same answer: the third identical call gets a short note
+        return callDeterministic(connection, "camel_eval_dataformat", args("dataFormat", dataFormat, "body", body,
+                "direction", direction, "options", limited("options", jsonText(options)), "name", name));
     }
 
     /**

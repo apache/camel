@@ -251,6 +251,58 @@ YAML::
 ----
 ====
 
+A route or global variable is kept after the exchange is done, so the next message of the route sees it.
+In Simple, read it with `${variable.route:name}` or `${variable.global:name}`.
+For example, to poll from where the last poll ended (the variable is empty on the first poll):
+
+[tabs]
+====
+
+Java::
++
+[source,java]
+----
+from("timer:poll?period=60000").routeId("poll")
+    .toD("https://example.com/items?since=${variable.route:lastId}")
+    .setVariable("route:lastId").jsonpath("$.lastId");
+----
+
+XML::
++
+[source,xml]
+----
+<route id="poll">
+    <from uri="timer:poll?period=60000"/>
+    <toD uri="https://example.com/items?since=${variable.route:lastId}"/>
+    <setVariable name="route:lastId">
+        <jsonpath>$.lastId</jsonpath>
+    </setVariable>
+</route>
+----
+
+YAML::
++
+[source,yaml]
+----
+- route:
+    id: poll
+    from:
+      uri: timer:poll
+      parameters:
+        period: 60000
+      steps:
+        - toD:
+            uri: https://example.com/items
+            parameters:
+              since: "${variable.route:lastId}"
+        - setVariable:
+            name: route:lastId
+            expression:
+              jsonpath:
+                expression: $.lastId
+----
+====
+
 
 == Configuring initial variables on startup
 

@@ -80,6 +80,21 @@ final class AiToolSet {
     }
 
     /**
+     * The tools the groups of the integration add, and the tool that hands a fixed script back to the Transform tab
+     * once Shift+F8 there asked for a fix (CAMEL-28614; and from then on, so the tools stay the same from question to
+     * question).
+     */
+    private List<String> extraTools() {
+        McpFacade facade = toolRegistry != null ? toolRegistry.facade() : null;
+        if (facade == null || !facade.transformFixOffered()) {
+            return toolGroups.tools();
+        }
+        List<String> tools = new ArrayList<>(toolGroups.tools());
+        tools.add(TransformAiFix.TOOL);
+        return tools;
+    }
+
+    /**
      * The preamble an ACP agent gets ahead of its first prompt: the panel's system prompt plus the rules that only
      * matter for an agent with file tools of its own. Not part of the prompt budget, which covers the LLM path.
      */
@@ -227,8 +242,8 @@ final class AiToolSet {
         }
         int total = toolRegistry.getToolDefinitions().size();
         int active = useCoreTools(client)
-                ? toolRegistry.getCoreToolDefinitions(toolGroups.tools()).size()
-                : toolRegistry.getAvailableToolDefinitions(toolGroups.tools()).size();
+                ? toolRegistry.getCoreToolDefinitions(extraTools()).size()
+                : toolRegistry.getAvailableToolDefinitions(extraTools()).size();
         String mode = toolMode == null ? AiPanel.TOOL_MODE_AUTO : toolMode;
         String detail = AiPanel.TOOL_MODE_AUTO.equals(mode)
                 ? (useCoreTools(client) ? " (local provider)" : " (hosted provider)") : "";
@@ -248,8 +263,8 @@ final class AiToolSet {
         }
         List<LlmClient.ToolDef> defs = new ArrayList<>();
         List<TuiToolRegistry.ToolDef> source = useCoreTools(client)
-                ? toolRegistry.getCoreToolDefinitions(toolGroups.tools())
-                : toolRegistry.getAvailableToolDefinitions(toolGroups.tools());
+                ? toolRegistry.getCoreToolDefinitions(extraTools())
+                : toolRegistry.getAvailableToolDefinitions(extraTools());
         for (TuiToolRegistry.ToolDef td : source) {
             defs.add(new LlmClient.ToolDef(td.name(), td.description(), td.inputSchema()));
         }

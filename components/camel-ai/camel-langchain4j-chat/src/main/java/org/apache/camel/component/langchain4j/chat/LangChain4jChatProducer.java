@@ -17,6 +17,7 @@
 package org.apache.camel.component.langchain4j.chat;
 
 import java.io.InputStream;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 
@@ -31,6 +32,7 @@ import dev.langchain4j.model.chat.request.json.JsonSchema;
 import dev.langchain4j.model.chat.response.ChatResponse;
 import dev.langchain4j.model.input.Prompt;
 import dev.langchain4j.model.input.PromptTemplate;
+import dev.langchain4j.model.output.TokenUsage;
 import dev.langchain4j.rag.content.Content;
 import dev.langchain4j.rag.content.injector.ContentInjector;
 import dev.langchain4j.rag.content.injector.DefaultContentInjector;
@@ -166,10 +168,21 @@ public class LangChain4jChatProducer extends DefaultProducer {
             message.setHeader(LangChain4jChatHeaders.FINISH_REASON, chatResponse.finishReason());
         }
 
-        if (chatResponse.tokenUsage() != null) {
-            message.setHeader(LangChain4jChatHeaders.INPUT_TOKEN_COUNT, chatResponse.tokenUsage().inputTokenCount());
-            message.setHeader(LangChain4jChatHeaders.OUTPUT_TOKEN_COUNT, chatResponse.tokenUsage().outputTokenCount());
-            message.setHeader(LangChain4jChatHeaders.TOTAL_TOKEN_COUNT, chatResponse.tokenUsage().totalTokenCount());
+        // a count of an earlier call on the same message must not pass for the usage of this one
+        message.removeHeader(LangChain4jChatHeaders.INPUT_TOKEN_COUNT);
+        message.removeHeader(LangChain4jChatHeaders.OUTPUT_TOKEN_COUNT);
+        message.removeHeader(LangChain4jChatHeaders.TOTAL_TOKEN_COUNT);
+        TokenUsage tokenUsage = chatResponse.tokenUsage();
+        if (tokenUsage != null) {
+            if (tokenUsage.inputTokenCount() != null) {
+                message.setHeader(LangChain4jChatHeaders.INPUT_TOKEN_COUNT, tokenUsage.inputTokenCount());
+            }
+            if (tokenUsage.outputTokenCount() != null) {
+                message.setHeader(LangChain4jChatHeaders.OUTPUT_TOKEN_COUNT, tokenUsage.outputTokenCount());
+            }
+            if (tokenUsage.totalTokenCount() != null) {
+                message.setHeader(LangChain4jChatHeaders.TOTAL_TOKEN_COUNT, tokenUsage.totalTokenCount());
+            }
         }
 
         String responseModel = GenAiModelResolver.resolveResponseModelName(
@@ -218,8 +231,9 @@ public class LangChain4jChatProducer extends DefaultProducer {
         // check if there's any augmented data
         List<Content> augmentedData = exchange.getIn().getHeader(AUGMENTED_DATA, List.class);
 
-        // inject data
-        if (augmentedData != null && augmentedData.size() != 0) {
+        // DefaultContentInjector can only inject into the single text of a UserMessage
+        if (augmentedData != null && !augmentedData.isEmpty()
+                && chatMessage instanceof UserMessage userMessage && userMessage.hasSingleText()) {
             ContentInjector contentInjector = new DefaultContentInjector();
             // inject with new List of Contents
             return contentInjector.inject(augmentedData, chatMessage);
@@ -244,8 +258,11 @@ public class LangChain4jChatProducer extends DefaultProducer {
         if (size != 0) {
             int lastIndex = size - 1;
             ChatMessage lastUserMessage = chatMessages.get(lastIndex);
-            if (lastUserMessage instanceof UserMessage) {
-                chatMessages.set(lastIndex, addAugmentedData(lastUserMessage, exchange));
+            ChatMessage augmentedMessage = addAugmentedData(lastUserMessage, exchange);
+            if (augmentedMessage != lastUserMessage) {
+                // copy, as the body can be immutable or a conversation history the caller reuses
+                chatMessages = new ArrayList<>(chatMessages);
+                chatMessages.set(lastIndex, augmentedMessage);
             }
 
         }

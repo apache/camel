@@ -36,7 +36,7 @@ import org.apache.camel.util.json.JsonObject;
  * came of it. It begins with its rules added together and the counts per route read, and ends with its rules removed:
  * the difference of the counts, the faults of each rule and the states of the expectations are kept in the journal,
  * with a verdict.
- * <p/>
+ * <p>
  * The verdict is {@code FAIL} when an expectation is unmet, or a rule of it failed or dropped the send of a dead letter
  * channel, which then handled the message without delivering it (lost, as the report counts it, CAMEL-26789), and
  * {@code PASS} when all are met. While it runs and an expectation is not decided it is {@code PENDING}, and an

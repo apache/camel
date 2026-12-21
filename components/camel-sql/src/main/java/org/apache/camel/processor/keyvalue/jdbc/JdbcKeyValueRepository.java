@@ -100,8 +100,8 @@ public class JdbcKeyValueRepository extends ServiceSupport implements KeyValueRe
     private TransactionTemplate transactionTemplate;
     private DataSource dataSource;
 
-    @Metadata(description = "Name of the database table that holds the entries. When set, the SQL statements are the default ones"
-                            + " with this table name, in place of any custom statement.",
+    @Metadata(description = "Name of the database table that holds the entries. When set, the SQL statements that are not set use"
+                            + " this table name in place of the default one; a statement that is set is used as it is.",
               defaultValue = "CAMEL_KEYVALUE")
     private String tableName;
     @Metadata(description = "Whether to create the table in the database if none exists on startup", defaultValue = "true")
@@ -191,17 +191,39 @@ public class JdbcKeyValueRepository extends ServiceSupport implements KeyValueRe
 
         if (tableName != null) {
             // update query strings from default table name to the custom table name
-            tableExistsString = DEFAULT_TABLE_EXISTS_STRING.replace(DEFAULT_TABLENAME, tableName);
-            createString = DEFAULT_CREATE_STRING.replace(DEFAULT_TABLENAME, tableName);
-            selectString = DEFAULT_SELECT_STRING.replace(DEFAULT_TABLENAME, tableName);
-            insertString = DEFAULT_INSERT_STRING.replace(DEFAULT_TABLENAME, tableName);
-            deleteString = DEFAULT_DELETE_STRING.replace(DEFAULT_TABLENAME, tableName);
-            clearString = DEFAULT_CLEAR_STRING.replace(DEFAULT_TABLENAME, tableName);
-            selectKeysString = DEFAULT_SELECT_KEYS_STRING.replace(DEFAULT_TABLENAME, tableName);
-            deleteExpiredString = DEFAULT_DELETE_EXPIRED_STRING.replace(DEFAULT_TABLENAME, tableName);
-            updateIfValueString = DEFAULT_UPDATE_IF_VALUE_STRING.replace(DEFAULT_TABLENAME, tableName);
-            deleteIfValueString = DEFAULT_DELETE_IF_VALUE_STRING.replace(DEFAULT_TABLENAME, tableName);
-            deleteIfExpiredString = DEFAULT_DELETE_IF_EXPIRED_STRING.replace(DEFAULT_TABLENAME, tableName);
+            if (DEFAULT_TABLE_EXISTS_STRING.equals(tableExistsString)) {
+                tableExistsString = DEFAULT_TABLE_EXISTS_STRING.replace(DEFAULT_TABLENAME, tableName);
+            }
+            if (DEFAULT_CREATE_STRING.equals(createString)) {
+                createString = DEFAULT_CREATE_STRING.replace(DEFAULT_TABLENAME, tableName);
+            }
+            if (DEFAULT_SELECT_STRING.equals(selectString)) {
+                selectString = DEFAULT_SELECT_STRING.replace(DEFAULT_TABLENAME, tableName);
+            }
+            if (DEFAULT_INSERT_STRING.equals(insertString)) {
+                insertString = DEFAULT_INSERT_STRING.replace(DEFAULT_TABLENAME, tableName);
+            }
+            if (DEFAULT_DELETE_STRING.equals(deleteString)) {
+                deleteString = DEFAULT_DELETE_STRING.replace(DEFAULT_TABLENAME, tableName);
+            }
+            if (DEFAULT_CLEAR_STRING.equals(clearString)) {
+                clearString = DEFAULT_CLEAR_STRING.replace(DEFAULT_TABLENAME, tableName);
+            }
+            if (DEFAULT_SELECT_KEYS_STRING.equals(selectKeysString)) {
+                selectKeysString = DEFAULT_SELECT_KEYS_STRING.replace(DEFAULT_TABLENAME, tableName);
+            }
+            if (DEFAULT_DELETE_EXPIRED_STRING.equals(deleteExpiredString)) {
+                deleteExpiredString = DEFAULT_DELETE_EXPIRED_STRING.replace(DEFAULT_TABLENAME, tableName);
+            }
+            if (DEFAULT_UPDATE_IF_VALUE_STRING.equals(updateIfValueString)) {
+                updateIfValueString = DEFAULT_UPDATE_IF_VALUE_STRING.replace(DEFAULT_TABLENAME, tableName);
+            }
+            if (DEFAULT_DELETE_IF_VALUE_STRING.equals(deleteIfValueString)) {
+                deleteIfValueString = DEFAULT_DELETE_IF_VALUE_STRING.replace(DEFAULT_TABLENAME, tableName);
+            }
+            if (DEFAULT_DELETE_IF_EXPIRED_STRING.equals(deleteIfExpiredString)) {
+                deleteIfExpiredString = DEFAULT_DELETE_IF_EXPIRED_STRING.replace(DEFAULT_TABLENAME, tableName);
+            }
         }
     }
 

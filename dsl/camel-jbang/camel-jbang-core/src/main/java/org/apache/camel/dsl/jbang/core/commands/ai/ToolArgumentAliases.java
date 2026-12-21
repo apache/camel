@@ -61,15 +61,16 @@ public final class ToolArgumentAliases {
 
     /**
      * The names a call may give the integration a tool acts on by. The runtime tools of the MCP server take
-     * {@code nameOrPid}; camel_run, camel_get_log, camel_get_errors, camel_control and camel_eval_expression take
-     * {@code name}. A model that carries one over to the other kind of tool must not act on another integration
-     * (CAMEL-26932).
+     * {@code nameOrPid}; camel_run, camel_get_log, camel_get_errors, camel_control, camel_eval_expression and
+     * camel_eval_dataformat take {@code name}. A model that carries one over to the other kind of tool must not act on
+     * another integration (CAMEL-26932).
      */
     private static final Map<String, String> TO_NAME_OR_PID
             = pairs("name", "nameOrPid", "pid", "nameOrPid", "integration", "nameOrPid");
     private static final Map<String, String> TO_NAME = pairs("nameOrPid", "name", "pid", "name", "integration", "name");
     private static final Set<String> NAME_TOOLS
-            = Set.of("camel_get_log", "camel_get_errors", "camel_control", "camel_eval_expression");
+            = Set.of("camel_get_log", "camel_get_errors", "camel_control", "camel_eval_expression",
+                    "camel_eval_dataformat");
 
     /**
      * Arguments that name an integration, in lower case: a call that gives one the tool ignores must not act on the

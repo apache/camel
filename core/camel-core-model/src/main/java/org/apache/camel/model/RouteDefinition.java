@@ -545,7 +545,8 @@ public class RouteDefinition extends OutputDefinition<RouteDefinition>
     }
 
     /**
-     * Whether to slow down processing messages by a given delay in msec.
+     * A debugging aid that sleeps (blocking the thread) the given delay in millis before each step of the route. This
+     * is not the Delay EIP: to delay messages, use the Delay EIP.
      *
      * @param  delay delay in millis
      * @return       the builder
@@ -556,7 +557,8 @@ public class RouteDefinition extends OutputDefinition<RouteDefinition>
     }
 
     /**
-     * Whether to slow down processing messages by a given delay in msec.
+     * A debugging aid that sleeps (blocking the thread) the given delay in millis before each step of the route. This
+     * is not the Delay EIP: to delay messages, use the Delay EIP.
      *
      * @param  delay delay in millis. Supports property placeholders.
      * @return       the builder
@@ -1125,11 +1127,12 @@ public class RouteDefinition extends OutputDefinition<RouteDefinition>
     }
 
     /**
-     * Whether to slow down processing messages by a given delay in msec.
+     * A debugging aid that sleeps (blocking the thread) the given delay in millis before each step of the route. This
+     * is not the Delay EIP: to delay messages, use the Delay EIP.
      */
     @XmlAttribute
     @Metadata(label = "advanced", javaType = "java.lang.Long",
-              description = "Whether to slow down processing messages by a given delay in msec.")
+              description = "A debugging aid that sleeps (blocking the thread) the given delay in millis before each step of the route. This is not the Delay EIP: to delay messages, use the Delay EIP.")
     public void setDelayer(String delayer) {
         this.delayer = delayer;
     }

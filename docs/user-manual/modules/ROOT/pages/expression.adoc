@@ -41,3 +41,28 @@ public interface Expression {
 
 A `Expression` is being evaluated to an Object value. This makes expressions so
 powerful as this can be used for functions, data mapping, templating, and for low-code users.
+
+== Java functions as expressions
+
+In the Java DSL, an EIP that takes an expression, such as `setBody()`, `setHeader(name)`, `transform()` or `split()`,
+also takes a Java function. Then you call your own code directly, and the compiler checks the call:
+
+[source,java]
+----
+from("direct:start")
+    // the body, converted to the given type
+    .setBody().body(UUID.class, id -> orderService.find(id))
+    // the body, converted to the given type, and the headers
+    .setHeader("order").body(UUID.class, (id, headers) -> orderService.find(id, (String) headers.get("region")))
+    // the message
+    .setHeader("code").message(m -> codeService.code(m.getHeader("order", Order.class).getCustomerId()))
+    // the whole exchange
+    .setHeader("total").exchange(e -> priceService.total(e.getMessage().getBody(Order.class), e.getVariable("currency", String.class)))
+    .to("direct:next");
+----
+
+There are shortcuts as well: `setBody(exchange -> ...)` takes a function of the exchange, and `setHeader(name, () -> ...)`
+a supplier of the value.
+
+These are Java only. In XML and YAML, call a method of a bean instead, and bind its parameters with the method
+option (see xref:bean-binding.adoc#_parameter_binding_using_method_option[Parameter binding using method option]).

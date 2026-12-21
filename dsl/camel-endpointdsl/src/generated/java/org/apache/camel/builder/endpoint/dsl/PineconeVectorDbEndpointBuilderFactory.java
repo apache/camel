@@ -153,10 +153,10 @@ public interface PineconeVectorDbEndpointBuilderFactory {
         }
         /**
          * The similarity metric of the index that CREATE_SERVERLESS_INDEX and
-         * CREATE_POD_INDEX create: cosine, euclidean or dotproduct, in lower
-         * case. CREATE_SERVERLESS_INDEX requires it, CREATE_POD_INDEX uses
-         * cosine if not set. The CamelPineconeCollectionSimilarityMetric
-         * header, when set, wins over this option.
+         * CREATE_POD_INDEX create: cosine, euclidean or dotproduct.
+         * CREATE_SERVERLESS_INDEX requires it, CREATE_POD_INDEX uses cosine if
+         * not set. The CamelPineconeCollectionSimilarityMetric header, when
+         * set, wins over this option.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -546,8 +546,8 @@ public interface PineconeVectorDbEndpointBuilderFactory {
         }
         /**
          * The similarity metric of the index that CREATE_SERVERLESS_INDEX and
-         * CREATE_POD_INDEX create, in lower case. It wins over the
-         * collectionSimilarityMetric option.
+         * CREATE_POD_INDEX create. It wins over the collectionSimilarityMetric
+         * option.
          * 
          * The option is a: {@code String} type.
          * 
@@ -628,9 +628,9 @@ public interface PineconeVectorDbEndpointBuilderFactory {
             return "CamelPineconeQueryTopK";
         }
         /**
-         * The namespace in the index that UPSERT, UPDATE, QUERY and QUERY_BY_ID
-         * work on. Without it, they work on the default namespace. FETCH and
-         * DELETE_BY_ID do not use it, and always work on the default namespace.
+         * The namespace in the index that UPSERT, UPDATE, QUERY, QUERY_BY_ID,
+         * FETCH and DELETE_BY_ID work on. Without it, they work on the default
+         * namespace.
          * 
          * The option is a: {@code String} type.
          * 

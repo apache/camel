@@ -82,6 +82,26 @@ With a FIFO queue, a poll can receive several messages of the same message group
 but the next messages of its group in the same poll are still routed and deleted, so the failed message is delivered
 again after them. Set `maxMessagesPerPoll=1` if the messages of a group must keep their order when one of them fails.
 
+=== Message headers and SQS message attributes
+
+The producer sends the headers of the message as SQS message attributes. Exchange properties are not sent.
+
+* It leaves out the headers that the `headerFilterStrategy` filters: by default, the names that start with `Camel` or
+`camel`, and `breadcrumbId`. Set a custom `headerFilterStrategy` to choose which headers are sent.
+* It sends only values of type `String` (when not empty), `Number`, `Boolean`, `byte[]` and `ByteBuffer`. Headers of
+other types are skipped without a log.
+* SQS accepts at most 10 message attributes per message. The producer sends 10 headers, and `messageHeaderExceededLimit`
+(default `WARN`) decides what happens to the other ones: `WARN`, `WARN_ONCE`, `IGNORE` or `FAIL`.
+
+The consumer gets message attributes only when it asks for them: set `messageAttributeNames` to `All`, or to the
+names of the attributes. Each received message attribute becomes a header of the same name, and all of them are in the
+`CamelAwsSqsMessageAttributes` header. The system attributes asked for with `attributeNames` (such as `SentTimestamp`)
+also become headers of their own name, and are in the `CamelAwsSqsAttributes` header.
+
+A route that receives from one queue and sends to another one therefore sends these headers on as message attributes.
+Remove them (for example with the `removeHeaders` EIP) when the next queue must not get them, or when they would exceed
+the 10 message attributes.
+
 === Static credentials, Default Credential Provider and Profile Credentials Provider
 
 You have the possibility of avoiding the usage of explicit static credentials by specifying the useDefaultCredentialsProvider option and set it to true.
@@ -99,7 +119,59 @@ You have also the possibility of using Profile Credentials Provider, by specifyi
 
 Only one of static, default and profile credentials could be used at the same time.
 
+For temporary credentials, such as those of an assumed IAM role, set `useSessionCredentials=true` together with the
+`accessKey`, `secretKey` and `sessionToken` options. Creating the client fails when one of the three is missing.
+
 For more information about this you can look at https://docs.aws.amazon.com/sdk-for-java/latest/developer-guide/credentials.html[AWS credentials documentation]
+
+=== Using LocalStack or another SQS-compatible server
+
+To send the requests to a local emulator, such as LocalStack, or to another server with the SQS API, set
+`overrideEndpoint=true` and the URL of the server in `uriEndpointOverride`. Set `region` too, as the AWS SDK signs the
+requests for a region. The endpoint then looks up the URL of the queue on that server, or creates the queue when
+`autoCreateQueue=true`.
+
+Put the keys in `RAW()`, so that characters such as `+` or `/` in the secret key are not changed in the URI.
+
+[tabs]
+====
+Java::
++
+[source,java]
+----
+from("aws2-sqs://orders?overrideEndpoint=true&uriEndpointOverride=http://localhost:4566&region=us-east-1"
+     + "&accessKey=RAW(xxx)&secretKey=RAW(xxx)")
+    .log("${body}");
+----
+
+XML::
++
+[source,xml]
+----
+<route>
+  <from uri="aws2-sqs://orders?overrideEndpoint=true&amp;uriEndpointOverride=http://localhost:4566&amp;region=us-east-1&amp;accessKey=RAW(xxx)&amp;secretKey=RAW(xxx)"/>
+  <log message="${body}"/>
+</route>
+----
+
+YAML::
++
+[source,yaml]
+----
+- route:
+    from:
+      uri: aws2-sqs://orders
+      parameters:
+        overrideEndpoint: true
+        uriEndpointOverride: http://localhost:4566
+        region: us-east-1
+        accessKey: RAW(xxx)
+        secretKey: RAW(xxx)
+      steps:
+        - log:
+            message: "${body}"
+----
+====
 
 == Examples
 
@@ -491,6 +563,62 @@ header should set `operation=listQueues` on the endpoint as well.
 With a policy that grants only the sending actions, the check is DOWN with an `AccessDenied` error although the route
 sends messages. Either grant `sqs:GetQueueAttributes` as well, or disable the check on the component, for example with
 `camel.component.aws2-sqs.healthCheckProducerEnabled=false`.
+
+=== FIFO queues and the message group id
+
+A queue whose name ends with `.fifo` is a FIFO queue, and every message sent to it needs a message group id.
+The producer fails with `messageGroupIdStrategy must be set for FIFO queues` when `messageGroupIdStrategy` is not set.
+It takes one of these values:
+
+* `useConstant`: all messages are in one group, `CamelSingleMessageGroup`, so SQS delivers them strictly in order.
+* `useExchangeId`: the ID of the exchange, so each message is a group of its own, and there is no ordering between messages.
+* `usePropertyValue`: the value of the exchange property `CamelAwsMessageGroupId`, for example an order id, so the messages of one order keep their order.
+
+The `messageDeduplicationIdStrategy` (see above) applies to FIFO queues too.
+
+[tabs]
+====
+Java::
++
+[source,java]
+----
+from("direct:start")
+    .setProperty("CamelAwsMessageGroupId", simple("${header.orderId}"))
+    .to("aws2-sqs://orders.fifo?messageGroupIdStrategy=usePropertyValue");
+----
+
+XML::
++
+[source,xml]
+----
+<route>
+  <from uri="direct:start"/>
+  <setProperty name="CamelAwsMessageGroupId">
+    <simple>${header.orderId}</simple>
+  </setProperty>
+  <to uri="aws2-sqs://orders.fifo?messageGroupIdStrategy=usePropertyValue"/>
+</route>
+----
+
+YAML::
++
+[source,yaml]
+----
+- route:
+    from:
+      uri: direct:start
+      steps:
+        - setProperty:
+            name: CamelAwsMessageGroupId
+            expression:
+              simple:
+                expression: "${header.orderId}"
+        - to:
+            uri: aws2-sqs://orders.fifo
+            parameters:
+              messageGroupIdStrategy: usePropertyValue
+----
+====
 
 == Dependencies
 

@@ -150,12 +150,12 @@ public class SftpEmbeddedInfraService extends AbstractService implements FtpInfr
 
     /**
      * Waits for the embedded SFTP server to be fully ready to accept SSH connections.
-     * <p/>
+     * <p>
      * This method goes beyond a simple TCP port check — it verifies that the SSH protocol layer is initialized by
      * reading the server's SSH version banner (e.g., "SSH-2.0-..."). A TCP-only check can pass while the SSH layer is
      * still initializing, causing clients to time out during the SSH handshake. This was the root cause of widespread
      * flaky tests in camel-mina-sftp (CAMEL-23216).
-     * <p/>
+     * <p>
      * This method is {@code protected} so that subclasses that override {@link #setUpServer()} can call it after
      * starting their own {@link SshServer} instance.
      *

@@ -26,7 +26,7 @@ import org.apache.camel.util.json.JsonObject;
 
 /**
  * The chaos rules and their report.
- * <p/>
+ * <p>
  * The console only reads: it lists the rules and shows the report, and has no option that adds, changes or removes a
  * rule. The developer console of the HTTP server takes any console's options from the query string, so a rule can only
  * be added through {@code camel.chaos.rules}, Java ({@link ChaosManager}) and the {@code chaos} action of the CLI

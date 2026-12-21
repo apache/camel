@@ -263,7 +263,8 @@ class TuiToolRegistry {
     // the tools that only the tool groups of the integration add, also to the full set: the semantic history, and
     // the chaos rules when camel-chaos is on
     private static final Set<String> GROUP_ONLY_TOOLS = Set.of("tui_get_audit", "tui_get_monitoring",
-            TuiToolGroups.CHAOS_CHECK_TOOL, TuiToolGroups.CHAOS_ADD_TOOL, TuiToolGroups.CHAOS_CHANGE_TOOL);
+            TuiToolGroups.CHAOS_CHECK_TOOL, TuiToolGroups.CHAOS_ADD_TOOL, TuiToolGroups.CHAOS_CHANGE_TOOL,
+            TransformAiFix.TOOL);
 
     List<ToolDef> getAvailableToolDefinitions(Collection<String> selected) {
         return getToolDefinitions().stream()
@@ -1375,6 +1376,11 @@ class TuiToolRegistry {
             return Jsoner.serialize(rejected);
         }
         return executeShared("chaos_add", Map.of("rule", rule));
+    }
+
+    /** The TUI the tools act on; null for a registry that only lists them. */
+    McpFacade facade() {
+        return facade;
     }
 
     /** Changes a chaos rule of the selected integration (chaos_change), after the user confirms. */

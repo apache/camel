@@ -51,11 +51,11 @@ import org.slf4j.LoggerFactory;
  *     -Djunit.jupiter.extensions.autodetection.include=org.apache.camel.sanitizer.junit.* \
  *     -Dcamel.sanitizer.enabled=true -Dsurefire.rerunFailingTestsCount=0
  * </pre>
- * <p/>
+ * <p>
  * Detected automatically for a class without {@link CamelSanitizer}, it acts only when the system property
  * {@code camel.sanitizer.enabled} is {@code true}, so a project that has JUnit detect its own extensions does not
  * switch the sanitizer on by accident.
- * <p/>
+ * <p>
  * It opens a {@link SanitizerTestSession} for the test class, and marks the thread that runs the class with it in
  * {@code beforeAll} and {@code beforeEach}. A CamelContext built on that thread gets the sanitizer (unless profile
  * {@code prod} or {@code camel.sanitizer.enabled=false}), and is tied to the class. A violation of such a context is
@@ -66,11 +66,11 @@ import org.slf4j.LoggerFactory;
  * one built on another thread) is charged to the classes running when it happens. Every violation is also written to
  * {@code target/camel-sanitizer/<test class>.txt} (or the directory of the system property
  * {@code camel.sanitizer.reportDir}), so a rerun of a failed test cannot hide it.
- * <p/>
+ * <p>
  * In the contexts tied to a class, rule R3 opens a watch window at 1 in 100 points where the routing engine uses an
  * exchange, unless the class sets {@link CamelSanitizer#overlapSampling()} (or {@code camel.sanitizer.overlapSampling}
  * is set).
- * <p/>
+ * <p>
  * It uses only the JUnit Jupiter extension API, so it works with camel-test-junit5, camel-test-junit6 and tests that
  * use neither. The tests of one class must run one at a time (the default of JUnit, also when classes run in parallel):
  * the violations of tests of one class that run at the same time cannot be told apart.

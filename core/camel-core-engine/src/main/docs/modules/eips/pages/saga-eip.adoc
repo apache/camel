@@ -110,7 +110,9 @@ To use the LRA Saga service, maven users will need to add the following dependen
 </dependency>
 ----
 
-A Camel REST context is also required to be present for the LRA implementation to work. You may add `camel-undertow` for example.
+The LRA implementation adds its participant endpoints with the xref:manual::rest-dsl.adoc[Rest DSL], so the application
+needs a component that serves the Rest DSL, such as `camel-platform-http`, `camel-servlet` or `camel-undertow`.
+For example, with `camel-undertow`:
 
 [source,xml]
 ----
@@ -183,25 +185,46 @@ include the *camel-lra-starter* module in their project:
 
 <dependency>
  <groupId>org.apache.camel.springboot</groupId>
- <artifactId>camel-undertow-starter</artifactId>
+ <artifactId>camel-servlet-starter</artifactId>
  <!-- use the same version as your Camel core version -->
  <version>x.y.z</version>
 </dependency>
+
+<dependency>
+ <groupId>org.springframework.boot</groupId>
+ <artifactId>spring-boot-starter-webmvc</artifactId>
+</dependency>
 ----
+
+The `camel-servlet-starter` serves the participant endpoints on the web server of Spring Boot, which
+`spring-boot-starter-webmvc` provides. Any other component that serves the Rest DSL works too.
 
 Configuration can be done in the Spring Boot `application.yaml` file:
 
 .application.yaml
 [source,yaml]
 ----
+server:
+  port: 8084
 camel:
+  servlet:
+    mapping:
+      context-path: /api/*
   lra:
     enabled: true
-    coordinator-url: http://lra-service-host
-    local-participant-url: http://my-host-as-seen-by-lra-service:8080/context-path
+    coordinator-url: http://lra-service-host:8080
+    local-participant-url: http://my-host-as-seen-by-lra-service:8084/api
 ----
 
+The `local-participant-url` is the URL where the coordinator reaches the application: the host and port of the
+application and the context path of the servlet (`/api` here), without the `/*`.
+
 Once done, the Saga EIP can be directly used inside Camel routes, and it will use the LRA Saga Service under the hood.
+
+The LRA coordinator is a separate service, such as the Narayana LRA coordinator. For local development, you can run
+it as a container with the `quay.io/jbosstm/lra-coordinator` image, which listens on port 8080.
+The https://github.com/apache/camel-spring-boot-examples/tree/main/saga[saga example] of the Camel Spring Boot
+examples starts it with Docker Compose, and uses `camel-servlet-starter` as shown above.
 
 == Examples
 
@@ -514,6 +537,17 @@ A saga block that starts a saga (`REQUIRED` when the exchange is not in a saga y
 when the block ends with the `AUTO` completion mode (default), or compensates it when a step of the block fails. The
 steps before and after such a block run outside the saga, and a failure after the block does not compensate the saga,
 as it is already completed.
+
+With the `AUTO` completion mode, the exchange at the end of the block that started the saga decides:
+
+* The exchange has an exception: the saga is compensated, and the exchange still fails with that exception.
+* The exchange has no exception: the saga is completed. This also applies when a failure was handled inside the block,
+such as by a `doCatch`, or by an `onException` with `handled(true)`.
+
+So a failure must reach the end of the saga block to compensate the saga. When a step calls another service, the
+failure of that service must come back as an exception, for example an HTTP error status that the HTTP component turns
+into an exception. To compensate the saga on purpose, use a xref:throwException-eip.adoc[Throw Exception], or the
+`MANUAL` completion mode with `saga:compensate`.
 
 A saga block that joins the saga of the exchange (`REQUIRED`, `MANDATORY` or `SUPPORTS`) does not complete it: the saga
 ends with the block that started it. With the `MANUAL` completion mode, the exchange stays in the saga after the block,

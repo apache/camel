@@ -98,6 +98,8 @@ public final class AuthoringTools {
     public static final String EVAL_PREDICATE_DESC = "Evaluate as a predicate (default: guessed for simple, else false)";
     public static final String EVAL_RESULT_TYPE_DESC
             = "Result class as resultType in a route, e.g. java.lang.String for an XPath string() or local-name()";
+    public static final String EVAL_OPTIONS_DESC
+            = "Options of the language as in a route, a JSON object, e.g. {\"namespace\": {\"o\": \"urn:x\"}} for xpath";
 
     /** Files listed and read by the file tools; more than that and a directory is not an integration's sources. */
     static final String FILE_PATH_DESC = "File path relative to the directory, e.g. src/main/resources/camel/foo.camel.yaml";
@@ -487,9 +489,9 @@ public final class AuthoringTools {
 
         registry.accept(tool("camel_eval_expression",
                 "Evaluates an expression: in the running integration when there is one, else locally, in any "
-                                                      + "language (jsonpath, jq, xpath, groovy: its component is downloaded when "
-                                                      + "needed). Returns the value (true/false for a predicate) or the syntax "
-                                                      + "error, so check an expression before answering or writing it.")
+                                                      + "language (jsonpath, jq, xpath, groovy: downloaded when needed). "
+                                                      + "Returns the value and its Java class (true/false for a predicate) or "
+                                                      + "the syntax error, so check an expression before answering or writing it.")
                 .param("expression", "string", "e.g. ${random(1,10)} or ${body} ?: 'none'", true)
                 .param("language", "string", "simple (default), jsonpath, xpath, jq", false)
                 .param("body", "string", "Message body", false)
@@ -498,6 +500,7 @@ public final class AuthoringTools {
                 .param("variables", "string", EVAL_VARIABLES_DESC, false)
                 .param("predicate", "boolean", EVAL_PREDICATE_DESC, false)
                 .param("resultType", "string", EVAL_RESULT_TYPE_DESC, false)
+                .param("options", "string", EVAL_OPTIONS_DESC, false)
                 .core(true)
                 // the same expression on the same message gets the same answer, unless it reads the clock, a random
                 // value or the integration: a model that evaluates it again and again is stuck
@@ -507,6 +510,7 @@ public final class AuthoringTools {
                     String expression = required(args, "expression");
                     Map<String, Object> headers = ExpressionEvaluator.parseValues("headers", args.get("headers"));
                     Map<String, Object> variables = ExpressionEvaluator.parseValues("variables", args.get("variables"));
+                    Map<String, Object> options = ExpressionEvaluator.parseValues("options", args.get("options"));
                     Boolean predicate = booleanArgument("predicate", args.get("predicate"));
                     String name = args.get("name");
                     if (name != null && !name.isBlank()) {
@@ -517,7 +521,38 @@ public final class AuthoringTools {
                     return ExpressionEvaluator.evaluate(ctx, new ExpressionEvaluator.Request(
                             args.get("language"),
                             expression, args.get("body"), headers, variables, predicate,
-                            args.get("resultType"))).toJson();
+                            args.get("resultType"), options)).toJson();
+                }));
+
+        registry.accept(tool("camel_eval_dataformat",
+                "Tries a data format on a sample body, as marshal or unmarshal in a route: in the running integration "
+                                                      + "when there is one, else locally (downloaded when needed). Returns the "
+                                                      + "output, its Java class and the shape of a Map or List, or the error. "
+                                                      + "An expression or script: camel_eval_expression.")
+                .param("dataFormat", "string", "Name as in a route, e.g. json, csv, jacksonXml, base64", true)
+                .param("body", "string", "Sample body: text to unmarshal, or JSON of the data to marshal", true)
+                .param("direction", "string", "unmarshal (default) or marshal", false)
+                .param("options", "string", "Options of the data format as in a route, a JSON object", false)
+                .param("name", "string", NAME_DESC, false)
+                .deterministicIf(args -> true)
+                .repeatHint("Change the data format, its options or the body to learn something new.")
+                .executor((ctx, args) -> {
+                    String dataFormat = required(args, "dataFormat");
+                    String direction = args.get("direction");
+                    if (direction != null && !direction.isBlank()
+                            && !"marshal".equals(direction.strip()) && !"unmarshal".equals(direction.strip())) {
+                        throw new ToolExecutionException("direction is marshal or unmarshal, not " + direction);
+                    }
+                    Map<String, Object> options = ExpressionEvaluator.parseValues("options", args.get("options"));
+                    String name = args.get("name");
+                    if (name != null && !name.isBlank()) {
+                        ctx.selectProcess(name);
+                    } else {
+                        ctx.selectSingleProcessIfNone();
+                    }
+                    return DataFormatEvaluator.evaluate(ctx, new DataFormatEvaluator.Request(
+                            dataFormat, direction != null && "marshal".equals(direction.strip()),
+                            required(args, "body"), options)).toJson();
                 }));
 
         registry.accept(tool("camel_dependency_for_class",
