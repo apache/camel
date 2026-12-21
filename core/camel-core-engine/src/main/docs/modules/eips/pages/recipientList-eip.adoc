@@ -42,6 +42,12 @@ The Recipient List EIP has many features and is based on the xref:multicast-eip.
 For example, the Recipient List EIP is capable of aggregating each message into a single
 _response_ message as the result after the Recipient List EIP.
 
+Without an `aggregationStrategy`, the message after the Recipient List is the reply of the last recipient
+(with `streaming=true`, the reply that completed last). Each recipient gets its own copy of the message, so the headers
+and the body that the other recipients set are lost, and a recipient does not see what an earlier one set.
+To pass a header from one endpoint to the next, use the xref:routingSlip-eip.adoc[Routing Slip], which sends one
+message through the endpoints in sequence.
+
 === Using Static Recipient List
 
 The following example shows how to route a request from an input `queue:a` endpoint
