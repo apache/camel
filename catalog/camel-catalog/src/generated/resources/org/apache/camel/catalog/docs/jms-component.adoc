@@ -1726,6 +1726,17 @@ from(xxx)
 In this route, we instruct Camel to route replies
 asynchronously using a thread pool with five threads.
 
+Camel matches a reply to its request by the `JMSCorrelationID`. It sends the request with the `JMSCorrelationID`
+header of the message, or with a generated one, and the service must send the reply with the same
+`JMSCorrelationID` (a Camel JMS consumer does this). Some services, such as many IBM MQ applications, copy the
+`JMSMessageID` of the request into the `JMSCorrelationID` of the reply instead: set `useMessageIDAsCorrelationID=true`
+for them. A reply whose correlation id matches no waiting request is not used: it is logged at WARN and ignored (or,
+on a shared fixed reply queue, not selected at all), and the request fails with an `ExchangeTimedOutException` after
+the `requestTimeout`.
+
+Do not add a route that consumes from the reply queue (`replyTo`): it competes with the reply consumer of Camel and
+takes the replies away from it, so the requests time out.
+
 ==== Request-reply over JMS and using a shared fixed reply queue
 
 If you use a fixed reply queue when doing
