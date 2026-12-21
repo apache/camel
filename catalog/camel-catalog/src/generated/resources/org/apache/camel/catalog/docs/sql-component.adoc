@@ -1058,6 +1058,11 @@ CREATE TABLE aggregation_completed (
 );
 ----
 
+Each message that is added to a group reads the stored exchange, and then writes the whole aggregated exchange back
+into the `exchange` BLOB. The bytes written for a group therefore grow with the square of its size. Databases that keep
+the old versions of a LOB, such as Oracle (`PCTVERSION` or `RETENTION`), can need much more space than the aggregated
+messages. Keep the groups small (complete them by size or time), or aggregate in memory and store only the result.
+
 
 === Storing body and headers as text
 
@@ -1151,28 +1156,10 @@ If anything is wrong, it will fail during starting.
 Depending on the targeted environment, the aggregator might need some
 configuration. As you already know, each aggregator should have its own
 repository (with the corresponding pair of tables created in the
-database) and a data source. If the default lobHandler is not adapted to
-your database system, it can be injected with the `lobHandler` property.
+database) and a data source.
 
-Here is the declaration for Oracle:
-
-._XML-only: Spring bean declarations for Oracle `LobHandler` and `JdbcAggregationRepository`_
-[source,xml]
-----
-<bean id="lobHandler" class="org.springframework.jdbc.support.lob.OracleLobHandler">
-  <property name="nativeJdbcExtractor" ref="nativeJdbcExtractor"/>
-</bean>
-<bean id="nativeJdbcExtractor"
-  class="org.springframework.jdbc.support.nativejdbc.CommonsDbcpNativeJdbcExtractor"/>
-<bean id="repo"
-  class="org.apache.camel.processor.aggregate.jdbc.JdbcAggregationRepository">
-  <property name="transactionManager" ref="transactionManager"/>
-  <property name="repositoryName" value="aggregation"/>
-  <property name="dataSource" ref="dataSource"/>
-  <!-- Only with Oracle, else use default -->
-  <property name="lobHandler" ref="lobHandler"/>
-</bean>
-----
+The `lobHandler` option is Spring's `DefaultLobHandler` by default. It uses the standard JDBC BLOB methods and works
+with the current JDBC drivers, also the Oracle driver. Set your own `LobHandler` only for a driver that needs one.
 
 ==== Optimistic locking
 
