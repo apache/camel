@@ -99,7 +99,59 @@ You have also the possibility of using Profile Credentials Provider, by specifyi
 
 Only one of static, default and profile credentials could be used at the same time.
 
+For temporary credentials, such as those of an assumed IAM role, set `useSessionCredentials=true` together with the
+`accessKey`, `secretKey` and `sessionToken` options. Creating the client fails when one of the three is missing.
+
 For more information about this you can look at https://docs.aws.amazon.com/sdk-for-java/latest/developer-guide/credentials.html[AWS credentials documentation]
+
+=== Using LocalStack or another SQS-compatible server
+
+To send the requests to a local emulator, such as LocalStack, or to another server with the SQS API, set
+`overrideEndpoint=true` and the URL of the server in `uriEndpointOverride`. Set `region` too, as the AWS SDK signs the
+requests for a region. The endpoint then looks up the URL of the queue on that server, or creates the queue when
+`autoCreateQueue=true`.
+
+Put the keys in `RAW()`, so that characters such as `+` or `/` in the secret key are not changed in the URI.
+
+[tabs]
+====
+Java::
++
+[source,java]
+----
+from("aws2-sqs://orders?overrideEndpoint=true&uriEndpointOverride=http://localhost:4566&region=us-east-1"
+     + "&accessKey=RAW(xxx)&secretKey=RAW(xxx)")
+    .log("${body}");
+----
+
+XML::
++
+[source,xml]
+----
+<route>
+  <from uri="aws2-sqs://orders?overrideEndpoint=true&amp;uriEndpointOverride=http://localhost:4566&amp;region=us-east-1&amp;accessKey=RAW(xxx)&amp;secretKey=RAW(xxx)"/>
+  <log message="${body}"/>
+</route>
+----
+
+YAML::
++
+[source,yaml]
+----
+- route:
+    from:
+      uri: aws2-sqs://orders
+      parameters:
+        overrideEndpoint: true
+        uriEndpointOverride: http://localhost:4566
+        region: us-east-1
+        accessKey: RAW(xxx)
+        secretKey: RAW(xxx)
+      steps:
+        - log:
+            message: "${body}"
+----
+====
 
 == Examples
 
