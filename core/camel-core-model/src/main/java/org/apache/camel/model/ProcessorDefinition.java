@@ -1209,9 +1209,8 @@ public abstract class ProcessorDefinition<Type extends ProcessorDefinition<Type>
      * DSL <i>loses</i> scope when using a regular {@link #end()}, and you would need to use this {@link #endChoice()}
      * to return back the scope to the {@link ChoiceDefinition choice()} DSL.
      * <p>
-     * For more details and examples see also this FAQ:
-     * <a href= "http://camel.apache.org/why-can-i-not-use-when-or-otherwise-in-a-java-camel-route.html">Why can I not
-     * use when or otherwise in a Java Camel route </a>.
+     * For more details and examples see the
+     * <a href="https://camel.apache.org/components/latest/eips/choice-eip.html">Choice EIP</a> documentation.
      *
      * @return the choice builder
      */

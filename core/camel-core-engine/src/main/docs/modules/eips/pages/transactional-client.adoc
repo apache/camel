@@ -32,6 +32,12 @@ And the SQL database components, such as:
 - xref:ROOT:sql-component.adoc[SQL]
 - xref:ROOT:mybatis-component.adoc[MyBatis]
 
+Other components, such as File, FTP and SFTP, HTTP or the cloud storage components, do not take part in the
+transaction: when the transaction rolls back, what they did is not undone. In a transacted route, put such a step
+after the database steps, so that its failure rolls back the database work. When the step succeeds but the commit
+fails afterwards, the step is not undone either. To undo such steps, use the xref:saga-eip.adoc[Saga] EIP with a
+compensation.
+
 == Understanding Transactions
 
 A transaction is a series of events. The start of a transaction is often named begin, and
@@ -207,6 +213,67 @@ does not choose one of them (in a Spring application context, it uses the `@Prim
 `SpringTransactionPolicy` that has the transaction manager to use, as with `transacted("txRequired")` in the next
 section.
 
+=== JMS endpoints and transacted routes
+
+The xref:ROOT:jms-component.adoc[JMS] and ActiveMQ components have a `transacted` option of their own, which is not
+the same as `transacted` in the route:
+
+* `transacted=true` on the JMS endpoint (or component) makes the consumer receive and process each message in a JMS
+transaction. When the route fails, the transaction rolls back, and the broker redelivers the message. With one broker
+and no other resource, this is all you need.
+* `transacted` in the route runs the route in a transaction of a Spring or JTA transaction manager, for example to
+include a database.
+* `transacted` in the route does not make the JMS consumer transacted. Without `transacted=true` on the endpoint, and
+with the default acknowledgement mode, the consumer acknowledges the message when it receives it, and the broker does
+not redeliver it when the route fails.
+
+A message that the route sends with the JMS component is part of the transaction of the consumer when the producer uses
+the same connection factory, see
+xref:ROOT:jms-component.adoc#_enabling_transacted_consumption[Enabling Transacted Consumption].
+Otherwise, a producer with `transacted=true` sends in a local JMS transaction that is synchronized with the
+transaction of the route (such as a database transaction) and commits right after it. A producer without `transacted`
+sends the message at once, also when the route rolls back later.
+
+With a database transaction manager and a transacted JMS consumer, there are two transactions: the database commits
+first, and the JMS transaction commits after it. When the application stops between the two commits, the database has
+the changes, and the broker redelivers the message. Use an xref:idempotentConsumer-eip.adoc[Idempotent Consumer] to
+detect the redelivered message, or a JTA transaction manager with XA to make it one transaction.
+
+=== Transaction boundaries
+
+Spring and JTA transactions are bound to the thread. The transaction of a route covers:
+
+* The steps of the route, also the ones written before `transacted`.
+* The routes that these steps call with xref:ROOT:direct-component.adoc[Direct], as they run in the same thread.
+
+A transacted route that is called with Direct from a route that is not transacted starts its own transaction. The
+transaction ends when the called route returns, so the steps of the caller after the call are outside of it.
+
+These run outside the transaction:
+
+* `interceptFrom` runs before the transaction of its route starts. When the route is called with Direct from a
+transacted route, it runs in the transaction of the caller.
+* `onCompletion` runs after the transaction has ended (committed or rolled back), also with `mode=BeforeConsumer`.
+* A message that the route hands to another thread, such as with xref:ROOT:seda-component.adoc[SEDA] or a
+xref:wireTap-eip.adoc[Wire Tap], is routed outside the transaction.
+
+In a transacted route, the xref:delay-eip.adoc[Delay], xref:throttle-eip.adoc[Throttle] and
+xref:threads-eip.adoc[Threads] EIPs do not hand the message to another thread: they run in the thread of the
+transaction. The transaction stays open while the message waits, so the wait counts towards the timeout of the
+transaction, when it has one.
+
+=== Errors and redelivery in a transacted route
+
+The error handler of a transacted route runs inside the transaction, and so do its redeliveries and its
+`onException`. A redelivery retries the failed step in the same transaction, with the same connection, so it does not
+help when that connection is lost. When the error handler does not handle the exception, the transaction is rolled
+back.
+
+A failure to begin, commit or roll back the transaction, such as when the database is down, happens outside the error
+handler: no `onException` of the transacted route runs for it, and the exchange fails with it. To retry the whole
+transaction, let the consumer get the message again, such as a JMS consumer with `transacted=true`, which the broker
+delivers again after the rollback.
+
 === Using different transaction propagations
 
 In some rare situations, you may need to use multiple transactions with the same exchange.
@@ -337,6 +404,11 @@ YAML::
 ====
 
 Notice how the ref attribute on `<transacted>` refers to the corresponding bean id of the transaction policy.
+
+With a JDBC transaction manager such as `DataSourceTransactionManager`, each transaction holds a connection of the
+pool from begin to commit, also when the route makes no database call. A `PROPAGATION_REQUIRES_NEW` transaction takes
+a second connection while the first one is suspended. Size the pool for that: when all the connections are held by
+exchanges that wait for a second one, they wait until the pool times out, or forever when the pool has no timeout.
 
 TIP: **Keep it simple:** Although you can use multiple propagation behaviors with multiple routes in Camel, do
 so with care. Try to design your solutions with as few propagations as possible, because
