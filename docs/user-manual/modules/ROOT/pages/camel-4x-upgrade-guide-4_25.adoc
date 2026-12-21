@@ -1821,6 +1821,23 @@ absent after it, also when it succeeds. The other operations set these values ag
 operation of `alibaba-fc` now also sets the `CamelAlibabaFcRequestId` header, when the response has the
 `x-fc-request-id` header. A route that needs these values later must save them before it calls the same component again.
 
+=== camel-alibaba - the clients that the endpoints create leave the acua block out of the User-Agent
+
+The `alibaba-fc`, `alibaba-kms`, `alibaba-sls` and `alibaba-sms` components now use version 0.3.22 of
+`com.aliyun:tea-openapi`. They depend on it and on `com.aliyun:tea-util` directly, so an application gets these
+versions also when it does not manage them. By default, this version of `tea-openapi` adds an `acua/...` block to the
+`User-Agent` header of every request, with details of the runtime such as the Java version and the coding agent that it
+detects from environment variables. The clients that these endpoints create turn this block off, so their `User-Agent`
+keeps the format that it had before.
+
+A client that is set or autowired in the `fcClient`, `kmsClient`, `slsClient` or `smsClient` option keeps its own
+configuration. To leave the block out of its requests, call `setDisableSdkUserAgentInsights(true)` on the `Config` that
+creates it.
+
+An application that declares an Alibaba SDK artifact itself, such as `com.aliyun:fc_open20210406`, before the Camel
+component gets the older `tea-openapi` of the SDK. The endpoint then fails with a `NoSuchMethodError` when it creates
+its client. Declare the SDK after the Camel component, or manage the versions of `tea-openapi` and `tea-util`.
+
 === camel-elasticsearch, camel-elasticsearch-rest-client and camel-opensearch - the nodes that the sniffer finds get the scheme of the configured hosts
 
 With `enableSniffer=true`, the nodes that the sniffer finds now get the scheme of the configured hosts. When the hosts
