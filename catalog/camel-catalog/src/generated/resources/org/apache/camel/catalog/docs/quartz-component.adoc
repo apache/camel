@@ -61,24 +61,17 @@ from the `org/quartz` directory of the classpath, which is the default file in t
 Unlike Quartz itself, it does not read a `quartz.properties` file at the root of the classpath,
 or the file set by the `org.quartz.properties` system property. It logs a WARN when this system property is set,
 or else when it finds a `quartz.properties` file at the root of the classpath.
-To use such a file, set the `propertiesFile` option, for example to `classpath:quartz.properties`
-or `file:/etc/myapp/quartz.properties`.
+To use such a file, set the `propertiesFile` option of the component (it is not an endpoint option),
+for example to `classpath:quartz.properties` or `file:/etc/myapp/quartz.properties`.
 To keep the default file without the WARN, for example when the application keeps a `quartz.properties` file
 at the root of the classpath for a Quartz scheduler of its own, set `propertiesFile` to `classpath:org/quartz/quartz.properties`.
 
-However, the Camel xref:quartz-component.adoc[Quartz] component also allows you
-to configure properties:
+The Quartz properties are set with the component options `properties`, `propertiesRef` and `propertiesFile`
+(see the component options above). They are options of the component, so set them on the component,
+such as `camel.component.quartz.properties-file=classpath:quartz.properties`, and not in the endpoint URI.
+The `properties` option takes precedence over `propertiesRef`, which takes precedence over `propertiesFile`.
 
-[width="100%",cols="10%,10%,10%,70%",options="header",]
-|===
-|Parameter |Default |Type |Description
-
-|`properties` |`null` |`Properties` |You can configure a `java.util.Properties` instance.
-
-|`propertiesFile` |`null` |`String` |File name of the properties to load from the classpath
-|===
-
-To do this, you can configure this in Spring XML as follows
+For example, on a `QuartzComponent` bean in Spring XML:
 
 [source,xml]
 ----

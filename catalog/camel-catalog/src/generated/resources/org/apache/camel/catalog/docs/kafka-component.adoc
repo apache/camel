@@ -84,6 +84,12 @@ The default is *ERROR_HANDLER*, which will let Camel's error handler (if any con
 Afterwards continue to poll the next message. This behavior is similar to the _bridgeErrorHandler_ option that
 Camel components have.
 
+An authentication or authorization error, such as a `TopicAuthorizationException`, is an exception, too.
+With ERROR_HANDLER, the error handler handles it, and then the consumer stops polling.
+With RECONNECT, an authentication error also stops the consumer, as it does not reconnect.
+The consumer thread then ends: restart the route once the cause is fixed.
+To keep polling until the broker accepts the consumer, use RETRY.
+
 The _pollOnError_ configuration applies to exceptions only. The Kafka client wraps only a `RuntimeException` of a
 deserializer in a `RecordDeserializationException`. A `java.lang.Error`, such as an `ExceptionInInitializerError` or
 `NoClassDefFoundError` of a deserializer whose classes cannot be loaded, fails every poll the same way. The consumer

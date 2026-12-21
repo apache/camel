@@ -371,6 +371,20 @@ YAML::
 ----
 ====
 
+The upload sets no tags on the object.
+To tag it, call the `putObjectTagging` operation after the upload.
+It uses the same `CamelAwsS3Key` header, with the tags as a `Map<String, String>` in the `CamelAwsS3ObjectTags` header.
+It replaces all the tags of the object.
+
+[source,java]
+----
+from("direct:start")
+    .setHeader("CamelAwsS3Key", constant("camel.txt"))
+    .to("aws2-s3://mycamelbucket?amazonS3Client=#amazonS3Client")
+    .setHeader("CamelAwsS3ObjectTags", constant(Map.of("project", "camel", "owner", "team-a")))
+    .to("aws2-s3://mycamelbucket?amazonS3Client=#amazonS3Client&operation=putObjectTagging");
+----
+
 [[multipartUpload]]
 === Multipart Upload
 
