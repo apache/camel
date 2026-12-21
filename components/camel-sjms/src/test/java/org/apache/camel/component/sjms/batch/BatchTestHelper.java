@@ -235,7 +235,6 @@ public final class BatchTestHelper {
         }
 
         /** The object handed to the code under test. */
-        @SuppressWarnings("unchecked")
         final T proxy() {
             return (T) Proxy.newProxyInstance(type.getClassLoader(), new Class<?>[] { type }, this);
         }

@@ -129,7 +129,6 @@ public class DaprExchangeHeaders {
         return getObjectFromHeaders(exchange, DaprConstants.BINDING_OPERATION, String.class);
     }
 
-    @SuppressWarnings("unchecked")
     public static String getConfigKeysFromHeaders(final Exchange exchange) {
         return getObjectFromHeaders(exchange, DaprConstants.CONFIG_KEYS, String.class);
     }

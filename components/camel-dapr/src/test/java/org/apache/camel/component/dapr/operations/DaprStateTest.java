@@ -349,7 +349,6 @@ public class DaprStateTest extends CamelTestSupport {
     }
 
     @Test
-    @SuppressWarnings("unchecked")
     void testExecuteTransaction() {
         when(endpoint.getClient()).thenReturn(client);
         when(client.executeStateTransaction(any(ExecuteStateTransactionRequest.class))).thenReturn(Mono.empty());

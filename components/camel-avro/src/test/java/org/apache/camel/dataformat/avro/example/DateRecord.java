@@ -163,7 +163,6 @@ public class DateRecord extends SpecificRecordBase implements SpecificRecord {
 
     // Used by DatumReader.  Applications should not call.
     @Override
-    @SuppressWarnings(value = "unchecked")
     public void put(int field$, Object value$) {
         switch (field$) {
             case 0:
@@ -384,7 +383,6 @@ public class DateRecord extends SpecificRecordBase implements SpecificRecord {
         }
 
         @Override
-        @SuppressWarnings("unchecked")
         public DateRecord build() {
             try {
                 DateRecord record = new DateRecord();

@@ -246,7 +246,6 @@ public class AWS2EC2Producer extends DefaultProducer {
         }
     }
 
-    @SuppressWarnings("unchecked")
     private void startInstances(Ec2Client ec2Client, Exchange exchange) throws InvalidPayloadException {
         Collection<String> instanceIds;
         if (getConfiguration().isPojoRequest()) {
@@ -291,7 +290,6 @@ public class AWS2EC2Producer extends DefaultProducer {
         }
     }
 
-    @SuppressWarnings("unchecked")
     private void stopInstances(Ec2Client ec2Client, Exchange exchange) throws InvalidPayloadException {
         Collection<String> instanceIds;
         if (getConfiguration().isPojoRequest()) {
@@ -336,7 +334,6 @@ public class AWS2EC2Producer extends DefaultProducer {
         }
     }
 
-    @SuppressWarnings("unchecked")
     private void terminateInstances(Ec2Client ec2Client, Exchange exchange) throws InvalidPayloadException {
         Collection<String> instanceIds;
         if (getConfiguration().isPojoRequest()) {
@@ -381,7 +378,6 @@ public class AWS2EC2Producer extends DefaultProducer {
         }
     }
 
-    @SuppressWarnings("unchecked")
     private void describeInstances(Ec2Client ec2Client, Exchange exchange) throws InvalidPayloadException {
         executeOperation(
                 exchange,
@@ -411,7 +407,6 @@ public class AWS2EC2Producer extends DefaultProducer {
                 });
     }
 
-    @SuppressWarnings("unchecked")
     private void describeInstancesStatus(Ec2Client ec2Client, Exchange exchange) throws InvalidPayloadException {
         executeOperation(
                 exchange,
@@ -441,7 +436,6 @@ public class AWS2EC2Producer extends DefaultProducer {
                 });
     }
 
-    @SuppressWarnings("unchecked")
     private void rebootInstances(Ec2Client ec2Client, Exchange exchange) throws InvalidPayloadException {
         Collection<String> instanceIds;
         if (getConfiguration().isPojoRequest()) {
@@ -479,7 +473,6 @@ public class AWS2EC2Producer extends DefaultProducer {
         }
     }
 
-    @SuppressWarnings("unchecked")
     private void monitorInstances(Ec2Client ec2Client, Exchange exchange) throws InvalidPayloadException {
         Collection<String> instanceIds;
         if (getConfiguration().isPojoRequest()) {
@@ -524,7 +517,6 @@ public class AWS2EC2Producer extends DefaultProducer {
         }
     }
 
-    @SuppressWarnings("unchecked")
     private void unmonitorInstances(Ec2Client ec2Client, Exchange exchange) throws InvalidPayloadException {
         Collection<String> instanceIds;
         if (getConfiguration().isPojoRequest()) {
@@ -783,7 +775,6 @@ public class AWS2EC2Producer extends DefaultProducer {
     /**
      * Gets a required header value or throws an IllegalArgumentException.
      */
-    @SuppressWarnings("unchecked")
     private <T> T getRequiredHeader(Exchange exchange, String headerName, Class<T> headerType, String errorMessage) {
         T value = exchange.getIn().getHeader(headerName, headerType);
         if (ObjectHelper.isEmpty(value)) {

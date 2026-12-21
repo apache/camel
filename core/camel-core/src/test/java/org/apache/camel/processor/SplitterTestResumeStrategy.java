@@ -124,7 +124,6 @@ class SplitterTestResumeStrategy implements ResumeStrategy {
         }
 
         @Override
-        @SuppressWarnings("unchecked")
         public <T> T get(Object key, Class<T> clazz) {
             Object value = get(key);
             return value != null ? clazz.cast(value) : null;

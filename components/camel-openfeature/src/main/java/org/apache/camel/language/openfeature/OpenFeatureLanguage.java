@@ -140,7 +140,6 @@ public class OpenFeatureLanguage extends LanguageSupport {
             endpoint = context.getEndpoint(endpointUri, OpenFeatureEndpoint.class);
         }
 
-        @SuppressWarnings("unchecked")
         @Override
         public <T> T evaluate(Exchange exchange, Class<T> type) {
             String localEvalType = evaluationType;

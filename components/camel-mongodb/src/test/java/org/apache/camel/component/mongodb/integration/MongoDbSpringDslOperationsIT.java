@@ -35,7 +35,6 @@ public class MongoDbSpringDslOperationsIT extends MongoDbOperationsIT {
 
         applicationContext.refresh();
 
-        @SuppressWarnings("deprecation")
         CamelContext ctx = null;
         try {
             ctx = SpringCamelContext.springCamelContext(applicationContext, true);

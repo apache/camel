@@ -552,7 +552,6 @@ public final class CML extends Library {
         return value == null || value instanceof Val.Null$;
     }
 
-    @SuppressWarnings("unchecked")
     private Val valFrom(Object obj, DataFormatService dataformats) {
         Document<?> doc;
         if (obj instanceof Document<?> document) {

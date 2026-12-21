@@ -67,7 +67,6 @@ public class ShiroAuthenticationReauthenticateFalseAndNewUserTest extends CamelT
                 = new ShiroSecurityPolicy("./src/test/resources/securityconfig.ini", passPhrase, false);
 
         return new RouteBuilder() {
-            @SuppressWarnings("unchecked")
             public void configure() {
                 onException(UnknownAccountException.class, IncorrectCredentialsException.class,
                         LockedAccountException.class, AuthenticationException.class).to("mock:authenticationException");
