@@ -151,7 +151,7 @@ public class SmbConsumer extends GenericFileConsumer<FileIdBothDirectoryInformat
     /**
      * Polls a listed file or directory.
      *
-     * @return <tt>false</tt> to stop polling, as the maxMessagesPerPoll limit is hit
+     * @return <code>false</code> to stop polling, as the maxMessagesPerPoll limit is hit
      */
     private boolean pollFile(
             Exchange dynamic, String path, FileIdBothDirectoryInformation file,
