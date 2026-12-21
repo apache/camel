@@ -303,6 +303,43 @@ To combine the replies with that message, implement the method
 `aggregate(Exchange oldExchange, Exchange newExchange, Exchange inputExchange)` of `AggregationStrategy`, where
 `inputExchange` is the exchange that entered the Multicast.
 
+In the `AggregationStrategy`, `newExchange.getException()` is the exception of an output that failed.
+Its exchange properties `CamelFailureRouteId` (`Exchange.FAILURE_ROUTE_ID`) and `CamelFailureEndpoint`
+(`Exchange.FAILURE_ENDPOINT`) tell in which route it failed, and the last endpoint it was sent to.
+The exchange property `CamelMulticastIndex` tells which output it was.
+
+=== Using the first reply
+
+The Multicast continues when every output has replied, or when the `timeout` is reached (with parallel processing).
+It has no mode that continues with the first reply.
+To use the fastest of several services, call them with `parallelProcessing()`, `streaming()` and a `timeout`,
+and use an `AggregationStrategy` that keeps the first successful reply and ignores the others.
+Outputs that are still running when the Multicast continues are not stopped, and may continue to run.
+
+._Java-only: an `AggregationStrategy` that keeps the first successful reply_
+[source,java]
+----
+public class FirstReplyAggregationStrategy implements AggregationStrategy {
+
+    @Override
+    public Exchange aggregate(Exchange oldExchange, Exchange newExchange) {
+        if (oldExchange == null) {
+            return newExchange;
+        }
+        if (oldExchange.getException() != null && newExchange.getException() == null) {
+            // the first reply failed, so use this one
+            return newExchange;
+        }
+        // keep the first good reply
+        return oldExchange;
+    }
+}
+----
+
+With `streaming()`, the replies are aggregated in the order they complete, so the first good reply is the fastest one.
+Without it, they are aggregated in the order of the outputs.
+If all the outputs fail, the Multicast ends with the exception of the first reply that was aggregated.
+
 === Stop processing in case of exception
 
 The Multicast EIP will by default continue to process

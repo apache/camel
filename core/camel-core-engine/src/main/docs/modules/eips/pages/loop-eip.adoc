@@ -92,6 +92,10 @@ YAML::
 ----
 ====
 
+The number of iterations can come from a property placeholder: `loop().constant("{{device.count}}")` in Java,
+and `{{device.count}}` as the `constant` in XML and YAML.
+The placeholder is resolved when the route is created.
+`loop(int)` takes a Java `int`, so it cannot take a placeholder.
 
 You can also use a Camel language such as `header` that provides information how many times to loop:
 
