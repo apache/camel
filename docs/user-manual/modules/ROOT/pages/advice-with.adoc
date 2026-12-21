@@ -21,9 +21,9 @@ the most commonly used methods:
 [width="100%",cols="1m,4",options="header",]
 |=======================================================================
 |Method |Description
-| mockEndpoints | Mocks all endpoints in the route.
-| mockEndpoints(patterns) | Mocks all endpoints in the route that matches the patterns. You can use wildcards and regular expressions in the given pattern to match multiple endpoints.
-| mockEndpointsAndSkip(patterns) | Mocks all endpoints and skip sending to the endpoint in the route that matches the patterns. You can use wildcards and regular expressions in the given pattern to match multiple endpoints.
+| mockEndpoints | Mocks all endpoints in the CamelContext, not only in the adviced route.
+| mockEndpoints(patterns) | Mocks all endpoints in the CamelContext that match the patterns. You can use wildcards and regular expressions in the given pattern to match multiple endpoints.
+| mockEndpointsAndSkip(patterns) | Mocks all endpoints in the CamelContext that match the patterns, and skip sending to the original endpoints. You can use wildcards and regular expressions in the given pattern to match multiple endpoints.
 | replaceFromWith(uri) | To replace the route input with a new endpoint.
 | weaveByUri(pattern) | Manipulates the route at the nodes sending to endpoints matching the pattern.
 | weaveById(pattern) | Manipulates the route at the node IDs that matches the pattern.
@@ -159,6 +159,13 @@ public void testMockEndpoints() throws Exception {
 In the unit test method above, we first advise the route by ID, where we auto mock all the endpoints.
 After that we start Camel.
 
+NOTE: Advice changes the route in the `CamelContext`, and it cannot be undone. A second `adviceWith` works on the
+route as it was advised before, so advising in a `@BeforeEach` method of a `CamelContext` that the test methods
+share adds the steps again for each test method: `weaveAddLast` then adds a second `to`. `CamelTestSupport` gives each
+test method a new `CamelContext` by default. The context is shared with `@TestInstance(Lifecycle.PER_CLASS)`, and in
+Spring tests, where Spring caches the application context. There, advise the routes once, or use
+`@DirtiesContext(classMode = ClassMode.AFTER_EACH_TEST_METHOD)`.
+
 === Logging before and after advicing routes
 
 When using `adviceWith` then Camel will automatically log, the before and after, of each adviced route, in XML format.
@@ -246,6 +253,22 @@ public void testMockEndpoints() throws Exception {
     MockEndpoint.assertIsSatisfied(context);
 }
 ----
+
+The mocking applies to the whole `CamelContext`, and not only to the route you advice:
+
+* It applies to the endpoints of all routes.
+* It applies to messages sent with a `ProducerTemplate`, such as `template.sendBody("direct:start", ...)` in the test.
+* It applies to the endpoints that the routes create while they run, such as the endpoints of a `recipientList`,
+  `routingSlip` or `toD`, when their URI matches the pattern.
+  For example, with `mockEndpointsAndSkip("jms:*")`, a recipient list that computes `jms:queue:orders` sends to
+  `mock:jms:queue:orders`. A `toD` to a component such as `jms` or `kafka` may use one endpoint for all the URIs it
+  computes, see xref:components:eips:toD-eip.adoc[toD].
+* It never mocks the input of a route (`from`), so the route still consumes from the real endpoint.
+  Use `replaceFromWith` to replace the input endpoint.
+
+With `mockEndpointsAndSkip`, the message is sent only to the mock endpoint.
+The pattern `*` also matches `direct:start`, which the test uses to send messages to the route.
+The route then never receives the message, so use a pattern that matches only the endpoints to skip.
 
 Replacing the input endpoints, or mocking endpoints in Camel routes by using `adviceWith` is just the beginning
 of the route manipulation capabilities available. The following section covers how to go even deeper.
@@ -414,6 +437,16 @@ Notice the `weaveByToUri` method is using a wildcard (`*`) to match the two bran
 
 TIP: You can also use `mockEndpoints` to auto mock instead of `weaveByToUri` in the example above.
 The `weave` methods have a lot more power to manipulate the route, such as message transformation, routing the message or much more.
+
+The xref:components:eips:bean-eip.adoc[Bean] EIP (`.bean(...)`) calls the bean directly and has no endpoint.
+So `mockEndpoints` and `weaveByToUri` do not see it; only `to("bean:...")` is an endpoint.
+Select the Bean EIP by its type to replace it with a mock:
+
+._Java-only: replacing a Bean EIP with a mock endpoint_
+[source,java]
+----
+weaveByType(BeanDefinition.class).replace().to("mock:bean");
+----
 
 === weaveAddFirst and weaveAddLast
 
