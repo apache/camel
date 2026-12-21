@@ -285,6 +285,13 @@ public class KafkaProducer extends DefaultAsyncProducer implements RouteIdAware 
             Exchange exchange, Message message) {
         String topic = evaluateTopic(message);
 
+        // the partition, key and timestamp of the records of the elements that are not an Exchange or a Message are
+        // resolved from the message that holds the body, the same as for a single record (the timestamp header is
+        // removed before the headers to propagate are computed, so it is not propagated)
+        Long timeStamp = getOverrideTimestamp(exchange, message);
+        Integer partitionKey = getOverridePartitionKey(message);
+        Object key = getOverrideKey(message);
+
         PropagatedHeadersProvider propagatedHeadersProvider
                 = new PropagatedHeadersProvider(this, configuration, exchange, message);
 
@@ -293,18 +300,14 @@ public class KafkaProducer extends DefaultAsyncProducer implements RouteIdAware 
         Iterator<Object> iterator = getObjectIterator(body);
 
         return new KeyValueHolderIterator(
-                iterator, exchange, configuration, getValueSerializer(), topic, propagatedHeadersProvider);
+                iterator, exchange, configuration, getValueSerializer(), topic, partitionKey, key, timeStamp,
+                propagatedHeadersProvider);
     }
 
     protected ProducerRecord<Object, Object> createRecord(Exchange exchange, Message message) {
         String topic = evaluateTopic(message);
 
-        Long timeStamp = null;
-        Object overrideTimeStamp = message.removeHeader(KafkaConstants.OVERRIDE_TIMESTAMP);
-        if (overrideTimeStamp != null) {
-            timeStamp = exchange.getContext().getTypeConverter().convertTo(Long.class, exchange, overrideTimeStamp);
-            LOG.debug("Using override TimeStamp: {}", overrideTimeStamp);
-        }
+        Long timeStamp = getOverrideTimestamp(exchange, message);
 
         // extracting headers which need to be propagated
         List<Header> propagatedHeaders = getPropagatedHeaders(exchange, message);
@@ -321,6 +324,16 @@ public class KafkaProducer extends DefaultAsyncProducer implements RouteIdAware 
         Object value = tryConvertToSerializedType(exchange, message.getBody(), getValueSerializer());
 
         return new ProducerRecord<>(topic, msgPartitionKey, timeStamp, msgKey, value, propagatedHeaders);
+    }
+
+    private Long getOverrideTimestamp(Exchange exchange, Message message) {
+        // must remove header so it's not propagated
+        Object overrideTimeStamp = message.removeHeader(KafkaConstants.OVERRIDE_TIMESTAMP);
+        if (overrideTimeStamp != null) {
+            LOG.debug("Using override TimeStamp: {}", overrideTimeStamp);
+            return exchange.getContext().getTypeConverter().convertTo(Long.class, exchange, overrideTimeStamp);
+        }
+        return null;
     }
 
     private Object getOverrideKey(Message message) {
