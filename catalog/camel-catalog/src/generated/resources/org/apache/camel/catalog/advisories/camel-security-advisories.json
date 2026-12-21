@@ -2591,5 +2591,15 @@
         "components": [
             "camel-xmpp"
         ]
+    },
+    {
+        "cve": "CVE-2026-148715",
+        "date": "2026-12-17T11:00:00+01:00",
+        "severity": "HIGH",
+        "summary": "Karavan users that are deactivated or deleted can still log in and keep their sessions and API tokens",
+        "affected": "From 4.14.2 before 4.22.3.",
+        "fixed": "4.22.3",
+        "mitigation": "Users are recommended to upgrade to version 4.22.3, which fixes the issue. Apache Camel Karavan has no maintenance branches, so 4.22.3 is the only release containing the fix.",
+        "url": "https:\/\/camel.apache.org\/security\/CVE-2026-148715.html"
     }
 ]

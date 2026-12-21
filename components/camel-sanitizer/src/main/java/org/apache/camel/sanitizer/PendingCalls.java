@@ -46,7 +46,7 @@ import org.apache.camel.ExchangePropertyKey;
  * It does not let an exchange that is gone take its entry with it (weak keys): a processor that drops the callback
  * usually leaves nothing that refers to the exchange (the inflight repository keeps it only when browsing is on), so
  * its entry would go exactly when the warning is needed.
- * <p/>
+ * <p>
  * An exchange is reported when nothing happened in it for the timeout (no call of a step, return, throw or callback,
  * also in its parts) and it does not wait for a part with a pending call: then only its innermost pending call, the one
  * started last, is reported, once. So a split, or a {@code to("direct:...")}, that waits for steps that are still busy
@@ -58,7 +58,7 @@ import org.apache.camel.ExchangePropertyKey;
  * drops what they threw. A call of a part that did not throw stays, as a call of an exchange of its own: the part may
  * hang after the step that waited for it gave up (a timeout). An exchange whose parts have a pending call is not
  * reported while it waits for them (its innermost call is the step that runs them).
- * <p/>
+ * <p>
  * The table is split in stripes, each with its own lock, so that routing threads that work on unrelated exchanges do
  * not wait for each other. An exchange stays in the stripe it is in; a new one goes to the stripe of the exchange it
  * was copied from (its correlation id) when that exchange is in the table, else to the stripe its id hashes to. So an
@@ -66,7 +66,7 @@ import org.apache.camel.ExchangePropertyKey;
  * outermost exchange), and each method for one exchange or call changes one stripe under its lock, as the single lock
  * did before. Only the checker ({@link #stalled()}), the counts and the methods used when the context stops or a route
  * is removed look at all the stripes, one at a time.
- * <p/>
+ * <p>
  * The bound, {@link #MAX_PENDING} calls, is a safety net, not a sampling limit. Each stripe has a share of it
  * ({@link #MAX_PENDING} divided by the number of stripes), and the share is soft: a stripe that holds more than its
  * share sums the sizes of all the stripes without their locks, and drops its oldest calls (counted) only while they

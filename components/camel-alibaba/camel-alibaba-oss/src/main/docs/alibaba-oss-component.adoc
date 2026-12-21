@@ -91,6 +91,16 @@ Each of its entries needs a name and a value.
 If not, the put fails, and it sends no request.
 The `Map` of `headObject` has the same five values, under the keys `contentType`, `contentEncoding`, `contentDisposition`, `cacheControl` and `metadata`.
 
+=== The time of the last change of an object
+
+The consumer and `getObject` set the `CamelAlibabaOssLastModified` header from the object.
+It is a `java.util.Date`, or null when the component gets no time that it can read.
+When it is null, the default merge of `pollEnrich` can bring back the value of an object that the route read before.
+The `Map` of `headObject` and of `copyObject`, and the `Map` of each object of `listObjects`, have this time under the key `lastModified`, also as a `java.util.Date` or null.
+A route can format the value with the `date` function of the Simple language, as in `${date:header.CamelAlibabaOssLastModified:yyyy-MM-dd}`.
+It can also compare the value with another date, as in `${header.CamelAlibabaOssLastModified} > ${date:now-24h}`.
+A comparison of the value with a text can give a wrong answer without an error.
+
 === Listing buckets and objects
 
 `listBuckets` returns every bucket, and `listObjects` returns every matching object, or at most `maxKeys` of them. When more objects match, `listObjects` sets the `CamelAlibabaOssNextContinuationToken` header. Set its value as the `CamelAlibabaOssContinuationToken` header of the next `listObjects` to list the next objects.

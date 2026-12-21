@@ -225,6 +225,9 @@ from another thread instead, or use the xref:components::controlbus-component.ad
 
 TIP: Routes can also be stopped via JMX or external tools such as https://hawt.io/[Hawtio].
 
+To stop the application when its work is done, such as after a number of messages or when it is idle, see "Running
+until the work is done" in xref:components:others:main.adoc[Camel Main].
+
 === Stopping and marking routes as failed due to an exception
 
 It is possible to stop and fail (will do a gracefully shut down) an individual route using

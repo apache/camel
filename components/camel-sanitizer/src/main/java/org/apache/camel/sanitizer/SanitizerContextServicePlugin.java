@@ -38,7 +38,7 @@ import org.slf4j.LoggerFactory;
 
 /**
  * Switches the exchange sanitizer on in a {@link CamelContext}, found on the classpath ({@code META-INF/services}).
- * <p/>
+ * <p>
  * When the context initializes, before its routes are created, the plugin reads the {@code camel.sanitizer.*} options
  * from the properties component, and installs the sanitizer only with profile {@code dev}, with
  * {@code camel.sanitizer.enabled=true}, or for a context built on a thread that the JUnit extension marked

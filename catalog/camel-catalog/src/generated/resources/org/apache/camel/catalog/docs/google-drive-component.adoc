@@ -169,6 +169,42 @@ And the following downloads a file that is stored in Drive:
               fileName: report.pdf
 ----
 
+=== Uploading a file
+
+`drive-files/create` uploads a file. Convert the body of a file consumer to the Drive model class
+`com.google.api.services.drive.model.File`: the body is then the metadata of the new file, with the name of the file,
+and the `CamelGoogleDrive.mediaContent` header holds its content. The following route uploads the files of a
+directory:
+
+[source,yaml]
+----
+- route:
+    from:
+      uri: file:outbox
+      steps:
+        - convertBodyTo:
+            type: com.google.api.services.drive.model.File
+        - to:
+            uri: google-drive:drive-files/create
+            parameters:
+              inBody: content
+              clientId: "{{google.clientId}}"
+              clientSecret: "{{google.clientSecret}}"
+              refreshToken: "{{google.refreshToken}}"
+              applicationName: camel-example
+----
+
+To upload into a folder, set the `parents` of the metadata to the id of the folder before the google-drive step,
+for example in a processor:
+
+[source,java]
+----
+exchange.getMessage().getBody(com.google.api.services.drive.model.File.class).setParents(List.of(folderId));
+----
+
+The folder must exist. A folder is a file with the MIME type `application/vnd.google-apps.folder`, which you can
+create with `drive-files/create` as well.
+
 == More Information
 
 For more information on the endpoints and options see API documentation

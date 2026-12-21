@@ -268,6 +268,107 @@ without throwing the exception; `sendBody(...)` and `requestBody(...)` throw a `
 `Error`, unless the failure was handled (such as by a dead letter channel, `onException(...).handled(true)` or
 `doCatch`).
 
+== Errors in the consumer
+
+The error handler of a route, `onException` and `doTry` only see errors of an exchange that is being routed.
+A consumer can also fail before there is an exchange: when it connects, lists files, polls or receives a message.
+Such an error does not reach the error handler of the route.
+
+By default, the consumer gives the error to its `ExceptionHandler`, which logs it at WARN level and ignores it.
+A polling consumer then tries again at the next poll. The `exceptionHandler` option of the endpoint sets a custom
+`org.apache.camel.spi.ExceptionHandler`.
+
+=== Bridging to the error handler of the route
+
+With `bridgeErrorHandler=true` on the endpoint, the consumer sends such errors to the error handler of the route:
+
+* The consumer creates a new exchange with the exception set, and the log message as the body.
+* There is no redelivery: the exchange is marked as redelivery exhausted.
+* The exchange is processed synchronously, in its own unit of work.
+
+Then `onException` or a dead letter channel handles the error as any other failure.
+With Camel Main or Spring Boot, `camel.main.endpointBridgeErrorHandler=true` turns it on for all endpoints.
+
+[tabs]
+====
+
+Java::
++
+[source,java]
+----
+onException(Exception.class)
+    .handled(true)
+    .log("Cannot read the inbox: ${exception.message}");
+
+from("file:inbox?directoryMustExist=true&autoCreate=false&bridgeErrorHandler=true")
+    .to("direct:orders");
+----
+
+XML::
++
+[source,xml]
+----
+<onException>
+    <exception>java.lang.Exception</exception>
+    <handled>
+        <constant>true</constant>
+    </handled>
+    <log message="Cannot read the inbox: ${exception.message}"/>
+</onException>
+
+<route>
+    <from uri="file:inbox?directoryMustExist=true&amp;autoCreate=false&amp;bridgeErrorHandler=true"/>
+    <to uri="direct:orders"/>
+</route>
+----
+
+YAML::
++
+[source,yaml]
+----
+- onException:
+    exception:
+      - java.lang.Exception
+    handled:
+      constant:
+        expression: "true"
+    steps:
+      - log:
+          message: "Cannot read the inbox: ${exception.message}"
+- route:
+    from:
+      uri: file:inbox
+      parameters:
+        directoryMustExist: true
+        autoCreate: false
+        bridgeErrorHandler: true
+      steps:
+        - to:
+            uri: direct:orders
+----
+====
+
+Only a consumer that tells Camel about the error can bridge it, and the consumer must extend `DefaultConsumer`.
+Some components need another option first: the FTP components only report a failed connect or login with
+`throwExceptionOnConnectFailed=true`. Other components handle their errors themselves:
+
+* JMS refuses `bridgeErrorHandler`: a message that fails already goes to the error handler of the route. Use the
+  `exceptionHandler` or `exceptionListener` option for connection errors.
+* Kafka has its own `pollOnError` option, see
+  xref:components::kafka-component.adoc#_consumer_error_handling[Consumer error handling].
+
+=== Retry and back off in a polling consumer
+
+A scheduled polling consumer (such as `file`, `ftp` or `sql`) has more options for errors of the poll:
+
+* `pollStrategy` is a custom `org.apache.camel.spi.PollingConsumerPollStrategy`. Its `rollback` method gets the error of
+  a failed poll. It returns `true` to poll again at once, or `false` (the default) to give the error to the exception
+  handler and wait for the next poll.
+* `backoffErrorThreshold` and `backoffMultiplier` make the consumer skip polls after a number of failed polls in a row.
+  For example, with `backoffErrorThreshold=3&backoffMultiplier=10`, after 3 failed polls in a row the consumer skips
+  the next 9 polls, then tries again.
+* `backoffIdleThreshold` does the same after a number of polls that found nothing.
+
 == Scopes
 
 The error handler is scoped as either:

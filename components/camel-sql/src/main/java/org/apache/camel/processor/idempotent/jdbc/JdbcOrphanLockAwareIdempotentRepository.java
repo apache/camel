@@ -477,8 +477,10 @@ public class JdbcOrphanLockAwareIdempotentRepository extends JdbcMessageIdReposi
 
         super.doInit();
         if (getTableName() != null) {
-            // update query string from default table name to the new table name
-            updateTimestampQuery = DEFAULT_UPDATE_TIMESTAMP_QUERY.replace(DEFAULT_TABLENAME, getTableName());
+            // update query strings from default table name to the new table name, unless they were set
+            if (DEFAULT_UPDATE_TIMESTAMP_QUERY.equals(updateTimestampQuery)) {
+                updateTimestampQuery = DEFAULT_UPDATE_TIMESTAMP_QUERY.replace(DEFAULT_TABLENAME, getTableName());
+            }
             if (DEFAULT_CONFIRM_QUERY.equals(confirmQuery)) {
                 confirmQuery = DEFAULT_CONFIRM_QUERY.replace(DEFAULT_TABLENAME, getTableName());
             }

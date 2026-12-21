@@ -45,6 +45,51 @@ However, the thread pool size and other configurations can be configured using _
 - Otherwise, a single threaded worker pool is created.
 - To achieve synchronous aggregation, use an instance of `SynchronousExecutorService` for the
 `executorService` option. The aggregated output will execute in the same thread that called the aggregator.
+This holds up to the first asynchronous endpoint in the output, such as `elasticsearch`, `http` or `netty-http`:
+that endpoint completes on a thread of its own, and the thread that called the aggregator goes on without waiting for
+it. To process the parts in batches and wait for each batch, use the `group` option of the Split EIP (see
+xref:split-eip.adoc#_chunking_with_group[Chunking with group]) instead of an aggregator.
+
+== Concurrency
+
+The aggregator adds one incoming message to a group at a time, also when several threads send messages to it, and for
+all the correlation keys. Getting the group from the repository, calling the `AggregationStrategy` and storing the
+group run under one lock. So a slow `AggregationStrategy` or repository slows down the aggregation of every key.
+
+With `optimisticLocking` set to `true`, the aggregator does not use this lock, and the messages of different
+correlation keys are aggregated in parallel. The `AggregationStrategy` is then called by several threads at the same
+time. The aggregation repository must implement `OptimisticLockingAggregationRepository`, or the aggregator fails to
+start. The default memory repository does, and so do the JDBC, Hazelcast, Redis and JCache repositories. When two
+messages change the same group at the same time, the repository detects the conflict, and the aggregator tries the
+message again, as configured with `optimisticLockRetryPolicy`.
+
+The `parallelProcessing` and `executorService` options do not change this: they only apply to sending the completed
+groups (see <<_worker_pools,Worker pools>>).
+
+== What happens to the incoming message
+
+The aggregator adds a copy of each incoming message to its group.
+The aggregated message is a new exchange, which is processed in its own unit of work.
+This has three consequences:
+
+- The aggregator is done with the incoming exchange once its message is in the group.
+When the route of the incoming exchange completes, its consumer commits: a file is moved, a JMS message is acknowledged,
+or a transaction is committed.
+This happens whatever becomes of the group later.
+- A failure while processing the aggregated exchange goes to the error handler of the route.
+If the error handler does not handle it, the aggregator logs it with its `ExceptionHandler`.
+The failure is never returned to the senders of the incoming messages, also not with `SynchronousExecutorService`.
+- The aggregator does not change the message of the incoming exchange. When its consumer sends a reply (InOut,
+such as a JMS message with a `JMSReplyTo`, or an HTTP request), the reply is the incoming message as it is at the end
+of its route, not the aggregated message. To reply with a combined result of the parts of one message, split and
+combine them with the `AggregationStrategy` of the Split EIP (see <<_split_then_aggregate,Split then aggregate>>):
+the incoming exchange then carries the result to the end of its route.
+
+The default repository keeps the groups in memory. They are lost when Camel crashes, or when it stops without
+`forceCompletionOnStop` or `completeAllOnStop`.
+To keep them, use a persistent repository (see <<_aggregate_with_persistent_repository,Aggregate with persistent repository>>).
+A repository that supports recovery (`RecoverableAggregationRepository`) also sends an aggregated exchange that failed
+again.
 
 == Aggregating
 
@@ -108,6 +153,91 @@ class ArrayListAggregationStrategy implements AggregationStrategy {
 
 TIP: The `org.apache.camel.builder.AggregationStrategies` is a builder that can
 be used for creating commonly used aggregation strategies without having to create a class.
+
+=== Aggregating messages from several sources
+
+The aggregator is a step of one route. To combine messages that arrive on different endpoints, such as two JMS topics
+or two directories, let a route for each source send to the same `direct` (or `seda`) endpoint, and aggregate in the
+route of that endpoint. Correlate on a value that the related messages share, such as an order id header, complete
+with `completionSize(2)`, and add a `completionTimeout` for when one of them never arrives:
+
+[tabs]
+====
+Java::
++
+[source,java]
+----
+from("jms:topic:orders")
+    .to("direct:combine");
+
+from("jms:topic:payments")
+    .to("direct:combine");
+
+from("direct:combine")
+    .aggregate(header("orderId"), new GroupedBodyAggregationStrategy())
+        .completionSize(2)
+        .completionTimeout(30000)
+        .to("direct:orderAndPayment");
+----
+
+XML::
++
+[source,xml]
+----
+<route>
+    <from uri="jms:topic:orders"/>
+    <to uri="direct:combine"/>
+</route>
+<route>
+    <from uri="jms:topic:payments"/>
+    <to uri="direct:combine"/>
+</route>
+<route>
+    <from uri="direct:combine"/>
+    <aggregate aggregationStrategy="groupedBodies" completionSize="2" completionTimeout="30000">
+        <correlationExpression>
+            <header>orderId</header>
+        </correlationExpression>
+        <to uri="direct:orderAndPayment"/>
+    </aggregate>
+</route>
+----
+
+YAML::
++
+[source,yaml]
+----
+- route:
+    from:
+      uri: jms:topic:orders
+      steps:
+        - to:
+            uri: direct:combine
+- route:
+    from:
+      uri: jms:topic:payments
+      steps:
+        - to:
+            uri: direct:combine
+- route:
+    from:
+      uri: direct:combine
+      steps:
+        - aggregate:
+            correlationExpression:
+              header:
+                expression: orderId
+            aggregationStrategy: groupedBodies
+            completionSize: 2
+            completionTimeout: "30000"
+            steps:
+              - to:
+                  uri: direct:orderAndPayment
+- beans:
+    - name: groupedBodies
+      type: org.apache.camel.processor.aggregate.GroupedBodyAggregationStrategy
+----
+====
 
 === Aggregate by grouping exchanges
 
@@ -257,6 +387,9 @@ exchanges are completed.
 exchanges its complete.
 * _completionPredicate_: Runs a xref:manual::predicate.adoc[Predicate] when a new
 exchange is aggregated to determine if we are complete or not.
+The predicate is evaluated on the aggregated exchange, after the new exchange is aggregated.
+When _eagerCheckCompletion_ is enabled, it is evaluated on the new incoming exchange instead,
+before it is aggregated (the new exchange is still added to the group).
 The configured aggregationStrategy can implement the
 Predicate interface and will be used as the completionPredicate if no
 completionPredicate is configured. The configured aggregationStrategy can
@@ -466,9 +599,10 @@ by sending an exchange containing the exchange property
 considered a signal message only, the message headers/contents will not
 be processed otherwise.
 
-You can alternatively set the exchange property
+You can alternatively set the header
 `Exchange.AGGREGATION_COMPLETE_ALL_GROUPS_INCLUSIVE` to `true` to trigger
 completion of all groups after processing the current message.
+This flag is read from the message header only: as an exchange property it is ignored.
 
 === Using a controller to force the aggregator to complete
 
@@ -989,6 +1123,124 @@ public final class MyUserAppender {
 
 Notice that the return type is a `List` which we want to contain the name of the users.
 The first parameter is the `List` of names, and the second parameter is the incoming `com.foo.User` type.
+
+=== Split then aggregate
+
+To split a message, process the parts and combine the results, prefer the `AggregationStrategy` of the
+xref:split-eip.adoc[Split] EIP itself, as shown in xref:split-eip.adoc#_split_and_aggregate_example[Split and aggregate example].
+The Split EIP knows when all the parts are done, so it needs no correlation key and no completion condition.
+To combine every N parts into one message, use the `group` option of the Split EIP
+(see xref:split-eip.adoc#_chunking_with_group[Chunking with group]).
+
+A separate aggregator after the split does not know how many parts there are.
+When you need one, configure it as follows:
+
+* Correlate on a key that all the parts of the same input message share, such as a header set before the split.
+  The parts have the headers of the input message.
+* Complete the group with the exchange property `CamelSplitComplete`, which is `true` on the last part only,
+  and enable `eagerCheckCompletion`.
+  Without it, the predicate is evaluated on the aggregated exchange.
+  Many aggregation strategies keep the first exchange of the group as the aggregated exchange, where `CamelSplitComplete` is `false`.
+* Or complete the group with `completionTimeout`, once no part has arrived for a while.
+  It also serves as a safety net with the predicate, when the last part never arrives.
+
+The `CamelSplitComplete` property only works when the last part arrives last.
+With `parallelProcessing` on the Split EIP, or an asynchronous endpoint between the Split and the aggregator,
+the last part can arrive before the others.
+
+When the parts of one input message go to several groups, for example correlated on a field of each part,
+`CamelSplitComplete` completes only the group of the last part.
+To complete all the groups with the last part instead, set the header `CamelAggregationCompleteAllGroupsInclusive`
+to `true` on the part where the exchange property `CamelSplitComplete` is `true`, before the aggregator,
+such as `.setHeader(Exchange.AGGREGATION_COMPLETE_ALL_GROUPS_INCLUSIVE, exchangeProperty(Exchange.SPLIT_COMPLETE))`.
+It must be a header, as the aggregator ignores an exchange property of this name.
+This completes all the groups of the aggregator, also those of other input messages,
+so use it when one input message is aggregated at a time, or use `completionTimeout` instead.
+
+The example below collects the lines of each file, using the file name as the correlation key:
+
+[tabs]
+====
+Java::
++
+[source,java]
+----
+from("file:inbox")
+    .split(body().tokenize("\n"))
+        .to("direct:line");
+
+from("direct:line")
+    .aggregate(header(Exchange.FILE_NAME), new GroupedBodyAggregationStrategy())
+        .completionPredicate(exchangeProperty(Exchange.SPLIT_COMPLETE))
+        .eagerCheckCompletion()
+        .completionTimeout(60000)
+        .to("direct:file");
+----
+
+XML::
++
+[source,xml]
+----
+<route>
+    <from uri="file:inbox"/>
+    <split>
+        <tokenize token="\n"/>
+        <to uri="direct:line"/>
+    </split>
+</route>
+<route>
+    <from uri="direct:line"/>
+    <aggregate aggregationStrategy="groupedBodies" eagerCheckCompletion="true" completionTimeout="60000">
+        <correlationExpression>
+            <header>CamelFileName</header>
+        </correlationExpression>
+        <completionPredicate>
+            <exchangeProperty>CamelSplitComplete</exchangeProperty>
+        </completionPredicate>
+        <to uri="direct:file"/>
+    </aggregate>
+</route>
+----
+
+YAML::
++
+[source,yaml]
+----
+- route:
+    from:
+      uri: file:inbox
+      steps:
+        - split:
+            expression:
+              tokenize:
+                token: "\n"
+            steps:
+              - to:
+                  uri: direct:line
+- route:
+    from:
+      uri: direct:line
+      steps:
+        - aggregate:
+            correlationExpression:
+              header:
+                expression: CamelFileName
+            completionPredicate:
+              exchangeProperty:
+                expression: CamelSplitComplete
+            aggregationStrategy: groupedBodies
+            eagerCheckCompletion: true
+            completionTimeout: "60000"
+            steps:
+              - to:
+                  uri: direct:file
+- beans:
+    - name: groupedBodies
+      type: org.apache.camel.processor.aggregate.GroupedBodyAggregationStrategy
+----
+====
+
+If the split is large, see also xref:aggregate-eip.adoc#_aggregating_after_large_split[Aggregating after large split].
 
 === Aggregating after large split
 

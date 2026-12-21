@@ -18,7 +18,11 @@ package org.apache.camel.component.alibaba.oss;
 
 import java.io.IOException;
 import java.io.InputStream;
+import java.time.Instant;
+import java.time.format.DateTimeFormatter;
+import java.time.format.DateTimeParseException;
 import java.util.Arrays;
+import java.util.Date;
 import java.util.Objects;
 
 import com.aliyun.sdk.service.oss2.OSSClient;
@@ -138,7 +142,7 @@ public final class OSSUtils {
 
         message.setHeader(OSSHeaders.OBJECT_BUCKET, bucketName);
         message.setHeader(OSSHeaders.OBJECT_KEY, objectKey);
-        message.setHeader(OSSHeaders.LAST_MODIFIED, result.lastModified());
+        message.setHeader(OSSHeaders.LAST_MODIFIED, toDate(result.lastModified()));
         message.setHeader(OSSHeaders.CONTENT_LENGTH, result.contentLength());
         // putObject reads these five headers. None of them is null: for a value that the object does not have, the
         // header is an empty text, and the Map is empty. So a merge that puts an old header back for a null one, as
@@ -157,6 +161,50 @@ public final class OSSUtils {
             message.setHeader(OSSHeaders.OBJECT_TYPE, OSSConstants.FOLDER);
         } else {
             message.setHeader(OSSHeaders.OBJECT_TYPE, OSSConstants.FILE);
+        }
+    }
+
+    /**
+     * The time of the last change of an object, from a text of the service, as a Date. The method reads the form of the
+     * HTTP header Last-Modified, as in Tue, 15 Dec 2026 10:00:00 GMT. It also reads the form of the XML, as in
+     * 2026-12-15T10:00:00.000Z. Null, an empty or a blank text gives null. Each other text gives null too, and so does
+     * a time that a Date cannot hold. For such a text, the method logs one line at DEBUG. No text makes the method
+     * throw.
+     */
+    static Date toDate(String lastModified) {
+        if (lastModified == null || lastModified.isBlank()) {
+            return null;
+        }
+        try {
+            return Date.from(parseLastModified(lastModified));
+        } catch (DateTimeParseException | IllegalArgumentException e) {
+            LOG.debug("The last-modified value {} is no time that the component can read", lastModified);
+            return null;
+        }
+    }
+
+    /**
+     * The time of the last change of an object, from the Instant of a listing, as a Date. Null gives null. So does an
+     * Instant that a Date cannot hold, and the method logs one line at DEBUG for it.
+     */
+    static Date toDate(Instant lastModified) {
+        if (lastModified == null) {
+            return null;
+        }
+        try {
+            return Date.from(lastModified);
+        } catch (IllegalArgumentException e) {
+            LOG.debug("The last-modified value {} is no time that the component can read", lastModified);
+            return null;
+        }
+    }
+
+    // the form of the HTTP header Last-Modified, or else the form of the XML
+    private static Instant parseLastModified(String lastModified) {
+        try {
+            return DateTimeFormatter.RFC_1123_DATE_TIME.parse(lastModified, Instant::from);
+        } catch (DateTimeParseException e) {
+            return Instant.parse(lastModified);
         }
     }
 

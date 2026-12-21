@@ -104,6 +104,72 @@ YAML::
 ----
 ====
 
+=== Closing a Choice in the Java DSL
+
+In XML and YAML, the structure shows where a Choice ends. In the Java DSL, you end it with `.end()`.
+
+`.end()` closes the whole Choice, not only the current `when` or `otherwise`.
+The steps after `.end()` run for every message, whichever branch it took, and also when no branch matched:
+
+._Java-only: the steps after end() run for every message_
+[source,java]
+----
+from("direct:start")
+    .choice()
+        .when(header("type").isEqualTo("gold"))
+            .to("direct:gold")
+        .otherwise()
+            .to("direct:other")
+    .end()
+    .to("direct:audit"); // every message comes here
+----
+
+Without the `.end()`, `.to("direct:audit")` is the last step of the `otherwise` branch.
+
+A Choice inside a `when` (a nested Choice) ends with `.end()`, which brings you back to the outer Choice.
+To continue with a `when` or `otherwise` of the outer Choice, add `.endChoice()` after it:
+
+._Java-only: a nested Choice ends with end().endChoice()_
+[source,java]
+----
+from("direct:start")
+    .choice()
+        .when(header("amount").isGreaterThan(100))
+            .choice()
+                .when(header("vip").isEqualTo(true))
+                    .to("direct:vip")
+                .otherwise()
+                    .to("direct:big")
+            .end().endChoice()
+        .otherwise()
+            .to("direct:small")
+    .end()
+    .to("direct:audit");
+----
+
+NOTE: Since Camel 4.10.4 and 4.12, `.endChoice()` alone does not end a nested Choice: use `.end().endChoice()`.
+See the xref:manual::camel-4x-upgrade-guide-4_12.adoc[upgrade guide].
+
+Some EIPs have their own `.end()`: xref:wireTap-eip.adoc[Wire Tap], xref:recipientList-eip.adoc[Recipient List],
+xref:routingSlip-eip.adoc[Routing Slip] and xref:dynamicRouter-eip.adoc[Dynamic Router].
+Inside a `when`, their `.end()` ends only that EIP, and you are back in the open Choice: the next steps are still in
+the same `when`. To close the Choice, add another `.end()`:
+
+._Java-only: end() after a Wire Tap ends only the Wire Tap_
+[source,java]
+----
+from("direct:start")
+    .choice()
+        .when(header("type").isEqualTo("gold"))
+            .wireTap("direct:tap").end() // ends the wire tap
+    .end()                               // ends the choice
+    .to("direct:audit");
+----
+
+With only one `.end()`, `.to("direct:audit")` is part of the `when`, and only the gold messages reach it.
+
+When the compiler does not accept `.when()` or `.otherwise()` after a step, see the next section.
+
 === Why can I not use otherwise in Java DSL?
 
 When using the Choice EIP in the Java DSL you may have a situation where the compiler will not accept

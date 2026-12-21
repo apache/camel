@@ -59,7 +59,7 @@ import org.slf4j.LoggerFactory;
 
 /**
  * The rules of camel-chaos in a {@link CamelContext}, and the report of what they did.
- * <p/>
+ * <p>
  * There is a manager only when chaos is switched on (see {@link ChaosContextServicePlugin}); {@link #get(CamelContext)}
  * returns it. Rules are added, changed and removed while the routes run, from any thread: the hooks read an immutable
  * snapshot of the rules, so a change applies to the next send, poll, exchange or step, and one that is running keeps
@@ -1124,7 +1124,7 @@ public final class ChaosManager {
      * letter channel or {@code onException} with {@code handled(true)}) or failed (also when it was marked rollback
      * only). An exchange counts in each route it goes through: a route called with {@code direct} counts it too, and a
      * copy of a wire tap or a seda queue counts in the route that consumes it.
-     * <p/>
+     * <p>
      * An exchange counts once per route, with how the route was done with it the last time: camel-core calls the route
      * policy each time the exchange goes through the route (a {@code direct} route called in a loop, or again by a
      * redelivery of the calling route), so a later pass moves the count (a failed pass and then a completed one count

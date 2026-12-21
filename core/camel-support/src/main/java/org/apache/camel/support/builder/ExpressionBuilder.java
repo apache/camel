@@ -44,6 +44,7 @@ import org.apache.camel.NoSuchVariableException;
 import org.apache.camel.Predicate;
 import org.apache.camel.RuntimeCamelException;
 import org.apache.camel.RuntimeExchangeException;
+import org.apache.camel.StreamCache;
 import org.apache.camel.TypeConverter;
 import org.apache.camel.spi.ClassResolver;
 import org.apache.camel.spi.ExchangeFormatter;
@@ -66,6 +67,8 @@ import org.apache.camel.util.ObjectHelper;
 import org.apache.camel.util.StringHelper;
 import org.apache.camel.util.json.Jsoner;
 import org.apache.camel.util.xml.pretty.XmlPrettyPrinter;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 import static org.apache.camel.util.StringHelper.between;
 
@@ -73,6 +76,8 @@ import static org.apache.camel.util.StringHelper.between;
  * A helper class for working with <a href="http://camel.apache.org/expression.html">expressions</a>.
  */
 public class ExpressionBuilder {
+
+    private static final Logger LOG = LoggerFactory.getLogger(ExpressionBuilder.class);
 
     /**
      * Trims the result of the given expression
@@ -1265,7 +1270,20 @@ public class ExpressionBuilder {
                     if (uow != null) {
                         Message msg = uow.getOriginalInMessage();
                         if (msg != null) {
-                            return msg.getBody();
+                            Object body = msg.getBody();
+                            if (body instanceof StreamCache sc) {
+                                // the original body may be the same stream cache as the current body, which may
+                                // have been read already, so reset it to read it from the start
+                                try {
+                                    sc.reset();
+                                } catch (RuntimeException e) {
+                                    // for example the spool file may have been deleted already
+                                    LOG.debug(
+                                            "Cannot reset the stream cache of the original message body: {}. This exception is ignored.",
+                                            e.getMessage(), e);
+                                }
+                            }
+                            return body;
                         }
                     }
                 }

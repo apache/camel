@@ -2292,8 +2292,21 @@ public abstract class BaseMainSupport extends BaseService {
         if (ObjectHelper.isNotEmpty(obj)) {
             autoConfiguredProperties.put(loc, "camel.mdc.enabled", obj.toString());
         }
-        boolean enabled = obj != null ? CamelContextHelper.parseBoolean(camelContext, obj.toString()) : true;
+        // the options may also be configured using the Java API
+        MdcConfigurationProperties config
+                = mainConfigurationProperties.hasMdcConfiguration() ? mainConfigurationProperties.mdc() : null;
+        boolean enabled;
+        if (obj != null) {
+            enabled = CamelContextHelper.parseBoolean(camelContext, obj.toString());
+        } else if (config != null && mdcProperties.isEmpty()) {
+            enabled = config.isEnabled();
+        } else {
+            enabled = true;
+        }
         if (enabled) {
+            if (config != null) {
+                addJavaApiOptions(camelContext, config, new MdcConfigurationProperties(null), mdcProperties);
+            }
             CamelMDCService mdc = resolveMDCService(camelContext);
             setPropertiesOnTarget(camelContext, mdc, mdcProperties, "camel.mdc.", failIfNotSet, true,
                     autoConfiguredProperties);

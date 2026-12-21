@@ -638,9 +638,14 @@ public interface Exchange extends VariableAware {
     boolean removeProperties(String pattern, String... excludePatterns);
 
     /**
-     * Returns the properties associated with the exchange
+     * Returns the custom properties associated with the exchange.
+     * <p/>
+     * The internal properties, the ones that {@link ExchangePropertyKey} lists (such as {@link #SPLIT_INDEX},
+     * {@link #SPLIT_SIZE} and {@link #SPLIT_COMPLETE}), are not in this map, also when they were set by name. Read them
+     * with {@link #getProperty(ExchangePropertyKey)} or {@link #getProperty(String)}, or use
+     * {@link #getAllProperties()} for a map with both the internal and the custom properties.
      *
-     * @return the properties in a Map
+     * @return the custom properties in a Map
      * @see    #getAllProperties()
      */
     Map<String, Object> getProperties();

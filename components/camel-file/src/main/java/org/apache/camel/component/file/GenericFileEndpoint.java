@@ -83,7 +83,8 @@ public abstract class GenericFileEndpoint<T> extends ScheduledPollEndpoint imple
     @UriParam(description = "The charset (encoding) of the file content, such as UTF-8. The consumer uses it when the "
                             + "file content is read as text, and the producer writes text with this charset. When writing, "
                             + "Camel may have to read the whole message into memory to convert it to the charset, so do not "
-                            + "use it with big messages.")
+                            + "use it with big messages. Use it only for text files: the producer reads the body as text and "
+                            + "encodes it with the charset, which corrupts a binary file such as an image, a zip or a PDF file.")
     protected String charset;
     @UriParam(javaType = "java.lang.String", description = "The file name, as an expression such as the File Language. "
                                                            + "Consumer: only the file with exactly this name is consumed, as the "
@@ -1139,7 +1140,9 @@ public abstract class GenericFileEndpoint<T> extends ScheduledPollEndpoint imple
     /**
      * The charset (encoding) of the file content, such as UTF-8. The consumer uses it when the file content is read as
      * text, and the producer writes text with this charset. When writing, Camel may have to read the whole message into
-     * memory to convert it to the charset, so do not use it with big messages.
+     * memory to convert it to the charset, so do not use it with big messages. Use it only for text files: the producer
+     * reads the body as text and encodes it with the charset, which corrupts a binary file such as an image, a zip or a
+     * PDF file.
      */
     public void setCharset(String charset) {
         IOHelper.validateCharset(charset);

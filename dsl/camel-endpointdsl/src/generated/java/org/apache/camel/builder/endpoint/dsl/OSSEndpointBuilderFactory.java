@@ -1800,7 +1800,7 @@ public interface OSSEndpointBuilderFactory {
         /**
          * The date and time that the object was last modified.
          * 
-         * The option is a: {@code String} type.
+         * The option is a: {@code java.util.Date} type.
          * 
          * Group: common
          * 

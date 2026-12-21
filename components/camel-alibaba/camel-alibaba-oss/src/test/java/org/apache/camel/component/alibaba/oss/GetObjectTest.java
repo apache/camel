@@ -18,6 +18,8 @@ package org.apache.camel.component.alibaba.oss;
 
 import java.io.ByteArrayInputStream;
 import java.io.InputStream;
+import java.time.Instant;
+import java.util.Date;
 
 import com.aliyun.sdk.service.oss2.OSSClient;
 import com.aliyun.sdk.service.oss2.models.GetObjectRequest;
@@ -75,7 +77,7 @@ class GetObjectTest extends CamelTestSupport {
         Mockito.when(response.contentType()).thenReturn("text/plain");
         Mockito.when(response.eTag()).thenReturn("eb733a00c0c9d336e65691a37ab54293");
         Mockito.when(response.contentMd5()).thenReturn("63M6AMDJ0zbmVpGjerVCkw==");
-        Mockito.when(response.lastModified()).thenReturn("2024-01-01T00:00:00Z");
+        Mockito.when(response.lastModified()).thenReturn("Mon, 01 Jan 2024 00:00:00 GMT");
 
         Mockito.when(mockClient.getObject(Mockito.any(GetObjectRequest.class))).thenReturn(response);
 
@@ -90,10 +92,32 @@ class GetObjectTest extends CamelTestSupport {
         assertThat(responseExchange.getIn().getHeader(OSSHeaders.CONTENT_TYPE)).isEqualTo("text/plain");
         assertThat(responseExchange.getIn().getHeader(OSSHeaders.ETAG)).isEqualTo("eb733a00c0c9d336e65691a37ab54293");
         assertThat(responseExchange.getIn().getHeader(OSSHeaders.CONTENT_MD5)).isEqualTo("63M6AMDJ0zbmVpGjerVCkw==");
-        assertThat(responseExchange.getIn().getHeader(OSSHeaders.LAST_MODIFIED)).isEqualTo("2024-01-01T00:00:00Z");
+        assertThat(responseExchange.getIn().getHeader(OSSHeaders.LAST_MODIFIED))
+                .isEqualTo(Date.from(Instant.parse("2024-01-01T00:00:00Z")));
         assertThat(responseExchange.getIn().getHeader(OSSHeaders.OBJECT_BUCKET)).isEqualTo(bucketName);
         assertThat(responseExchange.getIn().getHeader(OSSHeaders.OBJECT_KEY)).isEqualTo(objectName);
         assertThat(responseExchange.getIn().getHeader(Exchange.FILE_NAME)).isEqualTo(objectName);
+        assertThat(responseExchange.getIn().getBody(byte[].class)).isEqualTo("hello oss".getBytes());
+    }
+
+    @Test
+    void getObjectSetsTheLastModifiedHeaderToNullForATextThatIsNoTime() throws Exception {
+        GetObjectResult response = Mockito.mock(GetObjectResult.class);
+        InputStream stream = new ByteArrayInputStream("hello oss".getBytes());
+        Mockito.when(response.body()).thenReturn(stream);
+        Mockito.when(response.lastModified()).thenReturn("yesterday");
+
+        Mockito.when(mockClient.getObject(Mockito.any(GetObjectRequest.class))).thenReturn(response);
+
+        MockEndpoint mock = getMockEndpoint("mock:get_object_result");
+        mock.expectedMessageCount(1);
+        // the exchange comes with the time of an earlier object, and getObject must not keep it
+        template.sendBodyAndHeader("direct:get_object", "dummy", OSSHeaders.LAST_MODIFIED, new Date(0));
+
+        mock.assertIsSatisfied();
+
+        Exchange responseExchange = mock.getExchanges().get(0);
+        assertThat(responseExchange.getIn().getHeader(OSSHeaders.LAST_MODIFIED)).isNull();
         assertThat(responseExchange.getIn().getBody(byte[].class)).isEqualTo("hello oss".getBytes());
     }
 }

@@ -1218,8 +1218,8 @@ public class CamelContextFactoryBean extends AbstractCamelContextFactoryBean<Spr
 
     /**
      * Whether to load custom type converters by scanning classpath. This is used for backwards compatibility with Camel
-     * 2.x. Its recommended to migrate to use fast type converter loading by setting @Converter(loader = true) on your
-     * custom type converter classes.
+     * 2.x. Its recommended to migrate to use fast type converter loading by setting @Converter(generateLoader = true)
+     * on your custom type converter classes.
      */
     public void setLoadTypeConverters(String loadTypeConverters) {
         this.loadTypeConverters = loadTypeConverters;

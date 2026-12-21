@@ -50,6 +50,24 @@ The following components support the REST producer:
 
 == Usage
 
+=== Rest component or Rest DSL
+
+The xref:manual::rest-dsl.adoc[Rest DSL] (`rest()`) creates a route that starts from a `rest:` endpoint.
+It also adds these features to that route:
+
+* binding between JSON or XML and POJOs (`bindingMode`, `type` and `outType`)
+* client request and response validation (`clientRequestValidation` and `clientResponseValidation`)
+* CORS headers and the answer to `OPTIONS` requests (`enableCORS`)
+* default values of query parameters
+* the OpenAPI document of the service (with `camel-openapi-java`)
+
+A route that starts with `from("rest:...")` gets none of these features.
+It is a plain HTTP consumer on the REST transport (such as `platform-http`), and the route gets the request body as it is.
+Use the Rest DSL to build a REST service.
+
+`to("rest:...")` is the REST client.
+It has a binding of its own, see <<_rest_producer_binding,Rest producer binding>>.
+
 === Path and uriTemplate syntax
 
 The path and uriTemplate option is defined using a REST syntax where you
@@ -329,6 +347,56 @@ restConfiguration().host("myserver:8080/foo").producerComponent("http");
 from("direct:start")
   .to("rest:get:hello/{me}?page=2&authUsername=scott&authPassword=RAW(tiger)");
 ----
+
+
+A query parameter can take its value from the message. Write the value as `\{name}`, and the producer takes the value
+from the header `name`, or from the variable `name` when there is no such header. Write `\{name?}` for an optional
+parameter: the producer leaves it out when there is no value. A required `\{name}` without a value is not left out:
+the request still has it, with the placeholder text as its value.
+
+The endpoint URI stays the same for every message, so use `to`, not `toD`. In XML, write `&` as `+&amp;+`.
+
+[tabs]
+====
+Java::
++
+[source,java]
+----
+from("direct:orders")
+  .to("rest:get:orders?status={status}&page={page?}");
+----
+
+XML::
++
+[source,xml]
+----
+<route>
+  <from uri="direct:orders"/>
+  <to uri="rest:get:orders?status={status}&amp;page={page?}"/>
+</route>
+----
+
+YAML::
++
+[source,yaml]
+----
+- route:
+    from:
+      uri: direct:orders
+      steps:
+        - to:
+            uri: rest:get:orders
+            parameters:
+              status: "{status}"
+              page: "{page?}"
+----
+====
+
+With the header `status` set to `open` and no `page`, the request has the query `status=open`.
+
+The REST component removes a trailing `/` from the path and the uriTemplate, so `rest:get:orders/` calls `orders`.
+To call a URL that must end with `/`, use an HTTP component with the full URL instead, such as
+`to("http://myserver:8080/orders/")`.
 
 
 === Rest producer binding

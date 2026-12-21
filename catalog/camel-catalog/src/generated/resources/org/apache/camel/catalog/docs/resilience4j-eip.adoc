@@ -86,6 +86,20 @@ If there is no fallback and the protected processor fails, the circuit breaker w
 However, when the circuit breaker is open and rejects a call, the message continues routing unchanged
 (no exception is thrown) unless `throwExceptionWhenHalfOpenOrOpenState` is enabled.
 
+=== Ignored and not recorded exceptions
+
+The `ignoreExceptions` and `recordExceptions` options also decide whether the exchange fails:
+
+* An exception that matches `ignoreExceptions` is removed from the exchange. The fallback is not called, and routing
+continues with the current message. The exchange property `CamelCircuitBreakerResponseIgnored` is `true`.
+* When `recordExceptions` is set, an exception that does not match it is a successful call. It is removed from the
+exchange too, the fallback is not called, and `CamelCircuitBreakerResponseSuccessfulExecution` is `true`.
+
+In both cases the exception itself is gone: the Camel error handler, `onException` and `doCatch` do not see it.
+Resilience4j only stops counting such exceptions; Camel also removes them from the exchange.
+If the route must fail on an exception, do not list it in `ignoreExceptions`, and when `recordExceptions` is set,
+include it there.
+
 TIP: For more information about fallback, see xref:onFallback-eip.adoc[onFallback].
 
 === Configuring Resilience4j

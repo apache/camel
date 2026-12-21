@@ -13,6 +13,12 @@ concurrency
 * Several components use thread pools out of the box, such as
 xref:components::jms-component.adoc[JMS], xref:components::kafka-component.adoc[Kafka], xref:components::netty-component.adoc[Netty] or xref:components::jetty-component.adoc[Jetty]
 
+A route runs in the thread of its consumer, such as the JMS listener thread or the thread of the HTTP server.
+A route that starts with xref:components::direct-component.adoc[Direct] runs in the thread of the caller.
+xref:components::seda-component.adoc[SEDA], the xref:components:eips:threads-eip.adoc[Threads] EIP and EIPs with
+`parallelProcessing` hand the message to other threads. A caller that waits for the message to complete, such as a
+Split without `parallelProcessing`, still waits when the route hands off the message: see the Threads EIP for details.
+
 == Thread pool profiles
 
 By default, when a thread pool is to be created by Camel, then the pool configuration

@@ -44,7 +44,7 @@ import org.slf4j.LoggerFactory;
  * The route lifecycle faults ({@code stall} and {@code lifecycle}): each rule acts on its route (when it is added, or
  * after {@code from=}), and brings the route back after its duration; with {@code repeat=<n> every=<time>} it does so n
  * times, each action every so long after the last one.
- * <p/>
+ * <p>
  * The action and the comeback are tasks of one scheduled executor of the {@code ExecutorServiceManager}, created when
  * the first lifecycle rule acts and shut down when the context stops, so they run one at a time, in the order they were
  * scheduled, and in a {@code camel-test-dst} world on the loop of the run, in virtual time. The route is suspended,
@@ -54,7 +54,7 @@ import org.slf4j.LoggerFactory;
  * down and brings it back now: then the rule acts after that comeback), and at the comeback a route that someone else
  * changed meanwhile (its status, or a new route with the same id) is left as it is. None of this runs under a lock: a
  * route operation can take as long as the shutdown strategy waits for the exchanges in flight.
- * <p/>
+ * <p>
  * Lock ordering: a {@link Fault}'s lock is taken first and this class's lock inside it, never the other way round.
  */
 final class ChaosLifecycle {

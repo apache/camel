@@ -25,7 +25,7 @@ import org.apache.camel.support.EventNotifierSupport;
  * Counts per route, for the report, the redelivery attempts of the error handlers. A redelivery counts in the route
  * that runs the step being redelivered. It counts only while there are rules, and asks for no exchange events
  * otherwise. (The completed and failed exchanges are counted by the chaos route policy of each route.)
- * <p/>
+ * <p>
  * It also marks an exchange while the dead letter channel delivers it, so the send hook tells the send of the dead
  * letter channel apart (rules reach it only with {@code at=dlq}), and counts a message as lost when such a rule failed
  * or dropped that send and the dead letter channel then handled the exchange (as with

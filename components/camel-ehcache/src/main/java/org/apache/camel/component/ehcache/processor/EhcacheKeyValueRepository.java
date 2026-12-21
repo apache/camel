@@ -67,7 +67,7 @@ public class EhcacheKeyValueRepository extends ServiceSupport implements KeyValu
               defaultValue = "EhcacheKeyValueRepository")
     private String cacheName = EhcacheKeyValueRepository.class.getSimpleName();
 
-    @Metadata(description = "The Ehcache CacheManager in which the cache is configured. Required.")
+    @Metadata(description = "The Ehcache CacheManager in which the cache is configured.", required = true)
     private CacheManager cacheManager;
 
     /**

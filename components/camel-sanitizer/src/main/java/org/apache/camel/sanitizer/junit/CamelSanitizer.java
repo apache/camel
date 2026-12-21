@@ -39,7 +39,7 @@ import org.junit.jupiter.api.extension.ExtendWith;
  *
  * A test that breaks a rule on purpose says so with {@link ExpectSanitizerViolation}. See
  * {@link CamelSanitizerExtension} for how a violation is charged to a test.
- * <p/>
+ * <p>
  * In a test, rule R3 opens a short watch window at 1 in 100 points where the routing engine uses an exchange, and
  * pauses the thread in it. A test class with timing that the pauses would break turns them off for itself:
  *
