@@ -235,7 +235,7 @@ Unmarshal turns the parts into a message with attachments:
   `5d0b6e42-0c1c-4f2a-9b55-6f2a0c1e7d10@camel.apache.org`.
 
 The xref:languages:simple-functions.adoc#_attachment_functions[attachment functions] of the Simple language read the
-attachments, for example `${attachmentsKeys}` for the keys and `${attachmentContentAsText(report.txt)}` for the text
+attachments, for example `+${attachmentsKeys}+` for the keys and `+${attachmentContentAsText(report.txt)}+` for the text
 of one attachment:
 
 [tabs]
