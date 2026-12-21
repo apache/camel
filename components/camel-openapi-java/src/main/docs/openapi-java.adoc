@@ -65,6 +65,11 @@ The document then has an array whose items refer to the `User` schema.
 The `arrayType` of a parameter applies only to a parameter that is not the body, with `dataType` set to `array`.
 It takes a simple type only (`string`, `int` or `integer`, `long`, `float`, `double`, `boolean`, `byte`, `binary`,
 `date`, `date-time` and `password`), and a class name there is ignored.
+
+Swagger Core builds the schema of a class from its Jackson properties. Describe the class and its fields with the
+OpenAPI 3 annotations of `io.swagger.v3.oas.annotations.media`, such as `@Schema(description = "...")`, and mark a
+required field with `@Schema(requiredMode = Schema.RequiredMode.REQUIRED)` or `@JsonProperty(required = true)`.
+The Swagger 2 annotations `@ApiModel` and `@ApiModelProperty` (of `io.swagger.annotations`) are not read.
  
 
 == Options
