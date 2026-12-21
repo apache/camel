@@ -114,38 +114,58 @@ public final class OSSHeaders {
               javaType = "String")
     public static final String OBJECT_BUCKET = "CamelAlibabaOssObjectBucket";
     /**
-     * The key that the object is stored under
+     * The key that the object is stored under. The consumer sets it for a consumed object, and the producer for
+     * getObject. The producer does not read it.
      */
-    @Metadata(label = "common", description = "The key that the object is stored under", javaType = "String")
+    @Metadata(label = "common", description = "The key that the object is stored under. The consumer sets it for a consumed"
+                                              + " object, and the producer for getObject. The producer does not read it.",
+              javaType = "String")
     public static final String OBJECT_KEY = "CamelAlibabaOssObjectKey";
     /**
-     * The date and time that the object was last modified
+     * The date and time that the object was last modified. The consumer sets it for a consumed object, and the producer
+     * for getObject. The consumer and getObject set it to null when they get no time that they can read.
      */
-    @Metadata(label = "common", description = "The date and time that the object was last modified",
+    @Metadata(label = "common", description = "The date and time that the object was last modified. The consumer sets it for a"
+                                              + " consumed object, and the producer for getObject. The consumer and getObject"
+                                              + " set it to null when they get no time that they can read.",
               javaType = "java.util.Date")
     public static final String LAST_MODIFIED = "CamelAlibabaOssLastModified";
     /**
      * The entity tag (ETag) of the object, which identifies its content. It is the MD5 hash of the content only for an
-     * object created by PutObject.
+     * object created by PutObject. The consumer sets it for a consumed object, and the producer for getObject.
      */
     @Metadata(label = "common", description = "The entity tag (ETag) of the object, which identifies its content. It is the MD5"
-                                              + " hash of the content only for an object created by PutObject.",
+                                              + " hash of the content only for an object created by PutObject. The consumer"
+                                              + " sets it for a consumed object, and the producer for getObject.",
               javaType = "String")
     public static final String ETAG = "CamelAlibabaOssETag";
     /**
-     * The 128-bit Base64-encoded digest of the object
+     * The 128-bit Base64-encoded digest of the object. The consumer sets it for a consumed object, and the producer for
+     * getObject.
      */
-    @Metadata(label = "common", description = "The 128-bit Base64-encoded digest of the object", javaType = "String")
+    @Metadata(label = "common", description = "The 128-bit Base64-encoded digest of the object. The consumer sets it for a"
+                                              + " consumed object, and the producer for getObject.",
+              javaType = "String")
     public static final String CONTENT_MD5 = "CamelAlibabaOssContentMD5";
     /**
-     * Shows whether the object is a {@code file} or a {@code folder}
+     * The value is {@code folder} for an object whose key ends with a slash, and {@code file} for each other object.
+     * The consumer sets it for a consumed object, and the producer for getObject.
      */
-    @Metadata(label = "common", description = "Shows whether the object is a `file` or a `folder`", javaType = "String")
+    @Metadata(label = "common", description = "The value is `folder` for an object whose key ends with a slash, and `file` for"
+                                              + " each other object. The consumer sets it for a consumed object, and the"
+                                              + " producer for getObject.",
+              javaType = "String")
     public static final String OBJECT_TYPE = "CamelAlibabaOssObjectType";
     /**
-     * The size of the object body in bytes
+     * The content length of the object in bytes, as the service reports it. The consumer sets it for a consumed object,
+     * and the producer for getObject. The consumer and getObject set it to null when the service reports no content
+     * length.
      */
-    @Metadata(label = "common", description = "The size of the object body in bytes", javaType = "Long")
+    @Metadata(label = "common", description = "The content length of the object in bytes, as the service reports it. The"
+                                              + " consumer sets it for a consumed object, and the producer for getObject. The"
+                                              + " consumer and getObject set it to null when the service reports no content"
+                                              + " length.",
+              javaType = "Long")
     public static final String CONTENT_LENGTH = "CamelAlibabaOssContentLength";
     /**
      * The content type of the object. The consumer sets it for a consumed object, and the producer for getObject.

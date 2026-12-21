@@ -1979,10 +1979,10 @@ object out of memory, also disable stream caching for the route, or let stream c
 `ProducerTemplate` can return a stream that is closed already. When the template needs the content, keep the default
 `includeBody=true`.
 
-The default stays: with `includeBody=true`, the body is a `byte[]`. With it, an object whose content length is 2 GiB or
-more now fails before the read, with a message that names `includeBody=false`. The consumer skips such an object on each
-poll. Before, the `OutOfMemoryError` of the read stopped the consumer. An `IOException` of the read of the content is no
-longer wrapped in a `RuntimeException`.
+The default stays: with `includeBody=true`, the body is a `byte[]`. With it, the component now fails before the read
+when an object has a stream and a `Content-Length` header of more than 2147483639 bytes, which is just under 2 GiB. The
+message names `includeBody=false`. The consumer skips such an object on each poll. Before, the `OutOfMemoryError` of the
+read stopped the consumer. An `IOException` of the read of the content is no longer wrapped in a `RuntimeException`.
 
 === camel-alibaba-oss - lastModified is a java.util.Date
 
@@ -1995,10 +1995,10 @@ read before. The old text had a form that depended on the operation, such as `Tu
 
 Check each route that reads this header or this key. A `java.util.Date` has another text form than the old text, for
 example in a log line or in an idempotent key. So a route with a persistent idempotent repository can consume an object
-once more. The new text form can leave out the milliseconds, and it can depend on the default time zone of the JVM. A
-JSON data format can write a `java.util.Date` as a number. A comparison of the new value with a text can give a wrong
-answer without an error. Compare it with a date, as in `${header.CamelAlibabaOssLastModified} > ${date:now-24h}`. The
-`date` function of Simple can format the value, as in `${date:header.CamelAlibabaOssLastModified:yyyy-MM-dd}`.
+once more. The text of `Date.toString()` has no milliseconds, and it uses the default time zone of the JVM. A JSON data
+format can write a `java.util.Date` as a number. A comparison of the new value with a text can give a wrong answer
+without an error. Compare it with a date, as in `${header.CamelAlibabaOssLastModified} > ${date:now-24h}`. The `date`
+function of Simple can format the value, as in `${date:header.CamelAlibabaOssLastModified:yyyy-MM-dd}`.
 
 === camel-huaweicloud-functiongraph - log lines about the region and the XCffLogType property
 
