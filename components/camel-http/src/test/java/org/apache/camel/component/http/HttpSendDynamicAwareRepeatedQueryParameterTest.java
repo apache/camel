@@ -25,6 +25,7 @@ import org.apache.hc.core5.http.impl.bootstrap.ServerBootstrap;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
  * A query parameter that is repeated in the uri of toD is sent as repeated parameter, and not as a list.
@@ -72,5 +73,13 @@ public class HttpSendDynamicAwareRepeatedQueryParameterTest extends BaseHttpTest
         // the server answers 400 if the query is not p1=foo&p1=bar&p2=baz
         assertEquals(200, out.getMessage().getHeader(Exchange.HTTP_RESPONSE_CODE));
         assertEquals("ok", out.getMessage().getBody(String.class));
+
+        // the optimised path of toD is used: the query parameters are sent in the HTTP_QUERY header,
+        // and the endpoint is created once from the static part of the uri, without p1 and p2
+        assertEquals("p1=foo&p1=bar&p2=baz", out.getIn().getHeader(Exchange.HTTP_QUERY));
+        @SuppressWarnings("unlikely-arg-type")
+        boolean found = context.getEndpointRegistry()
+                .containsKey("http://localhost:" + localServer.getLocalPort() + "?throwExceptionOnFailure=false");
+        assertTrue(found, "Should find the static uri without the query parameters p1 and p2");
     }
 }
