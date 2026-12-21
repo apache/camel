@@ -331,6 +331,13 @@ So suppose there are regions for US, EMEA, and ASIA.
 Then we have three different groups that each
 are throttled by 100 messages per second.
 
+The groups are only independent when the route has threads to spare. Without `asyncDelayed`, which is off by default,
+the throttler delays a message by blocking the thread that routes it (see <<_asynchronous_delaying,Asynchronous
+delaying>>). A consumer that waits until each message is done before it takes the next, such as a JMS consumer with one
+listener and without `asyncConsumer=true`, then holds the messages of every group behind the delayed one. Use
+`asyncDelayed` together with a consumer that does not wait (for JMS, `asyncConsumer=true`, which has no effect on a
+transacted route), or more concurrent consumers.
+
 === One message at a time per key
 
 To process at most one message at a time for each key, such as for each customer, use the

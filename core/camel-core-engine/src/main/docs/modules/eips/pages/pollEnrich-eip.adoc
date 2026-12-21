@@ -386,7 +386,8 @@ This improves performance for use-cases without need for sorting first.
 `pollEnrich` hands the completion of the polled file over to the exchange that called it. The file is moved (by
 default to the `.camel` folder), deleted, or left in place with `noop=true`, only when that exchange completes. A read
 lock, when one is configured, is held until then too. Until that exchange completes, the consumer keeps the file in
-progress, so another `pollEnrich` of the same exchange does not get it again.
+progress, so no other `pollEnrich` gets it again, from the same exchange or from another exchange that polls the same
+endpoint at the same time. With a timeout of `0`, that other exchange gets no file (a `null` body).
 
 ==== The file name of a dynamic uri
 
