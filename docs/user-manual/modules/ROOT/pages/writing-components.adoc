@@ -51,6 +51,23 @@ public Consumer createConsumer(Processor processor) throws Exception {
 }
 ----
 
+Create consumers from routes only. The route gives each exchange a unit of work, and the work that a consumer does
+when an exchange is done runs as an on completion of that unit of work.
+A consumer that application code creates with `endpoint.createConsumer(processor)` and starts is not part of a route,
+so its exchanges have no unit of work, and this work does not run: the File consumer does not move or delete the file
+(`move`, `delete`), and the AWS SQS consumer does not delete the message.
+To run a processor for each message, add a route, also at runtime:
+
+[source,java]
+----
+context.addRoutes(new RouteBuilder() {
+    @Override
+    public void configure() {
+        from(uri).process(processor);
+    }
+});
+----
+
 An event-driven consumer extends `DefaultConsumer`. It registers a listener in `doStart` and removes it in `doStop`.
 For each event, it creates an exchange, calls the route, and releases the exchange:
 
