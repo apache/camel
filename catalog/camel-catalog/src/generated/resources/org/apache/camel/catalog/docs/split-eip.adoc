@@ -308,6 +308,9 @@ using last used thread from the parallel thread pool. However, if you want to us
 thread that called the splitter, then make sure to enable the synchronous option as well.
 ====
 
+With `parallelProcessing`, the split messages are processed in parallel, but the `AggregationStrategy` aggregates
+them one at a time. So do the slow work in the steps of the Split, and not in the `AggregationStrategy`.
+
 === Ending a Split block
 
 You may want to continue routing the exchange after the Split EIP. In Java DSL you need to use `end()`
