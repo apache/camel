@@ -425,6 +425,11 @@ consumer writes back response to the callee
 The AfterConsumer mode is the default mode which is the same behavior as
 in older Camel releases.
 
+In `AfterConsumer` mode, the `onCompletion` runs after the work that the consumer does when the exchange is done, such
+as the file consumer moving or deleting the file. So the file is already moved when the `onCompletion` runs. A failure
+of that work, such as a file that cannot be moved, is handled by the consumer (the file consumer logs it) and does not
+fail the exchange, so an `onCompleteOnly` onCompletion still runs.
+
 The new BeforeConsumer mode is used to run `onCompletion` before the
 consumer writes its response back to the callee (if in InOut mode). This
 allows the `onCompletion` to modify the Exchange, such as adding special
