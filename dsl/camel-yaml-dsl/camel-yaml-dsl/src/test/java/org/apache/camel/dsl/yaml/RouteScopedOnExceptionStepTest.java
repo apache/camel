@@ -31,6 +31,7 @@ import org.apache.camel.dsl.yaml.support.model.MyFailingProcessor;
 import org.apache.camel.model.FilterDefinition;
 import org.apache.camel.model.LogDefinition;
 import org.apache.camel.model.OnExceptionDefinition;
+import org.apache.camel.model.PolicyDefinition;
 import org.apache.camel.model.RouteDefinition;
 import org.apache.camel.model.RoutesDefinition;
 import org.apache.camel.model.SetBodyDefinition;
@@ -41,6 +42,7 @@ import org.apache.camel.spi.Policy;
 import org.apache.camel.yaml.LwModelToYAMLDumper;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.ValueSource;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -166,11 +168,11 @@ class RouteScopedOnExceptionStepTest extends YamlTestSupport {
         MockEndpoint.assertIsSatisfied(context);
     }
 
-    // a transacted with no steps of its own wraps the rest of the route, but an onException after it stays a step of
-    // the route, as in the XML DSL, with or without steps of its own
+    // a transacted or a policy with no steps of its own wraps the rest of the route, but an onException after it stays
+    // a step of the route, as in the XML DSL, with or without steps of its own
     @ParameterizedTest
-    @ValueSource(booleans = { false, true })
-    void onExceptionAfterTransactedWithoutStepsIsNotWrapped(boolean withSteps) throws Exception {
+    @CsvSource({ "transacted,false", "transacted,true", "policy,false", "policy,true" })
+    void onExceptionAfterWrappingEipWithoutStepsIsNotWrapped(String eip, boolean withSteps) throws Exception {
         context.getRegistry().bind("myPolicy", new Policy() {
             @Override
             public void beforeWrap(Route route, NamedNode definition) {
@@ -189,7 +191,7 @@ class RouteScopedOnExceptionStepTest extends YamlTestSupport {
                     from:
                       uri: "direct:start"
                       steps:
-                        - transacted:
+                        - %s:
                             ref: "myPolicy"
                         - onException:
                             exception:
@@ -204,12 +206,12 @@ class RouteScopedOnExceptionStepTest extends YamlTestSupport {
                                   exceptionType: org.apache.camel.dsl.yaml.support.model.MyException
                                   message: boom
                         - to: "mock:result"
-                """.formatted(withSteps ? "            steps:\n              - to: \"mock:error\"" : ""));
+                """.formatted(eip, withSteps ? "            steps:\n              - to: \"mock:error\"" : ""));
 
-        // the onException is a step of the route, and the transacted has the other steps
+        // the onException is a step of the route, and the transacted or policy has the other steps
         var outputs = context.getRouteDefinition("r1").getOutputs();
         assertThat(outputs).extracting(Object::getClass).containsExactly(
-                OnExceptionDefinition.class, TransactedDefinition.class);
+                OnExceptionDefinition.class, "policy".equals(eip) ? PolicyDefinition.class : TransactedDefinition.class);
         assertThat(outputs.get(1).getOutputs()).extracting(Object::getClass).containsExactly(
                 FilterDefinition.class, ToDefinition.class);
 
@@ -373,7 +375,9 @@ class RouteScopedOnExceptionStepTest extends YamlTestSupport {
         MockEndpoint.assertIsSatisfied(context);
     }
 
-    // inside the explicit steps of an EIP, an onException is not a step of the route: flow mode is unchanged there
+    // inside the explicit steps of an EIP, an onException is not a step of the route: this only pins that flow mode is
+    // unchanged there, it is not the intended semantics (the XML DSL keeps the steps after it as siblings, and in either
+    // DSL such a nested onException does not handle the exceptions of the route)
     @Test
     void onExceptionInExplicitTransactedStepsIsUnchanged() throws Exception {
         loadRoutesNoValidate("""

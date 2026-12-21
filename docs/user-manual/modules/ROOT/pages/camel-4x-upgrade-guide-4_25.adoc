@@ -466,9 +466,10 @@ start ("has no output processors"), and when it came after another step, the ste
 exception happened. An `onException` with neither `steps` nor such an option still takes the steps after it as its
 own steps, as before: write its steps under `steps` to make that explicit.
 
-An `onException` written as a step after a `transacted` with no `steps` of its own is no longer wrapped by the
-`transacted`: it now handles the exceptions of the route, as in the XML DSL. Before, it was nested in the `transacted`,
-where it did not handle the exceptions of the route.
+An `onException` written as a step after a `transacted` or a `policy` with no `steps` of its own is no longer wrapped
+by the `transacted` or `policy`: it now handles the exceptions of the route, as in the XML DSL. Before, it was nested in
+the `transacted`, where it did not handle the exceptions of the route, or the route failed to load after a `policy`
+("The output must be added as top-level on the route").
 
 The YAML DSL schema still does not allow `onException` as a step of a route: write it at the top level of the file,
 where it applies to all the routes of the file, or in a `routeConfiguration` that the route selects with
