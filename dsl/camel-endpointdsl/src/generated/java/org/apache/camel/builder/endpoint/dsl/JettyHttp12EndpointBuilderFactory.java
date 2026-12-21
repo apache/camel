@@ -1051,8 +1051,9 @@ public interface JettyHttp12EndpointBuilderFactory {
             return this;
         }
         /**
-         * Servlet Filter beans from the registry, comma-separated, to add in
-         * front of the endpoint path (and the paths below it with
+         * Servlet Filter beans from the registry, comma-separated, that run
+         * once for each request this endpoint serves (also when the request
+         * matches a Rest DSL path template, or the paths below it with
          * matchOnUriPrefix). Each filter gets the filter init parameters.
          * 
          * The option is a:
@@ -1068,8 +1069,9 @@ public interface JettyHttp12EndpointBuilderFactory {
             return this;
         }
         /**
-         * Servlet Filter beans from the registry, comma-separated, to add in
-         * front of the endpoint path (and the paths below it with
+         * Servlet Filter beans from the registry, comma-separated, that run
+         * once for each request this endpoint serves (also when the request
+         * matches a Rest DSL path template, or the paths below it with
          * matchOnUriPrefix). Each filter gets the filter init parameters.
          * 
          * The option will be converted to a

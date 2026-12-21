@@ -86,8 +86,9 @@ public abstract class JettyHttpEndpoint extends HttpCommonEndpoint implements OA
                             + " another port for other handlers.")
     private List<Handler> handlers;
     @UriParam(label = "consumer,advanced",
-              description = "Servlet Filter beans from the registry, comma-separated, to add in front of the endpoint path (and"
-                            + " the paths below it with matchOnUriPrefix). Each filter gets the filter init parameters.")
+              description = "Servlet Filter beans from the registry, comma-separated, that run once for each request this endpoint"
+                            + " serves (also when the request matches a Rest DSL path template, or the paths below it with"
+                            + " matchOnUriPrefix). Each filter gets the filter init parameters.")
     private List<Filter> filters;
     @UriParam(label = "consumer,advanced", prefix = "filter.", multiValue = true,
               description = "The init parameters of the filters of the endpoint (filters, and the CrossOriginFilter of enableCORS),"
@@ -247,8 +248,9 @@ public abstract class JettyHttpEndpoint extends HttpCommonEndpoint implements OA
     }
 
     /**
-     * Servlet Filter beans from the registry, comma-separated, to add in front of the endpoint path (and the paths
-     * below it with matchOnUriPrefix). Each filter gets the filter init parameters.
+     * Servlet Filter beans from the registry, comma-separated, that run once for each request this endpoint serves
+     * (also when the request matches a Rest DSL path template, or the paths below it with matchOnUriPrefix). Each
+     * filter gets the filter init parameters.
      */
     public void setFilters(List<Filter> filterList) {
         this.filters = filterList;
