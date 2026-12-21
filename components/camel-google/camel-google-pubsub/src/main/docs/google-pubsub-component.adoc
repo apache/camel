@@ -107,6 +107,12 @@ to the exception handler (with `bridgeErrorHandler=true`, to the error handler o
 again every 5 seconds until the cause is gone. Meanwhile, with the consumer health checks of Camel enabled, the
 readiness check of the consumer of the route (`consumer:<routeId>`) is DOWN with the failure.
 
+With the default streaming pull, the Pub/Sub client library sends the ACKs, NACKs and ack deadline extensions in the
+background. When such a call fails, for example with `DEADLINE_EXCEEDED`, the library logs it (logger
+`com.google.cloud.pubsub.v1.StreamingSubscriberConnection`), and sends it again when the error is retryable. The
+failure does not reach the route or its error handler. A message whose ACK is lost is delivered again, so make the
+route idempotent, for example with the xref:eips:idempotentConsumer-eip.adoc[Idempotent Consumer] EIP.
+
 ==== Concurrency and ack deadline
 
 By default, the consumer starts `concurrentConsumers` subscribers (default 1), each with its own streaming pull.
