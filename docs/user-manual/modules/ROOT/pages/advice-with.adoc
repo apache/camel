@@ -251,6 +251,11 @@ The mocking applies to the whole `CamelContext`, and not only to the route you a
 
 * It applies to the endpoints of all routes.
 * It applies to messages sent with a `ProducerTemplate`, such as `template.sendBody("direct:start", ...)` in the test.
+* It applies to the endpoints that the routes create while they run, such as the endpoints of a `recipientList`,
+  `routingSlip` or `toD`, when their URI matches the pattern.
+  For example, with `mockEndpointsAndSkip("jms:*")`, a recipient list that computes `jms:queue:orders` sends to
+  `mock:jms:queue:orders`. A `toD` to a component such as `jms` or `kafka` may use one endpoint for all the URIs it
+  computes, see xref:components:eips:toD-eip.adoc[toD].
 * It never mocks the input of a route (`from`), so the route still consumes from the real endpoint.
   Use `replaceFromWith` to replace the input endpoint.
 
