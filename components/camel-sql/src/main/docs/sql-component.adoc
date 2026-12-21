@@ -894,6 +894,64 @@ The SQL above includes the constraint by creating a primary key. If you prefer t
 constraint, or your SQL server uses a different syntax for table creation, you can create the table yourself using
 the above schema as a starting point.
 
+==== Creating the JDBC idempotency repository
+
+The repository needs a `DataSource` and a `processorName`, which is stored with each message id, so that several
+repositories can share the table. Use a unique name for each repository.
+
+You can pass them to the constructor, or create the repository with the no-arg constructor and set the
+`dataSource` and `processorName` properties, as a bean in Spring XML, YAML or Camel Main is. The repository creates its
+Spring `JdbcTemplate` and `TransactionTemplate` from the `dataSource` when it starts. To use a transaction manager of
+your own, set the `transactionTemplate` property (or pass it to the constructor) as well. The repository fails to start
+when `processorName` is not set, or when neither `dataSource` nor both `jdbcTemplate` and `transactionTemplate` are set.
+
+The same applies to `JdbcCachedMessageIdRepository` and `JdbcOrphanLockAwareIdempotentRepository` (whose constructors
+also take the `CamelContext`).
+
+[tabs]
+====
+Java DSL::
++
+[source,java]
+----
+import javax.sql.DataSource;
+
+import org.apache.camel.BindToRegistry;
+import org.apache.camel.processor.idempotent.jdbc.JdbcMessageIdRepository;
+import org.apache.camel.spi.IdempotentRepository;
+
+@BindToRegistry("messageIdRepository")
+public IdempotentRepository messageIdRepository(DataSource myDataSource) {
+    return new JdbcMessageIdRepository(myDataSource, "myProcessor");
+}
+----
+
+Spring XML::
++
+[source,xml]
+----
+<bean id="messageIdRepository" class="org.apache.camel.processor.idempotent.jdbc.JdbcMessageIdRepository">
+    <property name="dataSource" ref="myDataSource"/>
+    <property name="processorName" value="myProcessor"/>
+</bean>
+----
+
+YAML DSL::
++
+[source,yaml]
+----
+- beans:
+    - name: messageIdRepository
+      type: org.apache.camel.processor.idempotent.jdbc.JdbcMessageIdRepository
+      properties:
+        dataSource: "#bean:myDataSource"
+        processorName: myProcessor
+----
+====
+
+The repository is then used by its name, for example `idempotentConsumer(header("messageId")).idempotentRepository("messageIdRepository")`
+in the Idempotent Consumer EIP, or `idempotentRepository=#messageIdRepository` on a file consumer.
+
 ==== Customize the JDBC idempotency repository
 
 You have a few options to tune the
