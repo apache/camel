@@ -197,6 +197,41 @@ xref:components::stub-component.adoc[Stub] endpoints, which keep the messages in
 not started with the `CamelContext`.
 * `withShutdownTimeout(5)`: the timeout in seconds to stop the `CamelContext` after the test, 10 by default.
 
+=== Property placeholders
+
+`CamelTestSupport` does not load `application.properties`, which a Camel Main application loads by default, so a
+`{{...}}` placeholder in a route fails to resolve in the test. Give the values for the test as override properties
+in `configureContext`:
+
+._Java-only: property values for the test_
+[source,java]
+----
+@Override
+public void configureContext(CamelContextConfiguration camelContextConfiguration) {
+    super.configureContext(camelContextConfiguration);
+    Properties props = new Properties();
+    props.put("queue.url", "direct:queue");
+    camelContextConfiguration.withUseOverridePropertiesWithPropertiesComponent(props);
+}
+----
+
+Or load a properties file by setting its location in `createCamelContext`:
+
+._Java-only: loading a properties file in the test_
+[source,java]
+----
+@Override
+protected CamelContext createCamelContext() throws Exception {
+    CamelContext context = super.createCamelContext();
+    context.getPropertiesComponent().setLocation("classpath:application.properties");
+    return context;
+}
+----
+
+The override properties take precedence over the values of the file.
+To test with the configuration of a Camel Main application, use
+xref:components:others:test-main-junit6.adoc[Test Main JUnit6].
+
 == Migrating Camel Tests from JUnit 5 to JUnit 6
 
 Find below some hints to help in migrating camel tests from JUnit 5 to JUnit 6.
