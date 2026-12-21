@@ -87,9 +87,19 @@ class ConcurrentCamelMainTest {
         });
     }
 
+    @Test
+    void shouldAllowSharedInjectionWhenParallelExecutionIsDisabled() {
+        TestExecutionSummary summary = run(SequentialFixture.class, false);
+        assertEquals(1, summary.getTestsSucceededCount());
+    }
+
     private TestExecutionSummary run(Class<?> fixture) {
+        return run(fixture, true);
+    }
+
+    private TestExecutionSummary run(Class<?> fixture, boolean parallel) {
         var request = LauncherDiscoveryRequestBuilder.request().selectors(selectClass(fixture))
-                .configurationParameter("junit.jupiter.execution.parallel.enabled", "true")
+                .configurationParameter("junit.jupiter.execution.parallel.enabled", Boolean.toString(parallel))
                 .configurationParameter("junit.jupiter.execution.parallel.config.strategy", "fixed")
                 .configurationParameter("junit.jupiter.execution.parallel.config.fixed.parallelism", "2")
                 .build();
@@ -124,6 +134,18 @@ class ConcurrentCamelMainTest {
 
     @TestInstance(TestInstance.Lifecycle.PER_CLASS)
     static class SharedFixture extends ParallelFixture {
+    }
+
+    @Execution(ExecutionMode.CONCURRENT)
+    @TestInstance(TestInstance.Lifecycle.PER_CLASS)
+    static class SequentialFixture {
+        @BeanInject
+        CamelContext context;
+
+        @CamelMainTest(properties = "camel.main.routesIncludePattern=method-routes/base.xml")
+        void test(CamelContext methodContext) {
+            assertSame(methodContext, context);
+        }
     }
 
     @TestInstance(TestInstance.Lifecycle.PER_CLASS)

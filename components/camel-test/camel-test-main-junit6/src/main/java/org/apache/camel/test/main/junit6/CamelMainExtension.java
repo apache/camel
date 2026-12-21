@@ -93,7 +93,9 @@ final class CamelMainExtension
     @Override
     public void beforeEach(ExtensionContext context) throws Exception {
         if (isMethodTest(context)) {
-            if (context.getExecutionMode() == ExecutionMode.CONCURRENT) {
+            if (context.getExecutionMode() == ExecutionMode.CONCURRENT
+                    && context.getConfigurationParameter("junit.jupiter.execution.parallel.enabled", Boolean::parseBoolean)
+                            .orElse(false)) {
                 validateConcurrentInjection(context);
             } else {
                 // Only sequential methods can displace injection on a shared instance.
@@ -292,15 +294,14 @@ final class CamelMainExtension
         String folder = getRouteDumpDiagramFolder(context);
         if (folder != null) {
             LOG.info("Dumping route diagrams to: {}", folder);
-            CamelMainTest annotation = CamelMainContext.outerClassAnnotation(context);
             final ModelCamelContext camelContext = getContextStore(context).get(CONTEXT, CamelMainContext.class).context();
             DumpRoutesStrategy drs = camelContext.getCamelContextExtension().getContextPlugin(DumpRoutesStrategy.class);
             drs.setOutput(folder);
             drs.setInclude("*");
             drs.setLog(false);
-            drs.setTopology(annotation.dumpRouteDiagramTopology());
-            drs.setTopologyExternal(annotation.dumpRouteDiagramTopologyExternal());
-            drs.setErrors(annotation.dumpRouteDiagramErrors());
+            drs.setTopology(CamelMainContext.setting(context, CamelMainTest::dumpRouteDiagramTopology, true));
+            drs.setTopologyExternal(CamelMainContext.setting(context, CamelMainTest::dumpRouteDiagramTopologyExternal, true));
+            drs.setErrors(CamelMainContext.setting(context, CamelMainTest::dumpRouteDiagramErrors, false));
             drs.dumpRoutes("png");
         }
     }
@@ -308,34 +309,30 @@ final class CamelMainExtension
     /**
      * Indicates whether the route coverage is enabled according to the given extension context and the value of the
      * system property {@link org.apache.camel.test.junit6.util.CamelContextTestHelper#ROUTE_COVERAGE_ENABLED}.
-     * <p/>
-     * In case of {@code @Nested} test classes, the value is always extracted from the annotation of the outer class.
      *
      * @return {@code true} if the route coverage is enabled, {@code false} otherwise.
      */
     private boolean isRouteCoverageEnabled(ExtensionContext context) {
         return CamelContextTestHelper.isRouteCoverageEnabled(false)
-                || CamelMainContext.outerClassAnnotation(context).dumpRouteCoverage();
+                || CamelMainContext.setting(context, CamelMainTest::dumpRouteCoverage, false);
     }
 
     /**
      * Indicates whether the route dump is enabled according to the given extension context and the value of the system
      * property {@link org.apache.camel.test.junit6.util.CamelContextTestHelper#ROUTE_DUMP_ENABLED}.
-     * <p/>
-     * In case of {@code @Nested} test classes, the value is always extracted from the annotation of the outer class.
      *
      * @return xml or yaml if the route dump is enabled, {@code null} otherwise.
      */
     private String getRouteDump(ExtensionContext context) {
         String dump = CamelContextTestHelper.getRouteDump(null);
         if (dump == null) {
-            dump = CamelMainContext.outerClassAnnotation(context).dumpRoute();
+            dump = CamelMainContext.setting(context, CamelMainTest::dumpRoute, "");
         }
         return dump;
     }
 
     private String getRouteDumpDiagramFolder(ExtensionContext context) {
-        String dir = CamelMainContext.outerClassAnnotation(context).dumpRouteDiagramFolder();
+        String dir = CamelMainContext.setting(context, CamelMainTest::dumpRouteDiagramFolder, "");
         if (dir != null && !dir.isBlank()) {
             return dir;
         } else {
@@ -345,12 +342,10 @@ final class CamelMainExtension
 
     /**
      * Indicates whether JMX should be used during testing according to the given extension context.
-     * <p/>
-     * In case of {@code @Nested} test classes, the value is always extracted from the annotation of the outer class.
      *
      * @return {@code true} if JMX should be used, {@code false} otherwise.
      */
     private boolean useJmx(ExtensionContext context) {
-        return CamelMainContext.outerClassAnnotation(context).useJmx();
+        return CamelMainContext.setting(context, CamelMainTest::useJmx, false);
     }
 }

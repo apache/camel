@@ -38,6 +38,10 @@ Maven users will need to add the following dependency to their `pom.xml` for thi
 *Since Camel 4.25*
 
 Put `@CamelMainTest` on a method in place of JUnit's `@Test` to run it with a dedicated Camel context.
+The annotation includes `@Test`. Do not combine it on the same method with `@ParameterizedTest` or
+`@RepeatedTest`, as JUnit would register the method twice. For parameterized or repeated tests, put
+`@CamelMainTest` on the class instead.
+
 The context starts before `@BeforeEach` and closes after `@AfterEach`.
 You can use the annotation on its own or combine it with class and nested-class configuration.
 
@@ -69,6 +73,12 @@ class GreetingTest {
 
 The example assumes the route consumes from `direct:greet`, sets the body to the greeting and sends it to
 `http://host`. The method overrides the class greeting for this test alone.
+
+For `useJmx`, `dumpRoute`, `dumpRouteCoverage` and `shutdownTimeout`,
+a non-default method value overrides the outer class setting for that option alone.
+For example, a method with `shutdownTimeout = 5` inherits the class's `useJmx = true`.
+Java annotations cannot distinguish an explicit default from an omitted value, so setting
+`useJmx = false` on the method cannot turn off JMX enabled on the class.
 
 === Routes and properties
 
@@ -104,6 +114,7 @@ parameters, such as `TestInfo`.
 Enable `junit.jupiter.execution.parallel.enabled=true` in `junit-platform.properties` and use
 `@Execution(ExecutionMode.CONCURRENT)` to run methods concurrently. With JUnit's default `PER_METHOD`
 lifecycle, each method has its own test instance and can use injected instance fields.
+If parallel execution is disabled, `@Execution(ExecutionMode.CONCURRENT)` alone does not restrict injection.
 
 With `@TestInstance(PER_CLASS)`, the methods share one test instance. Keep the context and its
 dependencies in method parameters so each method uses its own values, even when both run at once.
@@ -147,6 +158,8 @@ Keep mutable state local to each method and isolate external resources such as p
 
 Sequential `PER_CLASS` tests can still use injected fields. Ordinary JUnit `@Test` methods retain the
 class context and do not receive method-scoped parameters.
+The extension restores shared fields before the next ordinary `@Test`. If a method-scoped test runs
+last, those fields still refer to its closed context in `@AfterAll`.
 
 == Specify a main class
 
@@ -798,9 +811,9 @@ class SomeTest {
 The annotation-based approach supports natively https://junit.org/junit5/docs/current/user-guide/#writing-tests-nested[Nested tests].
 It is even possible to annotate `@Nested` test class
 with `@CamelMainTest` to change the configuration inherited from the outer class.
-However, please note that not all attributes can be set at nested test class level.
-Indeed, for the sake of simplicity,
-the attributes `dumpRouteCoverage` and `shutdownTimeout` can only be set at outer class level.
+Nested class annotations do not override the outer class settings for
+`useJmx`, `dumpRoute`, `dumpRouteCoverage` and `shutdownTimeout`.
+Individual test methods can override these settings with non-default values.
 
 According to the total number of values accepted by an attribute,
 if a `@Nested` test class set this attribute, the behavior can change:

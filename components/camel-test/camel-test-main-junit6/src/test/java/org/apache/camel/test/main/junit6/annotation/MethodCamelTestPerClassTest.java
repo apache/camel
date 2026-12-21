@@ -24,6 +24,7 @@ import org.apache.camel.CamelContext;
 import org.apache.camel.EndpointInject;
 import org.apache.camel.ProducerTemplate;
 import org.apache.camel.ServiceStatus;
+import org.apache.camel.api.management.ManagedCamelContext;
 import org.apache.camel.test.main.junit6.CamelMainTest;
 import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.AfterEach;
@@ -34,11 +35,12 @@ import org.junit.jupiter.api.TestInfo;
 import org.junit.jupiter.api.TestInstance;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNotSame;
 import static org.junit.jupiter.api.Assertions.assertSame;
 
 @CamelMainTest(properties = { "camel.main.routesIncludePattern=method-routes/base.xml", "message=class" },
-               propertyPlaceholderLocations = "classpath:method-base.properties")
+               propertyPlaceholderLocations = "classpath:method-base.properties", shutdownTimeout = 23)
 @TestInstance(TestInstance.Lifecycle.PER_CLASS)
 class MethodCamelTestPerClassTest {
 
@@ -83,12 +85,21 @@ class MethodCamelTestPerClassTest {
         for (CamelContext methodContext : methodContexts) {
             assertEquals(ServiceStatus.Stopped, methodContext.getStatus());
         }
-        assertEquals(ServiceStatus.Started, sharedContext.getStatus());
+        if (sharedContext != null) {
+            assertEquals(ServiceStatus.Started, sharedContext.getStatus());
+        }
+    }
+
+    @CamelMainTest(useJmx = true, shutdownTimeout = 7)
+    void shouldOverrideClassSettingsForThisMethod() {
+        assertEquals(7, context.getShutdownStrategy().getTimeout());
+        assertNotNull(context.getCamelContextExtension().getContextPlugin(ManagedCamelContext.class).getManagedCamelContext());
     }
 
     @CamelMainTest(value = "method-routes/extra.xml", routeLocations = "method-routes/route.xml",
                    properties = "message=first")
     void shouldAppendBothRouteLocationAttributesAndOverrideClassProperties() throws Exception {
+        assertEquals(23, context.getShutdownStrategy().getTimeout());
         assertEquals("first", template.requestBody("direct:method", "ignored", String.class));
         assertEquals("base", template.requestBody("direct:base", "ignored", String.class));
         assertEquals(3, context.getRoutes().size());

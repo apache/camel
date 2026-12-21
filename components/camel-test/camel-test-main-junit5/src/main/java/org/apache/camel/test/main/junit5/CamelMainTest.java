@@ -32,10 +32,14 @@ import org.junit.jupiter.api.extension.ExtendWith;
 
 /**
  * Starts a Camel Main application for a test class or an individual test method. On a method this annotation includes
- * {@link Test} and creates an isolated context even with {@code PER_CLASS}. Method configuration is applied after class
- * configuration. The test method can receive its {@link CamelContext} directly as a parameter, and use
- * {@code @BeanInject}, {@code @PropertyInject} or {@code @BeanConfigInject} on other parameters. For concurrent
- * {@code PER_CLASS} tests, use method parameters instead of injecting fields or setters on the shared instance.
+ * {@link Test} and creates an isolated context even with {@code PER_CLASS}. Do not combine it with
+ * {@code @ParameterizedTest} or {@code @RepeatedTest}. Method configuration is applied after class configuration. The
+ * test method can receive its {@link CamelContext} directly as a parameter, and use {@code @BeanInject},
+ * {@code @PropertyInject} or {@code @BeanConfigInject} on other parameters. For concurrent {@code PER_CLASS} tests, use
+ * method parameters instead of injecting fields or setters on the shared instance.
+ * <p/>
+ * For JMX, route dumps, coverage and shutdown timeout, each non-default method value overrides the corresponding outer
+ * class setting. An explicit default has the same effect as omitting that attribute.
  * <p/>
  * In the next example, the annotation {@code CamelMainTest} on the test class {@code SomeTest} indicates that the main
  * class of the Camel Main application to simulate is {@code SomeMainClass} and has one additional configuration class
@@ -240,8 +244,7 @@ public @interface CamelMainTest {
      * You can also turn on route coverage globally via setting JVM system property
      * <tt>CamelTestRouteCoverage=true</tt>.
      * <p/>
-     * <b>Note:</b> This attribute can only be set on the outer class, values set on a {@code @Nested} test classes are
-     * ignored.
+     * A non-default method value overrides the outer class setting. Values on nested classes are ignored.
      *
      * @return <tt>true</tt> to write route coverage status in a xml file in the <tt>target/camel-route-coverage</tt>
      *         directory after the test has finished.
@@ -271,8 +274,7 @@ public @interface CamelMainTest {
      * <p/>
      * Will default use 10 seconds.
      * <p/>
-     * <b>Note:</b> This attribute can only be set on the outer class, values set on a {@code @Nested} test classes are
-     * ignored.
+     * A non-default method value overrides the outer class setting. Values on nested classes are ignored.
      *
      * @return the timeout to use
      */

@@ -23,6 +23,7 @@ import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.function.Function;
 import java.util.stream.Stream;
 
 import org.apache.camel.CamelConfiguration;
@@ -65,10 +66,17 @@ final class CamelMainContext implements AutoCloseable {
         return context.getTestMethod().flatMap(method -> findAnnotation(method, CamelMainTest.class));
     }
 
-    static CamelMainTest outerClassAnnotation(ExtensionContext context) {
+    private static Stream<CamelMainTest> classAnnotations(ExtensionContext context) {
         return context.getRequiredTestInstances().getAllInstances().stream()
                 .map(instance -> findAnnotation(instance.getClass(), CamelMainTest.class))
-                .flatMap(Optional::stream).findFirst().or(() -> methodAnnotation(context)).orElseThrow();
+                .flatMap(Optional::stream);
+    }
+
+    // Java annotations cannot distinguish an omitted attribute from an explicit default.
+    static <T> T setting(ExtensionContext context, Function<CamelMainTest, T> option, T defaultValue) {
+        return methodAnnotation(context).map(option).filter(value -> !value.equals(defaultValue))
+                .or(() -> classAnnotations(context).findFirst().map(option))
+                .orElse(defaultValue);
     }
 
     /**
@@ -143,6 +151,7 @@ final class CamelMainContext implements AutoCloseable {
         private final List<Object> instances;
         private final CamelMainTest methodAnnotation;
         private final Class<?> testClass;
+        private final int shutdownTimeout;
         /**
          * The flag indicating whether JMX should be enabled.
          */
@@ -157,9 +166,8 @@ final class CamelMainContext implements AutoCloseable {
         private Builder(ExtensionContext context) {
             this.instances = context.getRequiredTestInstances().getAllInstances();
             this.methodAnnotation = CamelMainContext.methodAnnotation(context).orElse(null);
-            this.annotations = Stream.concat(instances.stream()
-                    .map(instance -> findAnnotation(instance.getClass(), CamelMainTest.class))
-                    .flatMap(Optional::stream), Stream.ofNullable(methodAnnotation)).toList();
+            this.annotations = Stream.concat(classAnnotations(context), Stream.ofNullable(methodAnnotation)).toList();
+            this.shutdownTimeout = setting(context, CamelMainTest::shutdownTimeout, 10);
             this.testClass = context.getRequiredTestClass();
         }
 
@@ -180,7 +188,6 @@ final class CamelMainContext implements AutoCloseable {
             try {
                 final ExtendedCamelContext extendedCamelContext = camelContext.getCamelContextExtension();
                 mockEndpointsIfNeeded(extendedCamelContext);
-                configureShutdownTimeout(camelContext);
                 configureDebuggerIfNeeded(camelContext);
                 initCamelContext(camelContext);
                 final CamelBeanPostProcessor beanPostProcessor = PluginHelper.getBeanPostProcessor(extendedCamelContext);
@@ -241,17 +248,6 @@ final class CamelMainContext implements AutoCloseable {
             }
             int query = uri.indexOf('?');
             return prefix + (query < 0 ? uri : uri.substring(0, query)).replaceFirst("://", ":");
-        }
-
-        /**
-         * Configure the shutdown timeout to avoid waiting for too long.
-         * <p/>
-         * In case of {@code @Nested} test classes, the value is always extracted from the annotation of the outer
-         * class.
-         */
-        private void configureShutdownTimeout(ModelCamelContext context) {
-            // Get the value of the attribute from the annotation of the outer class
-            context.getShutdownStrategy().setTimeout(annotations.getFirst().shutdownTimeout());
         }
 
         /**
@@ -325,6 +321,7 @@ final class CamelMainContext implements AutoCloseable {
         private MainForTest createMainForTest() {
             final MainForTest main = new MainForTest();
             main.configure().setJmxEnabled(useJmx);
+            main.configure().setShutdownTimeout(shutdownTimeout);
             for (int i = 0; i < annotations.size(); i++) {
                 CamelMainTest annotation = annotations.get(i);
                 configureMainClass(main, annotation);
