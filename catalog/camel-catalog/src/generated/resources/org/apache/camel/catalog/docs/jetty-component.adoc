@@ -16,6 +16,11 @@ The Jetty component provides HTTP-based endpoints
 for consuming and producing HTTP requests. That is, the Jetty component
 behaves as a simple Web server.
 
+NOTE: The Jetty consumer starts its own Jetty server, on the host and port of its URI.
+In Spring Boot or Quarkus, this is a second HTTP server next to the one of the runtime, and the two cannot use the same port.
+To serve HTTP from the server of the runtime, use xref:platform-http-component.adoc[Platform HTTP]
+(`camel-platform-http-starter` on Spring Boot).
+
 *Stream*
 
 Jetty is stream-based, which means the input it receives is
