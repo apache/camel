@@ -3041,4 +3041,28 @@ public class CamelCatalogTest {
         assertTrue(doc.contains("YAML"));
     }
 
+    @Test
+    void testWordpressEndpointSyntax() throws Exception {
+        EndpointValidationResult validWithoutDetail = catalog.validateEndpointProperties(
+                "wordpress:post?url=http://mysite.com");
+        assertTrue(validWithoutDetail.isSuccess());
+
+        EndpointValidationResult validWithDetail = catalog.validateEndpointProperties(
+                "wordpress:post:delete?id=1&url=http://mysite.com");
+        assertTrue(validWithDetail.isSuccess());
+
+        Map<String, String> props = catalog.endpointProperties("wordpress:post:delete?id=1&url=http://mysite.com");
+        assertEquals("post", props.get("operation"));
+        assertEquals("delete", props.get("operationDetail"));
+        assertEquals("1", props.get("id"));
+        assertEquals("http://mysite.com", props.get("url"));
+
+        assertEquals("wordpress:post?url=http://mysite.com",
+                catalog.asEndpointUri("wordpress", Map.of("operation", "post", "url", "http://mysite.com"), false));
+        assertEquals("wordpress:post:delete?id=1&url=http://mysite.com",
+                catalog.asEndpointUri("wordpress",
+                        Map.of("operation", "post", "operationDetail", "delete", "id", "1", "url", "http://mysite.com"),
+                        false));
+    }
+
 }

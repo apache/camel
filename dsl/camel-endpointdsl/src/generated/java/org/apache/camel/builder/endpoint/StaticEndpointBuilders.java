@@ -20824,7 +20824,7 @@ public class StaticEndpointBuilders {
      * Since: 2.21
      * Maven coordinates: org.apache.camel:camel-wordpress
      * 
-     * Syntax: <code>wordpress:operation</code>
+     * Syntax: <code>wordpress:operation:operationDetail</code>
      * 
      * Path parameter: operation (required)
      * The kind of WordPress entity to work with: post or user.
@@ -20836,7 +20836,7 @@ public class StaticEndpointBuilders {
      * updates the one of the id option.
      * There are 1 enums and the value can be one of: delete
      * 
-     * @param path operation
+     * @param path operation:operationDetail
      * @return the dsl builder
      */
     public static WordpressEndpointBuilderFactory.WordpressEndpointBuilder wordpress(String path) {
@@ -20851,7 +20851,7 @@ public class StaticEndpointBuilders {
      * Since: 2.21
      * Maven coordinates: org.apache.camel:camel-wordpress
      * 
-     * Syntax: <code>wordpress:operation</code>
+     * Syntax: <code>wordpress:operation:operationDetail</code>
      * 
      * Path parameter: operation (required)
      * The kind of WordPress entity to work with: post or user.
@@ -20865,7 +20865,7 @@ public class StaticEndpointBuilders {
      * 
      * @param componentName to use a custom component name for the endpoint
      * instead of the default name
-     * @param path operation
+     * @param path operation:operationDetail
      * @return the dsl builder
      */
     public static WordpressEndpointBuilderFactory.WordpressEndpointBuilder wordpress(String componentName, String path) {
