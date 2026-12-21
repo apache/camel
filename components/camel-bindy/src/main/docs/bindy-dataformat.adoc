@@ -303,6 +303,63 @@ order id, client id, first name, last name, isin code, instrument name, quantity
 10, J, Pauline, M, XD12345678, Fortis Dynamic 15/15, 2500, USD, 08-01-2009
 ----
 
+`@CsvRecord` has no header or footer records, as `@FixedLengthRecord` has (its `header` and `footer` classes):
+`generateHeaderColumns` only writes the names of the columns. For a header or trailer line of your own, add it in the
+route after `marshal`, for example with a `simple` expression:
+
+[tabs]
+====
+Java::
++
+[source,java]
+----
+BindyCsvDataFormat bindy = new BindyCsvDataFormat(Order.class);
+
+from("direct:handleOrders")
+    .marshal(bindy)
+    .transform(simple("HEADER ${date:now:yyyyMMdd}\r\n${body}TRAILER\r\n"))
+    .to("file://outbox");
+----
+
+XML::
++
+[source,xml]
+----
+<route>
+  <from uri="direct:handleOrders"/>
+  <marshal>
+    <bindy type="Csv" classType="com.acme.model.Order"/>
+  </marshal>
+  <transform>
+    <simple>HEADER ${date:now:yyyyMMdd}\r\n${body}TRAILER\r\n</simple>
+  </transform>
+  <to uri="file://outbox"/>
+</route>
+----
+
+YAML::
++
+[source,yaml]
+----
+- route:
+    from:
+      uri: direct:handleOrders
+      steps:
+        - marshal:
+            bindy:
+              type: Csv
+              classType: com.acme.model.Order
+        - transform:
+            expression:
+              simple:
+                expression: "HEADER ${date:now:yyyyMMdd}\r\n${body}TRAILER\r\n"
+        - to:
+            uri: file://outbox
+----
+====
+
+The CSV ends with a line break (`endWithLineBreak`), so the trailer starts on a line of its own.
+
 *case 7: carriage return*
 
 If the platform where camel-bindy will run is not Windows but Macintosh

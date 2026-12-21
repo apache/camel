@@ -885,6 +885,129 @@ YAML::
 
 The Split EIP closes the iterator when it is done.
 
+To write the parts back as one large JSON array, append each part to the output file (`fileExist=Append`) instead of
+building the array in memory. Write `[` before the split, put a `,` in front of every part but the first (the
+`CamelSplitIndex` exchange property is `0` for the first part), and write `]` after the split. The input is kept in a
+variable while the route writes `[`:
+
+[tabs]
+====
+Java::
++
+[source,java]
+----
+from("file:inbox")
+    .setVariable("input", body())
+    .setBody(constant("["))
+    .to("file:outbox?fileName=orders.json")
+    .setBody(variable("input"))
+    .split(method(OrderReader.class, "read")).streaming()
+        .marshal().json()
+        .filter(simple("${exchangeProperty.CamelSplitIndex} > 0"))
+            .transform(simple(",${body}"))
+        .end()
+        .to("file:outbox?fileName=orders.json&fileExist=Append")
+    .end()
+    .setBody(constant("]"))
+    .to("file:outbox?fileName=orders.json&fileExist=Append");
+----
+
+XML::
++
+[source,xml]
+----
+<route>
+  <from uri="file:inbox"/>
+  <setVariable name="input">
+    <simple>${body}</simple>
+  </setVariable>
+  <setBody>
+    <constant>[</constant>
+  </setBody>
+  <to uri="file:outbox?fileName=orders.json"/>
+  <setBody>
+    <variable>input</variable>
+  </setBody>
+  <split streaming="true">
+    <method beanType="com.acme.OrderReader" method="read"/>
+    <marshal>
+      <json/>
+    </marshal>
+    <filter>
+      <simple>${exchangeProperty.CamelSplitIndex} &gt; 0</simple>
+      <transform>
+        <simple>,${body}</simple>
+      </transform>
+    </filter>
+    <to uri="file:outbox?fileName=orders.json&amp;fileExist=Append"/>
+  </split>
+  <setBody>
+    <constant>]</constant>
+  </setBody>
+  <to uri="file:outbox?fileName=orders.json&amp;fileExist=Append"/>
+</route>
+----
+
+YAML::
++
+[source,yaml]
+----
+- route:
+    from:
+      uri: file:inbox
+      steps:
+        - setVariable:
+            name: input
+            expression:
+              simple:
+                expression: "${body}"
+        - setBody:
+            expression:
+              constant:
+                expression: "["
+        - to:
+            uri: file:outbox
+            parameters:
+              fileName: orders.json
+        - setBody:
+            expression:
+              variable:
+                expression: input
+        - split:
+            expression:
+              method:
+                beanType: com.acme.OrderReader
+                method: read
+            streaming: true
+            steps:
+              - marshal:
+                  json: {}
+              - filter:
+                  expression:
+                    simple:
+                      expression: "${exchangeProperty.CamelSplitIndex} > 0"
+                  steps:
+                    - transform:
+                        expression:
+                          simple:
+                            expression: ",${body}"
+              - to:
+                  uri: file:outbox
+                  parameters:
+                    fileName: orders.json
+                    fileExist: Append
+        - setBody:
+            expression:
+              constant:
+                expression: "]"
+        - to:
+            uri: file:outbox
+            parameters:
+              fileName: orders.json
+              fileExist: Append
+----
+====
+
 === Unpack a single-element array into an object
 
 It is possible to unpack a single-element array into an object:
