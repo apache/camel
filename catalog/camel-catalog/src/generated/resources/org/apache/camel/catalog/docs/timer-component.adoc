@@ -86,6 +86,12 @@ When a step of the route continues asynchronously on another thread, the timer t
 can start while the previous exchange is still routed. Set `synchronous=true` to let the timer thread wait until the
 route has completed the exchange.
 
+=== Firing on one node of a cluster
+
+Each instance of the application runs its own timer. To fire on one node of a cluster only, use the
+xref:master-component.adoc[Master] component with a cluster service (see xref:manual::clustering.adoc[Clustering]),
+for example `from("master:myLock:timer:job?period=600000")`.
+
 == Example
 
 To set up a route that generates an event every 60 seconds:

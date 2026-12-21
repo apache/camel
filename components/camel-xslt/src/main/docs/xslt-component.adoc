@@ -97,6 +97,12 @@ Configure that factory yourself, for example in the strategy, which runs on it a
 
 == Using XSLT endpoints
 
+The message body, or the input that the `source` option names, is the source document of the transformation, so it
+must be XML: a text body that is not XML fails to parse. To transform text, such as lines of `a|b|c` values, convert it
+to XML in the route first, or keep the text in a header and give the endpoint a small XML document, such as `<lines/>`,
+as the body. Headers are parameters of the stylesheet (see below), and with
+xref:xslt-saxon-component.adoc[XSLT Saxon] (XSLT 2.0 and 3.0) the stylesheet can split the text with `tokenize()`.
+
 The following format is an example of using an XSLT template to formulate a response for a message for InOut
 message exchanges (where there is a `JMSReplyTo` header) 
 
@@ -355,7 +361,10 @@ YAML::
 Camel provides its own implementation of `URIResolver`. This allows
 Camel to load included files from the classpath.
 
-For example, the included file in the following code will be located relative to the starting endpoint.
+The included file is located relative to the stylesheet that has the `xsl:include`. For the stylesheet of the
+endpoint, this is relative to the endpoint. An included stylesheet can include another one next to it, and
+`xsl:import` is resolved the same way. For example, the included file in the following code is located next to the
+stylesheet of the endpoint.
 
 [source,xml]
 ----

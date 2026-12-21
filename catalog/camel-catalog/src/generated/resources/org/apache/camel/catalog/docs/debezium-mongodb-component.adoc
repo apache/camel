@@ -117,6 +117,10 @@ snapshot included. A relative name is in the folder the integration runs in, suc
 To save the position in a Kafka topic instead, such as for an integration that has no lasting disk, set `offsetStorage`
 to `org.apache.kafka.connect.storage.KafkaOffsetBackingStore`, with `offsetStorageTopic`, `offsetStoragePartitions`,
 `offsetStorageReplicationFactor` and the Kafka brokers as `additionalProperties.bootstrap.servers`.
+The Kafka clients of the offset store take their other settings from `additionalProperties` too, such as
+`additionalProperties.security.protocol=SASL_SSL`, `additionalProperties.sasl.mechanism=PLAIN` and
+`additionalProperties.sasl.jaas.config=...` for a broker that requires authentication. The options of the
+xref:kafka-component.adoc[Kafka] component (`camel.component.kafka.*`) do not apply to Debezium.
 
 == Examples
 

@@ -774,10 +774,12 @@ public interface Exchange extends VariableAware {
     Message getMessage();
 
     /**
-     * Returns the current message as the given type
+     * Returns the current message itself as the given type, such as the Message class of a component. It does not
+     * convert the body: use getMessage().getBody(type) for the body.
      *
      * @param  type the given type
-     * @return      the message as the given type or <code>null</code> if not possible to convert to given type
+     * @return      the message as the given type or <code>null</code> if not possible to convert to given type, such as
+     *              getMessage(String.class)
      * @since       3.0
      */
     <T> @Nullable T getMessage(Class<T> type);
@@ -791,10 +793,12 @@ public interface Exchange extends VariableAware {
     void setMessage(Message message);
 
     /**
-     * Returns the inbound request message as the given type
+     * Returns the inbound request message itself as the given type, such as the Message class of a component. It does
+     * not convert the body: use getIn().getBody(type) for the body.
      *
      * @param  type the given type
-     * @return      the message as the given type or <code>null</code> if not possible to convert to given type
+     * @return      the message as the given type or <code>null</code> if not possible to convert to given type, such as
+     *              getIn(String.class)
      */
     <T> @Nullable T getIn(Class<T> type);
 

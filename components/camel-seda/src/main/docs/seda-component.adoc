@@ -72,6 +72,10 @@ but you can use different implementation, you can reference your own
 <from uri="seda:array?queue=#arrayQueue"/>
 ----
 
+The queue holds the `Exchange` objects that the SEDA producer puts in it. Do not add your own objects to the queue:
+send them to the endpoint, for example with `producerTemplate.sendBody("seda:array", body)`. The consumer fails on an
+object that is not an `Exchange` with a `ClassCastException`, which is logged, and the object is lost.
+
 You can also reference a `BlockingQueueFactory` implementation.
 Three implementations are provided:
 

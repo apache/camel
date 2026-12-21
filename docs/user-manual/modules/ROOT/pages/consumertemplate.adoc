@@ -45,6 +45,31 @@ body = template.receiveBody("activemq:MyQueue", 5000);
 
 Here we wait at most 5 seconds for a message to be consumed, if there was no message, then `null` is returned as response.
 
+== Receiving the body or the exchange
+
+The `receiveBody` methods complete the exchange before they return. For a file endpoint, the file is then already
+moved (to the `.camel` folder by default) or deleted, so a `File` body points to a file that is gone. Ask for the
+content instead, such as `receiveBody("file:inbox", String.class)`.
+
+The `receive` methods return the `Exchange`, and do not complete it. Call `doneUoW(exchange)` when you are done with
+it, which moves or deletes the file. To consume all the files of a directory, call `receive` with a timeout in a loop
+until it returns `null`:
+
+[source,java]
+----
+ConsumerTemplate consumer = context.createConsumerTemplate();
+
+Exchange exchange;
+while ((exchange = consumer.receive("file:inbox", 5000)) != null) {
+    try {
+        String content = exchange.getMessage().getBody(String.class);
+        // work with the content
+    } finally {
+        consumer.doneUoW(exchange);
+    }
+}
+----
+
 == Configuring default cache size
 
 You can configure globally the default cache size for both `ProducerTemplate` and `ConsumerTemplate`
