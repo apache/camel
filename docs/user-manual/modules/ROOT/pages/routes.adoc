@@ -401,6 +401,10 @@ You can start it, and stop it again, in several ways:
 * From a route, with the xref:components::controlbus-component.adoc[Control Bus]: `controlbus:route?routeId=import&action=start`.
 * From the command line, with the xref:camel-jbang.adoc[Camel CLI]: `camel cmd start-route --id=import`.
 
+`camelContext.getRouteController().getRouteStatus("import")` returns the status of the route, such as `Started` or
+`Stopped`. Start a route with one of the ways above, and not by starting its consumer (`route.getConsumer()`) yourself:
+the route then stays `Stopped`.
+
 == More Information
 
 Check the xref:dsl.adoc[list of supported languages] that you can use for writing Camel routes.
