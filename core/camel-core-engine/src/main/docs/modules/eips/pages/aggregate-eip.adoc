@@ -66,7 +66,7 @@ groups (see <<_worker_pools,Worker pools>>).
 
 The aggregator adds a copy of each incoming message to its group.
 The aggregated message is a new exchange, which is processed in its own unit of work.
-This has two consequences:
+This has three consequences:
 
 - The aggregator is done with the incoming exchange once its message is in the group.
 When the route of the incoming exchange completes, its consumer commits: a file is moved, a JMS message is acknowledged,
@@ -75,6 +75,11 @@ This happens whatever becomes of the group later.
 - A failure while processing the aggregated exchange goes to the error handler of the route.
 If the error handler does not handle it, the aggregator logs it with its `ExceptionHandler`.
 The failure is never returned to the senders of the incoming messages, also not with `SynchronousExecutorService`.
+- The aggregator does not change the message of the incoming exchange. When its consumer sends a reply (InOut,
+such as a JMS message with a `JMSReplyTo`, or an HTTP request), the reply is the incoming message as it is at the end
+of its route, not the aggregated message. To reply with a combined result of the parts of one message, split and
+combine them with the `AggregationStrategy` of the Split EIP (see <<_split_then_aggregate,Split then aggregate>>):
+the incoming exchange then carries the result to the end of its route.
 
 The default repository keeps the groups in memory. They are lost when Camel crashes, or when it stops without
 `forceCompletionOnStop` or `completeAllOnStop`.
