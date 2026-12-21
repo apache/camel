@@ -66,7 +66,7 @@ public abstract class AbstractJdbcMessageIdRepository extends ServiceSupport imp
                             + " dataSource when not set.")
     protected JdbcTemplate jdbcTemplate;
     @Metadata(description = "The Spring TransactionTemplate that runs each operation of the repository in a transaction."
-                            + " Created from the dataSource when not set.")
+                            + " Created from the dataSource, or else from the DataSource of the jdbcTemplate, when not set.")
     protected TransactionTemplate transactionTemplate;
 
     protected AbstractJdbcMessageIdRepository() {
@@ -79,6 +79,7 @@ public abstract class AbstractJdbcMessageIdRepository extends ServiceSupport imp
 
     protected AbstractJdbcMessageIdRepository(DataSource dataSource, TransactionTemplate transactionTemplate,
                                               String processorName) {
+        this.dataSource = dataSource;
         this.jdbcTemplate = new JdbcTemplate(dataSource);
         this.jdbcTemplate.afterPropertiesSet();
         this.processorName = processorName;
@@ -136,18 +137,22 @@ public abstract class AbstractJdbcMessageIdRepository extends ServiceSupport imp
 
         // a repository created with the no-arg constructor (a bean in Spring XML, YAML or Camel Main) is configured
         // with the dataSource property, so create the templates that are not set from it
-        if (dataSource != null) {
-            if (jdbcTemplate == null) {
-                jdbcTemplate = new JdbcTemplate(dataSource);
-                jdbcTemplate.afterPropertiesSet();
-            }
-            if (transactionTemplate == null) {
-                transactionTemplate = createTransactionTemplate(dataSource);
-            }
+        if (dataSource != null && jdbcTemplate == null) {
+            jdbcTemplate = new JdbcTemplate(dataSource);
+            jdbcTemplate.afterPropertiesSet();
         }
-        if (jdbcTemplate == null || transactionTemplate == null) {
-            throw new IllegalArgumentException(
-                    "Set dataSource, or jdbcTemplate and transactionTemplate, on " + getClass().getSimpleName());
+        if (jdbcTemplate == null) {
+            throw new IllegalArgumentException("Set dataSource or jdbcTemplate on " + getClass().getSimpleName());
+        }
+        if (transactionTemplate == null) {
+            // when only the jdbcTemplate is set, run the transactions on its DataSource
+            DataSource transactionDataSource = dataSource != null ? dataSource : jdbcTemplate.getDataSource();
+            if (transactionDataSource == null) {
+                throw new IllegalArgumentException(
+                        "Set transactionTemplate on " + getClass().getSimpleName()
+                                                   + ", as its jdbcTemplate has no DataSource to create one from");
+            }
+            transactionTemplate = createTransactionTemplate(transactionDataSource);
         }
         if (processorName == null) {
             throw new IllegalArgumentException("Set processorName on " + getClass().getSimpleName());

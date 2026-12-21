@@ -595,6 +595,15 @@ default ones use the new table name. A statement that is set, such as `queryStri
 `updateTimestampQuery` or `selectString`, is now used as it is; before, the repository replaced it with the default
 statement for the table name.
 
+=== camel-sql - a JDBC idempotent repository without processorName fails to start
+
+`JdbcMessageIdRepository`, `JdbcCachedMessageIdRepository` and `JdbcOrphanLockAwareIdempotentRepository` now check
+their configuration when they start. A repository without a `processorName` fails to start with an
+`IllegalArgumentException` (`Set processorName on JdbcMessageIdRepository`). Before, it started, stored its message ids
+with a NULL `processorName` and never detected a duplicate. Set `processorName` to a name that is unique for each
+repository. A repository without a `dataSource` or a `jdbcTemplate` now fails with this `IllegalArgumentException`
+instead of a `NullPointerException`.
+
 === camel-support - KeyValueRepository stores text as text and binary as byte[], never Java serialization
 
 A `KeyValueRepository` now stores a `String`, a `byte[]` or `null`, and nothing else. Every store, in memory or not,

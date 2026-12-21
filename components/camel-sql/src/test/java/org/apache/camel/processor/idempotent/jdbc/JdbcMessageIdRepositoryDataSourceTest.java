@@ -25,12 +25,14 @@ import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.jdbc.datasource.DataSourceTransactionManager;
 import org.springframework.jdbc.datasource.embedded.EmbeddedDatabase;
 import org.springframework.jdbc.datasource.embedded.EmbeddedDatabaseBuilder;
 import org.springframework.jdbc.datasource.embedded.EmbeddedDatabaseType;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -100,12 +102,46 @@ class JdbcMessageIdRepositoryDataSourceTest {
     }
 
     @Test
-    void failsWithoutDataSourceOrTemplates() {
+    void transactionTemplateIsCreatedFromTheJdbcTemplate() {
+        JdbcMessageIdRepository repository = new JdbcMessageIdRepository();
+        JdbcTemplate jdbcTemplate = new JdbcTemplate(dataSource);
+        repository.setJdbcTemplate(jdbcTemplate);
+        repository.setProcessorName(PROCESSOR_NAME);
+
+        assertStoresKeys(repository);
+
+        assertSame(jdbcTemplate, repository.getJdbcTemplate());
+        DataSourceTransactionManager transactionManager = assertInstanceOf(DataSourceTransactionManager.class,
+                repository.getTransactionTemplate().getTransactionManager());
+        assertSame(dataSource, transactionManager.getDataSource());
+    }
+
+    @Test
+    void constructorWithDataSourceSetsTheDataSourceProperty() {
+        JdbcMessageIdRepository repository = new JdbcMessageIdRepository(dataSource, PROCESSOR_NAME);
+
+        assertSame(dataSource, repository.getDataSource());
+    }
+
+    @Test
+    void failsWithoutDataSourceOrJdbcTemplate() {
         JdbcMessageIdRepository repository = new JdbcMessageIdRepository();
         repository.setProcessorName(PROCESSOR_NAME);
 
         Exception e = assertThrows(IllegalArgumentException.class, repository::start);
-        assertEquals("Set dataSource, or jdbcTemplate and transactionTemplate, on JdbcMessageIdRepository", e.getMessage());
+        assertEquals("Set dataSource or jdbcTemplate on JdbcMessageIdRepository", e.getMessage());
+    }
+
+    @Test
+    void failsWithoutTransactionTemplateWhenTheJdbcTemplateHasNoDataSource() {
+        JdbcMessageIdRepository repository = new JdbcMessageIdRepository();
+        repository.setJdbcTemplate(new JdbcTemplate());
+        repository.setProcessorName(PROCESSOR_NAME);
+
+        Exception e = assertThrows(IllegalArgumentException.class, repository::start);
+        assertEquals(
+                "Set transactionTemplate on JdbcMessageIdRepository, as its jdbcTemplate has no DataSource to create one from",
+                e.getMessage());
     }
 
     @Test
