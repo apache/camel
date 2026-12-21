@@ -100,7 +100,8 @@ public abstract class JettyHttpEndpoint extends HttpCommonEndpoint implements OA
     @UriParam(label = "security",
               description = "The SSL/TLS configuration (SSLContextParameters) of the connector that this endpoint creates for its"
                             + " port. When not set, the sslContextParameters of the component is used, or the global ones with"
-                            + " useGlobalSslContextParameters.")
+                            + " useGlobalSslContextParameters. All consumers on the same host and port share one connector, so they"
+                            + " must use the same SSLContextParameters instance, or none.")
     private SSLContextParameters sslContextParameters;
     @UriParam(label = "consumer,security", displayName = "OAuth Profile",
               description = "OAuth profile name for validating incoming Authorization: Bearer tokens. "
@@ -292,7 +293,8 @@ public abstract class JettyHttpEndpoint extends HttpCommonEndpoint implements OA
     /**
      * The SSL/TLS configuration (SSLContextParameters) of the connector that this endpoint creates for its port. When
      * not set, the sslContextParameters of the component is used, or the global ones with
-     * useGlobalSslContextParameters.
+     * useGlobalSslContextParameters. All consumers on the same host and port share one connector, so they must use the
+     * same SSLContextParameters instance, or none.
      */
     public void setSslContextParameters(SSLContextParameters sslContextParameters) {
         this.sslContextParameters = sslContextParameters;
