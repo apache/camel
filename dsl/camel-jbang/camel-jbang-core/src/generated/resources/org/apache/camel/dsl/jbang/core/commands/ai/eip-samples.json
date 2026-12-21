@@ -536,7 +536,11 @@
     },
     {
       "source": "intercept.adoc",
-      "yaml": "- intercept:\n    steps:\n      - choice:\n          when:\n            - expression:\n                simple:\n                  expression: \"${header.CamelInterceptedRouteId} == 'criticalRoute'\"\n              steps:\n                - to:\n                    uri: direct:specialHandling\n          otherwise:\n            steps:\n              - to:\n                  uri: direct:standardHandling\n"
+      "yaml": "- intercept:\n    steps:\n      - choice:\n          when:\n            - expression:\n                simple:\n                  expression: \"${exchangeProperty.CamelInterceptedRouteId} == 'criticalRoute'\"\n              steps:\n                - to:\n                    uri: direct:specialHandling\n          otherwise:\n            steps:\n              - to:\n                  uri: direct:standardHandling\n"
+    },
+    {
+      "source": "intercept.adoc",
+      "yaml": "- intercept:\n    onWhen:\n      expression:\n        simple:\n          expression: \"${exchangeProperty.CamelInterceptedNodeId} startsWith 'bean'\"\n    steps:\n      - to:\n          uri: log:beforeBean\n"
     },
     {
       "source": "intercept.adoc",

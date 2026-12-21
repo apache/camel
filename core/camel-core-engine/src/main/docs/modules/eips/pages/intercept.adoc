@@ -103,9 +103,12 @@ URI pattern matching by exact uri, wildcard and regular expression. See further 
 
 When using Apache Camel interceptors, the framework automatically populates exchange properties with contextual information about where the interception occurred:
 
-* `Exchange.INTERCEPTED_ROUTE_ENDPOINT`: The route's endpoint URI that was intercepted.
-* `Exchange.INTERCEPTED_ROUTE_ID`: The intercepted route's ID.
-* `Exchange.INTERCEPTED_NODE_ID`: The intercepted route's node ID.
+* `Exchange.INTERCEPTED_ROUTE_ENDPOINT_URI` (`CamelInterceptedParentEndpointUri`): The route's endpoint URI that was intercepted.
+* `Exchange.INTERCEPTED_ROUTE_ID` (`CamelInterceptedRouteId`): The intercepted route's ID.
+* `Exchange.INTERCEPTED_NODE_ID` (`CamelInterceptedNodeId`): The intercepted route's node ID (not set by `interceptFrom`).
+
+These are exchange properties, not headers: read them with `exchangeProperty(...)` in Java, and with
+`${exchangeProperty.CamelInterceptedRouteId}` in xref:languages:simple-language.adoc[Simple].
 
 [[Intercept-Intercept]]
 == Using `intercept`
@@ -268,7 +271,7 @@ Java::
 [source,java]
 ----
 intercept().choice()
-    .when(header(Exchange.INTERCEPTED_ROUTE_ID).isEqualTo("criticalRoute"))
+    .when(exchangeProperty(Exchange.INTERCEPTED_ROUTE_ID).isEqualTo("criticalRoute"))
         .to("direct:specialHandling")
     .otherwise()
         .to("direct:standardHandling");
@@ -281,7 +284,7 @@ XML::
 <intercept>
     <choice>
       <when>
-        <simple>${header.CamelInterceptedRouteId} == 'criticalRoute'</simple>
+        <simple>${exchangeProperty.CamelInterceptedRouteId} == 'criticalRoute'</simple>
         <to uri="direct:specialHandling"/>
       </when>
       <otherwise>
@@ -301,7 +304,7 @@ YAML::
           when:
             - expression:
                 simple:
-                  expression: "${header.CamelInterceptedRouteId} == 'criticalRoute'"
+                  expression: "${exchangeProperty.CamelInterceptedRouteId} == 'criticalRoute'"
               steps:
                 - to:
                     uri: direct:specialHandling
@@ -309,6 +312,48 @@ YAML::
             steps:
               - to:
                   uri: direct:standardHandling
+----
+====
+
+To intercept only some steps, use `onWhen` with the node id. A step has the id you give it with `id`, or else an id
+that Camel generates from the name of the EIP, such as `bean1` for a `bean` step (a `to("bean:...")` is a `to` step).
+The following only intercepts before the `bean` steps:
+
+[tabs]
+====
+
+Java::
++
+[source,java]
+----
+intercept().onWhen(exchangeProperty(Exchange.INTERCEPTED_NODE_ID).startsWith("bean"))
+    .to("log:beforeBean");
+----
+
+XML::
++
+[source,xml]
+----
+<intercept>
+  <onWhen>
+    <simple>${exchangeProperty.CamelInterceptedNodeId} startsWith 'bean'</simple>
+  </onWhen>
+  <to uri="log:beforeBean"/>
+</intercept>
+----
+
+YAML::
++
+[source,yaml]
+----
+- intercept:
+    onWhen:
+      expression:
+        simple:
+          expression: "${exchangeProperty.CamelInterceptedNodeId} startsWith 'bean'"
+    steps:
+      - to:
+          uri: log:beforeBean
 ----
 ====
 

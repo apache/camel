@@ -394,6 +394,10 @@ YAML::
 
 With the header `status` set to `open` and no `page`, the request has the query `status=open`.
 
+The REST component removes a trailing `/` from the path and the uriTemplate, so `rest:get:orders/` calls `orders`.
+To call a URL that must end with `/`, use an HTTP component with the full URL instead, such as
+`to("http://myserver:8080/orders/")`.
+
 
 === Rest producer binding
 
