@@ -85,7 +85,7 @@ from the message body.
 The Split EIP will by default split the message body based on the value type:
 
 - `java.util.Collection`:  splits by each element from the collection/list/set.
-- `java.util.Map`:  splits by each `Map.Entry` from the map.
+- `java.util.Map`:  splits by each `Map.Entry` from the map. A JSON object unmarshalled into a `Map` is therefore split into its fields.
 - `Object[]`:  splits the array by each element
 - `Iterator`:  splits by the iterator
 - `Iterable`:  splits by the iterable
@@ -94,6 +94,9 @@ The Split EIP will by default split the message body based on the value type:
 
 For any other type, the message body is not split, and instead used _as-is_, meaning that
 the Split EIP will be split into a single message (the same).
+
+To not split the value, whatever its type, set `delimiter` to `single`: the whole value, such as a `Map` or a `List`,
+is then the body of one split message.
 
 To use this with the splitter, you should _just_ use body as the expression:
 

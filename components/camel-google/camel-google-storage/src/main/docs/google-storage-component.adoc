@@ -495,7 +495,9 @@ YAML::
 
 This operation will list the objects in the myCamelBucket bucket.
 
-- `GetObject`: this operation gets a single object in a specific bucket
+- `GetObject`: this operation gets a single object in a specific bucket. The body is the content of the object, as a
+`byte[]`, and the metadata of the object are set as headers, such as `CamelGoogleCloudStorageContentType` and
+`CamelGoogleCloudStorageContentLength`.
 
 [tabs]
 ====

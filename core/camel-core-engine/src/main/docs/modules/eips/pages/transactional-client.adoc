@@ -317,6 +317,11 @@ Spring XML::
 ----
 ====
 
+A `SpringTransactionPolicy` can also set the `name` of its transactions, such as
+`<property name="name" value="txOrders"/>`. The Spring transaction manager logs it at `DEBUG` level
+(`Creating new transaction with name [txOrders]`), and `TransactionSynchronizationManager.getCurrentTransactionName()`
+returns it. Without it, the name is `null`.
+
 Then we have routes where each of the routes uses their different policy:
 
 [tabs]
