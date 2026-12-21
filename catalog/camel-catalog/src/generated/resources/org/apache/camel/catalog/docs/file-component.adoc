@@ -277,6 +277,13 @@ YAML::
 So in this situation, the file is in the `inprogress` folder when being
 processed, and after it's processed, it's moved to the `.done` folder.
 
+When the exchange fails, the file stays where `preMove` put it (the `inprogress` folder), unless `moveFailed` is set.
+The consumer does not scan subfolders by default (`recursive=false`), so it does not pick that file up again.
+To have the next poll consume it again, move it back to the starting directory with `moveFailed=${file:onlyname}`
+(a name with `${ }` that is relative is resolved against the starting directory).
+The file is then tried again on every poll for as long as it fails, so use the
+xref:manual::error-handler.adoc[redelivery of the error handler] for retries in the route.
+
 ==== Fine-grained control over Move and PreMove option
 
 The `move` and `preMove` options are Expression-based, so we have the full power of
