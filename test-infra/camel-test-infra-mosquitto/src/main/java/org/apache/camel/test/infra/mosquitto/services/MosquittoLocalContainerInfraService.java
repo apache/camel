@@ -74,6 +74,7 @@ public class MosquittoLocalContainerInfraService implements MosquittoInfraServic
                     .withExposedPorts(CONTAINER_PORT);
         } else {
             int configuredPort = ContainerEnvironmentUtil.getConfiguredPort(port);
+            @SuppressWarnings("deprecation")
             GenericContainer<?> fixedPortContainer = new FixedHostPortGenericContainer<>(imageName) // NOSONAR
                     .withFixedExposedPort(configuredPort, CONTAINER_PORT);
             ret = fixedPortContainer;

@@ -99,6 +99,7 @@ public class SplunkHECProducerTest {
         assertTrue(thrown.getMessage().contains("Server is busy"));
     }
 
+    @SuppressWarnings("unchecked")
     private CloseableHttpClient createMockClient(int statusCode, String reasonPhrase, String responseBody)
             throws Exception {
         CloseableHttpClient mockClient = mock(CloseableHttpClient.class);

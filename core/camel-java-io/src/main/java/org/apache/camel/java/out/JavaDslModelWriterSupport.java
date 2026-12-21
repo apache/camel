@@ -1330,7 +1330,7 @@ public abstract class JavaDslModelWriterSupport {
         }
     }
 
-    @SuppressWarnings({ "rawtypes" })
+    @SuppressWarnings("rawtypes")
     protected void writeInterceptOutput(StringBuilder sb, ProcessorDefinition<?> output) {
         handledAttributes.clear();
         doWriteProcessorDefinitionRef(sb, (ProcessorDefinition) output);

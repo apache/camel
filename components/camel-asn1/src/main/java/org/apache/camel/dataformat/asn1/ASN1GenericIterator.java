@@ -94,10 +94,7 @@ public class ASN1GenericIterator<T> implements Iterator<T>, Closeable {
     private Object createGenericTypeObject(ASN1Primitive current)
             throws NoSuchMethodException, IOException, InstantiationException, IllegalAccessException,
             InvocationTargetException {
-        Class<?>[] paramIS = new Class[1];
-        paramIS[0] = InputStream.class;
-
-        Method m = clazz.getDeclaredMethod("decode", paramIS);
+        Method m = clazz.getDeclaredMethod("decode", InputStream.class);
 
         InputStream is = new ByteArrayInputStream(current.getEncoded());
         Object clazzInstance = clazz.getDeclaredConstructor().newInstance();

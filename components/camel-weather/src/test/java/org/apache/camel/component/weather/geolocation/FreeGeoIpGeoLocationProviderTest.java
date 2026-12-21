@@ -33,6 +33,7 @@ import static org.mockito.Mockito.when;
 class FreeGeoIpGeoLocationProviderTest {
 
     @Test
+    @SuppressWarnings("unchecked")
     void readsNumericCoordinatesAsText() throws Exception {
         ClassicHttpResponse response = new BasicClassicHttpResponse(200);
         response.setEntity(new StringEntity("{\"latitude\":51.5,\"longitude\":-0.12}"));
