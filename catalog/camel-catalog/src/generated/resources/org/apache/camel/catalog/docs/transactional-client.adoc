@@ -405,6 +405,11 @@ YAML::
 
 Notice how the ref attribute on `<transacted>` refers to the corresponding bean id of the transaction policy.
 
+With a JDBC transaction manager such as `DataSourceTransactionManager`, each transaction holds a connection of the
+pool from begin to commit, also when the route makes no database call. A `PROPAGATION_REQUIRES_NEW` transaction takes
+a second connection while the first one is suspended. Size the pool for that: when all the connections are held by
+exchanges that wait for a second one, they wait until the pool times out, or forever when the pool has no timeout.
+
 TIP: **Keep it simple:** Although you can use multiple propagation behaviors with multiple routes in Camel, do
 so with care. Try to design your solutions with as few propagations as possible, because
 complexity increases dramatically when you introduce new propagation behaviors
