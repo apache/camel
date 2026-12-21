@@ -102,6 +102,15 @@ entity beans of the poll are still consumed, and so is what a `@PreConsumed` met
 bean that `@PreConsumed` moved out of the query is not polled again. With `transacted=true` the whole poll is rolled
 back, the changes of `@PreConsumed` included.
 
+When the route of an entity fails, with an exception that no error handler handles, the consumer stops the poll at
+that entity. With `transacted=false`, the entity beans routed before it are consumed and committed, and so is a change
+that `@PreConsumed` made to the failed entity bean. The failed entity bean and the ones after it are not routed in this
+poll: the next poll lists them again. So an entity bean that always fails holds back the entity beans that the query
+returns after it, on every poll. To go on with the next entity bean, handle the failure, such as with
+`onException(...).handled(true)` (the entity bean is then consumed), mark the exchange rollback only instead of failing
+it (the entity bean is then skipped), or move the entity bean out of the query with `@PreConsumed`. With
+`transacted=true` the whole poll is rolled back.
+
 You can use `@PreConsumed` (org.apache.camel.component.jpa.PreConsumed)
 which will be invoked on your entity bean before it has been processed
 (before routing).
