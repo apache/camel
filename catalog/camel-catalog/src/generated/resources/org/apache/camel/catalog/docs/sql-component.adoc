@@ -145,10 +145,13 @@ A JDBC driver may not know the update count of an item and return `Statement.SUC
 such an item is not counted, so the header can be lower than the number of rows updated, or `0`.
 
 You can use the option `useMessageBodyForSql` that
-allows to use the message body as the SQL statement, and then the SQL
-parameters must be provided in a header with the
-key `CamelSqlParameters`. This allows the SQL component to work
-more dynamically as the SQL query is from the message body. Use templating
+allows to use the message body as the SQL statement. This allows the SQL component to work
+more dynamically as the SQL query is from the message body. The placeholder `pass:[#]` is not replaced in the SQL of
+the body: use `?` for a positional parameter and `:?name` for a named one. The values of the positional parameters
+come from the `CamelSqlParameters` header (a `List` or an array). A named parameter is taken from a `Map` in that
+header, or else from the message headers and variables. The expression parameters in the body (`:?${...}`) are
+evaluated as xref:languages:simple-language.adoc[Simple] expressions, so use this option only with SQL that the route
+builds itself, never with SQL that a message sender controls. Use templating
 (such as xref:components::velocity-component.adoc[Velocity], xref:components::freemarker-component.adoc[Freemarker])
 for conditional processing, e.g., to include or exclude `where` clauses
 depending on the presence of query parameters.

@@ -497,21 +497,29 @@ map.put("Bcc", "An Other <another@example.com>");
 map.put("Reply-To", "An Other <another@example.com>");
 ----
 
-=== JavaMail API (ex SUN JavaMail)
+=== Jakarta Mail
 
-https://java.net/projects/javamail/pages/Home[JavaMail API] is used
-under the hood for consuming and producing mails.
+Camel uses https://jakarta.ee/specifications/mail/[Jakarta Mail], with its implementation
+https://eclipse-ee4j.github.io/angus-mail/[Angus Mail], for consuming and producing mails.
 We encourage end-users to consult these references when using either
 POP3 or IMAP protocol. Note particularly that POP3 has a much more
 limited set of features than IMAP.
 
-* https://javamail.java.net/nonav/docs/api/com/sun/mail/pop3/package-summary.html[JavaMail
-POP3 API]
-* https://javamail.java.net/nonav/docs/api/com/sun/mail/imap/package-summary.html[JavaMail
-IMAP API]
+* https://eclipse-ee4j.github.io/angus-mail/docs/api/org.eclipse.angus.mail/org/eclipse/angus/mail/pop3/package-summary.html[Angus Mail POP3 provider]
+* https://eclipse-ee4j.github.io/angus-mail/docs/api/org.eclipse.angus.mail/org/eclipse/angus/mail/imap/package-summary.html[Angus Mail IMAP provider]
 * And generally about the
-https://javamail.java.net/nonav/docs/api/javax/mail/Flags.html[MAIL
-Flags]
+https://jakarta.ee/specifications/mail/2.1/apidocs/jakarta.mail/jakarta/mail/Flags.html[mail Flags]
+
+The options of the endpoint whose name starts with `mail.` are properties of the mail session, such as
+`mail.smtp.starttls.enable=true` (see the `additionalJavaMailProperties` option).
+
+The `mail.mime.*` properties, such as `mail.mime.ignoreunknownencoding`, `mail.mime.charset` and
+`mail.mime.decodetext.strict`, are not read from the mail session: Jakarta Mail reads them once from the JVM system
+properties (see the
+https://jakarta.ee/specifications/mail/2.1/apidocs/jakarta.mail/jakarta/mail/internet/package-summary.html[jakarta.mail.internet]
+package). Set them with `-D` on the JVM, such as `-Dmail.mime.ignoreunknownencoding=true` to
+read a mail with an unknown `Content-Transfer-Encoding` as it is. A mail that the consumer cannot retrieve or map to an
+exchange fails the whole poll, unless `skipFailedMessage` or `handleFailedMessage` is set.
 
 === Polling Optimization
 
