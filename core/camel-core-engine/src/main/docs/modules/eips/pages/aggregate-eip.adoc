@@ -45,6 +45,10 @@ However, the thread pool size and other configurations can be configured using _
 - Otherwise, a single threaded worker pool is created.
 - To achieve synchronous aggregation, use an instance of `SynchronousExecutorService` for the
 `executorService` option. The aggregated output will execute in the same thread that called the aggregator.
+This holds up to the first asynchronous endpoint in the output, such as `elasticsearch`, `http` or `netty-http`:
+that endpoint completes on a thread of its own, and the thread that called the aggregator goes on without waiting for
+it. To process the parts in batches and wait for each batch, use the `group` option of the Split EIP (see
+xref:split-eip.adoc#_chunking_with_group[Chunking with group]) instead of an aggregator.
 
 == Concurrency
 
@@ -149,6 +153,91 @@ class ArrayListAggregationStrategy implements AggregationStrategy {
 
 TIP: The `org.apache.camel.builder.AggregationStrategies` is a builder that can
 be used for creating commonly used aggregation strategies without having to create a class.
+
+=== Aggregating messages from several sources
+
+The aggregator is a step of one route. To combine messages that arrive on different endpoints, such as two JMS topics
+or two directories, let a route for each source send to the same `direct` (or `seda`) endpoint, and aggregate in the
+route of that endpoint. Correlate on a value that the related messages share, such as an order id header, complete
+with `completionSize(2)`, and add a `completionTimeout` for when one of them never arrives:
+
+[tabs]
+====
+Java::
++
+[source,java]
+----
+from("jms:topic:orders")
+    .to("direct:combine");
+
+from("jms:topic:payments")
+    .to("direct:combine");
+
+from("direct:combine")
+    .aggregate(header("orderId"), new GroupedBodyAggregationStrategy())
+        .completionSize(2)
+        .completionTimeout(30000)
+        .to("direct:orderAndPayment");
+----
+
+XML::
++
+[source,xml]
+----
+<route>
+    <from uri="jms:topic:orders"/>
+    <to uri="direct:combine"/>
+</route>
+<route>
+    <from uri="jms:topic:payments"/>
+    <to uri="direct:combine"/>
+</route>
+<route>
+    <from uri="direct:combine"/>
+    <aggregate aggregationStrategy="groupedBodies" completionSize="2" completionTimeout="30000">
+        <correlationExpression>
+            <header>orderId</header>
+        </correlationExpression>
+        <to uri="direct:orderAndPayment"/>
+    </aggregate>
+</route>
+----
+
+YAML::
++
+[source,yaml]
+----
+- route:
+    from:
+      uri: jms:topic:orders
+      steps:
+        - to:
+            uri: direct:combine
+- route:
+    from:
+      uri: jms:topic:payments
+      steps:
+        - to:
+            uri: direct:combine
+- route:
+    from:
+      uri: direct:combine
+      steps:
+        - aggregate:
+            correlationExpression:
+              header:
+                expression: orderId
+            aggregationStrategy: groupedBodies
+            completionSize: 2
+            completionTimeout: "30000"
+            steps:
+              - to:
+                  uri: direct:orderAndPayment
+- beans:
+    - name: groupedBodies
+      type: org.apache.camel.processor.aggregate.GroupedBodyAggregationStrategy
+----
+====
 
 === Aggregate by grouping exchanges
 
