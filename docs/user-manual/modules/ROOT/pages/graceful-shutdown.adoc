@@ -22,6 +22,41 @@ The default strategy (`DefaultShutdownStrategy`) will gracefully shut down route
 The settings are configurable, so you can change the timeout, and
 whether in case of timeout to force a _hard_ shutdown or ignore.
 
+The timeout is in seconds. To set it to 30 seconds:
+
+[tabs]
+====
+
+Java::
++
+[source,java]
+----
+context.getShutdownStrategy().setTimeout(30);
+----
+
+Application Properties::
++
+With Camel Main and Spring Boot, in `application.properties`:
++
+[source,properties]
+----
+camel.main.shutdownTimeout = 30
+----
+
+Spring XML::
++
+A `ShutdownStrategy` bean is used by the `<camelContext>`:
++
+[source,xml]
+----
+<bean id="shutdownStrategy" class="org.apache.camel.impl.engine.DefaultShutdownStrategy">
+  <property name="timeout" value="30"/>
+</bean>
+----
+====
+
+The other `camel.main.shutdown*` options, such as `camel.main.shutdownNowOnTimeout`, configure the rest of the strategy.
+
 When shutting down the strategy will output to log the progress:
 
 [source,log]

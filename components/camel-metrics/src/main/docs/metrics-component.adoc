@@ -1049,8 +1049,10 @@ want fine-grained mbeans per statistics type.
 statistics in json format
 
 |metricsRegistry |  |Allow using a shared
-`com.codahale.metrics.MetricRegistry`. If none is provided, then Camel
-will create a shared instance used by the CamelContext.
+`com.codahale.metrics.MetricRegistry`. If none is provided, then the
+`metricRegistry` bean is used, or else a new registry for the message
+history (not the registry of the `metrics:` endpoints or of the route
+policies).
 
 |rateUnit |TimeUnit.SECONDS |The unit to use for rate in the metrics
 reporter or when dumping the statistics as json.
