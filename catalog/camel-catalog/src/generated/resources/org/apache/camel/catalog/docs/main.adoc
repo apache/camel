@@ -1052,6 +1052,44 @@ Package scanning can be turned off by setting `camel.main.basePackageScanEnabled
 
 There is a little overhead when using package scanning as Camel performs this scan during startup.
 
+== Where properties are loaded from
+
+By default, Camel Main loads `application.properties` from the classpath.
+The file is optional: the default location is `classpath:application.properties;optional=true`.
+
+When a profile is set, Camel Main also loads `application-<profile>.properties` from the classpath, if it exists.
+Camel Main takes the profile from the first of these that is set:
+
+* the JVM system property `camel.main.profile`, or the OS environment variable `CAMEL_MAIN_PROFILE`
+* the profile set in Java, such as `main.configure().withProfile("dev")`, or the `-profile` argument of `Main`
+* `camel.main.profile` in `application.properties`
+
+To load the properties from other locations, set the locations in one of these ways, which are checked in this order:
+
+* the `-pl` (or `-propertiesLocation`) argument of `Main`, or `main.setPropertyPlaceholderLocations(...)` in Java
+* the JVM system property `camel.main.property-placeholder-location`, or the OS environment variable
+`CAMEL_MAIN_PROPERTY_PLACEHOLDER_LOCATION`
+
+The `Main` arguments only apply when the application passes them on with `main.run(args)`.
+These locations replace the default locations, including the profile file.
+To still load `application.properties`, add it to the list:
+
+[source,bash]
+----
+java -jar myapp.jar -pl classpath:application.properties,file:/etc/myapp/myapp.properties
+----
+
+Separate multiple locations with a comma.
+A location without a prefix is on the classpath; use `file:` for a file on the file system.
+Add `;optional=true` to a location to ignore it when the file does not exist.
+The files must use the `.properties` syntax: Camel Main does not read `application.yaml`.
+
+When the same key is in more than one location, the value from the first location wins.
+So the values in the profile file win over the values in `application.properties`.
+JVM system properties and OS environment variables override the values from the files.
+For more ways to add properties, see the `camel.main.fileConfigurations` and `camel.main.cloudPropertiesLocation`
+options above.
+
 == Configuring Camel Main applications
 
 You can use _configuration_ classes to configure Camel Main applications from Java.
