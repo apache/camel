@@ -68,6 +68,25 @@ public class ValueBuilderTest extends ContextTestSupport {
     }
 
     @Test
+    public void testMethodUsesValueUnchanged() throws Exception {
+        context.getPropertiesComponent().addInitialProperty("foo", "bar");
+        context.addRoutes(new RouteBuilder() {
+            @Override
+            public void configure() {
+                from("direct:start").transform(body().method("trim")).to("mock:result");
+            }
+        });
+        context.start();
+
+        MockEndpoint mock = getMockEndpoint("mock:result");
+        mock.expectedBodiesReceived("a {{foo}} b");
+
+        template.sendBody("direct:start", " a {{foo}} b ");
+
+        assertMockEndpointsSatisfied();
+    }
+
+    @Test
     public void testMatches() throws Exception {
         context.addRoutes(new RouteBuilder() {
             @Override
