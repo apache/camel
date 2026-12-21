@@ -411,8 +411,9 @@ To evaluate the whole uri on the message instead, with an endpoint for each file
 
 ==== Reading all the files of a directory
 
-Each call of `pollEnrich` returns one message, which is one file.
-It does not read all the files of the directory.
+Each call of `pollEnrich` returns one message: one file, one mail of `imap`, or one JMS message.
+It does not read all the files of the directory. To read them all on demand, call it in a loop, as shown below, which
+works the same way for mails and JMS messages.
 
 To read every file on a schedule, make the file consumer the input of the route, and set how often it polls with the
 `delay` option. To get all the files of a poll in one message, use the xref:aggregate-eip.adoc[Aggregate] EIP with
