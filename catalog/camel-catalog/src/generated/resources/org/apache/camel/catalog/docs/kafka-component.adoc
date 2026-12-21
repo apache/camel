@@ -1808,6 +1808,26 @@ Then, it is necessary to add it as a named bean instance to the registry:
 context.getRegistry().bind("subscribeAdapter", new CustomSubscribeAdapter());
 ----
 
+The adapter is looked up by the name `subscribeAdapter`, and every Kafka consumer of the CamelContext uses it.
+
+To consume chosen partitions instead of subscribing to the topics, call `assign` in the adapter:
+
+._Java-only: subscribe adapter that assigns partition 0 of each topic_
+[source,java]
+----
+public class AssignSubscribeAdapter implements SubscribeAdapter {
+    @Override
+    public void subscribe(Consumer<?, ?> consumer, ConsumerRebalanceListener reBalanceListener, TopicInfo topicInfo) {
+        consumer.assign(topicInfo.getTopics().stream().map(t -> new TopicPartition(t, 0)).toList());
+    }
+}
+----
+
+With `assign`, Kafka does not rebalance, and does not call the rebalance listener. The consumer starts from the
+committed offset of its `groupId`, or else from `autoOffsetReset`. The `seekTo` option and a resume strategy, which
+act when partitions are assigned by a rebalance, are not applied. With `consumersCount` greater than 1, each consumer
+assigns itself the same partitions, so they all read the same records.
+
 === Interoperability
 
 ==== JMS
