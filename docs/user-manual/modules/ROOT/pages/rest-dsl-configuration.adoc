@@ -169,3 +169,10 @@ value.
 credentials are only allowed for an origin you configure in `Access-Control-Allow-Origin`, such as
 `https://app.example.com`. With the default origin `*` the `Access-Control-Allow-Credentials` header is left out of the
 response, and Camel logs a WARN when the routes start.
+
+`Access-Control-Allow-Origin` is sent as you configure it, as one value, whatever the `Origin` of the request:
+Camel does not compare it with the `Origin` header and does not pick one origin of a list. A browser accepts the
+response only when the header is `*` or exactly its own origin. To allow several origins, use the CORS of the HTTP
+server instead of the CORS of the Rest DSL, for example `camel.server.corsOrigins` of the
+xref:components:others:platform-http-main.adoc#_cors[embedded HTTP server], which sends back the origin of the request
+when it is in the list.
