@@ -16,6 +16,8 @@
  */
 package org.apache.camel.component.kafka;
 
+import java.io.ByteArrayInputStream;
+import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
 import java.time.LocalDateTime;
 import java.time.ZoneId;
@@ -845,6 +847,26 @@ public class KafkaProducerTest {
         }
         assertEquals(Arrays.asList("a", "b"), records.stream().map(ProducerRecord::value).toList());
         assertNull(in.getHeader(KafkaConstants.OVERRIDE_TIMESTAMP));
+    }
+
+    @Test
+    public void processSendsListOfPlainElementsWithAKeyThatCanBeReadOnlyOnce() throws Exception {
+        // CAMEL-28769: the key of the message is converted once for all the plain elements, so a key that can be read
+        // only once, such as a stream, is not consumed by the first record
+        endpoint.getConfiguration().setTopic("someTopic");
+        Mockito.when(exchange.getIn()).thenReturn(in);
+        Mockito.when(exchange.getMessage()).thenReturn(in);
+        InputStream key = new ByteArrayInputStream("outer".getBytes(StandardCharsets.UTF_8));
+        Mockito.when(converter.tryConvertTo(String.class, exchange, key))
+                .thenAnswer(invocation -> new String(key.readAllBytes(), StandardCharsets.UTF_8));
+        in.setHeader(KafkaConstants.KEY, key);
+        in.setBody(Arrays.asList("a", "b", "c"));
+
+        producer.process(exchange);
+
+        List<ProducerRecord<Object, Object>> records = verifySentRecords(3);
+        assertEquals(Arrays.asList("outer", "outer", "outer"), records.stream().map(ProducerRecord::key).toList());
+        assertEquals(Arrays.asList("a", "b", "c"), records.stream().map(ProducerRecord::value).toList());
     }
 
     @Test

@@ -753,6 +753,20 @@ from the `CamelKafkaOverrideTimestamp` header of the message that holds the body
 partition. The producer now also removes the `CamelKafkaOverrideTimestamp` header from the message, as it does for a
 single record. Remove these headers before the producer when the records should not get them.
 
+For example, the Kafka consumer sets the `CamelKafkaKey` header on every consumed message that has a key. In a route
+that consumes from Kafka, aggregates the bodies (for example with `GroupedBodyAggregationStrategy`) and sends the
+grouped bodies to Kafka, the aggregated message keeps the `CamelKafkaKey` header of the first message. Before, the
+records of such a route had no key; now they all get the key of the first message, so they all go to the same
+partition. To keep the old behaviour, remove the header before the producer:
+
+[source,java]
+----
+from("kafka:in")
+    .aggregate(constant(true), new GroupedBodyAggregationStrategy()).completionSize(100)
+    .removeHeader(KafkaConstants.KEY) // CamelKafkaKey
+    .to("kafka:out");
+----
+
 The records of the elements that are an `Exchange` or a `Message` are unchanged: they take these values from the
 headers of the element.
 
