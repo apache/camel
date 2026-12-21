@@ -145,10 +145,13 @@ A JDBC driver may not know the update count of an item and return `Statement.SUC
 such an item is not counted, so the header can be lower than the number of rows updated, or `0`.
 
 You can use the option `useMessageBodyForSql` that
-allows to use the message body as the SQL statement, and then the SQL
-parameters must be provided in a header with the
-key `CamelSqlParameters`. This allows the SQL component to work
-more dynamically as the SQL query is from the message body. Use templating
+allows to use the message body as the SQL statement. This allows the SQL component to work
+more dynamically as the SQL query is from the message body. The placeholder `pass:[#]` is not replaced in the SQL of
+the body: use `?` for a positional parameter and `:?name` for a named one. The values of the positional parameters
+come from the `CamelSqlParameters` header (a `List` or an array). A named parameter is taken from a `Map` in that
+header, or else from the message headers and variables. The expression parameters in the body (`:?${...}`) are
+evaluated as xref:languages:simple-language.adoc[Simple] expressions, so use this option only with SQL that the route
+builds itself, never with SQL that a message sender controls. Use templating
 (such as xref:components::velocity-component.adoc[Velocity], xref:components::freemarker-component.adoc[Freemarker])
 for conditional processing, e.g., to include or exclude `where` clauses
 depending on the presence of query parameters.
@@ -159,6 +162,11 @@ For `select` operations, the result is an instance of
 `List<Map<String, Object>>` type, as returned by the
 http://static.springframework.org/spring/docs/6.0.x/api/org/springframework/jdbc/core/JdbcTemplate.html#queryForList(java.lang.String,%20java.lang.Object%91%93)[JdbcTemplate.queryForList()]
 method. For `update` operations, the message body is not changed, and the number of updated rows is in the `CamelSqlUpdateCount` header.
+
+When the query has several statements (where the JDBC driver allows it, such as MySQL with `allowMultiQueries=true`),
+only the result of the first statement is read: `CamelSqlUpdateCount` is the update count of the first statement, and
+the rows of a later `select` are not returned. Put the statement whose result you need first, or send the statements
+to separate endpoints.
 
 By default, the result is placed in the message body.  If the
 outputHeader parameter is set, the result is placed in the header (for an `update`
@@ -207,6 +215,69 @@ YAML::
             uri: jms:order.booking
 ----
 ====
+
+=== Consuming rows
+
+The SQL consumer runs the query on each poll, every `delay` milliseconds (500 by default).
+By default, it routes each row as its own exchange, with the row as the body: a `Map` of the column names and their
+values.
+With `useIterator=false`, it routes all the rows of a poll as one exchange with a `List` body.
+Set `routeEmptyResultSet=true` to route an empty `List` when a poll finds no rows.
+
+`maxMessagesPerPoll` limits the number of rows that a poll reads (it sets the JDBC `maxRows`).
+To run the query only once, set `repeatCount=1`.
+The `batch` option is for the producer only: the consumer does not use it.
+
+The consumer does not remember which rows it has read: each poll runs the same query again.
+Change or delete the rows that were consumed, so that the next poll does not read them again:
+
+* `onConsume` runs after the exchange of a row was processed successfully.
+  Its named parameters, such as `:#id`, take their values from the columns of the row.
+* `onConsumeFailed` runs after the exchange of a row failed.
+* `onConsumeBatchComplete` runs once after all the rows of a poll were processed.
+  It cannot have parameters, and it does not run when the exchange of a row failed.
+
+[tabs]
+====
+Java::
++
+[source,java]
+----
+from("sql:select * from orders where status = 'NEW'"
+        + "?onConsume=update orders set status = 'DONE' where id = :#id"
+        + "&onConsumeFailed=update orders set status = 'FAILED' where id = :#id")
+    .to("jms:queue:orders");
+----
+
+XML::
++
+[source,xml]
+----
+<route>
+  <from uri="sql:select * from orders where status = 'NEW'?onConsume=update orders set status = 'DONE' where id = :#id&amp;onConsumeFailed=update orders set status = 'FAILED' where id = :#id"/>
+  <to uri="jms:queue:orders"/>
+</route>
+----
+
+YAML::
++
+[source,yaml]
+----
+- route:
+    from:
+      uri: "sql:select * from orders where status = 'NEW'"
+      parameters:
+        onConsume: "update orders set status = 'DONE' where id = :#id"
+        onConsumeFailed: "update orders set status = 'FAILED' where id = :#id"
+      steps:
+        - to:
+            uri: jms:queue:orders
+----
+====
+
+`expectedUpdateCount` makes the `onConsume` or `onConsumeFailed` query fail when it updates another number of rows.
+When such a query fails, the exception handler of the consumer handles the failure, and the next row is processed.
+With `breakBatchOnConsumeFail=true`, the failure ends the poll instead, and the remaining rows are not routed.
 
 === Using StreamList
 
@@ -316,6 +387,14 @@ You can set a reference to a `DataSource` in the URI directly:
 ----
 sql:select * from table where id=# order by name?dataSource=#myDS
 ----
+
+`#myDS` is the name of a bean in the registry of the CamelContext, such as
+`camelContext.getRegistry().bind("myDS", dataSource)`, or a Spring or Quarkus bean.
+The `DataSource` must be in the registry: the component does not create one.
+
+Without the `dataSource` option, the endpoint uses the `dataSource` of the component.
+This option is autowired: when the registry has exactly one `DataSource`, the component uses it,
+so a single `DataSource` needs no option.
 
 ==== Noticing a dead or silent database
 
@@ -534,6 +613,80 @@ XML::
 </route>
 ----
 ====
+
+=== Inserting many rows in one batch
+
+With `batch=true`, one exchange is one JDBC batch. The body is a `List` with one item per row, and the component sends
+all the rows with one `executeBatch()`. With named parameters, each item is a `java.util.Map` with the values of one
+row. A parameter that the `Map` does not have is taken from the message headers. Unless the exchange is transacted, the
+batch is committed at the end, or rolled back when it fails (see `batchAutoCommitDisabled`). The header
+`CamelSqlUpdateCount` holds the sum of the update counts, as explained in <<_treatment_of_the_message_body,Treatment of
+the message body>>.
+
+When each row arrives as a message of its own, group the rows with the
+xref:eips:aggregate-eip.adoc[Aggregate] EIP first. In the route below, each body is a `Map` with the keys `sku` and
+`qty`. The aggregator collects the bodies in a `List`, of up to 100 rows, or the rows that arrived within one second.
+The SQL component then inserts each `List` in one batch.
+
+[tabs]
+====
+Java::
++
+[source,java]
+----
+from("direct:stock")
+    .aggregate(constant(true), new GroupedBodyAggregationStrategy())
+        .completionSize(100)
+        .completionTimeout(1000)
+        .to("sql:INSERT INTO stock (sku, qty) VALUES (:#sku, :#qty)?batch=true")
+        .log("Inserted ${header.CamelSqlUpdateCount} rows");
+----
+
+XML::
++
+[source,xml]
+----
+<route>
+  <from uri="direct:stock"/>
+  <aggregate aggregationStrategy="groupedBodies" completionSize="100" completionTimeout="1000">
+    <correlationExpression>
+      <constant>true</constant>
+    </correlationExpression>
+    <to uri="sql:INSERT INTO stock (sku, qty) VALUES (:#sku, :#qty)?batch=true"/>
+    <log message="Inserted ${header.CamelSqlUpdateCount} rows"/>
+  </aggregate>
+</route>
+----
+
+YAML::
++
+[source,yaml]
+----
+- route:
+    from:
+      uri: direct:stock
+      steps:
+        - aggregate:
+            correlationExpression:
+              constant:
+                expression: "true"
+            aggregationStrategy: groupedBodies
+            completionSize: 100
+            completionTimeout: "1000"
+            steps:
+              - to:
+                  uri: "sql:INSERT INTO stock (sku, qty) VALUES (:#sku, :#qty)"
+                  parameters:
+                    batch: true
+              - log:
+                  message: "Inserted ${header.CamelSqlUpdateCount} rows"
+- beans:
+    - name: groupedBodies
+      type: org.apache.camel.processor.aggregate.GroupedBodyAggregationStrategy
+----
+====
+
+In XML, bind a `GroupedBodyAggregationStrategy` bean with the name `groupedBodies`.
 
 === Using expression parameters in producers
 
