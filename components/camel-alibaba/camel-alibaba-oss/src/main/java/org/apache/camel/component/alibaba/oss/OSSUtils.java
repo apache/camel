@@ -167,9 +167,9 @@ public final class OSSUtils {
     /**
      * The time of the last change of an object, from a text of the service, as a Date. The method reads the form of the
      * HTTP header Last-Modified, as in Tue, 15 Dec 2026 10:00:00 GMT. It also reads the form of the XML, as in
-     * 2026-12-15T10:00:00.000Z. Null, an empty or a blank text gives null. Each other text gives null too, and so does
-     * a time that a Date cannot hold. For such a text, the method logs one line at DEBUG. No text makes the method
-     * throw.
+     * 2026-12-15T10:00:00.000Z. Null, an empty or a blank text gives null. A text that the method cannot read gives
+     * null too, and so does a time that a Date cannot hold. For such a text, the method logs one line at DEBUG. No text
+     * makes the method throw.
      */
     static Date toDate(String lastModified) {
         if (lastModified == null || lastModified.isBlank()) {
