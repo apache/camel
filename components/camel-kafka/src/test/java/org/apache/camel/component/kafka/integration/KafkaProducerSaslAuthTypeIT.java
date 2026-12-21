@@ -41,6 +41,7 @@ import org.apache.kafka.clients.consumer.ConsumerRecords;
 import org.apache.kafka.clients.consumer.KafkaConsumer;
 import org.apache.kafka.common.config.SaslConfigs;
 import org.apache.kafka.common.serialization.StringDeserializer;
+import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -112,7 +113,7 @@ public class KafkaProducerSaslAuthTypeIT {
     @BeforeEach
     public void setKafkaAdminClient() {
         if (kafkaAdminClient == null) {
-            kafkaAdminClient = KafkaAdminUtil.createAdminClient(service);
+            kafkaAdminClient = KafkaAdminUtil.createAuthAdminClient(service);
         }
     }
 
@@ -121,8 +122,19 @@ public class KafkaProducerSaslAuthTypeIT {
         if (consumer != null) {
             consumer.close();
         }
-        // clean all test topics
-        kafkaAdminClient.deleteTopics(Collections.singletonList(TOPIC)).all();
+    }
+
+    // the route consumes the topic during the whole class, so delete it only once all the tests ran
+    @AfterAll
+    public static void cleanUp() throws Exception {
+        if (kafkaAdminClient != null) {
+            try {
+                KafkaAdminUtil.deleteTopic(TOPIC, kafkaAdminClient);
+            } finally {
+                kafkaAdminClient.close();
+                kafkaAdminClient = null;
+            }
+        }
     }
 
     @RouteFixture

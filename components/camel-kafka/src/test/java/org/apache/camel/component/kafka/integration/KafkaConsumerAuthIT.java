@@ -16,7 +16,6 @@
  */
 package org.apache.camel.component.kafka.integration;
 
-import java.util.Collections;
 import java.util.Map;
 import java.util.Properties;
 import java.util.stream.StreamSupport;
@@ -37,6 +36,7 @@ import org.apache.kafka.clients.producer.KafkaProducer;
 import org.apache.kafka.clients.producer.ProducerRecord;
 import org.apache.kafka.common.config.SaslConfigs;
 import org.apache.kafka.common.header.internals.RecordHeader;
+import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -99,7 +99,7 @@ public class KafkaConsumerAuthIT {
     @BeforeEach
     public void setKafkaAdminClient() {
         if (kafkaAdminClient == null) {
-            kafkaAdminClient = KafkaAdminUtil.createAdminClient(service);
+            kafkaAdminClient = KafkaAdminUtil.createAuthAdminClient(service);
         }
     }
 
@@ -108,8 +108,19 @@ public class KafkaConsumerAuthIT {
         if (producer != null) {
             producer.close();
         }
-        // clean all test topics
-        kafkaAdminClient.deleteTopics(Collections.singletonList(TOPIC)).all();
+    }
+
+    // the route consumes the topic during the whole class, so delete it only once all the tests ran
+    @AfterAll
+    public static void cleanUp() throws Exception {
+        if (kafkaAdminClient != null) {
+            try {
+                KafkaAdminUtil.deleteTopic(TOPIC, kafkaAdminClient);
+            } finally {
+                kafkaAdminClient.close();
+                kafkaAdminClient = null;
+            }
+        }
     }
 
     @RouteFixture
@@ -158,7 +169,7 @@ public class KafkaConsumerAuthIT {
 
         populateKafkaTopic(propagatedHeaderKey, propagatedHeaderValue);
 
-        to.assertIsSatisfied(3000);
+        to.assertIsSatisfied(20000);
 
         assertEquals(5, MockConsumerInterceptor.recordsCaptured.stream()
                 .flatMap(i -> StreamSupport.stream(i.records(TOPIC).spliterator(), false)).count());

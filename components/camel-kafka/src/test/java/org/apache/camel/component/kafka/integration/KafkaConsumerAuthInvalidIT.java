@@ -16,7 +16,6 @@
  */
 package org.apache.camel.component.kafka.integration;
 
-import java.util.Collections;
 import java.util.Properties;
 
 import org.apache.camel.CamelContext;
@@ -33,6 +32,7 @@ import org.apache.camel.test.infra.kafka.services.ContainerLocalAuthKafkaService
 import org.apache.kafka.clients.admin.AdminClient;
 import org.apache.kafka.clients.producer.KafkaProducer;
 import org.apache.kafka.common.config.SaslConfigs;
+import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeEach;
@@ -100,8 +100,19 @@ public class KafkaConsumerAuthInvalidIT {
         if (producer != null) {
             producer.close();
         }
-        // clean all test topics
-        kafkaAdminClient.deleteTopics(Collections.singletonList(TOPIC)).all();
+    }
+
+    // the route consumes the topic during the whole class, so delete it only once all the tests ran
+    @AfterAll
+    public static void cleanUp() throws Exception {
+        if (kafkaAdminClient != null) {
+            try {
+                KafkaAdminUtil.deleteTopic(TOPIC, kafkaAdminClient);
+            } finally {
+                kafkaAdminClient.close();
+                kafkaAdminClient = null;
+            }
+        }
     }
 
     @RouteFixture
