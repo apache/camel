@@ -455,6 +455,26 @@ it. Now:
 This replaces the saga part of the 4.24 change about the order of the steps of a `saga` and a `transacted`
 (CAMEL-17129), which still applies to `transacted`.
 
+=== camel-yaml-dsl - the steps after an onException with no steps of its own stay in the route
+
+An `onException` written as a step of a route, with no `steps` of its own but with an option that tells what to do
+with the exception (such as `handled`, `continued`, `retryWhile`, `useOriginalMessage` or the redelivery options), no
+longer takes the steps after it as its own steps. These steps now stay in the route, as in the XML DSL, and as the YAML
+dump of a route with a route scoped `onException` writes them (`camel.main.dumpRoutes=yaml` and
+`camel transform route --format yaml`). Before, when such an `onException` was the first step, the route failed to
+start ("has no output processors"), and when it came after another step, the steps after it ran only when the
+exception happened. An `onException` with neither `steps` nor such an option still takes the steps after it as its
+own steps, as before: write its steps under `steps` to make that explicit.
+
+An `onException` written as a step after a `transacted` or a `policy` with no `steps` of its own is no longer wrapped
+by the `transacted` or `policy`: it now handles the exceptions of the route, as in the XML DSL. Before, it was nested in
+the `transacted`, where it did not handle the exceptions of the route, or the route failed to load after a `policy`
+("The output must be added as top-level on the route").
+
+The YAML DSL schema still does not allow `onException` as a step of a route: write it at the top level of the file,
+where it applies to all the routes of the file, or in a `routeConfiguration` that the route selects with
+`routeConfigurationId`.
+
 === camel-core - Aggregate EIP: maximumRedeliveries without deadLetterUri
 
 The `maximumRedeliveries` option of a recoverable aggregation repository only applies when a `deadLetterUri` is set.
