@@ -376,12 +376,20 @@ YAML::
 ----
 ====
 
+To send a header that the default strategy filters out, such as `Cache-Control` or `Date`, remove it from the out
+filter of your own `HttpHeaderFilterStrategy`, and set that with the `headerFilterStrategy` option. The names in the
+filter are in lower case: `filter.getOutFilter().remove("cache-control")`. A name in another case, such as
+`remove("Cache-Control")`, removes nothing.
+
 === Message Body
 
-Camel will store the HTTP response from the external server on the _OUT_ body.
-All headers from the _IN_ message will be copied to the _OUT_ message,
-so headers are preserved during routing. Additionally, Camel will add the
-HTTP response headers as well to the _OUT_ message headers.
+The response of the server replaces the message body, so the next step of the route reads the response as the body,
+such as `${body}`, or `exchange.getMessage().getBody(String.class)` in a processor. The response code is in the
+`CamelHttpResponseCode` header, and the response headers are added to the message headers, unless
+`skipResponseHeaders=true`.
+
+The headers of the message that was sent are kept, unless `copyHeaders=false`. The HTTP protocol headers among them,
+such as `Content-Type` or `Content-Length`, are not kept, and a response header with the same name wins.
 
 === Using System Properties
 
