@@ -182,6 +182,11 @@ point in time the file is still located in the `inbox` folder. After the
 bean completes, and thus the route is completed, the file consumer will
 perform the move operation and move the file to the `.done` sub-folder.
 
+With `delete=true`, if the delete fails, such as on Windows when the route left a stream on the file open, the
+consumer tries 3 times, one second apart. Then the `onCompletionExceptionHandler` gets the error (by default it logs
+a WARN `Error during commit` with `Cannot delete file`). The file stays in the directory, and the next poll consumes
+it again. So close the streams that the route opens on the file.
+
 The `move` and the `preMove` options are considered as a directory name.
 Though, if you use an expression such as xref:languages:file-language.adoc[File Language],
 or xref:languages:simple-language.adoc[Simple], then the result of the expression
@@ -313,6 +318,13 @@ processed successfully to another location such as an error folder of your
 choice.
 For example, to move the files in an error folder with a timestamp you can use
 `moveFailed=/error/${``file:name.noext``}-${date:now:yyyyMMddHHmmssSSS}.${``file:ext`}.
+
+Without `moveFailed`, a file whose exchange fails is not moved or deleted, also with `move` or `delete=true`.
+It stays in the starting directory (or in the `preMove` folder, see above), and the next poll consumes it again,
+for as long as it fails. To wait between the tries, use the redelivery of the error handler with both
+`maximumRedeliveries` and `redeliveryDelay`: a `redeliveryDelay` alone on an `onException` keeps the
+`maximumRedeliveries` of the error handler, which is 0 by default (see
+xref:manual::exception-redelivery.adoc[Exception Clause redelivery]). Use `moveFailed` to take the file out of the way.
 
 A file goes to `moveFailed` only when the exchange has failed at the end of the route.
 An exception that is handled does not fail the exchange, so the file is committed as a success:
@@ -2153,7 +2165,7 @@ Java::
 +
 [source,java]
 ----
-from("file://inputdir/?recursive=true&delete=true").to("file://outputdir");
+from("file://inputdir/?recursive=true").to("file://outputdir");
 ----
 
 XML::
@@ -2161,7 +2173,7 @@ XML::
 [source,xml]
 ----
 <route>
-  <from uri="file://inputdir/?recursive=true&amp;delete=true"/>
+  <from uri="file://inputdir/?recursive=true"/>
   <to uri="file://outputdir"/>
 </route>
 ----
@@ -2175,7 +2187,6 @@ YAML::
       uri: file://inputdir/
       parameters:
         recursive: true
-        delete: true
       steps:
         - to:
             uri: file://outputdir
@@ -2198,6 +2209,11 @@ inputdir/sub/.camel/bar.txt
 outputdir/foo.txt
 outputdir/sub/bar.txt
 ----
+
+With `recursive=true`, the consumer skips the directories whose name starts with a dot, such as `.camel`, and reads
+all the others. So a `move` into a directory inside the starting directory whose name has no dot, such as
+`move=done`, makes the next poll consume the moved files again. Use a name that starts with a dot (`move=.done`),
+or a directory outside the starting directory.
 
 === Read from a directory and write to another directory
 
@@ -2347,6 +2363,11 @@ from("file://inputdir/").process(exchange -> {
 
 The body will be a `File` object that points to the file that was just
 dropped into the `inputdir` directory.
+
+The consumer does not read the content of the file. Converting the body to an `InputStream`
+(`convertBodyTo(InputStream.class)`) opens a stream on the file, while a `String` or a `byte[]` reads the whole file
+into memory. The file producer copies a `File` body to the target file, and the ftp and sftp producers upload it from a
+stream, so a route such as `from("file:in").to("sftp:...")` does not load the file into memory.
 
 === Using expression for filenames
 

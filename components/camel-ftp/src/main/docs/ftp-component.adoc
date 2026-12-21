@@ -431,6 +431,15 @@ restricted to the FTP_ROOT folder. That prevents you from moving files
 outside the FTP area. If you want to move files to another area, you can
 use soft links and move files into a soft linked folder.
 
+=== Listing the remote files without downloading them
+
+To get the names of the remote files without downloading them, set `download=false`. The body is then null, and the
+headers, such as `CamelFileName` and `CamelFileLength`, describe the file. As the consumer leaves the files on the
+server by default, each poll gives all the files again. With `noop=true` the consumer remembers the files it has
+consumed (`idempotent` is then `true` by default), so set `idempotent=false` too to list them all on each poll.
+To get the files of one poll in one message, aggregate them with `completionFromBatchConsumer`
+(see the xref:eips:aggregate-eip.adoc[Aggregate] EIP).
+
 === Exchange Properties
 
 Camel sets the following exchange properties
