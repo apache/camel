@@ -308,7 +308,10 @@ YAML::
 Camel provides its own implementation of `URIResolver`. This allows
 Camel to load included files from the classpath.
 
-For example, the included file in the following code will be located relative to the starting endpoint.
+The included file is located relative to the stylesheet that has the `xsl:include`. For the stylesheet of the
+endpoint, this is relative to the endpoint. An included stylesheet can include another one next to it, and
+`xsl:import` is resolved the same way. For example, the included file in the following code is located next to the
+stylesheet of the endpoint.
 
 [source,xml]
 ----

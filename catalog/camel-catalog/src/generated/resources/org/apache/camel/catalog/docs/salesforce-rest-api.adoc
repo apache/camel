@@ -449,6 +449,12 @@ the correct `AbstractQueryRecordsBase` sublcass based on the response.
 
 Type: Instance of class supplied in `sObjectClass`, or `Iterator<SomeSObject>` if `streamQueryResult` is true. If `streamQueryResult` is true, the header `CamelSalesforceQueryResultTotalSize` is set to the number of records that matched the query.
 
+A SOQL query in the `sObjectQuery` option of the endpoint URI is URL-decoded like any other option value: a `+`
+becomes a space, and a `&` ends the value. This breaks a datetime with an offset, such as
+`CreatedDate > 2020-01-01T00:00:00+01:00`. Wrap such a query in `RAW(...)` (see xref:manual::endpoint.adoc#_configuring_parameter_values_using_raw_values_such_as_passwords[raw values]), write the datetime in UTC
+(`2020-01-01T00:00:00Z`), or set the query in the `CamelSalesforceSObjectQuery` header or in the message body
+instead of the endpoint URI.
+
 [[queryMore]]
 == Query More
 

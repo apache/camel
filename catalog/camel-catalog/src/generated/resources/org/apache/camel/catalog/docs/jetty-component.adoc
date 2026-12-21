@@ -152,6 +152,10 @@ message header not only from Get Method, but also other HTTP methods.
 
 The Jetty component supports consumer endpoints.
 
+The connectors that the component creates serve HTTP/1.1 (and HTTPS). The component has no option for HTTP/2.
+For HTTP/2, use the xref:undertow-component.adoc[Undertow] component with the `http2Enabled` host option
+(see xref:undertow-component.adoc#_host_options[Host Options]).
+
 === Consumer
 
 In this sample we define a route that exposes an HTTP service at

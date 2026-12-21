@@ -136,6 +136,34 @@ In the example above we set up this for the hazelcast map component and setup ha
 </bean>
 ------------------------------------------------------------------------------
 
+=== Connecting to an existing cluster as a client
+
+When an endpoint sets none of `hazelcastInstance`, `hazelcastInstanceName`, `hazelcastConfig` and
+`hazelcastConfigUri`, and the component has no `hazelcastInstance`, Camel starts a Hazelcast member in the JVM for
+that endpoint. A `HazelcastInstance` bean in the registry is not used by itself: refer to it with an option.
+
+To connect to an existing cluster as a client, do one of the following:
+
+* Create a Hazelcast client, and give it with `hazelcastInstance=#myClient` on the endpoint, or as the
+`hazelcastInstance` option of the component. Camel does not shut down an instance that you give.
+* Set the component option `hazelcastMode` to `client`, and give a `ClientConfig` with `hazelcastConfig=#myClientConfig`,
+or a client XML file with `hazelcastConfigUri`. Without them, Camel creates the client from the `hazelcast-client.xml`
+that Hazelcast finds itself, or else with the Hazelcast defaults.
+
+._Java-only: a Hazelcast client as the instance of an endpoint_
+[source,java]
+----
+ClientConfig clientConfig = new ClientConfig();
+clientConfig.setClusterName("dev");
+clientConfig.getNetworkConfig().addAddress("10.0.0.1:5701");
+HazelcastInstance client = HazelcastClient.newHazelcastClient(clientConfig);
+context.getRegistry().bind("myClient", client);
+
+from("direct:put")
+    .setHeader(HazelcastConstants.OPERATION, constant(HazelcastOperation.PUT))
+    .to("hazelcast-map:orders?hazelcastInstance=#myClient");
+----
+
 == Java serialization filter
 
 Hazelcast stores objects that implement `Serializable` or `Externalizable` using Java serialization, and deserializes

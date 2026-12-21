@@ -164,6 +164,19 @@ YAML::
 ----
 ====
 
+=== Values with special characters
+
+The uri of `toD` is computed first, and then read like any endpoint uri: its option values are URL-decoded,
+so a `+` in a value becomes a space, and a `&` ends the value. Wrap a value computed from the message in `RAW(...)`,
+so it is used as it is (or in `RAW{...}` when the value can contain `)`). See xref:manual::endpoint.adoc#_configuring_parameter_values_using_raw_values_such_as_passwords[raw values].
+
+._Java-only: a computed query value in RAW_
+[source,java]
+----
+from("direct:search")
+  .toD("http://myserver/search?q=RAW(${header.query})");
+----
+
 === Avoid creating endless dynamic endpoints that take up resources
 
 When using dynamic computed endpoints with `toD` then you may compute a lot of dynamic endpoints,
@@ -409,6 +422,11 @@ When the optimized component is in use, then you cannot use the headers `Exchang
 to provide dynamic values to override the uri in `toD`. If you want to use these headers, then use the plain `to` DSL instead.
 In other words these headers are used internally by `toD` to carry the dynamic details of the endpoint.
 ====
+
+As the optimized endpoint is shared, the `CamelToEndpoint` exchange property has only its static uri
+(the host and port, `myloginserver:8080` in the example above), without the path and query of the call. `toD` removes the `CamelHttpPath`
+and `CamelHttpQuery` headers after the call. To log the whole URL that is called, use `logHttpActivity=true` of the
+xref:components::http-component.adoc[HTTP] component.
 
 In case of problems then you can turn on `DEBUG` logging level on `org.apache.camel.processor.SendDynamicProcessor` which will log
 during startup if `toD` was optimized, or if there was a failure loading the optimized component, with a stacktrace logged.

@@ -270,6 +270,17 @@ while the application runs is downloaded when the properties file is reloaded, b
 of the file are created. To change the version of a library that is on the classpath, or to remove a library,
 restart the application.
 
+A JAR file that is not in a Maven repository, such as one with classes generated from a WSDL, can be given on the
+command line together with the routes:
+
+[source,bash]
+----
+camel run MyRoute.java lib/countryinfo.jar
+----
+
+The files that are not Camel sources or properties files are added to the classpath (`camel.jbang.classpathFiles`),
+and `camel export` copies the JAR files into the `lib` directory of the exported project.
+
 == Including resource directories
 
 To include entire directories of resource files (such as XSD schemas, WSDL files, etc.)
