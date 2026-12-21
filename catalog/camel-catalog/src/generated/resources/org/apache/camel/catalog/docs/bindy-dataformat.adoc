@@ -788,8 +788,15 @@ public class Order {
 
 *case 7: defaultValue*
 
-If a field is not defined then uses the value indicated by the
-`defaultValue` attribute.
+A field that is empty gets the value of its `defaultValue` attribute.
+A field of spaces, such as the padding of a fixed-length record, is empty only with `trim = true`.
+Without it, the spaces are parsed, and a number field fails with an `IllegalArgumentException`
+(unless `continueParseOnFailure` is enabled).
+
+An empty field without a `defaultValue` gets `null` for an object type such as `Integer`,
+`""` for a `String` (`null` with `defaultValueStringAsNull`), `false` for a `boolean`,
+and the `MIN_VALUE` constant of the type for the other primitive types, for example `Integer.MIN_VALUE` for an `int`.
+Use a wrapper type or a `defaultValue` to tell an empty field from a value.
 
 *Default value*
 
@@ -1423,6 +1430,11 @@ The KeyValuePairField annotation defines the property of a key value
 pair field. Each KeyValuePairField is identified by a tag (= key) and
 its value associated, a type (string, int, date, ...), optionally a
 pattern and if the field is required.
+
+The keys in the data are numbers, such as the tags of a FIX message, as `tag` is an `int`.
+Bindy reads the key of each pair as a number, without trimming it,
+so a key such as `Name` (or `8 ` with a space before the separator) fails with a `NumberFormatException`.
+For data with named keys, read the pairs into a `java.util.Map` in a bean or processor, and map them to your class there.
 
 [width="100%",cols="15%s,15%,60%",options="header",]
 |===
