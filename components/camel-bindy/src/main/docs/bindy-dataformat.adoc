@@ -450,7 +450,7 @@ Only one-to-one relation is allowed as of the current version.
 For every record, Bindy creates an object of the type of each `@Link` field with its no-argument constructor, so the
 type must be a concrete class, not an interface or an abstract class. Bindy cannot choose the class from the content
 of the record. For a file with several record layouts, split it into lines, route each line with a
-xref:eips:choice-eip.adoc[Content-Based Router] on its record type (for example `${body} startsWith '01'`), and
+xref:eips:choice-eip.adoc[Content-Based Router] on its record type (for example `+${body} startsWith '01'+`), and
 unmarshal it with a Bindy data format of the class for that layout.
 
 E.g.: If the model class Client is linked to the Order class, then use

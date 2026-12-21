@@ -111,7 +111,10 @@ class DocExamplesXmlSchemaTest {
      * and the xml-io parser support but no generated schema can express next to the expression text (JAXB
      * {@code @XmlValue}), so Spring XML declares the namespaces as {@code xmlns:} attributes instead; and the endpoint
      * page's unescaped {@code &}, which is there to show the error it causes. Semantic declaration documents use a
-     * component-owned loader outside the core schemas and are covered by camel-semantic's loader tests.
+     * component-owned loader outside the core schemas and are covered by camel-semantic's loader tests. The
+     * {@code <dataFormats>} of an xml-io {@code <camel>} root holds the data format elements ({@code <json>},
+     * {@code <csv>}...), as the xml-io parser reads them, but camel-xml-io.xsd declares an empty {@code <dataFormat>}
+     * child there, from the {@code @XmlElement} of {@code BeansDefinition.dataFormats}.
      */
     private static final Map<String, String> EXAMPLES_SKIPPED = Map.of(
             "xmlsecurity-sign-component", "<bean id=\"xadesProperties\"",
@@ -121,7 +124,8 @@ class DocExamplesXmlSchemaTest {
             "xtokenize-language", "<namespace key=",
             "endpoint", "paramA=1&paramB=2",
             "semantic-language", "<semantic>",
-            "switch-eip", "<semantic>");
+            "switch-eip", "<semantic>",
+            "data-format", "<json id=\"orderJson\"");
 
     private static CamelCatalog catalog;
     private static Schema springSchema;
