@@ -39,6 +39,7 @@ import java.time.temporal.TemporalAccessor;
 import java.time.temporal.TemporalAmount;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Collection;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
@@ -587,7 +588,9 @@ public final class CML extends Library {
         } catch (RuntimeException e) {
             throw new IllegalArgumentException("Invalid mediaType: " + name, e);
         }
-        if (obj == null || obj instanceof Document<?> || type.equalsTypeAndSubtype(MediaTypes.APPLICATION_JAVA)) {
+        // a value that is already structured data (a Map or a List, for example after an unmarshal) has no text to parse
+        if (obj == null || obj instanceof Document<?> || obj instanceof Map || obj instanceof Collection
+                || type.equalsTypeAndSubtype(MediaTypes.APPLICATION_JAVA)) {
             return valFrom(obj, dataformats);
         }
         // read the text of the value (String, byte[], InputStream, ...) in the given format

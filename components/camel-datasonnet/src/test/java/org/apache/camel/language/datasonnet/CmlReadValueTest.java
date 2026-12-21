@@ -18,6 +18,8 @@ package org.apache.camel.language.datasonnet;
 
 import java.io.ByteArrayInputStream;
 import java.nio.charset.StandardCharsets;
+import java.util.List;
+import java.util.Map;
 
 import org.apache.camel.RoutesBuilder;
 import org.apache.camel.builder.RouteBuilder;
@@ -49,6 +51,8 @@ public class CmlReadValueTest extends CamelTestSupport {
                         .transform(datasonnet(
                                 "local o = cml.variable('other', 'application/xml').order; o['@id'] + ':' + o.customer['$']",
                                 String.class));
+                from("direct:variable-map")
+                        .transform(datasonnet("cml.variable('other', 'application/json').name", String.class));
                 from("direct:header-json")
                         .transform(datasonnet("cml.header('other', 'application/json').name", String.class));
                 from("direct:property-json")
@@ -61,6 +65,8 @@ public class CmlReadValueTest extends CamelTestSupport {
                         .transform(datasonnet("cml.variable('other', null)", String.class));
                 from("direct:variable-invalid")
                         .transform(datasonnet("cml.variable('other', 'not a media type')", String.class));
+                from("direct:variable-list")
+                        .transform(datasonnet("cml.variable('other', 'application/json')[1]", String.class));
                 from("direct:variable-named")
                         .transform(datasonnet("cml.variable(mediaType='application/json', key='other').name", String.class));
 
@@ -127,6 +133,13 @@ public class CmlReadValueTest extends CamelTestSupport {
     @Test
     public void testNullValue() {
         assertEquals("null", send("direct:variable-null", null));
+    }
+
+    @Test
+    public void testStructuredValueIsKept() {
+        // a Map or a List (for example from an unmarshal) has no text to parse, the media type does not change it
+        assertEquals("bob", send("direct:variable-map", Map.of("name", "bob")));
+        assertEquals("b", send("direct:variable-list", List.of("a", "b")));
     }
 
     @Test

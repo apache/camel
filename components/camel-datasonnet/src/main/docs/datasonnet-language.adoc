@@ -149,7 +149,8 @@ therefore stays a string, and `cml.variable('customer').name` fails with _attemp
 
 Give the media type as second argument to read the value with that format: `cml.variable('customer', 'application/json')`,
 `cml.header('order', 'application/xml')`. The value can be a `String`, a `byte[]`, an `InputStream` or anything else that
-Camel converts to a `String`. A `null` value stays `null`.
+Camel converts to a `String`. A `null` value stays `null`, and a value that is already structured data (a `Map` or a
+`List`, for example after an `unmarshal`) is used as it is.
 
 The next example joins the body with a customer that an `enrich` stores in the variable `customer`:
 
