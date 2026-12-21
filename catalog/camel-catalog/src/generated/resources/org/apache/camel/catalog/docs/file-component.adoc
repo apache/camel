@@ -1827,6 +1827,11 @@ The custom `filter` runs first, so it also sees the files that the other options
 directories too. In the filter, check the name before doing costly work, such as a database lookup, or do that work
 in the route.
 
+`filterFile` is a xref:languages:file-language.adoc[File Language] predicate. For example,
+`filterFile=${file:modified} > ${date:now-24h}` consumes only the files modified in the last 24 hours:
+`${file:modified}` is the time in milliseconds, and the date is compared as milliseconds.
+The FTP and SFTP consumers take the time from the listing of the server.
+
 ==== Filter using the `GenericFilter`
 
 The `filter` option allows you to implement a custom filter in Java code
