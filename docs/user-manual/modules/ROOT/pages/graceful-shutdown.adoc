@@ -54,10 +54,15 @@ The forced shutdown stops the consumers, but it does not stop a step that is run
 or a call that blocks or sleeps. Whether the thread of the step is interrupted depends on the consumer: a polling
 consumer, such as xref:components::file-component.adoc[File], cancels its scheduled task, which interrupts its thread.
 A step that does not react to an interrupt runs until it returns, also when you stop a single route with a timeout.
-When the `CamelContext` stops, the exchange is then rejected at its next step, with a `RouteStoppingException`.
+When the `CamelContext` stops, Camel also shuts down its thread pools, and interrupts their threads that are still
+busy after the `shutdownAwaitTermination` of the `ExecutorServiceManager`. Java cannot stop a running thread, so a
+call that does not react to the interrupt keeps running, and the exchange is then rejected at its next step,
+with a `RouteStoppingException`.
 A route called with xref:components::direct-component.adoc[Direct] runs on the thread of the caller, so stopping
 that route does not stop or free the thread of the calling route.
-A step that can block for a long time must bound the wait itself, for example with the timeout of the client it calls.
+A step that can block for a long time must bound the wait itself, for example with the connect and response timeouts
+of the client it calls, and a limit on the retries of that client, so that a call, such as an HTTP request that the
+client retries, returns soon after the shutdown.
 
 If you do not want to see these logs, you can suppress this by setting
 the option `suppressLoggingOnTimeout` to true.

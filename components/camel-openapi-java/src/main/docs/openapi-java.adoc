@@ -57,6 +57,14 @@ rest("/user").description("User rest service")
     .get("/findAll").description("Find all users").outType(User[].class)
         .to("bean:userService?method=listUsers");
 ----
+
+The schema of the request body comes from the `type` of the verb, and the schema of the response from the `outType`.
+For a JSON array of objects, use an array class, such as `.post("/bulk").type(User[].class)`.
+The document then has an array whose items refer to the `User` schema.
+
+The `arrayType` of a parameter applies only to a parameter that is not the body, with `dataType` set to `array`.
+It takes a simple type only (`string`, `int` or `integer`, `long`, `float`, `double`, `boolean`, `byte`, `binary`,
+`date`, `date-time` and `password`), and a class name there is ignored.
  
 
 == Options
