@@ -1575,7 +1575,7 @@ public interface KafkaShareEndpointBuilderFactory {
         /**
          * Expose the kafka sasl.jaas.config parameter Example:
          * org.apache.kafka.common.security.plain.PlainLoginModule required
-         * username=USERNAME password=PASSWORD;.
+         * username=&quot;USERNAME&quot; password=&quot;PASSWORD&quot;;.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 

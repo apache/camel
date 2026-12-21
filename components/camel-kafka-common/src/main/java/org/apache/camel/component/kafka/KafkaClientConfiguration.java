@@ -294,8 +294,8 @@ public abstract class KafkaClientConfiguration implements Cloneable, HeaderFilte
     private String kerberosPrincipalToLocalRules;
     @UriParam(label = "common,security", security = "secret",
               description = "Expose the kafka sasl.jaas.config parameter Example: "
-                            + "org.apache.kafka.common.security.plain.PlainLoginModule required username=USERNAME "
-                            + "password=PASSWORD;")
+                            + "org.apache.kafka.common.security.plain.PlainLoginModule required username=\"USERNAME\" "
+                            + "password=\"PASSWORD\";")
     // sasl.jaas.config
     private String saslJaasConfig;
     // Simplified authentication configuration
@@ -1229,7 +1229,7 @@ public abstract class KafkaClientConfiguration implements Cloneable, HeaderFilte
 
     /**
      * Expose the kafka sasl.jaas.config parameter Example: org.apache.kafka.common.security.plain.PlainLoginModule
-     * required username=USERNAME password=PASSWORD;
+     * required username="USERNAME" password="PASSWORD";
      */
     public void setSaslJaasConfig(String saslJaasConfig) {
         this.saslJaasConfig = saslJaasConfig;

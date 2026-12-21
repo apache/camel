@@ -563,6 +563,26 @@ Since kafka headers allow only `byte[]` values, in order camel exchange header t
 otherwise header will be skipped.
 The following header value types are supported: `String`, `Integer`, `Long`, `Double`, `Boolean`, `byte[]`.
 Note: all headers propagated *from* kafka *to* camel exchange will contain `byte[]` value by default.
+
+The default header serializer writes the values as follows:
+
+[width="100%",cols="20%,80%",options="header",]
+|===
+|Type |Bytes in the Kafka header
+|`String` |The text in the default charset of the JVM (UTF-8 by default)
+|`Integer` |4 bytes, binary big-endian
+|`Long` |8 bytes, binary big-endian
+|`Double` |8 bytes, binary big-endian (IEEE 754)
+|`Boolean` |The text `true` or `false`
+|`byte[]` |As is
+|Other types |Converted to `byte[]` with the type converter; the header is skipped when that fails
+|===
+
+On the consumer side, with the default header deserializer, a header value is the `byte[]` of the Kafka header.
+Read a text header with `getHeader("name", String.class)`. A number that a Camel producer wrote as an `Integer` or
+`Long` is binary, not text: read it with `KafkaSerdeHelper.numericHeader` or a custom `headerDeserializer`, as shown in
+<<The Kafka idempotent repository>>.
+
 To override default functionality, these uri parameters can be set: `headerDeserializer` for `from` route and `headerSerializer` for `to` route. For example:
 
 [tabs]
@@ -1075,6 +1095,53 @@ camel.component.kafka.sasl-jaas-config=org.apache.kafka.common.security.plain.Pl
   password="my_password";
 ----
 
+Put each value of the JAAS configuration in double quotes.
+Kafka reads an unquoted value only when it is a plain word, so a value such as `my.user@example.com`, or one that starts with a digit, fails with `Value not specified for key ... in JAAS config`.
+For PLAIN and SCRAM, the `saslAuthType`, `saslUsername` and `saslPassword` options build the JAAS configuration for you (see <<Simplified Authentication Configuration>>).
+
+To set `saslJaasConfig` in an endpoint URI, wrap the value in `RAW()`, so Camel keeps its spaces, quotes and characters such as `&` or `+` as they are.
+In YAML, the `parameters` of an endpoint need no `RAW()`: Camel wraps secret options such as `saslJaasConfig` in `RAW()` itself.
+
+[tabs]
+====
+Java::
++
+[source,java]
+----
+from("kafka:my-topic?brokers=localhost:9093&securityProtocol=SASL_SSL&saslMechanism=PLAIN"
+        + "&saslJaasConfig=RAW(org.apache.kafka.common.security.plain.PlainLoginModule required"
+        + " username=\"my_username\" password=\"my_password\";)")
+    .to("log:received");
+----
+
+XML::
++
+[source,xml]
+----
+<route>
+  <from uri="kafka:my-topic?brokers=localhost:9093&amp;securityProtocol=SASL_SSL&amp;saslMechanism=PLAIN&amp;saslJaasConfig=RAW(org.apache.kafka.common.security.plain.PlainLoginModule required username=&quot;my_username&quot; password=&quot;my_password&quot;;)"/>
+  <to uri="log:received"/>
+</route>
+----
+
+YAML::
++
+[source,yaml]
+----
+- route:
+    from:
+      uri: kafka:my-topic
+      parameters:
+        brokers: "localhost:9093"
+        securityProtocol: SASL_SSL
+        saslMechanism: PLAIN
+        saslJaasConfig: 'org.apache.kafka.common.security.plain.PlainLoginModule required username="my_username" password="my_password";'
+      steps:
+        - to:
+            uri: log:received
+----
+====
+
 There is the Strimzi OAuth Login Module that supports the more secure OAuth mechanisms, where you can set a refresh token, username/password and client secret. You must understand the Kafka Broker security settings to adequately configure the client security configuration.
 
 *OAuth Bearer Token with client secret*
@@ -1100,7 +1167,7 @@ camel.component.kafka.security-protocol = SASL_PLAINTEXT
 camel.component.kafka.sasl-mechanism = OAUTHBEARER
 camel.component.kafka.sasl-jaas-config = org.apache.kafka.common.security.oauthbearer.OAuthBearerLoginModule required \
   oauth.client.id="kafka-producer-client" \
-  oauth.refresh.token="my_refresh_token"
+  oauth.refresh.token="my_refresh_token" \
   oauth.username.claim="preferred_username" \
   oauth.ssl.truststore.location="docker/certificates/ca-truststore.p12" \
   oauth.ssl.truststore.type="pkcs12" \

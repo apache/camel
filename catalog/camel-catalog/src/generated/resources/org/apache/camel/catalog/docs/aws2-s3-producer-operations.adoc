@@ -251,7 +251,7 @@ YAML::
 
 | `putObjectAcl`
 | Set the ACL on an object.
-| Use `CamelAwsS3CannedAcl` header (e.g., `PublicRead`)
+| Use `CamelAwsS3CannedAcl` header with the name of an `ObjectCannedACL` constant (e.g., `PUBLIC_READ`)
 
 | `getBucketTagging`
 | Get the tags of a bucket.
