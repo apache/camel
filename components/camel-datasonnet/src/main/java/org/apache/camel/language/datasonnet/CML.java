@@ -37,25 +37,37 @@ import java.time.temporal.IsoFields;
 import java.time.temporal.Temporal;
 import java.time.temporal.TemporalAccessor;
 import java.time.temporal.TemporalAmount;
+import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Collection;
 import java.util.Collections;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
+import java.util.function.Function;
 
 import com.datasonnet.document.DefaultDocument;
 import com.datasonnet.document.Document;
+import com.datasonnet.document.MediaType;
 import com.datasonnet.document.MediaTypes;
 import com.datasonnet.header.Header;
+import com.datasonnet.jsonnet.Expr;
 import com.datasonnet.jsonnet.Materializer;
 import com.datasonnet.jsonnet.Val;
 import com.datasonnet.spi.DataFormatService;
 import com.datasonnet.spi.Library;
 import com.datasonnet.spi.PluginException;
 import org.apache.camel.Exchange;
+import org.apache.camel.StreamCache;
 import org.apache.camel.util.concurrent.ContextValue;
+import scala.Option;
+import scala.Tuple3;
+
+import static scala.jdk.javaapi.CollectionConverters.asJava;
+import static scala.jdk.javaapi.CollectionConverters.asScala;
 
 public final class CML extends Library {
     private static final CML INSTANCE = new CML();
@@ -90,15 +102,16 @@ public final class CML extends Library {
         answer.put("properties", makeSimpleFunc(
                 Collections.singletonList("key"),
                 params -> properties(params.get(0))));
-        answer.put("header", makeSimpleFunc(
-                Collections.singletonList("key"),
-                params -> header(params.get(0), dataFormats)));
-        answer.put("variable", makeSimpleFunc(
-                Collections.singletonList("key"),
-                params -> variable(params.get(0), dataFormats)));
-        answer.put("exchangeProperty", makeSimpleFunc(
-                Collections.singletonList("key"),
-                params -> exchangeProperty(params.get(0), dataFormats)));
+        // the optional mediaType reads the value (a String, byte[], InputStream...) with that DataSonnet format
+        answer.put("header", makeFuncWithOptionalLastParam(
+                Arrays.asList("key", "mediaType"),
+                params -> header(params.get(0), params.get(1), dataFormats)));
+        answer.put("variable", makeFuncWithOptionalLastParam(
+                Arrays.asList("key", "mediaType"),
+                params -> variable(params.get(0), params.get(1), dataFormats)));
+        answer.put("exchangeProperty", makeFuncWithOptionalLastParam(
+                Arrays.asList("key", "mediaType"),
+                params -> exchangeProperty(params.get(0), params.get(1), dataFormats)));
 
         // Null handling functions
         answer.put("defaultVal", makeSimpleFunc(
@@ -184,23 +197,23 @@ public final class CML extends Library {
         throw new IllegalArgumentException("Expected String got: " + key.prettyName());
     }
 
-    private Val header(Val key, DataFormatService dataformats) {
+    private Val header(Val key, Val mediaType, DataFormatService dataformats) {
         if (key instanceof Val.Str str) {
-            return valFrom(exchange.get().getMessage().getHeader(str.value()), dataformats);
+            return valFrom(exchange.get().getMessage().getHeader(str.value()), mediaType, dataformats);
         }
         throw new IllegalArgumentException("Expected String got: " + key.prettyName());
     }
 
-    private Val variable(Val key, DataFormatService dataformats) {
+    private Val variable(Val key, Val mediaType, DataFormatService dataformats) {
         if (key instanceof Val.Str str) {
-            return valFrom(exchange.get().getVariable(str.value()), dataformats);
+            return valFrom(exchange.get().getVariable(str.value()), mediaType, dataformats);
         }
         throw new IllegalArgumentException("Expected String got: " + key.prettyName());
     }
 
-    private Val exchangeProperty(Val key, DataFormatService dataformats) {
+    private Val exchangeProperty(Val key, Val mediaType, DataFormatService dataformats) {
         if (key instanceof Val.Str str) {
-            return valFrom(exchange.get().getProperty(str.value()), dataformats);
+            return valFrom(exchange.get().getProperty(str.value()), mediaType, dataformats);
         }
         throw new IllegalArgumentException("Expected String got: " + key.prettyName());
     }
@@ -550,6 +563,50 @@ public final class CML extends Library {
 
     private static boolean isNull(Val value) {
         return value == null || value instanceof Val.Null$;
+    }
+
+    // Like makeSimpleFunc, but the last parameter is optional and null when the call leaves it out
+    private Val.Func makeFuncWithOptionalLastParam(
+            List<String> names, Function<List<Val>, Val> eval) {
+        Val.Func func = makeSimpleFunc(names, eval);
+        List<Tuple3<String, Option<Expr>, Object>> args = new ArrayList<>(asJava(func.params().args()));
+        int last = args.size() - 1;
+        Tuple3<String, Option<Expr>, Object> param = args.get(last);
+        args.set(last, new Tuple3<>(param._1(), Option.apply(new Expr.Null(0)), param._3()));
+        return func.copy(func.defSiteScopes(), new Expr.Params(asScala(args).toIndexedSeq()), func.evalRhs(),
+                (expr, scope, evalScope) -> Val.Null$.MODULE$);
+    }
+
+    private Val valFrom(Object obj, Val mediaType, DataFormatService dataformats) {
+        if (isNull(mediaType)) {
+            return valFrom(obj, dataformats);
+        }
+        String name = string(mediaType, "mediaType");
+        MediaType type;
+        try {
+            type = MediaType.valueOf(name);
+        } catch (RuntimeException e) {
+            throw new IllegalArgumentException("Invalid mediaType: " + name, e);
+        }
+        // a value that is already structured data (a Map or a List, for example after an unmarshal) has no text to parse
+        if (obj == null || obj instanceof Document<?> || obj instanceof Map || obj instanceof Collection
+                || type.equalsTypeAndSubtype(MediaTypes.APPLICATION_JAVA)) {
+            return valFrom(obj, dataformats);
+        }
+        // read the text of the value (String, byte[], InputStream, ...) in the given format
+        Exchange ex = exchange.get();
+        if (obj instanceof StreamCache sc) {
+            sc.reset();
+        }
+        String text = ex.getContext().getTypeConverter().tryConvertTo(String.class, ex, obj);
+        if (obj instanceof StreamCache sc) {
+            sc.reset();
+        }
+        if (text == null) {
+            throw new IllegalArgumentException(
+                    "Cannot read a value of type " + obj.getClass().getName() + " as " + type);
+        }
+        return valFrom(new DefaultDocument<>(text, type), dataformats);
     }
 
     private Val valFrom(Object obj, DataFormatService dataformats) {
