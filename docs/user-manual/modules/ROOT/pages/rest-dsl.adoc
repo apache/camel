@@ -460,6 +460,11 @@ YAML::
 ----
 ====
 
+A path that ends with `*`, such as `rest().get("/files/*")`, matches every request path that starts with the part before
+the `*`, such as `/files/2026/report.pdf`.
+This is how platform-http with Vert.x, and servlet, jetty, netty-http and undertow match such a path.
+The part that `*` matches is not a header: read the request path from the `CamelHttpUri` header.
+
 == Managing Rest services
 
 Each of the rest services becomes a Camel route, so in the first example,

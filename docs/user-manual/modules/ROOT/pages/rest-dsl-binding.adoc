@@ -110,7 +110,7 @@ The JSON binding also works without a `type`. A JSON object then becomes a `java
 JSON array becomes a `java.util.List`. The XML binding with JAXB needs the `type`, as JAXB only reads XML into classes
 it knows.
 
-NOTE: When using binding mode `json`, `xml` or `json_xml` then Camel will automatically set `consumers` and `produces`
+NOTE: When using binding mode `json`, `xml` or `json_xml` then Camel will automatically set `consumes` and `produces`
 on the rest endpoint (according to the mode), if not already explicit configured. For example, with binding mode `json`
 and setting the outType as `UserPojo` then Camel will define this rest endpoint as producing `application/json`.
 
@@ -267,6 +267,9 @@ YAML::
         outType: "com.foo.CountryPojo[]"
 ----
 ====
+
+With the JSON binding, the body is then a `java.util.List` of that class (an `ArrayList`), not a Java array.
+In the route, read it as a `List<UserPojo>`.
 
 
 The `UserPojo` is just a plain pojo with getter/setter as shown:
