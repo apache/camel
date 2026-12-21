@@ -93,6 +93,54 @@ YAML::
 
 The scripting context has access to the current `Exchange` and can essentially change the message or headers directly.
 
+=== Using Simple
+
+The script can also be a xref:languages:simple-language.adoc[Simple] expression, for example to call a setter on the message body.
+A `void` method returns `null`, so xref:setBody-eip.adoc[Set Body] would replace the body with `null`.
+The Script EIP discards the result and keeps the body:
+
+[tabs]
+====
+
+Java::
++
+[source,java]
+----
+from("direct:start")
+  .script().simple("${body.setStatus('done')}")
+  .to("direct:next");
+----
+
+XML::
++
+[source,xml]
+----
+<route>
+  <from uri="direct:start"/>
+  <script>
+    <simple>${body.setStatus('done')}</simple>
+  </script>
+  <to uri="direct:next"/>
+</route>
+----
+
+YAML::
++
+[source,yaml]
+----
+- route:
+    from:
+      uri: direct:start
+      steps:
+        - script:
+            expression:
+              simple:
+                expression: "${body.setStatus('done')}"
+        - to:
+            uri: direct:next
+----
+====
+
 === Using external script files
 
 You can refer to external script files instead of inlining the script.

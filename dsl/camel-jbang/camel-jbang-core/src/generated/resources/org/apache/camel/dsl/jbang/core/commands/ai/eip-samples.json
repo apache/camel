@@ -1430,6 +1430,10 @@
     },
     {
       "source": "script-eip.adoc",
+      "yaml": "- route:\n    from:\n      uri: direct:start\n      steps:\n        - script:\n            expression:\n              simple:\n                expression: \"${body.setStatus('done')}\"\n        - to:\n            uri: direct:next\n"
+    },
+    {
+      "source": "script-eip.adoc",
       "yaml": "- route:\n    from:\n      uri: file:inbox\n      steps:\n        - script:\n            expression:\n              groovy:\n                expression: resource:classpath:com\/foo\/myscript.groovy\n        - to:\n            uri: bean:myServiceBean.processLine\n"
     }
   ],
