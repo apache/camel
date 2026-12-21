@@ -3701,4 +3701,6 @@ of the two depended on the order in which the model classes were scanned, and th
 mandatory-field check counted both. Give each field its own position.
 
 Positions with gaps (for example `1`, `2`, `4`) are still allowed, and the default values of such a model are now also
-set when a line has fewer fields than the model, instead of failing with a `NullPointerException`.
+set when a line has fewer fields than the model, instead of failing with a `NullPointerException`. The default values
+are now also set when a line only misses its last field (with or without gaps in the positions): before, they were only
+set when the line was short by more than one field.

@@ -58,6 +58,30 @@ public class BindyCsvDataFieldPositionTest extends CamelTestSupport {
     }
 
     @Test
+    public void testDefaultValueOfLastPositionWithPositionGap() throws Exception {
+        context.addRoutes(new RouteBuilder() {
+            @Override
+            public void configure() {
+                from("direct:gap").unmarshal().bindy(BindyType.Csv, MyCsvRecordPositionGap.class).to("mock:result");
+            }
+        });
+
+        MockEndpoint mock = getMockEndpoint("mock:result");
+        mock.expectedMessageCount(1);
+
+        // the line has the first two fields, so only the default value of position 4 is used
+        template.sendBody("direct:gap", "Camel,Amsterdam");
+
+        mock.assertIsSatisfied();
+
+        MyCsvRecordPositionGap rec = mock.getReceivedExchanges().get(0).getMessage().getBody(MyCsvRecordPositionGap.class);
+        assertNotNull(rec);
+        assertEquals("Camel", rec.getName());
+        assertEquals("Amsterdam", rec.getCity());
+        assertEquals("NL", rec.getCountry());
+    }
+
+    @Test
     public void testDuplicatePositionIsRejected() throws Exception {
         context.addRoutes(new RouteBuilder() {
             @Override

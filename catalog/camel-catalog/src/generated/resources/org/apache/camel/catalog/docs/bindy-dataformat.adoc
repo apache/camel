@@ -545,8 +545,12 @@ public class Client {
 ----
 
 Each position can be used by one field only, also across the linked model classes: a model with two fields
-on the same position is rejected with an `IllegalArgumentException`. The positions may have gaps (for example
-`1`, `2`, `4`).
+on the same position is rejected with an `IllegalArgumentException`.
+
+The positions can have gaps (for example `1`, `2`, `4`) to skip columns of the CSV: on unmarshal, set
+`@CsvRecord(skipField = true)`, as a line with a value in a column that has no `@DataField` is otherwise rejected
+with "No position 3 defined ...". On marshal, the fields are written next to each other: no empty column is written
+for a gap, so the positions `1`, `2`, `4` give three columns.
 
 *case 2: pattern*
 

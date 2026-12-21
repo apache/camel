@@ -202,7 +202,9 @@ public class BindyCsvFactory extends BindyAbstractFactory implements BindyFactor
             throw new IllegalArgumentException("Some mandatory fields are missing, line: " + line);
         }
 
-        if (pos < totalFields) {
+        // pos is now the number of tokens + 1: when the line ends before the highest declared position,
+        // the fields that were not in the line get their default values
+        if (pos <= maxpos) {
             setDefaultValuesForFields(model);
         }
 
