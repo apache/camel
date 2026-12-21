@@ -870,6 +870,22 @@ beans or refs
 the Spring `<bean class="MyServiceFactory"/>` syntax
 |=======================================================================
 
+For example, to turn on WS-Addressing for an endpoint, add the feature to its `cxf:features`. The feature comes from
+the `org.apache.cxf:cxf-rt-ws-addr` JAR, which you add to the dependencies.
+
+[source,xml]
+----
+<cxf:cxfEndpoint id="routerEndpoint" address="http://localhost:9000/SoapContext/SoapPort"
+    serviceClass="org.apache.hello_world_soap_http.Greeter">
+    <cxf:features>
+        <wsa:addressing xmlns:wsa="http://cxf.apache.org/ws/addressing"/>
+    </cxf:features>
+</cxf:cxfEndpoint>
+----
+
+A feature applies to the endpoint that declares it: put it on the endpoint of the `from` for the service side, and on
+the endpoint of the `to` for the client side.
+
 You can find more advanced examples that show how to provide
 interceptors, properties and handlers on the CXF
 http://cxf.apache.org/docs/jax-ws-configuration.html[JAX-WS
