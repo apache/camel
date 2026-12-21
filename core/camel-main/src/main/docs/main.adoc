@@ -1399,7 +1399,7 @@ A batch job that must stop when its work is done can use `run()` with one of the
 |===
 | Option | Description
 | `camel.main.durationMaxSeconds` | Stop after this many seconds.
-| `camel.main.durationMaxIdleSeconds` | Stop when Camel has been idle for this many seconds: no message was created or completed, and no message is inflight.
+| `camel.main.durationMaxIdleSeconds` | Stop when Camel has been idle for this many seconds: no new message was created, and no message is inflight. The idle time counts from when the last message was created, so set it higher than the time it takes to process a message.
 | `camel.main.durationMaxMessages` | Stop after this many messages are done (completed or failed).
 | `camel.main.durationMaxAction` | What to do when a limit is hit: `shutdown` (the default) stops Camel and the JVM, and `stop` only stops the routes.
 |===
