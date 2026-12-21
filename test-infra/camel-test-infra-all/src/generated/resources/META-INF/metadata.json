@@ -546,7 +546,7 @@
   "groupId" : "org.apache.camel",
   "artifactId" : "camel-test-infra-hivemq",
   "version" : "4.25.0-SNAPSHOT",
-  "serviceVersion" : "2026.5",
+  "serviceVersion" : "2026.6",
   "uiSupported" : false
 }, {
   "service" : "org.apache.camel.test.infra.ibmmq.services.IbmMQInfraService",
