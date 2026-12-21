@@ -179,7 +179,7 @@ a `Content-Encoding` header of `gzip`, a `String`, `byte[]` or `InputStream` bod
 
 A `String`, `byte[]` or `File` body is sent with a `Content-Length` header. An `InputStream` body, and a body of any
 other type that is converted to an `InputStream`, is sent with `Transfer-Encoding: chunked`, as its length is not
-known (except a `ByteArrayInputStream`, such as a cached stream, which is sent with its length). When the server does
+known (except a `ByteArrayInputStream`, which is sent with its length). When the server does
 not accept a chunked request, convert the body to a `byte[]` first, with `convertBodyTo(byte[].class)` before the
 `to`. This reads the whole body into memory.
 
