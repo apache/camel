@@ -66,6 +66,12 @@ to the `Exchange`:
 |`Exchange.TIMER_COUNTER` |`Long` |The current fire counter. Starts from 1.
 |===
 
+=== Firing on one node of a cluster
+
+Each instance of the application runs its own timer. To fire on one node of a cluster only, use the
+xref:master-component.adoc[Master] component with a cluster service (see xref:manual::clustering.adoc[Clustering]),
+for example `from("master:myLock:timer:job?period=600000")`.
+
 == Example
 
 To set up a route that generates an event every 60 seconds:

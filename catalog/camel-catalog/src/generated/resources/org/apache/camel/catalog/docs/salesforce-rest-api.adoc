@@ -733,6 +733,20 @@ With this approach, you have complete control on the Salesforce request.
 `compositeMethod` option to override to the other supported value, `GET`, which returns a list of
 other available composite resources.
 
+*Composite Graph*
+
+The `composite` operation, also with `rawPayload=true`, sends to the `composite` resource only. Salesforce Composite Graph
+(`composite/graph`) has no operation of its own. Call it with the xref:ROOT:salesforce-component.adoc#raw[raw] operation,
+with the graph request as JSON in the body:
+
+----
+from("direct:graph")
+  .to("salesforce:raw?format=JSON&rawMethod=POST&rawPath=/services/data/v56.0/composite/graph")
+  .log("${body}");
+----
+
+The response is an `InputStream` with the JSON reply of Salesforce.
+
 [[composite-tree]]
 == Composite Tree
 

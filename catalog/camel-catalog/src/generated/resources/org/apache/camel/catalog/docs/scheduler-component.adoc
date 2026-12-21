@@ -91,6 +91,12 @@ The consumer will otherwise as by default return 1 message polled to the
 scheduler, every time the consumer has completed processing the
 exchange.
 
+=== Firing on one node of a cluster
+
+Each instance of the application runs its own scheduler. To fire on one node of a cluster only, use the
+xref:master-component.adoc[Master] component with a cluster service (see xref:manual::clustering.adoc[Clustering]),
+for example `from("master:myLock:scheduler:job?delay=600000")`.
+
 == Example
 
 To set up a route that generates an event every 60 seconds:
