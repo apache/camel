@@ -256,6 +256,18 @@ xref:threads-eip.adoc[Threads] EIPs do not hand the message to another thread: t
 transaction. The transaction stays open while the message waits, so the wait counts towards the timeout of the
 transaction, when it has one.
 
+=== Errors and redelivery in a transacted route
+
+The error handler of a transacted route runs inside the transaction, and so do its redeliveries and its
+`onException`. A redelivery retries the failed step in the same transaction, with the same connection, so it does not
+help when that connection is lost. When the error handler does not handle the exception, the transaction is rolled
+back.
+
+A failure to begin, commit or roll back the transaction, such as when the database is down, happens outside the error
+handler: no `onException` of the transacted route runs for it, and the exchange fails with it. To retry the whole
+transaction, let the consumer get the message again, such as a JMS consumer with `transacted=true`, which the broker
+delivers again after the rollback.
+
 === Using different transaction propagations
 
 In some rare situations, you may need to use multiple transactions with the same exchange.
