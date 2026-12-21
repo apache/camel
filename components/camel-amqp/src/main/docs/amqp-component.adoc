@@ -37,6 +37,10 @@ for this component:
 amqp:[queue:|topic:]destinationName[?options]
 ----
 
+The destination name is the AMQP 1.0 address of a queue or a topic. The component has no exchange or routing key:
+those are AMQP 0-9-1 concepts of RabbitMQ. To send to a RabbitMQ exchange with a routing key, use the
+xref:spring-rabbitmq-component.adoc[Spring RabbitMQ] component, such as `spring-rabbitmq:orders?routingKey=eu`.
+
 // component options: START
 include::partial$component-configure-options.adoc[]
 include::partial$component-endpoint-options.adoc[]
