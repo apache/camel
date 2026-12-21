@@ -32,15 +32,17 @@ TIP: See the related xref:eips:event-message.adoc[Event Message].
 == Using endpoint URI
 
 If you are using a component which defaults to `InOnly` you can override
-the xref:manual::exchange-pattern.adoc[Exchange Pattern] for a *consumer* endpoint using
-the pattern property.
+the xref:manual::exchange-pattern.adoc[Exchange Pattern] for an endpoint using
+the `exchangePattern` option.
 
 [source,text]
 ----
 foo:bar?exchangePattern=InOut
 ----
 
-IMPORTANT: This is only possible on endpoints used by consumers (i.e., in `<from>`).
+On a consumer endpoint (in `from`), the option sets the pattern of the exchanges that the consumer creates.
+On a producer endpoint (in `to`, `toD` or `recipientList`), it sets the pattern for that send only:
+after the send, the exchange has its previous pattern again.
 
 In the example below the message will be forced as a request reply message as the consumer
 is in `InOut` mode.
