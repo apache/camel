@@ -289,3 +289,9 @@ and `doCatch`). Suppressed exceptions are not matched. For example, an exception
 as a suppressed exception to the exception from the `doTry` block, so it does not cause a failover. And when an
 `onException` block or the `onWhen` of a `doCatch` fails with a new exception, the original exception is added as a
 suppressed exception to the new exception, so the new exception decides whether to fail over.
+
+==== Failing over on some HTTP status codes
+
+The failover is decided by the exception only. To fail over on some HTTP status codes only, make the HTTP endpoint
+fail only for those codes with its `okStatusCodeRange` option, and fail over on `HttpOperationFailedException`. For
+example, `to("http:service1?okStatusCodeRange=200-421,423-599")` fails, and so fails over, only on the status code 422.
