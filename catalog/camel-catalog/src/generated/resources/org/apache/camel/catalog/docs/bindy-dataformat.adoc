@@ -544,6 +544,10 @@ public class Client {
 }
 ----
 
+Each position can be used by one field only, also across the linked model classes: a model with two fields
+on the same position is rejected with an `IllegalArgumentException`. The positions may have gaps (for example
+`1`, `2`, `4`).
+
 *case 2: pattern*
 
 The pattern allows enriching or validates the format of your data

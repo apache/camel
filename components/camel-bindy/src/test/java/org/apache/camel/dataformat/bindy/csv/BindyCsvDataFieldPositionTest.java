@@ -1,0 +1,80 @@
+/*
+ * Licensed to the Apache Software Foundation (ASF) under one or more
+ * contributor license agreements.  See the NOTICE file distributed with
+ * this work for additional information regarding copyright ownership.
+ * The ASF licenses this file to You under the Apache License, Version 2.0
+ * (the "License"); you may not use this file except in compliance with
+ * the License.  You may obtain a copy of the License at
+ *
+ *      http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+package org.apache.camel.dataformat.bindy.csv;
+
+import org.apache.camel.CamelExecutionException;
+import org.apache.camel.builder.RouteBuilder;
+import org.apache.camel.component.mock.MockEndpoint;
+import org.apache.camel.dataformat.bindy.model.csv.MyCsvRecordDuplicatePosition;
+import org.apache.camel.dataformat.bindy.model.csv.MyCsvRecordPositionGap;
+import org.apache.camel.model.dataformat.BindyType;
+import org.apache.camel.test.junit6.CamelTestSupport;
+import org.junit.jupiter.api.Test;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertInstanceOf;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+public class BindyCsvDataFieldPositionTest extends CamelTestSupport {
+
+    @Test
+    public void testDefaultValuesWithPositionGapAndShortLine() throws Exception {
+        context.addRoutes(new RouteBuilder() {
+            @Override
+            public void configure() {
+                from("direct:gap").unmarshal().bindy(BindyType.Csv, MyCsvRecordPositionGap.class).to("mock:result");
+            }
+        });
+
+        MockEndpoint mock = getMockEndpoint("mock:result");
+        mock.expectedMessageCount(1);
+
+        // only the first field is in the line, so the default values of positions 2 and 4 are used
+        template.sendBody("direct:gap", "Camel");
+
+        mock.assertIsSatisfied();
+
+        MyCsvRecordPositionGap rec = mock.getReceivedExchanges().get(0).getMessage().getBody(MyCsvRecordPositionGap.class);
+        assertNotNull(rec);
+        assertEquals("Camel", rec.getName());
+        assertEquals("unknown", rec.getCity());
+        assertEquals("NL", rec.getCountry());
+    }
+
+    @Test
+    public void testDuplicatePositionIsRejected() throws Exception {
+        context.addRoutes(new RouteBuilder() {
+            @Override
+            public void configure() {
+                from("direct:duplicate").unmarshal().bindy(BindyType.Csv, MyCsvRecordDuplicatePosition.class)
+                        .to("mock:result");
+            }
+        });
+
+        CamelExecutionException e = assertThrows(CamelExecutionException.class,
+                () -> template.sendBody("direct:duplicate", "Camel,Amsterdam"));
+
+        IllegalArgumentException cause = assertInstanceOf(IllegalArgumentException.class, e.getCause());
+        String message = cause.getMessage();
+        assertTrue(message.contains("pos = 2"), message);
+        assertTrue(message.contains(MyCsvRecordDuplicatePosition.class.getName()), message);
+        assertTrue(message.contains("city"), message);
+        assertTrue(message.contains("country"), message);
+    }
+}

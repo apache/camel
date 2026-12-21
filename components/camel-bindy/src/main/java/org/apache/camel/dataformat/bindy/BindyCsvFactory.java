@@ -121,18 +121,22 @@ public class BindyCsvFactory extends BindyAbstractFactory implements BindyFactor
                                 cl.getName(), dataField.pos(), dataField);
                     }
 
+                    int pos = dataField.pos();
+                    Field existing = annotatedFields.get(pos);
+                    if (existing != null) {
+                        throw new IllegalArgumentException(
+                                "Invalid model: @DataField(pos = " + pos + ") is used by both field '" + existing.getName()
+                                                           + "' in class " + existing.getDeclaringClass().getName()
+                                                           + " and field '" + field.getName() + "' in class "
+                                                           + cl.getName() + "; each position must be unique");
+                    }
+
                     if (dataField.required()) {
                         ++numberMandatoryFields;
                     } else {
                         ++numberOptionalFields;
                     }
 
-                    int pos = dataField.pos();
-                    if (annotatedFields.containsKey(pos)) {
-                        Field f = annotatedFields.get(pos);
-                        LOG.warn("Potentially invalid model: existing @DataField '{}' replaced by '{}'", f.getName(),
-                                field.getName());
-                    }
                     dataFields.put(pos, dataField);
                     annotatedFields.put(pos, field);
                     maxpos = Math.max(maxpos, pos);
@@ -723,10 +727,11 @@ public class BindyCsvFactory extends BindyAbstractFactory implements BindyFactor
     private void setDefaultValuesForFields(final Map<String, Object> model)
             throws Exception {
         // Set the default values, if defined
-        for (int i = 1; i <= dataFields.size(); i++) {
-            Field field = annotatedFields.get(i);
+        // iterate the declared positions, as they can have gaps (for example 1, 2, 4)
+        for (Entry<Integer, DataField> entry : dataFields.entrySet()) {
+            Field field = annotatedFields.get(entry.getKey());
             field.setAccessible(true);
-            DataField dataField = dataFields.get(i);
+            DataField dataField = entry.getValue();
             Object modelField = model.get(field.getDeclaringClass().getName());
             if (field.get(modelField) == null && !dataField.defaultValue().isEmpty()) {
                 FormattingOptions formattingOptions = ConverterUtils.convert(dataField,
