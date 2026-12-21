@@ -92,6 +92,48 @@ exchange.getIn().setBody(event);
 getAsyncProcessor().process(exchange, defaultConsumerCallback(exchange, true));
 ----
 
+`doStart` must return once the consumer is set up: the route, and the CamelContext, only finish starting when it
+returns. A consumer that reads in a loop, such as from a stream or a socket, runs the loop on a thread of its own. It
+creates the thread in `doStart`, ends the loop when `isRunAllowed()` is false, and shuts the thread down in `doStop`, as
+the Stream component does:
+
+[source,java]
+----
+public class MyReadingConsumer extends DefaultConsumer implements Runnable {
+
+    private ExecutorService executor;
+
+    public MyReadingConsumer(MyEndpoint endpoint, Processor processor) {
+        super(endpoint, processor);
+    }
+
+    @Override
+    protected void doStart() throws Exception {
+        super.doStart();
+        executor = getEndpoint().getCamelContext().getExecutorServiceManager()
+                .newSingleThreadExecutor(this, "MyReadingConsumer");
+        executor.execute(this);
+    }
+
+    @Override
+    protected void doStop() throws Exception {
+        if (executor != null) {
+            getEndpoint().getCamelContext().getExecutorServiceManager().shutdownNow(executor);
+            executor = null;
+        }
+        super.doStop();
+    }
+
+    @Override
+    public void run() {
+        while (isRunAllowed()) {
+            Object item = readNext(); // waits for the next item of the external system
+            // create an exchange and call the route, as in onEvent above
+        }
+    }
+}
+----
+
 A consumer that polls the external system extends `ScheduledPollConsumer` and implements `poll()`.
 Camel calls `poll()` on a schedule, and the method returns the number of messages it sent to the route.
 Let the endpoint extend `ScheduledPollEndpoint` so that users can configure the schedule with options such as `delay`
