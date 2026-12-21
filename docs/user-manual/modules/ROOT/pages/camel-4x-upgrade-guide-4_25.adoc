@@ -1359,6 +1359,19 @@ A class in `camel.main.routesBuilderClasses` that cannot be found (such as a typ
 route loading errors do. With `camel.main.routesCollectorIgnoreLoadingError=true` it is logged as a WARN, and Camel
 starts with the other routes. Spaces around the class names are now allowed.
 
+=== camel-main - durationMaxIdleSeconds counts completion and failure events as activity, also without durationMaxMessages
+
+With `camel.main.durationMaxIdleSeconds`, Camel Main restarted the idle time when a message completed or failed only if
+`camel.main.durationMaxMessages` was above 0 too. Without `durationMaxMessages`, the end of a message did not restart
+the idle time, so Camel could stop (or stop its routes, with `durationMaxAction=stop`) within about a second after a
+message that took longer than the idle time. Now, for the idle time, Camel Main handles the end of a message as it
+handles its start, with and without `durationMaxMessages`.
+
+Camel can therefore stop later than before. An application that gets its next message within the idle time after the end
+of the previous one can now keep running, where it could stop before: for example with an idle time of 3 seconds, and a
+message every 5 seconds that takes 3.5 seconds. `durationMaxMessages` or `durationMaxSeconds` can stop Camel after a
+number of messages or after a time.
+
 === camel-api - KeyManagersParameters uses the keystore password as the keyPassword fallback
 
 When `KeyManagersParameters.keyPassword` is not configured, Camel now uses
