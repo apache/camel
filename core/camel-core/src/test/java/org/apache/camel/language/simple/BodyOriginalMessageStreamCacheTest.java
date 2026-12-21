@@ -61,6 +61,9 @@ public class BodyOriginalMessageStreamCacheTest extends ContextTestSupport {
                 from("direct:start")
                         .transform().simple("Bye ${body}")
                         .to("mock:foo")
+                        // record which stream cache the original body is, to check that the spool test uses a file
+                        .process(e -> e.getMessage().setHeader("originalType",
+                                e.getUnitOfWork().getOriginalInMessage().getBody().getClass().getSimpleName()))
                         .setHeader("first").simple("${originalBody}", String.class)
                         .setHeader("second").simple("${originalBody}", String.class)
                         .setBody(simple("${originalBody}"))
