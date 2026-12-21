@@ -159,6 +159,13 @@ public void testMockEndpoints() throws Exception {
 In the unit test method above, we first advise the route by ID, where we auto mock all the endpoints.
 After that we start Camel.
 
+NOTE: Advice changes the route in the `CamelContext`, and it cannot be undone. A second `adviceWith` works on the
+route as it was advised before, so advising in a `@BeforeEach` method of a `CamelContext` that the test methods
+share adds the steps again for each test method: `weaveAddLast` then adds a second `to`. `CamelTestSupport` gives each
+test method a new `CamelContext` by default. The context is shared with `@TestInstance(Lifecycle.PER_CLASS)`, and in
+Spring tests, where Spring caches the application context. There, advise the routes once, or use
+`@DirtiesContext(classMode = ClassMode.AFTER_EACH_TEST_METHOD)`.
+
 === Logging before and after advicing routes
 
 When using `adviceWith` then Camel will automatically log, the before and after, of each adviced route, in XML format.
