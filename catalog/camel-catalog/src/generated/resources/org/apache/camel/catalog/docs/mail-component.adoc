@@ -520,6 +520,19 @@ These parameters should help to prevent bad performance when working with folder
 In previous versions, these parameters have been evaluated too late, so that big mailboxes could still cause performance problems.
 With Camel 3.1, these parameters are evaluated earlier during the poll to avoid these problems.
 
+=== When a mail is marked as SEEN or deleted
+
+The consumer marks a mail when the exchange of that mail completes, not when it polls the mail. When the exchange
+succeeds, the mail is copied to `copyTo`, then deleted with `delete=true` or else marked as SEEN, and moved to
+`moveTo` (`copyTo` and `moveTo` are for IMAP only). The `CamelMailCopyTo`, `CamelMailMoveTo` and `CamelMailDelete`
+headers override these options for one mail. When the exchange fails, the mail is not marked, so with the default
+`peek=true` (IMAP) it stays unseen and a later poll consumes it again.
+
+The exchange completes at the end of the route that consumes the mail. When that route hands the mail over to another
+route through a queue, such as `seda` or a one-way JMS message, the exchange completes once the message is queued: the
+mail is marked or deleted before the other route has processed it. To mark or delete a mail only when all its work is
+done, do that work in the same exchange, such as in routes that are called with `direct`.
+
 === Consuming one mailbox with several consumers
 
 Several consumers (in one or more applications) can consume the same mailbox when they share an
