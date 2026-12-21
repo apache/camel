@@ -142,7 +142,7 @@ final class ProcessorHelper {
             // option values; registry references (#bean:, #type:) are still resolved (CAMEL-27160).
             try {
                 String resolved = EndpointHelper.resolveEndpointUriPropertyPlaceholders(ecc, uri);
-                NormalizedUri cached = cache != null ? cache.get(resolved) : null;
+                NormalizedUri cached = cache != null && resolved != null ? cache.get(resolved) : null;
                 return cached != null ? cached : NormalizedUri.newNormalizedUri(resolved, false, true);
             } catch (ResolveEndpointFailedException e) {
                 throw e;

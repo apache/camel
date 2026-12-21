@@ -29,13 +29,19 @@ import org.apache.camel.ContextTestSupport;
 import org.apache.camel.Endpoint;
 import org.apache.camel.Exchange;
 import org.apache.camel.builder.RouteBuilder;
+import org.apache.camel.component.properties.DefaultPropertiesParser;
+import org.apache.camel.component.properties.PropertiesComponent;
+import org.apache.camel.component.properties.PropertiesLookup;
+import org.apache.camel.component.properties.PropertiesParser;
 import org.apache.camel.impl.DefaultCamelContext;
 import org.apache.camel.impl.engine.DefaultEndpointRegistry;
+import org.apache.camel.processor.async.MyAsyncComponent;
 import org.apache.camel.spi.EndpointRegistry;
 import org.apache.camel.spi.NormalizedEndpointUri;
 import org.apache.camel.support.NormalizedUri;
 import org.junit.jupiter.api.Test;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotSame;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -50,7 +56,11 @@ class DynamicRecipientUriCacheTest extends ContextTestSupport {
     private static final String ORDERS = "mock:orders?retainLast=5";
     private static final String AUDIT = "mock:audit";
 
-    private final List<NormalizedUri> lookups = new CopyOnWriteArrayList<>();
+    private record Lookup(NormalizedUri uri, Thread thread) {
+    }
+
+    // the lookups of the current send
+    private final List<Lookup> lookups = new CopyOnWriteArrayList<>();
 
     @Override
     protected CamelContext createCamelContext() throws Exception {
@@ -62,13 +72,14 @@ class DynamicRecipientUriCacheTest extends ContextTestSupport {
                     public Endpoint get(Object key) {
                         // observe the key of each lookup of a recipient computed from the message
                         if (key instanceof NormalizedUri uri && uri.isLiteralOptionBinding()) {
-                            lookups.add(uri);
+                            lookups.add(new Lookup(uri, Thread.currentThread()));
                         }
                         return super.get(key);
                     }
                 };
             }
         };
+        context.addComponent("async", new MyAsyncComponent());
         context.getRegistry().bind("router", new StepRouter());
         return context;
     }
@@ -78,16 +89,16 @@ class DynamicRecipientUriCacheTest extends ContextTestSupport {
         getMockEndpoint(ORDERS).expectedMessageCount(3);
         getMockEndpoint(AUDIT).expectedMessageCount(3);
 
-        template.sendBodyAndHeader("direct:recipientList", "first", "targets", ORDERS + "," + AUDIT);
-        NormalizedUri orders = lastLookup(ORDERS);
-        NormalizedUri audit = lastLookup(AUDIT);
-        template.sendBodyAndHeader("direct:recipientList", "second", "targets", ORDERS + "," + AUDIT);
-        assertSame(orders, lastLookup(ORDERS));
-        assertSame(audit, lastLookup(AUDIT));
+        send("direct:recipientList", "first", ORDERS + "," + AUDIT);
+        NormalizedUri orders = lookupOf(ORDERS);
+        NormalizedUri audit = lookupOf(AUDIT);
+        send("direct:recipientList", "second", ORDERS + "," + AUDIT);
+        assertSame(orders, lookupOf(ORDERS));
+        assertSame(audit, lookupOf(AUDIT));
         // the recipients are trimmed before the lookup
-        template.sendBodyAndHeader("direct:recipientList", "third", "targets", " " + AUDIT + " , " + ORDERS + " ");
-        assertSame(orders, lastLookup(ORDERS));
-        assertSame(audit, lastLookup(AUDIT));
+        send("direct:recipientList", "third", " " + AUDIT + " , " + ORDERS + " ");
+        assertSame(orders, lookupOf(ORDERS));
+        assertSame(audit, lookupOf(AUDIT));
 
         assertMockEndpointsSatisfied();
     }
@@ -98,12 +109,12 @@ class DynamicRecipientUriCacheTest extends ContextTestSupport {
         getMockEndpoint(AUDIT).expectedMessageCount(2);
 
         // the recipients are read before any is sent, as the stream cache body is copied for each of them
-        template.sendBodyAndHeader("direct:parallel", streamOf("first"), "targets", ORDERS + "," + AUDIT);
-        NormalizedUri orders = lastLookup(ORDERS);
-        NormalizedUri audit = lastLookup(AUDIT);
-        template.sendBodyAndHeader("direct:parallel", streamOf("second"), "targets", ORDERS + "," + AUDIT);
-        assertSame(orders, lastLookup(ORDERS));
-        assertSame(audit, lastLookup(AUDIT));
+        send("direct:parallel", streamOf("first"), ORDERS + "," + AUDIT);
+        NormalizedUri orders = lookupOf(ORDERS);
+        NormalizedUri audit = lookupOf(AUDIT);
+        send("direct:parallel", streamOf("second"), ORDERS + "," + AUDIT);
+        assertSame(orders, lookupOf(ORDERS));
+        assertSame(audit, lookupOf(AUDIT));
 
         assertMockEndpointsSatisfied();
     }
@@ -113,12 +124,12 @@ class DynamicRecipientUriCacheTest extends ContextTestSupport {
         getMockEndpoint(ORDERS).expectedMessageCount(2);
         getMockEndpoint(AUDIT).expectedMessageCount(2);
 
-        template.sendBodyAndHeader("direct:routingSlip", "first", "slip", ORDERS + "," + AUDIT);
-        NormalizedUri orders = lastLookup(ORDERS);
-        NormalizedUri audit = lastLookup(AUDIT);
-        template.sendBodyAndHeader("direct:routingSlip", "second", "slip", ORDERS + "," + AUDIT);
-        assertSame(orders, lastLookup(ORDERS));
-        assertSame(audit, lastLookup(AUDIT));
+        send("direct:routingSlip", "first", ORDERS + "," + AUDIT);
+        NormalizedUri orders = lookupOf(ORDERS);
+        NormalizedUri audit = lookupOf(AUDIT);
+        send("direct:routingSlip", "second", ORDERS + "," + AUDIT);
+        assertSame(orders, lookupOf(ORDERS));
+        assertSame(audit, lookupOf(AUDIT));
 
         assertMockEndpointsSatisfied();
     }
@@ -128,14 +139,16 @@ class DynamicRecipientUriCacheTest extends ContextTestSupport {
         getMockEndpoint(ORDERS).expectedMessageCount(2);
         getMockEndpoint(AUDIT).expectedMessageCount(2);
 
-        // the steps after the seda step continue on another thread, in the callback of the asynchronous step
-        String slip = "seda:async?timeout=20000," + ORDERS + "," + AUDIT;
-        template.requestBodyAndHeader("direct:routingSlip", "first", "slip", slip);
-        NormalizedUri orders = lastLookup(ORDERS);
-        NormalizedUri audit = lastLookup(AUDIT);
-        template.requestBodyAndHeader("direct:routingSlip", "second", "slip", slip);
-        assertSame(orders, lastLookup(ORDERS));
-        assertSame(audit, lastLookup(AUDIT));
+        // the async step completes on a thread of its producer, which then continues with the remaining steps
+        String slip = "async:bye:camel?delay=0," + ORDERS + "," + AUDIT;
+        send("direct:routingSlip", "first", slip);
+        NormalizedUri orders = lookupOf(ORDERS);
+        NormalizedUri audit = lookupOf(AUDIT);
+        send("direct:routingSlip", "second", slip);
+        assertSame(orders, lookupOf(ORDERS));
+        assertSame(audit, lookupOf(AUDIT));
+        assertNotSame(Thread.currentThread(), threadOf(ORDERS));
+        assertNotSame(Thread.currentThread(), threadOf(AUDIT));
 
         assertMockEndpointsSatisfied();
     }
@@ -145,12 +158,12 @@ class DynamicRecipientUriCacheTest extends ContextTestSupport {
         getMockEndpoint(ORDERS).expectedMessageCount(2);
         getMockEndpoint(AUDIT).expectedMessageCount(2);
 
-        template.sendBody("direct:dynamicRouter", "first");
-        NormalizedUri orders = lastLookup(ORDERS);
-        NormalizedUri audit = lastLookup(AUDIT);
-        template.sendBody("direct:dynamicRouter", "second");
-        assertSame(orders, lastLookup(ORDERS));
-        assertSame(audit, lastLookup(AUDIT));
+        send("direct:dynamicRouter", "first", null);
+        NormalizedUri orders = lookupOf(ORDERS);
+        NormalizedUri audit = lookupOf(AUDIT);
+        send("direct:dynamicRouter", "second", null);
+        assertSame(orders, lookupOf(ORDERS));
+        assertSame(audit, lookupOf(AUDIT));
 
         assertMockEndpointsSatisfied();
     }
@@ -165,14 +178,15 @@ class DynamicRecipientUriCacheTest extends ContextTestSupport {
         context.getPropertiesComponent().setLocalProperties(side);
         try {
             side.setProperty("side", "left");
-            template.sendBodyAndHeader("direct:recipientList", "first", "targets", "mock:{{side}}");
-            NormalizedUri left = lastLookup("mock:left");
+            send("direct:recipientList", "first", "mock:{{side}}");
+            NormalizedUri left = lookupOf("mock:left");
             side.setProperty("side", "right");
-            template.sendBodyAndHeader("direct:recipientList", "second", "targets", "mock:{{side}}");
+            send("direct:recipientList", "second", "mock:{{side}}");
+            lookupOf("mock:right");
             side.setProperty("side", "left");
-            template.sendBodyAndHeader("direct:recipientList", "third", "targets", "mock:{{side}}");
+            send("direct:recipientList", "third", "mock:{{side}}");
             // the cache is keyed on the resolved uri
-            assertSame(left, lastLookup("mock:left"));
+            assertSame(left, lookupOf("mock:left"));
         } finally {
             context.getPropertiesComponent().setLocalProperties(null);
         }
@@ -181,19 +195,45 @@ class DynamicRecipientUriCacheTest extends ContextTestSupport {
     }
 
     @Test
+    void placeholderResolvedToNullFailsAsWithoutCache() {
+        // a custom properties parser can resolve a uri to null
+        PropertiesComponent pc = (PropertiesComponent) context.getPropertiesComponent();
+        PropertiesParser parser = pc.getPropertiesParser();
+        pc.setPropertiesParser(new DefaultPropertiesParser(pc) {
+            @Override
+            public String parseUri(
+                    String text, PropertiesLookup properties, boolean defaultFallbackEnabled, boolean keepUnresolvedOptional,
+                    boolean nestedPlaceholder) {
+                return "{{empty}}".equals(text)
+                        ? null
+                        : super.parseUri(text, properties, defaultFallbackEnabled, keepUnresolvedOptional, nestedPlaceholder);
+            }
+        });
+        try {
+            Exception cached = assertThrows(CamelExecutionException.class,
+                    () -> send("direct:recipientList", "cached", "{{empty}}"));
+            Exception uncached = assertThrows(CamelExecutionException.class,
+                    () -> send("direct:uncachedRecipientList", "uncached", "{{empty}}"));
+            assertEquals(uncached.getCause().getClass(), cached.getCause().getClass());
+            assertEquals(uncached.getCause().getMessage(), cached.getCause().getMessage());
+        } finally {
+            pc.setPropertiesParser(parser);
+        }
+    }
+
+    @Test
     void rejectedSchemesAreNotCached() throws Exception {
         getMockEndpoint(ORDERS).expectedBodiesReceived("first", "last");
 
-        template.sendBodyAndHeader("direct:allowed", "first", "targets", ORDERS);
-        NormalizedUri orders = lastLookup(ORDERS);
+        send("direct:allowed", "first", ORDERS);
+        NormalizedUri orders = lookupOf(ORDERS);
         // more rejected uris than the cache has entries: none of them takes the place of the accepted uri
         for (int i = 0; i < 20; i++) {
             String rejected = "seda:rejected" + i;
-            assertThrows(CamelExecutionException.class,
-                    () -> template.sendBodyAndHeader("direct:allowed", "rejected", "targets", rejected));
+            assertThrows(CamelExecutionException.class, () -> send("direct:allowed", "rejected", rejected));
         }
-        template.sendBodyAndHeader("direct:allowed", "last", "targets", ORDERS);
-        assertSame(orders, lastLookup(ORDERS));
+        send("direct:allowed", "last", ORDERS);
+        assertSame(orders, lookupOf(ORDERS));
 
         assertMockEndpointsSatisfied();
     }
@@ -202,16 +242,16 @@ class DynamicRecipientUriCacheTest extends ContextTestSupport {
     void unresolvedUrisAreNotCached() throws Exception {
         getMockEndpoint(ORDERS).expectedBodiesReceived("first", "unresolved", "last");
 
-        template.sendBodyAndHeader("direct:ignoreInvalid", "first", "targets", ORDERS);
-        NormalizedUri orders = lastLookup(ORDERS);
+        send("direct:ignoreInvalid", "first", ORDERS);
+        NormalizedUri orders = lookupOf(ORDERS);
         // more invalid uris than the cache has entries, which the recipient list ignores
         StringBuilder invalid = new StringBuilder();
         for (int i = 0; i < 20; i++) {
             invalid.append("unknown:invalid").append(i).append(',');
         }
-        template.sendBodyAndHeader("direct:ignoreInvalid", "unresolved", "targets", invalid + ORDERS);
-        template.sendBodyAndHeader("direct:ignoreInvalid", "last", "targets", ORDERS);
-        assertSame(orders, lastLookup(ORDERS));
+        send("direct:ignoreInvalid", "unresolved", invalid + ORDERS);
+        send("direct:ignoreInvalid", "last", ORDERS);
+        assertSame(orders, lookupOf(ORDERS));
 
         assertMockEndpointsSatisfied();
     }
@@ -220,48 +260,64 @@ class DynamicRecipientUriCacheTest extends ContextTestSupport {
     void cacheIsNotUsedWhenCachingIsDisabled() throws Exception {
         getMockEndpoint(ORDERS).expectedMessageCount(4);
 
-        template.sendBodyAndHeader("direct:uncachedRecipientList", "first", "targets", ORDERS);
-        NormalizedUri first = lastLookup(ORDERS);
-        template.sendBodyAndHeader("direct:uncachedRecipientList", "second", "targets", ORDERS);
-        assertNotSame(first, lastLookup(ORDERS));
+        send("direct:uncachedRecipientList", "first", ORDERS);
+        NormalizedUri first = lookupOf(ORDERS);
+        send("direct:uncachedRecipientList", "second", ORDERS);
+        assertNotSame(first, lookupOf(ORDERS));
 
-        template.sendBodyAndHeader("direct:uncachedRoutingSlip", "third", "slip", ORDERS);
-        NormalizedUri third = lastLookup(ORDERS);
-        template.sendBodyAndHeader("direct:uncachedRoutingSlip", "fourth", "slip", ORDERS);
-        assertNotSame(third, lastLookup(ORDERS));
+        send("direct:uncachedRoutingSlip", "third", ORDERS);
+        NormalizedUri third = lookupOf(ORDERS);
+        send("direct:uncachedRoutingSlip", "fourth", ORDERS);
+        assertNotSame(third, lookupOf(ORDERS));
 
         assertMockEndpointsSatisfied();
     }
 
     @Test
-    void cacheIsClearedOnStop() throws Exception {
+    void cacheIsClearedOnRestart() throws Exception {
         getMockEndpoint(ORDERS).expectedMessageCount(4);
 
-        template.sendBodyAndHeader("direct:recipientList", "first", "targets", ORDERS);
-        NormalizedUri first = lastLookup(ORDERS);
+        send("direct:recipientList", "first", ORDERS);
+        NormalizedUri first = lookupOf(ORDERS);
         context.getRouteController().stopRoute("recipientList");
         context.getRouteController().startRoute("recipientList");
-        template.sendBodyAndHeader("direct:recipientList", "second", "targets", ORDERS);
-        assertNotSame(first, lastLookup(ORDERS));
+        send("direct:recipientList", "second", ORDERS);
+        assertNotSame(first, lookupOf(ORDERS));
 
-        template.sendBodyAndHeader("direct:routingSlip", "third", "slip", ORDERS);
-        NormalizedUri third = lastLookup(ORDERS);
+        send("direct:routingSlip", "third", ORDERS);
+        NormalizedUri third = lookupOf(ORDERS);
         context.getRouteController().stopRoute("routingSlip");
         context.getRouteController().startRoute("routingSlip");
-        template.sendBodyAndHeader("direct:routingSlip", "fourth", "slip", ORDERS);
-        assertNotSame(third, lastLookup(ORDERS));
+        send("direct:routingSlip", "fourth", ORDERS);
+        assertNotSame(third, lookupOf(ORDERS));
 
         assertMockEndpointsSatisfied();
     }
 
-    private NormalizedUri lastLookup(String rawUri) {
+    /**
+     * Sends a message with the given recipients, observing only the lookups of this send.
+     */
+    private void send(String uri, Object body, String recipients) {
+        lookups.clear();
+        template.requestBodyAndHeader(uri, body, "recipients", recipients);
+    }
+
+    private NormalizedUri lookupOf(String rawUri) {
+        return lastLookup(rawUri).uri();
+    }
+
+    private Thread threadOf(String rawUri) {
+        return lastLookup(rawUri).thread();
+    }
+
+    private Lookup lastLookup(String rawUri) {
         for (int i = lookups.size() - 1; i >= 0; i--) {
-            NormalizedUri uri = lookups.get(i);
-            if (rawUri.equals(uri.getRawUri())) {
-                return uri;
+            Lookup lookup = lookups.get(i);
+            if (rawUri.equals(lookup.uri().getRawUri())) {
+                return lookup;
             }
         }
-        return fail("No lookup of " + rawUri);
+        return fail("No lookup of " + rawUri + " in the last send");
     }
 
     private static ByteArrayInputStream streamOf(String body) {
@@ -289,15 +345,14 @@ class DynamicRecipientUriCacheTest extends ContextTestSupport {
         return new RouteBuilder() {
             @Override
             public void configure() {
-                from("direct:recipientList").routeId("recipientList").recipientList(header("targets"));
-                from("direct:parallel").recipientList(header("targets")).parallelProcessing();
-                from("direct:routingSlip").routeId("routingSlip").routingSlip(header("slip"));
+                from("direct:recipientList").routeId("recipientList").recipientList(header("recipients"));
+                from("direct:parallel").recipientList(header("recipients")).parallelProcessing();
+                from("direct:routingSlip").routeId("routingSlip").routingSlip(header("recipients"));
                 from("direct:dynamicRouter").dynamicRouter(method("router", "route"));
-                from("direct:allowed").recipientList(header("targets")).allowedSchemes("mock");
-                from("direct:ignoreInvalid").recipientList(header("targets")).ignoreInvalidEndpoints();
-                from("direct:uncachedRecipientList").recipientList(header("targets")).cacheSize(-1);
-                from("direct:uncachedRoutingSlip").routingSlip(header("slip")).cacheSize(-1);
-                from("seda:async").transform(body());
+                from("direct:allowed").recipientList(header("recipients")).allowedSchemes("mock");
+                from("direct:ignoreInvalid").recipientList(header("recipients")).ignoreInvalidEndpoints();
+                from("direct:uncachedRecipientList").recipientList(header("recipients")).cacheSize(-1);
+                from("direct:uncachedRoutingSlip").routingSlip(header("recipients")).cacheSize(-1);
             }
         };
     }

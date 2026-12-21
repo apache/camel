@@ -72,12 +72,23 @@ class RecipientUriCacheTest {
     void keepsOnlyUrisOfLimitedLength() {
         String atLimit = "mock:" + "x".repeat(RecipientUriCache.MAX_URI_LENGTH - "mock:".length());
         String oversized = atLimit + "x";
+        // fill the cache, with the uri at the limit as the oldest entry
         NormalizedUri kept = uri(atLimit);
         cache.put(kept);
+        NormalizedUri[] others = new NormalizedUri[7];
+        for (int i = 0; i < others.length; i++) {
+            others[i] = uri("mock:target" + i);
+            cache.put(others[i]);
+        }
+
+        // an oversized uri takes no entry, so it does not replace the oldest one
         cache.put(uri(oversized));
 
         assertSame(kept, cache.get(atLimit));
         assertNull(cache.get(oversized));
+        for (int i = 0; i < others.length; i++) {
+            assertSame(others[i], cache.get("mock:target" + i));
+        }
     }
 
     @Test

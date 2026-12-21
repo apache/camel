@@ -73,9 +73,9 @@ public class RoutingSlip extends BaseProcessorSupport implements Traceable, IdAw
     protected final CamelContext camelContext;
     protected AsyncProcessor errorHandler;
     protected Set<String> allowedSchemes;
-    // the normalized uris of the recent steps of the current start (none when caching is disabled). Each step reads it
-    // once and adds its uri to the cache it read, and stopping the processor detaches the cache, so an exchange that is
-    // still running then cannot keep its uri on the processor
+    // the normalized uris of the recent steps (none when caching is disabled), created on start and detached on stop, so
+    // a stopped processor keeps no uri. Each step reads it once and adds its uri to the cache it read. The cache only
+    // saves the normalization: the allowed schemes and the endpoint are still checked on every exchange
     private volatile RecipientUriCache uriCache;
 
     /**
