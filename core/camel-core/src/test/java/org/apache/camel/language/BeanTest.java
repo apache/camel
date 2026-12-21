@@ -24,6 +24,8 @@ import org.apache.camel.Message;
 import org.apache.camel.NoSuchBeanException;
 import org.apache.camel.component.bean.MethodNotFoundException;
 import org.apache.camel.language.bean.BeanExpression;
+import org.apache.camel.model.language.MethodCallExpression;
+import org.apache.camel.spi.Language;
 import org.apache.camel.spi.Registry;
 import org.junit.jupiter.api.Test;
 
@@ -90,6 +92,30 @@ public class BeanTest extends LanguageTestSupport {
 
         Object result = exp.evaluate(exchange, Object.class);
         assertEquals("Hello Claus", result);
+    }
+
+    @Test
+    public void testStringBeanInstanceIsUsedUnchanged() {
+        context.getPropertiesComponent().addInitialProperty("myKey", "abc");
+        Language language = context.resolveLanguage("bean");
+
+        Expression exp = language.createExpression(null, new Object[] { null, "x {{myKey}} y", "toString" });
+        exp.init(context);
+        assertEquals("x {{myKey}} y", exp.evaluate(exchange, Object.class));
+
+        exp = language.createExpression(null, new Object[] { null, "#foo", "length" });
+        exp.init(context);
+        assertEquals(4, exp.evaluate(exchange, Object.class));
+    }
+
+    @Test
+    public void testPlaceholdersInRefAndMethodAreResolved() {
+        context.getPropertiesComponent().addInitialProperty("myRef", "foo");
+        context.getPropertiesComponent().addInitialProperty("myMethod", "cheese");
+
+        Expression exp = new MethodCallExpression("{{myRef}}", "{{myMethod}}").createExpression(context);
+        exp.init(context);
+        assertEquals("abc", exp.evaluate(exchange, Object.class));
     }
 
     @Test
