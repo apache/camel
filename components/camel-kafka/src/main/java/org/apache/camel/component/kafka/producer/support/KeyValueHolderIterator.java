@@ -35,6 +35,9 @@ public class KeyValueHolderIterator implements Iterator<KeyValueHolder<Object, P
     private final String msgTopic;
     private final Integer msgPartitionKey;
     private final Object msgKey;
+    // msgKey converted for the key serializer, once for all the elements that are not an Exchange or a Message
+    private Object convertedMsgKey;
+    private boolean msgKeyConverted;
     private final Long msgTimestamp;
     private final PropagatedHeadersProvider propagatedHeadersProvider;
 
@@ -112,15 +115,23 @@ public class KeyValueHolderIterator implements Iterator<KeyValueHolder<Object, P
         }
 
         Object convertedBody = tryConvertToSerializedType(exchange, body, valueSerializer);
-        Object key = msgKey != null
-                ? tryConvertToSerializedType(exchange, msgKey, kafkaConfiguration.getKeySerializer())
-                : null;
+        Object key = getConvertedMsgKey();
 
         return new KeyValueHolder<>(
                 body,
                 new ProducerRecord<>(
                         msgTopic, msgPartitionKey, msgTimestamp, key, convertedBody,
                         propagatedHeadersProvider.getHeaders(exchange, exchange.getIn())));
+    }
+
+    private Object getConvertedMsgKey() {
+        if (!msgKeyConverted) {
+            convertedMsgKey = msgKey != null
+                    ? tryConvertToSerializedType(exchange, msgKey, kafkaConfiguration.getKeySerializer())
+                    : null;
+            msgKeyConverted = true;
+        }
+        return convertedMsgKey;
     }
 
     private Message getInnerMessage(Object object) {
