@@ -1609,6 +1609,14 @@ YAML::
 ----
 ====
 
+==== Message order with concurrent consumers
+
+With the default `concurrentConsumers=1` (and without `asyncConsumer=true`), a route processes the messages of a
+queue one at a time, in the order the broker delivers them. With more consumers (`concurrentConsumers` or
+`maxConcurrentConsumers` above 1, or several routes or applications on the same queue), the messages are processed in
+parallel and can complete in another order. To keep related messages in order, set the `JMSXGroupID` header when
+sending: ActiveMQ Classic and ActiveMQ Artemis deliver all the messages of a group to the same consumer.
+
 === Prefetch and concurrent consumers
 
 Most JMS clients send messages to a consumer before it asks for them, and buffer them in the client (prefetch). A
