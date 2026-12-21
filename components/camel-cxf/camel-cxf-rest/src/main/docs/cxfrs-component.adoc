@@ -378,6 +378,41 @@ public interface CustomerServiceResource {
 }
 ----
 
+==== HTTP response headers with the Default binding style
+
+With the `Default` binding style, the headers of the Camel message do not become HTTP response headers. When the
+message body is not a `jakarta.ws.rs.core.Response`, only these headers reach the HTTP response:
+
+* `CamelHttpResponseCode`: the HTTP status code.
+* `Content-Type`: the content type of the response.
+* `org.apache.cxf.message.Message.PROTOCOL_HEADERS` (`CxfConstants.PROTOCOL_HEADERS`): a `Map` from the HTTP header
+name to a `List<String>` of values, or to one value.
+
+To send other response headers, use one of these:
+
+* Put them in the `CxfConstants.PROTOCOL_HEADERS` map, as shown below. With `synchronous=true` the consumer ignores this
+map and the `Content-Type` header: build a `Response` instead.
+* Set the message body to a `jakarta.ws.rs.core.Response` that has the status, the headers and the entity. The consumer
+sends it as it is, and ignores the `CamelHttpResponseCode` and `Content-Type` headers.
+* Use the `SimpleConsumer` binding style, which sends the Camel headers that the `HeaderFilterStrategy` allows. The
+HTTP headers of the request, and the parameters that became headers, are on the message too, so the response
+includes them unless the route removes them.
+
+._Java-only: set HTTP response headers with the Default binding style_
+[source,java]
+----
+from("cxfrs:bean:rsServer")
+    .process(exchange -> {
+        Map<String, List<String>> headers = new HashMap<>();
+        headers.put("Cache-Control", List.of("no-cache"));
+        headers.put("Location", List.of("/customerservice/customers/123"));
+        exchange.getMessage().setHeader(CxfConstants.PROTOCOL_HEADERS, headers);
+        exchange.getMessage().setHeader(Exchange.HTTP_RESPONSE_CODE, 201);
+        exchange.getMessage().setHeader(Exchange.CONTENT_TYPE, "application/json");
+        exchange.getMessage().setBody("{\"id\": 123}");
+    });
+----
+
 === How to invoke the REST service through camel-cxfrs producer
 
 The `camel-cxfrs` producer calls the REST service with one of the two client APIs of the
