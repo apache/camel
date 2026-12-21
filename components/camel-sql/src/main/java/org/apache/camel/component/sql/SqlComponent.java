@@ -68,7 +68,8 @@ public class SqlComponent extends HealthCheckComponent implements SecretRotation
               description = "The number of rows that the JDBC driver fetches from the database at a time when more rows are"
                             + " needed (Statement.setFetchSize), for the endpoints that do not set their own. It is a hint that the driver may"
                             + " ignore: a higher value reads a large result faster at the cost of memory. 0 (the default)"
-                            + " does not set it, so the driver default applies.")
+                            + " does not set it, so the driver default applies. A negative value is passed to the driver"
+                            + " as well: the MySQL driver reads the rows one at a time with -2147483648 (Integer.MIN_VALUE).")
     private int fetchSize;
     @Metadata(label = "producer,security", defaultValue = "false", security = "insecure:dev", insecureValue = "true",
               description = "Whether to allow overriding the endpoint-configured SQL query with the CamelSqlQuery header."
@@ -261,7 +262,8 @@ public class SqlComponent extends HealthCheckComponent implements SecretRotation
      * The number of rows that the JDBC driver fetches from the database at a time when more rows are needed
      * (Statement.setFetchSize), for the endpoints that do not set their own. It is a hint that the driver may ignore: a
      * higher value reads a large result faster at the cost of memory. 0 (the default) does not set it, so the driver
-     * default applies.
+     * default applies. A negative value is passed to the driver as well: the MySQL driver reads the rows one at a time
+     * with -2147483648 (Integer.MIN_VALUE).
      */
     public void setFetchSize(int fetchSize) {
         this.fetchSize = fetchSize;

@@ -359,6 +359,11 @@ Whether the rows are loaded as needed depends on the JDBC driver. For example, t
 `fetchSize` rows at a time when the connection has auto-commit off (as in a transacted route); otherwise it loads all
 the rows when the query is executed.
 
+The MySQL Connector/J driver loads all the rows by default. Set `fetchSize=-2147483648` (`Integer.MIN_VALUE`) to
+read the rows one at a time, or add `useCursorFetch=true` to the JDBC URL and set `fetchSize` above 0. When the rows
+are read one at a time, the connection runs no other query until all the rows are read or the result set is closed.
+The Oracle driver fetches 10 rows at a time by default: set a larger `fetchSize` for a large result.
+
 The consumer supports `outputType=StreamList` too, but its iterator can only be used while the poll runs: process it
 in the route of the consumer (for example with the Splitter EIP), and do not hand it over to another thread (such as a
 `seda` endpoint).
