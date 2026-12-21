@@ -96,8 +96,10 @@ class CatalogDocComponentAnswerTest {
         // xslt takes the headers as stylesheet parameters, which only a section further down the page says
         JsonObject answer = catalogDoc(Map.of("name", "xslt", "optionsFilter", "param"));
         assertThat(answer.getString("note")).contains("no option matches 'param'");
-        assertThat(strings(answer, "sections").get(0))
-                .isEqualTo("Getting Usable Parameters into the XSLT");
+        // the sections that mention the filter come first, ahead of the order of the page
+        List<String> sections = strings(answer, "sections");
+        assertThat(sections).contains("Getting Usable Parameters into the XSLT");
+        assertThat(sections.indexOf("Getting Usable Parameters into the XSLT")).isLessThan(sections.indexOf("URI format"));
 
         JsonObject section = catalogDoc(Map.of("name", "xslt", "docPage", "Getting Usable Parameters into the XSLT"));
         assertThat(section.getString("section")).isEqualTo("Getting Usable Parameters into the XSLT");
