@@ -67,6 +67,8 @@ import org.apache.camel.util.ObjectHelper;
 import org.apache.camel.util.StringHelper;
 import org.apache.camel.util.json.Jsoner;
 import org.apache.camel.util.xml.pretty.XmlPrettyPrinter;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 import static org.apache.camel.util.StringHelper.between;
 
@@ -74,6 +76,8 @@ import static org.apache.camel.util.StringHelper.between;
  * A helper class for working with <a href="http://camel.apache.org/expression.html">expressions</a>.
  */
 public class ExpressionBuilder {
+
+    private static final Logger LOG = LoggerFactory.getLogger(ExpressionBuilder.class);
 
     /**
      * Trims the result of the given expression
@@ -1272,8 +1276,11 @@ public class ExpressionBuilder {
                                 // have been read already, so reset it to read it from the start
                                 try {
                                     sc.reset();
-                                } catch (Exception e) {
-                                    // ignore, for example the spool file may have been deleted
+                                } catch (RuntimeException e) {
+                                    // for example the spool file may have been deleted already
+                                    LOG.debug(
+                                            "Cannot reset the stream cache of the original message body: {}. This exception is ignored.",
+                                            e.getMessage(), e);
                                 }
                             }
                             return body;
