@@ -213,6 +213,11 @@ If setting this value explicitly, be aware that there is a tradeoff between the 
 | consumerConfig | | Sets the properties that will be used by the Kafka consumer that populates the cache from the topic. Overrides `bootstrapServers`, so must define the Kafka `bootstrap.servers` property itself
 |===
 
+NOTE: The Kafka idempotent repository is eventually consistent. Each instance checks its own local cache, and sees the
+adds of the other instances only after it has polled them from the topic. Two instances can both accept the same key
+within that lag. It is not a lock for competing consumers: use a repository that adds atomically in a shared store,
+such as JDBC, Hazelcast, Infinispan (remote) or Redis, when two instances must never process the same key.
+
 The repository can be instantiated by defining the `topic` and `bootstrapServers`, or the `producerConfig` and `consumerConfig` property sets can be explicitly defined to enable features such as SSL/SASL.
 To use, this repository must be placed in the Camel registry, either manually or by registration as a bean in Spring, as it is `CamelContext` aware.
 

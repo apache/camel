@@ -57,7 +57,7 @@ import org.snakeyaml.engine.v2.nodes.NodeTuple;
                   @YamlProperty(name = "logMask", type = "boolean"),
                   @YamlProperty(name = "trace", type = "boolean"),
                   @YamlProperty(name = "delayer", type = "string",
-                                description = "Whether to slow down processing messages by a given delay in msec."),
+                                description = "A debugging aid that sleeps (blocking the thread) the given delay in millis before each step of the route. This is not the Delay EIP: to delay messages, use the Delay EIP."),
                   @YamlProperty(name = "errorHandlerRef", type = "string"),
                   @YamlProperty(name = "errorHandler", type = "object:org.apache.camel.model.ErrorHandlerDefinition"),
                   @YamlProperty(name = "shutdownRoute", type = "enum:Default,Defer",

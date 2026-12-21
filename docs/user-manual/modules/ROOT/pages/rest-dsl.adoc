@@ -17,6 +17,10 @@ using Camel REST components such
 as xref:components::netty-http-component.adoc[Netty HTTP], xref:components::servlet-component.adoc[Servlet], and
 others that have native REST integration.
 
+The binding, client request and response validation, CORS, default values and the OpenAPI document are features of the
+Rest DSL. A route that starts with `from("rest:...")` gets none of them, and `to("rest:...")` is the REST client.
+See the section "Rest component or Rest DSL" in the xref:components::rest-component.adoc[Rest] component.
+
 == Components supporting Rest DSL
 
 The following Camel components support the Rest DSL:

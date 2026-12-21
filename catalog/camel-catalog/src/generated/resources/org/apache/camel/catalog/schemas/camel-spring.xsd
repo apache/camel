@@ -13261,7 +13261,8 @@ Whether to auto start this route. Default value: true
           <xs:annotation>
             <xs:documentation xml:lang="en">
 <![CDATA[
-Whether to slow down processing messages by a given delay in msec.
+A debugging aid that sleeps (blocking the thread) the given delay in millis before each step of the route. This is not
+the Delay EIP: to delay messages, use the Delay EIP.
 ]]>
             </xs:documentation>
           </xs:annotation>

@@ -186,11 +186,21 @@ Where the *global* are the simplest and most easy to understand. In the
 advanced section we dig into the route specific and even combining them.
 However
 
-Global scope for Java DSL is per *`RouteBuilder`* instance, so if you
-want to share among multiple *`RouteBuilder`* classes, then create a
-base abstract *`RouteBuilder`* class and put the error handling logic in
-its *`configure`* method. And then extend this class, and make sure to
-class *`super.configure()`*. We are just using the Java inheritance
+Global scope is not global to the `CamelContext`. A global `onException` applies to:
+
+* in Java, the routes of the same *`RouteBuilder`* instance
+* in YAML, the routes of the same file
+* in classic Spring XML, the routes inside the same `<camelContext>`
+
+The XML DSL (`<routes>` or `<camel>` files) has no global `onException`: use a route configuration instead.
+
+To share exception clauses among all routes, use a xref:route-configuration.adoc[route configuration] without an id.
+It applies to all routes that do not select a route configuration of their own
+(see xref:route-configuration.adoc#_default_route_configurations[Default route configurations]).
+
+Another way in Java is a base abstract *`RouteBuilder`* class with the error handling logic in
+its *`configure`* method. Then extend this class, and make sure to
+call *`super.configure()`*. We are just using the Java inheritance
 technique.
 
 When a route calls another route, such as with `direct`, a failure in the called route is dealt with by the error

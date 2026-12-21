@@ -8,6 +8,10 @@
 
 The Delay EIP is used for delaying messages during routing.
 
+NOTE: The `delayer` option of a route or the `CamelContext` is not the Delay EIP.
+It is a debugging aid that sleeps before each step of the route.
+See xref:manual::delay-interceptor.adoc[Delayer].
+
 == Options
 
 // eip options: START
