@@ -1298,6 +1298,12 @@ Instead of the headers, the body can be a `List` of `Map` rows, with the header
 row first and the footer row last. The `skipHeader` and `skipFooter` options
 leave these records out, on both marshal and unmarshal.
 
+A file with only the header and footer records, and no `Order` records, fails
+to unmarshal with `No records have been defined in the file`. With
+`allowEmptyStream=true` on the data format, the body is an empty `List`
+instead, and the header and footer records are still in the two headers. To
+write such a file, marshal an empty `List` with the two headers set.
+
 *case 7: Skipping content when parsing a fixed length record*
 
 It is common to integrate with systems that provide fixed-length records
