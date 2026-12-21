@@ -42,11 +42,12 @@ import org.slf4j.LoggerFactory;
  * The XSLT Aggregation Strategy enables you to use XSL stylesheets to aggregate messages.
  * <p>
  * Since XSLT does not directly support providing multiple XML payloads as an input, this aggregator injects the new
- * incoming XML document (<tt>newExchange</tt>) into the <tt>oldExchange</tt> as an exchange property of type
+ * incoming XML document (<code>newExchange</code>) into the <code>oldExchange</code> as an exchange property of type
  * {@link Document}. The old exchange therefore remains accessible as the root context. This exchange property can then
  * be accessed from your XSLT by declaring an {@code <xsl:param />} at the top of your stylesheet:
  *
- * <code>
+ * <pre>
+ * {@code
  *     <xsl:param name="new-exchange" />
  *
  *     <xsl:template match="/">
@@ -55,9 +56,10 @@ import org.slf4j.LoggerFactory;
  *             <xsl:copy-of select="$new-exchange/ElementFromNewExchange" />
  *         </abc>
  *     </xsl:template>
- * </code>
+ * }
+ * </pre>
  *
- * The exchange property name defaults to <tt>new-exchange</tt> but can be changed through
+ * The exchange property name defaults to <code>new-exchange</code> but can be changed through
  * {@link #setPropertyName(String)}.
  * <p>
  * Some code bits have been copied from the {@link org.apache.camel.component.xslt.XsltEndpoint}.

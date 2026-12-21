@@ -127,16 +127,16 @@ public abstract class GenericFileEndpoint<T> extends ScheduledPollEndpoint imple
                                                 + "recursively from subdirectories are then all written in a single directory.")
     protected boolean flatten;
     @UriParam(label = "producer", defaultValue = "Override", description = "What to do when a file with the same name "
-                                                                           + "already exists:<p/>"
-                                                                           + " - Override - replaces the existing file (the default).<p/>"
-                                                                           + " - Append - adds the content to the existing file.<p/>"
-                                                                           + " - Fail - fails with a GenericFileOperationFailedException.<p/>"
+                                                                           + "already exists:<p>"
+                                                                           + " - Override - replaces the existing file (the default).<p>"
+                                                                           + " - Append - adds the content to the existing file.<p>"
+                                                                           + " - Fail - fails with a GenericFileOperationFailedException.<p>"
                                                                            + " - Ignore - keeps the existing file and writes nothing, without "
-                                                                           + "failing.<p/>"
+                                                                           + "failing.<p>"
                                                                            + " - Move - moves the existing file to the name given by the moveExisting "
                                                                            + "option (which must be set) before writing the file. The "
                                                                            + "eagerDeleteTargetFile option controls what happens when a file already "
-                                                                           + "exists at that name.<p/>"
+                                                                           + "exists at that name.<p>"
                                                                            + " - TryRename - only used with tempFileName or tempPrefix: renames the "
                                                                            + "temporary file to the real name without checking whether a file "
                                                                            + "exists, which can be faster on some file systems and FTP servers.")
@@ -379,25 +379,25 @@ public abstract class GenericFileEndpoint<T> extends ScheduledPollEndpoint imple
               enums = "none,markerFile,fileLock,rename,changed,idempotent,idempotent-changed,idempotent-rename",
               description = "Used by the consumer to only pick up a file that is not in progress (being written), by "
                             + "first getting an exclusive read lock on it. The consumer waits until the lock is granted "
-                            + "(see readLockTimeout). The supported read locks are:<p/>"
-                            + " - none - No read lock is used.<p/>"
+                            + "(see readLockTimeout). The supported read locks are:<p>"
+                            + " - none - No read lock is used.<p>"
                             + " - markerFile - Camel creates a marker file (the file name with the .camelLock "
-                            + "extension), and does not pick up a file that already has one.<p/>"
+                            + "extension), and does not pick up a file that already has one.<p>"
                             + " - changed - Uses the file length and modification timestamp to detect whether the file "
                             + "is still being written. It takes at least readLockCheckInterval to decide, so it cannot "
                             + "consume files as fast as the others, but it can be more reliable, as the JDK IO API cannot "
-                            + "always detect whether another process is using a file.<p/>"
+                            + "always detect whether another process is using a file.<p>"
                             + " - fileLock - Uses java.nio.channels.FileLock. Not supported on Windows. Avoid it on a "
                             + "remote file system mounted as a share, unless that file system supports distributed file "
-                            + "locks.<p/>"
+                            + "locks.<p>"
                             + " - rename - Tries to rename the file, to test whether it can get an exclusive read "
-                            + "lock.<p/>"
+                            + "lock.<p>"
                             + " - idempotent - Uses the idempotentRepository as the read lock. This supports clustering "
-                            + "if the idempotent repository implementation does.<p/>"
+                            + "if the idempotent repository implementation does.<p>"
                             + " - idempotent-changed - Combines the idempotentRepository and changed as the read lock. "
-                            + "This supports clustering if the idempotent repository implementation does.<p/>"
+                            + "This supports clustering if the idempotent repository implementation does.<p>"
                             + " - idempotent-rename - Combines the idempotentRepository and rename as the read lock. "
-                            + "This supports clustering if the idempotent repository implementation does.<p/>"
+                            + "This supports clustering if the idempotent repository implementation does.<p>"
                             + " Not all read locks suit a cluster, where consumers on several nodes compete for the same "
                             + "files on a shared file system. markerFile creates the marker file with a close to atomic "
                             + "operation, but this is not guaranteed to work in a cluster. fileLock may work better, but the "
@@ -1365,23 +1365,22 @@ public abstract class GenericFileEndpoint<T> extends ScheduledPollEndpoint imple
     /**
      * Used by the consumer to only pick up a file that is not in progress (being written), by first getting an
      * exclusive read lock on it. The consumer waits until the lock is granted (see readLockTimeout). The supported read
-     * locks are:&lt;p/&gt; - none - No read lock is used.&lt;p/&gt; - markerFile - Camel creates a marker file (the
-     * file name with the .camelLock extension), and does not pick up a file that already has one.&lt;p/&gt; - changed -
-     * Uses the file length and modification timestamp to detect whether the file is still being written. It takes at
-     * least readLockCheckInterval to decide, so it cannot consume files as fast as the others, but it can be more
-     * reliable, as the JDK IO API cannot always detect whether another process is using a file.&lt;p/&gt; - fileLock -
-     * Uses java.nio.channels.FileLock. Not supported on Windows. Avoid it on a remote file system mounted as a share,
-     * unless that file system supports distributed file locks.&lt;p/&gt; - rename - Tries to rename the file, to test
-     * whether it can get an exclusive read lock.&lt;p/&gt; - idempotent - Uses the idempotentRepository as the read
-     * lock. This supports clustering if the idempotent repository implementation does.&lt;p/&gt; - idempotent-changed -
-     * Combines the idempotentRepository and changed as the read lock. This supports clustering if the idempotent
-     * repository implementation does.&lt;p/&gt; - idempotent-rename - Combines the idempotentRepository and rename as
-     * the read lock. This supports clustering if the idempotent repository implementation does.&lt;p/&gt; Not all read
-     * locks suit a cluster, where consumers on several nodes compete for the same files on a shared file system.
-     * markerFile creates the marker file with a close to atomic operation, but this is not guaranteed to work in a
-     * cluster. fileLock may work better, but the file system must support distributed file locks. The idempotent read
-     * locks support clustering if the idempotent repository does, such as the ones of the Hazelcast or Infinispan
-     * components.
+     * locks are:&lt;p&gt; - none - No read lock is used.&lt;p&gt; - markerFile - Camel creates a marker file (the file
+     * name with the .camelLock extension), and does not pick up a file that already has one.&lt;p&gt; - changed - Uses
+     * the file length and modification timestamp to detect whether the file is still being written. It takes at least
+     * readLockCheckInterval to decide, so it cannot consume files as fast as the others, but it can be more reliable,
+     * as the JDK IO API cannot always detect whether another process is using a file.&lt;p&gt; - fileLock - Uses
+     * java.nio.channels.FileLock. Not supported on Windows. Avoid it on a remote file system mounted as a share, unless
+     * that file system supports distributed file locks.&lt;p&gt; - rename - Tries to rename the file, to test whether
+     * it can get an exclusive read lock.&lt;p&gt; - idempotent - Uses the idempotentRepository as the read lock. This
+     * supports clustering if the idempotent repository implementation does.&lt;p&gt; - idempotent-changed - Combines
+     * the idempotentRepository and changed as the read lock. This supports clustering if the idempotent repository
+     * implementation does.&lt;p&gt; - idempotent-rename - Combines the idempotentRepository and rename as the read
+     * lock. This supports clustering if the idempotent repository implementation does.&lt;p&gt; Not all read locks suit
+     * a cluster, where consumers on several nodes compete for the same files on a shared file system. markerFile
+     * creates the marker file with a close to atomic operation, but this is not guaranteed to work in a cluster.
+     * fileLock may work better, but the file system must support distributed file locks. The idempotent read locks
+     * support clustering if the idempotent repository does, such as the ones of the Hazelcast or Infinispan components.
      */
     public void setReadLock(String readLock) {
         this.readLock = readLock;
@@ -1581,13 +1580,13 @@ public abstract class GenericFileEndpoint<T> extends ScheduledPollEndpoint imple
     }
 
     /**
-     * What to do when a file with the same name already exists:&lt;p/&gt; - Override - replaces the existing file (the
-     * default).&lt;p/&gt; - Append - adds the content to the existing file.&lt;p/&gt; - Fail - fails with a
-     * GenericFileOperationFailedException.&lt;p/&gt; - Ignore - keeps the existing file and writes nothing, without
-     * failing.&lt;p/&gt; - Move - moves the existing file to the name given by the moveExisting option (which must be
+     * What to do when a file with the same name already exists:&lt;p&gt; - Override - replaces the existing file (the
+     * default).&lt;p&gt; - Append - adds the content to the existing file.&lt;p&gt; - Fail - fails with a
+     * GenericFileOperationFailedException.&lt;p&gt; - Ignore - keeps the existing file and writes nothing, without
+     * failing.&lt;p&gt; - Move - moves the existing file to the name given by the moveExisting option (which must be
      * set) before writing the file. The eagerDeleteTargetFile option controls what happens when a file already exists
-     * at that name.&lt;p/&gt; - TryRename - only used with tempFileName or tempPrefix: renames the temporary file to
-     * the real name without checking whether a file exists, which can be faster on some file systems and FTP servers.
+     * at that name.&lt;p&gt; - TryRename - only used with tempFileName or tempPrefix: renames the temporary file to the
+     * real name without checking whether a file exists, which can be faster on some file systems and FTP servers.
      */
     public void setFileExist(GenericFileExist fileExist) {
         this.fileExist = fileExist;
@@ -1976,7 +1975,7 @@ public abstract class GenericFileEndpoint<T> extends ScheduledPollEndpoint imple
 
     /**
      * Creates the associated name of the done file based on the given file name.
-     * <p/>
+     * <p>
      * This method should only be invoked if a done filename property has been set on this endpoint.
      *
      * @param  fileName the file name
@@ -2017,11 +2016,11 @@ public abstract class GenericFileEndpoint<T> extends ScheduledPollEndpoint imple
 
     /**
      * Is the given file a done file?
-     * <p/>
+     * <p>
      * This method should only be invoked if a done filename property has been set on this endpoint.
      *
      * @param  fileName the file name
-     * @return          <tt>true</tt> if its a done file, <tt>false</tt> otherwise
+     * @return          <code>true</code> if its a done file, <code>false</code> otherwise
      */
     protected boolean isDoneFile(String fileName) {
         String pattern = getDoneFileName();

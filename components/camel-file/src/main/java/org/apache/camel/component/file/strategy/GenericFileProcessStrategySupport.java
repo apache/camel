@@ -168,7 +168,7 @@ public abstract class GenericFileProcessStrategySupport<T> extends ServiceSuppor
      * cannot be evaluated yet is checked again when the file is moved. Only done for the local file endpoint with
      * jailStartingDirectory enabled.
      *
-     * @return <tt>true</tt> to process the file, <tt>false</tt> to skip it
+     * @return <code>true</code> to process the file, <code>false</code> to skip it
      */
     protected boolean acceptMoveTargets(
             GenericFileOperations<T> operations, GenericFileEndpoint<T> endpoint, Exchange exchange, GenericFile<T> file,

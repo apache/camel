@@ -28,7 +28,7 @@ import java.nio.charset.CodingErrorAction;
 public enum CharsetErrorAction {
 
     /**
-     * Fail with a <tt>MalformedInputException</tt> or an <tt>UnmappableCharacterException</tt> (the default).
+     * Fail with a <code>MalformedInputException</code> or an <code>UnmappableCharacterException</code> (the default).
      */
     REPORT(CodingErrorAction.REPORT),
     /**

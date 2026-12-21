@@ -260,7 +260,7 @@ public class FileIdempotentChangedRepositoryReadLockStrategy extends ServiceSupp
 
     /**
      * Whether to remove the file from the idempotent repository when doing a rollback.
-     * <p/>
+     * <p>
      * By default this is true.
      */
     public boolean isRemoveOnRollback() {
@@ -269,7 +269,7 @@ public class FileIdempotentChangedRepositoryReadLockStrategy extends ServiceSupp
 
     /**
      * Whether to remove the file from the idempotent repository when doing a rollback.
-     * <p/>
+     * <p>
      * By default this is true.
      */
     public void setRemoveOnRollback(boolean removeOnRollback) {
@@ -278,7 +278,7 @@ public class FileIdempotentChangedRepositoryReadLockStrategy extends ServiceSupp
 
     /**
      * Whether to remove the file from the idempotent repository when doing a commit.
-     * <p/>
+     * <p>
      * By default this is false.
      */
     public boolean isRemoveOnCommit() {
@@ -287,7 +287,7 @@ public class FileIdempotentChangedRepositoryReadLockStrategy extends ServiceSupp
 
     /**
      * Whether to remove the file from the idempotent repository when doing a commit.
-     * <p/>
+     * <p>
      * By default this is false.
      */
     public void setRemoveOnCommit(boolean removeOnCommit) {

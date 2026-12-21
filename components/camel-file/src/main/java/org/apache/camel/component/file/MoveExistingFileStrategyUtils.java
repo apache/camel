@@ -32,7 +32,7 @@ public final class MoveExistingFileStrategyUtils {
      *
      * for example, a camel endpoint like that:
      *
-     * file://data/file?fileExist=Move&moveExisting=archive-${date:now:yyyyMMddHHmmssSSS}/
+     * {@code file://data/file?fileExist=Move&moveExisting=archive-${date:now:yyyyMMddHHmmssSSS}/}
      *
      * directoryName = data/file, fileOnlyName = whatever.ext, destinationPath = archive-20201110115125770
      *

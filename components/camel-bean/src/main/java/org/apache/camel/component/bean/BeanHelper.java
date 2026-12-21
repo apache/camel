@@ -33,7 +33,7 @@ public final class BeanHelper {
      * Determines and maps the given value is valid according to the supported values by the bean component.
      *
      * @param  value the value
-     * @return       the parameter type the given value is being mapped as, or <tt>null</tt> if not valid.
+     * @return       the parameter type the given value is being mapped as, or <code>null</code> if not valid.
      */
     public static Class<?> getValidParameterType(String value) {
         if (ObjectHelper.isEmpty(value)) {
@@ -93,7 +93,7 @@ public final class BeanHelper {
      * Determines if the given value is valid according to the supported values by the bean component.
      *
      * @param  value the value
-     * @return       <tt>true</tt> if valid, <tt>false</tt> otherwise
+     * @return       <code>true</code> if valid, <code>false</code> otherwise
      */
     public static boolean isValidParameterValue(String value) {
         if (ObjectHelper.isEmpty(value)) {
@@ -106,20 +106,20 @@ public final class BeanHelper {
 
     /**
      * Determines if the given parameter type is assignable to the expected type.
-     * <p/>
+     * <p>
      * This implementation will check if the given parameter type matches the expected type as class using either
      * <ul>
      * <li>FQN class name - com.foo.MyOrder.class</li>
      * <li>Simple class name - MyOrder.class</li>
      * </ul>
-     * If the given parameter type is <b>not</b> a class, then <tt>null</tt> is returned
+     * If the given parameter type is <b>not</b> a class, then <code>null</code> is returned
      *
      * @param  resolver      the class resolver
      * @param  parameterType the parameter type as a String, can be a FQN or a simple name of the class (must end with
      *                       .class)
      * @param  expectedType  the expected type
-     * @return               <tt>null</tt> if parameter type is <b>not</b> a class, <tt>true</tt> if parameter type is
-     *                       assignable, <tt>false</tt> if not assignable
+     * @return               <code>null</code> if parameter type is <b>not</b> a class, <code>true</code> if parameter
+     *                       type is assignable, <code>false</code> if not assignable
      */
     public static Boolean isAssignableToExpectedType(ClassResolver resolver, String parameterType, Class<?> expectedType) {
         if (parameterType == null || !parameterType.contains(".class")) {

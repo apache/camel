@@ -116,7 +116,7 @@ public class MarkerFileExclusiveReadLockStrategy implements GenericFileExclusive
     }
 
     /**
-     * Perform the releases of the exclusive read lock granted by the <tt>acquireExclusiveReadLock</tt> method due a
+     * Perform the releases of the exclusive read lock granted by the <code>acquireExclusiveReadLock</code> method due a
      * commit operation.
      *
      * @param  file      the file
