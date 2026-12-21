@@ -165,6 +165,15 @@ operation to the `operation` option of the endpoint, and sets the `CamelAwsDdbIt
 The JSON body does not choose the operation: a body with a top-level `operation` property fails, unless the route
 sets that same operation.
 
+The body is a JSON object as text (a String, bytes, a stream or a file) or a Jackson `JsonNode`. To store a Java object,
+marshal it to JSON first, such as with `marshal().json()`. The JSON values become these attribute types:
+
+* a string becomes `S`, a number `N`, a boolean `BOOL` and `null` becomes `NULL`
+* an object becomes an `M` map, with its values mapped the same way
+* an array whose first element is a number becomes a number set (`NS`), and an empty array an empty list (`L`)
+* any other array becomes a string set (`SS`) of the text of its elements, also when the elements are objects or
+  arrays
+
 [source,yaml]
 ----
 - route:
