@@ -29,8 +29,54 @@ See xref:components:eips:marshal-eip.adoc[Marshal] for more information and exam
 == Defining a data format once
 
 A data format with options is often used in more than one place, for example to unmarshal a message and later marshal
-it again. Define it once, with an id, in a top-level `dataFormats` entry, and refer to it by that id with `custom`:
+it again. Define it once, with an id, in a top-level `dataFormats` entry, and refer to it by that id with `custom`.
+In Java, bind a `DataFormat` bean with that id in the registry, and refer to it by its id with `unmarshal("orderJson")`
+and `marshal("orderJson")`. The id is looked up in the registry first, and then in the `dataFormats` entries.
 
+[tabs]
+====
+
+Java::
++
+[source,java]
+----
+JacksonDataFormat orderJson = new JacksonDataFormat();
+orderJson.setPrettyPrint(true);
+getContext().getRegistry().bind("orderJson", orderJson);
+
+from("timer:tick?repeatCount=1")
+    .setBody(constant("{\"orderId\": \"ORD-1001\", \"qty\": 2}"))
+    .unmarshal("orderJson")
+    .marshal("orderJson")
+    .log("${body}");
+----
+
+XML::
++
+[source,xml]
+----
+<camel>
+  <dataFormats>
+    <json id="orderJson" library="Jackson" prettyPrint="true"/>
+  </dataFormats>
+  <route>
+    <from uri="timer:tick?repeatCount=1"/>
+    <setBody>
+      <constant>{"orderId": "ORD-1001", "qty": 2}</constant>
+    </setBody>
+    <unmarshal>
+      <custom ref="orderJson"/>
+    </unmarshal>
+    <marshal>
+      <custom ref="orderJson"/>
+    </marshal>
+    <log message="${body}"/>
+  </route>
+</camel>
+----
+
+YAML::
++
 [source,yaml]
 ----
 - dataFormats:
@@ -57,8 +103,12 @@ it again. Define it once, with an id, in a top-level `dataFormats` entry, and re
         - log:
             message: "${body}"
 ----
+====
 
 Both `unmarshal` and `marshal` use the same JSON data format, so the log shows the order pretty printed.
+
+An inline data format, such as `marshal().json()` in Java or `<marshal><json/></marshal>` in XML, is a new instance
+with the options given there. It does not use a data format that you defined with an id.
 
 == See Also
 
