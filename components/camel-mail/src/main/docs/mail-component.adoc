@@ -38,14 +38,12 @@ possible.
 
 [NOTE]
 ====
-*Using mock-mail for testing*
+*Testing without a mail server*
 
-You can use a mock framework for unit testing, which allows you to test
-without the need for a real mail server. However, you should remember to
-not include the mock-mail when you go into production or other
-environments where you need to send mail to a real mail server. Just
-the presence of the mock-javamail.jar on the classpath means that it
-will kick in and avoid sending the mails.
+Use an embedded mail server such as GreenMail (`com.icegreen:greenmail`, or `com.icegreen:greenmail-junit5`), which
+serves SMTP, POP3 and IMAP. GreenMail 2.x uses Jakarta Mail, as Camel does. Start it on a free port and point the
+endpoints at it, for example `smtp://localhost:<port>` and `imap://localhost:<port>?username=...&password=...`.
+The tests of camel-mail itself do this.
 ====
 
 == URI format
@@ -1043,16 +1041,20 @@ class. This allows you to build complex terms such as:
 ._Java-only: programmatic `SearchTermBuilder` for complex mail filters_
 [source,java]
 ----
-// we just want the unseen mails that are not spam
+// the mails sent from either foo or bar
 SearchTermBuilder builder = new SearchTermBuilder();
 
-builder.unseen().body(Op.not, "Spam").subject(Op.not, "Spam")
-  // which was sent from either foo or bar
-  .from("foo@somewhere.com").from(Op.or, "bar@somewhere.com");
+builder.from("foo@somewhere.com").from(Op.or, "bar@somewhere.com")
+  // that are unseen and not spam
+  .unseen().body(Op.not, "Spam").subject(Op.not, "Spam");
   // ... and we could continue building the terms
 
 SearchTerm term = builder.build();
 ----
+
+Each term is combined with all the terms before it, from left to right, without grouping. So put the terms that are
+combined with `Op.or` first: `unseen().from("foo").from(Op.or, "bar")` would be `(unseen and from foo) or from bar`.
+Bind the result of `build()` as a bean, and use it with `searchTerm=#mySearchTerm`, as shown above.
 
 === Using headers with additional Java Mail Sender properties
 

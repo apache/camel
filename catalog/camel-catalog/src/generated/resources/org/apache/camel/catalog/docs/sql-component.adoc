@@ -163,6 +163,11 @@ For `select` operations, the result is an instance of
 http://static.springframework.org/spring/docs/6.0.x/api/org/springframework/jdbc/core/JdbcTemplate.html#queryForList(java.lang.String,%20java.lang.Object%91%93)[JdbcTemplate.queryForList()]
 method. For `update` operations, the message body is not changed, and the number of updated rows is in the `CamelSqlUpdateCount` header.
 
+When the query has several statements (where the JDBC driver allows it, such as MySQL with `allowMultiQueries=true`),
+only the result of the first statement is read: `CamelSqlUpdateCount` is the update count of the first statement, and
+the rows of a later `select` are not returned. Put the statement whose result you need first, or send the statements
+to separate endpoints.
+
 By default, the result is placed in the message body.  If the
 outputHeader parameter is set, the result is placed in the header (for an `update`
 or a batch there is no result, so the header is not set).  This
