@@ -14,7 +14,7 @@
     "version": "4.25.0-SNAPSHOT",
     "scheme": "wordpress",
     "extendsScheme": "",
-    "syntax": "wordpress:operation",
+    "syntax": "wordpress:operation:operationDetail",
     "async": false,
     "api": false,
     "consumerOnly": false,
