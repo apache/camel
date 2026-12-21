@@ -18,6 +18,7 @@ package org.apache.camel.impl.console;
 
 import java.util.HashMap;
 import java.util.Map;
+import java.util.Set;
 import java.util.concurrent.TimeUnit;
 
 import org.apache.camel.CamelContext;
@@ -31,9 +32,11 @@ import org.apache.camel.support.PluginHelper;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 
-import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.awaitility.Awaitility.await;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertInstanceOf;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
  * The debug console changes the message suspended at a breakpoint (CAMEL-22358).
@@ -103,12 +106,13 @@ public class DebugDevConsoleEditTest extends ContextTestSupport {
 
         // the debugger shows the changed message
         String xml = debugger.dumpTracedMessagesAsXml("result");
-        assertThat(xml).contains("Bye World", "added");
+        assertTrue(xml.contains("Bye World"), xml);
+        assertTrue(xml.contains("added"), xml);
 
         debugger.resumeAll();
         assertMockEndpointsSatisfied(10, TimeUnit.SECONDS);
-        assertThat(mock.getReceivedExchanges().get(0).getMessage().getHeader("num")).isInstanceOf(Integer.class);
-        assertThat(mock.getReceivedExchanges().get(0).getVariable("count")).isInstanceOf(Integer.class);
+        assertInstanceOf(Integer.class, mock.getReceivedExchanges().get(0).getMessage().getHeader("num"));
+        assertInstanceOf(Integer.class, mock.getReceivedExchanges().get(0).getVariable("count"));
     }
 
     @Test
@@ -120,26 +124,25 @@ public class DebugDevConsoleEditTest extends ContextTestSupport {
         suspendAtResult();
         DevConsole con = PluginHelper.getDevConsoleResolver(context).resolveDevConsole("debug");
 
-        assertThatThrownBy(() -> con.call(DevConsole.MediaType.JSON,
-                Map.of("command", "setheader", "name", "num", "value", "abc", "type", "java.lang.Integer")))
-                .isInstanceOf(IllegalArgumentException.class).hasMessageContaining("java.lang.Integer");
-        assertThatThrownBy(() -> con.call(DevConsole.MediaType.JSON,
-                Map.of("command", "setheader", "name", "num", "value", "1", "type", "com.foo.NoSuchType")))
-                .isInstanceOf(IllegalArgumentException.class).hasMessageContaining("com.foo.NoSuchType");
-        assertThatThrownBy(() -> con.call(DevConsole.MediaType.JSON, Map.of("command", "setheader", "value", "1")))
-                .isInstanceOf(IllegalArgumentException.class).hasMessageContaining("name");
-        assertThatThrownBy(() -> con.call(DevConsole.MediaType.JSON, Map.of("command", "removevariable")))
-                .isInstanceOf(IllegalArgumentException.class).hasMessageContaining("name");
-        assertThatThrownBy(() -> con.call(DevConsole.MediaType.JSON,
-                Map.of("command", "setproperty", "name", "x", "value", "abc", "type", "java.lang.Integer")))
-                .isInstanceOf(IllegalArgumentException.class).hasMessageContaining("java.lang.Integer");
-        assertThatThrownBy(() -> con.call(DevConsole.MediaType.JSON,
-                Map.of("command", "setbody", "breakpoint", "num", "value", "Bye")))
-                .isInstanceOf(IllegalArgumentException.class).hasMessageContaining("No message is suspended at node num");
+        assertEditFails(con, "java.lang.Integer",
+                Map.of("command", "setheader", "name", "num", "value", "abc", "type", "java.lang.Integer"));
+        assertEditFails(con, "com.foo.NoSuchType",
+                Map.of("command", "setheader", "name", "num", "value", "1", "type", "com.foo.NoSuchType"));
+        assertEditFails(con, "name", Map.of("command", "setheader", "value", "1"));
+        assertEditFails(con, "name", Map.of("command", "removevariable"));
+        assertEditFails(con, "java.lang.Integer",
+                Map.of("command", "setproperty", "name", "x", "value", "abc", "type", "java.lang.Integer"));
+        assertEditFails(con, "No message is suspended at node num",
+                Map.of("command", "setbody", "breakpoint", "num", "value", "Bye"));
 
         // the message is as it was
         debugger.resumeAll();
         assertMockEndpointsSatisfied(10, TimeUnit.SECONDS);
+    }
+
+    private static void assertEditFails(DevConsole con, String message, Map<String, Object> options) {
+        Exception e = assertThrows(IllegalArgumentException.class, () -> con.call(DevConsole.MediaType.JSON, options));
+        assertTrue(e.getMessage().contains(message), e.getMessage());
     }
 
     private void suspendAtResult() {
@@ -149,6 +152,6 @@ public class DebugDevConsoleEditTest extends ContextTestSupport {
         headers.put("foo", "bar");
         template.sendBodyAndHeaders("seda:start", "Hello World", headers);
         await().atMost(10, TimeUnit.SECONDS)
-                .untilAsserted(() -> assertThat(debugger.getSuspendedBreakpointNodeIds()).containsExactly("result"));
+                .untilAsserted(() -> assertEquals(Set.of("result"), debugger.getSuspendedBreakpointNodeIds()));
     }
 }
