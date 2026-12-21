@@ -240,6 +240,12 @@ The options need the `org.apache.cxf:cxf-rt-ws-security` dependency of the CXF v
 `wsSecurityUsername`, `wsSecurityPassword`, `wsSecurityCallbackHandler` or `wsSecurityCredentials`, and `camel export`
 adds it to the project (on Quarkus as `io.quarkiverse.cxf:quarkus-cxf-rt-ws-security`).
 
+A WSDL with a WS-SecurityPolicy (a `wsp:Policy` with `sp:` assertions) also needs `cxf-rt-ws-security`, even when no
+`wsSecurity` option is set: this dependency is what handles the `sp:` assertions. Without it, CXF logs
+`No assertion builder for type ... registered`, and the call fails with
+`None of the policy alternatives can be satisfied`. A policy with a `TransportBinding` and an `HttpsToken` also needs
+an `https` address: over `http` the policy fails with `Not an HTTPs connection`.
+
 NOTE: The `username` and `password` options are for HTTP Basic authentication, not for WS-Security.
 
 [cols="1,2,2",options="header"]
@@ -936,6 +942,11 @@ from("cxf:textServiceResponseFromRoute?serviceClass=org.apache.camel.component.c
     });
 ----
 
+Converting the `MessageContentsList` body to a type, such as with `convertBodyTo` or as the parameter of a bean
+method, converts one of its elements: the first non-null element that is of that type, or that a type converter can
+convert to it. With several parameters, this can be another parameter than the one you want. Take the parameter from
+the list by its index instead, such as `${body[1]}` in Simple, or `list.get(1)` in Java.
+
 === How to prepare the message for the Camel CXF endpoint in POJO data format
 
 The Camel CXF endpoint producer is based on the
@@ -1264,6 +1275,12 @@ from(routerEndpointURI)
 ----
 
 Same for using POJO data format. You can set the SOAPFault on the _OUT_ body.
+
+When the route fails, the consumer also replies with a SOAP fault, built from the exception. With
+`muteException=true` (the default), the fault string is `Exchange processing failed`, unless the exception is a CXF
+`Fault` or has the `@WebFault` annotation of the service. To send a normal reply instead, handle the exception, with
+`onException(...).handled(true)` or `doTry` and `doCatch`, and set the reply as the body: the response object in
+`POJO` mode, the payload in `PAYLOAD` mode, or the SOAP envelope in `RAW` mode.
 
 === SOAP faults returned to the producer
 
