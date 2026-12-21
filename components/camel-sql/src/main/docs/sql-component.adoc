@@ -388,6 +388,14 @@ You can set a reference to a `DataSource` in the URI directly:
 sql:select * from table where id=# order by name?dataSource=#myDS
 ----
 
+`#myDS` is the name of a bean in the registry of the CamelContext, such as
+`camelContext.getRegistry().bind("myDS", dataSource)`, or a Spring or Quarkus bean.
+The `DataSource` must be in the registry: the component does not create one.
+
+Without the `dataSource` option, the endpoint uses the `dataSource` of the component.
+This option is autowired: when the registry has exactly one `DataSource`, the component uses it,
+so a single `DataSource` needs no option.
+
 ==== Noticing a dead or silent database
 
 The SQL component has no network timeout of its own: how long a poll or a send waits for a database that stopped
