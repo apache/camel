@@ -1106,6 +1106,12 @@ As all the above information is standard JMS, you can check the
 https://jakarta.ee/specifications/messaging/3.1/apidocs/jakarta.messaging/jakarta/jms/Message.html[JMS
 documentation] for further details.
 
+Each JMS property of the message is also a header, among them the `JMSX` properties that the JMS client sets.
+`JMSXDeliveryCount` is how many times the broker has delivered the message: `1` the first time, and `2` at the first
+redelivery (JMS 2.0 requires the clients to set it). Use it to stop retrying a message, for example with a Choice on
+`${header.JMSXDeliveryCount} > 3`. The broker only delivers a failed message again with `transacted=true` or
+`CLIENT_ACKNOWLEDGE`, see <<_acknowledgement_modes,Acknowledgement modes>>.
+
 When `pollEnrich` or a `ConsumerTemplate` receives a message from a JMS endpoint, Camel reads the body and the
 headers of the message before it closes the JMS consumer and session, as a JMS client may not read the message after
 that (the ActiveMQ Artemis client streams the body of a large message through the consumer). The whole body is read at
@@ -1427,6 +1433,12 @@ To act on these errors, set an option on the consumer:
 `exceptionListener` if both are set.
 
 The `bridgeErrorHandler` option is not supported: a message that fails already goes to the error handler of the route.
+
+With the default `consumerType`, the `exceptionListener` is set on Spring's listener container, not on the JMS
+connection. A JMS client that reports a lost connection only to the exception listener of the connection finds none
+there. With a Spring `CachingConnectionFactory` or `SingleConnectionFactory`, set its `reconnectOnException` option
+to `true`: the factory then registers itself as the exception listener of the connection, and drops the connection
+after an error, so that the next use opens a new one.
 
 === Suspending or stopping a consumer when the broker does not answer
 
