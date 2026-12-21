@@ -741,6 +741,21 @@ such as a `KafkaConsumer` subclass that releases its own resources in `close()`,
 `close(CloseOptions)`, such as a wrapper built against a Kafka client older than 4.1. Override `close(CloseOptions)` as
 well to have the stop of such a consumer bounded.
 
+=== camel-kafka - the records of an Iterable body use the partition, key and timestamp of the message
+
+With `useIterator=true` (the default), the producer sends an `Iterable` or `Iterator` body as one record per element.
+The record of an element that is not an `Exchange` or a `Message` (such as a `String`, a `byte[]` or a POJO) now gets
+its partition, key and timestamp in the same way as a single record: the partition from the `partitionKey` option or
+the `CamelKafkaPartitionKey` header, the key from the `key` option or the `CamelKafkaKey` header, and the timestamp
+from the `CamelKafkaOverrideTimestamp` header of the message that holds the body. Before, these records ignored the
+`partitionKey` option and the three headers: their partition was chosen by the partitioner, they had no key unless the
+`key` option was set, and their timestamp was the current time. The records of such a body may now go to another
+partition. The producer now also removes the `CamelKafkaOverrideTimestamp` header from the message, as it does for a
+single record. Remove these headers before the producer when the records should not get them.
+
+The records of the elements that are an `Exchange` or a `Message` are unchanged: they take these values from the
+headers of the element.
+
 === camel-core - bean constructor and factory method arguments resolve #name
 
 A constructor or factory method argument of a bean (`constructors` in the YAML and XML DSL, or the arguments of a
