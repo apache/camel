@@ -218,6 +218,11 @@ YAML::
 ----
 ====
 
+Without an `aggregationStrategy`, the message after the Multicast is the reply of the last output in the block
+(with `streaming=true`, the reply that completed last). The headers and the body that the other outputs set are lost.
+When a later step needs them, set the shared headers before the Multicast, merge the replies with an
+`AggregationStrategy` (see below), or call the endpoints one after the other with `to` instead of a Multicast.
+
 === Aggregating
 
 The `AggregationStrategy` is used for aggregating all the multicasted exchanges together

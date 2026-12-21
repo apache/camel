@@ -248,6 +248,14 @@ YAML::
 
 However, if we do *not* enable copy mode, then mock:loop will receive `_"AB"_`, `_"ABB"_`, `_"ABBB"_`, etc. messages.
 
+== Collecting the result of each iteration
+
+The Loop EIP does not collect the messages of its iterations. Each iteration continues with the message that the
+previous one left (or a copy of the input message in copy mode), and after the loop the message is the one of the last
+iteration. To keep a result of each iteration, use the default mode (not copy mode), add the result to a list in a
+variable in the loop body (for example with a processor after a `pollEnrich`), and set the body from that variable after
+the loop. A Multicast around the Loop does not help, as the whole Loop is one output of the Multicast.
+
 
 == Looping using while
 
