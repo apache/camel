@@ -29,7 +29,7 @@ import org.apache.camel.util.json.JsonObject;
 /**
  * The report of the exchange sanitizer: the checks that run, the violations with their stacks, the counts per rule, the
  * commits followed (rule R2), and the calls reported still pending (warnings of rule R1).
- * <p/>
+ * <p>
  * The console only reads. Its option {@link #REPORT} leaves out the full report of each violation and the still pending
  * warnings, for a caller that shows only the fields, such as the table of camel get sanitizer. The report holds ids,
  * names, threads, stacks and the class and message of an exception, never bodies or headers; an exception message can

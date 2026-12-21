@@ -1363,7 +1363,7 @@ public class Calculator {
 
     }
 
-    @SuppressWarnings({ "cast", "rawtypes", "serial", "unchecked", "unused" })
+    @SuppressWarnings({ "cast", "serial", "unused" })
     public static class ping_args
             implements TBase<ping_args, ping_args._Fields>, Serializable, Cloneable,
             Comparable<ping_args> {
@@ -1635,7 +1635,7 @@ public class Calculator {
         }
     }
 
-    @SuppressWarnings({ "cast", "rawtypes", "serial", "unchecked", "unused" })
+    @SuppressWarnings({ "cast", "serial", "unused" })
     public static class ping_result
             implements TBase<ping_result, ping_result._Fields>, Serializable, Cloneable,
             Comparable<ping_result> {
@@ -1909,7 +1909,7 @@ public class Calculator {
         }
     }
 
-    @SuppressWarnings({ "cast", "rawtypes", "serial", "unchecked", "unused" })
+    @SuppressWarnings({ "cast", "serial", "unused" })
     public static class add_args
             implements TBase<add_args, add_args._Fields>, Serializable, Cloneable,
             Comparable<add_args> {
@@ -2391,7 +2391,7 @@ public class Calculator {
         }
     }
 
-    @SuppressWarnings({ "cast", "rawtypes", "serial", "unchecked", "unused" })
+    @SuppressWarnings({ "cast", "serial", "unused" })
     public static class add_result
             implements TBase<add_result, add_result._Fields>, Serializable, Cloneable,
             Comparable<add_result> {
@@ -2777,7 +2777,7 @@ public class Calculator {
         }
     }
 
-    @SuppressWarnings({ "cast", "rawtypes", "serial", "unchecked", "unused" })
+    @SuppressWarnings({ "cast", "serial", "unused" })
     public static class calculate_args
             implements TBase<calculate_args, calculate_args._Fields>, Serializable, Cloneable,
             Comparable<calculate_args> {
@@ -3277,7 +3277,7 @@ public class Calculator {
         }
     }
 
-    @SuppressWarnings({ "cast", "rawtypes", "serial", "unchecked", "unused" })
+    @SuppressWarnings({ "cast", "serial", "unused" })
     public static class calculate_result
             implements TBase<calculate_result, calculate_result._Fields>, Serializable, Cloneable,
             Comparable<calculate_result> {
@@ -3777,7 +3777,7 @@ public class Calculator {
         }
     }
 
-    @SuppressWarnings({ "cast", "rawtypes", "serial", "unchecked", "unused" })
+    @SuppressWarnings({ "cast", "serial", "unused" })
     public static class zip_args
             implements TBase<zip_args, zip_args._Fields>, Serializable, Cloneable,
             Comparable<zip_args> {
@@ -4048,7 +4048,7 @@ public class Calculator {
         }
     }
 
-    @SuppressWarnings({ "cast", "rawtypes", "serial", "unchecked", "unused" })
+    @SuppressWarnings({ "cast", "serial", "unused" })
     public static class echo_args
             implements TBase<echo_args, echo_args._Fields>, Serializable, Cloneable,
             Comparable<echo_args> {
@@ -4440,7 +4440,7 @@ public class Calculator {
         }
     }
 
-    @SuppressWarnings({ "cast", "rawtypes", "serial", "unchecked", "unused" })
+    @SuppressWarnings({ "cast", "serial", "unused" })
     public static class echo_result
             implements TBase<echo_result, echo_result._Fields>, Serializable, Cloneable,
             Comparable<echo_result> {
@@ -4834,7 +4834,7 @@ public class Calculator {
         }
     }
 
-    @SuppressWarnings({ "cast", "rawtypes", "serial", "unchecked", "unused" })
+    @SuppressWarnings({ "cast", "serial", "unused" })
     public static class alltypes_args
             implements TBase<alltypes_args, alltypes_args._Fields>, Serializable, Cloneable,
             Comparable<alltypes_args> {
@@ -6545,7 +6545,7 @@ public class Calculator {
         }
     }
 
-    @SuppressWarnings({ "cast", "rawtypes", "serial", "unchecked", "unused" })
+    @SuppressWarnings({ "cast", "serial", "unused" })
     public static class alltypes_result
             implements TBase<alltypes_result, alltypes_result._Fields>, Serializable, Cloneable,
             Comparable<alltypes_result> {

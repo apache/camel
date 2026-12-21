@@ -57,6 +57,20 @@ still needs the version.
 of `camel run --background`, no longer inherits this option nor the class data sharing options of the command; it
 still inherits the other `-D` and `-X` options, such as `-Xmx`.
 
+=== Camel CLI - an AOT cache for the short commands on Java 25
+
+On Java 25 or newer, `bin/camel.sh` and `bin/camel.bat` give the short commands an AOT cache of the JVM instead of a
+class data sharing archive. The first run of a command records what it loads, and takes longer; the JVM prints its
+own messages on the error output in that run, so the output of the command stays as it is. The second run creates the
+cache in the background. CDS or AOT options (such as `-Xshare:off`) in `JAVA_OPTS`, `JDK_JAVA_OPTIONS` or
+`JAVA_TOOL_OPTIONS` turn the AOT cache off, as the JVM does not start with both. The caches are in
+`${XDG_CACHE_HOME:-~/.cache}/camel-cli/aot` (`%LOCALAPPDATA%\camel-cli\aot` on Windows). `CAMEL_CDS=false` turns them
+off, as it turns off the class data sharing archives. Java 21 to 24, and the other commands, keep the class data
+sharing archive.
+
+The scripts now also follow a `java` that is a symbolic link (such as `update-alternatives` on Linux, or Homebrew) to
+the `release` file of its JDK, to read the Java version without running `java -version`.
+
 === camel-jcr - numeric headers and consumer filters
 
 The insert operation now stores `Integer` and `Long` headers as JCR `LONG` properties, `Double` as `DOUBLE`, and
@@ -305,6 +319,27 @@ with the values separated by commas, `is null` and `!is null`, and the words `an
 and `!`. The words are operators only in a predicate: in the name of a function, such as `${header.foo and bar}`,
 they are text, as before. `not in` is no longer deprecated.
 
+=== camel-core - simple language: method calls on message values use the value unchanged
+
+A method call on a value of the message now runs on the value as it is. This applies to method calls on the body, a
+header, an exchange property or a variable, such as `+${body.trim()}+`, `+${header.foo.toUpperCase()}+`,
+`+${exchangeProperty.foo.substring(1)}+`, `+${variable.foo.length()}+` and `+${bodyAs(String).trim()}+`, to
+`+${convertTo(String).trim()}+`, and to `method(..)` of a value builder in the Java DSL, such as
+`header("foo").method("trim")`.
+
+Before, a String value was first read as an option of the bean language:
+
+* property placeholders in the value were replaced, so `+${body.length()}+` counted the replaced text, and a
+  placeholder for a property that does not exist failed the exchange,
+* a value that starts with `Exchange.`, such as `Exchange.FILE_NAME`, was replaced by the matching constant of
+  `Exchange`, and failed the exchange when there is no such constant,
+* a value that starts with `#`, such as a Markdown heading or a hex colour, was looked up in the registry as a bean
+  name, and failed the exchange with a `NoSuchBeanException` when there is no such bean.
+
+Reading a value without a method call, such as `+${body}+` or `+${header.foo}+`, is not affected, and neither are
+values that are not a String. Property placeholders in the route itself, such as in the method name or the bean
+reference of a method call expression, are still resolved.
+
 === camel-core - intercept no longer intercepts the steps of onCompletion and of other intercepts
 
 The xref:components:eips:intercept.adoc[intercept] is for the main route path. The `onCompletion` and the steps inside an
@@ -552,6 +587,25 @@ that failed, and they were not consumed again. The consumer now logs a WARN, and
 the next poll, together with the rows of the poll that were processed (unless `onConsume` or `onConsumeFailed` changed
 them so that the query of the consumer no longer selects them).
 
+=== camel-sql - tableName keeps the SQL statements that are set
+
+When `tableName` is set on `JdbcMessageIdRepository` (including `JdbcCachedMessageIdRepository` and
+`JdbcOrphanLockAwareIdempotentRepository`) or `JdbcKeyValueRepository`, only the SQL statements that are still the
+default ones use the new table name. A statement that is set, such as `queryString`, `queryAllString`,
+`updateTimestampQuery` or `selectString`, is now used as it is; before, the repository replaced it with the default
+statement for the table name.
+
+=== camel-sql - a JDBC idempotent repository without processorName fails to start
+
+`JdbcMessageIdRepository`, `JdbcCachedMessageIdRepository` and `JdbcOrphanLockAwareIdempotentRepository` now check
+their configuration when they start. A repository without a `processorName` fails to start with an
+`IllegalArgumentException` (`Set processorName on JdbcMessageIdRepository`). Before, it started, but storing a message
+id failed with a `DataIntegrityViolationException`, as `processorName` is part of the primary key of the default table;
+with a table that allows a NULL `processorName`, the message ids were stored with a NULL `processorName` and no
+duplicate was detected. Set `processorName` to a name that is unique for each repository. A repository without a
+`dataSource` or a `jdbcTemplate` now fails with an `IllegalArgumentException` (`Set dataSource or jdbcTemplate on
+JdbcMessageIdRepository`) instead of a `NullPointerException`.
+
 === camel-support - KeyValueRepository stores text as text and binary as byte[], never Java serialization
 
 A `KeyValueRepository` now stores a `String`, a `byte[]` or `null`, and nothing else. Every store, in memory or not,
@@ -697,6 +751,35 @@ returns is closed with `close()` instead (without the bound) when it overrides `
 such as a `KafkaConsumer` subclass that releases its own resources in `close()`, or when it does not implement
 `close(CloseOptions)`, such as a wrapper built against a Kafka client older than 4.1. Override `close(CloseOptions)` as
 well to have the stop of such a consumer bounded.
+
+=== camel-kafka - the records of an Iterable body use the partition, key and timestamp of the message
+
+With `useIterator=true` (the default), the producer sends an `Iterable` or `Iterator` body as one record per element.
+The record of an element that is not an `Exchange` or a `Message` (such as a `String`, a `byte[]` or a POJO) now gets
+its partition, key and timestamp in the same way as a single record: the partition from the `partitionKey` option or
+the `CamelKafkaPartitionKey` header, the key from the `key` option or the `CamelKafkaKey` header, and the timestamp
+from the `CamelKafkaOverrideTimestamp` header of the message that holds the body. Before, these records ignored the
+`partitionKey` option and the three headers: their partition was chosen by the partitioner, they had no key unless the
+`key` option was set, and their timestamp was the current time. The records of such a body may now go to another
+partition. The producer now also removes the `CamelKafkaOverrideTimestamp` header from the message, as it does for a
+single record. Remove these headers before the producer when the records should not get them.
+
+For example, the Kafka consumer sets the `CamelKafkaKey` header on every consumed message that has a key. In a route
+that consumes from Kafka, aggregates the bodies (for example with `GroupedBodyAggregationStrategy`) and sends the
+grouped bodies to Kafka, the aggregated message keeps the `CamelKafkaKey` header of the first message. Before, the
+records of such a route had no key; now they all get the key of the first message, so they all go to the same
+partition. To keep the old behaviour, remove the header before the producer:
+
+[source,java]
+----
+from("kafka:in")
+    .aggregate(constant(true), new GroupedBodyAggregationStrategy()).completionSize(100)
+    .removeHeader(KafkaConstants.KEY) // CamelKafkaKey
+    .to("kafka:out");
+----
+
+The records of the elements that are an `Exchange` or a `Message` are unchanged: they take these values from the
+headers of the element.
 
 === camel-core - bean constructor and factory method arguments resolve #name
 
@@ -951,6 +1034,23 @@ The token count headers (`CamelLangChain4jEmbeddingsInputTokenCount`, `CamelLang
 `CamelLangChain4jEmbeddingsTotalTokenCount`) are no longer set with a `null` value when the provider does not report
 that count: OpenAI and Ollama report no output tokens, so `CamelLangChain4jEmbeddingsOutputTokenCount` is now absent.
 `getHeader(...)` still returns `null`; only code that checks that the header exists sees the difference.
+
+=== camel-langchain4j-chat - RAG data leaves the body list unchanged, and no null token count headers
+
+With `CHAT_MULTIPLE_MESSAGES` and the `CamelLangChain4jChatAugmentedData` header, the producer now sends a copy of the
+body list with the augmented last message. Before, it replaced the last message in the body list itself: an immutable
+list failed with an `UnsupportedOperationException`, and a conversation history that the route reused kept the RAG text
+of each call.
+
+The RAG data is now only injected into a `UserMessage` with a single text content, with every chat operation. Any other
+message, such as a `SystemMessage` body with `CHAT_SINGLE_MESSAGE` or a `UserMessage` with an image, is sent unchanged.
+Before, such a body failed with a `ClassCastException` or a `RuntimeException` from LangChain4j.
+
+The token count headers (`CamelLangChain4jChatInputTokenCount`, `CamelLangChain4jChatOutputTokenCount` and
+`CamelLangChain4jChatTotalTokenCount`) are no longer set with a `null` value when the provider does not report that
+count. `getHeader(...)` still returns `null`; only code that checks that the header exists sees the difference. The
+producer now also removes these headers before each call, so a count from an earlier chat call on the same message no
+longer remains when the response reports no token usage or not that count.
 
 === camel-spring-ai-vector-store - ADD of a vector adds no metadata, and DELETE without ids does not look at the filter
 
@@ -1259,6 +1359,19 @@ A class in `camel.main.routesBuilderClasses` that cannot be found (such as a typ
 route loading errors do. With `camel.main.routesCollectorIgnoreLoadingError=true` it is logged as a WARN, and Camel
 starts with the other routes. Spaces around the class names are now allowed.
 
+=== camel-main - durationMaxIdleSeconds counts completion and failure events as activity, also without durationMaxMessages
+
+With `camel.main.durationMaxIdleSeconds`, Camel Main restarted the idle time when a message completed or failed only if
+`camel.main.durationMaxMessages` was above 0 too. Without `durationMaxMessages`, the end of a message did not restart
+the idle time, so Camel could stop (or stop its routes, with `durationMaxAction=stop`) within about a second after a
+message that took longer than the idle time. Now, for the idle time, Camel Main handles the end of a message as it
+handles its start, with and without `durationMaxMessages`.
+
+Camel can therefore stop later than before. An application that gets its next message within the idle time after the end
+of the previous one can now keep running, where it could stop before: for example with an idle time of 3 seconds, and a
+message every 5 seconds that takes 3.5 seconds. `durationMaxMessages` or `durationMaxSeconds` can stop Camel after a
+number of messages or after a time.
+
 === camel-api - KeyManagersParameters uses the keystore password as the keyPassword fallback
 
 When `KeyManagersParameters.keyPassword` is not configured, Camel now uses
@@ -1282,6 +1395,13 @@ also those that were processed before the error.
 
 A batch that always fails is now consumed again and again, and the consumer does not go past it. Handle such records in
 the route, for example send them to a dead letter topic, so the batch can complete.
+
+=== camel-kafka-share - maxPartitionFetchBytes is deprecated
+
+The `maxPartitionFetchBytes` option is deprecated. It has no effect: the share consumer of kafka-clients 4.4 reads
+`max.partition.fetch.bytes`, but does not send it in its fetch requests. A fetch is limited by `fetchMaxBytes` and
+`maxPollRecords` only. Remove the option, and use these two options to limit a fetch. Camel still passes the
+value to the Kafka client, so nothing changes at runtime.
 
 === camel-iggy - sslContextParameters fails the endpoint
 
@@ -1342,6 +1462,28 @@ of different sizes, now fails the exchange with an `IllegalStateException`, and 
 the `OpenAIInvalidDataException` of the SDK. Before, the vectors were paired with the texts in the order of the
 response, and a response without a vector for a single text gave an empty `List` body. OpenAI and OpenAI-compatible servers such as Ollama give one vector per text with
 its index: a server that does not, now fails the exchange rather than pairing a vector with the wrong text.
+
+=== camel-openai - audioKnownSpeakerReferences is split only before each data URL
+
+The `audioKnownSpeakerReferences` option and the `CamelOpenAIAudioKnownSpeakerReferences` header of the
+`audio-transcription` operation are now split only at a comma followed by `data:`, so the comma inside each data URL
+(`data:audio/wav;base64,...`) is kept. Before, the value was split at every comma, which cut each sample in two and
+made the option unusable. A value whose samples are not data URLs is now sent as one sample.
+
+=== camel-openai - the batch operation reads jsonSchema from a resource
+
+The `batch` operation now resolves a `jsonSchema` such as `resource:classpath:schemas/ticket.schema.json` when the
+endpoint starts, as the `chat-completion` and `responses` operations do. Before, it took the value as the schema itself
+and failed every exchange with `Invalid JSON schema content provided in header/option`.
+
+=== camel-openai - mcpToolRefresh=false also keeps the tools of an MCP server across a reconnect
+
+With `mcpToolRefresh=false`, a reconnect to an MCP server (`mcpReconnect=true`, the default) now keeps the tools
+listed when the endpoint started: their names, descriptions, input schemas and `returnDirect` flags. Before, the
+reconnect listed the tools again and published them, so that a tool added, removed or changed by the server after
+startup reached the model. When the tools listed after the reconnect differ, a WARN is logged. A server that was
+unreachable at startup still publishes the tools of its first listing. Set `mcpToolRefresh=true` (the default) to
+follow the tools of the server.
 
 === camel-docling - the OAuth token of oauthProfile is resolved per request
 
@@ -1692,6 +1834,23 @@ absent after it, also when it succeeds. The other operations set these values ag
 operation of `alibaba-fc` now also sets the `CamelAlibabaFcRequestId` header, when the response has the
 `x-fc-request-id` header. A route that needs these values later must save them before it calls the same component again.
 
+=== camel-alibaba - the clients that the endpoints create leave the acua block out of the User-Agent
+
+The `alibaba-fc`, `alibaba-kms`, `alibaba-sls` and `alibaba-sms` components now use version 0.3.22 of
+`com.aliyun:tea-openapi`. They depend on it and on `com.aliyun:tea-util` directly, so an application gets these
+versions also when it does not manage them. By default, this version of `tea-openapi` adds an `acua/...` block to the
+`User-Agent` header of every request, with details of the runtime such as the Java version and the coding agent that it
+detects from environment variables. The clients that these endpoints create turn this block off, so their `User-Agent`
+keeps the format that it had before.
+
+A client that is set or autowired in the `fcClient`, `kmsClient`, `slsClient` or `smsClient` option keeps its own
+configuration. To leave the block out of its requests, call `setDisableSdkUserAgentInsights(true)` on the `Config` that
+creates it.
+
+An application that declares an Alibaba SDK artifact itself, such as `com.aliyun:fc_open20210406`, before the Camel
+component gets the older `tea-openapi` of the SDK. The endpoint then fails with a `NoSuchMethodError` when it creates
+its client. Declare the SDK after the Camel component, or manage the versions of `tea-openapi` and `tea-util`.
+
 === camel-elasticsearch, camel-elasticsearch-rest-client and camel-opensearch - the nodes that the sniffer finds get the scheme of the configured hosts
 
 With `enableSniffer=true`, the nodes that the sniffer finds now get the scheme of the configured hosts. When the hosts
@@ -1714,6 +1873,18 @@ uses TLS, matching the default of the Pinecone client. Before, it defaulted to `
 A route that connects to a local server that does not use TLS, such as Pinecone Local, must now set `tls=false`
 explicitly. A route that connects to an index in the Pinecone cloud needs no change. The control plane (REST) is
 unaffected: it still uses the scheme of the `host` option.
+
+=== camel-pinecone - FETCH and DELETE_BY_ID use the namespace header
+
+The `FETCH` and `DELETE_BY_ID` actions of `camel-pinecone` now work on the namespace in the `CamelPineconeNamespace`
+header, as `UPSERT`, `UPDATE`, `QUERY` and `QUERY_BY_ID` already did. Before, they ignored the header and always worked
+on the default namespace. Without the header, they still work on the default namespace.
+
+A route that sets the header and relies on `FETCH` or `DELETE_BY_ID` reaching the default namespace must remove the
+header before these actions.
+
+`CREATE_POD_INDEX` now also accepts the similarity metric in upper case, such as `COSINE`, as
+`CREATE_SERVERLESS_INDEX` already did. Before, it failed with an `IllegalArgumentException`.
 
 === camel-alibaba-ots - a BINARY value of a row arrives as a byte[]
 
@@ -1899,10 +2070,26 @@ object out of memory, also disable stream caching for the route, or let stream c
 `ProducerTemplate` can return a stream that is closed already. When the template needs the content, keep the default
 `includeBody=true`.
 
-The default stays: with `includeBody=true`, the body is a `byte[]`. With it, an object whose content length is 2 GiB or
-more now fails before the read, with a message that names `includeBody=false`. The consumer skips such an object on each
-poll. Before, the `OutOfMemoryError` of the read stopped the consumer. An `IOException` of the read of the content is no
-longer wrapped in a `RuntimeException`.
+The default stays: with `includeBody=true`, the body is a `byte[]`. With it, the component now fails before the read
+when an object has a stream and a `Content-Length` header of more than 2147483639 bytes, which is just under 2 GiB. The
+message names `includeBody=false`. The consumer skips such an object on each poll. Before, the `OutOfMemoryError` of the
+read stopped the consumer. An `IOException` of the read of the content is no longer wrapped in a `RuntimeException`.
+
+=== camel-alibaba-oss - lastModified is a java.util.Date
+
+The consumer and `getObject` of `alibaba-oss` now set the `CamelAlibabaOssLastModified` header to a `java.util.Date` or
+to null. Before, it was a text or null. The same holds under the key `lastModified` for the `Map` of `headObject`, of
+`copyObject` and of each object of `listObjects`. The new value is null when the component gets no time that it can
+read. When the header is null, the default merge of `pollEnrich` can bring back the value of an object that the route
+read before. The old text had a form that depended on the operation, such as `Tue, 15 Dec 2026 10:00:00 GMT` or
+`2026-12-15T10:00:00.000Z`.
+
+Check each route that reads this header or this key. A `java.util.Date` has another text form than the old text, for
+example in a log line or in an idempotent key. So a route with a persistent idempotent repository can consume an object
+once more. The text of `Date.toString()` has no milliseconds, and it uses the default time zone of the JVM. A JSON data
+format can write a `java.util.Date` as a number. A comparison of the new value with a text can give a wrong answer
+without an error. Compare it with a date, as in `${header.CamelAlibabaOssLastModified} > ${date:now-24h}`. The `date`
+function of Simple can format the value, as in `${date:header.CamelAlibabaOssLastModified:yyyy-MM-dd}`.
 
 === camel-huaweicloud-functiongraph - log lines about the region and the XCffLogType property
 
@@ -3527,9 +3714,21 @@ of the run controller kept the JVM running with Camel stopped, so `camel stop` d
 and `camel export` with `--runtime=spring-boot` set this option when the integration has no HTTP server.
 
 This includes a restart of the `CamelContext` from JMX: the application ends instead of running the restarted
-`CamelContext`. An application that has to keep running with Camel stopped or restarted needs something other than the
-run controller to keep the JVM running, such as the embedded web server of `spring-boot-starter-web`. Applications that
-already have one are not affected.
+`CamelContext`. It also includes a stop of the Spring application context that stops the `CamelContext`, such as
+`ConfigurableApplicationContext.stop()` or a CRaC checkpoint. A Spring pause does not stop the `CamelContext`, so it is
+not affected. The application ends once the graceful shutdown of Camel has completed.
+
+Applications with an embedded web server, such as `spring-boot-starter-web`, are not affected: they keep running after
+the `CamelContext` is stopped, as before, because the web server keeps the JVM running. An application that has to keep
+running with Camel stopped or restarted needs something other than the run controller to keep the JVM running, such as
+that web server.
+
+=== camel-spring-boot - the CamelContext cannot be started while the Spring application context is closing
+
+With or without `camel.main.run-controller`, starting the `CamelContext` once the Spring application context is closing,
+for example from JMX while the application is ending, now fails with
+`Cannot start CamelContext: the Spring application context is closing`. Before, the `CamelContext` started, but Spring
+Boot did not stop it, so its in-flight exchanges were killed when the JVM exited.
 
 === camel-netty, camel-netty-http - the Netty native transports are optional dependencies
 

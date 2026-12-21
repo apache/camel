@@ -64,8 +64,10 @@ public class JdbcCachedMessageIdRepository extends JdbcMessageIdRepository {
     protected void doInit() throws Exception {
         super.doInit();
         if (getTableName() != null) {
-            // update query string from default table name to the new table name
-            queryAllString = DEFAULT_QUERY_ALL_STRING.replace(DEFAULT_TABLENAME, getTableName());
+            // update query string from default table name to the new table name, unless it was set
+            if (DEFAULT_QUERY_ALL_STRING.equals(queryAllString)) {
+                queryAllString = DEFAULT_QUERY_ALL_STRING.replace(DEFAULT_TABLENAME, getTableName());
+            }
         }
     }
 

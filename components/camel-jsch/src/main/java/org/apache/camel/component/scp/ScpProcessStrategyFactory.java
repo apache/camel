@@ -26,7 +26,6 @@ import org.apache.camel.component.file.strategy.GenericFileNoOpProcessStrategy;
 
 public class ScpProcessStrategyFactory implements GenericFileProcessStrategyFactory<ScpFile> {
 
-    @SuppressWarnings("unchecked")
     public GenericFileProcessStrategy<ScpFile> createGenericFileProcessStrategy(
             CamelContext context, Map<String, Object> params) {
         // default strategy will do nothing

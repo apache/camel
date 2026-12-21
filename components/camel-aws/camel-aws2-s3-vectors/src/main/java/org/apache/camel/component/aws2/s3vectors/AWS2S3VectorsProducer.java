@@ -464,7 +464,6 @@ public class AWS2S3VectorsProducer extends DefaultProducer {
         return vectorIndexName;
     }
 
-    @SuppressWarnings("unchecked")
     private List<Float> convertToFloatList(Object obj) {
         if (ObjectHelper.isEmpty(obj)) {
             throw new IllegalArgumentException("Vector data cannot be null");

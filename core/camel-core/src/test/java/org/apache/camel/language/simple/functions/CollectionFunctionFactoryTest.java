@@ -91,7 +91,6 @@ public class CollectionFunctionFactoryTest extends AbstractSimpleFunctionFactory
     // --- map toString ---
 
     @Test
-    @SuppressWarnings("unchecked")
     public void testMapToStringShowsSourcePairsNotCompiledExpressions() {
         // pre-fix: mapExpression.toString() printed the compiled Expression[] array (JVM object refs)
         // instead of the original String[] pairs, making diagnostic output useless.
@@ -226,7 +225,6 @@ public class CollectionFunctionFactoryTest extends AbstractSimpleFunctionFactory
     // --- CAMEL-24969 ---
 
     @Test
-    @SuppressWarnings("unchecked")
     public void testRangeNegativeStart() {
         assertEquals(List.of(-2, -1, 0, 1), evaluate("range(-2,2)", List.class));
     }
@@ -244,7 +242,6 @@ public class CollectionFunctionFactoryTest extends AbstractSimpleFunctionFactory
     }
 
     @Test
-    @SuppressWarnings("unchecked")
     public void testSortOnlyArgumentIsWhatToSort() {
         exchange.getIn().setBody(new ArrayList<>(List.of("b", "a")));
         exchange.getIn().setHeader("list", new ArrayList<>(List.of("z", "y")));

@@ -22,6 +22,9 @@ IMPORTANT: Spring Boot v3 is no longer supported.
 This also means Spring Framework v6 is also no longer supported.
 The Camel Spring component relies on Spring Framework v7 and what else Spring Boot v4 came with.
 
+The experimental GraalVM native image support of Camel Spring Boot (the Spring AOT runtime hints in `camel-spring-boot`
+and the starters) has been removed (CAMEL-23109).
+
 === camel-bom
 
 The `camel-test` module has been removed from `camel-bom`. This module was included by mistake, as since Camel 4, this is

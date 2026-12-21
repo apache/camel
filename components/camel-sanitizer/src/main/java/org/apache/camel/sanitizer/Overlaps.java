@@ -34,7 +34,7 @@ import java.util.concurrent.locks.LockSupport;
  * (such as a caller that waits for its task) is at no point, so it is not reported. The return of {@code process} is
  * not a point: after an asynchronous processor handed the exchange on, its caller only unwinds, while the thread that
  * got the exchange may already call the callback.
- * <p/>
+ * <p>
  * The windows are keyed by the id of the exchange and hold no exchange: the id and the identity hash of the exchange
  * are read at the call of a step and at an on completion, on the thread that uses the exchange then. A window holds
  * ids, names and the id of its thread, and lives only while its thread pauses. At most one window is open per id: a
@@ -42,10 +42,10 @@ import java.util.concurrent.locks.LockSupport;
  * of its own. A copy that keeps the id of its exchange (a {@code loop} with {@code copy}, an exchange that a transport
  * in the same JVM rebuilds with the id of the sender) is another exchange, told apart by its identity hash, so it is
  * not reported with it.
- * <p/>
+ * <p>
  * The pause uses the system clock ({@link System#nanoTime()}), not the {@code TimeSource} of the context, so a virtual
  * clock (camel-test-dst) does not stretch it. An interrupt ends it early (the thread stays interrupted).
- * <p/>
+ * <p>
  * Two threads that both continue an exchange because of a violation reported already for it (a callback called twice, a
  * callback after a throw, a value of the callback that differs from the return, a commit run twice) overlap as a
  * consequence of that violation: the overlap is not reported for such an exchange. The thread that continues an

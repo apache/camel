@@ -767,7 +767,7 @@ public class SmbOperations implements SmbFileOperations {
     /**
      * Lists the entries of a directory one at a time, and stops reading the directory as soon as the visitor returns
      * {@code false}.
-     * <p/>
+     * <p>
      * When the server supports directory leases (SMB 3, such as Samba and Windows), the whole directory is listed
      * instead: smbj then serves a repeat listing from its cache while the lease is held, which costs less than reading
      * the start of the directory again.

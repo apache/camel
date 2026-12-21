@@ -26,7 +26,6 @@ import org.apache.camel.Processor;
  */
 public abstract class FeedEntryPollingConsumer<E> extends FeedPollingConsumer {
     protected int entryIndex;
-    @SuppressWarnings("rawtypes")
     protected List<E> list;
     protected boolean throttleEntries;
     protected Object feed;

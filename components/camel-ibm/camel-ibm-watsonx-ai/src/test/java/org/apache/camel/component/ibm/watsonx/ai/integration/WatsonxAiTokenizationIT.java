@@ -125,7 +125,6 @@ public class WatsonxAiTokenizationIT extends WatsonxAiTestSupport {
     }
 
     @Test
-    @SuppressWarnings("unchecked")
     public void testTokenizationViaInputHeader() throws Exception {
         mockResult.expectedMessageCount(1);
 

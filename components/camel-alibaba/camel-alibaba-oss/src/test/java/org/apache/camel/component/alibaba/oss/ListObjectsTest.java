@@ -17,6 +17,7 @@
 package org.apache.camel.component.alibaba.oss;
 
 import java.time.Instant;
+import java.util.Date;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -100,8 +101,10 @@ class ListObjectsTest extends CamelTestSupport {
         assertThat(body).hasSize(2);
         assertThat(body.get(0))
                 .containsEntry("objectKey", "Object 1")
-                .containsEntry("bucketName", "dummy_bucket_name");
-        assertThat(body.get(1)).containsEntry("objectKey", "Object 2");
+                .containsEntry("bucketName", "dummy_bucket_name")
+                .containsEntry("lastModified", Date.from(object1.lastModified()));
+        assertThat(body.get(1)).containsEntry("objectKey", "Object 2")
+                .containsEntry("lastModified", Date.from(object2.lastModified()));
     }
 
     @Test

@@ -71,7 +71,6 @@ public class ChatHandler extends AbstractWatsonxAiHandler {
         };
     }
 
-    @SuppressWarnings("unchecked")
     private WatsonxAiOperationResponse processChat(Exchange exchange) {
         List<ChatMessage> messages = getMessages(exchange);
         ChatRequest request = buildChatRequest(exchange, messages);

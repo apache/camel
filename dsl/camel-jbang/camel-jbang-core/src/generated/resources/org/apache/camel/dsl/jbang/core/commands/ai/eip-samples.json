@@ -8,6 +8,10 @@
   "aggregate": [
     {
       "source": "aggregate-eip.adoc",
+      "yaml": "- route:\n    from:\n      uri: jms:topic:orders\n      steps:\n        - to:\n            uri: direct:combine\n- route:\n    from:\n      uri: jms:topic:payments\n      steps:\n        - to:\n            uri: direct:combine\n- route:\n    from:\n      uri: direct:combine\n      steps:\n        - aggregate:\n            correlationExpression:\n              header:\n                expression: orderId\n            aggregationStrategy: groupedBodies\n            completionSize: 2\n            completionTimeout: \"30000\"\n            steps:\n              - to:\n                  uri: direct:orderAndPayment\n- beans:\n    - name: groupedBodies\n      type: org.apache.camel.processor.aggregate.GroupedBodyAggregationStrategy\n"
+    },
+    {
+      "source": "aggregate-eip.adoc",
       "yaml": "- route:\n    from:\n      uri: direct:start\n      steps:\n        - aggregate:\n            aggregationStrategy: groupedExchangeStrategy\n            completionTimeout: \"500\"\n            correlationExpression:\n              constant:\n                expression: \"true\"\n            steps:\n              - to:\n                  uri: mock:result\n- beans:\n    - name: groupedExchangeStrategy\n      type: org.apache.camel.processor.aggregate.GroupedExchangeAggregationStrategy\n"
     },
     {
@@ -37,6 +41,10 @@
     {
       "source": "aggregate-eip.adoc",
       "yaml": "- route:\n    from:\n      uri: direct:start\n      steps:\n        - aggregate:\n            aggregationStrategy: myAppender\n            aggregationStrategyMethodName: append\n            aggregationStrategyMethodAllowNull: true\n            completionSize: 3\n            correlationExpression:\n              constant:\n                expression: \"true\"\n            steps:\n              - to:\n                  uri: mock:result\n"
+    },
+    {
+      "source": "aggregate-eip.adoc",
+      "yaml": "- route:\n    from:\n      uri: file:inbox\n      steps:\n        - split:\n            expression:\n              tokenize:\n                token: \"\\n\"\n            steps:\n              - to:\n                  uri: direct:line\n- route:\n    from:\n      uri: direct:line\n      steps:\n        - aggregate:\n            correlationExpression:\n              header:\n                expression: CamelFileName\n            completionPredicate:\n              exchangeProperty:\n                expression: CamelSplitComplete\n            aggregationStrategy: groupedBodies\n            eagerCheckCompletion: true\n            completionTimeout: \"60000\"\n            steps:\n              - to:\n                  uri: direct:file\n- beans:\n    - name: groupedBodies\n      type: org.apache.camel.processor.aggregate.GroupedBodyAggregationStrategy\n"
     }
   ],
   "bean": [
@@ -47,6 +55,10 @@
     {
       "source": "bean-eip.adoc",
       "yaml": "- route:\n    from:\n      uri: direct:foo\n      steps:\n        - bean:\n            beanType: com.foo.ExampleBean\n            method: myMethod\n- route:\n    from:\n      uri: direct:bar\n      steps:\n        - bean:\n            beanType: com.foo.ExampleBean\n- route:\n    from:\n      uri: direct:cheese\n      steps:\n        - bean:\n            beanType: com.foo.ExampleBean\n"
+    },
+    {
+      "source": "bean-eip.adoc",
+      "yaml": "- route:\n    from:\n      uri: direct:start\n      steps:\n        - setHeader:\n            name: count\n            expression:\n              method:\n                ref: myBean\n                method: count\n        - setVariable:\n            name: total\n            expression:\n              method:\n                ref: myBean\n                method: total\n        - to:\n            uri: direct:next\n"
     }
   ],
   "beans": [
@@ -175,6 +187,10 @@
     {
       "source": "circuitBreaker-eip.adoc",
       "yaml": "- route:\n    from:\n      uri: timer:stock?period=1000\n      steps:\n        - circuitBreaker:\n            steps:\n              - to:\n                  uri: direct:supplier\n            onFallback:\n              steps:\n                - choice:\n                    when:\n                      - expression:\n                          simple:\n                            expression: \"${exchangeProperty.CamelCircuitBreakerResponseRejected} == true\"\n                        steps:\n                          - setBody:\n                              expression:\n                                constant:\n                                  expression: \"supplier is down, using the last known stock\"\n                    otherwise:\n                      steps:\n                        - setBody:\n                            expression:\n                              constant:\n                                expression: \"stock check failed, will try again\"\n"
+    },
+    {
+      "source": "circuitBreaker-eip.adoc",
+      "yaml": "- route:\n    from:\n      uri: direct:start\n      steps:\n        - loadBalance:\n            failoverLoadBalancer: {}\n            steps:\n              - to:\n                  uri: direct:service-a\n              - to:\n                  uri: direct:service-b\n- route:\n    from:\n      uri: direct:service-a\n      steps:\n        - circuitBreaker:\n            resilience4jConfiguration:\n              throwExceptionWhenHalfOpenOrOpenState: true\n            steps:\n              - to:\n                  uri: http:\/\/service-a\/api\n- route:\n    from:\n      uri: direct:service-b\n      steps:\n        - circuitBreaker:\n            resilience4jConfiguration:\n              throwExceptionWhenHalfOpenOrOpenState: true\n            steps:\n              - to:\n                  uri: http:\/\/service-b\/api\n"
     }
   ],
   "claimCheck": [
@@ -251,6 +267,10 @@
     {
       "source": "convertBodyTo-eip.adoc",
       "yaml": "- route:\n    from:\n      uri: file:inbox\n      steps:\n        - convertBodyTo:\n            type: String\n        - log:\n            message: \"The file content: ${body}\"\n"
+    },
+    {
+      "source": "convertBodyTo-eip.adoc",
+      "yaml": "- route:\n    from:\n      uri: file:inbox\n      steps:\n        - convertBodyTo:\n            type: String\n            charset: UTF-8\n        - convertBodyTo:\n            type: \"byte[]\"\n            charset: ISO-8859-1\n        - to:\n            uri: file:outbox\n"
     }
   ],
   "convertHeaderTo": [
@@ -352,7 +372,7 @@
     },
     {
       "source": "delay-eip.adoc",
-      "yaml": "- route:\n    from:\n      uri: activemq:queue:foo\n      steps:\n        - delay:\n            expression:\n              constant: \"1000\"\n            asyncDelayed: true\n        - to:\n            uri: activemq:aDelayedQueue\n"
+      "yaml": "- route:\n    from:\n      uri: activemq:queue:foo\n      steps:\n        - delay:\n            expression:\n              constant:\n                expression: \"1000\"\n            asyncDelayed: false\n        - to:\n            uri: activemq:aDelayedQueue\n"
     }
   ],
   "doTry": [
@@ -412,6 +432,10 @@
     }
   ],
   "errorHandler": [
+    {
+      "source": "error-handler.adoc",
+      "yaml": "- onException:\n    exception:\n      - java.lang.Exception\n    handled:\n      constant:\n        expression: \"true\"\n    steps:\n      - log:\n          message: \"Cannot read the inbox: ${exception.message}\"\n- route:\n    from:\n      uri: file:inbox\n      parameters:\n        directoryMustExist: true\n        autoCreate: false\n        bridgeErrorHandler: true\n      steps:\n        - to:\n            uri: direct:orders\n"
+    },
     {
       "source": "error-handler.adoc",
       "yaml": "- route:\n    from:\n      uri: direct:order\n      steps:\n        - doTry:\n            steps:\n              - to:\n                  uri: direct:inventory\n              - doCatch:\n                  exception:\n                    - java.io.IOException\n                  steps:\n                    - setBody:\n                        constant: Inventory not available\n- route:\n    errorHandler:\n      defaultErrorHandler:\n        redeliveryPolicy:\n          maximumRedeliveries: 3\n          redeliveryDelay: \"1000\"\n    from:\n      uri: direct:inventory\n      steps:\n        - bean:\n            ref: inventory\n            method: reserve\n"
@@ -524,6 +548,10 @@
   "intercept": [
     {
       "source": "intercept.adoc",
+      "yaml": "- routeConfiguration:\n    interceptFrom:\n      - interceptFrom:\n          uri: \"rest*\"\n          steps:\n            - to:\n                uri: log:incoming\n"
+    },
+    {
+      "source": "intercept.adoc",
       "yaml": "- intercept:\n    steps:\n      - to:\n          uri: log:hello\n- route:\n    from:\n      uri: jms:queue:order\n      steps:\n        - to:\n            uri: bean:validateOrder\n        - to:\n            uri: bean:processOrder\n"
     },
     {
@@ -532,7 +560,11 @@
     },
     {
       "source": "intercept.adoc",
-      "yaml": "- intercept:\n    steps:\n      - choice:\n          when:\n            - expression:\n                simple:\n                  expression: \"${header.CamelInterceptedRouteId} == 'criticalRoute'\"\n              steps:\n                - to:\n                    uri: direct:specialHandling\n          otherwise:\n            steps:\n              - to:\n                  uri: direct:standardHandling\n"
+      "yaml": "- intercept:\n    steps:\n      - choice:\n          when:\n            - expression:\n                simple:\n                  expression: \"${exchangeProperty.CamelInterceptedRouteId} == 'criticalRoute'\"\n              steps:\n                - to:\n                    uri: direct:specialHandling\n          otherwise:\n            steps:\n              - to:\n                  uri: direct:standardHandling\n"
+    },
+    {
+      "source": "intercept.adoc",
+      "yaml": "- intercept:\n    onWhen:\n      expression:\n        simple:\n          expression: \"${exchangeProperty.CamelInterceptedNodeId} startsWith 'bean'\"\n    steps:\n      - to:\n          uri: log:beforeBean\n"
     },
     {
       "source": "intercept.adoc",
@@ -701,6 +733,10 @@
     {
       "source": "loop-eip.adoc",
       "yaml": "- route:\n    from:\n      uri: direct:start\n      steps:\n        - loop:\n            doWhile: true\n            expression:\n              simple:\n                expression: \"${body.length} <= 5\"\n            steps:\n              - to:\n                  uri: mock:loop\n              - transform:\n                  expression:\n                    simple:\n                      expression: \"A${body}\"\n        - to:\n            uri: mock:result\n"
+    },
+    {
+      "source": "loop-eip.adoc",
+      "yaml": "- route:\n    from:\n      uri: direct:start\n      steps:\n        - to:\n            uri: direct:fetchPage\n        - loop:\n            doWhile: true\n            expression:\n              simple:\n                expression: \"${header.morePages}\"\n            steps:\n              - to:\n                  uri: direct:fetchPage\n        - to:\n            uri: mock:result\n"
     }
   ],
   "marshal": [
@@ -921,6 +957,14 @@
     {
       "source": "pollEnrich-eip.adoc",
       "yaml": "- rest:\n    path: \/report\n    get:\n      - path: \/{id}\/report\n        to:\n          uri: direct:report\n\n- route:\n    from:\n      uri: direct:report\n      steps:\n        - pollEnrich:\n            expression:\n              constant:\n                expression: \"aws2-s3:xavier-dev?amazonS3Client=#s3client&deleteAfterRead=false&fileName=report-file.pdf\"\n            timeout: \"5000\"\n"
+    },
+    {
+      "source": "pollEnrich-eip.adoc",
+      "yaml": "- route:\n    from:\n      uri: timer:files\n      parameters:\n        repeatCount: 1\n      steps:\n        - setBody:\n            expression:\n              constant:\n                expression: start\n        - loop:\n            doWhile: true\n            expression:\n              simple:\n                expression: \"${body} != null\"\n            steps:\n              - pollEnrich:\n                  expression:\n                    constant:\n                      expression: file:inbox\n                  timeout: \"1000\"\n              - filter:\n                  expression:\n                    simple:\n                      expression: \"${body} != null\"\n                  steps:\n                    - to:\n                        uri: direct:processFile\n        - log:\n            message: All files are processed\n"
+    },
+    {
+      "source": "pollEnrich-eip.adoc",
+      "yaml": "- route:\n    from:\n      uri: timer:files\n      parameters:\n        repeatCount: 1\n      steps:\n        - setBody:\n            expression:\n              constant:\n                expression: start\n        - loop:\n            doWhile: true\n            expression:\n              simple:\n                expression: \"${body} != null\"\n            steps:\n              - enrich:\n                  expression:\n                    constant:\n                      expression: direct:pollOne\n              - filter:\n                  expression:\n                    simple:\n                      expression: \"${body} != null\"\n                  steps:\n                    - to:\n                        uri: direct:processFile\n        - log:\n            message: All files are processed\n- route:\n    from:\n      uri: direct:pollOne\n      steps:\n        - pollEnrich:\n            expression:\n              constant:\n                expression: file:inbox\n            timeout: \"1000\"\n        - convertBodyTo:\n            type: java.lang.String\n"
     }
   ],
   "process": [
@@ -953,6 +997,10 @@
     {
       "source": "recipientList-eip.adoc",
       "yaml": "- route:\n    from:\n      uri: jms:queue:a\n      steps:\n        - recipientList:\n            expression:\n              header:\n                expression: foo\n"
+    },
+    {
+      "source": "recipientList-eip.adoc",
+      "yaml": "- route:\n    from:\n      uri: jms:queue:a\n      steps:\n        - recipientList:\n            expression:\n              method:\n                ref: myRouter\n                method: route\n"
     },
     {
       "source": "recipientList-eip.adoc",
@@ -1146,7 +1194,7 @@
     },
     {
       "source": "rest-dsl.adoc",
-      "yaml": "- rest:\n    path: \"items\/\"\n    get:\n      - path: \"{id}\/{filename}.{content-type}\"\n        to:\n          uri: \"direct:item\"\n"
+      "yaml": "- rest:\n    path: \"items\/\"\n    get:\n      - path: \"{id}\/{filename}\"\n        to:\n          uri: \"direct:item\"\n"
     },
     {
       "source": "rest-dsl-openapi.adoc",
@@ -1265,6 +1313,10 @@
     {
       "source": "routes.adoc",
       "yaml": "- route:\n    precondition: \"'{{format}}' == 'xml'\"\n    from:\n      uri: \"direct:in\"\n      steps:\n        - unmarshal:\n            jaxb:\n              contextPath: com.foo.model\n        - to:\n            uri: direct:out\n"
+    },
+    {
+      "source": "routes.adoc",
+      "yaml": "- route:\n    id: import\n    autoStartup: false\n    from:\n      uri: file:inbox\n      steps:\n        - to:\n            uri: log:import\n"
     }
   ],
   "routeConfiguration": [
@@ -1418,6 +1470,10 @@
     },
     {
       "source": "script-eip.adoc",
+      "yaml": "- route:\n    from:\n      uri: direct:start\n      steps:\n        - script:\n            expression:\n              simple:\n                expression: \"${body.setStatus('done')}\"\n        - to:\n            uri: direct:next\n"
+    },
+    {
+      "source": "script-eip.adoc",
       "yaml": "- route:\n    from:\n      uri: file:inbox\n      steps:\n        - script:\n            expression:\n              groovy:\n                expression: resource:classpath:com\/foo\/myscript.groovy\n        - to:\n            uri: bean:myServiceBean.processLine\n"
     }
   ],
@@ -1555,6 +1611,10 @@
     {
       "source": "split-eip.adoc",
       "yaml": "- route:\n    from:\n      uri: file:inbox\n      steps:\n        - split:\n            expression:\n              tokenize:\n                token: \"\\n\"\n            streaming: true\n            steps:\n              - to:\n                  uri: direct:line\n              - filter:\n                  expression:\n                    simple:\n                      expression: \"${exchangeProperty.CamelSplitComplete}\"\n                  steps:\n                    - log:\n                        message: \"File ${file:name} done: ${exchangeProperty.CamelSplitSize} lines\"\n"
+    },
+    {
+      "source": "split-eip.adoc",
+      "yaml": "- route:\n    from:\n      uri: direct:start\n      steps:\n        - split:\n            expression:\n              simple:\n                expression: \"${body}\"\n            onPrepare: deepCopyOrder\n            steps:\n              - to:\n                  uri: direct:order\n- beans:\n    - name: deepCopyOrder\n      type: com.example.DeepCopyOrder\n"
     },
     {
       "source": "split-eip.adoc",
@@ -1711,6 +1771,10 @@
     {
       "source": "throttle-eip.adoc",
       "yaml": "- route:\n    from:\n      uri: seda:a\n      steps:\n        - throttle:\n            expression:\n              constant:\n                expression: \"100\"\n            correlationExpression:\n              header:\n                expression: region\n        - to:\n            uri: seda:b\n"
+    },
+    {
+      "source": "throttle-eip.adoc",
+      "yaml": "- route:\n    from:\n      uri: seda:orders\n      parameters:\n        concurrentConsumers: 10\n      steps:\n        - throttle:\n            mode: ConcurrentRequests\n            expression:\n              constant:\n                expression: \"1\"\n            correlationExpression:\n              header:\n                expression: customerId\n        - to:\n            uri: bean:orderService\n"
     },
     {
       "source": "throttle-eip.adoc",

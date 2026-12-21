@@ -126,8 +126,10 @@ public final class LauncherHelper {
     /**
      * The JVM arguments of the CLI that a camel process it spawns inherits: the -D and -X arguments (proxy, truststore,
      * memory), but not those the launcher scripts give the command itself (CAMEL-26994): the C1 compiler of a short
-     * command (-XX:TieredStopAtLevel=1), which would slow down an integration, and the class data sharing archive of
-     * the command (-XX:SharedArchiveFile=.../tui.jsa), which the spawned process would write with other classes.
+     * command (-XX:TieredStopAtLevel=1), which would slow down an integration, the class data sharing archive of the
+     * command (-XX:SharedArchiveFile=.../tui.jsa), which the spawned process would write with other classes, and the
+     * AOT cache of the command (CAMEL-26940), whose recording also moves the output of the JVM to the error output
+     * (-XX:+DisplayVMOutputToStderr).
      */
     static List<String> forwardedJvmArguments(List<String> arguments) {
         List<String> answer = new ArrayList<>();
@@ -137,6 +139,11 @@ public final class LauncherHelper {
             }
             if (arg.startsWith("-XX:TieredStopAtLevel=") || arg.equals("-XX:+AutoCreateSharedArchive")
                     || arg.startsWith("-XX:SharedArchiveFile=") || arg.startsWith("-Xlog:cds")) {
+                continue;
+            }
+            if (arg.startsWith("-XX:AOTMode=") || arg.startsWith("-XX:AOTConfiguration=") || arg.startsWith("-XX:AOTCache=")
+                    || arg.startsWith("-XX:AOTCacheOutput=") || arg.startsWith("-Xlog:aot")
+                    || arg.equals("-XX:+DisplayVMOutputToStderr")) {
                 continue;
             }
             answer.add(arg);

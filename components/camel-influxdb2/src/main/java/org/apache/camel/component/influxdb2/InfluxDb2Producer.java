@@ -140,7 +140,6 @@ public class InfluxDb2Producer extends DefaultProducer {
 
     private void insertPoints(Exchange exchange, String orgName, String bucketName)
             throws InvalidPayloadException {
-        @SuppressWarnings("unchecked")
         Points points = exchange.getIn().getMandatoryBody(Points.class);
         try {
             if (LOG.isDebugEnabled()) {
@@ -161,7 +160,6 @@ public class InfluxDb2Producer extends DefaultProducer {
         }
     }
 
-    @SuppressWarnings({ "unchecked", "rawtypes" })
     private void insertMeasurements(Exchange exchange, String orgName, String bucketName, WritePrecision writePrecision)
             throws InvalidPayloadException {
         Measurements measurements = exchange.getIn().getMandatoryBody(Measurements.class);

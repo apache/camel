@@ -229,7 +229,7 @@ This consumer polls every 60 seconds, processes up to 5 objects per poll, and pu
 
 == Consumer with file filtering and no deletion
 
-Configure the consumer to not delete files after reading and include specific file patterns:
+Configure the consumer to not delete files after reading, and to route only the PDF files of a folder:
 
 [tabs]
 ====
@@ -237,8 +237,9 @@ Java::
 +
 [source,java]
 ----
-  from("aws2-s3://mycamelbucket?amazonS3Client=#amazonS3Client&deleteAfterRead=false&fileName=*.pdf")
-  .to("mock:result");
+  from("aws2-s3://mycamelbucket?amazonS3Client=#amazonS3Client&deleteAfterRead=false&prefix=invoices/")
+  .filter(simple("${header.CamelAwsS3Key} ends with '.pdf'"))
+    .to("mock:result");
 ----
 
 XML::
@@ -246,8 +247,11 @@ XML::
 [source,xml]
 ----
 <route>
-    <from uri="aws2-s3://mycamelbucket?amazonS3Client=#amazonS3Client&amp;deleteAfterRead=false&amp;fileName=*.pdf"/>
-    <to uri="mock:result"/>
+    <from uri="aws2-s3://mycamelbucket?amazonS3Client=#amazonS3Client&amp;deleteAfterRead=false&amp;prefix=invoices/"/>
+    <filter>
+        <simple>${header.CamelAwsS3Key} ends with '.pdf'</simple>
+        <to uri="mock:result"/>
+    </filter>
 </route>
 ----
 
@@ -261,14 +265,29 @@ YAML::
       parameters:
         amazonS3Client: "#amazonS3Client"
         deleteAfterRead: false
-        fileName: "*.pdf"
+        prefix: invoices/
       steps:
-        - to:
-            uri: mock:result
+        - filter:
+            expression:
+              simple:
+                expression: "${header.CamelAwsS3Key} ends with '.pdf'"
+            steps:
+              - to:
+                  uri: mock:result
 ----
 ====
 
-This consumer will read PDF files but won't delete them after processing.
+This consumer lists the objects whose key starts with `invoices/`, and routes the PDF files. It gets every listed
+object, also those that the filter drops, so keep the files to consume under a prefix of their own. As the objects
+are not deleted, the next polls consume them again: use the Idempotent Consumer EIP on the `CamelAwsS3Key` header to
+skip the duplicates.
+
+The `fileName` option is not a pattern: it is the key of one object, for example `fileName=reports/summary.pdf`. With
+`fileName` set, the consumer does not list the bucket, and each poll (every `delay`) gets that one object. While no
+object has that key, each poll fails and the consumer logs a WARN; with `bridgeErrorHandler=true` the failure goes to
+the error handler of the route instead. To get an
+object whose key is only known at runtime, use the `getObject` operation of the producer, see
+xref:aws2-s3-producer-operations.adoc[Producer Operations].
 
 == Consumer with done file
 

@@ -606,7 +606,6 @@ public final class CML extends Library {
         return valFrom(new DefaultDocument<>(text, type), dataformats);
     }
 
-    @SuppressWarnings("unchecked")
     private Val valFrom(Object obj, DataFormatService dataformats) {
         Document<?> doc;
         if (obj instanceof Document<?> document) {

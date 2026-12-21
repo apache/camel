@@ -127,7 +127,6 @@ public class ShiroAuthenticationTest extends CamelTestSupport {
         final ShiroSecurityPolicy securityPolicy2 = new ShiroSecurityPolicy("src/test/resources/securityconfig.ini");
 
         return new RouteBuilder[] { new RouteBuilder() {
-            @SuppressWarnings("unchecked")
             public void configure() {
                 onException(UnknownAccountException.class, IncorrectCredentialsException.class,
                         LockedAccountException.class, AuthenticationException.class).to("mock:authenticationException");
@@ -135,7 +134,6 @@ public class ShiroAuthenticationTest extends CamelTestSupport {
                 from("direct:secureEndpoint").policy(securityPolicy).to("log:incoming payload").to("mock:success");
             }
         }, new RouteBuilder() {
-            @SuppressWarnings("unchecked")
             public void configure() {
                 onException(UnknownAccountException.class, IncorrectCredentialsException.class,
                         LockedAccountException.class, AuthenticationException.class).to("mock:authenticationException");

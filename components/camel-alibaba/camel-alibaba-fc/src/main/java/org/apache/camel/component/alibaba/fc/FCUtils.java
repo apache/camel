@@ -50,9 +50,12 @@ public final class FCUtils {
                         endpoint.getReadTimeout()));
     }
 
-    private static Config createTeaConfig(
+    static Config createTeaConfig(
             String accessKey, String secretKey, ServiceKeys serviceKeys, String endpoint, Integer readTimeout) {
         Config config = new Config();
+        // tea-openapi otherwise adds details of the runtime to the User-Agent of every request,
+        // such as the coding agent it detects from environment variables
+        config.setDisableSdkUserAgentInsights(true);
         config.setAccessKeyId(OpenApiClientSupport.resolveAccessKey(accessKey, serviceKeys));
         config.setAccessKeySecret(OpenApiClientSupport.resolveSecretKey(secretKey, serviceKeys));
         config.setEndpoint(endpoint);

@@ -165,6 +165,15 @@ operation to the `operation` option of the endpoint, and sets the `CamelAwsDdbIt
 The JSON body does not choose the operation: a body with a top-level `operation` property fails, unless the route
 sets that same operation.
 
+The body is a JSON object as text (a String, bytes, a stream or a file) or a Jackson `JsonNode`. To store a Java object,
+marshal it to JSON first, such as with `marshal().json()`. The JSON values become these attribute types:
+
+* a string becomes `S`, a number `N`, a boolean `BOOL` and `null` becomes `NULL`
+* an object becomes an `M` map, with its values mapped the same way
+* an array whose first element is a number becomes a number set (`NS`), and an empty array an empty list (`L`)
+* any other array becomes a string set (`SS`) of the text of its elements, also when the elements are objects or
+  arrays
+
 [source,yaml]
 ----
 - route:
@@ -232,12 +241,13 @@ attributeMap.put("barcode", AttributeValue.builder().s("9002811220001").build())
 
 from("direct:start")
   .setHeader("CamelAwsDdbOperation",  constant("PutItem"))
-  .setHeader("CamelAwsDdbConsistentRead", constant("true"))
   .setHeader("CamelAwsDdbReturnValues", constant("ALL_OLD"))
   .setHeader("CamelAwsDdbItem", constant(attributeMap))
-  .setHeader("CamelAwsDdbAttributeNames", constant(attributeMap.keySet()))
   .to("aws2-ddb://" + tableName + "?amazonDDBClient=#client");
 ----
+
+PutItem does not read the `CamelAwsDdbConsistentRead` and `CamelAwsDdbAttributeNames` headers. To build the item from a
+JSON body, use the <<JSON data type transformer>>.
 
 - UpdateItem: this operation will update an entry into DynamoDB
 
@@ -271,11 +281,14 @@ from("direct:get")
       keyMap.put("table-key", AttributeValue.builder().s("1").build());
 
       exchange.getIn().setHeader("CamelAwsDdbOperation", "GetItem");
-      exchange.getIn().setHeader("CamelAwsDdbAttributeNames", constant(List.of("table-key", "message")));
+      exchange.getIn().setHeader("CamelAwsDdbAttributeNames", List.of("table-key", "message"));
       exchange.getIn().setHeader("CamelAwsDdbKey", keyMap);
   })
   .to("aws2-ddb://" + tableName + "?amazonDDBClient=#client&consistentRead=true");
 ----
+
+The `CamelAwsDdbAttributeNames` header limits the attributes of the item that GetItem returns. Leave it out to get the
+whole item.
 
 - DeleteItem: this operation will delete an entry from DynamoDB
 

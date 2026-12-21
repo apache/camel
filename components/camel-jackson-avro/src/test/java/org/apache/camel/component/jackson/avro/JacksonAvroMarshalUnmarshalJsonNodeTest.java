@@ -86,7 +86,6 @@ public class JacksonAvroMarshalUnmarshalJsonNodeTest extends CamelTestSupport {
         template.sendBodyAndHeader("direct:serialized", serialized, "list", true);
         mock2.assertIsSatisfied();
 
-        @SuppressWarnings("unchecked")
         JsonNode back = mock2.getReceivedExchanges().get(0).getIn().getBody(JsonNode.class);
         assertTrue(back.isArray());
         assertEquals(2, back.size());

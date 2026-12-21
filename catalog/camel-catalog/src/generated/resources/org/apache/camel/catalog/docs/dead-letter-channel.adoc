@@ -227,6 +227,14 @@ The Dead Letter error handler will clear the caused exception (`setException(nul
 Then the xref:manual::exchange.adoc[Exchange]
 is moved to the `jms:queue:dead` destination, and the client will not notice the failure.
 
+=== Using onException with the Dead Letter Channel
+
+A matching xref:manual::exception-clause.adoc[onException] with steps runs instead of the dead letter endpoint.
+The message is then not sent to the dead letter endpoint, and the dead letter channel does not handle the exception.
+Use `handled(true)` on the `onException`, otherwise the exchange fails after its steps.
+An `onException` without steps, for example one that only sets redelivery options, still sends the message to the
+dead letter endpoint.
+
 === Moving the original message to the dead letter queue
 
 The option `useOriginalMessage` is used for routing the original input message instead of the current message that potentially is modified during routing.
@@ -340,6 +348,10 @@ When messages are passed via external endpoints such as JMS or HTT, then the con
 Also, some EIP patterns such as splitter, multicast, will create a new unit of work boundary for the messages in
 their sub-route (i.e., the _split_ message); however, these EIPs have an option named `shareUnitOfWork` which allows
 combining with the parent unit of work and ends up using the parent original message.
+
+NOTE: The original message is a copy of the message, but its body is the same object. When the route changes the
+body object in place, for example by calling a setter on a POJO or adding to a `List`, then the original body has
+the change too. Set a new body instead of changing it in place, or keep a copy of it in an exchange property.
 
 
 === Calling a processor before redelivery using OnRedelivery

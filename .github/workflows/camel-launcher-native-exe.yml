@@ -260,10 +260,26 @@ jobs:
           rm -rf "$CLI_DIR" && mkdir -p "$CLI_DIR" && unzip -q "$ZIP" -d "$CLI_DIR"
           CAMEL=$(find "$CLI_DIR" -path '*/bin/camel.sh' -print -quit)
           export XDG_CACHE_HOME="$RUNNER_TEMP/camel-cli-cache"
-          # the first run creates the CDS archive of the command, the second one starts with it
-          sh "$CAMEL" version
-          sh "$CAMEL" version | grep -q 'Camel CLI version'
-          ls -l "$XDG_CACHE_HOME"/camel-cli/cds/*/*/version.jsa
+          # On Java 25 a short command gets an AOT cache: the first run records what it loads, the second creates the
+          # cache in the background, and the third starts with it. The output of the command stays clean in each run.
+          for i in 1 2; do
+            OUT=$(sh "$CAMEL" version)
+            echo "$OUT"
+            echo "$OUT" | grep -q 'Camel CLI version'
+            ! echo "$OUT" | grep -q 'AOT'
+          done
+          AOT_DIR=$(echo "$XDG_CACHE_HOME"/camel-cli/aot/*/*/java-25)
+          for i in $(seq 1 60); do
+            [ -s "$AOT_DIR/version.aot" ] && break
+            sleep 1
+          done
+          ls -l "$AOT_DIR"
+          [ -s "$AOT_DIR/version.aot" ]
+          OUT=$(sh "$CAMEL" version)
+          echo "$OUT" | grep -q 'Camel CLI version'
+          # the JVM used the cache: it wrote no reason why not in the log
+          [ ! -s "$AOT_DIR/version.aotlog" ] || { cat "$AOT_DIR/version.aotlog"; exit 1; }
+          [ ! -e "$AOT_DIR/version.noaot" ]
       - name: Verify reproducible native executables and WinGet archive
         run: |
           HASH_FILE="$RUNNER_TEMP/winget-first-build.sha256"

@@ -158,7 +158,6 @@ public class JoorScriptingCompiler extends ServiceSupport implements StaticServi
         return answer;
     }
 
-    @SuppressWarnings("unchecked")
     public String evalCode(
             CamelContext camelContext, String fqn, String script, Map<String, Object> bindings,
             boolean singleQuotes) {

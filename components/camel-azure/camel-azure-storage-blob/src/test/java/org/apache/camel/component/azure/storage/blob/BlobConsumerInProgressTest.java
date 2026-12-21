@@ -279,7 +279,6 @@ class BlobConsumerInProgressTest extends CamelTestSupport {
         return n != null ? n.get() : 0;
     }
 
-    @SuppressWarnings("unchecked")
     private BlobServiceClient serviceClient() {
         BlobServiceClient serviceClient = mock(BlobServiceClient.class);
         BlobContainerClient containerClient = mock(BlobContainerClient.class);

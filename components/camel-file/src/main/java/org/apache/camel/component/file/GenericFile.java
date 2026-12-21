@@ -100,7 +100,7 @@ public class GenericFile<T> implements WrappedFile<T> {
 
     /**
      * Copies additional information from the source to the result.
-     * <p/>
+     * <p>
      * Inherited classes can override this method and copy their specific data.
      *
      * @param source the source
@@ -351,7 +351,7 @@ public class GenericFile<T> implements WrappedFile<T> {
 
     /**
      * What to do with malformed input and unmappable characters when the content of the file is decoded with a charset.
-     * <tt>null</tt> means {@link CharsetErrorAction#REPORT}.
+     * <code>null</code> means {@link CharsetErrorAction#REPORT}.
      */
     public CharsetErrorAction getCharsetErrorAction() {
         return charsetErrorAction;

@@ -28,6 +28,7 @@ import java.lang.management.MemoryPoolMXBean;
 import java.lang.management.MemoryType;
 import java.lang.management.RuntimeMXBean;
 import java.lang.management.ThreadMXBean;
+import java.math.BigDecimal;
 import java.net.URL;
 import java.net.URLClassLoader;
 import java.nio.file.Files;
@@ -89,6 +90,7 @@ import org.apache.camel.spi.RoutesLoader;
 import org.apache.camel.spi.RuntimeEndpointRegistry;
 import org.apache.camel.spi.ShutdownPrepared;
 import org.apache.camel.spi.annotations.PeriodicTask;
+import org.apache.camel.support.BodyFacts;
 import org.apache.camel.support.FileWatcherResourceReloadStrategy;
 import org.apache.camel.support.LoadOnDemandReloadStrategy;
 import org.apache.camel.support.MessageHelper;
@@ -563,10 +565,16 @@ public class LocalCliConnector extends ServiceSupport
         String body = Jsoner.unescape(root.getString("body"));
         InputStream is = null;
         Object b = body;
-        if (body.startsWith("file:")) {
+        // the AI tool sends a sample body as text, which is never a file to read (CAMEL-24908)
+        if (body.startsWith("file:") && !root.getBooleanOrDefault("bodyIsText", false)) {
             File file = new File(body.substring(5));
             is = new FileInputStream(file);
             b = IOHelper.loadText(is);
+        }
+        // the body as data, a Map or a List, to marshal as a route has it after unmarshal: json (CAMEL-24908)
+        Object bodyData = root.get("data");
+        if (bodyData instanceof Map || bodyData instanceof Collection) {
+            b = asUnmarshalled(bodyData);
         }
         final Object inputBody = b;
         Map<String, Object> map = null;
@@ -588,6 +596,9 @@ public class LocalCliConnector extends ServiceSupport
         }
         final Map<String, Object> inputOptions = map2;
         Exchange out = camelContext.getCamelContextExtension().getExchangeFactory().create(false);
+        // a probe of the CLI (camel_eval_dataformat, camel transform message), not a message of the integration: it
+        // emits no events, so a failed transform is no error in the error registry of the integration (CAMEL-28611)
+        out.getExchangeExtension().setNotifyEvent(true);
         try {
             if (source != null) {
                 Integer sourceLine = LoggerHelper.extractSourceLocationLineNumber(source);
@@ -692,7 +703,9 @@ public class LocalCliConnector extends ServiceSupport
                 if (inputHeaders != null) {
                     out.getMessage().setHeaders(inputHeaders);
                 }
-                String uri = "dataformat:" + dataformat + ":unmarshal";
+                // unmarshal, or marshal (CAMEL-24908)
+                String direction = "marshal".equals(root.getString("direction")) ? "marshal" : "unmarshal";
+                String uri = "dataformat:" + dataformat + ":" + direction;
                 if (inputOptions != null) {
                     uri = URISupport.appendParametersToURI(uri, inputOptions);
                 }
@@ -751,6 +764,18 @@ public class LocalCliConnector extends ServiceSupport
             // avoid double wrap
             jo.put("message", MessageHelper.dumpAsJSonObject(out.getMessage(), true, true, true, true, true, true,
                     BODY_MAX_CHARS).getMap("message"));
+            // the shape of a body that is data, a Map or a List (CAMEL-24908)
+            Object outBody = out.getMessage().getBody();
+            String shape = BodyFacts.shape(outBody);
+            if (shape != null) {
+                jo.put("bodyShape", shape);
+                // and as JSON, which reads better than its toString
+                try {
+                    jo.put("bodyJson", Jsoner.serialize(outBody));
+                } catch (RuntimeException e) {
+                    // a value JSON does not have: the message has its text
+                }
+            }
             writeOutput(jo);
         }
         camelContext.getCamelContextExtension().getExchangeFactory().release(out);
@@ -1414,6 +1439,11 @@ public class LocalCliConnector extends ServiceSupport
             String resultType = root.getString("resultType");
             if (resultType != null && !resultType.isBlank()) {
                 params.put("resultType", resultType);
+            }
+            // the options of the language as a route sets them, such as the namespace of an xpath (CAMEL-28604)
+            JsonObject options = root.getMap("options");
+            if (options != null && !options.isEmpty()) {
+                params.put("options", options);
             }
             JsonObject json = (JsonObject) dc.call(DevConsole.MediaType.JSON, params);
             writeOutput(json);
@@ -2222,4 +2252,33 @@ public class LocalCliConnector extends ServiceSupport
         ServiceHelper.stopService(producer, consumer);
     }
 
+    /**
+     * The data of the action as unmarshal: json gives it to a route: a LinkedHashMap, an ArrayList, and whole numbers
+     * as Integer or Long, the others as Double. The action file is read with Jsoner, whose JsonObject and JsonArray a
+     * data format names otherwise: jacksonXml wrote the root element as <JsonArray> where the route writes <ArrayList>
+     * (CAMEL-28618).
+     */
+    static Object asUnmarshalled(Object value) {
+        if (value instanceof Map<?, ?> map) {
+            Map<String, Object> answer = new LinkedHashMap<>();
+            map.forEach((k, v) -> answer.put(String.valueOf(k), asUnmarshalled(v)));
+            return answer;
+        }
+        if (value instanceof Collection<?> list) {
+            List<Object> answer = new ArrayList<>(list.size());
+            list.forEach(v -> answer.add(asUnmarshalled(v)));
+            return answer;
+        }
+        if (value instanceof BigDecimal n) {
+            if (n.scale() > 0) {
+                return n.doubleValue();
+            }
+            try {
+                return n.intValueExact();
+            } catch (ArithmeticException e) {
+                return n.toBigInteger().bitLength() < 64 ? n.longValue() : n.toBigInteger();
+            }
+        }
+        return value;
+    }
 }

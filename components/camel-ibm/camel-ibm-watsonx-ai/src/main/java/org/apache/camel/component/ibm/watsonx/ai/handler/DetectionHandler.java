@@ -163,7 +163,6 @@ public class DetectionHandler extends AbstractWatsonxAiHandler {
         return WatsonxAiOperationResponse.create(detections, headers);
     }
 
-    @SuppressWarnings("unchecked")
     private WatsonxAiOperationResponse processDetectContext(Exchange exchange) {
         Message in = exchange.getIn();
         String input = getInput(exchange);
@@ -193,7 +192,6 @@ public class DetectionHandler extends AbstractWatsonxAiHandler {
         return relevanceResponse(response.detections(), detectionsByType);
     }
 
-    @SuppressWarnings("unchecked")
     private WatsonxAiOperationResponse processDetectGenerated(Exchange exchange) {
         Message in = exchange.getIn();
         String generatedText = getInput(exchange);

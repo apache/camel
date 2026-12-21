@@ -719,6 +719,8 @@ public class KameletMain extends MainCommandLineSupport {
             ffKnownDeps.loadKnownFactoryFinderDependencies();
             DependencyDownloadFactoryFinderResolver fr = new DependencyDownloadFactoryFinderResolver(answer, ffKnownDeps);
             answer.getCamelContextExtension().addContextPlugin(FactoryFinderResolver.class, fr);
+            // a JAR added to the classpath may have what the finders did not find before
+            downloader.addArtifactDownloadListener(fr);
 
             KnownDependenciesResolver knownDeps = new KnownDependenciesResolver(answer, springBootVersion, quarkusVersion);
             knownDeps.loadKnownDependencies();

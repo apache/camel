@@ -552,7 +552,6 @@ public abstract class AbstractSftpConsumer extends RemoteFileConsumer<SftpRemote
         return config.isUseList();
     }
 
-    @SuppressWarnings("unchecked")
     private static Comparator<SftpRemoteFile> preSortComparator(String preSort) {
         boolean reverse = preSort.startsWith("-");
         String field = reverse ? preSort.substring(1) : preSort;

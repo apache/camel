@@ -18,6 +18,7 @@ package org.apache.camel.component.pinecone;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 import java.util.UUID;
 import java.util.concurrent.ExecutorService;
 
@@ -201,6 +202,10 @@ public class PineconeVectorDbProducer extends DefaultProducer {
 
         String indexPodType = in.getHeader(PineconeVectorDbHeaders.INDEX_POD_TYPE, String.class);
         String indexPodEnv = in.getHeader(PineconeVectorDbHeaders.INDEX_POD_ENVIRONMENT, String.class);
+        // the client lower-cases the metric of a serverless index, but not of a pod index
+        if (collectionSimilarityMetricName != null) {
+            collectionSimilarityMetricName = collectionSimilarityMetricName.toLowerCase(Locale.ROOT);
+        }
 
         IndexModel result = this.client.createPodsIndex(indexName, collectionDimension,
                 indexPodEnv, indexPodType, collectionSimilarityMetricName);
@@ -280,10 +285,11 @@ public class PineconeVectorDbProducer extends DefaultProducer {
             indexName = in.getHeader(PineconeVectorDbHeaders.INDEX_NAME, String.class);
         }
 
+        String namespace = in.getHeader(PineconeVectorDbHeaders.NAMESPACE, String.class);
         Index index = this.client.getIndexConnection(indexName);
 
         DeleteResponse result
-                = index.deleteByIds(elements);
+                = index.deleteByIds(elements, namespace);
 
         populateDeleteResponse(result, exchange);
     }
@@ -297,10 +303,11 @@ public class PineconeVectorDbProducer extends DefaultProducer {
             indexName = in.getHeader(PineconeVectorDbHeaders.INDEX_NAME, String.class);
         }
 
+        String namespace = in.getHeader(PineconeVectorDbHeaders.NAMESPACE, String.class);
         Index index = this.client.getIndexConnection(indexName);
 
         FetchResponse result
-                = index.fetch(elements);
+                = index.fetch(elements, namespace);
 
         populateFetchResponse(result, exchange);
     }

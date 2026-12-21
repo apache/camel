@@ -218,6 +218,15 @@ For example, if a `doCatch(IOException.class)` is defined before a `doCatch(Runt
 
 The `Exchange.EXCEPTION_CAUGHT` exchange property contains the thrown exception (and not the cause that matched).
 
+=== The message in doCatch and doFinally
+
+The `doCatch` and `doFinally` blocks continue with the same exchange, and the message is as the steps of the `doTry`
+left it when the exception was thrown. For example, when a step after an `unmarshal` fails, the body is the
+unmarshalled object, not the original data. To use the original data in the `doCatch`, keep it in a variable before,
+such as with `setVariable("original", body())`, and set it back with `setBody(variable("original"))`.
+With a file consumer, you can also leave the exception unhandled (not caught by a `doCatch`), and let the
+`moveFailed` option of the consumer move the original file.
+
 === Exceptions that are not caught
 
 An exception that is not caught by any `doCatch` (or an exception that is thrown in a `doCatch` or `doFinally` block)

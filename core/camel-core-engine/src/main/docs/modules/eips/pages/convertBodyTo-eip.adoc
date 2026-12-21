@@ -62,3 +62,65 @@ YAML::
             message: "The file content: ${body}"
 ----
 ====
+
+== Converting with a charset
+
+The `charset` option sets the character encoding for this conversion only.
+Camel restores the previous charset after the conversion, so it does not affect later steps.
+Without a charset, Camel uses the `CamelCharsetName` header or exchange property, or else UTF-8.
+
+The charset means different things depending on the direction of the conversion:
+
+* From bytes to text, such as `byte[]` or `InputStream` to `String`, the charset is the encoding of the bytes.
+* From text to bytes, such as `String` to `byte[]`, the charset is the encoding of the bytes created.
+
+A file consumer with the `charset` option set reads the file with that charset, and not with the charset of this EIP.
+
+For example, to read a file as UTF-8 text and write it as ISO-8859-1:
+
+[tabs]
+====
+Java::
++
+[source,java]
+----
+from("file:inbox")
+  .convertBodyTo(String.class, "UTF-8")
+  .convertBodyTo(byte[].class, "ISO-8859-1")
+  .to("file:outbox");
+----
+
+XML::
++
+[source,xml]
+----
+<route>
+  <from uri="file:inbox"/>
+  <convertBodyTo type="String" charset="UTF-8"/>
+  <convertBodyTo type="byte[]" charset="ISO-8859-1"/>
+  <to uri="file:outbox"/>
+</route>
+----
+
+YAML::
++
+[source,yaml]
+----
+- route:
+    from:
+      uri: file:inbox
+      steps:
+        - convertBodyTo:
+            type: String
+            charset: UTF-8
+        - convertBodyTo:
+            type: "byte[]"
+            charset: ISO-8859-1
+        - to:
+            uri: file:outbox
+----
+====
+
+Only convert text to `String`. Binary content, such as images, zip files or Excel files, is not text in any charset.
+Converting it to `String` and back to bytes changes the content and breaks the file. Keep such a body as `byte[]` or
+`InputStream`.

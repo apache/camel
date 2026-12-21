@@ -81,7 +81,7 @@ public class OpenAIAudioTranscriptionProducer extends DefaultProducer {
         populateOutput(exchange, config, response);
     }
 
-    private static TranscriptionCreateParams buildParams(Message in, OpenAIConfiguration config, String model) {
+    static TranscriptionCreateParams buildParams(Message in, OpenAIConfiguration config, String model) {
         String language = OpenAIAudioSupport.resolveParameter(in, OpenAIConstants.AUDIO_LANGUAGE,
                 config.getAudioLanguage(), String.class);
         String responseFormat = OpenAIAudioSupport.resolveParameter(in, OpenAIConstants.AUDIO_RESPONSE_FORMAT,
@@ -136,7 +136,7 @@ public class OpenAIAudioTranscriptionProducer extends DefaultProducer {
         }
         applyChunkingStrategy(paramsBuilder, chunkingStrategy);
         applyCommaSeparatedList(knownSpeakerNames, paramsBuilder::addKnownSpeakerName);
-        applyCommaSeparatedList(knownSpeakerReferences, paramsBuilder::addKnownSpeakerReference);
+        OpenAIAudioSupport.parseDataUrls(knownSpeakerReferences).forEach(paramsBuilder::addKnownSpeakerReference);
         applyCommaSeparatedList(keywords, paramsBuilder::addKeyword);
         applyCommaSeparatedList(languages, paramsBuilder::addLanguage);
         applyIncludeList(include, paramsBuilder);

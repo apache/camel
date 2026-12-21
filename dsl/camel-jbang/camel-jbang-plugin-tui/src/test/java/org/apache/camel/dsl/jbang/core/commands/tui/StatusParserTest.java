@@ -586,6 +586,24 @@ class StatusParserTest {
     }
 
     @Test
+    void parseMessageBodyAsJson() {
+        // CAMEL-28612: a body that is data comes as JSON next to its text
+        JsonObject body = new JsonObject();
+        body.put("type", "java.util.ArrayList");
+        body.put("value", "[{sku=MUG}]");
+        body.put("json", new JsonArray(List.of(new JsonObject(Map.of("sku", "MUG")))));
+        JsonObject message = new JsonObject();
+        message.put("body", body);
+
+        StatusParser.MessageData md = StatusParser.parseMessage(message);
+        assertEquals("[{sku=MUG}]", md.body());
+        assertEquals("[{\"sku\":\"MUG\"}]", md.bodyJson());
+
+        body.remove("json");
+        assertNull(StatusParser.parseMessage(message).bodyJson());
+    }
+
+    @Test
     void parseMessageWithHeadersAsMap() {
         JsonObject message = new JsonObject();
         Map<String, Object> headers = new LinkedHashMap<>();
