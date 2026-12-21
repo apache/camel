@@ -352,6 +352,12 @@ That means the `mock:a` endpoint will receive the message again, and a total of 
 If we turn off the `inheritErrorHandler` option (default) then the Circuit Breaker EIP will only be
 executed once because it handled the error itself.
 
+=== Metrics
+
+To publish the metrics of the circuit breakers (and of the time limiters and bulkheads) to Micrometer, add
+`camel-resilience4j-micrometer` (`camel-resilience4j-micrometer-starter` on Spring Boot). With it on the classpath, the
+metrics are published by default, see xref:others:resilience4j-micrometer.adoc[Resilience4j Micrometer].
+
 == Dependencies
 
 [NOTE]

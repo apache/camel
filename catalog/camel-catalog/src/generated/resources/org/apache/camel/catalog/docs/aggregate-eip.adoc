@@ -76,6 +76,10 @@ This has three consequences:
 When the route of the incoming exchange completes, its consumer commits: a file is moved, a JMS message is acknowledged,
 or a transaction is committed.
 This happens whatever becomes of the group later.
+So the messages of a group are not processed in one transaction: the transaction of each incoming message commits
+when its route completes, before the group is complete. To process the messages of a JMS queue as one batch in one
+transaction, use the batch consumer of the xref:ROOT:sjms-component.adoc#_batch_consuming[Simple JMS] component
+(`batching=true` with `transacted=true`) instead of the aggregator.
 - A failure while processing the aggregated exchange goes to the error handler of the route.
 If the error handler does not handle it, the aggregator logs it with its `ExceptionHandler`.
 The failure is never returned to the senders of the incoming messages, also not with `SynchronousExecutorService`.
