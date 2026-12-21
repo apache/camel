@@ -59,12 +59,15 @@ public abstract class AbstractJdbcMessageIdRepository extends ServiceSupport imp
                             + " name for each repository.",
               required = true)
     protected String processorName;
-    @Metadata(description = "The Spring JdbcTemplate that runs the SQL statements against the database.", required = true)
+    @Metadata(description = "The JDBC DataSource of the database that holds the table. The repository creates its"
+                            + " JdbcTemplate and TransactionTemplate from it when it starts, unless they are set.")
+    protected DataSource dataSource;
+    @Metadata(description = "The Spring JdbcTemplate that runs the SQL statements against the database. Created from the"
+                            + " dataSource when not set.")
     protected JdbcTemplate jdbcTemplate;
-    @Metadata(description = "The Spring TransactionTemplate that runs each operation of the repository in a transaction.",
-              required = true)
+    @Metadata(description = "The Spring TransactionTemplate that runs each operation of the repository in a transaction."
+                            + " Created from the dataSource when not set.")
     protected TransactionTemplate transactionTemplate;
-    protected DataSource dataSource; // not in use
 
     protected AbstractJdbcMessageIdRepository() {
     }
@@ -125,6 +128,30 @@ public abstract class AbstractJdbcMessageIdRepository extends ServiceSupport imp
         transactionTemplate.setTransactionManager(new DataSourceTransactionManager(dataSource));
         transactionTemplate.setPropagationBehavior(TransactionDefinition.PROPAGATION_REQUIRED);
         return transactionTemplate;
+    }
+
+    @Override
+    protected void doInit() throws Exception {
+        super.doInit();
+
+        // a repository created with the no-arg constructor (a bean in Spring XML, YAML or Camel Main) is configured
+        // with the dataSource property, so create the templates that are not set from it
+        if (dataSource != null) {
+            if (jdbcTemplate == null) {
+                jdbcTemplate = new JdbcTemplate(dataSource);
+                jdbcTemplate.afterPropertiesSet();
+            }
+            if (transactionTemplate == null) {
+                transactionTemplate = createTransactionTemplate(dataSource);
+            }
+        }
+        if (jdbcTemplate == null || transactionTemplate == null) {
+            throw new IllegalArgumentException(
+                    "Set dataSource, or jdbcTemplate and transactionTemplate, on " + getClass().getSimpleName());
+        }
+        if (processorName == null) {
+            throw new IllegalArgumentException("Set processorName on " + getClass().getSimpleName());
+        }
     }
 
     @Override
