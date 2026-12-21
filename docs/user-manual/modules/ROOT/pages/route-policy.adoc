@@ -108,6 +108,11 @@ when the handler returns `true`.
 
 The circuit closes by itself, so you do not need to resume the route.
 
+An exchange counts as failed when it is done with an exception. An exception that the error handler handles, such as
+with the xref:components:eips:dead-letter-channel.adoc[Dead Letter Channel] or `onException(...).handled(true)`, is
+removed from the exchange, so it does not count and the circuit stays closed. To count it and still send the message
+to an error queue, use `onException(...).handled(false).to("seda:errorQueue")`.
+
 A route can have both a `ThrottlingInflightRoutePolicy` and a `ThrottlingExceptionRoutePolicy`. Then each of them
 resumes the consumer only when the other one no longer keeps it suspended: the inflight policy does not resume the
 consumer while the circuit is open, and when the circuit is half open, a consumer that the inflight policy has suspended

@@ -164,6 +164,10 @@ YAML::
 ----
 ====
 
+As `language:` at the start of a `toD` names the language of the uri, a `toD` that calls the
+xref:components::language-component.adoc[Language] component must name the language of the uri first, such as
+`toD("language:simple:language:groovy:resource:classpath:scripts/${header.type}.groovy")`.
+
 === Values with special characters
 
 The uri of `toD` is computed first, and then read like any endpoint uri: its option values are URL-decoded,
@@ -427,6 +431,13 @@ As the optimized endpoint is shared, the `CamelToEndpoint` exchange property has
 (the host and port, `myloginserver:8080` in the example above), without the path and query of the call. `toD` removes the `CamelHttpPath`
 and `CamelHttpQuery` headers after the call. To log the whole URL that is called, use `logHttpActivity=true` of the
 xref:components::http-component.adoc[HTTP] component.
+
+Other optimized components, such as `kafka` and `jms`, keep one endpoint whose uri is the `toD` uri as written, such as
+`kafka:${header.topic}`, and give the computed topic or queue name in a header (`CamelKafkaOverrideTopic`,
+`CamelJmsDestinationName`). Tests see that endpoint: `mockEndpoints`, `mockEndpointsAndSkip` or
+`interceptSendToEndpoint` with the computed uri, such as `kafka:orders`, match nothing. Match a pattern such as `kafka:*`
+and check the header, or turn the optimization off for that `toD` with `allowOptimisedComponents(false)`, so each
+computed uri is an endpoint of its own.
 
 In case of problems then you can turn on `DEBUG` logging level on `org.apache.camel.processor.SendDynamicProcessor` which will log
 during startup if `toD` was optimized, or if there was a failure loading the optimized component, with a stacktrace logged.

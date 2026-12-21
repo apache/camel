@@ -223,6 +223,23 @@ Java deserialization in the JVM, not only to Hazelcast.
 When Camel starts a Hazelcast member or client from a `Config` or `ClientConfig` you supplied that declares no
 filter, and no JVM-wide filter is set, it logs a WARN.
 
+== Idempotent repository
+
+`HazelcastIdempotentRepository` keeps the keys of the xref:eips:idempotentConsumer-eip.adoc[Idempotent Consumer] in a
+Hazelcast `IMap`, whose name is the `repositoryName` (`HazelcastIdempotentRepository` by default). The keys are kept
+until they are removed. To expire them, configure that map in the Hazelcast configuration, with
+`time-to-live-seconds` or `max-idle-seconds`. When the repository starts its own Hazelcast member, it reads the
+`hazelcast.xml` that Hazelcast finds itself:
+
+[source,xml]
+----
+<hazelcast xmlns="http://www.hazelcast.com/schema/config">
+    <map name="HazelcastIdempotentRepository">
+        <time-to-live-seconds>86400</time-to-live-seconds>
+    </map>
+</hazelcast>
+----
+
 == Aggregation repositories
 
 `camel-hazelcast` provides two aggregation repositories for the xref:eips:aggregate-eip.adoc[Aggregate] EIP:

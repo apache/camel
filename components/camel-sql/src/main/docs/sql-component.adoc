@@ -1109,6 +1109,9 @@ And then configure the repository to enable this behavior as shown below:
 </bean>
 ----
 
+The text columns are for reading and querying the repository yourself: the repository reads the exchange back only from
+the `exchange` column.
+
 ==== Codec (Serialization)
 
 Since they can contain any type of payload, Exchanges are not
@@ -1127,6 +1130,11 @@ have custom types object references.
 While deserializing, it's important to notice that the decode function and the unmarshallExchange method will allow only all java packages and subpackages
 and org.apache.camel packages and subpackages. The remaining classes will be blacklisted. So you'll need to change the filter in case of a need.
 This could be accomplished by changing the deserializationFilter field in the repository.
+
+The body and headers are stored with Java serialization. A body that is not `Serializable` is left out, with a WARN
+log. A stored exchange can only be read back with a compatible class: keep a fixed `serialVersionUID` and make only
+compatible changes to the class, or keep the body as text (such as JSON) while aggregating, and unmarshal it after the
+completion.
 
 ==== Transaction
 
