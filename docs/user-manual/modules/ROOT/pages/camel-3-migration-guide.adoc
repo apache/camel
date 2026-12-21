@@ -588,11 +588,21 @@ The class `org.apache.camel.management.JmxSystemPropertyKeys` has been moved to 
 
 The class `org.apache.camel.builder.xml.XPathBuilder` has been moved to `org.apache.camel.language.xpath.XPathBuilder` and in the `camel-xpath` JAR.
 
+The class `org.apache.camel.builder.xml.Namespaces` has been moved to `org.apache.camel.support.builder.Namespaces` and in the `camel-support` JAR.
+
 The annotation `org.apache.camel.language.XPath` has been moved to `org.apache.camel.language.xpath.XPath` and in the `camel-xpath` JAR.
 
 The exception `org.apache.camel.builder.xml.InvalidXPathExpression` has been renamed to `org.apache.camel.language.xpath.InvalidXPathException` and in the `camel-xpath` JAR.
 
 The annotation `org.apache.camel.language.Bean` has been moved to `org.apache.camel.language.bean.Bean` and in the `camel-bean` JAR.
+
+The class `org.apache.camel.component.bean.BeanInvocation` has been removed. To call a method with arguments chosen at
+runtime, name them in the method option, such as `.bean(ExampleBean.class, "methodName(${header.a}, ${header.b})")`
+(see xref:bean-binding.adoc[Bean Binding]), or set the method name in the `CamelBeanMethodName` header.
+
+The interface `org.apache.camel.EndpointConfiguration` and the method `Endpoint.getEndpointConfiguration()` have been
+removed. Use the getters of the endpoint class, or the `endpointProperties(uri)` method of the `RuntimeCamelCatalog` to
+read the options of an endpoint URI.
 
 The annotation `org.apache.camel.language.Simple` has been moved to `org.apache.camel.language.simple.Simple`.
 
