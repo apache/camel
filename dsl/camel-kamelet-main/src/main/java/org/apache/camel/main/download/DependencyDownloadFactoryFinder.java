@@ -46,6 +46,15 @@ public class DependencyDownloadFactoryFinder extends DefaultFactoryFinder {
         return super.findClass(key);
     }
 
+    /**
+     * Forgets the keys that were not found, so they are looked up again: a JAR added to the classpath since may have
+     * them. The classes that were found stay.
+     */
+    void forgetClassesNotFound() {
+        classesNotFound.clear();
+        classesNotFoundExceptions.clear();
+    }
+
     private void downloadLoader(String groupId, String artifactId, String version) {
         if (!downloader.alreadyOnClasspath(groupId, artifactId, version)) {
             downloader.downloadDependency(groupId, artifactId, version);
