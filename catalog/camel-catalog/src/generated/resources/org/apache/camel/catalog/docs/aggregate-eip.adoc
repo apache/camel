@@ -599,9 +599,10 @@ by sending an exchange containing the exchange property
 considered a signal message only, the message headers/contents will not
 be processed otherwise.
 
-You can alternatively set the exchange property
+You can alternatively set the header
 `Exchange.AGGREGATION_COMPLETE_ALL_GROUPS_INCLUSIVE` to `true` to trigger
 completion of all groups after processing the current message.
+This flag is read from the message header only: as an exchange property it is ignored.
 
 === Using a controller to force the aggregator to complete
 
@@ -1146,6 +1147,15 @@ When you need one, configure it as follows:
 The `CamelSplitComplete` property only works when the last part arrives last.
 With `parallelProcessing` on the Split EIP, or an asynchronous endpoint between the Split and the aggregator,
 the last part can arrive before the others.
+
+When the parts of one input message go to several groups, for example correlated on a field of each part,
+`CamelSplitComplete` completes only the group of the last part.
+To complete all the groups with the last part instead, set the header `CamelAggregationCompleteAllGroupsInclusive`
+to `true` on the part where the exchange property `CamelSplitComplete` is `true`, before the aggregator,
+such as `.setHeader(Exchange.AGGREGATION_COMPLETE_ALL_GROUPS_INCLUSIVE, exchangeProperty(Exchange.SPLIT_COMPLETE))`.
+It must be a header, as the aggregator ignores an exchange property of this name.
+This completes all the groups of the aggregator, also those of other input messages,
+so use it when one input message is aggregated at a time, or use `completionTimeout` instead.
 
 The example below collects the lines of each file, using the file name as the correlation key:
 
