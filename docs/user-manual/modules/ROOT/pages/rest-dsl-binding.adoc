@@ -430,6 +430,13 @@ The JSON binding writes a response body that already is JSON text as it is: a `S
 array, a `byte[]` or a stream. Any other `String`, such as `hello`, is written as the JSON string `"hello"`. See
 xref:components:dataformats:jackson3-dataformat.adoc#_a_body_that_is_already_json[A body that is already JSON].
 
+The `Content-Type` of the request describes the body of the request, not the answer. When the route answers with an
+object, such as a `Map`, a `List` or a POJO, and sets no `Content-Type` of its own, the binding marshals the answer
+(as JSON with binding mode `json`) also when the request had a `Content-Type` that the binding does not write, such as
+a `GET` sent with `Content-Type: text/plain`. A `Content-Type` that the route sets on the answer is kept, and so is the
+`Content-Type` of an answer that is already text, bytes or a stream. Before Camel 4.24, such a request failed with
+status 500.
+
 When automatic binding from POJO to JSON/JAXB takes place the existing `content-type` header will by default be replaced with either `application/json` or `application/xml`.
 To disable the default behavior and be able to produce JSON/JAXB responses with custom `content-type` headers (e.g. `application/user.v2+json`) you configure this as shown below:
 
