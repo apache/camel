@@ -68,6 +68,14 @@ store.book.price < ${header.limit}
 
 See the https://github.com/json-path/JsonPath[JSONPath] project page for more syntax examples.
 
+=== JSONPath as a predicate
+
+When JSONPath is used as a predicate, such as in a `when` of a xref:eips:choice-eip.adoc[Content-Based Router] or
+in a xref:eips:filter-eip.adoc[Filter], its result is turned into `true` or `false`. A list is `true` when it is not
+empty, a `Boolean` is its value, a `String` is `false` when it is blank or `false`, and any other value is `true` when it
+is not null. So a filter expression such as `$[?(@.status == 'Start')]` that matches nothing gives an empty list,
+which is `false`. To get the matching elements, use the same expression in a `setBody`.
+
 == Examples
 
 For example, you can use JSONPath in a xref:manual::predicate.adoc[Predicate]

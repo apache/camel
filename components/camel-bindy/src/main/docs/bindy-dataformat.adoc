@@ -295,13 +295,18 @@ public Class Order {
 }
 ----
 
-As a result, Bindy during the unmarshalling process will generate CSV
+As a result, Bindy during the marshalling process will generate CSV
 like this:
 
 ----
 order id, client id, first name, last name, isin code, instrument name, quantity, currency, date
 10, J, Pauline, M, XD12345678, Fortis Dynamic 15/15, 2500, USD, 08-01-2009
 ----
+
+Bindy writes the header line on every marshal. So when each exchange, such as each message of a Split, is marshalled
+and appended to one file with `fileExist=Append`, every exchange adds its own header line. As `generateHeaderColumns`
+is set in the annotation, a route cannot turn it off for one marshal. Write the header line to the file once, before
+the Split, and marshal the records with a model class without `generateHeaderColumns`.
 
 `@CsvRecord` has no header or footer records, as `@FixedLengthRecord` has (its `header` and `footer` classes):
 `generateHeaderColumns` only writes the names of the columns. For a header or trailer line of your own, add it in the
