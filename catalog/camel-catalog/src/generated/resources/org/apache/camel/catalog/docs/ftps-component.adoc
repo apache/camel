@@ -41,6 +41,10 @@ The FTPS component works as the xref:ftp-component.adoc[FTP] component, over TLS
 It has the options of the FTP component, and security options for TLS,
 such as `securityProtocol` (TLSv1.3 by default), `implicit` and `sslContextParameters`.
 
+The `ftpClient.keyStore.file` and `ftpClient.trustStore.file` options are paths in the file system.
+A store inside the application, such as in the JAR or the WAR, is not found there (`FileNotFoundException`).
+For such a store, set `sslContextParameters` with a `KeyStoreParameters` whose `resource` is `classpath:...`.
+
 The following route downloads the files of a directory on an FTPS server to a local folder.
 The consumer leaves the files on the server by default, so `move` moves each file to the `done` directory
 when it has been processed:
