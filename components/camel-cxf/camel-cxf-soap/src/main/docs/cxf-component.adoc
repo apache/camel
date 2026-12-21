@@ -62,6 +62,11 @@ more than one service or port:
 cxf://?wsdlURL=classpath:wsdl/orders.wsdl&serviceName={http://example.com/orders}OrderService&portName={http://example.com/orders}OrderPort&dataFormat=PAYLOAD
 ----
 
+The producer reads the WSDL of `wsdlURL` when the route starts, as it creates the CXF client then. So a remote WSDL
+that cannot be read stops the route, and the CamelContext, from starting. Keep a copy of the WSDL on the classpath
+(`wsdlURL=classpath:...`), or set `lazyStartProducer=true` to create the client, and read the WSDL, with the first
+message. That message then fails when the WSDL cannot be read, and the next message tries again.
+
 For either style above, you can append options to the URI as follows:
 
 ----
