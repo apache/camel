@@ -514,7 +514,7 @@ that the REST endpoints call.
 
 The rest route gets the route ID of the inlined `direct` route, when that route has one, such as
 `from("direct:x").routeId("x")`. Otherwise it uses the `routeId` set on the REST verb, such as
-`get("/{id}").routeId("getUser").to("direct:x")`. This is the ID that `exchange.getFromRouteId()`, JMX and the route
+`+get("/{id}").routeId("getUser").to("direct:x")+`. This is the ID that `exchange.getFromRouteId()`, JMX and the route
 commands show.
 
 To do this you *MUST* use `direct` endpoints, and each endpoint must be unique name per service.
