@@ -55,7 +55,7 @@ include::partial$component-endpoint-headers.adoc[]
 - headObject - `bucketName` and `objectName` parameters are *required*
 
 The producer has no default operation.
-It takes the operation from the `operation` option, or from the `CamelAlibabaOssOperation` header or exchange property.
+It takes the operation from the `CamelAlibabaOssOperation` header, else from the exchange property of the same name, else from the `operation` option.
 When none of them has a value, the producer fails with the message `Operation name not found`.
 
 === A file without an object name
@@ -165,6 +165,7 @@ The body of the exchange of an object is a `byte[]`, or with `includeBody=false`
 By default (`includeBody=true`), the consumer and `getObject` read the content of an object into a `byte[]`, which is the body.
 So an object needs at least as much memory as its size.
 The component does not read an object whose `Content-Length` header gives more than 2147483639 bytes, which is just under 2 GiB, into a `byte[]`: get such an object with `includeBody=false`.
+Without that header, there is no such check, and the read of a large object can fail with an `OutOfMemoryError`.
 
 With `includeBody=false`, the body is the `InputStream` of the content of the object instead.
 The component closes the stream when the exchange is done.
