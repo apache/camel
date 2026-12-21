@@ -32,6 +32,12 @@ And the SQL database components, such as:
 - xref:ROOT:sql-component.adoc[SQL]
 - xref:ROOT:mybatis-component.adoc[MyBatis]
 
+Other components, such as File, FTP and SFTP, HTTP or the cloud storage components, do not take part in the
+transaction: when the transaction rolls back, what they did is not undone. In a transacted route, put such a step
+after the database steps, so that its failure rolls back the database work. When the step succeeds but the commit
+fails afterwards, the step is not undone either. To undo such steps, use the xref:saga-eip.adoc[Saga] EIP with a
+compensation.
+
 == Understanding Transactions
 
 A transaction is a series of events. The start of a transaction is often named begin, and
