@@ -55,6 +55,10 @@
     {
       "source": "bean-eip.adoc",
       "yaml": "- route:\n    from:\n      uri: direct:foo\n      steps:\n        - bean:\n            beanType: com.foo.ExampleBean\n            method: myMethod\n- route:\n    from:\n      uri: direct:bar\n      steps:\n        - bean:\n            beanType: com.foo.ExampleBean\n- route:\n    from:\n      uri: direct:cheese\n      steps:\n        - bean:\n            beanType: com.foo.ExampleBean\n"
+    },
+    {
+      "source": "bean-eip.adoc",
+      "yaml": "- route:\n    from:\n      uri: direct:start\n      steps:\n        - setHeader:\n            name: count\n            expression:\n              method:\n                ref: myBean\n                method: count\n        - setVariable:\n            name: total\n            expression:\n              method:\n                ref: myBean\n                method: total\n        - to:\n            uri: direct:next\n"
     }
   ],
   "beans": [
@@ -263,6 +267,10 @@
     {
       "source": "convertBodyTo-eip.adoc",
       "yaml": "- route:\n    from:\n      uri: file:inbox\n      steps:\n        - convertBodyTo:\n            type: String\n        - log:\n            message: \"The file content: ${body}\"\n"
+    },
+    {
+      "source": "convertBodyTo-eip.adoc",
+      "yaml": "- route:\n    from:\n      uri: file:inbox\n      steps:\n        - convertBodyTo:\n            type: String\n            charset: UTF-8\n        - convertBodyTo:\n            type: \"byte[]\"\n            charset: ISO-8859-1\n        - to:\n            uri: file:outbox\n"
     }
   ],
   "convertHeaderTo": [
@@ -364,7 +372,7 @@
     },
     {
       "source": "delay-eip.adoc",
-      "yaml": "- route:\n    from:\n      uri: activemq:queue:foo\n      steps:\n        - delay:\n            expression:\n              constant: \"1000\"\n            asyncDelayed: true\n        - to:\n            uri: activemq:aDelayedQueue\n"
+      "yaml": "- route:\n    from:\n      uri: activemq:queue:foo\n      steps:\n        - delay:\n            expression:\n              constant:\n                expression: \"1000\"\n            asyncDelayed: false\n        - to:\n            uri: activemq:aDelayedQueue\n"
     }
   ],
   "doTry": [
@@ -949,6 +957,14 @@
     {
       "source": "pollEnrich-eip.adoc",
       "yaml": "- rest:\n    path: \/report\n    get:\n      - path: \/{id}\/report\n        to:\n          uri: direct:report\n\n- route:\n    from:\n      uri: direct:report\n      steps:\n        - pollEnrich:\n            expression:\n              constant:\n                expression: \"aws2-s3:xavier-dev?amazonS3Client=#s3client&deleteAfterRead=false&fileName=report-file.pdf\"\n            timeout: \"5000\"\n"
+    },
+    {
+      "source": "pollEnrich-eip.adoc",
+      "yaml": "- route:\n    from:\n      uri: timer:files\n      parameters:\n        repeatCount: 1\n      steps:\n        - setBody:\n            expression:\n              constant:\n                expression: start\n        - loop:\n            doWhile: true\n            expression:\n              simple:\n                expression: \"${body} != null\"\n            steps:\n              - pollEnrich:\n                  expression:\n                    constant:\n                      expression: file:inbox\n                  timeout: \"1000\"\n              - filter:\n                  expression:\n                    simple:\n                      expression: \"${body} != null\"\n                  steps:\n                    - to:\n                        uri: direct:processFile\n        - log:\n            message: All files are processed\n"
+    },
+    {
+      "source": "pollEnrich-eip.adoc",
+      "yaml": "- route:\n    from:\n      uri: timer:files\n      parameters:\n        repeatCount: 1\n      steps:\n        - setBody:\n            expression:\n              constant:\n                expression: start\n        - loop:\n            doWhile: true\n            expression:\n              simple:\n                expression: \"${body} != null\"\n            steps:\n              - enrich:\n                  expression:\n                    constant:\n                      expression: direct:pollOne\n              - filter:\n                  expression:\n                    simple:\n                      expression: \"${body} != null\"\n                  steps:\n                    - to:\n                        uri: direct:processFile\n        - log:\n            message: All files are processed\n- route:\n    from:\n      uri: direct:pollOne\n      steps:\n        - pollEnrich:\n            expression:\n              constant:\n                expression: file:inbox\n            timeout: \"1000\"\n        - convertBodyTo:\n            type: java.lang.String\n"
     }
   ],
   "process": [
@@ -1755,6 +1771,10 @@
     {
       "source": "throttle-eip.adoc",
       "yaml": "- route:\n    from:\n      uri: seda:a\n      steps:\n        - throttle:\n            expression:\n              constant:\n                expression: \"100\"\n            correlationExpression:\n              header:\n                expression: region\n        - to:\n            uri: seda:b\n"
+    },
+    {
+      "source": "throttle-eip.adoc",
+      "yaml": "- route:\n    from:\n      uri: seda:orders\n      parameters:\n        concurrentConsumers: 10\n      steps:\n        - throttle:\n            mode: ConcurrentRequests\n            expression:\n              constant:\n                expression: \"1\"\n            correlationExpression:\n              header:\n                expression: customerId\n        - to:\n            uri: bean:orderService\n"
     },
     {
       "source": "throttle-eip.adoc",

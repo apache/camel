@@ -99,6 +99,12 @@ such as the xref:components::file-component.adoc[File] component rolls back. Wit
 goes on after the step that failed. See xref:exception-handling-patterns.adoc[Handling Patterns] for
 `handled` and `continued`.
 
+This also applies when the error handler is the xref:components:eips:dead-letter-channel.adoc[Dead Letter Channel].
+A matching *`onException`* with steps runs instead of the dead letter endpoint, so the message is not sent to the
+dead letter endpoint. The dead letter channel no longer handles the exception: without `handled` (or `continued`), the
+exchange fails after the steps of the *`onException`*. An *`onException`* without steps, for example one that only sets
+redelivery options, still sends the message to the dead letter endpoint, which handles the exception.
+
 You can define multiple *`onException`* clauses for different behavior:
 
 [tabs]
