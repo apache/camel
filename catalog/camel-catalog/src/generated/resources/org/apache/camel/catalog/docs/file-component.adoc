@@ -1809,6 +1809,12 @@ as `+include=.*\.xml+`. A wildcard such as `+*.xml+` is not a valid regular expr
 message that says so. Use `antInclude` and `antExclude` for wildcards, or `includeExt` and `excludeExt` for file
 extensions.
 
+The filtering options combine: `filter`, `antInclude` and `antExclude`, `include` and `exclude`, `includeExt` and
+`excludeExt`, `fileName`, `filterDirectory` and `filterFile`. A file is consumed only when each of them accepts it.
+The custom `filter` runs first, so it also sees the files that the other options skip, and with `recursive=true` the
+directories too. In the filter, check the name before doing costly work, such as a database lookup, or do that work
+in the route.
+
 ==== Filter using the `GenericFilter`
 
 The `filter` option allows you to implement a custom filter in Java code
