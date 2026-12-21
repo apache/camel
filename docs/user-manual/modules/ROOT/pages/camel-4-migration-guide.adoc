@@ -55,7 +55,7 @@ The following components have been removed:
 | camel-microprofile-metrics           | camel-micrometer, camel-opentelemetry
 | camel-milo                           | camel-plc4x
 | camel-opentracing                    | camel-opentelemetry2, camel-micrometer-observability
-| camel-rabbitmq                       | spring-rabbitmq-component
+| camel-rabbitmq                       | camel-spring-rabbitmq (on Spring Boot: camel-spring-rabbitmq-starter), see <<_camel_rabbitmq_to_camel_spring_rabbitmq,camel-rabbitmq to camel-spring-rabbitmq>>
 | camel-rest-swagger                   | camel-openapi-rest
 | camel-restdsl-swagger-plugin         | camel-restdsl-openapi-plugin
 | camel-resteasy                       | camel-cxf, camel-rest
