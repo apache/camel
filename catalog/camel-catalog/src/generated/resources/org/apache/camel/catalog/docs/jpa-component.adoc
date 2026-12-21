@@ -102,6 +102,15 @@ entity beans of the poll are still consumed, and so is what a `@PreConsumed` met
 bean that `@PreConsumed` moved out of the query is not polled again. With `transacted=true` the whole poll is rolled
 back, the changes of `@PreConsumed` included.
 
+When the route of an entity fails, with an exception that no error handler handles, the consumer stops the poll at
+that entity. With `transacted=false`, the entity beans routed before it are consumed and committed, and so is a change
+that `@PreConsumed` made to the failed entity bean. The failed entity bean and the ones after it are not routed in this
+poll: the next poll lists them again. So an entity bean that always fails holds back the entity beans that the query
+returns after it, on every poll. To go on with the next entity bean, handle the failure, such as with
+`onException(...).handled(true)` (the entity bean is then consumed), mark the exchange rollback only instead of failing
+it (the entity bean is then skipped), or move the entity bean out of the query with `@PreConsumed`. With
+`transacted=true` the whole poll is rolled back.
+
 You can use `@PreConsumed` (org.apache.camel.component.jpa.PreConsumed)
 which will be invoked on your entity bean before it has been processed
 (before routing).
@@ -116,6 +125,127 @@ or select the entity instead.
 
 If you are consuming a lot of rows (100K+) and experience `OutOfMemory`
 problems, you should set the `maximumResults` to a sensible value.
+
+=== Transactions of the consumer
+
+The consumer runs each poll in one transaction. It lists the entities, then locks and routes them one at a time. After
+the route of an entity completed, it deletes the entity (or invokes its `@Consumed` method). The changes are flushed
+and committed once, at the end of the poll.
+
+This has some consequences:
+
+* The route works on an entity that the `EntityManager` of the poll manages. With `consumeDelete=false`, a change that
+the route makes to the entity in the message body is written to the database when the poll commits.
+* The route of an entity, its `onCompletion` included, runs in the thread of the poll and before the commit. An
+`onCompletion` runs before the entity is deleted (or `@Consumed` invoked), and it cannot tell whether the commit
+succeeds.
+* The locks of the entities (see below) are held until the commit, so for as long as the routes of all the entities of
+the poll take. Set `maximumResults` to keep a poll short.
+* The consumer puts its `EntityManager` in the `CamelEntityManager` header. A JPA producer in the route with
+`usePassedInEntityManager=true` uses it, and so works in the transaction of the poll: its changes commit or roll back
+with the poll. Without `usePassedInEntityManager`, the producer uses another `EntityManager`, with its own database
+connection. An update of an entity that the poll has locked then waits for the lock that its own poll holds, until the
+lock times out on the database.
+
+==== Claiming the entities, and processing them after the poll
+
+When the work on an entity takes long, let the poll only claim the entities and hand them over to another route, which
+does the work in its own transaction. The poll commits quickly, and it releases the locks.
+
+In the following example, the `@Consumed` method of the entity marks it as claimed:
+
+[source,java]
+----
+@Entity
+public class Job {
+    @Id
+    @GeneratedValue
+    private Long id;
+    private String status = "NEW";
+
+    @Consumed
+    public void claimed() {
+        status = "CLAIMED";
+    }
+
+    // getters and setters
+}
+----
+
+The consumer polls the new jobs, without deleting them (`consumeDelete=false`), and sends their ids to a SEDA queue. The
+second route loads each job, does the work in the `jobService` bean, which sets the status to `DONE`, and stores the job:
+
+[tabs]
+====
+Java::
++
+[source,java]
+----
+from("jpa:com.example.Job?consumeDelete=false&maximumResults=10&query=select j from Job j where j.status = 'NEW'")
+    .setBody(simple("${body.id}"))
+    .to("seda:jobs");
+
+from("seda:jobs")
+    .to("jpa:com.example.Job?findEntity=true")
+    .to("bean:jobService")
+    .to("jpa:com.example.Job");
+----
+
+XML::
++
+[source,xml]
+----
+<route>
+    <from uri="jpa:com.example.Job?consumeDelete=false&amp;maximumResults=10&amp;query=select j from Job j where j.status = 'NEW'"/>
+    <setBody>
+        <simple>${body.id}</simple>
+    </setBody>
+    <to uri="seda:jobs"/>
+</route>
+
+<route>
+    <from uri="seda:jobs"/>
+    <to uri="jpa:com.example.Job?findEntity=true"/>
+    <to uri="bean:jobService"/>
+    <to uri="jpa:com.example.Job"/>
+</route>
+----
+
+YAML::
++
+[source,yaml]
+----
+- route:
+    from:
+      uri: jpa:com.example.Job
+      parameters:
+        consumeDelete: false
+        maximumResults: 10
+        query: "select j from Job j where j.status = 'NEW'"
+      steps:
+        - setBody:
+            expression:
+              simple:
+                expression: "${body.id}"
+        - to:
+            uri: seda:jobs
+- route:
+    from:
+      uri: seda:jobs
+      steps:
+        - to:
+            uri: jpa:com.example.Job
+            parameters:
+              findEntity: true
+        - to:
+            uri: bean:jobService
+        - to:
+            uri: jpa:com.example.Job
+----
+====
+
+A job that fails in the second route keeps the status `CLAIMED`, and the consumer does not poll it again. Handle the
+failure in the second route, for example by setting the status back to `NEW`.
 
 === Locking the consumed entities
 
@@ -582,8 +712,11 @@ referencing the `EntityManagerFactory` built from that persistence unit:
     <constructor-arg index="1" value="myProcessorName"/>
 </bean>
 ----
++
+The static method `JpaMessageIdRepository.jpaMessageIdRepository(String persistenceUnit, String processorName)`
+creates the `EntityManagerFactory` itself, from the persistence unit of that name in `META-INF/persistence.xml`.
 
-. Create the JPA idempotent repository in the Spring XML file:
+. Use the repository in a route:
 
 [tabs]
 ====
@@ -628,6 +761,31 @@ YAML::
                   uri: mock:result
 ----
 ====
+
+==== Using the JPA-Based Idempotent Repository with Spring Boot
+
+With Spring Boot, use the `EntityManagerFactory` that Spring Boot creates, instead of a `persistence.xml` file.
+Spring Boot looks for entities in the package of the application class (and below) only, so add the package of the
+`MessageProcessed` entity with `@EntityScan`. `@EntityScan` replaces the default package, so list the package of your own
+entities too:
+
+[source,java]
+----
+import org.springframework.boot.persistence.autoconfigure.EntityScan;
+
+@SpringBootApplication
+@EntityScan(basePackages = { "com.example", "org.apache.camel.processor.idempotent.jpa" })
+public class MyApplication {
+
+    @Bean
+    public JpaMessageIdRepository jpaStore(EntityManagerFactory entityManagerFactory) {
+        return new JpaMessageIdRepository(entityManagerFactory, "myProcessorName");
+    }
+}
+----
+
+Create the table of the `MessageProcessed` entity in the database, or let Hibernate create it
+(`spring.jpa.hibernate.ddl-auto=update`).
 
 == Important Development Notes
 
