@@ -290,6 +290,14 @@ there has been a failure in one of the messages, which you then want to enrich o
 input message and return as response; it's the aggregate method with three exchange parameters.
 ====
 
+To continue after the Multicast with the message as it was before the Multicast, and drop the replies, use
+`AggregationStrategies.useOriginal()` in Java, or set `aggregationStrategy` to
+`#class:org.apache.camel.processor.aggregate.UseOriginalAggregationStrategy` in XML and YAML. An exception of an output
+still fails the message, unless you use `useOriginal(false)`.
+To combine the replies with that message, implement the method
+`aggregate(Exchange oldExchange, Exchange newExchange, Exchange inputExchange)` of `AggregationStrategy`, where
+`inputExchange` is the exchange that entered the Multicast.
+
 === Stop processing in case of exception
 
 The Multicast EIP will by default continue to process
