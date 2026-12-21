@@ -165,6 +165,17 @@ xref:components::platform-http-component.adoc[Platform HTTP] or xref:components:
 A `restlet:` producer endpoint becomes an xref:components::http-component.adoc[HTTP] endpoint, with the `httpMethod`
 option to set the HTTP method.
 
+The `camel-cache` component (Ehcache 2) is removed. Use the xref:components::ehcache-component.adoc[Ehcache] component
+(`camel-ehcache`, Ehcache 3) instead.
+
+The `camel-guice` component is removed, and there is no replacement. Create a `DefaultCamelContext` and add the
+`RouteBuilder` instances from the Guice injector with `context.addRoutes(...)`, or use Camel Spring Boot or Camel Quarkus.
+
+The `cxfbean` component of `camel-cxf` is removed. To call a JAX-RS resource class from a route, use a
+xref:components::cxfrs-component.adoc[CXF-RS] consumer with the resource class and `performInvocation=true`: CXF calls
+the resource method first, and the route continues with its response. Or use the xref:rest-dsl.adoc[Rest DSL] with a
+bean.
+
 We removed `camel-jibx` component which wasn't working on JDK 8.
 
 We removed `camel-boon` dataformat which wasn't working on JDK 9 and later.
@@ -347,7 +358,14 @@ To use this API, you can get it via the `getMessage` method on `Exchange`:
 
 === Fault API on Message
 
-The fault API has been removed from `org.apache.camel.Message` as it was only used for SOAP-WS fault message. The `camel-cxf` and `camel-spring-ws` components for SOAP-WS has been modified to support fault messages from their components. The option `handleFault` has also been removed and you now need to turn this on as endpoint or component option on `camel-cxf` or `camel-spring-ws`.
+The fault API has been removed from `org.apache.camel.Message` as it was only used for SOAP-WS fault message. The `camel-cxf` and `camel-spring-ws` components for SOAP-WS has been modified to support fault messages from their components. The option `handleFault` has also been removed, and there is no option to turn on in its place.
+
+Code that called `setFault(true)` in a route of a `camel-cxf` consumer now sets a `SoapFault` as the message body, see
+xref:components::cxf-component.adoc#_how_to_throw_a_soap_fault_from_camel[How to throw a SOAP Fault from Camel].
+Code that called `isFault()` after a `camel-cxf` or `camel-spring-ws` producer handles an exception instead: the producer
+fails the exchange when the service answers with a SOAP fault, so use `doTry` / `doCatch` or `onException`. See
+xref:next@components::cxf-component.adoc#_soap_faults_returned_to_the_producer[SOAP faults returned to the producer] and
+xref:next@components::spring-ws-component.adoc#_handling_soap_faults[Handling SOAP faults].
 
 === getOut on Exchange
 
