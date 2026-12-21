@@ -16,6 +16,9 @@
  */
 package org.apache.camel.component.file;
 
+import java.io.PrintWriter;
+import java.io.StringWriter;
+
 import org.apache.camel.ContextTestSupport;
 import org.apache.camel.ServiceStatus;
 import org.apache.camel.builder.RouteBuilder;
@@ -25,8 +28,10 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
 
-import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
  * A file consumer that fails to start reports the cause, not a NullPointerException on its scheduler.
@@ -58,14 +63,12 @@ class FileConsumerStartFailureTest extends ContextTestSupport {
         });
         context.start();
 
-        assertThatThrownBy(() -> context.getRouteController().startRoute("files"))
-                .hasStackTraceContaining("idempotentRepository must be specified")
-                .satisfies(e -> {
-                    for (Throwable t = e; t != null; t = t.getCause()) {
-                        assertThat(t).isNotInstanceOf(NullPointerException.class);
-                    }
-                });
-        assertThat(context.getRouteController().getRouteStatus("files")).isNotEqualTo(ServiceStatus.Started);
+        Exception e = assertThrows(Exception.class, () -> context.getRouteController().startRoute("files"));
+        assertTrue(stackTrace(e).contains("idempotentRepository must be specified"), stackTrace(e));
+        for (Throwable t = e; t != null; t = t.getCause()) {
+            assertFalse(t instanceof NullPointerException, stackTrace(e));
+        }
+        assertNotEquals(ServiceStatus.Started, context.getRouteController().getRouteStatus("files"));
     }
 
     @ParameterizedTest
@@ -73,8 +76,15 @@ class FileConsumerStartFailureTest extends ContextTestSupport {
     void idempotentReadLockWithoutRepositoryFailsEarly(String readLock) {
         context.start();
 
-        assertThatThrownBy(() -> context.getEndpoint(fileUri("?noop=true&readLock=" + readLock)))
-                .hasStackTraceContaining("IdempotentRepository must be configured when using readLock=" + readLock)
-                .hasStackTraceContaining("set the idempotentRepository option");
+        Exception e = assertThrows(Exception.class, () -> context.getEndpoint(fileUri("?noop=true&readLock=" + readLock)));
+        String trace = stackTrace(e);
+        assertTrue(trace.contains("IdempotentRepository must be configured when using readLock=" + readLock), trace);
+        assertTrue(trace.contains("set the idempotentRepository option"), trace);
+    }
+
+    private static String stackTrace(Throwable t) {
+        StringWriter sw = new StringWriter();
+        t.printStackTrace(new PrintWriter(sw));
+        return sw.toString();
     }
 }
