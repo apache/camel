@@ -71,6 +71,12 @@ sharing archive.
 The scripts now also follow a `java` that is a symbolic link (such as `update-alternatives` on Linux, or Homebrew) to
 the `release` file of its JDK, to read the Java version without running `java -version`.
 
+=== Camel CLI - camel debug steps into the Kamelets of the integration
+
+When the debugger is at a step that calls a Kamelet or a route template of the integration, such as a
+`.kamelet.yaml` file of the project, `camel debug` now steps into it, instead of running it as one step. The Kamelets
+of the Kamelet catalog still run as one step. To debug as before, use `camel debug --templates=none`.
+
 === camel-jcr - numeric headers and consumer filters
 
 The insert operation now stores `Integer` and `Long` headers as JCR `LONG` properties, `Double` as `DOUBLE`, and

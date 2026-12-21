@@ -72,6 +72,28 @@ camel debug hello.yaml --breakpoint=18
 camel debug hello.yaml --breakpoint=18,34
 ----
 
+=== Debugging inside Kamelets and route templates
+
+When the debugger is at a step that calls a Kamelet, such as `to: kamelet:my-transform`, the next step goes into the
+Kamelet, so you can follow the message through your own Kamelets and route templates. The Kamelets of the
+Kamelet catalog (the `camel-kamelets` JAR) are short wrappers around a component, so the debugger runs them as one
+step. Breakpoints by source file and line number also work in the Kamelet files of the project.
+
+The `--templates` option chooses which Kamelets and route templates the debugger steps into:
+
+- `custom` (default): the Kamelets and route templates of the integration, not the Kamelets of the catalog
+- `all`: also the Kamelets of the catalog
+- `none`: no Kamelet or route template, each one runs as one step
+
+[source,bash]
+----
+camel debug orders.yaml my-transform.kamelet.yaml
+camel debug orders.yaml --templates=all
+----
+
+Only the routes of the integration get the breakpoints that `camel debug` adds by default, not the routes of the
+Kamelets.
+
 === Running the debugger in background mode
 
 Use `--background` to start the debug-enabled integration without an interactive terminal:
