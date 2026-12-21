@@ -98,7 +98,7 @@ A typical flow is:
 using the ids of the nodes in the routes.
 . Poll `suspendedBreakpointNodeIds` to see when an exchange is suspended at a breakpoint.
 . Inspect the suspended exchange with `dumpTracedMessagesAsXml(nodeId)` or `dumpTracedMessagesAsJSon(nodeId)`,
-or with `evaluateExpressionAtBreakpoint(nodeId, "simple", "${body}")`.
+or with `+evaluateExpressionAtBreakpoint(nodeId, "simple", "${body}")+`.
 Change it with operations such as `setMessageBodyOnBreakpoint` or `setMessageHeaderOnBreakpoint`.
 . Continue with `resumeBreakpoint(nodeId)`, or start single step mode with `stepBreakpoint(nodeId)` and then call `step`.
 
