@@ -40,8 +40,10 @@ import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
-import static org.assertj.core.api.Assertions.assertThat;
 import static org.awaitility.Awaitility.await;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
  * The debugger steps into the routes of route templates and Kamelets as its debugTemplates option says: none (they run
@@ -145,30 +147,32 @@ class BacklogDebuggerTemplatesTest {
         sendBody();
         awaitSuspendedAt("foo");
         // only the route that is not from a template has a breakpoint
-        assertThat(debugger.getBreakpoints()).containsExactly("foo");
+        assertEquals(Set.of("foo"), debugger.getBreakpoints());
         debugger.resumeBreakpoint("foo");
         MockEndpoint.assertIsSatisfied(context, 10, TimeUnit.SECONDS);
     }
 
     @Test
     void isKameletCatalogUrl() {
-        assertThat(DefaultChannel.isKameletCatalogUrl(
-                "jar:file:/m2/org/apache/camel/kamelets/camel-kamelets/4.24.0/camel-kamelets-4.24.0.jar!/kamelets/log-sink.kamelet.yaml"))
-                .isTrue();
+        assertTrue(DefaultChannel.isKameletCatalogUrl(
+                "jar:file:/m2/org/apache/camel/kamelets/camel-kamelets/4.24.0/camel-kamelets-4.24.0.jar!/kamelets/log-sink.kamelet.yaml"));
         // Spring Boot
-        assertThat(DefaultChannel.isKameletCatalogUrl(
-                "jar:nested:/app/demo.jar/!BOOT-INF/lib/camel-kamelets-4.24.0.jar!/kamelets/log-sink.kamelet.yaml"))
-                .isTrue();
+        assertTrue(DefaultChannel.isKameletCatalogUrl(
+                "jar:nested:/app/demo.jar/!BOOT-INF/lib/camel-kamelets-4.24.0.jar!/kamelets/log-sink.kamelet.yaml"));
         // Quarkus
-        assertThat(DefaultChannel.isKameletCatalogUrl(
-                "jar:file:/app/lib/main/org.apache.camel.kamelets.camel-kamelets-4.24.0.jar!/kamelets/log-sink.kamelet.yaml"))
-                .isTrue();
+        assertTrue(DefaultChannel.isKameletCatalogUrl(
+                "jar:file:/app/lib/main/org.apache.camel.kamelets.camel-kamelets-4.24.0.jar!/kamelets/log-sink.kamelet.yaml"));
         // the Kamelets of the project
-        assertThat(DefaultChannel.isKameletCatalogUrl(
-                "jar:nested:/app/demo.jar/!BOOT-INF/classes/!/kamelets/my.kamelet.yaml")).isFalse();
-        assertThat(DefaultChannel.isKameletCatalogUrl("file:/work/demo/kamelets/my.kamelet.yaml")).isFalse();
-        assertThat(DefaultChannel.isKameletCatalogUrl(
-                "jar:file:/m2/com/acme/my-kamelets/1.0/my-kamelets-1.0.jar!/kamelets/my.kamelet.yaml")).isFalse();
+        assertFalse(DefaultChannel.isKameletCatalogUrl(
+                "jar:nested:/app/demo.jar/!BOOT-INF/classes/!/kamelets/my.kamelet.yaml"));
+        assertFalse(DefaultChannel.isKameletCatalogUrl("file:/work/demo/kamelets/my.kamelet.yaml"));
+        assertFalse(DefaultChannel.isKameletCatalogUrl(
+                "jar:file:/m2/com/acme/my-kamelets/1.0/my-kamelets-1.0.jar!/kamelets/my.kamelet.yaml"));
+        // other JARs whose name starts like the catalog
+        assertFalse(DefaultChannel.isKameletCatalogUrl(
+                "jar:file:/m2/org/apache/camel/kamelets/camel-kamelets-utils/4.24.0/camel-kamelets-utils-4.24.0.jar!/kamelets/my.kamelet.yaml"));
+        assertFalse(DefaultChannel.isKameletCatalogUrl(
+                "jar:file:/app/lib/main/com.acme.camel-kamelets-foo-1.0.jar!/kamelets/my.kamelet.yaml"));
     }
 
     private void start(String debugTemplates, String templateLocation, URL jar) throws Exception {
@@ -246,9 +250,9 @@ class BacklogDebuggerTemplatesTest {
     private void awaitSuspendedAt(String id) {
         await().atMost(10, TimeUnit.SECONDS).untilAsserted(() -> {
             Set<String> ids = debugger.getSuspendedBreakpointNodeIds();
-            assertThat(ids).hasSize(1);
+            assertEquals(1, ids.size(), ids.toString());
             // a node of a route created from a template has a node prefix
-            assertThat(ids.iterator().next()).endsWith(id);
+            assertTrue(ids.iterator().next().endsWith(id), ids.toString());
         });
     }
 

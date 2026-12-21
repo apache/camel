@@ -520,7 +520,22 @@ public class DefaultChannel extends CamelInternalProcessor implements Channel {
         }
         String jar = url.substring(0, pos);
         String name = jar.substring(jar.lastIndexOf('/') + 1);
-        return name.endsWith(".jar") && (name.startsWith("camel-kamelets-") || name.contains(".camel-kamelets-"));
+        if (!name.endsWith(".jar")) {
+            return false;
+        }
+        // camel-kamelets-<version>.jar, also with the group id in front (Quarkus), but not camel-kamelets-utils or such
+        String prefix = "camel-kamelets-";
+        String version;
+        if (name.startsWith(prefix)) {
+            version = name.substring(prefix.length());
+        } else {
+            int dot = name.indexOf("." + prefix);
+            if (dot == -1) {
+                return false;
+            }
+            version = name.substring(dot + 1 + prefix.length());
+        }
+        return !version.isEmpty() && Character.isDigit(version.charAt(0));
     }
 
     @Override
