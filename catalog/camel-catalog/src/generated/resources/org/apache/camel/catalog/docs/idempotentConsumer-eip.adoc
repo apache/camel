@@ -91,7 +91,7 @@ The `IdempotentRepository` API has `remove(key)` to forget one key, so a message
 To reject a message only while another message with the same key is in progress, remove the key as the last step
 inside the idempotent consumer, for example `.bean(repo, "remove(${header.itemId})")`. A failed exchange already removes
 its key (`removeOnFailure=true`). This works with the default `eager=true` and a repository whose `confirm` does
-nothing, such as the memory and JDBC repositories.
+nothing, such as `MemoryIdempotentRepository` and `JdbcMessageIdRepository`.
 
 With xref:manual::jmx.adoc[JMX] enabled, each idempotent consumer is a managed processor with:
 
