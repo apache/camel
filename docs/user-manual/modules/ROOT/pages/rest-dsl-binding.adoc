@@ -408,6 +408,13 @@ YAML::
 ----
 ====
 
+A file upload (`multipart/form-data`) is neither JSON nor XML. When the content type of the request is neither, the
+binding mode decides, so with binding `json` the binding still reads the body of the upload as JSON, and an upload
+that is not JSON fails with status 400. Turn binding off for the upload verb, as shown above.
+xref:components::platform-http-component.adoc#_file_attachments_handling[Platform HTTP] then puts the uploaded file
+in the message body. With xref:components::servlet-component.adoc[Servlet], set `attachmentMultipartBinding=true` to
+get the parts as attachments.
+
 == The content type of a bound message
 
 The binding from POJO to JSon/JAXB will only happen if the `content-type`
