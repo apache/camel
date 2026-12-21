@@ -1146,7 +1146,7 @@
     },
     {
       "source": "rest-dsl.adoc",
-      "yaml": "- rest:\n    path: \"items\/\"\n    get:\n      - path: \"{id}\/{filename}.{content-type}\"\n        to:\n          uri: \"direct:item\"\n"
+      "yaml": "- rest:\n    path: \"items\/\"\n    get:\n      - path: \"{id}\/{filename}\"\n        to:\n          uri: \"direct:item\"\n"
     },
     {
       "source": "rest-dsl-openapi.adoc",

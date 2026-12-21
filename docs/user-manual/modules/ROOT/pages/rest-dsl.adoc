@@ -417,9 +417,11 @@ YAML::
 ----
 ====
 
-You can combine path parameters to build complex expressions.
+A path parameter must be a whole path segment, between two `/`.
+A segment such as `+{filename}.{content-type}+` is not two parameters: depending on the component, it does not match,
+or it gives one parameter with a wrong name.
 
-For example the following defines a path for a getting an item as if it was a file syntax:
+For example the following defines a path for getting an item as a file, where `filename` is the whole last segment:
 
 [tabs]
 ====
@@ -429,7 +431,7 @@ Java::
 [source,java]
 ----
  rest("items/")
-     .get("{id}/{filename}.{content-type}")
+     .get("{id}/{filename}")
      .to("direct:item");
 ----
 
@@ -438,7 +440,7 @@ XML::
 [source,xml]
 ----
 <rest path="items/">
-    <get path="{id}/{filename}.{content-type}">
+    <get path="{id}/{filename}">
         <to uri="direct:item"/>
     </get>
 </rest>
@@ -451,11 +453,15 @@ YAML::
 - rest:
     path: "items/"
     get:
-      - path: "{id}/{filename}.{content-type}"
+      - path: "{id}/{filename}"
         to:
           uri: "direct:item"
 ----
 ====
+
+To split the value of the parameter, use the xref:components:languages:simple-language.adoc[Simple] language in the route.
+For `GET items/123/report.pdf`, `${substringBefore(${header.filename},'.')}` returns `report`
+and `${substringAfter(${header.filename},'.')}` returns `pdf`.
 
 == Managing Rest services
 
