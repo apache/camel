@@ -41,7 +41,7 @@ The following components have been removed:
 | camel-caffeine-lrucache              | camel-cache, camel-ignite, camel-infinispan
 | camel-cdi                            | camel-spring-boot, camel-quarkus
 | camel-corda                          | none
-| camel-directvm                       | camel-direct
+| camel-directvm                       | camel-direct (only within one CamelContext)
 | camel-dozer                          | camel-mapstruct
 | camel-elasticsearch-rest             | camel-elasticsearch
 | camel-gora                           | none
@@ -65,7 +65,7 @@ The following components have been removed:
 | camel-websocket                      | camel-vertx-websocket
 | camel-websocket-jsr356               | camel-vertx-websocket
 | camel-vertx-kafka                    | camel-kafka
-| camel-vm                             | camel-seda
+| camel-vm                             | camel-seda (only within one CamelContext)
 | camel-weka                           | none
 | camel-xstream                        | camel-jacksonxml
 | camel-zipkin                         | camel-opentelemetry2, camel-micrometer-observability
@@ -76,6 +76,9 @@ xref:components:others:micrometer-observability.adoc[camel-micrometer-observabil
 The `camel-opentelemetry` component is deprecated, and `camel-micrometer` is for metrics, not tracing.
 
 The `camel-milo` component was added back in Camel 4.16, see xref:components::milo-client-component.adoc[Milo Client].
+
+`camel-directvm` and `camel-vm` called routes of other CamelContexts in the same JVM. Camel 4 has nothing that does
+this. Run the routes in one CamelContext, or connect the applications with a message broker or HTTP.
 
 == Logging
 

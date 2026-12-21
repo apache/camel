@@ -71,6 +71,23 @@ main.setApplicationContext(context);
 main.run(args);
 ----
 
+`Main` starts the context but does not refresh it, so give it a refreshed context. To add property sources before the
+beans and routes are created, such as the command line arguments, create the context without refreshing it, add the
+property sources, and then refresh it. Call `main.run()` without these arguments: `Main` does not run when it gets an
+option that it does not know, it prints `Unknown option` and its help instead:
+
+[source,java]
+----
+ClassPathXmlApplicationContext context
+        = new ClassPathXmlApplicationContext(new String[] { "META-INF/spring/my-camel.xml" }, false);
+context.getEnvironment().getPropertySources().addFirst(new SimpleCommandLinePropertySource(args));
+context.refresh();
+
+Main main = new Main();
+main.setApplicationContext(context);
+main.run();
+----
+
 When `Main` creates the context, it can give it a parent context that holds shared beans. Set the parent with
 `setParentApplicationContext`, or with `setParentApplicationContextUri` for a Spring XML file on the classpath. The XML
 files of `Main` can then refer to the beans of the parent.
