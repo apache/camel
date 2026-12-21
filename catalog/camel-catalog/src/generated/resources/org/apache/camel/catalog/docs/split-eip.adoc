@@ -462,7 +462,7 @@ YAML::
 === What the split messages share
 
 Each split message is a new `Exchange`, which is a copy of the input exchange with the split part as its message body.
-The copy is shallow: the headers, exchange properties and variables are copied into new maps, but their values are not copied.
+The copy is shallow: the headers, attachments, exchange properties and variables are copied into new maps, but their values are not copied.
 
 * Setting or removing a header, property or variable in a split message does not affect the other split messages,
   or the input message.
@@ -735,7 +735,7 @@ TIP: The bean method `splitMe` uses `Exchange` as parameter, however, Camel supp
 xref:manual:ROOT:bean-binding.adoc[Bean Parameter Binding], which allows using other parameters types instead.
 
 The bean can also return a `List` of `Message` objects, to give each split message headers of its own.
-A returned `Message` replaces the whole message of the split exchange, headers included.
+A returned `Message` replaces the whole message of the split exchange, headers and attachments included.
 So the split message has only the headers set on the returned `Message`, and not the headers of the input message.
 Copy the headers you still need, such as `CamelFileName`:
 
@@ -1714,6 +1714,38 @@ YAML::
 
 In the example above, then `MyProcessor` is causing a failure and throws an exception.
 This means the Split EIP will stop after this, and not split anymore.
+
+=== Stopping a split early
+
+By default, the Splitter goes through all the parts. The xref:stop-eip.adoc[Stop] EIP inside the split block ends
+only the current split message, and the Splitter goes on with the next part. With `stopOnException`, the Stop EIP
+ends the whole split instead: the Splitter routes no more parts, and the steps after the split are not run either,
+as the exchange is stopped.
+
+The `CamelSplitComplete` property is set by the Splitter on each part. Setting it in the route does not end the split.
+
+To read only the first lines of a large file and go on with the route, do not split it. Read the lines in a
+processor or bean from the body as a stream, and close the stream:
+
+[source,java]
+----
+from("file:inbox")
+    .process(exchange -> {
+        List<String> lines = new ArrayList<>();
+        try (BufferedReader reader = new BufferedReader(new InputStreamReader(
+                exchange.getMessage().getBody(InputStream.class), StandardCharsets.UTF_8))) {
+            String line;
+            while (lines.size() < 10 && (line = reader.readLine()) != null) {
+                lines.add(line);
+            }
+        }
+        exchange.setVariable("firstLines", lines);
+    })
+    .to("direct:next");
+----
+
+The body of the File consumer is the file, and each `getBody(InputStream.class)` opens the file again, so the body
+is still the whole file for the rest of the route.
 
 === Sharing unit of work
 
