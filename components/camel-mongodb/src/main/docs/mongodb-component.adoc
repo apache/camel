@@ -70,6 +70,10 @@ The endpoint uses the first client it finds in this order:
 . the `mongoConnection` client of the component, which is autowired when the registry holds exactly one `MongoClient`
 . the `MongoClient` bean named by the endpoint path (`connectionBean`)
 
+The endpoint path is a bean name, not an address. `mongodb:localhost:27017` does not connect to localhost: when none of
+the earlier steps gives a client, it looks up a bean named `localhost:27017`, and fails when there is none. To give the
+address in the URI, use the `hosts` or `connectionUriString` option.
+
 A client the endpoint creates from `connectionUriString` or `hosts` belongs to that endpoint: each such endpoint has its
 own client and connection pool, and closes it when it stops (for example when its route is removed or reloaded, or when
 the CamelContext stops). The endpoint never closes a client it did not create. To share one client between endpoints,
@@ -113,31 +117,73 @@ include::partial$component-endpoint-headers.adoc[]
 == Usage
 
 [[MongoDB-ConfigurationofdatabaseinSpringXML]]
-=== Configuration of a database in Spring XML
+=== Binding a MongoClient bean
 
-The following Spring XML creates a bean defining the connection to a
-MongoDB instance.
+To share one client between endpoints, create a `MongoClient` with `MongoClients.create` and bind it in the registry.
+The connection string can also set the write concern and the read preference. Use the bean name as the endpoint
+path, such as `myDb` in `mongodb:myDb?database=flights&collection=tickets&operation=findById`. When the registry holds
+only this `MongoClient`, the component autowires it, and the path is not used.
 
-The `MongoClient` object can also define the write concern and the read preference:
+[tabs]
+====
+Java::
++
+[source,java]
+----
+MongoClient client = MongoClients.create(
+        "mongodb://localhost:27017/?w=majority&readPreference=secondaryPreferred");
+context.getRegistry().bind("myDb", client);
+----
 
+Spring XML::
++
 [source,xml]
 ----
-<beans xmlns="http://www.springframework.org/schema/beans"
-xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" 
-xmlns:context="http://www.springframework.org/schema/context"
-xmlns:mongo="http://www.springframework.org/schema/data/mongo"
-xsi:schemaLocation="http://www.springframework.org/schema/context
-      http://www.springframework.org/schema/context/spring-context.xsd
-      http://www.springframework.org/schema/data/mongo
-      http://www.springframework.org/schema/data/mongo/spring-mongo.xsd
-      http://www.springframework.org/schema/beans
-      http://www.springframework.org/schema/beans/spring-beans.xsd">
-
-  <mongo:mongo-client id="mongoBean" host="${mongo.url}" port="${mongo.port}" credentials="${mongo.user}:${mongo.pass}@${mongo.dbname}">
-    <mongo:client-options write-concern="NORMAL" />
-  </mongo:mongo-client>
-</beans>
+<bean id="myDb" class="com.mongodb.client.MongoClients" factory-method="create" destroy-method="close">
+  <constructor-arg type="java.lang.String"
+                   value="mongodb://localhost:27017/?w=majority&amp;readPreference=secondaryPreferred"/>
+</bean>
 ----
+
+YAML::
++
+[source,yaml]
+----
+- beans:
+    - name: myDb
+      type: com.mongodb.client.MongoClients
+      factoryMethod: create
+      destroyMethod: close
+      constructors:
+        0: "mongodb://localhost:27017/?w=majority&readPreference=secondaryPreferred"
+----
+====
+
+The endpoint does not close a client it did not create, so the application closes it, as `destroy-method` and
+`destroyMethod` do above.
+This example needs only `camel-mongodb` and the MongoDB driver. The `mongo:mongo-client` XML element of older
+examples comes from Spring Data MongoDB, and needs `spring-data-mongodb` on the classpath.
+
+=== Spring Boot
+
+With Spring Boot, add `spring-boot-starter-mongodb` next to `camel-mongodb-starter`. Spring Boot then creates one
+`MongoClient` bean, named `mongo`, from the `spring.mongodb.*` properties, unless the application defines its own
+`MongoClient` bean. As it is the only `MongoClient` in the registry, Camel autowires it on the component, and every
+endpoint that does not set its own client (`mongoConnection`, `hosts` or `connectionUriString`) uses it:
+
+[source,properties]
+----
+spring.mongodb.uri=mongodb://localhost:27017/?w=majority
+----
+
+[source,java]
+----
+from("direct:findById")
+    .to("mongodb:mongo?database=flights&collection=tickets&operation=findById");
+----
+
+Spring Boot 4 renamed the `spring.data.mongodb.*` properties of earlier versions to `spring.mongodb.*`. With more than
+one `MongoClient` bean nothing is autowired: name the bean in the endpoint path instead.
 
 === MongoDB operations - producer endpoints
 
@@ -193,7 +239,9 @@ YAML::
 ----
 ====
 
-Please note that the default _id is treated by Mongo as and `ObjectId` type, so you may need to convert it properly.
+The body is compared with `_id` as it is, so its type must match the type of `_id`. A document with a `String`
+`_id` is found with a `String` body, without a conversion. The `_id` that MongoDB generates is an `ObjectId`:
+convert a body that holds its hex text to `ObjectId` first.
 
 [tabs]
 ====
@@ -386,6 +434,65 @@ from("direct:findAll")
     .to("mock:resultFindAll");
 ----
 
+====== Example with a query selector written as JSON
+
+The `CamelMongoDbCriteria` header can also be a JSON `String`, which the producer converts to `Bson`.
+This works for every operation that reads the header, and lets XML and YAML routes build a query selector:
+
+[tabs]
+====
+Java::
++
+[source,java]
+----
+from("direct:findByName")
+    .setHeader("CamelMongoDbCriteria", simple("{\"name\": ${safeQuote(${header.name})}}"))
+    .to("mongodb:myDb?database=flights&collection=tickets&operation=findAll");
+----
+
+XML::
++
+[source,xml]
+----
+<route>
+  <from uri="direct:findByName"/>
+  <setHeader name="CamelMongoDbCriteria">
+    <simple>{"name": ${safeQuote(${header.name})}}</simple>
+  </setHeader>
+  <to uri="mongodb:myDb?database=flights&amp;collection=tickets&amp;operation=findAll"/>
+</route>
+----
+
+YAML::
++
+[source,yaml]
+----
+- route:
+    from:
+      uri: direct:findByName
+      steps:
+        - setHeader:
+            name: CamelMongoDbCriteria
+            expression:
+              simple:
+                expression: '{"name": ${safeQuote(${header.name})}}'
+        - to:
+            uri: mongodb:myDb
+            parameters:
+              database: flights
+              collection: tickets
+              operation: findAll
+----
+====
+
+[CAUTION]
+====
+The query selector is JSON text, so a value from the message can change the query. A value written into the JSON
+as is can end the string with a `"` and add operators, such as `$ne`, to the query. Keeping the values in their
+place is the job of the route: `safeQuote` writes a text value as one JSON string, with its quotes escaped. Or
+build the query selector in Java, with `Filters.eq`.
+====
+
 ====== Example with option _outputType=MongoIterable_ and batch size
 
 ._Java-only: requires Bson Filters object_
@@ -479,6 +586,22 @@ operation will return the number of documents matching the criteria.
 Document query = ...
 Long count = template.requestBodyAndHeader("direct:count", query,
         "CamelMongoDbCollection", "dynamicCollectionName");
+----
+
+===== findDistinct
+
+Returns the distinct values of one field as a `List` in the OUT message body. Set the name of the field in the
+`CamelMongoDbDistinctQueryField` header. The IN message body is an optional query filter, of type `Bson` or a type
+convertible to it. The `CamelMongoDbResultPageSize` header holds the number of values.
+
+._Java-only: Java test API with distinct field header_
+
+[source,java]
+----
+// route: from("direct:distinct").to("mongodb:myDb?database=science&collection=notableScientists&operation=findDistinct");
+Bson filter = Filters.eq("country", "UK");
+List<?> names = template.requestBodyAndHeader("direct:distinct", filter, "CamelMongoDbDistinctQueryField", "scientist",
+        List.class);
 ----
 
 ===== Specifying a `fields` filter (projection)
@@ -762,8 +885,55 @@ Object result = template.requestBodyAndHeaders("direct:update", updateObj, heade
 [source,java]
 ----
 // route: from("direct:update").to("mongodb:myDb?database=science&collection=notableScientists&operation=update");
-String updateObj = "[{\"filterField\": true}, {\"$set\", {\"scientist\", \"Darwin\"}}]";
+String updateObj = "[{\"filterField\": true}, {\"$set\": {\"scientist\": \"Darwin\"}}]";
 Object result = template.requestBodyAndHeader("direct:update", updateObj, "CamelMongoDbMultiUpdate", true);
+----
+
+===== findOneAndUpdate
+
+Updates the first document that matches the filter, and returns one document in the OUT message body: the document
+before the update by default, or `null` when no document matches. Give the filter and the update as with `update`:
+the filter in the `CamelMongoDbCriteria` header and the update in the body, or a `List` of the two in the body.
+
+These headers set the options of the operation:
+
+* `CamelMongoDbUpsert`: `true` to insert a document when none matches.
+* `CamelMongoDbReturnDocumentType`: `AFTER` to return the document after the update (`ReturnDocument`).
+* `CamelMongoDbSortBy`: the sort order that picks the document when several match.
+* `CamelMongoDbFieldsProjection`: the fields of the returned document.
+* `CamelMongoDbOperationOption`: a `FindOneAndUpdateOptions` of the driver. When set, the four headers above are not used.
+
+._Java-only: Java test API with criteria header_
+
+[source,java]
+----
+// route: from("direct:findOneAndUpdate").to("mongodb:myDb?database=science&collection=notableScientists&operation=findOneAndUpdate");
+Map<String, Object> headers = new HashMap<>();
+headers.put("CamelMongoDbCriteria", Filters.eq("scientist", "Darwin"));
+headers.put("CamelMongoDbReturnDocumentType", ReturnDocument.AFTER);
+Document updated = template.requestBodyAndHeaders("direct:findOneAndUpdate", Updates.set("country", "UK"), headers,
+        Document.class);
+----
+
+===== findOneAndReplace
+
+Replaces the first document that matches the filter in the `CamelMongoDbCriteria` header with the document in the
+IN message body. It returns the document before the replacement in the OUT message body, or `null` when no document
+matches. The same headers as for `findOneAndUpdate` set the options, with a `FindOneAndReplaceOptions` in
+`CamelMongoDbOperationOption`.
+
+The following example replaces the document of a scientist found by name, and inserts it when there is none:
+
+._Java-only: Java test API with criteria header_
+
+[source,java]
+----
+// route: from("direct:findOneAndReplace").to("mongodb:myDb?database=science&collection=notableScientists&operation=findOneAndReplace");
+Map<String, Object> headers = new HashMap<>();
+headers.put("CamelMongoDbCriteria", Filters.eq("scientist", "Darwin"));
+headers.put("CamelMongoDbUpsert", true);
+Document replacement = new Document("scientist", "Darwin").append("country", "UK");
+Document previous = template.requestBodyAndHeaders("direct:findOneAndReplace", replacement, headers, Document.class);
 ----
 
 ==== Delete operations
@@ -789,6 +959,21 @@ Object result = template.requestBody("direct:remove", conditionField);
 A header with key `CamelMongoDbRecordsAffected` is returned with type `long`,
 containing the number of records deleted (from
 `DeleteResult.getDeletedCount()`).
+
+===== findOneAndDelete
+
+Deletes the first document that matches the filter in the IN message body, of type `Bson` or a type convertible to
+it. It returns the deleted document in the OUT message body, or `null` when no document matches. The
+`CamelMongoDbSortBy` and `CamelMongoDbFieldsProjection` headers, or a `FindOneAndDeleteOptions` in
+`CamelMongoDbOperationOption`, set the options.
+
+._Java-only: Java test API with Bson filter_
+
+[source,java]
+----
+// route: from("direct:findOneAndDelete").to("mongodb:myDb?database=science&collection=notableScientists&operation=findOneAndDelete");
+Document deleted = template.requestBody("direct:findOneAndDelete", Filters.eq("scientist", "Darwin"), Document.class);
+----
 
 ==== Bulk Write Operations
 
@@ -1262,7 +1447,19 @@ YAML::
 Change Streams allow applications to access real-time data changes without the complexity and risk of tailing the MongoDB oplog.
 Applications can use change streams to subscribe to all data changes on a collection and immediately react to them.
 Because change streams use the aggregation framework, applications can also filter for specific changes or transform the notifications at will.
-The exchange body will contain the full document of any change.
+The message body depends on the type of the change, which is in the `CamelMongoDbStreamOperationType` header:
+
+[width="100%",cols="20%,80%",options="header",]
+|===
+|Operation type |Message body
+|`insert`, `replace` |The full document.
+|`update` |`null`, unless the `fullDocument` option is set, for example to `updateLookup` (the current version of the
+document).
+|`delete` |A document with only the `_id` of the deleted document.
+|Other types, such as `drop` |`null`.
+|===
+
+The `_id` header holds the id of the changed document, when the change belongs to one document.
 
 To configure Change Streams Consumer you need to specify `consumerType`, `database`, `collection`
 and optional JSON property `streamFilter` to filter events.
