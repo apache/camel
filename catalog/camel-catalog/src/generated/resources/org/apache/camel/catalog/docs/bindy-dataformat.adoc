@@ -447,6 +447,12 @@ The link annotation will allow linking objects together.
 
 Only one-to-one relation is allowed as of the current version.
 
+For every record, Bindy creates an object of the type of each `@Link` field with its no-argument constructor, so the
+type must be a concrete class, not an interface or an abstract class. Bindy cannot choose the class from the content
+of the record. For a file with several record layouts, split it into lines, route each line with a
+xref:eips:choice-eip.adoc[Content-Based Router] on its record type (for example `${body} startsWith '01'`), and
+unmarshal it with a Bindy data format of the class for that layout.
+
 E.g.: If the model class Client is linked to the Order class, then use
 annotation Link in the Order class like this :
 
@@ -831,6 +837,11 @@ public class Order {
 ----
 
 This attribute is only applicable to optional fields.
+
+Bindy maps the values of a CSV line by their position (`pos`) only. On unmarshal, the names in a header line are not
+read: set `skipFirstLine = true` to skip that line. `columnName` is only used to write the header line on marshal. To
+read the columns by their name, use the xref:csv-dataformat.adoc[CSV] data format with `useMaps`, which gives each row
+as a `Map` keyed by the names of the header line.
 
 === 4. FixedLengthRecord
 

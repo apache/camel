@@ -110,6 +110,11 @@ Both `unmarshal` and `marshal` use the same JSON data format, so the log shows t
 An inline data format, such as `marshal().json()` in Java or `<marshal><json/></marshal>` in XML, is a new instance
 with the options given there. It does not use a data format that you defined with an id.
 
+In Camel Main, Spring Boot and Quarkus, set the options of a data format in the configuration with
+`camel.dataformat.<name>.<option>`, such as `camel.dataformat.jackson.auto-discover-object-mapper=true`. They apply to
+every use of that data format in the routes, also to an inline one such as `marshal().json()`, unless the route sets
+the option itself. The options under `camel.component.<name>.` are for components, not data formats.
+
 == See Also
 
 ** xref:manual::dataformat-dsl.adoc[Data Format DSL]
