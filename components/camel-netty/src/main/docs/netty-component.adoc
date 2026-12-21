@@ -58,6 +58,10 @@ netty:udp://remotehost:99999/[?options]
 This component supports producer and consumer endpoints for both TCP and
 UDP.
 
+For a producer, the host is the server to connect to. For a consumer, the host is the address that the server
+listens on. With `localhost` (or `127.0.0.1`) only clients on the same machine can connect. Use `0.0.0.0` to
+listen on all network interfaces, or the address of one interface.
+
 // component options: START
 include::partial$component-configure-options.adoc[]
 include::partial$component-endpoint-options.adoc[]
