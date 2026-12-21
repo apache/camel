@@ -53,6 +53,9 @@ Even when the components stream, the following steps load the whole body into me
 * tracing the body with the xref:tracer.adoc[Tracer] or the xref:backlog-tracer.adoc[Backlog Tracer]; the body is
 converted before it is clipped to the maximum number of characters
 * the xref:components:eips:split-eip.adoc[Split] EIP without `streaming()`
+* the binding of the xref:rest-dsl.adoc[Rest DSL] when `bindingMode` is not `off`: it reads the whole request body as
+a `String` before the route runs, also when the verb has no `type`. Keep `bindingMode` at `off` (the default) for a
+service that receives large bodies
 
 To process a large file record by record, split it in streaming mode, for example
 `split(body().tokenize("\n")).streaming()`.

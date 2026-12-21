@@ -508,6 +508,13 @@ camel.ssl.trust-managers.key-store.resource=truststore.p12
 ----
 ====
 
+On Spring Boot, the `camel.ssl.*` options create an `SSLContextParameters` bean named `sslContextParameters`.
+Components and endpoints do not pick it up on their own, so refer to it,
+such as `https://host/path?sslContextParameters=#sslContextParameters`
+or `camel.component.https.ssl-context-parameters=#sslContextParameters`.
+The global SSL configuration, which a component uses when its `useGlobalSslContextParameters` option is enabled,
+is set with the `camel.ssl.config.*` options instead, such as `camel.ssl.config.trust-managers.key-store.resource`.
+
 == Post-Quantum Cryptography (PQC) TLS Configuration
 
 Starting with Camel 4.19, Apache Camel supports Post-Quantum Cryptography (PQC) at the TLS transport layer.
