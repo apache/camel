@@ -550,6 +550,11 @@ from("kafka:topic?groupId=my-group")
 
 In this example, consuming messages can pause (by calling the Kafka's Consumer pause method) if the result from `canContinue` is false.
 
+The check runs after every poll, before the records of the poll are processed. When it returns false, or when the
+processing of a record fails, the consumer pauses the partitions and seeks each partition back to its first record that
+was not processed: the records of that poll, or the failed record and the records after it. After the consumer resumes,
+it continues with that record. The `seekTo` option only applies when the consumer starts.
+
 IMPORTANT: The pausable EIP is meant to be used as a support mechanism when *there is an exception* somewhere in the route that prevents the exchange from being processed. More specifically,
 the check called by the `pausable` EIP should be used to test for transient conditions preventing the exchange from being processed.
 
