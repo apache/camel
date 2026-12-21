@@ -123,6 +123,12 @@ The `body` function returns the message body as-is. If the body is a `String` wi
 The `bodyAs` function converts the body to the given type. For example if the body is the integer `42`, then `${bodyAs(String)}` returns `"42"` as a String.
 And `${mandatoryBodyAs(Integer)}` will throw an exception if the body is `null`, otherwise it converts and returns the value.
 
+The type of `bodyAs`, `mandatoryBodyAs`, `headerAs`, `variableAs` and `convertTo` is a class name, without `.class`.
+Use the fully qualified name, such as `${bodyAs(com.foo.Payload)}`. Short names are known only for `String`, the
+primitive types and their wrappers, such as `Integer` or `int`, their arrays, such as `byte[]`, and the Camel JSON
+types `JsonObject` and `JsonArray`. A name that is not found, such as `Payload.class`, fails with a
+`ClassNotFoundException`.
+
 The `bodyOneLine` function converts the body to a String and removes all line-breaks, so the string is in one line. This is useful for logging.
 
 The `bodyType` function returns the Java class of the message body. For example if the body is `"Hello"`, then the type is `java.lang.String`.
@@ -217,6 +223,12 @@ The `properties:key:default` function looks up a property placeholder value from
 For example `${properties:myApp.greeting}` returns the value of the `myApp.greeting` property.
 You can also specify a default value: `${properties:myApp.greeting:Hello}` returns `Hello` if the property is not set.
 And `${propertiesExist:myApp.greeting}` returns `true` or `false` depending on whether the property exists.
+
+`${properties:key}` returns the value as text: Simple functions inside the value, such as `${date:now:yyyyMMdd}`, are
+not evaluated. To use a property whose value is a Simple expression, write the placeholder in the expression, such as
+`simple("{{file.name}}")`: the placeholder is replaced when the route is created, and the functions in its value are
+evaluated for each message. Or set the `nested` option of the simple expression to `true`, which evaluates a result
+that is itself a Simple expression.
 
 The `headers` function returns all message headers as a `java.util.Map`. This is useful when you need
 to pass all headers to a bean or processor. The `${headers.size}` returns the number of headers.
@@ -382,7 +394,10 @@ but throws a `SimpleAssertionException` with the message `Must be Hello` when th
 
 === Date & Time Functions
 
-The date functions is used for parsing and formatting with date and times.
+The date functions format dates and times. They do not parse text.
+A header, variable or exchange property used as a date must hold a `java.util.Date` or a `long` with the millis.
+A text value such as `2024-05-01` fails with `Cannot find Date/long object`.
+Convert such a value to a `Date` first, for example in a processor or a bean.
 
 [width="100%",cols="10%,10%,80%",options="header",]
 |====
@@ -871,6 +886,21 @@ YAML::
             uri: log:data
 ----
 ====
+
+A path that selects a JSON object or array, such as `$.metadata`, returns a Java `Map` or `List`.
+Inserted into the template as is, it is written as `{a=x, b=[1, 2]}`, which is not JSON.
+Wrap the function in `toJson` to write it as JSON:
+
+[source,text]
+----
+{
+  "roll": ${jsonpath($.id)},
+  "metadata": ${toJson(${jsonpath($.metadata)})},
+  "tags": ${toJson(${jsonpath($.tags)})}
+}
+----
+
+`toJson` leaves a text value as it is, so keep the quotes around text values, as `fullname` has above.
 
 The `simpleJsonpath` function is using Camel's built in JSON library from `camel-util-json` that is a basic JSON parser.
 The syntax for the path is similar to Camel's bean OGNL syntax to use a dot notation to walk down a nested structure.

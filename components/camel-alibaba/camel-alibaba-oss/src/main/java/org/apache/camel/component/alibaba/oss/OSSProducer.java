@@ -366,7 +366,7 @@ public class OSSProducer extends DefaultProducer {
                     objectMap.put("objectKey", summary.key());
                     objectMap.put("size", summary.size());
                     objectMap.put("eTag", summary.eTag());
-                    objectMap.put("lastModified", summary.lastModified() != null ? summary.lastModified().toString() : null);
+                    objectMap.put("lastModified", OSSUtils.toDate(summary.lastModified()));
                     objects.add(objectMap);
                 }
             }
@@ -427,7 +427,7 @@ public class OSSProducer extends DefaultProducer {
 
         Map<String, Object> map = new HashMap<>();
         map.put("eTag", result.eTag());
-        map.put("lastModified", result.lastModified());
+        map.put("lastModified", OSSUtils.toDate(result.lastModified()));
         map.put("statusCode", result.statusCode());
         map.put("requestId", result.requestId());
         exchange.getMessage().setBody(map);
@@ -452,7 +452,7 @@ public class OSSProducer extends DefaultProducer {
         map.put("contentDisposition", result.contentDisposition());
         map.put("cacheControl", result.cacheControl());
         map.put("contentMd5", result.contentMd5());
-        map.put("lastModified", result.lastModified());
+        map.put("lastModified", OSSUtils.toDate(result.lastModified()));
         map.put("storageClass", result.storageClass());
         map.put("metadata", result.metadata());
         map.put("statusCode", result.statusCode());

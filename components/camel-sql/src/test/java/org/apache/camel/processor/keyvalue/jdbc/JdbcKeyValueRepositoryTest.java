@@ -467,6 +467,20 @@ class JdbcKeyValueRepositoryTest {
     }
 
     @Test
+    void testTableNameKeepsAStatementThatIsSet() {
+        repository.stop();
+        repository = new JdbcKeyValueRepository(dataSource);
+        String select = JdbcKeyValueRepository.DEFAULT_SELECT_STRING.replace("CAMEL_KEYVALUE", "OTHER_KV_TABLE");
+        repository.setSelectString(select);
+        repository.setTableName("CUSTOM_KV_TABLE");
+        repository.init();
+
+        assertEquals(select, repository.getSelectString());
+        assertEquals(JdbcKeyValueRepository.DEFAULT_CREATE_STRING.replace("CAMEL_KEYVALUE", "CUSTOM_KV_TABLE"),
+                repository.getCreateString());
+    }
+
+    @Test
     void testAutoCreateTable() {
         repository.stop();
         repository = new JdbcKeyValueRepository(dataSource);

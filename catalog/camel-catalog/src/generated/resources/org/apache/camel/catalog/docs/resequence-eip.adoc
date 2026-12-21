@@ -553,6 +553,15 @@ the higher is the probability for out-of-sequence messages delivered by this Res
 Large timeout values should be supported by sufficiently high capacity values.
 The capacity parameter is used to prevent the Resequencer from running out of memory.
 
+The resequencer does not know the first sequence number of the stream.
+So the first message after the resequencer is created waits for the full `timeout` before it is delivered,
+and the messages that follow it in the sequence wait with it.
+After that, a message that follows the last delivered message in the sequence is delivered at once.
+
+The last delivered sequence number is kept in memory only.
+Stopping and starting the route keeps it, so this first wait does not happen again after a route restart.
+After the application is restarted, or the route is removed and created again, the first message waits for the full timeout again.
+
 === Using custom streaming mode sequence expression
 
 By default, the stream Resequencer expects long sequence numbers,

@@ -133,7 +133,8 @@ from("direct:foo").bean(new ExampleBean());
 // Explicit selection of bean method to be invoked.
 from("direct:bar").bean(new ExampleBean(), "myMethod");
 
-// Camel will create a singleton instance of the bean, and reuse the instance for the following calls (see scope)
+// Uses the bean of this type from the registry if there is exactly one, otherwise Camel creates an instance
+// and reuses it for the following calls (see scope)
 from("direct:cheese").bean(ExampleBean.class);
 ----
 
@@ -182,6 +183,77 @@ YAML::
             beanType: com.foo.ExampleBean
 ----
 ====
+
+== Keeping the message body
+
+The Bean EIP sets the value that the method returns as the new message body.
+A method that returns `void` leaves the message body as it is.
+
+To keep the message body and store the result elsewhere, call the bean with the
+xref:languages:bean-language.adoc[Bean] language in a header or a variable:
+
+[tabs]
+====
+Java::
++
+[source,java]
+----
+from("direct:start")
+    .setHeader("count").method("myBean", "count")
+    .setVariable("total").method("myBean", "total")
+    .to("direct:next");
+----
+
+XML::
++
+[source,xml]
+----
+<route>
+    <from uri="direct:start"/>
+    <setHeader name="count">
+        <method ref="myBean" method="count"/>
+    </setHeader>
+    <setVariable name="total">
+        <method ref="myBean" method="total"/>
+    </setVariable>
+    <to uri="direct:next"/>
+</route>
+----
+
+YAML::
++
+[source,yaml]
+----
+- route:
+    from:
+      uri: direct:start
+      steps:
+        - setHeader:
+            name: count
+            expression:
+              method:
+                ref: myBean
+                method: count
+        - setVariable:
+            name: total
+            expression:
+              method:
+                ref: myBean
+                method: total
+        - to:
+            uri: direct:next
+----
+====
+
+== Bean EIP or bean endpoint
+
+The Bean EIP (`bean`) is a processor in the route, not an endpoint.
+Features that work on endpoints do not see it, such as mocking endpoints in tests (`mockEndpoints`),
+xref:intercept.adoc[interceptSendToEndpoint] and `weaveByToUri` of
+xref:manual::advice-with.adoc[Advice With].
+
+When you need an endpoint, call the bean with the xref:ROOT:bean-component.adoc[Bean] component instead,
+for example `to("bean:myBean?method=myMethod")`.
 
 == Bean binding
 

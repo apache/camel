@@ -95,6 +95,17 @@ Order order = FluentProducerTemplate.on(context)
 
 The `ProducerTemplate` also has methods such as `sendBodyAndProperty` to send with an exchange property.
 
+== Asynchronous send and request
+
+The `asyncSend...` and `asyncRequest...` methods return a `CompletableFuture`, and send the message on a thread
+of a thread pool of the template. The template creates this pool at the first asynchronous call, from the default
+thread pool profile (see xref:threading-model.adoc[Threading Model]): 10 threads, then up to 1000 waiting tasks,
+then up to 20 threads, and then the calling thread runs the task itself.
+
+Each template has its own pool, and stops it when the template is stopped, so create one template and reuse it.
+To size or bound the pool, give the template your own with `template.setExecutorService(...)` before the first
+asynchronous call. The template shuts down this executor as well when it is stopped.
+
 == Fluent interface
 
 The `FluentProducerTemplate` provides a fluent syntax over the regular `ProducerTemplate`.

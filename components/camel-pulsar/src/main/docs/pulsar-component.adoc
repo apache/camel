@@ -83,6 +83,57 @@ unmarshal it in the route.
 Before Camel 4.24 such a body was sent with Java serialization, which only a Java client that deserializes it can
 read. The deprecated `allowJavaSerializedObject` option turns this back on for compatibility, and will be removed.
 
+=== Acknowledgement and redelivery
+
+The consumer acknowledges a message when the route completes.
+When the route fails, the consumer negatively acknowledges the message, and the message is redelivered after
+`negativeAckRedeliveryDelayMicros` (1 minute by default).
+Before Camel 4.23, a failed message was not acknowledged at all, and was redelivered when `ackTimeoutMillis` expired.
+
+A message that is not acknowledged within `ackTimeoutMillis` (10 seconds by default) is redelivered too.
+Set the option to 0 to turn this timeout off.
+
+To let the delay grow with the number of redeliveries, set `negativeAckRedeliveryBackoff` (and
+`ackTimeoutRedeliveryBackoff` for the acknowledgement timeout) to a Pulsar `RedeliveryBackoff`, such as a
+`MultiplierRedeliveryBackoff`.
+
+Set `maxRedeliverCount` to send a message to a dead letter topic after that many redeliveries, instead of
+redelivering it again. The `deadLetterTopic` option names that topic. If it is not set, the Pulsar client uses
+`<topic>-<subscription>-DLQ`. Without `maxRedeliverCount`, Camel creates no dead letter policy.
+
+[source,yaml]
+----
+- route:
+    from:
+      uri: pulsar:persistent://public/default/orders
+      parameters:
+        subscriptionName: order-processor
+        negativeAckRedeliveryDelayMicros: 5000000
+        maxRedeliverCount: 3
+        deadLetterTopic: persistent://public/default/orders-dlq
+      steps:
+        - to:
+            uri: bean:orderService
+----
+
+==== Manual acknowledgement
+
+With `allowManualAcknowledgement=true`, the consumer neither acknowledges nor negatively acknowledges the message
+after the route. It sets a `PulsarMessageReceipt` in the `message_receipt` header instead.
+The route calls `acknowledge()`, `acknowledgeAsync()`, `acknowledgeCumulative()` or `negativeAcknowledge()` on it.
+A message that the route does not acknowledge is redelivered when `ackTimeoutMillis` expires.
+
+[source,java]
+----
+from("pulsar:persistent://public/default/orders?subscriptionName=order-processor&allowManualAcknowledgement=true")
+    .to("bean:orderService")
+    .process(exchange -> {
+        PulsarMessageReceipt receipt = exchange.getMessage()
+                .getHeader(PulsarMessageHeaders.MESSAGE_RECEIPT, PulsarMessageReceipt.class);
+        receipt.acknowledge();
+    });
+----
+
 === Producer sequence ids and deduplication
 
 With a `producerName` and deduplication enabled on the broker, the producer continues the sequence ids after the

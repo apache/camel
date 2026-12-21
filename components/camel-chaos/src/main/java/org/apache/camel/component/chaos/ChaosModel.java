@@ -39,7 +39,7 @@ import org.apache.camel.util.json.Jsoner;
  * AI that turns a prompt into rules, the docs): the targets, the hooks of each target and the faults each hook offers,
  * the parameters of each fault, the general options, the expectations, the limits, and the recipes (known rules in
  * plain words, as templates).
- * <p/>
+ * <p>
  * The structure comes from the tables of {@link ChaosRuleParser}, so it cannot drift from what the parser accepts; the
  * descriptions and the recipes are written here. The build writes {@link #FILE} from {@link #toJson()} (the
  * {@code generate-chaos-model} goal of camel-package-maven-plugin), {@code ChaosModelTest} checks that every recipe

@@ -19,7 +19,17 @@ Users of Apache ActiveMQ Artemis should use the JMS component.
 ====
 The camel-activemq component is best intended for ActiveMQ 5.x classic brokers. If you use ActiveMQ 6.x brokers,
 then use the camel-activemq6 component instead.
+
+The ActiveMQ support of Spring Boot (`spring-boot-starter-activemq`) uses the ActiveMQ Classic 6.x client
+(`org.apache.activemq:activemq-client`), and Spring Boot manages its version. With that starter, use the camel-activemq6
+component, which uses the same client.
 ====
+
+NOTE: Up to Camel 2.x, ActiveMQ shipped this component itself, as the `activemq-camel` JAR with the class
+`org.apache.activemq.camel.component.ActiveMQComponent`. Since Camel 3.0, the component is part of Camel as
+`camel-activemq`, with the class `org.apache.camel.component.activemq.ActiveMQComponent`, and is released with each
+Camel version. Replace `activemq-camel` with `camel-activemq` of your Camel version, see the
+xref:manual::camel-3-migration-guide.adoc[Camel 3 migration guide].
 
 [TIP]
 ====
@@ -61,9 +71,34 @@ include::partial$component-endpoint-options.adoc[]
 include::partial$component-endpoint-headers.adoc[]
 // component options: END
 
+== Connecting to the broker
+
+The component creates the connection factory itself, from the `brokerURL` component option. Without it, the client
+connects to `failover://tcp://localhost:61616`. With Camel Main, Spring Boot or Quarkus, set the URL and the
+credentials in `application.properties`:
+
+[source,properties]
+----
+camel.component.activemq.broker-url = failover:(tcp://broker1:61616,tcp://broker2:61616)?randomize=false&initialReconnectDelay=100
+camel.component.activemq.username = admin
+camel.component.activemq.password = secret
+----
+
+`brokerURL` is an option of the component, not of the endpoint. A value in a properties file is not parsed as an
+endpoint URI, so a `failover:(...)` URL with `&` in its query needs no `RAW(...)` there.
+
+By default, the component wraps the connection factory in a pool (`usePooledConnection=true`). The pool needs the
+`org.messaginghub:pooled-jms` JAR on the classpath, which `camel-activemq` does not bring in: without it, creating the
+connection factory fails. Add that dependency, or set `usePooledConnection=false`.
+
+The options `usePooledConnection`, `useSingleConnection` and `trustAllPackages` apply only to the connection factory
+that the component creates. They are not used when you set a `connectionFactory` yourself, or when the component takes
+the single `ConnectionFactory` bean of the registry (`allowAutoWiredConnectionFactory`, enabled by default). When `brokerURL` is set on the component, and that connection factory is an `ActiveMQConnectionFactory`
+(also inside a Spring `CachingConnectionFactory`), the component writes the URL into it.
+
 == Examples
 
-You'll need to provide a connectionFactory to the ActiveMQ Component, to have the following examples working.
+The following examples connect to the broker of the `brokerURL` component option, see "Connecting to the broker".
 
 === Producer Example
 

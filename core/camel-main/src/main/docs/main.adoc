@@ -85,7 +85,7 @@ The camel.main supports 132 options, which are listed below.
 | `camel.main.jmxUpdateRouteEnabled` | Whether to allow updating routes at runtime via JMX using the ManagedRouteMBean. This is disabled by default, but can be enabled for development and troubleshooting purposes, such as updating routes in an existing running Camel via JMX and other tools. | false | boolean
 | `camel.main.loadHealthChecks` | Whether to load custom health checks by scanning the classpath for META-INF/services/org/apache/camel/health-check/*-check files. | false | boolean
 | `camel.main.loadStatisticsEnabled` | Sets whether Camel load (inflight messages, not cpu) statistics is enabled (something like the unix load average). The statistics requires to have camel-management on the classpath as JMX is required. The default value is false. | false | boolean
-| `camel.main.loadTypeConverters` | Whether to load custom type converters by scanning classpath. This is used for backwards compatibility with Camel 2.x. It's recommended to migrate to use fast type converter loading by setting Converter(loader = true) on your custom type converter classes. | false | boolean
+| `camel.main.loadTypeConverters` | Whether to load custom type converters by scanning classpath. This is used for backwards compatibility with Camel 2.x. It's recommended to migrate to use fast type converter loading by setting Converter(generateLoader = true) on your custom type converter classes. | false | boolean
 | `camel.main.logDebugMaxChars` | The maximum number of characters of the message body to include when Camel logs a message, such as in the log component and the error handler; a longer body is clipped. Use -1 to not log the body at all. When not set, the default limit of each logger applies. |  | int
 | `camel.main.logExhaustedMessageBody` | Sets whether to log exhausted message body with message history. Default is false. | false | boolean
 | `camel.main.logLanguage` | To configure the language to use for Log EIP. By default, the simple language is used. However, Camel also supports other languages such as groovy. |  | String
@@ -1425,6 +1425,50 @@ camel.beans.myprojects[2] = Quarkus
 ----
 
 The List is registered in the Camel Registry with the name `myprojects`.
+
+== Running until the work is done
+
+`Main.run()` starts Camel and blocks until Camel is stopped, for example when the JVM is terminated.
+`Main.start()` starts Camel and returns right away. Your own code then decides when to call `stop()`.
+
+A batch job that must stop when its work is done can use `run()` with one of these options:
+
+[width="100%",cols="1,3",options="header"]
+|===
+| Option | Description
+| `camel.main.durationMaxSeconds` | Stop after this many seconds.
+| `camel.main.durationMaxIdleSeconds` | Stop when Camel has been idle for this many seconds: no new message was created, and no message is inflight. The idle time counts from when the last message was created, so set it higher than the time it takes to process a message.
+| `camel.main.durationMaxMessages` | Stop after this many messages are done (completed or failed).
+| `camel.main.durationMaxAction` | What to do when a limit is hit: `shutdown` (the default) stops Camel and the JVM, and `stop` only stops the routes.
+|===
+
+For example, to import the files in a directory and stop when there have been no new files for 10 seconds:
+
+[source,properties]
+----
+camel.main.durationMaxIdleSeconds = 10
+----
+
+`camel.main.duration` is an alias of `durationMaxSeconds` that accepts a time unit, such as `5m`.
+`camel.main.durationHitExitCode` sets the exit code of the JVM when a limit is hit.
+
+These options apply to the whole application. To stop or suspend one route after a number of messages or seconds,
+use a `DurationRoutePolicy` on that route. It has no idle timeout:
+
+[source,java]
+----
+DurationRoutePolicy policy = new DurationRoutePolicy();
+policy.setMaxMessages(100);
+policy.setAction(DurationRoutePolicy.Action.STOP_ROUTE);
+
+from("file:inbox").routeId("import").routePolicy(policy)
+    .to("log:import");
+----
+
+A polling consumer, such as the xref:components::file-component.adoc[File] component, can tell the route that there is
+nothing to poll: with `sendEmptyMessageWhenIdle=true` it sends a message without a body when a poll finds nothing.
+The route can then stop itself, for example with the xref:components::controlbus-component.adoc[Control Bus]
+(`controlbus:route?routeId=current&action=stop`).
 
 == Examples
 

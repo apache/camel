@@ -256,13 +256,13 @@ public class BeanExpression implements Expression, Predicate {
 
     /**
      * Validates the given bean has the method.
-     * <p/>
+     * <p>
      * This implementation will skip trying to validate OGNL method name expressions.
      *
      * @param  context                                camel context
      * @param  bean                                   the bean instance
      * @param  type                                   the bean type
-     * @param  method                                 the method, can be <tt>null</tt> if no method name provided
+     * @param  method                                 the method, can be <code>null</code> if no method name provided
      * @throws org.apache.camel.RuntimeCamelException is thrown if bean does not have the method
      */
     protected void validateHasMethod(CamelContext context, Object bean, Class<?> type, String method) {
@@ -454,7 +454,7 @@ public class BeanExpression implements Expression, Predicate {
 
     /**
      * To invoke a bean using a OGNL notation which denotes the chain of methods to invoke.
-     * <p/>
+     * <p>
      * For more advanced OGNL you may have to look for a real framework such as OGNL, Mvel or dynamic programming
      * language such as Groovy.
      */
@@ -619,7 +619,7 @@ public class BeanExpression implements Expression, Predicate {
     /**
      * The value of the key on a Map bean when the method of that name does not exist, so that ${body.sku} reads the sku
      * of a map the way ${body[sku]} does - what a map means in jq, JavaScript and Groovy too (CAMEL-24916).
-     * <p/>
+     * <p>
      * A method still wins: ${body.size} on a Map calls size() as before. A name that is not a key still fails, so a
      * misspelled field is still reported.
      *

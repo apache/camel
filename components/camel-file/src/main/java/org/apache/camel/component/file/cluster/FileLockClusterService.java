@@ -181,7 +181,6 @@ public class FileLockClusterService extends AbstractCamelClusterService<FileLock
      * <p>
      * For example, if the leader updates its heartbeat every 2 seconds and the {@code heartbeatTimeoutMultiplier} is 3,
      * followers will tolerate up to {@code 2s * 3 = 6s} of silence before declaring the leader unavailable.
-     * <p>
      */
     public void setHeartbeatTimeoutMultiplier(int heartbeatTimeoutMultiplier) {
         if (heartbeatTimeoutMultiplier <= 0) {
@@ -245,7 +244,6 @@ public class FileLockClusterService extends AbstractCamelClusterService<FileLock
      * <p>
      * Timeouts are useful when the cluster data root is on network storage, where I/O operations may occasionally block
      * for long or unpredictable periods.
-     * <p>
      */
     public void setClusterDataTaskTimeout(long clusterDataTaskTimeout, TimeUnit clusterDataTaskTimeoutUnit) {
         setClusterDataTaskTimeout(clusterDataTaskTimeout);

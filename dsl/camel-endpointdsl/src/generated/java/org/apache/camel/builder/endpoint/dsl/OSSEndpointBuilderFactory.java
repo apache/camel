@@ -1786,7 +1786,9 @@ public interface OSSEndpointBuilderFactory {
             return "CamelAlibabaOssObjectBucket";
         }
         /**
-         * The key that the object is stored under.
+         * The key that the object is stored under. The consumer sets it for a
+         * consumed object, and the producer for getObject. The producer does
+         * not read it.
          * 
          * The option is a: {@code String} type.
          * 
@@ -1798,9 +1800,12 @@ public interface OSSEndpointBuilderFactory {
             return "CamelAlibabaOssObjectKey";
         }
         /**
-         * The date and time that the object was last modified.
+         * The date and time that the object was last modified. The consumer
+         * sets it for a consumed object, and the producer for getObject. The
+         * consumer and getObject set it to null when they get no time that they
+         * can read.
          * 
-         * The option is a: {@code String} type.
+         * The option is a: {@code java.util.Date} type.
          * 
          * Group: common
          * 
@@ -1812,7 +1817,8 @@ public interface OSSEndpointBuilderFactory {
         /**
          * The entity tag (ETag) of the object, which identifies its content. It
          * is the MD5 hash of the content only for an object created by
-         * PutObject.
+         * PutObject. The consumer sets it for a consumed object, and the
+         * producer for getObject.
          * 
          * The option is a: {@code String} type.
          * 
@@ -1824,7 +1830,8 @@ public interface OSSEndpointBuilderFactory {
             return "CamelAlibabaOssETag";
         }
         /**
-         * The 128-bit Base64-encoded digest of the object.
+         * The 128-bit Base64-encoded digest of the object. The consumer sets it
+         * for a consumed object, and the producer for getObject.
          * 
          * The option is a: {@code String} type.
          * 
@@ -1836,7 +1843,9 @@ public interface OSSEndpointBuilderFactory {
             return "CamelAlibabaOssContentMD5";
         }
         /**
-         * Shows whether the object is a file or a folder.
+         * The value is folder for an object whose key ends with a slash, and
+         * file for each other object. The consumer sets it for a consumed
+         * object, and the producer for getObject.
          * 
          * The option is a: {@code String} type.
          * 
@@ -1848,7 +1857,10 @@ public interface OSSEndpointBuilderFactory {
             return "CamelAlibabaOssObjectType";
         }
         /**
-         * The size of the object body in bytes.
+         * The content length of the object in bytes, as the service reports it.
+         * The consumer sets it for a consumed object, and the producer for
+         * getObject. The consumer and getObject set it to null when the service
+         * reports no content length.
          * 
          * The option is a: {@code Long} type.
          * 

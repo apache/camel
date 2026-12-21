@@ -202,6 +202,21 @@ java -javaagent:path/to/opentelemetry-javaagent.jar \
 
 A popular open-source choice is https://www.jaegertracing.io/[Jaeger], an end-to-end distributed tracing system. For setup instructions, see the https://www.jaegertracing.io/docs/latest/getting-started/[Jaeger Getting Started guide].
 
+=== Context propagation
+
+When a route receives a message, Camel reads the trace context from the message headers with the OpenTelemetry
+propagators, for example the W3C `traceparent` header of a Kafka record or an HTTP request. It is the parent of the
+first span of the route, so the trace keeps the Trace ID of the caller (see xref:others:telemetry.adoc[Telemetry] for
+distributed tracing).
+
+Camel then writes the context of its own span to the message headers. So the `traceparent` header in the route has the
+same Trace ID, but another parent id than the one that was received. When the route sends to another endpoint, such as
+Kafka or HTTP, the header of the span of that call is sent.
+
+A `traceparent` that is not valid W3C Trace Context (a trace id of 32 and a span id of 16 lowercase hex digits) is
+ignored, and Camel starts a new trace. Without an OpenTelemetry SDK or agent, and without a `ContextPropagators` bean,
+the global propagators are no-op, and no header is read or written.
+
 === Errors on spans
 
 When an exchange fails, Camel sets the span status to `ERROR` and adds these details:

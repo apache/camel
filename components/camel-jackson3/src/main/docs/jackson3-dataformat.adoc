@@ -87,6 +87,228 @@ from("activemq:My.Queue")
   .to("mqseries:Another.Queue");
 ----
 
+=== Unmarshalling to a POJO
+
+Without an unmarshal type, the data format unmarshals a JSON object to a `LinkedHashMap`, and a JSON array to an
+`ArrayList` of maps. Set `unmarshalType` to unmarshal to a class of your own:
+
+[tabs]
+====
+Java::
++
+[source,java]
+----
+from("file:inbox")
+    .unmarshal().json(MyOrder.class)
+    .to("bean:orderService");
+----
+
+XML::
++
+[source,xml]
+----
+<route>
+  <from uri="file:inbox"/>
+  <unmarshal><json unmarshalType="com.foo.MyOrder"/></unmarshal>
+  <to uri="bean:orderService"/>
+</route>
+----
+
+YAML::
++
+[source,yaml]
+----
+- route:
+    from:
+      uri: file:inbox
+      steps:
+        - unmarshal:
+            json:
+              unmarshalType: com.foo.MyOrder
+        - to:
+            uri: bean:orderService
+----
+====
+
+=== Unmarshalling a JSON array to a List
+
+With `unmarshalType` alone, the JSON must be an object: Jackson cannot read a JSON array into a single `MyOrder`.
+To unmarshal a JSON array to a `List` of your class, set `useList=true` together with `unmarshalType`:
+
+[tabs]
+====
+Java::
++
+[source,java]
+----
+from("file:inbox")
+    .unmarshal(new JsonDataFormat(JsonLibrary.Jackson).useList(true).unmarshalType(MyOrder.class))
+    .to("bean:orderService");
+----
+
+XML::
++
+[source,xml]
+----
+<route>
+  <from uri="file:inbox"/>
+  <unmarshal><json useList="true" unmarshalType="com.foo.MyOrder"/></unmarshal>
+  <to uri="bean:orderService"/>
+</route>
+----
+
+YAML::
++
+[source,yaml]
+----
+- route:
+    from:
+      uri: file:inbox
+      steps:
+        - unmarshal:
+            json:
+              useList: true
+              unmarshalType: com.foo.MyOrder
+        - to:
+            uri: bean:orderService
+----
+====
+
+In Java, you can unmarshal the JSON array to an array of your class instead:
+
+._Java-only: unmarshal a JSON array to an array of POJOs_
+[source,java]
+----
+from("file:inbox")
+    .unmarshal().json(MyOrder[].class)
+    .to("bean:orderService");
+----
+
+=== Unmarshal type from a header
+
+With `allowUnmarshallType=true`, the `CamelJacksonUnmarshalType` header picks the class to unmarshal to. The header
+holds the fully qualified class name, and it takes precedence over `unmarshalType`. Without the header, the data
+format uses `unmarshalType`. The option is off by default, and then the header is ignored.
+
+A sender that can set this header picks the class that Camel creates. Enable the option only when the route itself, or
+another trusted source, sets the header. See the xref:manual::security-model.adoc[security model].
+
+[tabs]
+====
+Java::
++
+[source,java]
+----
+from("direct:orders")
+    .setHeader("CamelJacksonUnmarshalType", constant("com.foo.MyOrder"))
+    .unmarshal(new JsonDataFormat(JsonLibrary.Jackson).allowUnmarshallType(true))
+    .to("bean:orderService");
+----
+
+XML::
++
+[source,xml]
+----
+<route>
+  <from uri="direct:orders"/>
+  <setHeader name="CamelJacksonUnmarshalType">
+    <constant>com.foo.MyOrder</constant>
+  </setHeader>
+  <unmarshal><json allowUnmarshallType="true"/></unmarshal>
+  <to uri="bean:orderService"/>
+</route>
+----
+
+YAML::
++
+[source,yaml]
+----
+- route:
+    from:
+      uri: direct:orders
+      steps:
+        - setHeader:
+            name: CamelJacksonUnmarshalType
+            expression:
+              constant:
+                expression: com.foo.MyOrder
+        - unmarshal:
+            json:
+              allowUnmarshallType: true
+        - to:
+            uri: bean:orderService
+----
+====
+
+For JMS, `allowJmsType=true` uses the `JMSType` header the same way, when `CamelJacksonUnmarshalType` is not set.
+
+=== Custom modules
+
+Use `moduleClassNames` to register Jackson 3 modules by their class name. Separate several class names with a comma.
+Camel creates each module with its default constructor. To configure a module first, create it as a bean in the
+registry, and refer to it with `moduleRefs`. The modules must be Jackson 3 modules (`tools.jackson.databind.JacksonModule`),
+not Jackson 2 modules from the `com.fasterxml.jackson` packages.
+
+==== Java date and time types
+
+Jackson 3 handles `java.time` types such as `LocalDate` and `Instant` without an extra module. It writes them as
+ISO-8601 text, such as `"2026-12-20"`. To write them as numbers and arrays instead, such as `[2026,12,20]`, enable
+the `DateTimeFeature.WRITE_DATES_AS_TIMESTAMPS` feature.
+
+=== Enabling or disabling features
+
+Use `enableFeatures` and `disableFeatures` to turn Jackson 3 features on or off. The values are names of the enums
+`SerializationFeature`, `DeserializationFeature`, `MapperFeature`, `DateTimeFeature`, `EnumFeature`,
+`JsonNodeFeature`, `StreamReadFeature` and `StreamWriteFeature`. Separate several features with a comma. Prefix a
+name with its enum class, such as `DateTimeFeature.WRITE_DATES_AS_TIMESTAMPS`, to tell apart features with the same
+name.
+
+Jackson 3 changed several defaults of Jackson 2. For example, it ignores a JSON field that the POJO does not have.
+To fail on such fields, enable `FAIL_ON_UNKNOWN_PROPERTIES`:
+
+[tabs]
+====
+Java::
++
+[source,java]
+----
+from("file:inbox")
+    .unmarshal(new JsonDataFormat(JsonLibrary.Jackson)
+        .unmarshalType(MyOrder.class)
+        .enableFeatures("FAIL_ON_UNKNOWN_PROPERTIES"))
+    .to("bean:orderService");
+----
+
+XML::
++
+[source,xml]
+----
+<route>
+  <from uri="file:inbox"/>
+  <unmarshal>
+    <json unmarshalType="com.foo.MyOrder" enableFeatures="FAIL_ON_UNKNOWN_PROPERTIES"/>
+  </unmarshal>
+  <to uri="bean:orderService"/>
+</route>
+----
+
+YAML::
++
+[source,yaml]
+----
+- route:
+    from:
+      uri: file:inbox
+      steps:
+        - unmarshal:
+            json:
+              unmarshalType: com.foo.MyOrder
+              enableFeatures: FAIL_ON_UNKNOWN_PROPERTIES
+        - to:
+            uri: bean:orderService
+----
+====
+
 === 2 and 4 bytes characters
 
 Jackson 3 by default outputs 4-byte characters (in languages such as Japanese) as surrogate pair, escaped. This is
@@ -145,6 +367,14 @@ camelContext.getGlobalOptions().put("CamelJacksonEnableTypeConverter", "true");
 // Allow Jackson 3 JSON to convert to pojo types also
 // (by default, Jackson only converts to String and other simple types)
 getContext().getGlobalOptions().put("CamelJacksonTypeConverterToPojo", "true");
+----
+
+With Camel Main, set the same options in `application.properties`:
+
+[source,properties]
+----
+camel.main.globalOptions[CamelJacksonEnableTypeConverter] = true
+camel.main.globalOptions[CamelJacksonTypeConverterToPojo] = true
 ----
 
 The `camel-jackson3` type converter integrates with xref:dataformats:jaxb-dataformat.adoc[JAXB]

@@ -95,7 +95,8 @@ public class JdbcAggregationRepository extends ServiceSupport
               required = true)
     private PlatformTransactionManager transactionManager;
     @Metadata(description = "Name of the table that holds the exchanges being aggregated; the completed exchanges are kept in a"
-                            + " table with the same name and the suffix _completed. Both tables must exist.")
+                            + " table with the same name and the suffix _completed. Both tables must exist.",
+              required = true)
     private String repositoryName;
     @Metadata(javaType = "java.lang.String",
               description = "Names of the headers, separated by comma, whose values are also stored as text in a column of the"

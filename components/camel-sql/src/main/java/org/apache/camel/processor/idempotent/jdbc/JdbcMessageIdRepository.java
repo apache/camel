@@ -49,8 +49,8 @@ public class JdbcMessageIdRepository extends AbstractJdbcMessageIdRepository {
             = "DELETE FROM CAMEL_MESSAGEPROCESSED WHERE processorName = ? AND messageId = ?";
     protected static final String DEFAULT_CLEAR_STRING = "DELETE FROM CAMEL_MESSAGEPROCESSED WHERE processorName = ?";
 
-    @Metadata(description = "Name of the database table that holds the message ids. When set, the SQL statements are the default"
-                            + " ones with this table name, in place of any custom statement.",
+    @Metadata(description = "Name of the database table that holds the message ids. When set, the SQL statements that are not"
+                            + " set use this table name in place of the default one; a statement that is set is used as it is.",
               defaultValue = "CAMEL_MESSAGEPROCESSED")
     private String tableName;
     @Metadata(description = "Whether to create the table in the database if none exists on startup", defaultValue = "true")
@@ -100,13 +100,25 @@ public class JdbcMessageIdRepository extends AbstractJdbcMessageIdRepository {
         super.doInit();
 
         if (tableName != null) {
-            // update query strings from default table name to the new table name
-            tableExistsString = DEFAULT_TABLE_EXISTS_STRING.replace(DEFAULT_TABLENAME, tableName);
-            createString = DEFAULT_CREATE_STRING.replace(DEFAULT_TABLENAME, tableName);
-            queryString = DEFAULT_QUERY_STRING.replace(DEFAULT_TABLENAME, tableName);
-            insertString = DEFAULT_INSERT_STRING.replace(DEFAULT_TABLENAME, tableName);
-            deleteString = DEFAULT_DELETE_STRING.replace(DEFAULT_TABLENAME, tableName);
-            clearString = DEFAULT_CLEAR_STRING.replace(DEFAULT_TABLENAME, tableName);
+            // use the new table name in the statements that are still the default ones, and keep the custom ones
+            if (DEFAULT_TABLE_EXISTS_STRING.equals(tableExistsString)) {
+                tableExistsString = DEFAULT_TABLE_EXISTS_STRING.replace(DEFAULT_TABLENAME, tableName);
+            }
+            if (DEFAULT_CREATE_STRING.equals(createString)) {
+                createString = DEFAULT_CREATE_STRING.replace(DEFAULT_TABLENAME, tableName);
+            }
+            if (DEFAULT_QUERY_STRING.equals(queryString)) {
+                queryString = DEFAULT_QUERY_STRING.replace(DEFAULT_TABLENAME, tableName);
+            }
+            if (DEFAULT_INSERT_STRING.equals(insertString)) {
+                insertString = DEFAULT_INSERT_STRING.replace(DEFAULT_TABLENAME, tableName);
+            }
+            if (DEFAULT_DELETE_STRING.equals(deleteString)) {
+                deleteString = DEFAULT_DELETE_STRING.replace(DEFAULT_TABLENAME, tableName);
+            }
+            if (DEFAULT_CLEAR_STRING.equals(clearString)) {
+                clearString = DEFAULT_CLEAR_STRING.replace(DEFAULT_TABLENAME, tableName);
+            }
         }
     }
 

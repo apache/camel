@@ -507,7 +507,8 @@ public interface TimerEndpointBuilderFactory {
          * A custom java.util.Timer to schedule the fires on, instead of the
          * timer that the component shares between the consumers of the same
          * timer name. The daemon option is not used, and Camel does not cancel
-         * this timer.
+         * this timer. The period, delay, fixedRate and time options still set
+         * the schedule of the fires.
          * 
          * The option is a: <code>java.util.Timer</code> type.
          * 
@@ -524,7 +525,8 @@ public interface TimerEndpointBuilderFactory {
          * A custom java.util.Timer to schedule the fires on, instead of the
          * timer that the component shares between the consumers of the same
          * timer name. The daemon option is not used, and Camel does not cancel
-         * this timer.
+         * this timer. The period, delay, fixedRate and time options still set
+         * the schedule of the fires.
          * 
          * The option will be converted to a <code>java.util.Timer</code> type.
          * 
