@@ -44,6 +44,7 @@ import org.apache.camel.NoSuchVariableException;
 import org.apache.camel.Predicate;
 import org.apache.camel.RuntimeCamelException;
 import org.apache.camel.RuntimeExchangeException;
+import org.apache.camel.StreamCache;
 import org.apache.camel.TypeConverter;
 import org.apache.camel.spi.ClassResolver;
 import org.apache.camel.spi.ExchangeFormatter;
@@ -1265,7 +1266,17 @@ public class ExpressionBuilder {
                     if (uow != null) {
                         Message msg = uow.getOriginalInMessage();
                         if (msg != null) {
-                            return msg.getBody();
+                            Object body = msg.getBody();
+                            if (body instanceof StreamCache sc) {
+                                // the original body may be the same stream cache as the current body, which may
+                                // have been read already, so reset it to read it from the start
+                                try {
+                                    sc.reset();
+                                } catch (Exception e) {
+                                    // ignore, for example the spool file may have been deleted
+                                }
+                            }
+                            return body;
                         }
                     }
                 }
