@@ -1053,10 +1053,12 @@ The repository needs a `DataSource` and a `processorName`, which is stored with 
 repositories can share the table. Use a unique name for each repository.
 
 You can pass them to the constructor, or create the repository with the no-arg constructor and set the
-`dataSource` and `processorName` properties, as a bean in Spring XML, YAML or Camel Main is. The repository creates its
-Spring `JdbcTemplate` and `TransactionTemplate` from the `dataSource` when it starts. To use a transaction manager of
-your own, set the `transactionTemplate` property (or pass it to the constructor) as well. The repository fails to start
-when `processorName` is not set, or when neither `dataSource` nor both `jdbcTemplate` and `transactionTemplate` are set.
+`dataSource` and `processorName` properties, for example as a bean in Spring XML, YAML or Camel Main. The repository
+creates its Spring `JdbcTemplate` and `TransactionTemplate` from the `dataSource` when it starts. To use a transaction
+manager of your own, set the `transactionTemplate` property (or pass it to the constructor) as well. When only the
+`jdbcTemplate` property is set, the repository creates the `TransactionTemplate` from the `DataSource` of the
+`jdbcTemplate`. The repository fails to start when `processorName` is not set, or when neither `dataSource` nor
+`jdbcTemplate` is set.
 
 The same applies to `JdbcCachedMessageIdRepository` and `JdbcOrphanLockAwareIdempotentRepository` (whose constructors
 also take the `CamelContext`).

@@ -19,18 +19,22 @@ package org.apache.camel.processor.idempotent.jdbc;
 import java.util.ArrayList;
 import java.util.List;
 
+import javax.sql.DataSource;
+
 import org.apache.camel.CamelContext;
 import org.apache.camel.impl.DefaultCamelContext;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.jdbc.datasource.DataSourceTransactionManager;
 import org.springframework.jdbc.datasource.embedded.EmbeddedDatabase;
 import org.springframework.jdbc.datasource.embedded.EmbeddedDatabaseBuilder;
 import org.springframework.jdbc.datasource.embedded.EmbeddedDatabaseType;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -49,11 +53,21 @@ class JdbcMessageIdRepositoryDataSourceTest {
 
     @BeforeEach
     void setUp() {
-        dataSource = new EmbeddedDatabaseBuilder()
+        dataSource = createDatabase();
+        context = new DefaultCamelContext();
+    }
+
+    private static EmbeddedDatabase createDatabase() {
+        return new EmbeddedDatabaseBuilder()
                 .setType(EmbeddedDatabaseType.H2)
                 .generateUniqueName(true)
                 .build();
-        context = new DefaultCamelContext();
+    }
+
+    private static DataSource transactionDataSource(AbstractJdbcMessageIdRepository repository) {
+        DataSourceTransactionManager transactionManager = assertInstanceOf(DataSourceTransactionManager.class,
+                repository.getTransactionTemplate().getTransactionManager());
+        return transactionManager.getDataSource();
     }
 
     @AfterEach
@@ -100,12 +114,107 @@ class JdbcMessageIdRepositoryDataSourceTest {
     }
 
     @Test
-    void failsWithoutDataSourceOrTemplates() {
+    void transactionTemplateIsCreatedFromTheJdbcTemplate() {
+        JdbcMessageIdRepository repository = new JdbcMessageIdRepository();
+        JdbcTemplate jdbcTemplate = new JdbcTemplate(dataSource);
+        repository.setJdbcTemplate(jdbcTemplate);
+        repository.setProcessorName(PROCESSOR_NAME);
+
+        assertStoresKeys(repository);
+
+        assertSame(jdbcTemplate, repository.getJdbcTemplate());
+        DataSourceTransactionManager transactionManager = assertInstanceOf(DataSourceTransactionManager.class,
+                repository.getTransactionTemplate().getTransactionManager());
+        assertSame(dataSource, transactionManager.getDataSource());
+    }
+
+    @Test
+    void transactionTemplateUsesTheDataSourceOfTheJdbcTemplate() {
+        EmbeddedDatabase other = createDatabase();
+        try {
+            JdbcMessageIdRepository repository = configure(new JdbcMessageIdRepository());
+            repository.setJdbcTemplate(new JdbcTemplate(other));
+            repositories.add(repository);
+            repository.start();
+
+            assertSame(other, transactionDataSource(repository));
+        } finally {
+            repositories.forEach(AbstractJdbcMessageIdRepository::stop);
+            other.shutdown();
+        }
+    }
+
+    @Test
+    void templatesCreatedOnStartFollowTheJdbcTemplateSetBeforeARestart() {
+        EmbeddedDatabase other = createDatabase();
+        try {
+            JdbcMessageIdRepository repository = new JdbcMessageIdRepository();
+            repository.setProcessorName(PROCESSOR_NAME);
+            repository.setJdbcTemplate(new JdbcTemplate(dataSource));
+            repositories.add(repository);
+            repository.start();
+            assertSame(dataSource, transactionDataSource(repository));
+            repository.stop();
+
+            JdbcTemplate otherTemplate = new JdbcTemplate(other);
+            repository.setJdbcTemplate(otherTemplate);
+            repository.start();
+
+            assertSame(otherTemplate, repository.getJdbcTemplate());
+            assertSame(other, transactionDataSource(repository));
+        } finally {
+            repositories.forEach(AbstractJdbcMessageIdRepository::stop);
+            other.shutdown();
+        }
+    }
+
+    @Test
+    void templatesCreatedOnStartFollowTheDataSourceSetBeforeARestart() {
+        EmbeddedDatabase other = createDatabase();
+        try {
+            JdbcMessageIdRepository repository = configure(new JdbcMessageIdRepository());
+            repositories.add(repository);
+            repository.start();
+            assertSame(dataSource, repository.getJdbcTemplate().getDataSource());
+            repository.stop();
+
+            repository.setDataSource(other);
+            repository.start();
+
+            assertSame(other, repository.getJdbcTemplate().getDataSource());
+            assertSame(other, transactionDataSource(repository));
+        } finally {
+            repositories.forEach(AbstractJdbcMessageIdRepository::stop);
+            other.shutdown();
+        }
+    }
+
+    @Test
+    void constructorWithDataSourceSetsTheDataSourceProperty() {
+        JdbcMessageIdRepository repository = new JdbcMessageIdRepository(dataSource, PROCESSOR_NAME);
+
+        assertSame(dataSource, repository.getDataSource());
+    }
+
+    @Test
+    void failsWithoutDataSourceOrJdbcTemplate() {
         JdbcMessageIdRepository repository = new JdbcMessageIdRepository();
         repository.setProcessorName(PROCESSOR_NAME);
 
         Exception e = assertThrows(IllegalArgumentException.class, repository::start);
-        assertEquals("Set dataSource, or jdbcTemplate and transactionTemplate, on JdbcMessageIdRepository", e.getMessage());
+        assertEquals("Set dataSource or jdbcTemplate on JdbcMessageIdRepository", e.getMessage());
+    }
+
+    @Test
+    void failsWithoutTransactionTemplateWhenTheJdbcTemplateHasNoDataSource() {
+        JdbcMessageIdRepository repository = new JdbcMessageIdRepository();
+        repository.setJdbcTemplate(new JdbcTemplate());
+        repository.setProcessorName(PROCESSOR_NAME);
+
+        Exception e = assertThrows(IllegalArgumentException.class, repository::start);
+        assertEquals(
+                "Set transactionTemplate on JdbcMessageIdRepository, as its jdbcTemplate has no DataSource to create one from",
+                e.getMessage());
     }
 
     @Test

@@ -66,8 +66,12 @@ public abstract class AbstractJdbcMessageIdRepository extends ServiceSupport imp
                             + " dataSource when not set.")
     protected JdbcTemplate jdbcTemplate;
     @Metadata(description = "The Spring TransactionTemplate that runs each operation of the repository in a transaction."
-                            + " Created from the dataSource when not set.")
+                            + " Created from the DataSource of the jdbcTemplate when not set.")
     protected TransactionTemplate transactionTemplate;
+
+    // the templates that doInit created, to create them again on the next start
+    private JdbcTemplate createdJdbcTemplate;
+    private TransactionTemplate createdTransactionTemplate;
 
     protected AbstractJdbcMessageIdRepository() {
     }
@@ -79,6 +83,7 @@ public abstract class AbstractJdbcMessageIdRepository extends ServiceSupport imp
 
     protected AbstractJdbcMessageIdRepository(DataSource dataSource, TransactionTemplate transactionTemplate,
                                               String processorName) {
+        this.dataSource = dataSource;
         this.jdbcTemplate = new JdbcTemplate(dataSource);
         this.jdbcTemplate.afterPropertiesSet();
         this.processorName = processorName;
@@ -134,20 +139,35 @@ public abstract class AbstractJdbcMessageIdRepository extends ServiceSupport imp
     protected void doInit() throws Exception {
         super.doInit();
 
+        // the templates created by an earlier start are created again, so that they follow the properties set since
+        // then (a template that was set in the meantime is a different instance, and is kept)
+        if (jdbcTemplate != null && jdbcTemplate == createdJdbcTemplate) {
+            jdbcTemplate = null;
+        }
+        if (transactionTemplate != null && transactionTemplate == createdTransactionTemplate) {
+            transactionTemplate = null;
+        }
+
         // a repository created with the no-arg constructor (a bean in Spring XML, YAML or Camel Main) is configured
         // with the dataSource property, so create the templates that are not set from it
-        if (dataSource != null) {
-            if (jdbcTemplate == null) {
-                jdbcTemplate = new JdbcTemplate(dataSource);
-                jdbcTemplate.afterPropertiesSet();
-            }
-            if (transactionTemplate == null) {
-                transactionTemplate = createTransactionTemplate(dataSource);
-            }
+        if (dataSource != null && jdbcTemplate == null) {
+            jdbcTemplate = new JdbcTemplate(dataSource);
+            jdbcTemplate.afterPropertiesSet();
+            createdJdbcTemplate = jdbcTemplate;
         }
-        if (jdbcTemplate == null || transactionTemplate == null) {
-            throw new IllegalArgumentException(
-                    "Set dataSource, or jdbcTemplate and transactionTemplate, on " + getClass().getSimpleName());
+        if (jdbcTemplate == null) {
+            throw new IllegalArgumentException("Set dataSource or jdbcTemplate on " + getClass().getSimpleName());
+        }
+        if (transactionTemplate == null) {
+            // run the transactions on the DataSource that the statements run on
+            DataSource transactionDataSource = jdbcTemplate.getDataSource();
+            if (transactionDataSource == null) {
+                throw new IllegalArgumentException(
+                        "Set transactionTemplate on " + getClass().getSimpleName()
+                                                   + ", as its jdbcTemplate has no DataSource to create one from");
+            }
+            transactionTemplate = createTransactionTemplate(transactionDataSource);
+            createdTransactionTemplate = transactionTemplate;
         }
         if (processorName == null) {
             throw new IllegalArgumentException("Set processorName on " + getClass().getSimpleName());
