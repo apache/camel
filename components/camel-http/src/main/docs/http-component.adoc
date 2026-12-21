@@ -643,6 +643,12 @@ YAML::
 ----
 ====
 
+The options of the endpoint, such as `authUsername`, are not sent: only the other parameters of the endpoint URI make
+up the query. A query parameter without a value, such as `?execute`, is sent with an empty value (`execute=`).
+To send it as it is, set the query in the `CamelHttpQuery` header, which is sent as given, for example
+`setHeader("CamelHttpQuery", constant("execute"))`. The header replaces the query of the endpoint URI, so put all
+the query parameters in the header.
+
 === How to set the http method (GET/PATCH/POST/PUT/DELETE/HEAD/OPTIONS/TRACE) to the HTTP producer
 
 Set the `httpMethod` option of the endpoint, as in <<_which_http_method_will_be_used,Which HTTP method will be used>>.
