@@ -25,6 +25,8 @@ public class JdbcMessageIdRepositoryConfigurer extends org.apache.camel.support.
         case "createString": target.setCreateString(property(camelContext, java.lang.String.class, value)); return true;
         case "createtableifnotexists":
         case "createTableIfNotExists": target.setCreateTableIfNotExists(property(camelContext, boolean.class, value)); return true;
+        case "datasource":
+        case "dataSource": target.setDataSource(property(camelContext, javax.sql.DataSource.class, value)); return true;
         case "deletestring":
         case "deleteString": target.setDeleteString(property(camelContext, java.lang.String.class, value)); return true;
         case "insertstring":
@@ -54,6 +56,8 @@ public class JdbcMessageIdRepositoryConfigurer extends org.apache.camel.support.
         case "createString": return java.lang.String.class;
         case "createtableifnotexists":
         case "createTableIfNotExists": return boolean.class;
+        case "datasource":
+        case "dataSource": return javax.sql.DataSource.class;
         case "deletestring":
         case "deleteString": return java.lang.String.class;
         case "insertstring":
@@ -84,6 +88,8 @@ public class JdbcMessageIdRepositoryConfigurer extends org.apache.camel.support.
         case "createString": return target.getCreateString();
         case "createtableifnotexists":
         case "createTableIfNotExists": return target.isCreateTableIfNotExists();
+        case "datasource":
+        case "dataSource": return target.getDataSource();
         case "deletestring":
         case "deleteString": return target.getDeleteString();
         case "insertstring":

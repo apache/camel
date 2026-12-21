@@ -16,7 +16,6 @@
  */
 package org.apache.camel.component.kafka.integration;
 
-import java.util.Collections;
 import java.util.Map;
 import java.util.Properties;
 import java.util.stream.StreamSupport;
@@ -37,6 +36,7 @@ import org.apache.kafka.clients.producer.KafkaProducer;
 import org.apache.kafka.clients.producer.ProducerRecord;
 import org.apache.kafka.common.config.SaslConfigs;
 import org.apache.kafka.common.header.internals.RecordHeader;
+import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -45,7 +45,7 @@ import org.junit.jupiter.api.Order;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.TestMethodOrder;
 import org.junit.jupiter.api.Timeout;
-import org.junit.jupiter.api.condition.EnabledIfSystemProperty;
+import org.junit.jupiter.api.condition.DisabledIfSystemProperty;
 import org.junit.jupiter.api.extension.RegisterExtension;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -58,9 +58,8 @@ import static org.junit.jupiter.api.Assertions.fail;
 /**
  * A KafkaContainer that supports JAAS+SASL based authentication
  */
-@EnabledIfSystemProperty(named = "kafka.instance.type", matches = "local-kafka-container",
-                         disabledReason = "Requires Kafka container")
-@EnabledIfSystemProperty(named = "kafka.instance.type", matches = "kafka", disabledReason = "Requires Kafka container")
+@DisabledIfSystemProperty(named = "kafka.instance.type", matches = "remote|local-(strimzi|confluent|redpanda)-container",
+                          disabledReason = "Starts its own Apache Kafka container with a SASL_PLAINTEXT listener")
 @TestMethodOrder(MethodOrderer.OrderAnnotation.class)
 public class KafkaConsumerAuthIT {
     public static final String TOPIC = "test-auth-full";
@@ -100,7 +99,7 @@ public class KafkaConsumerAuthIT {
     @BeforeEach
     public void setKafkaAdminClient() {
         if (kafkaAdminClient == null) {
-            kafkaAdminClient = KafkaAdminUtil.createAdminClient(service);
+            kafkaAdminClient = KafkaAdminUtil.createAuthAdminClient(service);
         }
     }
 
@@ -109,8 +108,19 @@ public class KafkaConsumerAuthIT {
         if (producer != null) {
             producer.close();
         }
-        // clean all test topics
-        kafkaAdminClient.deleteTopics(Collections.singletonList(TOPIC)).all();
+    }
+
+    // the route consumes the topic during the whole class, so delete it only once all the tests ran
+    @AfterAll
+    public static void cleanUp() throws Exception {
+        if (kafkaAdminClient != null) {
+            try {
+                KafkaAdminUtil.deleteTopic(TOPIC, kafkaAdminClient);
+            } finally {
+                kafkaAdminClient.close();
+                kafkaAdminClient = null;
+            }
+        }
     }
 
     @RouteFixture
@@ -159,7 +169,7 @@ public class KafkaConsumerAuthIT {
 
         populateKafkaTopic(propagatedHeaderKey, propagatedHeaderValue);
 
-        to.assertIsSatisfied(3000);
+        to.assertIsSatisfied(20000);
 
         assertEquals(5, MockConsumerInterceptor.recordsCaptured.stream()
                 .flatMap(i -> StreamSupport.stream(i.records(TOPIC).spliterator(), false)).count());

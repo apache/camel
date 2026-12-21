@@ -4141,7 +4141,7 @@
           "aggregationStrategy" : {
             "type" : "string",
             "title" : "Aggregation Strategy",
-            "description" : "Sets the AggregationStrategy to be used to merge the reply from the external service, into a single outgoing message. By default Camel will use the reply from the external service as outgoing message."
+            "description" : "Sets the AggregationStrategy to be used to merge the reply from the external service, into a single outgoing message. By default Camel will use the reply from the external service as outgoing message, but keeps the headers of the incoming message that the reply does not have."
           },
           "aggregationStrategyMethodAllowNull" : {
             "type" : "string",
@@ -5422,7 +5422,7 @@
           },
           "delayer" : {
             "type" : "string",
-            "description" : "Whether to slow down processing messages by a given delay in msec."
+            "description" : "A debugging aid that sleeps (blocking the thread) the given delay in millis before each step of the route. This is not the Delay EIP: to delay messages, use the Delay EIP."
           },
           "description" : {
             "type" : "string"
@@ -11046,7 +11046,7 @@
             "ignoreUnmarshalledHeaders" : {
               "type" : "boolean",
               "title" : "Ignore Unmarshalled Headers",
-              "description" : "Whether to ignore headers that were not unmarshalled. If false, such headers are stored in the header org.apache.camel.dataformat.soap.UNMARSHALLED_HEADER_LIST.",
+              "description" : "Whether to ignore the SOAP headers. If true, unmarshal does not store the SOAP header elements in the header org.apache.camel.dataformat.soap.UNMARSHALLED_HEADER_LIST, and marshal does not write the content of that header into the SOAP header.",
               "default" : false
             },
             "namespacePrefix" : {

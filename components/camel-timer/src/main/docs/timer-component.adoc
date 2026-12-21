@@ -48,7 +48,7 @@ include::partial$component-endpoint-headers.adoc[]
 
 === Exchange Properties
 
-When the timer is fired, it adds the following information as properties
+With `includeMetadata=true`, when the timer fires, the consumer adds the following information as properties
 to the `Exchange`:
 
 [width="100%",cols="10%,10%,80%",options="header",]
@@ -65,6 +65,26 @@ to the `Exchange`:
 
 |`Exchange.TIMER_COUNTER` |`Long` |The current fire counter. Starts from 1.
 |===
+
+`Exchange.TIMER_TIME` is only set when the `time` option is set.
+The consumer also sets the headers `CamelTimerFiredTime` (a `Date`) and `CamelMessageTimestamp`
+(the same time, in milliseconds since the epoch).
+
+With the default `includeMetadata=false` (since Camel 4.1), the consumer sets none of these properties, nor the headers.
+
+=== Long-running routes and overlapping fires
+
+Each timer name has one `java.util.Timer` with one thread, and the route runs on that thread. A fire does not start
+while the route still processes the previous one on that thread. So when the route takes longer than `period`, the
+next fire starts as soon as the route completes. With the default fixed delay, each fire is planned one `period` after
+the previous fire started. With `fixedRate=true`, the fires that are late come in quick succession to catch up.
+
+The routes that use the same timer name also share its thread: a slow route delays the fires of the other routes.
+Give a route that must not wait for the others a timer name of its own.
+
+When a step of the route continues asynchronously on another thread, the timer thread is free again, and the next fire
+can start while the previous exchange is still routed. Set `synchronous=true` to let the timer thread wait until the
+route has completed the exchange.
 
 === Firing on one node of a cluster
 

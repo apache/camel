@@ -95,7 +95,8 @@ public class TimerEndpoint extends DefaultEndpoint implements MultipleConsumersS
     @UriParam(label = "advanced",
               description = "A custom java.util.Timer to schedule the fires on, instead of the timer that the component"
                             + " shares between the consumers of the same timer name. The daemon option is not used, and Camel"
-                            + " does not cancel this timer.")
+                            + " does not cancel this timer. The period, delay, fixedRate and time options still set the"
+                            + " schedule of the fires.")
     private Timer timer;
     @UriParam(label = "advanced",
               description = "Whether the consumer processes each exchange synchronously, so the firing thread waits until the"
@@ -286,7 +287,8 @@ public class TimerEndpoint extends DefaultEndpoint implements MultipleConsumersS
 
     /**
      * A custom java.util.Timer to schedule the fires on, instead of the timer that the component shares between the
-     * consumers of the same timer name. The daemon option is not used, and Camel does not cancel this timer.
+     * consumers of the same timer name. The daemon option is not used, and Camel does not cancel this timer. The
+     * period, delay, fixedRate and time options still set the schedule of the fires.
      */
     public void setTimer(Timer timer) {
         this.timer = timer;

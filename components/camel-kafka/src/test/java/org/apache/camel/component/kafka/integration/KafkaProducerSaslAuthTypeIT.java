@@ -41,6 +41,7 @@ import org.apache.kafka.clients.consumer.ConsumerRecords;
 import org.apache.kafka.clients.consumer.KafkaConsumer;
 import org.apache.kafka.common.config.SaslConfigs;
 import org.apache.kafka.common.serialization.StringDeserializer;
+import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -49,7 +50,7 @@ import org.junit.jupiter.api.Order;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.TestMethodOrder;
 import org.junit.jupiter.api.Timeout;
-import org.junit.jupiter.api.condition.EnabledIfSystemProperty;
+import org.junit.jupiter.api.condition.DisabledIfSystemProperty;
 import org.junit.jupiter.api.extension.RegisterExtension;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -66,9 +67,8 @@ import static org.junit.jupiter.api.Assertions.fail;
  * Kafka instance using the simplified configuration approach.
  * </p>
  */
-@EnabledIfSystemProperty(named = "kafka.instance.type", matches = "local-kafka-container",
-                         disabledReason = "Requires Kafka container")
-@EnabledIfSystemProperty(named = "kafka.instance.type", matches = "kafka", disabledReason = "Requires Kafka container")
+@DisabledIfSystemProperty(named = "kafka.instance.type", matches = "remote|local-(strimzi|confluent|redpanda)-container",
+                          disabledReason = "Starts its own Apache Kafka container with a SASL_PLAINTEXT listener")
 @TestMethodOrder(MethodOrderer.OrderAnnotation.class)
 public class KafkaProducerSaslAuthTypeIT {
     public static final String TOPIC = "test-producer-sasl-auth-type";
@@ -113,7 +113,7 @@ public class KafkaProducerSaslAuthTypeIT {
     @BeforeEach
     public void setKafkaAdminClient() {
         if (kafkaAdminClient == null) {
-            kafkaAdminClient = KafkaAdminUtil.createAdminClient(service);
+            kafkaAdminClient = KafkaAdminUtil.createAuthAdminClient(service);
         }
     }
 
@@ -122,8 +122,19 @@ public class KafkaProducerSaslAuthTypeIT {
         if (consumer != null) {
             consumer.close();
         }
-        // clean all test topics
-        kafkaAdminClient.deleteTopics(Collections.singletonList(TOPIC)).all();
+    }
+
+    // the route consumes the topic during the whole class, so delete it only once all the tests ran
+    @AfterAll
+    public static void cleanUp() throws Exception {
+        if (kafkaAdminClient != null) {
+            try {
+                KafkaAdminUtil.deleteTopic(TOPIC, kafkaAdminClient);
+            } finally {
+                kafkaAdminClient.close();
+                kafkaAdminClient = null;
+            }
+        }
     }
 
     @RouteFixture

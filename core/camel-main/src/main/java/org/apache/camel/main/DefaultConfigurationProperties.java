@@ -127,7 +127,7 @@ public abstract class DefaultConfigurationProperties<T> {
 
     @Metadata(description = "Whether to load custom type converters by scanning classpath. This is used for backwards"
                             + " compatibility with Camel 2.x. It's recommended to migrate to use fast type converter loading"
-                            + " by setting Converter(loader = true) on your custom type converter classes.")
+                            + " by setting Converter(generateLoader = true) on your custom type converter classes.")
     private boolean loadTypeConverters;
 
     @Metadata(description = "Whether to load custom health checks by scanning the classpath for"
@@ -903,8 +903,8 @@ public abstract class DefaultConfigurationProperties<T> {
 
     /**
      * Whether to load custom type converters by scanning classpath. This is used for backwards compatibility with Camel
-     * 2.x. It's recommended to migrate to use fast type converter loading by setting Converter(loader = true) on your
-     * custom type converter classes.
+     * 2.x. It's recommended to migrate to use fast type converter loading by setting Converter(generateLoader = true)
+     * on your custom type converter classes.
      */
     public void setLoadTypeConverters(boolean loadTypeConverters) {
         this.loadTypeConverters = loadTypeConverters;
@@ -2319,8 +2319,8 @@ public abstract class DefaultConfigurationProperties<T> {
 
     /**
      * Whether to load custom type converters by scanning classpath. This is used for backwards compatibility with Camel
-     * 2.x. It's recommended to migrate to use fast type converter loading by setting Converter(loader = true) on your
-     * custom type converter classes.
+     * 2.x. It's recommended to migrate to use fast type converter loading by setting Converter(generateLoader = true)
+     * on your custom type converter classes.
      */
     public T withLoadTypeConverters(boolean loadTypeConverters) {
         this.loadTypeConverters = loadTypeConverters;

@@ -681,6 +681,10 @@ multicast, will create a new unit of work boundary for the messages in their sub
 allows combining with the parent unit of work in regard to error handling and therefore use
 the parent original message.
 
+NOTE: The original message is a copy of the message, but its body is the same object. When the route changes the
+body object in place, for example by calling a setter on a POJO or adding to a `List`, then the original body has
+the change too. Set a new body instead of changing it in place, or keep a copy of it in an exchange property.
+
 === Using the original body with onException
 
 The `useOriginalBody` is similar to `useOriginalMessage` as documented above.

@@ -47,6 +47,12 @@ With Camel Main, the embedded HTTP server is disabled by default: enable it in `
 with `camel.server.enabled=true` and set `camel.server.port`.
 See xref:others:platform-http-main.adoc[Platform HTTP Main] for the other `camel.server.*` options.
 
+Platform HTTP serves its routes on the HTTP server of the runtime, with the port and the limits of that server, such
+as its maximum request size. To serve some routes on another port with other settings, use a component that starts its
+own server, such as xref:netty-http-component.adoc[Netty HTTP], xref:jetty-component.adoc[Jetty] or
+xref:undertow-component.adoc[Undertow], for example
+`from("netty-http:http://0.0.0.0:8090/upload?chunkedMaxContentLength=104857600")`.
+
 To use it with different runtimes:
 
 [tabs]

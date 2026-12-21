@@ -71,6 +71,20 @@ It also sets the `CamelMessageTimestamp` header to the same time, in millisecond
 
 With the default `includeMetadata=false`, the consumer sets none of these properties, nor the header.
 
+=== Long-running routes and overlapping fires
+
+A consumer does not fire again while the route still processes its previous exchange on the scheduler thread. With
+the default `useFixedDelay=true`, the next fire comes `delay` after the route has completed. With
+`useFixedDelay=false` (a fixed rate), the fires are planned from the first one, and a late fire starts as soon as the
+route completes.
+
+The consumers that use the same scheduler name share its thread pool, which has `poolSize` threads (1 by default).
+With one thread, a slow route delays the fires of the other routes with that name. Raise `poolSize`, or give the route
+a scheduler name of its own.
+
+When a step of the route continues asynchronously on another thread, the scheduler can fire again while the previous
+exchange is still routed. Set `synchronous=true` to let the consumer wait until the route has completed the exchange.
+
 === Forcing the scheduler to trigger immediately when completed
 
 To let the scheduler trigger as soon as the previous task is complete,

@@ -109,7 +109,9 @@ public class FileEndpoint extends GenericFileEndpoint<File> {
     @UriParam(label = "consumer,advanced",
               description = "Whether the consumer fails to start when the starting directory does not exist. The"
                             + " autoCreate option, which is enabled by default, creates the missing directory, so this only"
-                            + " has an effect when autoCreate is false.")
+                            + " has an effect when autoCreate is false. The route then fails to start, so"
+                            + " bridgeErrorHandler and onException cannot handle the missing directory: use"
+                            + " directoryMustExist for that.")
     private boolean startingDirectoryMustExist;
     @UriParam(label = "consumer,advanced",
               description = "Whether the consumer fails to start when the JVM cannot read and write the starting"
@@ -423,7 +425,9 @@ public class FileEndpoint extends GenericFileEndpoint<File> {
 
     /**
      * Whether the consumer fails to start when the starting directory does not exist. The autoCreate option, which is
-     * enabled by default, creates the missing directory, so this only has an effect when autoCreate is false.
+     * enabled by default, creates the missing directory, so this only has an effect when autoCreate is false. The route
+     * then fails to start, so bridgeErrorHandler and onException cannot handle the missing directory: use
+     * directoryMustExist for that.
      */
     public void setStartingDirectoryMustExist(boolean startingDirectoryMustExist) {
         this.startingDirectoryMustExist = startingDirectoryMustExist;

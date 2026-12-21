@@ -289,6 +289,10 @@ The producer does not read the `CamelAwsS3BucketName` header that the consumer s
 (or to the bucket of the `CamelAwsS3OverrideBucketName` header). It takes the key from the `CamelAwsS3Key` header, so the
 object keeps its key in the other bucket.
 
+To move objects without such a route, use the `moveAfterRead` and `destinationBucket` options of the consumer (see
+xref:others:aws2-s3-consumer-examples.adoc[Consumer Examples]), or the `copyObject` operation of the producer (see
+xref:others:aws2-s3-producer-operations.adoc#copyObject[Producer Operations]).
+
 === Using the customer key as encryption
 
 We introduced also the customer key support (an alternative of using KMS). The following code shows an example.

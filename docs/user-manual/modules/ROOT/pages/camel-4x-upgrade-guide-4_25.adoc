@@ -319,6 +319,27 @@ with the values separated by commas, `is null` and `!is null`, and the words `an
 and `!`. The words are operators only in a predicate: in the name of a function, such as `${header.foo and bar}`,
 they are text, as before. `not in` is no longer deprecated.
 
+=== camel-core - simple language: method calls on message values use the value unchanged
+
+A method call on a value of the message now runs on the value as it is. This applies to method calls on the body, a
+header, an exchange property or a variable, such as `+${body.trim()}+`, `+${header.foo.toUpperCase()}+`,
+`+${exchangeProperty.foo.substring(1)}+`, `+${variable.foo.length()}+` and `+${bodyAs(String).trim()}+`, to
+`+${convertTo(String).trim()}+`, and to `method(..)` of a value builder in the Java DSL, such as
+`header("foo").method("trim")`.
+
+Before, a String value was first read as an option of the bean language:
+
+* property placeholders in the value were replaced, so `+${body.length()}+` counted the replaced text, and a
+  placeholder for a property that does not exist failed the exchange,
+* a value that starts with `Exchange.`, such as `Exchange.FILE_NAME`, was replaced by the matching constant of
+  `Exchange`, and failed the exchange when there is no such constant,
+* a value that starts with `#`, such as a Markdown heading or a hex colour, was looked up in the registry as a bean
+  name, and failed the exchange with a `NoSuchBeanException` when there is no such bean.
+
+Reading a value without a method call, such as `+${body}+` or `+${header.foo}+`, is not affected, and neither are
+values that are not a String. Property placeholders in the route itself, such as in the method name or the bean
+reference of a method call expression, are still resolved.
+
 === camel-core - intercept no longer intercepts the steps of onCompletion and of other intercepts
 
 The xref:components:eips:intercept.adoc[intercept] is for the main route path. The `onCompletion` and the steps inside an
@@ -719,6 +740,21 @@ returns is closed with `close()` instead (without the bound) when it overrides `
 such as a `KafkaConsumer` subclass that releases its own resources in `close()`, or when it does not implement
 `close(CloseOptions)`, such as a wrapper built against a Kafka client older than 4.1. Override `close(CloseOptions)` as
 well to have the stop of such a consumer bounded.
+
+=== camel-kafka - the records of an Iterable body use the partition, key and timestamp of the message
+
+With `useIterator=true` (the default), the producer sends an `Iterable` or `Iterator` body as one record per element.
+The record of an element that is not an `Exchange` or a `Message` (such as a `String`, a `byte[]` or a POJO) now gets
+its partition, key and timestamp in the same way as a single record: the partition from the `partitionKey` option or
+the `CamelKafkaPartitionKey` header, the key from the `key` option or the `CamelKafkaKey` header, and the timestamp
+from the `CamelKafkaOverrideTimestamp` header of the message that holds the body. Before, these records ignored the
+`partitionKey` option and the three headers: their partition was chosen by the partitioner, they had no key unless the
+`key` option was set, and their timestamp was the current time. The records of such a body may now go to another
+partition. The producer now also removes the `CamelKafkaOverrideTimestamp` header from the message, as it does for a
+single record. Remove these headers before the producer when the records should not get them.
+
+The records of the elements that are an `Exchange` or a `Message` are unchanged: they take these values from the
+headers of the element.
 
 === camel-core - bean constructor and factory method arguments resolve #name
 

@@ -16,7 +16,9 @@
  */
 package org.apache.camel.support.component;
 
+import java.util.ArrayList;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
@@ -129,13 +131,26 @@ public abstract class PollDynamicAwareSupport extends ServiceSupport implements 
                     accept = knownPrefixes.values().stream().noneMatch(k::startsWith);
                 }
                 if (accept) {
-                    properties.put(k, v.toString());
+                    properties.put(k, asLenientValue(v));
                 }
             });
         } else {
             properties = map;
         }
         return properties;
+    }
+
+    private static Object asLenientValue(Object value) {
+        // a repeated parameter (p1=foo&p1=bar) is a list, which is kept as a list of String values,
+        // so the query can be built again with the parameter repeated (and not as p1=[foo, bar])
+        if (value instanceof List<?> list) {
+            List<String> answer = new ArrayList<>(list.size());
+            for (Object o : list) {
+                answer.add(o != null ? o.toString() : null);
+            }
+            return answer;
+        }
+        return value.toString();
     }
 
     public String asEndpointUri(Exchange exchange, String uri, Map<String, Object> properties) throws Exception {

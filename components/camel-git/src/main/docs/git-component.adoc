@@ -64,6 +64,12 @@ from("direct:start")
     .to("git:///tmp/testRepo?operation=pushTag&tagName=myTag&remoteName=origin");
 ----
 
+The `add` operation stages a file that is already in the working tree of the repository: the `CamelGitFilename` header
+is its path, relative to the root of the working tree. The operation does not write the message body. Write the file
+first, for example with `.setHeader("CamelFileName", constant("test.java")).to("file:/tmp/testRepo")`, and then `add`
+and `commit` it. As `allowEmpty` is `true` by default, a `commit` with nothing staged still creates an empty commit:
+set `allowEmpty=false` to have the commit fail instead.
+
 === Consumer Example
 
 Below is an example route of a consumer that consumes commit:

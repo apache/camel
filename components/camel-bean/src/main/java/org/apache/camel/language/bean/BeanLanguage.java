@@ -121,7 +121,9 @@ public class BeanLanguage extends TypedLanguageSupport implements ScriptingLangu
     public Expression createExpression(String expression, Object[] properties) {
         BeanExpression answer = null;
 
-        Object bean = property(Object.class, properties, 1, null);
+        // the bean instance is used as it is: it can be a value of the message, such as the body when simple calls
+        // a method on it, so it is not read as an option (no property placeholders or bean references)
+        Object bean = properties != null && properties.length > 1 ? properties[1] : null;
         String method = property(String.class, properties, 2, null);
         if (bean != null) {
             answer = new BeanExpression(bean, method);
