@@ -529,6 +529,12 @@ from("netty:tcp://0.0.0.0:5150?serverInitializerFactory=#spf")
     .setBody(constant("When You Go Home, Tell Them Of Us And Say, For Your Tomorrow, We Gave Our Today."));
 ----
 
+=== Consumer threads and back pressure
+
+With `usingExecutorService=true` (the default), the consumer hands each message to a shared Netty `EventExecutorGroup`, and the route runs on its threads. The queue of that group has no limit (the Netty default of `io.netty.eventexecutor.maxPendingTasks` is `Integer.MAX_VALUE`). When the route is slower than the messages come in, for example because it blocks on `seda` with `blockWhenFull=true`, the messages wait in that queue on the heap. TCP slows the sender down only once the socket buffers are full, but UDP has no back pressure, so a busy UDP consumer can run out of memory.
+
+For a UDP consumer whose route can be slow, set `usingExecutorService=false`, so the route runs on the I/O thread and the operating system drops the datagrams it cannot buffer, or let the route reject or discard messages instead of blocking (for example `seda` with `discardWhenFull=true`, or the default `blockWhenFull=false`, which fails when the queue is full).
+
 === Reusing Netty boss and worker thread pools
 
 Netty has two kinds of thread pools: boss and worker. By default, each
