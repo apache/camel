@@ -231,6 +231,12 @@ So you can say the default setting is conservative. Consider using
 
 === Durable Subscriptions
 
+The broker identifies a durable subscription by its name (and the client id).
+When a consumer subscribes with the same name but another `selector`, or none, the JMS provider deletes the
+subscription, with its pending messages, and creates a new one, as the JMS API defines.
+So keep the same `selector` on the endpoint, or use another `durableSubscriptionName` for a consumer that needs
+another selector.
+
 ==== Durable Subscriptions with JMS 2.0
 
 If you wish to use durable topic subscriptions, you need to specify the `durableSubscriptionName`.
@@ -1440,6 +1446,20 @@ there. With a Spring `CachingConnectionFactory` or `SingleConnectionFactory`, se
 to `true`: the factory then registers itself as the exception listener of the connection, and drops the connection
 after an error, so that the next use opens a new one.
 
+=== Sending while the broker cannot be reached
+
+When the producer cannot reach the broker, the send fails with the exception of the JMS client, and the error handler
+of the route handles it. Camel does not keep the message to send it later.
+
+To try again, set redelivery on the error handler, such as `maximumRedeliveries(-1)` with a `redeliveryDelay`.
+The redelivery waits in the thread of the route (unless `asyncDelayedRedelivery` is enabled),
+so with one consumer thread the following messages wait too and stay in order.
+Or let the JMS client wait for the connection, such as the `failover:` transport of ActiveMQ Classic,
+which blocks a send until it is connected again.
+
+A message that must not be lost when the application stops should come from a transacted or acknowledged source,
+so that it is not taken from there before it is sent.
+
 === Suspending or stopping a consumer when the broker does not answer
 
 Suspending or stopping a consumer (for example, when its route or the CamelContext is stopped) stops its listener
@@ -1684,17 +1704,17 @@ reply queue with a unique name per node, then you can run this in a
 clustered environment. As then the reply message will be sent back to
 that queue for the given node that awaits the reply message.
 
-|`concurrentConsumers` |Fast |Yes |Allows processing
+|`replyToConcurrentConsumers` |Fast |Yes |Allows processing
 reply messages concurrently using concurrent message listeners in use.
-You can specify a range using the `concurrentConsumers` and
-`maxConcurrentConsumers` options. *Notice:* That using `Shared` reply
+You can specify a range using the `replyToConcurrentConsumers` and
+`replyToMaxConcurrentConsumers` options. *Notice:* That using `Shared` reply
 queues may not work as well with concurrent listeners, so use this
 option with care.
 
-|`maxConcurrentConsumers` |Fast |Yes |Allows processing
+|`replyToMaxConcurrentConsumers` |Fast |Yes |Allows processing
 reply messages concurrently using concurrent message listeners in use.
-You can specify a range using the `concurrentConsumers` and
-`maxConcurrentConsumers` options. *Notice:* That using `Shared` reply
+You can specify a range using the `replyToConcurrentConsumers` and
+`replyToMaxConcurrentConsumers` options. *Notice:* That using `Shared` reply
 queues may not work as well with concurrent listeners, so use this
 option with care.
 |=======================================================================
@@ -1710,15 +1730,16 @@ so you should *not* do anything. +
 listen for replies. However, it's fixed to one concurrent consumer. +
  That means replies will be processed in sequence as there is only one
 thread to process the replies. You can configure the listener to use
-concurrent threads using the `concurrentConsumers` and
-`maxConcurrentConsumers` options. This allows you to easier configure
+concurrent threads using the `replyToConcurrentConsumers` and
+`replyToMaxConcurrentConsumers` options (the `concurrentConsumers` and `maxConcurrentConsumers` options are for
+the consumers of a JMS consumer route, not for the reply listener). This allows you to easier configure
 this in Camel as shown below:
 
 ._Java-only: uses `to(ExchangePattern.InOut, ...)` for the request-reply pattern_
 [source,java]
 ----
 from(xxx)
-.to(ExchangePattern.InOut, "activemq:queue:foo?concurrentConsumers=5")
+.to(ExchangePattern.InOut, "activemq:queue:foo?replyToConcurrentConsumers=5")
 .to(yyy)
 .to(zzz);
 ----
@@ -1772,6 +1793,12 @@ from(xxx)
 Notice this will cause the Camel to send pull requests to the message
 broker more frequently, and thus require more network traffic. +
  It is generally recommended to use temporary queues if possible.
+
+While no request waits for a reply, the reply consumer keeps polling the queue with the selector
+`JMSCorrelationID='CamelDummyJmsMessageSelector'`, which matches no message.
+This is normal: the broker shows an open, idle consumer on the reply queue,
+and TRACE logging shows a receive every `receiveTimeout`.
+To avoid selectors, use a temporary reply queue or `replyToType=Exclusive`.
 
 ==== Request-reply over JMS and using an exclusive fixed reply queue
 
