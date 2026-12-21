@@ -76,6 +76,10 @@ The charset means different things depending on the direction of the conversion:
 
 A file consumer with the `charset` option set reads the file with that charset, and not with the charset of this EIP.
 
+Convert only text to a `String`. The bytes of binary content, such as a zip, PDF or image file, are not valid text in
+a charset such as UTF-8: the invalid bytes are replaced when the bytes are decoded, and converting the `String` back
+to bytes does not give the original bytes. Keep such a body as `byte[]` or `InputStream`.
+
 For example, to read a file as UTF-8 text and write it as ISO-8859-1:
 
 [tabs]
