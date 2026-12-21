@@ -153,6 +153,13 @@ That bound is per consumer: with several routes that consume from a broker that 
 waits for them one after the other until its own timeout elapses. Then the shutdown interrupts the suspend in
 progress, and the consumers that it suspends after that wait for their listener container at most 100 milliseconds.
 
+=== Graceful shutdown on Spring Boot
+
+On Spring Boot, the embedded web server shuts down before Camel. With the graceful shutdown of the web server
+(`server.shutdown=graceful`, the default), the web server stops taking new requests and waits for its active requests
+to complete (at most `spring.lifecycle.timeout-per-shutdown-phase`, 30 seconds by default).
+Then Camel shuts down its routes, with its own timeout (`camel.main.shutdown-timeout`, 45 seconds by default).
+
 === JMX managed
 
 The `ShutdownStrategy` is JMX aware, so you can manage it from a
