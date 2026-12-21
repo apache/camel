@@ -154,7 +154,10 @@ define the services as shown below:
 A rest service answers with the HTTP status `200` by default (or `204` when there is no body). To answer with
 another status, such as a `404` for something that is not found or a `409` for a conflict, set the
 `CamelHttpResponseCode` header (`Exchange.HTTP_RESPONSE_CODE` in Java) in the route the service calls; the message
-body becomes the response body. A path parameter such as `+{sku}+` arrives as a header of the same name:
+body becomes the response body. A path parameter such as `+{sku}+` arrives as a header of the same name, and so does
+each query parameter (`?verbose=true` gives the header `verbose`). A bean can take them all with a
+`@Headers Map<String, Object>` parameter (see xref:parameter-binding-annotations.adoc[Parameter Binding Annotations]).
+The route below reads the `sku` header:
 
 [tabs]
 ====
@@ -467,6 +470,11 @@ To split the value of the parameter, use the xref:components:languages:simple-la
 For `GET items/123/report.pdf`, `${substringBefore(${header.filename},'.')}` returns `report`
 and `${substringAfter(${header.filename},'.')}` returns `pdf`.
 
+A path that ends with `*`, such as `rest().get("/files/*")`, matches every request path that starts with the part before
+the `*`, such as `/files/2026/report.pdf`.
+This is how platform-http with Vert.x, and servlet, jetty, netty-http and undertow match such a path.
+The part that `*` matches is not a header: read the request path from the `CamelHttpUri` header.
+
 == Managing Rest services
 
 Each of the rest services becomes a Camel route, so in the first example,
@@ -503,6 +511,11 @@ they cannot be called from other regular Camel routes. In other words the inline
 moved inside the rest-dsl and does not exist as a route. See more detils further below.
 A `direct` route that is linked from more than one REST endpoint is not inlined, but stays a route of its own
 that the REST endpoints call.
+
+The rest route gets the route ID of the inlined `direct` route, when that route has one, such as
+`from("direct:x").routeId("x")`. Otherwise it uses the `routeId` set on the REST verb, such as
+`+get("/{id}").routeId("getUser").to("direct:x")+`. This is the ID that `exchange.getFromRouteId()`, JMX and the route
+commands show.
 
 To do this you *MUST* use `direct` endpoints, and each endpoint must be unique name per service.
 And the option `inlineRoutes` must be enabled.
@@ -714,6 +727,60 @@ YAML::
 
 Notice how the common shared route is separated into the route `direct:commonCustomerNewOrder`.
 Which can be called from both Rest DSL and regular Camel routes.
+
+== Testing Rest DSL routes
+
+With inline routes (the default), a `direct` route that one REST service calls is part of that rest route. It is not
+a route of its own, so a test that sends to `direct:customerNewOrder` fails with a
+`DirectConsumerNotAvailableException`.
+
+You can test the REST services in one of these ways:
+
+* Call the REST service over HTTP, as a client does. Start the HTTP server of the test on a free port, such as with
+  `AvailablePortFinder` of `camel-test-junit6`. With Spring Boot, use
+  `@SpringBootTest(webEnvironment = WebEnvironment.RANDOM_PORT)`, and read the port from the `local.server.port`
+  property.
+* Turn inline routes off in the test, with `inlineRoutes(false)` in the rest configuration or
+  `camel.rest.inline-routes = false`. The `direct` routes are then routes of their own, and the test can send to them.
+  The binding of the Rest DSL runs in the rest route, so a message sent to the `direct` route is not bound: send it the
+  POJO, not the JSON text.
+* Replace the HTTP input of the rest route with xref:advice-with.adoc[AdviceWith], and send to the new endpoint. The
+  binding of the Rest DSL still runs. An inlined rest route takes the route ID of the `direct` route, so give the
+  `direct` route an ID.
+
+For example, with this REST service:
+
+[source,java]
+----
+restConfiguration().bindingMode(RestBindingMode.json);
+
+rest("/customers/")
+    .post("/neworder").type(OrderPojo.class).to("direct:customerNewOrder");
+
+from("direct:customerNewOrder").routeId("newOrder")
+    .to("bean:orderService");
+----
+
+The test replaces the input of the route `newOrder` with `direct:start`, and sends JSON to it:
+
+[source,java]
+----
+public class NewOrderTest extends CamelTestSupport {
+
+    public NewOrderTest() {
+        testConfiguration().withUseAdviceWith(true);
+    }
+
+    @Test
+    public void testNewOrder() throws Exception {
+        AdviceWith.adviceWith(context, "newOrder", a -> a.replaceFromWith("direct:start"));
+        context.start();
+
+        String reply = template.requestBody("direct:start", "{\"id\": 123, \"amount\": 2}", String.class);
+        // assert on the reply
+    }
+}
+----
 
 == Disabling REST services
 
