@@ -2105,6 +2105,15 @@ then fails with `No records have been defined in the CSV`. In Java, `body().toke
 This works because Bindy reads one record per line: a CSV record with a quoted
 value that spans several lines is not supported.
 
+A line that Bindy cannot read fails only its split message: the
+xref:eips:split-eip.adoc[Split] EIP goes on with the next lines, but the exchange
+then ends with the exception, so the File consumer does not commit the file (it is
+not moved as done). To skip such lines, handle the error per line: wrap the
+`unmarshal` in a `doTry` with a `doCatch` inside the split, which logs
+`${exception.message}` and the line, or set `maxFailedRecords` or `errorThreshold`
+on the split. For a field that may be malformed, `continueParseOnFailure` (see
+"Handling parse failures" above) keeps the line with a fallback value.
+
 === Marshaling
 
 To generate CSV records from a collection of model objects, you create

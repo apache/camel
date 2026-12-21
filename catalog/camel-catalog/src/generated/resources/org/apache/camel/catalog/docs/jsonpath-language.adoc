@@ -707,6 +707,9 @@ a single element (only 1 book), then jsonpath will return the single entity as a
 Therefore, we tell Camel that the result should always be a `List`, and Camel will then automatic wrap the
 single element into a new `List` object.
 
+When the JSON document is an array, such as `[{"title": "book 1"}, {"title": "book 2"}]`,
+split it with `$[*]`.
+
 Then each book is logged, however the message body is a `Map` instance. Sometimes
 you may want to output this as plain String JSON value instead, which can be done
 with the `writeAsString` option as shown:
