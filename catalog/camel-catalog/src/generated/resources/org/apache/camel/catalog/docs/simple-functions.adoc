@@ -123,6 +123,12 @@ The `body` function returns the message body as-is. If the body is a `String` wi
 The `bodyAs` function converts the body to the given type. For example if the body is the integer `42`, then `${bodyAs(String)}` returns `"42"` as a String.
 And `${mandatoryBodyAs(Integer)}` will throw an exception if the body is `null`, otherwise it converts and returns the value.
 
+The type of `bodyAs`, `mandatoryBodyAs`, `headerAs`, `variableAs` and `convertTo` is a class name, without `.class`.
+Use the fully qualified name, such as `${bodyAs(com.foo.Payload)}`. Short names are known only for `String`, the
+primitive types and their wrappers, such as `Integer` or `int`, their arrays, such as `byte[]`, and the Camel JSON
+types `JsonObject` and `JsonArray`. A name that is not found, such as `Payload.class`, fails with a
+`ClassNotFoundException`.
+
 The `bodyOneLine` function converts the body to a String and removes all line-breaks, so the string is in one line. This is useful for logging.
 
 The `bodyType` function returns the Java class of the message body. For example if the body is `"Hello"`, then the type is `java.lang.String`.
