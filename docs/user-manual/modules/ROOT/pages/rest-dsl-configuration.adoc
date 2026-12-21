@@ -35,7 +35,7 @@ The Rest DSL supports the following options:
 | *hostNameResolver*| allLocalIp | RestHostNameResolver| Sets the resolver to use for resolving hostname
 | *inlineRoutes*| true| boolean| Inline routes in rest-dsl which are linked using direct endpoints. If disabling then each service in Rest DSL is an individual route, meaning that you would have at least two routes per service (rest-dsl, and the route linked from rest-dsl). By default, this allows Camel to optimize and inline this as a single route. However, this requires using direct endpoints, which must be unique per service.
 | *jsonDataFormat*|| String| Sets a custom JSON data format to be used Important: This option is only for setting a custom name of the data format, not to refer to an existing data format instance.
-| *port*|| int| Sets the port to use by the REST consumer
+| *port*|| int| Sets the port to use by the REST consumer, with components that run their own HTTP server, such as jetty, netty-http and undertow. Components that serve the REST services on a shared HTTP server do not listen on it: platform-http uses the port of that server (`camel.server.port` on Camel Main, `server.port` on Spring Boot), and servlet the port of the servlet container. The OpenAPI document uses it, together with `host`, in the server URL when `apiHost` is not set.
 | *producerApiDoc*|| String| Sets the location of the api document (swagger api) the REST producer will use to validate the REST uri and query parameters are valid according to the api document...
 | *producerComponent*|| String| Sets the name of the Camel component to use as the REST producer
 | *scheme*|| String| Sets the scheme to use by the REST consumer
