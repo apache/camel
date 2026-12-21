@@ -179,6 +179,10 @@ public interface UnitOfWork {
      * The original message is only returned if the option
      * {@link org.apache.camel.RuntimeConfiguration#isAllowUseOriginalMessage()} is enabled. If it's disabled an
      * <code>IllegalStateException</code> is thrown.
+     * <p>
+     * When stream caching is in use, the body of the original message may be the same
+     * {@link org.apache.camel.StreamCache} as the current message body (until the body is replaced). The stream may
+     * therefore have been read already, so reset it before reading it.
      *
      * @return the original IN {@link Message}, or {@code null} if the original message is not available
      */

@@ -14,12 +14,12 @@
 
 *{component-header}*
 
-The Debezium SQL Server component is wrapper around https://debezium.io/[Debezium] using https://debezium.io/documentation/reference/0.10/operations/embedded.html[Debezium Engine], which enables Change Data Capture from SQL Server database using Debezium without the need for Kafka or Kafka Connect.
+The Debezium SQL Server component is wrapper around https://debezium.io/[Debezium] using https://debezium.io/documentation/reference/stable/development/engine.html[Debezium Engine], which enables Change Data Capture from SQL Server database using Debezium without the need for Kafka or Kafka Connect.
 
 [NOTE]
 ====
 *Note on handling failures:*
-per https://debezium.io/documentation/reference/1.9/development/engine.html#_handling_failures[Debezium Embedded Engine] documentation,
+per https://debezium.io/documentation/reference/stable/development/engine.html#_handling_failures[Debezium Embedded Engine] documentation,
 the engines are actively recording source offsets and periodically flush these offsets to a persistent storage.
 Therefore, when the application is restarted or crashed, the engine will resume from the last recorded offset.
 This means that, at normal operation, your downstream routes will receive each event exactly once.
@@ -39,6 +39,11 @@ the consumer fails to start, and so does the route, with the error of Debezium a
 Debezium gives each task `internal.task.management.timeout.ms` (40 seconds by default, set with
 `additionalProperties.internal.task.management.timeout.ms`) to start, and the start waits that long for each task and
 once more for the connector; if the engine has not reported back by then, the route starts anyway, with a `WARN` in the log.
+
+While the connector runs, Debezium retries an error that can be retried, such as a lost connection to the database,
+by restarting the connector. `errorsMaxRetries` limits the number of retries: `-1`, the default, has no limit, and `0`
+disables them. `retriableRestartConnectorWaitMs` is the wait before each restart (10 seconds by default). The engine
+stops only when the retries run out, or on an error that cannot be retried.
 
 If the embedded engine stops with an error later, it is not restarted: the route stays started but receives no further
 events. The failure is reported to the consumer exception handler (with `bridgeErrorHandler=true`, to the error handler
@@ -71,8 +76,8 @@ include::partial$component-endpoint-headers.adoc[]
 // component options: END
 
 For more information about configuration:
-https://debezium.io/documentation/reference/0.10/operations/embedded.html#engine-properties[https://debezium.io/documentation/reference/0.10/operations/embedded.html#engine-properties]
-https://debezium.io/documentation/reference/0.10/connectors/sqlserver.html#connector-properties[https://debezium.io/documentation/reference/0.10/connectors/sqlserver.html#connector-properties]
+https://debezium.io/documentation/reference/stable/development/engine.html#engine-properties[Debezium engine properties]
+https://debezium.io/documentation/reference/stable/connectors/sqlserver.html#sqlserver-connector-properties[Debezium SQL Server connector properties]
 
 == Usage
 
@@ -90,6 +95,26 @@ transformation adds the operation, with `additionalProperties.transforms.unwrap.
 `additionalProperties.transforms.unwrap.add.headers=op` (with the default `__` prefix).
 
 See below for more details.
+
+=== Encrypted connections
+
+The Microsoft JDBC driver encrypts the connection by default (`encrypt=true`) and checks the certificate of the server.
+So the connector fails to connect to a server whose certificate the JVM does not trust, such as a self-signed one.
+
+Debezium passes the properties that start with `driver.` to the JDBC driver. Set them with the `additionalProperties.`
+prefix:
+
+* to trust the certificate of the server, give a trust store that holds it:
++
+----
+additionalProperties.driver.trustStore=/etc/ssl/sqlserver-truststore.jks&additionalProperties.driver.trustStorePassword=RAW(changeit)
+----
+* to skip the checks of the certificate, in development and tests only, set
+  `additionalProperties.driver.trustServerCertificate=true`
+* to connect without encryption, to a server that does not use it, set `additionalProperties.driver.encrypt=false`
+
+See https://debezium.io/documentation/reference/stable/connectors/sqlserver.html#_encrypting_connections[Encrypting connections]
+in the Debezium documentation.
 
 
 == Where the position is saved
@@ -204,7 +229,7 @@ from("debezium-sqlserver:[name]?[options]])
 ====
 This component is a thin wrapper around Debezium Engine as mentioned.
 Therefore, before using this component in production, you need to understand how Debezium works and how configurations can reflect the expected behavior.
-This is especially true in regard to https://debezium.io/documentation/reference/1.9/operations/embedded.html#_handling_failures[handling failures].
+This is especially true in regard to https://debezium.io/documentation/reference/stable/development/engine.html#_handling_failures[handling failures].
 ====
 
 

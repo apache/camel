@@ -104,10 +104,11 @@ these additional metadata headers again.
 The `timer` no longer includes header `firedTime` with the timestamp of when the exchange was fired.
 This means the exchange by default has no headers, and `null` body.
 
-The `firedTime` header has been renamed to `CamelTimerFireTime`.
+The `firedTime` header has been renamed to `CamelTimerFiredTime`.
 
 The option `includeMetadata` can be set to `true` on the endpoint or component level, to turn on
-these additional metadata headers again.
+these additional metadata headers again. The exchange properties of the timer (such as `CamelTimerName` and
+`CamelTimerCounter`) are also only set with `includeMetadata=true`.
 
 === camel-aws2-step-functions
 

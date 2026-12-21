@@ -12,6 +12,22 @@ xref:camel-4x-upgrade-guide.adoc[Camel 4.x Upgrade Guide].
 
 Camel 4 supports Java 17. Support for Java 11 is dropped.
 
+== Jakarta EE 10, Spring 6 and Spring Boot 3
+
+Camel 4 uses Jakarta EE 10 instead of Java EE.
+The Java EE APIs moved from `javax` packages to `jakarta` packages, for example:
+
+* `javax.jms` is now `jakarta.jms`
+* `javax.servlet` is now `jakarta.servlet`
+* `javax.persistence` is now `jakarta.persistence`
+* `javax.xml.bind` is now `jakarta.xml.bind`
+
+Change these imports in your code, and use versions of your libraries that are built for Jakarta EE.
+Packages that are part of the JDK, such as `javax.net.ssl` and `javax.xml.parsers`, do not change.
+
+Camel 4.0 is built on Spring Framework 6 and Spring Boot 3, which also use Jakarta EE.
+Camel 4 does not run on Spring Framework 5 or Spring Boot 2.
+
 == Removed Components
 
 The following components have been removed:
@@ -25,7 +41,7 @@ The following components have been removed:
 | camel-caffeine-lrucache              | camel-cache, camel-ignite, camel-infinispan
 | camel-cdi                            | camel-spring-boot, camel-quarkus
 | camel-corda                          | none
-| camel-directvm                       | camel-direct
+| camel-directvm                       | camel-direct (only within one CamelContext)
 | camel-dozer                          | camel-mapstruct
 | camel-elasticsearch-rest             | camel-elasticsearch
 | camel-gora                           | none
@@ -38,8 +54,8 @@ The following components have been removed:
 | camel-johnzon                        | camel-jackson, camel-fastjson, camel-gson
 | camel-microprofile-metrics           | camel-micrometer, camel-opentelemetry
 | camel-milo                           | camel-plc4x
-| camel-opentracing                    | camel-micrometer, camel-opentelemetry
-| camel-rabbitmq                       | spring-rabbitmq-component
+| camel-opentracing                    | camel-opentelemetry2, camel-micrometer-observability
+| camel-rabbitmq                       | camel-spring-rabbitmq (on Spring Boot: camel-spring-rabbitmq-starter), see <<_camel_rabbitmq_to_camel_spring_rabbitmq,camel-rabbitmq to camel-spring-rabbitmq>>
 | camel-rest-swagger                   | camel-openapi-rest
 | camel-restdsl-swagger-plugin         | camel-restdsl-openapi-plugin
 | camel-resteasy                       | camel-cxf, camel-rest
@@ -49,11 +65,20 @@ The following components have been removed:
 | camel-websocket                      | camel-vertx-websocket
 | camel-websocket-jsr356               | camel-vertx-websocket
 | camel-vertx-kafka                    | camel-kafka
-| camel-vm                             | camel-seda
+| camel-vm                             | camel-seda (only within one CamelContext)
 | camel-weka                           | none
 | camel-xstream                        | camel-jacksonxml
-| camel-zipkin                         | camel-micrometer, camel-opentelemetry
+| camel-zipkin                         | camel-opentelemetry2, camel-micrometer-observability
 |===
+
+For tracing, use xref:components:others:opentelemetry2.adoc[camel-opentelemetry2] or
+xref:components:others:micrometer-observability.adoc[camel-micrometer-observability].
+The `camel-opentelemetry` component is deprecated, and `camel-micrometer` is for metrics, not tracing.
+
+The `camel-milo` component was added back in Camel 4.16, see xref:components::milo-client-component.adoc[Milo Client].
+
+`camel-directvm` and `camel-vm` called routes of other CamelContexts in the same JVM. Camel 4 has nothing that does
+this. Run the routes in one CamelContext, or connect the applications with a message broker or HTTP.
 
 == Logging
 
@@ -114,6 +139,21 @@ This can be done by many other advanced Camel features such as `RoutesLoader` or
 ----
 RoutesLoader loader = camelContext.getCamelContextExtension().getContextPlugin(RoutesLoader.class);
 ----
+
+The `adapt()` calls of Camel 3 map to Camel 4 as follows:
+
+[options="header"]
+|===
+| Camel 3 | Camel 4
+| `context.adapt(ExtendedCamelContext.class)` | `context.getCamelContextExtension()`
+| `context.adapt(ExtendedCamelContext.class).getRoutesLoader()` | `PluginHelper.getRoutesLoader(context)`, and the same for the other plugins, such as `PluginHelper.getPackageScanClassResolver(context)`
+| `context.adapt(ModelCamelContext.class)` | A cast: `(ModelCamelContext) context`. `DefaultCamelContext` implements `ModelCamelContext`.
+| `exchange.adapt(ExtendedExchange.class)` | `exchange.getExchangeExtension()`
+| `context.adapt(ExtendedCamelContext.class).setUnitOfWorkFactory(factory)` | `context.getCamelContextExtension().addContextPlugin(UnitOfWorkFactory.class, factory)`, or a `UnitOfWorkFactory` bean in the registry with Camel Main, Spring Boot and Spring XML
+| `context.adapt(ExtendedCamelContext.class).setDataFormatResolver(resolver)` | `context.getCamelContextExtension().addContextPlugin(DataFormatResolver.class, resolver)`
+| `context.adapt(ExtendedCamelContext.class).addLogListener(listener)` | `context.getCamelContextExtension().addLogListener(listener)`, or a `LogListener` bean in the registry with Camel Main, Spring Boot and Spring XML
+| `context.adapt(ExtendedCamelContext.class).getXMLRoutesDefinitionLoader()` | `PluginHelper.getRoutesLoader(context).loadRoutes(resource)`, with `camel-xml-io-dsl` on the classpath and a resource name that ends with `.xml`, such as `ResourceHelper.fromString("routes.xml", xml)`
+|===
 
 == EIP Changes
 
@@ -486,6 +526,37 @@ The default delay (on Slack consumer) is changed from 0.5s to 10s to avoid being
 
 The option `replyTimeout` in `camel-spring-rabbitmq` has been fixed and the default value from 5 to 30 seconds
 (this is the default used by Spring).
+
+=== camel-rabbitmq to camel-spring-rabbitmq
+
+The `camel-rabbitmq` component is removed: use `camel-spring-rabbitmq` instead. The options of `camel-rabbitmq` in
+Camel 3.x map as follows:
+
+[width="100%",cols="40%,60%",options="header",]
+|===
+|camel-rabbitmq (Camel 3.x) |camel-spring-rabbitmq
+|`hostname`, `portNumber`, `username`, `password`, `vhost`, `addresses`, `sslProtocol` and the other connection options
+|A Spring AMQP `ConnectionFactory`, set with the `connectionFactory` option. Spring Boot creates one from the
+`spring.rabbitmq.*` properties.
+|`exchangeName`, `exchangeType`, `routingKey` |The same names.
+|`queue` |`queues` (separated by comma).
+|`autoAck=true` (the default): a message is acknowledged when it is delivered
+|`acknowledgeMode=NONE`. The default `AUTO` acknowledges a message when the route processed it, as `autoAck=false` did.
+|`declare` |`autoDeclare` for consumers, and `autoDeclareProducer` for producers (`false` by default).
+|`skipExchangeDeclare`, `skipQueueDeclare`, `skipQueueBind`
+|`skipDeclareExchange`, `skipDeclareQueue`, `skipBindQueue`. With `skipDeclareQueue`, the queues are still bound to the
+exchange, unless `skipBindQueue` is set too.
+|`prefetchEnabled` with `prefetchCount` |`prefetchCount` (250 by default).
+|`concurrentConsumers` |`concurrentConsumers`, and `maxConcurrentConsumers`.
+|`publisherAcknowledgements` |`confirm=enabled`, with a `ConnectionFactory` that has publisher confirms.
+|`requestTimeout` |`replyTimeout`.
+|`deadLetterExchange`, `deadLetterExchangeType`, `deadLetterQueue`, `deadLetterRoutingKey` |The same names.
+|`args` with the `arg.exchange.`, `arg.queue.` and `arg.binding.` prefixes |`args` with the same prefixes.
+|The `CamelRabbitmqRoutingKey` header |The `CamelSpringRabbitmqRoutingOverrideKey` header.
+|The `CamelRabbitmqExchangeOverrideName` header |The `CamelSpringRabbitmqExchangeOverrideName` header.
+|`mandatory`, `immediate`, `guaranteedDeliveries`
+|No equivalent: RabbitMQ drops a message that no binding routes to a queue.
+|===
 
 
 == Camel Spring Boot

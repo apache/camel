@@ -58,6 +58,10 @@ netty:udp://remotehost:99999/[?options]
 This component supports producer and consumer endpoints for both TCP and
 UDP.
 
+For a producer, the host is the server to connect to. For a consumer, the host is the address that the server
+listens on. With `localhost` (or `127.0.0.1`) only clients on the same machine can connect. Use `0.0.0.0` to
+listen on all network interfaces, or the address of one interface.
+
 // component options: START
 include::partial$component-configure-options.adoc[]
 include::partial$component-endpoint-options.adoc[]
@@ -145,6 +149,11 @@ object-based payloads and
 The consumer mode supports both one-way and request-response based
 operations.
 
+By default (`sync=true`), the consumer is request-response: the exchange is `InOut`, and the consumer writes the message
+at the end of the route back to the client, over the TCP connection, or for UDP to the address of the sender. As the
+exchange is `InOut`, endpoints in the route that support request/reply, such as JMS, do request/reply too. For one-way
+communication, set `sync=false`.
+
 When a request-response exchange fails, the consumer writes a generic exception back to the client instead of the
 exception thrown by the route, so the reply carries neither its class name nor its message. With the textline codec the
 client receives the line `java.lang.Exception: Exchange processing failed`. Set `muteException=false` to write the
@@ -159,6 +168,78 @@ With `useByteBuf=true` a body that cannot be converted to a `ByteBuf` fails the 
 
 With `sync=false` the producer continues routing as soon as the request is written, and ignores any message the remote
 server sends back. The message of the exchange stays as it was, also for an `InOut` exchange.
+
+==== Writing to the connection of a consumer
+
+A TCP connection carries messages in both directions. A route can write to the connection of a consumer at any time,
+not only as the reply of a request-response exchange. The consumer sets the `CamelNettyChannelHandlerContext` header to
+the Netty `ChannelHandlerContext` of the connection that received the message. With `reuseChannel=true` it also stores
+the Netty `Channel` in the `CamelNettyChannel` exchange property.
+
+Call `writeAndFlush` on the channel to write a message. The message goes through the encoders of the endpoint, so
+write a type that they accept, such as a `String` with the textline codec. Camel adds the textline delimiter only to
+the replies it writes itself: add the line break when you write to the channel yourself. Use `sync=false` when the
+consumer does not reply to each message.
+
+To write from another route, for example to push a message to a device, keep the channels in a bean, such as a map
+keyed by the device id.
+
+._Java-only: keep the channel of each device and write to it from another route_
+[source,java]
+----
+Map<String, Channel> devices = new ConcurrentHashMap<>();
+
+from("netty:tcp://0.0.0.0:5150?textline=true&sync=false")
+    .filter(body().startsWith("LOGIN "))
+    .process(exchange -> {
+        ChannelHandlerContext ctx = exchange.getMessage()
+                .getHeader("CamelNettyChannelHandlerContext", ChannelHandlerContext.class);
+        Channel channel = ctx.channel();
+        String deviceId = exchange.getMessage().getBody(String.class).substring(6);
+        devices.put(deviceId, channel);
+        // forget the channel when the device disconnects
+        channel.closeFuture().addListener(f -> devices.remove(deviceId, channel));
+        channel.writeAndFlush("WELCOME\n");
+    });
+
+from("direct:push")
+    .process(exchange -> {
+        Channel channel = devices.get(exchange.getMessage().getHeader("deviceId", String.class));
+        if (channel != null && channel.isActive()) {
+            channel.writeAndFlush(exchange.getMessage().getBody(String.class) + "\n");
+        }
+    });
+----
+
+A consumer in `clientMode` connects to a server. When the server waits for the client to send the first message, such
+as a login, add a handler to the `decoders` that writes this message in `channelActive`. Netty calls `channelActive`
+for each new connection, also when the consumer connects again. The decoders come after the encoders in the pipeline,
+so this message goes through the encoders too. Setting `encoders` or `decoders` turns off the default codec and
+`textline`, so list all the encoders and decoders that the connection needs.
+
+._Java-only: a clientMode consumer that sends a login message when it connects_
+[source,java]
+----
+@ChannelHandler.Sharable
+public class LoginOnConnect extends ChannelInboundHandlerAdapter {
+
+    @Override
+    public void channelActive(ChannelHandlerContext ctx) throws Exception {
+        ctx.writeAndFlush("LOGIN device-1\n");
+        super.channelActive(ctx);
+    }
+}
+
+registry.bind("stringEncoder", new StringEncoder());
+registry.bind("frameDecoder",
+        ChannelHandlerFactories.newDelimiterBasedFrameDecoder(1024, Delimiters.lineDelimiter(), "tcp"));
+registry.bind("stringDecoder", new StringDecoder());
+registry.bind("loginOnConnect", new LoginOnConnect());
+
+from("netty:tcp://server:5150?clientMode=true&sync=false"
+        + "&encoders=#stringEncoder&decoders=#frameDecoder,#stringDecoder,#loginOnConnect")
+    .to("log:fromServer");
+----
 
 ==== Message framing
 
@@ -390,6 +471,12 @@ class `ServerInitializerFactory`.
 insert custom handler(s), encoder(s) and decoder(s). Not overriding the
 `initChannel()` method creates a pipeline with no handlers, encoders or
 decoders wired to the pipeline.
+* The classes must implement `createPipelineFactory()`, which the consumer (or producer) calls when it starts, with
+itself as the argument. Return a new factory for that consumer (or producer): the factory in the registry is only
+used to create these.
+
+A custom pipeline factory replaces the default one of the endpoint, so the `encoders`, `decoders`, `textline` and
+SSL options of the endpoint are not used: add the handlers that you need in `initChannel()`.
 
 The example below shows how `ServerInitializerFactory` factory may be
 created
@@ -400,16 +487,31 @@ created
 [source,java]
 ----
 public class SampleServerInitializerFactory extends ServerInitializerFactory {
-    private int maxLineSize = 1024;
+    private static final int MAX_LINE_SIZE = 1024;
+    private NettyConsumer consumer;
 
+    public SampleServerInitializerFactory() {
+    }
+
+    public SampleServerInitializerFactory(NettyConsumer consumer) {
+        this.consumer = consumer;
+    }
+
+    @Override
     protected void initChannel(Channel ch) throws Exception {
         ChannelPipeline channelPipeline = ch.pipeline();
 
         channelPipeline.addLast("encoder-SD", new StringEncoder(CharsetUtil.UTF_8));
-        channelPipeline.addLast("decoder-DELIM", new DelimiterBasedFrameDecoder(maxLineSize, true, Delimiters.lineDelimiter()));
+        channelPipeline.addLast("decoder-DELIM",
+                new DelimiterBasedFrameDecoder(MAX_LINE_SIZE, true, Delimiters.lineDelimiter()));
         channelPipeline.addLast("decoder-SD", new StringDecoder(CharsetUtil.UTF_8));
         // here we add the default Camel ServerChannelHandler for the consumer, to allow Camel to route the message, etc.
         channelPipeline.addLast("handler", new ServerChannelHandler(consumer));
+    }
+
+    @Override
+    public ServerInitializerFactory createPipelineFactory(NettyConsumer consumer) {
+        return new SampleServerInitializerFactory(consumer);
     }
 }
 ----
@@ -421,7 +523,7 @@ and instantiated/utilized on a Camel route in the following way
 [source,java]
 ----
 Registry registry = camelContext.getRegistry();
-ServerInitializerFactory factory = new TestServerInitializerFactory();
+ServerInitializerFactory factory = new SampleServerInitializerFactory();
 registry.bind("spf", factory);
 from("netty:tcp://0.0.0.0:5150?serverInitializerFactory=#spf")
     .setBody(constant("When You Go Home, Tell Them Of Us And Say, For Your Tomorrow, We Gave Our Today."));
@@ -446,8 +548,8 @@ using the `NettyWorkerPoolBuilder` with two worker threads as shown below:
 </bean>
 
 <!-- the shared worker thread pool -->
-<bean id="sharedPool" class="org.jboss.netty.channel.socket.nio.WorkerPool"
-      factory-bean="poolBuilder" factory-method="build" destroy-method="shutdown">
+<bean id="sharedPool" class="io.netty.channel.EventLoopGroup"
+      factory-bean="poolBuilder" factory-method="build" destroy-method="shutdownGracefully">
 </bean>
 ----
 
@@ -662,13 +764,15 @@ return new DatagramPacketObjectDecoder(Thread.currentThread().getContextClassLoa
 
 === A TCP-based Netty consumer endpoint using One-way communication
 
+With `sync=false`, the consumer does not write a reply to the client:
+
 [tabs]
 ====
 Java::
 +
 [source,java]
 ----
-from("netty:tcp://0.0.0.0:5150")
+from("netty:tcp://0.0.0.0:5150?sync=false")
     .to("mock:result");
 ----
 
@@ -677,7 +781,7 @@ XML::
 [source,xml]
 ----
 <route>
-  <from uri="netty:tcp://0.0.0.0:5150"/>
+  <from uri="netty:tcp://0.0.0.0:5150?sync=false"/>
   <to uri="mock:result"/>
 </route>
 ----
@@ -689,6 +793,8 @@ YAML::
 - route:
     from:
       uri: netty:tcp://0.0.0.0:5150
+      parameters:
+        sync: false
       steps:
         - to:
             uri: mock:result

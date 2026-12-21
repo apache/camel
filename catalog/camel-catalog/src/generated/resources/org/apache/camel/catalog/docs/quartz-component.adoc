@@ -61,24 +61,17 @@ from the `org/quartz` directory of the classpath, which is the default file in t
 Unlike Quartz itself, it does not read a `quartz.properties` file at the root of the classpath,
 or the file set by the `org.quartz.properties` system property. It logs a WARN when this system property is set,
 or else when it finds a `quartz.properties` file at the root of the classpath.
-To use such a file, set the `propertiesFile` option, for example to `classpath:quartz.properties`
-or `file:/etc/myapp/quartz.properties`.
+To use such a file, set the `propertiesFile` option of the component (it is not an endpoint option),
+for example to `classpath:quartz.properties` or `file:/etc/myapp/quartz.properties`.
 To keep the default file without the WARN, for example when the application keeps a `quartz.properties` file
 at the root of the classpath for a Quartz scheduler of its own, set `propertiesFile` to `classpath:org/quartz/quartz.properties`.
 
-However, the Camel xref:quartz-component.adoc[Quartz] component also allows you
-to configure properties:
+The Quartz properties are set with the component options `properties`, `propertiesRef` and `propertiesFile`
+(see the component options above). They are options of the component, so set them on the component,
+such as `camel.component.quartz.properties-file=classpath:quartz.properties`, and not in the endpoint URI.
+The `properties` option takes precedence over `propertiesRef`, which takes precedence over `propertiesFile`.
 
-[width="100%",cols="10%,10%,10%,70%",options="header",]
-|===
-|Parameter |Default |Type |Description
-
-|`properties` |`null` |`Properties` |You can configure a `java.util.Properties` instance.
-
-|`propertiesFile` |`null` |`String` |File name of the properties to load from the classpath
-|===
-
-To do this, you can configure this in Spring XML as follows
+For example, on a `QuartzComponent` bean in Spring XML:
 
 [source,xml]
 ----
@@ -126,6 +119,45 @@ to keep running on the other nodes in the cluster.
 
 NOTE: When running in clustered node, no checking is done to ensure
 unique job name/group for endpoints.
+
+A clustered scheduler keeps its jobs and triggers in a database with the JDBC job store. All the nodes use the same
+database, and Quartz fires each trigger on one node only. For example, in a properties file that you set with the
+`propertiesFile` option (such as `classpath:quartz.properties`):
+
+[source,properties]
+----
+org.quartz.scheduler.instanceName = MyScheduler
+org.quartz.scheduler.instanceId = AUTO
+org.quartz.threadPool.threadCount = 5
+org.quartz.jobStore.class = org.quartz.impl.jdbcjobstore.JobStoreTX
+org.quartz.jobStore.driverDelegateClass = org.quartz.impl.jdbcjobstore.PostgreSQLDelegate
+org.quartz.jobStore.dataSource = myDS
+org.quartz.jobStore.isClustered = true
+org.quartz.dataSource.myDS.provider = hikaricp
+org.quartz.dataSource.myDS.driver = org.postgresql.Driver
+org.quartz.dataSource.myDS.URL = jdbc:postgresql://dbhost:5432/quartz
+org.quartz.dataSource.myDS.user = quartz
+org.quartz.dataSource.myDS.password = secret
+org.quartz.dataSource.myDS.maxConnections = 5
+----
+
+The database needs the tables of Quartz, created with the SQL scripts of the Quartz distribution, and the application
+needs the JDBC driver and HikariCP on the classpath. Every node uses the same `instanceName`, and `instanceId = AUTO`
+gives each node its own id.
+
+With `spring-boot-starter-quartz`, configure the scheduler of Spring Boot instead (see
+"Using your own scheduler" above), for example with `spring.quartz.job-store-type = jdbc` and
+`spring.quartz.properties.org.quartz.jobStore.isClustered = true`.
+
+Use the same CamelContext name on every node: a job keeps the name of the CamelContext that scheduled it, and another
+node runs it only in a CamelContext with that name.
+
+To run a whole route on one node only, for any kind of consumer, see xref:manual::clustering.adoc[Clustering] and the
+xref:master-component.adoc[Master] component, for example `master:myLock:quartz:myGroup/myTimer?cron=0+0/5+*+*+*+?`.
+
+A trigger that fires only once (no `cron` and `trigger.repeatCount=0`) is removed from the job store by Quartz after it
+has fired. A node that starts later does not find it, and schedules it again, so it fires once more. To run such a job
+once for the whole cluster, use the Master component, which starts the route on one node only.
 
 === Keeping the trigger when the route stops
 
@@ -213,6 +245,43 @@ valid URI syntax:
 |`+` | _Space_
 |===
 
+=== Changing the schedule at runtime
+
+The trigger of a route is created from the `cron` option of its endpoint when the endpoint starts. To change the
+schedule, the recommended way is a route template with the cron as a parameter: remove the route, and add it again
+with the new value. When the trigger still exists in the scheduler (for example, with `deleteJob=false`), the endpoint
+reschedules it with the new cron.
+
+._Java-only: add the route again with a new cron_
+[source,java]
+----
+routeTemplate("reportTemplate").templateParameter("cron")
+    .from("quartz://myGroup/report?cron={{cron}}")
+    .to("direct:report");
+
+// later, to change the schedule
+context.getRouteController().stopRoute("report");
+context.removeRoute("report");
+context.addRouteFromTemplate("report", "reportTemplate", Map.of("cron", "0 0/10 * * * ?"));
+----
+
+Or reschedule the trigger with the Quartz API. The trigger key has the name and group of the endpoint URI
+(`quartz://groupName/timerName`):
+
+._Java-only: reschedule the trigger of `quartz://myGroup/report`_
+[source,java]
+----
+Scheduler scheduler = context.getComponent("quartz", QuartzComponent.class).getScheduler();
+TriggerKey key = TriggerKey.triggerKey("report", "myGroup");
+Trigger trigger = TriggerBuilder.newTrigger().withIdentity(key)
+    .withSchedule(CronScheduleBuilder.cronSchedule("0 0/10 * * * ?"))
+    .build();
+scheduler.rescheduleJob(key, trigger);
+----
+
+The new schedule is kept when the route is stopped and started again, as the route only pauses and resumes its
+trigger. The cron of the URI applies again when the route is added again, or when the application restarts.
+
 === Specifying time zone
 
 The Quartz Scheduler allows you to configure time zone per trigger. For
@@ -245,6 +314,63 @@ quartz://groupName/timerName?cron=0+0/5+12-18+?+*+MON-FRI&trigger.endAt=2023-11-
 Note: Start and end dates may be affected by time drifts and unpredictable behavior during 
 daylight-saving time changes.
 Exercise caution, especially in environments where precise timing is critical.
+
+=== Firing at startup
+
+A simple trigger (no `cron`) fires when the scheduler starts, then every `trigger.repeatInterval` milliseconds. With
+`trigger.repeatCount=0`, it fires only once. A route added after the CamelContext has started fires after
+`triggerStartDelay` (500 ms by default).
+
+A cron trigger fires only at its next scheduled time. To also fire it once when the application starts, set a negative
+`triggerStartDelay` of at least one period of the cron expression. The start time of the trigger is then in the past,
+so Quartz has missed a fire time, and the misfire instruction of the endpoint (`MISFIRE_INSTRUCTION_FIRE_ONCE_NOW`)
+fires it once, right away. After that, the trigger follows the cron expression. For example, a daily job at midnight that
+also runs at every startup (minus one day is `-86400000` milliseconds):
+
+[tabs]
+====
+Java::
++
+[source,java]
+----
+from("quartz://daily?cron=0+0+0+*+*+?&triggerStartDelay=-86400000")
+    .to("direct:report");
+----
+
+XML::
++
+[source,xml]
+----
+<route>
+  <from uri="quartz://daily?cron=0+0+0+*+*+?&amp;triggerStartDelay=-86400000"/>
+  <to uri="direct:report"/>
+</route>
+----
+
+YAML::
++
+[source,yaml]
+----
+- route:
+    from:
+      uri: quartz://daily
+      parameters:
+        cron: "0 0 0 * * ?"
+        triggerStartDelay: -86400000
+      steps:
+        - to:
+            uri: direct:report
+----
+====
+
+This works when the endpoint creates its trigger at every start: with the in-memory job store (the default), or with a
+persistent job store and the default `deleteJob=true`. A trigger that `deleteJob=false` keeps in a persistent job store
+is not created again, so the negative start delay does not apply to it.
+
+To fire only a run that was missed while the application was down, keep the trigger instead: use a persistent job
+store (such as the JDBC job store, see "Clustering" above) with `deleteJob=false` (see "Keeping the trigger when the
+route stops"). When the application starts again after a missed fire time, Quartz fires the trigger once
+(`MISFIRE_INSTRUCTION_FIRE_ONCE_NOW`). When no fire time was missed, it waits for the next one.
 
 === Configuring misfire instructions
 

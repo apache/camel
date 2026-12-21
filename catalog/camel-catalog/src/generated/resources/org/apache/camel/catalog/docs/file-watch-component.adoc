@@ -25,6 +25,29 @@ include::partial$component-endpoint-headers.adoc[]
 // component options: END
 
 
+== Usage
+
+=== Local directories
+
+The consumer gets the change events from the operating system (the Java `WatchService` of the file system of `path`,
+or the native API on macOS), so it watches a directory of the local file system. It cannot watch a remote location,
+such as an FTP or SFTP server: use the xref:ftp-component.adoc[FTP] or xref:sftp-component.adoc[SFTP] consumer, which
+polls the server. On a network share (NFS, SMB), the operating system may not report the changes made by other
+machines: use the polling xref:file-component.adoc[File] consumer there.
+
+=== Large directory trees
+
+When the consumer starts, it walks the directory tree below `path` (all of it with the default `recursive=true`),
+and hashes every file, so it can drop duplicate events later. The default `#murmur3FFileHasher` reads each file in
+full. The consumer, and so the route, only starts once this is done, which can take long on a large tree.
+
+To start faster:
+
+* `fileHasher=#lastModifiedTimeFileHasher` uses the last modified time of a file instead of its content.
+* `useFileHashing=false` hashes no file, but the route can then receive the same event more than once.
+* `recursive=false` hashes only the files directly in the directory, if the events of the subdirectories are not needed.
+
+
 == Examples
 
 === Recursive watch all events (file creation, file deletion, file modification):

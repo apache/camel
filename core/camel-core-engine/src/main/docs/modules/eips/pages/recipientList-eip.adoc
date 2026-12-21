@@ -42,6 +42,12 @@ The Recipient List EIP has many features and is based on the xref:multicast-eip.
 For example, the Recipient List EIP is capable of aggregating each message into a single
 _response_ message as the result after the Recipient List EIP.
 
+Without an `aggregationStrategy`, the message after the Recipient List is the reply of the last recipient
+(with `streaming=true`, the reply that completed last). Each recipient gets its own copy of the message, so the headers
+and the body that the other recipients set are lost, and a recipient does not see what an earlier one set.
+To pass a header from one endpoint to the next, use the xref:routingSlip-eip.adoc[Routing Slip], which sends one
+message through the endpoints in sequence.
+
 === Using Static Recipient List
 
 The following example shows how to route a request from an input `queue:a` endpoint
@@ -127,6 +133,64 @@ YAML::
             expression:
               header:
                 expression: foo
+----
+====
+
+==== Computing the recipients with a bean method
+
+The recipients can also come from a method of a Java bean, with the xref:languages:bean-language.adoc[Bean] language.
+The method returns the endpoint URIs, for example as a `List<String>`:
+
+[source,java]
+----
+public class MyRouter {
+
+    public List<String> route(String body) {
+        if (body.contains("urgent")) {
+            return List.of("jms:queue:urgent", "direct:audit");
+        }
+        return List.of("jms:queue:normal");
+    }
+}
+----
+
+Then call the method from the Recipient List, here with the bean bound in the registry as `myRouter`:
+
+[tabs]
+====
+Java::
++
+[source,java]
+----
+from("jms:queue:a")
+    .recipientList().method("myRouter", "route");
+----
+
+XML::
++
+[source,xml]
+----
+<route>
+    <from uri="jms:queue:a"/>
+    <recipientList>
+        <method ref="myRouter" method="route"/>
+    </recipientList>
+</route>
+----
+
+YAML::
++
+[source,yaml]
+----
+- route:
+    from:
+      uri: jms:queue:a
+      steps:
+        - recipientList:
+            expression:
+              method:
+                ref: myRouter
+                method: route
 ----
 ====
 
@@ -631,6 +695,37 @@ If you want to alter the exchange pattern permanently then use `.setExchangePatt
 
 See more details at xref:event-message.adoc[Event Message] and xref:requestReply-eip.adoc[Request Reply] EIPs.
 ====
+
+== @RecipientList annotation
+
+You can also use xref:manual::bean-integration.adoc[Bean Integration] with the `@RecipientList` annotation on a Java
+bean method. When Camel invokes the method, it sends the message to the endpoints that the method returns.
+The annotation has the options of the Recipient List, such as `delimiter`, `parallelProcessing` and
+`stopOnException`.
+
+[source,java]
+----
+public class MyRouter {
+
+    @RecipientList
+    public String[] route(String body) {
+        return new String[] { "jms:queue:urgent", "direct:audit" };
+    }
+}
+----
+
+Call the method with the xref:bean-eip.adoc[Bean] EIP:
+
+[source,java]
+----
+from("jms:queue:a")
+    .bean("myRouter", "route");
+----
+
+WARNING: Do not call a method annotated with `@RecipientList` from the Recipient List EIP, such as
+`.recipientList().method("myRouter", "route")`. The method sends the message to the recipients on its own, and then
+the Recipient List EIP uses the reply as the list of recipients. Use either the annotation with the Bean EIP, or a plain
+method with the Recipient List EIP.
 
 == See Also
 

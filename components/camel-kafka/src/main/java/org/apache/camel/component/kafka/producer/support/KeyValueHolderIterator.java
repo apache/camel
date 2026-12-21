@@ -33,6 +33,9 @@ public class KeyValueHolderIterator implements Iterator<KeyValueHolder<Object, P
     private final KafkaConfiguration kafkaConfiguration;
     private final String valueSerializer;
     private final String msgTopic;
+    private final Integer msgPartitionKey;
+    private final Object msgKey;
+    private final Long msgTimestamp;
     private final PropagatedHeadersProvider propagatedHeadersProvider;
 
     public KeyValueHolderIterator(Iterator<Object> msgList, Exchange exchange, KafkaConfiguration kafkaConfiguration,
@@ -48,11 +51,32 @@ public class KeyValueHolderIterator implements Iterator<KeyValueHolder<Object, P
     public KeyValueHolderIterator(Iterator<Object> msgList, Exchange exchange, KafkaConfiguration kafkaConfiguration,
                                   String valueSerializer, String msgTopic,
                                   PropagatedHeadersProvider propagatedHeadersProvider) {
+        this(msgList, exchange, kafkaConfiguration, valueSerializer, msgTopic, kafkaConfiguration.getPartitionKey(),
+             kafkaConfiguration.getKey(), null, propagatedHeadersProvider);
+    }
+
+    /**
+     * @param valueSerializer the class name of the value serializer that the Kafka producer uses, which the message
+     *                        bodies are converted for
+     * @param msgPartitionKey the partition of the records of the elements that are not an Exchange or a Message, as
+     *                        resolved from the message that holds the body (may be null)
+     * @param msgKey          the key of the records of the elements that are not an Exchange or a Message, as resolved
+     *                        from the message that holds the body, before it is converted for the key serializer (may
+     *                        be null)
+     * @param msgTimestamp    the timestamp of the records of the elements that are not an Exchange or a Message, as
+     *                        resolved from the message that holds the body (may be null)
+     */
+    public KeyValueHolderIterator(Iterator<Object> msgList, Exchange exchange, KafkaConfiguration kafkaConfiguration,
+                                  String valueSerializer, String msgTopic, Integer msgPartitionKey, Object msgKey,
+                                  Long msgTimestamp, PropagatedHeadersProvider propagatedHeadersProvider) {
         this.msgList = msgList;
         this.exchange = exchange;
         this.kafkaConfiguration = kafkaConfiguration;
         this.valueSerializer = valueSerializer;
         this.msgTopic = msgTopic;
+        this.msgPartitionKey = msgPartitionKey;
+        this.msgKey = msgKey;
+        this.msgTimestamp = msgTimestamp;
         this.propagatedHeadersProvider = propagatedHeadersProvider;
     }
 
@@ -88,14 +112,14 @@ public class KeyValueHolderIterator implements Iterator<KeyValueHolder<Object, P
         }
 
         Object convertedBody = tryConvertToSerializedType(exchange, body, valueSerializer);
-        Object key = kafkaConfiguration.getKey() != null
-                ? tryConvertToSerializedType(exchange, kafkaConfiguration.getKey(), kafkaConfiguration.getKeySerializer())
+        Object key = msgKey != null
+                ? tryConvertToSerializedType(exchange, msgKey, kafkaConfiguration.getKeySerializer())
                 : null;
 
         return new KeyValueHolder<>(
                 body,
                 new ProducerRecord<>(
-                        msgTopic, null, null, key, convertedBody,
+                        msgTopic, msgPartitionKey, msgTimestamp, key, convertedBody,
                         propagatedHeadersProvider.getHeaders(exchange, exchange.getIn())));
     }
 

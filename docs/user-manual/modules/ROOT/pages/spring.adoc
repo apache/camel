@@ -21,6 +21,31 @@ started with XML files as a popular and common configuration for building Spring
 
 To use Camel with Spring XML files see the xref:spring-xml-extensions.adoc[Spring XML] documentation.
 
+To run Spring XML files from a main class (without Spring Boot), see xref:components:others:spring-main.adoc[Spring Main].
+
+== Using Camel with plain Spring Java configuration
+
+The `camel-spring-javaconfig` module was removed in Camel 3.15.
+For Spring with Java configuration, use Camel on Spring Boot, which finds the `RouteBuilder` beans and starts Camel.
+
+Without Spring Boot, add the `camel-spring` dependency and define a `SpringCamelContext` as a `@Bean`.
+It starts when Spring refreshes the application context (on the `ContextRefreshedEvent`).
+It does not pick up `RouteBuilder` beans, so add the routes yourself:
+
+[source,java]
+----
+@Configuration
+public class CamelConfig {
+
+    @Bean
+    public SpringCamelContext camelContext(ApplicationContext applicationContext) throws Exception {
+        SpringCamelContext camelContext = new SpringCamelContext(applicationContext);
+        camelContext.addRoutes(new MyRouteBuilder());
+        return camelContext;
+    }
+}
+----
+
 == Using Spring dependency injection
 
 Spring dependency injection is integrated first-class when using Camel and Spring together.

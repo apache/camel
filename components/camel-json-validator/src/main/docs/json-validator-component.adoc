@@ -134,3 +134,104 @@ YAML::
 If you use the default schema loader, it will try to determine the schema version from the $schema property and instruct the https://github.com/networknt[validator] appropriately.  If it can't find (or doesn't recognize) the $schema property, it will assume your schema is version https://json-schema.org/specification-links.html#draft-2019-09-formerly-known-as-draft-8[2019-09].
 
 If your schema is local to your application (e.g. a classpath location as opposed to URL), your schema can also contain `$ref` links to a relative subschema in the classpath.  Per the JSON schema spec, your schema must not have an $id identifier property for this to work properly.  See the https://github.com/apache/camel/blob/main/components/camel-json-validator/src/test/java/org/apache/camel/component/jsonvalidator/LocalRefSchemaTest.java[unit test] and https://github.com/apache/camel/blob/main/components/camel-json-validator/src/test/resources/org/apache/camel/component/jsonvalidator/Order.json[schema] for an example.
+
+=== Custom schema loader
+
+The `uriSchemaLoader` option takes a custom `JsonUriSchemaLoader`, which creates the schema from the endpoint path.
+Use one to configure the `SchemaRegistry` of the JSON Schema Validator (version 3) yourself.
+
+For example, schemas with an `$id` resolve each `$ref` against that `$id`, so `"$ref": "customer.json"` in a schema with
+the `$id` `https://example.com/schemas/order.json` points to `https://example.com/schemas/customer.json`. The loader
+below maps that prefix to the `schemas` folder on the classpath, so the schemas are not downloaded:
+
+[source,java]
+----
+import com.networknt.schema.Schema;
+import com.networknt.schema.SchemaLocation;
+import com.networknt.schema.SchemaRegistry;
+import com.networknt.schema.SpecificationVersion;
+import org.apache.camel.CamelContext;
+import org.apache.camel.component.jsonvalidator.JsonUriSchemaLoader;
+
+public class ClasspathSchemaLoader implements JsonUriSchemaLoader {
+
+    @Override
+    public Schema createSchema(CamelContext camelContext, String schemaUri) throws Exception {
+        SchemaRegistry registry = SchemaRegistry.withDefaultDialect(SpecificationVersion.DRAFT_2020_12,
+                builder -> builder.schemaIdResolvers(resolvers -> resolvers
+                        .mapPrefix("https://example.com/schemas/", "classpath:schemas/")));
+        return registry.getSchema(SchemaLocation.of(schemaUri));
+    }
+}
+----
+
+Bind the loader as a bean named `classpathSchemaLoader`, and use the `$id` of the root schema as the endpoint path:
+
+[tabs]
+====
+Java::
++
+[source,java]
+----
+from("direct:start")
+    .to("json-validator:https://example.com/schemas/order.json?uriSchemaLoader=#classpathSchemaLoader")
+    .to("mock:end");
+----
+
+XML::
++
+[source,xml]
+----
+<route>
+  <from uri="direct:start"/>
+  <to uri="json-validator:https://example.com/schemas/order.json?uriSchemaLoader=#classpathSchemaLoader"/>
+  <to uri="mock:end"/>
+</route>
+----
+
+YAML::
++
+[source,yaml]
+----
+- route:
+    from:
+      uri: direct:start
+      steps:
+        - to:
+            uri: json-validator:https://example.com/schemas/order.json
+            parameters:
+              uriSchemaLoader: "#classpathSchemaLoader"
+        - to:
+            uri: mock:end
+----
+====
+
+=== Reading the validation errors
+
+When the JSON is not valid, the endpoint throws a `JsonValidationException`. Its message lists all the errors, and
+`getErrors()` returns them as `com.networknt.schema.Error` objects. Each error has the location in the JSON
+(`getInstanceLocation()`) and a message (`getMessage()`).
+
+The route below sends the errors to the `mock:invalid` endpoint in the `validationErrors` header:
+
+[source,java]
+----
+onException(JsonValidationException.class)
+    .handled(true)
+    .process(exchange -> {
+        JsonValidationException cause
+                = exchange.getProperty(Exchange.EXCEPTION_CAUGHT, JsonValidationException.class);
+        List<String> messages = new ArrayList<>();
+        for (Error error : cause.getErrors()) {
+            messages.add(error.getInstanceLocation() + ": " + error.getMessage());
+        }
+        exchange.getMessage().setHeader("validationErrors", messages);
+    })
+    .to("mock:invalid");
+
+from("direct:start")
+    .to("json-validator:myschema.json")
+    .to("mock:valid");
+----
+
+An entry of the header reads like `/customer: required property 'name' not found`.

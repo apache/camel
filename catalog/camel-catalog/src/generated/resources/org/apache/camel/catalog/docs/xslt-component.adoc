@@ -48,6 +48,53 @@ include::partial$component-endpoint-options.adoc[]
 include::partial$component-endpoint-headers.adoc[]
 // component options: END
 
+== Which XSLT processor
+
+The `xslt` component gets its `TransformerFactory` from JAXP (`TransformerFactory.newInstance()`).
+Without other configuration, this is the processor built into the JDK (XSLTC), which supports XSLT 1.0 only.
+
+* For XSLT 2.0 or 3.0, use the xref:xslt-saxon-component.adoc[XSLT Saxon] component.
+* JAXP picks another implementation when one is on the class path.
+Saxon registers itself this way, so with Saxon on the class path (for example from `camel-xslt-saxon` or `camel-saxon`), plain `xslt` endpoints run on Saxon as well.
+* To choose the processor yourself, set the `transformerFactoryClass` or `transformerFactory` option.
+
+The transformer factory that Camel creates denies access to external resources from a stylesheet,
+see <<_getting_usable_parameters_into_the_xslt,Getting Usable Parameters into the XSLT>>.
+
+=== Secure processing and extension functions
+
+The transformer factory that Camel creates turns on `FEATURE_SECURE_PROCESSING`.
+It also sets `ACCESS_EXTERNAL_DTD` and `ACCESS_EXTERNAL_STYLESHEET` to the empty value, which denies all external access.
+
+With the JDK processor, secure processing turns off extension functions.
+A stylesheet that calls Java, such as `math:abs(-3)` with `xmlns:math="http://xml.apache.org/xalan/java/java.lang.Math"`,
+then fails with `Use of the extension function ... is not allowed when the secure processing feature is set to true`.
+JDK 25 turns extension functions off by default as well, with `jdk.xml.enableExtensionFunctions=false` in its `conf/jaxp.properties`.
+With Saxon as the processor, see the secure processing section of the xref:xslt-saxon-component.adoc[XSLT Saxon] component.
+
+To allow extension functions on the factory that Camel creates, turn off secure processing with a `transformerFactoryConfigurationStrategy`.
+The strategy runs after Camel has configured the factory, so external access stays denied:
+
+._Java-only: allowing extension functions_
+[source,java]
+----
+XsltComponent xslt = context.getComponent("xslt", XsltComponent.class);
+xslt.setTransformerFactoryConfigurationStrategy((factory, endpoint) -> {
+    try {
+        factory.setFeature(XMLConstants.FEATURE_SECURE_PROCESSING, false);
+    } catch (TransformerConfigurationException e) {
+        throw new IllegalStateException(e);
+    }
+});
+----
+
+The strategy can also be set on one endpoint, with `transformerFactoryConfigurationStrategy=#myStrategy`.
+The JVM system property `jdk.xml.enableExtensionFunctions=true` allows extension functions in the JDK processor as well, for every factory in the JVM.
+
+Camel does not turn on secure processing or deny external access on a factory that you set with `transformerFactory`,
+nor on one it creates from `transformerFactoryClass`.
+Configure that factory yourself, for example in the strategy, which runs on it as well.
+
 == Using XSLT endpoints
 
 The following format is an example of using an XSLT template to formulate a response for a message for InOut
