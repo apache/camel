@@ -25,7 +25,6 @@ import org.apache.camel.EndpointInject;
 import org.apache.camel.ProducerTemplate;
 import org.apache.camel.ServiceStatus;
 import org.apache.camel.test.main.junit5.CamelMainTest;
-import org.apache.camel.test.main.junit5.CamelTest;
 import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -38,9 +37,8 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotSame;
 import static org.junit.jupiter.api.Assertions.assertSame;
 
-@CamelMainTest(properties = {
-        "camel.main.routesIncludePattern=method-routes/base.xml", "message=class",
-        "camel.component.properties.location=classpath:method-base.properties" })
+@CamelMainTest(properties = { "camel.main.routesIncludePattern=method-routes/base.xml", "message=class" },
+               propertyPlaceholderLocations = "classpath:method-base.properties")
 @TestInstance(TestInstance.Lifecycle.PER_CLASS)
 class MethodCamelTestPerClassTest {
 
@@ -56,7 +54,7 @@ class MethodCamelTestPerClassTest {
     @BeforeEach
     void checkLifecycle(TestInfo testInfo) {
         assertEquals(ServiceStatus.Started, context.getStatus());
-        if (testInfo.getTestMethod().orElseThrow().isAnnotationPresent(CamelTest.class)) {
+        if (testInfo.getTestMethod().orElseThrow().isAnnotationPresent(CamelMainTest.class)) {
             for (CamelContext previous : methodContexts) {
                 assertNotSame(previous, context);
                 assertEquals(ServiceStatus.Stopped, previous.getStatus());
@@ -88,8 +86,8 @@ class MethodCamelTestPerClassTest {
         assertEquals(ServiceStatus.Started, sharedContext.getStatus());
     }
 
-    @CamelTest(value = "method-routes/extra.xml", routeLocations = "method-routes/route.xml",
-               properties = "message=first")
+    @CamelMainTest(value = "method-routes/extra.xml", routeLocations = "method-routes/route.xml",
+                   properties = "message=first")
     void shouldAppendBothRouteLocationAttributesAndOverrideClassProperties() throws Exception {
         assertEquals("first", template.requestBody("direct:method", "ignored", String.class));
         assertEquals("base", template.requestBody("direct:base", "ignored", String.class));
@@ -97,12 +95,13 @@ class MethodCamelTestPerClassTest {
         assertEquals("base-file", context.resolvePropertyPlaceholders("{{baseOnly}}"));
     }
 
-    @CamelTest(routeLocations = "method-routes/route.xml",
-               properties = "message=second",
-               propertyLocations = "classpath:method-extra.properties")
+    @CamelMainTest(routeLocations = "method-routes/route.xml",
+                   properties = "message=second",
+                   propertyPlaceholderLocations = "classpath:method-extra.properties")
     void shouldUseIndependentPropertiesAndRoutes() throws Exception {
         assertEquals("second", template.requestBody("direct:method", "ignored", String.class));
         assertEquals(2, context.getRoutes().size());
+        assertEquals("extra", context.resolvePropertyPlaceholders("{{sharedKey}}"));
         assertEquals("extra-file", context.resolvePropertyPlaceholders("{{extraOnly}}"));
         assertEquals("base-file", context.resolvePropertyPlaceholders("{{baseOnly}}"));
     }
@@ -124,13 +123,13 @@ class MethodCamelTestPerClassTest {
     @TestInstance(TestInstance.Lifecycle.PER_CLASS)
     class NestedTest {
 
-        @CamelTest(routeLocations = "method-routes/route.xml")
+        @CamelMainTest(routeLocations = "method-routes/route.xml")
         void shouldInheritNestedConfiguration() throws Exception {
             assertEquals("nested", template.requestBody("direct:method", "ignored", String.class));
         }
 
-        @CamelTest(routeLocations = "method-routes/route.xml",
-                   properties = "message=nested-method")
+        @CamelMainTest(routeLocations = "method-routes/route.xml",
+                       properties = "message=nested-method")
         void shouldOverrideNestedConfiguration() throws Exception {
             assertEquals("nested-method", template.requestBody("direct:method", "ignored", String.class));
         }

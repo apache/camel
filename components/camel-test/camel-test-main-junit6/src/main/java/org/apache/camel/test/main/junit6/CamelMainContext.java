@@ -19,10 +19,14 @@ package org.apache.camel.test.main.junit6;
 import java.lang.reflect.Constructor;
 import java.lang.reflect.InvocationTargetException;
 import java.lang.reflect.Method;
+import java.util.Arrays;
 import java.util.List;
-import java.util.stream.Collectors;
+import java.util.Map;
+import java.util.Optional;
+import java.util.stream.Stream;
 
 import org.apache.camel.CamelConfiguration;
+import org.apache.camel.Endpoint;
 import org.apache.camel.Exchange;
 import org.apache.camel.ExtendedCamelContext;
 import org.apache.camel.NamedNode;
@@ -40,6 +44,7 @@ import org.apache.camel.model.ProcessorDefinition;
 import org.apache.camel.spi.CamelBeanPostProcessor;
 import org.apache.camel.spi.Registry;
 import org.apache.camel.support.BreakpointSupport;
+import org.apache.camel.support.EndpointHelper;
 import org.apache.camel.support.PluginHelper;
 import org.junit.jupiter.api.extension.ExtensionContext;
 import org.junit.platform.commons.support.HierarchyTraversalMode;
@@ -48,17 +53,29 @@ import static org.apache.camel.support.ObjectHelper.invokeMethod;
 import static org.apache.camel.util.ReflectionHelper.doWithFields;
 import static org.apache.camel.util.ReflectionHelper.getField;
 import static org.junit.platform.commons.support.AnnotationSupport.findAnnotatedMethods;
+import static org.junit.platform.commons.support.AnnotationSupport.findAnnotation;
 
 /**
  * An internal class representing the context of the test that is stored by the extension and closed automatically by
- * JUnit 5.
+ * JUnit 6.
  */
 final class CamelMainContext implements AutoCloseable {
+
+    static Optional<CamelMainTest> methodAnnotation(ExtensionContext context) {
+        return context.getTestMethod().flatMap(method -> findAnnotation(method, CamelMainTest.class));
+    }
+
+    static CamelMainTest outerClassAnnotation(ExtensionContext context) {
+        return context.getRequiredTestInstances().getAllInstances().stream()
+                .map(instance -> findAnnotation(instance.getClass(), CamelMainTest.class))
+                .flatMap(Optional::stream).findFirst().or(() -> methodAnnotation(context)).orElseThrow();
+    }
 
     /**
      * The Camel context used for the test.
      */
     private final ModelCamelContext camelContext;
+    private boolean restoreInjection;
 
     /**
      * Construct a {@code CamelMainContext} with the given Camel context.
@@ -76,11 +93,25 @@ final class CamelMainContext implements AutoCloseable {
         return camelContext;
     }
 
-    /**
-     * Start the underlying Camel context.
-     */
-    void start() {
-        camelContext.start();
+    void markInjectionForRestore() {
+        restoreInjection = true;
+    }
+
+    void restoreInjectionIfNeeded(ExtensionContext context) throws Exception {
+        if (!restoreInjection) {
+            return;
+        }
+        CamelBeanPostProcessor beanPostProcessor = PluginHelper.getBeanPostProcessor(camelContext.getCamelContextExtension());
+        for (Object instance : context.getRequiredTestInstances().getAllInstances()) {
+            initInstance(beanPostProcessor, instance);
+        }
+        restoreInjection = false;
+    }
+
+    private static void initInstance(CamelBeanPostProcessor beanPostProcessor, Object instance) throws Exception {
+        String className = instance.getClass().getName();
+        beanPostProcessor.postProcessBeforeInitialization(instance, className);
+        beanPostProcessor.postProcessAfterInitialization(instance, className);
     }
 
     @Override
@@ -110,10 +141,13 @@ final class CamelMainContext implements AutoCloseable {
          * The test instances, ordered from outermost to innermost.
          */
         private final List<Object> instances;
+        private final CamelMainTest methodAnnotation;
+        private final Class<?> testClass;
         /**
          * The flag indicating whether JMX should be enabled.
          */
         private boolean useJmx;
+
         /**
          * The flag indicating whether CamelContext should auto start routes.
          */
@@ -127,11 +161,11 @@ final class CamelMainContext implements AutoCloseable {
          */
         private Builder(ExtensionContext context) {
             this.instances = context.getRequiredTestInstances().getAllInstances();
-            this.annotations = instances.stream()
-                    .map(Object::getClass)
-                    .filter(tClass -> tClass.isAnnotationPresent(CamelMainTest.class))
-                    .map(tClass -> tClass.getAnnotation(CamelMainTest.class))
-                    .collect(Collectors.toList());
+            this.methodAnnotation = CamelMainContext.methodAnnotation(context).orElse(null);
+            this.annotations = Stream.concat(instances.stream()
+                    .map(instance -> findAnnotation(instance.getClass(), CamelMainTest.class))
+                    .flatMap(Optional::stream), Stream.ofNullable(methodAnnotation)).toList();
+            this.testClass = context.getRequiredTestClass();
         }
 
         Builder useJmx(boolean useJmx) {
@@ -148,29 +182,78 @@ final class CamelMainContext implements AutoCloseable {
          * Build the {@code CamelMainContext} and its underlying Camel context based on the data extracted from the
          * annotation {@code CamelMainTest}.
          *
-         * @return           a new instance of {@code CamelMainContext} with its underlying Camel context initialized.
+         * @return           a new instance of {@code CamelMainContext} with its underlying Camel context started.
          * @throws Exception if an error occurs while initializing the Camel context.
          */
         CamelMainContext build() throws Exception {
-            final ModelCamelContext camelContext = new DefaultCamelContext();
-            final ExtendedCamelContext extendedCamelContext = camelContext.getCamelContextExtension();
-            mockEndpointsIfNeeded(extendedCamelContext);
-            configureShutdownTimeout(camelContext);
-            configureDebuggerIfNeeded(camelContext);
-            initCamelContext(camelContext);
-            if (camelContext.isAutoStartup()) {
-                camelContext.setAutoStartup(autoStartup);
+            final ModelCamelContext camelContext = createCamelContext();
+            try {
+                final ExtendedCamelContext extendedCamelContext = camelContext.getCamelContextExtension();
+                mockEndpointsIfNeeded(extendedCamelContext);
+                configureShutdownTimeout(camelContext);
+                configureDebuggerIfNeeded(camelContext);
+                initCamelContext(camelContext);
+                if (camelContext.isAutoStartup()) {
+                    camelContext.setAutoStartup(autoStartup);
+                }
+                final CamelBeanPostProcessor beanPostProcessor = PluginHelper.getBeanPostProcessor(extendedCamelContext);
+                for (Object instance : instances) {
+                    initInstance(beanPostProcessor, instance);
+                    replaceBeansInRegistry(camelContext.getRegistry(), instance);
+                }
+                for (CamelMainTest annotation : annotations) {
+                    applyReplaceRouteFromWith(camelContext, annotation);
+                    adviceRoutes(camelContext, beanPostProcessor, annotation);
+                }
+                camelContext.start();
+                return new CamelMainContext(camelContext);
+            } catch (Exception e) {
+                try {
+                    camelContext.close();
+                } catch (Exception closeException) {
+                    e.addSuppressed(closeException);
+                }
+                throw e;
             }
-            final CamelBeanPostProcessor beanPostProcessor = PluginHelper.getBeanPostProcessor(extendedCamelContext);
-            for (Object instance : instances) {
-                initInstance(beanPostProcessor, instance);
-                replaceBeansInRegistry(camelContext.getRegistry(), instance);
+        }
+
+        private ModelCamelContext createCamelContext() {
+            String[] mocks
+                    = annotations.stream().flatMap(a -> Arrays.stream(a.replaceEndpointsWithMock())).toArray(String[]::new);
+            String[] stubs
+                    = annotations.stream().flatMap(a -> Arrays.stream(a.replaceEndpointsWithStub())).toArray(String[]::new);
+            if (mocks.length == 0 && stubs.length == 0) {
+                return new DefaultCamelContext();
             }
-            for (CamelMainTest annotation : annotations) {
-                applyReplaceRouteFromWith(camelContext, annotation);
-                adviceRoutes(camelContext, beanPostProcessor, annotation);
+            return new DefaultCamelContext() {
+                @Override
+                protected Endpoint doGetEndpoint(
+                        String uri, String explicitRawUri, Map<String, Object> parameters, boolean normalized,
+                        boolean prototype, boolean literalOptionBinding) {
+                    String resolved = normalized ? uri : EndpointHelper.resolveEndpointUriPropertyPlaceholders(this, uri);
+                    String replacement = replacementUri(this, resolved, mocks, stubs);
+                    if (replacement != null) {
+                        return super.doGetEndpoint(replacement, null, null, false, prototype, literalOptionBinding);
+                    }
+                    return super.doGetEndpoint(uri, explicitRawUri, parameters, normalized, prototype, literalOptionBinding);
+                }
+            };
+        }
+
+        private static String replacementUri(ModelCamelContext context, String uri, String[] mocks, String[] stubs) {
+            if (uri.startsWith("mock:") || uri.startsWith("stub:")) {
+                return null;
             }
-            return new CamelMainContext(camelContext);
+            String prefix;
+            if (Arrays.stream(mocks).anyMatch(pattern -> EndpointHelper.matchEndpoint(context, uri, pattern))) {
+                prefix = "mock:";
+            } else if (Arrays.stream(stubs).anyMatch(pattern -> EndpointHelper.matchEndpoint(context, uri, pattern))) {
+                prefix = "stub:";
+            } else {
+                return null;
+            }
+            int query = uri.indexOf('?');
+            return prefix + (query < 0 ? uri : uri.substring(0, query)).replaceFirst("://", ":");
         }
 
         /**
@@ -181,16 +264,7 @@ final class CamelMainContext implements AutoCloseable {
          */
         private void configureShutdownTimeout(ModelCamelContext context) {
             // Get the value of the attribute from the annotation of the outer class
-            context.getShutdownStrategy().setTimeout(getOuterClassAnnotation().shutdownTimeout());
-        }
-
-        /**
-         * Inject all the Camel related object instances into the given test instance.
-         */
-        private void initInstance(CamelBeanPostProcessor beanPostProcessor, Object instance) throws Exception {
-            final Class<?> requiredTestClass = instance.getClass();
-            beanPostProcessor.postProcessBeforeInitialization(instance, requiredTestClass.getName());
-            beanPostProcessor.postProcessAfterInitialization(instance, requiredTestClass.getName());
+            context.getShutdownStrategy().setTimeout(annotations.getFirst().shutdownTimeout());
         }
 
         /**
@@ -264,16 +338,39 @@ final class CamelMainContext implements AutoCloseable {
         private MainForTest createMainForTest() {
             final MainForTest main = new MainForTest();
             main.configure().setJmxEnabled(useJmx);
-            for (CamelMainTest annotation : annotations) {
+            for (int i = 0; i < annotations.size(); i++) {
+                CamelMainTest annotation = annotations.get(i);
                 configureMainClass(main, annotation);
                 addConfigurationClasses(main, annotation);
-                configureOverrideProperties(main, annotation);
-                configurePropertyPlaceholderLocations(main, annotation);
+                configureOverrideProperties(main, annotation.properties());
+                configurePropertyPlaceholderLocations(main, annotation,
+                        methodAnnotation != null && i == annotations.size() - 1);
+                main.addRouteLocations(annotation.value());
+                main.addRouteLocations(annotation.routeLocations());
             }
             for (Object instance : instances) {
                 invokeConfigureMethods(main, instance);
             }
+            if (methodAnnotation != null) {
+                discoverMethodRoutes(main);
+            }
             return main;
+        }
+
+        private void discoverMethodRoutes(MainForTest main) {
+            if (methodAnnotation.value().length == 0 && methodAnnotation.routeLocations().length == 0) {
+                for (String extension : List.of(".camel.yaml", ".camel.xml")) {
+                    String resource = testClass.getSimpleName() + extension;
+                    if (testClass.getResource(resource) != null) {
+                        main.addRouteLocations(classpathResource(testClass, resource));
+                    }
+                }
+            }
+        }
+
+        private String classpathResource(Class<?> owner, String resource) {
+            String packagePath = owner.getPackageName().replace('.', '/');
+            return "classpath:" + (packagePath.isEmpty() ? "" : packagePath + "/") + resource;
         }
 
         /**
@@ -440,8 +537,8 @@ final class CamelMainContext implements AutoCloseable {
          * @throws RuntimeCamelException if the content of {@link CamelMainTest#properties()} doesn't have the expected
          *                               format.
          */
-        private void configureOverrideProperties(MainForTest main, CamelMainTest annotation) {
-            for (String property : annotation.properties()) {
+        private void configureOverrideProperties(MainForTest main, String[] properties) {
+            for (String property : properties) {
                 final int index = property.indexOf('=');
                 if (index == -1) {
                     throw new RuntimeCamelException(
@@ -459,17 +556,23 @@ final class CamelMainContext implements AutoCloseable {
          * <p/>
          * {@code @Nested} test classes can configure the property placeholder locations.
          */
-        private void configurePropertyPlaceholderLocations(MainForTest main, CamelMainTest annotation) {
-            final String[] locations = annotation.propertyPlaceholderLocations();
-            if (locations.length == 0) {
-                final String fileName = annotation.propertyPlaceholderFileName();
-                if (!fileName.isEmpty()) {
-                    main.setPropertyPlaceholderLocations(
-                            String.format("classpath:%s/%s;optional=true,classpath:%s;optional=true",
-                                    getOuterClassInstance().getClass().getPackageName().replace('.', '/'), fileName, fileName));
-                }
+        private void configurePropertyPlaceholderLocations(MainForTest main, CamelMainTest annotation, boolean method) {
+            String locations;
+            if (annotation.propertyPlaceholderLocations().length > 0) {
+                locations = String.join(",", annotation.propertyPlaceholderLocations());
+            } else if (!annotation.propertyPlaceholderFileName().isEmpty()) {
+                String name = annotation.propertyPlaceholderFileName();
+                Class<?> owner = method ? testClass : getOuterClassInstance().getClass();
+                locations = classpathResource(owner, name) + ";optional=true,classpath:" + name + ";optional=true";
+            } else if (method && testClass.getResource(testClass.getSimpleName() + ".properties") != null) {
+                locations = classpathResource(testClass, testClass.getSimpleName() + ".properties");
             } else {
-                main.setPropertyPlaceholderLocations(String.join(",", locations));
+                return;
+            }
+            if (method) {
+                main.setMethodPropertyLocations(locations);
+            } else {
+                main.setPropertyPlaceholderLocations(locations);
             }
         }
 
@@ -478,13 +581,6 @@ final class CamelMainContext implements AutoCloseable {
          */
         private Object getOuterClassInstance() {
             return instances.get(0);
-        }
-
-        /**
-         * @return the annotation of type {@code CamelMainTest} that has been added to the outer class.
-         */
-        private CamelMainTest getOuterClassAnnotation() {
-            return annotations.get(0);
         }
     }
 }

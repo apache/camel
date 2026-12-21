@@ -15,7 +15,7 @@ This module proposes two approaches to configure and launch Camel like a Camel M
 
 * *Legacy*: This approach consists of extending the base class `org.apache.camel.test.main.junit6.CamelMainTestSupport` and overriding the appropriate methods to enable or disable a feature.
 
-* *Annotation*: This approach consists of annotating the test classes with `org.apache.camel.test.main.junit6.CamelMainTest` with the appropriate attributes to enable or disable a feature.
+* *Annotation*: This approach consists of annotating test classes or methods with `org.apache.camel.test.main.junit6.CamelMainTest` with the appropriate attributes to enable or disable a feature.
 
 In the next section,
 for each use case both approaches are proposed with the labels *legacy* and *annotation* to differentiate them.
@@ -32,6 +32,121 @@ Maven users will need to add the following dependency to their `pom.xml` for thi
     <!-- use the same version as your Camel core version -->
 </dependency>
 ----
+
+== Configure individual test methods
+
+*Since Camel 4.25*
+
+Put `@CamelMainTest` on a method in place of JUnit's `@Test` to run it with a dedicated Camel context.
+The context starts before `@BeforeEach` and closes after `@AfterEach`.
+You can use the annotation on its own or combine it with class and nested-class configuration.
+
+[source,java]
+----
+import org.apache.camel.BeanInject;
+import org.apache.camel.CamelContext;
+import org.apache.camel.component.mock.MockEndpoint;
+import org.apache.camel.test.main.junit6.CamelMainTest;
+
+@CamelMainTest(properties = "greeting=Hello")
+class GreetingTest {
+    @BeanInject
+    CamelContext context;
+
+    @CamelMainTest(routeLocations = "classpath:routes/greeting.camel.yaml",
+                   properties = "greeting=Welcome",
+                   replaceEndpointsWithMock = "http:*")
+    void welcome() throws Exception {
+        MockEndpoint mock = context.getEndpoint("mock:http:host", MockEndpoint.class);
+        mock.expectedBodiesReceived("Welcome");
+        try (var template = context.createProducerTemplate()) {
+            template.sendBody("direct:greet", "World");
+        }
+        mock.assertIsSatisfied();
+    }
+}
+----
+
+The example assumes the route consumes from `direct:greet`, sets the body to the greeting and sends it to
+`http://host`. The method overrides the class greeting for this test alone.
+
+=== Routes and properties
+
+`value` and `routeLocations` append routes to Camel Main's effective include pattern, including routes
+configured in `application.properties`. If neither is specified on the method, Camel looks in the test
+class's package for `TestClass.camel.yaml` and `TestClass.camel.xml`.
+Each file found is loaded. Include the corresponding route DSL on the test classpath.
+
+Use `propertyPlaceholderLocations` or `propertyPlaceholderFileName` on the method to load additional
+property files. When neither is set, Camel loads `TestClass.properties` from the test package if it exists.
+Method files take precedence over the class or application files. The first file in a list wins on
+duplicate keys. Inline `properties` take precedence over files, with method values overriding class values.
+
+=== Endpoint replacement
+
+`replaceEndpointsWithMock` and `replaceEndpointsWithStub` accept exact URIs, wildcard patterns and regular
+expressions. They replace matching endpoints before Camel creates the original component, including
+dynamic endpoints. Use a stub for a consumer because a mock cannot consume. Mock replacements take
+precedence over stubs. Existing `mock:` and `stub:` endpoints are left alone.
+
+Camel drops the query parameters and changes `://` to `:` when naming replacements.
+For example, `http://host?bridgeEndpoint=true` becomes `mock:http:host` or `stub:http:host`.
+The existing `mockEndpoints` and `mockEndpointsAndSkip` options still create the original endpoint.
+
+=== Method parameters and parallel execution
+
+A method annotated with `@CamelMainTest` can declare a `CamelContext` parameter without an annotation.
+The extension supplies the context started for that method. Use `@BeanInject` for a registry bean or
+a Camel-managed template, `@PropertyInject` for a property and `@BeanConfigInject` for a configuration
+bean. These parameters are available on the annotated test method only. JUnit still resolves its own
+parameters, such as `TestInfo`.
+
+Enable `junit.jupiter.execution.parallel.enabled=true` in `junit-platform.properties` and use
+`@Execution(ExecutionMode.CONCURRENT)` to run methods concurrently. With JUnit's default `PER_METHOD`
+lifecycle, each method has its own test instance and can use injected instance fields.
+
+With `@TestInstance(PER_CLASS)`, the methods share one test instance. Keep the context and its
+dependencies in method parameters so each method uses its own values, even when both run at once.
+
+[source,java]
+----
+import org.apache.camel.BeanInject;
+import org.apache.camel.CamelContext;
+import org.apache.camel.ProducerTemplate;
+import org.apache.camel.PropertyInject;
+import org.apache.camel.test.main.junit6.CamelMainTest;
+import org.junit.jupiter.api.TestInstance;
+import org.junit.jupiter.api.parallel.Execution;
+import org.junit.jupiter.api.parallel.ExecutionMode;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertSame;
+
+@TestInstance(TestInstance.Lifecycle.PER_CLASS)
+@Execution(ExecutionMode.CONCURRENT)
+class GreetingTest {
+    @CamelMainTest(properties = "greeting=Hello")
+    void english(CamelContext context, @BeanInject ProducerTemplate template) {
+        assertSame(context, template.getCamelContext());
+        assertEquals("Hello", context.resolvePropertyPlaceholders("{{greeting}}"));
+    }
+
+    @CamelMainTest(properties = "greeting=Bonjour")
+    void french(@PropertyInject("greeting") String greeting) {
+        assertEquals("Bonjour", greeting);
+    }
+}
+----
+
+Concurrent method-scoped tests reject Camel injection into fields or setters on a shared instance,
+including inherited members and enclosing `@Nested` test instances. This also applies to static
+injection points and to shared instances implementing `CamelContextAware`. For example, replace
+`@EndpointInject("direct:start") ProducerTemplate template` on a shared field with a
+`@BeanInject ProducerTemplate template` parameter and call `template.sendBody("direct:start", body)`.
+Keep mutable state local to each method and isolate external resources such as ports and files.
+
+Sequential `PER_CLASS` tests can still use injected fields. Ordinary JUnit `@Test` methods retain the
+class context and do not receive method-scoped parameters.
 
 == Specify a main class
 

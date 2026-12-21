@@ -25,7 +25,6 @@ import org.apache.camel.component.mock.MockEndpoint;
 import org.apache.camel.component.stub.StubEndpoint;
 import org.apache.camel.main.MainConfigurationProperties;
 import org.apache.camel.test.main.junit5.CamelMainTest;
-import org.apache.camel.test.main.junit5.CamelTest;
 import org.apache.camel.test.main.junit5.Configure;
 
 import static org.junit.jupiter.api.Assertions.assertInstanceOf;
@@ -51,8 +50,8 @@ class MethodEndpointReplacementTest {
         });
     }
 
-    @CamelTest(mockEndpoints = "unavailable:*", stubEndpoints = "unavailable:*",
-               properties = "destination=unavailable:out")
+    @CamelMainTest(replaceEndpointsWithMock = "unavailable:*", replaceEndpointsWithStub = "unavailable:*",
+                   properties = "destination=unavailable:out")
     void shouldReplaceDynamicEndpointsAndPreferMocks() throws Exception {
         MockEndpoint mock = context.getEndpoint("mock:unavailable:out", MockEndpoint.class);
         mock.expectedBodiesReceived("unavailable:out?invalid=true");
@@ -62,7 +61,7 @@ class MethodEndpointReplacementTest {
         assertNull(context.getComponent("unavailable", false));
     }
 
-    @CamelTest(stubEndpoints = "unavailable:.*")
+    @CamelMainTest(replaceEndpointsWithStub = "unavailable:.*")
     void shouldStubAnUnavailableConsumerAndProducer() throws Exception {
         StubEndpoint stub = assertInstanceOf(StubEndpoint.class, context.getEndpoint("unavailable:queue?invalid=true"));
         assertSame(stub, context.getEndpoint("stub:unavailable:queue"));

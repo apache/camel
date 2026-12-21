@@ -16,13 +16,26 @@
  */
 package org.apache.camel.test.main.junit5;
 
+import java.lang.reflect.AnnotatedElement;
+import java.lang.reflect.Modifier;
+import java.lang.reflect.Parameter;
+
+import org.apache.camel.BeanConfigInject;
+import org.apache.camel.BeanInject;
+import org.apache.camel.CamelContext;
+import org.apache.camel.CamelContextAware;
+import org.apache.camel.EndpointInject;
+import org.apache.camel.Produce;
+import org.apache.camel.PropertyInject;
 import org.apache.camel.RuntimeCamelException;
 import org.apache.camel.api.management.ManagedCamelContext;
 import org.apache.camel.api.management.mbean.ManagedCamelContextMBean;
+import org.apache.camel.impl.engine.CamelPostProcessorHelper;
 import org.apache.camel.model.ModelCamelContext;
 import org.apache.camel.spi.DumpRoutesStrategy;
 import org.apache.camel.test.junit5.util.CamelContextTestHelper;
 import org.apache.camel.test.junit5.util.CamelRouteCoverageDumper;
+import org.apache.camel.util.ReflectionHelper;
 import org.apache.camel.util.StopWatch;
 import org.apache.camel.util.StringHelper;
 import org.apache.camel.util.TimeUtils;
@@ -30,29 +43,29 @@ import org.junit.jupiter.api.TestInstance;
 import org.junit.jupiter.api.extension.AfterTestExecutionCallback;
 import org.junit.jupiter.api.extension.BeforeEachCallback;
 import org.junit.jupiter.api.extension.BeforeTestExecutionCallback;
-import org.junit.jupiter.api.extension.Extension;
+import org.junit.jupiter.api.extension.ExtensionConfigurationException;
 import org.junit.jupiter.api.extension.ExtensionContext;
+import org.junit.jupiter.api.extension.ParameterContext;
+import org.junit.jupiter.api.extension.ParameterResolver;
+import org.junit.jupiter.api.parallel.ExecutionMode;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import static org.apache.camel.test.junit5.TestSupport.isCamelDebugPresent;
 import static org.junit.jupiter.api.extension.ExtensionContext.Namespace.create;
-import static org.junit.platform.commons.support.AnnotationSupport.findAnnotation;
 
 /**
  * {@code CamelMainExtension} is a JUnit 5 extension meant to manage the lifecycle of a Camel context simulating a Camel
- * Main application. This extension should not be called explicitly, a test class should only be annotated with the
- * annotation {@link CamelMainTest}, or a method with {@link CamelTest}, to trigger this extension.
+ * Main application. Annotate a class or a method with {@link CamelMainTest} to trigger this extension.
  *
  * @see CamelMainTest
- * @see CamelTest
  * @see AdviceRouteMapping
  * @see Configure
  * @see ReplaceInRegistry
  * @see DebuggerCallback
  */
 final class CamelMainExtension
-        implements Extension, BeforeEachCallback, BeforeTestExecutionCallback, AfterTestExecutionCallback {
+        implements BeforeEachCallback, BeforeTestExecutionCallback, AfterTestExecutionCallback, ParameterResolver {
 
     /**
      * The logger.
@@ -62,7 +75,7 @@ final class CamelMainExtension
      * The namespace used to store the state of the test.
      */
     private static final ExtensionContext.Namespace NAMESPACE = create(CamelMainExtension.class);
-    private static final ExtensionContext.Namespace METHOD_NAMESPACE = create(CamelMainExtension.class, CamelTest.class);
+    private static final ExtensionContext.Namespace METHOD_NAMESPACE = create(CamelMainExtension.class, "method");
     /**
      * The name of the key used to store the context of the test.
      */
@@ -80,10 +93,14 @@ final class CamelMainExtension
     @Override
     public void beforeEach(ExtensionContext context) throws Exception {
         if (isMethodTest(context)) {
-            // The method context will overwrite any injection from the enclosing class store.
-            CamelMainContext shared = context.getStore(NAMESPACE).get(CONTEXT, CamelMainContext.class);
-            if (shared != null) {
-                shared.markInjectionForRestore();
+            if (context.getExecutionMode() == ExecutionMode.CONCURRENT) {
+                validateConcurrentInjection(context);
+            } else {
+                // Only sequential methods can displace injection on a shared instance.
+                CamelMainContext shared = context.getStore(NAMESPACE).get(CONTEXT, CamelMainContext.class);
+                if (shared != null) {
+                    shared.markInjectionForRestore();
+                }
             }
             context.getStore(METHOD_NAMESPACE).put(CONTEXT, createCamelMainContext(context));
         } else {
@@ -91,6 +108,68 @@ final class CamelMainExtension
                     .getOrComputeIfAbsent(CONTEXT, k -> createCamelMainContext(context), CamelMainContext.class);
             shared.restoreInjectionIfNeeded(context);
         }
+    }
+
+    private static void validateConcurrentInjection(ExtensionContext context) {
+        // An enclosing instance can be shared even when the nested class uses PER_METHOD.
+        for (ExtensionContext current = context.getParent().orElseThrow();
+             current.getTestClass().isPresent();
+             current = current.getParent().orElseThrow()) {
+            Class<?> type = current.getRequiredTestClass();
+            boolean shared = current.getTestInstanceLifecycle().orElse(null) == TestInstance.Lifecycle.PER_CLASS;
+            if (shared && CamelContextAware.class.isAssignableFrom(type)) {
+                throw sharedInjection(type.getName());
+            }
+            ReflectionHelper.doWithFields(type, field -> {
+                if ((shared || Modifier.isStatic(field.getModifiers())) && isInjectionPoint(field)) {
+                    throw sharedInjection(field.toString());
+                }
+            });
+            ReflectionHelper.doWithMethods(type, method -> {
+                if ((shared || Modifier.isStatic(method.getModifiers())) && isInjectionPoint(method)) {
+                    throw sharedInjection(method.toString());
+                }
+            });
+        }
+    }
+
+    private static boolean isInjectionPoint(AnnotatedElement member) {
+        return member.isAnnotationPresent(BeanInject.class) || member.isAnnotationPresent(BeanConfigInject.class)
+                || member.isAnnotationPresent(PropertyInject.class) || member.isAnnotationPresent(EndpointInject.class)
+                || member.isAnnotationPresent(Produce.class);
+    }
+
+    private static ExtensionConfigurationException sharedInjection(String target) {
+        return new ExtensionConfigurationException(
+                "Concurrent @CamelMainTest methods cannot inject into " + target
+                                                   + ". Use method parameters or non-static fields on PER_METHOD instances.");
+    }
+
+    @Override
+    public boolean supportsParameter(ParameterContext parameterContext, ExtensionContext context) {
+        if (!isMethodTest(context) || !parameterContext.getDeclaringExecutable().equals(context.getRequiredTestMethod())) {
+            return false;
+        }
+        Parameter parameter = parameterContext.getParameter();
+        return parameter.getType() == CamelContext.class || isInjectionPoint(parameter);
+    }
+
+    @Override
+    public Object resolveParameter(ParameterContext parameterContext, ExtensionContext context) {
+        CamelContext camelContext = context.getStore(METHOD_NAMESPACE).get(CONTEXT, CamelMainContext.class).context();
+        Parameter parameter = parameterContext.getParameter();
+        CamelPostProcessorHelper helper = new CamelPostProcessorHelper(camelContext);
+        PropertyInject property = parameter.getAnnotation(PropertyInject.class);
+        if (property != null) {
+            return helper.getInjectionPropertyValue(parameter.getType(), parameter.getParameterizedType(),
+                    property.value(), property.defaultValue(), property.separator());
+        }
+        BeanConfigInject config = parameter.getAnnotation(BeanConfigInject.class);
+        if (config != null) {
+            return helper.getInjectionBeanConfigValue(parameter.getType(), config.value());
+        }
+        BeanInject bean = parameter.getAnnotation(BeanInject.class);
+        return bean == null ? camelContext : helper.getInjectionBeanValue(parameter.getType(), bean.value());
     }
 
     @Override
@@ -150,7 +229,7 @@ final class CamelMainExtension
     }
 
     private boolean isMethodTest(ExtensionContext context) {
-        return context.getTestMethod().flatMap(method -> findAnnotation(method, CamelTest.class)).isPresent();
+        return CamelMainContext.methodAnnotation(context).isPresent();
     }
 
     /**

@@ -188,7 +188,7 @@
             <scope>test</scope>
         </dependency>
         <!--
-          YAML acceptance tests for tool search, the Chunk EIP and @CamelTest live here because a test dependency
+          YAML acceptance tests for tool search, the Chunk EIP and @CamelMainTest live here because a test dependency
           on camel-yaml-dsl in those modules would create a cycle through camel-allcomponents and camel-catalog.
         -->
         <dependency>
@@ -208,7 +208,7 @@
         </dependency>
         <dependency>
             <groupId>org.apache.camel</groupId>
-            <artifactId>camel-test-main-junit5</artifactId>
+            <artifactId>camel-test-main-junit6</artifactId>
             <scope>test</scope>
         </dependency>
 

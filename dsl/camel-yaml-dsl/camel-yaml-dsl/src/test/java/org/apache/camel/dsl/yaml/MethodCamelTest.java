@@ -26,7 +26,7 @@ import org.apache.camel.CamelContext;
 import org.apache.camel.EndpointInject;
 import org.apache.camel.ProducerTemplate;
 import org.apache.camel.component.mock.MockEndpoint;
-import org.apache.camel.test.main.junit5.CamelTest;
+import org.apache.camel.test.main.junit6.CamelMainTest;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
@@ -43,7 +43,7 @@ class MethodCamelTest {
     @EndpointInject("mock:unavailable:out")
     MockEndpoint mock;
 
-    @CamelTest(properties = "message=method=value", mockEndpoints = "unavailable:*")
+    @CamelMainTest(properties = "message=method=value", replaceEndpointsWithMock = "unavailable:*")
     void shouldOverrideDefaultPropertiesAndLoadDefaultYamlRoutes() throws Exception {
         mock.expectedBodiesReceived("method=value");
         assertEquals("method=value", template.requestBody("direct:method", "ignored", String.class));
@@ -62,7 +62,7 @@ class MethodCamelTest {
 
     @Target(ElementType.METHOD)
     @Retention(RetentionPolicy.RUNTIME)
-    @CamelTest(mockEndpoints = "unavailable:*")
+    @CamelMainTest(replaceEndpointsWithMock = "unavailable:*")
     @interface DefaultRouteTest {
     }
 }

@@ -27,14 +27,15 @@ import org.apache.camel.CamelConfiguration;
 import org.apache.camel.CamelContext;
 import org.apache.camel.spi.PropertiesComponent;
 import org.apache.camel.support.EndpointHelper;
+import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 
 /**
- * {@code @CamelMainTest} is an annotation allowing to mark a test class as a test of a Camel Main application. A
- * specific Camel context is created, initialized and started under the same conditions as a Camel Main application. The
- * annotation can be inherited from a parent class. Use {@link CamelTest} on individual methods to override properties,
- * load route resources, or replace endpoints in a context dedicated to that method, including when the test instance
- * lifecycle is {@code PER_CLASS}.
+ * Starts a Camel Main application for a test class or an individual test method. On a method this annotation includes
+ * {@link Test} and creates an isolated context even with {@code PER_CLASS}. Method configuration is applied after class
+ * configuration. The test method can receive its {@link CamelContext} directly as a parameter, and use
+ * {@code @BeanInject}, {@code @PropertyInject} or {@code @BeanConfigInject} on other parameters. For concurrent
+ * {@code PER_CLASS} tests, use method parameters instead of injecting fields or setters on the shared instance.
  * <p/>
  * In the next example, the annotation {@code CamelMainTest} on the test class {@code SomeTest} indicates that the main
  * class of the Camel Main application to simulate is {@code SomeMainClass} and has one additional configuration class
@@ -51,14 +52,36 @@ import org.junit.jupiter.api.extension.ExtendWith;
  * </pre>
  *
  * @see AdviceRouteMapping
- * @see CamelTest
  */
-@Target(ElementType.TYPE)
+@Target({ ElementType.TYPE, ElementType.METHOD, ElementType.ANNOTATION_TYPE })
+@Test
 @Retention(RetentionPolicy.RUNTIME)
 @Documented
 @Inherited
 @ExtendWith(CamelMainExtension.class)
 public @interface CamelMainTest {
+
+    /**
+     * Shorthand for {@link #routeLocations()}. Both arrays are appended to the application's route locations.
+     */
+    String[] value() default {};
+
+    /**
+     * Additional route resources. A method without explicit locations discovers class-named {@code .camel.yaml} and
+     * {@code .camel.xml} resources in the test package.
+     */
+    String[] routeLocations() default {};
+
+    /**
+     * Replace matching endpoints with mocks before creating the original component. Unlike {@link #mockEndpoints()},
+     * this skips delivery to the original endpoint. Mock replacements take precedence over stub replacements.
+     */
+    String[] replaceEndpointsWithMock() default {};
+
+    /**
+     * Replace matching endpoints with stubs before creating the original component.
+     */
+    String[] replaceEndpointsWithStub() default {};
 
     /**
      * Allows to specify the main class of the application to test if needed to simulate the same behavior as with
@@ -144,6 +167,10 @@ public @interface CamelMainTest {
     String propertyPlaceholderFileName() default "";
 
     /**
+     * On a method, files are searched before the class or application files. When neither this option nor
+     * {@link #propertyPlaceholderFileName()} is specified, the method looks for {@code TestClass.properties} in the
+     * test class's package.
+     * <p/>
      * Gives the property placeholder locations to use for the test. In case a property is defined at several property
      * placeholder locations, the value of this property in the first property placeholder location according to the
      * order in the list is used. In other words, the value of the properties defined in the first location of the
