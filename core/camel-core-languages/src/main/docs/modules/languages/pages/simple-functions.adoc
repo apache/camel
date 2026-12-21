@@ -224,6 +224,12 @@ For example `${properties:myApp.greeting}` returns the value of the `myApp.greet
 You can also specify a default value: `${properties:myApp.greeting:Hello}` returns `Hello` if the property is not set.
 And `${propertiesExist:myApp.greeting}` returns `true` or `false` depending on whether the property exists.
 
+`${properties:key}` returns the value as text: Simple functions inside the value, such as `${date:now:yyyyMMdd}`, are
+not evaluated. To use a property whose value is a Simple expression, write the placeholder in the expression, such as
+`simple("{{file.name}}")`: the placeholder is replaced when the route is created, and the functions in its value are
+evaluated for each message. Or set the `nested` option of the simple expression to `true`, which evaluates a result
+that is itself a Simple expression.
+
 The `headers` function returns all message headers as a `java.util.Map`. This is useful when you need
 to pass all headers to a bean or processor. The `${headers.size}` returns the number of headers.
 
