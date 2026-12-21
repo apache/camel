@@ -296,6 +296,12 @@ The full path where the camel-servlet HTTP endpoint is published depends on:
 For example, if the application context path is `/camel` and `CamelHttpTransportServlet` is configured with a URL mapping of `/services/*`.
 Then a Camel route like `from("servlet:hello")` would be published to a path like http://localhost:8080/camel/services/hello.
 
+A request whose path matches no servlet consumer does not reach a route, so `onException` and the error handler of
+the routes do not see it. The servlet answers it with `HttpServletResponse.sendError(404)`, or with 405 when a consumer
+has the same path with another HTTP method, and the servlet container renders the error response. In Spring Boot, this
+is the `/error` endpoint of Spring Boot, which you change with the `server.error.*` properties or your own
+`ErrorController`.
+
 === Rest DSL
 
 The Rest DSL consumers of the servlet component use the endpoint options set with
