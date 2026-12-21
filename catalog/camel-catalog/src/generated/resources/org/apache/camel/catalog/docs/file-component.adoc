@@ -1334,6 +1334,12 @@ Camel is also able to write files, i.e., produce files.
 In the sample below, we receive some reports on the SEDA queue that we process
 before they are being written to a directory.
 
+The exchanges that one `to` step writes to the same file name are written one at a time. With `fileExist=Append` and
+parallel processing, such as a xref:eips:split-eip.adoc[Split] with `parallelProcessing`, the content of two exchanges
+is not mixed, but the order in which they are appended is not defined. To write the records in order, or a CSV file
+with one header line, collect them first (with the `AggregationStrategy` of the Split, or the
+xref:eips:aggregate-eip.adoc[Aggregate] EIP) and write one message.
+
 ==== Write to subdirectory using `Exchange.FILE_NAME`
 
 Using a single route, it is possible to write a file to any number of
