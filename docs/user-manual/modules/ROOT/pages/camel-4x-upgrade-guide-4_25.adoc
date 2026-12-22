@@ -3905,3 +3905,19 @@ option by its old name must use the new name.
 The XML and YAML model writers now write each of these data formats by its own name inside `dataFormats` (`<json>` in
 XML, `- json:` in YAML). Before, they wrote only its id, in a `<dataFormat>` element or a `dataFormats` entry with no
 kind, so the kind of data format and its options were lost.
+
+=== camel-jolt - contentCache=false builds the transform again and the CamelJoltContext header
+
+With `contentCache=false`, a `jolt` endpoint now reads its spec and builds the JOLT transform again for each exchange,
+so a changed spec is used. Before, the endpoint built the transform at the first exchange and kept it whatever
+`contentCache` was, and only the `clearContentCache` JMX operation made it read the spec again.
+
+The `clearContentCache` JMX operation no longer drops the `transform` set on the component. Before, the endpoint then
+built a transform from its `resourceUri` at the next exchange (for an endpoint such as `jolt:dummy` this failed).
+
+The `CamelJoltContext` header (read only with `allowTemplateFromHeader=true`) is now ignored when the transform does
+not take a context, such as with `transformDsl` set to `Shiftr`, `Defaultr`, `Removr` or `Sortr`. Before, the exchange
+failed with a `ClassCastException`.
+
+The `inputType` and `outputType` getters of `JoltEndpoint` now return `Hydrated` by default instead of `null`. The
+behavior is the same, as `null` was used as `Hydrated`.
