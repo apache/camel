@@ -4177,3 +4177,9 @@ without `filterPath` mapped the cross-origin filter to no request, so the server
 The options `multiFrameInterval`, `jsonCommented` and `logLevel` are deprecated. CometD 9 does not read these
 parameters of the servlet, so they have no effect. Remove them from the endpoints; to change the logging of CometD, set
 the level of the `org.cometd` loggers in the logging configuration.
+
+=== camel-ibm-watson-language - healthCheckConsumerEnabled and healthCheckProducerEnabled deprecated
+
+The component options `healthCheckConsumerEnabled` and `healthCheckProducerEnabled` of `camel-ibm-watson-language` are
+deprecated. They never had an effect: the component has no consumer, and its producer has no health check. Remove them
+from your configuration.
