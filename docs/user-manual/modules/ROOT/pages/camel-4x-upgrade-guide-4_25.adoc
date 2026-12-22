@@ -4228,3 +4228,24 @@ name builder of `xmlsecurity-verify` no longer has methods for these headers: us
 
 The `secureValidation` option of `xmlsecurity-verify` is deprecated. Secure validation is always enabled, and setting
 the option to `false` has no effect. You can remove the option from your endpoints.
+
+=== camel-catalog - names of the EIP exchange properties
+
+The catalog now lists the exchange properties of an EIP by the names that Camel sets. Before, the names of 8 properties
+were built from the Java constant and did not exist on the exchange. This only affects tools that read the catalog, or
+routes that copied a wrong name from the documentation; the properties that Camel sets are unchanged.
+
+In the `circuitBreaker` EIP:
+
+* `CamelResponseSuccessfulExecution` is now `CamelCircuitBreakerSuccessfulExecution`
+* `CamelResponseFromFallback` is now `CamelCircuitBreakerResponseFromFallback`
+* `CamelResponseShortCircuited` is now `CamelCircuitBreakerResponseShortCircuited`
+* `CamelResponseTimedOut` is now `CamelCircuitBreakerResponseTimedOut`
+* `CamelResponseRejected` is now `CamelCircuitBreakerResponseRejected`
+* `CamelResponseIgnored` is now `CamelCircuitBreakerResponseIgnored`
+* `CamelResponseState` is now `CamelCircuitBreakerState`
+
+In the `intercept`, `interceptFrom` and `interceptSendToEndpoint` EIPs, `CamelInterceptedRouteEndpointUri` is now
+`CamelInterceptedParentEndpointUri`.
+
+The display names of these properties changed accordingly, for example from `Response State` to `Circuit Breaker State`.
