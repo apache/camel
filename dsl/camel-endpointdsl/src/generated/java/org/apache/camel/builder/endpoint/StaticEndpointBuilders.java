@@ -3491,7 +3491,7 @@ public class StaticEndpointBuilders {
      * 
      * Syntax: <code>azure-storage-queue:accountName/queueName</code>
      * 
-     * Path parameter: accountName
+     * Path parameter: accountName (required)
      * The name of the Azure Storage account, which gives the address
      * https://accountName.queue.core.windows.net of its queue service. If the
      * credentials option is set, the account name of those credentials gives
@@ -3519,7 +3519,7 @@ public class StaticEndpointBuilders {
      * 
      * Syntax: <code>azure-storage-queue:accountName/queueName</code>
      * 
-     * Path parameter: accountName
+     * Path parameter: accountName (required)
      * The name of the Azure Storage account, which gives the address
      * https://accountName.queue.core.windows.net of its queue service. If the
      * credentials option is set, the account name of those credentials gives
