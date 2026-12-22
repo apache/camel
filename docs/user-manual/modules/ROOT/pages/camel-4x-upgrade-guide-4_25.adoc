@@ -3991,3 +3991,10 @@ with an error of Amazon SNS about a missing parameter.
 The producer of a FIFO topic (a name or ARN ending with `.fifo`) now fails to start when the option
 `messageGroupIdStrategy` is not set, unless `batchEnabled` is `true`. Before, it started, and Amazon SNS rejected
 every publish, as it requires a message group ID for a FIFO topic.
+
+=== camel-state-store - put gives the value that the backend replaced
+
+The `put` operation now sets as the body the value that `KeyValueRepository.put` returns, which is the value the put
+replaced. Before, it read the key with a separate `get` first, so two exchanges that put the same key at the same time
+could both get the same old value, and a remote backend had two round trips per put. A custom `KeyValueRepository` must
+return the previous value from `put`, as the SPI says, otherwise the body is now `null`.
