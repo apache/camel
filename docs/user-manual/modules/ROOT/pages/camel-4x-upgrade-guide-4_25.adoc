@@ -3905,3 +3905,16 @@ option by its old name must use the new name.
 The XML and YAML model writers now write each of these data formats by its own name inside `dataFormats` (`<json>` in
 XML, `- json:` in YAML). Before, they wrote only its id, in a `<dataFormat>` element or a `dataFormats` entry with no
 kind, so the kind of data format and its options were lost.
+
+=== camel-jmx - observedAttribute on a remote MBean server, handback with monitorType, and a required serverURL
+
+With `observedAttribute` (and no `notificationFilter`), the consumer now registers a JDK
+`javax.management.AttributeChangeNotificationFilter` on the MBean server, and compares the new value with
+`stringToCompare` itself. Before, it registered a filter class of camel-jmx, which a remote MBean server could not load
+unless camel-jmx was on its class path, so the consumer failed to start.
+
+With `monitorType`, the `handback` option is now used: the `jmx.handback` header holds the handback object when the
+option is set. Without it, the header holds the monitor MBean, as before.
+
+An endpoint without a `serverURL` (such as `jmx:?objectDomain=...`) now fails when it is created. Before, the consumer
+failed when it started, or with `testConnectionOnStartup=false` tried to connect again every `reconnectDelay` seconds.
