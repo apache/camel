@@ -3905,17 +3905,3 @@ option by its old name must use the new name.
 The XML and YAML model writers now write each of these data formats by its own name inside `dataFormats` (`<json>` in
 XML, `- json:` in YAML). Before, they wrote only its id, in a `<dataFormat>` element or a `dataFormats` entry with no
 kind, so the kind of data format and its options were lost.
-
-=== camel-bean - request scope and the scope option of the class component
-
-The `scope` option of the `class` component (`camel.component.class.scope`) is now applied: it is the default scope of
-the `class` endpoints that do not set their own `scope` option. Before, it was ignored, and the endpoints were always
-`Singleton` unless the endpoint set the option.
-
-A `class` endpoint with `scope=Request` and `bean.*` options now creates a new bean per exchange, and sets the options
-on it, as it does without `bean.*` options. Before, one bean was created when the endpoint was created, and it was
-used by every exchange.
-
-Request scope keeps a bean from the registry by its bean name, and a bean created from a class by its class name. Before,
-it kept every bean by its class name, so two registry beans of the same class (such as `bean:a?scope=Request` and
-`bean:b?scope=Request`) used the same instance within an exchange: the one called first.
