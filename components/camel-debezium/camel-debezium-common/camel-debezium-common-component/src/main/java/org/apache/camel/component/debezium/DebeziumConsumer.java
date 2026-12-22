@@ -46,22 +46,7 @@ public class DebeziumConsumer extends DefaultConsumer {
     private final EmbeddedDebeziumConfiguration configuration;
 
     private ExecutorService executorService;
-    private volatile DebeziumEngine<ChangeEvent<SourceRecord, SourceRecord>> dbzEngine;
-    private volatile Throwable engineFailure;
-    private volatile boolean engineStopped;
-    private volatile boolean engineReady;
-
-    // guards waitingForStart and startFailure, so that an engine failure is either thrown by doStart or handed to the
-    // exception handler, never both and never neither; and the switch to a new engine, so that doStop closes that one
-    private final Object startLock = new Object();
-    private boolean waitingForStart;
-    private Throwable startFailure;
-    private volatile CountDownLatch startLatch;
-    // counted down when this consumer stops, which also ends the wait before a restart of the engine
-    private volatile CountDownLatch stopLatch = new CountDownLatch(0);
-    private volatile boolean restartEngine;
-    // from the creation of a new engine after a failure until that engine polls
-    private volatile boolean restarting;
+    private volatile EngineState engineState = new EngineState();
 
     public DebeziumConsumer(DebeziumEndpoint endpoint, Processor processor) {
         super(endpoint, processor);
@@ -79,22 +64,16 @@ public class DebeziumConsumer extends DefaultConsumer {
 
     @Override
     protected void doStart() throws Exception {
-        engineReady = false;
-        engineFailure = null;
-        engineStopped = false;
-        restartEngine = false;
-        restarting = false;
-        stopLatch = new CountDownLatch(1);
+        if (configuration.isRestartOnFailure() && configuration.getRestartDelay() <= 0) {
+            throw new IllegalArgumentException(
+                    "restartDelay must be greater than 0, but was " + configuration.getRestartDelay());
+        }
+        final EngineState state = new EngineState();
+        engineState = state;
 
         super.doStart();
 
         final Configuration dbzConfiguration = configuration.createDebeziumConfiguration();
-        final CountDownLatch latch = new CountDownLatch(1);
-        synchronized (startLock) {
-            startLatch = latch;
-            startFailure = null;
-            waitingForStart = true;
-        }
 
         boolean started = false;
         try {
@@ -103,40 +82,40 @@ public class DebeziumConsumer extends DefaultConsumer {
 
             // create engine, which reports an invalid configuration to the completion callback and throws
             try {
-                dbzEngine = createDbzEngine(dbzConfiguration);
+                state.engine = createDbzEngine(dbzConfiguration, state);
             } catch (RuntimeException e) {
-                final Throwable failure = endWaitingForStart();
+                final Throwable failure = state.endWaitingForStart();
                 throw failedToStart(failure != null ? failure : e);
             }
 
             // submit task to the thread pool
             executorService.submit(
                     () -> {
-                        runEngine();
-                        while (restartEngine && awaitRestart()) {
-                            if (renewEngine(dbzConfiguration)) {
-                                runEngine();
+                        runEngine(state);
+                        while (state.restartEngine && awaitRestart(state)) {
+                            if (renewEngine(dbzConfiguration, state)) {
+                                runEngine(state);
                             }
                         }
                     });
 
-            awaitEngineStarted(latch, startTimeout(dbzConfiguration));
+            awaitEngineStarted(state, startTimeout(dbzConfiguration));
             started = true;
         } finally {
             if (!started) {
-                endWaitingForStart();
+                state.endWaitingForStart();
                 stopExecutor();
             }
         }
     }
 
-    private void runEngine() {
+    private void runEngine(EngineState state) {
         try {
-            dbzEngine.run();
+            state.engine.run();
         } catch (Throwable e) {
             // the engine reports its own failures through the completion callback and is not
             // expected to throw, so this is only a safety net
-            onEngineCompleted(false, e.getMessage(), e);
+            onEngineCompleted(state, false, e.getMessage(), e);
         }
     }
 
@@ -145,9 +124,9 @@ public class DebeziumConsumer extends DefaultConsumer {
      *
      * @return <tt>false</tt> if this consumer was stopped meanwhile
      */
-    private boolean awaitRestart() {
+    private boolean awaitRestart(EngineState state) {
         try {
-            return !stopLatch.await(configuration.getRestartDelay(), TimeUnit.MILLISECONDS);
+            return !state.stopLatch.await(configuration.getRestartDelay(), TimeUnit.MILLISECONDS);
         } catch (InterruptedException e) {
             Thread.currentThread().interrupt();
             return false;
@@ -159,45 +138,27 @@ public class DebeziumConsumer extends DefaultConsumer {
      *
      * @return <tt>false</tt> if the new engine could not be created, or if this consumer was stopped meanwhile
      */
-    private boolean renewEngine(Configuration dbzConfiguration) {
+    private boolean renewEngine(Configuration dbzConfiguration, EngineState state) {
         LOG.info("Restarting the Debezium engine after a failure, route: {}", getRouteId());
-        restartEngine = false;
+        state.restarting = true;
+        state.restartEngine = false;
         final DebeziumEngine<ChangeEvent<SourceRecord, SourceRecord>> engine;
         try {
-            engine = createDbzEngine(dbzConfiguration);
+            engine = createDbzEngine(dbzConfiguration, state);
         } catch (RuntimeException e) {
-            if (!restartEngine) {
+            if (!state.restartEngine) {
                 // the engine has not reported this failure to the completion callback
-                onEngineCompleted(false, e.getMessage(), e);
+                onEngineCompleted(state, false, e.getMessage(), e);
             }
             return false;
         }
-        synchronized (startLock) {
-            if (isStopRequested()) {
+        synchronized (state) {
+            if (state.isStopRequested()) {
                 return false;
             }
-            dbzEngine = engine;
-            engineStopped = false;
-            restarting = true;
+            state.engine = engine;
+            state.engineStopped = false;
             return true;
-        }
-    }
-
-    private boolean isStopRequested() {
-        return stopLatch.getCount() == 0;
-    }
-
-    /**
-     * Ends the start: from now on a failure of the engine goes to the exception handler.
-     *
-     * @return the failure of the engine that the start has to throw, or <tt>null</tt>
-     */
-    private Throwable endWaitingForStart() {
-        synchronized (startLock) {
-            waitingForStart = false;
-            final Throwable answer = startFailure;
-            startFailure = null;
-            return answer;
         }
     }
 
@@ -210,17 +171,17 @@ public class DebeziumConsumer extends DefaultConsumer {
      * then starts as it did before: the health check stays at its initial state until the engine polls, and a later
      * failure goes to the exception handler and the health check.
      */
-    private void awaitEngineStarted(CountDownLatch latch, long timeoutMillis) {
+    private void awaitEngineStarted(EngineState state, long timeoutMillis) {
         boolean done = false;
         boolean interrupted = false;
         try {
-            done = latch.await(timeoutMillis, TimeUnit.MILLISECONDS);
+            done = state.startLatch.await(timeoutMillis, TimeUnit.MILLISECONDS);
         } catch (InterruptedException e) {
             interrupted = true;
             Thread.currentThread().interrupt();
         }
 
-        final Throwable failure = endWaitingForStart();
+        final Throwable failure = state.endWaitingForStart();
         if (failure != null) {
             throw failedToStart(failure);
         }
@@ -230,7 +191,7 @@ public class DebeziumConsumer extends DefaultConsumer {
             LOG.warn("Debezium engine has not reported that it started within {} ms, route: {} ({}) starts anyway, and a"
                      + " later failure of the engine is reported to the exception handler and the health check",
                     timeoutMillis, getRouteId(), URISupport.sanitizeUri(endpoint.getEndpointUri()));
-        } else if (engineStopped) {
+        } else if (state.engineStopped) {
             LOG.debug("Debezium engine stopped while starting, without a failure, route: {}", getRouteId());
         }
     }
@@ -274,19 +235,20 @@ public class DebeziumConsumer extends DefaultConsumer {
 
     @Override
     protected void doStop() throws Exception {
-        synchronized (startLock) {
-            stopLatch.countDown();
+        final EngineState state = engineState;
+        synchronized (state) {
+            state.stopLatch.countDown();
         }
-        if (dbzEngine != null && !engineStopped) {
+        if (state.engine != null && !state.engineStopped) {
             try {
-                dbzEngine.close();
+                state.engine.close();
             } catch (IllegalStateException e) {
                 // close() rejects three states: the engine stopped on its own between the check above and
                 // this call, which leaves nothing to close, but also tasks still starting and a shutdown
                 // already in progress, and those two are worth seeing
-                if (engineStopped) {
+                if (state.engineStopped) {
                     LOG.debug("Debezium engine was already stopped: {}", e.getMessage());
-                } else if (restarting) {
+                } else if (state.restarting) {
                     LOG.debug("Debezium engine is restarting, it is closed once its tasks have started: {}", e.getMessage());
                 } else {
                     LOG.warn("Debezium engine could not be closed: {}", e.getMessage());
@@ -301,9 +263,9 @@ public class DebeziumConsumer extends DefaultConsumer {
         super.doStop();
     }
 
-    private void closeEngine() {
+    private void closeEngine(EngineState state) {
         try {
-            dbzEngine.close();
+            state.engine.close();
         } catch (IOException | IllegalStateException e) {
             LOG.debug("Debezium engine could not be closed: {}", e.getMessage(), e);
         }
@@ -315,33 +277,42 @@ public class DebeziumConsumer extends DefaultConsumer {
      * {@link DebeziumConsumerHealthCheck}.
      */
     Throwable getEngineFailure() {
-        return engineFailure;
+        return engineState.engineFailure;
     }
 
     boolean isEngineReady() {
-        return engineReady;
+        return engineState.engineReady;
     }
 
-    private DebeziumEngine<ChangeEvent<SourceRecord, SourceRecord>> createDbzEngine(Configuration dbzConfiguration) {
+    /**
+     * Whether the engine has failed and a new one is about to be started, or is starting.
+     */
+    boolean isRestartPending() {
+        final EngineState state = engineState;
+        return (state.restartEngine || state.restarting) && !state.isStopRequested();
+    }
+
+    private DebeziumEngine<ChangeEvent<SourceRecord, SourceRecord>> createDbzEngine(
+            Configuration dbzConfiguration, EngineState state) {
         return DebeziumEngine.create(Connect.class)
                 .using(dbzConfiguration.asProperties())
-                .using(this::onEngineCompleted)
+                .using((success, message, error) -> onEngineCompleted(state, success, message, error))
                 .using(new DebeziumEngine.ConnectorCallback() {
                     @Override
                     public void pollingStarted() {
                         // called once all the tasks have started, before an initial snapshot is done; the start
                         // has succeeded, so a failure from now on goes to the exception handler
-                        synchronized (startLock) {
-                            waitingForStart = false;
+                        synchronized (state) {
+                            state.waitingForStart = false;
                         }
-                        engineReady = true;
+                        state.engineReady = true;
                         // a restarted engine is healthy again
-                        engineFailure = null;
-                        restarting = false;
-                        startLatch.countDown();
-                        if (isStopRequested()) {
+                        state.engineFailure = null;
+                        state.restarting = false;
+                        state.startLatch.countDown();
+                        if (state.isStopRequested()) {
                             // doStop could not close this engine, as its tasks were starting
-                            closeEngine();
+                            closeEngine(state);
                         }
                     }
 
@@ -349,7 +320,7 @@ public class DebeziumConsumer extends DefaultConsumer {
                     public void pollingStopped() {
                         // the engine is no longer polling, so it consumes no further change event, even when it
                         // completed on its own without reporting a failure
-                        engineReady = false;
+                        state.engineReady = false;
                     }
                 })
                 .notifying(this::onEventListener)
@@ -362,33 +333,33 @@ public class DebeziumConsumer extends DefaultConsumer {
      * consumer is dead while the route still reports as started, permanently unless <tt>restartOnFailure</tt> is
      * enabled, hence the failure is reported to the exception handler and kept for the health check.
      */
-    private void onEngineCompleted(boolean success, String message, Throwable error) {
+    private void onEngineCompleted(EngineState state, boolean success, String message, Throwable error) {
         final boolean reportToExceptionHandler;
         final Throwable cause;
-        synchronized (startLock) {
-            engineStopped = true;
+        synchronized (state) {
+            state.engineStopped = true;
             // the engine skips pollingStopped when it is closed while it submits the polling tasks or when a task
             // fails while polling, but always calls the completion callback, so a completed engine is never ready
-            engineReady = false;
+            state.engineReady = false;
             if (success) {
                 cause = null;
                 reportToExceptionHandler = false;
-                restartEngine = false;
+                state.restartEngine = false;
             } else {
                 cause = error != null ? error : new RuntimeCamelException(message);
-                engineFailure = cause;
-                if (waitingForStart) {
+                state.engineFailure = cause;
+                if (state.waitingForStart) {
                     // the consumer is starting, so doStart throws the failure instead
-                    startFailure = cause;
+                    state.startFailure = cause;
                     reportToExceptionHandler = false;
                 } else {
                     // an engine that is stopped before it polls completes with a failure
-                    reportToExceptionHandler = !(restarting && isStopRequested());
-                    restartEngine = configuration.isRestartOnFailure() && !isStopRequested();
+                    reportToExceptionHandler = !(state.restarting && state.isStopRequested());
+                    state.restartEngine = configuration.isRestartOnFailure() && !state.isStopRequested();
                 }
             }
         }
-        startLatch.countDown();
+        state.startLatch.countDown();
 
         if (success) {
             LOG.debug("Debezium engine stopped: {}", message);
@@ -396,7 +367,7 @@ public class DebeziumConsumer extends DefaultConsumer {
             getExceptionHandler().handleException(
                     "Debezium engine has failed and stopped, no more change events are consumed from "
                                                   + URISupport.sanitizeUri(endpoint.getEndpointUri())
-                                                  + (restartEngine
+                                                  + (state.restartEngine
                                                           ? " until it is restarted in " + configuration.getRestartDelay()
                                                             + " ms"
                                                           : ""),
@@ -419,6 +390,46 @@ public class DebeziumConsumer extends DefaultConsumer {
                         exchange.getException());
             }
             releaseExchange(exchange, false);
+        }
+    }
+
+    /**
+     * The state of the engine of one start of this consumer, and of the engines that replace it after a failure. Each
+     * start has its own, as an engine that cannot be closed while its tasks are starting may still run when this
+     * consumer is started again.
+     * <p>
+     * Its lock guards waitingForStart and startFailure, so that an engine failure is either thrown by doStart or handed
+     * to the exception handler, never both and never neither; and the switch to a new engine, so that doStop closes
+     * that one.
+     */
+    private static final class EngineState {
+        private final CountDownLatch startLatch = new CountDownLatch(1);
+        // counted down when this consumer stops, which also ends the wait before a restart of the engine
+        private final CountDownLatch stopLatch = new CountDownLatch(1);
+        private volatile DebeziumEngine<ChangeEvent<SourceRecord, SourceRecord>> engine;
+        private volatile Throwable engineFailure;
+        private volatile boolean engineStopped;
+        private volatile boolean engineReady;
+        private volatile boolean restartEngine;
+        // from the restart after a failure until the new engine polls
+        private volatile boolean restarting;
+        private boolean waitingForStart = true;
+        private Throwable startFailure;
+
+        private boolean isStopRequested() {
+            return stopLatch.getCount() == 0;
+        }
+
+        /**
+         * Ends the start: from now on a failure of the engine goes to the exception handler.
+         *
+         * @return the failure of the engine that the start has to throw, or <tt>null</tt>
+         */
+        private synchronized Throwable endWaitingForStart() {
+            waitingForStart = false;
+            final Throwable answer = startFailure;
+            startFailure = null;
+            return answer;
         }
     }
 }

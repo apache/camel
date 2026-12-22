@@ -50,6 +50,7 @@ import static org.awaitility.Awaitility.await;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTimeout;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -63,6 +64,7 @@ class DebeziumConsumerRestartOnFailureTest extends CamelTestSupport {
 
     private static final AtomicInteger TASK_STARTS = new AtomicInteger();
     private static final AtomicInteger START_FAILURES = new AtomicInteger();
+    private static final AtomicBoolean START_FAILS = new AtomicBoolean();
     private static final AtomicBoolean SOURCE_DOWN = new AtomicBoolean();
     private static volatile CountDownLatch startRelease;
 
@@ -78,6 +80,7 @@ class DebeziumConsumerRestartOnFailureTest extends CamelTestSupport {
     void prepareConsumer() {
         TASK_STARTS.set(0);
         START_FAILURES.set(0);
+        START_FAILS.set(false);
         SOURCE_DOWN.set(false);
         startRelease = null;
         consumer = (DebeziumConsumer) context.getRoute(ROUTE_ID).getConsumer();
@@ -104,17 +107,20 @@ class DebeziumConsumerRestartOnFailureTest extends CamelTestSupport {
         HealthCheck check = consumer.getHealthCheck();
         assertEquals(HealthCheck.State.UP, check.call().getState());
 
-        // the source goes away while the engine polls, and the first two restarts cannot start the task either
+        // the source goes away while the engine polls, and the restarted engines cannot start the task either
         result.reset();
         result.expectedBodiesReceived("second");
-        START_FAILURES.set(2);
+        START_FAILS.set(true);
         SOURCE_DOWN.set(true);
         await().atMost(30, TimeUnit.SECONDS)
                 .untilAsserted(() -> assertEquals(HealthCheck.State.DOWN, check.call().getState()));
-        await().atMost(30, TimeUnit.SECONDS).until(() -> TASK_STARTS.get() == 3);
-        assertEquals(HealthCheck.State.DOWN, check.call().getState());
+        await().atMost(30, TimeUnit.SECONDS).until(() -> TASK_STARTS.get() >= 3);
+        HealthCheck.Result down = check.call();
+        assertEquals(HealthCheck.State.DOWN, down.getState());
+        assertTrue(down.getMessage().orElseThrow().endsWith(" until the engine is restarted"), down.getMessage().get());
         SOURCE_DOWN.set(false);
         Files.writeString(input, "first\nsecond\n");
+        START_FAILS.set(false);
 
         // only the new line is received: the restarted engine continues where the failed one stopped
         await().atMost(30, TimeUnit.SECONDS)
@@ -122,8 +128,7 @@ class DebeziumConsumerRestartOnFailureTest extends CamelTestSupport {
         result.assertIsSatisfied();
         assertNull(consumer.getEngineFailure());
 
-        assertEquals(4, TASK_STARTS.get());
-        assertEquals(3, failures.size(), "each failure should be reported once: " + failures);
+        assertEquals(TASK_STARTS.get() - 1, failures.size(), "each failure should be reported once: " + failures);
         assertTrue(failures.peek().endsWith(" until it is restarted in 500 ms"), failures.peek());
     }
 
@@ -172,6 +177,55 @@ class DebeziumConsumerRestartOnFailureTest extends CamelTestSupport {
         assertEquals(2, TASK_STARTS.get());
         assertEquals(1, failures.size(), "the stop should not be reported as a failure: " + failures);
         assertEquals(0, getMockEndpoint("mock:result").getReceivedCounter());
+    }
+
+    @Test
+    void anEngineOfThePreviousStartDoesNotAffectTheNextStart() throws Exception {
+        configuration.setRestartOnFailure(true);
+        configuration.setRestartDelay(1);
+        // the stop does not wait long for the engine, which cannot be closed while its task is starting
+        context.getExecutorServiceManager().setShutdownAwaitTermination(100);
+
+        SOURCE_DOWN.set(true);
+        CountDownLatch oldRelease = new CountDownLatch(1);
+        startRelease = oldRelease;
+        context.getRouteController().startRoute(ROUTE_ID);
+        await().atMost(30, TimeUnit.SECONDS).until(() -> TASK_STARTS.get() == 2);
+        consumer.stop();
+
+        // start the same consumer again, while the old engine still starts its task
+        SOURCE_DOWN.set(false);
+        Files.writeString(input, "first\n");
+        CountDownLatch newRelease = new CountDownLatch(1);
+        startRelease = newRelease;
+        CompletableFuture<Void> start = CompletableFuture.runAsync(consumer::start);
+        await().atMost(30, TimeUnit.SECONDS).until(() -> TASK_STARTS.get() == 3);
+
+        // the old engine fails now, which is neither a failure of the new start nor a reason for another engine
+        START_FAILS.set(true);
+        oldRelease.countDown();
+        await().atMost(30, TimeUnit.SECONDS).until(() -> START_FAILURES.get() == 1);
+        await().during(1, TimeUnit.SECONDS).atMost(5, TimeUnit.SECONDS)
+                .until(() -> !start.isDone() && TASK_STARTS.get() == 3);
+        START_FAILS.set(false);
+        getMockEndpoint("mock:result").expectedBodiesReceived("first");
+        newRelease.countDown();
+        start.get(30, TimeUnit.SECONDS);
+
+        MockEndpoint.assertIsSatisfied(context);
+        assertEquals(HealthCheck.State.UP, consumer.getHealthCheck().call().getState());
+        assertEquals(3, TASK_STARTS.get());
+        assertEquals(1, failures.size(), "only the first failure should be reported: " + failures);
+    }
+
+    @Test
+    void theRestartDelayMustBePositive() {
+        configuration.setRestartOnFailure(true);
+        configuration.setRestartDelay(0);
+
+        Exception e = assertThrows(Exception.class, () -> context.getRouteController().startRoute(ROUTE_ID));
+        assertTrue(e.getMessage().contains("restartDelay must be greater than 0"), e.getMessage());
+        assertEquals(0, TASK_STARTS.get());
     }
 
     @Test
@@ -234,14 +288,16 @@ class DebeziumConsumerRestartOnFailureTest extends CamelTestSupport {
         public void start(Map<String, String> props) {
             // the first start is the one of the route
             boolean restart = TASK_STARTS.incrementAndGet() > 1;
-            if (restart && startRelease != null) {
+            CountDownLatch release = startRelease;
+            if (restart && release != null) {
                 try {
-                    startRelease.await(30, TimeUnit.SECONDS);
+                    release.await(30, TimeUnit.SECONDS);
                 } catch (InterruptedException e) {
                     throw new IllegalStateException(e);
                 }
             }
-            if (restart && START_FAILURES.getAndUpdate(n -> Math.max(0, n - 1)) > 0) {
+            if (restart && START_FAILS.get()) {
+                START_FAILURES.incrementAndGet();
                 throw new IllegalStateException("The source cannot be reached");
             }
             super.start(props);

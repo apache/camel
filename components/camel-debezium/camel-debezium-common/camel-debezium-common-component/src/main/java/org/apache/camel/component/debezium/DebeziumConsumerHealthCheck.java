@@ -87,8 +87,10 @@ public class DebeziumConsumerHealthCheck implements HealthCheck {
 
         builder.down();
         builder.message(String.format(
-                "Debezium engine stopped after a failure, route: %s (%s) no longer consumes change events",
-                consumer.getRouteId(), sanitizedUri));
+                "Debezium engine stopped after a failure, route: %s (%s) %s",
+                consumer.getRouteId(), sanitizedUri,
+                consumer.isRestartPending()
+                        ? "consumes no change events until the engine is restarted" : "no longer consumes change events"));
         builder.error(failure);
         return builder.build();
     }
