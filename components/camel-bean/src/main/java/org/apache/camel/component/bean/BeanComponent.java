@@ -41,7 +41,7 @@ public class BeanComponent extends DefaultComponent {
     // for example the bean language using OGNL expression runs much faster reusing the BeanInfo from this cache
     private Map<BeanInfoCacheKey, BeanInfo> beanInfoCache;
 
-    @Metadata(defaultValue = "Singleton",
+    @Metadata(label = "producer", defaultValue = "Singleton",
               description = "The scope that the endpoints use when they do not set their own scope option. Singleton"
                             + " looks up or creates the bean once per endpoint, so it must be thread-safe. Request uses one"
                             + " instance per exchange, and Prototype looks up or creates the bean on each call.")
