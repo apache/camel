@@ -289,7 +289,9 @@ public class ChunkEndpoint extends ResourceEndpoint {
 
             ClassLoader apcl = getCamelContext().getApplicationContextClassLoader();
             if (apcl != null) {
-                theme.setJarContext(apcl);
+                // Chunk asks this context for a resource path with a leading slash (such as /themes/hello.chtml),
+                // which a class loader does not find, so wrap the class loader to remove the slash
+                theme.setJarContext(new ChunkClassLoaderContext(apcl));
             }
         }
         return theme;
