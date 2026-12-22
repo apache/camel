@@ -551,6 +551,15 @@ for example from JMX while the application is ending, now fails with
 `Cannot start CamelContext: the Spring application context is closing`. Before, the `CamelContext` started, but Spring
 Boot did not stop it, so its in-flight exchanges were killed when the JVM exited.
 
+=== camel-http - authMethod=Bearer and authMethod=NTLM are applied
+
+The endpoint options `authMethod=Bearer` and `authBearerToken` now send the token when the server asks for it. Before,
+only a token set in the `httpConfiguration` of the component was sent. With `authenticationPreemptive=true`, the token
+is now sent with the first request; before, the request failed with `IllegalStateException: Bearer token is null`.
+`authMethod=NTLM`, on the endpoint or in the `httpConfiguration` of the component, now authenticates with NTLM also
+when `authDomain` is not set. Before, the endpoint answered only Basic and Digest challenges with these credentials,
+and the component did not use them. If the server asks for Basic credentials, remove `authMethod=NTLM`.
+
 === camel-netty-http, camel-servlet, camel-jetty, camel-undertow, camel-atmosphere-websocket, camel-platform-http - httpMethodRestrict compares whole method names
 
 The `httpMethodRestrict` option of the HTTP consumers is a comma-separated list of HTTP method names. These

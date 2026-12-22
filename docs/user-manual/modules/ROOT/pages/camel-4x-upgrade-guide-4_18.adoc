@@ -446,6 +446,15 @@ which reads the files for each new connection, a connection now fails when one o
 Before, the option had no effect. An endpoint that sets `tlsVerify=true` without `secure=true` now needs `certPath`
 with the three files, or must remove `tlsVerify`.
 
+=== camel-http - authMethod=Bearer and authMethod=NTLM are applied
+
+The endpoint options `authMethod=Bearer` and `authBearerToken` now send the token when the server asks for it. Before,
+only a token set in the `httpConfiguration` of the component was sent. With `authenticationPreemptive=true`, the token
+is now sent with the first request; before, the request failed with `IllegalStateException: Bearer token is null`.
+`authMethod=NTLM`, on the endpoint or in the `httpConfiguration` of the component, now authenticates with NTLM also
+when `authDomain` is not set. Before, the endpoint answered only Basic and Digest challenges with these credentials,
+and the component did not use them. If the server asks for Basic credentials, remove `authMethod=NTLM`.
+
 === camel-netty-http, camel-servlet, camel-jetty, camel-undertow, camel-atmosphere-websocket, camel-platform-http - httpMethodRestrict compares whole method names
 
 The `httpMethodRestrict` option of the HTTP consumers is a comma-separated list of HTTP method names. These
