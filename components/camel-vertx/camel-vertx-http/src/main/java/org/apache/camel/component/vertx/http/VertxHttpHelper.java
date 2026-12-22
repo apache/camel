@@ -118,6 +118,37 @@ public final class VertxHttpHelper {
     }
 
     /**
+     * Whether the request URI has the same scheme, host and port as the endpoint URI. The credentials of the endpoint
+     * are only sent to that authority. Scheme and host are compared case-insensitively, and a URI without a port uses
+     * the default port of its scheme (80 for http, 443 for https). A request URI without scheme or host does not match.
+     */
+    public static boolean isEndpointAuthority(URI requestUri, URI endpointUri) {
+        if (requestUri == null || endpointUri == null) {
+            return false;
+        }
+        if (requestUri.getScheme() == null || requestUri.getHost() == null
+                || endpointUri.getScheme() == null || endpointUri.getHost() == null) {
+            return false;
+        }
+        return requestUri.getScheme().equalsIgnoreCase(endpointUri.getScheme())
+                && requestUri.getHost().equalsIgnoreCase(endpointUri.getHost())
+                && effectivePort(requestUri) == effectivePort(endpointUri);
+    }
+
+    private static int effectivePort(URI uri) {
+        if (uri.getPort() >= 0) {
+            return uri.getPort();
+        }
+        if ("http".equalsIgnoreCase(uri.getScheme())) {
+            return 80;
+        }
+        if ("https".equalsIgnoreCase(uri.getScheme())) {
+            return 443;
+        }
+        return -1;
+    }
+
+    /**
      * Writes the given target object to an {@link ObjectOutputStream}
      */
     public static void writeObjectToStream(OutputStream stream, Object target) throws IOException {
