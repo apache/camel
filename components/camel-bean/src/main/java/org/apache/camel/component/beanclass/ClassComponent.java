@@ -48,6 +48,8 @@ public class ClassComponent extends BeanComponent {
     protected Endpoint createEndpoint(String uri, String remaining, Map<String, Object> parameters) throws Exception {
         ClassEndpoint endpoint = new ClassEndpoint(uri, this);
         endpoint.setBeanName(remaining);
+        // the scope of the component is the default, the scope option of the endpoint overrides it
+        endpoint.setScope(getScope());
 
         // bean name is the FQN
         String name = endpoint.getBeanName();

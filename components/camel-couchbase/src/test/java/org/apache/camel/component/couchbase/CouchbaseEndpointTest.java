@@ -20,6 +20,8 @@ import java.time.Duration;
 import java.util.HashMap;
 import java.util.Map;
 
+import com.couchbase.client.core.util.ConnectionString;
+import com.couchbase.client.core.util.ConnectionStringUtil;
 import com.couchbase.client.java.Bucket;
 import com.couchbase.client.java.Cluster;
 import com.couchbase.client.java.ClusterOptions;
@@ -42,6 +44,7 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.atLeastOnce;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.mockStatic;
@@ -428,6 +431,101 @@ public class CouchbaseEndpointTest {
             producer.start();
 
             verify(second).defaultCollection();
+        }
+    }
+
+    /**
+     * A secure endpoint scheme (couchbases) now reaches the SDK as a couchbases:// connection string, so the connection
+     * uses TLS. The scheme used to be parsed and then left out of the connection string the SDK was given.
+     */
+    @Test
+    void secureSchemeBuildsTlsConnectionString() throws Exception {
+        assertConnectionString("couchbases://localhost", "couchbase:couchbases://localhost", "couchbases://localhost");
+    }
+
+    /**
+     * The colloquial https scheme, which the URI error message advertises, is treated as secure too.
+     */
+    @Test
+    void httpsSchemeBuildsTlsConnectionString() throws Exception {
+        assertConnectionString("couchbases://localhost", "couchbase:https://localhost", "https://localhost");
+    }
+
+    /**
+     * A plain endpoint scheme keeps the plain couchbase:// connection string, which is the SDK default.
+     */
+    @Test
+    void plainSchemeBuildsPlainConnectionString() throws Exception {
+        assertConnectionString("couchbase://localhost", "couchbase:couchbase://localhost", "couchbase://localhost");
+        assertConnectionString("couchbase://localhost", "couchbase:http://localhost", "http://localhost");
+    }
+
+    /**
+     * A secure scheme turns TLS on in the cluster environment itself, not only in the connection string. The endpoint
+     * hands the SDK a pre-built environment, and the SDK then applies the connection-string scheme only when it owns
+     * the environment: a couchbases:// string against a non-TLS environment is rejected rather than connecting. So the
+     * environment must carry TLS for couchbases/https.
+     */
+    @Test
+    void secureSchemeEnablesTlsOnEnvironment() throws Exception {
+        assertTlsEnvironment("couchbase:couchbases://localhost", "couchbases://localhost", true);
+        assertTlsEnvironment("couchbase:https://localhost", "https://localhost", true);
+    }
+
+    /**
+     * A plain scheme leaves TLS off, and a couchbase:// string is accepted against that environment.
+     */
+    @Test
+    void plainSchemeLeavesTlsOff() throws Exception {
+        assertTlsEnvironment("couchbase:couchbase://localhost", "couchbase://localhost", false);
+        assertTlsEnvironment("couchbase:http://localhost", "http://localhost", false);
+    }
+
+    /**
+     * Builds the cluster environment the endpoint hands to the SDK and asserts TLS matches the scheme. It also runs the
+     * SDK's own connection-string check with ownsEnvironment=false, the gate that rejects a secure scheme against a
+     * non-TLS environment; the Cluster.connect-mocking tests never reach it.
+     */
+    private static void assertTlsEnvironment(String uri, String remaining, boolean expectTls) throws Exception {
+        CamelContext context = new DefaultCamelContext();
+        CouchbaseEndpoint endpoint = new CouchbaseEndpoint(uri, remaining, new CouchbaseComponent(context));
+        endpoint.setBucket("bucket");
+
+        ClusterEnvironment environment = endpoint.createClusterEnvironment();
+        try {
+            assertEquals(expectTls, environment.securityConfig().tlsEnabled());
+            String connStr = (expectTls ? "couchbases" : "couchbase") + "://localhost";
+            assertDoesNotThrow(() -> ConnectionStringUtil.checkConnectionString(
+                    environment, false, ConnectionString.create(connStr)));
+        } finally {
+            environment.shutdown();
+        }
+    }
+
+    /**
+     * Opens the cluster for an endpoint built from the given uri and verifies the connection string the SDK receives
+     * when connectionString is not set. Cluster.connect is mocked, so no server is needed.
+     */
+    private static void assertConnectionString(String expectedConnString, String uri, String remaining)
+            throws Exception {
+        Cluster cluster = mock(Cluster.class);
+        when(cluster.bucket(anyString())).thenReturn(mock(Bucket.class));
+
+        try (MockedStatic<Cluster> clusters = mockStatic(Cluster.class)) {
+            clusters.when(() -> Cluster.connect(anyString(), any(ClusterOptions.class))).thenReturn(cluster);
+
+            CamelContext context = new DefaultCamelContext();
+            CouchbaseEndpoint endpoint = new CouchbaseEndpoint(uri, remaining, new CouchbaseComponent(context));
+            endpoint.setBucket("bucket");
+            endpoint.setUsername("user");
+            endpoint.setPassword("secret");
+            endpoint.start();
+            try {
+                endpoint.createClient();
+                clusters.verify(() -> Cluster.connect(eq(expectedConnString), any(ClusterOptions.class)));
+            } finally {
+                endpoint.stop();
+            }
         }
     }
 }

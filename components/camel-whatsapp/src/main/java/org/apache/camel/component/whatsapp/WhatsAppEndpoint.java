@@ -168,7 +168,10 @@ public class WhatsAppEndpoint extends DefaultEndpoint implements WebhookCapableE
 
     @Override
     public void setWebhookConfiguration(WebhookConfiguration webhookConfiguration) {
-        webhookConfiguration.setWebhookPath(configuration.getWebhookPath());
+        // the webhookPath of the webhook endpoint wins over the one of WhatsApp
+        if (webhookConfiguration.getWebhookPath() == null) {
+            webhookConfiguration.setWebhookPath(configuration.getWebhookPath());
+        }
         this.webhookConfiguration = webhookConfiguration;
     }
 

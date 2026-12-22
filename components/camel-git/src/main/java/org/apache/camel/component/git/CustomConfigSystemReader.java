@@ -18,6 +18,7 @@ package org.apache.camel.component.git;
 
 import java.io.File;
 
+import org.eclipse.jgit.errors.ConfigInvalidException;
 import org.eclipse.jgit.lib.Config;
 import org.eclipse.jgit.storage.file.FileBasedConfig;
 import org.eclipse.jgit.util.FS;
@@ -26,10 +27,23 @@ import org.eclipse.jgit.util.SystemReader;
 public class CustomConfigSystemReader extends SystemReader {
     private static final SystemReader PROXY = SystemReader.getInstance();
     private File userGitConfig;
+    private String userGitConfigText;
 
     public CustomConfigSystemReader(File userGitConfig) {
         super();
         this.userGitConfig = userGitConfig;
+    }
+
+    private CustomConfigSystemReader(String userGitConfigText) {
+        super();
+        this.userGitConfigText = userGitConfigText;
+    }
+
+    /**
+     * A reader whose user git config is the given text, which is kept in memory and not read from a file.
+     */
+    public static CustomConfigSystemReader fromText(String userGitConfigText) {
+        return new CustomConfigSystemReader(userGitConfigText);
     }
 
     @Override
@@ -59,7 +73,26 @@ public class CustomConfigSystemReader extends SystemReader {
 
     @Override
     public FileBasedConfig openUserConfig(Config parent, FS fs) {
-        return new FileBasedConfig(parent, userGitConfig, fs);
+        if (userGitConfigText == null) {
+            return new FileBasedConfig(parent, userGitConfig, fs);
+        }
+        FileBasedConfig config = new FileBasedConfig(parent, null, fs) {
+            @Override
+            public void load() {
+                // the text is set below, there is no file to load
+            }
+
+            @Override
+            public boolean isOutdated() {
+                return false;
+            }
+        };
+        try {
+            config.fromText(userGitConfigText);
+        } catch (ConfigInvalidException e) {
+            throw new IllegalArgumentException("The git config file is not valid: " + e.getMessage(), e);
+        }
+        return config;
     }
 
     @Override

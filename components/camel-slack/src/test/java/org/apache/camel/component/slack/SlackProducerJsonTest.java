@@ -145,6 +145,20 @@ public class SlackProducerJsonTest extends CamelTestSupport {
     }
 
     @Test
+    public void testEmptyTokenPostsToWebhook() throws Exception {
+        // an empty token, such as a property placeholder that resolves to an empty value, is no token
+        getMockEndpoint("mock:webhook").expectedMessageCount(1);
+        getMockEndpoint("mock:api").expectedMessageCount(0);
+
+        template.sendBody("slack:#general?token=&serverUrl=http://localhost:" + PORT.getPort() + "&webhookUrl="
+                          + webhookUrl(),
+                "Hello empty token");
+
+        MockEndpoint.assertIsSatisfied(context);
+        assertTrue(webhookJson().contains("\"text\":\"Hello empty token\""), webhookJson());
+    }
+
+    @Test
     public void testWebhookRuntimeExceptionFailsTheExchangeOnce() throws Exception {
         SlackEndpoint endpoint = context.getEndpoint("slack:#general?webhookUrl=not-a-url", SlackEndpoint.class);
         Producer producer = endpoint.createProducer();
