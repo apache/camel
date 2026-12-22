@@ -632,6 +632,13 @@ duplicate was detected. Set `processorName` to a name that is unique for each re
 `dataSource` or a `jdbcTemplate` now fails with an `IllegalArgumentException` (`Set dataSource or jdbcTemplate on
 JdbcMessageIdRepository`) instead of a `NullPointerException`.
 
+=== camel-sql - a negative fetchSize is passed to the JDBC driver
+
+A negative `fetchSize` on the `sql` endpoint or component is now set on the statement, so the MySQL driver can read
+the rows one at a time with `fetchSize=-2147483648` (`Integer.MIN_VALUE`). Before, Camel ignored any negative value.
+Most drivers reject any other negative value with an `SQLException`, so a route that sets `fetchSize=-1` now fails on
+each query. Remove the option, or set it to 0, to keep the driver default.
+
 === camel-support - KeyValueRepository stores text as text and binary as byte[], never Java serialization
 
 A `KeyValueRepository` now stores a `String`, a `byte[]` or `null`, and nothing else. Every store, in memory or not,
