@@ -3935,3 +3935,11 @@ option by its old name must use the new name.
 The XML and YAML model writers now write each of these data formats by its own name inside `dataFormats` (`<json>` in
 XML, `- json:` in YAML). Before, they wrote only its id, in a `<dataFormat>` element or a `dataFormats` entry with no
 kind, so the kind of data format and its options were lost.
+
+=== camel-weaviate - the client option is autowired
+
+The `client` option is now a documented option (in the advanced group) of the component and the endpoint, and it is
+autowired: when the registry has exactly one `io.weaviate.client6.v1.api.WeaviateClient` bean, the component uses it,
+and the `scheme`, `host`, `grpcHost`, `grpcPort` and `apiKey` options are then not used. Before, the client could only
+be set in Java with `WeaviateVectorDbConfiguration.setClient()`, and a `WeaviateClient` bean in the registry was
+ignored. It can also be set on the endpoint, such as `weaviate:myCollection?client=#myClient`.
