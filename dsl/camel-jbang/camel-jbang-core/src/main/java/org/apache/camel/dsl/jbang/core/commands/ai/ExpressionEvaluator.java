@@ -213,64 +213,66 @@ public final class ExpressionEvaluator {
         }
         addNullAndElvisNotes(ctx, result, r);
         addFilterNote(result, lang, expression);
-        String calculation = calculationNote(lang, expression);
-        if (calculation != null) {
-            addNote(result, calculation);
-        }
         addXPathHint(result, lang, expression);
-        if ("error".equals(result.getString("status"))) {
-            String csv = csvNote(r, result.getString("error"));
-            if (csv != null) {
-                addNote(result, csv);
-            }
-        }
+        addHints(ctx, r, result);
         showResultAsJson(result);
         return result;
     }
 
     /**
-     * That the body is CSV text to unmarshal with csv first, when an expression that reads the fields of the body fails
-     * on it, else null. The language says that the body is text to unmarshal first, and names csv only for a file name
-     * or Content-Type that says so; for JSON text the tool evaluates again on the parsed body
-     * ({@link #evaluateOnParsedBody}). A CSV line got neither: in the local-model benchmark (q4s, Dec 2026,
-     * route-batch-file step 2) ${body[amount]} on PAY001,ORD001,Alice,not-a-number,EUR failed 17 times in a row.
+     * The hints of the two general checks (CAMEL-28806): what the language cannot do ({@link LanguageLimits}), and
+     * whether the body is text the language reads ({@link BodyKinds}). Added to an error, and to a result that gives
+     * nothing (null, empty, or an empty list), or that is the text of a calculation simple did not do; an empty result
+     * with no other note says what the body has.
      */
-    static String csvNote(Request r, String error) {
-        if (error == null || !READS_DATA.contains(r.language()) || r.expression() == null
-                || !r.expression().contains("body") || !looksLikeCsv(r.body())) {
-            return null;
+    static void addHints(ToolContext ctx, Request r, JsonObject result) {
+        String error = "error".equals(result.getString("status")) ? result.getString("error") : null;
+        Object value = result.get("result");
+        boolean nothing = error == null && (value == null || NOTHING_FOUND.matcher(value.toString().strip()).matches()
+                || value.toString().isBlank());
+        // the text of a calculation, such as 3 * 12.5, gets what the language cannot do, and not what the body is
+        boolean calculated = error == null && !nothing && value.toString().contains("*");
+        List<String> hints = hints(ctx, r, error, nothing, calculated);
+        if (error != null && hints.stream().anyMatch(h -> h.startsWith("the body is"))) {
+            // the language's own answer that the text is to unmarshal as json, which the note says right
+            result.put("error", BodyKinds.withoutUnmarshalAdvice(error, r.body()));
         }
-        return "the body is CSV text, not data: in a route, unmarshal: csv gives a List of rows, each a List of values,"
-               + " and with useMaps: true and the column names (the header option, or captureHeaderRecord: true when the"
-               + " first line has them) a Map per row, whose fields a split over the rows reads by column name;"
-               + " camel_eval_dataformat with dataFormat csv shows what the unmarshal gives for this body";
+        if (nothing && hints.isEmpty() && result.get("note") == null && readsBody(r)) {
+            String facts = BodyKinds.facts(r.body());
+            if (facts != null) {
+                hints.add("it gives nothing: " + facts);
+            }
+        }
+        hints.forEach(h -> addNote(result, h));
     }
 
     /**
-     * Whether the text is lines of values with the same separator (a comma, a semicolon or a tab) between them: at
-     * least two on a single line, or the same number on each of several lines.
+     * The hints of {@link LanguageLimits} and {@link BodyKinds} for an evaluation that failed with the error, or gave
+     * nothing, or gave the text of a calculation (calculated: the limits only).
      */
-    static boolean looksLikeCsv(String body) {
-        String text = body != null ? body.strip() : "";
-        // JSON, a List or Map as Java or Groovy prints it, or XML: not CSV
-        if (text.isEmpty() || "{[<".indexOf(text.charAt(0)) >= 0) {
-            return false;
+    private static List<String> hints(
+            ToolContext ctx, Request r, String error, boolean nothing, boolean calculated) {
+        List<String> hints = new ArrayList<>();
+        String array = BodyKinds.arrayNote(r.language(), r.expression(), r.body());
+        if (array != null) {
+            hints.add(array);
         }
-        List<String> lines = text.lines().filter(l -> !l.isBlank()).toList();
-        for (char separator : new char[] { ',', ';', '\t' }) {
-            long first = separators(lines.get(0), separator);
-            if (first == 0 || lines.size() == 1 && first < 2) {
-                continue;
-            }
-            if (lines.stream().allMatch(l -> separators(l, separator) == first)) {
-                return true;
-            }
+        if (error == null && !nothing && !calculated) {
+            return hints;
         }
-        return false;
+        hints.addAll(LanguageLimits.hints(ctx.catalog(), r.language(), r.expression(), error));
+        String reader = calculated ? null : BodyKinds.readerNote(r.language(), r.expression(), r.body());
+        if (reader != null) {
+            hints.add(reader);
+        }
+        return hints;
     }
 
-    private static long separators(String line, char separator) {
-        return line.chars().filter(c -> c == separator).count();
+    /** Whether the expression reads the body: a language that reads a document always does. */
+    private static boolean readsBody(Request r) {
+        BodyKinds.Reader reader = BodyKinds.reader(r.language());
+        return reader != null && (reader != BodyKinds.Reader.DATA || r.expression() != null
+                && r.expression().contains("body"));
     }
 
     static final String NULL_NOTE = "evaluated to null: a header, property or variable that is not set (an evaluation has"
@@ -283,10 +285,6 @@ public final class ExpressionEvaluator {
 
     /** Where an expression was evaluated again, on the body parsed from its JSON text. */
     static final String PARSED_BODY = "a local scratch context, with the body parsed from its JSON text";
-
-    /** The languages whose expressions read the fields of a body that is data, a Map or a List, and not of text. */
-    private static final Set<String> READS_DATA = Set.of("simple", "groovy", "mvel", "spel", "js", "javascript",
-            "python", "java", "joor", "jactl");
 
     /** The languages that read their document from the body, and what that document is. */
     private static final Map<String, String> BODY_DOCUMENT
@@ -392,7 +390,8 @@ public final class ExpressionEvaluator {
      *         is then the answer ({@link #failsOnTheParsedBodyToo})
      */
     private static boolean evaluateOnParsedBody(ToolContext ctx, Request r, JsonObject result, String error) {
-        if (!READS_DATA.contains(r.language()) || r.expression() == null || !r.expression().contains("body")) {
+        if (!BodyKinds.READS_DATA.contains(r.language()) || r.expression() == null
+                || !r.expression().contains("body")) {
             return false;
         }
         Object data = jsonData(r.body());
@@ -414,7 +413,7 @@ public final class ExpressionEvaluator {
         if (parsed.get("downloaded") != null) {
             result.put("downloaded", parsed.get("downloaded"));
         }
-        String failure = error != null ? error.lines().findFirst().orElse("").strip() : "";
+        String failure = error != null ? BodyKinds.withoutUnmarshalAdvice(firstLine(error)) : "";
         addNote(result, "the body is JSON text, so this is the result on that text parsed into a "
                         + (data instanceof Map ? "Map" : "List") + ", as a route has the body after unmarshal: json, or in"
                         + " a split over that data"
@@ -455,11 +454,16 @@ public final class ExpressionEvaluator {
         return text != null ? text.lines().findFirst().orElse("").strip() : "";
     }
 
-    /** An error without the advice of the language to unmarshal the text first, which was tried. */
+    /**
+     * An error without the advice of the language to unmarshal the text first, which was tried, and without the hash
+     * codes in the names of the objects of a Groovy script, which differ from one run to the next.
+     */
     static String withoutUnmarshalAdvice(String error) {
-        int advice = error.indexOf(" (");
-        return advice > 0 && error.indexOf("not parsed data", advice) > 0 ? error.substring(0, advice) : error;
+        return HASH_CODE.matcher(BodyKinds.withoutUnmarshalAdvice(error)).replaceAll("");
     }
+
+    // Script_ab834d66$_run_closure1@7976e536: the hash code of a closure, another on each run of the script
+    private static final Pattern HASH_CODE = Pattern.compile("@\\p{XDigit}{4,}\\b");
 
     /**
      * The body as data when it is the text of a JSON object or array, else null: as unmarshal: json gives it to a
@@ -525,6 +529,11 @@ public final class ExpressionEvaluator {
                 : elvis != null ? elvis
                 : path != null ? path
                 : isNull ? nullNote(r.language(), r.expression(), r.headers(), r.variables()) : null;
+        String facts = NULL_NOTE.equals(note) && readsBody(r) ? BodyKinds.facts(r.body()) : null;
+        if (facts != null) {
+            // an expression of the body: what the body has says more than what else can be null (CAMEL-28806)
+            note = "evaluated to null: " + facts;
+        }
         if (note != null) {
             result.put("note", result.containsKey("note") ? result.getString("note") + "; " + note : note);
         }
@@ -625,9 +634,10 @@ public final class ExpressionEvaluator {
         result.put("note", result.containsKey("note") ? result.getString("note") + "; " + note : note);
     }
 
-    /** That a jsonpath cannot calculate, when it tries to, else null. */
+    /** That a jsonpath cannot calculate, when it tries to, else null: the limit of {@link LanguageLimits}. */
     static String calculationNote(String lang, String expression) {
-        return "jsonpath".equals(lang) ? JsonPathChecks.calculation(expression) : null;
+        return "jsonpath".equals(lang) && expression != null
+                ? LanguageLimits.calculation(null, lang, expression, null) : null;
     }
 
     /** Adds the note about a jsonpath filter to the result of an evaluation, after the note it has already. */
@@ -678,8 +688,10 @@ public final class ExpressionEvaluator {
     static String filterNote(String lang, String expression, String status) {
         if ("simple".equals(lang)) {
             // a JsonPath or SpEL filter in or after a function, which Simple does not have: the jsonpath step that does
-            // it, also when the parser only says that a space is missing (r27 rest-code-first step 1)
-            return SimpleChecks.filterInFunction(expression);
+            // it, also when the parser only says that a space is missing (r27 rest-code-first step 1); a projection that
+            // calculates gets the note that simple cannot calculate instead (CAMEL-28806)
+            return expression != null && LanguageLimits.calculation(null, lang, expression, null) != null
+                    ? null : SimpleChecks.filterInFunction(expression);
         }
         if (!"jsonpath".equals(lang) || expression == null || !expression.contains("[?(") || !"ok".equals(status)
                 || calculationNote(lang, expression) != null) {
@@ -745,27 +757,29 @@ public final class ExpressionEvaluator {
             String elvis = elvisNote(ctx, r.language(), r.expression());
             String filter = filterNote(r.language(), r.expression(), "error");
             String noBody = noBodyNote(r.language(), r.expression(), r.body());
-            String calculation = calculationNote(r.language(), r.expression());
             JsonObject failed = new JsonObject();
             failed.put("status", "error");
             failed.put("error", e.getMessage());
             String path = pathNote(r, failed);
-            String csv = csvNote(r, e.getMessage());
+            List<String> hints = hints(ctx, r, e.getMessage(), false, false);
+            String message = hints.stream().anyMatch(h -> h.startsWith("the body is"))
+                    ? BodyKinds.withoutUnmarshalAdvice(e.getMessage(), r.body()) : e.getMessage();
             // the integration answered that the expression fails on the message: the same call fails the same way
             // again, so it counts against the repeat budget of the tool, unlike an integration that did not answer
             // (local-model benchmark, q4s, Dec 2026: the same failing ${body[amount]} was answered in full 17 times)
             boolean answered = e instanceof ToolContext.ActionFailedException;
             if (hint == null && ignored == null && elvis == null && filter == null && noBody == null && path == null
-                    && calculation == null && csv == null) {
+                    && hints.isEmpty()) {
                 throw answered ? new ToolExecutionException(e.getMessage(), true) : e;
             }
-            throw new ToolExecutionException(
-                    e.getMessage() + (hint != null ? "; " + hint : "") + (ignored != null ? "; " + ignored : "")
-                                             + (elvis != null ? "; " + elvis : "") + (filter != null ? "; " + filter : "")
-                                             + (noBody != null ? "; " + noBody : "") + (path != null ? "; " + path : "")
-                                             + (calculation != null ? "; " + calculation : "")
-                                             + (csv != null ? "; " + csv : ""),
-                    answered);
+            StringBuilder sb = new StringBuilder(message);
+            for (String note : new String[] { hint, ignored, elvis, filter, noBody, path }) {
+                if (note != null) {
+                    sb.append("; ").append(note);
+                }
+            }
+            hints.forEach(h -> sb.append("; ").append(h));
+            throw new ToolExecutionException(sb.toString(), answered);
         }
         JsonObject out = null;
         try {

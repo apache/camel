@@ -22,7 +22,13 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
+import org.apache.camel.CamelContext;
+import org.apache.camel.Exchange;
+import org.apache.camel.Expression;
+import org.apache.camel.Predicate;
 import org.apache.camel.console.DevConsole;
+import org.apache.camel.support.ExpressionSupport;
+import org.apache.camel.support.LanguageSupport;
 import org.apache.camel.util.json.JsonObject;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
@@ -301,5 +307,62 @@ public class EvalLanguageDevConsoleTest extends AbstractDevConsoleTest {
         // an array is data
         out = callJson(con, Map.of("template", "${header.ids}", "body", "", "headers", headers));
         Assertions.assertEquals("[1,2]", out.getString("resultJson"));
+    }
+
+    /**
+     * CAMEL-28806: the console inits the expression and the predicate, as a route does. xquery compiles its query in
+     * init, and failed with "config is null" on every evaluation in an integration.
+     */
+    @Test
+    public void testEvalInitsTheExpression() {
+        context.getRegistry().bind("needs-init", new NeedsInitLanguage());
+        DevConsole con = assertConsoleExists("eval-language", "camel");
+
+        JsonObject out = callJson(con, Map.of("language", "needs-init", "template", "hello", "body", ""));
+        Assertions.assertEquals("success", out.getString("status"), out.toJson());
+        Assertions.assertEquals("hello", out.getString("result"));
+
+        out = callJson(con, Map.of("language", "needs-init", "template", "hello", "body", "", "predicate", "true"));
+        Assertions.assertEquals("success", out.getString("status"), out.toJson());
+        Assertions.assertEquals("true", out.getString("result"));
+    }
+
+    /** A language whose expressions fail unless they are initialized, as those of xquery do. */
+    private static final class NeedsInitLanguage extends LanguageSupport {
+
+        @Override
+        public Predicate createPredicate(String expression) {
+            return (Predicate) createExpression(expression);
+        }
+
+        @Override
+        public Expression createExpression(String expression) {
+            return new ExpressionSupport() {
+                private boolean initialized;
+
+                @Override
+                public void init(CamelContext context) {
+                    initialized = true;
+                }
+
+                @Override
+                public <T> T evaluate(Exchange exchange, Class<T> type) {
+                    if (!initialized) {
+                        throw new IllegalStateException("not initialized");
+                    }
+                    return exchange.getContext().getTypeConverter().convertTo(type, expression);
+                }
+
+                @Override
+                public boolean matches(Exchange exchange) {
+                    return evaluate(exchange, Object.class) != null;
+                }
+
+                @Override
+                protected String assertionFailureMessage(Exchange exchange) {
+                    return expression;
+                }
+            };
+        }
     }
 }

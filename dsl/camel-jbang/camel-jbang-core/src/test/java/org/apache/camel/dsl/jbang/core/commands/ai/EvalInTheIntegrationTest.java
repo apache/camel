@@ -213,7 +213,8 @@ class EvalInTheIntegrationTest {
                     .isInstanceOf(ToolExecutionException.class)
                     .hasMessageStartingWith("Use bracket notion ['my prop'] if your property contains blank characters."
                                             + " position: 33; JSONPath selects values and cannot calculate")
-                    .hasMessageEndingWith("body.items.sum { it.qty * it.price }");
+                    // the groovy form, with the path and the names of the expression (CAMEL-28806)
+                    .hasMessageContaining("such as body[0].items.sum { it.qty * it.price }");
         }
     }
 
@@ -381,8 +382,9 @@ class EvalInTheIntegrationTest {
             assertThat(result.getString("result")).isEqualTo("{\"sku\":\"ABC\",\"qty\":10}");
             assertThat(result.getString("evaluatedIn"))
                     .isEqualTo("a local scratch context, with the body parsed from its JSON text");
-            assertThat(result.getString("note")).endsWith("; on the text itself it fails: " + error
-                                                          + "; the result is shown as JSON");
+            // without the advice to unmarshal the text, which was done (CAMEL-28806)
+            assertThat(result.getString("note")).endsWith("; on the text itself it fails: No such property: sku for"
+                                                          + " class: java.lang.String; the result is shown as JSON");
             // a body that is no JSON: the error of the integration
             assertThatThrownBy(() -> ExpressionEvaluator.evaluate(ctx, "groovy", "body.find { it.sku == 'ABC' }", "ABC"))
                     .isInstanceOf(ToolExecutionException.class).hasMessage(error);
@@ -440,6 +442,30 @@ class EvalInTheIntegrationTest {
                     .isInstanceOfSatisfying(ToolExecutionException.class, e -> {
                         assertThat(e.isSameEachTime()).isTrue();
                         assertThat(e.getMessage()).isEqualTo(error);
+                    });
+        }
+    }
+
+    /**
+     * CAMEL-28806, q4q connect-sftp-transfer step 2: groovy on a List of Maps as Groovy prints it failed in the
+     * integration, which said to unmarshal it as json; the answer says to pass JSON text instead, without that advice.
+     */
+    @Test
+    void aBodyAsGroovyPrintsItIsToPassAsJsonText() throws Exception {
+        String error = "No such property: amount for class: java.lang.String (the body is text (a String), not parsed"
+                       + " data: unmarshal it first (unmarshal: json) to read its fields)";
+        try (FakeIntegration failing = new FakeIntegration(
+                PID + 9, root -> Map.of("status", "failed", "exception", Map.of("message", error)))) {
+            ToolContext ctx = new ToolContext();
+            ctx.selectProcess(PID + 9);
+
+            assertThatThrownBy(() -> ExpressionEvaluator.evaluate(ctx, "groovy",
+                    "body.collect { it['amount'] as BigDecimal }.sum()", "[[id: 1, amount: 100], [id: 2, amount: 200]]"))
+                    .isInstanceOfSatisfying(ToolExecutionException.class, e -> {
+                        assertThat(e.isSameEachTime()).isTrue();
+                        assertThat(e.getMessage()).startsWith("No such property: amount for class: java.lang.String;"
+                                                              + " the body is a List of Maps as Groovy or Java prints it")
+                                .doesNotContain("unmarshal it first");
                     });
         }
     }
