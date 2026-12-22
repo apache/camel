@@ -75,6 +75,8 @@ final class LumberjackFrameDecoder extends ByteToMessageDecoder {
     private final long maxDecompressedSize;
 
     private LumberjackWindow window;
+    /** Whether the frames of an inflated compressed (C) payload are being decoded, to reject a nested C frame. */
+    private boolean decodingCompressedPayload;
 
     LumberjackFrameDecoder(int maxFrameSize, long maxDecompressedSize) {
         this.maxFrameSize = maxFrameSize;
@@ -197,6 +199,10 @@ final class LumberjackFrameDecoder extends ByteToMessageDecoder {
     }
 
     private boolean handleCompressedFrame(ChannelHandlerContext ctx, ByteBuf in, List<Object> out) throws Exception {
+        if (decodingCompressedPayload) {
+            // Beats never nests a compressed frame in another one, and each nesting level would hold its own buffer
+            throw new CorruptedFrameException("Nested compressed frame in Lumberjack payload");
+        }
         if (!in.isReadable(FRAME_COMPRESS_HEADER_LENGTH)) {
             return false;
         }
@@ -225,10 +231,17 @@ final class LumberjackFrameDecoder extends ByteToMessageDecoder {
                 inflater.end();
             }
 
-            while (decompressed.readableBytes() > 0) {
+            decodingCompressedPayload = true;
+            while (decompressed.isReadable()) {
+                int readerIndex = decompressed.readerIndex();
                 decode(ctx, decompressed, out);
+                if (decompressed.readerIndex() == readerIndex) {
+                    // the payload ends with an incomplete frame, and no more data can complete it
+                    throw new CorruptedFrameException("Truncated frame in compressed Lumberjack payload");
+                }
             }
         } finally {
+            decodingCompressedPayload = false;
             decompressed.release();
         }
         return true;

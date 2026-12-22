@@ -44,8 +44,8 @@ import org.apache.camel.support.jsse.SSLContextParameters;
                                                  + " the nested objects as Maps and the arrays as Lists. A JSON frame that is"
                                                  + " not an object gives a List, a String, a number, a boolean or null"))
 public class LumberjackEndpoint extends DefaultEndpoint {
-    static final int DEFAULT_MAX_FRAME_SIZE = 1073741824;
-    static final long DEFAULT_MAX_DECOMPRESSED_SIZE = 1073741824L;
+    static final int DEFAULT_MAX_FRAME_SIZE = 67108864;
+    static final long DEFAULT_MAX_DECOMPRESSED_SIZE = 134217728L;
 
     @UriPath(description = "The host name or IP address of the network interface to listen on for the connections of"
                            + " the Lumberjack clients, such as 0.0.0.0 to listen on all the interfaces. An IPv6 address literal"
@@ -64,11 +64,12 @@ public class LumberjackEndpoint extends DefaultEndpoint {
                             + " plain TCP without TLS.")
     private SSLContextParameters sslContextParameters;
     @UriParam(label = "advanced", defaultValue = "" + DEFAULT_MAX_FRAME_SIZE,
-              description = "The maximum size in bytes of a single length value that a Lumberjack client may declare in a"
-                            + " frame (a string length, an entries count, a window size or a compressed payload length)"
-                            + " before the server buffers that many bytes. A frame that declares a negative length, or a"
-                            + " length above this limit, is rejected and its connection is closed. Use 0 or a negative"
-                            + " value for no limit.")
+              description = "The maximum value of a length or a count that a Lumberjack client may declare in a frame:"
+                            + " the size in bytes of a string or of a compressed payload, the number of entries of a data"
+                            + " frame, or the number of messages of a window. The server checks the value before it buffers"
+                            + " that many bytes. A frame that declares a negative value, or a value above this limit, is"
+                            + " rejected and its connection is closed. This does not limit the total size of a window,"
+                            + " which holds all its messages until it is complete. Use 0 or a negative value for no limit.")
     private int maxFrameSize = DEFAULT_MAX_FRAME_SIZE;
     @UriParam(label = "advanced", defaultValue = "" + DEFAULT_MAX_DECOMPRESSED_SIZE,
               description = "The maximum size in bytes of the inflated payload of a compressed frame. If decompressing a"
@@ -118,10 +119,11 @@ public class LumberjackEndpoint extends DefaultEndpoint {
     }
 
     /**
-     * The maximum size in bytes of a single length value that a Lumberjack client may declare in a frame (a string
-     * length, an entries count, a window size or a compressed payload length) before the server buffers that many
-     * bytes. A frame that declares a negative length, or a length above this limit, is rejected and its connection is
-     * closed. Use 0 or a negative value for no limit.
+     * The maximum value of a length or a count that a Lumberjack client may declare in a frame: the size in bytes of a
+     * string or of a compressed payload, the number of entries of a data frame, or the number of messages of a window.
+     * The server checks the value before it buffers that many bytes. A frame that declares a negative value, or a value
+     * above this limit, is rejected and its connection is closed. This does not limit the total size of a window, which
+     * holds all its messages until it is complete. Use 0 or a negative value for no limit.
      */
     public void setMaxFrameSize(int maxFrameSize) {
         this.maxFrameSize = maxFrameSize;

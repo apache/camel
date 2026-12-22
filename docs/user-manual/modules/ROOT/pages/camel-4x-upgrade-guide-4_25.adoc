@@ -1152,12 +1152,18 @@ client needs another free connection for the upload.
 === camel-lumberjack - configurable frame and decompressed size limits
 
 The Lumberjack consumer accepts two new options on the endpoint, `maxFrameSize` and `maxDecompressedSize`,
-that bound how much memory a single frame from a client can use. `maxFrameSize` limits any length that a
-client declares in a frame (a string length, an entries count, a window size or a compressed payload
+that bound how much memory a single frame from a client can use. `maxFrameSize` limits any length or count
+that a client declares in a frame (a string length, an entries count, a window size or a compressed payload
 length) before the server buffers that many bytes, and `maxDecompressedSize` limits the inflated size of a
-compressed frame. Both default to `1073741824` (1 GiB). A frame that declares a negative length, a length
-above `maxFrameSize`, or that inflates beyond `maxDecompressedSize`, is rejected and its connection is
-closed. Set either option to `0` (or a negative value) to keep the previous behaviour of no limit.
+compressed frame. `maxFrameSize` defaults to `67108864` (64 MiB) and `maxDecompressedSize` to `134217728`
+(128 MiB), well above what a Beats client sends (Beats limits a single event to 10 MiB). A frame that
+declares a value above `maxFrameSize`, or that inflates beyond `maxDecompressedSize`, is rejected and its
+connection is closed. Set either option to `0` (or a negative value) for no limit.
+
+Some malformed frames are now always rejected, and their connection closed, whatever these options are: a
+frame that declares a negative length, a compressed frame with a payload length of zero or less, a
+compressed frame nested in the payload of another compressed frame (Beats never sends one), and a
+compressed payload that ends with an incomplete frame.
 
 === camel-micrometer - counter decrement is deprecated
 
