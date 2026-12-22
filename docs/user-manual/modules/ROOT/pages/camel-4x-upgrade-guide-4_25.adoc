@@ -4107,3 +4107,12 @@ Any other value of the shared `CredentialType` enum (such as `CONNECTION_STRING`
 `azureTenantId` options. The endpoint now fails to start with an `IllegalArgumentException` for such a value, unless the
 `serviceClient` option is set. Use `credentialType=AZURE_IDENTITY` instead: it uses those three options when all of them
 are set, and otherwise the `DefaultAzureCredential`, as before.
+
+=== camel-once - a whole number loaded from a resource becomes an Integer or a Long
+
+A value of the `body`, `header.*`, `variable.*` or `exchangeProperty.*` options that is loaded from a resource
+(`file:`, `classpath:`, `http:` and so on) is now converted in the same way as a value written in the option: a whole
+number becomes an `Integer`, or a `Long` if it is too large for an `Integer`. Before, only `true` and `false` were
+converted (to a `Boolean`), and a number loaded from a resource stayed a `String`.
+A trailing line break or spaces around the number, or around `true` and `false`, do not matter: a resource with
+`123` and a line break becomes the `Integer` 123. Any other text from a resource is kept as is, line breaks included.
