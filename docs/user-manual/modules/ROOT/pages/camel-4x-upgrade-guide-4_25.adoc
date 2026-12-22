@@ -3905,3 +3905,9 @@ option by its old name must use the new name.
 The XML and YAML model writers now write each of these data formats by its own name inside `dataFormats` (`<json>` in
 XML, `- json:` in YAML). Before, they wrote only its id, in a `<dataFormat>` element or a `dataFormats` entry with no
 kind, so the kind of data format and its options were lost.
+
+=== camel-ibm-watson-language - healthCheckConsumerEnabled and healthCheckProducerEnabled deprecated
+
+The component options `healthCheckConsumerEnabled` and `healthCheckProducerEnabled` of `camel-ibm-watson-language` are
+deprecated. They never had an effect: the component has no consumer, and its producer has no health check. Remove them
+from your configuration.

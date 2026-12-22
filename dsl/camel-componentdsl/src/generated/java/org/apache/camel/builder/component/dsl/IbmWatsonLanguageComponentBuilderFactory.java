@@ -269,7 +269,8 @@ public interface IbmWatsonLanguageComponentBuilderFactory {
         
         /**
          * Used for enabling or disabling all consumer based health checks from
-         * this component.
+         * this component. Deprecation note: Has no effect: this component has
+         * no consumer and no health checks.
          * 
          * The option is a: &lt;code&gt;boolean&lt;/code&gt; type.
          * 
@@ -279,6 +280,7 @@ public interface IbmWatsonLanguageComponentBuilderFactory {
          * &#64;param healthCheckConsumerEnabled the value to set
          * &#64;return the dsl builder
          */
+        @Deprecated
         default IbmWatsonLanguageComponentBuilder healthCheckConsumerEnabled(boolean healthCheckConsumerEnabled) {
             doSetProperty("healthCheckConsumerEnabled", healthCheckConsumerEnabled);
             return this;
@@ -289,7 +291,8 @@ public interface IbmWatsonLanguageComponentBuilderFactory {
          * Used for enabling or disabling all producer based health checks from
          * this component. Notice: Camel has by default disabled all producer
          * based health-checks. You can turn on producer checks globally by
-         * setting camel.health.producersEnabled=true.
+         * setting camel.health.producersEnabled=true. Deprecation note: Has no
+         * effect: the producer of this component has no health check.
          * 
          * The option is a: &lt;code&gt;boolean&lt;/code&gt; type.
          * 
@@ -299,6 +302,7 @@ public interface IbmWatsonLanguageComponentBuilderFactory {
          * &#64;param healthCheckProducerEnabled the value to set
          * &#64;return the dsl builder
          */
+        @Deprecated
         default IbmWatsonLanguageComponentBuilder healthCheckProducerEnabled(boolean healthCheckProducerEnabled) {
             doSetProperty("healthCheckProducerEnabled", healthCheckProducerEnabled);
             return this;
