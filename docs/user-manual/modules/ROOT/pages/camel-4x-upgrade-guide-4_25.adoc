@@ -189,6 +189,19 @@ those characters, such as the UUIDs that the camel-a2a consumer creates, are sen
 written as `taskId:configId` is still split at its first colon, and each of the two ids is encoded. If a route
 percent-encoded the ids itself, remove that encoding, as the `%` is now encoded again.
 
+=== camel-vertx-http - basic and bearer credentials are only sent to the scheme, host and port of the endpoint
+
+The producer now adds the credentials of `basicAuthUsername` / `basicAuthPassword` and of `bearerToken` to a request
+only when the request goes to the scheme, host and port of the endpoint URI. Scheme and host are compared
+case-insensitively, and a URI without a port uses the default port of its scheme. Before, they were also added when
+the `CamelHttpUri` header named another target. A message whose `CamelHttpUri` header names another scheme, host or
+port is now sent without the credentials of the endpoint. A `CamelHttpUri` header with another path on the same
+scheme, host and port, and the URI that the Rest DSL producer builds, still get them.
+
+To call another host with a login, put its URL in the endpoint URI, for example with `toD`, and configure the
+credentials on that endpoint. Credentials set on the component apply to every vertx-http endpoint, including the
+endpoints that `toD` creates.
+
 === camel-fhir
 
 The `camel-fhir` component has the following behavior changes in Camel 4.25:
