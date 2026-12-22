@@ -103,8 +103,8 @@ public interface CometdEndpointBuilderFactory {
         /**
          * Whether the server adds the Jetty CrossOriginFilter, which answers
          * the CORS requests of the origins in allowedOrigins. The filter is
-         * mapped to filterPath, so set that option too. The first endpoint that
-         * starts the server of the host and port sets it.
+         * mapped to filterPath. The first endpoint that starts the server of
+         * the host and port sets it.
          * 
          * The option is a: <code>boolean</code> type.
          * 
@@ -121,8 +121,8 @@ public interface CometdEndpointBuilderFactory {
         /**
          * Whether the server adds the Jetty CrossOriginFilter, which answers
          * the CORS requests of the origins in allowedOrigins. The filter is
-         * mapped to filterPath, so set that option too. The first endpoint that
-         * starts the server of the host and port sets it.
+         * mapped to filterPath. The first endpoint that starts the server of
+         * the host and port sets it.
          * 
          * The option will be converted to a <code>boolean</code> type.
          * 
@@ -137,12 +137,13 @@ public interface CometdEndpointBuilderFactory {
             return this;
         }
         /**
-         * The servlet path pattern that the cross-origin filter is mapped to,
-         * such as /cometd/*. Used only when crossOriginFilterOn is true;
-         * without a value the filter applies to no request.
+         * The servlet path pattern that the cross-origin filter is mapped to.
+         * The default is the path of the CometD servlet. Used only when
+         * crossOriginFilterOn is true.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
+         * Default: /cometd/*
          * Group: common
          * 
          * @param filterPath the value to set
@@ -625,8 +626,8 @@ public interface CometdEndpointBuilderFactory {
         /**
          * Whether the server adds the Jetty CrossOriginFilter, which answers
          * the CORS requests of the origins in allowedOrigins. The filter is
-         * mapped to filterPath, so set that option too. The first endpoint that
-         * starts the server of the host and port sets it.
+         * mapped to filterPath. The first endpoint that starts the server of
+         * the host and port sets it.
          * 
          * The option is a: <code>boolean</code> type.
          * 
@@ -643,8 +644,8 @@ public interface CometdEndpointBuilderFactory {
         /**
          * Whether the server adds the Jetty CrossOriginFilter, which answers
          * the CORS requests of the origins in allowedOrigins. The filter is
-         * mapped to filterPath, so set that option too. The first endpoint that
-         * starts the server of the host and port sets it.
+         * mapped to filterPath. The first endpoint that starts the server of
+         * the host and port sets it.
          * 
          * The option will be converted to a <code>boolean</code> type.
          * 
@@ -659,12 +660,13 @@ public interface CometdEndpointBuilderFactory {
             return this;
         }
         /**
-         * The servlet path pattern that the cross-origin filter is mapped to,
-         * such as /cometd/*. Used only when crossOriginFilterOn is true;
-         * without a value the filter applies to no request.
+         * The servlet path pattern that the cross-origin filter is mapped to.
+         * The default is the path of the CometD servlet. Used only when
+         * crossOriginFilterOn is true.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
+         * Default: /cometd/*
          * Group: common
          * 
          * @param filterPath the value to set
@@ -1076,8 +1078,8 @@ public interface CometdEndpointBuilderFactory {
         /**
          * Whether the server adds the Jetty CrossOriginFilter, which answers
          * the CORS requests of the origins in allowedOrigins. The filter is
-         * mapped to filterPath, so set that option too. The first endpoint that
-         * starts the server of the host and port sets it.
+         * mapped to filterPath. The first endpoint that starts the server of
+         * the host and port sets it.
          * 
          * The option is a: <code>boolean</code> type.
          * 
@@ -1094,8 +1096,8 @@ public interface CometdEndpointBuilderFactory {
         /**
          * Whether the server adds the Jetty CrossOriginFilter, which answers
          * the CORS requests of the origins in allowedOrigins. The filter is
-         * mapped to filterPath, so set that option too. The first endpoint that
-         * starts the server of the host and port sets it.
+         * mapped to filterPath. The first endpoint that starts the server of
+         * the host and port sets it.
          * 
          * The option will be converted to a <code>boolean</code> type.
          * 
@@ -1110,12 +1112,13 @@ public interface CometdEndpointBuilderFactory {
             return this;
         }
         /**
-         * The servlet path pattern that the cross-origin filter is mapped to,
-         * such as /cometd/*. Used only when crossOriginFilterOn is true;
-         * without a value the filter applies to no request.
+         * The servlet path pattern that the cross-origin filter is mapped to.
+         * The default is the path of the CometD servlet. Used only when
+         * crossOriginFilterOn is true.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
+         * Default: /cometd/*
          * Group: common
          * 
          * @param filterPath the value to set
@@ -1409,9 +1412,10 @@ public interface CometdEndpointBuilderFactory {
          * on. Use 0.0.0.0 to listen on all network interfaces; localhost
          * accepts only local connections.
          * 
-         * Path parameter: port (required)
-         * The TCP port that the embedded Jetty server listens on. The producers
-         * and consumers with the same scheme, host and port share one server.
+         * Path parameter: port
+         * The TCP port that the embedded Jetty server listens on. Without a
+         * port, cometd uses 80 and cometds uses 443. The producers and
+         * consumers with the same scheme, host and port share one server.
          * 
          * Path parameter: channelName (required)
          * The name of the Bayeux channel, which is the path of the URI, such as
@@ -1441,9 +1445,10 @@ public interface CometdEndpointBuilderFactory {
          * on. Use 0.0.0.0 to listen on all network interfaces; localhost
          * accepts only local connections.
          * 
-         * Path parameter: port (required)
-         * The TCP port that the embedded Jetty server listens on. The producers
-         * and consumers with the same scheme, host and port share one server.
+         * Path parameter: port
+         * The TCP port that the embedded Jetty server listens on. Without a
+         * port, cometd uses 80 and cometds uses 443. The producers and
+         * consumers with the same scheme, host and port share one server.
          * 
          * Path parameter: channelName (required)
          * The name of the Bayeux channel, which is the path of the URI, such as
@@ -1475,9 +1480,10 @@ public interface CometdEndpointBuilderFactory {
          * on. Use 0.0.0.0 to listen on all network interfaces; localhost
          * accepts only local connections.
          * 
-         * Path parameter: port (required)
-         * The TCP port that the embedded Jetty server listens on. The producers
-         * and consumers with the same scheme, host and port share one server.
+         * Path parameter: port
+         * The TCP port that the embedded Jetty server listens on. Without a
+         * port, cometd uses 80 and cometds uses 443. The producers and
+         * consumers with the same scheme, host and port share one server.
          * 
          * Path parameter: channelName (required)
          * The name of the Bayeux channel, which is the path of the URI, such as
