@@ -27,11 +27,14 @@ import org.apache.camel.component.azure.storage.queue.client.QueueClientFactory;
 import org.apache.camel.support.DefaultExchange;
 import org.apache.camel.test.junit6.CamelTestSupport;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.EnumSource;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class QueueComponentTest extends CamelTestSupport {
 
@@ -175,5 +178,31 @@ class QueueComponentTest extends CamelTestSupport {
         assertEquals(Duration.ofSeconds(10), endpoint.getConfiguration().getVisibilityTimeout());
         assertEquals(1, endpoint.getConfiguration().getMaxMessages());
         assertEquals(CredentialType.SHARED_KEY_CREDENTIAL, endpoint.getConfiguration().getCredentialType());
+    }
+
+    @ParameterizedTest
+    @EnumSource(value = CredentialType.class, mode = EnumSource.Mode.EXCLUDE,
+                names = { "SHARED_ACCOUNT_KEY", "SHARED_KEY_CREDENTIAL", "AZURE_IDENTITY" })
+    public void testUnsupportedCredentialTypeFails(CredentialType type) {
+        // an unsupported credential type must not fall back to the DefaultAzureCredential of azure-identity
+        final QueueConfiguration configuration = new QueueConfiguration();
+        configuration.setAccountName("camelazure");
+        configuration.setAccessKey("fake");
+        configuration.setCredentialType(type);
+
+        IllegalArgumentException e = assertThrows(IllegalArgumentException.class,
+                () -> QueueClientFactory.createQueueServiceClient(configuration));
+        assertTrue(e.getMessage().contains(type.name()), e.getMessage());
+    }
+
+    @Test
+    public void testSharedAccountKeyCredentialType() {
+        final QueueConfiguration configuration = new QueueConfiguration();
+        configuration.setAccountName("camelazure");
+        configuration.setAccessKey("ZmFrZQ==");
+        configuration.setCredentialType(CredentialType.SHARED_ACCOUNT_KEY);
+
+        final QueueServiceClient client = QueueClientFactory.createQueueServiceClient(configuration);
+        assertEquals("camelazure", client.getAccountName());
     }
 }

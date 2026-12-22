@@ -69,7 +69,7 @@ public class MiloBrowseEndpoint extends DefaultEndpoint {
 
     @UriParam(description = "The node ID of the node to browse from, for example ns=2;s=folder. The CamelMiloNodeIds header"
                             + " replaces this option. The default is the Root folder, i=84.",
-              defaultValue = "ns=0;id=84", defaultValueNote = "Root folder as per OPC-UA spec")
+              defaultValue = "i=84", defaultValueNote = "Root folder as per OPC-UA spec")
     private String node = NodeIds.RootFolder.toParseableString();
 
     @UriParam(description = "The direction of the references to follow: Forward, Inverse or Both.",
@@ -106,8 +106,7 @@ public class MiloBrowseEndpoint extends DefaultEndpoint {
     private int depth = 3;
 
     @UriParam(description = "A regular expression that the node ID of a found node, in its parseable form such as ns=2;s=item,"
-                            + " must match to be in the result and to be browsed further. If not set, all nodes are kept.",
-              defaultValue = "None", defaultValueNote = "Regular filter expression matching node ids")
+                            + " must match to be in the result and to be browsed further. If not set, all nodes are kept.")
     private String filter;
 
     @UriParam(description = "The maximum number of nodes that one Browse request asks for, when a recursive browse goes down"

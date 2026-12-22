@@ -89,7 +89,8 @@ public class MiloServerComponent extends DefaultComponent {
 
     @Metadata(description = "The TCP port that the server listens on.")
     private int port;
-    @Metadata(description = "A comma-separated list of the local addresses that the server binds to. If not set, it binds to"
+    @Metadata(defaultValue = "localhost",
+              description = "A comma-separated list of the local addresses that the server binds to. If not set, it binds to"
                             + " localhost. For each address, the server has endpoints for the host name of the machine and"
                             + " for the host names of that address.")
     private List<String> bindAddresses;
@@ -97,11 +98,11 @@ public class MiloServerComponent extends DefaultComponent {
               description = "The URI of the namespace that holds the items of the milo-server endpoints. A client addresses an"
                             + " item with this URI and the item ID, for example nsu=urn:org:apache:camel;s=myItem.")
     private String namespaceUri = DEFAULT_NAMESPACE_URI;
-    @Metadata(description = "The product URI of the server. If not set, urn:org:apache:camel:milo is used.")
+    @Metadata(defaultValue = "urn:org:apache:camel:milo", description = "The product URI of the server.")
     private String productUri;
-    @Metadata(description = "The application URI of the server. If not set, urn:org:apache:camel:milo:server is used.")
+    @Metadata(defaultValue = "urn:org:apache:camel:milo:server", description = "The application URI of the server.")
     private String applicationUri;
-    @Metadata(description = "The application name of the server. If not set, Apache Camel Milo Server is used.")
+    @Metadata(defaultValue = "Apache Camel Milo Server", description = "The application name of the server.")
     private String applicationName;
     @Metadata(description = "The path of the endpoint URLs of the server, after the host and the port. It does not need to"
                             + " start with a slash. The discovery endpoint always has the path /discovery.")
@@ -123,20 +124,21 @@ public class MiloServerComponent extends DefaultComponent {
     @Metadata(label = "security",
               description = "A comma-separated list of the security policies of the endpoints of the server, as URIs or as"
                             + " names of org.eclipse.milo.opcua.stack.core.security.SecurityPolicy. They are added to the"
-                            + " securityPolicies option. Only None and Basic256Sha256 create endpoints.")
+                            + " securityPolicies option.")
     private String securityPoliciesById;
     @Metadata(label = "security",
               description = "The security policies of the endpoints of the server, as a Set of"
-                            + " org.eclipse.milo.opcua.stack.core.security.SecurityPolicy. Only None and Basic256Sha256"
-                            + " create endpoints, Basic256Sha256 with the security mode SignAndEncrypt. If neither this"
-                            + " option nor securityPoliciesById is set, the endpoints use None.")
+                            + " org.eclipse.milo.opcua.stack.core.security.SecurityPolicy. Each policy other than None"
+                            + " gets a TCP endpoint with the security mode SignAndEncrypt and an HTTPS endpoint with the"
+                            + " security mode Sign. If neither this option nor securityPoliciesById is set, the endpoints"
+                            + " use None.")
     private Set<SecurityPolicy> securityPolicies;
     @Metadata(label = "security", security = "secret",
               description = "The users that the server accepts, as comma-separated user:password pairs, for example"
                             + " user1:pwd1,user2:pwd2. The user names and passwords are URL decoded: URL encode a comma, a percent"
                             + " sign or a plus sign in them, and a colon in a user name.")
     private String userAuthenticationCredentials;
-    @Metadata(label = "security",
+    @Metadata(label = "security", defaultValue = "Basic256Sha256",
               description = "The security policy of the UserName user token policy, which the client uses to encrypt the"
                             + " password, as a name of org.eclipse.milo.opcua.stack.core.security.SecurityPolicy. If not set,"
                             + " Basic256Sha256 is used. Only used when userAuthenticationCredentials is set.")
@@ -379,18 +381,24 @@ public class MiloServerComponent extends DefaultComponent {
                     endpointConfigs.add(buildHttpsEndpoint(noSecurityBuilder));
                 }
 
-                if (securityPolicies != null && securityPolicies.contains(SecurityPolicy.Basic256Sha256)) {
-                    // TCP Basic256Sha256 / SignAndEncrypt
-                    endpointConfigs.add(buildTcpEndpoint(
-                            builder.copy()
-                                    .setSecurityPolicy(SecurityPolicy.Basic256Sha256)
-                                    .setSecurityMode(MessageSecurityMode.SignAndEncrypt)));
+                if (securityPolicies != null) {
+                    // in the order of the enum, so that the endpoints have a stable order
+                    for (SecurityPolicy securityPolicy : SecurityPolicy.values()) {
+                        if (securityPolicy == SecurityPolicy.None || !securityPolicies.contains(securityPolicy)) {
+                            continue;
+                        }
+                        // TCP with the security mode SignAndEncrypt
+                        endpointConfigs.add(buildTcpEndpoint(
+                                builder.copy()
+                                        .setSecurityPolicy(securityPolicy)
+                                        .setSecurityMode(MessageSecurityMode.SignAndEncrypt)));
 
-                    // HTTPS Basic256Sha256 / Sign (SignAndEncrypt not allowed for HTTPS)
-                    endpointConfigs.add(buildHttpsEndpoint(
-                            builder.copy()
-                                    .setSecurityPolicy(SecurityPolicy.Basic256Sha256)
-                                    .setSecurityMode(MessageSecurityMode.Sign)));
+                        // HTTPS with the security mode Sign (SignAndEncrypt is not allowed for HTTPS)
+                        endpointConfigs.add(buildHttpsEndpoint(
+                                builder.copy()
+                                        .setSecurityPolicy(securityPolicy)
+                                        .setSecurityMode(MessageSecurityMode.Sign)));
+                    }
                 }
 
                 /*
@@ -586,7 +594,7 @@ public class MiloServerComponent extends DefaultComponent {
     }
 
     /**
-     * The application name of the server. If not set, Apache Camel Milo Server is used.
+     * The application name of the server.
      */
     public void setApplicationName(final String applicationName) {
         Objects.requireNonNull(applicationName);
@@ -603,7 +611,7 @@ public class MiloServerComponent extends DefaultComponent {
     }
 
     /**
-     * The application URI of the server. If not set, urn:org:apache:camel:milo:server is used.
+     * The application URI of the server.
      */
     public void setApplicationUri(final String applicationUri) {
         Objects.requireNonNull(applicationUri);
@@ -611,7 +619,7 @@ public class MiloServerComponent extends DefaultComponent {
     }
 
     /**
-     * The product URI of the server. If not set, urn:org:apache:camel:milo is used.
+     * The product URI of the server.
      */
     public void setProductUri(final String productUri) {
         Objects.requireNonNull(productUri);
@@ -627,9 +635,9 @@ public class MiloServerComponent extends DefaultComponent {
 
     /**
      * The security policies of the endpoints of the server, as a Set of
-     * org.eclipse.milo.opcua.stack.core.security.SecurityPolicy. Only None and Basic256Sha256 create endpoints,
-     * Basic256Sha256 with the security mode SignAndEncrypt. If neither this option nor securityPoliciesById is set, the
-     * endpoints use None.
+     * org.eclipse.milo.opcua.stack.core.security.SecurityPolicy. Each policy other than None gets a TCP endpoint with
+     * the security mode SignAndEncrypt and an HTTPS endpoint with the security mode Sign. If neither this option nor
+     * securityPoliciesById is set, the endpoints use None.
      */
     public void setSecurityPolicies(final Set<SecurityPolicy> securityPolicies) {
         if (securityPolicies == null || securityPolicies.isEmpty()) {
@@ -643,8 +651,7 @@ public class MiloServerComponent extends DefaultComponent {
 
     /**
      * A comma-separated list of the security policies of the endpoints of the server, as URIs or as names of
-     * org.eclipse.milo.opcua.stack.core.security.SecurityPolicy. They are added to the securityPolicies option. Only
-     * None and Basic256Sha256 create endpoints.
+     * org.eclipse.milo.opcua.stack.core.security.SecurityPolicy. They are added to the securityPolicies option.
      */
     public void setSecurityPoliciesById(String securityPoliciesById) {
         this.securityPoliciesById = securityPoliciesById;

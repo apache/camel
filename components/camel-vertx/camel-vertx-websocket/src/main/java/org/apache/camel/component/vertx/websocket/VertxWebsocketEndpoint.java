@@ -470,6 +470,20 @@ public class VertxWebsocketEndpoint extends DefaultEndpoint implements EndpointS
     }
 
     /**
+     * Whether a server consumer of this component serves the host name and port of this endpoint, so that a peer with a
+     * connection key can be connected to it
+     */
+    protected boolean isServedByServerConsumer() {
+        URI websocketURI = getConfiguration().getWebsocketURI();
+        return getVertxHostRegistry()
+                .values()
+                .stream()
+                .anyMatch(host -> host.isManagedHost(websocketURI.getHost())
+                        && host.isManagedPort(websocketURI.getPort())
+                        && host.isServingConsumers());
+    }
+
+    /**
      * Finds all WebSockets associated with a host matching this endpoint configured port and resource path
      */
     protected Map<String, ServerWebSocket> findPeersForHostPort() {

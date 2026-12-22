@@ -65,7 +65,7 @@ Java::
 [source,java]
 ----
 from("direct:start")
-    .to("ibm-watsonx-data:myLakehouse?apiKey=YOUR_API_KEY&serviceUrl=https://us-south.lakehouse.cloud.ibm.com/lakehouse/api/v2&operation=listCatalogs");
+    .to("ibm-watsonx-data:myLakehouse?apiKey=YOUR_API_KEY&serviceUrl=https://us-south.lakehouse.cloud.ibm.com/lakehouse/api/v3&operation=listCatalogs");
 ----
 
 XML::
@@ -74,7 +74,7 @@ XML::
 ----
 <route>
   <from uri="direct:start"/>
-  <to uri="ibm-watsonx-data:myLakehouse?apiKey=YOUR_API_KEY&amp;serviceUrl=https://us-south.lakehouse.cloud.ibm.com/lakehouse/api/v2&amp;operation=listCatalogs"/>
+  <to uri="ibm-watsonx-data:myLakehouse?apiKey=YOUR_API_KEY&amp;serviceUrl=https://us-south.lakehouse.cloud.ibm.com/lakehouse/api/v3&amp;operation=listCatalogs"/>
 </route>
 ----
 
@@ -90,7 +90,7 @@ YAML::
             uri: ibm-watsonx-data:myLakehouse
             parameters:
               apiKey: YOUR_API_KEY
-              serviceUrl: "https://us-south.lakehouse.cloud.ibm.com/lakehouse/api/v2"
+              serviceUrl: "https://us-south.lakehouse.cloud.ibm.com/lakehouse/api/v3"
               operation: listCatalogs
 ----
 ====
@@ -161,7 +161,7 @@ The component supports the following operations:
 | Operation | Description
 
 | `listSchemas` | List schemas in a catalog. Requires `catalogName` and `engineId`.
-| `createSchema` | Create a new schema. Requires `catalogName`, `engineId`, `CamelIBMWatsonxDataSchemaName` header, and `CamelIBMWatsonxDataCustomPath` header.
+| `createSchema` | Create a new schema. Requires `catalogName`, `engineId`, `schemaName` (or the `CamelIBMWatsonxDataSchemaName` header), and `CamelIBMWatsonxDataCustomPath` header.
 | `deleteSchema` | Delete a schema. Requires `catalogName`, `engineId`, and `schemaName`.
 |===
 

@@ -16,6 +16,7 @@
  */
 package org.apache.camel.component.kudu;
 
+import java.util.Arrays;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
@@ -83,20 +84,37 @@ public class KuduEndpoint extends DefaultEndpoint implements EndpointServiceLoca
     @UriParam(description = "The operation that the producer performs on the table. INSERT, UPDATE, UPSERT and DELETE write"
                             + " the one row in the Map of the message body, CREATE_TABLE creates the table from the"
                             + " CamelKuduSchema and CamelKuduTableOptions headers, and SCAN puts the rows of the table in the"
-                            + " message body. There is no default, and an exchange fails when the option is not set.")
+                            + " message body. There is no default: the endpoint fails to start when the option is not set.")
+    @Metadata(required = true)
     private KuduOperations operation;
 
     @UriPath(name = "tableName", displayName = "Table Name", label = "common",
              description = "The name of the Kudu table that the operation reads, writes or creates.")
+    @Metadata(required = true)
     private String tableName;
 
+    /**
+     * @param      uri the remaining part of the endpoint URI (host:port/tableName), which is also used as the endpoint
+     *                 URI
+     * @deprecated     use {@link #KuduEndpoint(String, String, KuduComponent)}, which keeps the full endpoint URI
+     */
+    @Deprecated(since = "4.25")
     public KuduEndpoint(String uri, KuduComponent component) {
+        this(uri, uri, component);
+    }
+
+    /**
+     * @param uri       the endpoint URI
+     * @param remaining the remaining part of the endpoint URI, which is host:port/tableName
+     * @param component the component
+     */
+    public KuduEndpoint(String uri, String remaining, KuduComponent component) {
         super(uri, component);
         Pattern p = Pattern.compile("^(\\S+)\\:(\\d+)\\/(\\S+)$");
-        Matcher m = p.matcher(uri);
+        Matcher m = p.matcher(remaining);
 
         if (!m.matches()) {
-            throw new RuntimeException("Unrecognizable url: " + uri);
+            throw new RuntimeException("Unrecognizable url: " + remaining);
         }
 
         this.setHost(m.group(1));
@@ -116,6 +134,11 @@ public class KuduEndpoint extends DefaultEndpoint implements EndpointServiceLoca
 
     @Override
     protected void doStart() throws Exception {
+        if (operation == null) {
+            throw new IllegalArgumentException(
+                    "The operation option must be set on the endpoint " + getEndpointUri() + ", one of "
+                                               + Arrays.toString(KuduOperations.values()));
+        }
         LOG.trace("Connection: {}, {}", getHost(), getPort());
 
         //To facilitate tests, if the client is already created, do not recreate.
@@ -206,8 +229,8 @@ public class KuduEndpoint extends DefaultEndpoint implements EndpointServiceLoca
     /**
      * The operation that the producer performs on the table. INSERT, UPDATE, UPSERT and DELETE write the one row in the
      * Map of the message body, CREATE_TABLE creates the table from the CamelKuduSchema and CamelKuduTableOptions
-     * headers, and SCAN puts the rows of the table in the message body. There is no default, and an exchange fails when
-     * the option is not set.
+     * headers, and SCAN puts the rows of the table in the message body. There is no default: the endpoint fails to
+     * start when the option is not set.
      */
     public void setOperation(KuduOperations operation) {
         this.operation = operation;
