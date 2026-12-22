@@ -1000,8 +1000,13 @@ public interface JettyHttp12EndpointBuilderFactory {
             return this;
         }
         /**
-         * Allows using a custom filters which is putted into a list and can be
-         * find in the Registry. Multiple values can be separated by comma.
+         * Servlet Filter beans from the registry, comma-separated, that run
+         * once for each request this endpoint serves (also when the request
+         * matches a Rest DSL path template, or the paths below it with
+         * matchOnUriPrefix). Each filter gets the filter init parameters. A
+         * filter bean that several endpoints on the same port use is
+         * initialized once, with the filter init parameters of the endpoint
+         * that starts first.
          * 
          * The option is a:
          * <code>java.util.List&lt;jakarta.servlet.Filter&gt;</code> type.
@@ -1016,8 +1021,13 @@ public interface JettyHttp12EndpointBuilderFactory {
             return this;
         }
         /**
-         * Allows using a custom filters which is putted into a list and can be
-         * find in the Registry. Multiple values can be separated by comma.
+         * Servlet Filter beans from the registry, comma-separated, that run
+         * once for each request this endpoint serves (also when the request
+         * matches a Rest DSL path template, or the paths below it with
+         * matchOnUriPrefix). Each filter gets the filter init parameters. A
+         * filter bean that several endpoints on the same port use is
+         * initialized once, with the filter init parameters of the endpoint
+         * that starts first.
          * 
          * The option will be converted to a
          * <code>java.util.List&lt;jakarta.servlet.Filter&gt;</code> type.
