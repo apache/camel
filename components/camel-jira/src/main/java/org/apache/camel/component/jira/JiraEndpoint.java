@@ -131,7 +131,8 @@ public class JiraEndpoint extends ScheduledPollEndpoint implements EndpointServi
               description = "The JQL query that selects the issues that the consumer reads, for example project=CAMEL AND"
                             + " status=Open. The newIssues consumer adds a condition on the creation date and ORDER BY created"
                             + " DESC to it, so the query must not have an ORDER BY clause. Wrap the query in RAW() so that"
-                            + " Camel does not decode it, for example RAW(project in (MYP, COM) AND resolution = Unresolved).")
+                            + " Camel does not decode it, for example RAW(project in (MYP, COM) AND resolution = Unresolved)."
+                            + " The consumers require it.")
     private String jql;
     @UriParam(label = "consumer", defaultValue = "Status,Priority",
               description = "The comma-separated list of the issue fields that the watchUpdates consumer watches for"
@@ -280,16 +281,23 @@ public class JiraEndpoint extends ScheduledPollEndpoint implements EndpointServi
 
     @Override
     public Consumer createConsumer(Processor processor) throws Exception {
-        AbstractJiraConsumer consumer;
-        if (type == JiraType.NEWCOMMENTS) {
-            consumer = new NewCommentsConsumer(this, processor);
-        } else if (type == JiraType.NEWISSUES) {
-            consumer = new NewIssuesConsumer(this, processor);
-        } else if (type == JiraType.WATCHUPDATES) {
-            consumer = new WatchUpdatesConsumer(this, processor);
-        } else {
-            throw new IllegalArgumentException("Consumer does not support type: " + type);
+        String name = switch (type) {
+            case NEWCOMMENTS -> "newComments";
+            case NEWISSUES -> "newIssues";
+            case WATCHUPDATES -> "watchUpdates";
+            default -> throw new IllegalArgumentException("Consumer does not support type: " + type);
+        };
+        if (jql == null || jql.isBlank()) {
+            // without a query the consumer would send "null" or an empty query to Jira on every poll
+            throw new IllegalArgumentException(
+                    "The jql option is required for the " + name
+                                               + " consumer, for example jql=project=CAMEL");
         }
+        AbstractJiraConsumer consumer = switch (type) {
+            case NEWCOMMENTS -> new NewCommentsConsumer(this, processor);
+            case NEWISSUES -> new NewIssuesConsumer(this, processor);
+            default -> new WatchUpdatesConsumer(this, processor);
+        };
         consumer.setMaxMessagesPerPoll(getMaxResults());
         configureConsumer(consumer);
         return consumer;
@@ -316,7 +324,7 @@ public class JiraEndpoint extends ScheduledPollEndpoint implements EndpointServi
      * The JQL query that selects the issues that the consumer reads, for example project=CAMEL AND status=Open. The
      * newIssues consumer adds a condition on the creation date and ORDER BY created DESC to it, so the query must not
      * have an ORDER BY clause. Wrap the query in RAW() so that Camel does not decode it, for example RAW(project in
-     * (MYP, COM) AND resolution = Unresolved).
+     * (MYP, COM) AND resolution = Unresolved). The consumers require it.
      */
     public void setJql(String jql) {
         this.jql = jql;

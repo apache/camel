@@ -66,7 +66,7 @@ public interface JiraEndpointBuilderFactory {
          * condition on the creation date and ORDER BY created DESC to it, so
          * the query must not have an ORDER BY clause. Wrap the query in RAW()
          * so that Camel does not decode it, for example RAW(project in (MYP,
-         * COM) AND resolution = Unresolved).
+         * COM) AND resolution = Unresolved). The consumers require it.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
