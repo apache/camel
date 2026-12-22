@@ -3905,14 +3905,3 @@ option by its old name must use the new name.
 The XML and YAML model writers now write each of these data formats by its own name inside `dataFormats` (`<json>` in
 XML, `- json:` in YAML). Before, they wrote only its id, in a `<dataFormat>` element or a `dataFormats` entry with no
 kind, so the kind of data format and its options were lost.
-
-=== camel-jgroups-raft - the timeout headers are used without the offset and length headers
-
-The producer now uses the `CamelJGroupsRaftSetTimeout` and `CamelJGroupsRaftSetTimeUnit` headers also when the
-`CamelJGroupsRaftSetOffset` and `CamelJGroupsRaftSetLength` headers are not set: it sets the whole body, and fails with
-a `TimeoutException` when the set does not complete in time. Before, the timeout headers were used only when all four
-headers were set, and otherwise the producer waited without a timeout.
-
-The `CamelJGroupsRaftLogSize`, `CamelJGroupsRaftCommitIndex`, `CamelJGroupsRaftCurrentTerm` and
-`CamelJGroupsRaftLastApplied` headers are documented with their real type, `long` (it was always a `Long`), and the
-component option `raftId` is no longer marked as required.
