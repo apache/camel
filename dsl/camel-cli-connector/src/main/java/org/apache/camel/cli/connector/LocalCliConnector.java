@@ -866,6 +866,7 @@ public class LocalCliConnector extends ServiceSupport
             if (uriAsParameters != null) {
                 params.put("uriAsParameters", uriAsParameters);
             }
+            putLimit(root, params);
             JsonObject json
                     = (JsonObject) dc.call(DevConsole.MediaType.JSON, params);
             writeOutput(json);
@@ -914,9 +915,12 @@ public class LocalCliConnector extends ServiceSupport
             String filter = root.getStringOrDefault("filter", "*");
             String brief = root.getStringOrDefault("brief", "false");
             String metric = root.getStringOrDefault("metric", "false");
-            JsonObject json
-                    = (JsonObject) dc.call(DevConsole.MediaType.JSON,
-                            Map.of("filter", filter, "brief", brief, "metric", metric));
+            Map<String, Object> params = new HashMap<>();
+            params.put("filter", filter);
+            params.put("brief", brief);
+            params.put("metric", metric);
+            putLimit(root, params);
+            JsonObject json = (JsonObject) dc.call(DevConsole.MediaType.JSON, params);
             writeOutput(json);
         } else {
             writeOutput(new JsonObject());
@@ -961,11 +965,27 @@ public class LocalCliConnector extends ServiceSupport
         DevConsole dc = camelContext.getCamelContextExtension().getContextPlugin(DevConsoleRegistry.class)
                 .resolveById("source");
         if (dc != null) {
+            Map<String, Object> params = new HashMap<>();
             String filter = root.getString("filter");
-            JsonObject json = (JsonObject) dc.call(DevConsole.MediaType.JSON, Map.of("filter", filter));
+            if (filter != null) {
+                params.put("filter", filter);
+            }
+            putLimit(root, params);
+            JsonObject json = (JsonObject) dc.call(DevConsole.MediaType.JSON, params);
             writeOutput(json);
         } else {
             writeOutput(new JsonObject());
+        }
+    }
+
+    /**
+     * The most routes the source, route-dump and route-structure consoles return, as the MCP tools and the AI tools of
+     * the Camel CLI send it. Without it the consoles return all the routes.
+     */
+    private static void putLimit(JsonObject root, Map<String, Object> params) {
+        String limit = root.getString("limit");
+        if (limit != null) {
+            params.put("limit", limit);
         }
     }
 

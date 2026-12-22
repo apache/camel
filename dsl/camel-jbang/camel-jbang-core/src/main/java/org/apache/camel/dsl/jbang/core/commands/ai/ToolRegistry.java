@@ -275,7 +275,7 @@ public final class ToolRegistry {
                 .param("filter", "string",
                         "Filter source files by name (supports wildcards). Use * for all.", false)
                 .param("limit", "string",
-                        "Maximum number of routes to return (default: all)", false)
+                        "Maximum number of routes to return (default, or 0 or less: all)", false)
                 .executor((ctx, args) -> {
                     String filter = args.get("filter");
                     int limit = routeLimit(args);
@@ -290,7 +290,7 @@ public final class ToolRegistry {
                 .param("routeId", "string", "Route ID or pattern such as orders* to dump (use * for all routes)", false)
                 .param("format", "string", "Output format: xml, yaml or java (default: yaml)", false)
                 .param("limit", "string",
-                        "Maximum number of routes to return (default: all)", false)
+                        "Maximum number of routes to return (default, or 0 or less: all)", false)
                 .executor((ctx, args) -> {
                     String routeId = args.get("routeId");
                     String format = args.get("format");
@@ -319,7 +319,8 @@ public final class ToolRegistry {
                 .param("brief", "boolean", "Only the overall structure, without the options and expressions", false)
                 .param("varied", "boolean", "Only the steps reached with more than one body type or format", false)
                 .param("limit", "string",
-                        "Maximum number of routes to return (default: all)", false)
+                        "Maximum number of routes to return, counted before the varied filter (default, or 0 or less: all)",
+                        false)
                 .executor((ctx, args) -> {
                     String routeId = args.get("routeId");
                     boolean brief = "true".equalsIgnoreCase(args.get("brief"));
@@ -464,7 +465,7 @@ public final class ToolRegistry {
                 .param("limit", "string",
                         "Maximum number of messages to return (default: 50)", false)
                 .param("bodyMaxChars", "string",
-                        "Maximum number of characters of each message body (default: 32768)", false)
+                        "Maximum number of characters of each message body (default, or 0 or less: 32768)", false)
                 .executor((ctx, args) -> {
                     String endpoint = args.get("endpoint");
                     if (endpoint == null || endpoint.isBlank()) {

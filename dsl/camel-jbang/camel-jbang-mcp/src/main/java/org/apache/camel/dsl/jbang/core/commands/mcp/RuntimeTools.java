@@ -231,7 +231,8 @@ public class RuntimeTools {
     public JsonObject camel_runtime_route_source(
             @ToolArg(description = NAME_OR_PID_DESC, required = false) String nameOrPid,
             @ToolArg(description = "Filter source files by name (supports wildcards)", required = false) String filter,
-            @ToolArg(description = "Maximum number of routes to return (default: all)", required = false) Integer limit) {
+            @ToolArg(description = "Maximum number of routes to return (default, or 0 or less: all)",
+                     required = false) Integer limit) {
         return delegateToRegistry("get_route_source", nameOrPid, routeSourceArgs(filter, limit));
     }
 
@@ -250,7 +251,8 @@ public class RuntimeTools {
             @ToolArg(description = "Route ID or pattern such as orders* to dump (default * for all routes)",
                      required = false) String routeId,
             @ToolArg(description = "Output format: xml, yaml, or java (default: yaml)", required = false) String format,
-            @ToolArg(description = "Maximum number of routes to return (default: all)", required = false) Integer limit) {
+            @ToolArg(description = "Maximum number of routes to return (default, or 0 or less: all)",
+                     required = false) Integer limit) {
         return delegateToRegistry("get_route_dump", nameOrPid, routeDumpArgs(routeId, format, limit));
     }
 
@@ -283,7 +285,8 @@ public class RuntimeTools {
                      required = false) Boolean brief,
             @ToolArg(description = "Only the steps reached with more than one body type or format (default false)",
                      required = false) Boolean varied,
-            @ToolArg(description = "Maximum number of routes to return (default: all)", required = false) Integer limit) {
+            @ToolArg(description = "Maximum number of routes to return, counted before the varied filter (default, or 0 or less: all)",
+                     required = false) Integer limit) {
         Map<String, String> args = new HashMap<>();
         args.put("routeId", routeId != null ? routeId : "*");
         putIfSet(args, "limit", limit);
@@ -835,7 +838,7 @@ public class RuntimeTools {
             @ToolArg(description = NAME_OR_PID_DESC, required = false) String nameOrPid,
             @ToolArg(description = "Endpoint URI to browse") String endpoint,
             @ToolArg(description = "Maximum number of messages to return (default: 50)", required = false) Integer limit,
-            @ToolArg(description = "Maximum number of characters of each message body (default: 32768)",
+            @ToolArg(description = "Maximum number of characters of each message body (default, or 0 or less: 32768)",
                      required = false) Integer bodyMaxChars) {
         if (endpoint == null || endpoint.isBlank()) {
             throw new ToolCallException("endpoint is required", null);

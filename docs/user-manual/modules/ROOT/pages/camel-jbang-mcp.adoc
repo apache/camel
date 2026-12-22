@@ -966,7 +966,7 @@ accept `nameOrPid`). A call that names the integration with another argument the
   step that calls a Kamelet the data type the Kamelet turns the body into (`kameletInput`, with `takesBody` false when
   its transformer does not take the body);
   `varied=true` keeps only the steps reached with more than one body type or format. `limit` is the most routes to
-  return (all by default).
+  return (all by default), counted before the `varied` filter.
 
 | `camel_runtime_processor_detail`
 | Show the configured options of every processor in a route: each processor's type, id, and configured options
