@@ -92,9 +92,10 @@ public class JMXMonitorConsumer extends JMXConsumer {
         mMonitorObjectName = new ObjectName(ep.getObjectDomain(), "name", "camel-jmx-monitor-" + UUID.randomUUID());
         ManagementFactory.getPlatformMBeanServer().registerMBean(bean, mMonitorObjectName);
 
-        // add ourselves as a listener to it
+        // add ourselves as a listener to it, the monitor bean is the handback unless the handback option is set
         NotificationFilter nf = ep.getNotificationFilter();
-        getServerConnection().addNotificationListener(mMonitorObjectName, this, nf, bean);
+        Object handback = ep.getHandback() != null ? ep.getHandback() : bean;
+        getServerConnection().addNotificationListener(mMonitorObjectName, this, nf, handback);
         bean.start();
     }
 

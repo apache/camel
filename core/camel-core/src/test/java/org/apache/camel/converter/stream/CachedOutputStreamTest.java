@@ -23,6 +23,7 @@ import java.util.StringJoiner;
 import org.apache.camel.CamelContext;
 import org.apache.camel.ContextTestSupport;
 import org.apache.camel.Exchange;
+import org.apache.camel.RuntimeCamelException;
 import org.apache.camel.StreamCache;
 import org.apache.camel.converter.IOConverter;
 import org.apache.camel.impl.engine.DefaultUnitOfWork;
@@ -33,6 +34,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -212,6 +214,49 @@ public class CachedOutputStreamTest extends ContextTestSupport {
         assertEquals(0, files.length, "we should have no temp file");
 
         IOHelper.close(cos);
+    }
+
+    @Test
+    public void testSpoolFileDeletedWhenExchangeDone() throws Exception {
+        context.start();
+
+        assertUseFailsAfterExchangeDone();
+    }
+
+    @Test
+    public void testSpoolFileDeletedWhenExchangeDoneEncrypted() throws Exception {
+        context.getStreamCachingStrategy().setSpoolCipher("AES/CTR/NoPadding");
+        context.start();
+
+        assertUseFailsAfterExchangeDone();
+    }
+
+    private void assertUseFailsAfterExchangeDone() throws Exception {
+        CachedOutputStream cos = new CachedOutputStream(exchange);
+        cos.write(TEST_STRING.getBytes(StandardCharsets.UTF_8));
+        FileInputStreamCache cache = assertInstanceOf(FileInputStreamCache.class, cos.newStreamCache());
+
+        String[] files = testDirectory().toFile().list();
+        assertNotNull(files, "There should be a list of files");
+        assertEquals(1, files.length, "we should have a temp file");
+
+        exchange.getUnitOfWork().done(exchange);
+
+        // the user must be told which file is gone, that Camel deleted it, and what to do about it
+        assertSpoolFileDeletedMessage(files[0], assertThrows(IOException.class, cache::read));
+        assertSpoolFileDeletedMessage(files[0],
+                assertThrows(IOException.class, () -> cache.writeTo(new ByteArrayOutputStream())));
+        assertSpoolFileDeletedMessage(files[0],
+                assertThrows(IOException.class, () -> cache.copy(new DefaultExchange(context))));
+        assertSpoolFileDeletedMessage(files[0], assertThrows(RuntimeCamelException.class, cache::reset));
+    }
+
+    private static void assertSpoolFileDeletedMessage(String fileName, Exception e) {
+        String msg = e.getMessage();
+        assertTrue(msg.contains(fileName), msg);
+        assertTrue(msg.contains("deleted when the exchange completes"), msg);
+        assertTrue(msg.contains("convertBodyTo"), msg);
+        assertTrue(msg.contains("spoolThreshold"), msg);
     }
 
     @Test
