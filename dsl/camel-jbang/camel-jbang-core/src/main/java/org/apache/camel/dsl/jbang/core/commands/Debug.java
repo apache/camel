@@ -85,6 +85,7 @@ import org.jline.jansi.AnsiConsole;
                            "Examples:",
                            "  camel debug hello.java",
                            "  camel debug hello.yaml --breakpoint=myBreakpoint",
+                           "  camel debug hello.yaml --templates=all",
                            "  camel debug hello.java --stop-on-exit=false" })
 public class Debug extends Run {
 
@@ -98,6 +99,11 @@ public class Debug extends Run {
     @Option(name = "breakpoint",
             description = "To set breakpoint at the given node id (Multiple ids can be separated by comma). If no breakpoint is set, then the first route is automatic selected.")
     String breakpoint;
+
+    @Option(name = "templates",
+            description = "Which Kamelets and route templates to step into: custom (the ones of the integration, not the Kamelets of the Kamelet catalog), all or none (stepping runs a Kamelet as one step)",
+            defaultValue = "custom")
+    String templates = "custom";
 
     @Option(name = "output",
             description = "File to store the current message body (will override). This allows for manual inspecting the message later.")
@@ -441,6 +447,7 @@ public class Debug extends Run {
                                 ? "-Dcamel.debug.breakpoints=_all_routes_" : "-Dcamel.debug.breakpoints=" + breakpoint),
                         "-Dcamel.debug.loggingLevel=DEBUG",
                         "-Dcamel.debug.singleStepIncludeStartEnd=true",
+                        "-Dcamel.debug.debugTemplates=" + templates,
                         loggingOptions.loggingColor
                                 ? "-Dspring.output.ansi.enabled=ALWAYS" : "-Dspring.output.ansi.enabled=NEVER",
                         "-jar", "target/camel-jbang-debug.jar");
@@ -549,6 +556,7 @@ public class Debug extends Run {
                                 ? "-Dcamel.debug.breakpoints=_all_routes_" : "-Dcamel.debug.breakpoints=" + breakpoint),
                         "-Dcamel.debug.loggingLevel=DEBUG",
                         "-Dcamel.debug.singleStepIncludeStartEnd=true",
+                        "-Dcamel.debug.debugTemplates=" + templates,
                         "-Dcamel.main.sourceLocationEnabled=true",
                         "-jar", "target/quarkus-app/quarkus-run.jar");
 
@@ -592,6 +600,7 @@ public class Debug extends Run {
         }
         cmds.add("--prop=camel.debug.loggingLevel=DEBUG");
         cmds.add("--prop=camel.debug.singleStepIncludeStartEnd=true");
+        cmds.add("--prop=camel.debug.debugTemplates=" + templates);
 
         RunHelper.addCamelCLICommand(cmds);
 

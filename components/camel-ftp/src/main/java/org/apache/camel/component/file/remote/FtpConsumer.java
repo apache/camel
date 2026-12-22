@@ -96,10 +96,12 @@ public class FtpConsumer extends RemoteFileConsumer<FTPFile> {
                 }
             }
         } finally {
-            if (startScheduler) {
-                setStartScheduler(true);
-                startScheduler();
-            }
+            setStartScheduler(startScheduler);
+        }
+        // start the scheduler only when the consumer started: after a failed start there is no scheduler, and
+        // starting it would replace the cause of the failure with a NullPointerException
+        if (startScheduler) {
+            startScheduler();
         }
     }
 

@@ -60,6 +60,41 @@ String ret = template.requestBody("<hello/>", String.class);
 String ret = template.requestBody("cxf:bean:HelloWorldService", "<hello/>", String.class);
 ----
 
+== Calling a route from Java code
+
+To call a route from Java code and get its reply, let the route start with a
+xref:components::direct-component.adoc[Direct] endpoint, and call it with `requestBody`.
+The route runs in the calling thread, and `requestBody` returns the message body as the route leaves it:
+
+[source,java]
+----
+from("direct:processOrder")
+    .to("bean:orderService");
+----
+
+[source,java]
+----
+String reply = template.requestBody("direct:processOrder", order, String.class);
+----
+
+Sending to the input endpoint of a route, such as `file:inbox` of a route that starts with `from("file:inbox")`,
+does not call that route. The template only runs the producer of that endpoint: it writes a file into the `inbox`
+directory, or with `jms:queue:orders` it sends a message to the queue. The route picks up that file or message
+later, in its own thread, and the template does not get the reply of the route.
+
+To call a route without a body, or with exchange properties or variables, use the `FluentProducerTemplate`:
+
+[source,java]
+----
+Order order = FluentProducerTemplate.on(context)
+    .withExchangeProperty("orderId", 123)
+    .withVariable("source", "web")
+    .to("direct:loadOrder")
+    .request(Order.class);
+----
+
+The `ProducerTemplate` also has methods such as `sendBodyAndProperty` to send with an exchange property.
+
 == Asynchronous send and request
 
 The `asyncSend...` and `asyncRequest...` methods return a `CompletableFuture`, and send the message on a thread

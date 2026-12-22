@@ -74,6 +74,14 @@ Notice we have annotated the greeting field with `@PropertyInject` and
 define it to use the key `hello`. Camel will then lookup the property
 with this key and inject its value, converted to a String type.
 
+Camel injects the value when it post-processes the bean with its `CamelBeanPostProcessor`.
+Camel Main does this for the `RouteBuilder` classes it discovers and the ones you add to it,
+and Spring Boot for the `RouteBuilder` beans in the Spring context.
+A `RouteBuilder` that you create with `new` and add with `context.addRoutes(...)` is not post-processed,
+so its `@PropertyInject` fields stay `null`.
+In that case, use `propertyInject("hello", String.class)` in `configure()`,
+or `{\{hello}}` placeholders in the endpoint URIs and expressions.
+
 You can also use multiple placeholders and text in the key, for example
 we can do:
 

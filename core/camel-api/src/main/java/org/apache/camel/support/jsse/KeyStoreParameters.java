@@ -127,9 +127,10 @@ public class KeyStoreParameters extends JsseParameters {
      * returns {@code null}, the default key store type is loaded, otherwise the type will be of that specified.
      * <p>
      * The created instance will always be loaded, but if the type requires an input stream and {@link #getResource()}
-     * returns {@code null}, the instance will be empty. The loading of the resource, if not {@code null}, is attempted
-     * by treating the resource as a file path, a class path resource, and a URL in that order. An exception is thrown
-     * if the resource cannot be resolved to readable input stream using any of the above methods.
+     * returns {@code null}, the instance will be empty. The resource, if not {@code null}, is loaded with the
+     * {@code ResourceLoader} of the Camel context: a resource without a prefix (such as {@code file:},
+     * {@code classpath:} or {@code http:}) is loaded from the class path, and from the file system when it is not found
+     * on the class path. An exception is thrown if the resource cannot be resolved to a readable input stream.
      *
      * @return                          a configured and loaded key store
      * @throws GeneralSecurityException if there is an error creating an instance with the given configuration
