@@ -83,7 +83,7 @@ public class DnsConstants {
      */
     @Deprecated
     @Metadata(label = "wikipedia", description = "The search term, sent as a TXT query for the term followed by .wp.dg.cx.",
-              required = true,
+              javaType = "String", required = true,
               deprecationNote = "The Wikipedia over DNS service is no longer available")
     public static final String TERM = "CamelDnsTerm";
 

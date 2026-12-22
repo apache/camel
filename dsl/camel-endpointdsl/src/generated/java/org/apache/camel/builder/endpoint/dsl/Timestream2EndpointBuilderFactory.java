@@ -55,7 +55,6 @@ public interface Timestream2EndpointBuilderFactory {
          * The option is a:
          * <code>org.apache.camel.component.aws2.timestream.Timestream2Operations</code> type.
          * 
-         * Required: true
          * Group: producer
          * 
          * @param operation the value to set
@@ -74,7 +73,6 @@ public interface Timestream2EndpointBuilderFactory {
          * The option will be converted to a
          * <code>org.apache.camel.component.aws2.timestream.Timestream2Operations</code> type.
          * 
-         * Required: true
          * Group: producer
          * 
          * @param operation the value to set
@@ -705,7 +703,7 @@ public interface Timestream2EndpointBuilderFactory {
          * Query API. describeEndpoints is an operation of both.
          * There are 2 enums and the value can be one of: write, query
          * 
-         * Path parameter: label (required)
+         * Path parameter: label
          * A logical name of the endpoint, which you choose freely. The producer
          * does not use it: the database, table or query to act on is given in
          * headers.
@@ -735,7 +733,7 @@ public interface Timestream2EndpointBuilderFactory {
          * Query API. describeEndpoints is an operation of both.
          * There are 2 enums and the value can be one of: write, query
          * 
-         * Path parameter: label (required)
+         * Path parameter: label
          * A logical name of the endpoint, which you choose freely. The producer
          * does not use it: the database, table or query to act on is given in
          * headers.
@@ -1194,7 +1192,8 @@ public interface Timestream2EndpointBuilderFactory {
         /**
          * The maximum number of items that listBatchLoadTasks, listDatabases,
          * listTables and listScheduledQueries return. The response holds one
-         * page only, with a nextToken when there are more.
+         * page only, and the CamelAwsTimestreamNextToken header gives the token
+         * of the next page when there are more.
          * 
          * The option is a: {@code Integer} type.
          * 
@@ -1204,6 +1203,22 @@ public interface Timestream2EndpointBuilderFactory {
          */
         public String awsTimestreamMaxResults() {
             return "CamelAwsTimestreamMaxResults";
+        }
+        /**
+         * The token of a page of the result of listBatchLoadTasks,
+         * listDatabases, listTables and listScheduledQueries. As input, the
+         * operation reads the page of this token; as output, it is the token of
+         * the next page, and it is removed after the last page. Set the same
+         * other headers to read the next page.
+         * 
+         * The option is a: {@code String} type.
+         * 
+         * Group: producer
+         * 
+         * @return the name of the header {@code AwsTimestreamNextToken}.
+         */
+        public String awsTimestreamNextToken() {
+            return "CamelAwsTimestreamNextToken";
         }
         /**
          * The schedule of the scheduled query that createScheduledQuery

@@ -309,6 +309,47 @@ public interface DebeziumOracleComponentBuilderFactory {
     
         
         /**
+         * How long to wait before a failed engine is restarted, when
+         * restartOnFailure is true. The default is 10 seconds.
+         * 
+         * The option is a: &lt;code&gt;long&lt;/code&gt; type.
+         * 
+         * Default: 10000
+         * Group: consumer
+         * 
+         * &#64;param restartDelay the value to set
+         * &#64;return the dsl builder
+         */
+        default DebeziumOracleComponentBuilder restartDelay(long restartDelay) {
+            doSetProperty("restartDelay", restartDelay);
+            return this;
+        }
+    
+        
+        /**
+         * Whether to start a new Debezium engine, after restartDelay, when the
+         * engine fails after the consumer has started. It continues from the
+         * stored offsets, and is tried again until it runs or the consumer is
+         * stopped. Each failure is reported to the exception handler, and the
+         * health check is DOWN until the new engine polls. When false, the
+         * consumer receives no more events after such a failure until the route
+         * is restarted.
+         * 
+         * The option is a: &lt;code&gt;boolean&lt;/code&gt; type.
+         * 
+         * Default: false
+         * Group: consumer
+         * 
+         * &#64;param restartOnFailure the value to set
+         * &#64;return the dsl builder
+         */
+        default DebeziumOracleComponentBuilder restartOnFailure(boolean restartOnFailure) {
+            doSetProperty("restartOnFailure", restartOnFailure);
+            return this;
+        }
+    
+        
+        /**
          * Whether autowiring is enabled. This is used for automatic autowiring
          * options (the option must be marked as autowired) by looking up in the
          * registry to find if there is a single instance of matching type,
@@ -3322,6 +3363,8 @@ public interface DebeziumOracleComponentBuilderFactory {
             case "offsetStoragePartitions": getOrCreateConfiguration((DebeziumOracleComponent) component).setOffsetStoragePartitions((int) value); return true;
             case "offsetStorageReplicationFactor": getOrCreateConfiguration((DebeziumOracleComponent) component).setOffsetStorageReplicationFactor((int) value); return true;
             case "offsetStorageTopic": getOrCreateConfiguration((DebeziumOracleComponent) component).setOffsetStorageTopic((java.lang.String) value); return true;
+            case "restartDelay": getOrCreateConfiguration((DebeziumOracleComponent) component).setRestartDelay((long) value); return true;
+            case "restartOnFailure": getOrCreateConfiguration((DebeziumOracleComponent) component).setRestartOnFailure((boolean) value); return true;
             case "autowiredEnabled": ((DebeziumOracleComponent) component).setAutowiredEnabled((boolean) value); return true;
             case "archiveDestinationName": getOrCreateConfiguration((DebeziumOracleComponent) component).setArchiveDestinationName((java.lang.String) value); return true;
             case "archiveLogHours": getOrCreateConfiguration((DebeziumOracleComponent) component).setArchiveLogHours((long) value); return true;

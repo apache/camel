@@ -274,23 +274,32 @@ public final class ToolRegistry {
                 "Get the source code of routes. Use filter to limit by filename (supports wildcards).")
                 .param("filter", "string",
                         "Filter source files by name (supports wildcards). Use * for all.", false)
+                .param("limit", "string",
+                        "Maximum number of routes to return (default, or 0 or less: all)", false)
                 .executor((ctx, args) -> {
                     String filter = args.get("filter");
-                    return ctx.executeAction("source",
-                            root -> root.put("filter", filter != null ? filter : "*"));
+                    int limit = routeLimit(args);
+                    return ctx.executeAction("source", root -> {
+                        root.put("filter", filter != null ? filter : "*");
+                        putRouteLimit(root, limit);
+                    });
                 }));
 
         register(tool("get_route_dump",
                 "Dump route definitions in XML, YAML or Java DSL format.")
                 .param("routeId", "string", "Route ID or pattern such as orders* to dump (use * for all routes)", false)
                 .param("format", "string", "Output format: xml, yaml or java (default: yaml)", false)
+                .param("limit", "string",
+                        "Maximum number of routes to return (default, or 0 or less: all)", false)
                 .executor((ctx, args) -> {
                     String routeId = args.get("routeId");
                     String format = args.get("format");
+                    int limit = routeLimit(args);
                     // the route-dump action reads the routes from "filter", as camel cmd route-dump sends it
                     return ctx.executeAction("route-dump", root -> {
                         root.put("filter", routeFilter(routeId));
                         root.put("format", format != null ? format : "yaml");
+                        putRouteLimit(root, limit);
                     });
                 }));
 
@@ -309,12 +318,17 @@ public final class ToolRegistry {
                         false)
                 .param("brief", "boolean", "Only the overall structure, without the options and expressions", false)
                 .param("varied", "boolean", "Only the steps reached with more than one body type or format", false)
+                .param("limit", "string",
+                        "Maximum number of routes to return, counted before the varied filter (default, or 0 or less: all)",
+                        false)
                 .executor((ctx, args) -> {
                     String routeId = args.get("routeId");
                     boolean brief = "true".equalsIgnoreCase(args.get("brief"));
+                    int limit = routeLimit(args);
                     String result = ctx.executeAction("route-structure", root -> {
                         root.put("filter", routeFilter(routeId));
                         root.put("brief", String.valueOf(brief));
+                        putRouteLimit(root, limit);
                     });
                     result = withKameletInputs(result, ctx);
                     if ("true".equalsIgnoreCase(args.get("varied"))) {
@@ -450,15 +464,21 @@ public final class ToolRegistry {
                 .param("endpoint", "string", "Endpoint URI to browse (e.g., seda:queue)", true)
                 .param("limit", "string",
                         "Maximum number of messages to return (default: 50)", false)
+                .param("bodyMaxChars", "string",
+                        "Maximum number of characters of each message body (default, or 0 or less: 32768)", false)
                 .executor((ctx, args) -> {
                     String endpoint = args.get("endpoint");
                     if (endpoint == null || endpoint.isBlank()) {
                         throw new ToolExecutionException("endpoint is required");
                     }
                     int browseLimit = ToolLimits.limit("limit", args.get("limit"), 50);
+                    int bodyMaxChars = ToolLimits.limit("bodyMaxChars", args.get("bodyMaxChars"), 0);
                     return ctx.executeAction("browse", root -> {
                         root.put("filter", endpoint);
                         root.put("limit", browseLimit);
+                        if (bodyMaxChars > 0) {
+                            root.put("bodyMaxChars", bodyMaxChars);
+                        }
                     });
                 }));
 
@@ -1122,6 +1142,17 @@ public final class ToolRegistry {
                 }
                 target.add(entry);
             }
+        }
+    }
+
+    /** The limit of routes of a route read: 0 (no limit, as before) when there is none or it is below 1. */
+    private static int routeLimit(Map<String, String> args) {
+        return ToolLimits.limit("limit", args.get("limit"), 0);
+    }
+
+    private static void putRouteLimit(JsonObject root, int limit) {
+        if (limit > 0) {
+            root.put("limit", limit);
         }
     }
 
