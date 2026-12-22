@@ -3905,3 +3905,13 @@ option by its old name must use the new name.
 The XML and YAML model writers now write each of these data formats by its own name inside `dataFormats` (`<json>` in
 XML, `- json:` in YAML). Before, they wrote only its id, in a `<dataFormat>` element or a `dataFormats` entry with no
 kind, so the kind of data format and its options were lost.
+
+=== camel-rocketmq - the consumer of replyToTopic uses the credentials, namespace, access channel and trace settings
+
+The consumer that receives the replies of an InOut exchange on `replyToTopic` now uses the `accessKey` and `secretKey`
+ACL credentials, the `namespace`, the `accessChannel` and the `enableTrace` options of the endpoint, as the producer that
+sends the request does. Before, it used none of them, so with a broker that needs ACL credentials, or a RocketMQ instance
+with namespaces, the reply was not received and the exchange failed with an `ExchangeTimedOutException`.
+
+The options `requestTimeoutMillis` and `requestTimeoutCheckerIntervalMillis` are only used by the producer, and are now
+in the producer (advanced) group. The Endpoint DSL no longer offers them on the consumer builder.
