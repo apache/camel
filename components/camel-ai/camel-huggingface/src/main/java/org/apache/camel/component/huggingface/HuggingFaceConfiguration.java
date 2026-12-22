@@ -129,7 +129,9 @@ public class HuggingFaceConfiguration implements Cloneable {
     @UriParam
     @Metadata(description = "The name of a bean of type org.apache.camel.component.huggingface.tasks.TaskPredictor that"
                             + " runs the task instead of a built-in predictor. It is required for a task that is not built in."
-                            + " The producer fails to start if the registry has no such bean.")
+                            + " The producer fails to start if the registry has no such bean. A predictor bean belongs to"
+                            + " one endpoint: to use one bean definition for several endpoints, register it with prototype"
+                            + " scope, so each endpoint gets its own instance.")
     private String predictorBean;
 
     @UriParam(defaultValue = "5",
@@ -172,7 +174,8 @@ public class HuggingFaceConfiguration implements Cloneable {
     /**
      * The name of a bean of type org.apache.camel.component.huggingface.tasks.TaskPredictor that runs the task instead
      * of a built-in predictor. It is required for a task that is not built in. The producer fails to start if the
-     * registry has no such bean.
+     * registry has no such bean. A predictor bean belongs to one endpoint: to use one bean definition for several
+     * endpoints, register it with prototype scope, so each endpoint gets its own instance.
      */
     public void setPredictorBean(String predictorBean) {
         this.predictorBean = predictorBean;
