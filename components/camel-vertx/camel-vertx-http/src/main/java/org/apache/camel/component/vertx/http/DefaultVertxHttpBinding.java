@@ -108,15 +108,19 @@ public class DefaultVertxHttpBinding implements VertxHttpBinding {
             request.ssl(https);
         }
 
-        // Configure basic authentication
-        if (ObjectHelper.isNotEmpty(configuration.getBasicAuthUsername())
-                && ObjectHelper.isNotEmpty(configuration.getBasicAuthPassword())) {
-            request.basicAuthentication(configuration.getBasicAuthUsername(), configuration.getBasicAuthPassword());
-        }
+        // The credentials of the endpoint are only sent to its own scheme, host and port, not to another one
+        // that the CamelHttpUri header names
+        if (VertxHttpHelper.isEndpointAuthority(uri, configuration.getHttpUri())) {
+            // Configure basic authentication
+            if (ObjectHelper.isNotEmpty(configuration.getBasicAuthUsername())
+                    && ObjectHelper.isNotEmpty(configuration.getBasicAuthPassword())) {
+                request.basicAuthentication(configuration.getBasicAuthUsername(), configuration.getBasicAuthPassword());
+            }
 
-        // Configure bearer token authentication
-        if (ObjectHelper.isNotEmpty(configuration.getBearerToken())) {
-            request.bearerTokenAuthentication(configuration.getBearerToken());
+            // Configure bearer token authentication
+            if (ObjectHelper.isNotEmpty(configuration.getBearerToken())) {
+                request.bearerTokenAuthentication(configuration.getBearerToken());
+            }
         }
 
         populateRequestHeaders(endpoint, exchange, request, configuration.getHeaderFilterStrategy());

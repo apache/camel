@@ -323,6 +323,19 @@ whose relative path is empty. The requests that such an inclusion now restricts 
 status 401 without them. Exclusions still match the path only as it is written, and inclusions that end with a
 wildcard, such as `+/admin/*+`, match the same requests as before.
 
+=== camel-vertx-http - basic and bearer credentials are only sent to the scheme, host and port of the endpoint
+
+The producer now adds the credentials of `basicAuthUsername` / `basicAuthPassword` and of `bearerToken` to a request
+only when the request goes to the scheme, host and port of the endpoint URI. Scheme and host are compared
+case-insensitively, and a URI without a port uses the default port of its scheme. Before, they were also added when
+the `CamelHttpUri` header named another target. A message whose `CamelHttpUri` header names another scheme, host or
+port is now sent without the credentials of the endpoint. A `CamelHttpUri` header with another path on the same
+scheme, host and port, and the URI that the Rest DSL producer builds, still get them.
+
+To call another host with a login, put its URL in the endpoint URI, for example with `toD`, and configure the
+credentials on that endpoint. Credentials set on the component apply to every vertx-http endpoint, including the
+endpoints that `toD` creates.
+
 === camel-cxfrs - response headers named after CXF request properties keep their names
 
 When the `cxfrs` producer copies the headers of a response to the message, a header named after one of the CXF request
