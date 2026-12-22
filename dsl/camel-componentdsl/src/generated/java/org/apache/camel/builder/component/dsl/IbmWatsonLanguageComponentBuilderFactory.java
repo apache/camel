@@ -51,23 +51,6 @@ public interface IbmWatsonLanguageComponentBuilderFactory {
      */
     interface IbmWatsonLanguageComponentBuilder extends ComponentBuilder<WatsonLanguageComponent> {
     
-        /**
-         * The URL of the Natural Language Understanding service instance, as
-         * given in its service credentials. If not set, the SDK uses
-         * https://api.us-south.natural-language-understanding.watson.cloud.ibm.com (Dallas).
-         * 
-         * The option is a: &lt;code&gt;java.lang.String&lt;/code&gt; type.
-         * 
-         * Group: common
-         * 
-         * &#64;param serviceUrl the value to set
-         * &#64;return the dsl builder
-         */
-        default IbmWatsonLanguageComponentBuilder serviceUrl(java.lang.String serviceUrl) {
-            doSetProperty("serviceUrl", serviceUrl);
-            return this;
-        }
-    
         
         /**
          * Whether to request the categories of the content in a hierarchical
@@ -244,6 +227,23 @@ public interface IbmWatsonLanguageComponentBuilderFactory {
             return this;
         }
     
+        /**
+         * The URL of the Natural Language Understanding service instance, as
+         * given in its service credentials. If not set, the SDK uses
+         * https://api.us-south.natural-language-understanding.watson.cloud.ibm.com (Dallas).
+         * 
+         * The option is a: &lt;code&gt;java.lang.String&lt;/code&gt; type.
+         * 
+         * Group: producer
+         * 
+         * &#64;param serviceUrl the value to set
+         * &#64;return the dsl builder
+         */
+        default IbmWatsonLanguageComponentBuilder serviceUrl(java.lang.String serviceUrl) {
+            doSetProperty("serviceUrl", serviceUrl);
+            return this;
+        }
+    
         
         /**
          * Whether autowiring is enabled. This is used for automatic autowiring
@@ -341,7 +341,6 @@ public interface IbmWatsonLanguageComponentBuilderFactory {
                 String name,
                 Object value) {
             switch (name) {
-            case "serviceUrl": getOrCreateConfiguration((WatsonLanguageComponent) component).setServiceUrl((java.lang.String) value); return true;
             case "analyzeCategories": getOrCreateConfiguration((WatsonLanguageComponent) component).setAnalyzeCategories((boolean) value); return true;
             case "analyzeConcepts": getOrCreateConfiguration((WatsonLanguageComponent) component).setAnalyzeConcepts((boolean) value); return true;
             case "analyzeEmotion": getOrCreateConfiguration((WatsonLanguageComponent) component).setAnalyzeEmotion((boolean) value); return true;
@@ -351,6 +350,7 @@ public interface IbmWatsonLanguageComponentBuilderFactory {
             case "configuration": ((WatsonLanguageComponent) component).setConfiguration((org.apache.camel.component.ibm.watson.language.WatsonLanguageConfiguration) value); return true;
             case "lazyStartProducer": ((WatsonLanguageComponent) component).setLazyStartProducer((boolean) value); return true;
             case "operation": getOrCreateConfiguration((WatsonLanguageComponent) component).setOperation((org.apache.camel.component.ibm.watson.language.WatsonLanguageOperations) value); return true;
+            case "serviceUrl": getOrCreateConfiguration((WatsonLanguageComponent) component).setServiceUrl((java.lang.String) value); return true;
             case "autowiredEnabled": ((WatsonLanguageComponent) component).setAutowiredEnabled((boolean) value); return true;
             case "healthCheckConsumerEnabled": ((WatsonLanguageComponent) component).setHealthCheckConsumerEnabled((boolean) value); return true;
             case "healthCheckProducerEnabled": ((WatsonLanguageComponent) component).setHealthCheckProducerEnabled((boolean) value); return true;
