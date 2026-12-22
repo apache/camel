@@ -18,6 +18,7 @@ package org.apache.camel.component.sql;
 
 import java.lang.reflect.InvocationHandler;
 import java.lang.reflect.InvocationTargetException;
+import java.lang.reflect.Method;
 import java.lang.reflect.Proxy;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
@@ -73,7 +74,7 @@ public class SqlNegativeFetchSizeTest extends CamelTestSupport {
     public void testProducerComponentFetchSize() {
         template.requestBody("direct:component", "");
 
-        assertTrue(fetchSizes.contains(-1), "fetch sizes set: " + fetchSizes);
+        assertTrue(fetchSizes.contains(STREAMING), "fetch sizes set: " + fetchSizes);
     }
 
     @Test
@@ -100,7 +101,7 @@ public class SqlNegativeFetchSizeTest extends CamelTestSupport {
 
                 SqlComponent sqlDefault = new SqlComponent();
                 sqlDefault.setDataSource(recording(db));
-                sqlDefault.setFetchSize(-1);
+                sqlDefault.setFetchSize(STREAMING);
                 getContext().addComponent("sqlDefault", sqlDefault);
 
                 from("direct:component")
@@ -132,7 +133,7 @@ public class SqlNegativeFetchSizeTest extends CamelTestSupport {
     }
 
     private interface Wrapper {
-        Object wrap(Object result, java.lang.reflect.Method method, Object[] args);
+        Object wrap(Object result, Method method, Object[] args);
     }
 
     private <T> T proxy(Class<T> type, T target, Wrapper wrapper) {

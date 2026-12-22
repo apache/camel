@@ -1300,7 +1300,7 @@ public interface SqlEndpointBuilderFactory {
          * faster at the cost of memory. 0 (the default) does not set it, so the
          * driver default applies. A negative value is passed to the driver as
          * well: the MySQL driver reads the rows one at a time with -2147483648
-         * (Integer.MIN_VALUE).
+         * (Integer.MIN_VALUE). Most drivers reject any other negative value.
          * 
          * The option is a: <code>int</code> type.
          * 
@@ -1320,7 +1320,7 @@ public interface SqlEndpointBuilderFactory {
          * faster at the cost of memory. 0 (the default) does not set it, so the
          * driver default applies. A negative value is passed to the driver as
          * well: the MySQL driver reads the rows one at a time with -2147483648
-         * (Integer.MIN_VALUE).
+         * (Integer.MIN_VALUE). Most drivers reject any other negative value.
          * 
          * The option will be converted to a <code>int</code> type.
          * 
@@ -2029,7 +2029,7 @@ public interface SqlEndpointBuilderFactory {
          * faster at the cost of memory. 0 (the default) does not set it, so the
          * driver default applies. A negative value is passed to the driver as
          * well: the MySQL driver reads the rows one at a time with -2147483648
-         * (Integer.MIN_VALUE).
+         * (Integer.MIN_VALUE). Most drivers reject any other negative value.
          * 
          * The option is a: <code>int</code> type.
          * 
@@ -2049,7 +2049,7 @@ public interface SqlEndpointBuilderFactory {
          * faster at the cost of memory. 0 (the default) does not set it, so the
          * driver default applies. A negative value is passed to the driver as
          * well: the MySQL driver reads the rows one at a time with -2147483648
-         * (Integer.MIN_VALUE).
+         * (Integer.MIN_VALUE). Most drivers reject any other negative value.
          * 
          * The option will be converted to a <code>int</code> type.
          * 
@@ -2522,7 +2522,7 @@ public interface SqlEndpointBuilderFactory {
          * faster at the cost of memory. 0 (the default) does not set it, so the
          * driver default applies. A negative value is passed to the driver as
          * well: the MySQL driver reads the rows one at a time with -2147483648
-         * (Integer.MIN_VALUE).
+         * (Integer.MIN_VALUE). Most drivers reject any other negative value.
          * 
          * The option is a: <code>int</code> type.
          * 
@@ -2542,7 +2542,7 @@ public interface SqlEndpointBuilderFactory {
          * faster at the cost of memory. 0 (the default) does not set it, so the
          * driver default applies. A negative value is passed to the driver as
          * well: the MySQL driver reads the rows one at a time with -2147483648
-         * (Integer.MIN_VALUE).
+         * (Integer.MIN_VALUE). Most drivers reject any other negative value.
          * 
          * The option will be converted to a <code>int</code> type.
          * 
