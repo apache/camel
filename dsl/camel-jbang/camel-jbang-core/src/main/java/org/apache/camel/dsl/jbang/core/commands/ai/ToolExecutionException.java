@@ -21,11 +21,33 @@ package org.apache.camel.dsl.jbang.core.commands.ai;
  */
 public class ToolExecutionException extends RuntimeException {
 
+    private final boolean sameEachTime;
+
     public ToolExecutionException(String message) {
-        super(message);
+        this(message, false);
     }
 
     public ToolExecutionException(String message, Throwable cause) {
         super(message, cause);
+        this.sameEachTime = false;
+    }
+
+    /**
+     * @param message      the error
+     * @param sameEachTime whether the same call fails the same way each time, see {@link #isSameEachTime()}
+     */
+    public ToolExecutionException(String message, boolean sameEachTime) {
+        super(message);
+        this.sameEachTime = sameEachTime;
+    }
+
+    /**
+     * Whether the failure is the answer of the tool to its arguments, so the same call fails the same way each time, as
+     * an expression that does not evaluate on the message does: such a failure counts against the repeat budget of a
+     * deterministic tool ({@link RepeatedToolCalls#recordFailedAnswer}). A failure of the environment, such as an
+     * integration that does not answer in time, is not.
+     */
+    public boolean isSameEachTime() {
+        return sameEachTime;
     }
 }
