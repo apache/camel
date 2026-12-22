@@ -36,27 +36,32 @@ public class BedrockAgentRuntimeConfiguration implements Cloneable, AwsCommonCon
     @UriParam(description = "To use a custom software.amazon.awssdk.services.bedrockagentruntime.BedrockAgentRuntimeClient"
                             + " for retrieve and retrieveAndGenerate. When this option is set or autowired, the credentials,"
                             + " region, proxy, endpoint override and trustAllCertificates options are not used for this client."
-                            + " The Camel endpoint does not close a client that is set or autowired.")
+                            + " When it is not set, the endpoint builds one from these options, also when"
+                            + " bedrockAgentRuntimeAsyncClient is set: without credentials options, that client uses the default"
+                            + " credentials provider chain of the AWS SDK. The Camel endpoint does not close a client that is"
+                            + " set or autowired.")
     @Metadata(label = "advanced", autowired = true)
     private BedrockAgentRuntimeClient bedrockAgentRuntimeClient;
     @UriParam(description = "To use a custom"
                             + " software.amazon.awssdk.services.bedrockagentruntime.BedrockAgentRuntimeAsyncClient for"
                             + " invokeFlow, invokeAgent and invokeInlineAgent, which receive their response as an event stream."
                             + " When it is not set, the endpoint builds one from the credentials, region, proxy and endpoint"
-                            + " override options: at start when the operation option is one of these, or else on first use. The"
-                            + " Camel endpoint does not close a client that is set or autowired.")
+                            + " override options: at start when the operation option is one of these, or else on first use, also"
+                            + " when bedrockAgentRuntimeClient is set: without credentials options, that client uses the default"
+                            + " credentials provider chain of the AWS SDK. The Camel endpoint does not close a client that is"
+                            + " set or autowired.")
     @Metadata(label = "advanced", autowired = true)
     private BedrockAgentRuntimeAsyncClient bedrockAgentRuntimeAsyncClient;
     @UriParam(description = "The access key ID of the AWS credentials, used together with the secretKey option. It is"
-                            + " required, unless bedrockAgentRuntimeClient is set or useDefaultCredentialsProvider or"
-                            + " useProfileCredentialsProvider is true. It is also required when useSessionCredentials"
-                            + " is true.",
+                            + " required, unless bedrockAgentRuntimeClient or bedrockAgentRuntimeAsyncClient is set or"
+                            + " useDefaultCredentialsProvider or useProfileCredentialsProvider is true. It is also required"
+                            + " when useSessionCredentials is true.",
               label = "security", security = "secret")
     private String accessKey;
     @UriParam(description = "The secret access key of the AWS credentials, used together with the accessKey option. It"
-                            + " is required, unless bedrockAgentRuntimeClient is set or useDefaultCredentialsProvider"
-                            + " or useProfileCredentialsProvider is true. It is also required when"
-                            + " useSessionCredentials is true.",
+                            + " is required, unless bedrockAgentRuntimeClient or bedrockAgentRuntimeAsyncClient is set or"
+                            + " useDefaultCredentialsProvider or useProfileCredentialsProvider is true. It is also required"
+                            + " when useSessionCredentials is true.",
               label = "security", security = "secret")
     private String secretKey;
     @UriParam(description = "The session token of temporary AWS credentials, for example of an assumed IAM role. It is"
@@ -171,8 +176,7 @@ public class BedrockAgentRuntimeConfiguration implements Cloneable, AwsCommonCon
     private boolean useSessionCredentials;
     @UriParam(description = "The name of the profile in the AWS shared credentials and config files, used when"
                             + " useProfileCredentialsProvider is true. If not set, the AWS SDK uses its default profile, which"
-                            + " the AWS_PROFILE environment variable can change.",
-              defaultValue = "false")
+                            + " the AWS_PROFILE environment variable can change.")
     private String profileCredentialsName;
 
     public BedrockAgentRuntimeClient getBedrockAgentRuntimeClient() {
@@ -182,8 +186,10 @@ public class BedrockAgentRuntimeConfiguration implements Cloneable, AwsCommonCon
     /**
      * To use a custom software.amazon.awssdk.services.bedrockagentruntime.BedrockAgentRuntimeClient for retrieve and
      * retrieveAndGenerate. When this option is set or autowired, the credentials, region, proxy, endpoint override and
-     * trustAllCertificates options are not used for this client. The Camel endpoint does not close a client that is set
-     * or autowired.
+     * trustAllCertificates options are not used for this client. When it is not set, the endpoint builds one from these
+     * options, also when bedrockAgentRuntimeAsyncClient is set: without credentials options, that client uses the
+     * default credentials provider chain of the AWS SDK. The Camel endpoint does not close a client that is set or
+     * autowired.
      */
     public void setBedrockAgentRuntimeClient(BedrockAgentRuntimeClient bedrockRuntimeClient) {
         this.bedrockAgentRuntimeClient = bedrockRuntimeClient;
@@ -197,8 +203,9 @@ public class BedrockAgentRuntimeConfiguration implements Cloneable, AwsCommonCon
      * To use a custom software.amazon.awssdk.services.bedrockagentruntime.BedrockAgentRuntimeAsyncClient for
      * invokeFlow, invokeAgent and invokeInlineAgent, which receive their response as an event stream. When it is not
      * set, the endpoint builds one from the credentials, region, proxy and endpoint override options: at start when the
-     * operation option is one of these, or else on first use. The Camel endpoint does not close a client that is set or
-     * autowired.
+     * operation option is one of these, or else on first use, also when bedrockAgentRuntimeClient is set: without
+     * credentials options, that client uses the default credentials provider chain of the AWS SDK. The Camel endpoint
+     * does not close a client that is set or autowired.
      */
     public void setBedrockAgentRuntimeAsyncClient(BedrockAgentRuntimeAsyncClient bedrockAgentRuntimeAsyncClient) {
         this.bedrockAgentRuntimeAsyncClient = bedrockAgentRuntimeAsyncClient;
@@ -210,8 +217,8 @@ public class BedrockAgentRuntimeConfiguration implements Cloneable, AwsCommonCon
 
     /**
      * The access key ID of the AWS credentials, used together with the secretKey option. It is required, unless
-     * bedrockAgentRuntimeClient is set or useDefaultCredentialsProvider or useProfileCredentialsProvider is true. It is
-     * also required when useSessionCredentials is true.
+     * bedrockAgentRuntimeClient or bedrockAgentRuntimeAsyncClient is set or useDefaultCredentialsProvider or
+     * useProfileCredentialsProvider is true. It is also required when useSessionCredentials is true.
      */
     public void setAccessKey(String accessKey) {
         this.accessKey = accessKey;
@@ -223,8 +230,8 @@ public class BedrockAgentRuntimeConfiguration implements Cloneable, AwsCommonCon
 
     /**
      * The secret access key of the AWS credentials, used together with the accessKey option. It is required, unless
-     * bedrockAgentRuntimeClient is set or useDefaultCredentialsProvider or useProfileCredentialsProvider is true. It is
-     * also required when useSessionCredentials is true.
+     * bedrockAgentRuntimeClient or bedrockAgentRuntimeAsyncClient is set or useDefaultCredentialsProvider or
+     * useProfileCredentialsProvider is true. It is also required when useSessionCredentials is true.
      */
     public void setSecretKey(String secretKey) {
         this.secretKey = secretKey;

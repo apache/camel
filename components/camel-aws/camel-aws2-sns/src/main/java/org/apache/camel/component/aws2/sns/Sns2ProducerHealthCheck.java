@@ -39,7 +39,8 @@ public class Sns2ProducerHealthCheck extends AbstractHealthCheck {
     protected void doCall(HealthCheckResultBuilder builder, Map<String, Object> options) {
         Sns2Configuration configuration = sns2Endpoint.getConfiguration();
         try {
-            if (ObjectHelper.isNotEmpty(configuration.getRegion())
+            // the region option is only used to build a client, not when a client is set or autowired
+            if (configuration.getAmazonSNSClient() == null && ObjectHelper.isNotEmpty(configuration.getRegion())
                     && !SnsClient.serviceMetadata().regions().contains(Region.of(configuration.getRegion()))) {
                 builder.message("The service is not supported in this region");
                 builder.down();

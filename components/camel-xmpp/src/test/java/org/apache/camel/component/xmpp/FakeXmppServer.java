@@ -26,6 +26,8 @@ import java.net.Socket;
 import java.nio.charset.StandardCharsets;
 import java.util.Base64;
 import java.util.List;
+import java.util.Set;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.regex.Matcher;
@@ -33,10 +35,11 @@ import java.util.regex.Pattern;
 
 /**
  * A small XMPP server for tests, on plain TCP, that does what Smack needs to connect, log in (SASL PLAIN, any password,
- * or ANONYMOUS), bind a resource, send messages and enter a multi-user chat room. Like a real server it only delivers
- * stanzas to sessions that logged in and bound a resource, and to room occupants that entered the room on their current
- * session, it takes a groupchat message only from an occupant of the room, and it closes the older session with a
- * conflict stream error when a session binds the full JID (account and resource) of another session.
+ * or ANONYMOUS), register an account (XEP-0077), bind a resource, send messages and enter a multi-user chat room. Like
+ * a real server it only delivers stanzas to sessions that logged in and bound a resource, and to room occupants that
+ * entered the room on their current session, it takes a groupchat message only from an occupant of the room, and it
+ * closes the older session with a conflict stream error when a session binds the full JID (account and resource) of
+ * another session.
  */
 final class FakeXmppServer implements AutoCloseable {
 
@@ -53,6 +56,7 @@ final class FakeXmppServer implements AutoCloseable {
     private static final Pattern AUTH_DATA = Pattern.compile(">([^<]*)</auth>");
     private static final Pattern RESOURCE = Pattern.compile("<resource>([^<]+)</resource>");
     private static final Pattern BODY = Pattern.compile("<body[^>]*>(.*?)</body>", Pattern.DOTALL);
+    private static final Pattern USERNAME = Pattern.compile("<username>([^<]+)</username>");
 
     private final ServerSocket serverSocket;
     private final List<Session> sessions = new CopyOnWriteArrayList<>();
@@ -65,6 +69,8 @@ final class FakeXmppServer implements AutoCloseable {
     private final AtomicInteger rejectRoomJoins = new AtomicInteger();
     private final AtomicInteger logins = new AtomicInteger();
     private final AtomicInteger failLogins = new AtomicInteger();
+    private final Set<String> accounts = ConcurrentHashMap.newKeySet();
+    private final AtomicInteger registrations = new AtomicInteger();
     private volatile boolean running = true;
 
     FakeXmppServer() throws IOException {
@@ -148,6 +154,20 @@ final class FakeXmppServer implements AutoCloseable {
      */
     void failLogins(int count) {
         failLogins.set(count);
+    }
+
+    /**
+     * The number of account registrations the clients asked for, also the ones refused as the account exists.
+     */
+    int registrations() {
+        return registrations.get();
+    }
+
+    /**
+     * The accounts that the clients registered.
+     */
+    Set<String> accounts() {
+        return Set.copyOf(accounts);
     }
 
     /**
@@ -303,6 +323,11 @@ final class FakeXmppServer implements AutoCloseable {
                 write("<success xmlns='urn:ietf:params:xml:ns:xmpp-sasl'/>");
             } else if (pattern == IQ) {
                 String id = attribute(ID, element);
+                if (element.contains("jabber:iq:register")) {
+                    // in-band registration, before the login
+                    register(id, element);
+                    return;
+                }
                 if (user == null) {
                     return;
                 }
@@ -370,6 +395,23 @@ final class FakeXmppServer implements AutoCloseable {
                 if (to != null && body != null) {
                     received.add(new String[] { to, body });
                 }
+            }
+        }
+
+        private void register(String id, String element) throws IOException {
+            String from = " from='" + DOMAIN + "'";
+            if (element.contains("type='get'") || element.contains("type=\"get\"")) {
+                write("<iq type='result' id='" + id + "'" + from + "><query xmlns='jabber:iq:register'>"
+                      + "<username/><password/></query></iq>");
+                return;
+            }
+            registrations.incrementAndGet();
+            if (accounts.add(content(USERNAME, element))) {
+                write("<iq type='result' id='" + id + "'" + from + "/>");
+            } else {
+                // the account exists already
+                write("<iq type='error' id='" + id + "'" + from + "><query xmlns='jabber:iq:register'/>"
+                      + "<error type='cancel'><conflict xmlns='urn:ietf:params:xml:ns:xmpp-stanzas'/></error></iq>");
             }
         }
 

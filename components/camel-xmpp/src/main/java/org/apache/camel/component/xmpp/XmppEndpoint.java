@@ -98,13 +98,13 @@ public class XmppEndpoint extends DefaultEndpoint implements HeaderFilterStrateg
     @UriPath(label = "common",
              description = "The JID (Jabber ID) of the person to chat with: the producer sends the chat messages to it, and the"
                            + " consumer routes only the chat messages from it (or of every sender, without a participant). The"
-                           + " consumer adds the XMPP domain of the server to a name without a domain, while the producer needs"
-                           + " the full JID. The room option takes precedence over this option.")
+                           + " XMPP domain of the server is added to a name without a domain. The room option takes precedence"
+                           + " over this option.")
     private String participant;
     @UriParam(label = "security", security = "secret",
               description = "The user name to log in with: the localpart of the JID, without the domain. It can also be set in"
-                            + " the user info of the URI. If not set, the connection logs in anonymously (SASL ANONYMOUS), which"
-                            + " needs a connectionConfig that enables it with performSaslAnonymousAuthentication().")
+                            + " the user info of the URI. If not set, the connection logs in anonymously (SASL ANONYMOUS); a"
+                            + " connectionConfig must then enable it with performSaslAnonymousAuthentication().")
     private String user;
     @UriParam(label = "security", security = "secret",
               description = "The password of the user. It can also be set in the user info of the URI, as user:password. With"
@@ -122,8 +122,9 @@ public class XmppEndpoint extends DefaultEndpoint implements HeaderFilterStrateg
     @UriParam(label = "common,advanced",
               description = "Whether to register the user as a new account on the server (XEP-0077 In-Band Registration),"
                             + " with the user and password options, before logging in. The registration is done for each new"
-                            + " connection, and the connection fails when the server refuses it, for example because the"
-                            + " account exists already. The account is only created over a secure (TLS) connection.")
+                            + " connection: when the account exists already, the connection logs in to it, and when the server"
+                            + " refuses the registration for another reason, the connection fails. The account is only created over a secure (TLS)"
+                            + " connection.")
     private boolean createAccount;
     @UriParam(label = "common",
               description = "The XEP-0045 Multi-User Chat room to enter, as a room JID with the domain of the chat service, for"
@@ -137,7 +138,7 @@ public class XmppEndpoint extends DefaultEndpoint implements HeaderFilterStrateg
     private String roomPassword;
     @UriParam(label = "common",
               description = "The nickname to enter the room with. Used only with the room option. If not set, the user option is"
-                            + " used.")
+                            + " used, so it is required with a room when the user option is not set.")
     private String nickname;
     @UriParam(label = "common",
               description = "The XMPP domain of the server (its service name), for example example.org when the host is"
@@ -149,16 +150,17 @@ public class XmppEndpoint extends DefaultEndpoint implements HeaderFilterStrateg
                             + " headline and normal, such as pubsub event notifications, and the producer, without a room,"
                             + " sends the body as a Smack PubSub packet. Setting it to true also sets the doc option to true.")
     private boolean pubsub;
-    @UriParam(label = "consumer",
+    @UriParam(label = "common",
               description = "Whether the consumer puts the received Smack Message (org.jivesoftware.smack.packet.Message) in"
                             + " the body and in the CamelXmppDoc header, instead of the text of the message. The producer,"
                             + " without a room or pubsub, sends the body as it is: a Smack Stanza or an array of them.")
     private boolean doc;
     @UriParam(label = "common", defaultValue = "true",
               description = "Whether the consumer and the chat and room producers connect to the XMPP server when they start,"
-                            + " so that a server that cannot be reached fails the start. If false, such a producer connects at"
-                            + " the first message, and the consumer tries again every connectionPollDelay seconds until it is"
-                            + " started. The doc and pubsub producers always connect at the first message.")
+                            + " so that a server that cannot be reached, a failed login or a refused room entry fails the start."
+                            + " If false, such a producer connects (and enters its room) at the first message, and the consumer"
+                            + " tries again every connectionPollDelay seconds until it is started. The doc and pubsub producers"
+                            + " always connect at the first message.")
     private boolean testConnectionOnStartup = true;
     @UriParam(label = "consumer", defaultValue = "10",
               description = "The delay in seconds between the checks of the consumer's connection, which connect and log in"
@@ -206,6 +208,7 @@ public class XmppEndpoint extends DefaultEndpoint implements HeaderFilterStrateg
     @Override
     public Producer createProducer() throws Exception {
         if (room != null) {
+            checkNickname();
             return createGroupChatProducer();
         } else {
             if (isPubsub()) {
@@ -239,9 +242,19 @@ public class XmppEndpoint extends DefaultEndpoint implements HeaderFilterStrateg
 
     @Override
     public Consumer createConsumer(Processor processor) throws Exception {
+        if (room != null) {
+            checkNickname();
+        }
         XmppConsumer answer = new XmppConsumer(this, processor);
         configureConsumer(answer);
         return answer;
+    }
+
+    private void checkNickname() {
+        if (ObjectHelper.isEmpty(getNickname())) {
+            throw new IllegalArgumentException(
+                    "The nickname option must be set to enter the room " + room + " without the user option: " + this);
+        }
     }
 
     @Override
@@ -305,8 +318,7 @@ public class XmppEndpoint extends DefaultEndpoint implements HeaderFilterStrateg
 
                 if (!newConnection.isAuthenticated()) {
                     if (user != null && createAccount) {
-                        AccountManager accountManager = AccountManager.getInstance(newConnection);
-                        accountManager.createAccount(Localpart.from(user), password);
+                        createAccount(newConnection);
                     }
                     login(newConnection);
                 }
@@ -324,6 +336,24 @@ public class XmppEndpoint extends DefaultEndpoint implements HeaderFilterStrateg
             }
         } finally {
             lock.unlock();
+        }
+    }
+
+    /**
+     * Registers the user as a new account. The registration is done for each new connection, so an account that exists
+     * already (the server answers with a conflict error) is not an error: the connection logs in to it.
+     */
+    private void createAccount(XMPPTCPConnection connection)
+            throws InterruptedException, SmackException, XMPPException, XmppStringprepException {
+        AccountManager accountManager = AccountManager.getInstance(connection);
+        try {
+            accountManager.createAccount(Localpart.from(user), password);
+            LOG.debug("Created the XMPP account: {} on connection: {}", user, getConnectionMessage(connection));
+        } catch (XMPPErrorException e) {
+            if (e.getStanzaError() == null || e.getStanzaError().getCondition() != Condition.conflict) {
+                throw e;
+            }
+            LOG.debug("The XMPP account: {} exists already on connection: {}", user, getConnectionMessage(connection));
         }
     }
 
@@ -364,13 +394,24 @@ public class XmppEndpoint extends DefaultEndpoint implements HeaderFilterStrateg
         if (port == 0) {
             port = 5222;
         }
+        return new XMPPTCPConnection(createConnectionConfiguration());
+    }
+
+    /**
+     * The configuration of a new connection, when the connectionConfig option is not set. Without a user, the
+     * connection logs in anonymously. Package-private for tests.
+     */
+    XMPPTCPConnectionConfiguration createConnectionConfiguration() throws UnknownHostException, XmppStringprepException {
         String sName = getServiceName() == null ? host : getServiceName();
-        XMPPTCPConnectionConfiguration conf = XMPPTCPConnectionConfiguration.builder()
+        XMPPTCPConnectionConfiguration.Builder builder = XMPPTCPConnectionConfiguration.builder()
                 .setHostAddress(InetAddress.getByName(host))
                 .setPort(port)
-                .setXmppDomain(sName)
-                .build();
-        return new XMPPTCPConnection(conf);
+                .setXmppDomain(sName);
+        if (user == null) {
+            // Smack logs in without a user name only with SASL ANONYMOUS enabled
+            builder.performSaslAnonymousAuthentication();
+        }
+        return builder.build();
     }
 
     /**
@@ -469,8 +510,8 @@ public class XmppEndpoint extends DefaultEndpoint implements HeaderFilterStrateg
 
     /**
      * The user name to log in with: the localpart of the JID, without the domain. It can also be set in the user info
-     * of the URI. If not set, the connection logs in anonymously (SASL ANONYMOUS), which needs a connectionConfig that
-     * enables it with performSaslAnonymousAuthentication().
+     * of the URI. If not set, the connection logs in anonymously (SASL ANONYMOUS); a connectionConfig must then enable
+     * it with performSaslAnonymousAuthentication().
      */
     public void setUser(String user) {
         this.user = user;
@@ -519,9 +560,9 @@ public class XmppEndpoint extends DefaultEndpoint implements HeaderFilterStrateg
 
     /**
      * Whether to register the user as a new account on the server (XEP-0077 In-Band Registration), with the user and
-     * password options, before logging in. The registration is done for each new connection, and the connection fails
-     * when the server refuses it, for example because the account exists already. The account is only created over a
-     * secure (TLS) connection.
+     * password options, before logging in. The registration is done for each new connection: when the account exists
+     * already, the connection logs in to it, and when the server refuses the registration for another reason, the
+     * connection fails. The account is only created over a secure (TLS) connection.
      */
     public void setCreateAccount(boolean createAccount) {
         this.createAccount = createAccount;
@@ -559,9 +600,8 @@ public class XmppEndpoint extends DefaultEndpoint implements HeaderFilterStrateg
 
     /**
      * The JID (Jabber ID) of the person to chat with: the producer sends the chat messages to it, and the consumer
-     * routes only the chat messages from it (or of every sender, without a participant). The consumer adds the XMPP
-     * domain of the server to a name without a domain, while the producer needs the full JID. The room option takes
-     * precedence over this option.
+     * routes only the chat messages from it (or of every sender, without a participant). The XMPP domain of the server
+     * is added to a name without a domain. The room option takes precedence over this option.
      */
     public void setParticipant(String participant) {
         this.participant = participant;
@@ -579,7 +619,8 @@ public class XmppEndpoint extends DefaultEndpoint implements HeaderFilterStrateg
     }
 
     /**
-     * The nickname to enter the room with. Used only with the room option. If not set, the user option is used.
+     * The nickname to enter the room with. Used only with the room option. If not set, the user option is used, so it
+     * is required with a room when the user option is not set.
      */
     public void setNickname(String nickname) {
         this.nickname = nickname;
@@ -632,9 +673,9 @@ public class XmppEndpoint extends DefaultEndpoint implements HeaderFilterStrateg
 
     /**
      * Whether the consumer and the chat and room producers connect to the XMPP server when they start, so that a server
-     * that cannot be reached fails the start. If false, such a producer connects at the first message, and the consumer
-     * tries again every connectionPollDelay seconds until it is started. The doc and pubsub producers always connect at
-     * the first message.
+     * that cannot be reached, a failed login or a refused room entry fails the start. If false, such a producer
+     * connects (and enters its room) at the first message, and the consumer tries again every connectionPollDelay
+     * seconds until it is started. The doc and pubsub producers always connect at the first message.
      */
     public void setTestConnectionOnStartup(boolean testConnectionOnStartup) {
         this.testConnectionOnStartup = testConnectionOnStartup;

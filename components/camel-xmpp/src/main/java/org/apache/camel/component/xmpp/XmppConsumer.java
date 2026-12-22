@@ -33,8 +33,14 @@ import org.jivesoftware.smack.XMPPConnection;
 import org.jivesoftware.smack.chat2.Chat;
 import org.jivesoftware.smack.chat2.ChatManager;
 import org.jivesoftware.smack.chat2.IncomingChatMessageListener;
+import org.jivesoftware.smack.filter.AndFilter;
+import org.jivesoftware.smack.filter.FromTypeFilter;
 import org.jivesoftware.smack.filter.MessageTypeFilter;
+import org.jivesoftware.smack.filter.MessageWithBodiesFilter;
+import org.jivesoftware.smack.filter.NotFilter;
 import org.jivesoftware.smack.filter.OrFilter;
+import org.jivesoftware.smack.filter.StanzaExtensionFilter;
+import org.jivesoftware.smack.filter.StanzaFilter;
 import org.jivesoftware.smack.packet.Message;
 import org.jivesoftware.smack.packet.Stanza;
 import org.jivesoftware.smack.tcp.XMPPTCPConnection;
@@ -42,6 +48,7 @@ import org.jivesoftware.smackx.muc.MucEnterConfiguration;
 import org.jivesoftware.smackx.muc.MultiUserChat;
 import org.jivesoftware.smackx.muc.MultiUserChatException;
 import org.jivesoftware.smackx.muc.MultiUserChatManager;
+import org.jivesoftware.smackx.xhtmlim.packet.XHTMLExtension;
 import org.jxmpp.jid.EntityBareJid;
 import org.jxmpp.jid.impl.JidCreate;
 import org.jxmpp.jid.parts.Resourcepart;
@@ -54,6 +61,14 @@ import org.slf4j.LoggerFactory;
 public class XmppConsumer extends DefaultConsumer implements IncomingChatMessageListener, MessageListener, StanzaListener {
 
     private static final Logger LOG = LoggerFactory.getLogger(XmppConsumer.class);
+
+    // the messages that Smack's ChatManager passes to its incoming listeners (its INCOMING_MESSAGE_FILTER)
+    private static final StanzaFilter CHAT_MESSAGE_FILTER = new AndFilter(
+            MessageTypeFilter.NORMAL_OR_CHAT,
+            new OrFilter(
+                    MessageWithBodiesFilter.INSTANCE,
+                    new StanzaExtensionFilter(XHTMLExtension.ELEMENT, XHTMLExtension.NAMESPACE)),
+            FromTypeFilter.ENTITY_FULL_JID);
 
     private final XmppEndpoint endpoint;
     private MultiUserChat muc;
@@ -95,14 +110,19 @@ public class XmppConsumer extends DefaultConsumer implements IncomingChatMessage
         } catch (SmackException e) {
             if (endpoint.isTestConnectionOnStartup()) {
                 throw new RuntimeCamelException("Could not connect to XMPP server.", e);
-            } else {
-                LOG.warn(e.getMessage());
-                if (getExceptionHandler() != null) {
-                    getExceptionHandler().handleException(e.getMessage(), e);
-                }
-                scheduleDelayedStart();
-                return;
             }
+            startLater(e);
+            return;
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+            throw e;
+        } catch (Exception e) {
+            // a failed login, for example
+            if (endpoint.isTestConnectionOnStartup()) {
+                throw e;
+            }
+            startLater(e);
+            return;
         }
 
         synchronized (startLock) {
@@ -111,10 +131,38 @@ public class XmppConsumer extends DefaultConsumer implements IncomingChatMessage
                 return;
             }
             connection = acquired;
-            subscribe();
-            super.doStart();
+            if (endpoint.isTestConnectionOnStartup()) {
+                subscribe();
+                super.doStart();
+            } else {
+                try {
+                    subscribe();
+                    super.doStart();
+                } catch (InterruptedException e) {
+                    releaseFailedStart();
+                    Thread.currentThread().interrupt();
+                    throw e;
+                } catch (Exception e) {
+                    // a refused room entry, for example: the delayed start tries again from the beginning
+                    releaseFailedStart();
+                    startLater(e);
+                    return;
+                }
+            }
             startRobustConnectionMonitor();
         }
+    }
+
+    /**
+     * The first start failed with testConnectionOnStartup=false: the delayed start tries again, as it does after any
+     * failure.
+     */
+    private void startLater(Exception e) {
+        LOG.warn(e.getMessage());
+        if (getExceptionHandler() != null) {
+            getExceptionHandler().handleException(e.getMessage(), e);
+        }
+        scheduleDelayedStart();
     }
 
     /**
@@ -138,12 +186,14 @@ public class XmppConsumer extends DefaultConsumer implements IncomingChatMessage
         chatManager = ChatManager.getInstanceFor(connection);
         chatManager.addIncomingListener(this);
 
-        OrFilter pubsubPacketFilter = new OrFilter();
         if (endpoint.isPubsub()) {
             //xep-0060: pubsub#notification_type can be 'headline' or 'normal'
+            OrFilter pubsubPacketFilter = new OrFilter();
             pubsubPacketFilter.addFilter(MessageTypeFilter.HEADLINE);
             pubsubPacketFilter.addFilter(MessageTypeFilter.NORMAL);
-            connection.addSyncStanzaListener(this, pubsubPacketFilter);
+            // the chat manager routes the normal messages with a body (or XHTML) from a full JID already, with the
+            // participant filter: route each message only once
+            connection.addSyncStanzaListener(this, new AndFilter(pubsubPacketFilter, new NotFilter(CHAT_MESSAGE_FILTER)));
         }
 
         if (endpoint.getRoom() != null) {

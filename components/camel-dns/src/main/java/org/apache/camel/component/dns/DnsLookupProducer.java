@@ -23,6 +23,7 @@ import org.apache.camel.support.DefaultProducer;
 import org.apache.camel.util.StringHelper;
 import org.xbill.DNS.DClass;
 import org.xbill.DNS.Lookup;
+import org.xbill.DNS.TextParseException;
 import org.xbill.DNS.Type;
 
 /**
@@ -39,26 +40,22 @@ public class DnsLookupProducer extends DefaultProducer {
         String dnsName = exchange.getIn().getHeader(DnsConstants.DNS_NAME, String.class);
         StringHelper.notEmpty(dnsName, "Header " + DnsConstants.DNS_NAME);
 
+        // the type and class default to A and IN, as in dig and as the Lookup(String) constructor does
         Object type = exchange.getIn().getHeader(DnsConstants.DNS_TYPE);
-        Integer dnsType = null;
-        if (type != null) {
-            dnsType = Type.value(String.valueOf(type));
-        }
+        int dnsType = type != null ? Type.value(String.valueOf(type)) : Type.A;
         Object dclass = exchange.getIn().getHeader(DnsConstants.DNS_CLASS);
-        Integer dnsClass = null;
-        if (dclass != null) {
-            dnsClass = DClass.value(String.valueOf(dclass));
-        }
+        int dnsClass = dclass != null ? DClass.value(String.valueOf(dclass)) : DClass.IN;
 
-        Lookup lookup = (dnsClass == null)
-                ? (dnsType == null ? new Lookup(dnsName) : new Lookup(dnsName, dnsType))
-                : new Lookup(dnsName, dnsType, dnsClass);
-
+        Lookup lookup = createLookup(dnsName, dnsType, dnsClass);
         lookup.run();
         if (lookup.getAnswers() != null) {
             exchange.getIn().setBody(lookup.getAnswers());
         } else {
             throw new CamelException(lookup.getErrorString());
         }
+    }
+
+    Lookup createLookup(String dnsName, int dnsType, int dnsClass) throws TextParseException {
+        return new Lookup(dnsName, dnsType, dnsClass);
     }
 }

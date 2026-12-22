@@ -42,7 +42,8 @@ public class GoogleBigQuerySQLConfiguration implements Cloneable {
 
     @UriPath(label = "common",
              description = "The ID of the Google Cloud project that runs the query jobs. The endpoint also sets"
-                           + " it as the project of the BigQuery client that it creates.")
+                           + " it as the project of the BigQuery client that it creates. If empty, such as"
+                           + " google-bigquery-sql::classpath:query.sql, the projectId of the component is used.")
     @Metadata(required = true)
     private String projectId;
 
@@ -116,7 +117,8 @@ public class GoogleBigQuerySQLConfiguration implements Cloneable {
 
     /**
      * The ID of the Google Cloud project that runs the query jobs. The endpoint also sets it as the project of the
-     * BigQuery client that it creates.
+     * BigQuery client that it creates. If empty, such as google-bigquery-sql::classpath:query.sql, the projectId of the
+     * component is used.
      */
     public GoogleBigQuerySQLConfiguration setProjectId(String projectId) {
         this.projectId = projectId;

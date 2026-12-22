@@ -223,6 +223,16 @@ public class Sns2Producer extends DefaultProducer {
 
     @Override
     protected void doStart() throws Exception {
+        // Amazon SNS requires a message group ID for each message published to a FIFO topic
+        // (a batch carries the message group ID in each of its entries)
+        if (getConfiguration().isFifoTopic() && !getConfiguration().isBatchEnabled()
+                && ObjectHelper.isEmpty(getConfiguration().getMessageGroupIdStrategy())) {
+            throw new IllegalArgumentException(
+                    "The topic " + getConfiguration().getTopicArn()
+                                               + " is a FIFO topic, which requires a message group ID for each message."
+                                               + " Set the option messageGroupIdStrategy.");
+        }
+
         // health-check is optional so discover and resolve
         healthCheckRepository = HealthCheckHelper.getHealthCheckRepository(
                 getEndpoint().getCamelContext(),

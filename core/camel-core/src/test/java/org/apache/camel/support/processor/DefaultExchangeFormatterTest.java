@@ -85,4 +85,22 @@ public class DefaultExchangeFormatterTest {
         assertFalse(formattedExchange.contains("This is "));
         camelContext.getGlobalOptions().remove(Exchange.LOG_DEBUG_BODY_MAX_CHARS);
     }
+
+    @Test
+    public void testFormatMultilineWithMaxCharsZero() {
+        exchangeFormatter.setMultiline(true);
+        exchangeFormatter.setMaxChars(0);
+        String formattedExchange = exchangeFormatter.format(exchange);
+        assertTrue(formattedExchange.contains("Body: This is the message body"));
+        assertFalse(formattedExchange.contains("..."));
+    }
+
+    @Test
+    public void testFormatMultilineWithNegativeMaxChars() {
+        exchangeFormatter.setMultiline(true);
+        exchangeFormatter.setMaxChars(-1);
+        String formattedExchange = exchangeFormatter.format(exchange);
+        assertTrue(formattedExchange.contains("Body: [Body is not logged]"));
+        assertTrue(formattedExchange.contains("BodyType: String"));
+    }
 }
