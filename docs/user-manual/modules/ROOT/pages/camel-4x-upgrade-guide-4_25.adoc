@@ -3905,3 +3905,19 @@ option by its old name must use the new name.
 The XML and YAML model writers now write each of these data formats by its own name inside `dataFormats` (`<json>` in
 XML, `- json:` in YAML). Before, they wrote only its id, in a `<dataFormat>` element or a `dataFormats` entry with no
 kind, so the kind of data format and its options were lost.
+
+=== camel-kudu - the endpoint URI has the scheme, and the operation option must be set
+
+The endpoint URI of a `kudu` endpoint (as shown in JMX, in the route dump and in log messages) is now the full URI,
+such as `kudu://localhost:7051/TestTable?operation=insert`. Before, it was only `localhost:7051/TestTable`, the same
+string for every endpoint of a table. Tooling or JMX queries that matched the old string must match the full URI.
+
+A `kudu` endpoint without the `operation` option now fails to start, with a message that names the operations. Before,
+the route started and every exchange failed with a `NullPointerException`. The `operation` option and the `tableName`
+path parameter are now marked as required in the catalog.
+
+The `CamelKuduScanLimit` header is now converted to a `long`, so an `Integer` or a `String` value works. Before, any
+value other than a `Long` failed the exchange with a `ClassCastException`.
+
+The `KuduEndpoint(String, KuduComponent)` constructor is deprecated: use `KuduEndpoint(String uri, String remaining,
+KuduComponent)`.

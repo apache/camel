@@ -49,7 +49,7 @@ public class KuduEndpointUriFactory extends org.apache.camel.support.component.E
 
         uri = buildPathParameter(syntax, uri, "host", null, true, copy);
         uri = buildPathParameter(syntax, uri, "port", null, true, copy);
-        uri = buildPathParameter(syntax, uri, "tableName", null, false, copy);
+        uri = buildPathParameter(syntax, uri, "tableName", null, true, copy);
         uri = buildQueryParameters(uri, copy, encode);
         return uri;
     }
