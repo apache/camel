@@ -3906,7 +3906,7 @@ The XML and YAML model writers now write each of these data formats by its own n
 XML, `- json:` in YAML). Before, they wrote only its id, in a `<dataFormat>` element or a `dataFormats` entry with no
 kind, so the kind of data format and its options were lost.
 
-=== camel-influxdb - checkDatabaseExistence fails the start when the database is missing
+=== camel-influxdb - checkDatabaseExistence and the retentionPolicy default
 
 With `checkDatabaseExistence=true` and `autoCreateDatabase=false` (the default), a database that is not listed by
 `SHOW DATABASES` now fails the start of the endpoint. Before, the check ran but a missing database was neither reported
@@ -3914,3 +3914,9 @@ nor created. Set `autoCreateDatabase=true` to create the database instead.
 
 `checkDatabaseExistence=true` now also requires the `databaseName` option. Before, the check ran on a null name, and
 with `autoCreateDatabase=true` sent `CREATE DATABASE null`.
+
+The `retentionPolicy` option no longer defaults to `default`, a retention policy that InfluxDB 1.0 and later do not
+create (they name it `autogen`). When it is not set, the point is written without a retention policy, so the default
+retention policy of the database applies, or, when `databaseName` is not set either, the retention policy of the
+InfluxDB client. To keep the old behaviour, set `retentionPolicy=default` (this only works on a database that has a
+retention policy with that name).

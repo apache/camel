@@ -85,13 +85,13 @@ public class InfluxDbEndpoint extends DefaultEndpoint {
                             + " camelInfluxDB.databaseName header replaces this option. If neither is set, the database set"
                             + " on the InfluxDB client is used. A BatchPoints body carries its own database.")
     private String databaseName;
-    @UriParam(description = "The name of the retention policy that the producer writes a single point to. InfluxDB takes the"
-                            + " value as the name of a policy of the database, so the default works only on a database with a"
-                            + " policy named default (InfluxDB 1.0 and later name the policy they create autogen). The"
-                            + " camelInfluxDB.RetentionPolicy header replaces this option. A BatchPoints body carries its own"
-                            + " retention policy.",
-              defaultValue = "default")
-    private String retentionPolicy = "default";
+    @UriParam(description = "The name of the retention policy that the producer writes a single point to. If not set, the"
+                            + " point is written without a retention policy, so InfluxDB uses the default retention policy of"
+                            + " the database (autogen on a database that InfluxDB 1.0 or later created). If neither this"
+                            + " option nor databaseName (or their headers) is set, the database and the retention policy set"
+                            + " on the InfluxDB client are used. The camelInfluxDB.RetentionPolicy header replaces this option."
+                            + " A BatchPoints body carries its own retention policy.")
+    private String retentionPolicy;
     @UriParam(description = "Whether the insert operation writes an org.influxdb.dto.BatchPoints body in one request, instead"
                             + " of a single org.influxdb.dto.Point. The database and the retention policy of the BatchPoints"
                             + " are used, not the databaseName and retentionPolicy options or their headers.",
@@ -171,10 +171,11 @@ public class InfluxDbEndpoint extends DefaultEndpoint {
     }
 
     /**
-     * The name of the retention policy that the producer writes a single point to. InfluxDB takes the value as the name
-     * of a policy of the database, so the default works only on a database with a policy named default (InfluxDB 1.0
-     * and later name the policy they create autogen). The camelInfluxDB.RetentionPolicy header replaces this option. A
-     * BatchPoints body carries its own retention policy.
+     * The name of the retention policy that the producer writes a single point to. If not set, the point is written
+     * without a retention policy, so InfluxDB uses the default retention policy of the database (autogen on a database
+     * that InfluxDB 1.0 or later created). If neither this option nor databaseName (or their headers) is set, the
+     * database and the retention policy set on the InfluxDB client are used. The camelInfluxDB.RetentionPolicy header
+     * replaces this option. A BatchPoints body carries its own retention policy.
      */
     public void setRetentionPolicy(String retentionPolicy) {
         this.retentionPolicy = retentionPolicy;

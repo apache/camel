@@ -203,15 +203,16 @@ public interface InfluxDbEndpointBuilderFactory {
         }
         /**
          * The name of the retention policy that the producer writes a single
-         * point to. InfluxDB takes the value as the name of a policy of the
-         * database, so the default works only on a database with a policy named
-         * default (InfluxDB 1.0 and later name the policy they create autogen).
-         * The camelInfluxDB.RetentionPolicy header replaces this option. A
-         * BatchPoints body carries its own retention policy.
+         * point to. If not set, the point is written without a retention
+         * policy, so InfluxDB uses the default retention policy of the database
+         * (autogen on a database that InfluxDB 1.0 or later created). If
+         * neither this option nor databaseName (or their headers) is set, the
+         * database and the retention policy set on the InfluxDB client are
+         * used. The camelInfluxDB.RetentionPolicy header replaces this option.
+         * A BatchPoints body carries its own retention policy.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
-         * Default: default
          * Group: producer
          * 
          * @param retentionPolicy the value to set
