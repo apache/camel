@@ -39,7 +39,8 @@ public class Comprehend2ProducerHealthCheck extends AbstractHealthCheck {
     @Override
     protected void doCall(HealthCheckResultBuilder builder, Map<String, Object> options) {
         Comprehend2Configuration configuration = comprehend2Endpoint.getConfiguration();
-        if (ObjectHelper.isNotEmpty(configuration.getRegion())) {
+        // the region option is only used to build a client, not when a client is set or autowired
+        if (configuration.getComprehendClient() == null && ObjectHelper.isNotEmpty(configuration.getRegion())) {
             if (!ComprehendClient.serviceMetadata().regions().contains(Region.of(configuration.getRegion()))) {
                 builder.message("The service is not supported in this region");
                 builder.down();

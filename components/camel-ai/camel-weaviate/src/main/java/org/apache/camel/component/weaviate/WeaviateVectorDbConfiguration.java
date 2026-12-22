@@ -35,35 +35,44 @@ public class WeaviateVectorDbConfiguration implements Cloneable {
     @Metadata(label = "producer",
               description = "The scheme of the connection to Weaviate: http, or https to use TLS for both the HTTP (REST)"
                             + " and the gRPC connection. With https, the ports stay 8080 and 50051 unless set in the host"
-                            + " and grpcPort options.")
+                            + " and grpcPort options."
+                            + " Not used when the client option is set.")
     @UriParam(defaultValue = "http")
     private String scheme = "http";
 
     @Metadata(label = "producer",
               description = "The host name or IP address of the Weaviate server, with an optional port for the HTTP (REST)"
-                            + " connection, such as localhost:8080, without a scheme. The port is 8080 if not given.")
+                            + " connection, such as localhost:8080, without a scheme. The port is 8080 if not given."
+                            + " Not used when the client option is set.")
     @UriParam
     private String host;
 
     @Metadata(label = "producer",
               description = "The host name or IP address of the gRPC endpoint of Weaviate, without a port. If not set, the"
-                            + " host of the host option is used.")
+                            + " host of the host option is used."
+                            + " Not used when the client option is set.")
     @UriParam
     private String grpcHost;
 
     @Metadata(label = "producer",
-              description = "The port of the gRPC endpoint of Weaviate.", defaultValue = "50051")
+              description = "The port of the gRPC endpoint of Weaviate. Not used when the client option is set.",
+              defaultValue = "50051")
     @UriParam(defaultValue = "50051")
     private Integer grpcPort = 50051;
 
     @Metadata(label = "producer",
               description = "The API key to authenticate with Weaviate. The client sends it as a bearer token on the HTTP"
-                            + " (REST) and gRPC connections. If not set, the client does not authenticate.",
+                            + " (REST) and gRPC connections. If not set, the client does not authenticate. Not used when the"
+                            + " client option is set.",
               security = "secret")
     @UriParam
     private String apiKey;
 
-    @Metadata(autowired = true)
+    @Metadata(label = "producer,advanced", autowired = true,
+              description = "The Weaviate client to use, for example a WeaviateClient that the application creates and"
+                            + " configures. When set, the connection options (scheme, host, grpcHost, grpcPort and apiKey)"
+                            + " are not used, and Camel does not close the client when the endpoint stops.")
+    @UriParam
     private WeaviateClient client;
 
     public WeaviateVectorDbAction getAction() {
@@ -83,7 +92,7 @@ public class WeaviateVectorDbConfiguration implements Cloneable {
 
     /**
      * The host name or IP address of the gRPC endpoint of Weaviate, without a port. If not set, the host of the host
-     * option is used.
+     * option is used. Not used when the client option is set.
      */
     public void setGrpcHost(String grpcHost) {
         this.grpcHost = grpcHost;
@@ -94,7 +103,7 @@ public class WeaviateVectorDbConfiguration implements Cloneable {
     }
 
     /**
-     * The port of the gRPC endpoint of Weaviate.
+     * The port of the gRPC endpoint of Weaviate. Not used when the client option is set.
      */
     public void setGrpcPort(Integer grpcPort) {
         this.grpcPort = grpcPort;
@@ -109,7 +118,7 @@ public class WeaviateVectorDbConfiguration implements Cloneable {
 
     /**
      * The API key to authenticate with Weaviate. The client sends it as a bearer token on the HTTP (REST) and gRPC
-     * connections. If not set, the client does not authenticate.
+     * connections. If not set, the client does not authenticate. Not used when the client option is set.
      */
     public void setApiKey(String apiKey) {
         this.apiKey = apiKey;
@@ -124,7 +133,8 @@ public class WeaviateVectorDbConfiguration implements Cloneable {
      */
     /**
      * The scheme of the connection to Weaviate: http, or https to use TLS for both the HTTP (REST) and the gRPC
-     * connection. With https, the ports stay 8080 and 50051 unless set in the host and grpcPort options.
+     * connection. With https, the ports stay 8080 and 50051 unless set in the host and grpcPort options. Not used when
+     * the client option is set.
      */
     public void setScheme(String scheme) {
         this.scheme = scheme;
@@ -139,23 +149,20 @@ public class WeaviateVectorDbConfiguration implements Cloneable {
      */
     /**
      * The host name or IP address of the Weaviate server, with an optional port for the HTTP (REST) connection, such as
-     * localhost:8080, without a scheme. The port is 8080 if not given.
+     * localhost:8080, without a scheme. The port is 8080 if not given. Not used when the client option is set.
      */
     public void setHost(String host) {
         this.host = host;
     }
 
-    /**
-     * Get the io.weaviate.client6.v1.api.WeaviateClient.
-     */
     public WeaviateClient getClient() {
         return client;
     }
 
     /**
-     * Set the io.weaviate.client6.v1.api.WeaviateClient used.
-     *
-     * @param client
+     * The Weaviate client to use, for example a WeaviateClient that the application creates and configures. When set,
+     * the connection options (scheme, host, grpcHost, grpcPort and apiKey) are not used, and Camel does not close the
+     * client when the endpoint stops.
      */
     public void setClient(WeaviateClient client) {
         this.client = client;

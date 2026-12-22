@@ -32,6 +32,7 @@ public class MilvusComponentConfigurer extends PropertyConfigurerSupport impleme
         case "autowiredEnabled": target.setAutowiredEnabled(property(camelContext, boolean.class, value)); return true;
         case "capempath":
         case "caPemPath": getOrCreateConfiguration(target).setCaPemPath(property(camelContext, java.lang.String.class, value)); return true;
+        case "client": getOrCreateConfiguration(target).setClient(property(camelContext, io.milvus.client.MilvusClient.class, value)); return true;
         case "clientkeypath":
         case "clientKeyPath": getOrCreateConfiguration(target).setClientKeyPath(property(camelContext, java.lang.String.class, value)); return true;
         case "clientpempath":
@@ -53,6 +54,11 @@ public class MilvusComponentConfigurer extends PropertyConfigurerSupport impleme
     }
 
     @Override
+    public String[] getAutowiredNames() {
+        return new String[]{"client"};
+    }
+
+    @Override
     public Class<?> getOptionType(String name, boolean ignoreCase) {
         switch (ignoreCase ? name.toLowerCase(Locale.ROOT) : name) {
         case "action": return org.apache.camel.component.milvus.MilvusAction.class;
@@ -60,6 +66,7 @@ public class MilvusComponentConfigurer extends PropertyConfigurerSupport impleme
         case "autowiredEnabled": return boolean.class;
         case "capempath":
         case "caPemPath": return java.lang.String.class;
+        case "client": return io.milvus.client.MilvusClient.class;
         case "clientkeypath":
         case "clientKeyPath": return java.lang.String.class;
         case "clientpempath":
@@ -89,6 +96,7 @@ public class MilvusComponentConfigurer extends PropertyConfigurerSupport impleme
         case "autowiredEnabled": return target.isAutowiredEnabled();
         case "capempath":
         case "caPemPath": return getOrCreateConfiguration(target).getCaPemPath();
+        case "client": return getOrCreateConfiguration(target).getClient();
         case "clientkeypath":
         case "clientKeyPath": return getOrCreateConfiguration(target).getClientKeyPath();
         case "clientpempath":

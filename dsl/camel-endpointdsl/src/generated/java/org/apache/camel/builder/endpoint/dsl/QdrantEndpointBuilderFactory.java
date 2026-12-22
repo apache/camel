@@ -78,8 +78,8 @@ public interface QdrantEndpointBuilderFactory {
             return this;
         }
         /**
-         * The host name or IP address of the Qdrant server. Not used when a
-         * QdrantClient is set with QdrantConfiguration.setClient().
+         * The host name or IP address of the Qdrant server. Not used when the
+         * client option is set.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -129,8 +129,7 @@ public interface QdrantEndpointBuilderFactory {
         }
         /**
          * The gRPC port of the Qdrant server (the REST port 6333 does not
-         * work). Not used when a QdrantClient is set with
-         * QdrantConfiguration.setClient().
+         * work). Not used when the client option is set.
          * 
          * The option is a: <code>int</code> type.
          * 
@@ -146,8 +145,7 @@ public interface QdrantEndpointBuilderFactory {
         }
         /**
          * The gRPC port of the Qdrant server (the REST port 6333 does not
-         * work). Not used when a QdrantClient is set with
-         * QdrantConfiguration.setClient().
+         * work). Not used when the client option is set.
          * 
          * The option will be converted to a <code>int</code> type.
          * 
@@ -164,9 +162,8 @@ public interface QdrantEndpointBuilderFactory {
         /**
          * The deadline of each gRPC request, such as 5s or PT5S (a plain number
          * is milliseconds). A request that takes longer fails with
-         * DEADLINE_EXCEEDED. If not set, the requests have no deadline. When a
-         * QdrantClient is set with QdrantConfiguration.setClient(), it applies
-         * only to SIMILARITY_SEARCH.
+         * DEADLINE_EXCEEDED. If not set, the requests have no deadline. When
+         * the client option is set, it applies only to SIMILARITY_SEARCH.
          * 
          * The option is a: <code>java.time.Duration</code> type.
          * 
@@ -182,9 +179,8 @@ public interface QdrantEndpointBuilderFactory {
         /**
          * The deadline of each gRPC request, such as 5s or PT5S (a plain number
          * is milliseconds). A request that takes longer fails with
-         * DEADLINE_EXCEEDED. If not set, the requests have no deadline. When a
-         * QdrantClient is set with QdrantConfiguration.setClient(), it applies
-         * only to SIMILARITY_SEARCH.
+         * DEADLINE_EXCEEDED. If not set, the requests have no deadline. When
+         * the client option is set, it applies only to SIMILARITY_SEARCH.
          * 
          * The option will be converted to a <code>java.time.Duration</code>
          * type.
@@ -201,8 +197,7 @@ public interface QdrantEndpointBuilderFactory {
         /**
          * The API key that the client sends in the api-key metadata of each
          * gRPC request to authenticate with Qdrant. If not set, the client
-         * sends no credentials. Not used when a QdrantClient is set with
-         * QdrantConfiguration.setClient().
+         * sends no credentials. Not used when the client option is set.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -218,8 +213,8 @@ public interface QdrantEndpointBuilderFactory {
         /**
          * Whether to connect to the Qdrant server with TLS. The client trusts
          * the certificate authorities of the JVM. If false, the connection is
-         * plaintext, and the API key is sent in clear text. Not used when a
-         * QdrantClient is set with QdrantConfiguration.setClient().
+         * plaintext, and the API key is sent in clear text. Not used when the
+         * client option is set.
          * 
          * The option is a: <code>boolean</code> type.
          * 
@@ -236,8 +231,8 @@ public interface QdrantEndpointBuilderFactory {
         /**
          * Whether to connect to the Qdrant server with TLS. The client trusts
          * the certificate authorities of the JVM. If false, the connection is
-         * plaintext, and the API key is sent in clear text. Not used when a
-         * QdrantClient is set with QdrantConfiguration.setClient().
+         * plaintext, and the API key is sent in clear text. Not used when the
+         * client option is set.
          * 
          * The option will be converted to a <code>boolean</code> type.
          * 
@@ -307,6 +302,43 @@ public interface QdrantEndpointBuilderFactory {
          */
         default AdvancedQdrantEndpointBuilder lazyStartProducer(String lazyStartProducer) {
             doSetProperty("lazyStartProducer", lazyStartProducer);
+            return this;
+        }
+        /**
+         * The Qdrant client to use, for example a QdrantClient that the
+         * application creates and configures. When set, the connection options
+         * (host, port, tls and apiKey) are not used, the timeout option applies
+         * only to SIMILARITY_SEARCH, and Camel does not close the client when
+         * the endpoint stops.
+         * 
+         * The option is a: <code>io.qdrant.client.QdrantClient</code> type.
+         * 
+         * Group: advanced
+         * 
+         * @param client the value to set
+         * @return the dsl builder
+         */
+        default AdvancedQdrantEndpointBuilder client(io.qdrant.client.QdrantClient client) {
+            doSetProperty("client", client);
+            return this;
+        }
+        /**
+         * The Qdrant client to use, for example a QdrantClient that the
+         * application creates and configures. When set, the connection options
+         * (host, port, tls and apiKey) are not used, the timeout option applies
+         * only to SIMILARITY_SEARCH, and Camel does not close the client when
+         * the endpoint stops.
+         * 
+         * The option will be converted to a
+         * <code>io.qdrant.client.QdrantClient</code> type.
+         * 
+         * Group: advanced
+         * 
+         * @param client the value to set
+         * @return the dsl builder
+         */
+        default AdvancedQdrantEndpointBuilder client(String client) {
+            doSetProperty("client", client);
             return this;
         }
         /**

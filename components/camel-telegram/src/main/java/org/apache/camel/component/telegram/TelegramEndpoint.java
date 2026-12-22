@@ -127,8 +127,7 @@ public class TelegramEndpoint extends ScheduledPollEndpoint implements WebhookCa
 
             if (configuration != null && ObjectHelper.isNotEmpty(configuration.getProxyHost())
                     && ObjectHelper.isNotEmpty(configuration.getProxyPort())) {
-                LOG.debug("Setup {} proxy host:{} port:{} for TelegramService",
-                        configuration.getProxyType(),
+                LOG.debug("Setup HTTP proxy host:{} port:{} for TelegramService",
                         configuration.getProxyHost(),
                         configuration.getProxyPort());
 

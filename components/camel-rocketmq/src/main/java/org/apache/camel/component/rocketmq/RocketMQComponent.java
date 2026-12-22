@@ -37,7 +37,7 @@ public class RocketMQComponent extends DefaultComponent {
 
     @Metadata(description = "How the consumer selects the messages of the topic that it receives: tag uses the subscribeTags"
                             + " option, and sql uses the subscribeSql option.",
-              label = "consumer", defaultValue = "tag")
+              label = "consumer", defaultValue = "tag", enums = "tag,sql")
     private String messageSelectorType = "tag";
 
     @Metadata(description = "The tags of the messages that the consumer receives, when messageSelectorType is tag. Separate"
@@ -53,7 +53,7 @@ public class RocketMQComponent extends DefaultComponent {
 
     @Metadata(description = "The tag of each message that the producer sends. The CamelRocketMQOverrideTag header replaces"
                             + " it. If not set, the messages are sent with an empty tag.",
-              label = "common")
+              label = "producer")
     private String sendTag = "";
 
     @Metadata(description = "The address of the RocketMQ name server, as host:port. Separate several name servers with a"
@@ -62,20 +62,19 @@ public class RocketMQComponent extends DefaultComponent {
     private String namesrvAddr = "localhost:9876";
 
     @Metadata(description = "The namespace of the topics and groups, which the RocketMQ client sends with each request. Set"
-                            + " it for a RocketMQ instance that uses namespaces, such as a serverless instance. The consumer of"
-                            + " replyToTopic does not use it.",
+                            + " it for a RocketMQ instance that uses namespaces, such as a serverless instance.",
               label = "common")
     private String namespace;
 
     @Metadata(description = "Whether the producer and the consumer record message traces, which the RocketMQ client sends to"
-                            + " the trace topic RMQ_SYS_TRACE_TOPIC. The consumer of replyToTopic does not record traces.",
+                            + " the trace topic RMQ_SYS_TRACE_TOPIC.",
               label = "common", defaultValue = "false")
     private boolean enableTrace = false;
 
     @Metadata(description = "The access channel of the RocketMQ client: LOCAL for an Apache RocketMQ cluster, or CLOUD for a"
                             + " RocketMQ service of a cloud provider. With CLOUD the message traces go to a trace topic per"
                             + " region, in the format of the cloud service.",
-              label = "common", defaultValue = "LOCAL")
+              label = "common", defaultValue = "LOCAL", enums = "LOCAL,CLOUD")
     private String accessChannel = "LOCAL";
 
     @Metadata(description = "The topic on which the producer receives the reply of an InOut exchange. The reply must carry"
@@ -93,12 +92,12 @@ public class RocketMQComponent extends DefaultComponent {
     @Metadata(description = "How long, in milliseconds, the producer waits for the reply of an InOut exchange on replyToTopic"
                             + " before it fails the exchange with an ExchangeTimedOutException. A value of 0 or less waits for"
                             + " Integer.MAX_VALUE milliseconds (about 24 days).",
-              label = "advanced", defaultValue = "10000")
+              label = "producer,advanced", defaultValue = "10000")
     private long requestTimeoutMillis = 10000L;
 
     @Metadata(description = "How often, in milliseconds, the producer checks for InOut exchanges whose requestTimeoutMillis"
                             + " has passed. A timeout can be detected up to this interval late.",
-              label = "advanced", defaultValue = "1000")
+              label = "producer,advanced", defaultValue = "1000")
     private long requestTimeoutCheckerIntervalMillis = 1000L;
 
     @Metadata(description = "Whether the producer waits for the send result before the exchange continues. When true, a send"
@@ -110,15 +109,13 @@ public class RocketMQComponent extends DefaultComponent {
     private boolean waitForSendResult = true;
 
     @Metadata(description = "The access key of the RocketMQ ACL credentials. The producer and the consumer sign their"
-                            + " requests only when both accessKey and secretKey are set. The consumer of replyToTopic does not"
-                            + " use it.",
-              label = "secret", security = "secret")
+                            + " requests only when both accessKey and secretKey are set.",
+              label = "security", security = "secret")
     private String accessKey;
 
     @Metadata(description = "The secret key of the RocketMQ ACL credentials. The producer and the consumer sign their"
-                            + " requests only when both accessKey and secretKey are set. The consumer of replyToTopic does not"
-                            + " use it.",
-              label = "secret", security = "secret")
+                            + " requests only when both accessKey and secretKey are set.",
+              label = "security", security = "secret")
     private String secretKey;
 
     @Override
@@ -212,7 +209,7 @@ public class RocketMQComponent extends DefaultComponent {
 
     /**
      * The namespace of the topics and groups, which the RocketMQ client sends with each request. Set it for a RocketMQ
-     * instance that uses namespaces, such as a serverless instance. The consumer of replyToTopic does not use it.
+     * instance that uses namespaces, such as a serverless instance.
      */
     public void setNamespace(String namespace) {
         this.namespace = namespace;
@@ -224,7 +221,7 @@ public class RocketMQComponent extends DefaultComponent {
 
     /**
      * Whether the producer and the consumer record message traces, which the RocketMQ client sends to the trace topic
-     * RMQ_SYS_TRACE_TOPIC. The consumer of replyToTopic does not record traces.
+     * RMQ_SYS_TRACE_TOPIC.
      */
     public void setEnableTrace(boolean enableTrace) {
         this.enableTrace = enableTrace;
@@ -336,7 +333,7 @@ public class RocketMQComponent extends DefaultComponent {
 
     /**
      * The access key of the RocketMQ ACL credentials. The producer and the consumer sign their requests only when both
-     * accessKey and secretKey are set. The consumer of replyToTopic does not use it.
+     * accessKey and secretKey are set.
      */
     public void setAccessKey(String accessKey) {
         this.accessKey = accessKey;
@@ -348,7 +345,7 @@ public class RocketMQComponent extends DefaultComponent {
 
     /**
      * The secret key of the RocketMQ ACL credentials. The producer and the consumer sign their requests only when both
-     * accessKey and secretKey are set. The consumer of replyToTopic does not use it.
+     * accessKey and secretKey are set.
      */
     public void setSecretKey(String secretKey) {
         this.secretKey = secretKey;

@@ -26,10 +26,10 @@ logging via, among others:
 == URI format
 
 ----
-log:loggingCategory[?options]
+log:loggerName[?options]
 ----
 
-Where *loggingCategory* is the name of the logging category to use. You
+Where *loggerName* is the name of the logging category to use. You
 can append query options to the URI in the following format,
 `?option=value&option=value&...`
 
@@ -38,12 +38,12 @@ can append query options to the URI in the following format,
 *Using Logger instance from the Registry*
 
 If there's single instance
-of `org.slf4j.Logger` found in the Registry, the *loggingCategory* is no
+of `org.slf4j.Logger` found in the Registry, the *loggerName* is no
 longer used to create logger instance. The registered instance is used
 instead. Also, it is possible to reference particular `Logger` instance
 using `?logger=#myLogger` URI parameter. Eventually, if there's no
 registered and URI `logger` parameter, the logger instance is created
-using *loggingCategory*.
+using *loggerName*.
 ====
 
 For example, a log endpoint typically specifies the logging level using

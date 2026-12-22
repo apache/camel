@@ -25,6 +25,7 @@ import java.util.concurrent.ScheduledExecutorService;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicBoolean;
 
+import javax.management.AttributeChangeNotificationFilter;
 import javax.management.ListenerNotFoundException;
 import javax.management.MBeanServerConnection;
 import javax.management.Notification;
@@ -87,6 +88,13 @@ public class JMXConsumer extends DefaultConsumer implements NotificationListener
      * used to format Notification objects as xml
      */
     private NotificationXmlFormatter mFormatter;
+
+    /**
+     * Compares the new value of the observed attribute with stringToCompare. It is applied here, in the consumer, and
+     * not registered on the MBean server: a remote MBean server cannot load this class unless camel-jmx is on its class
+     * path.
+     */
+    private volatile NotificationFilter mClientFilter;
 
     public JMXConsumer(JMXEndpoint endpoint, Processor processor) {
         super(endpoint, processor);
@@ -347,8 +355,14 @@ public class JMXConsumer extends DefaultConsumer implements NotificationListener
         // if we should observe a single attribute then use filter
         if (nf == null && ep.getObservedAttribute() != null) {
             LOG.debug("Observing attribute: {}", ep.getObservedAttribute());
-            boolean match = !ep.isNotifyDiffer();
-            nf = new JMXConsumerNotificationFilter(ep.getObservedAttribute(), ep.getStringToCompare(), match);
+            // the MBean server, which may be a remote one, only gets a filter of the JDK
+            AttributeChangeNotificationFilter attributeFilter = new AttributeChangeNotificationFilter();
+            attributeFilter.enableAttribute(ep.getObservedAttribute());
+            nf = attributeFilter;
+            if (ep.getStringToCompare() != null) {
+                boolean match = !ep.isNotifyDiffer();
+                mClientFilter = new JMXConsumerNotificationFilter(ep.getObservedAttribute(), ep.getStringToCompare(), match);
+            }
         }
 
         ObjectName objectName = ep.getJMXObjectName();
@@ -414,6 +428,10 @@ public class JMXConsumer extends DefaultConsumer implements NotificationListener
      */
     @Override
     public void handleNotification(Notification aNotification, Object aHandback) {
+        NotificationFilter clientFilter = mClientFilter;
+        if (clientFilter != null && !clientFilter.isNotificationEnabled(aNotification)) {
+            return;
+        }
         JMXEndpoint ep = getEndpoint();
         Exchange exchange = createExchange(true);
         Message message = exchange.getIn();
