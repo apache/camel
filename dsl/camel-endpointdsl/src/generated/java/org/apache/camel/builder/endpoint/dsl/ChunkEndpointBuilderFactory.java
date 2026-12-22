@@ -169,11 +169,14 @@ public interface ChunkEndpointBuilderFactory {
             return this;
         }
         /**
-         * Not used: Chunk loads the template files of the theme folder with the
-         * file extension chtml.
+         * The file extension, without the dot, of the template files that Chunk
+         * loads from the theme folder. For example, with html Chunk loads a
+         * resourceUri without a scheme, such as mytemplate, from the file
+         * mytemplate.html.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
+         * Default: chtml
          * Group: producer
          * 
          * @param extension the value to set
@@ -184,10 +187,12 @@ public interface ChunkEndpointBuilderFactory {
             return this;
         }
         /**
-         * The folder of the template files, as a path on the classpath that is
-         * a directory of the file system, for example mythemes. Chunk looks up
-         * a resourceUri without a scheme, and the templates that a template
-         * includes, in this folder. If not set, Chunk uses the themes folder.
+         * The folder of the template files, as a path on the classpath, for
+         * example mythemes. The folder can be a directory of the file system or
+         * a folder inside a JAR. Chunk looks up a resourceUri without a scheme,
+         * and the templates that a template includes, in this folder. If not
+         * set, Chunk uses the themes folder of the working directory, then the
+         * themes folder on the classpath.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 

@@ -44,6 +44,9 @@ import org.apache.camel.support.jsse.SSLContextParameters;
                                                  + " the nested objects as Maps and the arrays as Lists. A JSON frame that is"
                                                  + " not an object gives a List, a String, a number, a boolean or null"))
 public class LumberjackEndpoint extends DefaultEndpoint {
+    static final int DEFAULT_MAX_FRAME_SIZE = 67108864;
+    static final long DEFAULT_MAX_DECOMPRESSED_SIZE = 134217728L;
+
     @UriPath(description = "The host name or IP address of the network interface to listen on for the connections of"
                            + " the Lumberjack clients, such as 0.0.0.0 to listen on all the interfaces. An IPv6 address literal"
                            + " is not supported, as the first colon ends the host.")
@@ -60,6 +63,20 @@ public class LumberjackEndpoint extends DefaultEndpoint {
                             + " sslContextParameters of the component is used; when none is set, the connections are"
                             + " plain TCP without TLS.")
     private SSLContextParameters sslContextParameters;
+    @UriParam(label = "advanced", defaultValue = "" + DEFAULT_MAX_FRAME_SIZE,
+              description = "The maximum value of a length or a count that a Lumberjack client may declare in a frame:"
+                            + " the size in bytes of a string or of a compressed payload, the number of entries of a data"
+                            + " frame, or the number of messages of a window. The server checks the value before it buffers"
+                            + " that many bytes. A frame that declares a negative value, or a value above this limit, is"
+                            + " rejected and its connection is closed. This does not limit the total size of a window,"
+                            + " which holds all its messages until it is complete. Use 0 or a negative value for no limit.")
+    private int maxFrameSize = DEFAULT_MAX_FRAME_SIZE;
+    @UriParam(label = "advanced", defaultValue = "" + DEFAULT_MAX_DECOMPRESSED_SIZE,
+              description = "The maximum size in bytes of the inflated payload of a compressed frame. If decompressing a"
+                            + " frame would produce more than this many bytes, the frame is rejected and its connection is"
+                            + " closed. This bounds how much memory a single compressed frame can expand into. Use 0 or a"
+                            + " negative value for no limit.")
+    private long maxDecompressedSize = DEFAULT_MAX_DECOMPRESSED_SIZE;
 
     public LumberjackEndpoint(String endpointUri, LumberjackComponent component, String host, int port) {
         super(endpointUri, component);
@@ -79,7 +96,7 @@ public class LumberjackEndpoint extends DefaultEndpoint {
 
     @Override
     public LumberjackConsumer createConsumer(Processor processor) throws Exception {
-        return new LumberjackConsumer(this, processor, host, port, provideSSLContext());
+        return new LumberjackConsumer(this, processor, host, port, provideSSLContext(), maxFrameSize, maxDecompressedSize);
     }
 
     public SSLContextParameters getSslContextParameters() {
@@ -95,6 +112,34 @@ public class LumberjackEndpoint extends DefaultEndpoint {
      */
     public void setSslContextParameters(SSLContextParameters sslContextParameters) {
         this.sslContextParameters = sslContextParameters;
+    }
+
+    public int getMaxFrameSize() {
+        return maxFrameSize;
+    }
+
+    /**
+     * The maximum value of a length or a count that a Lumberjack client may declare in a frame: the size in bytes of a
+     * string or of a compressed payload, the number of entries of a data frame, or the number of messages of a window.
+     * The server checks the value before it buffers that many bytes. A frame that declares a negative value, or a value
+     * above this limit, is rejected and its connection is closed. This does not limit the total size of a window, which
+     * holds all its messages until it is complete. Use 0 or a negative value for no limit.
+     */
+    public void setMaxFrameSize(int maxFrameSize) {
+        this.maxFrameSize = maxFrameSize;
+    }
+
+    public long getMaxDecompressedSize() {
+        return maxDecompressedSize;
+    }
+
+    /**
+     * The maximum size in bytes of the inflated payload of a compressed frame. If decompressing a frame would produce
+     * more than this many bytes, the frame is rejected and its connection is closed. This bounds how much memory a
+     * single compressed frame can expand into. Use 0 or a negative value for no limit.
+     */
+    public void setMaxDecompressedSize(long maxDecompressedSize) {
+        this.maxDecompressedSize = maxDecompressedSize;
     }
 
     private SSLContext provideSSLContext() throws GeneralSecurityException, IOException {

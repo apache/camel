@@ -32,13 +32,13 @@ their `pom.xml` for this component:
 
 == URI format
 
------------------------
-jolt:specName[?options]
------------------------
+--------------------------
+jolt:resourceUri[?options]
+--------------------------
 
-Where `specName` is the classpath-local URI of the specification to
+Where `resourceUri` is the classpath-local URI of the specification to
 invoke; or the complete URL of the remote specification
-(e.g.: `\file://folder/myfile.vm`).
+(e.g.: `\file://folder/myspec.json`).
 
 
 // component options: START

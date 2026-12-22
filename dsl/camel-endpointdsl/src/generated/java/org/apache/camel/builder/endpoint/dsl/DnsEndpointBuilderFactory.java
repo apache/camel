@@ -266,7 +266,7 @@ public interface DnsEndpointBuilderFactory {
          * .wp.dg.cx. Deprecation note: The Wikipedia over DNS service is no
          * longer available.
          * 
-         * The option is a: {@code } type.
+         * The option is a: {@code String} type.
          * 
          * Required: true
          * Group: wikipedia

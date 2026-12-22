@@ -38,6 +38,7 @@ import org.eclipse.jgit.api.PullResult;
 import org.eclipse.jgit.api.RemoteAddCommand;
 import org.eclipse.jgit.api.Status;
 import org.eclipse.jgit.api.errors.GitAPIException;
+import org.eclipse.jgit.api.errors.JGitInternalException;
 import org.eclipse.jgit.errors.ConfigInvalidException;
 import org.eclipse.jgit.lib.ConfigConstants;
 import org.eclipse.jgit.lib.Constants;
@@ -50,7 +51,6 @@ import org.eclipse.jgit.transport.PushResult;
 import org.eclipse.jgit.transport.RemoteConfig;
 import org.eclipse.jgit.transport.URIish;
 import org.eclipse.jgit.transport.UsernamePasswordCredentialsProvider;
-import org.eclipse.jgit.util.SystemReader;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -90,6 +90,10 @@ public class GitProducer extends DefaultProducer {
             operation = exchange.getIn().getHeader(GitConstants.GIT_OPERATION, String.class);
         } else {
             operation = endpoint.getOperation();
+        }
+        if (ObjectHelper.isEmpty(operation)) {
+            throw new IllegalArgumentException(
+                    "The operation option or the " + GitConstants.GIT_OPERATION + " header must be set");
         }
         if (ObjectHelper.isEmpty(endpoint.getLocalPath())) {
             throw new IllegalArgumentException("Local path must specified to execute " + operation);
@@ -290,7 +294,7 @@ public class GitProducer extends DefaultProducer {
         }
         try {
             if (ObjectHelper.isNotEmpty(endpoint.getBranchName())) {
-                git.checkout().setCreateBranch(false).setName(endpoint.getBranchName()).call();
+                checkoutExistingBranch(endpoint.getBranchName());
             }
             git.add().addFilepattern(fileName).call();
         } catch (GitAPIException e) {
@@ -308,7 +312,7 @@ public class GitProducer extends DefaultProducer {
         }
         try {
             if (ObjectHelper.isNotEmpty(endpoint.getBranchName())) {
-                git.checkout().setCreateBranch(false).setName(endpoint.getBranchName()).call();
+                checkoutExistingBranch(endpoint.getBranchName());
             }
             git.rm().addFilepattern(fileName).call();
         } catch (GitAPIException e) {
@@ -339,7 +343,7 @@ public class GitProducer extends DefaultProducer {
         RevCommit commit;
         try {
             if (ObjectHelper.isNotEmpty(endpoint.getBranchName())) {
-                git.checkout().setCreateBranch(false).setName(endpoint.getBranchName()).call();
+                checkoutExistingBranch(endpoint.getBranchName());
             }
             if (ObjectHelper.isNotEmpty(username) && ObjectHelper.isNotEmpty(email)) {
                 commit = git.commit().setAllowEmpty(allowEmpty).setCommitter(username, email).setMessage(commitMessage).call();
@@ -375,7 +379,7 @@ public class GitProducer extends DefaultProducer {
         RevCommit commit;
         try {
             if (ObjectHelper.isNotEmpty(endpoint.getBranchName())) {
-                git.checkout().setCreateBranch(false).setName(endpoint.getBranchName()).call();
+                checkoutExistingBranch(endpoint.getBranchName());
             }
             if (ObjectHelper.isNotEmpty(username) && ObjectHelper.isNotEmpty(email)) {
                 commit = git.commit().setAllowEmpty(allowEmpty).setAll(true).setCommitter(username, email)
@@ -418,7 +422,7 @@ public class GitProducer extends DefaultProducer {
         Status status = null;
         try {
             if (ObjectHelper.isNotEmpty(endpoint.getBranchName())) {
-                git.checkout().setCreateBranch(false).setName(endpoint.getBranchName()).call();
+                checkoutExistingBranch(endpoint.getBranchName());
             }
             status = git.status().call();
         } catch (GitAPIException e) {
@@ -432,7 +436,7 @@ public class GitProducer extends DefaultProducer {
         Iterable<RevCommit> revCommit = null;
         try {
             if (ObjectHelper.isNotEmpty(endpoint.getBranchName())) {
-                git.checkout().setCreateBranch(false).setName(endpoint.getBranchName()).call();
+                checkoutExistingBranch(endpoint.getBranchName());
             }
             revCommit = git.log().call();
         } catch (GitAPIException e) {
@@ -449,7 +453,7 @@ public class GitProducer extends DefaultProducer {
                 throw new IllegalArgumentException("Remote name must be specified to execute " + operation);
             }
             if (ObjectHelper.isNotEmpty(endpoint.getBranchName())) {
-                git.checkout().setCreateBranch(false).setName(endpoint.getBranchName()).call();
+                checkoutExistingBranch(endpoint.getBranchName());
             }
             if (ObjectHelper.isNotEmpty(endpoint.getUsername()) && ObjectHelper.isNotEmpty(endpoint.getPassword())) {
                 UsernamePasswordCredentialsProvider credentials
@@ -496,7 +500,7 @@ public class GitProducer extends DefaultProducer {
                 throw new IllegalArgumentException("Remote name must be specified to execute " + operation);
             }
             if (ObjectHelper.isNotEmpty(endpoint.getBranchName())) {
-                git.checkout().setCreateBranch(false).setName(endpoint.getBranchName()).call();
+                checkoutExistingBranch(endpoint.getBranchName());
             }
             if (ObjectHelper.isNotEmpty(endpoint.getUsername()) && ObjectHelper.isNotEmpty(endpoint.getPassword())) {
                 UsernamePasswordCredentialsProvider credentials
@@ -519,25 +523,49 @@ public class GitProducer extends DefaultProducer {
             if (ObjectHelper.isEmpty(endpoint.getBranchName())) {
                 throw new IllegalArgumentException("Branch name must be specified to execute " + operation);
             }
-            mergeBase = git.getRepository().resolve(endpoint.getBranchName());
-            git.checkout().setName(defineTargetBranchName()).call();
+            mergeBase = git.getRepository().resolve(branchRefName(endpoint.getBranchName()));
+            git.checkout().setName(branchRefName(defineTargetBranchName())).call();
             result = git.merge().include(mergeBase).setFastForward(FastForwardMode.FF).setCommit(true).call();
-        } catch (ConfigInvalidException | GitAPIException | IOException e) {
+        } catch (GitAPIException | IOException e) {
             LOG.error("There was an error in Git {} operation", operation);
             throw e;
         }
         updateExchange(exchange, result);
     }
 
-    private String defineTargetBranchName() throws ConfigInvalidException, IOException {
+    private String defineTargetBranchName() {
         if (ObjectHelper.isNotEmpty(endpoint.getTargetBranchName())) {
             return endpoint.getTargetBranchName();
         }
 
-        String defaultBranch = SystemReader.getInstance().getUserConfig().getString(ConfigConstants.CONFIG_INIT_SECTION, null,
+        // the config of this repository, which falls back to the user git config (or gitConfigFile) of this endpoint,
+        // and not the JGit SystemReader of the JVM, which is the one of the git endpoint that started last
+        String defaultBranch = repo.getConfig().getString(ConfigConstants.CONFIG_INIT_SECTION, null,
                 ConfigConstants.CONFIG_KEY_DEFAULT_BRANCH);
 
         return ObjectHelper.isNotEmpty(defaultBranch) ? defaultBranch : "master";
+    }
+
+    /**
+     * Checks out an existing local branch.
+     */
+    private void checkoutExistingBranch(String branchName) throws GitAPIException {
+        git.checkout().setCreateBranch(false).setName(branchRefName(branchName)).call();
+    }
+
+    /**
+     * The full name of the local branch with this name, when it exists, so that a tag with the same name is not used
+     * instead (JGit looks up a short name in refs/tags/ before refs/heads/). Otherwise the name as given.
+     */
+    private String branchRefName(String branchName) {
+        try {
+            if (repo.findRef(Constants.R_HEADS + branchName) != null) {
+                return Constants.R_HEADS + branchName;
+            }
+        } catch (IOException e) {
+            throw new JGitInternalException(e.getMessage(), e);
+        }
+        return branchName;
     }
 
     protected void doCreateTag(String operation) throws GitAPIException {
@@ -601,7 +629,7 @@ public class GitProducer extends DefaultProducer {
                 commit = walk.parseCommit(id);
             }
             if (ObjectHelper.isNotEmpty(endpoint.getBranchName())) {
-                git.checkout().setCreateBranch(false).setName(endpoint.getBranchName()).call();
+                checkoutExistingBranch(endpoint.getBranchName());
             }
             result = git.cherryPick().include(commit).call();
         } catch (GitAPIException | IOException e) {
@@ -615,7 +643,7 @@ public class GitProducer extends DefaultProducer {
         Set<String> result = null;
         try {
             if (ObjectHelper.isNotEmpty(endpoint.getBranchName())) {
-                git.checkout().setCreateBranch(false).setName(endpoint.getBranchName()).call();
+                checkoutExistingBranch(endpoint.getBranchName());
             }
             result = git.clean().setCleanDirectories(true).call();
         } catch (GitAPIException e) {
