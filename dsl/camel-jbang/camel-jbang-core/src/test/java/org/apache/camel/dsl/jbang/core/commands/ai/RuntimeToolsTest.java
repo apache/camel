@@ -155,6 +155,40 @@ class RuntimeToolsTest {
     }
 
     @Test
+    void theRouteReadsPassTheLimitOfRoutesToTheConsole() throws Exception {
+        answers.put("source", Map.of("routes", List.of()));
+        answers.put("route-dump", Map.of("routes", List.of()));
+        answers.put("route-structure", Map.of("routes", List.of()));
+
+        for (String tool : List.of("get_route_source", "get_route_dump", "get_route_structure")) {
+            // no limit: the console is not bounded, as before
+            call(tool, Map.of());
+            assertThat(integration.lastAction().containsKey("limit")).as(tool).isFalse();
+            call(tool, Map.of("limit", "3"));
+            assertThat(integration.lastAction().getInteger("limit")).as(tool).isEqualTo(3);
+            // the one limit rule: below 1 is no limit
+            call(tool, Map.of("limit", "0"));
+            assertThat(integration.lastAction().containsKey("limit")).as(tool).isFalse();
+            assertThatThrownBy(() -> call(tool, Map.of("limit", "many")))
+                    .isInstanceOf(ToolExecutionException.class)
+                    .hasMessage("limit must be a whole number, got: many");
+        }
+    }
+
+    @Test
+    void browsingAnEndpointCanBoundTheBody() throws Exception {
+        answers.put("browse", Map.of("browse", List.of()));
+
+        call("browse_endpoint", Map.of("endpoint", "seda:orders"));
+        assertThat(integration.lastAction().containsKey("bodyMaxChars")).isFalse();
+        call("browse_endpoint", Map.of("endpoint", "seda:orders", "bodyMaxChars", "200"));
+        assertThat(integration.lastAction().getInteger("bodyMaxChars")).isEqualTo(200);
+        assertThatThrownBy(() -> call("browse_endpoint", Map.of("endpoint", "seda:orders", "bodyMaxChars", "big")))
+                .isInstanceOf(ToolExecutionException.class)
+                .hasMessage("bodyMaxChars must be a whole number, got: big");
+    }
+
+    @Test
     void theGenAiCallsComeFromTheGenAiAction() throws Exception {
         answers.put("genai", Map.of("level", "full", "calls", List.of()));
 

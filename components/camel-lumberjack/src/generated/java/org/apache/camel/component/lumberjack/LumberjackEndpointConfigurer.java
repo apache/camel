@@ -26,6 +26,10 @@ public class LumberjackEndpointConfigurer extends PropertyConfigurerSupport impl
         case "exceptionHandler": target.setExceptionHandler(property(camelContext, org.apache.camel.spi.ExceptionHandler.class, value)); return true;
         case "exchangepattern":
         case "exchangePattern": target.setExchangePattern(property(camelContext, org.apache.camel.ExchangePattern.class, value)); return true;
+        case "maxdecompressedsize":
+        case "maxDecompressedSize": target.setMaxDecompressedSize(property(camelContext, long.class, value)); return true;
+        case "maxframesize":
+        case "maxFrameSize": target.setMaxFrameSize(property(camelContext, int.class, value)); return true;
         case "sslcontextparameters":
         case "sslContextParameters": target.setSslContextParameters(property(camelContext, org.apache.camel.support.jsse.SSLContextParameters.class, value)); return true;
         default: return false;
@@ -41,6 +45,10 @@ public class LumberjackEndpointConfigurer extends PropertyConfigurerSupport impl
         case "exceptionHandler": return org.apache.camel.spi.ExceptionHandler.class;
         case "exchangepattern":
         case "exchangePattern": return org.apache.camel.ExchangePattern.class;
+        case "maxdecompressedsize":
+        case "maxDecompressedSize": return long.class;
+        case "maxframesize":
+        case "maxFrameSize": return int.class;
         case "sslcontextparameters":
         case "sslContextParameters": return org.apache.camel.support.jsse.SSLContextParameters.class;
         default: return null;
@@ -57,6 +65,10 @@ public class LumberjackEndpointConfigurer extends PropertyConfigurerSupport impl
         case "exceptionHandler": return target.getExceptionHandler();
         case "exchangepattern":
         case "exchangePattern": return target.getExchangePattern();
+        case "maxdecompressedsize":
+        case "maxDecompressedSize": return target.getMaxDecompressedSize();
+        case "maxframesize":
+        case "maxFrameSize": return target.getMaxFrameSize();
         case "sslcontextparameters":
         case "sslContextParameters": return target.getSslContextParameters();
         default: return null;

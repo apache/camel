@@ -111,11 +111,40 @@ class RuntimeToolsWiringTest {
     }
 
     @Test
+    void theOutputBoundsReachTheRegistry() {
+        assertThat(RuntimeTools.routeSourceArgs("orders*", 2)).containsEntry("filter", "orders*")
+                .containsEntry("limit", "2");
+        assertThat(RuntimeTools.routeSourceArgs(null, null)).containsEntry("filter", "*")
+                .doesNotContainKey("limit");
+        assertThat(RuntimeTools.routeDumpArgs(null, "xml", 4)).containsEntry("routeId", "*")
+                .containsEntry("format", "xml").containsEntry("limit", "4");
+        assertThat(RuntimeTools.routeDumpArgs(null, null, null)).doesNotContainKey("limit");
+        assertThat(RuntimeTools.browseArgs("seda:a", 5, 100)).containsEntry("endpoint", "seda:a")
+                .containsEntry("limit", "5").containsEntry("bodyMaxChars", "100");
+        assertThat(RuntimeTools.browseArgs("seda:a", null, null)).doesNotContainKey("limit")
+                .doesNotContainKey("bodyMaxChars");
+        assertThat(RuntimeTools.historyArgs(true)).containsEntry("summary", "true");
+        assertThat(RuntimeTools.historyArgs(null)).isEmpty();
+        assertThat(RuntimeTools.historyArgs(false)).isEmpty();
+    }
+
+    @Test
     void numbersAndFlagsAreTypedInTheToolSchema() throws Exception {
         assertThat(argTypes("camel_runtime_sql", String.class, String.class, String.class, Integer.class))
                 .containsExactly(String.class, String.class, String.class, Integer.class);
         assertThat(argTypes("camel_runtime_spans", String.class, Integer.class))
                 .containsExactly(String.class, Integer.class);
+        assertThat(argTypes("camel_runtime_route_source", String.class, String.class, Integer.class))
+                .containsExactly(String.class, String.class, Integer.class);
+        assertThat(argTypes("camel_runtime_route_dump", String.class, String.class, String.class, Integer.class))
+                .containsExactly(String.class, String.class, String.class, Integer.class);
+        assertThat(argTypes("camel_runtime_route_structure", String.class, String.class, Boolean.class,
+                Boolean.class, Integer.class))
+                .containsExactly(String.class, String.class, Boolean.class, Boolean.class, Integer.class);
+        assertThat(argTypes("camel_runtime_browse", String.class, String.class, Integer.class, Integer.class))
+                .containsExactly(String.class, String.class, Integer.class, Integer.class);
+        assertThat(argTypes("camel_runtime_history", String.class, Boolean.class))
+                .containsExactly(String.class, Boolean.class);
         assertThat(argTypes("camel_runtime_heap_dump", String.class, String.class, Boolean.class))
                 .containsExactly(String.class, String.class, Boolean.class);
         assertThat(argTypes("camel_runtime_memory_leak", String.class, String.class, Integer.class, String.class,
