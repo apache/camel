@@ -125,6 +125,15 @@ public abstract class PropertyConfigurerSupport {
             try {
                 return camelContext.getTypeConverter().mandatoryConvertTo(type, value);
             } catch (NoTypeConversionAvailableException e) {
+                if (type == Class.class && value instanceof String) {
+                    // the class resolver did not find the class, which is also the case for:
+                    // - a blank value (such as a placeholder that resolves to an empty value)
+                    // - a nested class given as com.foo.Outer.Inner, as its class name is com.foo.Outer$Inner
+                    // do not set the cause: PropertyBindingException reports the message of the deepest cause,
+                    // which would hide this message
+                    throw new IllegalArgumentException(
+                            "Class '" + value + "' not found on the classpath (use the fully qualified class name)");
+                }
                 throw RuntimeCamelException.wrapRuntimeCamelException(e);
             }
         } else {

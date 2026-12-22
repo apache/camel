@@ -149,8 +149,8 @@ public interface WebhookEndpointBuilderFactory {
          * The path of the webhook, after webhookBasePath. A leading slash is
          * added when missing. If not set, the path is the SHA-256 hash of the
          * delegate endpoint URI in URL-safe Base64, which stays the same across
-         * restarts. The WhatsApp component replaces it with its own webhookPath
-         * option.
+         * restarts; for WhatsApp, the path is the webhookPath option of the
+         * WhatsApp endpoint, camel-whatsapp/webhook by default.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 

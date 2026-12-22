@@ -43,7 +43,7 @@ import org.slf4j.LoggerFactory;
  * Append data to the replicated log of a JGroups-raft cluster, and receive the leader and follower role changes of the
  * local member.
  */
-@UriEndpoint(firstVersion = "2.24.0", scheme = "jgroups-raft", title = "JGroups raft", syntax = "jgroup-raft:clusterName",
+@UriEndpoint(firstVersion = "2.24.0", scheme = "jgroups-raft", title = "JGroups raft", syntax = "jgroups-raft:clusterName",
              category = { Category.CLUSTERING, Category.MESSAGING }, headersClass = JGroupsRaftConstants.class)
 @BodyTypes(consumerOut = @BodyType(value = Carrier.NULL,
                                    description = "No body: an event for each change of the role of this member (only with"

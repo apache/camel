@@ -761,7 +761,8 @@ public interface AMQPEndpointBuilderFactory {
         }
         /**
          * Password to use with the ConnectionFactory. You can also configure
-         * username/password directly on the ConnectionFactory.
+         * username/password directly on the ConnectionFactory. See username for
+         * the connection factories that do not support it.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -776,7 +777,10 @@ public interface AMQPEndpointBuilderFactory {
         }
         /**
          * Username to use with the ConnectionFactory. You can also configure
-         * username/password directly on the ConnectionFactory.
+         * username/password directly on the ConnectionFactory. Cannot be used
+         * when the connectionFactory that you set, or that is autowired, is a
+         * Spring SingleConnectionFactory or CachingConnectionFactory: set the
+         * credentials on its target connection factory instead.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -3574,7 +3578,8 @@ public interface AMQPEndpointBuilderFactory {
         }
         /**
          * Password to use with the ConnectionFactory. You can also configure
-         * username/password directly on the ConnectionFactory.
+         * username/password directly on the ConnectionFactory. See username for
+         * the connection factories that do not support it.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -3589,7 +3594,10 @@ public interface AMQPEndpointBuilderFactory {
         }
         /**
          * Username to use with the ConnectionFactory. You can also configure
-         * username/password directly on the ConnectionFactory.
+         * username/password directly on the ConnectionFactory. Cannot be used
+         * when the connectionFactory that you set, or that is autowired, is a
+         * Spring SingleConnectionFactory or CachingConnectionFactory: set the
+         * credentials on its target connection factory instead.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -5776,7 +5784,8 @@ public interface AMQPEndpointBuilderFactory {
         }
         /**
          * Password to use with the ConnectionFactory. You can also configure
-         * username/password directly on the ConnectionFactory.
+         * username/password directly on the ConnectionFactory. See username for
+         * the connection factories that do not support it.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -5791,7 +5800,10 @@ public interface AMQPEndpointBuilderFactory {
         }
         /**
          * Username to use with the ConnectionFactory. You can also configure
-         * username/password directly on the ConnectionFactory.
+         * username/password directly on the ConnectionFactory. Cannot be used
+         * when the connectionFactory that you set, or that is autowired, is a
+         * Spring SingleConnectionFactory or CachingConnectionFactory: set the
+         * credentials on its target connection factory instead.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 

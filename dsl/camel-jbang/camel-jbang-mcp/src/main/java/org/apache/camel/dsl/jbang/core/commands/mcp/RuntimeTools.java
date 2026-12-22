@@ -230,9 +230,21 @@ public class RuntimeTools {
           description = "Get the source code of routes in the running Camel application.")
     public JsonObject camel_runtime_route_source(
             @ToolArg(description = NAME_OR_PID_DESC, required = false) String nameOrPid,
-            @ToolArg(description = "Filter source files by name (supports wildcards)", required = false) String filter) {
-        return delegateToRegistry("get_route_source", nameOrPid,
-                Map.of("filter", filter != null ? filter : "*"));
+            @ToolArg(description = "Filter source files by name (supports wildcards)", required = false) String filter,
+            @ToolArg(description = "Maximum number of routes to return (default, or 0 or less: all)",
+                     required = false) Integer limit,
+            @ToolArg(description = "Maximum number of characters of source code in all (default, or 0 or less: 20000); what is cut"
+                                   + " is said in the answer",
+                     required = false) Integer maxChars) {
+        return delegateToRegistry("get_route_source", nameOrPid, routeSourceArgs(filter, limit, maxChars));
+    }
+
+    static Map<String, String> routeSourceArgs(String filter, Integer limit, Integer maxChars) {
+        Map<String, String> args = new HashMap<>();
+        args.put("filter", filter != null ? filter : "*");
+        putIfSet(args, "limit", limit);
+        putIfSet(args, "maxChars", maxChars);
+        return args;
     }
 
     @ToolGuardrails(input = McpArgumentGuardrail.class, output = McpArgumentGuardrail.class)
@@ -242,11 +254,18 @@ public class RuntimeTools {
             @ToolArg(description = NAME_OR_PID_DESC, required = false) String nameOrPid,
             @ToolArg(description = "Route ID or pattern such as orders* to dump (default * for all routes)",
                      required = false) String routeId,
-            @ToolArg(description = "Output format: xml, yaml, or java (default: yaml)", required = false) String format) {
+            @ToolArg(description = "Output format: xml, yaml, or java (default: yaml)", required = false) String format,
+            @ToolArg(description = "Maximum number of routes to return (default, or 0 or less: all)",
+                     required = false) Integer limit) {
+        return delegateToRegistry("get_route_dump", nameOrPid, routeDumpArgs(routeId, format, limit));
+    }
+
+    static Map<String, String> routeDumpArgs(String routeId, String format, Integer limit) {
         Map<String, String> args = new HashMap<>();
         args.put("routeId", routeId != null ? routeId : "*");
         args.put("format", format != null ? format : "yaml");
-        return delegateToRegistry("get_route_dump", nameOrPid, args);
+        putIfSet(args, "limit", limit);
+        return args;
     }
 
     @ToolGuardrails(input = McpArgumentGuardrail.class, output = McpArgumentGuardrail.class)
@@ -269,9 +288,12 @@ public class RuntimeTools {
             @ToolArg(description = "Only the overall structure, without the options and expressions (default false)",
                      required = false) Boolean brief,
             @ToolArg(description = "Only the steps reached with more than one body type or format (default false)",
-                     required = false) Boolean varied) {
+                     required = false) Boolean varied,
+            @ToolArg(description = "Maximum number of routes to return, counted before the varied filter (default, or 0 or less: all)",
+                     required = false) Integer limit) {
         Map<String, String> args = new HashMap<>();
         args.put("routeId", routeId != null ? routeId : "*");
+        putIfSet(args, "limit", limit);
         if (Boolean.TRUE.equals(brief)) {
             args.put("brief", "true");
         }
@@ -796,10 +818,21 @@ public class RuntimeTools {
                   Get the message history trace of the last completed exchange, with its route path, processors \
                   visited, headers, body, and timing. Recorded when message history is on and the tracer is \
                   enabled or on standby: the default of camel run (dev profile); otherwise set \
-                  camel.main.message-history=true and camel.trace.standby=true.""")
+                  camel.main.message-history=true and camel.trace.standby=true. With summary=true only the steps, \
+                  each with route, node, elapsed, and the body's type and size.""")
     public JsonObject camel_runtime_history(
-            @ToolArg(description = NAME_OR_PID_DESC, required = false) String nameOrPid) {
-        return delegateToRegistry("get_history", nameOrPid, Map.of());
+            @ToolArg(description = NAME_OR_PID_DESC, required = false) String nameOrPid,
+            @ToolArg(description = "Only the steps with route, node, elapsed, body type and size (default false)",
+                     required = false) Boolean summary) {
+        return delegateToRegistry("get_history", nameOrPid, historyArgs(summary));
+    }
+
+    static Map<String, String> historyArgs(Boolean summary) {
+        Map<String, String> args = new HashMap<>();
+        if (Boolean.TRUE.equals(summary)) {
+            args.put("summary", "true");
+        }
+        return args;
     }
 
     @ToolGuardrails(input = McpArgumentGuardrail.class, output = McpArgumentGuardrail.class)
@@ -808,16 +841,21 @@ public class RuntimeTools {
     public JsonObject camel_runtime_browse(
             @ToolArg(description = NAME_OR_PID_DESC, required = false) String nameOrPid,
             @ToolArg(description = "Endpoint URI to browse") String endpoint,
-            @ToolArg(description = "Maximum number of messages to return (default: 50)", required = false) Integer limit) {
+            @ToolArg(description = "Maximum number of messages to return (default: 50)", required = false) Integer limit,
+            @ToolArg(description = "Maximum number of characters of each message body (default, or 0 or less: 32768)",
+                     required = false) Integer bodyMaxChars) {
         if (endpoint == null || endpoint.isBlank()) {
             throw new ToolCallException("endpoint is required", null);
         }
+        return delegateToRegistry("browse_endpoint", nameOrPid, browseArgs(endpoint, limit, bodyMaxChars));
+    }
+
+    static Map<String, String> browseArgs(String endpoint, Integer limit, Integer bodyMaxChars) {
         Map<String, String> args = new HashMap<>();
         args.put("endpoint", endpoint);
-        if (limit != null) {
-            args.put("limit", limit.toString());
-        }
-        return delegateToRegistry("browse_endpoint", nameOrPid, args);
+        putIfSet(args, "limit", limit);
+        putIfSet(args, "bodyMaxChars", bodyMaxChars);
+        return args;
     }
 
     // ---- camel-chaos (the chaos tool group): the rules and the report, and the chaos action of the CLI connector ----

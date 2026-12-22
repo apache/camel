@@ -50,14 +50,16 @@ public class UserProducerInOnlyIT extends CamelTwitterITSupport {
         Date now = new Date();
         String tweet = "UserProducerInOnlyTest: This is a tweet posted on " + now.toString();
         LOG.info("Tweet: {}", tweet);
+
+        resultEndpoint.expectedMessageCount(1);
+        resultEndpoint.message(0).body().isInstanceOf(String.class);
+        // Message headers should be preserved
+        resultEndpoint.expectedHeaderReceived("customHeader", 12312);
+
         ProducerTemplate producerTemplate = context.createProducerTemplate();
         // send tweet to the twitter endpoint
         producerTemplate.sendBodyAndHeader("direct:tweets", tweet, "customHeader", 12312);
 
-        resultEndpoint.expectedMessageCount(1);
-        resultEndpoint.expectedBodyReceived().body(String.class);
-        // Message headers should be preserved
-        resultEndpoint.expectedHeaderReceived("customHeader", 12312);
         resultEndpoint.assertIsSatisfied();
 
         List<Exchange> tweets = resultEndpoint.getExchanges();

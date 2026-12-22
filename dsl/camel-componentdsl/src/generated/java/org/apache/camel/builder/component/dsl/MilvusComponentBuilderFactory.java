@@ -90,8 +90,8 @@ public interface MilvusComponentBuilderFactory {
     
         
         /**
-         * The host name or IP address of the Milvus server. Not used when a
-         * MilvusClient is set with MilvusConfiguration.setClient().
+         * The host name or IP address of the Milvus server. Not used when the
+         * client option is set.
          * 
          * The option is a: &lt;code&gt;java.lang.String&lt;/code&gt; type.
          * 
@@ -133,8 +133,8 @@ public interface MilvusComponentBuilderFactory {
     
         
         /**
-         * The gRPC port of the Milvus server. Not used when a MilvusClient is
-         * set with MilvusConfiguration.setClient().
+         * The gRPC port of the Milvus server. Not used when the client option
+         * is set.
          * 
          * The option is a: &lt;code&gt;int&lt;/code&gt; type.
          * 
@@ -149,14 +149,16 @@ public interface MilvusComponentBuilderFactory {
             return this;
         }
     
+        
         /**
-         * The timeout in milliseconds for connecting to the Milvus server,
-         * 10000 if not set. The value must be greater than 0. It is not a
-         * timeout of each request: the requests have no deadline. Not used when
-         * a MilvusClient is set with MilvusConfiguration.setClient().
+         * The timeout in milliseconds for connecting to the Milvus server. The
+         * value must be greater than 0. It is not a timeout of each request:
+         * the requests have no deadline. Not used when the client option is
+         * set.
          * 
          * The option is a: &lt;code&gt;long&lt;/code&gt; type.
          * 
+         * Default: 10000
          * Group: producer
          * 
          * &#64;param timeout the value to set
@@ -190,10 +192,29 @@ public interface MilvusComponentBuilderFactory {
         }
     
         /**
+         * The Milvus client to use, for example a MilvusServiceClient that the
+         * application creates and configures. When set, the connection options
+         * (host, port, token, timeout and the TLS options) are not used, and
+         * Camel does not close the client when the endpoint stops.
+         * 
+         * The option is a:
+         * &lt;code&gt;io.milvus.client.MilvusClient&lt;/code&gt; type.
+         * 
+         * Group: advanced
+         * 
+         * &#64;param client the value to set
+         * &#64;return the dsl builder
+         */
+        default MilvusComponentBuilder client(io.milvus.client.MilvusClient client) {
+            doSetProperty("client", client);
+            return this;
+        }
+    
+        /**
          * The path of a PEM file with the certificate authority that the client
          * trusts for mutual TLS. Set it together with clientPemPath and
          * clientKeyPath; for one-way TLS use serverPemPath instead. Not used
-         * when a MilvusClient is set with MilvusConfiguration.setClient().
+         * when the client option is set.
          * 
          * The option is a: &lt;code&gt;java.lang.String&lt;/code&gt; type.
          * 
@@ -210,7 +231,7 @@ public interface MilvusComponentBuilderFactory {
         /**
          * The path of a PEM file with the private key (PKCS#8) of the client
          * for mutual TLS. Set it together with caPemPath and clientPemPath. Not
-         * used when a MilvusClient is set with MilvusConfiguration.setClient().
+         * used when the client option is set.
          * 
          * The option is a: &lt;code&gt;java.lang.String&lt;/code&gt; type.
          * 
@@ -227,7 +248,7 @@ public interface MilvusComponentBuilderFactory {
         /**
          * The path of a PEM file with the certificate of the client for mutual
          * TLS. Set it together with caPemPath and clientKeyPath. Not used when
-         * a MilvusClient is set with MilvusConfiguration.setClient().
+         * the client option is set.
          * 
          * The option is a: &lt;code&gt;java.lang.String&lt;/code&gt; type.
          * 
@@ -247,8 +268,7 @@ public interface MilvusComponentBuilderFactory {
          * connection is plaintext, and the token is sent in clear text, unless
          * serverPemPath, or caPemPath with clientPemPath and clientKeyPath, is
          * set. Without these options, the client trusts the certificate
-         * authorities of the JVM. Not used when a MilvusClient is set with
-         * MilvusConfiguration.setClient().
+         * authorities of the JVM. Not used when the client option is set.
          * 
          * The option is a: &lt;code&gt;boolean&lt;/code&gt; type.
          * 
@@ -267,8 +287,7 @@ public interface MilvusComponentBuilderFactory {
          * The name that the client expects in the certificate of the Milvus
          * server (the authority of the gRPC channel), when it differs from the
          * host. Only used with serverPemPath, where the host is used if not
-         * set, or with mutual TLS. Not used when a MilvusClient is set with
-         * MilvusConfiguration.setClient().
+         * set, or with mutual TLS. Not used when the client option is set.
          * 
          * The option is a: &lt;code&gt;java.lang.String&lt;/code&gt; type.
          * 
@@ -285,8 +304,8 @@ public interface MilvusComponentBuilderFactory {
         /**
          * The path of a PEM file with the certificate of the Milvus server, or
          * of the certificate authority that signed it, that the client trusts
-         * for one-way TLS. Setting it connects with TLS. Not used when a
-         * MilvusClient is set with MilvusConfiguration.setClient().
+         * for one-way TLS. Setting it connects with TLS. Not used when the
+         * client option is set.
          * 
          * The option is a: &lt;code&gt;java.lang.String&lt;/code&gt; type.
          * 
@@ -303,8 +322,8 @@ public interface MilvusComponentBuilderFactory {
         /**
          * The token that the client sends to authenticate with Milvus: a user
          * name and password joined by a colon, or an API key of Zilliz Cloud.
-         * If not set, the client sends no credentials. Not used when a
-         * MilvusClient is set with MilvusConfiguration.setClient().
+         * If not set, the client sends no credentials. Not used when the client
+         * option is set.
          * 
          * The option is a: &lt;code&gt;java.lang.String&lt;/code&gt; type.
          * 
@@ -345,6 +364,7 @@ public interface MilvusComponentBuilderFactory {
             case "port": getOrCreateConfiguration((MilvusComponent) component).setPort((int) value); return true;
             case "timeout": getOrCreateConfiguration((MilvusComponent) component).setTimeout((long) value); return true;
             case "autowiredEnabled": ((MilvusComponent) component).setAutowiredEnabled((boolean) value); return true;
+            case "client": getOrCreateConfiguration((MilvusComponent) component).setClient((io.milvus.client.MilvusClient) value); return true;
             case "caPemPath": getOrCreateConfiguration((MilvusComponent) component).setCaPemPath((java.lang.String) value); return true;
             case "clientKeyPath": getOrCreateConfiguration((MilvusComponent) component).setClientKeyPath((java.lang.String) value); return true;
             case "clientPemPath": getOrCreateConfiguration((MilvusComponent) component).setClientPemPath((java.lang.String) value); return true;

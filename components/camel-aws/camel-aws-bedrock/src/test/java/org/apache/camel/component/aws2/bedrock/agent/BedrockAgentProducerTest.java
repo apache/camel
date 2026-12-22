@@ -16,6 +16,8 @@
  */
 package org.apache.camel.component.aws2.bedrock.agent;
 
+import java.util.List;
+
 import org.apache.camel.Exchange;
 import org.apache.camel.impl.DefaultCamelContext;
 import org.apache.camel.support.DefaultExchange;
@@ -26,6 +28,9 @@ import software.amazon.awssdk.services.bedrockagent.model.GetIngestionJobRequest
 import software.amazon.awssdk.services.bedrockagent.model.GetIngestionJobResponse;
 import software.amazon.awssdk.services.bedrockagent.model.IngestionJob;
 import software.amazon.awssdk.services.bedrockagent.model.IngestionJobStatus;
+import software.amazon.awssdk.services.bedrockagent.model.IngestionJobSummary;
+import software.amazon.awssdk.services.bedrockagent.model.ListIngestionJobsRequest;
+import software.amazon.awssdk.services.bedrockagent.model.ListIngestionJobsResponse;
 import software.amazon.awssdk.services.bedrockagent.model.StartIngestionJobRequest;
 import software.amazon.awssdk.services.bedrockagent.model.StartIngestionJobResponse;
 
@@ -124,6 +129,51 @@ class BedrockAgentProducerTest {
         assertThat(request.getValue().knowledgeBaseId()).isEqualTo("kb-1");
         assertThat(request.getValue().dataSourceId()).isEqualTo("ds-1");
         assertThat(exchange.getMessage().getBody()).isEqualTo("job-3");
+    }
+
+    @Test
+    void listIngestionJobsPassesThePagingHeadersAndGivesTheNextToken() throws Exception {
+        when(client.listIngestionJobs(any(ListIngestionJobsRequest.class))).thenReturn(ListIngestionJobsResponse.builder()
+                .ingestionJobSummaries(IngestionJobSummary.builder().ingestionJobId("job-4").build())
+                .nextToken("token-2")
+                .build());
+        BedrockAgentConfiguration configuration = new BedrockAgentConfiguration();
+        configuration.setKnowledgeBaseId("kb-1");
+        configuration.setDataSourceId("ds-1");
+        BedrockAgentProducer producer = createProducer(configuration);
+        Exchange exchange = new DefaultExchange(new DefaultCamelContext());
+        exchange.getIn().setHeader(BedrockAgentConstants.OPERATION, BedrockAgentOperations.listIngestionJobs);
+        exchange.getIn().setHeader(BedrockAgentConstants.MAX_RESULTS, 1);
+        exchange.getIn().setHeader(BedrockAgentConstants.NEXT_TOKEN, "token-1");
+
+        producer.process(exchange);
+
+        ArgumentCaptor<ListIngestionJobsRequest> request = ArgumentCaptor.forClass(ListIngestionJobsRequest.class);
+        verify(client).listIngestionJobs(request.capture());
+        assertThat(request.getValue().maxResults()).isEqualTo(1);
+        assertThat(request.getValue().nextToken()).isEqualTo("token-1");
+        assertThat(exchange.getMessage().getBody(List.class)).hasSize(1);
+        assertThat(exchange.getMessage().getHeader(BedrockAgentConstants.NEXT_TOKEN)).isEqualTo("token-2");
+    }
+
+    @Test
+    void listIngestionJobsRemovesTheNextTokenOnTheLastPage() throws Exception {
+        when(client.listIngestionJobs(any(ListIngestionJobsRequest.class))).thenReturn(ListIngestionJobsResponse.builder()
+                .ingestionJobSummaries(IngestionJobSummary.builder().ingestionJobId("job-5").build())
+                .build());
+        BedrockAgentConfiguration configuration = new BedrockAgentConfiguration();
+        configuration.setPojoRequest(true);
+        BedrockAgentProducer producer = createProducer(configuration);
+        Exchange exchange = new DefaultExchange(new DefaultCamelContext());
+        exchange.getIn().setHeader(BedrockAgentConstants.OPERATION, BedrockAgentOperations.listIngestionJobs);
+        exchange.getIn().setHeader(BedrockAgentConstants.NEXT_TOKEN, "token-2");
+        exchange.getIn().setBody(ListIngestionJobsRequest.builder().knowledgeBaseId("kb-1").dataSourceId("ds-1")
+                .nextToken("token-2").build());
+
+        producer.process(exchange);
+
+        assertThat(exchange.getMessage().getBody(List.class)).hasSize(1);
+        assertThat(exchange.getMessage().getHeaders()).doesNotContainKey(BedrockAgentConstants.NEXT_TOKEN);
     }
 
     @Test

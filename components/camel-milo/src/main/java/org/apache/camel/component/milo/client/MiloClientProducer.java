@@ -27,11 +27,17 @@ import org.apache.camel.Message;
 import org.apache.camel.component.milo.MiloConstants;
 import org.apache.camel.support.DefaultAsyncProducer;
 import org.eclipse.milo.opcua.stack.core.types.builtin.ExpandedNodeId;
+import org.eclipse.milo.opcua.stack.core.types.builtin.StatusCode;
+import org.eclipse.milo.opcua.stack.core.types.structured.CallMethodResult;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 import static java.lang.Boolean.TRUE;
 import static org.apache.camel.component.milo.MiloConstants.HEADER_NODE_IDS;
 
 public class MiloClientProducer extends DefaultAsyncProducer {
+
+    private static final Logger LOG = LoggerFactory.getLogger(MiloClientProducer.class);
 
     private MiloClientConnection connection;
 
@@ -108,8 +114,33 @@ public class MiloClientProducer extends DefaultAsyncProducer {
             });
             return false;
         } else {
+            // nobody waits for the outcome: the exchange has gone on, so a failure can only be logged
+            final String operation = this.methodId == null
+                    ? "write to node " + toText(this.nodeId)
+                    : "call of method " + toText(this.methodId) + " on node " + toText(this.nodeId);
+            future.whenComplete((result, throwable) -> logFailure(operation, result, throwable));
             async.done(true);
             return true;
+        }
+    }
+
+    private static String toText(final ExpandedNodeId id) {
+        return id != null ? id.toParseableString() : null;
+    }
+
+    private static void logFailure(final String operation, final Object result, final Throwable throwable) {
+        if (throwable != null) {
+            LOG.warn("The {} failed and is not awaited: {}", operation, throwable.getMessage(), throwable);
+            return;
+        }
+        StatusCode status = null;
+        if (result instanceof StatusCode statusCode) {
+            status = statusCode;
+        } else if (result instanceof CallMethodResult callMethodResult) {
+            status = callMethodResult.getStatusCode();
+        }
+        if (status != null && status.isBad()) {
+            LOG.warn("The {} failed and is not awaited: {}", operation, status);
         }
     }
 

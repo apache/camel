@@ -27,6 +27,10 @@ Registry (usually, but not always, the Spring
 registry). If you are using the Spring registry, `someName` would be the
 bean ID of an endpoint in the Spring registry.
 
+NOTE: The producer and the consumer are created by the endpoint in the registry. The consumer options of a `ref`
+endpoint (`bridgeErrorHandler`, `exceptionHandler` and `exchangePattern`) have no effect: set them on the endpoint
+in the registry instead.
+
 // component options: START
 include::partial$component-configure-options.adoc[]
 include::partial$component-endpoint-options.adoc[]

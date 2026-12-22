@@ -16,8 +16,11 @@
  */
 package org.apache.camel.component.bean;
 
+import org.apache.camel.BeanScope;
 import org.apache.camel.ContextTestSupport;
 import org.apache.camel.builder.RouteBuilder;
+import org.apache.camel.component.beanclass.ClassComponent;
+import org.apache.camel.component.beanclass.ClassEndpoint;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -80,6 +83,36 @@ public class ClassComponentScopeTest extends ContextTestSupport {
                 "Prototype scope with bean options should create a new bean per exchange");
     }
 
+    @Test
+    public void testRequestScopeWithBeanOptions() throws Exception {
+        getMockEndpoint("mock:result").expectedBodiesReceived("Bye Bye A", "Bye Bye B");
+
+        int before = MyCountingBean.getInstanceCount();
+        template.sendBody("direct:requestWithOptions", "A");
+        template.sendBody("direct:requestWithOptions", "B");
+
+        assertMockEndpointsSatisfied();
+
+        assertEquals(2, MyCountingBean.getInstanceCount() - before,
+                "Request scope with bean options should create a new bean per exchange, used by both calls");
+    }
+
+    @Test
+    public void testComponentScope() {
+        context.getComponent("class", ClassComponent.class).setScope(BeanScope.Prototype);
+
+        String uri = "class:org.apache.camel.component.bean.MyCountingBean?method=hello";
+        ClassEndpoint endpoint = context.getEndpoint(uri, ClassEndpoint.class);
+        assertEquals(BeanScope.Prototype, endpoint.getScope());
+
+        int before = MyCountingBean.getInstanceCount();
+        assertEquals("Hello A", template.requestBody(uri, "A", String.class));
+        assertEquals("Hello B", template.requestBody(uri, "B", String.class));
+
+        assertEquals(2, MyCountingBean.getInstanceCount() - before,
+                "Prototype scope of the component should create a new bean per exchange");
+    }
+
     @Override
     protected RouteBuilder createRouteBuilder() {
         return new RouteBuilder() {
@@ -99,6 +132,11 @@ public class ClassComponentScopeTest extends ContextTestSupport {
 
                 from("direct:prototypeWithOptions")
                         .to("class:org.apache.camel.component.bean.MyCountingBean?scope=Prototype&bean.prefix=Bye")
+                        .to("mock:result");
+
+                from("direct:requestWithOptions")
+                        .to("class:org.apache.camel.component.bean.MyCountingBean?scope=Request&bean.prefix=Bye")
+                        .to("class:org.apache.camel.component.bean.MyCountingBean?scope=Request&bean.prefix=Bye")
                         .to("mock:result");
             }
         };
