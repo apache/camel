@@ -13870,9 +13870,10 @@ public class StaticEndpointBuilders {
      * Syntax: <code>milvus:collection</code>
      * 
      * Path parameter: collection (required)
-     * The name of the collection that the producer loads into memory before
-     * SEARCH, QUERY and DELETE. The request in the message body names the
-     * collection that the action works on, so it must name the same collection.
+     * The name of the collection, which identifies the endpoint. The request in
+     * the message body names the collection that the action works on, and
+     * before SEARCH, QUERY and DELETE the producer loads that collection into
+     * memory.
      * 
      * @param path collection
      * @return the dsl builder
@@ -13892,9 +13893,10 @@ public class StaticEndpointBuilders {
      * Syntax: <code>milvus:collection</code>
      * 
      * Path parameter: collection (required)
-     * The name of the collection that the producer loads into memory before
-     * SEARCH, QUERY and DELETE. The request in the message body names the
-     * collection that the action works on, so it must name the same collection.
+     * The name of the collection, which identifies the endpoint. The request in
+     * the message body names the collection that the action works on, and
+     * before SEARCH, QUERY and DELETE the producer loads that collection into
+     * memory.
      * 
      * @param componentName to use a custom component name for the endpoint
      * instead of the default name

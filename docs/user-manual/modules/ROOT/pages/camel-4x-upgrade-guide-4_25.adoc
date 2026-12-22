@@ -4124,3 +4124,13 @@ camel-debezium-mongodb, camel-debezium-mysql, camel-debezium-oracle, camel-debez
 camel-debezium-sqlserver) are deprecated. Camel passes them to Debezium as `internal.key.converter` and
 `internal.value.converter`, but Debezium 3.x does not read these properties: it always stores the offsets as JSON, so
 the options have no effect. Remove them from the endpoint and component configuration; there is no replacement.
+
+=== camel-milvus - the client option is autowired, CamelMilvusOperationStatusValue is deprecated
+
+The `client` option is now a documented option (in the advanced group) of the component and the endpoint, and it is
+autowired: when the registry has exactly one `io.milvus.client.MilvusClient` bean, the component uses it, and the
+`host`, `port`, `token`, `timeout` and TLS options are then not used. Before, the client could only be set in Java
+with `MilvusConfiguration.setClient()`.
+
+The `CamelMilvusOperationStatusValue` header is deprecated: it has the same value as the `CamelMilvusOperationStatus`
+header, use that one instead. The producer still sets both headers.
