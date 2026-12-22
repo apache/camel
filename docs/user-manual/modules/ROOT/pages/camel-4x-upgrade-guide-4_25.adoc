@@ -3905,3 +3905,8 @@ option by its old name must use the new name.
 The XML and YAML model writers now write each of these data formats by its own name inside `dataFormats` (`<json>` in
 XML, `- json:` in YAML). Before, they wrote only its id, in a `<dataFormat>` element or a `dataFormats` entry with no
 kind, so the kind of data format and its options were lost.
+
+=== camel-dns - the unused DnsConfiguration class is removed
+
+The class `org.apache.camel.component.dns.DnsConfiguration` is removed. The endpoint never used it, so its `proto` and
+`domain` options were never options of the `dns` endpoint.
