@@ -10945,7 +10945,7 @@ public class StaticEndpointBuilders {
      * 
      * Syntax: <code>jmx:serverURL</code>
      * 
-     * Path parameter: serverURL
+     * Path parameter: serverURL (required)
      * The MBean server to connect to: platform for the platform MBean server of
      * the JVM that runs Camel, or the JMX service URL of a remote MBean server,
      * for example service:jmx:rmi:///jndi/rmi://localhost:1099/jmxrmi. The
@@ -10968,7 +10968,7 @@ public class StaticEndpointBuilders {
      * 
      * Syntax: <code>jmx:serverURL</code>
      * 
-     * Path parameter: serverURL
+     * Path parameter: serverURL (required)
      * The MBean server to connect to: platform for the platform MBean server of
      * the JVM that runs Camel, or the JMX service URL of a remote MBean server,
      * for example service:jmx:rmi:///jndi/rmi://localhost:1099/jmxrmi. The

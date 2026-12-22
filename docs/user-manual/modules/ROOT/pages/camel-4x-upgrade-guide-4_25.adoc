@@ -4039,3 +4039,8 @@ output parameters set on the component (in its `configuration`). Before, a tool 
 all the parameters of the component, so a model or an MCP client did not see them. An option of the endpoint, such as
 `parameter.locale.required=true`, still replaces the same option of the component for that tool. When some tools must
 not have these parameters, set them on the endpoints of the tools that need them rather than on the component.
+
+=== camel-jmx - a required serverURL
+
+An endpoint without a `serverURL` (such as `jmx:?objectDomain=...`) now fails when it is created. Before, the consumer
+failed when it started, or with `testConnectionOnStartup=false` tried to connect again every `reconnectDelay` seconds.
