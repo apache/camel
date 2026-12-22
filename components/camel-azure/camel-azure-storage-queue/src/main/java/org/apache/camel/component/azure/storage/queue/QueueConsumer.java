@@ -46,6 +46,8 @@ public class QueueConsumer extends ScheduledBatchPollingConsumer {
     private static final Logger LOG = LoggerFactory.getLogger(QueueConsumer.class);
 
     private QueueClientWrapper clientWrapper;
+    // whether the WARN that the queue does not exist is logged, so it is logged once until the queue exists again
+    private volatile boolean queueNotFoundLogged;
 
     public QueueConsumer(final QueueEndpoint endpoint, final Processor processor) {
         super(endpoint, processor);
@@ -53,9 +55,10 @@ public class QueueConsumer extends ScheduledBatchPollingConsumer {
 
     @Override
     protected void doStart() throws Exception {
-        super.doStart();
-
+        // the client must be there before super.doStart() schedules the first poll
         clientWrapper = new QueueClientWrapper(getServiceClient().getQueueClient(getConfiguration().getQueueName()));
+
+        super.doStart();
     }
 
     @Override
@@ -71,6 +74,10 @@ public class QueueConsumer extends ScheduledBatchPollingConsumer {
 
             // okay we have some response from azure so lets mark the consumer as ready
             forceConsumerAsReady();
+            if (queueNotFoundLogged) {
+                queueNotFoundLogged = false;
+                LOG.info("The queue {} exists now, and the consumer receives its messages", getConfiguration().getQueueName());
+            }
 
             LOG.trace("Receiving messages [{}]...", messageItems);
 
@@ -79,6 +86,12 @@ public class QueueConsumer extends ScheduledBatchPollingConsumer {
             return processBatch(CastUtils.cast(exchanges));
         } catch (QueueStorageException ex) {
             if (404 == ex.getStatusCode()) {
+                if (!queueNotFoundLogged) {
+                    queueNotFoundLogged = true;
+                    LOG.warn("The queue {} does not exist (status code 404). The consumer receives no messages until the"
+                             + " queue is created. This is logged once until the queue exists.",
+                            getConfiguration().getQueueName());
+                }
                 return 0;
             } else {
                 throw ex;

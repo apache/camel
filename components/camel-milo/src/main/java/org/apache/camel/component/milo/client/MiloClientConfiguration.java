@@ -120,9 +120,8 @@ public class MiloClientConfiguration implements Cloneable {
                             + " file:/etc/opcua/client.p12. A security policy other than None needs it.")
     private String keyStoreUrl;
 
-    @UriParam(label = "client",
-              description = "The type of the key store of keyStoreUrl, as a java.security.KeyStore type. The default is"
-                            + " PKCS12.")
+    @UriParam(label = "client", defaultValue = KeyStoreLoader.DEFAULT_KEY_STORE_TYPE,
+              description = "The type of the key store of keyStoreUrl, as a java.security.KeyStore type.")
     private String keyStoreType = KeyStoreLoader.DEFAULT_KEY_STORE_TYPE;
 
     @UriParam(label = "client",
@@ -412,7 +411,7 @@ public class MiloClientConfiguration implements Cloneable {
     }
 
     /**
-     * The type of the key store of keyStoreUrl, as a java.security.KeyStore type. The default is PKCS12.
+     * The type of the key store of keyStoreUrl, as a java.security.KeyStore type.
      */
     public void setKeyStoreType(final String keyStoreType) {
         this.keyStoreType = keyStoreType;

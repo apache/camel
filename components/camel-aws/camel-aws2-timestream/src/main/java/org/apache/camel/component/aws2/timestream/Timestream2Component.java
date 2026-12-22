@@ -50,6 +50,10 @@ public class Timestream2Component extends HealthCheckComponent {
         if (!remaining.isBlank()) {
             String[] uriPath = remaining.split(":");
             Timestream2ClientType timestream2ClientType = toClientType(uriPath[0]);
+            configuration.setClientType(timestream2ClientType);
+            if (uriPath.length > 1 && !uriPath[1].isBlank()) {
+                configuration.setLabel(uriPath[1]);
+            }
             if (Timestream2ClientType.write.equals(timestream2ClientType)) {
                 Timestream2WriteEndpoint timestream2WriteEndpoint = new Timestream2WriteEndpoint(uri, this, configuration);
                 setProperties(timestream2WriteEndpoint, parameters);

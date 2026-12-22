@@ -81,6 +81,7 @@ public class JMXEndpoint extends DefaultEndpoint implements EndpointServiceLocat
                            + "Camel, or the JMX service URL of a remote MBean server, for example "
                            + "service:jmx:rmi:///jndi/rmi://localhost:1099/jmxrmi. The monitorType option works only with "
                            + "platform.")
+    @Metadata(required = true)
     private String serverURL;
 
     @UriParam(description = "The domain of the ObjectName of the MBean to listen to, for example java.lang. With "
@@ -115,20 +116,20 @@ public class JMXEndpoint extends DefaultEndpoint implements EndpointServiceLocat
                             + "reaches or exceeds the threshold. The value is converted to the type of the observed attribute,"
                             + " which must be an integer type. If not set, the threshold is 0. Only used when monitorType is "
                             + "counter.",
-              label = "counter")
+              label = "counter", defaultValue = "0")
     private int initThreshold;
 
     @UriParam(description = "The value that the counter monitor adds to the threshold each time the counter reaches it, so "
                             + "that it sends a notification each time the counter grows by this value. If not set (0), the "
                             + "threshold does not change. Only used when monitorType is counter.",
-              label = "counter")
+              label = "counter", defaultValue = "0")
     private int offset;
 
     @UriParam(description = "The value at which the observed counter wraps around to zero. The counter monitor sets the "
                             + "threshold back to initThreshold when it exceeds this value, and in difference mode adds it to a"
                             + " negative difference. If not set (0), the counter is taken not to wrap around. Only used when "
                             + "monitorType is counter.",
-              label = "counter")
+              label = "counter", defaultValue = "0")
     private int modulus;
 
     @UriParam(description = "Whether the counter or gauge monitor compares the difference between two successive "
@@ -170,7 +171,7 @@ public class JMXEndpoint extends DefaultEndpoint implements EndpointServiceLocat
                             + "starts to match stringToCompare. When monitorType is string, notifyMatch, notifyDiffer or both "
                             + "must be true. Without monitorType this option is not used: the consumer receives the matching "
                             + "attribute changes unless notifyDiffer is true.",
-              label = "consumer,string")
+              label = "string")
     private boolean notifyMatch;
 
     @UriParam(description = "The text that the value of the observed attribute is compared with. Required when monitorType "
@@ -204,8 +205,8 @@ public class JMXEndpoint extends DefaultEndpoint implements EndpointServiceLocat
     private NotificationFilter notificationFilter;
 
     @UriParam(description = "An object that the MBean server hands back with each notification, which the consumer puts in "
-                            + "the jmx.handback header. With monitorType this option is not used, and the header holds the "
-                            + "monitor MBean instead.",
+                            + "the jmx.handback header. With monitorType, the header holds the monitor MBean when this option is "
+                            + "not set.",
               label = "advanced")
     private Object handback;
 
@@ -422,7 +423,7 @@ public class JMXEndpoint extends DefaultEndpoint implements EndpointServiceLocat
 
     /**
      * An object that the MBean server hands back with each notification, which the consumer puts in the jmx.handback
-     * header. With monitorType this option is not used, and the header holds the monitor MBean instead.
+     * header. With monitorType, the header holds the monitor MBean when this option is not set.
      */
     public void setHandback(Object aHandback) {
         handback = aHandback;

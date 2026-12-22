@@ -126,7 +126,11 @@ public class VertxWebsocketProducer extends DefaultAsyncProducer {
             }
         } else {
             String connectionKey = message.getHeader(VertxWebsocketConstants.CONNECTION_KEY, String.class);
-            if (connectionKey != null && ObjectHelper.isNotEmpty(peers)) {
+            // a connection key names peers of a server consumer of this component. When such a consumer serves the
+            // host and port, the message goes to those peers only, and to nobody when none of them is connected (any
+            // more): connecting as a client would deliver it to the consumer as a message of a new peer. Without such a
+            // consumer, the key comes from another route, and the producer connects to the (external) server instead
+            if (connectionKey != null && (ObjectHelper.isNotEmpty(peers) || endpoint.isServedByServerConsumer())) {
                 Stream.of(connectionKey.split(","))
                         .forEach(key -> {
                             if (peers.containsKey(key)) {

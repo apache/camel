@@ -85,7 +85,7 @@ public class Sns2Configuration implements Cloneable, AwsCommonConfiguration {
     private boolean serverSideEncryptionEnabled;
     @UriParam(description = "Whether the endpoint creates the topic when it starts, if no topic with this name exists in the"
                             + " region. A name that ends with .fifo creates a FIFO topic. If false and the topic does not"
-                            + " exist, the publish fails.")
+                            + " exist, the endpoint fails to start.")
     private boolean autoCreateTopic;
     @UriParam(description = "Whether to send the requests to the URI of the uriEndpointOverride option instead of the"
                             + " endpoint of the region. It has no effect when uriEndpointOverride is not set.")
@@ -144,7 +144,8 @@ public class Sns2Configuration implements Cloneable, AwsCommonConfiguration {
               description = "How the producer sets the message group ID for a FIFO topic: useConstant puts all messages in"
                             + " one group, useExchangeId uses the ID of the exchange, and usePropertyValue the exchange"
                             + " property CamelAwsSnsMessageGroupId. Amazon SNS requires a message group ID for a FIFO topic,"
-                            + " so set this option for one. It is not used for a standard topic.")
+                            + " so the producer of a FIFO topic fails to start without this option, unless batchEnabled is"
+                            + " true. It is not used for a standard topic.")
     private MessageGroupIdStrategy messageGroupIdStrategy;
     @UriParam(label = "producer", javaType = "java.lang.String", defaultValue = "useExchangeId",
               enums = "useExchangeId,useContentBasedDeduplication",
@@ -376,7 +377,7 @@ public class Sns2Configuration implements Cloneable, AwsCommonConfiguration {
 
     /**
      * Whether the endpoint creates the topic when it starts, if no topic with this name exists in the region. A name
-     * that ends with .fifo creates a FIFO topic. If false and the topic does not exist, the publish fails.
+     * that ends with .fifo creates a FIFO topic. If false and the topic does not exist, the endpoint fails to start.
      */
     public void setAutoCreateTopic(boolean autoCreateTopic) {
         this.autoCreateTopic = autoCreateTopic;
@@ -448,8 +449,8 @@ public class Sns2Configuration implements Cloneable, AwsCommonConfiguration {
     /**
      * How the producer sets the message group ID for a FIFO topic: useConstant puts all messages in one group,
      * useExchangeId uses the ID of the exchange, and usePropertyValue the exchange property CamelAwsSnsMessageGroupId.
-     * Amazon SNS requires a message group ID for a FIFO topic, so set this option for one. It is not used for a
-     * standard topic.
+     * Amazon SNS requires a message group ID for a FIFO topic, so the producer of a FIFO topic fails to start without
+     * this option, unless batchEnabled is true. It is not used for a standard topic.
      */
     public void setMessageGroupIdStrategy(String strategy) {
         if ("useConstant".equalsIgnoreCase(strategy)) {
@@ -466,8 +467,8 @@ public class Sns2Configuration implements Cloneable, AwsCommonConfiguration {
     /**
      * How the producer sets the message group ID for a FIFO topic: useConstant puts all messages in one group,
      * useExchangeId uses the ID of the exchange, and usePropertyValue the exchange property CamelAwsSnsMessageGroupId.
-     * Amazon SNS requires a message group ID for a FIFO topic, so set this option for one. It is not used for a
-     * standard topic.
+     * Amazon SNS requires a message group ID for a FIFO topic, so the producer of a FIFO topic fails to start without
+     * this option, unless batchEnabled is true. It is not used for a standard topic.
      */
     public void setMessageGroupIdStrategy(MessageGroupIdStrategy messageGroupIdStrategy) {
         this.messageGroupIdStrategy = messageGroupIdStrategy;
