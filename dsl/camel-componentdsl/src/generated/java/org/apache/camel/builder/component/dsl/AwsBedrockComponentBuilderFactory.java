@@ -285,7 +285,6 @@ public interface AwsBedrockComponentBuilderFactory {
             return this;
         }
     
-        
         /**
          * The name of the profile in the AWS shared credentials and config
          * files, used when useProfileCredentialsProvider is true. If not set,
@@ -294,7 +293,6 @@ public interface AwsBedrockComponentBuilderFactory {
          * 
          * The option is a: &lt;code&gt;java.lang.String&lt;/code&gt; type.
          * 
-         * Default: false
          * Group: producer
          * 
          * &#64;param profileCredentialsName the value to set
@@ -426,7 +424,7 @@ public interface AwsBedrockComponentBuilderFactory {
     
         /**
          * To use a custom
-         * software.amazon.awssdk.services.bedrockruntime.BedrockRuntimeAsyncClient for the streaming operations: invokeTextModelStreaming, its deprecated variants and converseStream. When it is not set, the endpoint builds one from the credentials, region, proxy and endpoint override options, also when bedrockRuntimeClient is set. The Camel endpoint does not close a client that is set or autowired.
+         * software.amazon.awssdk.services.bedrockruntime.BedrockRuntimeAsyncClient for the streaming operations: invokeTextModelStreaming, its deprecated variants and converseStream. When it is not set, the endpoint builds one from the credentials, region, proxy and endpoint override options, also when bedrockRuntimeClient is set: without credentials options, that client uses the default credentials provider chain of the AWS SDK. The Camel endpoint does not close a client that is set or autowired.
          * 
          * The option is a:
          * &lt;code&gt;software.amazon.awssdk.services.bedrockruntime.BedrockRuntimeAsyncClient&lt;/code&gt; type.
@@ -448,8 +446,11 @@ public interface AwsBedrockComponentBuilderFactory {
          * invokeImageModel, invokeEmbeddingsModel, converse and applyGuardrail.
          * When this option is set or autowired, the credentials, region, proxy,
          * endpoint override and trustAllCertificates options are not used for
-         * this client. The Camel endpoint does not close a client that is set
-         * or autowired.
+         * this client. When it is not set, the endpoint builds one from these
+         * options, also when bedrockRuntimeAsyncClient is set: without
+         * credentials options, that client uses the default credentials
+         * provider chain of the AWS SDK. The Camel endpoint does not close a
+         * client that is set or autowired.
          * 
          * The option is a:
          * &lt;code&gt;software.amazon.awssdk.services.bedrockruntime.BedrockRuntimeClient&lt;/code&gt; type.
@@ -558,9 +559,10 @@ public interface AwsBedrockComponentBuilderFactory {
     
         /**
          * The access key ID of the AWS credentials, used together with the
-         * secretKey option. It is required, unless bedrockRuntimeClient is set
-         * or useDefaultCredentialsProvider or useProfileCredentialsProvider is
-         * true. It is also required when useSessionCredentials is true.
+         * secretKey option. It is required, unless bedrockRuntimeClient or
+         * bedrockRuntimeAsyncClient is set or useDefaultCredentialsProvider or
+         * useProfileCredentialsProvider is true. It is also required when
+         * useSessionCredentials is true.
          * 
          * The option is a: &lt;code&gt;java.lang.String&lt;/code&gt; type.
          * 
@@ -576,9 +578,10 @@ public interface AwsBedrockComponentBuilderFactory {
     
         /**
          * The secret access key of the AWS credentials, used together with the
-         * accessKey option. It is required, unless bedrockRuntimeClient is set
-         * or useDefaultCredentialsProvider or useProfileCredentialsProvider is
-         * true. It is also required when useSessionCredentials is true.
+         * accessKey option. It is required, unless bedrockRuntimeClient or
+         * bedrockRuntimeAsyncClient is set or useDefaultCredentialsProvider or
+         * useProfileCredentialsProvider is true. It is also required when
+         * useSessionCredentials is true.
          * 
          * The option is a: &lt;code&gt;java.lang.String&lt;/code&gt; type.
          * 

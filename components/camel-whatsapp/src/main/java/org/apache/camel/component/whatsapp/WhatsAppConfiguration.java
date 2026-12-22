@@ -60,9 +60,9 @@ public class WhatsAppConfiguration {
               label = "security", security = "secret")
     private String webhookVerifyToken;
 
-    @UriParam(description = "In webhook mode, the path at which the webhook receives the requests of WhatsApp. It replaces"
-                            + " the webhookPath of the webhook endpoint; a leading slash is added when missing, and the"
-                            + " webhookBasePath of the webhook endpoint, when set, is put in front of it.",
+    @UriParam(description = "In webhook mode, the path at which the webhook receives the requests of WhatsApp, when the"
+                            + " webhook endpoint has no webhookPath of its own; a leading slash is added when missing, and"
+                            + " the webhookBasePath of the webhook endpoint, when set, is put in front of it.",
               label = "advanced", defaultValue = "camel-whatsapp/webhook")
     private String webhookPath = "camel-whatsapp/webhook";
 
@@ -162,9 +162,9 @@ public class WhatsAppConfiguration {
     }
 
     /**
-     * In webhook mode, the path at which the webhook receives the requests of WhatsApp. It replaces the webhookPath of
-     * the webhook endpoint; a leading slash is added when missing, and the webhookBasePath of the webhook endpoint,
-     * when set, is put in front of it.
+     * In webhook mode, the path at which the webhook receives the requests of WhatsApp, when the webhook endpoint has
+     * no webhookPath of its own; a leading slash is added when missing, and the webhookBasePath of the webhook
+     * endpoint, when set, is put in front of it.
      */
     public void setWebhookPath(String webhookPath) {
         this.webhookPath = webhookPath;

@@ -275,6 +275,10 @@ public class DebeziumOracleComponentConfigurer extends PropertyConfigurerSupport
         case "queryFetchSize": getOrCreateConfiguration(target).setQueryFetchSize(property(camelContext, int.class, value)); return true;
         case "racnodes":
         case "racNodes": getOrCreateConfiguration(target).setRacNodes(property(camelContext, java.lang.String.class, value)); return true;
+        case "restartdelay":
+        case "restartDelay": getOrCreateConfiguration(target).setRestartDelay(property(camelContext, java.time.Duration.class, value).toMillis()); return true;
+        case "restartonfailure":
+        case "restartOnFailure": getOrCreateConfiguration(target).setRestartOnFailure(property(camelContext, boolean.class, value)); return true;
         case "retriablerestartconnectorwaitms":
         case "retriableRestartConnectorWaitMs": getOrCreateConfiguration(target).setRetriableRestartConnectorWaitMs(property(camelContext, java.time.Duration.class, value).toMillis()); return true;
         case "schemahistoryinternal":
@@ -624,6 +628,10 @@ public class DebeziumOracleComponentConfigurer extends PropertyConfigurerSupport
         case "queryFetchSize": return int.class;
         case "racnodes":
         case "racNodes": return java.lang.String.class;
+        case "restartdelay":
+        case "restartDelay": return long.class;
+        case "restartonfailure":
+        case "restartOnFailure": return boolean.class;
         case "retriablerestartconnectorwaitms":
         case "retriableRestartConnectorWaitMs": return long.class;
         case "schemahistoryinternal":
@@ -974,6 +982,10 @@ public class DebeziumOracleComponentConfigurer extends PropertyConfigurerSupport
         case "queryFetchSize": return getOrCreateConfiguration(target).getQueryFetchSize();
         case "racnodes":
         case "racNodes": return getOrCreateConfiguration(target).getRacNodes();
+        case "restartdelay":
+        case "restartDelay": return getOrCreateConfiguration(target).getRestartDelay();
+        case "restartonfailure":
+        case "restartOnFailure": return getOrCreateConfiguration(target).isRestartOnFailure();
         case "retriablerestartconnectorwaitms":
         case "retriableRestartConnectorWaitMs": return getOrCreateConfiguration(target).getRetriableRestartConnectorWaitMs();
         case "schemahistoryinternal":

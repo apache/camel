@@ -51,7 +51,6 @@ public interface MQ2EndpointBuilderFactory {
          * The option is a:
          * <code>org.apache.camel.component.aws2.mq.MQ2Operations</code> type.
          * 
-         * Required: true
          * Group: producer
          * 
          * @param operation the value to set
@@ -68,7 +67,6 @@ public interface MQ2EndpointBuilderFactory {
          * The option will be converted to a
          * <code>org.apache.camel.component.aws2.mq.MQ2Operations</code> type.
          * 
-         * Required: true
          * Group: producer
          * 
          * @param operation the value to set
@@ -647,7 +645,7 @@ public interface MQ2EndpointBuilderFactory {
          * 
          * The option is a: {@code String} type.
          * 
-         * Group: producer
+         * Group: all
          * 
          * @return the name of the header {@code AwsMQOperation}.
          */
@@ -661,7 +659,7 @@ public interface MQ2EndpointBuilderFactory {
          * 
          * The option is a: {@code Integer} type.
          * 
-         * Group: producer
+         * Group: listBrokers
          * 
          * @return the name of the header {@code AwsMQMaxResults}.
          */
@@ -676,7 +674,7 @@ public interface MQ2EndpointBuilderFactory {
          * 
          * The option is a: {@code String} type.
          * 
-         * Group: producer
+         * Group: createBroker
          * 
          * @return the name of the header {@code AwsMQBrokerName}.
          */
@@ -689,7 +687,7 @@ public interface MQ2EndpointBuilderFactory {
          * 
          * The option is a: {@code String} type.
          * 
-         * Group: producer
+         * Group: createBroker
          * 
          * @return the name of the header {@code AwsMQBrokerEngine}.
          */
@@ -699,11 +697,12 @@ public interface MQ2EndpointBuilderFactory {
         /**
          * The version of the engine of the broker that createBroker creates,
          * which must be a version that Amazon MQ supports for the engine of the
-         * CamelAwsMQBrokerEngine header. createBroker requires it.
+         * CamelAwsMQBrokerEngine header. When not set, Amazon MQ uses the
+         * latest version of the engine.
          * 
          * The option is a: {@code String} type.
          * 
-         * Group: producer
+         * Group: createBroker
          * 
          * @return the name of the header {@code AwsMQBrokerEngineVersion}.
          */
@@ -717,7 +716,8 @@ public interface MQ2EndpointBuilderFactory {
          * 
          * The option is a: {@code String} type.
          * 
-         * Group: producer
+         * Group: createBroker deleteBroker rebootBroker updateBroker
+         * describeBroker
          * 
          * @return the name of the header {@code AwsMQBrokerID}.
          */
@@ -733,7 +733,7 @@ public interface MQ2EndpointBuilderFactory {
          * The option is a: {@code
          * software.amazon.awssdk.services.mq.model.ConfigurationId} type.
          * 
-         * Group: producer
+         * Group: updateBroker
          * 
          * @return the name of the header {@code AwsMQConfigurationID}.
          */
@@ -747,7 +747,7 @@ public interface MQ2EndpointBuilderFactory {
          * 
          * The option is a: {@code String} type.
          * 
-         * Group: producer
+         * Group: createBroker
          * 
          * @return the name of the header {@code AwsMQBrokerDeploymentMode}.
          */
@@ -760,7 +760,7 @@ public interface MQ2EndpointBuilderFactory {
          * 
          * The option is a: {@code String} type.
          * 
-         * Group: producer
+         * Group: createBroker
          * 
          * @return the name of the header {@code AwsMQBrokerInstanceType}.
          */
@@ -769,14 +769,15 @@ public interface MQ2EndpointBuilderFactory {
         }
         /**
          * The users of the broker that createBroker creates, as a List of User
-         * of the AWS SDK, each with a username and a password. createBroker
-         * requires at least one user, and a RabbitMQ broker accepts exactly one
-         * administrative user.
+         * of the AWS SDK, each with a username and a password. When not set,
+         * the request has no users, which Amazon MQ accepts for a broker with
+         * OAuth 2.0 and rejects for a broker that needs a user. A RabbitMQ
+         * broker accepts one administrative user.
          * 
          * The option is a: {@code
          * List<software.amazon.awssdk.services.mq.model.User>} type.
          * 
-         * Group: producer
+         * Group: createBroker
          * 
          * @return the name of the header {@code AwsMQBrokerUsers}.
          */
@@ -791,7 +792,7 @@ public interface MQ2EndpointBuilderFactory {
          * The option is a: {@code Boolean} type.
          * 
          * Default: false
-         * Group: producer
+         * Group: createBroker
          * 
          * @return the name of the header {@code AwsMQBrokerPubliclyAccessible}.
          */

@@ -27,6 +27,7 @@ import org.apache.camel.CamelContext;
 import org.apache.camel.Exchange;
 import org.apache.camel.ExchangeTimedOutException;
 import org.apache.camel.Message;
+import org.apache.camel.component.rocketmq.RocketMQAclUtils;
 import org.apache.camel.component.rocketmq.RocketMQEndpoint;
 import org.apache.camel.component.rocketmq.RocketMQMessageConverter;
 import org.apache.camel.component.rocketmq.RocketMQProducer;
@@ -34,6 +35,7 @@ import org.apache.camel.support.ExchangeHelper;
 import org.apache.camel.support.service.ServiceHelper;
 import org.apache.camel.support.service.ServiceSupport;
 import org.apache.camel.util.ObjectHelper;
+import org.apache.rocketmq.client.AccessChannel;
 import org.apache.rocketmq.client.consumer.DefaultMQPushConsumer;
 import org.apache.rocketmq.client.consumer.listener.ConsumeConcurrentlyStatus;
 import org.apache.rocketmq.client.consumer.listener.MessageListenerConcurrently;
@@ -77,9 +79,14 @@ public class RocketMQReplyManagerSupport extends ServiceSupport implements Reply
 
     protected DefaultMQPushConsumer createConsumer() throws MQClientException {
         setReplyToTopic(endpoint.getReplyToTopic());
-        DefaultMQPushConsumer consumer = new DefaultMQPushConsumer();
-        consumer.setConsumerGroup(endpoint.getReplyToConsumerGroup());
+        // use the same credentials, namespace, access channel and trace settings as the producer that sends the request
+        DefaultMQPushConsumer consumer = new DefaultMQPushConsumer(
+                endpoint.getReplyToConsumerGroup(),
+                RocketMQAclUtils.getAclRPCHook(endpoint.getAccessKey(), endpoint.getSecretKey()));
         consumer.setNamesrvAddr(endpoint.getNamesrvAddr());
+        consumer.setNamespaceV2(endpoint.getNamespace());
+        consumer.setEnableTrace(endpoint.isEnableTrace());
+        consumer.setAccessChannel(AccessChannel.valueOf(endpoint.getAccessChannel()));
         consumer.subscribe(replyToTopic, "*");
         consumer.registerMessageListener((MessageListenerConcurrently) (msgs, context) -> {
             MessageExt messageExt = msgs.get(0);
@@ -91,8 +98,11 @@ public class RocketMQReplyManagerSupport extends ServiceSupport implements Reply
     }
 
     public void onMessage(MessageExt messageExt) {
-        String messageKey = Arrays.stream(messageExt.getKeys().split(MessageConst.KEY_SEPARATOR))
-                .filter(s -> s.startsWith(RocketMQProducer.GENERATE_MESSAGE_KEY_PREFIX)).findFirst().orElse(null);
+        String keys = messageExt.getKeys();
+        String messageKey = keys == null
+                ? null
+                : Arrays.stream(keys.split(MessageConst.KEY_SEPARATOR))
+                        .filter(s -> s.startsWith(RocketMQProducer.GENERATE_MESSAGE_KEY_PREFIX)).findFirst().orElse(null);
         if (messageKey == null) {
             log.warn("Ignoring message with no messageKey: {}", messageExt);
             return;
