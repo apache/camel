@@ -313,7 +313,7 @@
         <jedis-client-version>8.1.0</jedis-client-version>
         <jetty-version>12.1.16</jetty-version>
         <jetty-plugin-version>${jetty-version}</jetty-plugin-version>
-        <jettison-version>1.5.7</jettison-version>
+        <jettison-version>1.5.8</jettison-version>
         <jgit-version>7.8.0.202609011348-r</jgit-version>
         <jgroups-version>5.5.8.Final</jgroups-version>
         <jgroups-raft-version>1.1.4.Final</jgroups-raft-version>
@@ -481,7 +481,7 @@
         <qpid-proton-j-version>0.35.0</qpid-proton-j-version>
         <qpid-jms-client-version>2.11.0</qpid-jms-client-version>
         <quarkus-extension-registry-base-url>https://registry.quarkus.io</quarkus-extension-registry-base-url>
-        <quarkus-mcp-server-version>2.1.0</quarkus-mcp-server-version>
+        <quarkus-mcp-server-version>2.1.1</quarkus-mcp-server-version>
         <quarkus-version>3.40.1.1</quarkus-version>
         <quartz-version>2.5.2</quartz-version>
         <quickfixj-version>3.0.2</quickfixj-version>

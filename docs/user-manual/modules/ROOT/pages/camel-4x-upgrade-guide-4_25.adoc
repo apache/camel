@@ -189,6 +189,19 @@ those characters, such as the UUIDs that the camel-a2a consumer creates, are sen
 written as `taskId:configId` is still split at its first colon, and each of the two ids is encoded. If a route
 percent-encoded the ids itself, remove that encoding, as the `%` is now encoded again.
 
+=== camel-vertx-http - basic and bearer credentials are only sent to the scheme, host and port of the endpoint
+
+The producer now adds the credentials of `basicAuthUsername` / `basicAuthPassword` and of `bearerToken` to a request
+only when the request goes to the scheme, host and port of the endpoint URI. Scheme and host are compared
+case-insensitively, and a URI without a port uses the default port of its scheme. Before, they were also added when
+the `CamelHttpUri` header named another target. A message whose `CamelHttpUri` header names another scheme, host or
+port is now sent without the credentials of the endpoint. A `CamelHttpUri` header with another path on the same
+scheme, host and port, and the URI that the Rest DSL producer builds, still get them.
+
+To call another host with a login, put its URL in the endpoint URI, for example with `toD`, and configure the
+credentials on that endpoint. Credentials set on the component apply to every vertx-http endpoint, including the
+endpoints that `toD` creates.
+
 === camel-fhir
 
 The `camel-fhir` component has the following behavior changes in Camel 4.25:
@@ -632,6 +645,13 @@ duplicate was detected. Set `processorName` to a name that is unique for each re
 `dataSource` or a `jdbcTemplate` now fails with an `IllegalArgumentException` (`Set dataSource or jdbcTemplate on
 JdbcMessageIdRepository`) instead of a `NullPointerException`.
 
+=== camel-sql - a negative fetchSize is passed to the JDBC driver
+
+A negative `fetchSize` on the `sql` endpoint or component is now set on the statement, so the MySQL driver can read
+the rows one at a time with `fetchSize=-2147483648` (`Integer.MIN_VALUE`). Before, Camel ignored any negative value.
+Most drivers reject any other negative value with an `SQLException`, so a route that sets `fetchSize=-1` now fails on
+each query. Remove the option, or set it to 0, to keep the driver default.
+
 === camel-support - KeyValueRepository stores text as text and binary as byte[], never Java serialization
 
 A `KeyValueRepository` now stores a `String`, a `byte[]` or `null`, and nothing else. Every store, in memory or not,
@@ -973,6 +993,21 @@ whose relative path is empty. The requests that such an inclusion now restricts 
 status 401 without them. Exclusions still match the path only as it is written, and inclusions that end with a
 wildcard, such as `+/admin/*+`, match the same requests as before.
 
+=== camel-jetty - consumers on the same host and port must use the same SSLContextParameters
+
+All `jetty` consumers on the same host and port are served by one Jetty connector, which is created from the
+`sslContextParameters` of the first consumer to start. A consumer started later with different `sslContextParameters`
+(including one with none while the connector uses some, or the other way round) used to start and be served with the
+first consumer's settings. Such a consumer now fails to start with an `IllegalArgumentException` naming the host and
+port. Give every consumer on a host and port the same `SSLContextParameters` instance (for example the same bean
+reference, the `sslContextParameters` of the component, or the global SSL context parameters), or move consumers that
+need other settings to another port. Connectors configured with the `sslSocketConnectors` or `socketConnectors`
+options are not checked.
+
+The `sslSocketConnectorProperties` of the component now also apply to the TLS connector of an `http` endpoint that has
+`sslContextParameters`; before, they were applied only for `https` endpoints. Such an `http` endpoint also logs a WARN
+when its connector is created, as its URI does not say that it uses TLS.
+
 === Rest DSL - CORS credentials require a configured origin
 
 When CORS is enabled with `Access-Control-Allow-Credentials=true` (`corsAllowCredentials(true)`) and
@@ -1141,6 +1176,22 @@ multipart upload is aborted. With a `partSize` of 2 GiB or more, the stream is s
 now read while the parts are uploaded, a stream that holds a connection of the same S3 client (an object read with
 `includeBody=false`, without its `CamelAwsS3ContentLength` header) keeps that connection during the upload, so the
 client needs another free connection for the upload.
+
+=== camel-lumberjack - configurable frame and decompressed size limits
+
+The Lumberjack consumer accepts two new options on the endpoint, `maxFrameSize` and `maxDecompressedSize`,
+that bound how much memory a single frame from a client can use. `maxFrameSize` limits any length or count
+that a client declares in a frame (a string length, an entries count, a window size or a compressed payload
+length) before the server buffers that many bytes, and `maxDecompressedSize` limits the inflated size of a
+compressed frame. `maxFrameSize` defaults to `67108864` (64 MiB) and `maxDecompressedSize` to `134217728`
+(128 MiB), well above what a Beats client sends (Beats limits a single event to 10 MiB). A frame that
+declares a value above `maxFrameSize`, or that inflates beyond `maxDecompressedSize`, is rejected and its
+connection is closed. Set either option to `0` (or a negative value) for no limit.
+
+Some malformed frames are now always rejected, and their connection closed, whatever these options are: a
+frame that declares a negative length, a compressed frame with a payload length of zero or less, a
+compressed frame nested in the payload of another compressed frame (Beats never sends one), and a
+compressed payload that ends with an incomplete frame.
 
 === camel-micrometer - counter decrement is deprecated
 
@@ -1445,6 +1496,17 @@ also those that were processed before the error.
 
 A batch that always fails is now consumed again and again, and the consumer does not go past it. Handle such records in
 the route, for example send them to a dead letter topic, so the batch can complete.
+
+=== camel-kafka - a resumed pausable consumer continues with the first record it did not process
+
+With the pausable EIP and a `KafkaConsumerListener`, the records of the poll after which the check failed were not
+processed, and a record that failed was not processed again: the listener sought the partitions to the beginning (or,
+with `seekTo=END`, to the end). After the resume the consumer read the partitions again from the beginning, or skipped the
+records in between. Now the listener seeks each partition back to its first record that was not processed, so the
+running consumer continues with that record after the resume. The `seekTo` option only applies when the consumer starts.
+
+`KafkaConsumerListener.getSeekPolicy` and `setSeekPolicy` are deprecated, as the seek policy is no longer used. The
+protected method `KafkaConsumerListener.seekConsumer()` is removed: a subclass that overrides or calls it must be changed.
 
 === camel-kafka-share - maxPartitionFetchBytes is deprecated
 
@@ -3189,6 +3251,18 @@ set on the component must therefore be thread-safe. An endpoint `cookieStore` st
 `bridgeEndpoint` or a `cookieHandler` still keeps no cookies, and without a component `cookieStore` each endpoint keeps
 its own store as before.
 
+=== camel-http - authenticationPreemptive sends the credentials only to the host and port of the endpoint
+
+With `authenticationPreemptive=true`, the Basic credentials or the Bearer token of the endpoint were also sent with the
+first request to a host that the `CamelHttpUri` header names, as in `setHeader("CamelHttpUri", constant("http://newhost"))`
+before `to("http://oldhost?authUsername=...&authPassword=...&authenticationPreemptive=true")`. They now go only to the
+scheme, host and port of the endpoint URI, or to `authHost` (on any port) when it is set: the same scope as when the
+server asks for the credentials. A request that the `CamelHttpUri` or `CamelRestHttpUri` header sends to another scheme,
+host or port is sent without credentials, and a server that requires them answers `401 Unauthorized`. To call a host
+that is computed per message with the credentials, put the URL in the endpoint with `toD`, such as
+`+toD("https://${header.host}/orders?authUsername={{user}}&authPassword=RAW({{password}})&authenticationPreemptive=true")+`,
+or set `authHost` to the host that should receive them.
+
 === camel-cxfrs - response headers named after CXF request properties keep their names
 
 When the `cxfrs` producer copies the headers of a response to the message, a header named after one of the CXF request
@@ -3552,6 +3626,20 @@ The removal of `CamelODataETag` before reading the response is a companion to th
 earlier during request preparation (where it was moved to `If-Match`): a response without an `ETag` header no longer
 carries the stale ETag from the previous response. Code that relied on `CamelODataETag` surviving across requests
 without the server echoing it back must be updated to store the value explicitly.
+
+=== camel-odata - the request goes to the URI the producer builds
+
+The producer now ignores a `CamelRestHttpQuery` header, like the other HTTP routing headers. Before, such a header on
+the message, for example one set in the route, replaced the whole query of the OData request.
+
+A `?` or `#` in `CamelODataKey` is now percent-encoded, so it stays in the key. Before, the rest of the key after a
+`?` became part of the query, so a key such as `(101)?$expand=Orders` or `(101)?sap-client=100` added query options
+to the request. Such a key is now sent as `(101)%3F...` in the path. Set the OData options with their headers
+(`CamelODataExpand`, `CamelODataFilter`, `CamelODataSelect` and so on), and any other query option as a parameter of
+the `odata` endpoint URI, with `toD` when it changes per message.
+
+A percent-encoded character in the key is now sent as given: before, it was decoded when the query options were
+appended, so a key such as `'A%2FB'` was sent as `'A/B'`.
 
 === camel-rss - the feed is read with timeouts, and the data format writes in the encoding of the feed
 
