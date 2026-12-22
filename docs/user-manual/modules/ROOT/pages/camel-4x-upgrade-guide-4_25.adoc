@@ -3905,3 +3905,14 @@ option by its old name must use the new name.
 The XML and YAML model writers now write each of these data formats by its own name inside `dataFormats` (`<json>` in
 XML, `- json:` in YAML). Before, they wrote only its id, in a `<dataFormat>` element or a `dataFormats` entry with no
 kind, so the kind of data format and its options were lost.
+
+=== camel-ai-tool - the parameter options of an endpoint are added to the parameters of the component
+
+The `+parameter.*+` and `+outputParameter.*+` options of an `ai-tool` endpoint are now added to the parameters and the
+output parameters set on the component (in its `configuration`). Before, a tool with any such option of its own lost
+all the parameters of the component, so a model or an MCP client did not see them. An option of the endpoint, such as
+`parameter.locale.required=true`, still replaces the same option of the component for that tool. When some tools must
+not have these parameters, set them on the endpoints of the tools that need them rather than on the component.
+
+A parameter type that is not known, such as `parameter.count=intger` or `parameter.tags=array`, is now logged at `WARN`
+when the route starts. The parameter is still a string, as before.
