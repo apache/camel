@@ -214,6 +214,7 @@ public class CometdComponent extends DefaultComponent implements SSLContextParam
         }
     }
 
+    @SuppressWarnings("deprecation")
     protected CometDServlet createServletForConnector(Server server, CometdEndpoint endpoint)
             throws Exception {
         CometDServlet servlet = new CometDServlet();

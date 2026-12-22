@@ -103,10 +103,16 @@ public class CometdEndpoint extends DefaultEndpoint implements EndpointServiceLo
     @UriParam(defaultValue = "1500",
               description = "Passed to the CometD servlet as the multiFrameInterval parameter, which CometD 9 does not read,"
                             + " so it has no effect.")
+    @Metadata(deprecationNote = "CometD 9 does not read the multiFrameInterval parameter of the servlet, so this option"
+                                + " has no effect. Remove it from the endpoint.")
+    @Deprecated
     private int multiFrameInterval = 1500;
     @UriParam(defaultValue = "true",
               description = "Passed to the CometD servlet as the JSONCommented parameter, which CometD 9 does not read, so it"
                             + " has no effect.")
+    @Metadata(deprecationNote = "CometD 9 does not read the JSONCommented parameter of the servlet, so this option has no"
+                                + " effect. Remove it from the endpoint.")
+    @Deprecated
     private boolean jsonCommented = true;
     @UriParam(label = "consumer",
               description = "Whether the consumer adds the attributes of the CometD session of the publishing client as"
@@ -116,6 +122,9 @@ public class CometdEndpoint extends DefaultEndpoint implements EndpointServiceLo
     @UriParam(defaultValue = "1", enums = "0,1,2",
               description = "Passed to the CometD servlet as the logLevel parameter, which CometD 9 does not read, so it has"
                             + " no effect. Set the level of the org.cometd loggers in the logging configuration instead.")
+    @Metadata(deprecationNote = "CometD 9 does not read the logLevel parameter of the servlet, so this option has no"
+                                + " effect. Set the level of the org.cometd loggers in the logging configuration instead.")
+    @Deprecated
     private int logLevel = 1;
     @UriParam(description = "Whether the server adds the Jetty CrossOriginFilter, which answers the CORS requests of the"
                             + " origins in allowedOrigins. The filter is mapped to filterPath. The first endpoint that starts"
@@ -270,6 +279,7 @@ public class CometdEndpoint extends DefaultEndpoint implements EndpointServiceLo
         this.maxInterval = maxInterval;
     }
 
+    @Deprecated
     public int getMultiFrameInterval() {
         return multiFrameInterval;
     }
@@ -278,10 +288,12 @@ public class CometdEndpoint extends DefaultEndpoint implements EndpointServiceLo
      * Passed to the CometD servlet as the multiFrameInterval parameter, which CometD 9 does not read, so it has no
      * effect.
      */
+    @Deprecated
     public void setMultiFrameInterval(int multiFrameInterval) {
         this.multiFrameInterval = multiFrameInterval;
     }
 
+    @Deprecated
     public boolean isJsonCommented() {
         return jsonCommented;
     }
@@ -289,6 +301,7 @@ public class CometdEndpoint extends DefaultEndpoint implements EndpointServiceLo
     /**
      * Passed to the CometD servlet as the JSONCommented parameter, which CometD 9 does not read, so it has no effect.
      */
+    @Deprecated
     public void setJsonCommented(boolean commented) {
         jsonCommented = commented;
     }
@@ -306,6 +319,7 @@ public class CometdEndpoint extends DefaultEndpoint implements EndpointServiceLo
         return sessionHeadersEnabled;
     }
 
+    @Deprecated
     public int getLogLevel() {
         return logLevel;
     }
@@ -314,6 +328,7 @@ public class CometdEndpoint extends DefaultEndpoint implements EndpointServiceLo
      * Passed to the CometD servlet as the logLevel parameter, which CometD 9 does not read, so it has no effect. Set
      * the level of the org.cometd loggers in the logging configuration instead.
      */
+    @Deprecated
     public void setLogLevel(int logLevel) {
         this.logLevel = logLevel;
     }
