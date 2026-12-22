@@ -105,12 +105,18 @@ public abstract class EmbeddedDebeziumConfiguration implements Cloneable {
               javaType = "java.time.Duration")
     private long offsetCommitTimeoutMs = 5000;
     // internal.key.converter
+    @Metadata(deprecationNote = "Debezium 3.x does not read internal.key.converter. Remove this option; there is no"
+                                + " replacement.")
+    @Deprecated
     @UriParam(label = LABEL_NAME, defaultValue = "org.apache.kafka.connect.json.JsonConverter",
               description = "The converter class that Camel passes to Debezium as internal.key.converter. Debezium does"
                             + " not read this property: it always stores the keys of the offsets as JSON, so this option has"
                             + " no effect.")
     private String internalKeyConverter = JsonConverter.class.getName();
     // internal.value.converter
+    @Metadata(deprecationNote = "Debezium 3.x does not read internal.value.converter. Remove this option; there is no"
+                                + " replacement.")
+    @Deprecated
     @UriParam(label = LABEL_NAME, defaultValue = "org.apache.kafka.connect.json.JsonConverter",
               description = "The converter class that Camel passes to Debezium as internal.value.converter. Debezium does"
                             + " not read this property: it always stores the values of the offsets as JSON, so this option"
@@ -480,6 +486,7 @@ public abstract class EmbeddedDebeziumConfiguration implements Cloneable {
         this.offsetStoragePartitions = offsetStoragePartitions;
     }
 
+    @Deprecated
     public String getInternalKeyConverter() {
         return internalKeyConverter;
     }
@@ -488,10 +495,12 @@ public abstract class EmbeddedDebeziumConfiguration implements Cloneable {
      * The converter class that Camel passes to Debezium as internal.key.converter. Debezium does not read this
      * property: it always stores the keys of the offsets as JSON, so this option has no effect.
      */
+    @Deprecated
     public void setInternalKeyConverter(String internalKeyConverter) {
         this.internalKeyConverter = internalKeyConverter;
     }
 
+    @Deprecated
     public String getInternalValueConverter() {
         return internalValueConverter;
     }
@@ -500,6 +509,7 @@ public abstract class EmbeddedDebeziumConfiguration implements Cloneable {
      * The converter class that Camel passes to Debezium as internal.value.converter. Debezium does not read this
      * property: it always stores the values of the offsets as JSON, so this option has no effect.
      */
+    @Deprecated
     public void setInternalValueConverter(String internalValueConverter) {
         this.internalValueConverter = internalValueConverter;
     }

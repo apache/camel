@@ -123,7 +123,8 @@ public interface DebeziumMysqlComponentBuilderFactory {
          * The converter class that Camel passes to Debezium as
          * internal.key.converter. Debezium does not read this property: it
          * always stores the keys of the offsets as JSON, so this option has no
-         * effect.
+         * effect. Deprecation note: Debezium 3.x does not read
+         * internal.key.converter. Remove this option; there is no replacement.
          * 
          * The option is a: &lt;code&gt;java.lang.String&lt;/code&gt; type.
          * 
@@ -133,6 +134,7 @@ public interface DebeziumMysqlComponentBuilderFactory {
          * &#64;param internalKeyConverter the value to set
          * &#64;return the dsl builder
          */
+        @Deprecated
         default DebeziumMysqlComponentBuilder internalKeyConverter(java.lang.String internalKeyConverter) {
             doSetProperty("internalKeyConverter", internalKeyConverter);
             return this;
@@ -143,7 +145,9 @@ public interface DebeziumMysqlComponentBuilderFactory {
          * The converter class that Camel passes to Debezium as
          * internal.value.converter. Debezium does not read this property: it
          * always stores the values of the offsets as JSON, so this option has
-         * no effect.
+         * no effect. Deprecation note: Debezium 3.x does not read
+         * internal.value.converter. Remove this option; there is no
+         * replacement.
          * 
          * The option is a: &lt;code&gt;java.lang.String&lt;/code&gt; type.
          * 
@@ -153,6 +157,7 @@ public interface DebeziumMysqlComponentBuilderFactory {
          * &#64;param internalValueConverter the value to set
          * &#64;return the dsl builder
          */
+        @Deprecated
         default DebeziumMysqlComponentBuilder internalValueConverter(java.lang.String internalValueConverter) {
             doSetProperty("internalValueConverter", internalValueConverter);
             return this;

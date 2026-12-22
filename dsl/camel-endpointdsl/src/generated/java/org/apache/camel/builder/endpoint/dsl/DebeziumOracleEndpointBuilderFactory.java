@@ -94,7 +94,8 @@ public interface DebeziumOracleEndpointBuilderFactory {
          * The converter class that Camel passes to Debezium as
          * internal.key.converter. Debezium does not read this property: it
          * always stores the keys of the offsets as JSON, so this option has no
-         * effect.
+         * effect. Deprecation note: Debezium 3.x does not read
+         * internal.key.converter. Remove this option; there is no replacement.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -104,6 +105,7 @@ public interface DebeziumOracleEndpointBuilderFactory {
          * @param internalKeyConverter the value to set
          * @return the dsl builder
          */
+        @Deprecated
         default DebeziumOracleEndpointBuilder internalKeyConverter(String internalKeyConverter) {
             doSetProperty("internalKeyConverter", internalKeyConverter);
             return this;
@@ -112,7 +114,9 @@ public interface DebeziumOracleEndpointBuilderFactory {
          * The converter class that Camel passes to Debezium as
          * internal.value.converter. Debezium does not read this property: it
          * always stores the values of the offsets as JSON, so this option has
-         * no effect.
+         * no effect. Deprecation note: Debezium 3.x does not read
+         * internal.value.converter. Remove this option; there is no
+         * replacement.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -122,6 +126,7 @@ public interface DebeziumOracleEndpointBuilderFactory {
          * @param internalValueConverter the value to set
          * @return the dsl builder
          */
+        @Deprecated
         default DebeziumOracleEndpointBuilder internalValueConverter(String internalValueConverter) {
             doSetProperty("internalValueConverter", internalValueConverter);
             return this;

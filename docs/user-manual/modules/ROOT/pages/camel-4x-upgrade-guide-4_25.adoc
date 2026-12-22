@@ -3905,3 +3905,11 @@ option by its old name must use the new name.
 The XML and YAML model writers now write each of these data formats by its own name inside `dataFormats` (`<json>` in
 XML, `- json:` in YAML). Before, they wrote only its id, in a `<dataFormat>` element or a `dataFormats` entry with no
 kind, so the kind of data format and its options were lost.
+
+=== camel-debezium - internalKeyConverter and internalValueConverter deprecated
+
+The `internalKeyConverter` and `internalValueConverter` options of all the debezium components (camel-debezium-db2,
+camel-debezium-mongodb, camel-debezium-mysql, camel-debezium-oracle, camel-debezium-postgres and
+camel-debezium-sqlserver) are deprecated. Camel passes them to Debezium as `internal.key.converter` and
+`internal.value.converter`, but Debezium 3.x does not read these properties: it always stores the offsets as JSON, so
+the options have no effect. Remove them from the endpoint and component configuration; there is no replacement.
