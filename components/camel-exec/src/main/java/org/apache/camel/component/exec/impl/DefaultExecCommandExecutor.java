@@ -21,6 +21,7 @@ import java.io.ByteArrayOutputStream;
 import java.io.File;
 import java.io.IOException;
 import java.io.InputStream;
+import java.time.Duration;
 import java.util.List;
 import java.util.Locale;
 import java.util.Set;
@@ -122,7 +123,7 @@ public class DefaultExecCommandExecutor implements ExecCommandExecutor {
             executor.setWorkingDirectory(new File(execCommand.getWorkingDir()).getAbsoluteFile());
         }
         if (execCommand.getTimeout() != ExecEndpoint.NO_TIMEOUT) {
-            executor.setWatchdog(new ExecuteWatchdog(execCommand.getTimeout()));
+            executor.setWatchdog(ExecuteWatchdog.builder().setTimeout(Duration.ofMillis(execCommand.getTimeout())).get());
         }
         executor.setProcessDestroyer(new ShutdownHookProcessDestroyer());
         return executor;

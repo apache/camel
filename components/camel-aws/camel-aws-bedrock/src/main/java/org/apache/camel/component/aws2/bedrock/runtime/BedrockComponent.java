@@ -53,9 +53,10 @@ public class BedrockComponent extends HealthCheckComponent {
                 && Boolean.FALSE.equals(configuration.isUseProfileCredentialsProvider())
                 && Boolean.FALSE.equals(configuration.isUseSessionCredentials())
                 && configuration.getBedrockRuntimeClient() == null
+                && configuration.getBedrockRuntimeAsyncClient() == null
                 && (configuration.getAccessKey() == null || configuration.getSecretKey() == null)) {
             throw new IllegalArgumentException(
-                    "useDefaultCredentialsProvider is set to false, useProfileCredentialsProvider is set to false, useSessionCredentials is set to false, Amazon Bedrock runtime client or accessKey and secretKey must be specified");
+                    "useDefaultCredentialsProvider is set to false, useProfileCredentialsProvider is set to false, useSessionCredentials is set to false, bedrockRuntimeClient, bedrockRuntimeAsyncClient or accessKey and secretKey must be specified");
         }
 
         return endpoint;
