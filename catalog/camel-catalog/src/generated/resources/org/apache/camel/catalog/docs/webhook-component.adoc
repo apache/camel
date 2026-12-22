@@ -18,6 +18,7 @@ The Webhook meta-component allows other Camel components to configure webhooks o
 
 .The following components currently provide webhook endpoints:
 
+- xref:clickup-component.adoc[Camel ClickUp]
 - xref:telegram-component.adoc[Camel Telegram]
 - xref:whatsapp-component.adoc[Camel WhatsApp]
 

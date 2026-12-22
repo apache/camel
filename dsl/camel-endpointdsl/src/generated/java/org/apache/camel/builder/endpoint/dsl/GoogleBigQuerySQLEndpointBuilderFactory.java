@@ -270,7 +270,8 @@ public interface GoogleBigQuerySQLEndpointBuilderFactory {
          * Path parameter: projectId (required)
          * The ID of the Google Cloud project that runs the query jobs. The
          * endpoint also sets it as the project of the BigQuery client that it
-         * creates.
+         * creates. If empty, such as google-bigquery-sql::classpath:query.sql,
+         * the projectId of the component is used.
          * 
          * Path parameter: queryString (required)
          * The GoogleSQL (standard SQL) query or statement to run, or a resource
@@ -301,7 +302,8 @@ public interface GoogleBigQuerySQLEndpointBuilderFactory {
          * Path parameter: projectId (required)
          * The ID of the Google Cloud project that runs the query jobs. The
          * endpoint also sets it as the project of the BigQuery client that it
-         * creates.
+         * creates. If empty, such as google-bigquery-sql::classpath:query.sql,
+         * the projectId of the component is used.
          * 
          * Path parameter: queryString (required)
          * The GoogleSQL (standard SQL) query or statement to run, or a resource

@@ -213,7 +213,8 @@ public class KuduProducer extends DefaultProducer {
     private void doScan(Exchange exchange, String tableName) throws KuduException {
         List<String> columnNames = (List<String>) exchange.getIn().getHeader(KuduConstants.CAMEL_KUDU_SCAN_COLUMN_NAMES);
         KuduPredicate predicate = (KuduPredicate) exchange.getIn().getHeader(KuduConstants.CAMEL_KUDU_SCAN_PREDICATE);
-        long limit = Optional.ofNullable((Long) exchange.getIn().getHeader(KuduConstants.CAMEL_KUDU_SCAN_LIMIT)).orElse(-1L);
+        long limit = Optional.ofNullable(exchange.getIn().getHeader(KuduConstants.CAMEL_KUDU_SCAN_LIMIT, Long.class))
+                .orElse(-1L);
         exchange.getIn().setBody(KuduUtils.doScan(tableName, endpoint.getKuduClient(), columnNames, predicate, limit));
     }
 }

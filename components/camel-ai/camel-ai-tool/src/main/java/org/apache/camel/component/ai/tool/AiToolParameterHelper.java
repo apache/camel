@@ -73,6 +73,8 @@ public final class AiToolParameterHelper {
      * <li>{@code city.required=true} — marks as required</li>
      * <li>{@code unit.enum=celsius,fahrenheit} — defines allowed values</li>
      * </ul>
+     * A type that is not known (such as a typo, or a JSON Schema type like {@code array}) is logged at WARN, and the
+     * parameter is then a string. A property that is not known is logged at WARN and ignored.
      */
     public static Map<String, ParameterDef> parseParameterMetadata(Map<String, String> parameters) {
         Map<String, ParameterDef> metadata = new HashMap<>();
@@ -97,6 +99,12 @@ public final class AiToolParameterHelper {
                             propertyName, paramName);
                 }
             } else {
+                if (value != null && !value.isBlank() && !isKnownType(value)) {
+                    LOG.warn("Unknown type '{}' for parameter '{}' -- the parameter is a string. "
+                             + "Supported types are: string, integer (int, long), number (double, float) "
+                             + "and boolean (bool)",
+                            value, key);
+                }
                 metadata.computeIfAbsent(key, k -> new ParameterDef()).setType(value);
             }
         }
@@ -437,6 +445,13 @@ public final class AiToolParameterHelper {
             return Boolean.FALSE;
         }
         throw new IllegalArgumentException("Not a boolean: " + value);
+    }
+
+    private static boolean isKnownType(String type) {
+        return switch (type.toLowerCase(Locale.ROOT)) {
+            case "string", "integer", "int", "long", "number", "double", "float", "boolean", "bool" -> true;
+            default -> false;
+        };
     }
 
     private static String mapType(String type) {
