@@ -307,7 +307,7 @@ The camel.management supports 31 options, which are listed below.
 
 
 === Camel Debugger configurations
-The camel.debug supports 16 options, which are listed below.
+The camel.debug supports 17 options, which are listed below.
 
 [width="100%",cols="2,5,^1,2",options="header"]
 |===
