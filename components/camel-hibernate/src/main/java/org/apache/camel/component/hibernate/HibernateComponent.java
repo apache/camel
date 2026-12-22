@@ -63,6 +63,8 @@ public class HibernateComponent extends DefaultComponent {
     private Map<String, Object> hibernateProperties = new HashMap<>();
 
     private boolean sessionFactoryOwned;
+    // true when doStart() took the SessionFactory from the registry or bootstrapped it, so doStop() clears it again
+    private boolean sessionFactoryResolved;
     private StandardServiceRegistry serviceRegistry;
 
     public HibernateComponent() {
@@ -83,6 +85,7 @@ public class HibernateComponent extends DefaultComponent {
         sessionFactory = getCamelContext().getRegistry().findSingleByType(SessionFactory.class);
         if (sessionFactory != null) {
             sessionFactoryOwned = false;
+            sessionFactoryResolved = true;
             LOG.info("Reusing existing Hibernate SessionFactory found in Camel registry (external, unowned).");
             return;
         }
@@ -91,6 +94,7 @@ public class HibernateComponent extends DefaultComponent {
         validateSchemaAction(schemaAction);
         sessionFactory = createAndBootstrapSessionFactory();
         sessionFactoryOwned = true;
+        sessionFactoryResolved = true;
         LOG.info("Successfully bootstrapped native Hibernate SessionFactory (component-created, owned).");
     }
 
@@ -104,8 +108,12 @@ public class HibernateComponent extends DefaultComponent {
             StandardServiceRegistryBuilder.destroy(serviceRegistry);
             serviceRegistry = null;
         }
-        sessionFactory = null;
+        // keep a SessionFactory that was configured with setSessionFactory(), so it is used again on the next start
+        if (sessionFactoryResolved) {
+            sessionFactory = null;
+        }
         sessionFactoryOwned = false;
+        sessionFactoryResolved = false;
         super.doStop();
     }
 
@@ -118,7 +126,7 @@ public class HibernateComponent extends DefaultComponent {
         }
 
         setProperties(endpoint, parameters);
-        endpoint.setSessionFactory(sessionFactory);
+        // no SessionFactory is set on the endpoint here: it takes the one of the component each time it starts
 
         return endpoint;
     }
@@ -221,6 +229,7 @@ public class HibernateComponent extends DefaultComponent {
     public void setSessionFactory(SessionFactory sessionFactory) {
         this.sessionFactory = sessionFactory;
         this.sessionFactoryOwned = false;
+        this.sessionFactoryResolved = false;
     }
 
     public Object getDataSource() {
