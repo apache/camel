@@ -3906,25 +3906,8 @@ The XML and YAML model writers now write each of these data formats by its own n
 XML, `- json:` in YAML). Before, they wrote only its id, in a `<dataFormat>` element or a `dataFormats` entry with no
 kind, so the kind of data format and its options were lost.
 
-=== camel-xmpp - anonymous login, participant domain, pubsub messages, start failures and createAccount
+=== camel-xmpp - a pubsub consumer routes a chat message once, and only from the participant
 
-* Without the `user` option, the connection that the endpoint builds (no `connectionConfig`) now logs in anonymously
-  (SASL ANONYMOUS). Before, the login failed, so the consumer or producer did not start.
-* The private chat producer now completes a `participant` without a domain with the XMPP domain of the server, as the
-  consumer does. Before, every message failed.
-* The room producer no longer sets the from address of the messages it sends (the server sets it), so it also works
-  without the `user` option. A room endpoint without the `user` option must set the `nickname` option: the consumer or
-  producer now fails to be created without it. Before, it failed when it entered the room.
-* A consumer with `pubsub=true` now routes a chat message (of type normal or chat, with a body, from a full JID) only
-  once, and only when it comes from the participant. Before, a message of type normal was routed twice, and from every
-  sender.
-* With `testConnectionOnStartup=false`, a failed login or a refused room entry no longer fails the start: the consumer
-  tries again every `connectionPollDelay` seconds, as it does when the server cannot be reached, and the chat and room
-  producers connect and enter their room at the first message. Before, only a server that could not be reached was
-  handled so.
-* With `createAccount=true`, a connection to an account that exists already (the server refuses the registration with
-  a conflict error) now logs in to it. Before, the connection failed, so the route did not start again after the first
-  start.
-* The `doc` option has the label `common` instead of `consumer` (the producer uses it too), and the `CamelXmppDoc`
-  header has the label `common` and the Java type `org.jivesoftware.smack.packet.Stanza`, as the pubsub producer sets
-  it to the `PubSub` packet that it sends.
+A consumer with `pubsub=true` now routes a chat message (of type normal or chat, with a body, from a full JID) only
+once, and only when it comes from the participant. Before, a message of type normal was routed twice, and from every
+sender.
