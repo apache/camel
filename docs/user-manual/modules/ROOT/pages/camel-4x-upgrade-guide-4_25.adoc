@@ -3905,3 +3905,9 @@ option by its old name must use the new name.
 The XML and YAML model writers now write each of these data formats by its own name inside `dataFormats` (`<json>` in
 XML, `- json:` in YAML). Before, they wrote only its id, in a `<dataFormat>` element or a `dataFormats` entry with no
 kind, so the kind of data format and its options were lost.
+
+=== camel-jgroups-raft - unused values of JGroupsRaftEventType deprecated
+
+The values `APPLY`, `READ_CONTENT_FROM` and `WRITE_CONTENT_TO` of `org.apache.camel.component.jgroups.raft.JGroupsRaftEventType`
+are deprecated. The consumer never sent them in the `CamelJGroupsRaftEventType` header: it sends only `LEADER` and
+`FOLLOWER` (with `enableRoleChangeEvents`). The values will be removed in a future release.

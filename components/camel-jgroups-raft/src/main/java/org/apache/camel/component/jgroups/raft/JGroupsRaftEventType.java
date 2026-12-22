@@ -16,10 +16,29 @@
  */
 package org.apache.camel.component.jgroups.raft;
 
+/**
+ * The values of the CamelJGroupsRaftEventType header. The consumer sends only LEADER and FOLLOWER (with
+ * enableRoleChangeEvents).
+ */
 public enum JGroupsRaftEventType {
     LEADER,
     FOLLOWER,
+    /**
+     * @deprecated never sent: the log entries are applied by the StateMachine of the component (stateMachine option),
+     *             not by the consumer. It will be removed in a future release.
+     */
+    @Deprecated
     APPLY,
+    /**
+     * @deprecated never sent: the snapshot is read by the StateMachine of the component (stateMachine option), not by
+     *             the consumer. It will be removed in a future release.
+     */
+    @Deprecated
     READ_CONTENT_FROM,
+    /**
+     * @deprecated never sent: the snapshot is written by the StateMachine of the component (stateMachine option), not
+     *             by the consumer. It will be removed in a future release.
+     */
+    @Deprecated
     WRITE_CONTENT_TO
 }
