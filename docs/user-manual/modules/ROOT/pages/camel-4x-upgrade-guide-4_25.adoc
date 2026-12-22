@@ -3913,11 +3913,7 @@ such as `kudu://localhost:7051/TestTable?operation=insert`. Before, it was only 
 string for every endpoint of a table. Tooling or JMX queries that matched the old string must match the full URI.
 
 A `kudu` endpoint without the `operation` option now fails to start, with a message that names the operations. Before,
-the route started and every exchange failed with a `NullPointerException`. The `operation` option and the `tableName`
-path parameter are now marked as required in the catalog.
-
-The `CamelKuduScanLimit` header is now converted to a `long`, so an `Integer` or a `String` value works. Before, any
-value other than a `Long` failed the exchange with a `ClassCastException`.
+the route started and every exchange failed with a `NullPointerException`.
 
 The `KuduEndpoint(String, KuduComponent)` constructor is deprecated: use `KuduEndpoint(String uri, String remaining,
 KuduComponent)`.
