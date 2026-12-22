@@ -16,8 +16,8 @@
  */
 package org.apache.camel.component.ai.tool;
 
+import java.util.LinkedHashMap;
 import java.util.Map;
-import java.util.stream.Collectors;
 
 import org.apache.camel.CamelContext;
 import org.apache.camel.Endpoint;
@@ -76,22 +76,31 @@ public class AiToolComponent extends DefaultComponent {
             config.overrideWith(endpointConfiguration);
         }
 
+        // the parameter.* and outputParameter.* options of the endpoint are added to those of the component (the copy
+        // above), and an option of the endpoint replaces the same option of the component
         Map<String, Object> toolParameters = PropertiesHelper.extractProperties(parameters, "parameter.");
         if (!toolParameters.isEmpty()) {
-            config.setParameters(toolParameters.entrySet().stream()
-                    .collect(Collectors.toMap(Map.Entry::getKey, e -> e.getValue().toString())));
+            config.setParameters(addParameters(config.getParameters(), toolParameters));
         }
 
         Map<String, Object> outputToolParameters = PropertiesHelper.extractProperties(parameters, "outputParameter.");
         if (!outputToolParameters.isEmpty()) {
-            config.setOutputParameters(outputToolParameters.entrySet().stream()
-                    .collect(Collectors.toMap(Map.Entry::getKey, e -> e.getValue().toString())));
+            config.setOutputParameters(addParameters(config.getOutputParameters(), outputToolParameters));
         }
 
         AiToolEndpoint endpoint = new AiToolEndpoint(uri, this, toolName, config);
 
         setProperties(endpoint, parameters);
         return endpoint;
+    }
+
+    private static Map<String, String> addParameters(Map<String, String> componentParameters, Map<String, Object> options) {
+        Map<String, String> answer = new LinkedHashMap<>();
+        if (componentParameters != null) {
+            answer.putAll(componentParameters);
+        }
+        options.forEach((key, value) -> answer.put(key, String.valueOf(value)));
+        return answer;
     }
 
     public AiToolConfiguration getConfiguration() {

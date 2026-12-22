@@ -30,9 +30,11 @@ import org.apache.camel.util.concurrent.CamelThreadFactory;
 public class LumberjackConsumer extends DefaultConsumer {
     private final LumberjackServer lumberjackServer;
 
-    public LumberjackConsumer(LumberjackEndpoint endpoint, Processor processor, String host, int port, SSLContext sslContext) {
+    public LumberjackConsumer(LumberjackEndpoint endpoint, Processor processor, String host, int port, SSLContext sslContext,
+                              int maxFrameSize, long maxDecompressedSize) {
         super(endpoint, processor);
-        lumberjackServer = new LumberjackServer(host, port, sslContext, getThreadFactory(), this::onMessageReceived);
+        lumberjackServer = new LumberjackServer(
+                host, port, sslContext, getThreadFactory(), this::onMessageReceived, maxFrameSize, maxDecompressedSize);
     }
 
     @Override

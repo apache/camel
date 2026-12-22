@@ -48,7 +48,11 @@ In the case of consumer, `accountName` and `queueName` are required.
 In the case of producer, it depends on the operation that being requested, for example, if operation is on a service level, e.b: `listQueues`, only `accountName` is required, but in the case
 of operation being requested on the queue level, e.g.: `createQueue, `sendMessage`, etc., both `accountName` and `queueName` are required.
 
-The queue will be created if it does not already exist.
+The queue is not created by the consumer or by most producer operations: they need an existing queue. Only
+`sendMessage` with `createQueue=true` (or the `CamelAzureStorageQueueCreateQueue` header) creates the queue if it
+does not exist, and the `createQueue` operation creates it on request. When the queue of a consumer does not exist,
+the consumer logs a WARN once and receives no messages until the queue is created.
+
 You can append query options to the URI in the following format: `?options=value&option2=value&...`
 
 
@@ -57,8 +61,6 @@ include::partial$component-configure-options.adoc[]
 include::partial$component-endpoint-options.adoc[]
 include::partial$component-endpoint-headers.adoc[]
 // component options: END
-
-*Required information options:*
 
 *Required information options:*
 

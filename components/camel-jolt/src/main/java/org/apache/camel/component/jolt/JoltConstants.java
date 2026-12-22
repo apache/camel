@@ -37,12 +37,12 @@ public final class JoltConstants {
     /**
      * A Map of values that the modify-overwrite-beta, modify-default-beta and modify-define-beta operations of the spec
      * can refer to with a caret followed by the key. The producer reads it only when allowTemplateFromHeader is true.
-     * The transform must take a context: of the transformDsl types only Chainr does, and the others fail the exchange.
+     * The transform must take a context: of the transformDsl types only Chainr does, and the others ignore the header.
      */
     @Metadata(description = "A Map of values that the modify-overwrite-beta, modify-default-beta and modify-define-beta"
                             + " operations of the spec can refer to with a caret followed by the key. The"
                             + " producer reads it only when allowTemplateFromHeader is true. The transform must take a"
-                            + " context: of the transformDsl types only Chainr does, and the others fail the exchange.",
+                            + " context: of the transformDsl types only Chainr does, and the others ignore the header.",
               javaType = "Map<String, Object>")
     public static final String JOLT_CONTEXT = "CamelJoltContext";
 

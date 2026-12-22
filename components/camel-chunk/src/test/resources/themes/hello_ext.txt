@@ -1,0 +1,1 @@
+Hello {$headers.name} from the template with the txt extension.

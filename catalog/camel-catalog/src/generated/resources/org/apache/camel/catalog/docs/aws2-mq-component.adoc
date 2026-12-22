@@ -139,6 +139,10 @@ from("direct:createBroker")
     .to("aws2-mq://test?amazonMqClient=#amazonMqClient&operation=createBroker");
 ----
 
+The `CamelAwsMQBrokerEngineVersion` and `CamelAwsMQBrokerUsers` headers are optional. Without the engine version, Amazon MQ
+uses the latest version of the engine. Without users, the request has no users, which Amazon MQ accepts for a broker with
+OAuth 2.0 and rejects for a broker that needs a user.
+
 - deleteBroker: this operation will delete an MQ Broker in AWS
 
 [tabs]

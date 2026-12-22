@@ -2809,7 +2809,7 @@ public class StaticEndpointBuilders {
      * describeEndpoints is an operation of both.
      * There are 2 enums and the value can be one of: write, query
      * 
-     * Path parameter: label (required)
+     * Path parameter: label
      * A logical name of the endpoint, which you choose freely. The producer
      * does not use it: the database, table or query to act on is given in
      * headers.
@@ -2839,7 +2839,7 @@ public class StaticEndpointBuilders {
      * describeEndpoints is an operation of both.
      * There are 2 enums and the value can be one of: write, query
      * 
-     * Path parameter: label (required)
+     * Path parameter: label
      * A logical name of the endpoint, which you choose freely. The producer
      * does not use it: the database, table or query to act on is given in
      * headers.
@@ -3491,7 +3491,7 @@ public class StaticEndpointBuilders {
      * 
      * Syntax: <code>azure-storage-queue:accountName/queueName</code>
      * 
-     * Path parameter: accountName
+     * Path parameter: accountName (required)
      * The name of the Azure Storage account, which gives the address
      * https://accountName.queue.core.windows.net of its queue service. If the
      * credentials option is set, the account name of those credentials gives
@@ -3519,7 +3519,7 @@ public class StaticEndpointBuilders {
      * 
      * Syntax: <code>azure-storage-queue:accountName/queueName</code>
      * 
-     * Path parameter: accountName
+     * Path parameter: accountName (required)
      * The name of the Azure Storage account, which gives the address
      * https://accountName.queue.core.windows.net of its queue service. If the
      * credentials option is set, the account name of those credentials gives
@@ -4771,10 +4771,12 @@ public class StaticEndpointBuilders {
      * Syntax: <code>couchbase:protocol://hostname:port</code>
      * 
      * Path parameter: protocol (required)
-     * The scheme of the endpoint address, such as http, which is needed to
-     * parse the address. The connection to the cluster does not use it: the SDK
-     * connects to the hostname and the additionalHosts with its default ports,
-     * unless connectionString is set
+     * The scheme of the endpoint address, needed to parse it. A secure scheme
+     * (couchbases or https) makes the SDK connect to the cluster with TLS; a
+     * plain scheme (couchbase or http) connects without TLS. The hostname and
+     * the additionalHosts are used with the SDK default ports; the port in the
+     * address is not used for the connection. Not used when connectionString is
+     * set
      * 
      * Path parameter: hostname (required)
      * The host name of a node of the Couchbase cluster, which the SDK
@@ -4805,10 +4807,12 @@ public class StaticEndpointBuilders {
      * Syntax: <code>couchbase:protocol://hostname:port</code>
      * 
      * Path parameter: protocol (required)
-     * The scheme of the endpoint address, such as http, which is needed to
-     * parse the address. The connection to the cluster does not use it: the SDK
-     * connects to the hostname and the additionalHosts with its default ports,
-     * unless connectionString is set
+     * The scheme of the endpoint address, needed to parse it. A secure scheme
+     * (couchbases or https) makes the SDK connect to the cluster with TLS; a
+     * plain scheme (couchbase or http) connects without TLS. The hostname and
+     * the additionalHosts are used with the SDK default ports; the port in the
+     * address is not used for the connection. Not used when connectionString is
+     * set
      * 
      * Path parameter: hostname (required)
      * The host name of a node of the Couchbase cluster, which the SDK
@@ -8126,6 +8130,7 @@ public class StaticEndpointBuilders {
      * the audio in one synchronous call, so it suits short audio (the service
      * accepts up to one minute). The CamelGoogleCloudSpeechToTextOperation
      * header overrides it, and with pojoRequest=true it is ignored.
+     * There are 1 enums and the value can be one of: recognize
      * 
      * @param path operation
      * @return the dsl builder
@@ -8148,6 +8153,7 @@ public class StaticEndpointBuilders {
      * the audio in one synchronous call, so it suits short audio (the service
      * accepts up to one minute). The CamelGoogleCloudSpeechToTextOperation
      * header overrides it, and with pojoRequest=true it is ignored.
+     * There are 1 enums and the value can be one of: recognize
      * 
      * @param componentName to use a custom component name for the endpoint
      * instead of the default name
@@ -10939,7 +10945,7 @@ public class StaticEndpointBuilders {
      * 
      * Syntax: <code>jmx:serverURL</code>
      * 
-     * Path parameter: serverURL
+     * Path parameter: serverURL (required)
      * The MBean server to connect to: platform for the platform MBean server of
      * the JVM that runs Camel, or the JMX service URL of a remote MBean server,
      * for example service:jmx:rmi:///jndi/rmi://localhost:1099/jmxrmi. The
@@ -10962,7 +10968,7 @@ public class StaticEndpointBuilders {
      * 
      * Syntax: <code>jmx:serverURL</code>
      * 
-     * Path parameter: serverURL
+     * Path parameter: serverURL (required)
      * The MBean server to connect to: platform for the platform MBean server of
      * the JVM that runs Camel, or the JMX service URL of a remote MBean server,
      * for example service:jmx:rmi:///jndi/rmi://localhost:1099/jmxrmi. The
@@ -20492,7 +20498,7 @@ public class StaticEndpointBuilders {
      * it. If the URI has no host, the defaultHost option of the component is
      * used.
      * 
-     * Path parameter: port (required)
+     * Path parameter: port
      * The port number. The server consumer binds its HTTP server to it, and
      * with 0 to a free port that the operating system picks. The producer and a
      * consumer with consumeAsClient=true connect to it, and with 0 to port 80,
@@ -20529,7 +20535,7 @@ public class StaticEndpointBuilders {
      * it. If the URI has no host, the defaultHost option of the component is
      * used.
      * 
-     * Path parameter: port (required)
+     * Path parameter: port
      * The port number. The server consumer binds its HTTP server to it, and
      * with 0 to a free port that the operating system picks. The producer and a
      * consumer with consumeAsClient=true connect to it, and with 0 to port 80,

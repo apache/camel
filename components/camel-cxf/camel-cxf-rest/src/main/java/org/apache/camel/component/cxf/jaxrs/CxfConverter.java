@@ -100,7 +100,10 @@ public final class CxfConverter {
     public static InputStream soapMessageToInputStream(final SOAPMessage soapMessage, Exchange exchange)
             throws SOAPException, IOException {
         CachedOutputStream cos = new CachedOutputStream(exchange);
-        soapMessage.writeTo(cos);
+        // close it once written, so that a spooled message does not hold a file open until the exchange completes
+        try (cos) {
+            soapMessage.writeTo(cos);
+        }
         return cos.getInputStream();
     }
 

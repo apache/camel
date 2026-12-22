@@ -42,11 +42,9 @@ public interface WatsonxDataConstants {
 
     // Schema
     /**
-     * The name of the schema. Overrides the schemaName option. createSchema takes the name of the new schema from this
-     * header only.
+     * The name of the schema. Overrides the schemaName option.
      */
-    @Metadata(description = "The name of the schema. Overrides the schemaName option. createSchema takes the"
-                            + " name of the new schema from this header only.",
+    @Metadata(description = "The name of the schema. Overrides the schemaName option.",
               javaType = "String")
     String SCHEMA_NAME = HEADER_PREFIX + "SchemaName";
 

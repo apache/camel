@@ -104,7 +104,6 @@ public class TarFileDataFormat extends ServiceSupport implements DataFormat, Dat
         // (CAMEL-26009), so take the size from the body itself
         long filelength;
         InputStream is;
-        CachedOutputStream cos = null;
         File file = asFile(graph);
         if (graph instanceof byte[] bytes) {
             filelength = bytes.length;
@@ -114,9 +113,10 @@ public class TarFileDataFormat extends ServiceSupport implements DataFormat, Dat
             is = exchange.getContext().getTypeConverter().mandatoryConvertTo(InputStream.class, exchange, graph);
         } else {
             // the size is not known up front, so copy the body to a stream cache first
-            cos = new CachedOutputStream(exchange);
+            CachedOutputStream cos = new CachedOutputStream(exchange);
             InputStream body = exchange.getContext().getTypeConverter().mandatoryConvertTo(InputStream.class, exchange, graph);
-            try {
+            // close the cache before it is read, so that a spooled body is complete
+            try (cos) {
                 filelength = copyAndCount(body, cos);
             } finally {
                 IOHelper.close(body);
@@ -134,7 +134,7 @@ public class TarFileDataFormat extends ServiceSupport implements DataFormat, Dat
             IOHelper.copy(is, tos);
         } finally {
             tos.closeArchiveEntry();
-            IOHelper.close(is, tos, cos);
+            IOHelper.close(is, tos);
         }
 
         String newFilename = filename + ".tar";
