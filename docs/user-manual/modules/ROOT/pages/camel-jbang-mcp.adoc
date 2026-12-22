@@ -580,6 +580,18 @@ passed as the file name, is answered with the argument the source goes in.
   and the `options` that bind them (`/o:order/o:id` with `{"namespace": {"o": "urn:acme:order"}}`), which is the
   `namespace` option of the xpath in a route (`namespace: [{key: o, value: urn:acme:order}]`), or the form that needs
   no namespaces (`/*[local-name()='order']/*[local-name()='id']`). A prefix bound to another namespace is named.
+  Two general checks add a short note to an error, and to a result that gives nothing (null, empty, or the text of
+  a calculation that was not done). The body: whether it is JSON, XML, CSV, YAML, or a List or Map as Groovy or
+  Java prints it (`[[id:1, amount:100]]`), and what the language reads, with one hint for each: CSV and XML text
+  read as fields, how a route unmarshals them; XML for `jsonpath`, or JSON for `xpath`, the language that reads it;
+  a printed List, to pass it as JSON text, as no data format reads it; a JSON array read as one object
+  (`body.orderId` gives the field of each element), to pick an element or split. The language: what it cannot do,
+  from one table: `simple` and `jsonpath` cannot calculate over a list, and the note gives the Groovy expression
+  that can, with the names of the expression (`body.lines.sum { it.qty * it.price }`); `${...}` is simple syntax,
+  which `groovy` and `jsonpath` do not have; a language such as `groovy` is not a function of simple; the
+  `jsonpath` function of simple takes the path alone; an option the language does not have lists those it has; and
+  the result types `xquery` takes. A result that gives nothing, with no other note, says what the body has: the keys
+  of a JSON object, the root element of XML and its namespace, or the lines and columns of CSV.
 
 | `camel_eval_dataformat`
 | Tries a data format on a sample body, as `marshal` or `unmarshal` does in a route, in the running integration
@@ -593,7 +605,9 @@ passed as the file name, is answered with the argument the source goes in.
   of a Map or List in `outputShape` (`a List of 1 element, a Map of 2 keys: sku, qty`), or the error of the data
   format, so an agent that writes a mapping sees what the next step of the route gets without reloading it.
   A body that starts with `file:` is text, not a file to read. An integration before Camel 4.25 only unmarshals:
-  a marshal, or a body that starts with `file:`, runs locally instead, which the answer notes.
+  a marshal, or a body that starts with `file:`, runs locally instead, which the answer notes. The same check of
+  the body as for `camel_eval_expression` notes an unmarshal whose data format reads another kind of text than the
+  body is, such as `json` on XML or CSV text.
 
 | `camel_dependency_for_class`
 | Which Maven dependency provides a class, and how to declare it. Local first: the known dependencies
