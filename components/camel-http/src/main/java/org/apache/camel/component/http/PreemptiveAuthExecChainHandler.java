@@ -64,8 +64,8 @@ public class PreemptiveAuthExecChainHandler implements ExecChainHandler {
             Credentials credentials = credentialsProvider.getCredentials(new AuthScope(httpHost), context);
             if (credentials == null) {
                 if (!isEndpointAuthScope(httpHost)) {
-                    // another host or port than the endpoint (such as from the CamelHttpUri header): send the
-                    // request without credentials, as when the server asks for them
+                    // another scheme, host or port than the endpoint (such as from the CamelHttpUri header): send
+                    // the request without credentials, as when the server asks for them
                     return chain.proceed(request, scope);
                 }
                 credentials = HttpCredentialsHelper.getCredentials(endpoint.getAuthMethod(), endpoint.getAuthUsername(),
