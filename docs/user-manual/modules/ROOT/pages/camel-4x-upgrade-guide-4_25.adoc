@@ -4031,3 +4031,11 @@ A `webhookComponentName` set on the endpoint is now checked against the `compone
 set on the webhook component already was. When both are set and differ, creating the endpoint now fails with an
 `IllegalArgumentException`, instead of starting the webhook on another REST component than the one the REST
 configuration is meant for.
+
+=== camel-ai-tool - the parameter options of an endpoint are added to the parameters of the component
+
+The `+parameter.*+` and `+outputParameter.*+` options of an `ai-tool` endpoint are now added to the parameters and the
+output parameters set on the component (in its `configuration`). Before, a tool with any such option of its own lost
+all the parameters of the component, so a model or an MCP client did not see them. An option of the endpoint, such as
+`parameter.locale.required=true`, still replaces the same option of the component for that tool. When some tools must
+not have these parameters, set them on the endpoints of the tools that need them rather than on the component.
