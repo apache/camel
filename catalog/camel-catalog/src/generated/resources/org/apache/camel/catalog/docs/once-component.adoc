@@ -215,7 +215,8 @@ The body, headers, variables and exchange properties will automatically be conve
 - long
 
 This also applies to a value that is loaded from a resource (such as `file:` or `classpath:`).
-The text is converted as is: a resource that ends with a line break is not converted, and stays a `String`.
+Spaces and line breaks around a boolean or a number in the resource do not matter (`123` followed by a line break
+becomes the `Integer` 123). Any other text from a resource is kept as is, line breaks included.
 
 And for any other its `String` or the output from executing a language.
 

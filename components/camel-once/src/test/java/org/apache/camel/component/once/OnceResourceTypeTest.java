@@ -46,6 +46,12 @@ public class OnceResourceTypeTest extends CamelTestSupport {
         assertEquals("1,jack\n2,moe", msg.getHeader("text"));
         assertEquals(Integer.valueOf(456), mock.getReceivedExchanges().get(0).getVariable("price"));
         assertEquals(Integer.valueOf(456), mock.getReceivedExchanges().get(0).getProperty("price"));
+        // a line break or spaces around a number or boolean in a resource do not matter
+        assertEquals(Integer.valueOf(123), msg.getHeader("numberNewline"));
+        assertEquals(Integer.valueOf(789), msg.getHeader("numberSpaces"));
+        assertEquals(Boolean.TRUE, msg.getHeader("flagNewline"));
+        // any other text from a resource is kept as is, line break included
+        assertEquals("hello\n", msg.getHeader("textNewline"));
     }
 
     @Override
@@ -56,7 +62,9 @@ public class OnceResourceTypeTest extends CamelTestSupport {
                 from("once:tick?delay=-1&body=classpath:price.txt&header.inline=123&header.price=classpath:price.txt"
                      + "&header.big=classpath:big-number.txt&header.flag=classpath:flag.txt"
                      + "&header.text=file:src/test/resources/data.csv&variable.price=classpath:price.txt"
-                     + "&exchangeProperty.price=classpath:price.txt")
+                     + "&exchangeProperty.price=classpath:price.txt"
+                     + "&header.numberNewline=classpath:number-newline.txt&header.numberSpaces=classpath:number-spaces.txt"
+                     + "&header.flagNewline=classpath:flag-newline.txt&header.textNewline=classpath:text-newline.txt")
                         .to("mock:result");
             }
         };
