@@ -748,7 +748,6 @@ public interface TelegramEndpointBuilderFactory {
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
-         * Required: true
          * Group: security
          * 
          * @param authorizationToken the value to set
@@ -1196,7 +1195,6 @@ public interface TelegramEndpointBuilderFactory {
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
-         * Required: true
          * Group: security
          * 
          * @param authorizationToken the value to set
@@ -1452,7 +1450,6 @@ public interface TelegramEndpointBuilderFactory {
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
-         * Required: true
          * Group: security
          * 
          * @param authorizationToken the value to set
@@ -1657,7 +1654,7 @@ public interface TelegramEndpointBuilderFactory {
          * org.apache.camel.component.telegram.TelegramMediaType or String}
          * type.
          * 
-         * Group: common
+         * Group: producer
          * 
          * @return the name of the header {@code TelegramMediaType}.
          */
@@ -1671,7 +1668,7 @@ public interface TelegramEndpointBuilderFactory {
          * 
          * The option is a: {@code String} type.
          * 
-         * Group: common
+         * Group: producer
          * 
          * @return the name of the header {@code TelegramMediaTitleCaption}.
          */
@@ -1686,7 +1683,7 @@ public interface TelegramEndpointBuilderFactory {
          * The option is a: {@code
          * org.apache.camel.component.telegram.model.ReplyMarkup} type.
          * 
-         * Group: common
+         * Group: producer
          * 
          * @return the name of the header {@code TelegramMediaMarkup}.
          */
@@ -1703,7 +1700,7 @@ public interface TelegramEndpointBuilderFactory {
          * The option is a: {@code
          * org.apache.camel.component.telegram.TelegramParseMode} type.
          * 
-         * Group: common
+         * Group: producer
          * 
          * @return the name of the header {@code TelegramParseMode}.
          */
@@ -1716,7 +1713,7 @@ public interface TelegramEndpointBuilderFactory {
          * 
          * The option is a: {@code long} type.
          * 
-         * Group: common
+         * Group: consumer
          * 
          * @return the name of the header {@code MessageTimestamp}.
          */

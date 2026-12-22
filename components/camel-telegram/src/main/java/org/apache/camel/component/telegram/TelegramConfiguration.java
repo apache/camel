@@ -37,7 +37,6 @@ public class TelegramConfiguration {
                             + " carries it in the request URL. If not set, the authorizationToken of the component is used.",
               label = "security",
               security = "secret")
-    @Metadata(required = true)
     private String authorizationToken;
 
     @UriParam(description = "The host name of the HTTP proxy for the calls of the consumer and the producer to the Bot API."
