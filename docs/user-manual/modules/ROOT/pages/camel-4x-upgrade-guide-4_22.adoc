@@ -323,6 +323,20 @@ whose relative path is empty. The requests that such an inclusion now restricts 
 status 401 without them. Exclusions still match the path only as it is written, and inclusions that end with a
 wildcard, such as `+/admin/*+`, match the same requests as before.
 
+=== camel-jetty - the filters of an endpoint run for each request the endpoint serves
+
+The servlet filters of a `jetty` endpoint (the `filters` option, the `CrossOriginFilter` of `enableCORS`, and the
+multipart filter of `enableMultipartFilter` or `multipartFilter`) used to be mapped in Jetty to the literal path of
+the endpoint. A request that Camel routes to the endpoint under another path, such as a Rest DSL path template
+(`+/orders/{id}+`), the path in another letter case, the path with a trailing slash, or a path below it with
+`matchOnUriPrefix`, was served without the filters. Two endpoints on the same path with different
+`httpMethodRestrict` ran the filters twice, and the filters stayed in place after the route was stopped or removed.
+
+The filters now run once for each request the endpoint serves, with the same path matching that routes the request
+to the endpoint, and they do not run for requests of other endpoints on the same port. They are added when the route
+starts and removed when it stops, and a filter instance that several endpoints share is initialized once and
+destroyed when the last of them stops. Requests that no endpoint serves (404 or 405) no longer run any filters.
+
 === camel-cxfrs - response headers named after CXF request properties keep their names
 
 When the `cxfrs` producer copies the headers of a response to the message, a header named after one of the CXF request
