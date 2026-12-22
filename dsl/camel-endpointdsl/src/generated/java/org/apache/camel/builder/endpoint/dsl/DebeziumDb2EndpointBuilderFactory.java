@@ -58,7 +58,7 @@ public interface DebeziumDb2EndpointBuilderFactory {
          * additionalProperties(String, Object) method to add a value (call the
          * method multiple times to set more values).
          * 
-         * Group: common
+         * Group: consumer
          * 
          * @param key the option key
          * @param value the option value
@@ -81,7 +81,7 @@ public interface DebeziumDb2EndpointBuilderFactory {
          * additionalProperties(String, Object) method to add a value (call the
          * method multiple times to set more values).
          * 
-         * Group: common
+         * Group: consumer
          * 
          * @param values the values
          * @return the dsl builder
@@ -134,6 +134,8 @@ public interface DebeziumDb2EndpointBuilderFactory {
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
+         * Default:
+         * io.debezium.engine.spi.OffsetCommitPolicy$PeriodicCommitOffsetPolicy
          * Group: consumer
          * 
          * @param offsetCommitPolicy the value to set

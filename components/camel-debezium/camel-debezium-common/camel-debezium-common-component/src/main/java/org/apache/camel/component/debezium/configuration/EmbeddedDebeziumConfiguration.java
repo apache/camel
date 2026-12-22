@@ -85,7 +85,7 @@ public abstract class EmbeddedDebeziumConfiguration implements Cloneable {
                                                 + " KafkaOffsetBackingStore.")
     private int offsetStorageReplicationFactor;
     // offset.commit.policy
-    @UriParam(label = LABEL_NAME,
+    @UriParam(label = LABEL_NAME, defaultValue = "io.debezium.engine.spi.OffsetCommitPolicy$PeriodicCommitOffsetPolicy",
               description = "The Java class that decides when the offsets are committed. It must implement"
                             + " io.debezium.engine.spi.OffsetCommitPolicy. The default PeriodicCommitOffsetPolicy commits"
                             + " every offsetFlushIntervalMs, and AlwaysCommitOffsetPolicy commits after each batch of"
@@ -117,7 +117,7 @@ public abstract class EmbeddedDebeziumConfiguration implements Cloneable {
                             + " has no effect.")
     private String internalValueConverter = JsonConverter.class.getName();
     // Additional properties
-    @UriParam(label = "common", prefix = "additionalProperties.", multiValue = true,
+    @UriParam(label = LABEL_NAME, prefix = "additionalProperties.", multiValue = true,
               description = "Properties for the Debezium engine and connector that have no option of their own, such as"
                             + " the Kafka brokers of the KafkaOffsetBackingStore or single message transformations, for"
                             + " example additionalProperties.bootstrap.servers=localhost:9092.")

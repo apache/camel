@@ -62,7 +62,7 @@ public interface DebeziumPostgresComponentBuilderFactory {
          * The option is a: &lt;code&gt;java.util.Map&amp;lt;java.lang.String,
          * java.lang.Object&amp;gt;&lt;/code&gt; type.
          * 
-         * Group: common
+         * Group: consumer
          * 
          * &#64;param additionalProperties the value to set
          * &#64;return the dsl builder
@@ -158,6 +158,7 @@ public interface DebeziumPostgresComponentBuilderFactory {
             return this;
         }
     
+        
         /**
          * The Java class that decides when the offsets are committed. It must
          * implement io.debezium.engine.spi.OffsetCommitPolicy. The default
@@ -166,6 +167,8 @@ public interface DebeziumPostgresComponentBuilderFactory {
          * 
          * The option is a: &lt;code&gt;java.lang.String&lt;/code&gt; type.
          * 
+         * Default:
+         * io.debezium.engine.spi.OffsetCommitPolicy$PeriodicCommitOffsetPolicy
          * Group: consumer
          * 
          * &#64;param offsetCommitPolicy the value to set
