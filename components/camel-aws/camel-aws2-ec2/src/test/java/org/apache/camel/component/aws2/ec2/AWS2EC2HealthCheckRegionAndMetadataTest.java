@@ -51,9 +51,21 @@ public class AWS2EC2HealthCheckRegionAndMetadataTest extends CamelTestSupport {
     }
 
     @Test
+    public void healthCheckUpWithClientAndUnsupportedRegion() {
+        AWS2EC2Endpoint endpoint = context.getEndpoint("aws2-ec2://client?operation=describeInstances&region=nowhere",
+                AWS2EC2Endpoint.class);
+
+        HealthCheck.Result result = new AWS2EC2ProducerHealthCheck(endpoint, "test").call();
+
+        assertEquals(HealthCheck.State.UP, result.getState(), () -> "health check: " + result.getMessage().orElse(""));
+    }
+
+    @Test
     public void healthCheckDownWithUnsupportedRegion() {
         AWS2EC2Endpoint endpoint = context.getEndpoint("aws2-ec2://test?operation=describeInstances&region=nowhere",
                 AWS2EC2Endpoint.class);
+        // without a client, the client would be built for the region
+        endpoint.getConfiguration().setAmazonEc2Client(null);
 
         HealthCheck.Result result = new AWS2EC2ProducerHealthCheck(endpoint, "test").call();
 

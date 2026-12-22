@@ -40,8 +40,8 @@ public class AWS2EC2ProducerHealthCheck extends AbstractHealthCheck {
 
         try {
             AWS2EC2Configuration configuration = aws2EC2Endpoint.getConfiguration();
-            // the region option is not set when the AWS SDK resolves the region itself, or a custom client is used
-            if (ObjectHelper.isNotEmpty(configuration.getRegion())
+            // the region option is only used to build a client, not when a client is set or autowired
+            if (configuration.getAmazonEc2Client() == null && ObjectHelper.isNotEmpty(configuration.getRegion())
                     && !Ec2Client.serviceMetadata().regions().contains(Region.of(configuration.getRegion()))) {
                 builder.message("The service is not supported in this region");
                 builder.down();
