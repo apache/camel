@@ -3905,3 +3905,10 @@ option by its old name must use the new name.
 The XML and YAML model writers now write each of these data formats by its own name inside `dataFormats` (`<json>` in
 XML, `- json:` in YAML). Before, they wrote only its id, in a `<dataFormat>` element or a `dataFormats` entry with no
 kind, so the kind of data format and its options were lost.
+
+=== camel-once - a whole number loaded from a resource becomes an Integer or a Long
+
+A value of the `body`, `header.*`, `variable.*` or `exchangeProperty.*` options that is loaded from a resource
+(`file:`, `classpath:`, `http:` and so on) is now converted in the same way as a value written in the option: a whole
+number becomes an `Integer`, or a `Long` if it is too large for an `Integer`. Before, only `true` and `false` were
+converted (to a `Boolean`), and a number loaded from a resource stayed a `String`.

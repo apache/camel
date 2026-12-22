@@ -181,11 +181,13 @@ public class OnceConsumer extends DefaultConsumer implements StartupListener {
         } else if ("false".equalsIgnoreCase(answer)) {
             return false;
         } else {
-            Object val = camelContext.getTypeConverter().tryConvertTo(Integer.class, exchange, data);
+            // convert the resolved text (which may be loaded from a resource), the same as true/false above
+            Object source = answer != null ? answer : data;
+            Object val = camelContext.getTypeConverter().tryConvertTo(Integer.class, exchange, source);
             if (val != null) {
                 return val;
             }
-            val = camelContext.getTypeConverter().tryConvertTo(Long.class, exchange, data);
+            val = camelContext.getTypeConverter().tryConvertTo(Long.class, exchange, source);
             if (val != null) {
                 return val;
             }

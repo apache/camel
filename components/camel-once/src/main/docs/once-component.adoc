@@ -208,11 +208,14 @@ As you can see this just tells groovy to multiply the amount variable with 3.
 
 === Automatic type conversion
 
-The body, header, and variables will automatically be converted to the best suitable type for boolean and integers:
+The body, headers, variables and exchange properties will automatically be converted to the best suitable type for boolean and integers:
 
 - boolean
 - int
 - long
+
+This also applies to a value that is loaded from a resource (such as `file:` or `classpath:`).
+The text is converted as is: a resource that ends with a line break is not converted, and stays a `String`.
 
 And for any other its `String` or the output from executing a language.
 
