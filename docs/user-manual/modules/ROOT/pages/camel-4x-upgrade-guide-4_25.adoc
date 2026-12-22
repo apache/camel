@@ -3905,3 +3905,18 @@ option by its old name must use the new name.
 The XML and YAML model writers now write each of these data formats by its own name inside `dataFormats` (`<json>` in
 XML, `- json:` in YAML). Before, they wrote only its id, in a `<dataFormat>` element or a `dataFormats` entry with no
 kind, so the kind of data format and its options were lost.
+
+=== camel-slack - maxResults is a number, and an empty token is no token
+
+* The `maxResults` option is now an `int` instead of a `String`. `SlackEndpoint.getMaxResults()` and
+  `setMaxResults(int)` use `int`, and a value that is not a number now fails when the endpoint is created, instead of at
+  every poll of the consumer. A value given as text in an endpoint URI, a YAML or XML route, or a property is converted
+  as before.
+* The producer now treats an empty `token` (for example a property placeholder that resolves to an empty value) as no
+  token: with a `webhookUrl`, it posts to the webhook. Before, it called `chat.postMessage` with the empty token, which
+  Slack rejected.
+* With `conversationType=IM`, the consumer finds the direct message by the user ID of the other member or by the
+  conversation ID given as the channel. Before, it failed to start with a `NullPointerException`, because a direct
+  message has no name.
+* The deprecated `username` option (the name shown as the author of the messages) is no longer a secret option, so it
+  is not masked in logs and tooling anymore.
