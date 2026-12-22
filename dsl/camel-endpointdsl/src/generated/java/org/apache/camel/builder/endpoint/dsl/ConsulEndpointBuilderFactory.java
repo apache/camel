@@ -164,7 +164,8 @@ public interface ConsulEndpointBuilderFactory {
         }
         /**
          * Comma separated tags. The consul endpoints do not use this option, so
-         * setting it has no effect.
+         * setting it has no effect. Deprecation note: Not used: the consul
+         * endpoints do not read this option, so setting it has no effect.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -173,6 +174,7 @@ public interface ConsulEndpointBuilderFactory {
          * @param tags the value to set
          * @return the dsl builder
          */
+        @Deprecated
         default ConsulEndpointConsumerBuilder tags(String tags) {
             doSetProperty("tags", tags);
             return this;
@@ -837,7 +839,8 @@ public interface ConsulEndpointBuilderFactory {
         }
         /**
          * Comma separated tags. The consul endpoints do not use this option, so
-         * setting it has no effect.
+         * setting it has no effect. Deprecation note: Not used: the consul
+         * endpoints do not read this option, so setting it has no effect.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -846,6 +849,7 @@ public interface ConsulEndpointBuilderFactory {
          * @param tags the value to set
          * @return the dsl builder
          */
+        @Deprecated
         default ConsulEndpointProducerBuilder tags(String tags) {
             doSetProperty("tags", tags);
             return this;
@@ -1352,7 +1356,8 @@ public interface ConsulEndpointBuilderFactory {
         }
         /**
          * Comma separated tags. The consul endpoints do not use this option, so
-         * setting it has no effect.
+         * setting it has no effect. Deprecation note: Not used: the consul
+         * endpoints do not read this option, so setting it has no effect.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -1361,6 +1366,7 @@ public interface ConsulEndpointBuilderFactory {
          * @param tags the value to set
          * @return the dsl builder
          */
+        @Deprecated
         default ConsulEndpointBuilder tags(String tags) {
             doSetProperty("tags", tags);
             return this;

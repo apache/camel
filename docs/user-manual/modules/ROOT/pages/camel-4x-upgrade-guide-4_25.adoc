@@ -3906,7 +3906,10 @@ The XML and YAML model writers now write each of these data formats by its own n
 XML, `- json:` in YAML). Before, they wrote only its id, in a `<dataFormat>` element or a `dataFormats` entry with no
 kind, so the kind of data format and its options were lost.
 
-=== camel-consul - an unknown API fails
+=== camel-consul - an unknown API fails, the tags option is deprecated
 
 An endpoint with an unknown API, such as `consul:kvv` or `consul:events`, now fails to be created with an
 `IllegalArgumentException` that lists the supported APIs. Before, any unknown value gave a `kv` endpoint.
+
+The `tags` option is deprecated. The consul endpoints never used it, so setting it had no effect. Remove it from
+the endpoint URIs and the component configuration.
