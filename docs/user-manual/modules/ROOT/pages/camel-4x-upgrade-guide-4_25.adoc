@@ -4071,3 +4071,9 @@ the route started and every exchange failed with a `NullPointerException`.
 
 The `KuduEndpoint(String, KuduComponent)` constructor is deprecated: use `KuduEndpoint(String uri, String remaining,
 KuduComponent)`.
+
+=== camel-xmpp - a pubsub consumer routes a chat message once, and only from the participant
+
+A consumer with `pubsub=true` now routes a chat message (of type normal or chat, with a body, from a full JID) only
+once, and only when it comes from the participant. Before, a message of type normal was routed twice, and from every
+sender.
