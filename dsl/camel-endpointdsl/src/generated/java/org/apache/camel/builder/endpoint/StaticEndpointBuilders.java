@@ -17920,7 +17920,8 @@ public class StaticEndpointBuilders {
      * #general, a channel ID, or a user ID for a direct message, as
      * chat.postMessage of Slack accepts. For the consumer, the name of the
      * conversation without #, such as general, which it looks up among the
-     * conversations of conversationType.
+     * conversations of conversationType. A direct message (IM) has no name:
+     * give the user ID of the other member, or the ID of the conversation.
      * 
      * @param path channel
      * @return the dsl builder
@@ -17944,7 +17945,8 @@ public class StaticEndpointBuilders {
      * #general, a channel ID, or a user ID for a direct message, as
      * chat.postMessage of Slack accepts. For the consumer, the name of the
      * conversation without #, such as general, which it looks up among the
-     * conversations of conversationType.
+     * conversations of conversationType. A direct message (IM) has no name:
+     * give the user ID of the other member, or the ID of the conversation.
      * 
      * @param componentName to use a custom component name for the endpoint
      * instead of the default name

@@ -4052,3 +4052,10 @@ The `mongodb-gridfs` endpoint no longer closes the `MongoClient` that it looks u
 itself can use it as well, as with `camel-mongodb`. A Spring Boot or Quarkus client is closed by the framework that
 created it. If you bind a client into the registry yourself, close it when your application stops (for example with
 `destroyMethod: close` on the bean).
+
+=== camel-slack - maxResults is a number
+
+The `maxResults` option is now an `int` instead of a `String`. `SlackEndpoint.getMaxResults()` and
+`setMaxResults(int)` use `int`, and a value that is not a number now fails when the endpoint is created, instead of at
+every poll of the consumer. A value given as text in an endpoint URI, a YAML or XML route, or a property is converted
+as before.
