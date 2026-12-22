@@ -1055,7 +1055,9 @@ public interface XmlSignerEndpointBuilderFactory {
          * ID attributes of the elements that get a detached signature. Replaces
          * the xpathsToIdAttributes option. Only the signer reads it.
          * 
-         * The option is a: {@code String} type.
+         * The option is a: {@code
+         * java.util.List<javax.xml.crypto.dsig.spec.XPathFilterParameterSpec>}
+         * type.
          * 
          * Group: producer
          * 

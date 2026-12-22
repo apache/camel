@@ -101,18 +101,6 @@ public class XmlVerifierEndpoint extends DefaultEndpoint {
 
     @Override
     public Consumer createConsumer(Processor processor) throws Exception {
-        return null;
-    }
-
-    @Override
-    protected void doInit() throws Exception {
-        super.doInit();
-
-        Object ns = configuration.getOutputNodeSearch();
-        if (ns instanceof String && ns.toString().startsWith("#")) {
-            // its a reference lookup
-
-        }
-
+        throw new UnsupportedOperationException("XML Signature endpoints are not meant to be consumed from.");
     }
 }
