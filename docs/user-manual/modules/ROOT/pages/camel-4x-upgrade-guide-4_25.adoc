@@ -3905,3 +3905,11 @@ option by its old name must use the new name.
 The XML and YAML model writers now write each of these data formats by its own name inside `dataFormats` (`<json>` in
 XML, `- json:` in YAML). Before, they wrote only its id, in a `<dataFormat>` element or a `dataFormats` entry with no
 kind, so the kind of data format and its options were lost.
+
+=== camel-json-validator - contentCache=false loads the schema for each message
+
+The `contentCache` option of `json-validator` had no effect: the endpoint loaded the schema on the first message and
+kept it, also with `contentCache=false`. With `contentCache=false` the endpoint now loads the schema for each message,
+so a changed schema file is used without a restart. This costs the loading and parsing of the schema on each message.
+The default (`contentCache=true`) is unchanged: the schema is loaded once, and the JMX operation `clearContentCache`
+makes the endpoint load it again on the next message.

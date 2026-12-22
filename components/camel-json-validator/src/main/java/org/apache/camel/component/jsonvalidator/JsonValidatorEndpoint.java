@@ -185,9 +185,15 @@ public class JsonValidatorEndpoint extends ResourceEndpoint {
         }
 
         // Get a local copy of the current schema to improve concurrency.
-        Schema localSchema = this.schema;
-        if (localSchema == null) {
-            localSchema = getOrCreateSchema();
+        Schema localSchema;
+        if (isContentCache()) {
+            localSchema = this.schema;
+            if (localSchema == null) {
+                localSchema = getOrCreateSchema();
+            }
+        } else {
+            // no content cache: load the schema for each message, so a changed schema is used
+            localSchema = this.uriSchemaLoader.createSchema(getCamelContext(), getResourceUri());
         }
         try {
             if (shouldUseHeader()) {
@@ -214,7 +220,7 @@ public class JsonValidatorEndpoint extends ResourceEndpoint {
 
                     if (!errors.isEmpty()) {
                         this.log.debug("Validated JSON has {} errors", errors.size());
-                        this.errorHandler.handleErrors(exchange, schema, new HashSet<>(errors));
+                        this.errorHandler.handleErrors(exchange, localSchema, new HashSet<>(errors));
                     } else {
                         this.log.debug("Validated JSON success");
                     }
@@ -224,7 +230,7 @@ public class JsonValidatorEndpoint extends ResourceEndpoint {
             throw e; // already as validation error
         } catch (Exception e) {
             // general error
-            this.errorHandler.handleErrors(exchange, schema, e);
+            this.errorHandler.handleErrors(exchange, localSchema, e);
         } finally {
             if (cache != null) {
                 cache.reset();
@@ -252,13 +258,16 @@ public class JsonValidatorEndpoint extends ResourceEndpoint {
     private Schema getOrCreateSchema() throws Exception {
         getInternalLock().lock();
         try {
-            if (this.schema == null) {
-                this.schema = this.uriSchemaLoader.createSchema(getCamelContext(), getResourceUri());
+            Schema answer = this.schema;
+            if (answer == null) {
+                answer = this.uriSchemaLoader.createSchema(getCamelContext(), getResourceUri());
+                this.schema = answer;
             }
+            // return the local copy, as clearContentCache may set the field to null at any time
+            return answer;
         } finally {
             getInternalLock().unlock();
         }
-        return this.schema;
     }
 
     @Override
