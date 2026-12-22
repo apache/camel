@@ -31,6 +31,7 @@ import java.util.Map;
 import com.x5.template.Chunk;
 import com.x5.template.Snippet;
 import com.x5.template.Theme;
+import com.x5.template.ThemeConfig;
 import org.apache.camel.Category;
 import org.apache.camel.Component;
 import org.apache.camel.Exchange;
@@ -44,7 +45,9 @@ import org.apache.camel.spi.UriEndpoint;
 import org.apache.camel.spi.UriParam;
 import org.apache.camel.support.ExchangeHelper;
 import org.apache.camel.support.ResourceHelper;
+import org.apache.camel.util.FileUtil;
 import org.apache.camel.util.IOHelper;
+import org.apache.camel.util.ObjectHelper;
 import org.apache.commons.io.IOUtils;
 
 import static org.apache.camel.component.chunk.ChunkConstants.CHUNK_ENDPOINT_URI_PREFIX;
@@ -79,9 +82,11 @@ public class ChunkEndpoint extends ResourceEndpoint {
                             + " ISO-8859-1. If not set, Chunk uses UTF-8, or the value of the chunk.template.charset system"
                             + " property. It does not apply to a resourceUri with a scheme such as classpath: or file:.")
     private String encoding;
-    @UriParam(description = "The folder of the template files, as a path on the classpath that is a directory of the file"
-                            + " system, for example mythemes. Chunk looks up a resourceUri without a scheme, and the templates"
-                            + " that a template includes, in this folder. If not set, Chunk uses the themes folder.")
+    @UriParam(description = "The folder of the template files, as a path on the classpath, for example mythemes. The folder"
+                            + " can be a directory of the file system or a folder inside a JAR. Chunk looks up a resourceUri"
+                            + " without a scheme, and the templates that a template includes, in this folder. If not set,"
+                            + " Chunk uses the themes folder of the working directory, then the themes folder on the"
+                            + " classpath.")
     private String themeFolder;
     @UriParam(description = "The subfolder of themeFolder that holds the template files. Chunk reads it as a comma-separated"
                             + " list of theme layers, and a later layer takes precedence when several hold the same template."
@@ -91,7 +96,10 @@ public class ChunkEndpoint extends ResourceEndpoint {
                             + " with the tag {#example_1}. The producer then renders only this part. It applies only to a"
                             + " resourceUri without a scheme.")
     private String themeLayer;
-    @UriParam(description = "Not used: Chunk loads the template files of the theme folder with the file extension chtml.")
+    @UriParam(defaultValue = "chtml",
+              description = "The file extension, without the dot, of the template files that Chunk loads from the theme"
+                            + " folder. For example, with html Chunk loads a resourceUri without a scheme, such as"
+                            + " mytemplate, from the file mytemplate.html.")
     private String extension;
 
     public ChunkEndpoint() {
@@ -274,14 +282,23 @@ public class ChunkEndpoint extends ResourceEndpoint {
 
     private Theme getOrCreateTheme() {
         if (theme == null) {
+            String ext = ObjectHelper.isNotEmpty(extension) ? extension : ThemeConfig.STANDARD_DEFAULT_EXT;
             if (themeFolder == null && themeSubfolder == null) {
-                theme = new Theme();
-            } else if (themeFolder != null && themeSubfolder == null) {
-                URL url = getCamelContext().getClassResolver().loadResourceAsURL(themeFolder);
-                theme = new Theme(url.getPath(), "");
+                theme = new Theme(null, null, ext);
+            } else if (themeFolder == null) {
+                throw new IllegalArgumentException(
+                        "The themeSubfolder option " + themeSubfolder + " needs the themeFolder option on endpoint: "
+                                                   + this);
             } else {
                 URL url = getCamelContext().getClassResolver().loadResourceAsURL(themeFolder);
-                theme = new Theme(url.getPath(), themeSubfolder);
+                if (url == null) {
+                    throw new IllegalArgumentException(
+                            "The themeFolder " + themeFolder + " is not found on the classpath, on endpoint: " + this);
+                }
+                theme = new Theme(url.getPath(), themeSubfolder != null ? themeSubfolder : "", ext);
+                // when the folder is inside a JAR, then the path above is not a folder of the file system,
+                // and Chunk loads the templates from this folder on the classpath instead
+                theme.setClasspathThemesFolder("/" + FileUtil.stripLeadingSeparator(themeFolder));
             }
             if (encoding != null) {
                 theme.setEncoding(encoding);
@@ -331,9 +348,10 @@ public class ChunkEndpoint extends ResourceEndpoint {
     }
 
     /**
-     * The folder of the template files, as a path on the classpath that is a directory of the file system, for example
-     * mythemes. Chunk looks up a resourceUri without a scheme, and the templates that a template includes, in this
-     * folder. If not set, Chunk uses the themes folder.
+     * The folder of the template files, as a path on the classpath, for example mythemes. The folder can be a directory
+     * of the file system or a folder inside a JAR. Chunk looks up a resourceUri without a scheme, and the templates
+     * that a template includes, in this folder. If not set, Chunk uses the themes folder of the working directory, then
+     * the themes folder on the classpath.
      */
     public void setThemeFolder(String themeFolder) {
         this.themeFolder = themeFolder;
@@ -368,7 +386,8 @@ public class ChunkEndpoint extends ResourceEndpoint {
     }
 
     /**
-     * Not used: Chunk loads the template files of the theme folder with the file extension chtml.
+     * The file extension, without the dot, of the template files that Chunk loads from the theme folder. For example,
+     * with html Chunk loads a resourceUri without a scheme, such as mytemplate, from the file mytemplate.html.
      */
     public void setExtension(String extension) {
         this.extension = extension;
