@@ -19,6 +19,7 @@ package org.apache.camel.component.aws2.ddb.transform;
 
 import java.math.BigDecimal;
 import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.ListIterator;
 import java.util.Map;
@@ -50,8 +51,10 @@ import software.amazon.awssdk.services.dynamodb.model.ReturnValue;
  * Json property names map to attribute keys and Json property values map to attribute values.
  *
  * During mapping the Json property types resolve to the respective attribute types
- * ({@code String, StringSet, Boolean, Number, NumberSet, Map, Null}). Primitive typed arrays in Json get mapped to
- * {@code StringSet} or {@code NumberSet} attribute values.
+ * ({@code String, StringSet, Boolean, Number, NumberSet, List, Map, Null}). Unique string arrays map to
+ * {@code StringSet} ({@code SS}) and unique number arrays map to {@code NumberSet} ({@code NS}); empty arrays, arrays
+ * with duplicates, or other arrays (objects, booleans, mixed values, nested arrays, or {@code null} elements) map to
+ * {@code List} ({@code L}) by transforming elements recursively.
  *
  * The input type supports the operations: PutItem, UpdateItem, DeleteItem
  *
@@ -65,7 +68,7 @@ import software.amazon.awssdk.services.dynamodb.model.ReturnValue;
  * For DeleteItem operation the Json body defines only the primary key attributes that identify the item to delete.
  *
  * For UpdateItem operation the Json body defines both key attributes to identify the item to be updated and all item
- * attributes tht get updated on the item.
+ * attributes that get updated on the item.
  *
  * The given Json body can use "key" and "item" as top level properties that will be mapped to respective attribute
  * value maps:
@@ -299,16 +302,31 @@ public class Ddb2JsonDataTypeTransformer extends Transformer {
                     .build();
         }
 
-        if (value instanceof List) {
-            List<?> values = (List<?>) value;
-
+        if (value instanceof List<?> values) {
             if (values.isEmpty()) {
                 return AttributeValue.builder().l(List.of()).build();
-            } else if (values.get(0) instanceof Number) {
-                return AttributeValue.builder().ns(values.stream().map(Object::toString).collect(Collectors.toList())).build();
-            } else {
-                return AttributeValue.builder().ss(values.stream().map(Object::toString).collect(Collectors.toList())).build();
             }
+
+            if (values.stream().allMatch(String.class::isInstance)) {
+                List<String> strings = values.stream()
+                        .map(String.class::cast)
+                        .toList();
+                if (new LinkedHashSet<>(strings).size() == strings.size()) {
+                    return AttributeValue.builder().ss(strings).build();
+                }
+            } else if (values.stream().allMatch(Number.class::isInstance)) {
+                List<String> numbers = values.stream()
+                        .map(Object::toString)
+                        .toList();
+                if (new LinkedHashSet<>(numbers).size() == numbers.size()) {
+                    return AttributeValue.builder().ns(numbers).build();
+                }
+            }
+
+            List<AttributeValue> list = values.stream()
+                    .map(Ddb2JsonDataTypeTransformer::getAttributeValue)
+                    .toList();
+            return AttributeValue.builder().l(list).build();
         }
 
         if (value instanceof Map) {

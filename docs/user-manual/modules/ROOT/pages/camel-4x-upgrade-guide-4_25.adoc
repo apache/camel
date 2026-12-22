@@ -1707,6 +1707,22 @@ A `putMetricData` body with more than 1000 `MetricDatum` items now fails the exc
 before any request is sent. Before, the request was sent and CloudWatch rejected it with a `CloudWatchException`. A
 route that handled that exception type for this case must now handle the `IllegalArgumentException` instead.
 
+=== camel-aws2-ddb - JSON data type transformer array mapping
+
+[.upgrade-impact-behavior]#Behavior change#
+
+The `aws2-ddb:application-json` data type transformer no longer maps non-unique or non-primitive arrays to a DynamoDB
+string set (`SS`).
+
+Arrays of objects, booleans, or nested arrays, mixed arrays (including those starting with a string), and arrays
+containing duplicate values are now mapped to a DynamoDB list (`L`) instead of `SS`. Unique string arrays continue to
+map to `SS`, unique number arrays continue to map to `NS`, and empty arrays or arrays containing `null` map to `L`
+(with `null` elements mapped as `NULL`).
+
+Because uniqueness and element types are evaluated per item, the same attribute can resolve to `SS` on one item (for
+example, `["a", "b"]`) and `L` on another (for example, `["a", "a"]`), so DynamoDB `ADD` operations expecting a set
+can be rejected on list-typed items.
+
 === camel-aws2-ec2 - amazonEc2Client is an advanced option
 
 [.upgrade-impact-breaking]#Breaking#
