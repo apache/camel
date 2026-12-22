@@ -499,7 +499,9 @@ public interface MilvusEndpointBuilderFactory {
         }
         /**
          * The status code of the response of Milvus as an int, the same value
-         * as the CamelMilvusOperationStatus header.
+         * as the CamelMilvusOperationStatus header. Deprecation note: A
+         * duplicate of the CamelMilvusOperationStatus header, which has the
+         * same value: use CamelMilvusOperationStatus instead.
          * 
          * The option is a: {@code int} type.
          * 
@@ -507,6 +509,7 @@ public interface MilvusEndpointBuilderFactory {
          * 
          * @return the name of the header {@code MilvusOperationStatusValue}.
          */
+        @Deprecated
         public String milvusOperationStatusValue() {
             return "CamelMilvusOperationStatusValue";
         }

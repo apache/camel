@@ -43,7 +43,10 @@ public class MilvusHeaders {
      */
     @Metadata(description = "The status code of the response of Milvus as an int, the same value as the"
                             + " CamelMilvusOperationStatus header.",
-              javaType = "int")
+              javaType = "int",
+              deprecationNote = "A duplicate of the CamelMilvusOperationStatus header, which has the same value:"
+                                + " use CamelMilvusOperationStatus instead")
+    @Deprecated
     public static final String OPERATION_STATUS_VALUE = "CamelMilvusOperationStatusValue";
 
     /**

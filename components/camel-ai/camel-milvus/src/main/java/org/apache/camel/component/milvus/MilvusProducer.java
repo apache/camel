@@ -215,6 +215,7 @@ public class MilvusProducer extends DefaultProducer {
         }
     }
 
+    @SuppressWarnings("deprecation")
     private void populateResponse(R<?> r, Exchange exchange) {
         Message out = exchange.getMessage();
         out.setHeader(MilvusHeaders.OPERATION_STATUS, r.getStatus());
