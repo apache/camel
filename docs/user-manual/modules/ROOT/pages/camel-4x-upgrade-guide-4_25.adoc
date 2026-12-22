@@ -3914,6 +3914,3 @@ nor created. Set `autoCreateDatabase=true` to create the database instead.
 
 `checkDatabaseExistence=true` now also requires the `databaseName` option. Before, the check ran on a null name, and
 with `autoCreateDatabase=true` sent `CREATE DATABASE null`.
-
-The check now looks at every database in the result of `SHOW DATABASES`. Before, it looked only at the first one, so
-with `autoCreateDatabase=true` an existing database that was not listed first was created again.
