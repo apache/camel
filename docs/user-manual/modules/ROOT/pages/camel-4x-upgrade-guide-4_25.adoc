@@ -3906,16 +3906,10 @@ The XML and YAML model writers now write each of these data formats by its own n
 XML, `- json:` in YAML). Before, they wrote only its id, in a `<dataFormat>` element or a `dataFormats` entry with no
 kind, so the kind of data format and its options were lost.
 
-=== camel-cometd - baseResource, filterPath and the port
+=== camel-cometd - baseResource and filterPath
 
-The `baseResource` option is split at its first `:` only, so a location with a colon (such as `file:C:/web`) is no
-longer cut. A value without the prefix `file:` or `classpath:`, or with another prefix, now fails the start of the
-server with an `IllegalArgumentException`: before, a value without `:` failed with an `ArrayIndexOutOfBoundsException`,
-and another prefix was ignored without a warning. A `classpath:` location that is not found now fails with a clear
-message, and a `classpath:` location that is a directory (not in a jar) now works.
+A `baseResource` value with another prefix than `file:` or `classpath:` now fails the start of the server with an
+`IllegalArgumentException`. Before, such a prefix was ignored without a warning.
 
 The `filterPath` option now defaults to `/cometd/*`, the path of the CometD servlet. Before, `crossOriginFilterOn=true`
 without `filterPath` mapped the cross-origin filter to no request, so the server sent no CORS headers.
-
-The `port` path parameter is no longer marked as required in the catalog, as it defaults to 80 for `cometd` and 443 for
-`cometds`.
