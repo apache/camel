@@ -985,7 +985,7 @@ This matches the behaviour already applied by `camel-platform-http-starter`.
 The servlet filters of a `jetty` endpoint (the `filters` option, the `CrossOriginFilter` of `enableCORS`, and the
 multipart filter of `enableMultipartFilter` or `multipartFilter`) used to be mapped in Jetty to the literal path of
 the endpoint. A request that Camel routes to the endpoint under another path, such as a Rest DSL path template
-(`/orders/{id}`), the path in another letter case, the path with a trailing slash, or a path below it with
+(`+/orders/{id}+`), the path in another letter case, the path with a trailing slash, or a path below it with
 `matchOnUriPrefix`, was served without the filters. Two endpoints on the same path with different
 `httpMethodRestrict` ran the filters twice, and the filters stayed in place after the route was stopped or removed.
 
