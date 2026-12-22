@@ -22,9 +22,9 @@ import java.util.Date;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 import org.apache.camel.Exchange;
-import org.apache.camel.RuntimeCamelException;
 import org.apache.camel.impl.DefaultCamelContext;
 import org.apache.camel.spi.DataType;
 import org.apache.camel.spi.Transformer;
@@ -32,8 +32,12 @@ import org.apache.camel.spi.TransformerKey;
 import org.apache.camel.support.DefaultExchange;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
+import org.knowm.xchange.currency.Currency;
 import org.knowm.xchange.currency.CurrencyPair;
+import org.knowm.xchange.dto.account.Balance;
+import org.knowm.xchange.dto.account.Wallet;
 import org.knowm.xchange.dto.marketdata.Ticker;
+import tools.jackson.core.JacksonException;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.ObjectMapper;
 import tools.jackson.databind.json.JsonMapper;
@@ -68,6 +72,68 @@ class XChangeJsonDataTypeTransformerTest {
         Assertions.assertInstanceOf(String.class, exchange.getMessage().getBody());
         JsonNode parsed = objectMapper.readTree(exchange.getMessage().getBody(String.class));
         Assertions.assertEquals(0, new BigDecimal("100000.50").compareTo(parsed.get("last").decimalValue()));
+        Assertions.assertEquals("BTC/USDT", parsed.get("instrument").asText());
+        Assertions.assertFalse(parsed.has("currencyPair"));
+        Assertions.assertEquals(1_700_000_000_000L, parsed.get("timestamp").asLong());
+        Assertions.assertTrue(parsed.get("open").isNull());
+        Assertions.assertEquals("application/json", exchange.getMessage().getHeader(Exchange.CONTENT_TYPE));
+    }
+
+    @Test
+    void shouldTransformBalanceList() throws Exception {
+        Exchange exchange = new DefaultExchange(camelContext);
+        exchange.getMessage().setBody(List.of(
+                new Balance(Currency.BTC, new BigDecimal("1.5"), new BigDecimal("1.0")),
+                new Balance(Currency.USDT, new BigDecimal("250.25"), new BigDecimal("200.00"))));
+
+        transformer.transform(exchange.getMessage(), DataType.ANY, new DataType(TRANSFORMER_NAME));
+
+        JsonNode parsed = objectMapper.readTree(exchange.getMessage().getBody(String.class));
+        Assertions.assertTrue(parsed.isArray());
+        Assertions.assertEquals(2, parsed.size());
+        Assertions.assertEquals("BTC", parsed.get(0).get("currency").asText());
+        Assertions.assertEquals(0, new BigDecimal("1.5").compareTo(parsed.get(0).get("total").decimalValue()));
+        Assertions.assertEquals(0, new BigDecimal("1.0").compareTo(parsed.get(0).get("available").decimalValue()));
+        Assertions.assertEquals(0, new BigDecimal("0.5").compareTo(parsed.get(0).get("frozen").decimalValue()));
+        Assertions.assertEquals("USDT", parsed.get(1).get("currency").asText());
+        Assertions.assertEquals("application/json", exchange.getMessage().getHeader(Exchange.CONTENT_TYPE));
+    }
+
+    @Test
+    void shouldTransformWalletList() throws Exception {
+        Exchange exchange = new DefaultExchange(camelContext);
+        Wallet wallet = new Wallet(
+                "wallet-1", "spot",
+                List.of(new Balance(Currency.BTC, new BigDecimal("1.5"), new BigDecimal("1.0"))),
+                Set.of(), null, null);
+        exchange.getMessage().setBody(List.of(wallet));
+
+        transformer.transform(exchange.getMessage(), DataType.ANY, new DataType(TRANSFORMER_NAME));
+
+        JsonNode parsed = objectMapper.readTree(exchange.getMessage().getBody(String.class));
+        Assertions.assertTrue(parsed.isArray());
+        Assertions.assertEquals(1, parsed.size());
+        Assertions.assertEquals("wallet-1", parsed.get(0).get("id").asText());
+        Assertions.assertEquals("spot", parsed.get(0).get("name").asText());
+        JsonNode balances = parsed.get(0).get("balances");
+        Assertions.assertTrue(balances.isArray());
+        Assertions.assertEquals(1, balances.size());
+        Assertions.assertEquals("BTC", balances.get(0).get("currency").asText());
+        Assertions.assertEquals(0, new BigDecimal("1.5").compareTo(balances.get(0).get("total").decimalValue()));
+        Assertions.assertEquals("application/json", exchange.getMessage().getHeader(Exchange.CONTENT_TYPE));
+    }
+
+    @Test
+    void shouldTransformCurrencyList() throws Exception {
+        Exchange exchange = new DefaultExchange(camelContext);
+        exchange.getMessage().setBody(List.of(Currency.BTC, Currency.USDT));
+
+        transformer.transform(exchange.getMessage(), DataType.ANY, new DataType(TRANSFORMER_NAME));
+
+        JsonNode parsed = objectMapper.readTree(exchange.getMessage().getBody(String.class));
+        Assertions.assertTrue(parsed.isArray());
+        Assertions.assertEquals("BTC", parsed.get(0).asText());
+        Assertions.assertEquals("USDT", parsed.get(1).asText());
         Assertions.assertEquals("application/json", exchange.getMessage().getHeader(Exchange.CONTENT_TYPE));
     }
 
@@ -178,7 +244,7 @@ class XChangeJsonDataTypeTransformerTest {
     }
 
     @Test
-    void shouldPreserveContentTypeOnPassThrough() {
+    void shouldPreserveContentTypeOnPassThrough() throws Exception {
         Exchange exchange = new DefaultExchange(camelContext);
         exchange.getMessage().setBody("already text");
         exchange.getMessage().setHeader(Exchange.CONTENT_TYPE, "text/plain");
@@ -190,21 +256,19 @@ class XChangeJsonDataTypeTransformerTest {
     }
 
     @Test
-    void shouldFailOnUnserializableBody() {
+    void shouldFailOnUnserializableBody() throws Exception {
         Exchange exchange = new DefaultExchange(camelContext);
         Map<String, Object> cyclic = new HashMap<>();
         cyclic.put("self", cyclic);
         exchange.getMessage().setBody(cyclic);
 
-        RuntimeCamelException exception = Assertions.assertThrows(RuntimeCamelException.class,
+        Assertions.assertThrows(JacksonException.class,
                 () -> transformer.transform(exchange.getMessage(), DataType.ANY, new DataType(TRANSFORMER_NAME)));
-
-        Assertions.assertNotNull(exception.getCause());
         Assertions.assertNull(exchange.getMessage().getHeader(Exchange.CONTENT_TYPE));
     }
 
     @Test
-    void shouldPassThroughString() {
+    void shouldPassThroughString() throws Exception {
         Exchange exchange = new DefaultExchange(camelContext);
         String json = "{\"last\": 100000.50}";
         exchange.getMessage().setBody(json);
@@ -216,7 +280,7 @@ class XChangeJsonDataTypeTransformerTest {
     }
 
     @Test
-    void shouldPassThroughBytes() {
+    void shouldPassThroughBytes() throws Exception {
         Exchange exchange = new DefaultExchange(camelContext);
         byte[] bytes = "{\"last\": 100000.50}".getBytes(StandardCharsets.UTF_8);
         exchange.getMessage().setBody(bytes);
@@ -228,7 +292,7 @@ class XChangeJsonDataTypeTransformerTest {
     }
 
     @Test
-    void shouldPassThroughNullBody() {
+    void shouldPassThroughNullBody() throws Exception {
         Exchange exchange = new DefaultExchange(camelContext);
         exchange.getMessage().setBody(null);
 
@@ -239,7 +303,7 @@ class XChangeJsonDataTypeTransformerTest {
     }
 
     @Test
-    void shouldPassThroughOtherBodyTypes() {
+    void shouldPassThroughOtherBodyTypes() throws Exception {
         Exchange exchange = new DefaultExchange(camelContext);
         exchange.getMessage().setBody(42L);
 
@@ -253,6 +317,6 @@ class XChangeJsonDataTypeTransformerTest {
     void shouldLookupDataType() throws Exception {
         Transformer transformer = camelContext.getTransformerRegistry()
                 .resolveTransformer(new TransformerKey(DataType.ANY, new DataType(TRANSFORMER_NAME)));
-        Assertions.assertNotNull(transformer);
+        Assertions.assertInstanceOf(XChangeJsonDataTypeTransformer.class, transformer);
     }
 }
