@@ -107,7 +107,8 @@ class XmlPathsTest {
         assertThat(XmlPaths.missing("/order/customer/id", ORDER, null, null)).isNull();
         assertThat(XmlPaths.missing("/order/empty/text()", ORDER, null, null)).isNull();
         assertThat(XmlPaths.missing("/*[local-name()='order']/*[local-name()='id']", DEFAULT_NS, null, null)).isNull();
-        assertThat(XmlPaths.missing("//nope", ORDER, null, null)).isNull();
+        // // after the start (a leading // is followed, CAMEL-28804)
+        assertThat(XmlPaths.missing("/order//nope", ORDER, null, null)).isNull();
         assertThat(XmlPaths.missing("/order/item[sku='X']", ORDER, null, null)).isNull();
         assertThat(XmlPaths.missing("count(/order/nope)", ORDER, null, null)).isNull();
         assertThat(XmlPaths.missing("/order/nope = 'x'", ORDER, null, null)).isNull();
@@ -115,5 +116,52 @@ class XmlPathsTest {
         assertThat(XmlPaths.missing("/order/nope",
                 "<!DOCTYPE order [<!ENTITY x SYSTEM \"file:///etc/passwd\">]><order>&x;</order>",
                 null, null)).isNull();
+    }
+
+    /**
+     * CAMEL-28804, q4s night (Dec 2026), transform-order-mapping step 3: //s:item/available, with s bound to the
+     * default namespace of the body, found nothing and gave no note, because the path starts with //. The prefix is on
+     * item only: every step of the path needs it.
+     */
+    @Test
+    void aPathThatStartsWithTwoSlashesIsFollowed() {
+        String stock = "<stock xmlns=\"urn:acme:stock\" date=\"2026-12-19\"><item sku=\"CAMEL-MUG\">"
+                       + "<available>42</available></item><item sku=\"CAMEL-CAP\"><available>0</available></item></stock>";
+        Map<String, String> s = Map.of("s", "urn:acme:stock");
+        String note = "the step available has no prefix, but its element is in a namespace (s=urn:acme:stock) as well,"
+                      + " and a name without a prefix in an XPath is in no namespace, so it finds nothing: every step"
+                      + " of the path needs a prefix; //s:item/s:available with options {\"namespace\": {\"s\":"
+                      + " \"urn:acme:stock\"}} reads it, as a route does with the namespace option of the xpath:"
+                      + " namespace: [{key: s, value: urn:acme:stock}]; or"
+                      + " //*[local-name()='item']/*[local-name()='available'], which needs no namespaces";
+        assertThat(XmlPaths.missing("//s:item/available", stock, null, s)).isEqualTo(note);
+        // in string() or normalize-space(), which give empty text when the path finds nothing
+        assertThat(XmlPaths.missing("string(//s:item/available)", stock, null, s)).isEqualTo(note);
+        assertThat(XmlPaths.missing("normalize-space(//s:item/available/text())", stock, null, s))
+                .contains("//s:item/s:available/text() with options");
+        // no prefix at all
+        assertThat(XmlPaths.missing("//item/available", stock, null, null))
+                .startsWith("the elements of this path are in a namespace (ns=urn:acme:stock)")
+                .contains("//ns:item/ns:available with options");
+        // a path that finds it gives no note
+        assertThat(XmlPaths.missing("//s:item/s:available", stock, null, s)).isNull();
+    }
+
+    @Test
+    void aPathThatStartsWithTwoSlashesNamesWhatIsMissing() {
+        assertThat(XmlPaths.missing("//item/price", ORDER, null, null))
+                .startsWith("the element //item has no child element price; its child elements are sku");
+        assertThat(XmlPaths.missing("//customer/nme", ORDER, null, null))
+                .startsWith("the element //customer has no child element nme")
+                .contains("did you mean name?");
+        assertThat(XmlPaths.missing("//client", ORDER, null, null))
+                .isEqualTo("no element client is anywhere in the document");
+        assertThat(XmlPaths.missing("//nme", ORDER, null, null))
+                .isEqualTo("no element nme is anywhere in the document; did you mean name?");
+        assertThat(XmlPaths.missing("//item[3]", ORDER, null, null))
+                .isEqualTo("no element has 3 child elements item, so //item[3] finds nothing");
+        assertThat(XmlPaths.missing("//item[2]/sku", ORDER, null, null)).isNull();
+        assertThat(XmlPaths.missing("//item/@nope", ORDER, null, null))
+                .isEqualTo("the element //item has no attribute nope; it has no attributes");
     }
 }

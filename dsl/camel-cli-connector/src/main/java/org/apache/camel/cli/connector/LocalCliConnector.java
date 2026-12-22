@@ -1398,8 +1398,20 @@ public class LocalCliConnector extends ServiceSupport
             String bp = root.getStringOrDefault("breakpoint", "");
             String history = root.getStringOrDefault("history", "false");
             String position = root.getStringOrDefault("position", "");
-            JsonObject json = (JsonObject) dc.call(DevConsole.MediaType.JSON,
-                    Map.of("command", cmd, "breakpoint", bp, "history", history, "position", position));
+            // the commands that change the suspended message (CAMEL-22358)
+            String name = root.getStringOrDefault("name", "");
+            String value = root.getStringOrDefault("value", "");
+            String type = root.getStringOrDefault("type", "");
+            JsonObject json;
+            try {
+                json = (JsonObject) dc.call(DevConsole.MediaType.JSON,
+                        Map.of("command", cmd, "breakpoint", bp, "history", history, "position", position,
+                                "name", name, "value", value, "type", type));
+            } catch (IllegalArgumentException e) {
+                // such as a value that cannot be converted to the type of the header
+                reportError(e.getMessage());
+                return;
+            }
             writeOutput(json);
         } else {
             writeOutput(new JsonObject());
