@@ -68,8 +68,10 @@ public abstract class JettyHttpEndpoint extends HttpCommonEndpoint {
                             + " The handlers is associated to the port number. If you need different handlers, then use different port numbers.")
     private List<Handler> handlers;
     @UriParam(label = "consumer,advanced",
-              description = "Allows using a custom filters which is putted into a list and can be find in the Registry."
-                            + " Multiple values can be separated by comma.")
+              description = "Servlet Filter beans from the registry, comma-separated, that run once for each request this endpoint"
+                            + " serves (also when the request matches a Rest DSL path template, or the paths below it with"
+                            + " matchOnUriPrefix). Each filter gets the filter init parameters. A filter bean that several endpoints on the same"
+                            + " port use is initialized once, with the filter init parameters of the endpoint that starts first.")
     private List<Filter> filters;
     @UriParam(label = "consumer,advanced", prefix = "filter.", multiValue = true,
               description = "Configuration of the filter init parameters. These parameters will be applied to the filter list before starting the jetty server.")
@@ -206,8 +208,10 @@ public abstract class JettyHttpEndpoint extends HttpCommonEndpoint {
     }
 
     /**
-     * Allows using a custom filters which is putted into a list and can be find in the Registry. Multiple values can be
-     * separated by comma.
+     * Servlet Filter beans from the registry, comma-separated, that run once for each request this endpoint serves
+     * (also when the request matches a Rest DSL path template, or the paths below it with matchOnUriPrefix). Each
+     * filter gets the filter init parameters. A filter bean that several endpoints on the same port use is initialized
+     * once, with the filter init parameters of the endpoint that starts first.
      */
     public void setFilters(List<Filter> filterList) {
         this.filters = filterList;
