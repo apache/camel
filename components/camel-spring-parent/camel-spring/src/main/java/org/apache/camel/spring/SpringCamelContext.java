@@ -16,6 +16,9 @@
  */
 package org.apache.camel.spring;
 
+import java.util.concurrent.atomic.AtomicReference;
+import java.util.concurrent.locks.ReentrantLock;
+
 import org.apache.camel.Endpoint;
 import org.apache.camel.Processor;
 import org.apache.camel.RuntimeCamelException;
@@ -64,6 +67,9 @@ public class SpringCamelContext extends DefaultCamelContext
     private static final Logger LOG = LoggerFactory.getLogger(SpringCamelContext.class);
     private ApplicationContext applicationContext;
     private boolean shutdownEager = true;
+
+    private final AtomicReference<Thread> stopOwner = new AtomicReference<>();
+    private final Object stopMonitor = new Object();
 
     public SpringCamelContext() {
         super(false);
@@ -120,12 +126,55 @@ public class SpringCamelContext extends DefaultCamelContext
         }
     }
 
+    /**
+     * Stops this CamelContext. If a stop is already in progress on another thread, waits for it to finish instead of
+     * stopping a second time, so Spring does not destroy other beans while exchanges are still draining.
+     */
     @Override
     public void stop() {
+        Thread current = Thread.currentThread();
+        boolean owner = stopOwner.compareAndSet(null, current);
+
+        if (!owner && stopOwner.get() != current && !holdsLifecycleLock()) {
+            awaitStopEnd();
+            return;
+        }
+
         try {
             super.stop();
         } catch (Exception e) {
             throw wrapRuntimeCamelException(e);
+        } finally {
+            if (owner) {
+                synchronized (stopMonitor) {
+                    stopOwner.set(null);
+                    stopMonitor.notifyAll();
+                }
+            }
+        }
+    }
+
+    private boolean holdsLifecycleLock() {
+        return getInternalLock() instanceof ReentrantLock lock
+                && lock.isHeldByCurrentThread();
+    }
+
+    private void awaitStopEnd() {
+        boolean interrupted = false;
+        try {
+            synchronized (stopMonitor) {
+                while (stopOwner.get() != null) {
+                    try {
+                        stopMonitor.wait();
+                    } catch (InterruptedException e) {
+                        interrupted = true;
+                    }
+                }
+            }
+        } finally {
+            if (interrupted) {
+                Thread.currentThread().interrupt();
+            }
         }
     }
 
@@ -294,9 +343,16 @@ public class SpringCamelContext extends DefaultCamelContext
         // so we use 2049 to have a higher gap
     }
 
+    /**
+     * Returns whether this Camel context has not completely stopped. A context that is currently stopping is still
+     * considered running to ensure Spring waits for the graceful shutdown to complete before destroying application
+     * beans.
+     *
+     * @return {@code true} if the context has not completely stopped
+     */
     @Override
     public boolean isRunning() {
-        return !isStopping() && !isStopped();
+        return !isStopped();
     }
 
 }
