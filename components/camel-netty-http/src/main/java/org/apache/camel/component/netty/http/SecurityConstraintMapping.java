@@ -33,6 +33,10 @@ import org.apache.camel.support.PatternHelper;
  * Wildcards and regular expressions is supported as this implementation uses
  * {@link PatternHelper#matchPattern(String, String)} method for matching.
  * <p/>
+ * An inclusion matches the path with or without one trailing slash, and the empty path the same as <tt>/</tt>: the
+ * inclusion <tt>/admin</tt> restricts both <tt>/admin</tt> and <tt>/admin/</tt>, and so does the inclusion
+ * <tt>/admin/</tt>. An exclusion matches the path only as it is.
+ * <p/>
  * This restricted constraint allows you to setup context path rules that will restrict access to paths, and then
  * override and have exclusions that may allow access to public paths.
  */
@@ -70,7 +74,7 @@ public class SecurityConstraintMapping implements SecurityConstraint {
         String candidate = null;
         if (inclusions != null && !inclusions.isEmpty()) {
             for (String constraint : inclusions.keySet()) {
-                if (PatternHelper.matchPattern(url, constraint)) {
+                if (matchesInclusion(url, constraint)) {
                     if (candidate == null) {
                         candidate = constraint;
                     } else if (constraint.length() > candidate.length()) {
@@ -85,6 +89,21 @@ public class SecurityConstraintMapping implements SecurityConstraint {
 
         // by default if no included has been configured then everything is restricted
         return "*";
+    }
+
+    /**
+     * Whether the url matches the inclusion, with or without one trailing slash: a path with a trailing slash is
+     * commonly served as the same resource as the path without it.
+     */
+    private static boolean matchesInclusion(String url, String constraint) {
+        if (PatternHelper.matchPattern(url, constraint)) {
+            return true;
+        }
+        if (url == null) {
+            return false;
+        }
+        String other = url.endsWith("/") ? url.substring(0, url.length() - 1) : url + "/";
+        return PatternHelper.matchPattern(other, constraint);
     }
 
     private boolean excludedUrl(String url) {

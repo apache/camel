@@ -109,6 +109,11 @@ public abstract class LanguageSupport implements Language, IsSingleton, CamelCon
 
     /**
      * Converts the property to the expected type
+     * <p>
+     * The properties are the options of the language as given in the route. A String value has its property
+     * placeholders resolved, and when the expected type is not String, a value that starts with {@code #} is looked up
+     * in the registry as a bean reference. Values of the message, such as the body, are not options: use them as they
+     * are.
      *
      * @param  type         the expected type
      * @param  properties   the options (optimized as object array with hardcoded positions for properties)
