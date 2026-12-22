@@ -649,7 +649,9 @@ public interface JettyHttp12EndpointBuilderFactory {
             return this;
         }
         /**
-         * To configure security using SSLContextParameters.
+         * To configure security using SSLContextParameters. All consumers on
+         * the same host and port share one connector, so they must use the same
+         * SSLContextParameters instance, or none.
          * 
          * The option is a:
          * <code>org.apache.camel.support.jsse.SSLContextParameters</code> type.
@@ -664,7 +666,9 @@ public interface JettyHttp12EndpointBuilderFactory {
             return this;
         }
         /**
-         * To configure security using SSLContextParameters.
+         * To configure security using SSLContextParameters. All consumers on
+         * the same host and port share one connector, so they must use the same
+         * SSLContextParameters instance, or none.
          * 
          * The option will be converted to a
          * <code>org.apache.camel.support.jsse.SSLContextParameters</code> type.
