@@ -4044,3 +4044,11 @@ not have these parameters, set them on the endpoints of the tools that need them
 
 An endpoint without a `serverURL` (such as `jmx:?objectDomain=...`) now fails when it is created. Before, the consumer
 failed when it started, or with `testConnectionOnStartup=false` tried to connect again every `reconnectDelay` seconds.
+
+=== camel-mongodb-gridfs - the endpoint no longer closes the MongoClient
+
+The `mongodb-gridfs` endpoint no longer closes the `MongoClient` that it looks up from the registry by the
+`connectionBean` name when it shuts down. The client belongs to the application, and other endpoints or the application
+itself can use it as well, as with `camel-mongodb`. A Spring Boot or Quarkus client is closed by the framework that
+created it. If you bind a client into the registry yourself, close it when your application stops (for example with
+`destroyMethod: close` on the bean).
