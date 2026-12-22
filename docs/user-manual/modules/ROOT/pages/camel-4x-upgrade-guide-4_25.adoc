@@ -4059,3 +4059,15 @@ The `maxResults` option is now an `int` instead of a `String`. `SlackEndpoint.ge
 `setMaxResults(int)` use `int`, and a value that is not a number now fails when the endpoint is created, instead of at
 every poll of the consumer. A value given as text in an endpoint URI, a YAML or XML route, or a property is converted
 as before.
+
+=== camel-kudu - the endpoint URI has the scheme, and the operation option must be set
+
+The endpoint URI of a `kudu` endpoint (as shown in JMX, in the route dump and in log messages) is now the full URI,
+such as `kudu://localhost:7051/TestTable?operation=insert`. Before, it was only `localhost:7051/TestTable`, the same
+string for every endpoint of a table. Tooling or JMX queries that matched the old string must match the full URI.
+
+A `kudu` endpoint without the `operation` option now fails to start, with a message that names the operations. Before,
+the route started and every exchange failed with a `NullPointerException`.
+
+The `KuduEndpoint(String, KuduComponent)` constructor is deprecated: use `KuduEndpoint(String uri, String remaining,
+KuduComponent)`.

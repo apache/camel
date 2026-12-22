@@ -12684,7 +12684,7 @@ public class StaticEndpointBuilders {
      * The RPC port of the Kudu master, which is 7051 in a default Kudu
      * installation.
      * 
-     * Path parameter: tableName
+     * Path parameter: tableName (required)
      * The name of the Kudu table that the operation reads, writes or creates.
      * 
      * @param path host:port/tableName
@@ -12713,7 +12713,7 @@ public class StaticEndpointBuilders {
      * The RPC port of the Kudu master, which is 7051 in a default Kudu
      * installation.
      * 
-     * Path parameter: tableName
+     * Path parameter: tableName (required)
      * The name of the Kudu table that the operation reads, writes or creates.
      * 
      * @param componentName to use a custom component name for the endpoint
