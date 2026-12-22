@@ -3905,15 +3905,3 @@ option by its old name must use the new name.
 The XML and YAML model writers now write each of these data formats by its own name inside `dataFormats` (`<json>` in
 XML, `- json:` in YAML). Before, they wrote only its id, in a `<dataFormat>` element or a `dataFormats` entry with no
 kind, so the kind of data format and its options were lost.
-
-=== camel-vertx-websocket - a connectionKey with no connected peer is not sent
-
-When a vertx-websocket consumer serves the host name and port of a producer, a message with the
-`CamelVertxWebsocket.connectionKey` header is now sent only to the connected peers with those keys, and is not sent
-(with a WARN) when none of them is connected, for example when the peer of a delayed reply has disconnected. Before,
-when no peer at all was connected on the path of the producer, the producer connected as a WebSocket client to that
-path, so the consumer routed the message as one from a new peer.
-
-When no vertx-websocket consumer serves the host name and port, the producer still ignores the header and connects as
-a WebSocket client, so a route that forwards the messages of a vertx-websocket consumer to an external WebSocket server
-works as before.
