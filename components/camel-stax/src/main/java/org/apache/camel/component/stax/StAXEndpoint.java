@@ -83,7 +83,8 @@ public class StAXEndpoint extends ProcessorEndpoint {
 
         Processor target;
         if (EndpointHelper.isReferenceParameter(contentHandlerClass)) {
-            String name = contentHandlerClass.substring(1);
+            // the full value: resolveReferenceParameter understands #name, #bean:, #type: and #class:
+            String name = contentHandlerClass;
             // fail at startup when there is no such bean
             EndpointHelper.resolveReferenceParameter(getCamelContext(), name, ContentHandler.class, true);
             // look up the bean per message: a prototype-scoped bean then gives a new ContentHandler per message,

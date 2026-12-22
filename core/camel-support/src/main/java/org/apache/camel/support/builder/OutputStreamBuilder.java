@@ -80,10 +80,13 @@ public final class OutputStreamBuilder extends OutputStream {
 
     /**
      * Builds the result of using this builder as either a {@link org.apache.camel.converter.stream.CachedOutputStream}
-     * if stream caching is enabled, otherwise byte[].
+     * if stream caching is enabled, otherwise byte[]. This closes the builder, so nothing can be written to it
+     * afterwards.
      */
     public Object build() throws IOException {
         if (outputStream instanceof CachedOutputStream cachedOutputStream) {
+            // close it first, so that a spooled stream does not hold a file open until the exchange completes
+            cachedOutputStream.close();
             return cachedOutputStream.newStreamCache();
         }
         return ((ByteArrayOutputStream) outputStream).toByteArray();

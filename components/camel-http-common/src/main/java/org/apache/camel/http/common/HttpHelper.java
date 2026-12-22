@@ -188,7 +188,10 @@ public final class HttpHelper {
         CachedOutputStream cos = new CachedOutputStream(exchange);
         // do not close IS as it comes from http server such as servlet and the
         // servlet input stream may be used by others besides Camel
-        IOHelper.copy(is, cos);
+        // close the cache once copied, so that a spooled body does not hold a file open until the exchange completes
+        try (cos) {
+            IOHelper.copy(is, cos);
+        }
         return cos.newStreamCache();
     }
 
