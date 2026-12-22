@@ -1367,14 +1367,8 @@ public class MulticastProcessor extends BaseProcessorSupport
             // and add the pair
             Route route = ExchangeHelper.getRoute(exchange);
             ProcessorExchangePair pair = createProcessorExchangePair(index++, processor, copy, route);
-            if (copiedStreamCache != null && onPrepare != null && copy.getException() == null) {
-                try {
-                    // the branch reads its body from the start anyway: rewinding the copy now closes a spool file
-                    // the onPrepare opened, which would otherwise stay open until all the branches are prepared
-                    MessageHelper.resetStreamCache(copy.getIn());
-                } catch (Throwable e) {
-                    copy.setException(e);
-                }
+            if (copiedStreamCache != null && onPrepare != null) {
+                resetStreamCacheAfterPrepare(copy);
             }
             result.add(pair);
         }
@@ -1395,7 +1389,7 @@ public class MulticastProcessor extends BaseProcessorSupport
      *
      * @return the copy for the branch with this index, or <tt>null</tt> when it reads the body of the exchange
      */
-    protected StreamCache copyStreamCacheForParallelBranch(Exchange exchange, int index) throws IOException {
+    StreamCache copyStreamCacheForParallelBranch(Exchange exchange, int index) throws IOException {
         if (index > 0 && isParallelProcessing() && exchange.getIn().getBody() instanceof StreamCache streamCache) {
             // the onPrepare of an earlier branch may have read the stream cache, and some copies start where the
             // stream cache is: no branch has begun yet, so the stream cache can be rewound
@@ -1411,7 +1405,7 @@ public class MulticastProcessor extends BaseProcessorSupport
      * Sets the copied {@link StreamCache} on the branch exchange while preserving the {@code DataType} of the body when
      * data types are in use.
      */
-    protected void setStreamCacheBody(Exchange copy, StreamCache streamCacheCopy) {
+    void setStreamCacheBody(Exchange copy, StreamCache streamCacheCopy) {
         if (streamCacheCopy != null) {
             // keep the data type of the body, which setBody would replace with the type of the stream cache
             Message in = copy.getIn();
@@ -1427,17 +1421,29 @@ public class MulticastProcessor extends BaseProcessorSupport
      * Invokes {@link #onPrepare} on the branch exchange if configured, optionally rewinding a copied
      * {@link StreamCache} body afterwards so that any spool file opened during {@code onPrepare} is closed immediately.
      */
-    protected void prepareExchange(Exchange copy, boolean resetStreamCache) {
+    void prepareExchange(Exchange copy, boolean resetStreamCache) {
         if (onPrepare != null) {
             try {
                 onPrepare.process(copy);
-                if (resetStreamCache && copy.getException() == null) {
-                    // the branch reads its body from the start anyway: rewinding the copy now closes a spool file
-                    // the onPrepare opened, which would otherwise stay open until all the branches are prepared
-                    MessageHelper.resetStreamCache(copy.getIn());
-                }
             } catch (Throwable e) {
                 // also an Error, as for an exception: only this part fails (thrown on, it would fail the whole exchange)
+                copy.setException(e);
+            }
+            if (resetStreamCache) {
+                resetStreamCacheAfterPrepare(copy);
+            }
+        }
+    }
+
+    /**
+     * The branch reads its body from the start anyway: rewinding the copied {@link StreamCache} after the onPrepare
+     * closes a spool file the onPrepare opened, which would otherwise stay open until all the branches are prepared.
+     */
+    private static void resetStreamCacheAfterPrepare(Exchange copy) {
+        if (copy.getException() == null) {
+            try {
+                MessageHelper.resetStreamCache(copy.getIn());
+            } catch (Throwable e) {
                 copy.setException(e);
             }
         }

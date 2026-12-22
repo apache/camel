@@ -20,6 +20,7 @@ import java.io.BufferedInputStream;
 import java.io.ByteArrayInputStream;
 import java.io.IOException;
 import java.io.InputStream;
+import java.io.OutputStream;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -47,7 +48,7 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
  * onPrepare reads the body, preserving DataType on copied bodies, rewinding copied stream caches after onPrepare, and
  * releasing copies registered on the parent exchange when a subsequent branch fails to copy.
  */
-public class MulticastParallelAndStreamCachingTest extends ContextTestSupport {
+public class MulticastParallelStreamCacheCopyTest extends ContextTestSupport {
 
     private static final int SPOOL_THRESHOLD = 1024;
     private final AtomicInteger onPrepareCalls = new AtomicInteger();
@@ -178,7 +179,7 @@ public class MulticastParallelAndStreamCachingTest extends ContextTestSupport {
                                 }
 
                                 @Override
-                                public void writeTo(java.io.OutputStream os) throws IOException {
+                                public void writeTo(OutputStream os) throws IOException {
                                     original.writeTo(os);
                                 }
 
