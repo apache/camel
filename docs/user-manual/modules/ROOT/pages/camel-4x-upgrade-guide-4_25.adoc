@@ -3627,6 +3627,20 @@ earlier during request preparation (where it was moved to `If-Match`): a respons
 carries the stale ETag from the previous response. Code that relied on `CamelODataETag` surviving across requests
 without the server echoing it back must be updated to store the value explicitly.
 
+=== camel-odata - the request goes to the URI the producer builds
+
+The producer now ignores a `CamelRestHttpQuery` header, like the other HTTP routing headers. Before, such a header on
+the message, for example one set in the route, replaced the whole query of the OData request.
+
+A `?` or `#` in `CamelODataKey` is now percent-encoded, so it stays in the key. Before, the rest of the key after a
+`?` became part of the query, so a key such as `(101)?$expand=Orders` or `(101)?sap-client=100` added query options
+to the request. Such a key is now sent as `(101)%3F...` in the path. Set the OData options with their headers
+(`CamelODataExpand`, `CamelODataFilter`, `CamelODataSelect` and so on), and any other query option as a parameter of
+the `odata` endpoint URI, with `toD` when it changes per message.
+
+A percent-encoded character in the key is now sent as given: before, it was decoded when the query options were
+appended, so a key such as `'A%2FB'` was sent as `'A/B'`.
+
 === camel-rss - the feed is read with timeouts, and the data format writes in the encoding of the feed
 
 The `rss` consumer now reads the feed with a connect timeout and a read timeout, set with the new `connectTimeout` and
