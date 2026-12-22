@@ -332,6 +332,80 @@ public interface DebeziumMySqlEndpointBuilderFactory {
             return this;
         }
         /**
+         * How long to wait before a failed engine is restarted, when
+         * restartOnFailure is true. The default is 10 seconds.
+         * 
+         * The option is a: <code>long</code> type.
+         * 
+         * Default: 10000
+         * Group: consumer
+         * 
+         * @param restartDelay the value to set
+         * @return the dsl builder
+         */
+        default DebeziumMySqlEndpointBuilder restartDelay(long restartDelay) {
+            doSetProperty("restartDelay", restartDelay);
+            return this;
+        }
+        /**
+         * How long to wait before a failed engine is restarted, when
+         * restartOnFailure is true. The default is 10 seconds.
+         * 
+         * The option will be converted to a <code>long</code> type.
+         * 
+         * Default: 10000
+         * Group: consumer
+         * 
+         * @param restartDelay the value to set
+         * @return the dsl builder
+         */
+        default DebeziumMySqlEndpointBuilder restartDelay(String restartDelay) {
+            doSetProperty("restartDelay", restartDelay);
+            return this;
+        }
+        /**
+         * Whether to start a new Debezium engine, after restartDelay, when the
+         * engine fails after the consumer has started. It continues from the
+         * stored offsets, and is tried again until it runs or the consumer is
+         * stopped. Each failure is reported to the exception handler, and the
+         * health check is DOWN until the new engine polls. When false, the
+         * consumer receives no more events after such a failure until the route
+         * is restarted.
+         * 
+         * The option is a: <code>boolean</code> type.
+         * 
+         * Default: false
+         * Group: consumer
+         * 
+         * @param restartOnFailure the value to set
+         * @return the dsl builder
+         */
+        default DebeziumMySqlEndpointBuilder restartOnFailure(boolean restartOnFailure) {
+            doSetProperty("restartOnFailure", restartOnFailure);
+            return this;
+        }
+        /**
+         * Whether to start a new Debezium engine, after restartDelay, when the
+         * engine fails after the consumer has started. It continues from the
+         * stored offsets, and is tried again until it runs or the consumer is
+         * stopped. Each failure is reported to the exception handler, and the
+         * health check is DOWN until the new engine polls. When false, the
+         * consumer receives no more events after such a failure until the route
+         * is restarted.
+         * 
+         * The option will be converted to a <code>boolean</code> type.
+         * 
+         * Default: false
+         * Group: consumer
+         * 
+         * @param restartOnFailure the value to set
+         * @return the dsl builder
+         */
+        default DebeziumMySqlEndpointBuilder restartOnFailure(String restartOnFailure) {
+            doSetProperty("restartOnFailure", restartOnFailure);
+            return this;
+        }
+        /**
          * Specify how BIGINT UNSIGNED columns should be represented in change
          * events, including: 'precise' uses java.math.BigDecimal to represent
          * values, which are encoded in the change events using a binary

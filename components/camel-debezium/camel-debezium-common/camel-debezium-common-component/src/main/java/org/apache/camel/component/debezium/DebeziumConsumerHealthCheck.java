@@ -27,7 +27,8 @@ import org.apache.camel.util.URISupport;
  * {@link HealthCheck} reporting the state of the embedded Debezium engine that backs a {@link DebeziumConsumer}.
  * <p>
  * The engine runs on its own thread and does not restart itself, so once it has stopped with an error the route no
- * longer receives change events even though it is still started. This check turns the route DOWN in that case.
+ * longer receives change events even though it is still started. This check turns the route DOWN in that case; with the
+ * restartOnFailure option, until a new engine polls.
  */
 public class DebeziumConsumerHealthCheck implements HealthCheck {
 

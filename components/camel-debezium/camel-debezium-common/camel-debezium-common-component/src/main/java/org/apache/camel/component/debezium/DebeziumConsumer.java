@@ -16,6 +16,7 @@
  */
 package org.apache.camel.component.debezium;
 
+import java.io.IOException;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.TimeUnit;
@@ -45,17 +46,22 @@ public class DebeziumConsumer extends DefaultConsumer {
     private final EmbeddedDebeziumConfiguration configuration;
 
     private ExecutorService executorService;
-    private DebeziumEngine<ChangeEvent<SourceRecord, SourceRecord>> dbzEngine;
+    private volatile DebeziumEngine<ChangeEvent<SourceRecord, SourceRecord>> dbzEngine;
     private volatile Throwable engineFailure;
     private volatile boolean engineStopped;
     private volatile boolean engineReady;
 
     // guards waitingForStart and startFailure, so that an engine failure is either thrown by doStart or handed to the
-    // exception handler, never both and never neither
+    // exception handler, never both and never neither; and the switch to a new engine, so that doStop closes that one
     private final Object startLock = new Object();
     private boolean waitingForStart;
     private Throwable startFailure;
     private volatile CountDownLatch startLatch;
+    // counted down when this consumer stops, which also ends the wait before a restart of the engine
+    private volatile CountDownLatch stopLatch = new CountDownLatch(0);
+    private volatile boolean restartEngine;
+    // from the creation of a new engine after a failure until that engine polls
+    private volatile boolean restarting;
 
     public DebeziumConsumer(DebeziumEndpoint endpoint, Processor processor) {
         super(endpoint, processor);
@@ -76,6 +82,9 @@ public class DebeziumConsumer extends DefaultConsumer {
         engineReady = false;
         engineFailure = null;
         engineStopped = false;
+        restartEngine = false;
+        restarting = false;
+        stopLatch = new CountDownLatch(1);
 
         super.doStart();
 
@@ -103,12 +112,11 @@ public class DebeziumConsumer extends DefaultConsumer {
             // submit task to the thread pool
             executorService.submit(
                     () -> {
-                        try {
-                            dbzEngine.run();
-                        } catch (Throwable e) {
-                            // the engine reports its own failures through the completion callback and is not
-                            // expected to throw, so this is only a safety net
-                            onEngineCompleted(false, e.getMessage(), e);
+                        runEngine();
+                        while (restartEngine && awaitRestart()) {
+                            if (renewEngine(dbzConfiguration)) {
+                                runEngine();
+                            }
                         }
                     });
 
@@ -120,6 +128,63 @@ public class DebeziumConsumer extends DefaultConsumer {
                 stopExecutor();
             }
         }
+    }
+
+    private void runEngine() {
+        try {
+            dbzEngine.run();
+        } catch (Throwable e) {
+            // the engine reports its own failures through the completion callback and is not
+            // expected to throw, so this is only a safety net
+            onEngineCompleted(false, e.getMessage(), e);
+        }
+    }
+
+    /**
+     * Waits before the engine is restarted.
+     *
+     * @return <tt>false</tt> if this consumer was stopped meanwhile
+     */
+    private boolean awaitRestart() {
+        try {
+            return !stopLatch.await(configuration.getRestartDelay(), TimeUnit.MILLISECONDS);
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+            return false;
+        }
+    }
+
+    /**
+     * Replaces the failed engine, which cannot run again, by a new one with the same configuration.
+     *
+     * @return <tt>false</tt> if the new engine could not be created, or if this consumer was stopped meanwhile
+     */
+    private boolean renewEngine(Configuration dbzConfiguration) {
+        LOG.info("Restarting the Debezium engine after a failure, route: {}", getRouteId());
+        restartEngine = false;
+        final DebeziumEngine<ChangeEvent<SourceRecord, SourceRecord>> engine;
+        try {
+            engine = createDbzEngine(dbzConfiguration);
+        } catch (RuntimeException e) {
+            if (!restartEngine) {
+                // the engine has not reported this failure to the completion callback
+                onEngineCompleted(false, e.getMessage(), e);
+            }
+            return false;
+        }
+        synchronized (startLock) {
+            if (isStopRequested()) {
+                return false;
+            }
+            dbzEngine = engine;
+            engineStopped = false;
+            restarting = true;
+            return true;
+        }
+    }
+
+    private boolean isStopRequested() {
+        return stopLatch.getCount() == 0;
     }
 
     /**
@@ -209,6 +274,9 @@ public class DebeziumConsumer extends DefaultConsumer {
 
     @Override
     protected void doStop() throws Exception {
+        synchronized (startLock) {
+            stopLatch.countDown();
+        }
         if (dbzEngine != null && !engineStopped) {
             try {
                 dbzEngine.close();
@@ -218,6 +286,8 @@ public class DebeziumConsumer extends DefaultConsumer {
                 // already in progress, and those two are worth seeing
                 if (engineStopped) {
                     LOG.debug("Debezium engine was already stopped: {}", e.getMessage());
+                } else if (restarting) {
+                    LOG.debug("Debezium engine is restarting, it is closed once its tasks have started: {}", e.getMessage());
                 } else {
                     LOG.warn("Debezium engine could not be closed: {}", e.getMessage());
                 }
@@ -231,9 +301,18 @@ public class DebeziumConsumer extends DefaultConsumer {
         super.doStop();
     }
 
+    private void closeEngine() {
+        try {
+            dbzEngine.close();
+        } catch (IOException | IllegalStateException e) {
+            LOG.debug("Debezium engine could not be closed: {}", e.getMessage(), e);
+        }
+    }
+
     /**
      * The failure that stopped the embedded engine, or <tt>null</tt> while the engine is starting, running, or was
-     * stopped on request. Used by {@link DebeziumConsumerHealthCheck}.
+     * stopped on request. With <tt>restartOnFailure</tt>, it is kept until the new engine polls. Used by
+     * {@link DebeziumConsumerHealthCheck}.
      */
     Throwable getEngineFailure() {
         return engineFailure;
@@ -256,7 +335,14 @@ public class DebeziumConsumer extends DefaultConsumer {
                             waitingForStart = false;
                         }
                         engineReady = true;
+                        // a restarted engine is healthy again
+                        engineFailure = null;
+                        restarting = false;
                         startLatch.countDown();
+                        if (isStopRequested()) {
+                            // doStop could not close this engine, as its tasks were starting
+                            closeEngine();
+                        }
                     }
 
                     @Override
@@ -273,8 +359,8 @@ public class DebeziumConsumer extends DefaultConsumer {
     /**
      * Called by the embedded engine once it has stopped, either because it was closed or because it failed. The engine
      * does not restart itself. A failure while the consumer starts fails that start; a later failure means this
-     * consumer is permanently dead while the route still reports as started, hence the failure is reported to the
-     * exception handler and kept for the health check.
+     * consumer is dead while the route still reports as started, permanently unless <tt>restartOnFailure</tt> is
+     * enabled, hence the failure is reported to the exception handler and kept for the health check.
      */
     private void onEngineCompleted(boolean success, String message, Throwable error) {
         final boolean reportToExceptionHandler;
@@ -287,6 +373,7 @@ public class DebeziumConsumer extends DefaultConsumer {
             if (success) {
                 cause = null;
                 reportToExceptionHandler = false;
+                restartEngine = false;
             } else {
                 cause = error != null ? error : new RuntimeCamelException(message);
                 engineFailure = cause;
@@ -295,7 +382,9 @@ public class DebeziumConsumer extends DefaultConsumer {
                     startFailure = cause;
                     reportToExceptionHandler = false;
                 } else {
-                    reportToExceptionHandler = true;
+                    // an engine that is stopped before it polls completes with a failure
+                    reportToExceptionHandler = !(restarting && isStopRequested());
+                    restartEngine = configuration.isRestartOnFailure() && !isStopRequested();
                 }
             }
         }
@@ -306,7 +395,11 @@ public class DebeziumConsumer extends DefaultConsumer {
         } else if (reportToExceptionHandler) {
             getExceptionHandler().handleException(
                     "Debezium engine has failed and stopped, no more change events are consumed from "
-                                                  + URISupport.sanitizeUri(endpoint.getEndpointUri()),
+                                                  + URISupport.sanitizeUri(endpoint.getEndpointUri())
+                                                  + (restartEngine
+                                                          ? " until it is restarted in " + configuration.getRestartDelay()
+                                                            + " ms"
+                                                          : ""),
                     cause);
         }
     }
