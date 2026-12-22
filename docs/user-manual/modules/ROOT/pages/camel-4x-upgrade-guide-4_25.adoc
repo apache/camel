@@ -3906,8 +3906,12 @@ The XML and YAML model writers now write each of these data formats by its own n
 XML, `- json:` in YAML). Before, they wrote only its id, in a `<dataFormat>` element or a `dataFormats` entry with no
 kind, so the kind of data format and its options were lost.
 
-=== camel-aws2-transcribe - the component no longer closes the client set on it
+=== camel-aws2-transcribe - the component no longer closes the client set on it, proxyUsername and proxyPassword deprecated
 
 When it stops, the `aws2-transcribe` component no longer closes the `TranscribeClient` set on its configuration
 (`camel.component.aws2-transcribe.transcribeClient`). That client is given by the application, which may use it
 elsewhere, so the application closes it. A client that an endpoint builds itself is still closed when the endpoint stops.
+
+The options `proxyUsername` and `proxyPassword` are deprecated. They never had an effect: the Transcribe client that
+the component builds does not authenticate to the proxy. For a proxy that needs credentials, set a `transcribeClient`
+that is configured with them.
