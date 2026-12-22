@@ -50,12 +50,13 @@ public interface KuduEndpointBuilderFactory {
          * UPDATE, UPSERT and DELETE write the one row in the Map of the message
          * body, CREATE_TABLE creates the table from the CamelKuduSchema and
          * CamelKuduTableOptions headers, and SCAN puts the rows of the table in
-         * the message body. There is no default, and an exchange fails when the
-         * option is not set.
+         * the message body. There is no default: the endpoint fails to start
+         * when the option is not set.
          * 
          * The option is a:
          * <code>org.apache.camel.component.kudu.KuduOperations</code> type.
          * 
+         * Required: true
          * Group: producer
          * 
          * @param operation the value to set
@@ -70,12 +71,13 @@ public interface KuduEndpointBuilderFactory {
          * UPDATE, UPSERT and DELETE write the one row in the Map of the message
          * body, CREATE_TABLE creates the table from the CamelKuduSchema and
          * CamelKuduTableOptions headers, and SCAN puts the rows of the table in
-         * the message body. There is no default, and an exchange fails when the
-         * option is not set.
+         * the message body. There is no default: the endpoint fails to start
+         * when the option is not set.
          * 
          * The option will be converted to a
          * <code>org.apache.camel.component.kudu.KuduOperations</code> type.
          * 
+         * Required: true
          * Group: producer
          * 
          * @param operation the value to set
@@ -180,7 +182,7 @@ public interface KuduEndpointBuilderFactory {
          * The RPC port of the Kudu master, which is 7051 in a default Kudu
          * installation.
          * 
-         * Path parameter: tableName
+         * Path parameter: tableName (required)
          * The name of the Kudu table that the operation reads, writes or
          * creates.
          * 
@@ -210,7 +212,7 @@ public interface KuduEndpointBuilderFactory {
          * The RPC port of the Kudu master, which is 7051 in a default Kudu
          * installation.
          * 
-         * Path parameter: tableName
+         * Path parameter: tableName (required)
          * The name of the Kudu table that the operation reads, writes or
          * creates.
          * 
@@ -290,8 +292,8 @@ public interface KuduEndpointBuilderFactory {
         }
         /**
          * The maximum number of rows that the SCAN operation returns. The value
-         * must be a java.lang.Long, as an Integer or a String fails the
-         * exchange. If not set, the number of rows is not limited.
+         * is converted to a long, so an Integer or a String such as 10 works
+         * too. If not set, the number of rows is not limited.
          * 
          * The option is a: {@code long} type.
          * 

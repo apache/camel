@@ -143,7 +143,8 @@ public class Sns2Endpoint extends DefaultEndpoint implements HeaderFilterStrateg
                             break;
                         }
                     }
-                } while (ObjectHelper.isNotEmpty(nextToken));
+                    // stop listing the next pages once the topic is found
+                } while (ObjectHelper.isEmpty(configuration.getTopicArn()) && ObjectHelper.isNotEmpty(nextToken));
             } catch (final AwsServiceException ase) {
                 LOG.trace("The list topics operation return the following error code {}", AwsExceptionUtil.errorCode(ase));
                 throw ase;
@@ -180,6 +181,14 @@ public class Sns2Endpoint extends DefaultEndpoint implements HeaderFilterStrateg
             configuration.setTopicArn(result.topicArn());
 
             LOG.trace("Topic created with Amazon resource name: {}", configuration.getTopicArn());
+        }
+
+        if (ObjectHelper.isEmpty(configuration.getTopicArn())) {
+            throw new IllegalArgumentException(
+                    "The topic " + configuration.getTopicName() + " does not exist"
+                                               + (ObjectHelper.isNotEmpty(configuration.getRegion())
+                                                       ? " in the region " + configuration.getRegion() : "")
+                                               + ". Create the topic, or set autoCreateTopic=true to let the endpoint create it.");
         }
 
         if (ObjectHelper.isNotEmpty(configuration.getPolicy())) {

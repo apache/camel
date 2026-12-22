@@ -397,8 +397,8 @@ public interface JoltEndpointBuilderFactory {
          * and modify-define-beta operations of the spec can refer to with a
          * caret followed by the key. The producer reads it only when
          * allowTemplateFromHeader is true. The transform must take a context:
-         * of the transformDsl types only Chainr does, and the others fail the
-         * exchange.
+         * of the transformDsl types only Chainr does, and the others ignore the
+         * header.
          * 
          * The option is a: {@code Map<String, Object>} type.
          * 
