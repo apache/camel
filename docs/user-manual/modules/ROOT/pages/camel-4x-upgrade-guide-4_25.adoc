@@ -4090,3 +4090,11 @@ cannot map the AMQP message annotations, as only an `AMQPConfiguration` has the 
 Setting `includeAmqpAnnotations=true` on such a component now fails with an `IllegalArgumentException` that names the
 configuration class, where before it was ignored without a trace. Use `new AMQPComponent(new AMQPConfiguration(cf))`
 instead.
+
+=== camel-weaviate - the client option is autowired
+
+The `client` option is now a documented option (in the advanced group) of the component and the endpoint, and it is
+autowired: when the registry has exactly one `io.weaviate.client6.v1.api.WeaviateClient` bean, the component uses it,
+and the `scheme`, `host`, `grpcHost`, `grpcPort` and `apiKey` options are then not used. Before, the client could only
+be set in Java with `WeaviateVectorDbConfiguration.setClient()`, and a `WeaviateClient` bean in the registry was
+ignored. It can also be set on the endpoint, such as `weaviate:myCollection?client=#myClient`.

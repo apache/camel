@@ -72,7 +72,7 @@ public interface WeaviateComponentBuilderFactory {
         /**
          * The API key to authenticate with Weaviate. The client sends it as a
          * bearer token on the HTTP (REST) and gRPC connections. If not set, the
-         * client does not authenticate.
+         * client does not authenticate. Not used when the client option is set.
          * 
          * The option is a: &lt;code&gt;java.lang.String&lt;/code&gt; type.
          * 
@@ -105,7 +105,8 @@ public interface WeaviateComponentBuilderFactory {
     
         /**
          * The host name or IP address of the gRPC endpoint of Weaviate, without
-         * a port. If not set, the host of the host option is used.
+         * a port. If not set, the host of the host option is used. Not used
+         * when the client option is set.
          * 
          * The option is a: &lt;code&gt;java.lang.String&lt;/code&gt; type.
          * 
@@ -121,7 +122,8 @@ public interface WeaviateComponentBuilderFactory {
     
         
         /**
-         * The port of the gRPC endpoint of Weaviate.
+         * The port of the gRPC endpoint of Weaviate. Not used when the client
+         * option is set.
          * 
          * The option is a: &lt;code&gt;java.lang.Integer&lt;/code&gt; type.
          * 
@@ -139,7 +141,8 @@ public interface WeaviateComponentBuilderFactory {
         /**
          * The host name or IP address of the Weaviate server, with an optional
          * port for the HTTP (REST) connection, such as localhost:8080, without
-         * a scheme. The port is 8080 if not given.
+         * a scheme. The port is 8080 if not given. Not used when the client
+         * option is set.
          * 
          * The option is a: &lt;code&gt;java.lang.String&lt;/code&gt; type.
          * 
@@ -183,7 +186,7 @@ public interface WeaviateComponentBuilderFactory {
          * The scheme of the connection to Weaviate: http, or https to use TLS
          * for both the HTTP (REST) and the gRPC connection. With https, the
          * ports stay 8080 and 50051 unless set in the host and grpcPort
-         * options.
+         * options. Not used when the client option is set.
          * 
          * The option is a: &lt;code&gt;java.lang.String&lt;/code&gt; type.
          * 
@@ -195,6 +198,26 @@ public interface WeaviateComponentBuilderFactory {
          */
         default WeaviateComponentBuilder scheme(java.lang.String scheme) {
             doSetProperty("scheme", scheme);
+            return this;
+        }
+    
+        /**
+         * The Weaviate client to use, for example a WeaviateClient that the
+         * application creates and configures. When set, the connection options
+         * (scheme, host, grpcHost, grpcPort and apiKey) are not used, and Camel
+         * does not close the client when the endpoint stops.
+         * 
+         * The option is a:
+         * &lt;code&gt;io.weaviate.client6.v1.api.WeaviateClient&lt;/code&gt;
+         * type.
+         * 
+         * Group: producer (advanced)
+         * 
+         * &#64;param client the value to set
+         * &#64;return the dsl builder
+         */
+        default WeaviateComponentBuilder client(io.weaviate.client6.v1.api.WeaviateClient client) {
+            doSetProperty("client", client);
             return this;
         }
     
@@ -248,6 +271,7 @@ public interface WeaviateComponentBuilderFactory {
             case "host": getOrCreateConfiguration((WeaviateVectorDbComponent) component).setHost((java.lang.String) value); return true;
             case "lazyStartProducer": ((WeaviateVectorDbComponent) component).setLazyStartProducer((boolean) value); return true;
             case "scheme": getOrCreateConfiguration((WeaviateVectorDbComponent) component).setScheme((java.lang.String) value); return true;
+            case "client": getOrCreateConfiguration((WeaviateVectorDbComponent) component).setClient((io.weaviate.client6.v1.api.WeaviateClient) value); return true;
             case "autowiredEnabled": ((WeaviateVectorDbComponent) component).setAutowiredEnabled((boolean) value); return true;
             default: return false;
             }
