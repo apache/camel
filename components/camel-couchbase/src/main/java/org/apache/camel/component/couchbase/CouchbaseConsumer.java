@@ -102,7 +102,6 @@ public class CouchbaseConsumer extends ScheduledBatchPollingConsumer implements 
         }
     }
 
-    @SuppressWarnings("deprecation")
     private void initViewOptions() {
         this.viewOptions = ViewOptions.viewOptions();
         int limit = endpoint.getLimit();

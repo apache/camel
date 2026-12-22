@@ -48,7 +48,6 @@ public final class VertxWebsocketHelper {
     /**
      * Appends a header value to exchange headers, using a List if there are multiple items for the same key
      */
-    @SuppressWarnings("unchecked")
     public static void appendHeader(Map<String, Object> headers, String key, Object value) {
         CollectionHelper.appendEntry(headers, key, value);
     }

@@ -89,6 +89,25 @@ objects depending on the `resultSetConversionStrategy`:
 * Anything else, if `resultSetConversionStrategy` is a custom
 implementation of the `ResultSetConversionStrategy`
 
+==== Streaming a large result
+
+The default `ALL` strategy reads all the rows into a `List`. To process a large result one row at a time, return
+the `ResultSet` itself with a custom strategy, and split it with streaming. The driver fetches the next page of rows
+when the iteration reaches the end of the current one (`datastax-java-driver.basic.request.page-size`, 5000 rows by
+default). A `ResultSet` can be read only once.
+
+._Java-only: a custom strategy as a bean, and a split of the rows_
+[source,java]
+----
+@BindToRegistry("rows")
+ResultSetConversionStrategy rows = resultSet -> resultSet;
+
+from("timer:export?repeatCount=1")
+    .to("cql://localhost/ks?cql=select * from orders&resultSetConversionStrategy=#rows")
+    .split(body()).streaming()
+        .to("direct:row");
+----
+
 === JSON data type transformer
 
 The `cassandraql:application-json` data type transformer converts Cassandra query results to JSON strings.

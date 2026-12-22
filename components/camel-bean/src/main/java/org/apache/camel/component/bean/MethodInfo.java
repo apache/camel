@@ -707,13 +707,13 @@ public class MethodInfo {
 
         /**
          * Evaluate using parameter values where the values can be provided in the method name syntax.
-         * <p/>
+         * <p>
          * This method returns accordingly:
          * <ul>
-         * <li><tt>null</tt> - if not a parameter value</li>
-         * <li><tt>Void.TYPE</tt> - if an explicit null, forcing Camel to pass in <tt>null</tt> for that given
+         * <li><code>null</code> - if not a parameter value</li>
+         * <li><code>Void.TYPE</code> - if an explicit null, forcing Camel to pass in <code>null</code> for that given
          * parameter</li>
-         * <li>a non <tt>null</tt> value - if the parameter was a parameter value, and to be used</li>
+         * <li>a non <code>null</code> value - if the parameter was a parameter value, and to be used</li>
          * </ul>
          */
         private Object evaluateParameterValue(

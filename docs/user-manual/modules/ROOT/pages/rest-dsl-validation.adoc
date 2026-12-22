@@ -363,6 +363,60 @@ YAML::
 ----
 ====
 
+The client request validation does not reject a request without a `Content-Type` header with 415: only a
+`Content-Type` that does not match `consumes` is rejected. In the same way, a request without an `Accept` header is not
+rejected with 406. The HTTP server of xref:components::platform-http-component.adoc[Platform HTTP] checks `consumes`
+and `produces` itself before the route is called (the `serverRequestValidation` option, which is on by default), and
+it does reject a request without a `Content-Type` header with 415.
+
+To require a message body, add a parameter of type `body` with `required` set to `true`.
+A request without a body, or with an empty body, then gets HTTP status 400 with the text
+`The request body is missing.`:
+
+[tabs]
+====
+
+Java::
++
+[source,java]
+----
+rest("/users/")
+    .post("{id}/update").consumes("application/json").produces("application/json")
+        .param().name("body").type(RestParamType.body).required(true).endParam()
+        .to("direct:update");
+----
+
+XML::
++
+[source,xml]
+----
+<rest path="/users/">
+    <post path="{id}/update" consumes="application/json" produces="application/json">
+        <param name="body" type="body" required="true"/>
+        <to uri="direct:update"/>
+    </post>
+</rest>
+----
+
+YAML::
++
+[source,yaml]
+----
+- rest:
+    path: "/users/"
+    post:
+      - path: "{id}/update"
+        consumes: "application/json"
+        produces: "application/json"
+        param:
+          - name: "body"
+            type: "body"
+            required: true
+        to:
+          uri: "direct:update"
+----
+====
+
 The validator is pluggable and Camel provides a default implementation out of the box.
 
 However, the `camel-openapi-validator` uses the third party https://bitbucket.org/atlassian/swagger-request-validator/src/master/[Atlassian Swagger Request Validator]

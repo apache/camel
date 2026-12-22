@@ -103,7 +103,8 @@ public class OutputAwareFromDefinitionDeserializer extends YamlDeserializerBase<
                     parameters = parseParameters(tuple);
                     break;
                 case "steps":
-                    setSteps(target, val);
+                    // the steps of a route (the compact notation, route-from and the from of a route template)
+                    setRouteSteps(target, val);
                     break;
                 default:
                     throw new UnsupportedFieldException(node, key);

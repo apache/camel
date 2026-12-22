@@ -24,6 +24,7 @@ public class DebuggerConfigurationPropertiesConfigurer extends org.apache.camel.
         map.put("BodyIncludeStreams", boolean.class);
         map.put("BodyMaxChars", int.class);
         map.put("Breakpoints", java.lang.String.class);
+        map.put("DebugTemplates", java.lang.String.class);
         map.put("Enabled", boolean.class);
         map.put("FallbackTimeout", long.class);
         map.put("IncludeAttachments", boolean.class);
@@ -50,6 +51,8 @@ public class DebuggerConfigurationPropertiesConfigurer extends org.apache.camel.
         case "bodymaxchars":
         case "bodyMaxChars": target.setBodyMaxChars(property(camelContext, int.class, value)); return true;
         case "breakpoints": target.setBreakpoints(property(camelContext, java.lang.String.class, value)); return true;
+        case "debugtemplates":
+        case "debugTemplates": target.setDebugTemplates(property(camelContext, java.lang.String.class, value)); return true;
         case "enabled": target.setEnabled(property(camelContext, boolean.class, value)); return true;
         case "fallbacktimeout":
         case "fallbackTimeout": target.setFallbackTimeout(property(camelContext, long.class, value)); return true;
@@ -91,6 +94,8 @@ public class DebuggerConfigurationPropertiesConfigurer extends org.apache.camel.
         case "bodymaxchars":
         case "bodyMaxChars": return int.class;
         case "breakpoints": return java.lang.String.class;
+        case "debugtemplates":
+        case "debugTemplates": return java.lang.String.class;
         case "enabled": return boolean.class;
         case "fallbacktimeout":
         case "fallbackTimeout": return long.class;
@@ -128,6 +133,8 @@ public class DebuggerConfigurationPropertiesConfigurer extends org.apache.camel.
         case "bodymaxchars":
         case "bodyMaxChars": return target.getBodyMaxChars();
         case "breakpoints": return target.getBreakpoints();
+        case "debugtemplates":
+        case "debugTemplates": return target.getDebugTemplates();
         case "enabled": return target.isEnabled();
         case "fallbacktimeout":
         case "fallbackTimeout": return target.getFallbackTimeout();

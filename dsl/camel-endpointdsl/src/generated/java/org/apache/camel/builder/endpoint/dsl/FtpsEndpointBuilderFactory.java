@@ -82,7 +82,9 @@ public interface FtpsEndpointBuilderFactory {
          * consumer uses it when the file content is read as text, and the
          * producer writes text with this charset. When writing, Camel may have
          * to read the whole message into memory to convert it to the charset,
-         * so do not use it with big messages.
+         * so do not use it with big messages. Use it only for text files: the
+         * producer reads the body as text and encodes it with the charset,
+         * which corrupts a binary file such as an image, a zip or a PDF file.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -3581,7 +3583,9 @@ public interface FtpsEndpointBuilderFactory {
          * consumer uses it when the file content is read as text, and the
          * producer writes text with this charset. When writing, Camel may have
          * to read the whole message into memory to convert it to the charset,
-         * so do not use it with big messages.
+         * so do not use it with big messages. Use it only for text files: the
+         * producer reads the body as text and encodes it with the charset,
+         * which corrupts a binary file such as an image, a zip or a PDF file.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -5432,7 +5436,9 @@ public interface FtpsEndpointBuilderFactory {
          * consumer uses it when the file content is read as text, and the
          * producer writes text with this charset. When writing, Camel may have
          * to read the whole message into memory to convert it to the charset,
-         * so do not use it with big messages.
+         * so do not use it with big messages. Use it only for text files: the
+         * producer reads the body as text and encodes it with the charset,
+         * which corrupts a binary file such as an image, a zip or a PDF file.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 

@@ -72,7 +72,6 @@ class HashicorpVaultNamespacePathConsistencyTest {
         vaultTemplate = mockVaultTemplate(store);
     }
 
-    @SuppressWarnings("unchecked")
     private static VaultTemplate mockVaultTemplate(Map<String, Map<String, Object>> store) {
         VaultTemplate template = mock(VaultTemplate.class);
 

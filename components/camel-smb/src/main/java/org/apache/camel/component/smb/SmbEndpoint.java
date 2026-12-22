@@ -83,14 +83,14 @@ public class SmbEndpoint extends GenericFileEndpoint<FileIdBothDirectoryInformat
     // re-declares the readLock option of GenericFileEndpoint, to list only the read locks implemented by smb
     @UriParam(label = "consumer,lock", defaultValue = "none", enums = VALID_READ_LOCKS,
               description = "Used by the consumer to only pick up a file that is not being written, by first getting an"
-                            + " exclusive read lock on it. The supported read locks are:<p/>"
-                            + " - none - No read lock is used.<p/>"
+                            + " exclusive read lock on it. The supported read locks are:<p>"
+                            + " - none - No read lock is used.<p>"
                             + " - changed - Lists the file every readLockCheckInterval, and gets the lock once its length and"
                             + " change time are the same as at the previous check (or, with readLockMinAge, once the file is"
                             + " older than that) and it has at least readLockMinLength bytes. It waits up to readLockTimeout,"
-                            + " so it cannot consume files as fast as the others.<p/>"
+                            + " so it cannot consume files as fast as the others.<p>"
                             + " - rename - Renames the file, and back, to test whether it can get the lock. When the rename"
-                            + " fails, the file is skipped with a WARN and tried again on the next poll.<p/>"
+                            + " fails, the file is skipped with a WARN and tried again on the next poll.<p>"
                             + " The other read locks of the file component (markerFile, fileLock and the idempotent read"
                             + " locks) are not supported, and fail when the consumer is created.")
     private String readLock = "none";
@@ -259,12 +259,12 @@ public class SmbEndpoint extends GenericFileEndpoint<FileIdBothDirectoryInformat
 
     /**
      * Used by the consumer to only pick up a file that is not being written, by first getting an exclusive read lock on
-     * it. The supported read locks are:&lt;p/&gt; - none - No read lock is used.&lt;p/&gt; - changed - Lists the file
+     * it. The supported read locks are:&lt;p&gt; - none - No read lock is used.&lt;p&gt; - changed - Lists the file
      * every readLockCheckInterval, and gets the lock once its length and change time are the same as at the previous
      * check (or, with readLockMinAge, once the file is older than that) and it has at least readLockMinLength bytes. It
-     * waits up to readLockTimeout, so it cannot consume files as fast as the others.&lt;p/&gt; - rename - Renames the
+     * waits up to readLockTimeout, so it cannot consume files as fast as the others.&lt;p&gt; - rename - Renames the
      * file, and back, to test whether it can get the lock. When the rename fails, the file is skipped with a WARN and
-     * tried again on the next poll.&lt;p/&gt; The other read locks of the file component (markerFile, fileLock and the
+     * tried again on the next poll.&lt;p&gt; The other read locks of the file component (markerFile, fileLock and the
      * idempotent read locks) are not supported, and fail when the consumer is created.
      */
     @Override

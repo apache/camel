@@ -54,6 +54,184 @@ public class SimpleMockTest extends CamelTestSupport {
 }
 ----
 
+== Writing tests
+
+The base class `CamelTestSupport` creates the `CamelContext`, adds the routes and starts it.
+The sections below cover common testing needs.
+
+=== Binding beans to the registry
+
+Routes often refer to beans by name, such as `bean("myBean")` or an endpoint option with `#bean:myDataSource`.
+To bind these beans in the test, override the `bindToRegistry` method:
+
+._Java-only: binding beans with CamelTestSupport_
+[source,java]
+----
+@Override
+protected void bindToRegistry(Registry registry) throws Exception {
+    registry.bind("myBean", new MyBean());
+}
+----
+
+You can also annotate a field or a method of the test class with `@BindToRegistry`:
+
+._Java-only: binding beans with an annotation_
+[source,java]
+----
+@BindToRegistry("myBean")
+private final MyBean myBean = new MyBean();
+----
+
+Both are applied after the `CamelContext` is created, and before the routes are added and started.
+
+TIP: To replace a bean in a Camel Main application, see xref:components:others:test-main-junit6.adoc#_replace_an_existing_bean[Replace an existing bean] in Test Main JUnit6.
+
+=== Testing several RouteBuilders
+
+The `createRouteBuilder` method returns a single `RouteBuilder`.
+When the routes to test are in several classes, override `createRouteBuilders` instead:
+
+._Java-only: adding several RouteBuilders_
+[source,java]
+----
+@Override
+protected RoutesBuilder[] createRouteBuilders() {
+    return new RoutesBuilder[] { new OrderRoute(), new InvoiceRoute() };
+}
+----
+
+=== Testing a Processor
+
+You can test a `Processor` without a route.
+Create an `Exchange` with `TestSupport.createExchangeWithBody`, call the processor, and check the message:
+
+._Java-only: unit testing a Processor_
+[source,java]
+----
+@Test
+public void testProcessor() throws Exception {
+    Exchange exchange = TestSupport.createExchangeWithBody(context, "Hello");
+
+    new MyProcessor().process(exchange);
+
+    assertEquals("Hello World", exchange.getMessage().getBody(String.class));
+}
+----
+
+The processor is called directly, so no error handler or other EIP is involved.
+
+=== Evaluating a predicate
+
+To check a predicate in a given language, evaluate it on an `Exchange`:
+
+._Java-only: evaluating a predicate_
+[source,java]
+----
+@Test
+public void testPredicate() {
+    Exchange exchange = TestSupport.createExchangeWithBody(context, "Hello World");
+
+    TestSupport.assertPredicate(context, "simple", "${body} contains 'World'", exchange, true);
+}
+----
+
+`TestSupport.assertExpression` does the same for an expression and its expected value.
+
+=== The test lifecycle
+
+By default, each test method gets its own `CamelContext`.
+It is created and started before the test method, and stopped after it.
+Mock endpoints and other state do not carry over from one test method to the next.
+
+When the test class is annotated with `@TestInstance(Lifecycle.PER_CLASS)`, all test methods share one `CamelContext`.
+It is created before the first test method, and stopped after the last one.
+Mock endpoints keep their received messages and expectations between the test methods.
+Reset them at the start of each test method, for example with `MockEndpoint.resetMocks(context)`.
+Camel logs a warning that this mode is deprecated.
+
+=== Configuring the test
+
+To configure the test, override `configureTest` and `configureContext`.
+Call the `super` method first: `CamelTestSupport` sets the routes, the beans and its defaults there.
+
+._Java-only: configuring the test_
+[source,java]
+----
+@Override
+public void configureTest(TestExecutionConfiguration testExecutionConfiguration) {
+    super.configureTest(testExecutionConfiguration);
+    testExecutionConfiguration.withUseAdviceWith(true);
+}
+
+@Override
+public void configureContext(CamelContextConfiguration camelContextConfiguration) {
+    super.configureContext(camelContextConfiguration);
+    camelContextConfiguration
+            .withRouteFilterIncludePattern("order*")
+            .withMockEndpoints("kafka:*");
+}
+----
+
+The options of `TestExecutionConfiguration`:
+
+* `withUseAdviceWith(true)`: the `CamelContext` is not started, so you can change the routes with
+xref:manual::advice-with.adoc[Advice With] first. Start it in the test with `context.start()`.
+* `withUseRouteBuilder(false)`: the routes of `createRouteBuilder` are not added, and the `CamelContext` is not
+started. The test adds the routes and starts the `CamelContext` itself.
+* `withJMX(true)`: turns on JMX, which is off by default. Route coverage turns it on too.
+* `withDumpRoute("yaml")`: writes the routes of each test to `target/camel-route-dump`, in `yaml` or `xml`.
+* `withDumpRouteCoverage(true)`: writes the route coverage of each test to `target/camel-route-coverage`.
+
+The options of `CamelContextConfiguration`:
+
+* `withRouteFilterIncludePattern("order*")`: only adds the routes whose route id matches the pattern. Use it to test
+some of the routes of a `RouteBuilder`. `withRouteFilterExcludePattern` leaves out the routes that match.
+A pattern is an exact route id, a wildcard such as `order*`, or a regular expression. Separate several patterns
+with a comma. Exclude takes precedence over include.
+* `withMockEndpoints("kafka:*")`: also sends the messages for the endpoints that match the pattern to a mock endpoint,
+see xref:components::mock-component.adoc[Mock].
+* `withMockEndpointsAndSkip("kafka:*")`: the same, but does not send the messages to the original endpoints.
+* `withStubEndpoints("kafka:*")`: replaces the endpoints that match the pattern with
+xref:components::stub-component.adoc[Stub] endpoints, which keep the messages in memory.
+* `withAutoStartupExcludePatterns("kafka:*")`: the routes whose route id or input endpoint matches the pattern are
+not started with the `CamelContext`.
+* `withShutdownTimeout(5)`: the timeout in seconds to stop the `CamelContext` after the test, 10 by default.
+
+=== Property placeholders
+
+`CamelTestSupport` does not load `application.properties`, which a Camel Main application loads by default, so a
+`{{...}}` placeholder in a route fails to resolve in the test. Give the values for the test as override properties
+in `configureContext`:
+
+._Java-only: property values for the test_
+[source,java]
+----
+@Override
+public void configureContext(CamelContextConfiguration camelContextConfiguration) {
+    super.configureContext(camelContextConfiguration);
+    Properties props = new Properties();
+    props.put("queue.url", "direct:queue");
+    camelContextConfiguration.withUseOverridePropertiesWithPropertiesComponent(props);
+}
+----
+
+Or load a properties file by setting its location in `createCamelContext`:
+
+._Java-only: loading a properties file in the test_
+[source,java]
+----
+@Override
+protected CamelContext createCamelContext() throws Exception {
+    CamelContext context = super.createCamelContext();
+    context.getPropertiesComponent().setLocation("classpath:application.properties");
+    return context;
+}
+----
+
+The override properties take precedence over the values of the file.
+To test with the configuration of a Camel Main application, use
+xref:components:others:test-main-junit6.adoc[Test Main JUnit6].
+
 == Migrating Camel Tests from JUnit 5 to JUnit 6
 
 Find below some hints to help in migrating camel tests from JUnit 5 to JUnit 6.

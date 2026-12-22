@@ -34,8 +34,10 @@ import org.apache.camel.dsl.yaml.common.exception.UnsupportedFieldException;
 import org.apache.camel.dsl.yaml.common.exception.UnsupportedNodeTypeException;
 import org.apache.camel.dsl.yaml.common.exception.YamlDeserializationException;
 import org.apache.camel.model.Block;
+import org.apache.camel.model.OnExceptionDefinition;
 import org.apache.camel.model.OutputNode;
 import org.apache.camel.model.ProcessorDefinition;
+import org.apache.camel.model.RouteDefinition;
 import org.apache.camel.util.CollectionHelper;
 import org.apache.camel.util.ObjectHelper;
 import org.apache.camel.util.StringHelper;
@@ -427,17 +429,37 @@ public class YamlDeserializerSupport {
     }
 
     public static void setSteps(Block target, Node node) {
-        setStepsFlowMode(target, node);
+        setStepsFlowMode(target, node, target instanceof RouteDefinition);
     }
 
-    private static void setStepsFlowMode(Block target, Node node) {
+    /**
+     * Sets the steps of a route, for a target that holds the steps of a route but is not a {@link RouteDefinition}
+     * (such as the from of the compact notation and of a route template).
+     */
+    public static void setRouteSteps(Block target, Node node) {
+        setStepsFlowMode(target, node, true);
+    }
+
+    private static void setStepsFlowMode(Block target, Node node, boolean routeSteps) {
         Block block = target;
+        // whether the steps are added to the route, or to EIPs that wrap the rest of the route (a transacted with no
+        // steps of its own) and took the steps after them in flow mode
+        boolean routePath = routeSteps;
         for (ProcessorDefinition<?> definition : asFlatList(node, ProcessorDefinition.class)) {
-            block.addOutput(definition);
-            // flow mode
-            if (definition instanceof OutputNode) {
-                if (ObjectHelper.isEmpty(definition.getOutputs())) {
+            // an onException of the route that has steps of its own, or that is complete without steps (with handled,
+            // continued or the redelivery options), is a step of the route, as in the XML DSL and as the YAML dump of
+            // a route writes it: it is not wrapped by a transacted that took the steps after it, and it does not take
+            // the steps after it
+            boolean routeOnException = routePath && definition instanceof OnExceptionDefinition oe
+                    && (ObjectHelper.isNotEmpty(oe.getOutputs()) || oe.isCompleteWithoutOutputs());
+            if (routeOnException) {
+                target.addOutput(definition);
+            } else {
+                block.addOutput(definition);
+                // flow mode: the steps after an EIP with no steps of its own become its steps
+                if (definition instanceof OutputNode && ObjectHelper.isEmpty(definition.getOutputs())) {
                     block = definition;
+                    routePath = routePath && definition.isWrappingEntireOutput();
                 }
             }
         }

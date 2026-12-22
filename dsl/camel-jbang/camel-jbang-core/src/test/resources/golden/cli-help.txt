@@ -2053,9 +2053,9 @@ Examples:
 == camel debug --help
 Debug local Camel integration
 Usage: camel debug [-h] [--remote-attach] [--breakpoint=<breakpoint>]
-                    [--output=<output>] [--stop-on-exit]
-                    [--log-lines=<log-lines>] [--timestamp] [--ago] [--mask]
-                    [--source] [--show-exchange-properties]
+                    [--templates=<templates>] [--output=<output>]
+                    [--stop-on-exit] [--log-lines=<log-lines>] [--timestamp]
+                    [--ago] [--mask] [--source] [--show-exchange-properties]
                     [--show-exchange-variables] [--show-attachments]
                     [--show-headers] [--show-body] [--show-exception] [--pretty]
                     [--runtime=<runtime>] [--source-dir=<source-dir>]
@@ -2108,6 +2108,12 @@ Options:
                             To set breakpoint at the given node id (Multiple ids
                             can be separated by comma). If no breakpoint is set,
                             then the first route is automatic selected.
+      --templates=<templates>
+                            Which Kamelets and route templates to step into:
+                            custom (the ones of the integration, not the
+                            Kamelets of the Kamelet catalog), all or none
+                            (stepping runs a Kamelet as one step)
+                            Default: custom
       --output=<output>     File to store the current message body (will
                             override). This allows for manual inspecting the
                             message later.
@@ -2431,6 +2437,7 @@ Options:
 Examples:
   camel debug hello.java
   camel debug hello.yaml --breakpoint=myBreakpoint
+  camel debug hello.yaml --templates=all
   camel debug hello.java --stop-on-exit=false
 
 == camel dependency --help

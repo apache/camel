@@ -93,7 +93,6 @@ public class WeaviateContainerIT extends WeaviateTestSupport {
         assertThat(CREATEID).isNotNull();
     }
 
-    @SuppressWarnings("unchecked")
     @Test
     @Order(3)
     public void batchCreate() {

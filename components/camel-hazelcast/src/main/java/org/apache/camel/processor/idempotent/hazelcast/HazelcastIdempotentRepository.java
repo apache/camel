@@ -143,4 +143,16 @@ public class HazelcastIdempotentRepository extends ServiceSupport implements Ide
     public String getRepositoryName() {
         return repositoryName;
     }
+
+    public void setRepositoryName(String repositoryName) {
+        this.repositoryName = repositoryName;
+    }
+
+    public HazelcastInstance getHazelcastInstance() {
+        return hazelcastInstance;
+    }
+
+    public void setHazelcastInstance(HazelcastInstance hazelcastInstance) {
+        this.hazelcastInstance = hazelcastInstance;
+    }
 }

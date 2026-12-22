@@ -16,7 +16,10 @@
  */
 package org.apache.camel.component.wordpress;
 
+import java.util.Map;
+
 import org.apache.camel.component.wordpress.api.model.PostSearchCriteria;
+import org.apache.camel.spi.EndpointUriFactory;
 import org.apache.camel.test.junit6.CamelTestSupport;
 import org.junit.jupiter.api.Test;
 import org.slf4j.Logger;
@@ -24,6 +27,7 @@ import org.slf4j.LoggerFactory;
 
 import static org.hamcrest.CoreMatchers.instanceOf;
 import static org.hamcrest.CoreMatchers.is;
+import static org.hamcrest.CoreMatchers.nullValue;
 import static org.hamcrest.MatcherAssert.assertThat;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 
@@ -49,6 +53,31 @@ public class WordpressComponentTest extends CamelTestSupport {
 
         LOGGER.info("Categories are {}",
                 ((PostSearchCriteria) endpoint.getConfiguration().getSearchCriteria()).getCategories());
+    }
+
+    @Test
+    public void testOperationDetailEndpointUriAndFactory() throws Exception {
+        final WordpressComponent component = new WordpressComponent(context);
+        component.init();
+
+        final WordpressEndpoint postEndpoint = (WordpressEndpoint) component
+                .createEndpoint("wordpress:post?url=http://mysite.com");
+        assertThat(postEndpoint.getOperation(), is("post"));
+        assertThat(postEndpoint.getOperationDetail(), is(nullValue()));
+
+        final WordpressEndpoint deleteEndpoint = (WordpressEndpoint) component
+                .createEndpoint("wordpress:post:delete?id=1&url=http://mysite.com");
+        assertThat(deleteEndpoint.getOperation(), is("post"));
+        assertThat(deleteEndpoint.getOperationDetail(), is("delete"));
+
+        final EndpointUriFactory factory = context.getCamelContextExtension().getEndpointUriFactory("wordpress");
+        assertNotNull(factory);
+        assertThat(factory.buildUri("wordpress", Map.of("operation", "post", "url", "http://mysite.com"), false),
+                is("wordpress:post?url=http://mysite.com"));
+        assertThat(
+                factory.buildUri("wordpress",
+                        Map.of("operation", "post", "operationDetail", "delete", "id", 1, "url", "http://mysite.com"), false),
+                is("wordpress:post:delete?id=1&url=http://mysite.com"));
     }
 
 }

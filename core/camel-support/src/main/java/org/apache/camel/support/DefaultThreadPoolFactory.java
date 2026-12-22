@@ -224,7 +224,6 @@ public class DefaultThreadPoolFactory extends ServiceSupport implements CamelCon
                     && factoryTypeAware.isVirtual() ? ThreadPoolFactoryType.VIRTUAL : ThreadPoolFactoryType.PLATFORM;
         }
 
-        @SuppressWarnings("unchecked")
         static ExecutorService newThreadPerTaskExecutor(ThreadFactory threadFactory) {
             try {
                 return (ExecutorService) Executors.class

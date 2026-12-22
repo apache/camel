@@ -106,6 +106,7 @@ camel debug [options]
 | `--spring-boot-version` | Spring Boot version | 4.2.0 | String
 | `--stop-on-exit` | Whether to stop the running Camel on exit | true | boolean
 | `--stub` | Stubs all the matching endpoint uri with the given component name or pattern. Multiple names can be separated by comma. (all = stub all endpoints, remote = stub only remote components). |  | String
+| `--templates` | Which Kamelets and route templates to step into: custom (the ones of the integration, not the Kamelets of the Kamelet catalog), all or none (stepping runs a Kamelet as one step) | custom | String
 | `--timestamp` | Print timestamp. | true | boolean
 | `--trace` | Enables trace logging of the routed messages | false | boolean
 | `--verbose` | Verbose output of startup activity (dependency resolution and downloading | false | boolean

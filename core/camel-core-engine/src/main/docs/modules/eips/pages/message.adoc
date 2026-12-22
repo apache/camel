@@ -24,3 +24,7 @@ Another reason is to optimize for performance to avoid generating new IDs.
 Some systems like JMS, Kafka, AWS have a timestamp on the event/message that Camel receives.
 This method returns the timestamp if a timestamp exists.
 
+Header names are case-insensitive: `getHeader("JMSCorrelationID")` and `${header.jmscorrelationid}` find the same
+header. The message keeps the name as it was first set: setting the header again, with the name in another case,
+only changes its value.
+

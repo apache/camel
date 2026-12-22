@@ -23,6 +23,9 @@ import java.net.URI;
 import java.net.URLDecoder;
 import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
+import java.time.Instant;
+import java.time.ZoneOffset;
+import java.time.format.DateTimeFormatter;
 import java.util.Base64;
 import java.util.HashMap;
 import java.util.List;
@@ -51,6 +54,13 @@ import com.sun.net.httpserver.HttpServer;
  * For each object, the server keeps these headers of its put: Content-Type, Content-Encoding, Content-Disposition,
  * Cache-Control, and each header whose name starts with x-oss-meta-. It keeps the name of a user metadata in lower
  * case. It sends the kept headers with the answer of a get and of a head. A copy keeps them, as it keeps the object.
+ * <p>
+ * The server keeps the time of the last change of each object, in milliseconds. Each object has the time at which the
+ * server added it, unless a test gave the time with putObject. So a copy has a new time. For an object that the server
+ * has, the answer of a get and of a head has the time as the header Last-Modified. That header has the form of the
+ * service: English, GMT, two digits for the day, and no milliseconds. The XML of a copy that the server made has the
+ * time as LastModified, and so does each object of a listing of objects. In the XML, the time has three digits for the
+ * milliseconds.
  */
 final class FakeOssServer implements AutoCloseable {
 
@@ -64,6 +74,12 @@ final class FakeOssServer implements AutoCloseable {
             = List.of("Content-Type", "Content-Encoding", "Content-Disposition", "Cache-Control");
     // the start of the name of each header of a user metadata
     private static final String USER_METADATA = "x-oss-meta-";
+    // the form of the time in the header Last-Modified, as in Tue, 15 Dec 2026 10:00:00 GMT
+    private static final DateTimeFormatter HTTP_TIME
+            = DateTimeFormatter.ofPattern("EEE, dd MMM yyyy HH:mm:ss 'GMT'", Locale.ENGLISH).withZone(ZoneOffset.UTC);
+    // the form of the time in the XML, as in 2026-12-15T10:00:00.123Z
+    private static final DateTimeFormatter XML_TIME
+            = DateTimeFormatter.ofPattern("yyyy-MM-dd'T'HH:mm:ss.SSS'Z'", Locale.ROOT).withZone(ZoneOffset.UTC);
 
     // the Credential of a V4 Authorization header: Credential=<AccessKey ID>/<date>/<region>/oss/aliyun_v4_request
     private static final Pattern CREDENTIAL = Pattern.compile("Credential=([^/,]*)/[^/,]*/([^/,]*)/");
@@ -75,9 +91,9 @@ final class FakeOssServer implements AutoCloseable {
     record Request(String method, String path, String query, String accessKeyId, String region) {
     }
 
-    // the content, the size and the kept headers of an object. A large object has no content, as the server makes it
-    // while it sends it
-    private record StoredObject(byte[] content, long size, Map<String, String> headers) {
+    // the content, the size, the kept headers and the time of the last change of an object, in milliseconds. A large
+    // object has no content, as the server makes it while it sends it
+    private record StoredObject(byte[] content, long size, Map<String, String> headers, long lastModified) {
     }
 
     // the objects of each bucket, by key
@@ -124,7 +140,15 @@ final class FakeOssServer implements AutoCloseable {
      * of a put.
      */
     void putObject(String bucketName, String key, byte[] content, Map<String, String> headers) {
-        bucket(bucketName).put(key, new StoredObject(content, content.length, keptHeaders(headers)));
+        bucket(bucketName).put(key,
+                new StoredObject(content, content.length, keptHeaders(headers), System.currentTimeMillis()));
+    }
+
+    /**
+     * Adds an object with the given time of its last change, which the server keeps in milliseconds.
+     */
+    void putObject(String bucketName, String key, byte[] content, Instant lastModified) {
+        bucket(bucketName).put(key, new StoredObject(content, content.length, Map.of(), lastModified.toEpochMilli()));
     }
 
     /**
@@ -132,7 +156,7 @@ final class FakeOssServer implements AutoCloseable {
      * size.
      */
     void putLargeObject(String bucketName, String key, long size) {
-        bucket(bucketName).put(key, new StoredObject(null, size, Map.of()));
+        bucket(bucketName).put(key, new StoredObject(null, size, Map.of(), System.currentTimeMillis()));
     }
 
     /**
@@ -149,6 +173,14 @@ final class FakeOssServer implements AutoCloseable {
     Map<String, String> headers(String bucketName, String key) {
         StoredObject object = bucket(bucketName).get(key);
         return object != null ? object.headers() : null;
+    }
+
+    /**
+     * The time that the server keeps for an object, or null for a key that the bucket does not have.
+     */
+    Instant lastModified(String bucketName, String key) {
+        StoredObject object = bucket(bucketName).get(key);
+        return object != null ? Instant.ofEpochMilli(object.lastModified()) : null;
     }
 
     /**
@@ -208,7 +240,7 @@ final class FakeOssServer implements AutoCloseable {
         } else if (method.equals("PUT")) {
             Map<String, String> headers = new HashMap<>();
             http.getRequestHeaders().forEach((name, values) -> headers.put(name, values.get(0)));
-            bucket.put(key, new StoredObject(sent, sent.length, keptHeaders(headers)));
+            bucket.put(key, new StoredObject(sent, sent.length, keptHeaders(headers), System.currentTimeMillis()));
             http.sendResponseHeaders(200, -1);
         } else if (method.equals("DELETE")) {
             bucket.remove(key);
@@ -216,17 +248,25 @@ final class FakeOssServer implements AutoCloseable {
         } else if (object == null) {
             error(http, 404, "NoSuchKey", "The specified key does not exist.");
         } else if (method.equals("HEAD")) {
-            object.headers().forEach(http.getResponseHeaders()::add);
+            addObjectHeaders(http, object);
             http.getResponseHeaders().add("Content-Length", String.valueOf(object.size()));
             http.sendResponseHeaders(200, -1);
         } else if (object.content() == null) {
-            object.headers().forEach(http.getResponseHeaders()::add);
+            addObjectHeaders(http, object);
             sendLargeObject(http, object.size());
         } else {
-            object.headers().forEach(http.getResponseHeaders()::add);
+            addObjectHeaders(http, object);
             http.sendResponseHeaders(200, object.content().length);
             http.getResponseBody().write(object.content());
         }
+    }
+
+    /**
+     * Adds the kept headers of an object and the header Last-Modified to the answer of a get or a head.
+     */
+    private static void addObjectHeaders(HttpExchange http, StoredObject object) {
+        object.headers().forEach(http.getResponseHeaders()::add);
+        http.getResponseHeaders().add("Last-Modified", HTTP_TIME.format(Instant.ofEpochMilli(object.lastModified())));
     }
 
     /**
@@ -256,8 +296,15 @@ final class FakeOssServer implements AutoCloseable {
             error(http, 404, "NoSuchKey", "The specified key does not exist.");
             return;
         }
-        bucket.put(key, copied);
-        send(http, 200, "<CopyObjectResult></CopyObjectResult>");
+        // the copy keeps the content and the headers of its source, with the time of the copy
+        StoredObject copy = new StoredObject(copied.content(), copied.size(), copied.headers(), System.currentTimeMillis());
+        bucket.put(key, copy);
+        send(http, 200, "<CopyObjectResult><LastModified>" + xmlTime(copy) + "</LastModified></CopyObjectResult>");
+    }
+
+    // the time of the last change of an object, in the form of the XML
+    private static String xmlTime(StoredObject object) {
+        return XML_TIME.format(Instant.ofEpochMilli(object.lastModified()));
     }
 
     private void sendLargeObject(HttpExchange http, long size) throws IOException {
@@ -303,7 +350,8 @@ final class FakeOssServer implements AutoCloseable {
             count++;
             last = entry.getKey();
             xml.append("<Contents><Key>").append(URLEncoder.encode(last, StandardCharsets.UTF_8).replace("+", "%20"))
-                    .append("</Key><Size>").append(entry.getValue().size()).append("</Size></Contents>");
+                    .append("</Key><LastModified>").append(xmlTime(entry.getValue()))
+                    .append("</LastModified><Size>").append(entry.getValue().size()).append("</Size></Contents>");
         }
         xml.append("<IsTruncated>").append(truncated).append("</IsTruncated>");
         if (truncated) {

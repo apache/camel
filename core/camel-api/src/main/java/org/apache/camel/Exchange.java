@@ -638,9 +638,14 @@ public interface Exchange extends VariableAware {
     boolean removeProperties(String pattern, String... excludePatterns);
 
     /**
-     * Returns the properties associated with the exchange
+     * Returns the custom properties associated with the exchange.
+     * <p/>
+     * The internal properties, the ones that {@link ExchangePropertyKey} lists (such as {@link #SPLIT_INDEX},
+     * {@link #SPLIT_SIZE} and {@link #SPLIT_COMPLETE}), are not in this map, also when they were set by name. Read them
+     * with {@link #getProperty(ExchangePropertyKey)} or {@link #getProperty(String)}, or use
+     * {@link #getAllProperties()} for a map with both the internal and the custom properties.
      *
-     * @return the properties in a Map
+     * @return the custom properties in a Map
      * @see    #getAllProperties()
      */
     Map<String, Object> getProperties();
@@ -769,10 +774,12 @@ public interface Exchange extends VariableAware {
     Message getMessage();
 
     /**
-     * Returns the current message as the given type
+     * Returns the current message itself as the given type, such as the Message class of a component. It does not
+     * convert the body: use getMessage().getBody(type) for the body.
      *
      * @param  type the given type
-     * @return      the message as the given type or <code>null</code> if not possible to convert to given type
+     * @return      the message as the given type or <code>null</code> if not possible to convert to given type, such as
+     *              getMessage(String.class)
      * @since       3.0
      */
     <T> @Nullable T getMessage(Class<T> type);
@@ -786,10 +793,12 @@ public interface Exchange extends VariableAware {
     void setMessage(Message message);
 
     /**
-     * Returns the inbound request message as the given type
+     * Returns the inbound request message itself as the given type, such as the Message class of a component. It does
+     * not convert the body: use getIn().getBody(type) for the body.
      *
      * @param  type the given type
-     * @return      the message as the given type or <code>null</code> if not possible to convert to given type
+     * @return      the message as the given type or <code>null</code> if not possible to convert to given type, such as
+     *              getIn(String.class)
      */
     <T> @Nullable T getIn(Class<T> type);
 

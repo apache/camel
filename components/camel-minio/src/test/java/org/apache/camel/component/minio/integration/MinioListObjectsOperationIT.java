@@ -109,7 +109,6 @@ class MinioListObjectsOperationIT extends MinioIntegrationTestSupport {
         MockEndpoint.assertIsSatisfied(context);
     }
 
-    @SuppressWarnings("unchecked")
     @Test
     void deleteObjectsTest() throws Exception {
 

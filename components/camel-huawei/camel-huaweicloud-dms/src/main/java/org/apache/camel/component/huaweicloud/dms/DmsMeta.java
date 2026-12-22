@@ -33,7 +33,6 @@ import org.apache.camel.component.huaweicloud.dms.models.UpdateInstanceRequest;
 import org.apache.camel.component.huaweicloud.dms.models.UpdateInstanceRequestBody;
 import org.apache.camel.component.huaweicloud.dms.models.UpdateInstanceResponse;
 
-@SuppressWarnings("unchecked")
 public final class DmsMeta {
 
     public static final HttpRequestDef<CreateInstanceRequest, CreateInstanceResponse> CREATE_INSTANCE = genForcreateInstance();

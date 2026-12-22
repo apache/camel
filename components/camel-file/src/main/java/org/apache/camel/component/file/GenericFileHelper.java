@@ -335,7 +335,7 @@ public final class GenericFileHelper {
 
     /**
      * Gets the message body as an input stream with the content encoded in the given charset.
-     * <p/>
+     * <p>
      * The body is read as a {@link Reader} (which decodes the content the same way as converting the body to a
      * {@link String}) and encoded while the stream is read, so a big body is not loaded into memory. A {@link String}
      * body, or a body that cannot be read as a {@link Reader}, is encoded as a whole.

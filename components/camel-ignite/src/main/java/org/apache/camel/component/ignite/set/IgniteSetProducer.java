@@ -52,7 +52,6 @@ public class IgniteSetProducer extends DefaultAsyncProducer {
     }
 
     @Override
-    @SuppressWarnings("unchecked")
     public boolean process(Exchange exchange, AsyncCallback callback) {
         Message in = exchange.getIn();
         IgniteSetOperation operation = setOperationFor(exchange);

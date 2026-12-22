@@ -319,13 +319,13 @@ public abstract class AbstractCamelInvocationHandler implements InvocationHandle
 
     /**
      * Tries to find the best suited exception to throw.
-     * <p/>
+     * <p>
      * It looks in the exception hierarchy from the caused exception and matches this against the declared exceptions
      * being thrown on the method.
      *
      * @param  cause  the caused exception
      * @param  method the method
-     * @return        the exception to throw, or <tt>null</tt> if not possible to find a suitable exception
+     * @return        the exception to throw, or <code>null</code> if not possible to find a suitable exception
      */
     protected Throwable findSuitableException(Throwable cause, Method method) {
         if (method.getExceptionTypes() == null || method.getExceptionTypes().length == 0) {

@@ -151,7 +151,7 @@ public class SmbConsumer extends GenericFileConsumer<FileIdBothDirectoryInformat
     /**
      * Polls a listed file or directory.
      *
-     * @return <tt>false</tt> to stop polling, as the maxMessagesPerPoll limit is hit
+     * @return <code>false</code> to stop polling, as the maxMessagesPerPoll limit is hit
      */
     private boolean pollFile(
             Exchange dynamic, String path, FileIdBothDirectoryInformation file,
@@ -479,10 +479,12 @@ public class SmbConsumer extends GenericFileConsumer<FileIdBothDirectoryInformat
                 }
             }
         } finally {
-            if (startScheduler) {
-                setStartScheduler(true);
-                startScheduler();
-            }
+            setStartScheduler(startScheduler);
+        }
+        // start the scheduler only when the consumer started: after a failed start there is no scheduler, and
+        // starting it would replace the cause of the failure with a NullPointerException
+        if (startScheduler) {
+            startScheduler();
         }
     }
 

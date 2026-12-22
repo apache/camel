@@ -47,6 +47,10 @@ The map cache producer provides follow operations specified by *CamelHazelcastOp
 * evict
 * evictAll
 
+The name in the URI is the name of the map. The key of the entry is the `CamelHazelcastObjectId` header, and the
+value is the message body. Set the header for `put`, `putIfAbsent`, `get`, `getAll` (a `Set` of keys), `containsKey`,
+`delete`, `update` and `evict`. Without the header, the operation uses a `null` key, which Hazelcast refuses.
+
 You can call the samples with:
 
 ._Java-only: calling producer operations using ProducerTemplate_

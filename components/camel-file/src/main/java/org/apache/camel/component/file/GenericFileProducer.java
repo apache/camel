@@ -108,7 +108,7 @@ public class GenericFileProducer<T> extends DefaultAsyncProducer {
 
     /**
      * Sets the operations to be used.
-     * <p/>
+     * <p>
      * Can be used to set a fresh operations in case of recovery attempts
      *
      * @param operations the operations

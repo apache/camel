@@ -38,6 +38,10 @@ from("direct:start")
     .to("mock:result");
 ----
 
+The `pollEnrich` EIP without an `aggregationStrategy` now keeps the headers of the incoming message, such as the
+`CamelHttp` headers of a REST request, and adds the headers of the polled message, which win on a clash (CAMEL-22741,
+also in 4.10.8 and 4.14.3).
+
 ==== Custom Camel components
 
 Custom components which has a custom message implementation by extending `DefaultMessage`, which rely on the `populateInitialHeaders`

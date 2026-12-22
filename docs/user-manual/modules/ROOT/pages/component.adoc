@@ -74,6 +74,32 @@ myCamelContext.addComponent("imap", mailComponent);
 myCamelContext.addComponent("smtp", mailComponent);
 ----
 
+=== Customizing a component
+
+A `ComponentCustomizer` bean in the xref:registry.adoc[Registry] changes a component when Camel adds it to the
+context, whether Camel creates the component or you add it. This works in every runtime: Camel Main, Spring Boot,
+Quarkus and plain Java. It is useful for a component that a runtime configures for you, such as an auto-configured
+component on Spring Boot. `ComponentCustomizer.forType` customizes only the components of the given type:
+
+[source,java]
+----
+@Bean
+public ComponentCustomizer logCustomizer() {
+    return ComponentCustomizer.forType(LogComponent.class,
+            component -> component.setExchangeFormatter(new MyExchangeFormatter()));
+}
+----
+
+Without Spring, bind the customizer in the registry before Camel creates the component:
+
+[source,java]
+----
+context.getRegistry().bind("logCustomizer", ComponentCustomizer.forType(LogComponent.class,
+        component -> component.setExchangeFormatter(new MyExchangeFormatter())));
+----
+
+The `DataFormatCustomizer` and `LanguageCustomizer` interfaces do the same for data formats and languages.
+
 === Lazy-initialization
 
 The second (and preferred) way to populate the map of named `Component` objects in the `CamelContext` object is to let the `CamelContext` object perform lazy initialization.

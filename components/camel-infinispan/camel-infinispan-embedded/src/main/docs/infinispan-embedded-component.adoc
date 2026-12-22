@@ -355,7 +355,7 @@ Java::
 [source,java]
 ----
 InfinispanEmbeddedConfiguration conf = new InfinispanEmbeddedConfiguration(); // <1>
-conf.setConfigurationUri("classpath:infinispan.xml")
+conf.setConfigurationUri("classpath:infinispan.xml");
 
 InfinispanEmbeddedIdempotentRepository repo = new InfinispanEmbeddedIdempotentRepository("idempotent");  // <2>
 repo.setConfiguration(conf);
@@ -402,6 +402,35 @@ XML::
 2. Configure the repository bean
 3. Set the repository to the route
 
+YAML::
++
+[source,yaml]
+----
+- beans:
+    - name: infinispanRepo
+      type: org.apache.camel.component.infinispan.embedded.InfinispanEmbeddedIdempotentRepository
+      constructors:
+        0: idempotent # <1>
+      properties:
+        configuration.configurationUri: classpath:infinispan.xml # <2>
+- route:
+    from:
+      uri: direct:start
+      steps:
+        - idempotentConsumer:
+            expression:
+              header:
+                expression: MessageID
+            idempotentRepository: infinispanRepo # <3>
+            steps:
+              - to:
+                  uri: mock:result
+----
++
+<1> Set the name of the cache that will be used by the repository
+<2> Configure the cache manager of the repository
+<3> Set the repository to the route
+
 ====
 
 === Using the Infinispan based aggregation repository
@@ -433,6 +462,7 @@ context.addRoutes(new RouteBuilder() {
     }
 });
 ----
++
 1. Configure the cache
 2. Create the repository bean
 3. Set the repository to the route
@@ -468,6 +498,37 @@ XML::
 1. Set the name of the cache that will be used by the repository
 2. Configure the repository bean
 3. Set the repository to the route
+
+YAML::
++
+[source,yaml]
+----
+- beans:
+    - name: infinispanRepo
+      type: org.apache.camel.component.infinispan.embedded.InfinispanEmbeddedAggregationRepository
+      constructors:
+        0: aggregation # <1>
+      properties:
+        configuration.configurationUri: classpath:infinispan.xml # <2>
+- route:
+    from:
+      uri: direct:start
+      steps:
+        - aggregate:
+            correlationExpression:
+              header:
+                expression: MessageID
+            aggregationRepository: infinispanRepo # <3>
+            aggregationStrategy: myStrategy
+            completionSize: 3
+            steps:
+              - to:
+                  uri: mock:result
+----
++
+<1> Set the name of the cache that will be used by the repository
+<2> Configure the cache manager of the repository
+<3> Set the repository to the route
 ====
 
 [NOTE]

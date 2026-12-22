@@ -31,7 +31,7 @@ import org.apache.camel.util.json.JsonObject;
  * and camel-chaos keeps what it did, so the report, the CLI and the TUI read it, and it survives the agent losing its
  * context. camel-chaos also enforces the time: a rule added while it runs ends at the deadline at the latest, and at
  * the deadline the rules are removed and the exploration is finished, whatever the agent does.
- * <p/>
+ * <p>
  * It has the baseline, the counts per route when it started, so the failures that were there before are not blamed on
  * chaos, the rules added while it ran, and its experiments (CAMEL-26774): a hypothesis and the rules that test it, one
  * at a time. The manager guards it with its lock.

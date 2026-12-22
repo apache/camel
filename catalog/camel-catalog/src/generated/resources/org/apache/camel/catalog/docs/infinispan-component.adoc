@@ -468,7 +468,62 @@ XML::
 2. Configure the repository bean
 3. Set the repository to the route
 
+YAML::
++
+[source,yaml]
+----
+- beans:
+    - name: infinispanRepo
+      type: org.apache.camel.component.infinispan.remote.InfinispanRemoteIdempotentRepository
+      constructors:
+        0: idempotent # <1>
+      properties:
+        configuration.hosts: localhost:11222 # <2>
+- route:
+    from:
+      uri: direct:start
+      steps:
+        - idempotentConsumer:
+            expression:
+              header:
+                expression: MessageID
+            idempotentRepository: infinispanRepo # <3>
+            steps:
+              - to:
+                  uri: mock:result
+----
++
+<1> Set the name of the cache that will be used by the repository, as a constructor argument
+<2> Configure the connection to the Infinispan server
+<3> Set the repository to the route
+
 ====
+
+The repository takes the connection options of the component, such as `hosts`, `secure`, `username` and `password`, as
+`configuration.` properties. The default configuration of the Infinispan Server requires authentication:
+
+[source,yaml]
+----
+- beans:
+    - name: infinispanRepo
+      type: org.apache.camel.component.infinispan.remote.InfinispanRemoteIdempotentRepository
+      constructors:
+        0: idempotent
+      properties:
+        configuration.hosts: "{{infinispan.hosts}}"
+        configuration.secure: true
+        configuration.username: "{{infinispan.username}}"
+        configuration.password: "{{infinispan.password}}"
+        configuration.configurationProperties.client_intelligence: BASIC # <1>
+----
+<1> A Hot Rod client property, without its `infinispan.client.hotrod.` prefix. With `BASIC`, the client only uses the
+servers listed in `hosts`. Set it when the client cannot reach the addresses that the servers announce, such as a
+server in a container or in Kubernetes that the client reaches through a mapped port or a service.
+
+The cache must exist on the server: when it does not, the route starts, but every message fails. Create the cache on
+the server, or let the client create it when it first uses it, with the Hot Rod client property
+`cache.<name>.configuration`. A property name that contains dots goes in brackets, so that Camel does not read it as
+nested properties: `"configuration.configurationProperties[cache.idempotent.configuration]": "<distributed-cache/>"`.
 
 === Using the Infinispan based aggregation repository
 
@@ -536,6 +591,37 @@ XML::
 1. Set the name of the cache that will be used by the repository
 2. Configure the repository bean
 3. Set the repository to the route
+
+YAML::
++
+[source,yaml]
+----
+- beans:
+    - name: infinispanRepo
+      type: org.apache.camel.component.infinispan.remote.InfinispanRemoteAggregationRepository
+      constructors:
+        0: aggregation # <1>
+      properties:
+        configuration.hosts: localhost:11222 # <2>
+- route:
+    from:
+      uri: direct:start
+      steps:
+        - aggregate:
+            correlationExpression:
+              header:
+                expression: MessageID
+            aggregationRepository: infinispanRepo # <3>
+            aggregationStrategy: myStrategy
+            completionSize: 3
+            steps:
+              - to:
+                  uri: mock:result
+----
++
+<1> Set the name of the cache that will be used by the repository
+<2> Configure the connection to the Infinispan server
+<3> Set the repository to the route
 ====
 
 === Embedding store support with camel-langchain4j-embeddings

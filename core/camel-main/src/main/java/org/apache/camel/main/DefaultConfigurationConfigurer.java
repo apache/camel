@@ -746,6 +746,7 @@ public final class DefaultConfigurationConfigurer {
         debugger.setStandby(config.isStandby());
         debugger.setInitialBreakpoints(config.getBreakpoints());
         debugger.setSingleStepIncludeStartEnd(config.isSingleStepIncludeStartEnd());
+        debugger.setDebugTemplates(config.getDebugTemplates());
         debugger.setBodyMaxChars(config.getBodyMaxChars());
         debugger.setBodyIncludeStreams(config.isBodyIncludeStreams());
         debugger.setBodyIncludeFiles(config.isBodyIncludeFiles());

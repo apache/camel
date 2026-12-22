@@ -73,7 +73,6 @@ class DockerEventsConsumerStreamTest extends CamelTestSupport {
     }
 
     @Override
-    @SuppressWarnings("unchecked")
     protected CamelContext createCamelContext() throws Exception {
         CamelContext camelContext = super.createCamelContext();
         DockerConfiguration configuration = new DockerConfiguration();

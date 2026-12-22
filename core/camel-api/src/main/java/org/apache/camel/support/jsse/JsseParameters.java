@@ -106,14 +106,14 @@ public class JsseParameters implements CamelContextAware {
     }
 
     /**
-     * Attempts to load a resource using a number of different approaches. The loading of the resource, is attempted by
-     * treating the resource as a file path, a class path resource, a URL, and using the Camel Context's
-     * {@link ResourceLoader} if a context is available in that order. An exception is thrown if the resource cannot be
-     * resolved to readable input stream using any of the above methods.
+     * Loads a resource with the {@link ResourceLoader} of the Camel context. A resource without a prefix (such as
+     * {@code file:}, {@code classpath:} or {@code http:}) is loaded from the class path, and from the file system when
+     * it is not found on the class path. An exception is thrown if the resource cannot be resolved to a readable input
+     * stream.
      *
      * @param  resource    the resource location
      * @return             the input stream for the resource
-     * @throws IOException if the resource cannot be resolved using any of the above methods
+     * @throws IOException if the resource cannot be resolved
      */
     protected InputStream resolveResource(String resource) throws IOException {
         Objects.requireNonNull(resource, "resource");
@@ -129,7 +129,10 @@ public class JsseParameters implements CamelContextAware {
         }
         Resource res = resourceLoader.resolveResource(resource);
         if (res == null || !res.exists()) {
-            throw new IOException("Could not open " + resource + " as a file, class path resource, or URL.");
+            throw new IOException(
+                    "Could not open " + resource
+                                  + ". A resource without a prefix is loaded from the class path (or else the file system);"
+                                  + " use a prefix such as file: or http: for other locations.");
         }
         return res.getInputStream();
     }

@@ -35,19 +35,19 @@ import org.apache.camel.spi.UnitOfWork;
  * The commits of consumers that rule R2 follows: where each one is (the unit of work that holds it, or the exchange
  * that holds it while it has no unit of work, such as a copy in a seda queue), and how often it ran. It keeps no
  * exchange.
- * <p/>
+ * <p>
  * A commit is an on completion that an exchange holds when it gets a unit of work created for it (it moves into the
  * unit of work then). The unit of work of an exchange is the one it is given first (the routing engine creates a unit
  * of work for an exchange and gives it to that exchange at once; an exchange that shares it, such as a part of a split,
  * is given it later). There is one record per add, as one {@link Synchronization} can be added to many exchanges, or
  * twice to one; a record holds its on completion weakly, by identity.
- * <p/>
+ * <p>
  * The places are a weak map of the units of work (an entry goes when its unit of work is gone, so nothing is removed by
  * hand and no exchange is kept: the place holds the id of the exchange it was created for), and a map of the exchanges
  * that hold commits without a unit of work, by exchange id. That map and the commits taken out to be run by someone
  * else are bounded ({@link #MAX_FOLLOWED}): past it the oldest is no longer followed, and counted. A unit of work that
  * is done keeps its records for as long as it lives, so a commit that it runs again is seen.
- * <p/>
+ * <p>
  * All methods take the lock of this table, which is held briefly and never while calling out of the sanitizer (the
  * suppliers of stacks are the sanitizer's). The events of one thread come in the order of the code; events of different
  * threads in any order, but Camel hands over to a copy before it publishes the copy (such as before it queues it), so

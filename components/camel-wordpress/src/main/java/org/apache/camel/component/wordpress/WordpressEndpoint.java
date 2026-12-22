@@ -49,7 +49,8 @@ import org.apache.camel.util.PropertiesHelper;
 /**
  * Read, create, update and delete the posts and users of a WordPress site with the WordPress REST API.
  */
-@UriEndpoint(firstVersion = "2.21.0", scheme = "wordpress", title = "WordPress", syntax = "wordpress:operation",
+@UriEndpoint(firstVersion = "2.21.0", scheme = "wordpress", title = "WordPress",
+             syntax = "wordpress:operation:operationDetail",
              category = { Category.CLOUD, Category.API, Category.CMS })
 @BodyTypes(consumerOut = @BodyType(value = Carrier.POJO,
                                    byOption = {

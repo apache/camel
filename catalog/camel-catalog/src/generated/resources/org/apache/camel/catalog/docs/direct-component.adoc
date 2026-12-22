@@ -53,6 +53,9 @@ xref:manual::producertemplate.adoc[ProducerTemplate] to get its reply:
 String reply = template.requestBody("direct:processOrder", order, String.class);
 ----
 
+Sending to the input endpoint of a route, such as a file or JMS endpoint, does not call that route.
+See xref:manual::producertemplate.adoc#_calling_a_route_from_java_code[Calling a route from Java code].
+
 === One route per endpoint
 
 Only one route can consume from a direct endpoint.

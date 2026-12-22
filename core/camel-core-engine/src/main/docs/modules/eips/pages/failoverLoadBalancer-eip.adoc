@@ -79,6 +79,9 @@ In the default mode, the fail-over load balancer will always start with the firs
 And in case this fails, then try the next, until either it succeeded or all of them failed.
 If all failed, then Camel will throw the caused exception which means the Exchange is failed.
 
+TIP: To skip a service while it is down, put a circuit breaker in front of each service. See
+xref:circuitBreaker-eip.adoc#_circuit_breaker_per_endpoint_in_a_failover_load_balancer[Circuit breaker per endpoint in a failover load balancer].
+
 === Using round-robin mode
 
 You can use the `roundRobin` mode to start again from the beginning, which then will keep
@@ -289,3 +292,9 @@ and `doCatch`). Suppressed exceptions are not matched. For example, an exception
 as a suppressed exception to the exception from the `doTry` block, so it does not cause a failover. And when an
 `onException` block or the `onWhen` of a `doCatch` fails with a new exception, the original exception is added as a
 suppressed exception to the new exception, so the new exception decides whether to fail over.
+
+==== Failing over on some HTTP status codes
+
+The failover is decided by the exception only. To fail over on some HTTP status codes only, make the HTTP endpoint
+fail only for those codes with its `okStatusCodeRange` option, and fail over on `HttpOperationFailedException`. For
+example, `to("http:service1?okStatusCodeRange=200-421,423-599")` fails, and so fails over, only on the status code 422.

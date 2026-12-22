@@ -494,7 +494,6 @@ public class MailBinding {
 
         final DataHandler replacement = new DataHandler(new DelegatingDataSource(fileName, dataSource));
         DefaultAttachment camelAttachment = new DefaultAttachment(replacement);
-        @SuppressWarnings("unchecked")
         Enumeration<Header> headers = part.getAllHeaders();
         while (headers.hasMoreElements()) {
             Header header = headers.nextElement();

@@ -356,6 +356,36 @@ With Spring XML:
 </camelContext>
 ----
 
+=== Secure processing
+
+The `secureProcessing` option is `true` by default.
+It sets `FEATURE_SECURE_PROCESSING` on the Saxon `TransformerFactory`, which turns off the Saxon feature `allow-external-functions`.
+A stylesheet then cannot use:
+
+* `xsl:result-document`: the stylesheet fails to compile with `XTSE0010: xsl:result-document is disabled when extension functions are disabled`.
+* Calls of Java methods from the stylesheet (the reflexive extension functions of Saxon-PE and Saxon-EE).
+* Java system properties: `system-property('my.prop')` returns an empty string. The XSLT properties, such as `system-property('xsl:version')`, still work.
+* Environment variables: `environment-variable('HOME')` returns an empty string.
+
+The integrated extension functions of `saxonExtensionFunctions` remain available.
+With secure processing, an input that is still to be parsed is also parsed without access to external resources.
+
+To allow `xsl:result-document`, set the Saxon feature back with the component option `saxonConfigurationProperties`.
+It is applied after secure processing, and the input is still parsed without access to external resources:
+
+._Java-only: allowing xsl:result-document with secure processing_
+[source,java]
+----
+XsltSaxonComponent xslt = context.getComponent("xslt-saxon", XsltSaxonComponent.class);
+xslt.setSaxonConfigurationProperties(Map.of("http://saxon.sf.net/feature/allow-external-functions", true));
+----
+
+This also allows `system-property()` and `environment-variable()` to read the JVM and the environment, and calls of Java methods with Saxon-PE and Saxon-EE.
+Setting `secureProcessing=false` allows all of these as well, but then the input is parsed with access to external resources.
+
+A custom `saxonConfiguration` does not relax secure processing: the `secureProcessing` option is applied to it.
+Saxon uses that configuration by reference, so endpoints that share one must use the same `secureProcessing` value.
+
 
 === Dynamic stylesheets
 

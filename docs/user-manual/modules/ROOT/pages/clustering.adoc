@@ -33,16 +33,24 @@ context.addService(service);
 The configuration of the _Cluster Service_ depends on the implementation you have chose.
 Out of the box camel provides the following implementations:
 
-[cols="1,1,2", options="header"]
+[cols="1,1,2,2", options="header"]
 |====
-|Type       |Module           | Class
-|consul     |camel-consul     | org.apache.camel.component.consul.cluster.ConsulClusterService
-|file       |camel-file       | org.apache.camel.component.file.cluster.FileLockClusterService
-|infinispan |camel-infinispan | org.apache.camel.component.infinispan.cluster.InfinispanClusterService
-|jgroups-raft |camel-jgroups-raft | org.apache.camel.component.jgroups.raft.cluster.JGroupsRaftClusterService
-|kubernetes |camel-kubernetes | org.apache.camel.component.kubernetes.cluster.KubernetesClusterService
-|zookeeper  |camel-zookeeper  | org.apache.camel.component.zookeeper.cluster.ZooKeeperClusterService
+|Type       |Module           | Class | Spring Boot starter
+|consul     |camel-consul     | org.apache.camel.component.consul.cluster.ConsulClusterService | camel-consul-cluster-service-starter
+|file       |camel-file       | org.apache.camel.component.file.cluster.FileLockClusterService | camel-file-cluster-service-starter
+|infinispan |camel-infinispan | org.apache.camel.component.infinispan.cluster.InfinispanClusterService | camel-infinispan-cluster-service-starter
+|jgroups-raft |camel-jgroups-raft | org.apache.camel.component.jgroups.raft.cluster.JGroupsRaftClusterService | camel-jgroups-raft-cluster-service-starter
+|kubernetes |camel-kubernetes | org.apache.camel.component.kubernetes.cluster.KubernetesClusterService | camel-kubernetes-cluster-service-starter
+|zookeeper  |camel-zookeeper  | org.apache.camel.component.zookeeper.cluster.ZooKeeperClusterService | camel-zookeeper-cluster-service-starter
 |====
+
+With Spring Boot, add the starter of the cluster service, and configure it with the `camel.cluster.<type>.*`
+properties (see the examples below). The component starter (such as `camel-file-starter`) does not set up the cluster
+service.
+
+NOTE: There is no cluster service that uses a database (JDBC) for the leader election. Use one of the services above,
+such as the `file` service on a shared file system, or the `kubernetes` service when the applications run on
+Kubernetes.
 
 Configuration options:
 
@@ -129,6 +137,34 @@ For more information about NFS mount options, see http://linux.die.net/man/5/nfs
 | retryPeriodMillis | The time between two subsequent attempts to check and acquire the leadership. It is randomized using the jitter factor | 2000 | long
 |===
 
+==== Leadership handover on Kubernetes
+
+The leader is the pod named in the lease resource. The members of the cluster are the pods that match `clusterLabels`
+and are running and ready.
+
+`clusterLabels` is a label selector on the pods, and all its pairs must match. Set the labels in the pod template of
+the Deployment, not only on the Deployment itself. Without `clusterLabels`, every pod of the namespace is a member. A
+pod whose own labels do not match, or whose `podName` is not its name, is not a member and never becomes the leader:
+it logs `The list of cluster members ... does not contain the current Pod`.
+
+* The leader renews the lease every `retryPeriodMillis` (randomized with `jitterFactor`). When it cannot renew the
+  lease, the pod stops being the leader `renewDeadlineMillis` after its last successful renewal, and its clustered
+  routes stop.
+* Another pod takes the lease only when the pod named in it is no longer a member (the pod is gone, not running or not
+  ready), or when the leader gave the lease up. A lease that is not renewed does not make another pod the leader.
+* A pod that takes the lease from a pod that is no longer a member waits `leaseDurationMillis` before it acts as the
+  leader, so the old leader has time to stop. A pod that takes a lease that was given up acts as the leader at once.
+* A leader gives the lease up when its cluster service stops, after it has stopped acting as the leader.
+
+The service checks the options at startup: `leaseDurationMillis` must be greater than `renewDeadlineMillis`, which
+must be greater than `jitterFactor` times `retryPeriodMillis`. With these margins, the old leader stops before the new
+one starts.
+
+Leadership rests on these timings, not on fencing. A long JVM pause, such as a garbage collection, or a route that takes
+long to stop can let two pods do the work of the leader for a short time. Make the work of a clustered route
+idempotent (for example with the Idempotent Consumer EIP), or protect it with a lock of its own, such as a database
+lock.
+
 === ZooKeeperClusterService
 
 [options="header", cols="15,55,15,15"]
@@ -152,7 +188,7 @@ For more information about NFS mount options, see http://linux.die.net/man/5/nfs
 
 === Configuration examples:
 
-- *Spring Boot*
+- *Spring Boot*, with the `camel-file-cluster-service-starter` dependency
 +
 [source,properties]
 ----

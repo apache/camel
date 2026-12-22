@@ -99,6 +99,15 @@ public class SalesforceReloginFailureTest {
     }
 
     @Test
+    public void shouldFailWithSalesforceErrorWhenUnauthorizedAfterRelogin() throws Exception {
+        // the login works again, but the data call still answers 401
+        final SalesforceException failure = assertInstanceOf(SalesforceException.class, send().getException());
+        assertEquals(401, failure.getStatusCode());
+        assertNotNull(failure.getErrors());
+        assertEquals("INVALID_SESSION_ID", failure.getErrors().get(0).getErrorCode());
+    }
+
+    @Test
     public void shouldFailWhenLoginIsRejected() throws Exception {
         loginStatus = 400;
 

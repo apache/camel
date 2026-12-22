@@ -20,11 +20,69 @@ The `interceptFrom` is not dynamic, and will only intercept
 all the known routes when Camel is starting.
 So if you construct a `Consumer` using the Camel Java API and consumes
 messages from this endpoint, then the `interceptFrom` is not triggered.
+The same applies to a `@Consume` method, which is not a route
+(see xref:manual::pojo-consuming.adoc[POJO Consuming]).
 
 === Interceptor scopes
 
 All the interceptors can be configured on global, or with
 xref:manual::route-configuration.adoc[Route Configuration].
+
+A global interceptor is not global to the `CamelContext`. It applies to:
+
+* in Java, the routes of the same `RouteBuilder`
+* in YAML, the routes of the same file
+* in classic Spring XML, the routes inside the same `<camelContext>`
+
+The routes of other `RouteBuilder` classes or other files are not intercepted.
+The XML DSL (`<routes>` or `<camel>` files) has no global interceptors: use a route configuration instead.
+
+To intercept every route, use a route configuration without an id.
+It applies to all routes that do not select a route configuration of their own
+(see xref:manual::route-configuration.adoc#_default_route_configurations[Default route configurations]):
+
+[tabs]
+====
+
+Java::
++
+[source,java]
+----
+public class MyInterceptors extends RouteConfigurationBuilder {
+
+    @Override
+    public void configuration() throws Exception {
+        routeConfiguration()
+            .interceptFrom("rest*")
+            .to("log:incoming");
+    }
+}
+----
+
+XML::
++
+[source,xml]
+----
+<routeConfiguration>
+    <interceptFrom uri="rest*">
+        <to uri="log:incoming"/>
+    </interceptFrom>
+</routeConfiguration>
+----
+
+YAML::
++
+[source,yaml]
+----
+- routeConfiguration:
+    interceptFrom:
+      - interceptFrom:
+          uri: "rest*"
+          steps:
+            - to:
+                uri: log:incoming
+----
+====
 
 === Common features of the interceptors
 
@@ -35,6 +93,7 @@ All these interceptors support the following features:
 * `skip` when used with `interceptSendToEndpoint` will *skip* sending the message to the original intended endpoint.
 * `afterUri` when used with `interceptSendToEndpoint` allows to send
 the message to an xref:message-endpoint.adoc[endpoint] afterward.
+When `onWhen` is used, the `afterUri` only runs if the predicate matched.
 * `interceptFrom` and `interceptSendToEndpoint` support endpoint
 URI pattern matching by exact uri, wildcard and regular expression. See further below for more details.
 * The intercepted endpoint uri is stored as exchange property with the key
@@ -44,9 +103,12 @@ URI pattern matching by exact uri, wildcard and regular expression. See further 
 
 When using Apache Camel interceptors, the framework automatically populates exchange properties with contextual information about where the interception occurred:
 
-* `Exchange.INTERCEPTED_ROUTE_ENDPOINT`: The route's endpoint URI that was intercepted.
-* `Exchange.INTERCEPTED_ROUTE_ID`: The intercepted route's ID.
-* `Exchange.INTERCEPTED_NODE_ID`: The intercepted route's node ID.
+* `Exchange.INTERCEPTED_ROUTE_ENDPOINT_URI` (`CamelInterceptedParentEndpointUri`): The route's endpoint URI that was intercepted.
+* `Exchange.INTERCEPTED_ROUTE_ID` (`CamelInterceptedRouteId`): The intercepted route's ID.
+* `Exchange.INTERCEPTED_NODE_ID` (`CamelInterceptedNodeId`): The intercepted route's node ID (not set by `interceptFrom`).
+
+These are exchange properties, not headers: read them with `exchangeProperty(...)` in Java, and with
+`${exchangeProperty.CamelInterceptedRouteId}` in xref:languages:simple-language.adoc[Simple].
 
 [[Intercept-Intercept]]
 == Using `intercept`
@@ -209,7 +271,7 @@ Java::
 [source,java]
 ----
 intercept().choice()
-    .when(header(Exchange.INTERCEPTED_ROUTE_ID).isEqualTo("criticalRoute"))
+    .when(exchangeProperty(Exchange.INTERCEPTED_ROUTE_ID).isEqualTo("criticalRoute"))
         .to("direct:specialHandling")
     .otherwise()
         .to("direct:standardHandling");
@@ -222,7 +284,7 @@ XML::
 <intercept>
     <choice>
       <when>
-        <simple>${header.CamelInterceptedRouteId} == 'criticalRoute'</simple>
+        <simple>${exchangeProperty.CamelInterceptedRouteId} == 'criticalRoute'</simple>
         <to uri="direct:specialHandling"/>
       </when>
       <otherwise>
@@ -242,7 +304,7 @@ YAML::
           when:
             - expression:
                 simple:
-                  expression: "${header.CamelInterceptedRouteId} == 'criticalRoute'"
+                  expression: "${exchangeProperty.CamelInterceptedRouteId} == 'criticalRoute'"
               steps:
                 - to:
                     uri: direct:specialHandling
@@ -250,6 +312,48 @@ YAML::
             steps:
               - to:
                   uri: direct:standardHandling
+----
+====
+
+To intercept only some steps, use `onWhen` with the node id. A step has the id you give it with `id`, or else an id
+that Camel generates from the name of the EIP, such as `bean1` for a `bean` step (a `to("bean:...")` is a `to` step).
+The following only intercepts before the `bean` steps:
+
+[tabs]
+====
+
+Java::
++
+[source,java]
+----
+intercept().onWhen(exchangeProperty(Exchange.INTERCEPTED_NODE_ID).startsWith("bean"))
+    .to("log:beforeBean");
+----
+
+XML::
++
+[source,xml]
+----
+<intercept>
+  <onWhen>
+    <simple>${exchangeProperty.CamelInterceptedNodeId} startsWith 'bean'</simple>
+  </onWhen>
+  <to uri="log:beforeBean"/>
+</intercept>
+----
+
+YAML::
++
+[source,yaml]
+----
+- intercept:
+    onWhen:
+      expression:
+        simple:
+          expression: "${exchangeProperty.CamelInterceptedNodeId} startsWith 'bean'"
+    steps:
+      - to:
+          uri: log:beforeBean
 ----
 ====
 
@@ -452,6 +556,9 @@ we specified a pattern in the `interceptFrom` as `jms*` (uses a wildcard).
 
 The pattern syntax is documented in more details later.
 
+In a transacted route, `interceptFrom` runs before the transaction starts, so outside of it.
+See xref:transactional-client.adoc#_transaction_boundaries[Transaction boundaries].
+
 [[Intercept-InterceptSendToEndpoint]]
 == Using `interceptSendToEndpoint`
 
@@ -469,6 +576,8 @@ to control when to intercept, which has been previously covered.
 The `afterUri` option, is used when you need to process
 the response message from the intended destination. This functionality
 was added later to the interceptor, in a way of sending to yet another xref:message-endpoint.adoc[endpoint].
+When the interceptor has an `onWhen` predicate that did not match, the message is sent to the intended
+destination, but not to the `afterUri`.
 
 Let's start with a basic example, where we want to intercept when a
 message is being sent to xref:ROOT:kafka-component.adoc[kafka]:

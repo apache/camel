@@ -101,4 +101,33 @@ public class MDCMainConfigurationTest {
             main.stop();
         }
     }
+
+    @Test
+    void testJavaApiConfiguration() throws Exception {
+        Main main = new Main();
+        main.configure().addRoutesBuilder(new RouteBuilder() {
+            @Override
+            public void configure() {
+                from("direct:start").routeId("start")
+                        .setHeader("foo", constant("bar"))
+                        .setProperty("myProp", constant("baz"))
+                        .process(e -> seen.set(MDC.get("foo") + "|" + MDC.get("myProp")));
+            }
+        });
+        main.configure().mdc()
+                .withEnabled(true)
+                .withCustomExchangeHeaders("foo")
+                .withCustomExchangeProperties("myProp")
+                .end();
+        main.start();
+        try {
+            MDCService mdc = assertInstanceOf(MDCService.class,
+                    main.getCamelContext().hasService(CamelMDCService.class));
+            assertEquals("foo", mdc.getCustomExchangeHeaders());
+            assertEquals("myProp", mdc.getCustomExchangeProperties());
+            sendAndAssertMdc(main);
+        } finally {
+            main.stop();
+        }
+    }
 }

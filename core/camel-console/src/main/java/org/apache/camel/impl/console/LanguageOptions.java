@@ -74,6 +74,9 @@ public final class LanguageOptions {
 
     private static Object model(CamelContext context, String language, String text, Map<String, Object> options)
             throws Exception {
+        // resolve the language first, as a route does: the schema is found next to its class, and the Camel CLI only
+        // downloads the JAR of a language when it is resolved
+        context.resolveLanguage(language);
         String json = context instanceof CatalogCamelContext catalog
                 ? catalog.getLanguageParameterJsonSchema(language) : null;
         JsonObject schema = json != null ? (JsonObject) Jsoner.deserialize(json) : null;

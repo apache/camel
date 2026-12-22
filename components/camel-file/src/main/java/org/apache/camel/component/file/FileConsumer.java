@@ -209,7 +209,7 @@ public class FileConsumer extends GenericFileConsumer<File> implements ResumeAwa
     /**
      * Polls a listed file or directory.
      *
-     * @return <tt>true</tt> to stop polling, as the maxMessagesPerPoll limit is hit
+     * @return <code>true</code> to stop polling, as the maxMessagesPerPoll limit is hit
      */
     private boolean pollFile(Exchange dynamic, List<GenericFile<File>> fileList, int depth, File file, File[] files) {
         // check if we can continue polling in files
@@ -394,7 +394,7 @@ public class FileConsumer extends GenericFileConsumer<File> implements ResumeAwa
     }
 
     /**
-     * Creates a new GenericFile<File> based on the given file.
+     * Creates a new {@code GenericFile<File>} based on the given file.
      *
      * @param  endpointPath     the starting directory the endpoint was configured with
      * @param  file             the source file
@@ -552,10 +552,12 @@ public class FileConsumer extends GenericFileConsumer<File> implements ResumeAwa
             // ensure directory can be read
             tryReadingStartDirectory(file);
         } finally {
-            if (startScheduler) {
-                setStartScheduler(true);
-                startScheduler();
-            }
+            setStartScheduler(startScheduler);
+        }
+        // start the scheduler only when the consumer started: after a failed start there is no scheduler, and
+        // starting it would replace the cause of the failure with a NullPointerException
+        if (startScheduler) {
+            startScheduler();
         }
     }
 
