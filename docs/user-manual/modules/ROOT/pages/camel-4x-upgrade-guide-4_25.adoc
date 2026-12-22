@@ -3905,10 +3905,3 @@ option by its old name must use the new name.
 The XML and YAML model writers now write each of these data formats by its own name inside `dataFormats` (`<json>` in
 XML, `- json:` in YAML). Before, they wrote only its id, in a `<dataFormat>` element or a `dataFormats` entry with no
 kind, so the kind of data format and its options were lost.
-
-=== camel-ibm-watson-language - result headers of an earlier call are removed
-
-The producer now removes the `CamelIBMWatsonLanguageSentimentScore`, `CamelIBMWatsonLanguageSentimentLabel` and
-`CamelIBMWatsonLanguageLanguage` headers before it sets the results of the current call. Before, when a route called
-the endpoint again for a result without sentiment or language (for example with
-`CamelIBMWatsonLanguageAnalyzeSentiment=false`), the message kept the headers of the earlier call.
