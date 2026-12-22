@@ -16,15 +16,57 @@
  */
 package org.apache.camel.test.main.junit5;
 
+import java.util.StringJoiner;
+
 import org.apache.camel.CamelContext;
 import org.apache.camel.ProducerTemplate;
 import org.apache.camel.main.MainSupport;
+import org.apache.camel.spi.PropertiesComponent;
 
 /**
  * An internal implementation of a {@link MainSupport} used to initialize the Camel context the same manner as a real
  * Camel Main application.
  */
 final class MainForTest extends MainSupport {
+
+    private final StringJoiner routeLocations = new StringJoiner(",");
+    private String methodPropertyLocations;
+
+    void addRouteLocations(String... locations) {
+        for (String location : locations) {
+            routeLocations.add(location);
+        }
+    }
+
+    void setMethodPropertyLocations(String locations) {
+        methodPropertyLocations = locations;
+    }
+
+    @Override
+    protected void configurePropertiesService(CamelContext context) throws Exception {
+        super.configurePropertiesService(context);
+        if (methodPropertyLocations != null) {
+            // Main has resolved the profile and class locations. The first file wins on duplicate keys.
+            PropertiesComponent properties = context.getPropertiesComponent();
+            String existing = String.join(",", properties.getLocations());
+            properties.setLocation(existing.isEmpty() ? methodPropertyLocations : methodPropertyLocations + "," + existing);
+            // Main binds an explicit component location later, replacing the bootstrap locations.
+            String key = "camel.component.properties.location";
+            properties.resolveProperty(key)
+                    .ifPresent(location -> properties.addOverrideProperty(key, methodPropertyLocations + "," + location));
+        }
+    }
+
+    @Override
+    protected void configureRoutes(CamelContext context) throws Exception {
+        if (routeLocations.length() > 0) {
+            // Main has now bound the effective pattern, including application.properties and @Configure.
+            String pattern = configure().getRoutesIncludePattern();
+            configure().setRoutesIncludePattern(pattern == null || pattern.isBlank() || "false".equals(pattern)
+                    ? routeLocations.toString() : pattern + "," + routeLocations);
+        }
+        super.configureRoutes(context);
+    }
 
     @Override
     protected ProducerTemplate findOrCreateCamelTemplate() {
