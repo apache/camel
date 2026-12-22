@@ -245,3 +245,7 @@ Originally, you would get the newest first and consume backward (`message 3 -> m
 
 IMPORTANT: The channel / conversation doesn't need to be public to read the history and messages.
 Use the `conversationType` option to specify the type of the conversation (`PUBLIC_CHANNEL`,`PRIVATE_CHANNEL`, `MPIM`, `IM`).
+
+The consumer looks up the conversation by its name, given as the channel without `#`. A direct message (`IM`) has no
+name: for `conversationType=IM`, give the user ID of the other member (such as `U0123ABCD`) or the ID of the conversation
+(such as `D0123ABCD`) as the channel.

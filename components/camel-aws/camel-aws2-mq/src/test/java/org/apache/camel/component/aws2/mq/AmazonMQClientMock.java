@@ -38,11 +38,18 @@ import software.amazon.awssdk.services.mq.model.UpdateBrokerResponse;
 
 public class AmazonMQClientMock implements MqClient {
 
+    private CreateBrokerRequest lastCreateBrokerRequest;
+
     public AmazonMQClientMock() {
+    }
+
+    public CreateBrokerRequest getLastCreateBrokerRequest() {
+        return lastCreateBrokerRequest;
     }
 
     @Override
     public CreateBrokerResponse createBroker(CreateBrokerRequest createBrokerRequest) {
+        lastCreateBrokerRequest = createBrokerRequest;
         CreateBrokerResponse.Builder builder = CreateBrokerResponse.builder();
         builder.brokerArn("test").brokerId("1");
         return builder.build();

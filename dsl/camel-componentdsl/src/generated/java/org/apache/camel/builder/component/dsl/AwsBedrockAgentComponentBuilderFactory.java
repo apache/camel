@@ -125,9 +125,9 @@ public interface AwsBedrockAgentComponentBuilderFactory {
     
         /**
          * The operation that the producer performs. The
-         * CamelAwsBedrockAgentOperation header replaces this option. The
-         * consumer does not use it: it gets the ingestion job of the
-         * ingestionJobId option in each poll.
+         * CamelAwsBedrockAgentOperation header replaces this option, and the
+         * producer fails when neither is set. The consumer does not use it: it
+         * gets the ingestion job of the ingestionJobId option in each poll.
          * 
          * The option is a:
          * &lt;code&gt;org.apache.camel.component.aws2.bedrock.agent.BedrockAgentOperations&lt;/code&gt; type.
@@ -182,7 +182,6 @@ public interface AwsBedrockAgentComponentBuilderFactory {
             return this;
         }
     
-        
         /**
          * The name of the profile in the AWS shared credentials and config
          * files, used when useProfileCredentialsProvider is true. If not set,
@@ -191,7 +190,6 @@ public interface AwsBedrockAgentComponentBuilderFactory {
          * 
          * The option is a: &lt;code&gt;java.lang.String&lt;/code&gt; type.
          * 
-         * Default: false
          * Group: common
          * 
          * &#64;param profileCredentialsName the value to set

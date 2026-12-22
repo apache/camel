@@ -195,7 +195,7 @@ public class WatsonxDataProducer extends DefaultProducer {
     private void handleCreateSchema(Exchange exchange, WatsonxData service, WatsonxDataConfiguration config) {
         String engineId = resolveHeader(exchange, WatsonxDataConstants.ENGINE_ID, config.getEngineId());
         String catalogName = resolveHeader(exchange, WatsonxDataConstants.CATALOG_NAME, config.getCatalogName());
-        String schemaName = exchange.getIn().getHeader(WatsonxDataConstants.SCHEMA_NAME, String.class);
+        String schemaName = resolveHeader(exchange, WatsonxDataConstants.SCHEMA_NAME, config.getSchemaName());
         String customPath = exchange.getIn().getHeader(WatsonxDataConstants.CUSTOM_PATH, String.class);
         requireNonEmpty(engineId, "Engine ID");
         requireNonEmpty(catalogName, "Catalog name");
