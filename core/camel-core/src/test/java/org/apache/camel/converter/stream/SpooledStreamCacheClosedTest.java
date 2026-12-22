@@ -17,6 +17,7 @@
 package org.apache.camel.converter.stream;
 
 import java.io.ByteArrayInputStream;
+import java.io.File;
 import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
 
@@ -26,6 +27,7 @@ import org.apache.camel.CamelContext;
 import org.apache.camel.ContextTestSupport;
 import org.apache.camel.Exchange;
 import org.apache.camel.support.DefaultExchange;
+import org.apache.camel.support.UnitOfWorkHelper;
 import org.apache.camel.support.builder.OutputStreamBuilder;
 import org.apache.camel.util.xml.StreamSourceCache;
 import org.junit.jupiter.api.BeforeEach;
@@ -96,11 +98,20 @@ class SpooledStreamCacheClosedTest extends ContextTestSupport {
         return new ByteArrayInputStream(BODY.getBytes(StandardCharsets.UTF_8));
     }
 
-    private static void assertSpooledAndReadable(Object cache) throws Exception {
+    private void assertSpooledAndReadable(Object cache) throws Exception {
         FileInputStreamCache spooled = assertInstanceOf(FileInputStreamCache.class, cache);
         assertEquals(BODY, new String(spooled.readAllBytes(), StandardCharsets.UTF_8));
         // the spool file is kept, so the body can be read again
         spooled.reset();
         assertEquals(BODY, new String(spooled.readAllBytes(), StandardCharsets.UTF_8));
+        assertEquals(1, spoolFiles());
+
+        // the spool file is deleted when the exchange completes, which also closes the reader
+        UnitOfWorkHelper.doneSynchronizations(exchange, exchange.getExchangeExtension().handoverCompletions());
+        assertEquals(0, spoolFiles());
+    }
+
+    private int spoolFiles() {
+        return testDirectory().toFile().listFiles(File::isFile).length;
     }
 }
