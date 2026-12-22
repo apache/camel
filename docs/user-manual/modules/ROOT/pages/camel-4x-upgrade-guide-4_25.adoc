@@ -976,6 +976,16 @@ absolute-form target (`GET http://host:8080/api/x HTTP/1.1`), and the target its
 its port, which is meant for the host and port of an absolute-form target, also from an origin-form target. An
 absolute-form target that is not a valid URI now answers with status 404.
 
+=== camel-netty-http - securityConstraint inclusions match the path with or without a trailing slash
+
+An inclusion of a `SecurityConstraintMapping` that does not end with a wildcard, either an exact path such as `/admin`
+or a regular expression such as `/(admin|reports)`, matched only the path as it was written. It now also matches the
+path with one trailing slash added or removed: `/admin` restricts both `/admin` and `/admin/`, the inclusion `/admin/`
+restricts both as well, and the inclusion `/` also restricts a request to the context path of the endpoint itself,
+whose relative path is empty. The requests that such an inclusion now restricts need valid credentials, and answer with
+status 401 without them. Exclusions still match the path only as it is written, and inclusions that end with a
+wildcard, such as `+/admin/*+`, match the same requests as before.
+
 === Rest DSL - CORS credentials require a configured origin
 
 When CORS is enabled with `Access-Control-Allow-Credentials=true` (`corsAllowCredentials(true)`) and
@@ -998,6 +1008,20 @@ and is handled as before.
 A consumer that set `fileNameExtWhitelist` and relied on uploads with no extension passing through should
 widen the list explicitly, for example by adding the expected extensions or by using `+*+` to accept every name.
 This matches the behaviour already applied by `camel-platform-http-starter`.
+
+=== camel-jetty - the filters of an endpoint run for each request the endpoint serves
+
+The servlet filters of a `jetty` endpoint (the `filters` option, the `CrossOriginFilter` of `enableCORS`, and the
+multipart filter of `enableMultipartFilter` or `multipartFilter`) used to be mapped in Jetty to the literal path of
+the endpoint. A request that Camel routes to the endpoint under another path, such as a Rest DSL path template
+(`+/orders/{id}+`), the path in another letter case, the path with a trailing slash, or a path below it with
+`matchOnUriPrefix`, was served without the filters. Two endpoints on the same path with different
+`httpMethodRestrict` ran the filters twice, and the filters stayed in place after the route was stopped or removed.
+
+The filters now run once for each request the endpoint serves, with the same path matching that routes the request
+to the endpoint, and they do not run for requests of other endpoints on the same port. They are added when the route
+starts and removed when it stops, and a filter instance that several endpoints share is initialized once and
+destroyed when the last of them stops. Requests that no endpoint serves (404 or 405) no longer run any filters.
 
 === camel-netty-http, camel-servlet, camel-jetty, camel-undertow, camel-atmosphere-websocket, camel-platform-http - httpMethodRestrict compares whole method names
 
@@ -3821,3 +3845,18 @@ built, also when it is `false`: it now wins over `setTypeConverterStatisticsEnab
 in Java code, where the statistics were counted before. A different value set after the `CamelContext` is built (for
 example through `camel.context.typeConverterStatisticsEnabled`) has no effect, as before, but it is now set back to the
 value in use and a WARN is logged.
+
+=== camel-xml-io - the data formats of <camel><dataFormats> are in the XML schema
+
+`camel-xml-io.xsd` (and `camel-spring.xsd`) now declares the data formats inside the `<dataFormats>` of a `<camel>`
+root by their own element names (such as `<json>`, `<csv>` or `<base64>`), as the XML DSL loads them. Before, the schema
+allowed only an empty `<dataFormat>` element there, so a file that the XML DSL loads failed schema validation, and IDEs
+offered no completion for the data formats.
+
+The catalog model of `camel` and `beans` (`models-app/camel.json` and `models-app/beans.json`) names this option
+`dataFormats` instead of `dataFormat`, and lists the data formats it accepts in `oneOf`. Tooling that reads the
+option by its old name must use the new name.
+
+The XML and YAML model writers now write each of these data formats by its own name inside `dataFormats` (`<json>` in
+XML, `- json:` in YAML). Before, they wrote only its id, in a `<dataFormat>` element or a `dataFormats` entry with no
+kind, so the kind of data format and its options were lost.

@@ -150,7 +150,11 @@ public class ModelWriter extends BaseWriter {
                         #end
                     #elseif( $member.xmlElements )
                         #if( $list )
-        doWriteList(null, null, def.${member.getter}(), (n, v) -> {
+                            #set( $w = false )
+                            #if( $member.xmlElementWrapper )
+                                #set( $w = $member.xmlElementWrapper.name() )
+                            #end
+        doWriteList(#if($w)"${w}"#{else}null#end, null, def.${member.getter}(), (n, v) -> {
             switch (v.getClass().getSimpleName()) {
                             #foreach( $elem in $member.xmlElements.value() )
                                 #set( $t = $elem.type().simpleName )
