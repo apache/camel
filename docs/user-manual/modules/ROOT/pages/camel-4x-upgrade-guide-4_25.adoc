@@ -3975,3 +3975,9 @@ to start the producer, where it was turned into `http://`.
 
 The `routeId` option of the `rest` endpoint is labeled `consumer`, as only the consumer uses it (it stores it in the
 rest registry). The Endpoint DSL no longer has a `routeId` method on the producer builder of `rest`.
+
+=== camel-google-speech-to-text - an unknown operation or encoding fails at startup
+
+An endpoint with an unknown operation (such as `google-speech-to-text:recognise`) or an unknown `encoding` (such as
+`encoding=LINEAR`) now fails when the endpoint starts, unless `pojoRequest=true`. Before, the route started and every
+message failed with an `IllegalArgumentException`.

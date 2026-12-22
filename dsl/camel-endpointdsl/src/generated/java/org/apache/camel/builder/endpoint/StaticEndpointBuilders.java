@@ -8130,6 +8130,7 @@ public class StaticEndpointBuilders {
      * the audio in one synchronous call, so it suits short audio (the service
      * accepts up to one minute). The CamelGoogleCloudSpeechToTextOperation
      * header overrides it, and with pojoRequest=true it is ignored.
+     * There are 1 enums and the value can be one of: recognize
      * 
      * @param path operation
      * @return the dsl builder
@@ -8152,6 +8153,7 @@ public class StaticEndpointBuilders {
      * the audio in one synchronous call, so it suits short audio (the service
      * accepts up to one minute). The CamelGoogleCloudSpeechToTextOperation
      * header overrides it, and with pojoRequest=true it is ignored.
+     * There are 1 enums and the value can be one of: recognize
      * 
      * @param componentName to use a custom component name for the endpoint
      * instead of the default name
