@@ -79,8 +79,9 @@ public class StAXEndpoint extends ProcessorEndpoint {
 
         Processor target;
         if (EndpointHelper.isReferenceParameter(contentHandlerClass)) {
+            // pass the full value: resolveReferenceParameter understands #name, #bean:, #type: and #class:
             ContentHandler handler = EndpointHelper.resolveReferenceParameter(getCamelContext(),
-                    contentHandlerClass.substring(1), ContentHandler.class, true);
+                    contentHandlerClass, ContentHandler.class, true);
             target = new StAXProcessor(handler);
         } else {
             Class<ContentHandler> clazz
