@@ -3935,3 +3935,11 @@ option by its old name must use the new name.
 The XML and YAML model writers now write each of these data formats by its own name inside `dataFormats` (`<json>` in
 XML, `- json:` in YAML). Before, they wrote only its id, in a `<dataFormat>` element or a `dataFormats` entry with no
 kind, so the kind of data format and its options were lost.
+
+=== camel-qdrant - the client option is autowired
+
+The `client` option is now a documented option (in the advanced group) of the component and the endpoint, and it is
+autowired: when the registry has exactly one `io.qdrant.client.QdrantClient` bean, the component uses it, and the
+`host`, `port`, `tls` and `apiKey` options are then not used (`timeout` then applies only to `SIMILARITY_SEARCH`).
+Before, the client could only be set in Java with `QdrantConfiguration.setClient()`, and the endpoint created its own
+client from the connection options.
