@@ -28,6 +28,7 @@ import java.util.List;
 import org.apache.camel.Exchange;
 import org.apache.camel.Message;
 import org.apache.camel.RuntimeCamelException;
+import org.apache.camel.converter.stream.CachedByteArrayOutputStream;
 import org.apache.camel.converter.stream.CachedOutputStream;
 import org.apache.camel.support.DefaultMessage;
 import org.apache.camel.util.FileUtil;
@@ -144,9 +145,15 @@ public class TarIterator implements Iterator<Message>, Closeable {
                     // copy the entry into a stream cache, as all the entries share the stream of the archive,
                     // so the body can be read after the next entry is taken (CAMEL-26004)
                     CachedOutputStream cos = new CachedOutputStream(exchange);
-                    cachedOutputStreamsToClose.add(cos);
                     IOHelper.copy(tarInputStream, cos, IOHelper.DEFAULT_BUFFER_SIZE, false, maxDecompressedSize);
                     answer.setBody(cos.getInputStream());
+                    // keep only a cache that spooled to a file (it no longer writes to a CachedByteArrayOutputStream),
+                    // so that close() releases its open file stream; the file itself is deleted when the exchange
+                    // completes. An in-memory cache holds no resource and its body shares its buffer, so keeping it
+                    // here would hold the bytes of every entry for as long as the iterator lives (CAMEL-28687)
+                    if (!(cos.getCurrentStream() instanceof CachedByteArrayOutputStream)) {
+                        cachedOutputStreamsToClose.add(cos);
+                    }
                 }
                 return answer;
             } else {
@@ -194,6 +201,13 @@ public class TarIterator implements Iterator<Message>, Closeable {
         for (CachedOutputStream cos : cachedOutputStreamsToClose) {
             IOHelper.close(cos);
         }
+    }
+
+    /**
+     * The number of spooled stream caches this iterator closes when it is closed. Visible for testing.
+     */
+    int getCachedOutputStreamsToCloseCount() {
+        return cachedOutputStreamsToClose.size();
     }
 
     public boolean isAllowEmptyDirectory() {
