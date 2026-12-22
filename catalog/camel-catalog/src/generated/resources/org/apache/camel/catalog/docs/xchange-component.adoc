@@ -104,12 +104,27 @@ The `xchange:application-json` data type transformer converts XChange response p
 
 The transformer sets the `Content-Type` header to `application/json` when it converts a body.
 
-Serialization uses Jackson with its default settings: fields with `null` values are included, and dates appear as
-epoch milliseconds. For example, a `Ticker` for BTC/USDT becomes:
+Serialization uses Jackson with Jackson 2-compatible defaults: fields with `null` values are included, and dates
+appear as epoch milliseconds. For example, a `Ticker` for BTC/USDT becomes:
 
 [source,json]
 ----
-{"instrument":"BTC/USDT","open":null,"last":100000.50,"bid":99999.00,"ask":100001.00,"high":null,"low":null,"vwap":null,"volume":null,"quoteVolume":null,"timestamp":1700000000000,"bidSize":null,"askSize":null,"percentageChange":null}
+{
+  "instrument": "BTC/USDT",
+  "open": null,
+  "last": 100000.50,
+  "bid": 99999.00,
+  "ask": 100001.00,
+  "high": null,
+  "low": null,
+  "vwap": null,
+  "volume": null,
+  "quoteVolume": null,
+  "timestamp": 1700000000000,
+  "bidSize": null,
+  "askSize": null,
+  "percentageChange": null
+}
 ----
 
 [source,yaml]
