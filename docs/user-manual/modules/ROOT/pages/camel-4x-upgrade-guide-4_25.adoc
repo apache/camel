@@ -3905,3 +3905,22 @@ option by its old name must use the new name.
 The XML and YAML model writers now write each of these data formats by its own name inside `dataFormats` (`<json>` in
 XML, `- json:` in YAML). Before, they wrote only its id, in a `<dataFormat>` element or a `dataFormats` entry with no
 kind, so the kind of data format and its options were lost.
+
+=== camel-servicenow - response model, checkout_guide, attachment table and oauthTokenUrl
+
+The `service_catalog`, `service_catalog_items`, `service_catalog_cart`, `service_catalog_categories`, `misc` and
+`scorecards` resources now convert the result with the class of the `CamelServiceNowResponseModel` header (or of
+`CamelServiceNowModel`). Before, they used the class of the `CamelServiceNowRequestModel` header for the result.
+
+The `checkout_guide` subject of the `service_catalog_items` resource now calls
+`/sn_sc/servicecatalog/items/{sys_id}/checkout_guide`. Before, it called `submit_guide`, as the `submit_guide`
+subject does.
+
+The `upload` action of the `attachment` resource now sends the `table` option as `table_name` when the
+`CamelServiceNowTable` header is not set, as the other actions do.
+
+The `oauthTokenUrl` option is no longer marked as secret, so it is no longer masked in logs and tooling, and the
+`apiUrl` option moved from the `security` group to the `producer` group.
+
+Setting `release=GENEVA` now fails with a clear message when the producer is created, instead of a
+`NullPointerException`. The `GENEVA` release has no producer; use `FUJI` or `HELSINKI`.
