@@ -116,9 +116,9 @@ public interface InfluxDbEndpointBuilderFactory {
         }
         /**
          * Whether to run SHOW DATABASES when the endpoint starts, to check that
-         * the database of the databaseName option exists. It has an effect only
-         * together with autoCreateDatabase: on its own a missing database is
-         * neither reported nor created.
+         * the database of the databaseName option exists. A missing database
+         * fails the start of the endpoint, unless autoCreateDatabase is true:
+         * then the database is created. The databaseName option must be set.
          * 
          * The option is a: <code>boolean</code> type.
          * 
@@ -134,9 +134,9 @@ public interface InfluxDbEndpointBuilderFactory {
         }
         /**
          * Whether to run SHOW DATABASES when the endpoint starts, to check that
-         * the database of the databaseName option exists. It has an effect only
-         * together with autoCreateDatabase: on its own a missing database is
-         * neither reported nor created.
+         * the database of the databaseName option exists. A missing database
+         * fails the start of the endpoint, unless autoCreateDatabase is true:
+         * then the database is created. The databaseName option must be set.
          * 
          * The option will be converted to a <code>boolean</code> type.
          * 

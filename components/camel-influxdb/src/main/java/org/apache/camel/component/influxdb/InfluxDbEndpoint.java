@@ -16,6 +16,7 @@
  */
 package org.apache.camel.component.influxdb;
 
+import java.util.List;
 import java.util.Locale;
 import java.util.Set;
 
@@ -105,8 +106,9 @@ public class InfluxDbEndpoint extends DefaultEndpoint {
                             + " option, and the query operation fails if neither is set.")
     private String query;
     @UriParam(description = "Whether to run SHOW DATABASES when the endpoint starts, to check that the database of the"
-                            + " databaseName option exists. It has an effect only together with autoCreateDatabase: on its own"
-                            + " a missing database is neither reported nor created.",
+                            + " databaseName option exists. A missing database fails the start of the endpoint, unless"
+                            + " autoCreateDatabase is true: then the database is created. The databaseName option must be"
+                            + " set.",
               defaultValue = "false")
     private boolean checkDatabaseExistence;
     @UriParam(description = "Whether to create the database of the databaseName option when the endpoint starts and the"
@@ -234,8 +236,8 @@ public class InfluxDbEndpoint extends DefaultEndpoint {
 
     /**
      * Whether to run SHOW DATABASES when the endpoint starts, to check that the database of the databaseName option
-     * exists. It has an effect only together with autoCreateDatabase: on its own a missing database is neither reported
-     * nor created.
+     * exists. A missing database fails the start of the endpoint, unless autoCreateDatabase is true: then the database
+     * is created. The databaseName option must be set.
      */
     public void setCheckDatabaseExistence(boolean checkDatabaseExistence) {
         this.checkDatabaseExistence = checkDatabaseExistence;
@@ -254,24 +256,46 @@ public class InfluxDbEndpoint extends DefaultEndpoint {
     }
 
     private void ensureDatabaseExists() {
-        QueryResult result = getInfluxDB().query(new Query(SHOW_DATABASES));
-
-        //values are located in the first item in series, where list of values is the first item in the Serie's values,
-        //if any object on the 'path' is null, database does not exist
-        boolean exists;
-        try {
-            //NPE could be thrown from objects deep in the structure.
-            //try catch block with NullPointerException is used on purpose
-            exists = result.getResults().get(0).getSeries().get(0).getValues().get(0).contains(databaseName);
-        } catch (NullPointerException e) {
-            exists = false;
+        if (databaseName == null || databaseName.isEmpty()) {
+            throw new IllegalArgumentException(
+                    "The databaseName option must be set when checkDatabaseExistence is true");
         }
-
-        if (!exists) {
+        QueryResult result = getInfluxDB().query(new Query(SHOW_DATABASES));
+        if (!containsDatabase(result, databaseName)) {
             if (autoCreateDatabase) {
                 LOG.debug("Database {} doesn't exist. Creating it...", databaseName);
                 getInfluxDB().query(new Query(CREATE_DATABASE + databaseName, ""));
+            } else {
+                throw new IllegalStateException(
+                        "The database " + databaseName
+                                                + " does not exist in InfluxDB: create it, or set autoCreateDatabase=true");
             }
         }
+    }
+
+    /**
+     * Whether the result of SHOW DATABASES lists the database. The result has one series with one row per database, and
+     * the name of the database is the first column of the row.
+     */
+    static boolean containsDatabase(QueryResult result, String databaseName) {
+        if (result == null || result.getResults() == null) {
+            return false;
+        }
+        for (QueryResult.Result r : result.getResults()) {
+            if (r == null || r.getSeries() == null) {
+                continue;
+            }
+            for (QueryResult.Series series : r.getSeries()) {
+                if (series == null || series.getValues() == null) {
+                    continue;
+                }
+                for (List<Object> row : series.getValues()) {
+                    if (row != null && !row.isEmpty() && databaseName.equals(row.get(0))) {
+                        return true;
+                    }
+                }
+            }
+        }
+        return false;
     }
 }

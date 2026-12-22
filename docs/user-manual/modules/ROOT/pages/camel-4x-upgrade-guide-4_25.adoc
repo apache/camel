@@ -3905,3 +3905,15 @@ option by its old name must use the new name.
 The XML and YAML model writers now write each of these data formats by its own name inside `dataFormats` (`<json>` in
 XML, `- json:` in YAML). Before, they wrote only its id, in a `<dataFormat>` element or a `dataFormats` entry with no
 kind, so the kind of data format and its options were lost.
+
+=== camel-influxdb - checkDatabaseExistence fails the start when the database is missing
+
+With `checkDatabaseExistence=true` and `autoCreateDatabase=false` (the default), a database that is not listed by
+`SHOW DATABASES` now fails the start of the endpoint. Before, the check ran but a missing database was neither reported
+nor created. Set `autoCreateDatabase=true` to create the database instead.
+
+`checkDatabaseExistence=true` now also requires the `databaseName` option. Before, the check ran on a null name, and
+with `autoCreateDatabase=true` sent `CREATE DATABASE null`.
+
+The check now looks at every database in the result of `SHOW DATABASES`. Before, it looked only at the first one, so
+with `autoCreateDatabase=true` an existing database that was not listed first was created again.
