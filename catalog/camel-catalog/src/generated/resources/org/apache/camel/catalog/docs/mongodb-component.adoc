@@ -676,6 +676,8 @@ Two modes are supported: single insert and multiple insert. For
 multiple insert, the endpoint will expect a List, Array or Collections
 of objects of any type, as long as they are - or can be converted to -
 `Document`.
+A text body (`String`, `byte[]`, a stream or a file) is read as JSON: an object is
+a single insert, and an array of objects is a multiple insert.
 Example:
 
 [tabs]
@@ -738,6 +740,8 @@ The save operation is equivalent to an _upsert_ (UPdate, inSERT)
 operation, where the record will be updated, and if it doesn't exist, it
 will be inserted, all in one atomic operation. MongoDB will perform the
 matching based on the `_id` field.
+
+The operation takes one document. To write a list of documents, use the `insert` operation.
 
 Beware that in case of an update, the object is replaced entirely and
 the usage of
