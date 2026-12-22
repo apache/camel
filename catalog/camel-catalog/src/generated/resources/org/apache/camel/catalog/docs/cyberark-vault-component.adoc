@@ -351,6 +351,9 @@ YAML::
 ----
 ====
 
+NOTE: When the secret ID comes from a message header, whoever sends the message chooses which secret is read.
+Check the value in the route before the `cyberark-vault` endpoint, or map it from a fixed set of secret IDs.
+
 Retrieve a specific version of a secret:
 
 [tabs]
@@ -575,6 +578,9 @@ YAML::
             message: "Secret ${header.secretPath} created/updated"
 ----
 ====
+
+NOTE: When the secret ID comes from a message header, whoever sends the message chooses which secret is written.
+Check the value in the route before the `cyberark-vault` endpoint, or map it from a fixed set of secret IDs.
 
 === SSL Certificate Verification
 
