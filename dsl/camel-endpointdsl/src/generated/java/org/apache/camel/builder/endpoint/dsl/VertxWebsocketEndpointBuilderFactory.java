@@ -45,6 +45,22 @@ public interface VertxWebsocketEndpointBuilderFactory {
             return (AdvancedVertxWebsocketEndpointConsumerBuilder) this;
         }
         /**
+         * A comma-separated list of the WebSocket subprotocols that the
+         * producer and a consumer with consumeAsClient=true request in the
+         * Sec-WebSocket-Protocol header of the handshake request.
+         * 
+         * The option is a: <code>java.lang.String</code> type.
+         * 
+         * Group: common
+         * 
+         * @param clientSubProtocols the value to set
+         * @return the dsl builder
+         */
+        default VertxWebsocketEndpointConsumerBuilder clientSubProtocols(String clientSubProtocols) {
+            doSetProperty("clientSubProtocols", clientSubProtocols);
+            return this;
+        }
+        /**
          * A regular expression for the Origin header of the WebSocket handshake
          * requests that the server consumer accepts. A handshake request whose
          * Origin header does not match is rejected with status 403. If not set,
@@ -165,6 +181,7 @@ public interface VertxWebsocketEndpointBuilderFactory {
          * 
          * The option is a: <code>int</code> type.
          * 
+         * Default: 0
          * Group: consumer
          * 
          * @param maxReconnectAttempts the value to set
@@ -183,6 +200,7 @@ public interface VertxWebsocketEndpointBuilderFactory {
          * 
          * The option will be converted to a <code>int</code> type.
          * 
+         * Default: 0
          * Group: consumer
          * 
          * @param maxReconnectAttempts the value to set
@@ -199,6 +217,7 @@ public interface VertxWebsocketEndpointBuilderFactory {
          * 
          * The option is a: <code>int</code> type.
          * 
+         * Default: 0
          * Group: consumer
          * 
          * @param reconnectInitialDelay the value to set
@@ -215,6 +234,7 @@ public interface VertxWebsocketEndpointBuilderFactory {
          * 
          * The option will be converted to a <code>int</code> type.
          * 
+         * Default: 0
          * Group: consumer
          * 
          * @param reconnectInitialDelay the value to set
@@ -465,6 +485,44 @@ public interface VertxWebsocketEndpointBuilderFactory {
                 EndpointConsumerBuilder {
         default VertxWebsocketEndpointConsumerBuilder basic() {
             return (VertxWebsocketEndpointConsumerBuilder) this;
+        }
+        /**
+         * The Vert.x WebSocketClientOptions of the WebSocket client that the
+         * producer and a consumer with consumeAsClient=true connect with. Its
+         * connect timeout also limits how long they wait for the handshake to
+         * complete. When sslContextParameters is set, its TLS settings are
+         * applied on top of these options.
+         * 
+         * The option is a:
+         * <code>io.vertx.core.http.WebSocketClientOptions</code> type.
+         * 
+         * Group: common (advanced)
+         * 
+         * @param clientOptions the value to set
+         * @return the dsl builder
+         */
+        default AdvancedVertxWebsocketEndpointConsumerBuilder clientOptions(io.vertx.core.http.WebSocketClientOptions clientOptions) {
+            doSetProperty("clientOptions", clientOptions);
+            return this;
+        }
+        /**
+         * The Vert.x WebSocketClientOptions of the WebSocket client that the
+         * producer and a consumer with consumeAsClient=true connect with. Its
+         * connect timeout also limits how long they wait for the handshake to
+         * complete. When sslContextParameters is set, its TLS settings are
+         * applied on top of these options.
+         * 
+         * The option will be converted to a
+         * <code>io.vertx.core.http.WebSocketClientOptions</code> type.
+         * 
+         * Group: common (advanced)
+         * 
+         * @param clientOptions the value to set
+         * @return the dsl builder
+         */
+        default AdvancedVertxWebsocketEndpointConsumerBuilder clientOptions(String clientOptions) {
+            doSetProperty("clientOptions", clientOptions);
+            return this;
         }
         /**
          * Allows for bridging the consumer to the Camel routing Error Handler,
@@ -749,7 +807,7 @@ public interface VertxWebsocketEndpointBuilderFactory {
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
-         * Group: producer
+         * Group: common
          * 
          * @param clientSubProtocols the value to set
          * @return the dsl builder
@@ -963,7 +1021,7 @@ public interface VertxWebsocketEndpointBuilderFactory {
          * The option is a:
          * <code>io.vertx.core.http.WebSocketClientOptions</code> type.
          * 
-         * Group: producer (advanced)
+         * Group: common (advanced)
          * 
          * @param clientOptions the value to set
          * @return the dsl builder
@@ -982,7 +1040,7 @@ public interface VertxWebsocketEndpointBuilderFactory {
          * The option will be converted to a
          * <code>io.vertx.core.http.WebSocketClientOptions</code> type.
          * 
-         * Group: producer (advanced)
+         * Group: common (advanced)
          * 
          * @param clientOptions the value to set
          * @return the dsl builder
@@ -1086,6 +1144,22 @@ public interface VertxWebsocketEndpointBuilderFactory {
             return (AdvancedVertxWebsocketEndpointBuilder) this;
         }
 
+        /**
+         * A comma-separated list of the WebSocket subprotocols that the
+         * producer and a consumer with consumeAsClient=true request in the
+         * Sec-WebSocket-Protocol header of the handshake request.
+         * 
+         * The option is a: <code>java.lang.String</code> type.
+         * 
+         * Group: common
+         * 
+         * @param clientSubProtocols the value to set
+         * @return the dsl builder
+         */
+        default VertxWebsocketEndpointBuilder clientSubProtocols(String clientSubProtocols) {
+            doSetProperty("clientSubProtocols", clientSubProtocols);
+            return this;
+        }
         /**
          * Whether the producer and a consumer with consumeAsClient=true add an
          * Origin header, derived from the host and port of the server, to the
@@ -1245,6 +1319,44 @@ public interface VertxWebsocketEndpointBuilderFactory {
         }
 
         /**
+         * The Vert.x WebSocketClientOptions of the WebSocket client that the
+         * producer and a consumer with consumeAsClient=true connect with. Its
+         * connect timeout also limits how long they wait for the handshake to
+         * complete. When sslContextParameters is set, its TLS settings are
+         * applied on top of these options.
+         * 
+         * The option is a:
+         * <code>io.vertx.core.http.WebSocketClientOptions</code> type.
+         * 
+         * Group: common (advanced)
+         * 
+         * @param clientOptions the value to set
+         * @return the dsl builder
+         */
+        default AdvancedVertxWebsocketEndpointBuilder clientOptions(io.vertx.core.http.WebSocketClientOptions clientOptions) {
+            doSetProperty("clientOptions", clientOptions);
+            return this;
+        }
+        /**
+         * The Vert.x WebSocketClientOptions of the WebSocket client that the
+         * producer and a consumer with consumeAsClient=true connect with. Its
+         * connect timeout also limits how long they wait for the handshake to
+         * complete. When sslContextParameters is set, its TLS settings are
+         * applied on top of these options.
+         * 
+         * The option will be converted to a
+         * <code>io.vertx.core.http.WebSocketClientOptions</code> type.
+         * 
+         * Group: common (advanced)
+         * 
+         * @param clientOptions the value to set
+         * @return the dsl builder
+         */
+        default AdvancedVertxWebsocketEndpointBuilder clientOptions(String clientOptions) {
+            doSetProperty("clientOptions", clientOptions);
+            return this;
+        }
+        /**
          * To use a custom HeaderFilterStrategy to filter the query and path
          * parameters of the WebSocket handshake request, which the server
          * consumer sets as headers of each exchange. The producer does not use
@@ -1314,7 +1426,7 @@ public interface VertxWebsocketEndpointBuilderFactory {
          * consumeAsClient=true connect to it. If the URI has no host, the
          * defaultHost option of the component is used.
          * 
-         * Path parameter: port (required)
+         * Path parameter: port
          * The port number. The server consumer binds its HTTP server to it, and
          * with 0 to a free port that the operating system picks. The producer
          * and a consumer with consumeAsClient=true connect to it, and with 0 to
@@ -1352,7 +1464,7 @@ public interface VertxWebsocketEndpointBuilderFactory {
          * consumeAsClient=true connect to it. If the URI has no host, the
          * defaultHost option of the component is used.
          * 
-         * Path parameter: port (required)
+         * Path parameter: port
          * The port number. The server consumer binds its HTTP server to it, and
          * with 0 to a free port that the operating system picks. The producer
          * and a consumer with consumeAsClient=true connect to it, and with 0 to
@@ -1394,7 +1506,10 @@ public interface VertxWebsocketEndpointBuilderFactory {
          * message to the peer with this key, or to each peer of a
          * comma-separated list of keys, among the peers that are connected on
          * its path to a server consumer of this component with the same host
-         * name and port.
+         * name and port. If none of these peers is connected, the message is
+         * not sent. When no server consumer of this component serves the host
+         * name and port, the producer does not use this header, and connects as
+         * a WebSocket client.
          * 
          * The option is a: {@code String} type.
          * 

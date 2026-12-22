@@ -40,23 +40,22 @@ public class HuggingFaceConfiguration implements Cloneable {
                             + " support the task.")
     private String modelId;
 
-    @UriParam
+    @UriParam(defaultValue = "main")
     @Metadata(description = "The revision of the model on the Hugging Face Hub: a branch name, a tag name or a commit ID.")
     private String revision = "main";
 
-    @UriParam
+    @UriParam(defaultValue = "auto")
     @Metadata(description = "The device to run the model on, such as auto, cpu, cuda or mps. Most tasks give it to the"
                             + " Transformers pipeline as device_map, where auto spreads the model over the available devices."
-                            + " sentence-embeddings uses cuda for auto when it is available, else cpu, and text-to-image moves"
-                            + " the pipeline to this device.")
+                            + " sentence-embeddings and text-to-image use cuda for auto when it is available, else cpu.")
     private String device = "auto";
 
-    @UriParam
+    @UriParam(defaultValue = "512")
     @Metadata(description = "The maximum number of new tokens that the model generates, as max_new_tokens, for the"
                             + " text-generation, summarization and chat tasks.")
     private int maxTokens = 512;
 
-    @UriParam
+    @UriParam(defaultValue = "1.0")
     @Metadata(description = "The sampling temperature for the text-generation, summarization and chat tasks. A higher value"
                             + " gives more random text. A value of 0 or less turns sampling off, so the model picks the most"
                             + " likely token each time.")
@@ -73,7 +72,7 @@ public class HuggingFaceConfiguration implements Cloneable {
                             + "Requires camel-oauth on the classpath.")
     private String oauthProfile;
 
-    @UriParam
+    @UriParam(defaultValue = "30")
     @Metadata(description = "The minimum length, in tokens, of the summary that the summarization task generates.")
     private int minLength = 30;
 
@@ -82,13 +81,13 @@ public class HuggingFaceConfiguration implements Cloneable {
                             + " several labels can be true. If false, the scores of all the labels add up to 1.")
     private boolean multiLabel = false;
 
-    @UriParam
+    @UriParam(defaultValue = "-1")
     @Metadata(description = "The time in seconds that DJL waits for the Python process to start and load the model. With 0"
                             + " or a negative value, DJL uses the MODEL_LOADING_TIMEOUT environment variable, or else 240"
                             + " seconds.")
     private int modelLoadingTimeout = -1;
 
-    @UriParam
+    @UriParam(defaultValue = "-1")
     @Metadata(description = "The time in seconds that DJL waits for the Python process to answer one request. With 0 or a"
                             + " negative value, DJL uses the PREDICT_TIMEOUT environment variable, or else 120 seconds.")
     private int predictTimeout = -1;
@@ -130,7 +129,9 @@ public class HuggingFaceConfiguration implements Cloneable {
     @UriParam
     @Metadata(description = "The name of a bean of type org.apache.camel.component.huggingface.tasks.TaskPredictor that"
                             + " runs the task instead of a built-in predictor. It is required for a task that is not built in."
-                            + " The producer fails to start if the registry has no such bean.")
+                            + " The producer fails to start if the registry has no such bean. A predictor bean belongs to"
+                            + " one endpoint: to use one bean definition for several endpoints, register it with prototype"
+                            + " scope, so each endpoint gets its own instance.")
     private String predictorBean;
 
     @UriParam(defaultValue = "5",
@@ -173,7 +174,8 @@ public class HuggingFaceConfiguration implements Cloneable {
     /**
      * The name of a bean of type org.apache.camel.component.huggingface.tasks.TaskPredictor that runs the task instead
      * of a built-in predictor. It is required for a task that is not built in. The producer fails to start if the
-     * registry has no such bean.
+     * registry has no such bean. A predictor bean belongs to one endpoint: to use one bean definition for several
+     * endpoints, register it with prototype scope, so each endpoint gets its own instance.
      */
     public void setPredictorBean(String predictorBean) {
         this.predictorBean = predictorBean;
@@ -304,8 +306,8 @@ public class HuggingFaceConfiguration implements Cloneable {
 
     /**
      * The device to run the model on, such as auto, cpu, cuda or mps. Most tasks give it to the Transformers pipeline
-     * as device_map, where auto spreads the model over the available devices. sentence-embeddings uses cuda for auto
-     * when it is available, else cpu, and text-to-image moves the pipeline to this device.
+     * as device_map, where auto spreads the model over the available devices. sentence-embeddings and text-to-image use
+     * cuda for auto when it is available, else cpu.
      */
     public void setDevice(String device) {
         this.device = device;

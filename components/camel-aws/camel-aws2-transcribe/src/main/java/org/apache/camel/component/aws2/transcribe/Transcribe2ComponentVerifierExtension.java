@@ -22,9 +22,7 @@ import org.apache.camel.component.extension.verifier.DefaultComponentVerifierExt
 import org.apache.camel.component.extension.verifier.ResultBuilder;
 import org.apache.camel.component.extension.verifier.ResultErrorBuilder;
 import org.apache.camel.component.extension.verifier.ResultErrorHelper;
-import software.amazon.awssdk.auth.credentials.AwsBasicCredentials;
-import software.amazon.awssdk.auth.credentials.StaticCredentialsProvider;
-import software.amazon.awssdk.regions.Region;
+import org.apache.camel.util.ObjectHelper;
 import software.amazon.awssdk.services.transcribe.TranscribeClient;
 
 public class Transcribe2ComponentVerifierExtension extends DefaultComponentVerifierExtension {
@@ -44,10 +42,17 @@ public class Transcribe2ComponentVerifierExtension extends DefaultComponentVerif
     @Override
     protected Result verifyParameters(Map<String, Object> parameters) {
 
-        ResultBuilder builder = ResultBuilder.withStatusAndScope(Result.Status.OK, Scope.PARAMETERS)
-                .error(ResultErrorHelper.requiresOption("accessKey", parameters))
-                .error(ResultErrorHelper.requiresOption("secretKey", parameters))
-                .error(ResultErrorHelper.requiresOption("region", parameters));
+        ResultBuilder builder = ResultBuilder.withStatusAndScope(Result.Status.OK, Scope.PARAMETERS);
+
+        // the same combinations as Transcribe2Component.createEndpoint(): the static keys are needed only when no
+        // other way to get the credentials (or a client) is configured
+        if (!isTrue(parameters, "useDefaultCredentialsProvider")
+                && !isTrue(parameters, "useProfileCredentialsProvider")
+                && !isTrue(parameters, "useSessionCredentials")
+                && ObjectHelper.isEmpty(parameters.get("transcribeClient"))) {
+            builder.error(ResultErrorHelper.requiresOption("accessKey", parameters))
+                    .error(ResultErrorHelper.requiresOption("secretKey", parameters));
+        }
 
         // Validate using the catalog
 
@@ -66,12 +71,16 @@ public class Transcribe2ComponentVerifierExtension extends DefaultComponentVerif
 
         try {
             Transcribe2Configuration configuration = setProperties(new Transcribe2Configuration(), parameters);
-            AwsBasicCredentials cred = AwsBasicCredentials.create(configuration.getAccessKey(), configuration.getSecretKey());
-            TranscribeClient client = TranscribeClient.builder()
-                    .credentialsProvider(StaticCredentialsProvider.create(cred))
-                    .region(Region.of(configuration.getRegion())).build();
-            client.listTranscriptionJobs();
-            client.close();
+            // build the client as the endpoint does, so the credentials, proxy and endpoint options are used,
+            // and only close a client that is built here
+            TranscribeClient client = configuration.getTranscribeClient();
+            if (client != null) {
+                client.listTranscriptionJobs();
+            } else {
+                try (TranscribeClient built = Transcribe2ClientFactory.getTranscribeClient(configuration)) {
+                    built.listTranscriptionJobs();
+                }
+            }
         } catch (Exception e) {
             ResultErrorBuilder errorBuilder
                     = ResultErrorBuilder.withCodeAndDescription(VerificationError.StandardCode.AUTHENTICATION, e.getMessage())
@@ -83,5 +92,9 @@ public class Transcribe2ComponentVerifierExtension extends DefaultComponentVerif
         }
 
         return builder.build();
+    }
+
+    private boolean isTrue(Map<String, Object> parameters, String key) {
+        return getOption(parameters, key, Boolean.class).orElse(Boolean.FALSE);
     }
 }

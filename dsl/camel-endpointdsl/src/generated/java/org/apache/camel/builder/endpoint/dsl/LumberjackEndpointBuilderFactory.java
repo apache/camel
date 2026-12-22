@@ -216,6 +216,88 @@ public interface LumberjackEndpointBuilderFactory {
             doSetProperty("exchangePattern", exchangePattern);
             return this;
         }
+        /**
+         * The maximum size in bytes of the inflated payload of a compressed
+         * frame. If decompressing a frame would produce more than this many
+         * bytes, the frame is rejected and its connection is closed. This
+         * bounds how much memory a single compressed frame can expand into. Use
+         * 0 or a negative value for no limit.
+         * 
+         * The option is a: <code>long</code> type.
+         * 
+         * Default: 134217728
+         * Group: advanced
+         * 
+         * @param maxDecompressedSize the value to set
+         * @return the dsl builder
+         */
+        default AdvancedLumberjackEndpointBuilder maxDecompressedSize(long maxDecompressedSize) {
+            doSetProperty("maxDecompressedSize", maxDecompressedSize);
+            return this;
+        }
+        /**
+         * The maximum size in bytes of the inflated payload of a compressed
+         * frame. If decompressing a frame would produce more than this many
+         * bytes, the frame is rejected and its connection is closed. This
+         * bounds how much memory a single compressed frame can expand into. Use
+         * 0 or a negative value for no limit.
+         * 
+         * The option will be converted to a <code>long</code> type.
+         * 
+         * Default: 134217728
+         * Group: advanced
+         * 
+         * @param maxDecompressedSize the value to set
+         * @return the dsl builder
+         */
+        default AdvancedLumberjackEndpointBuilder maxDecompressedSize(String maxDecompressedSize) {
+            doSetProperty("maxDecompressedSize", maxDecompressedSize);
+            return this;
+        }
+        /**
+         * The maximum value of a length or a count that a Lumberjack client may
+         * declare in a frame: the size in bytes of a string or of a compressed
+         * payload, the number of entries of a data frame, or the number of
+         * messages of a window. The server checks the value before it buffers
+         * that many bytes. A frame that declares a negative value, or a value
+         * above this limit, is rejected and its connection is closed. This does
+         * not limit the total size of a window, which holds all its messages
+         * until it is complete. Use 0 or a negative value for no limit.
+         * 
+         * The option is a: <code>int</code> type.
+         * 
+         * Default: 67108864
+         * Group: advanced
+         * 
+         * @param maxFrameSize the value to set
+         * @return the dsl builder
+         */
+        default AdvancedLumberjackEndpointBuilder maxFrameSize(int maxFrameSize) {
+            doSetProperty("maxFrameSize", maxFrameSize);
+            return this;
+        }
+        /**
+         * The maximum value of a length or a count that a Lumberjack client may
+         * declare in a frame: the size in bytes of a string or of a compressed
+         * payload, the number of entries of a data frame, or the number of
+         * messages of a window. The server checks the value before it buffers
+         * that many bytes. A frame that declares a negative value, or a value
+         * above this limit, is rejected and its connection is closed. This does
+         * not limit the total size of a window, which holds all its messages
+         * until it is complete. Use 0 or a negative value for no limit.
+         * 
+         * The option will be converted to a <code>int</code> type.
+         * 
+         * Default: 67108864
+         * Group: advanced
+         * 
+         * @param maxFrameSize the value to set
+         * @return the dsl builder
+         */
+        default AdvancedLumberjackEndpointBuilder maxFrameSize(String maxFrameSize) {
+            doSetProperty("maxFrameSize", maxFrameSize);
+            return this;
+        }
     }
 
     public interface LumberjackBuilders {

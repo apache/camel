@@ -29,13 +29,17 @@ def handle(inputs: Input):
     try:
         if not pipe:
             logging.debug("Initializing pipeline")
+            device = %s
+            if device == 'auto':
+                # auto is not a torch device: use the GPU when there is one
+                device = 'cuda' if torch.cuda.is_available() else 'cpu'
             pipe = StableDiffusionPipeline.from_pretrained(
                 %s,
                 revision=%s,
                 torch_dtype=torch.float32,  # CPU-safe
                 safety_checker=None
             )
-            pipe = pipe.to(%s)
+            pipe = pipe.to(device)
             logging.debug("Pipeline initialized")
 
         if inputs.content.size() == 0:

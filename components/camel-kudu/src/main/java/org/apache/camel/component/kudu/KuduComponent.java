@@ -45,7 +45,7 @@ public class KuduComponent extends DefaultComponent {
 
     @Override
     protected Endpoint createEndpoint(String uri, String remaining, Map<String, Object> parameters) throws Exception {
-        KuduEndpoint endpoint = new KuduEndpoint(remaining, this);
+        KuduEndpoint endpoint = new KuduEndpoint(uri, remaining, this);
         if (kuduClient != null) {
             endpoint.setKuduClient(kuduClient);
             endpoint.setUserManagedClient(true);

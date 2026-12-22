@@ -17,6 +17,7 @@
 package org.apache.camel.component.stax;
 
 import java.io.InputStream;
+import java.util.function.Supplier;
 
 import javax.xml.stream.XMLStreamReader;
 
@@ -40,14 +41,27 @@ import org.apache.camel.util.IOHelper;
 public class StAXProcessor implements Processor {
     private final Class<ContentHandler> contentHandlerClass;
     private final ContentHandler contentHandler;
+    private final Supplier<ContentHandler> contentHandlerSupplier;
 
     public StAXProcessor(Class<ContentHandler> contentHandlerClass) {
         this.contentHandlerClass = contentHandlerClass;
         this.contentHandler = null;
+        this.contentHandlerSupplier = null;
     }
 
     public StAXProcessor(ContentHandler contentHandler) {
         this.contentHandler = contentHandler;
+        this.contentHandlerClass = null;
+        this.contentHandlerSupplier = null;
+    }
+
+    /**
+     * Uses the ContentHandler that the supplier returns for each message, such as a bean that is looked up in the
+     * registry per message (a prototype-scoped bean then gives a new ContentHandler per message).
+     */
+    public StAXProcessor(Supplier<ContentHandler> contentHandlerSupplier) {
+        this.contentHandlerSupplier = contentHandlerSupplier;
+        this.contentHandler = null;
         this.contentHandlerClass = null;
     }
 
@@ -69,6 +83,8 @@ public class StAXProcessor implements Processor {
             ContentHandler handler;
             if (this.contentHandlerClass != null) {
                 handler = this.contentHandlerClass.getDeclaredConstructor().newInstance();
+            } else if (this.contentHandlerSupplier != null) {
+                handler = this.contentHandlerSupplier.get();
             } else {
                 handler = this.contentHandler;
             }
