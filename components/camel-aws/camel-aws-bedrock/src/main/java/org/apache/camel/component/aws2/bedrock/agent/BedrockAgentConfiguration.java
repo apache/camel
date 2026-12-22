@@ -71,9 +71,8 @@ public class BedrockAgentConfiguration implements Cloneable, AwsCommonConfigurat
                             + " and listIngestionJobs do not use it.")
     private String ingestionJobId;
     @UriParam(description = "The operation that the producer performs. The CamelAwsBedrockAgentOperation header replaces this"
-                            + " option. The consumer does not use it: it gets the ingestion job of the ingestionJobId option in"
-                            + " each poll.")
-    @Metadata(required = true)
+                            + " option, and the producer fails when neither is set. The consumer does not use it: it gets the"
+                            + " ingestion job of the ingestionJobId option in each poll.")
     private BedrockAgentOperations operation;
     @UriParam(description = "The protocol that the HTTP client of Bedrock Agent uses to connect to the proxy. It is used only"
                             + " when the proxyHost and proxyPort options are set.",
@@ -126,8 +125,7 @@ public class BedrockAgentConfiguration implements Cloneable, AwsCommonConfigurat
     private boolean useSessionCredentials;
     @UriParam(description = "The name of the profile in the AWS shared credentials and config files, used when"
                             + " useProfileCredentialsProvider is true. If not set, the AWS SDK uses its default profile, which"
-                            + " the AWS_PROFILE environment variable can change.",
-              defaultValue = "false")
+                            + " the AWS_PROFILE environment variable can change.")
     private String profileCredentialsName;
 
     public BedrockAgentClient getBedrockAgentClient() {
@@ -187,8 +185,9 @@ public class BedrockAgentConfiguration implements Cloneable, AwsCommonConfigurat
     }
 
     /**
-     * The operation that the producer performs. The CamelAwsBedrockAgentOperation header replaces this option. The
-     * consumer does not use it: it gets the ingestion job of the ingestionJobId option in each poll.
+     * The operation that the producer performs. The CamelAwsBedrockAgentOperation header replaces this option, and the
+     * producer fails when neither is set. The consumer does not use it: it gets the ingestion job of the ingestionJobId
+     * option in each poll.
      */
     public void setOperation(BedrockAgentOperations operation) {
         this.operation = operation;

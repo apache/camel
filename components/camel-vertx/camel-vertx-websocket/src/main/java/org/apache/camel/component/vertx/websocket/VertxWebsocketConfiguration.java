@@ -42,7 +42,6 @@ public class VertxWebsocketConfiguration {
                            + " the operating system picks. The producer and a consumer with consumeAsClient=true connect to it,"
                            + " and with 0 to port 80, or to port 443 when the connection uses TLS. If the URI has no port, the"
                            + " defaultPort option of the component is used.")
-    @Metadata(required = true)
     private int port;
     @UriPath(description = "The path of the WebSocket. The server consumer accepts WebSocket connections on it: the path can"
                            + " hold parameters such as /chat/{user}, whose values the consumer sets as headers, and can end"
@@ -71,7 +70,7 @@ public class VertxWebsocketConfiguration {
                             + " sends. The consumer fails to start if it cannot connect. When the connection is lost later, it"
                             + " reconnects as set by reconnectInitialDelay, reconnectInterval and maxReconnectAttempts.")
     private boolean consumeAsClient;
-    @UriParam(label = "consumer",
+    @UriParam(label = "consumer", defaultValue = "0",
               description = "The delay in milliseconds from the loss of the connection to the first reconnect attempt, for a"
                             + " consumer with consumeAsClient=true. With the default 0, the first attempt is made at once.")
     private int reconnectInitialDelay;
@@ -80,7 +79,7 @@ public class VertxWebsocketConfiguration {
                             + " consumeAsClient=true. When an attempt is still running at the end of an interval, no other"
                             + " attempt starts until it ends.")
     private int reconnectInterval = 1000;
-    @UriParam(label = "consumer",
+    @UriParam(label = "consumer", defaultValue = "0",
               description = "The maximum number of failed reconnect attempts of a consumer with consumeAsClient=true, counted"
                             + " again for each loss of the connection. When they are used up, the consumer logs a warning and"
                             + " stays started without a connection. With the default 0, the consumer tries to reconnect"
@@ -98,7 +97,7 @@ public class VertxWebsocketConfiguration {
                             + "the messages of the WebSocket are routed one after the other, in the order they are "
                             + "received.")
     private boolean parallelProcessing;
-    @UriParam(label = "producer,advanced",
+    @UriParam(label = "common,advanced",
               description = "The Vert.x WebSocketClientOptions of the WebSocket client that the producer and a consumer with"
                             + " consumeAsClient=true connect with. Its connect timeout also limits how long they wait for the"
                             + " handshake to complete. When sslContextParameters is set, its TLS settings are applied on top of"
@@ -110,7 +109,7 @@ public class VertxWebsocketConfiguration {
                             + " to a remote WebSocket server. If no peer is connected, the message is not sent. The"
                             + " CamelVertxWebsocket.sendToAll header replaces this option for a message.")
     private boolean sendToAll;
-    @UriParam(label = "producer",
+    @UriParam(label = "common",
               description = "A comma-separated list of the WebSocket subprotocols that the producer and a consumer with"
                             + " consumeAsClient=true request in the Sec-WebSocket-Protocol header of the handshake request.")
     private String clientSubProtocols;

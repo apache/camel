@@ -46,44 +46,6 @@ public interface IAM2EndpointBuilderFactory {
         }
 
         /**
-         * To use a custom software.amazon.awssdk.services.iam.IamClient. When
-         * this option is set or autowired, the credentials, region, proxy,
-         * endpoint override and trustAllCertificates options are not used to
-         * build a client. The Camel endpoint does not close a client that is
-         * set or autowired.
-         * 
-         * The option is a:
-         * <code>software.amazon.awssdk.services.iam.IamClient</code> type.
-         * 
-         * Group: producer
-         * 
-         * @param iamClient the value to set
-         * @return the dsl builder
-         */
-        default IAM2EndpointBuilder iamClient(software.amazon.awssdk.services.iam.IamClient iamClient) {
-            doSetProperty("iamClient", iamClient);
-            return this;
-        }
-        /**
-         * To use a custom software.amazon.awssdk.services.iam.IamClient. When
-         * this option is set or autowired, the credentials, region, proxy,
-         * endpoint override and trustAllCertificates options are not used to
-         * build a client. The Camel endpoint does not close a client that is
-         * set or autowired.
-         * 
-         * The option will be converted to a
-         * <code>software.amazon.awssdk.services.iam.IamClient</code> type.
-         * 
-         * Group: producer
-         * 
-         * @param iamClient the value to set
-         * @return the dsl builder
-         */
-        default IAM2EndpointBuilder iamClient(String iamClient) {
-            doSetProperty("iamClient", iamClient);
-            return this;
-        }
-        /**
          * The operation that the producer performs. The CamelAwsIAMOperation
          * header replaces this option. If neither is set, the exchange fails.
          * 
@@ -569,6 +531,44 @@ public interface IAM2EndpointBuilderFactory {
          */
         default AdvancedIAM2EndpointBuilder lazyStartProducer(String lazyStartProducer) {
             doSetProperty("lazyStartProducer", lazyStartProducer);
+            return this;
+        }
+        /**
+         * To use a custom software.amazon.awssdk.services.iam.IamClient. When
+         * this option is set or autowired, the credentials, region, proxy,
+         * endpoint override and trustAllCertificates options are not used to
+         * build a client. The Camel endpoint does not close a client that is
+         * set or autowired.
+         * 
+         * The option is a:
+         * <code>software.amazon.awssdk.services.iam.IamClient</code> type.
+         * 
+         * Group: advanced
+         * 
+         * @param iamClient the value to set
+         * @return the dsl builder
+         */
+        default AdvancedIAM2EndpointBuilder iamClient(software.amazon.awssdk.services.iam.IamClient iamClient) {
+            doSetProperty("iamClient", iamClient);
+            return this;
+        }
+        /**
+         * To use a custom software.amazon.awssdk.services.iam.IamClient. When
+         * this option is set or autowired, the credentials, region, proxy,
+         * endpoint override and trustAllCertificates options are not used to
+         * build a client. The Camel endpoint does not close a client that is
+         * set or autowired.
+         * 
+         * The option will be converted to a
+         * <code>software.amazon.awssdk.services.iam.IamClient</code> type.
+         * 
+         * Group: advanced
+         * 
+         * @param iamClient the value to set
+         * @return the dsl builder
+         */
+        default AdvancedIAM2EndpointBuilder iamClient(String iamClient) {
+            doSetProperty("iamClient", iamClient);
             return this;
         }
     }

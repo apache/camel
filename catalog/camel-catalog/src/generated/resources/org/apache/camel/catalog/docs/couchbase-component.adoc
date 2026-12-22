@@ -42,6 +42,29 @@ include::partial$component-endpoint-options.adoc[]
 include::partial$component-endpoint-headers.adoc[]
 // component options: END
 
+== Secure connection (TLS)
+
+When the `connectionString` option is not set, the scheme of the endpoint address selects the transport. A secure
+scheme connects to the cluster with TLS, a plain scheme without:
+
+[cols="1,1",options="header"]
+|===
+| Scheme | Connection
+
+| `couchbase` or `http`
+| Plain, without TLS
+
+| `couchbases` or `https`
+| TLS
+|===
+
+For example, `couchbase:couchbases://localhost?bucket=myBucket&username=user&password=pass` connects with TLS, while
+`couchbase:couchbase://localhost?bucket=myBucket&username=user&password=pass` connects without.
+
+For full control of the connection, including a non-default port, set the `connectionString` option to a Couchbase SDK
+connection string (such as `couchbases://host1,host2`). It is then used instead of the scheme, `hostname`, `port` and
+`additionalHosts` options.
+
 == Consuming documents
 
 The consumer supports two query modes for polling documents from Couchbase:

@@ -202,6 +202,7 @@ public interface HibernateEndpointBuilderFactory {
          * 
          * The option is a: <code>int</code> type.
          * 
+         * Default: 0
          * Group: consumer
          * 
          * @param maximumResults the value to set
@@ -217,6 +218,7 @@ public interface HibernateEndpointBuilderFactory {
          * 
          * The option will be converted to a <code>int</code> type.
          * 
+         * Default: 0
          * Group: consumer
          * 
          * @param maximumResults the value to set
