@@ -585,6 +585,13 @@ adding this URI option: `httpClient.cookieSpec=ignore`. This doesn't affect cook
 To avoid the `NonRepeatableRequestException`, you need to do the
 Preemptive Basic Authentication by adding the option: `authenticationPreemptive=true`
 
+The credentials go only to the scheme, host and port of the endpoint URI (or to `authHost` when it is set), both when
+the server asks for them and when `authenticationPreemptive=true` sends them with the first request. A request that
+the `CamelHttpUri` header sends to another host or port gets no credentials, and the server answers
+`401 Unauthorized`. To call a host that is computed per message, put the URL in the endpoint with
+xref:eips:toD-eip.adoc[toD], such as `+toD("https://${header.host}/orders?authUsername={{user}}&authPassword=RAW({{password}})")+`,
+instead of the header.
+
 === OAuth2 Support
 
 To get an access token from an Authorization Server and fill that in Authorization header to do requests to protected services, you will need to use `oauth2ClientId`, `oauth2ClientSecret` and  `oauth2TokenEndpoint` properties, and those should be defined as specified at RFC 6749 and provided by your Authorization Server.
