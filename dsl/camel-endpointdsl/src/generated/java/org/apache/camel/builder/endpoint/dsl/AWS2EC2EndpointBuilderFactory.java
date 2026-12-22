@@ -46,42 +46,6 @@ public interface AWS2EC2EndpointBuilderFactory {
         }
 
         /**
-         * To use a custom software.amazon.awssdk.services.ec2.Ec2Client. When
-         * this option is set or autowired, the region, credentials, proxy,
-         * endpoint override and trustAllCertificates options are not used. The
-         * endpoint does not close a client that is set or autowired.
-         * 
-         * The option is a:
-         * <code>software.amazon.awssdk.services.ec2.Ec2Client</code> type.
-         * 
-         * Group: producer
-         * 
-         * @param amazonEc2Client the value to set
-         * @return the dsl builder
-         */
-        default AWS2EC2EndpointBuilder amazonEc2Client(software.amazon.awssdk.services.ec2.Ec2Client amazonEc2Client) {
-            doSetProperty("amazonEc2Client", amazonEc2Client);
-            return this;
-        }
-        /**
-         * To use a custom software.amazon.awssdk.services.ec2.Ec2Client. When
-         * this option is set or autowired, the region, credentials, proxy,
-         * endpoint override and trustAllCertificates options are not used. The
-         * endpoint does not close a client that is set or autowired.
-         * 
-         * The option will be converted to a
-         * <code>software.amazon.awssdk.services.ec2.Ec2Client</code> type.
-         * 
-         * Group: producer
-         * 
-         * @param amazonEc2Client the value to set
-         * @return the dsl builder
-         */
-        default AWS2EC2EndpointBuilder amazonEc2Client(String amazonEc2Client) {
-            doSetProperty("amazonEc2Client", amazonEc2Client);
-            return this;
-        }
-        /**
          * The operation that the producer performs. The CamelAwsEC2Operation
          * header replaces this option.
          * 
@@ -89,7 +53,6 @@ public interface AWS2EC2EndpointBuilderFactory {
          * <code>org.apache.camel.component.aws2.ec2.AWS2EC2Operations</code>
          * type.
          * 
-         * Required: true
          * Group: producer
          * 
          * @param operation the value to set
@@ -107,7 +70,6 @@ public interface AWS2EC2EndpointBuilderFactory {
          * <code>org.apache.camel.component.aws2.ec2.AWS2EC2Operations</code>
          * type.
          * 
-         * Required: true
          * Group: producer
          * 
          * @param operation the value to set
@@ -524,6 +486,42 @@ public interface AWS2EC2EndpointBuilderFactory {
             return (AWS2EC2EndpointBuilder) this;
         }
 
+        /**
+         * To use a custom software.amazon.awssdk.services.ec2.Ec2Client. When
+         * this option is set or autowired, the region, credentials, proxy,
+         * endpoint override and trustAllCertificates options are not used. The
+         * endpoint does not close a client that is set or autowired.
+         * 
+         * The option is a:
+         * <code>software.amazon.awssdk.services.ec2.Ec2Client</code> type.
+         * 
+         * Group: producer (advanced)
+         * 
+         * @param amazonEc2Client the value to set
+         * @return the dsl builder
+         */
+        default AdvancedAWS2EC2EndpointBuilder amazonEc2Client(software.amazon.awssdk.services.ec2.Ec2Client amazonEc2Client) {
+            doSetProperty("amazonEc2Client", amazonEc2Client);
+            return this;
+        }
+        /**
+         * To use a custom software.amazon.awssdk.services.ec2.Ec2Client. When
+         * this option is set or autowired, the region, credentials, proxy,
+         * endpoint override and trustAllCertificates options are not used. The
+         * endpoint does not close a client that is set or autowired.
+         * 
+         * The option will be converted to a
+         * <code>software.amazon.awssdk.services.ec2.Ec2Client</code> type.
+         * 
+         * Group: producer (advanced)
+         * 
+         * @param amazonEc2Client the value to set
+         * @return the dsl builder
+         */
+        default AdvancedAWS2EC2EndpointBuilder amazonEc2Client(String amazonEc2Client) {
+            doSetProperty("amazonEc2Client", amazonEc2Client);
+            return this;
+        }
         /**
          * Whether the producer should be started lazy (on the first message).
          * By starting lazy you can use this to allow CamelContext and routes to
