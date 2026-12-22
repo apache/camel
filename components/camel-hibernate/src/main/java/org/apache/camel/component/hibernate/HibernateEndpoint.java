@@ -121,7 +121,7 @@ public class HibernateEndpoint extends ScheduledPollEndpoint {
 
     @UriParam(description = "The maximum number of entities that the consumer selects in one poll. The default 0 means no"
                             + " limit.",
-              label = "consumer")
+              label = "consumer", defaultValue = "0")
     private int maximumResults;
 
     @UriParam(description = "Whether the consumer deletes each entity after it is processed successfully. The deletes are"
@@ -132,6 +132,8 @@ public class HibernateEndpoint extends ScheduledPollEndpoint {
 
     private Class<?> entityType;
     private SessionFactory sessionFactory;
+    // true when doStart() took the SessionFactory from the component, so doStop() clears it again
+    private boolean sessionFactoryFromComponent;
     private boolean jta;
 
     public HibernateEndpoint() {
@@ -170,6 +172,7 @@ public class HibernateEndpoint extends ScheduledPollEndpoint {
     protected void doStart() throws Exception {
         if (sessionFactory == null) {
             sessionFactory = ((HibernateComponent) getComponent()).getSessionFactory();
+            sessionFactoryFromComponent = sessionFactory != null;
         }
         if (sessionFactory == null) {
             throw new IllegalArgumentException("SessionFactory must be configured or available on HibernateComponent");
@@ -217,6 +220,16 @@ public class HibernateEndpoint extends ScheduledPollEndpoint {
         super.doStart();
     }
 
+    @Override
+    protected void doStop() throws Exception {
+        super.doStop();
+        // take the SessionFactory from the component again on the next start, as the component may have closed it
+        if (sessionFactoryFromComponent) {
+            sessionFactory = null;
+            sessionFactoryFromComponent = false;
+        }
+    }
+
     protected void resolveEntityType() throws ClassNotFoundException {
         if (entityType == null && entityClassName != null && !entityClassName.isEmpty()) {
             this.entityType = getCamelContext().getClassResolver().resolveMandatoryClass(entityClassName);
@@ -256,6 +269,7 @@ public class HibernateEndpoint extends ScheduledPollEndpoint {
 
     public void setSessionFactory(SessionFactory sessionFactory) {
         this.sessionFactory = sessionFactory;
+        this.sessionFactoryFromComponent = false;
     }
 
     public String getSelectionQuery() {

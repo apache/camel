@@ -45,7 +45,7 @@ public class ChunkDifferentThemeFolderSubfolderAndExtensionTest extends CamelTes
         Exchange exchange = createExchangeWithBody("The Body");
         exchange.getIn().setHeader("name", "Andrew");
         endSimpleMock.expectedMessageCount(1);
-        endSimpleMock.expectedBodiesReceived("Earth to Andrew. Come in, Andrew.\n");
+        endSimpleMock.expectedBodiesReceived("Earth to Andrew. This is the template with the file extension.\n");
         // Act
         startSimpleProducerTemplate.send(exchange);
         // Verify
@@ -58,7 +58,7 @@ public class ChunkDifferentThemeFolderSubfolderAndExtensionTest extends CamelTes
             @Override
             public void configure() {
                 from("direct:startSimple")
-                        .to("chunk:subfile_example?themeFolder=folderexample&themeSubfolder=subfolderexample&extension=file")
+                        .to("chunk:subfile_example?themeFolder=folderexample&themeSubfolder=subfolderexample&extension=txt")
                         .to("mock:endSimple");
             }
         };

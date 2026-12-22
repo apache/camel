@@ -19,6 +19,8 @@ package org.apache.camel.component.sjms2;
 import org.apache.camel.AsyncEndpoint;
 import org.apache.camel.Category;
 import org.apache.camel.Component;
+import org.apache.camel.Consumer;
+import org.apache.camel.Processor;
 import org.apache.camel.component.sjms.SjmsConstants;
 import org.apache.camel.component.sjms.SjmsEndpoint;
 import org.apache.camel.component.sjms2.jms.Jms2ObjectFactory;
@@ -27,6 +29,10 @@ import org.apache.camel.spi.BodyType.Carrier;
 import org.apache.camel.spi.BodyTypes;
 import org.apache.camel.spi.UriEndpoint;
 import org.apache.camel.spi.UriParam;
+import org.apache.camel.util.ObjectHelper;
+import org.apache.camel.util.URISupport;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 /**
  * Send messages to and receive messages from a JMS queue or topic using the plain JMS 2.x API, without Spring JMS.
@@ -82,6 +88,8 @@ import org.apache.camel.spi.UriParam;
                                                  + " expects one (InOut) gets the body of the reply, as the consumer gives it"))
 public class Sjms2Endpoint extends SjmsEndpoint implements AsyncEndpoint {
 
+    private static final Logger LOG = LoggerFactory.getLogger(Sjms2Endpoint.class);
+
     @UriParam(label = "consumer",
               description = "The name of the topic subscription that the consumer creates. A durable or shared subscription"
                             + " needs it: without a name the consumer subscribes to the topic with a plain non-durable,"
@@ -110,6 +118,18 @@ public class Sjms2Endpoint extends SjmsEndpoint implements AsyncEndpoint {
     @Override
     public Sjms2Component getComponent() {
         return (Sjms2Component) super.getComponent();
+    }
+
+    @Override
+    public Consumer createConsumer(Processor processor) throws Exception {
+        if (isTopic() && (durable || shared) && ObjectHelper.isEmpty(subscriptionId)) {
+            // without a subscription name the JMS consumer cannot create a durable or shared subscription
+            LOG.warn("Endpoint {} has durable={} and shared={} but no subscriptionId (or durableSubscriptionName):"
+                     + " the consumer subscribes to the topic with a plain non-durable, non-shared consumer."
+                     + " Set subscriptionId to create a durable or shared subscription.",
+                    URISupport.sanitizeUri(getEndpointUri()), durable, shared);
+        }
+        return super.createConsumer(processor);
     }
 
     @Override
