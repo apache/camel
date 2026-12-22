@@ -126,26 +126,6 @@ public interface VertxWebsocketComponentBuilderFactory {
     
         
         /**
-         * Whether the producer and a consumer with consumeAsClient=true add an
-         * Origin header to the WebSocket handshake request, as the default for
-         * the endpoints of this component. See the allowOriginHeader endpoint
-         * option.
-         * 
-         * The option is a: &lt;code&gt;boolean&lt;/code&gt; type.
-         * 
-         * Default: true
-         * Group: advanced
-         * 
-         * &#64;param allowOriginHeader the value to set
-         * &#64;return the dsl builder
-         */
-        default VertxWebsocketComponentBuilder allowOriginHeader(boolean allowOriginHeader) {
-            doSetProperty("allowOriginHeader", allowOriginHeader);
-            return this;
-        }
-    
-        
-        /**
          * Whether autowiring is enabled. This is used for automatic autowiring
          * options (the option must be marked as autowired) by looking up in the
          * registry to find if there is a single instance of matching type,
@@ -200,23 +180,6 @@ public interface VertxWebsocketComponentBuilderFactory {
          */
         default VertxWebsocketComponentBuilder defaultPort(int defaultPort) {
             doSetProperty("defaultPort", defaultPort);
-            return this;
-        }
-    
-        /**
-         * The value of the Origin header of the WebSocket handshake request, as
-         * the default for the endpoints of this component. See the
-         * originHeaderUrl endpoint option.
-         * 
-         * The option is a: &lt;code&gt;java.lang.String&lt;/code&gt; type.
-         * 
-         * Group: advanced
-         * 
-         * &#64;param originHeaderUrl the value to set
-         * &#64;return the dsl builder
-         */
-        default VertxWebsocketComponentBuilder originHeaderUrl(java.lang.String originHeaderUrl) {
-            doSetProperty("originHeaderUrl", originHeaderUrl);
             return this;
         }
     
@@ -278,6 +241,43 @@ public interface VertxWebsocketComponentBuilderFactory {
     
         
         /**
+         * Whether the producer and a consumer with consumeAsClient=true add an
+         * Origin header to the WebSocket handshake request, as the default for
+         * the endpoints of this component. See the allowOriginHeader endpoint
+         * option.
+         * 
+         * The option is a: &lt;code&gt;boolean&lt;/code&gt; type.
+         * 
+         * Default: true
+         * Group: security
+         * 
+         * &#64;param allowOriginHeader the value to set
+         * &#64;return the dsl builder
+         */
+        default VertxWebsocketComponentBuilder allowOriginHeader(boolean allowOriginHeader) {
+            doSetProperty("allowOriginHeader", allowOriginHeader);
+            return this;
+        }
+    
+        /**
+         * The value of the Origin header of the WebSocket handshake request, as
+         * the default for the endpoints of this component. See the
+         * originHeaderUrl endpoint option.
+         * 
+         * The option is a: &lt;code&gt;java.lang.String&lt;/code&gt; type.
+         * 
+         * Group: security
+         * 
+         * &#64;param originHeaderUrl the value to set
+         * &#64;return the dsl builder
+         */
+        default VertxWebsocketComponentBuilder originHeaderUrl(java.lang.String originHeaderUrl) {
+            doSetProperty("originHeaderUrl", originHeaderUrl);
+            return this;
+        }
+    
+        
+        /**
          * Whether to use the global SSL context parameters of the CamelContext
          * for each endpoint that the component creates and that has no
          * sslContextParameters. See the sslContextParameters endpoint option.
@@ -312,14 +312,14 @@ public interface VertxWebsocketComponentBuilderFactory {
             case "bridgeErrorHandler": ((VertxWebsocketComponent) component).setBridgeErrorHandler((boolean) value); return true;
             case "synchronous": ((VertxWebsocketComponent) component).setSynchronous((boolean) value); return true;
             case "lazyStartProducer": ((VertxWebsocketComponent) component).setLazyStartProducer((boolean) value); return true;
-            case "allowOriginHeader": ((VertxWebsocketComponent) component).setAllowOriginHeader((boolean) value); return true;
             case "autowiredEnabled": ((VertxWebsocketComponent) component).setAutowiredEnabled((boolean) value); return true;
             case "defaultHost": ((VertxWebsocketComponent) component).setDefaultHost((java.lang.String) value); return true;
             case "defaultPort": ((VertxWebsocketComponent) component).setDefaultPort((int) value); return true;
-            case "originHeaderUrl": ((VertxWebsocketComponent) component).setOriginHeaderUrl((java.lang.String) value); return true;
             case "router": ((VertxWebsocketComponent) component).setRouter((io.vertx.ext.web.Router) value); return true;
             case "vertx": ((VertxWebsocketComponent) component).setVertx((io.vertx.core.Vertx) value); return true;
             case "vertxOptions": ((VertxWebsocketComponent) component).setVertxOptions((io.vertx.core.VertxOptions) value); return true;
+            case "allowOriginHeader": ((VertxWebsocketComponent) component).setAllowOriginHeader((boolean) value); return true;
+            case "originHeaderUrl": ((VertxWebsocketComponent) component).setOriginHeaderUrl((java.lang.String) value); return true;
             case "useGlobalSslContextParameters": ((VertxWebsocketComponent) component).setUseGlobalSslContextParameters((boolean) value); return true;
             default: return false;
             }

@@ -25,6 +25,7 @@ import org.apache.camel.spi.annotations.Component;
 import org.apache.camel.support.CamelContextHelper;
 import org.apache.camel.support.HeaderFilterStrategyComponent;
 import org.apache.camel.util.FileUtil;
+import org.apache.camel.util.ObjectHelper;
 import org.apache.camel.util.StringHelper;
 
 /**
@@ -77,13 +78,13 @@ public class RestComponent extends HeaderFilterStrategyComponent {
         if (h == null) {
             h = config.getHost();
             int port = config.getPort();
-            // is there a custom port number
-            if (port > 0 && port != 80 && port != 443) {
+            // is there a custom port number (only when a host is configured, as a port alone is no host)
+            if (ObjectHelper.isNotEmpty(h) && port > 0 && port != 80 && port != 443) {
                 h += ":" + port;
             }
         }
         // host must start with http:// or https://
-        if (h != null && !(h.startsWith("http://") || h.startsWith("https://"))) {
+        if (ObjectHelper.isNotEmpty(h) && !(h.startsWith("http://") || h.startsWith("https://"))) {
             h = "http://" + h;
         }
         answer.setHost(h);
