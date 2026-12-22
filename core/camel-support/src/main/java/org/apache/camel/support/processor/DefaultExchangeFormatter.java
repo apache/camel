@@ -49,65 +49,84 @@ public class DefaultExchangeFormatter implements ExchangeFormatter {
         Fixed
     }
 
-    @UriParam(label = "formatting", description = "Shows the route id (if exchange is being processed in routes).")
+    @UriParam(label = "formatting", description = "Show route ID.")
     private boolean showRouteId;
-    @UriParam(label = "formatting", description = "Show route Group.")
+    @UriParam(label = "formatting", description = "Show the group of the route, if the route has one.")
     private boolean showRouteGroup;
     @UriParam(label = "formatting", description = "Show the unique exchange ID.")
     private boolean showExchangeId;
-    @UriParam(label = "formatting",
-              description = "Shows the Message Exchange Pattern (or MEP for short).")
+    @UriParam(label = "formatting", description = "Show the exchange pattern (InOnly or InOut).")
     private boolean showExchangePattern;
     @UriParam(label = "formatting",
               description = "Show the exchange properties (only custom). Use showAllProperties to show both internal and custom properties.")
     private boolean showProperties;
-    @UriParam(label = "formatting", description = "Show all the exchange properties (both internal and custom).")
+    @UriParam(label = "formatting", description = "Show all of the exchange properties (both internal and custom).")
     private boolean showAllProperties;
-    @UriParam(label = "formatting", description = "Show the variables.")
+    @UriParam(label = "formatting", description = "Show the variables of the exchange, if it has any.")
     private boolean showVariables;
     @UriParam(label = "formatting", description = "Show the message headers.")
     private boolean showHeaders;
     @UriParam(label = "formatting", defaultValue = "true",
-              description = "Whether to skip line separators when logging the message body."
-                            + " This allows to log the message body in one line, setting this option to false will preserve any line separators from the body, which then will log the body as is.")
+              description = "Whether to remove the line separators of the operating system from the body, so the body is"
+                            + " logged on one line. If false, the body is logged as is.")
     private boolean skipBodyLineSeparator = true;
     @UriParam(label = "formatting", defaultValue = "true", description = "Show the message body.")
     private boolean showBody = true;
     @UriParam(label = "formatting", defaultValue = "true", description = "Show the body Java type.")
     private boolean showBodyType = true;
     @UriParam(label = "formatting",
-              description = "If the exchange has an exception, show the exception message (no stacktrace)")
+              description = "If the exchange has an exception, show the type and message of the exception (not the stack"
+                            + " trace).")
     private boolean showException;
     @UriParam(label = "formatting",
-              description = "If the exchange has a caught exception, show the exception message (no stack trace)."
-                            + " A caught exception is stored as a property on the exchange (using the key org.apache.camel.Exchange#EXCEPTION_CAUGHT) and for instance a doCatch can catch exceptions.")
+              description = "Show the type and message of the exception of the exchange or, if it has none, of the caught"
+                            + " exception (not the stack trace). Camel stores a caught exception in the CamelExceptionCaught"
+                            + " exchange property, for example when doCatch catches it or onException handles it.")
     private boolean showCaughtException;
     @UriParam(label = "formatting",
-              description = "Show the stack trace, if an exchange has an exception. Only effective if one of showAll, showException or showCaughtException are enabled.")
+              description = "Show the stack trace of the exception that showException, showCaughtException or showAll"
+                            + " shows. It has no effect without one of them.")
     private boolean showStackTrace;
     @UriParam(label = "formatting",
-              description = "Quick option for turning all options on. (multiline, maxChars has to be manually set if to be used)")
+              description = "Show all parts of the exchange: the ID, the route group and route ID, the exchange pattern, all"
+                            + " properties, the variables, the headers, the body type and body, the exception or caught exception,"
+                            + " and its stack trace. It does not change multiline, maxChars, or the stream, file and Future"
+                            + " options.")
     private boolean showAll;
-    @UriParam(label = "formatting", description = "If enabled then each information is outputted on a newline.")
+    @UriParam(label = "formatting", description = "Whether to log each part of the exchange on its own line.")
     private boolean multiline;
     @UriParam(label = "formatting",
-              description = "If enabled Camel will on Future objects wait for it to complete to obtain the payload to be logged.")
+              description = "Whether to wait for a java.util.concurrent.Future body to complete and log its result. If false,"
+                            + " the toString() of the Future is logged.")
     private boolean showFuture;
     @UriParam(label = "formatting", defaultValue = "true",
-              description = "Whether Camel should show cached stream bodies or not (org.apache.camel.StreamCache).")
+              description = "Whether to log a body that is an org.apache.camel.StreamCache. The stream cache is reset after"
+                            + " it is read, so the body can be read again later. If false, a placeholder is logged instead,"
+                            + " unless showStreams is true.")
     private boolean showCachedStreams = true;
     @UriParam(label = "formatting",
-              description = "Whether Camel should show stream bodies or not (eg such as java.io.InputStream). Beware if you enable this option then "
-                            + "you may not be able later to access the message body as the stream have already been read by this logger. To remedy this you will have to use Stream Caching.")
+              description = "Whether to log a body that is a stream, such as a java.io.InputStream or a java.io.Reader, or a"
+                            + " stream cache. If false, a placeholder is logged instead. Beware that logging reads the stream, so"
+                            + " later steps may not be able to read the body; use stream caching to avoid this.")
     private boolean showStreams;
-    @UriParam(label = "formatting", description = "If enabled Camel will output files")
+    @UriParam(label = "formatting",
+              description = "Whether to log the content of a body that is a file, such as a java.io.File, a java.nio.file.Path"
+                            + " or a file of the file or ftp components. If false, a placeholder with the file name is logged"
+                            + " instead.")
     private boolean showFiles;
-    @UriParam(label = "formatting", defaultValue = "10000", description = "Limits the number of characters logged per line.")
+    @UriParam(label = "formatting", defaultValue = "10000",
+              description = "The maximum number of characters to log. A longer body is cut at this length, and so is a longer"
+                            + " log message, or each line of it with multiline. The global option CamelLogDebugBodyMaxChars, when"
+                            + " set, replaces this limit for the body.")
     private int maxChars = 10000;
     @UriParam(label = "formatting", enums = "Default,Tab,Fixed", defaultValue = "Default",
-              description = "Sets the outputs style to use.")
+              description = "The layout of the parts of the log message. Default separates them with a comma, as Label:"
+                            + " value. Tab separates them with a tab, as Label: value. Fixed puts each value after a tab and the"
+                            + " label padded to 20 characters.")
     private OutputStyle style = OutputStyle.Default;
-    @UriParam(defaultValue = "false", description = "If enabled only the body will be printed out")
+    @UriParam(defaultValue = "false",
+              description = "Whether to log only the body, without the Exchange[...] wrapper and the other parts. The stream,"
+                            + " file and maxChars options still apply to the body.")
     private boolean plain;
 
     private StringBuilder style(StringBuilder sb, String label) {
@@ -139,12 +158,12 @@ public class DefaultExchangeFormatter implements ExchangeFormatter {
         appendMessageParts(exchange, in, sb);
         appendException(exchange, sb);
 
-        // only cut if we hit max-chars limit (or are using multiline
+        // only cut if we hit max-chars limit (or are using multiline), a max-chars of 0 or less means no limit
         if (multiline || maxChars > 0 && sb.length() > maxChars) {
             StringBuilder answer = new StringBuilder(sb.length());
             for (String s : sb.toString().split(SEPARATOR)) {
                 if (s != null) {
-                    if (s.length() > maxChars) {
+                    if (maxChars > 0 && s.length() > maxChars) {
                         s = s.substring(0, maxChars);
                         answer.append(s).append("...");
                     } else {
@@ -298,7 +317,7 @@ public class DefaultExchangeFormatter implements ExchangeFormatter {
     }
 
     /**
-     * Shows the route id (if exchange is being processed in routes).
+     * Show route ID.
      */
     public void setShowRouteId(boolean showRouteId) {
         this.showRouteId = showRouteId;
@@ -309,7 +328,7 @@ public class DefaultExchangeFormatter implements ExchangeFormatter {
     }
 
     /**
-     * Show route Group.
+     * Show the group of the route, if the route has one.
      */
     public void setShowRouteGroup(boolean showRouteGroup) {
         this.showRouteGroup = showRouteGroup;
@@ -342,7 +361,7 @@ public class DefaultExchangeFormatter implements ExchangeFormatter {
     }
 
     /**
-     * Show all the exchange properties (both internal and custom).
+     * Show all of the exchange properties (both internal and custom).
      */
     public void setShowAllProperties(boolean showAllProperties) {
         this.showAllProperties = showAllProperties;
@@ -353,7 +372,7 @@ public class DefaultExchangeFormatter implements ExchangeFormatter {
     }
 
     /**
-     * Show the variables.
+     * Show the variables of the exchange, if it has any.
      */
     public void setShowVariables(boolean showVariables) {
         this.showVariables = showVariables;
@@ -375,8 +394,8 @@ public class DefaultExchangeFormatter implements ExchangeFormatter {
     }
 
     /**
-     * Whether to skip line separators when logging the message body. This allows to log the message body in one line,
-     * setting this option to false will preserve any line separators from the body, which then will log the body as is.
+     * Whether to remove the line separators of the operating system from the body, so the body is logged on one line.
+     * If false, the body is logged as is.
      */
     public void setSkipBodyLineSeparator(boolean skipBodyLineSeparator) {
         this.skipBodyLineSeparator = skipBodyLineSeparator;
@@ -412,7 +431,9 @@ public class DefaultExchangeFormatter implements ExchangeFormatter {
     }
 
     /**
-     * Quick option for turning all options on. (multiline, maxChars has to be manually set if to be used)
+     * Show all parts of the exchange: the ID, the route group and route ID, the exchange pattern, all properties, the
+     * variables, the headers, the body type and body, the exception or caught exception, and its stack trace. It does
+     * not change multiline, maxChars, or the stream, file and Future options.
      */
     public void setShowAll(boolean showAll) {
         this.showAll = showAll;
@@ -423,7 +444,7 @@ public class DefaultExchangeFormatter implements ExchangeFormatter {
     }
 
     /**
-     * If the exchange has an exception, show the exception message (no stacktrace)
+     * If the exchange has an exception, show the type and message of the exception (not the stack trace).
      */
     public void setShowException(boolean showException) {
         this.showException = showException;
@@ -434,8 +455,8 @@ public class DefaultExchangeFormatter implements ExchangeFormatter {
     }
 
     /**
-     * Show the stack trace, if an exchange has an exception. Only effective if one of showAll, showException or
-     * showCaughtException are enabled.
+     * Show the stack trace of the exception that showException, showCaughtException or showAll shows. It has no effect
+     * without one of them.
      */
     public void setShowStackTrace(boolean showStackTrace) {
         this.showStackTrace = showStackTrace;
@@ -446,9 +467,9 @@ public class DefaultExchangeFormatter implements ExchangeFormatter {
     }
 
     /**
-     * If the exchange has a caught exception, show the exception message (no stack trace). A caught exception is stored
-     * as a property on the exchange (using the key org.apache.camel.Exchange#EXCEPTION_CAUGHT) and for instance a
-     * doCatch can catch exceptions.
+     * Show the type and message of the exception of the exchange or, if it has none, of the caught exception (not the
+     * stack trace). Camel stores a caught exception in the CamelExceptionCaught exchange property, for example when
+     * doCatch catches it or onException handles it.
      */
     public void setShowCaughtException(boolean showCaughtException) {
         this.showCaughtException = showCaughtException;
@@ -463,14 +484,16 @@ public class DefaultExchangeFormatter implements ExchangeFormatter {
     }
 
     /**
-     * Limits the number of characters logged per line.
+     * The maximum number of characters to log. A longer body is cut at this length, and so is a longer log message, or
+     * each line of it with multiline. The global option CamelLogDebugBodyMaxChars, when set, replaces this limit for
+     * the body.
      */
     public void setMaxChars(int maxChars) {
         this.maxChars = maxChars;
     }
 
     /**
-     * If enabled then each information is outputted on a newline.
+     * Whether to log each part of the exchange on its own line.
      */
     public void setMultiline(boolean multiline) {
         this.multiline = multiline;
@@ -481,7 +504,8 @@ public class DefaultExchangeFormatter implements ExchangeFormatter {
     }
 
     /**
-     * If enabled Camel will on Future objects wait for it to complete to obtain the payload to be logged.
+     * Whether to wait for a java.util.concurrent.Future body to complete and log its result. If false, the toString()
+     * of the Future is logged.
      */
     public void setShowFuture(boolean showFuture) {
         this.showFuture = showFuture;
@@ -492,7 +516,7 @@ public class DefaultExchangeFormatter implements ExchangeFormatter {
     }
 
     /**
-     * Shows the Message Exchange Pattern (or MEP for short).
+     * Show the exchange pattern (InOnly or InOut).
      */
     public void setShowExchangePattern(boolean showExchangePattern) {
         this.showExchangePattern = showExchangePattern;
@@ -503,7 +527,8 @@ public class DefaultExchangeFormatter implements ExchangeFormatter {
     }
 
     /**
-     * Whether Camel should show cached stream bodies or not (org.apache.camel.StreamCache).
+     * Whether to log a body that is an org.apache.camel.StreamCache. The stream cache is reset after it is read, so the
+     * body can be read again later. If false, a placeholder is logged instead, unless showStreams is true.
      */
     public void setShowCachedStreams(boolean showCachedStreams) {
         this.showCachedStreams = showCachedStreams;
@@ -514,9 +539,9 @@ public class DefaultExchangeFormatter implements ExchangeFormatter {
     }
 
     /**
-     * Whether Camel should show stream bodies or not (eg such as java.io.InputStream). Beware if you enable this option
-     * then you may not be able later to access the message body as the stream have already been read by this logger. To
-     * remedy this you will have to use Stream Caching.
+     * Whether to log a body that is a stream, such as a java.io.InputStream or a java.io.Reader, or a stream cache. If
+     * false, a placeholder is logged instead. Beware that logging reads the stream, so later steps may not be able to
+     * read the body; use stream caching to avoid this.
      */
     public void setShowStreams(boolean showStreams) {
         this.showStreams = showStreams;
@@ -527,7 +552,8 @@ public class DefaultExchangeFormatter implements ExchangeFormatter {
     }
 
     /**
-     * If enabled Camel will output files
+     * Whether to log the content of a body that is a file, such as a java.io.File, a java.nio.file.Path or a file of
+     * the file or ftp components. If false, a placeholder with the file name is logged instead.
      */
     public void setShowFiles(boolean showFiles) {
         this.showFiles = showFiles;
@@ -538,7 +564,8 @@ public class DefaultExchangeFormatter implements ExchangeFormatter {
     }
 
     /**
-     * Sets the outputs style to use.
+     * The layout of the parts of the log message. Default separates them with a comma, as Label: value. Tab separates
+     * them with a tab, as Label: value. Fixed puts each value after a tab and the label padded to 20 characters.
      */
     public void setStyle(OutputStyle style) {
         this.style = style;
@@ -549,7 +576,8 @@ public class DefaultExchangeFormatter implements ExchangeFormatter {
     }
 
     /**
-     * If enabled only the body will be printed out
+     * Whether to log only the body, without the Exchange[...] wrapper and the other parts. The stream, file and
+     * maxChars options still apply to the body.
      */
     public void setPlain(boolean plain) {
         this.plain = plain;

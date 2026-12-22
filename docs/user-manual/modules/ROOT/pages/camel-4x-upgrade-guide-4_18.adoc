@@ -54,6 +54,30 @@ So they were not used: `as2://client/send` connected over http, and `as2://serve
 `sslContextParameters` (or with `useGlobalSslContextParameters=true`) connects and listens with TLS, and its partners
 must use https. An `sslContext` set on the endpoint takes precedence.
 
+=== camel-core - simple language: method calls on message values use the value unchanged
+
+A method call on a value of the message now runs on the value as it is. This applies to method calls on the body, a
+header, an exchange property or a variable, such as `+${body.trim()}+`, `+${header.foo.toUpperCase()}+`,
+`+${exchangeProperty.foo.substring(1)}+`, `+${variable.foo.length()}+` and `+${bodyAs(String).trim()}+`, to
+`+${convertTo(String).trim()}+`, and to `method(..)` of a value builder in the Java DSL, such as
+`header("foo").method("trim")`.
+
+Before, a String value was first read as an option of the bean language:
+
+* property placeholders in the value were replaced, so `+${body.length()}+` counted the replaced text, and a
+  placeholder for a property that does not exist failed the exchange,
+* a value that starts with `Exchange.`, such as `Exchange.FILE_NAME`, was replaced by the matching constant of
+  `Exchange`, and failed the exchange when there is no such constant,
+* a value that starts with `+#+`, such as a Markdown heading or a hex colour, was looked up in the registry as a
+  bean name, and failed the exchange with a `NoSuchBeanException` when there is no such bean.
+
+Reading a value without a method call, such as `+${body}+` or `+${header.foo}+`, is not affected, and neither are
+values that are not a String. Property placeholders in the route itself, such as in the method name or the bean
+reference of a method call expression, are still resolved.
+
+The `csimple` language is not changed: it compiles a method call on a value of the message to Java code, which runs
+on the value as it is.
+
 === camel-core - a dynamic uri keeps the uri text of the options that a component evaluates for each message
 
 Some components evaluate an endpoint option as an expression for each message, for example the meter name and the
@@ -227,6 +251,17 @@ before. If a route percent-encoded such a value itself, remove that encoding, as
 
 The `Authorization` header (Basic or OAuth) is added only to requests for the scheme, host and port of the configured
 `apiUrl`; the client does not send a request for another address.
+
+=== camel-servicenow - a model header that names a class is resolved against the configured models
+
+The `CamelServiceNowModel`, `CamelServiceNowRequestModel` and `CamelServiceNowResponseModel` headers select the class
+used for the request body and the class the response `result` is converted to. A header that holds a `Class`, set in
+route code, is used as before. A header that holds the *name* of a class is now matched, by fully qualified or simple
+name, against the classes declared in the `models`, `requestModels` and `responseModels` options; when it matches one
+of them, that class is used. A name that matches no declared model no longer loads a class by that name: the producer
+falls back to the model configured for the table, or to a `Map` when none is configured, exactly as when the header is
+absent. To use a specific class through the header by name, declare it for the table in the `models`, `requestModels`
+or `responseModels` option, or set the header to the `Class` itself in route code.
 
 === camel-aws2-kinesis - each endpoint uses its own client
 

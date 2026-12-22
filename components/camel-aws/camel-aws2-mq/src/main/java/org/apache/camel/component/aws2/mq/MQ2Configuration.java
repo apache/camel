@@ -50,7 +50,6 @@ public class MQ2Configuration implements Cloneable, AwsCommonConfiguration {
                             + " only when useSessionCredentials is true, together with the accessKey and secretKey options.")
     private String sessionToken;
     @UriParam(description = "The operation that the producer performs. The CamelAwsMQOperation header replaces this option.")
-    @Metadata(required = true)
     private MQ2Operations operation;
     @UriParam(label = "proxy", enums = "HTTP,HTTPS", defaultValue = "HTTPS",
               description = "The protocol that the HTTP client of Amazon MQ uses to connect to the proxy. It is used only"

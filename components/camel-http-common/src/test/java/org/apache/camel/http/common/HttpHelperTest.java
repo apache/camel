@@ -16,9 +16,23 @@
  */
 package org.apache.camel.http.common;
 
+import java.io.ByteArrayInputStream;
+import java.io.InputStream;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Path;
+
+import org.apache.camel.CamelContext;
+import org.apache.camel.StreamCache;
+import org.apache.camel.impl.DefaultCamelContext;
+import org.apache.camel.spi.StreamCachingStrategy;
+import org.apache.camel.support.DefaultExchange;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
 
 import static org.junit.jupiter.api.Assertions.assertArrayEquals;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 
 public class HttpHelperTest {
 
@@ -30,5 +44,28 @@ public class HttpHelperTest {
         String sanitized[] = HttpHelper.sanitizeLog(values);
 
         assertArrayEquals(expectedValues, sanitized);
+    }
+
+    @Test
+    public void testSpooledResponseBodyIsCompleteWhenReturned(@TempDir Path dir) throws Exception {
+        String body = "This response body is larger than the spool threshold.".repeat(5);
+        try (CamelContext context = new DefaultCamelContext()) {
+            StreamCachingStrategy strategy = context.getStreamCachingStrategy();
+            strategy.setSpoolEnabled(true);
+            strategy.setSpoolDirectory(dir.toFile());
+            strategy.setSpoolThreshold(16);
+            // a block cipher writes its last block only when the output stream of the spool file is closed, so the body
+            // can be read only if that stream is not left open until the exchange completes
+            strategy.setSpoolCipher("AES/CBC/PKCS5Padding");
+            context.start();
+
+            Object cached = HttpHelper.cacheResponseBodyFromInputStream(
+                    new ByteArrayInputStream(body.getBytes(StandardCharsets.UTF_8)), new DefaultExchange(context));
+
+            assertFalse(assertInstanceOf(StreamCache.class, cached).inMemory());
+            try (InputStream is = assertInstanceOf(InputStream.class, cached)) {
+                assertEquals(body, new String(is.readAllBytes(), StandardCharsets.UTF_8));
+            }
+        }
     }
 }

@@ -77,12 +77,12 @@ public class VertxWebsocketComponent extends DefaultComponent implements SSLCont
                             + " free port that the operating system picks, and the producer and a consumer with"
                             + " consumeAsClient=true connect to port 80, or to port 443 with TLS.")
     private int defaultPort = VertxWebsocketConstants.DEFAULT_VERTX_SERVER_PORT;
-    @Metadata(label = "advanced", defaultValue = "true",
+    @Metadata(label = "security", defaultValue = "true",
               description = "Whether the producer and a consumer with consumeAsClient=true add an Origin header to the"
                             + " WebSocket handshake request, as the default for the endpoints of this component. See the"
                             + " allowOriginHeader endpoint option.")
     private boolean allowOriginHeader = true;
-    @Metadata(label = "advanced",
+    @Metadata(label = "security",
               description = "The value of the Origin header of the WebSocket handshake request, as the default for the"
                             + " endpoints of this component. See the originHeaderUrl endpoint option.")
     private String originHeaderUrl;

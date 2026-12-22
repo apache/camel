@@ -66,4 +66,23 @@ public interface BedrockAgentConstants {
     @Metadata(description = "The failure reasons of the ingestion job, set by the consumer and by the getIngestionJob operation when the job has failure reasons",
               javaType = "List<String>", label = "common")
     String INGESTION_JOB_FAILURE_REASONS = "CamelAwsBedrockAgentIngestionJobFailureReasons";
+
+    /**
+     * The maximum number of ingestion jobs that listIngestionJobs returns in one page. If not set, Amazon Bedrock uses
+     * its default.
+     */
+    @Metadata(description = "The maximum number of ingestion jobs that listIngestionJobs returns in one page. If not set,"
+                            + " Amazon Bedrock uses its default.",
+              javaType = "Integer", label = "producer")
+    String MAX_RESULTS = "CamelAwsBedrockAgentMaxResults";
+
+    /**
+     * The token of the next page of the ingestion jobs of listIngestionJobs. Set it to get that page; listIngestionJobs
+     * sets it when there are more ingestion jobs, and removes it when there are none.
+     */
+    @Metadata(description = "The token of the next page of the ingestion jobs of listIngestionJobs. Set it to get that page;"
+                            + " listIngestionJobs sets it when there are more ingestion jobs, and removes it when there are"
+                            + " none.",
+              javaType = "String", label = "producer")
+    String NEXT_TOKEN = "CamelAwsBedrockAgentNextToken";
 }
