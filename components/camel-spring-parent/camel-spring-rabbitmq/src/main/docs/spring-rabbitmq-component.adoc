@@ -63,7 +63,8 @@ TIP: It is recommended to use `CachingConnectionFactory` from spring-rabbit as i
 </bean>
 ----
 
-The `ConnectionFactory` is auto-detected by default, so you can do:
+When the registry has a single `ConnectionFactory`, such as the one Spring Boot creates from the `spring.rabbitmq.*`
+properties, the component uses it, so you can do:
 
 [tabs]
 ====
@@ -101,6 +102,39 @@ YAML::
               routingKey: cheese
 ----
 ====
+
+To connect to several RabbitMQ brokers, define one `ConnectionFactory` bean per broker and set it on each endpoint,
+such as `spring-rabbitmq:orders?connectionFactory=#brokerA` and `spring-rabbitmq:audit?connectionFactory=#brokerB`.
+The connection factory of the endpoint wins over the one of the component. With more than one `ConnectionFactory` in
+the registry, the component does not pick one.
+
+=== Using TLS
+
+The component has no TLS options: TLS is set on the `ConnectionFactory` it uses.
+
+On Spring Boot, set `spring.rabbitmq.ssl.enabled=true`, and the certificates with `spring.rabbitmq.ssl.bundle` (or
+`spring.rabbitmq.ssl.trust-store` and `spring.rabbitmq.ssl.key-store`). Spring Boot checks the server certificate and
+the host name by default.
+
+Without Spring Boot, create a `com.rabbitmq.client.ConnectionFactory`, call `useSslProtocol(sslContext)` with an
+`SSLContext` from your trust store and `enableHostnameVerification()`, and pass it to a `CachingConnectionFactory`:
+
+._Java-only: a TLS connection factory_
+[source,java]
+----
+SSLContext sslContext = sslContextParameters.createSSLContext(camelContext);
+
+com.rabbitmq.client.ConnectionFactory rabbit = new com.rabbitmq.client.ConnectionFactory();
+rabbit.setHost("rabbit.example.com");
+rabbit.setPort(5671);
+rabbit.useSslProtocol(sslContext);
+rabbit.enableHostnameVerification();
+
+CachingConnectionFactory connectionFactory = new CachingConnectionFactory(rabbit);
+----
+
+WARNING: An `amqps://` URI on its own, or `useSslProtocol()` without an `SSLContext`, makes the RabbitMQ client trust
+every server certificate. Use it only for tests.
 
 === Noticing a dead or silent broker
 

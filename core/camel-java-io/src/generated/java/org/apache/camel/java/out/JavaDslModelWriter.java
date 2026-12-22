@@ -2883,7 +2883,63 @@ public class JavaDslModelWriter extends JavaDslModelWriterSupport {
         doWriteChildList(sb, "component-scan", def.getComponentScanning(), this::doWriteComponentScanDefinition);
         doWriteChildList(sb, "bean", def.getBeans(), this::doWriteBeanFactoryDefinition);
         doWriteChildList(sb, "sslContextParameters", def.getSslContextParameters(), this::doWriteSSLContextParametersDefinition);
-        doWriteChildList(sb, "dataFormat", def.getDataFormats(), this::doWriteDataFormatDefinition);
+        if (def.getDataFormats() != null) {
+            for (var item : def.getDataFormats()) {
+                switch (item.getClass().getSimpleName()) {
+                    case "ASN1DataFormat" -> doWriteChildElement(sb, "asn1", (ASN1DataFormat) item, this::doWriteASN1DataFormat);
+                    case "AvroDataFormat" -> doWriteChildElement(sb, "avro", (AvroDataFormat) item, this::doWriteAvroDataFormat);
+                    case "BarcodeDataFormat" -> doWriteChildElement(sb, "barcode", (BarcodeDataFormat) item, this::doWriteBarcodeDataFormat);
+                    case "Base64DataFormat" -> doWriteChildElement(sb, "base64", (Base64DataFormat) item, this::doWriteBase64DataFormat);
+                    case "BeanioDataFormat" -> doWriteChildElement(sb, "beanio", (BeanioDataFormat) item, this::doWriteBeanioDataFormat);
+                    case "BindyDataFormat" -> doWriteChildElement(sb, "bindy", (BindyDataFormat) item, this::doWriteBindyDataFormat);
+                    case "CBORDataFormat" -> doWriteChildElement(sb, "cbor", (CBORDataFormat) item, this::doWriteCBORDataFormat);
+                    case "CryptoDataFormat" -> doWriteChildElement(sb, "crypto", (CryptoDataFormat) item, this::doWriteCryptoDataFormat);
+                    case "CsvDataFormat" -> doWriteChildElement(sb, "csv", (CsvDataFormat) item, this::doWriteCsvDataFormat);
+                    case "CustomDataFormat" -> doWriteChildElement(sb, "custom", (CustomDataFormat) item, this::doWriteCustomDataFormat);
+                    case "DfdlDataFormat" -> doWriteChildElement(sb, "dfdl", (DfdlDataFormat) item, this::doWriteDfdlDataFormat);
+                    case "FhirJsonDataFormat" -> doWriteChildElement(sb, "fhirJson", (FhirJsonDataFormat) item, this::doWriteFhirJsonDataFormat);
+                    case "FhirXmlDataFormat" -> doWriteChildElement(sb, "fhirXml", (FhirXmlDataFormat) item, this::doWriteFhirXmlDataFormat);
+                    case "FlatpackDataFormat" -> doWriteChildElement(sb, "flatpack", (FlatpackDataFormat) item, this::doWriteFlatpackDataFormat);
+                    case "ForyDataFormat" -> doWriteChildElement(sb, "fory", (ForyDataFormat) item, this::doWriteForyDataFormat);
+                    case "GrokDataFormat" -> doWriteChildElement(sb, "grok", (GrokDataFormat) item, this::doWriteGrokDataFormat);
+                    case "GroovyJSonDataFormat" -> doWriteChildElement(sb, "groovyJson", (GroovyJSonDataFormat) item, this::doWriteGroovyJSonDataFormat);
+                    case "GroovyXmlDataFormat" -> doWriteChildElement(sb, "groovyXml", (GroovyXmlDataFormat) item, this::doWriteGroovyXmlDataFormat);
+                    case "GzipDeflaterDataFormat" -> doWriteChildElement(sb, "gzipDeflater", (GzipDeflaterDataFormat) item, this::doWriteGzipDeflaterDataFormat);
+                    case "HL7DataFormat" -> doWriteChildElement(sb, "hl7", (HL7DataFormat) item, this::doWriteHL7DataFormat);
+                    case "IcalDataFormat" -> doWriteChildElement(sb, "ical", (IcalDataFormat) item, this::doWriteIcalDataFormat);
+                    case "Iso8583DataFormat" -> doWriteChildElement(sb, "iso8583", (Iso8583DataFormat) item, this::doWriteIso8583DataFormat);
+                    case "JacksonXMLDataFormat" -> doWriteChildElement(sb, "jacksonXml", (JacksonXMLDataFormat) item, this::doWriteJacksonXMLDataFormat);
+                    case "JaxbDataFormat" -> doWriteChildElement(sb, "jaxb", (JaxbDataFormat) item, this::doWriteJaxbDataFormat);
+                    case "JsonDataFormat" -> doWriteChildElement(sb, "json", (JsonDataFormat) item, this::doWriteJsonDataFormat);
+                    case "JsonApiDataFormat" -> doWriteChildElement(sb, "jsonApi", (JsonApiDataFormat) item, this::doWriteJsonApiDataFormat);
+                    case "LZFDataFormat" -> doWriteChildElement(sb, "lzf", (LZFDataFormat) item, this::doWriteLZFDataFormat);
+                    case "MimeMultipartDataFormat" -> doWriteChildElement(sb, "mimeMultipart", (MimeMultipartDataFormat) item, this::doWriteMimeMultipartDataFormat);
+                    case "OcsfDataFormat" -> doWriteChildElement(sb, "ocsf", (OcsfDataFormat) item, this::doWriteOcsfDataFormat);
+                    case "ParquetAvroDataFormat" -> doWriteChildElement(sb, "parquetAvro", (ParquetAvroDataFormat) item, this::doWriteParquetAvroDataFormat);
+                    case "PGPDataFormat" -> doWriteChildElement(sb, "pgp", (PGPDataFormat) item, this::doWritePGPDataFormat);
+                    case "PQCDataFormat" -> doWriteChildElement(sb, "pqc", (PQCDataFormat) item, this::doWritePQCDataFormat);
+                    case "ProtobufDataFormat" -> doWriteChildElement(sb, "protobuf", (ProtobufDataFormat) item, this::doWriteProtobufDataFormat);
+                    case "RssDataFormat" -> doWriteChildElement(sb, "rss", (RssDataFormat) item, this::doWriteRssDataFormat);
+                    case "SmooksDataFormat" -> doWriteChildElement(sb, "smooks", (SmooksDataFormat) item, this::doWriteSmooksDataFormat);
+                    case "SoapDataFormat" -> doWriteChildElement(sb, "soap", (SoapDataFormat) item, this::doWriteSoapDataFormat);
+                    case "SwiftMtDataFormat" -> doWriteChildElement(sb, "swiftMt", (SwiftMtDataFormat) item, this::doWriteSwiftMtDataFormat);
+                    case "SwiftMxDataFormat" -> doWriteChildElement(sb, "swiftMx", (SwiftMxDataFormat) item, this::doWriteSwiftMxDataFormat);
+                    case "SyslogDataFormat" -> doWriteChildElement(sb, "syslog", (SyslogDataFormat) item, this::doWriteSyslogDataFormat);
+                    case "TarFileDataFormat" -> doWriteChildElement(sb, "tarFile", (TarFileDataFormat) item, this::doWriteTarFileDataFormat);
+                    case "ToonDataFormat" -> doWriteChildElement(sb, "toon", (ToonDataFormat) item, this::doWriteToonDataFormat);
+                    case "UblDataFormat" -> doWriteChildElement(sb, "ubl", (UblDataFormat) item, this::doWriteUblDataFormat);
+                    case "ThriftDataFormat" -> doWriteChildElement(sb, "thrift", (ThriftDataFormat) item, this::doWriteThriftDataFormat);
+                    case "UniVocityCsvDataFormat" -> doWriteChildElement(sb, "univocityCsv", (UniVocityCsvDataFormat) item, this::doWriteUniVocityCsvDataFormat);
+                    case "UniVocityFixedDataFormat" -> doWriteChildElement(sb, "univocityFixed", (UniVocityFixedDataFormat) item, this::doWriteUniVocityFixedDataFormat);
+                    case "UniVocityTsvDataFormat" -> doWriteChildElement(sb, "univocityTsv", (UniVocityTsvDataFormat) item, this::doWriteUniVocityTsvDataFormat);
+                    case "XMLSecurityDataFormat" -> doWriteChildElement(sb, "xmlSecurity", (XMLSecurityDataFormat) item, this::doWriteXMLSecurityDataFormat);
+                    case "XsdJsonDataFormat" -> doWriteChildElement(sb, "xsdJson", (XsdJsonDataFormat) item, this::doWriteXsdJsonDataFormat);
+                    case "YAMLDataFormat" -> doWriteChildElement(sb, "yaml", (YAMLDataFormat) item, this::doWriteYAMLDataFormat);
+                    case "ZipDeflaterDataFormat" -> doWriteChildElement(sb, "zipDeflater", (ZipDeflaterDataFormat) item, this::doWriteZipDeflaterDataFormat);
+                    case "ZipFileDataFormat" -> doWriteChildElement(sb, "zipFile", (ZipFileDataFormat) item, this::doWriteZipFileDataFormat);
+                }
+            }
+        }
         doWriteChildList(sb, "restConfiguration", def.getRestConfigurations(), this::doWriteRestConfigurationDefinition);
         doWriteChildList(sb, "rest", def.getRests(), this::doWriteRestDefinition);
         doWriteChildList(sb, "routeConfiguration", def.getRouteConfigurations(), this::doWriteRouteConfigurationDefinition);

@@ -38,7 +38,7 @@ The following components have been removed:
 | camel-any23                          | none
 | camel-atlasmap                       | none
 | camel-atmos                          | none
-| camel-caffeine-lrucache              | camel-cache, camel-ignite, camel-infinispan
+| camel-caffeine-lrucache              | none (Camel uses its own LRU cache)
 | camel-cdi                            | camel-spring-boot, camel-quarkus
 | camel-corda                          | none
 | camel-directvm                       | camel-direct (only within one CamelContext)
@@ -546,6 +546,8 @@ Camel 3.x map as follows:
 |`skipExchangeDeclare`, `skipQueueDeclare`, `skipQueueBind`
 |`skipDeclareExchange`, `skipDeclareQueue`, `skipBindQueue`. With `skipDeclareQueue`, the queues are still bound to the
 exchange, unless `skipBindQueue` is set too.
+|`passive` (the exchange and the queue must exist already)
+|`skipDeclareExchange` and `skipDeclareQueue`. The queues are still bound to the exchange.
 |`prefetchEnabled` with `prefetchCount` |`prefetchCount` (250 by default).
 |`concurrentConsumers` |`concurrentConsumers`, and `maxConcurrentConsumers`.
 |`publisherAcknowledgements` |`confirm=enabled`, with a `ConnectionFactory` that has publisher confirms.

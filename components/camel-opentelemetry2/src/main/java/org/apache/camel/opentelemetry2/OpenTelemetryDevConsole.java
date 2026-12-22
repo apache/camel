@@ -178,7 +178,6 @@ public class OpenTelemetryDevConsole extends AbstractDevConsole {
         }
     }
 
-    @SuppressWarnings("unchecked")
     private static SpanEntry buildSpanEntry(SpanData span, String routeId) {
         String parentSpanId = span.getParentSpanId();
         if (parentSpanId != null && (parentSpanId.isEmpty() || "0000000000000000".equals(parentSpanId))) {

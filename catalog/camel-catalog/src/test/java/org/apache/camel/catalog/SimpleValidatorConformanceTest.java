@@ -32,6 +32,7 @@ import org.graalvm.polyglot.Value;
 import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.condition.DisabledOnOs;
 
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -42,7 +43,14 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * An entry is a mode (predicate or expression), the text, whether it is valid, and for a refused one, optionally, the
  * start of the message both give. A change to the Java parser, or to the JS validator, that the other does not follow
  * fails this test: add the expression to the file, with the answer the Java parser gives.
+ * <p>
+ * Disabled on s390x (CAMEL-28587): there GraalJS reads every boolean local variable or argument as false, because the
+ * interpreter of Truffle (FrameWithoutBoxing) writes a boolean frame slot as a long but reads it back as the first 4
+ * bytes, which on a big-endian platform are the high half (https://github.com/oracle/graal/issues/15430). The validator
+ * is meant for editors and tools in browsers and Node, so the JS engine on s390x is not what this test checks.
  */
+@DisabledOnOs(architectures = { "s390x" },
+              disabledReason = "GraalJS reads boolean locals as false on big-endian s390x (CAMEL-28587)")
 public class SimpleValidatorConformanceTest {
 
     private static final CamelCatalog CATALOG = new DefaultCamelCatalog();
@@ -119,38 +127,6 @@ public class SimpleValidatorConformanceTest {
         assertTrue(differences.isEmpty(), () -> entries.size() + " expressions, " + differences.size()
                                                 + " where the answer is not the one in simple-conformance.json:\n"
                                                 + String.join("\n", differences)
-                                                + "\nJS validator loaded from " + validatorSource
-                                                + "\n" + probes());
-    }
-
-    /**
-     * What the JS engine gives for the small steps behind the 'not' and 'in' checks, to find the first value that is
-     * not the same on a platform where the test fails (CAMEL-28587). Only used to build the failure message.
-     */
-    private static String probes() {
-        StringBuilder sb = new StringBuilder("Platform: ").append(System.getProperty("os.arch")).append(", ")
-                .append(System.getProperty("java.vm.name")).append(" ").append(System.getProperty("java.version"))
-                .append(", ").append(js.getEngine().getImplementationName()).append(" ")
-                .append(js.getEngine().getVersion());
-        String[] snippets = {
-                "['not' === 'not', 'not (a)'.startsWith('not '), /\\s/.test(' '), typeof isNegation]",
-                "isNegation({ type: 'operator', value: 'not' })",
-                // a let boolean set inside a loop, as unquoted in checkList and negated in checkOperands
-                "(function () { let u = false; for (let i = 0; i < 2; i++) { if (i === 1) u = true; } return u; })()",
-                // the unquoted words of a list are refused: one diagnostic is expected
-                "(function () { const d = []; checkList('(DK, SE)', 0, 0, d); return d; })()",
-                "Object.entries(CamelSimpleValidator.getOperators()).filter(([, o]) => o.kind === 'binary' || o.kind === 'logical')"
-                                                                                               + ".map(([s]) => s).sort((a, b) => b.length - a.length)",
-                "CamelSimpleValidator.tokenize(\"not (${header.a} == 'x')\")",
-                "CamelSimpleValidator.validate(\"not (${header.a} == 'x')\", 'predicate')" };
-        for (String snippet : snippets) {
-            sb.append("\nJS probe ").append(snippet).append(" => ");
-            try {
-                sb.append(js.eval("js", "JSON.stringify(" + snippet + ")").asString());
-            } catch (Exception e) {
-                sb.append(e);
-            }
-        }
-        return sb.toString();
+                                                + "\nJS validator loaded from " + validatorSource);
     }
 }

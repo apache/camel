@@ -65,7 +65,6 @@ public class WatsonxAiForecastIT extends WatsonxAiTestSupport {
     }
 
     @Test
-    @SuppressWarnings("unchecked")
     public void testForecast() throws Exception {
         mockResult.expectedMessageCount(1);
 

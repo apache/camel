@@ -326,6 +326,13 @@ For example, see this
 https://github.com/apache/camel/blob/main/components/camel-spring-ws/src/test/java/org/apache/camel/component/spring/ws/SoapHeaderTest.java[unit
 test].
 
+=== Attachments of a request
+
+A consumer puts the attachments of a SOAP request with attachments on the message as attachments, keyed by the
+`Content-ID` of each part. With the default SAAJ message factory, the key is the `Content-ID` header as the client sent
+it, usually in angle brackets, such as `<part1@example.org>`. Read them with
+`exchange.getMessage(AttachmentMessage.class).getAttachment(id)`, or list the keys with `getAttachmentNames()`.
+
 === The header and attachment propagation
 
 Spring WS Camel supports propagation of the headers and attachments into

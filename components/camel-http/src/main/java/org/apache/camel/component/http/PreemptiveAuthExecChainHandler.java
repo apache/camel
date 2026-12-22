@@ -17,6 +17,7 @@
 package org.apache.camel.component.http;
 
 import java.io.IOException;
+import java.net.URI;
 
 import org.apache.hc.client5.http.auth.AuthCache;
 import org.apache.hc.client5.http.auth.AuthChallenge;
@@ -62,6 +63,11 @@ public class PreemptiveAuthExecChainHandler implements ExecChainHandler {
             HttpHost httpHost = scope.route.getTargetHost();
             Credentials credentials = credentialsProvider.getCredentials(new AuthScope(httpHost), context);
             if (credentials == null) {
+                if (!isEndpointAuthScope(httpHost)) {
+                    // another scheme, host or port than the endpoint (such as from the CamelHttpUri header): send
+                    // the request without credentials, as when the server asks for them
+                    return chain.proceed(request, scope);
+                }
                 credentials = HttpCredentialsHelper.getCredentials(endpoint.getAuthMethod(), endpoint.getAuthUsername(),
                         endpoint.getAuthPassword(), endpoint.getAuthHost(), endpoint.getAuthHost(),
                         endpoint.getAuthBearerToken());
@@ -84,6 +90,29 @@ public class PreemptiveAuthExecChainHandler implements ExecChainHandler {
             context.setAuthCache(authCache);
         }
         return chain.proceed(request, scope);
+    }
+
+    /**
+     * Whether the target host is in the scope that the credentials of the endpoint are configured for: the
+     * {@code authHost} when set (any scheme and port), otherwise the scheme, host and port of the endpoint URI. This is
+     * the same scope as the credentials provider that answers the challenge of the server.
+     */
+    private boolean isEndpointAuthScope(HttpHost target) {
+        AuthScope endpointScope;
+        String authHost = endpoint.getAuthHost();
+        URI uri = endpoint.getHttpUri();
+        if (authHost != null) {
+            endpointScope = new AuthScope(null, authHost, -1, null, null);
+        } else if (uri != null && uri.getHost() != null) {
+            int port = uri.getPort();
+            if (port < 0) {
+                port = "https".equalsIgnoreCase(uri.getScheme()) ? 443 : 80;
+            }
+            endpointScope = new AuthScope(uri.getScheme(), uri.getHost(), port, null, null);
+        } else {
+            return false;
+        }
+        return endpointScope.match(new AuthScope(target)) >= 0;
     }
 
     /**

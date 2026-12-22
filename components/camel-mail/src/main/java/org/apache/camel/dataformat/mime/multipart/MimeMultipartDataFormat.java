@@ -403,7 +403,6 @@ public class MimeMultipartDataFormat extends DefaultDataFormat {
         for (int i = 1; i < mp.getCount(); i++) {
             BodyPart bp = mp.getBodyPart(i);
             DefaultAttachment camelAttachment = new DefaultAttachment(bp.getDataHandler());
-            @SuppressWarnings("unchecked")
             Enumeration<Header> headers = bp.getAllHeaders();
             while (headers.hasMoreElements()) {
                 Header header = headers.nextElement();

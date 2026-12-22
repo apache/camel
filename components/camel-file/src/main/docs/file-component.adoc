@@ -44,6 +44,8 @@ an absolute file name, such as `/data/out/report.txt`, as it refuses a name that
 write files in an absolute directory, put the directory in the endpoint uri, such as `file:/data/out`, or set
 `jailStartingDirectory=false`.
 
+A relative directory, such as `file:files/input`, is relative to the working directory of the JVM (`user.dir`), not to the project folder. When the application starts from another directory, for example from an IDE, a build tool or a container, the consumer polls another directory: with `autoCreate=true` (the default) it creates that directory empty, and the route reads nothing without an error. Use an absolute directory, or a property placeholder such as `file:{{app.input.dir}}`, when the working directory can change.
+
 The `fileName` option of a consumer is a file name, not a pattern: `+fileName=*.csv+` only consumes a file named
 `+*.csv+`. To consume the files that match a pattern use `antInclude` (wildcards such as `+*.csv+`), `include` (a regular
 expression such as `+.*\.csv+`) or `includeExt` (file extensions such as `csv`). The consumer logs a WARN when a fixed

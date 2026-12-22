@@ -307,7 +307,7 @@ The camel.management supports 31 options, which are listed below.
 
 
 === Camel Debugger configurations
-The camel.debug supports 15 options, which are listed below.
+The camel.debug supports 16 options, which are listed below.
 
 [width="100%",cols="2,5,^1,2",options="header"]
 |===
@@ -316,6 +316,7 @@ The camel.debug supports 15 options, which are listed below.
 | `camel.debug.bodyIncludeStreams` | Whether to include the message body of stream based messages. If enabled then beware the stream may not be re-readable later. See more about Stream Caching. | false | boolean
 | `camel.debug.bodyMaxChars` | The maximum number of characters of the message body that the debugger shows; a longer body is clipped. 0 means no limit, and a negative value leaves the body out. | 32768 | int
 | `camel.debug.breakpoints` | Allows to pre-configure breakpoints (node ids) to use with debugger on startup. Multiple ids can be separated by comma. Use special value _all_routes_ to add a breakpoint for the first node for every route, in other words this makes it easy to debug from the beginning of every route without knowing the exact node ids. |  | String
+| `camel.debug.debugTemplates` | Which routes created from route templates or Kamelets the debugger can stop in: none, custom (the templates and Kamelets that are not from the Kamelet catalog, such as the Kamelets of the project) or all (also the Kamelets of the catalog). With none, stepping runs a Kamelet as one step. The _all_routes_ breakpoints are not added to these routes: the debugger steps into them. | none | String
 | `camel.debug.enabled` | Whether to enable the debugger, which suspends exchanges at breakpoints so that tooling can inspect them and step through the routes. | false | boolean
 | `camel.debug.fallbackTimeout` | How long, in seconds, an exchange stays suspended at a breakpoint before it continues on its own, when the debugger does not resume it. | 300 | long
 | `camel.debug.includeException` | Whether to include the exception of a failed exchange in the message that the debugger shows. | true | boolean
@@ -1051,6 +1052,44 @@ Package scanning can be turned off by setting `camel.main.basePackageScanEnabled
 
 There is a little overhead when using package scanning as Camel performs this scan during startup.
 
+== Where properties are loaded from
+
+By default, Camel Main loads `application.properties` from the classpath.
+The file is optional: the default location is `classpath:application.properties;optional=true`.
+
+When a profile is set, Camel Main also loads `application-<profile>.properties` from the classpath, if it exists.
+Camel Main takes the profile from the first of these that is set:
+
+* the JVM system property `camel.main.profile`, or the OS environment variable `CAMEL_MAIN_PROFILE`
+* the profile set in Java, such as `main.configure().withProfile("dev")`, or the `-profile` argument of `Main`
+* `camel.main.profile` in `application.properties`
+
+To load the properties from other locations, set the locations in one of these ways, which are checked in this order:
+
+* the `-pl` (or `-propertiesLocation`) argument of `Main`, or `main.setPropertyPlaceholderLocations(...)` in Java
+* the JVM system property `camel.main.property-placeholder-location`, or the OS environment variable
+`CAMEL_MAIN_PROPERTY_PLACEHOLDER_LOCATION`
+
+The `Main` arguments only apply when the application passes them on with `main.run(args)`.
+These locations replace the default locations, including the profile file.
+To still load `application.properties`, add it to the list:
+
+[source,bash]
+----
+java -jar myapp.jar -pl classpath:application.properties,file:/etc/myapp/myapp.properties
+----
+
+Separate multiple locations with a comma.
+A location without a prefix is on the classpath; use `file:` for a file on the file system.
+Add `;optional=true` to a location to ignore it when the file does not exist.
+The files must use the `.properties` syntax: Camel Main does not read `application.yaml`.
+
+When the same key is in more than one location, the value from the first location wins.
+So the values in the profile file win over the values in `application.properties`.
+JVM system properties and OS environment variables override the values from the files.
+For more ways to add properties, see the `camel.main.fileConfigurations` and `camel.main.cloudPropertiesLocation`
+options above.
+
 == Configuring Camel Main applications
 
 You can use _configuration_ classes to configure Camel Main applications from Java.
@@ -1399,7 +1438,7 @@ A batch job that must stop when its work is done can use `run()` with one of the
 |===
 | Option | Description
 | `camel.main.durationMaxSeconds` | Stop after this many seconds.
-| `camel.main.durationMaxIdleSeconds` | Stop when Camel has been idle for this many seconds: no new message was created, and no message is inflight. The idle time counts from when the last message was created, so set it higher than the time it takes to process a message.
+| `camel.main.durationMaxIdleSeconds` | Stop when Camel has been idle for this many seconds: no message was created, completed or failed, and no message is inflight.
 | `camel.main.durationMaxMessages` | Stop after this many messages are done (completed or failed).
 | `camel.main.durationMaxAction` | What to do when a limit is hit: `shutdown` (the default) stops Camel and the JVM, and `stop` only stops the routes.
 |===

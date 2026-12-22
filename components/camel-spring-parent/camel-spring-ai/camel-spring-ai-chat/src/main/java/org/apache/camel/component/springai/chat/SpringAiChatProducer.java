@@ -1144,7 +1144,6 @@ public class SpringAiChatProducer extends DefaultProducer {
      * @param converter the structured output converter to use
      * @param <T>       the type of the structured output
      */
-    @SuppressWarnings("unchecked")
     private <T> void processStructuredOutputRequest(
             ChatClient.ChatClientRequestSpec request, Exchange exchange,
             StructuredOutputConverter<T> converter) {

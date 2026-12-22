@@ -95,7 +95,6 @@ public final class ThriftUtils {
      *             is no longer used.
      */
     @Deprecated(since = "4.24.0")
-    @SuppressWarnings({ "rawtypes", "unchecked" })
     public static Object constructAsyncClientInstance(
             String packageName, String serviceName, TNonblockingTransport transport, ThriftExchangeProtocol exchangeProtocol,
             final CamelContext context) {

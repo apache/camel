@@ -802,7 +802,9 @@ public class SchemaGeneratorMojo extends AbstractGeneratorMojo {
             String defaultValue = findDefaultValue(fieldElement, fieldTypeName);
             String docComment = findJavaDoc(fieldElement, fieldName, name, classElement, true);
 
-            boolean required = true;
+            // a wrapped list, such as <dataFormats>, is required only if its wrapper element is (or @Metadata says so)
+            XmlElementWrapper wrapper = fieldElement.getAnnotation(XmlElementWrapper.class);
+            boolean required = wrapper == null || wrapper.required();
             required = findRequired(fieldElement, required);
 
             // gather oneOf of the elements

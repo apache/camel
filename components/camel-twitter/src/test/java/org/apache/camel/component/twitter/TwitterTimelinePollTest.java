@@ -109,7 +109,6 @@ class TwitterTimelinePollTest extends CamelTestSupport {
      * A Twitter client whose home timeline records the request and returns the tweets with an id above since_id, as the
      * API does.
      */
-    @SuppressWarnings("unchecked")
     private Twitter twitter() throws TwitterException {
         TimelinesResources timelines = mock(TimelinesResources.class);
         when(timelines.getHomeTimeline(any(Paging.class))).thenAnswer(invocation -> {

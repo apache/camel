@@ -71,6 +71,12 @@ sharing archive.
 The scripts now also follow a `java` that is a symbolic link (such as `update-alternatives` on Linux, or Homebrew) to
 the `release` file of its JDK, to read the Java version without running `java -version`.
 
+=== Camel CLI - camel debug steps into the Kamelets of the integration
+
+When the debugger is at a step that calls a Kamelet or a route template of the integration, such as a
+`.kamelet.yaml` file of the project, `camel debug` now steps into it, instead of running it as one step. The Kamelets
+of the Kamelet catalog still run as one step. To debug as before, use `camel debug --templates=none`.
+
 === camel-jcr - numeric headers and consumer filters
 
 The insert operation now stores `Integer` and `Long` headers as JCR `LONG` properties, `Double` as `DOUBLE`, and
@@ -455,6 +461,26 @@ it. Now:
 This replaces the saga part of the 4.24 change about the order of the steps of a `saga` and a `transacted`
 (CAMEL-17129), which still applies to `transacted`.
 
+=== camel-yaml-dsl - the steps after an onException with no steps of its own stay in the route
+
+An `onException` written as a step of a route, with no `steps` of its own but with an option that tells what to do
+with the exception (such as `handled`, `continued`, `retryWhile`, `useOriginalMessage` or the redelivery options), no
+longer takes the steps after it as its own steps. These steps now stay in the route, as in the XML DSL, and as the YAML
+dump of a route with a route scoped `onException` writes them (`camel.main.dumpRoutes=yaml` and
+`camel transform route --format yaml`). Before, when such an `onException` was the first step, the route failed to
+start ("has no output processors"), and when it came after another step, the steps after it ran only when the
+exception happened. An `onException` with neither `steps` nor such an option still takes the steps after it as its
+own steps, as before: write its steps under `steps` to make that explicit.
+
+An `onException` written as a step after a `transacted` or a `policy` with no `steps` of its own is no longer wrapped
+by the `transacted` or `policy`: it now handles the exceptions of the route, as in the XML DSL. Before, it was nested in
+the `transacted`, where it did not handle the exceptions of the route, or the route failed to load after a `policy`
+("The output must be added as top-level on the route").
+
+The YAML DSL schema still does not allow `onException` as a step of a route: write it at the top level of the file,
+where it applies to all the routes of the file, or in a `routeConfiguration` that the route selects with
+`routeConfigurationId`.
+
 === camel-core - Aggregate EIP: maximumRedeliveries without deadLetterUri
 
 The `maximumRedeliveries` option of a recoverable aggregation repository only applies when a `deadLetterUri` is set.
@@ -605,6 +631,13 @@ with a table that allows a NULL `processorName`, the message ids were stored wit
 duplicate was detected. Set `processorName` to a name that is unique for each repository. A repository without a
 `dataSource` or a `jdbcTemplate` now fails with an `IllegalArgumentException` (`Set dataSource or jdbcTemplate on
 JdbcMessageIdRepository`) instead of a `NullPointerException`.
+
+=== camel-sql - a negative fetchSize is passed to the JDBC driver
+
+A negative `fetchSize` on the `sql` endpoint or component is now set on the statement, so the MySQL driver can read
+the rows one at a time with `fetchSize=-2147483648` (`Integer.MIN_VALUE`). Before, Camel ignored any negative value.
+Most drivers reject any other negative value with an `SQLException`, so a route that sets `fetchSize=-1` now fails on
+each query. Remove the option, or set it to 0, to keep the driver default.
 
 === camel-support - KeyValueRepository stores text as text and binary as byte[], never Java serialization
 
@@ -937,6 +970,16 @@ absolute-form target (`GET http://host:8080/api/x HTTP/1.1`), and the target its
 its port, which is meant for the host and port of an absolute-form target, also from an origin-form target. An
 absolute-form target that is not a valid URI now answers with status 404.
 
+=== camel-netty-http - securityConstraint inclusions match the path with or without a trailing slash
+
+An inclusion of a `SecurityConstraintMapping` that does not end with a wildcard, either an exact path such as `/admin`
+or a regular expression such as `/(admin|reports)`, matched only the path as it was written. It now also matches the
+path with one trailing slash added or removed: `/admin` restricts both `/admin` and `/admin/`, the inclusion `/admin/`
+restricts both as well, and the inclusion `/` also restricts a request to the context path of the endpoint itself,
+whose relative path is empty. The requests that such an inclusion now restricts need valid credentials, and answer with
+status 401 without them. Exclusions still match the path only as it is written, and inclusions that end with a
+wildcard, such as `+/admin/*+`, match the same requests as before.
+
 === Rest DSL - CORS credentials require a configured origin
 
 When CORS is enabled with `Access-Control-Allow-Credentials=true` (`corsAllowCredentials(true)`) and
@@ -959,6 +1002,20 @@ and is handled as before.
 A consumer that set `fileNameExtWhitelist` and relied on uploads with no extension passing through should
 widen the list explicitly, for example by adding the expected extensions or by using `+*+` to accept every name.
 This matches the behaviour already applied by `camel-platform-http-starter`.
+
+=== camel-jetty - the filters of an endpoint run for each request the endpoint serves
+
+The servlet filters of a `jetty` endpoint (the `filters` option, the `CrossOriginFilter` of `enableCORS`, and the
+multipart filter of `enableMultipartFilter` or `multipartFilter`) used to be mapped in Jetty to the literal path of
+the endpoint. A request that Camel routes to the endpoint under another path, such as a Rest DSL path template
+(`+/orders/{id}+`), the path in another letter case, the path with a trailing slash, or a path below it with
+`matchOnUriPrefix`, was served without the filters. Two endpoints on the same path with different
+`httpMethodRestrict` ran the filters twice, and the filters stayed in place after the route was stopped or removed.
+
+The filters now run once for each request the endpoint serves, with the same path matching that routes the request
+to the endpoint, and they do not run for requests of other endpoints on the same port. They are added when the route
+starts and removed when it stops, and a filter instance that several endpoints share is initialized once and
+destroyed when the last of them stops. Requests that no endpoint serves (404 or 405) no longer run any filters.
 
 === camel-netty-http, camel-servlet, camel-jetty, camel-undertow, camel-atmosphere-websocket, camel-platform-http - httpMethodRestrict compares whole method names
 
@@ -1359,6 +1416,19 @@ A class in `camel.main.routesBuilderClasses` that cannot be found (such as a typ
 route loading errors do. With `camel.main.routesCollectorIgnoreLoadingError=true` it is logged as a WARN, and Camel
 starts with the other routes. Spaces around the class names are now allowed.
 
+=== camel-main - durationMaxIdleSeconds counts completion and failure events as activity, also without durationMaxMessages
+
+With `camel.main.durationMaxIdleSeconds`, Camel Main restarted the idle time when a message completed or failed only if
+`camel.main.durationMaxMessages` was above 0 too. Without `durationMaxMessages`, the end of a message did not restart
+the idle time, so Camel could stop (or stop its routes, with `durationMaxAction=stop`) within about a second after a
+message that took longer than the idle time. Now, for the idle time, Camel Main handles the end of a message as it
+handles its start, with and without `durationMaxMessages`.
+
+Camel can therefore stop later than before. An application that gets its next message within the idle time after the end
+of the previous one can now keep running, where it could stop before: for example with an idle time of 3 seconds, and a
+message every 5 seconds that takes 3.5 seconds. `durationMaxMessages` or `durationMaxSeconds` can stop Camel after a
+number of messages or after a time.
+
 === camel-api - KeyManagersParameters uses the keystore password as the keyPassword fallback
 
 When `KeyManagersParameters.keyPassword` is not configured, Camel now uses
@@ -1382,6 +1452,17 @@ also those that were processed before the error.
 
 A batch that always fails is now consumed again and again, and the consumer does not go past it. Handle such records in
 the route, for example send them to a dead letter topic, so the batch can complete.
+
+=== camel-kafka - a resumed pausable consumer continues with the first record it did not process
+
+With the pausable EIP and a `KafkaConsumerListener`, the records of the poll after which the check failed were not
+processed, and a record that failed was not processed again: the listener sought the partitions to the beginning (or,
+with `seekTo=END`, to the end). After the resume the consumer read the partitions again from the beginning, or skipped the
+records in between. Now the listener seeks each partition back to its first record that was not processed, so the
+running consumer continues with that record after the resume. The `seekTo` option only applies when the consumer starts.
+
+`KafkaConsumerListener.getSeekPolicy` and `setSeekPolicy` are deprecated, as the seek policy is no longer used. The
+protected method `KafkaConsumerListener.seekConsumer()` is removed: a subclass that overrides or calls it must be changed.
 
 === camel-kafka-share - maxPartitionFetchBytes is deprecated
 
@@ -3126,6 +3207,18 @@ set on the component must therefore be thread-safe. An endpoint `cookieStore` st
 `bridgeEndpoint` or a `cookieHandler` still keeps no cookies, and without a component `cookieStore` each endpoint keeps
 its own store as before.
 
+=== camel-http - authenticationPreemptive sends the credentials only to the host and port of the endpoint
+
+With `authenticationPreemptive=true`, the Basic credentials or the Bearer token of the endpoint were also sent with the
+first request to a host that the `CamelHttpUri` header names, as in `setHeader("CamelHttpUri", constant("http://newhost"))`
+before `to("http://oldhost?authUsername=...&authPassword=...&authenticationPreemptive=true")`. They now go only to the
+scheme, host and port of the endpoint URI, or to `authHost` (on any port) when it is set: the same scope as when the
+server asks for the credentials. A request that the `CamelHttpUri` or `CamelRestHttpUri` header sends to another scheme,
+host or port is sent without credentials, and a server that requires them answers `401 Unauthorized`. To call a host
+that is computed per message with the credentials, put the URL in the endpoint with `toD`, such as
+`+toD("https://${header.host}/orders?authUsername={{user}}&authPassword=RAW({{password}})&authenticationPreemptive=true")+`,
+or set `authHost` to the host that should receive them.
+
 === camel-cxfrs - response headers named after CXF request properties keep their names
 
 When the `cxfrs` producer copies the headers of a response to the message, a header named after one of the CXF request
@@ -3769,6 +3862,21 @@ built, also when it is `false`: it now wins over `setTypeConverterStatisticsEnab
 in Java code, where the statistics were counted before. A different value set after the `CamelContext` is built (for
 example through `camel.context.typeConverterStatisticsEnabled`) has no effect, as before, but it is now set back to the
 value in use and a WARN is logged.
+
+=== camel-xml-io - the data formats of <camel><dataFormats> are in the XML schema
+
+`camel-xml-io.xsd` (and `camel-spring.xsd`) now declares the data formats inside the `<dataFormats>` of a `<camel>`
+root by their own element names (such as `<json>`, `<csv>` or `<base64>`), as the XML DSL loads them. Before, the schema
+allowed only an empty `<dataFormat>` element there, so a file that the XML DSL loads failed schema validation, and IDEs
+offered no completion for the data formats.
+
+The catalog model of `camel` and `beans` (`models-app/camel.json` and `models-app/beans.json`) names this option
+`dataFormats` instead of `dataFormat`, and lists the data formats it accepts in `oneOf`. Tooling that reads the
+option by its old name must use the new name.
+
+The XML and YAML model writers now write each of these data formats by its own name inside `dataFormats` (`<json>` in
+XML, `- json:` in YAML). Before, they wrote only its id, in a `<dataFormat>` element or a `dataFormats` entry with no
+kind, so the kind of data format and its options were lost.
 
 === camel-aws2-sqs, camel-aws2-kinesis - producer health checks
 

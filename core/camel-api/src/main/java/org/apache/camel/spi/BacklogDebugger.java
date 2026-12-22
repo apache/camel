@@ -362,6 +362,26 @@ public interface BacklogDebugger extends StatefulService {
     boolean isSingleStepIncludeStartEnd();
 
     /**
+     * Which routes created from route templates or Kamelets the debugger can stop in: {@code none}, {@code custom} (the
+     * templates and Kamelets that are not from the Kamelet catalog, the camel-kamelets JAR) or {@code all}. With
+     * {@code none} stepping runs a Kamelet as one step. The breakpoints of {@link #BREAKPOINT_ALL_ROUTES} are not added
+     * to these routes. The routes read it when they are created, so it must be set before the routes start.
+     *
+     * @since 4.25
+     */
+    String getDebugTemplates();
+
+    /**
+     * Which routes created from route templates or Kamelets the debugger can stop in: {@code none}, {@code custom} (the
+     * templates and Kamelets that are not from the Kamelet catalog, the camel-kamelets JAR) or {@code all}. With
+     * {@code none} stepping runs a Kamelet as one step. The breakpoints of {@link #BREAKPOINT_ALL_ROUTES} are not added
+     * to these routes. The routes read it when they are created, so it must be set before the routes start.
+     *
+     * @since 4.25
+     */
+    void setDebugTemplates(String debugTemplates);
+
+    /**
      * To limit the message body to a maximum size in the traced message. Use 0 or negative value to use unlimited size.
      */
     int getBodyMaxChars();

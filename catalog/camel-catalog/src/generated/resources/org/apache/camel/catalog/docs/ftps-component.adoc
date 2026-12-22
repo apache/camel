@@ -41,6 +41,10 @@ The FTPS component works as the xref:ftp-component.adoc[FTP] component, over TLS
 It has the options of the FTP component, and security options for TLS,
 such as `securityProtocol` (TLSv1.3 by default), `implicit` and `sslContextParameters`.
 
+The `ftpClient.keyStore.file` and `ftpClient.trustStore.file` options are paths in the file system.
+A store inside the application, such as in the JAR or the WAR, is not found there (`FileNotFoundException`).
+For such a store, set `sslContextParameters` with a `KeyStoreParameters` whose `resource` is `classpath:...`.
+
 The following route downloads the files of a directory on an FTPS server to a local folder.
 The consumer leaves the files on the server by default, so `move` moves each file to the `done` directory
 when it has been processed:
@@ -87,6 +91,30 @@ and `idempotent-rename` read locks of the xref:file-component.adoc[File] compone
 consumer is created, also with `poll` and `pollEnrich`, with `IllegalArgumentException: ReadLock invalid`.
 The `readLock` option is not checked when a custom `exclusiveReadLockStrategy` or `processStrategy`
 is set, as it does not apply then.
+
+=== TLS session reuse on the data connection
+
+Some FTPS servers, such as vsftpd with `require_ssl_reuse=YES`, require that the data connection reuses
+the TLS session of the control connection. The client that Camel uses, the `FTPSClient` of Apache Commons Net,
+does not resume the TLS session of the control connection on a data connection, so such a server refuses
+the transfers and listings (vsftpd with a `522` reply), while the login and other commands work.
+
+You can solve this in one of two ways:
+
+* Turn off the requirement on the server, when you manage the server.
+* Set a custom client with the `ftpClient` option, an `FTPSClient` subclass that overrides the
+  `_prepareDataSocket_(Socket)` method, which Commons Net calls before it starts TLS on a data connection,
+  to reuse the session of the control connection. Camel does not provide such a subclass.
+
+[source,java]
+----
+from("ftps://myserver:21/orders?username=foo&password=secret&ftpClient=#mySessionReuseClient")
+    .to("file:target/orders");
+----
+
+A custom client is used as it is: Camel does not apply the `sslContextParameters`, `securityProtocol`,
+`implicit`, `hostnameVerification` and `ftpClient.keyStore.*` / `ftpClient.trustStore.*` options to it,
+so configure TLS on the client itself. All the consumers and producers of the endpoint use this same client.
 
 == More Information
 

@@ -20,14 +20,21 @@ import java.lang.reflect.Field;
 import java.time.Duration;
 import java.util.List;
 import java.util.concurrent.CopyOnWriteArrayList;
+import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.ScheduledExecutorService;
+import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicInteger;
+import java.util.concurrent.atomic.AtomicLong;
 import java.util.concurrent.atomic.AtomicReference;
 
 import org.apache.camel.CamelContext;
+import org.apache.camel.Exchange;
+import org.apache.camel.ProducerTemplate;
 import org.apache.camel.builder.RouteBuilder;
 import org.apache.camel.impl.DefaultCamelContext;
 import org.apache.camel.impl.engine.DefaultRouteController;
+import org.apache.camel.util.StopWatch;
+import org.apache.camel.util.TimeSource;
 import org.apache.logging.log4j.Level;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.core.LogEvent;
@@ -40,6 +47,8 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.parallel.Isolated;
 import org.junit.jupiter.api.parallel.ResourceLock;
 import org.junit.jupiter.api.parallel.Resources;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 
 import static org.awaitility.Awaitility.await;
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
@@ -47,7 +56,8 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-// uses JVM system properties and captures logging, so it must not run in parallel with other tests
+// uses JVM system properties, replaces the JVM-wide clock of TimeSource and captures logging, so it must not run in
+// parallel with other tests
 @Isolated
 @ResourceLock(Resources.SYSTEM_PROPERTIES)
 public class MainBootstrapEdgeCasesTest {
@@ -66,6 +76,33 @@ public class MainBootstrapEdgeCasesTest {
         @Override
         public void configure() {
             from("timer:foo?period=60000").routeId("foo").to("log:foo");
+        }
+    }
+
+    /**
+     * A clock for {@link TimeSource}. Its nanoTime, which a StopWatch reads, moves only when a test moves it.
+     */
+    private static final class ManualClock implements TimeSource.Provider {
+
+        private final AtomicLong nanos = new AtomicLong(TimeUnit.HOURS.toNanos(1));
+
+        void advance(long seconds) {
+            nanos.addAndGet(TimeUnit.SECONDS.toNanos(seconds));
+        }
+
+        @Override
+        public long currentTimeMillis() {
+            return System.currentTimeMillis();
+        }
+
+        @Override
+        public long nanoTime() {
+            return nanos.get();
+        }
+
+        @Override
+        public void sleep(long millis) throws InterruptedException {
+            new CountDownLatch(1).await(millis, TimeUnit.MILLISECONDS);
         }
     }
 
@@ -234,6 +271,62 @@ public class MainBootstrapEdgeCasesTest {
         } finally {
             notifier.stop();
             context.stop();
+        }
+    }
+
+    @ParameterizedTest(name = "failed={0}")
+    @ValueSource(booleans = { false, true })
+    public void testDurationIdleRestartsWhenExchangeIsDone(boolean failed) throws Exception {
+        // the notifier measures the idle time with a StopWatch, which follows TimeSource. So the test moves a manual
+        // clock, and does not wait for the idle time
+        ManualClock clock = new ManualClock();
+        Main main = new Main();
+        main.configure().addRoutesBuilder(new RouteBuilder() {
+            @Override
+            public void configure() {
+                from("direct:work").routeId("work").process(exchange -> {
+                    // the exchange takes 40 seconds, which is less than the idle time
+                    clock.advance(40);
+                    if (failed) {
+                        throw new IllegalStateException("Forced");
+                    }
+                });
+            }
+        });
+        // an idle time of 60 seconds, and no durationMaxMessages
+        main.configure().withDurationMaxIdleSeconds(60);
+        main.configure().withDurationMaxAction("stop");
+        // no auto-configuration from environment variables or system properties: they can set options that change
+        // this test
+        main.configure().withAutoConfigurationEnvironmentVariablesEnabled(false);
+        main.configure().withAutoConfigurationSystemPropertiesEnabled(false);
+        TimeSource.Provider previous = TimeSource.install(clock);
+        try {
+            main.start();
+            // the stop watch of the idle time is a private field of the notifier
+            Object notifier = main.getCamelContext().getManagementStrategy().getEventNotifiers().stream()
+                    .filter(MainDurationEventNotifier.class::isInstance).findFirst().orElseThrow();
+            Field field = MainDurationEventNotifier.class.getDeclaredField("watch");
+            field.setAccessible(true);
+            StopWatch idleWatch = (StopWatch) field.get(notifier);
+            StopWatch sinceSend = new StopWatch();
+            // block=false: without a consumer, the producer would wait for one, and its timeout needs the clock
+            try (ProducerTemplate template = main.getCamelContext().createProducerTemplate()) {
+                Exchange out = template.send("direct:work?block=false", e -> e.getMessage().setBody("Hello World"));
+                assertEquals(failed, out.isFailed());
+            }
+            // the step of the route ran: the exchange took 40 seconds
+            assertEquals(40000, sinceSend.taken());
+            // the completed or failed event restarted the watch of the idle time. Without that, it shows 40 seconds
+            assertEquals(0, idleWatch.taken());
+            // 60 seconds after that event, the idle check must stop the route
+            clock.advance(60);
+            await().atMost(Duration.ofSeconds(20))
+                    .until(() -> main.getCamelContext().getRouteController().getRouteStatus("work").isStopped());
+        } finally {
+            // the previous clock again, before the call of main.stop()
+            TimeSource.install(previous);
+            main.stop();
         }
     }
 

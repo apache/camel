@@ -221,13 +221,21 @@ public class OnExceptionDefinition extends OutputDefinition<OnExceptionDefinitio
 
         // validate that at least some option is set as you cannot just have
         // onException(Exception.class);
-        if (outputs == null || getOutputs().isEmpty()) {
+        if ((outputs == null || getOutputs().isEmpty()) && !isCompleteWithoutOutputs()) {
             // no outputs so there should be some sort of configuration
-            ObjectHelper.firstNotNull(handledPolicy, handled, continuedPolicy, continued, retryWhilePolicy, retryWhile,
-                    redeliveryPolicyType, redeliveryPolicyRef, useOriginalMessage, useOriginalBody, onRedeliveryRef,
-                    onRedelivery, onExceptionOccurredRef, onExceptionOccurred)
-                    .orElseThrow(() -> new IllegalArgumentException(this + " is not configured."));
+            throw new IllegalArgumentException(this + " is not configured.");
         }
+    }
+
+    /**
+     * Whether this onException is complete without outputs of its own, as it has an option that tells what to do with
+     * the exception: handled, continued, retryWhile, a redelivery policy, useOriginalMessage, useOriginalBody,
+     * onRedelivery or onExceptionOccurred. An onException with no outputs and none of these options is not configured.
+     */
+    public boolean isCompleteWithoutOutputs() {
+        return ObjectHelper.firstNotNull(handledPolicy, handled, continuedPolicy, continued, retryWhilePolicy, retryWhile,
+                redeliveryPolicyType, redeliveryPolicyRef, useOriginalMessage, useOriginalBody, onRedeliveryRef,
+                onRedelivery, onExceptionOccurredRef, onExceptionOccurred).isPresent();
     }
 
     // Fluent API

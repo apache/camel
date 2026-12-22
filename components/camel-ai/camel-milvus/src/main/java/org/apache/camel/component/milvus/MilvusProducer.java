@@ -107,7 +107,6 @@ public class MilvusProducer extends DefaultProducer {
     //
     // ***************************************
 
-    @SuppressWarnings({ "unchecked" })
     private void upsert(Exchange exchange) throws Exception {
         final Message in = exchange.getMessage();
         final UpsertParam upsert = in.getMandatoryBody(UpsertParam.class);
@@ -118,7 +117,6 @@ public class MilvusProducer extends DefaultProducer {
         populateResponse(result, exchange);
     }
 
-    @SuppressWarnings({ "unchecked" })
     private void insert(Exchange exchange) throws Exception {
         final Message in = exchange.getMessage();
         final InsertParam insert = in.getMandatoryBody(InsertParam.class);

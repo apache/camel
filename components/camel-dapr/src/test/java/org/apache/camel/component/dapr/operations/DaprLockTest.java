@@ -50,7 +50,6 @@ public class DaprLockTest extends CamelTestSupport {
     private DaprEndpoint endpoint;
 
     @Test
-    @SuppressWarnings("unchecked")
     void testTryLock() {
         Boolean mockResult = Boolean.TRUE;
 

@@ -35,6 +35,7 @@ import net.lingala.zip4j.model.LocalFileHeader;
 import org.apache.camel.Exchange;
 import org.apache.camel.Message;
 import org.apache.camel.RuntimeCamelException;
+import org.apache.camel.converter.stream.CachedByteArrayOutputStream;
 import org.apache.camel.converter.stream.CachedOutputStream;
 import org.apache.camel.support.DefaultMessage;
 import org.apache.camel.util.FileUtil;
@@ -211,7 +212,13 @@ public class ZipIterator implements Iterator<Message>, Closeable {
                     // the size of this entry, not the one of the archive the headers are copied from
                     answer.setHeader(Exchange.FILE_LENGTH, size);
                     answer.setBody(cos.getInputStream());
-                    cachedOutputStreamsToClose.add(cos);
+                    // keep only a cache that spooled to a file (it no longer writes to a CachedByteArrayOutputStream),
+                    // so that close() releases its open file stream; the file itself is deleted when the exchange
+                    // completes. An in-memory cache holds no resource and its body shares its buffer, so keeping it
+                    // here would hold the bytes of every entry for as long as the iterator lives (CAMEL-28687)
+                    if (!(cos.getCurrentStream() instanceof CachedByteArrayOutputStream)) {
+                        cachedOutputStreamsToClose.add(cos);
+                    }
                 }
 
                 return answer;
@@ -349,6 +356,13 @@ public class ZipIterator implements Iterator<Message>, Closeable {
         if (password != null) {
             Arrays.fill(password, '\0');
         }
+    }
+
+    /**
+     * The number of spooled stream caches this iterator closes when it is closed. Visible for testing.
+     */
+    int getCachedOutputStreamsToCloseCount() {
+        return cachedOutputStreamsToClose.size();
     }
 
     public boolean isSupportIteratorForEmptyDirectory() {

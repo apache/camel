@@ -136,6 +136,14 @@ Other brokers work the same way, with the `ConnectionFactory` of their client li
 `transportType` set to `1` for a client connection). For ActiveMQ Classic, the xref:activemq-component.adoc[ActiveMQ]
 component sets up the connection factory from a `brokerURL`.
 
+=== Connecting with TLS
+
+The JMS component has no TLS options of its own: TLS is set on the `ConnectionFactory` of the client library. For
+example, for ActiveMQ Artemis add `sslEnabled=true` and the trust store to the broker URL, such as
+`tcp://broker:61617?sslEnabled=true&trustStorePath=/etc/truststore.p12&trustStorePassword=secret`. For IBM MQ, set the
+cipher suite with `setSSLCipherSuite(...)` on the `MQConnectionFactory`, and a trust store of your own with
+`setSSLSocketFactory(...)`.
+
 === Rotated credentials
 
 When a vault detects that a secret changed and Camel reloads the context, the JMS component uses the new value of the

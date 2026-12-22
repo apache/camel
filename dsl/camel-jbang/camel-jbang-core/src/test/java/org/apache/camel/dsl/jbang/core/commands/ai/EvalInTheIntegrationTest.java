@@ -412,6 +412,38 @@ class EvalInTheIntegrationTest {
         }
     }
 
+    /**
+     * CAMEL-28804, q4s night (Dec 2026), route-batch-file step 2: ${body[amount]} on a CSV line failed in the
+     * integration 17 times in a row. The failure is the answer of the integration, the same each time, so it counts
+     * against the repeat budget; and it says that the body is CSV text to unmarshal first.
+     */
+    @Test
+    void anExpressionThatFailsInTheIntegrationFailsTheSameWayEachTime() throws Exception {
+        String error = "Failed to invoke method: [amount] on java.lang.String due to:"
+                       + " java.lang.IndexOutOfBoundsException: Key: amount not found in bean";
+        try (FakeIntegration failing = new FakeIntegration(
+                PID + 1, root -> Map.of("status", "failed", "exception", Map.of("message", error)))) {
+            ToolContext ctx = new ToolContext();
+            ctx.selectProcess(PID + 1);
+
+            assertThatThrownBy(() -> ExpressionEvaluator.evaluate(ctx, "simple", "${body[amount]}",
+                    "PAY001,ORD001,Alice,not-a-number,EUR"))
+                    .isInstanceOfSatisfying(ToolExecutionException.class, e -> {
+                        assertThat(e.isSameEachTime()).isTrue();
+                        assertThat(e.getMessage()).startsWith(error + "; the body is CSV text, not data: in a route,"
+                                                              + " unmarshal: csv gives a List of rows")
+                                .endsWith("camel_eval_dataformat with dataFormat csv shows what the unmarshal gives"
+                                          + " for this body");
+                    });
+            // without a note
+            assertThatThrownBy(() -> ExpressionEvaluator.evaluate(ctx, "simple", "${body[amount]}", "PAY001"))
+                    .isInstanceOfSatisfying(ToolExecutionException.class, e -> {
+                        assertThat(e.isSameEachTime()).isTrue();
+                        assertThat(e.getMessage()).isEqualTo(error);
+                    });
+        }
+    }
+
     private static JsonObject keyValue(String key, Object value) {
         JsonObject jo = new JsonObject();
         jo.put("key", key);

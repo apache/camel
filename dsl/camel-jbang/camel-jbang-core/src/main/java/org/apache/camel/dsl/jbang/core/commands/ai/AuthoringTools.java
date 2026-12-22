@@ -506,6 +506,8 @@ public final class AuthoringTools {
                 // value or the integration: a model that evaluates it again and again is stuck
                 .deterministicIf(ExpressionEvaluator::sameAnswer)
                 .repeatHint("Change the expression or the message (body, headers, variables) to learn something new.")
+                // an evaluation that fails, counted when it fails the same way each time (CAMEL-28804)
+                .missHint("Change the expression or the message (body, headers, variables) as the error says.")
                 .executor((ctx, args) -> {
                     String expression = required(args, "expression");
                     Map<String, Object> headers = ExpressionEvaluator.parseValues("headers", args.get("headers"));
@@ -536,6 +538,7 @@ public final class AuthoringTools {
                 .param("name", "string", NAME_DESC, false)
                 .deterministicIf(args -> true)
                 .repeatHint("Change the data format, its options or the body to learn something new.")
+                .missHint("Change the data format, its options or the body as the error says.")
                 .executor((ctx, args) -> {
                     String dataFormat = required(args, "dataFormat");
                     String direction = args.get("direction");

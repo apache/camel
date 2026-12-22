@@ -30,6 +30,7 @@ import java.nio.file.Files;
 import java.nio.file.Paths;
 import java.util.Collection;
 import java.util.Iterator;
+import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.atomic.AtomicBoolean;
@@ -43,11 +44,15 @@ import org.apache.camel.model.RouteTemplatesDefinition;
 import org.apache.camel.model.RoutesDefinition;
 import org.apache.camel.model.TemplatedRoutesDefinition;
 import org.apache.camel.model.app.BeansDefinition;
+import org.apache.camel.model.dataformat.Base64DataFormat;
+import org.apache.camel.model.dataformat.JsonDataFormat;
+import org.apache.camel.model.dataformat.JsonLibrary;
 import org.apache.camel.model.rest.RestsDefinition;
 import org.apache.camel.util.StringHelper;
 import org.apache.camel.xml.in.ModelParser;
 import org.apache.commons.io.IOUtils;
 import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
@@ -208,6 +213,45 @@ public class ModelWriterTest {
                 .ignoreElementContentWhitespace()
                 .ignoreComments()
                 .areSimilar();
+    }
+
+    /**
+     * The data formats of a {@code <beans>} or {@code <camel>} element are written inside the {@code <dataFormats>}
+     * wrapper by their own element name, as camel-xml-io.xsd declares them (CAMEL-28797). A {@code <dataFormat>}
+     * element there would lose the kind of data format and its options.
+     */
+    @Test
+    void testBeansDataFormatsAreWrittenByTheirOwnElementName() throws Exception {
+        BeansDefinition beans = new BeansDefinition();
+        beans.setDataFormats(List.of(
+                json("orderJson", "true"),
+                json("customerJson", null),
+                base64("myBase64")));
+        StringWriter sw = new StringWriter();
+        new ModelWriter(sw, NAMESPACE).writeBeansDefinition(beans);
+        String xml = sw.toString();
+
+        XmlAssert assertXml = XmlAssert.assertThat(xml).withNamespaceContext(Map.of("c", NAMESPACE));
+        assertXml.nodesByXPath("/c:beans/c:dataFormats/*").hasSize(3);
+        assertXml.hasXPath("/c:beans/c:dataFormats/c:json[1][@id='orderJson'][@prettyPrint='true']");
+        assertXml.hasXPath("/c:beans/c:dataFormats/c:json[2][@id='customerJson']");
+        assertXml.hasXPath("/c:beans/c:dataFormats/c:base64[@id='myBase64'][@lineLength='60'][@urlSafe='true']");
+        assertXml.doesNotHaveXPath("//c:dataFormat");
+    }
+
+    private static JsonDataFormat json(String id, String prettyPrint) {
+        JsonDataFormat json = new JsonDataFormat(JsonLibrary.Jackson);
+        json.setId(id);
+        json.setPrettyPrint(prettyPrint);
+        return json;
+    }
+
+    private static Base64DataFormat base64(String id) {
+        Base64DataFormat base64 = new Base64DataFormat();
+        base64.setId(id);
+        base64.setLineLength("60");
+        base64.setUrlSafe("true");
+        return base64;
     }
 
     @ParameterizedTest

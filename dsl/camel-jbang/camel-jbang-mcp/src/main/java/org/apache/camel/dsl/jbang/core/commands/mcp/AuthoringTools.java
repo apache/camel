@@ -616,7 +616,18 @@ public class AuthoringTools {
             }
             return repeat;
         }
-        JsonObject result = call(tool, args, catalogService, configure);
+        JsonObject result;
+        try {
+            result = call(tool, args, catalogService, configure);
+        } catch (ToolCallException e) {
+            // a failure that is the answer to the arguments, such as an expression that does not evaluate on the
+            // message, counts as an answer, so the third identical call gets a note and the next is refused; a failure
+            // to reach the integration does not count (CAMEL-25640, CAMEL-28804)
+            if (repeatedCalls != null && isSameEachTime(e)) {
+                repeatedCalls.recordFailedAnswer(connection, tool, args, e.getMessage());
+            }
+            throw e;
+        }
         if (repeatedCalls != null) {
             // the same answer as an earlier call with other arguments counts as that call
             JsonObject same = repeatedCalls.sameAnswerOf(connection, tool, args, result);
@@ -632,6 +643,14 @@ public class AuthoringTools {
             result.put("nextStep", readNote);
         }
         return result;
+    }
+
+    /**
+     * Whether a tool error is the answer of the tool to its arguments, so the same call fails the same way each time
+     * ({@link ToolExecutionException#isSameEachTime()}).
+     */
+    static boolean isSameEachTime(ToolCallException e) {
+        return e.getCause() instanceof ToolExecutionException te && te.isSameEachTime();
     }
 
     /** Runs the registry tool of the same name and hands its JSON back; a tool error becomes an MCP tool error. */
