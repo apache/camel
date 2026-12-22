@@ -1185,6 +1185,18 @@ present still takes precedence, and the message is not changed.
 The two exchange properties are new: they show up where all the properties of an exchange are listed, for example with
 `camel.mdc.customExchangeProperties=*`. Nothing changes when `traceHeadersInclusion` is `false` (the default).
 
+=== camel-tika - Apache Tika 4.3.0 detects and parses JSON
+
+camel-tika is upgraded from Apache Tika 4.1.0 to 4.3.0. The text module of Tika, which camel-tika includes, now has a
+detector and a parser for JSON:
+
+* `tika:detect` returns `application/json` for a JSON body, where it returned `text/plain` before.
+* `tika:parse` reads a JSON body with the JSON parser: the output has the names and values of the JSON, and no longer
+the JSON text itself. The `Content-Type` header is `application/json`.
+
+The detection of text and of its character encoding changed in Tika too, so `tika:detect` and `tika:parse` can report
+another media type or charset for the same input, for example `US-ASCII` instead of `ISO-8859-1` for plain ASCII text.
+
 === camel-metrics - a counter header wins over both counter options
 
 On a `metrics:counter` endpoint, the `CamelMetricsCounterDecrement` header now decrements the counter also when the
