@@ -186,9 +186,25 @@ public class Sqs2ProducerHealthCheckTest {
     }
 
     @Test
-    public void downWhenTheRegionIsNotSupported() {
+    public void upWithAClientAndARegionTheSdkDoesNotList() {
+        when(sqsClient.getQueueAttributes(any(GetQueueAttributesRequest.class)))
+                .thenReturn(GetQueueAttributesResponse.builder().build());
+
         HealthCheck.Result result
                 = call("aws2-sqs://MyQueue?amazonSQSClient=#sqsClient&region=l&queueUrl=RAW(" + QUEUE_URL + ")");
+
+        assertEquals(HealthCheck.State.UP, result.getState());
+    }
+
+    @Test
+    public void downWhenTheRegionIsNotSupported() {
+        Sqs2Endpoint endpoint = context.getEndpoint(
+                "aws2-sqs://MyQueue?amazonSQSClient=#sqsClient&region=l&queueUrl=RAW(" + QUEUE_URL + ")", Sqs2Endpoint.class);
+        endpoint.start();
+        // without a client, the client would be built for the region
+        endpoint.getConfiguration().setAmazonSQSClient(null);
+
+        HealthCheck.Result result = new Sqs2ProducerHealthCheck(endpoint, "test").call();
 
         assertEquals(HealthCheck.State.DOWN, result.getState());
         assertEquals("The service is not supported in this region", result.getMessage().orElse(""));

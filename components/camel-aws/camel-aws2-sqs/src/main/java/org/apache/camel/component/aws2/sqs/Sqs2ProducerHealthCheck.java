@@ -52,7 +52,8 @@ public class Sqs2ProducerHealthCheck extends AbstractHealthCheck {
     protected void doCall(HealthCheckResultBuilder builder, Map<String, Object> options) {
         Sqs2Configuration configuration = sqs2Endpoint.getConfiguration();
         try {
-            if (ObjectHelper.isNotEmpty(configuration.getRegion())
+            // the region option is only used to build a client, not when a client is set or autowired
+            if (configuration.getAmazonSQSClient() == null && ObjectHelper.isNotEmpty(configuration.getRegion())
                     && !SqsClient.serviceMetadata().regions().contains(Region.of(configuration.getRegion()))) {
                 builder.message("The service is not supported in this region");
                 builder.down();

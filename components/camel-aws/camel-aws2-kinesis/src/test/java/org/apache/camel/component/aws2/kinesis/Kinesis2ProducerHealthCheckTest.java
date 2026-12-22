@@ -131,8 +131,20 @@ public class Kinesis2ProducerHealthCheckTest {
     }
 
     @Test
+    public void upWithAClientAndARegionTheSdkDoesNotList() {
+        streamStatus(StreamStatus.ACTIVE);
+        endpoint.getConfiguration().setRegion("l");
+
+        HealthCheck.Result result = call();
+
+        assertEquals(HealthCheck.State.UP, result.getState());
+    }
+
+    @Test
     public void downWhenTheRegionIsNotSupported() {
         endpoint.getConfiguration().setRegion("l");
+        // without a client, the client would be built for the region
+        endpoint.getConfiguration().setAmazonKinesisClient(null);
 
         HealthCheck.Result result = call();
 

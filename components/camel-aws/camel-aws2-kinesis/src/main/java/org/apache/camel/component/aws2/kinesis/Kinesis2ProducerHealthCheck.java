@@ -51,7 +51,8 @@ public class Kinesis2ProducerHealthCheck extends AbstractHealthCheck {
     protected void doCall(HealthCheckResultBuilder builder, Map<String, Object> options) {
         Kinesis2Configuration configuration = kinesis2Endpoint.getConfiguration();
         try {
-            if (ObjectHelper.isNotEmpty(configuration.getRegion())
+            // the region option is only used to build a client, not when a client is set or autowired
+            if (configuration.getAmazonKinesisClient() == null && ObjectHelper.isNotEmpty(configuration.getRegion())
                     && !KinesisClient.serviceMetadata().regions().contains(Region.of(configuration.getRegion()))) {
                 builder.message("The service is not supported in this region");
                 builder.down();
