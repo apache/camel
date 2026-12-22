@@ -21147,9 +21147,9 @@ public class StaticEndpointBuilders {
      * Path parameter: participant
      * The JID (Jabber ID) of the person to chat with: the producer sends the
      * chat messages to it, and the consumer routes only the chat messages from
-     * it (or of every sender, without a participant). The consumer adds the
-     * XMPP domain of the server to a name without a domain, while the producer
-     * needs the full JID. The room option takes precedence over this option.
+     * it (or of every sender, without a participant). The XMPP domain of the
+     * server is added to a name without a domain. The room option takes
+     * precedence over this option.
      * 
      * @param path host:port/participant
      * @return the dsl builder
@@ -21181,9 +21181,9 @@ public class StaticEndpointBuilders {
      * Path parameter: participant
      * The JID (Jabber ID) of the person to chat with: the producer sends the
      * chat messages to it, and the consumer routes only the chat messages from
-     * it (or of every sender, without a participant). The consumer adds the
-     * XMPP domain of the server to a name without a domain, while the producer
-     * needs the full JID. The room option takes precedence over this option.
+     * it (or of every sender, without a participant). The XMPP domain of the
+     * server is added to a name without a domain. The room option takes
+     * precedence over this option.
      * 
      * @param componentName to use a custom component name for the endpoint
      * instead of the default name
