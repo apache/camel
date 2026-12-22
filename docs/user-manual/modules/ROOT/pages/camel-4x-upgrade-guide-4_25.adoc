@@ -3913,6 +3913,3 @@ output parameters set on the component (in its `configuration`). Before, a tool 
 all the parameters of the component, so a model or an MCP client did not see them. An option of the endpoint, such as
 `parameter.locale.required=true`, still replaces the same option of the component for that tool. When some tools must
 not have these parameters, set them on the endpoints of the tools that need them rather than on the component.
-
-A parameter type that is not known, such as `parameter.count=intger` or `parameter.tags=array`, is now logged at `WARN`
-when the route starts. The parameter is still a string, as before.
