@@ -4712,7 +4712,7 @@ The `grpc` producer now sends the headers of the message as the metadata of the 
 metadata of the call as headers, through the new `headerFilterStrategy` option. Before, the producer sent no headers
 and the consumer only set `CamelGrpcMethodName`, `CamelGrpcUserAgent`, `Content-Type` and `CamelGrpcEventType`. The
 default `GrpcHeaderFilterStrategy` filters the headers whose names start with `Camel` or `camel` and the `jwt` and
-`authorization` credentials in both directions, and the HTTP/1 connection headers on the producer.
+`authorization` credentials in both directions, and the `host` and HTTP/1 connection headers on the producer.
 
 A proxy route from a `grpc` consumer to a `grpc` producer now sends the metadata of the client call to the remote
 server. A route that sends large headers can fail the call, as a gRPC server limits the size of the metadata it accepts

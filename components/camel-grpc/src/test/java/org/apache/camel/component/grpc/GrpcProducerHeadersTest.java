@@ -19,9 +19,16 @@ package org.apache.camel.component.grpc;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicReference;
 
+import io.grpc.CallOptions;
+import io.grpc.Channel;
+import io.grpc.ClientCall;
+import io.grpc.ClientInterceptor;
+import io.grpc.ForwardingClientCall.SimpleForwardingClientCall;
 import io.grpc.Metadata;
+import io.grpc.MethodDescriptor;
 import io.grpc.Server;
 import io.grpc.ServerBuilder;
 import io.grpc.ServerCall;
@@ -50,6 +57,7 @@ public class GrpcProducerHeadersTest extends CamelTestSupport {
             = Metadata.Key.of("x-request-id", Metadata.ASCII_STRING_MARSHALLER);
 
     private final AtomicReference<Metadata> receivedMetadata = new AtomicReference<>();
+    private final AtomicReference<Metadata> sentMetadata = new AtomicReference<>();
     private Server grpcServer;
 
     @Override
@@ -67,9 +75,9 @@ public class GrpcProducerHeadersTest extends CamelTestSupport {
     }
 
     @Override
-    protected void cleanupResources() {
+    protected void cleanupResources() throws Exception {
         if (grpcServer != null) {
-            grpcServer.shutdown();
+            grpcServer.shutdownNow().awaitTermination(5, TimeUnit.SECONDS);
         }
     }
 
@@ -78,6 +86,21 @@ public class GrpcProducerHeadersTest extends CamelTestSupport {
         DefaultHeaderFilterStrategy customFilter = new DefaultHeaderFilterStrategy();
         customFilter.getOutFilter().add("x-secret");
         registry.bind("customFilter", customFilter);
+        // the gRPC Java server removes the host metadata, so the producer side of the call is checked
+        ClientInterceptor capturing = new ClientInterceptor() {
+            @Override
+            public <ReqT, RespT> ClientCall<ReqT, RespT> interceptCall(
+                    MethodDescriptor<ReqT, RespT> method, CallOptions callOptions, Channel next) {
+                return new SimpleForwardingClientCall<>(next.newCall(method, callOptions)) {
+                    @Override
+                    public void start(Listener<RespT> responseListener, Metadata headers) {
+                        sentMetadata.set(headers);
+                        super.start(responseListener, headers);
+                    }
+                };
+            }
+        };
+        registry.bind("capturing", capturing);
     }
 
     @Test
@@ -121,6 +144,16 @@ public class GrpcProducerHeadersTest extends CamelTestSupport {
         for (String name : List.of("camelfoo", "authorization", "jwt", "connection", "transfer-encoding")) {
             assertFalse(names.contains(name), name);
         }
+    }
+
+    @Test
+    public void testHostHeaderNotSent() {
+        template.requestBodyAndHeaders("direct:sync", pingRequest(),
+                Map.of("Host", "camel.example.com", "x-request-id", "abc"));
+
+        Set<String> names = sentMetadata.get().keys();
+        assertTrue(names.contains("x-request-id"));
+        assertFalse(names.contains("host"));
     }
 
     @Test

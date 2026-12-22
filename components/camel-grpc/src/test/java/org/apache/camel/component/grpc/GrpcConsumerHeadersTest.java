@@ -102,7 +102,8 @@ public class GrpcConsumerHeadersTest extends GrpcTestSupport {
 
     @Test
     public void testInvalidMetadataNameNotSetAsHeader() throws Exception {
-        // Metadata.Key does not allow the name, but a client of another language can send it
+        // Metadata.Key does not allow the name, but a client of another language can send it. InternalMetadata is an
+        // @Internal API of grpc-java, so a grpc upgrade can change it: then build the invalid key another way
         Metadata metadata = InternalMetadata.newMetadata("x~y".getBytes(StandardCharsets.US_ASCII),
                 "value".getBytes(StandardCharsets.US_ASCII));
         metadata.put(asciiKey("x-request-id"), "abc");

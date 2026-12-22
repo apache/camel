@@ -1149,8 +1149,8 @@ public interface GrpcEndpointBuilderFactory {
          * call that the consumer sets as headers. The default
          * GrpcHeaderFilterStrategy filters, in both directions, the headers
          * whose names start with Camel or camel, in any case, and the jwt and
-         * authorization credentials, and on the producer the HTTP/1 connection
-         * headers that a gRPC server rejects.
+         * authorization credentials, and on the producer the host header and
+         * the HTTP/1 connection headers that a gRPC server rejects.
          * 
          * The option is a:
          * <code>org.apache.camel.spi.HeaderFilterStrategy</code> type.
@@ -1170,8 +1170,8 @@ public interface GrpcEndpointBuilderFactory {
          * call that the consumer sets as headers. The default
          * GrpcHeaderFilterStrategy filters, in both directions, the headers
          * whose names start with Camel or camel, in any case, and the jwt and
-         * authorization credentials, and on the producer the HTTP/1 connection
-         * headers that a gRPC server rejects.
+         * authorization credentials, and on the producer the host header and
+         * the HTTP/1 connection headers that a gRPC server rejects.
          * 
          * The option will be converted to a
          * <code>org.apache.camel.spi.HeaderFilterStrategy</code> type.
@@ -1934,8 +1934,8 @@ public interface GrpcEndpointBuilderFactory {
          * call that the consumer sets as headers. The default
          * GrpcHeaderFilterStrategy filters, in both directions, the headers
          * whose names start with Camel or camel, in any case, and the jwt and
-         * authorization credentials, and on the producer the HTTP/1 connection
-         * headers that a gRPC server rejects.
+         * authorization credentials, and on the producer the host header and
+         * the HTTP/1 connection headers that a gRPC server rejects.
          * 
          * The option is a:
          * <code>org.apache.camel.spi.HeaderFilterStrategy</code> type.
@@ -1955,8 +1955,8 @@ public interface GrpcEndpointBuilderFactory {
          * call that the consumer sets as headers. The default
          * GrpcHeaderFilterStrategy filters, in both directions, the headers
          * whose names start with Camel or camel, in any case, and the jwt and
-         * authorization credentials, and on the producer the HTTP/1 connection
-         * headers that a gRPC server rejects.
+         * authorization credentials, and on the producer the host header and
+         * the HTTP/1 connection headers that a gRPC server rejects.
          * 
          * The option will be converted to a
          * <code>org.apache.camel.spi.HeaderFilterStrategy</code> type.
@@ -2409,8 +2409,8 @@ public interface GrpcEndpointBuilderFactory {
          * call that the consumer sets as headers. The default
          * GrpcHeaderFilterStrategy filters, in both directions, the headers
          * whose names start with Camel or camel, in any case, and the jwt and
-         * authorization credentials, and on the producer the HTTP/1 connection
-         * headers that a gRPC server rejects.
+         * authorization credentials, and on the producer the host header and
+         * the HTTP/1 connection headers that a gRPC server rejects.
          * 
          * The option is a:
          * <code>org.apache.camel.spi.HeaderFilterStrategy</code> type.
@@ -2430,8 +2430,8 @@ public interface GrpcEndpointBuilderFactory {
          * call that the consumer sets as headers. The default
          * GrpcHeaderFilterStrategy filters, in both directions, the headers
          * whose names start with Camel or camel, in any case, and the jwt and
-         * authorization credentials, and on the producer the HTTP/1 connection
-         * headers that a gRPC server rejects.
+         * authorization credentials, and on the producer the host header and
+         * the HTTP/1 connection headers that a gRPC server rejects.
          * 
          * The option will be converted to a
          * <code>org.apache.camel.spi.HeaderFilterStrategy</code> type.

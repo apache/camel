@@ -139,6 +139,9 @@ public final class GrpcUtils {
                         StringHelper.removeCRLF(name));
             }
         }
+        if (metadata.keys().isEmpty()) {
+            return grpcStub;
+        }
         return ((AbstractStub<?>) grpcStub).withInterceptors(MetadataUtils.newAttachHeadersInterceptor(metadata));
     }
 

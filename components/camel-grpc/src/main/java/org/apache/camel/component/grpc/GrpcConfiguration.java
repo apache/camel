@@ -224,8 +224,8 @@ public class GrpcConfiguration {
               description = "To use a custom HeaderFilterStrategy to filter the headers that the producer sends as the metadata"
                             + " of the call, and the metadata of the call that the consumer sets as headers. The default"
                             + " GrpcHeaderFilterStrategy filters, in both directions, the headers whose names start with Camel or"
-                            + " camel, in any case, and the jwt and authorization credentials, and on the producer the HTTP/1"
-                            + " connection headers that a gRPC server rejects.")
+                            + " camel, in any case, and the jwt and authorization credentials, and on the producer the host header"
+                            + " and the HTTP/1 connection headers that a gRPC server rejects.")
     private HeaderFilterStrategy headerFilterStrategy = new GrpcHeaderFilterStrategy();
 
     @UriParam(defaultValue = "false", label = "advanced",
@@ -708,7 +708,7 @@ public class GrpcConfiguration {
      * To use a custom HeaderFilterStrategy to filter the headers that the producer sends as the metadata of the call,
      * and the metadata of the call that the consumer sets as headers. The default GrpcHeaderFilterStrategy filters, in
      * both directions, the headers whose names start with Camel or camel, in any case, and the jwt and authorization
-     * credentials, and on the producer the HTTP/1 connection headers that a gRPC server rejects.
+     * credentials, and on the producer the host header and the HTTP/1 connection headers that a gRPC server rejects.
      */
     public void setHeaderFilterStrategy(HeaderFilterStrategy headerFilterStrategy) {
         this.headerFilterStrategy = headerFilterStrategy;

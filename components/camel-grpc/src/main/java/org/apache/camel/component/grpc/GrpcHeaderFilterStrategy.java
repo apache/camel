@@ -33,5 +33,7 @@ public class GrpcHeaderFilterStrategy extends DefaultHeaderFilterStrategy {
         getOutFilter().addAll(credentials);
         // HTTP/2 forbids the connection-specific headers of HTTP/1: a gRPC server resets a call that has one
         getOutFilter().addAll(List.of("connection", "keep-alive", "proxy-connection", "transfer-encoding", "upgrade"));
+        // an HTTP consumer sets the host of the Camel server, which does not match the :authority of the call
+        getOutFilter().add("host");
     }
 }
