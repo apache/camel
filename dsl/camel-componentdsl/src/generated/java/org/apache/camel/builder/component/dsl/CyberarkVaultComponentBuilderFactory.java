@@ -132,10 +132,10 @@ public interface CyberarkVaultComponentBuilderFactory {
         }
     
         /**
-         * The ID of the secret, which is the ID of a Conjur variable, for
-         * example db/password. If not set on the endpoint, the value of the URI
-         * path is used. The CamelCyberArkVaultSecretId header replaces this
-         * option.
+         * The ID of the secret. It has no effect on the component. Deprecation
+         * note: This option has no effect, because the URI path of every
+         * endpoint sets the ID of the secret. Set the ID of the secret in the
+         * endpoint URI, or with the CamelCyberArkVaultSecretId header.
          * 
          * The option is a: &lt;code&gt;java.lang.String&lt;/code&gt; type.
          * 
@@ -144,6 +144,7 @@ public interface CyberarkVaultComponentBuilderFactory {
          * &#64;param secretId the value to set
          * &#64;return the dsl builder
          */
+        @Deprecated
         default CyberarkVaultComponentBuilder secretId(java.lang.String secretId) {
             doSetProperty("secretId", secretId);
             return this;
@@ -341,7 +342,7 @@ public interface CyberarkVaultComponentBuilderFactory {
             case "configuration": ((CyberArkVaultComponent) component).setConfiguration((org.apache.camel.component.cyberark.vault.CyberArkVaultConfiguration) value); return true;
             case "lazyStartProducer": ((CyberArkVaultComponent) component).setLazyStartProducer((boolean) value); return true;
             case "operation": getOrCreateConfiguration((CyberArkVaultComponent) component).setOperation((org.apache.camel.component.cyberark.vault.CyberArkVaultOperations) value); return true;
-            case "secretId": getOrCreateConfiguration((CyberArkVaultComponent) component).setSecretId((java.lang.String) value); return true;
+            case "secretId": ((CyberArkVaultComponent) component).setSecretId((java.lang.String) value); return true;
             case "url": getOrCreateConfiguration((CyberArkVaultComponent) component).setUrl((java.lang.String) value); return true;
             case "autowiredEnabled": ((CyberArkVaultComponent) component).setAutowiredEnabled((boolean) value); return true;
             case "conjurClient": getOrCreateConfiguration((CyberArkVaultComponent) component).setConjurClient((org.apache.camel.component.cyberark.vault.client.ConjurClient) value); return true;
