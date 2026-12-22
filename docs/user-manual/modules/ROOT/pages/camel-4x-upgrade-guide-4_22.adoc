@@ -287,6 +287,17 @@ before. If a route percent-encoded such a value itself, remove that encoding, as
 The `Authorization` header (Basic or OAuth) is added only to requests for the scheme, host and port of the configured
 `apiUrl`; the client does not send a request for another address.
 
+=== camel-servicenow - a model header that names a class is resolved against the configured models
+
+The `CamelServiceNowModel`, `CamelServiceNowRequestModel` and `CamelServiceNowResponseModel` headers select the class
+used for the request body and the class the response `result` is converted to. A header that holds a `Class`, set in
+route code, is used as before. A header that holds the *name* of a class is now matched, by fully qualified or simple
+name, against the classes declared in the `models`, `requestModels` and `responseModels` options; when it matches one
+of them, that class is used. A name that matches no declared model no longer loads a class by that name: the producer
+falls back to the model configured for the table, or to a `Map` when none is configured, exactly as when the header is
+absent. To use a specific class through the header by name, declare it for the table in the `models`, `requestModels`
+or `responseModels` option, or set the header to the `Class` itself in route code.
+
 === camel-aws2-kinesis - each endpoint uses its own client
 
 Each `aws2-kinesis` endpoint now uses the Kinesis client of its own configuration (`region`, credentials,
