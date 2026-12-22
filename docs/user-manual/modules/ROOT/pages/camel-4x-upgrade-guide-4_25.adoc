@@ -3905,3 +3905,13 @@ option by its old name must use the new name.
 The XML and YAML model writers now write each of these data formats by its own name inside `dataFormats` (`<json>` in
 XML, `- json:` in YAML). Before, they wrote only its id, in a `<dataFormat>` element or a `dataFormats` entry with no
 kind, so the kind of data format and its options were lost.
+
+=== camel-log - showExchangePattern=false hides the exchange pattern
+
+A log endpoint with `showExchangePattern=false` and no other formatting option now logs the message without
+`ExchangePattern: ...`. Before, the option was ignored, and the default output of the component, which shows the
+exchange pattern, was used.
+
+With `multiline=true`, a `maxChars` of 0 or less no longer cuts the lines: 0 means no limit, as without `multiline`.
+Before, every line was logged as `...` with `maxChars=0`, and a negative `maxChars` failed the exchange with a
+`StringIndexOutOfBoundsException`.
