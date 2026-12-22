@@ -14679,15 +14679,59 @@ List of data formats.
         </xs:annotation>
         <xs:complexType>
           <xs:sequence>
-            <xs:element maxOccurs="unbounded" minOccurs="0" name="dataFormat" type="tns:dataFormat">
-              <xs:annotation>
-                <xs:documentation xml:lang="en">
-<![CDATA[
-Camel data formats.
-]]>
-                </xs:documentation>
-              </xs:annotation>
-            </xs:element>
+            <xs:choice maxOccurs="unbounded" minOccurs="0">
+              <xs:element ref="tns:asn1"/>
+              <xs:element ref="tns:avro"/>
+              <xs:element ref="tns:barcode"/>
+              <xs:element ref="tns:base64"/>
+              <xs:element ref="tns:beanio"/>
+              <xs:element ref="tns:bindy"/>
+              <xs:element ref="tns:cbor"/>
+              <xs:element ref="tns:crypto"/>
+              <xs:element ref="tns:csv"/>
+              <xs:element ref="tns:custom"/>
+              <xs:element ref="tns:dfdl"/>
+              <xs:element ref="tns:fhirJson"/>
+              <xs:element ref="tns:fhirXml"/>
+              <xs:element ref="tns:flatpack"/>
+              <xs:element ref="tns:fory"/>
+              <xs:element ref="tns:grok"/>
+              <xs:element ref="tns:groovyJson"/>
+              <xs:element ref="tns:groovyXml"/>
+              <xs:element ref="tns:gzipDeflater"/>
+              <xs:element ref="tns:hl7"/>
+              <xs:element ref="tns:ical"/>
+              <xs:element ref="tns:iso8583"/>
+              <xs:element ref="tns:jacksonXml"/>
+              <xs:element ref="tns:jaxb"/>
+              <xs:element ref="tns:json"/>
+              <xs:element ref="tns:jsonApi"/>
+              <xs:element ref="tns:lzf"/>
+              <xs:element ref="tns:mimeMultipart"/>
+              <xs:element ref="tns:ocsf"/>
+              <xs:element ref="tns:parquetAvro"/>
+              <xs:element ref="tns:pgp"/>
+              <xs:element ref="tns:pqc"/>
+              <xs:element ref="tns:protobuf"/>
+              <xs:element ref="tns:rss"/>
+              <xs:element ref="tns:smooks"/>
+              <xs:element ref="tns:soap"/>
+              <xs:element ref="tns:swiftMt"/>
+              <xs:element ref="tns:swiftMx"/>
+              <xs:element ref="tns:syslog"/>
+              <xs:element ref="tns:tarFile"/>
+              <xs:element ref="tns:toon"/>
+              <xs:element ref="tns:ubl"/>
+              <xs:element ref="tns:thrift"/>
+              <xs:element ref="tns:univocityCsv"/>
+              <xs:element ref="tns:univocityFixed"/>
+              <xs:element ref="tns:univocityTsv"/>
+              <xs:element ref="tns:xmlSecurity"/>
+              <xs:element ref="tns:xsdJson"/>
+              <xs:element ref="tns:yaml"/>
+              <xs:element ref="tns:zipDeflater"/>
+              <xs:element ref="tns:zipFile"/>
+            </xs:choice>
           </xs:sequence>
         </xs:complexType>
       </xs:element>

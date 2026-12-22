@@ -3808,3 +3808,18 @@ built, also when it is `false`: it now wins over `setTypeConverterStatisticsEnab
 in Java code, where the statistics were counted before. A different value set after the `CamelContext` is built (for
 example through `camel.context.typeConverterStatisticsEnabled`) has no effect, as before, but it is now set back to the
 value in use and a WARN is logged.
+
+=== camel-xml-io - the data formats of <camel><dataFormats> are in the XML schema
+
+`camel-xml-io.xsd` (and `camel-spring.xsd`) now declares the data formats inside the `<dataFormats>` of a `<camel>`
+root by their own element names (such as `<json>`, `<csv>` or `<base64>`), as the XML DSL loads them. Before, the schema
+allowed only an empty `<dataFormat>` element there, so a file that the XML DSL loads failed schema validation, and IDEs
+offered no completion for the data formats.
+
+The catalog model of `camel` and `beans` (`models-app/camel.json` and `models-app/beans.json`) names this option
+`dataFormats` instead of `dataFormat`, and lists the data formats it accepts in `oneOf`. Tooling that reads the
+option by its old name must use the new name.
+
+The XML and YAML model writers now write each of these data formats by its own name inside `dataFormats` (`<json>` in
+XML, `- json:` in YAML). Before, they wrote only its id, in a `<dataFormat>` element or a `dataFormats` entry with no
+kind, so the kind of data format and its options were lost.
