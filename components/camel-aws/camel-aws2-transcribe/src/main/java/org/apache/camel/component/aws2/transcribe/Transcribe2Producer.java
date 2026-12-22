@@ -251,14 +251,10 @@ public class Transcribe2Producer extends DefaultProducer {
             }
         } else {
             ListTranscriptionJobsRequest.Builder builder = ListTranscriptionJobsRequest.builder();
-            if (ObjectHelper.isNotEmpty(exchange.getIn().getHeader(Transcribe2Constants.JOB_NAME_CONTAINS))) {
-                String jobNameContains = exchange.getIn().getHeader(Transcribe2Constants.JOB_NAME_CONTAINS, String.class);
-                builder.jobNameContains(jobNameContains);
-            }
-            if (ObjectHelper.isNotEmpty(exchange.getIn().getHeader(Transcribe2Constants.STATUS))) {
-                String status = exchange.getIn().getHeader(Transcribe2Constants.STATUS, String.class);
-                builder.status(status);
-            }
+            applyIfPresent(exchange, Transcribe2Constants.JOB_NAME_CONTAINS, builder::jobNameContains);
+            applyIfPresent(exchange, Transcribe2Constants.STATUS, builder::status);
+            applyIfPresent(exchange, Transcribe2Constants.NEXT_TOKEN, builder::nextToken);
+            applyMaxResults(exchange, builder::maxResults);
             ListTranscriptionJobsResponse result;
             try {
                 result = transcribeClient.listTranscriptionJobs(builder.build());
@@ -390,10 +386,10 @@ public class Transcribe2Producer extends DefaultProducer {
             }
         } else {
             ListVocabulariesRequest.Builder builder = ListVocabulariesRequest.builder();
-            if (ObjectHelper.isNotEmpty(exchange.getIn().getHeader(Transcribe2Constants.STATUS))) {
-                String status = exchange.getIn().getHeader(Transcribe2Constants.STATUS, String.class);
-                builder.stateEquals(status);
-            }
+            applyIfPresent(exchange, Transcribe2Constants.JOB_NAME_CONTAINS, builder::nameContains);
+            applyIfPresent(exchange, Transcribe2Constants.STATUS, builder::stateEquals);
+            applyIfPresent(exchange, Transcribe2Constants.NEXT_TOKEN, builder::nextToken);
+            applyMaxResults(exchange, builder::maxResults);
             ListVocabulariesResponse result;
             try {
                 result = transcribeClient.listVocabularies(builder.build());

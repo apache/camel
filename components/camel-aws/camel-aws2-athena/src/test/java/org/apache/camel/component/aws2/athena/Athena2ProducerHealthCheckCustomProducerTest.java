@@ -78,17 +78,14 @@ public class Athena2ProducerHealthCheckCustomProducerTest extends CamelTestSuppo
         boolean up = res.stream().allMatch(r -> r.getState().equals(HealthCheck.State.UP));
         Assertions.assertTrue(up, "liveness check");
 
-        // health-check readiness should be down
+        // health-check readiness should be up: the region option is not used with the autowired client
         await().atMost(20, TimeUnit.SECONDS).untilAsserted(() -> {
-            Collection<HealthCheck.Result> res2 = HealthCheckHelper.invokeReadiness(context);
-            boolean down = res2.stream().allMatch(r -> r.getState().equals(HealthCheck.State.DOWN));
+            Collection<HealthCheck.Result> res2 = HealthCheckHelper.invokeReadiness(context, "full");
+            boolean up2 = res2.stream().allMatch(r -> r.getState().equals(HealthCheck.State.UP));
             boolean containsAws2AthenaHealthCheck = res2.stream()
                     .anyMatch(result -> result.getCheck().getId().startsWith("producer:aws2-athena"));
-            boolean hasRegionMessage = res2.stream()
-                    .anyMatch(r -> r.getMessage().stream().anyMatch(msg -> msg.contains("region")));
-            Assertions.assertTrue(down, "liveness check");
+            Assertions.assertTrue(up2, "readiness check");
             Assertions.assertTrue(containsAws2AthenaHealthCheck, "aws2-athena check");
-            Assertions.assertTrue(hasRegionMessage, "aws2-athena check error message");
         });
 
     }

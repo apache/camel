@@ -75,8 +75,7 @@ public final class QueueConstants {
      * message is received again or updated. The consumer, sendMessage and updateMessage set it to the pop receipt they
      * get. It replaces the popReceipt option for deleteMessage and updateMessage.
      */
-    @Metadata(label = "producer",
-              description = "The pop receipt of the message, which deleteMessage and updateMessage need, and which is no longer"
+    @Metadata(description = "The pop receipt of the message, which deleteMessage and updateMessage need, and which is no longer"
                             + " valid once the message is received again or updated. The consumer, sendMessage and"
                             + " updateMessage set it to the pop receipt they get. It replaces the popReceipt option for"
                             + " deleteMessage and updateMessage.",

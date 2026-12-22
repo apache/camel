@@ -113,8 +113,7 @@ public class GitEndpoint extends ScheduledPollEndpoint {
 
     @UriParam(label = "producer",
               description = "The branch that the merge operation checks out and merges branchName into. If not set, merge"
-                            + " uses init.defaultBranch of the user git config, or master when that is not set either.",
-              defaultValue = "master")
+                            + " uses init.defaultBranch of the user git config, or master when that is not set either.")
     private String targetBranchName;
 
     @UriParam(label = "producer",
@@ -160,7 +159,8 @@ public class GitEndpoint extends ScheduledPollEndpoint {
     @UriParam(label = "producer",
               description = "The depth of a shallow clone in the clone operation, as the number of commits of history to"
                             + " fetch. For example, 1 fetches only the latest commit. The default 0 makes a full clone, and a"
-                            + " negative value fails the clone.")
+                            + " negative value fails the clone.",
+              defaultValue = "0")
     private int depth;
 
     @UriParam(label = "producer",

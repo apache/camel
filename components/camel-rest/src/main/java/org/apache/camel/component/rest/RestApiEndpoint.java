@@ -171,15 +171,6 @@ public class RestApiEndpoint extends DefaultEndpoint {
                     .orElse(null);
         }
 
-        if (factory == null) {
-            String name = apiComponentName != null ? apiComponentName : config.getApiComponent();
-            if (name == null) {
-                name = "swagger"; //use swagger as fallback
-            }
-            factory = ResolverHelper.resolveService(getCamelContext(), "restapi/" + name, RestApiProcessorFactory.class)
-                    .orElse(null);
-        }
-
         if (factory != null) {
 
             // if no explicit port/host configured, then use port from rest configuration

@@ -1,0 +1,1 @@
+Hello {$headers.name} from the theme folder in a JAR.

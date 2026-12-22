@@ -45,6 +45,23 @@ public interface SlackEndpointBuilderFactory {
             return (AdvancedSlackEndpointConsumerBuilder) this;
         }
         /**
+         * The base URL of the Slack Web API. The consumer, and the producer
+         * with a token, call the API methods at this URL followed by /api/.
+         * Change it for a proxy or a test server only.
+         * 
+         * The option is a: <code>java.lang.String</code> type.
+         * 
+         * Default: https://slack.com
+         * Group: common
+         * 
+         * @param serverUrl the value to set
+         * @return the dsl builder
+         */
+        default SlackEndpointConsumerBuilder serverUrl(String serverUrl) {
+            doSetProperty("serverUrl", serverUrl);
+            return this;
+        }
+        /**
          * The OAuth token of a Slack app, a bot token (xoxb-) or a user token
          * (xoxp-). The producer posts with chat.postMessage, which needs the
          * chat:write scope, and uses the token instead of webhookUrl when both
@@ -66,8 +83,9 @@ public interface SlackEndpointBuilderFactory {
          * The type of the conversation that the consumer reads, which it looks
          * up by its name with conversations.list of Slack: a public channel, a
          * private channel, a group direct message (MPIM) or a direct message
-         * (IM). The token needs the scopes of that type, such as groups:history
-         * and groups:read for PRIVATE_CHANNEL.
+         * (IM), which it looks up by the user ID of the other member or the
+         * conversation ID instead. The token needs the scopes of that type,
+         * such as groups:history and groups:read for PRIVATE_CHANNEL.
          * 
          * The option is a: <code>com.slack.api.model.ConversationType</code>
          * type.
@@ -86,8 +104,9 @@ public interface SlackEndpointBuilderFactory {
          * The type of the conversation that the consumer reads, which it looks
          * up by its name with conversations.list of Slack: a public channel, a
          * private channel, a group direct message (MPIM) or a direct message
-         * (IM). The token needs the scopes of that type, such as groups:history
-         * and groups:read for PRIVATE_CHANNEL.
+         * (IM), which it looks up by the user ID of the other member or the
+         * conversation ID instead. The token needs the scopes of that type,
+         * such as groups:history and groups:read for PRIVATE_CHANNEL.
          * 
          * The option will be converted to a
          * <code>com.slack.api.model.ConversationType</code> type.
@@ -107,7 +126,24 @@ public interface SlackEndpointBuilderFactory {
          * conversation history at a time. When more new messages are available,
          * the consumer reads the following pages in the same poll.
          * 
-         * The option is a: <code>java.lang.String</code> type.
+         * The option is a: <code>int</code> type.
+         * 
+         * Default: 10
+         * Group: consumer
+         * 
+         * @param maxResults the value to set
+         * @return the dsl builder
+         */
+        default SlackEndpointConsumerBuilder maxResults(int maxResults) {
+            doSetProperty("maxResults", maxResults);
+            return this;
+        }
+        /**
+         * The maximum number of messages that the consumer requests from the
+         * conversation history at a time. When more new messages are available,
+         * the consumer reads the following pages in the same poll.
+         * 
+         * The option will be converted to a <code>int</code> type.
          * 
          * Default: 10
          * Group: consumer
@@ -181,23 +217,6 @@ public interface SlackEndpointBuilderFactory {
          */
         default SlackEndpointConsumerBuilder sendEmptyMessageWhenIdle(String sendEmptyMessageWhenIdle) {
             doSetProperty("sendEmptyMessageWhenIdle", sendEmptyMessageWhenIdle);
-            return this;
-        }
-        /**
-         * The base URL of the Slack Web API. The consumer, and the producer
-         * with a token, call the API methods at this URL followed by /api/.
-         * Change it for a proxy or a test server only.
-         * 
-         * The option is a: <code>java.lang.String</code> type.
-         * 
-         * Default: https://slack.com
-         * Group: consumer
-         * 
-         * @param serverUrl the value to set
-         * @return the dsl builder
-         */
-        default SlackEndpointConsumerBuilder serverUrl(String serverUrl) {
-            doSetProperty("serverUrl", serverUrl);
             return this;
         }
         /**
@@ -898,6 +917,23 @@ public interface SlackEndpointBuilderFactory {
         }
 
         /**
+         * The base URL of the Slack Web API. The consumer, and the producer
+         * with a token, call the API methods at this URL followed by /api/.
+         * Change it for a proxy or a test server only.
+         * 
+         * The option is a: <code>java.lang.String</code> type.
+         * 
+         * Default: https://slack.com
+         * Group: common
+         * 
+         * @param serverUrl the value to set
+         * @return the dsl builder
+         */
+        default SlackEndpointProducerBuilder serverUrl(String serverUrl) {
+            doSetProperty("serverUrl", serverUrl);
+            return this;
+        }
+        /**
          * The OAuth token of a Slack app, a bot token (xoxb-) or a user token
          * (xoxp-). The producer posts with chat.postMessage, which needs the
          * chat:write scope, and uses the token instead of webhookUrl when both
@@ -1053,6 +1089,23 @@ public interface SlackEndpointBuilderFactory {
         }
 
         /**
+         * The base URL of the Slack Web API. The consumer, and the producer
+         * with a token, call the API methods at this URL followed by /api/.
+         * Change it for a proxy or a test server only.
+         * 
+         * The option is a: <code>java.lang.String</code> type.
+         * 
+         * Default: https://slack.com
+         * Group: common
+         * 
+         * @param serverUrl the value to set
+         * @return the dsl builder
+         */
+        default SlackEndpointBuilder serverUrl(String serverUrl) {
+            doSetProperty("serverUrl", serverUrl);
+            return this;
+        }
+        /**
          * The OAuth token of a Slack app, a bot token (xoxb-) or a user token
          * (xoxp-). The producer posts with chat.postMessage, which needs the
          * chat:write scope, and uses the token instead of webhookUrl when both
@@ -1102,7 +1155,8 @@ public interface SlackEndpointBuilderFactory {
          * #general, a channel ID, or a user ID for a direct message, as
          * chat.postMessage of Slack accepts. For the consumer, the name of the
          * conversation without #, such as general, which it looks up among the
-         * conversations of conversationType.
+         * conversations of conversationType. A direct message (IM) has no name:
+         * give the user ID of the other member, or the ID of the conversation.
          * 
          * @param path channel
          * @return the dsl builder
@@ -1126,7 +1180,8 @@ public interface SlackEndpointBuilderFactory {
          * #general, a channel ID, or a user ID for a direct message, as
          * chat.postMessage of Slack accepts. For the consumer, the name of the
          * conversation without #, such as general, which it looks up among the
-         * conversations of conversationType.
+         * conversations of conversationType. A direct message (IM) has no name:
+         * give the user ID of the other member, or the ID of the conversation.
          * 
          * @param componentName to use a custom component name for the endpoint
          * instead of the default name
