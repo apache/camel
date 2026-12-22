@@ -111,7 +111,7 @@ public class JettyHttpComponent12 extends JettyHttpComponent {
                 result.setHost(host);
             }
             if (sslcf != null) {
-                if (getSslSocketConnectorProperties() != null && "https".equals(endpoint.getProtocol())) {
+                if (getSslSocketConnectorProperties() != null) {
                     // must copy the map otherwise it will be deleted
                     Map<String, Object> properties = new HashMap<>(getSslSocketConnectorProperties());
                     PropertyBindingSupport.bindProperties(getCamelContext(), sslcf, properties);

@@ -78,7 +78,8 @@ public abstract class JettyHttpEndpoint extends HttpCommonEndpoint {
               description = "Allows using a custom multipart filter. Note: setting multipartFilter forces the value of enableMultipartFilter to true.")
     private Filter multipartFilter;
     @UriParam(label = "security",
-              description = "To configure security using SSLContextParameters")
+              description = "To configure security using SSLContextParameters. All consumers on the same host and port share one"
+                            + " connector, so they must use the same SSLContextParameters instance, or none.")
     private SSLContextParameters sslContextParameters;
     @UriParam(label = "consumer,advanced", defaultValue = "-1",
               description = "The max idle time (in milli seconds) is applied to an HTTP request for IO operations and delayed dispatch."
@@ -246,7 +247,8 @@ public abstract class JettyHttpEndpoint extends HttpCommonEndpoint {
     }
 
     /**
-     * To configure security using SSLContextParameters
+     * To configure security using SSLContextParameters. All consumers on the same host and port share one connector, so
+     * they must use the same SSLContextParameters instance, or none.
      */
     public void setSslContextParameters(SSLContextParameters sslContextParameters) {
         this.sslContextParameters = sslContextParameters;
