@@ -41,13 +41,15 @@ import org.apache.camel.support.ProcessorEndpoint;
                                                 + " javax.xml.transform.Source or a DOM Document. A Map or no body fail"),
            producerOut = @BodyType(value = Carrier.POJO, dependsOn = "contentHandlerClass",
                                    description = "The ContentHandler after the parse: a new instance of contentHandlerClass"
-                                                 + " per message, or the one bean of a #bean reference"))
+                                                 + " per message, or the bean of a #bean reference (looked up per message)"))
 public class StAXEndpoint extends ProcessorEndpoint {
 
     @UriPath(description = "The fully qualified class name of the org.xml.sax.ContentHandler that receives the parse events."
                            + " The producer creates a new instance per message with the no-argument constructor and"
-                           + " sets it as the message body after the parse. Use the #beanName syntax to use one"
-                           + " ContentHandler bean from the registry for all messages instead.")
+                           + " sets it as the message body after the parse. Use the #beanName syntax to use a"
+                           + " ContentHandler bean from the registry instead: the bean is looked up per message, so a"
+                           + " prototype-scoped bean gives a new ContentHandler per message, while a singleton bean is"
+                           + " shared by all messages, also by messages that are parsed at the same time.")
     @Metadata(required = true)
     private String contentHandlerClass;
 
@@ -67,7 +69,9 @@ public class StAXEndpoint extends ProcessorEndpoint {
     /**
      * The fully qualified class name of the org.xml.sax.ContentHandler that receives the parse events. The producer
      * creates a new instance per message with the no-argument constructor and sets it as the message body after the
-     * parse. Use the #beanName syntax to use one ContentHandler bean from the registry for all messages instead.
+     * parse. Use the #beanName syntax to use a ContentHandler bean from the registry instead: the bean is looked up per
+     * message, so a prototype-scoped bean gives a new ContentHandler per message, while a singleton bean is shared by
+     * all messages, also by messages that are parsed at the same time.
      */
     public void setContentHandlerClass(String contentHandlerClass) {
         this.contentHandlerClass = contentHandlerClass;
@@ -79,10 +83,14 @@ public class StAXEndpoint extends ProcessorEndpoint {
 
         Processor target;
         if (EndpointHelper.isReferenceParameter(contentHandlerClass)) {
-            // pass the full value: resolveReferenceParameter understands #name, #bean:, #type: and #class:
-            ContentHandler handler = EndpointHelper.resolveReferenceParameter(getCamelContext(),
-                    contentHandlerClass, ContentHandler.class, true);
-            target = new StAXProcessor(handler);
+            // the full value: resolveReferenceParameter understands #name, #bean:, #type: and #class:
+            String name = contentHandlerClass;
+            // fail at startup when there is no such bean
+            EndpointHelper.resolveReferenceParameter(getCamelContext(), name, ContentHandler.class, true);
+            // look up the bean per message: a prototype-scoped bean then gives a new ContentHandler per message,
+            // while a singleton bean is the same ContentHandler for all messages
+            target = new StAXProcessor(
+                    () -> EndpointHelper.resolveReferenceParameter(getCamelContext(), name, ContentHandler.class, true));
         } else {
             Class<ContentHandler> clazz
                     = getCamelContext().getClassResolver().resolveMandatoryClass(contentHandlerClass, ContentHandler.class);
