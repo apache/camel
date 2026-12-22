@@ -45,7 +45,18 @@ component as well. At least look at the XSLT component documentation how to conf
 
 The *transformDirection* option is mandatory and must be either XML2JSON or JSON2XML.
 
-The *templateName* parameter allows using an _identity transform_ by specifying the name `identity`.
+The *templateName* (the `resourceUri` option) can be `identity` to use the built-in _identity transform_
+stylesheet instead of your own.
+
+Some options inherited from the XSLT component work differently in XJ:
+
+* `allowStAX` has no effect: XJ always uses StAX, as it reads JSON and writes JSON as a stream of StAX events.
+* `useJsonBody` has no effect with `transformDirection=JSON2XML`, as XJ reads the JSON body itself. With
+  `transformDirection=XML2JSON` it converts a JSON body to the XML representation of the XPath function
+  `json-to-xml()` before the transformation.
+* `output=DOM` is not supported with `transformDirection=XML2JSON`: the endpoint fails to start.
+* `resultHandlerFactory` is used instead of the `output` option, in both directions. With
+  `transformDirection=XML2JSON` the custom result handler gets the XML that the stylesheet writes, not JSON.
 
 
 // component options: START
