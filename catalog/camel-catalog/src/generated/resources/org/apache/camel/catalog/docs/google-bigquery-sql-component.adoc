@@ -88,7 +88,7 @@ interchangeable: see xref:#_query_placeholders[Query Placeholders] below.
 You can externalize your SQL queries to files in the classpath or file system as shown:
 
 ----
-google-bigquery-sql://project-17248459::classpath:delete.sql
+google-bigquery-sql:project-17248459:classpath:delete.sql
 ----
 
 
@@ -207,7 +207,7 @@ Returns an `Iterator<Map<String, Object>>` for memory-efficient streaming of lar
 * Message body: `Iterator<Map<String, Object>>`
 * Pagination handled automatically by BigQuery SDK using `pageSize` for internal page fetching
 * Does NOT set `CamelGoogleBigQueryNextPageToken` or `CamelGoogleBigQueryJobId` headers
-* Does NOT support manual `pageToken` control
+* Starts at the page of the `pageToken` option or the `CamelGoogleBigQueryPageToken` header when set, otherwise at the first page
 * Memory-efficient - only current page in memory
 * Iterator can only be consumed once
 

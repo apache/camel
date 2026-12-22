@@ -3905,3 +3905,16 @@ option by its old name must use the new name.
 The XML and YAML model writers now write each of these data formats by its own name inside `dataFormats` (`<json>` in
 XML, `- json:` in YAML). Before, they wrote only its id, in a `<dataFormat>` element or a `dataFormats` entry with no
 kind, so the kind of data format and its options were lost.
+
+=== camel-google-bigquery - rows go to the projectId of the endpoint, and the table header applies per exchange
+
+The `google-bigquery` producer now inserts the rows into the dataset in the `projectId` of the endpoint URI. Before,
+the request had no project, so the rows went to the dataset in the default project of the BigQuery client: with a
+`connectionFactory` set on the endpoint or the component whose client has another default project, the rows went to
+that project and the `projectId` of the URI was not used.
+
+In a grouped exchange, an exchange without the `CamelGoogleBigQueryTableId` header now goes to the `tableId` of the
+endpoint, as an exchange without the `CamelGoogleBigQueryTableSuffix` or `CamelGoogleBigQueryPartitionDecorator`
+header goes without suffix or partition. Before, it went to the table of the exchange before it in the group. When the
+endpoint has no `tableId`, every exchange of the group must now have the header, otherwise the grouped exchange fails
+and none of its rows is inserted.

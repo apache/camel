@@ -46,7 +46,7 @@ public interface GoogleBigQueryEndpointBuilderFactory {
 
         /**
          * The
-         * org.apache.camel.component.google.bigquery.GoogleBigQueryConnectionFactory that provides the BigQuery client. If not set, the connectionFactory of the component is used, and if that is not set either, the endpoint creates one from the serviceAccountKey and projectId options. With a factory that is set, the rows go to the dataset in the default project of its client.
+         * org.apache.camel.component.google.bigquery.GoogleBigQueryConnectionFactory that provides the BigQuery client. If not set, the connectionFactory of the component is used, and if that is not set either, the endpoint creates one from the serviceAccountKey and projectId options. The rows go to the dataset in the projectId of the endpoint, whatever the default project of the client.
          * 
          * The option is a:
          * <code>org.apache.camel.component.google.bigquery.GoogleBigQueryConnectionFactory</code> type.
@@ -62,7 +62,7 @@ public interface GoogleBigQueryEndpointBuilderFactory {
         }
         /**
          * The
-         * org.apache.camel.component.google.bigquery.GoogleBigQueryConnectionFactory that provides the BigQuery client. If not set, the connectionFactory of the component is used, and if that is not set either, the endpoint creates one from the serviceAccountKey and projectId options. With a factory that is set, the rows go to the dataset in the default project of its client.
+         * org.apache.camel.component.google.bigquery.GoogleBigQueryConnectionFactory that provides the BigQuery client. If not set, the connectionFactory of the component is used, and if that is not set either, the endpoint creates one from the serviceAccountKey and projectId options. The rows go to the dataset in the projectId of the endpoint, whatever the default project of the client.
          * 
          * The option will be converted to a
          * <code>org.apache.camel.component.google.bigquery.GoogleBigQueryConnectionFactory</code> type.
@@ -197,7 +197,9 @@ public interface GoogleBigQueryEndpointBuilderFactory {
          * 
          * Path parameter: projectId (required)
          * The ID of the Google Cloud project of the dataset. The endpoint sets
-         * it as the project of the BigQuery client that it creates.
+         * it as the project of the BigQuery client that it creates, and the
+         * rows go to the dataset in this project also with a client from a
+         * connectionFactory.
          * 
          * Path parameter: datasetId (required)
          * The ID of the BigQuery dataset that holds the table.
@@ -225,7 +227,9 @@ public interface GoogleBigQueryEndpointBuilderFactory {
          * 
          * Path parameter: projectId (required)
          * The ID of the Google Cloud project of the dataset. The endpoint sets
-         * it as the project of the BigQuery client that it creates.
+         * it as the project of the BigQuery client that it creates, and the
+         * rows go to the dataset in this project also with a client from a
+         * connectionFactory.
          * 
          * Path parameter: datasetId (required)
          * The ID of the BigQuery dataset that holds the table.
@@ -271,8 +275,9 @@ public interface GoogleBigQueryEndpointBuilderFactory {
         }
         /**
          * The ID of the table to insert the rows into. It replaces the tableId
-         * of the endpoint. In a grouped exchange, an exchange without this
-         * header goes to the table of the exchange before it.
+         * of the endpoint. In a grouped exchange, it applies to the exchange
+         * that has it; an exchange without this header goes to the tableId of
+         * the endpoint.
          * 
          * The option is a: {@code String} type.
          * 
