@@ -255,14 +255,14 @@ final class BodyKinds {
      * What the body has, for an evaluation that gave nothing: the keys of a JSON object (of the elements of an array),
      * the root element of XML and its namespace, the lines and columns of CSV. Null for a body of no known kind.
      */
-    static String facts(String body) {
+    static String facts(String language, String body) {
         Kind kind = of(body);
         if (kind == null) {
             return null;
         }
         return switch (kind) {
             case JSON -> jsonFacts(ExpressionEvaluator.jsonData(body));
-            case XML -> xmlFacts(XmlPaths.parse(body.strip()));
+            case XML -> xmlFacts(language, XmlPaths.parse(body.strip()));
             case CSV -> csvFacts(body);
             case YAML -> "the body is YAML text";
             case PRINTED -> printedNote(body);
@@ -282,7 +282,7 @@ final class BodyKinds {
         return size;
     }
 
-    private static String xmlFacts(Document doc) {
+    private static String xmlFacts(String language, Document doc) {
         Element root = doc != null ? doc.getDocumentElement() : null;
         if (root == null) {
             return null;
@@ -297,8 +297,18 @@ final class BodyKinds {
         }
         String ns = root.getNamespaceURI();
         return "the body is XML with the root element " + root.getNodeName()
-               + (ns != null ? " in the namespace " + ns + " (every step of an XPath needs a prefix for it)" : "")
+               + (ns != null ? " in the namespace " + ns + namespaceHint(language, root.getPrefix(), ns) : "")
                + (children.isEmpty() ? "" : ", whose child elements are " + String.join(", ", children));
+    }
+
+    /** How the language binds a prefix to the namespace of the elements. */
+    private static String namespaceHint(String language, String prefix, String ns) {
+        String p = prefix != null ? prefix : "p";
+        if ("xquery".equals(language)) {
+            return " (declare namespace " + p + "='" + ns + "'; in the query binds the prefix " + p
+                   + ", which every step needs)";
+        }
+        return "xpath".equals(language) ? " (every step of an XPath needs a prefix for it)" : "";
     }
 
     private static String csvFacts(String body) {

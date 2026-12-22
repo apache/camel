@@ -382,9 +382,9 @@ class EvalInTheIntegrationTest {
             assertThat(result.getString("result")).isEqualTo("{\"sku\":\"ABC\",\"qty\":10}");
             assertThat(result.getString("evaluatedIn"))
                     .isEqualTo("a local scratch context, with the body parsed from its JSON text");
-            // without the advice to unmarshal the text, which was done (CAMEL-28806)
-            assertThat(result.getString("note")).endsWith("; on the text itself it fails: No such property: sku for"
-                                                          + " class: java.lang.String; the result is shown as JSON");
+            // the error on the text only says that the body is text (CAMEL-28806)
+            assertThat(result.getString("note")).endsWith("; on the text itself it fails (the body is text, not data);"
+                                                          + " the result is shown as JSON");
             // a body that is no JSON: the error of the integration
             assertThatThrownBy(() -> ExpressionEvaluator.evaluate(ctx, "groovy", "body.find { it.sku == 'ABC' }", "ABC"))
                     .isInstanceOf(ToolExecutionException.class).hasMessage(error);
@@ -467,6 +467,37 @@ class EvalInTheIntegrationTest {
                                                               + " the body is a List of Maps as Groovy or Java prints it")
                                 .doesNotContain("unmarshal it first");
                     });
+        }
+    }
+
+    /**
+     * CAMEL-28806, e2e check of the benchmark session: when the expression failed in the integration and is answered on
+     * the parsed body, the notes were in the answer twice, once from the error of the integration and once for the
+     * answer itself (2,000 characters for q4r transform-order-mapping step 2).
+     */
+    @Test
+    void theNotesOfAnAnswerOnTheParsedBodyAreThereOnce() throws Exception {
+        String error = "Key: lines not found in bean: {\"orderId\": \"ORD-2002\", \"lines\": [{\"qty\": 3,"
+                       + " \"price\": 9.5}]} of type: java.lang.String using OGNL path [[lines]] (the body is text (a"
+                       + " String): unmarshal it first (unmarshal: json) to read its fields)";
+        try (FakeIntegration failing = new FakeIntegration(
+                PID + 10, root -> Map.of("status", "failed", "exception", Map.of("message", error)))) {
+            ToolContext ctx = new ToolContext();
+            ctx.selectProcess(PID + 10);
+
+            JsonObject result = ExpressionEvaluator.evaluate(ctx, "simple", "${body[lines].{qty * price}.sum()}",
+                    "{\"orderId\": \"ORD-2002\", \"lines\": [{\"qty\": 3, \"price\": 9.5}]}");
+            assertThat(result.getString("evaluatedIn")).isEqualTo(ExpressionEvaluator.PARSED_BODY);
+            String note = result.getString("note");
+            assertThat(note).containsOnlyOnce("simple cannot calculate over a list")
+                    .containsOnlyOnce("the body is JSON text")
+                    // the error on the text names the body, and does not repeat it
+                    .contains("on the text itself it fails: Key: lines not found in bean: the body of type:"
+                              + " java.lang.String using OGNL path [[lines]]")
+                    .doesNotContain("ORD-2002");
+
+            result = ExpressionEvaluator.evaluate(ctx, "groovy", "body.orderId", "[{\"orderId\": \"ORD-1001\"}]");
+            assertThat(result.getString("note")).containsOnlyOnce("the body is a JSON array of 1 element");
         }
     }
 

@@ -81,6 +81,21 @@ public final class ExpressionEvaluator {
     }
 
     /**
+     * An expression that failed in the integration, with the notes of the tool after its error: the evaluation on the
+     * body parsed from its JSON text reads the error alone, and gives the notes again for its own answer, so they are
+     * not in it twice (CAMEL-28806).
+     */
+    static final class FailedInIntegration extends ToolExecutionException {
+
+        private final String error;
+
+        FailedInIntegration(String message, boolean sameEachTime, String error) {
+            super(message, sameEachTime);
+            this.error = error;
+        }
+    }
+
+    /**
      * What to evaluate, and the message to evaluate it against.
      *
      * @param language   the language, simple by default
@@ -200,7 +215,9 @@ public final class ExpressionEvaluator {
             try {
                 evaluateInProcess(ctx, r, result);
             } catch (ToolExecutionException e) {
-                if (!evaluateOnParsedBody(ctx, r, result, e.getMessage())) {
+                // the error of the integration alone: its notes are given again for the answer on the parsed body
+                String error = e instanceof FailedInIntegration f ? f.error : e.getMessage();
+                if (!evaluateOnParsedBody(ctx, r, result, error)) {
                     throw e;
                 }
             }
@@ -208,7 +225,8 @@ public final class ExpressionEvaluator {
             result.put("evaluatedIn", "a local scratch context (no integration selected)");
             evaluateLocally(ctx, r, result);
         }
-        if ("error".equals(result.getString("status"))) {
+        // not again when the answer is already the one on the parsed body, as after a failure in the integration
+        if ("error".equals(result.getString("status")) && !PARSED_BODY.equals(result.getString("evaluatedIn"))) {
             evaluateOnParsedBody(ctx, r, result, result.getString("error"));
         }
         addNullAndElvisNotes(ctx, result, r);
@@ -238,7 +256,7 @@ public final class ExpressionEvaluator {
             result.put("error", BodyKinds.withoutUnmarshalAdvice(error, r.body()));
         }
         if (nothing && hints.isEmpty() && result.get("note") == null && readsBody(r)) {
-            String facts = BodyKinds.facts(r.body());
+            String facts = BodyKinds.facts(r.language(), r.body());
             if (facts != null) {
                 hints.add("it gives nothing: " + facts);
             }
@@ -401,7 +419,7 @@ public final class ExpressionEvaluator {
         JsonObject parsed = new JsonObject();
         evaluateLocally(ctx, r, data, parsed);
         if (!"ok".equals(parsed.getString("status"))) {
-            return failsOnTheParsedBodyToo(result, parsed, data, error);
+            return failsOnTheParsedBodyToo(result, parsed, data, error, r.body());
         }
         result.remove("error");
         result.remove("syntaxError");
@@ -413,11 +431,12 @@ public final class ExpressionEvaluator {
         if (parsed.get("downloaded") != null) {
             result.put("downloaded", parsed.get("downloaded"));
         }
-        String failure = error != null ? BodyKinds.withoutUnmarshalAdvice(firstLine(error)) : "";
+        // the error on the text says no more than that the body is text: it often repeats the whole body (CAMEL-28806)
         addNote(result, "the body is JSON text, so this is the result on that text parsed into a "
                         + (data instanceof Map ? "Map" : "List") + ", as a route has the body after unmarshal: json, or in"
                         + " a split over that data"
-                        + (failure.isEmpty() ? "" : "; on the text itself it fails: " + failure));
+                        + (error == null || error.isBlank()
+                                ? "" : "; on the text itself it fails (the body is text, not data)"));
         return true;
     }
 
@@ -430,7 +449,8 @@ public final class ExpressionEvaluator {
      *
      * @return true when the result is now the error on the parsed body
      */
-    private static boolean failsOnTheParsedBodyToo(JsonObject result, JsonObject parsed, Object data, String error) {
+    private static boolean failsOnTheParsedBodyToo(
+            JsonObject result, JsonObject parsed, Object data, String error, String body) {
         String onData = firstLine(parsed.getString("error"));
         String onText = withoutUnmarshalAdvice(firstLine(error));
         // the syntax check does not depend on the body (for Groovy it runs the script on a null body), so a syntax
@@ -446,8 +466,21 @@ public final class ExpressionEvaluator {
         }
         addNote(result, "the body is JSON text, so this is the error on that text parsed into a "
                         + (data instanceof Map ? "Map" : "List") + ", as a route has the body after unmarshal: json, or in"
-                        + " a split over that data" + (onText.isEmpty() ? "" : "; on the text itself it fails: " + onText));
+                        + " a split over that data"
+                        + (onText.isEmpty() ? "" : "; on the text itself it fails: " + withoutBody(onText, body)));
         return true;
+    }
+
+    /** The longest error on the text that a note quotes. */
+    private static final int MAX_TEXT_ERROR = 160;
+
+    /**
+     * An error on the text, short: the body it repeats is named, not quoted (Key: lines not found in bean: {...} of
+     * type: java.lang.String), and it is cut after {@link #MAX_TEXT_ERROR} characters.
+     */
+    static String withoutBody(String error, String body) {
+        String text = body != null && !body.isBlank() ? error.replace(body.strip(), "the body") : error;
+        return text.length() > MAX_TEXT_ERROR ? text.substring(0, MAX_TEXT_ERROR) + "..." : text;
     }
 
     private static String firstLine(String text) {
@@ -529,7 +562,7 @@ public final class ExpressionEvaluator {
                 : elvis != null ? elvis
                 : path != null ? path
                 : isNull ? nullNote(r.language(), r.expression(), r.headers(), r.variables()) : null;
-        String facts = NULL_NOTE.equals(note) && readsBody(r) ? BodyKinds.facts(r.body()) : null;
+        String facts = NULL_NOTE.equals(note) && readsBody(r) ? BodyKinds.facts(r.language(), r.body()) : null;
         if (facts != null) {
             // an expression of the body: what the body has says more than what else can be null (CAMEL-28806)
             note = "evaluated to null: " + facts;
@@ -779,7 +812,7 @@ public final class ExpressionEvaluator {
                 }
             }
             hints.forEach(h -> sb.append("; ").append(h));
-            throw new ToolExecutionException(sb.toString(), answered);
+            throw new FailedInIntegration(sb.toString(), answered, e.getMessage());
         }
         JsonObject out = null;
         try {

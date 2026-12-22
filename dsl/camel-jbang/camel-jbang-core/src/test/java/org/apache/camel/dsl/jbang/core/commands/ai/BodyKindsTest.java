@@ -133,18 +133,23 @@ class BodyKindsTest {
 
     @Test
     void whatTheBodyHas() {
-        assertThat(BodyKinds.facts("{\"orderId\": 1, \"lines\": []}"))
+        assertThat(BodyKinds.facts("jsonpath", "{\"orderId\": 1, \"lines\": []}"))
                 .isEqualTo("the body is a JSON object with the keys orderId, lines");
-        assertThat(BodyKinds.facts(ORDERS))
+        assertThat(BodyKinds.facts("groovy", ORDERS))
                 .isEqualTo("the body is a JSON array of 1 element, each an object with the keys orderId, items (read"
                            + " one with an index: [0])");
-        assertThat(BodyKinds.facts(XML))
+        assertThat(BodyKinds.facts("xpath", XML))
                 .isEqualTo("the body is XML with the root element s:stock in the namespace urn:acme:stock (every step"
                            + " of an XPath needs a prefix for it), whose child elements are s:item");
-        assertThat(BodyKinds.facts("<order><id>1</id><id>2</id><total/></order>"))
+        // xquery binds the prefix in the query
+        assertThat(BodyKinds.facts("xquery", XML))
+                .isEqualTo("the body is XML with the root element s:stock in the namespace urn:acme:stock (declare"
+                           + " namespace s='urn:acme:stock'; in the query binds the prefix s, which every step needs),"
+                           + " whose child elements are s:item");
+        assertThat(BodyKinds.facts("xpath", "<order><id>1</id><id>2</id><total/></order>"))
                 .isEqualTo("the body is XML with the root element order, whose child elements are id, total");
-        assertThat(BodyKinds.facts("id;amount\n1;10\n2;20")).isEqualTo("the body is CSV text: 3 lines of 2 values");
-        assertThat(BodyKinds.facts("Hello")).isNull();
+        assertThat(BodyKinds.facts("simple", "id;amount\n1;10\n2;20")).isEqualTo("the body is CSV text: 3 lines of 2 values");
+        assertThat(BodyKinds.facts("simple", "Hello")).isNull();
     }
 
     /** q4r transform-order-mapping step 2: body.orderId on an array of one order gave [ORD-1001]. */
