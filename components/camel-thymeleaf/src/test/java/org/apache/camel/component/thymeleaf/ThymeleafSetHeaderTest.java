@@ -41,7 +41,7 @@ public class ThymeleafSetHeaderTest extends CamelSpringTestSupport {
         MockEndpoint mock = getMockEndpoint("mock:result");
         mock.expectedMessageCount(1);
         mock.expectedHeaderReceived("fruit", value);
-        mock.expectedBodyReceived().body().endsWith(expectedBody);
+        mock.message(0).body().endsWith(expectedBody);
         template.request("direct:start", exchange -> {
 
             Message in = exchange.getIn();
