@@ -3944,3 +3944,11 @@ option by its old name must use the new name.
 The XML and YAML model writers now write each of these data formats by its own name inside `dataFormats` (`<json>` in
 XML, `- json:` in YAML). Before, they wrote only its id, in a `<dataFormat>` element or a `dataFormats` entry with no
 kind, so the kind of data format and its options were lost.
+
+=== camel-azure-storage-queue - an unsupported credentialType fails at startup
+
+The `credentialType` option supports `SHARED_ACCOUNT_KEY`, `SHARED_KEY_CREDENTIAL` and `AZURE_IDENTITY`. Any other
+value of the shared `CredentialType` enum (such as `AZURE_SAS`, `CONNECTION_STRING` or `CLIENT_SECRET`) silently used
+the `DefaultAzureCredential` of azure-identity before, as `AZURE_IDENTITY` does. The endpoint now fails to start with an
+`IllegalArgumentException` for such a value, unless the `serviceClient` option is set. Use `credentialType=AZURE_IDENTITY`
+to keep the authentication that was used.

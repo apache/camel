@@ -43,11 +43,16 @@ public final class QueueClientFactory {
                     .endpoint(buildAzureEndpointUri(configuration))
                     .credential(getCredentialForClient(configuration))
                     .buildClient();
-        } else {
+        } else if (CredentialType.AZURE_IDENTITY.equals(type)) {
             return new QueueServiceClientBuilder()
                     .endpoint(buildAzureEndpointUri(configuration))
                     .credential(new DefaultAzureCredentialBuilder().build())
                     .buildClient();
+        } else {
+            throw new IllegalArgumentException(
+                    "The credentialType " + type + " is not supported by the azure-storage-queue component. Use"
+                                               + " SHARED_ACCOUNT_KEY, SHARED_KEY_CREDENTIAL or AZURE_IDENTITY, or set the"
+                                               + " serviceClient option.");
         }
     }
 
