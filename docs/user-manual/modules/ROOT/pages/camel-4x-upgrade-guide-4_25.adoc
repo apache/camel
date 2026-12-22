@@ -4082,3 +4082,11 @@ sender.
 
 The options `requestTimeoutMillis` and `requestTimeoutCheckerIntervalMillis` are only used by the producer, and are now
 in the producer (advanced) group. The Endpoint DSL no longer offers them on the consumer builder.
+
+=== camel-amqp - includeAmqpAnnotations with a plain JmsConfiguration
+
+An `amqp` component created with a plain `JmsConfiguration`, such as `new AMQPComponent(new JmsConfiguration(cf))`,
+cannot map the AMQP message annotations, as only an `AMQPConfiguration` has the `includeAmqpAnnotations` option.
+Setting `includeAmqpAnnotations=true` on such a component now fails with an `IllegalArgumentException` that names the
+configuration class, where before it was ignored without a trace. Use `new AMQPComponent(new AMQPConfiguration(cf))`
+instead.
