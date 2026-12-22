@@ -2246,6 +2246,13 @@ YAML::
 
 === Complete Producer Example
 
+WARNING: `keycloak:admin` runs its operation with the admin credentials configured on the endpoint and does not
+authorize the message sender. A `rest:` or `http` route that feeds `keycloak:admin`, such as the user-management
+routes below, must authorize the incoming request first, for example with a `KeycloakSecurityPolicy`
+(`allowTokenFromHeader=false`, so the identity comes from the verified token and not from a message header) or
+transport-level authentication, and must never be exposed to untrusted input while the endpoint holds master-realm
+credentials. See the KeycloakSecurityPolicy section below.
+
 [tabs]
 ====
 Java::
@@ -2315,9 +2322,17 @@ public class KeycloakManagementRoutes extends RouteBuilder {
 
             .transform().constant("User environment setup completed successfully");
 
+        // keycloak:admin acts with the endpoint's admin credentials and does not check the sender, so the REST
+        // routes below authorize the caller with a KeycloakSecurityPolicy first. allowTokenFromHeader=false keeps
+        // the identity from the verified bearer token, not from a message header.
+        KeycloakSecurityPolicy adminApiPolicy = new KeycloakSecurityPolicy(
+                "http://localhost:8080", "my-company", "my-app", "my-app-secret");
+        adminApiPolicy.setAllowTokenFromHeader(false);
+
         // User management API routes
         from("rest:post:/users")
             .routeId("create-user-api")
+            .policy(adminApiPolicy)
             .log("Creating user: ${body}")
             .setHeader(KeycloakConstants.REALM_NAME, constant("my-company"))
             .setHeader(KeycloakConstants.USERNAME, jsonpath("$.username"))
@@ -2330,6 +2345,7 @@ public class KeycloakManagementRoutes extends RouteBuilder {
 
         from("rest:get:/users")
             .routeId("list-users-api")
+            .policy(adminApiPolicy)
             .log("Listing users")
             .setHeader(KeycloakConstants.REALM_NAME, constant("my-company"))
             .to("keycloak:admin?operation=listUsers")
@@ -2337,6 +2353,7 @@ public class KeycloakManagementRoutes extends RouteBuilder {
 
         from("rest:delete:/users/{username}")
             .routeId("delete-user-api")
+            .policy(adminApiPolicy)
             .log("Deleting user: ${header.username}")
             .setHeader(KeycloakConstants.REALM_NAME, constant("my-company"))
             .setHeader(KeycloakConstants.USERNAME, header("username"))
@@ -2442,7 +2459,9 @@ YAML::
         - transform:
             constant: "User environment setup completed successfully"
 
-# REST API routes for user management
+# REST API routes for user management.
+# Protect the direct: routes these call with a KeycloakSecurityPolicy (allowTokenFromHeader=false)
+# before they reach keycloak:admin; see the WARNING above and the KeycloakSecurityPolicy section below.
 - rest:
     path: /users
     post:
