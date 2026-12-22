@@ -3905,3 +3905,11 @@ option by its old name must use the new name.
 The XML and YAML model writers now write each of these data formats by its own name inside `dataFormats` (`<json>` in
 XML, `- json:` in YAML). Before, they wrote only its id, in a `<dataFormat>` element or a `dataFormats` entry with no
 kind, so the kind of data format and its options were lost.
+
+=== camel-amqp - includeAmqpAnnotations with a plain JmsConfiguration
+
+An `amqp` component created with a plain `JmsConfiguration`, such as `new AMQPComponent(new JmsConfiguration(cf))`,
+cannot map the AMQP message annotations, as only an `AMQPConfiguration` has the `includeAmqpAnnotations` option.
+Setting `includeAmqpAnnotations=true` on an endpoint of such a component now fails with an `IllegalArgumentException`
+that names the configuration class, instead of a `ClassCastException`. Setting it on the component now fails the same
+way, where before it was ignored without a trace. Use `new AMQPComponent(new AMQPConfiguration(cf))` instead.
