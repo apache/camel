@@ -1202,6 +1202,32 @@ frame that declares a negative length, a compressed frame with a payload length 
 compressed frame nested in the payload of another compressed frame (Beats never sends one), and a
 compressed payload that ends with an incomplete frame.
 
+=== camel-mock - expectedBodyReceived() fails when a predicate is added to it
+
+A predicate added to `MockEndpoint.expectedBodyReceived()` was never checked. For example,
+`mock.expectedBodyReceived().body().isEqualTo("foo")` passed whatever the body was. Adding a predicate now fails with an
+`AssertionError` that tells what to use instead, so tests that passed without checking the body can start to fail.
+
+Use `message(index)` or `allMessages()` for predicates. Unlike `expectedBodyReceived()`, they do not set the expected
+number of messages, so also call `expectedMessageCount`:
+
+[source,java]
+----
+mock.expectedMessageCount(1);
+mock.message(0).body().isEqualTo("foo");
+----
+
+Or give the expected body as an expression:
+
+[source,java]
+----
+mock.expectedBodyReceived().constant("foo");
+----
+
+To check the type of the body, use `mock.message(0).body().isInstanceOf(Foo.class)`.
+`mock.expectedBodyReceived().body(Foo.class)` is still accepted, but it only compares the body with itself converted to
+that type.
+
 === camel-micrometer - counter decrement is deprecated
 
 The `decrement` option and the `CamelMetricsCounterDecrement` header of the counter type are deprecated. Micrometer
