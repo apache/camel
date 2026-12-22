@@ -20,6 +20,7 @@ import java.lang.reflect.Field;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicReference;
@@ -28,8 +29,17 @@ import org.apache.camel.Exchange;
 import org.apache.camel.component.milo.MiloConstants;
 import org.apache.camel.impl.DefaultCamelContext;
 import org.apache.camel.support.DefaultExchange;
+import org.apache.logging.log4j.Level;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.core.LogEvent;
+import org.apache.logging.log4j.core.Logger;
+import org.apache.logging.log4j.core.appender.AbstractAppender;
+import org.apache.logging.log4j.core.config.Property;
+import org.eclipse.milo.opcua.stack.core.StatusCodes;
+import org.eclipse.milo.opcua.stack.core.types.builtin.DiagnosticInfo;
 import org.eclipse.milo.opcua.stack.core.types.builtin.ExpandedNodeId;
 import org.eclipse.milo.opcua.stack.core.types.builtin.StatusCode;
+import org.eclipse.milo.opcua.stack.core.types.builtin.Variant;
 import org.eclipse.milo.opcua.stack.core.types.enumerated.BrowseDirection;
 import org.eclipse.milo.opcua.stack.core.types.structured.BrowseResult;
 import org.eclipse.milo.opcua.stack.core.types.structured.CallMethodResult;
@@ -182,6 +192,68 @@ class MiloClientProducerWriteFailureTest {
     }
 
     /**
+     * Verifies that a failed write that is not awaited is logged at WARN level, as the route cannot see it.
+     */
+    @Test
+    void testNonAwaitedWriteServiceFailureIsLoggedAtWarn() throws Exception {
+        CompletableFuture<StatusCode> failingWrite = new CompletableFuture<>();
+        failingWrite.completeExceptionally(new RuntimeException("Bad_Timeout OPC-UA service fault"));
+
+        List<LogEvent> warnings = warningsOf(
+                new StubMiloClientConnection(failingWrite, CompletableFuture.completedFuture(null)), null);
+
+        assertEquals(1, warnings.size(), warnings.toString());
+        String message = warnings.get(0).getMessage().getFormattedMessage();
+        assertTrue(message.contains("write to node ns=1;s=myNode"), message);
+        assertTrue(message.contains("Bad_Timeout OPC-UA service fault"), message);
+    }
+
+    /**
+     * Verifies that a write that is not awaited and that the server answers with a Bad status code is logged at WARN
+     * level, and that a Good status code is not logged.
+     */
+    @Test
+    void testNonAwaitedWriteBadStatusIsLoggedAtWarn() throws Exception {
+        List<LogEvent> warnings = warningsOf(
+                new StubMiloClientConnection(
+                        CompletableFuture.completedFuture(new StatusCode(StatusCodes.Bad_NodeIdUnknown)),
+                        CompletableFuture.completedFuture(null)),
+                null);
+        assertEquals(1, warnings.size(), warnings.toString());
+        String message = warnings.get(0).getMessage().getFormattedMessage();
+        assertTrue(message.contains("write to node ns=1;s=myNode"), message);
+        assertTrue(message.contains("Bad_NodeIdUnknown"), message);
+
+        assertEquals(List.of(), warningsOf(
+                new StubMiloClientConnection(
+                        CompletableFuture.completedFuture(StatusCode.GOOD), CompletableFuture.completedFuture(null)),
+                null));
+    }
+
+    /**
+     * Verifies that a method call that is not awaited is logged at WARN level when it fails or has a Bad status code.
+     */
+    @Test
+    void testNonAwaitedCallFailureIsLoggedAtWarn() throws Exception {
+        CompletableFuture<CallMethodResult> failingCall = new CompletableFuture<>();
+        failingCall.completeExceptionally(new RuntimeException("Bad_Timeout OPC-UA service fault"));
+        List<LogEvent> warnings = warningsOf(
+                new StubMiloClientConnection(CompletableFuture.completedFuture(null), failingCall), "ns=1;s=myMethod");
+        assertEquals(1, warnings.size(), warnings.toString());
+        assertTrue(warnings.get(0).getMessage().getFormattedMessage()
+                .contains("call of method ns=1;s=myMethod on node ns=1;s=myNode"));
+
+        CallMethodResult badResult = new CallMethodResult(
+                new StatusCode(StatusCodes.Bad_MethodInvalid), new StatusCode[0], new DiagnosticInfo[0], new Variant[0]);
+        warnings = warningsOf(
+                new StubMiloClientConnection(
+                        CompletableFuture.completedFuture(null), CompletableFuture.completedFuture(badResult)),
+                "ns=1;s=myMethod");
+        assertEquals(1, warnings.size(), warnings.toString());
+        assertTrue(warnings.get(0).getMessage().getFormattedMessage().contains("Bad_MethodInvalid"));
+    }
+
+    /**
      * Verifies that a read operation (CamelMiloNodeIds header) waits for the async readValues future even when
      * {@code defaultAwaitWrites} is false and {@code CamelMiloAwait} is not set.
      */
@@ -233,6 +305,44 @@ class MiloClientProducerWriteFailureTest {
         assertFalse(syncDone, "Failed read must still complete through the async callback");
         assertTrue(latch.await(5, TimeUnit.SECONDS), "Producer callback must complete within 5 seconds");
         assertNotNull(exchange.getException(), "Exchange must carry the exception from a failed read");
+    }
+
+    /**
+     * Runs a write or method call that is not awaited, and returns the WARN events that the producer logged for it.
+     */
+    private List<LogEvent> warningsOf(StubMiloClientConnection stubConnection, String methodIdStr) throws Exception {
+        try (WarnCapture capture = new WarnCapture()) {
+            Exchange exchange = runProducerWithStubConnection(stubConnection, methodIdStr, false);
+            assertNull(exchange.getException());
+            return List.copyOf(capture.events);
+        }
+    }
+
+    /**
+     * Captures the WARN events of the logger of the producer while it is open.
+     */
+    private static final class WarnCapture extends AbstractAppender implements AutoCloseable {
+        private final List<LogEvent> events = new CopyOnWriteArrayList<>();
+        private final Logger logger = (Logger) LogManager.getLogger(MiloClientProducer.class);
+
+        WarnCapture() {
+            super("WarnCapture-MiloClientProducer", null, null, true, Property.EMPTY_ARRAY);
+            start();
+            logger.addAppender(this);
+        }
+
+        @Override
+        public void append(LogEvent event) {
+            if (event.getLevel() == Level.WARN) {
+                events.add(event.toImmutable());
+            }
+        }
+
+        @Override
+        public void close() {
+            logger.removeAppender(this);
+            stop();
+        }
     }
 
     /**

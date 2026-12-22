@@ -3998,3 +3998,15 @@ The `put` operation now sets as the body the value that `KeyValueRepository.put`
 replaced. Before, it read the key with a separate `get` first, so two exchanges that put the same key at the same time
 could both get the same old value, and a remote backend had two round trips per put. A custom `KeyValueRepository` must
 return the previous value from `put`, as the SPI says, otherwise the body is now `null`.
+
+=== camel-milo - every configured security policy of milo-server gets endpoints, and option labels
+
+The `securityPolicies` and `securityPoliciesById` options of the `milo-server` component now create endpoints for every
+security policy other than `None`, such as `Aes128_Sha256_RsaOaep` or `Aes256_Sha256_RsaPss`: a TCP endpoint with the
+security mode `SignAndEncrypt` and an HTTPS endpoint with the security mode `Sign`, as for `Basic256Sha256`. Before, only
+`None` and `Basic256Sha256` created endpoints, and the other policies were ignored without a message.
+
+The `milo-client` options `samplingInterval`, `queueSize`, `omitNullValues`, `monitorFilterType`,
+`dataChangeFilterDeadbandType`, `dataChangeFilterDeadbandValue` and `dataChangeFilterTrigger` now have the `consumer`
+label, and `method` and `defaultAwaitWrites` the `producer` label, as only the consumer or the producer uses them. The
+Endpoint DSL no longer offers them on the producer or the consumer builder that does not use them.
