@@ -3905,3 +3905,14 @@ option by its old name must use the new name.
 The XML and YAML model writers now write each of these data formats by its own name inside `dataFormats` (`<json>` in
 XML, `- json:` in YAML). Before, they wrote only its id, in a `<dataFormat>` element or a `dataFormats` entry with no
 kind, so the kind of data format and its options were lost.
+
+=== camel-rest - a port of the rest configuration without a host is no host for the producer
+
+When neither the `rest` endpoint nor the `rest` component has a `host`, the producer takes the host of the rest
+configuration. When the rest configuration had a port but no host (as is usual for the consumer, such as
+`restConfiguration().port(8080)`), the producer called `http://null:8080`. It now fails to start with the message that
+a host must be configured, as it does when the rest configuration has no port either. An empty `host` option also fails
+to start the producer, where it was turned into `http://`.
+
+The `routeId` option of the `rest` endpoint is labeled `consumer`, as only the consumer uses it (it stores it in the
+rest registry). The Endpoint DSL no longer has a `routeId` method on the producer builder of `rest`.

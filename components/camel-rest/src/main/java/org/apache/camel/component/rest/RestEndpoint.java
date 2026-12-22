@@ -136,7 +136,7 @@ public class RestEndpoint extends DefaultEndpoint {
                             + " than off, the producer reads a JSON or XML response into this class, and without it the"
                             + " producer does not read the response. The consumer stores it in the rest registry.")
     private String outType;
-    @UriParam(label = "common",
+    @UriParam(label = "consumer",
               description = "The id of the route of this REST service, which the consumer stores in the rest registry to"
                             + " count the requests of the service. The Rest DSL sets it to the id of the route that it"
                             + " creates. This option does not set the id of the route.")
