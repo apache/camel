@@ -3906,7 +3906,13 @@ The XML and YAML model writers now write each of these data formats by its own n
 XML, `- json:` in YAML). Before, they wrote only its id, in a `<dataFormat>` element or a `dataFormats` entry with no
 kind, so the kind of data format and its options were lost.
 
-=== camel-webhook - the webhookComponentName of the endpoint is checked
+=== camel-webhook - webhookPath for WhatsApp, and the webhookComponentName of the endpoint is checked
+
+The `webhookPath` option of a `webhook:whatsapp:...` endpoint (or of the webhook component) is now used. Before, the
+WhatsApp component always replaced it with its own `webhookPath` (`camel-whatsapp/webhook` by default), so the
+webhook was exposed at that path whatever `webhookPath` was set to. A route that sets `webhookPath` on a WhatsApp
+webhook endpoint now receives the requests of WhatsApp at that path, and the callback URL in the Meta app dashboard
+must match it. Without `webhookPath`, the path stays `camel-whatsapp/webhook`.
 
 A `webhookComponentName` set on the endpoint is now checked against the `component` of the REST configuration, as one
 set on the webhook component already was. When both are set and differ, creating the endpoint now fails with an
