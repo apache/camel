@@ -64,6 +64,7 @@ public final class SecurityUtils {
         map.put("allowjavaserializedobject", new SecurityOption(INSECURE_SERIALIZATION, "true"));
         map.put("allowlocalpathfromheader", new SecurityOption(INSECURE_DEV, "true"));
         map.put("allowlocalwebhookurls", new SecurityOption(INSECURE_DEV, "true"));
+        map.put("allowoperationheader", new SecurityOption(INSECURE_DEV, "true"));
         map.put("allowpredicatefrommessage", new SecurityOption(INSECURE_DEV, "true"));
         map.put("allowserializedheaders", new SecurityOption(INSECURE_SERIALIZATION, "true"));
         map.put("allowurlbody", new SecurityOption(INSECURE_DEV, "true"));
