@@ -50,7 +50,7 @@ stylesheet instead of your own.
 
 Some options inherited from the XSLT component work differently in XJ:
 
-* `allowStAX` has no effect: XJ always uses StAX, as it reads JSON and writes JSON as a stream of StAX events.
+* `allowStAX` is not an option of XJ, which always uses StAX: a URI that sets it still works, but it has no effect.
 * `useJsonBody` has no effect with `transformDirection=JSON2XML`, as XJ reads the JSON body itself. With
   `transformDirection=XML2JSON` it converts a JSON body to the XML representation of the XPath function
   `json-to-xml()` before the transformation.

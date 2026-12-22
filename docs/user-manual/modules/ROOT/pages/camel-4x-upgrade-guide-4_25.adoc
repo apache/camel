@@ -3905,3 +3905,9 @@ option by its old name must use the new name.
 The XML and YAML model writers now write each of these data formats by its own name inside `dataFormats` (`<json>` in
 XML, `- json:` in YAML). Before, they wrote only its id, in a `<dataFormat>` element or a `dataFormats` entry with no
 kind, so the kind of data format and its options were lost.
+
+=== camel-xj - allowStAX is not an option of xj
+
+The `allowStAX` option, inherited from `xslt-saxon`, is no longer an option of `xj`: it had no effect, as `xj` always
+uses StAX. An endpoint URI that sets it still works, and the option is still ignored. The `xj` Endpoint DSL builder no
+longer has `allowStAX()`: remove the call.
