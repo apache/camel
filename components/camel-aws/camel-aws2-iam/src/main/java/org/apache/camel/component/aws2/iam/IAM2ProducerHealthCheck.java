@@ -20,6 +20,7 @@ import java.util.Map;
 
 import org.apache.camel.health.HealthCheckResultBuilder;
 import org.apache.camel.impl.health.AbstractHealthCheck;
+import org.apache.camel.util.ObjectHelper;
 import software.amazon.awssdk.core.exception.SdkClientException;
 import software.amazon.awssdk.regions.Region;
 import software.amazon.awssdk.services.iam.IamClient;
@@ -37,7 +38,9 @@ public class IAM2ProducerHealthCheck extends AbstractHealthCheck {
     protected void doCall(HealthCheckResultBuilder builder, Map<String, Object> options) {
         try {
             IAM2Configuration configuration = endpoint.getConfiguration();
-            if (!IamClient.serviceMetadata().regions().contains(Region.of(configuration.getRegion()))) {
+            // the region option is only used to build a client, not when a client is set or autowired
+            if (configuration.getIamClient() == null && ObjectHelper.isNotEmpty(configuration.getRegion())
+                    && !IamClient.serviceMetadata().regions().contains(Region.of(configuration.getRegion()))) {
                 builder.message("The service is not supported in this region");
                 builder.down();
                 return;

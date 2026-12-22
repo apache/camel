@@ -95,12 +95,11 @@ public class RocketMQEndpoint extends DefaultEndpoint implements AsyncEndpoint, 
               label = "common", defaultValue = "localhost:9876")
     private String namesrvAddr = "localhost:9876";
     @UriParam(description = "The namespace of the topics and groups, which the RocketMQ client sends with each request. Set"
-                            + " it for a RocketMQ instance that uses namespaces, such as a serverless instance. The consumer of"
-                            + " replyToTopic does not use it.",
+                            + " it for a RocketMQ instance that uses namespaces, such as a serverless instance.",
               label = "common")
     private String namespace;
     @UriParam(description = "Whether the producer and the consumer record message traces, which the RocketMQ client sends to"
-                            + " the trace topic RMQ_SYS_TRACE_TOPIC. The consumer of replyToTopic does not record traces.",
+                            + " the trace topic RMQ_SYS_TRACE_TOPIC.",
               label = "common")
     private boolean enableTrace;
     @UriParam(description = "The access channel of the RocketMQ client: LOCAL for an Apache RocketMQ cluster, or CLOUD for a"
@@ -111,11 +110,11 @@ public class RocketMQEndpoint extends DefaultEndpoint implements AsyncEndpoint, 
     @UriParam(description = "How long, in milliseconds, the producer waits for the reply of an InOut exchange on replyToTopic"
                             + " before it fails the exchange with an ExchangeTimedOutException. A value of 0 or less waits for"
                             + " Integer.MAX_VALUE milliseconds (about 24 days).",
-              label = "advanced", defaultValue = "10000")
+              label = "producer,advanced", defaultValue = "10000")
     private long requestTimeoutMillis = 10000L;
     @UriParam(description = "How often, in milliseconds, the producer checks for InOut exchanges whose requestTimeoutMillis"
                             + " has passed. A timeout can be detected up to this interval late.",
-              label = "advanced", defaultValue = "1000")
+              label = "producer,advanced", defaultValue = "1000")
     private long requestTimeoutCheckerIntervalMillis = 1000L;
     @UriParam(description = "Whether the producer waits for the send result before the exchange continues. When true, a send"
                             + " that fails, or whose status is not SEND_OK, fails the exchange. When false, an InOnly exchange"
@@ -125,13 +124,11 @@ public class RocketMQEndpoint extends DefaultEndpoint implements AsyncEndpoint, 
               label = "producer", defaultValue = "true")
     private boolean waitForSendResult = true;
     @UriParam(description = "The access key of the RocketMQ ACL credentials. The producer and the consumer sign their"
-                            + " requests only when both accessKey and secretKey are set. The consumer of replyToTopic does not"
-                            + " use it.",
+                            + " requests only when both accessKey and secretKey are set.",
               label = "security", security = "secret")
     private String accessKey;
     @UriParam(description = "The secret key of the RocketMQ ACL credentials. The producer and the consumer sign their"
-                            + " requests only when both accessKey and secretKey are set. The consumer of replyToTopic does not"
-                            + " use it.",
+                            + " requests only when both accessKey and secretKey are set.",
               label = "security", security = "secret")
     private String secretKey;
 
@@ -250,7 +247,7 @@ public class RocketMQEndpoint extends DefaultEndpoint implements AsyncEndpoint, 
 
     /**
      * The namespace of the topics and groups, which the RocketMQ client sends with each request. Set it for a RocketMQ
-     * instance that uses namespaces, such as a serverless instance. The consumer of replyToTopic does not use it.
+     * instance that uses namespaces, such as a serverless instance.
      */
     public void setNamespace(String namespace) {
         this.namespace = namespace;
@@ -262,7 +259,7 @@ public class RocketMQEndpoint extends DefaultEndpoint implements AsyncEndpoint, 
 
     /**
      * Whether the producer and the consumer record message traces, which the RocketMQ client sends to the trace topic
-     * RMQ_SYS_TRACE_TOPIC. The consumer of replyToTopic does not record traces.
+     * RMQ_SYS_TRACE_TOPIC.
      */
     public void setEnableTrace(boolean enableTrace) {
         this.enableTrace = enableTrace;
@@ -374,7 +371,7 @@ public class RocketMQEndpoint extends DefaultEndpoint implements AsyncEndpoint, 
 
     /**
      * The access key of the RocketMQ ACL credentials. The producer and the consumer sign their requests only when both
-     * accessKey and secretKey are set. The consumer of replyToTopic does not use it.
+     * accessKey and secretKey are set.
      */
     public void setAccessKey(String accessKey) {
         this.accessKey = accessKey;
@@ -386,7 +383,7 @@ public class RocketMQEndpoint extends DefaultEndpoint implements AsyncEndpoint, 
 
     /**
      * The secret key of the RocketMQ ACL credentials. The producer and the consumer sign their requests only when both
-     * accessKey and secretKey are set. The consumer of replyToTopic does not use it.
+     * accessKey and secretKey are set.
      */
     public void setSecretKey(String secretKey) {
         this.secretKey = secretKey;

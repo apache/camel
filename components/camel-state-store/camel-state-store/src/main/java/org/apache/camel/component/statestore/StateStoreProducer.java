@@ -56,9 +56,7 @@ public class StateStoreProducer extends DefaultProducer {
             case put -> {
                 String key = requireKey(message);
                 Object value = KeyValueRepositoryHelper.toStorableBody(message);
-                // KeyValueRepository.put() is void; retrieve old value first for backward compat
-                Object previous = backend.get(key);
-                backend.put(key, value, ttl);
+                Object previous = backend.put(key, value, ttl);
                 message.setBody(previous);
             }
             case putIfAbsent -> {

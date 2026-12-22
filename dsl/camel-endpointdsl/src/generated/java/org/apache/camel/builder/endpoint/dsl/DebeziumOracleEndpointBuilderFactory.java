@@ -339,6 +339,80 @@ public interface DebeziumOracleEndpointBuilderFactory {
             return this;
         }
         /**
+         * How long to wait before a failed engine is restarted, when
+         * restartOnFailure is true. The default is 10 seconds.
+         * 
+         * The option is a: <code>long</code> type.
+         * 
+         * Default: 10000
+         * Group: consumer
+         * 
+         * @param restartDelay the value to set
+         * @return the dsl builder
+         */
+        default DebeziumOracleEndpointBuilder restartDelay(long restartDelay) {
+            doSetProperty("restartDelay", restartDelay);
+            return this;
+        }
+        /**
+         * How long to wait before a failed engine is restarted, when
+         * restartOnFailure is true. The default is 10 seconds.
+         * 
+         * The option will be converted to a <code>long</code> type.
+         * 
+         * Default: 10000
+         * Group: consumer
+         * 
+         * @param restartDelay the value to set
+         * @return the dsl builder
+         */
+        default DebeziumOracleEndpointBuilder restartDelay(String restartDelay) {
+            doSetProperty("restartDelay", restartDelay);
+            return this;
+        }
+        /**
+         * Whether to start a new Debezium engine, after restartDelay, when the
+         * engine fails after the consumer has started. It continues from the
+         * stored offsets, and is tried again until it runs or the consumer is
+         * stopped. Each failure is reported to the exception handler, and the
+         * health check is DOWN until the new engine polls. When false, the
+         * consumer receives no more events after such a failure until the route
+         * is restarted.
+         * 
+         * The option is a: <code>boolean</code> type.
+         * 
+         * Default: false
+         * Group: consumer
+         * 
+         * @param restartOnFailure the value to set
+         * @return the dsl builder
+         */
+        default DebeziumOracleEndpointBuilder restartOnFailure(boolean restartOnFailure) {
+            doSetProperty("restartOnFailure", restartOnFailure);
+            return this;
+        }
+        /**
+         * Whether to start a new Debezium engine, after restartDelay, when the
+         * engine fails after the consumer has started. It continues from the
+         * stored offsets, and is tried again until it runs or the consumer is
+         * stopped. Each failure is reported to the exception handler, and the
+         * health check is DOWN until the new engine polls. When false, the
+         * consumer receives no more events after such a failure until the route
+         * is restarted.
+         * 
+         * The option will be converted to a <code>boolean</code> type.
+         * 
+         * Default: false
+         * Group: consumer
+         * 
+         * @param restartOnFailure the value to set
+         * @return the dsl builder
+         */
+        default DebeziumOracleEndpointBuilder restartOnFailure(String restartOnFailure) {
+            doSetProperty("restartOnFailure", restartOnFailure);
+            return this;
+        }
+        /**
          * Sets the specific archive log destination as the source for reading
          * archive logs.When not set, the connector will automatically select
          * the first LOCAL and VALID destination.

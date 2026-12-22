@@ -122,6 +122,18 @@ public abstract class EmbeddedDebeziumConfiguration implements Cloneable {
                             + " not read this property: it always stores the values of the offsets as JSON, so this option"
                             + " has no effect.")
     private String internalValueConverter = JsonConverter.class.getName();
+    @UriParam(label = LABEL_NAME, defaultValue = "false",
+              description = "Whether to start a new Debezium engine, after restartDelay, when the engine fails after the"
+                            + " consumer has started. It continues from the stored offsets, and is tried again until it"
+                            + " runs or the consumer is stopped. Each failure is reported to the exception handler, and the"
+                            + " health check is DOWN until the new engine polls. When false, the consumer receives no more"
+                            + " events after such a failure until the route is restarted.")
+    private boolean restartOnFailure;
+    @UriParam(label = LABEL_NAME, defaultValue = "10000",
+              description = "How long to wait before a failed engine is restarted, when restartOnFailure is true. The"
+                            + " default is 10 seconds.",
+              javaType = "java.time.Duration")
+    private long restartDelay = 10000;
     // Additional properties
     @UriParam(label = LABEL_NAME, prefix = "additionalProperties.", multiValue = true,
               description = "Properties for the Debezium engine and connector that have no option of their own, such as"
@@ -512,6 +524,31 @@ public abstract class EmbeddedDebeziumConfiguration implements Cloneable {
     @Deprecated
     public void setInternalValueConverter(String internalValueConverter) {
         this.internalValueConverter = internalValueConverter;
+    }
+
+    public boolean isRestartOnFailure() {
+        return restartOnFailure;
+    }
+
+    /**
+     * Whether to start a new Debezium engine, after restartDelay, when the engine fails after the consumer has started.
+     * It continues from the stored offsets, and is tried again until it runs or the consumer is stopped. Each failure
+     * is reported to the exception handler, and the health check is DOWN until the new engine polls. When false, the
+     * consumer receives no more events after such a failure until the route is restarted.
+     */
+    public void setRestartOnFailure(boolean restartOnFailure) {
+        this.restartOnFailure = restartOnFailure;
+    }
+
+    public long getRestartDelay() {
+        return restartDelay;
+    }
+
+    /**
+     * How long to wait before a failed engine is restarted, when restartOnFailure is true. The default is 10 seconds.
+     */
+    public void setRestartDelay(long restartDelay) {
+        this.restartDelay = restartDelay;
     }
 
     /**

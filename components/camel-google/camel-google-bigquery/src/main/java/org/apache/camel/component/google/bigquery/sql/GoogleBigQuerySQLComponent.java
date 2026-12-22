@@ -24,11 +24,13 @@ import org.apache.camel.component.google.bigquery.GoogleBigQueryConnectionFactor
 import org.apache.camel.spi.Metadata;
 import org.apache.camel.spi.annotations.Component;
 import org.apache.camel.support.DefaultComponent;
+import org.apache.camel.util.ObjectHelper;
 
 @Component("google-bigquery-sql")
 public class GoogleBigQuerySQLComponent extends DefaultComponent {
 
-    @Metadata(description = "The ID of a Google Cloud project. Not used: an endpoint takes the project ID from its URI.")
+    @Metadata(description = "The ID of the Google Cloud project for the endpoints that leave the projectId of their URI"
+                            + " empty, such as google-bigquery-sql::classpath:query.sql.")
     private String projectId;
 
     @Metadata
@@ -69,6 +71,10 @@ public class GoogleBigQuerySQLComponent extends DefaultComponent {
 
         GoogleBigQuerySQLEndpoint endpoint = new GoogleBigQuerySQLEndpoint(uri, this, conf);
         setProperties(endpoint, parameters);
+        // the project of the component, for an endpoint that leaves it empty in its URI
+        if (ObjectHelper.isEmpty(conf.getProjectId())) {
+            conf.setProjectId(projectId);
+        }
         return endpoint;
     }
 
@@ -77,7 +83,8 @@ public class GoogleBigQuerySQLComponent extends DefaultComponent {
     }
 
     /**
-     * The ID of a Google Cloud project. Not used: an endpoint takes the project ID from its URI.
+     * The ID of the Google Cloud project for the endpoints that leave the projectId of their URI empty, such as
+     * google-bigquery-sql::classpath:query.sql.
      */
     public void setProjectId(String projectId) {
         this.projectId = projectId;

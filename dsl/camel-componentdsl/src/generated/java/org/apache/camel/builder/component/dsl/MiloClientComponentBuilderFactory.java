@@ -317,12 +317,14 @@ public interface MiloClientComponentBuilderFactory {
             return this;
         }
     
+        
         /**
          * The type of the key store of keyStoreUrl, as a java.security.KeyStore
-         * type. The default is PKCS12.
+         * type.
          * 
          * The option is a: &lt;code&gt;java.lang.String&lt;/code&gt; type.
          * 
+         * Default: PKCS12
          * Group: client
          * 
          * &#64;param keyStoreType the value to set

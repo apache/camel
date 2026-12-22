@@ -253,6 +253,13 @@ from("direct:query")
     .log("${body.rows.size} rows");
 ----
 
+=== Paging the list operations
+
+The operations `listBatchLoadTasks`, `listDatabases`, `listTables` and `listScheduledQueries` also return one page. The
+`CamelAwsTimestreamMaxResults` header sets the maximum number of items of a page, and when more pages follow, the
+`CamelAwsTimestreamNextToken` header holds the token of the next page. Send the same operation again with this header
+to read the next page; after the last page, the header is removed.
+
 === Using a POJO as body
 
 Sometimes building an AWS Request can be complex because of multiple options. We introduce the possibility to use a POJO as the body.

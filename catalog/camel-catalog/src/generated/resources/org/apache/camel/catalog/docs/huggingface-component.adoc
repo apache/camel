@@ -321,6 +321,13 @@ public TranslationPredictor myCustomPredictor() {
     return new TranslationPredictor();
 }
 ----
+
+NOTE: A predictor bean belongs to one endpoint. Two endpoints that name the same singleton bean share one instance:
+each producer sets its endpoint on it and loads its model into it, so the last endpoint to start wins, and stopping
+either endpoint closes the model of the other. To use one bean definition for several endpoints, register it with
+prototype scope (such as `@Scope("prototype")` in Spring, or `bindAsPrototype` on the Camel registry), so each
+registry lookup gives a new instance.
+
 Route:
 [tabs]
 ====

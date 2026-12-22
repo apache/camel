@@ -317,6 +317,47 @@ public interface DebeziumSqlserverComponentBuilderFactory {
     
         
         /**
+         * How long to wait before a failed engine is restarted, when
+         * restartOnFailure is true. The default is 10 seconds.
+         * 
+         * The option is a: &lt;code&gt;long&lt;/code&gt; type.
+         * 
+         * Default: 10000
+         * Group: consumer
+         * 
+         * &#64;param restartDelay the value to set
+         * &#64;return the dsl builder
+         */
+        default DebeziumSqlserverComponentBuilder restartDelay(long restartDelay) {
+            doSetProperty("restartDelay", restartDelay);
+            return this;
+        }
+    
+        
+        /**
+         * Whether to start a new Debezium engine, after restartDelay, when the
+         * engine fails after the consumer has started. It continues from the
+         * stored offsets, and is tried again until it runs or the consumer is
+         * stopped. Each failure is reported to the exception handler, and the
+         * health check is DOWN until the new engine polls. When false, the
+         * consumer receives no more events after such a failure until the route
+         * is restarted.
+         * 
+         * The option is a: &lt;code&gt;boolean&lt;/code&gt; type.
+         * 
+         * Default: false
+         * Group: consumer
+         * 
+         * &#64;param restartOnFailure the value to set
+         * &#64;return the dsl builder
+         */
+        default DebeziumSqlserverComponentBuilder restartOnFailure(boolean restartOnFailure) {
+            doSetProperty("restartOnFailure", restartOnFailure);
+            return this;
+        }
+    
+        
+        /**
          * Whether autowiring is enabled. This is used for automatic autowiring
          * options (the option must be marked as autowired) by looking up in the
          * registry to find if there is a single instance of matching type,
@@ -2361,6 +2402,8 @@ public interface DebeziumSqlserverComponentBuilderFactory {
             case "offsetStoragePartitions": getOrCreateConfiguration((DebeziumSqlserverComponent) component).setOffsetStoragePartitions((int) value); return true;
             case "offsetStorageReplicationFactor": getOrCreateConfiguration((DebeziumSqlserverComponent) component).setOffsetStorageReplicationFactor((int) value); return true;
             case "offsetStorageTopic": getOrCreateConfiguration((DebeziumSqlserverComponent) component).setOffsetStorageTopic((java.lang.String) value); return true;
+            case "restartDelay": getOrCreateConfiguration((DebeziumSqlserverComponent) component).setRestartDelay((long) value); return true;
+            case "restartOnFailure": getOrCreateConfiguration((DebeziumSqlserverComponent) component).setRestartOnFailure((boolean) value); return true;
             case "autowiredEnabled": ((DebeziumSqlserverComponent) component).setAutowiredEnabled((boolean) value); return true;
             case "binaryHandlingMode": getOrCreateConfiguration((DebeziumSqlserverComponent) component).setBinaryHandlingMode((java.lang.String) value); return true;
             case "columnExcludeList": getOrCreateConfiguration((DebeziumSqlserverComponent) component).setColumnExcludeList((java.lang.String) value); return true;

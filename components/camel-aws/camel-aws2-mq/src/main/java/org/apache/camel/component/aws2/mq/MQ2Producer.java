@@ -212,8 +212,6 @@ public class MQ2Producer extends DefaultProducer {
             if (ObjectHelper.isNotEmpty(exchange.getIn().getHeader(MQ2Constants.BROKER_ENGINE_VERSION))) {
                 brokerEngineVersion = exchange.getIn().getHeader(MQ2Constants.BROKER_ENGINE_VERSION, String.class);
                 builder.engineVersion(brokerEngineVersion);
-            } else {
-                throw new IllegalArgumentException("Broker Engine Version must be specified");
             }
             if (ObjectHelper.isNotEmpty(exchange.getIn().getHeader(MQ2Constants.BROKER_DEPLOYMENT_MODE))) {
                 deploymentMode = exchange.getIn().getHeader(MQ2Constants.BROKER_DEPLOYMENT_MODE, String.class);
@@ -231,8 +229,6 @@ public class MQ2Producer extends DefaultProducer {
             if (ObjectHelper.isNotEmpty(brokerUsers)) {
                 users = toUsers(brokerUsers);
                 builder.users(users);
-            } else {
-                throw new IllegalArgumentException("A Users list must be specified");
             }
             if (ObjectHelper.isNotEmpty(exchange.getIn().getHeader(MQ2Constants.BROKER_PUBLICLY_ACCESSIBLE))) {
                 publiclyAccessible = exchange.getIn().getHeader(MQ2Constants.BROKER_PUBLICLY_ACCESSIBLE, Boolean.class);

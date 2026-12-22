@@ -911,6 +911,7 @@ public interface GitEndpointBuilderFactory {
          * 
          * The option is a: <code>int</code> type.
          * 
+         * Default: 0
          * Group: producer
          * 
          * @param depth the value to set
@@ -928,6 +929,7 @@ public interface GitEndpointBuilderFactory {
          * 
          * The option will be converted to a <code>int</code> type.
          * 
+         * Default: 0
          * Group: producer
          * 
          * @param depth the value to set
@@ -1006,7 +1008,6 @@ public interface GitEndpointBuilderFactory {
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
-         * Default: master
          * Group: producer
          * 
          * @param targetBranchName the value to set

@@ -144,7 +144,7 @@ public class SlackConsumer extends ScheduledBatchPollingConsumer {
                 .channel(channelId)
                 .oldest(timestamp)
                 .cursor(cursor)
-                .limit(timestamp != null ? Integer.parseInt(slackEndpoint.getMaxResults()) : 1));
+                .limit(timestamp != null ? slackEndpoint.getMaxResults() : 1));
 
         if (!response.isOk()) {
             throw new RuntimeCamelException("API request conversations.history to Slack failed: " + response);
@@ -234,18 +234,31 @@ public class SlackConsumer extends ScheduledBatchPollingConsumer {
                 throw new RuntimeCamelException("API request conversations.list to Slack failed: " + response);
             }
 
-            return response.getChannels().stream()
-                    .filter(it -> it.getName().equals(channel))
+            String nextCursor = response.getResponseMetadata() != null ? response.getResponseMetadata().getNextCursor() : null;
+            List<Conversation> conversations = response.getChannels() != null ? response.getChannels() : List.of();
+            return conversations.stream()
+                    .filter(it -> isConversation(it, channel))
                     .map(Conversation::getId)
                     .findFirst().orElseGet(() -> {
-                        if (ObjectHelper.isEmpty(response.getResponseMetadata().getNextCursor())) {
+                        if (ObjectHelper.isEmpty(nextCursor)) {
                             throw new RuntimeCamelException(String.format("Channel %s not found", channel));
                         }
-                        return getChannelId(channel, response.getResponseMetadata().getNextCursor());
+                        return getChannelId(channel, nextCursor);
                     });
         } catch (IOException | SlackApiException e) {
             throw new RuntimeCamelException("API request conversations.list to Slack failed", e);
         }
+    }
+
+    /**
+     * Whether the conversation is the one of the endpoint: the conversation with that name, or for a direct message
+     * (IM), which has no name, the conversation with the user of that ID or the conversation of that ID.
+     */
+    private static boolean isConversation(Conversation conversation, String channel) {
+        if (conversation.getName() != null) {
+            return channel.equals(conversation.getName());
+        }
+        return channel.equals(conversation.getUser()) || channel.equals(conversation.getId());
     }
 
     private Exchange createExchange(Message object) {
