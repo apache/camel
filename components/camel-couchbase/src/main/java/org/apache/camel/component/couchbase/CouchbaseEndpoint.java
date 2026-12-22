@@ -840,19 +840,38 @@ public class CouchbaseEndpoint extends ScheduledPollEndpoint implements Endpoint
     }
 
     /**
+     * Whether {@code scheme} asks for a secure (TLS) connection: {@code couchbases} or {@code https}.
+     */
+    private static boolean isSecureScheme(String scheme) {
+        if (scheme == null) {
+            return false;
+        }
+        String s = scheme.toLowerCase(Locale.ROOT);
+        return "couchbases".equals(s) || "https".equals(s);
+    }
+
+    /**
      * The Couchbase SDK connection scheme for the endpoint {@code protocol}: {@code couchbases} (TLS) for a secure
      * scheme ({@code couchbases} or {@code https}), {@code couchbase} (without TLS) otherwise. Used to build the SDK
      * connection string when connectionString is not set, so the scheme of the endpoint address selects the transport
      * instead of being dropped.
      */
     private static String connectionScheme(String protocol) {
-        if (protocol != null) {
-            String scheme = protocol.toLowerCase(Locale.ROOT);
-            if ("couchbases".equals(scheme) || "https".equals(scheme)) {
-                return "couchbases";
-            }
+        return isSecureScheme(protocol) ? "couchbases" : "couchbase";
+    }
+
+    /**
+     * Whether a secure (TLS) connection is requested: the scheme of the explicit {@code connectionString} when one is
+     * set, otherwise the endpoint {@code protocol}. The cluster environment must enable TLS for a secure scheme,
+     * because the SDK applies the connection-string scheme only when it owns the environment; with the pre-built
+     * environment this endpoint supplies, a {@code couchbases://} string against a non-TLS environment is rejected.
+     */
+    private boolean secureConnectionRequested() {
+        if (connectionString != null && !connectionString.isEmpty()) {
+            int sep = connectionString.indexOf("://");
+            return sep > 0 && isSecureScheme(connectionString.substring(0, sep));
         }
-        return "couchbase";
+        return isSecureScheme(protocol);
     }
 
     /**
@@ -939,6 +958,14 @@ public class CouchbaseEndpoint extends ScheduledPollEndpoint implements Endpoint
         cfb.timeoutConfig().connectTimeout(Duration.ofMillis(connectTimeout));
         if (queryTimeout != DEFAULT_QUERY_TIMEOUT) {
             cfb.timeoutConfig().queryTimeout(Duration.ofMillis(queryTimeout));
+        }
+        // A secure scheme (couchbases/https) must turn on TLS on the environment itself. The SDK derives TLS from the
+        // connection-string scheme only when it builds the environment; this endpoint hands it a pre-built one, and the
+        // SDK then rejects a couchbases:// string against a non-TLS environment instead of connecting. TLS verifies the
+        // cluster certificate against the JVM default trust store; a self-signed cluster certificate needs further
+        // configuration (a future option), not a plain couchbases:// URI.
+        if (secureConnectionRequested()) {
+            cfb.securityConfig().enableTls(true);
         }
         return cfb.build();
     }
