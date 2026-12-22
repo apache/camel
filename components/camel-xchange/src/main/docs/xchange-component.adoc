@@ -98,7 +98,7 @@ currency that XChange does not know fails the creation of the endpoint.
 The `xchange:application-json` data type transformer converts XChange response payloads to JSON strings. It accepts:
 
 * An XChange DTO body (such as a `Ticker`, `AccountInfo`, `Wallet` or currency metadata) -- serializes it with Jackson.
-* A `List` or `Iterable` of DTOs, or a `Map` body -- serializes it as a JSON array or object.
+* A `List` or `Iterable` body, or a `Map` body -- serializes it as a JSON array or object. Elements and values may be DTOs or plain values, mirroring the MongoDB JSON transformer.
 * A `String` or `byte[]` body -- passes through unchanged.
 * Other body types pass through unchanged without a `Content-Type` header.
 
