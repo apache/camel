@@ -70,26 +70,6 @@ public interface Aws2IamComponentBuilderFactory {
             return this;
         }
     
-        /**
-         * To use a custom software.amazon.awssdk.services.iam.IamClient. When
-         * this option is set or autowired, the credentials, region, proxy,
-         * endpoint override and trustAllCertificates options are not used to
-         * build a client. The Camel endpoint does not close a client that is
-         * set or autowired.
-         * 
-         * The option is a:
-         * &lt;code&gt;software.amazon.awssdk.services.iam.IamClient&lt;/code&gt; type.
-         * 
-         * Group: producer
-         * 
-         * &#64;param iamClient the value to set
-         * &#64;return the dsl builder
-         */
-        default Aws2IamComponentBuilder iamClient(software.amazon.awssdk.services.iam.IamClient iamClient) {
-            doSetProperty("iamClient", iamClient);
-            return this;
-        }
-    
         
         /**
          * Whether the producer should be started lazy (on the first message).
@@ -228,6 +208,26 @@ public interface Aws2IamComponentBuilderFactory {
          */
         default Aws2IamComponentBuilder autowiredEnabled(boolean autowiredEnabled) {
             doSetProperty("autowiredEnabled", autowiredEnabled);
+            return this;
+        }
+    
+        /**
+         * To use a custom software.amazon.awssdk.services.iam.IamClient. When
+         * this option is set or autowired, the credentials, region, proxy,
+         * endpoint override and trustAllCertificates options are not used to
+         * build a client. The Camel endpoint does not close a client that is
+         * set or autowired.
+         * 
+         * The option is a:
+         * &lt;code&gt;software.amazon.awssdk.services.iam.IamClient&lt;/code&gt; type.
+         * 
+         * Group: advanced
+         * 
+         * &#64;param iamClient the value to set
+         * &#64;return the dsl builder
+         */
+        default Aws2IamComponentBuilder iamClient(software.amazon.awssdk.services.iam.IamClient iamClient) {
+            doSetProperty("iamClient", iamClient);
             return this;
         }
     
@@ -492,7 +492,6 @@ public interface Aws2IamComponentBuilderFactory {
                 Object value) {
             switch (name) {
             case "configuration": ((IAM2Component) component).setConfiguration((org.apache.camel.component.aws2.iam.IAM2Configuration) value); return true;
-            case "iamClient": getOrCreateConfiguration((IAM2Component) component).setIamClient((software.amazon.awssdk.services.iam.IamClient) value); return true;
             case "lazyStartProducer": ((IAM2Component) component).setLazyStartProducer((boolean) value); return true;
             case "operation": getOrCreateConfiguration((IAM2Component) component).setOperation((org.apache.camel.component.aws2.iam.IAM2Operations) value); return true;
             case "overrideEndpoint": getOrCreateConfiguration((IAM2Component) component).setOverrideEndpoint((boolean) value); return true;
@@ -500,6 +499,7 @@ public interface Aws2IamComponentBuilderFactory {
             case "region": getOrCreateConfiguration((IAM2Component) component).setRegion((java.lang.String) value); return true;
             case "uriEndpointOverride": getOrCreateConfiguration((IAM2Component) component).setUriEndpointOverride((java.lang.String) value); return true;
             case "autowiredEnabled": ((IAM2Component) component).setAutowiredEnabled((boolean) value); return true;
+            case "iamClient": getOrCreateConfiguration((IAM2Component) component).setIamClient((software.amazon.awssdk.services.iam.IamClient) value); return true;
             case "healthCheckConsumerEnabled": ((IAM2Component) component).setHealthCheckConsumerEnabled((boolean) value); return true;
             case "healthCheckProducerEnabled": ((IAM2Component) component).setHealthCheckProducerEnabled((boolean) value); return true;
             case "proxyHost": getOrCreateConfiguration((IAM2Component) component).setProxyHost((java.lang.String) value); return true;

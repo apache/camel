@@ -23,6 +23,7 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
 import java.nio.file.Files;
+import java.nio.file.NoSuchFileException;
 import java.nio.file.StandardOpenOption;
 import java.security.GeneralSecurityException;
 import java.util.ArrayList;
@@ -57,6 +58,13 @@ import org.slf4j.LoggerFactory;
  * <a href="https://camel.apache.org/manual/stream-caching.html">stream-caching</a> functionality.
  */
 public final class FileInputStreamCache extends InputStream implements StreamCache {
+
+    private static final String SPOOL_FILE_DELETED
+            = "The spool file of a stream cache is deleted when the exchange completes."
+              + " Convert the body to an in-memory type, such as String or byte[], before the exchange completes"
+              + " (with convertBodyTo, or requestBody with a result type),"
+              + " or raise spoolThreshold to keep the body in memory.";
+
     private final Lock lock = new ReentrantLock();
     private InputStream stream;
     private final long length;
@@ -95,7 +103,7 @@ public final class FileInputStreamCache extends InputStream implements StreamCac
             stream = null;
 
             if (!file.exists()) {
-                throw new RuntimeCamelException("Cannot reset stream from file " + file);
+                throw new RuntimeCamelException("Cannot reset stream from file " + file + ". " + SPOOL_FILE_DELETED);
             }
         } finally {
             lock.unlock();
@@ -105,7 +113,9 @@ public final class FileInputStreamCache extends InputStream implements StreamCac
     @Override
     public void writeTo(OutputStream os) throws IOException {
         if (stream == null && ciphers == null) {
-            Files.copy(file.toPath(), os);
+            try (InputStream in = createInputStream(file)) {
+                in.transferTo(os);
+            }
         } else {
             IOHelper.copy(getInputStream(), os);
         }
@@ -113,6 +123,9 @@ public final class FileInputStreamCache extends InputStream implements StreamCac
 
     @Override
     public StreamCache copy(Exchange exchange) throws IOException {
+        if (tempFileManager.getTempFile() == null) {
+            throw spoolFileDeleted(file);
+        }
         tempFileManager.addExchange(exchange);
         return new FileInputStreamCache(tempFileManager);
     }
@@ -185,7 +198,14 @@ public final class FileInputStreamCache extends InputStream implements StreamCac
     }
 
     private InputStream createInputStream(File file) throws IOException {
-        InputStream in = new BufferedInputStream(Files.newInputStream(file.toPath(), StandardOpenOption.READ));
+        InputStream in;
+        try {
+            in = new BufferedInputStream(Files.newInputStream(file.toPath(), StandardOpenOption.READ));
+        } catch (NoSuchFileException e) {
+            NoSuchFileException deleted = spoolFileDeleted(file);
+            deleted.initCause(e);
+            throw deleted;
+        }
         if (ciphers != null) {
             in = new CipherInputStream(in, ciphers.createDecryptor()) {
                 boolean closed;
@@ -200,6 +220,10 @@ public final class FileInputStreamCache extends InputStream implements StreamCac
             };
         }
         return in;
+    }
+
+    private static NoSuchFileException spoolFileDeleted(File file) {
+        return new NoSuchFileException(file.getPath(), null, SPOOL_FILE_DELETED);
     }
 
     /**

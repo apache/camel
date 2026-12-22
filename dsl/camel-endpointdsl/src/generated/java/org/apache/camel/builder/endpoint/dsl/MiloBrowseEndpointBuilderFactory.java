@@ -168,12 +168,10 @@ public interface MiloBrowseEndpointBuilderFactory {
         /**
          * A regular expression that the node ID of a found node, in its
          * parseable form such as ns=2;s=item, must match to be in the result
-         * and to be browsed further. If not set, all nodes are kept. Default
-         * value notice: Regular filter expression matching node ids.
+         * and to be browsed further. If not set, all nodes are kept.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
-         * Default: None
          * Group: producer
          * 
          * @param filter the value to set
@@ -263,7 +261,7 @@ public interface MiloBrowseEndpointBuilderFactory {
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
-         * Default: ns=0;id=84
+         * Default: i=84
          * Group: producer
          * 
          * @param node the value to set
@@ -458,10 +456,11 @@ public interface MiloBrowseEndpointBuilderFactory {
         }
         /**
          * The type of the key store of keyStoreUrl, as a java.security.KeyStore
-         * type. The default is PKCS12.
+         * type.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
+         * Default: PKCS12
          * Group: client
          * 
          * @param keyStoreType the value to set

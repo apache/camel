@@ -203,6 +203,10 @@ public class DebeziumPostgresEndpointConfigurer extends PropertyConfigurerSuppor
         case "queryFetchSize": target.getConfiguration().setQueryFetchSize(property(camelContext, int.class, value)); return true;
         case "replicaidentityautosetvalues":
         case "replicaIdentityAutosetValues": target.getConfiguration().setReplicaIdentityAutosetValues(property(camelContext, java.lang.String.class, value)); return true;
+        case "restartdelay":
+        case "restartDelay": target.getConfiguration().setRestartDelay(property(camelContext, java.time.Duration.class, value).toMillis()); return true;
+        case "restartonfailure":
+        case "restartOnFailure": target.getConfiguration().setRestartOnFailure(property(camelContext, boolean.class, value)); return true;
         case "retriablerestartconnectorwaitms":
         case "retriableRestartConnectorWaitMs": target.getConfiguration().setRetriableRestartConnectorWaitMs(property(camelContext, java.time.Duration.class, value).toMillis()); return true;
         case "schemaexcludelist":
@@ -499,6 +503,10 @@ public class DebeziumPostgresEndpointConfigurer extends PropertyConfigurerSuppor
         case "queryFetchSize": return int.class;
         case "replicaidentityautosetvalues":
         case "replicaIdentityAutosetValues": return java.lang.String.class;
+        case "restartdelay":
+        case "restartDelay": return long.class;
+        case "restartonfailure":
+        case "restartOnFailure": return boolean.class;
         case "retriablerestartconnectorwaitms":
         case "retriableRestartConnectorWaitMs": return long.class;
         case "schemaexcludelist":
@@ -796,6 +804,10 @@ public class DebeziumPostgresEndpointConfigurer extends PropertyConfigurerSuppor
         case "queryFetchSize": return target.getConfiguration().getQueryFetchSize();
         case "replicaidentityautosetvalues":
         case "replicaIdentityAutosetValues": return target.getConfiguration().getReplicaIdentityAutosetValues();
+        case "restartdelay":
+        case "restartDelay": return target.getConfiguration().getRestartDelay();
+        case "restartonfailure":
+        case "restartOnFailure": return target.getConfiguration().isRestartOnFailure();
         case "retriablerestartconnectorwaitms":
         case "retriableRestartConnectorWaitMs": return target.getConfiguration().getRetriableRestartConnectorWaitMs();
         case "schemaexcludelist":

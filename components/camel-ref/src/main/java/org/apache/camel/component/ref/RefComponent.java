@@ -36,13 +36,9 @@ public class RefComponent extends DefaultComponent {
 
     @Override
     protected Endpoint createEndpoint(String uri, String remaining, Map<String, Object> parameters) throws Exception {
-        // first remove the scheme from the URI
-        int index = uri.indexOf(':');
-        String name = uri;
-        if (index >= 0) {
-            name = uri.substring(index + 1);
-        }
-        if (name.startsWith("//")) {
+        // the name is the remaining path, without the scheme, a leading // and the query options
+        String name = remaining;
+        if (name != null && name.startsWith("//")) {
             name = name.substring(2);
         }
 

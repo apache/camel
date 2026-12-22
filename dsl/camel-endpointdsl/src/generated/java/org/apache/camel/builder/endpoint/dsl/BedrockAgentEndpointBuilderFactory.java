@@ -96,14 +96,13 @@ public interface BedrockAgentEndpointBuilderFactory {
         }
         /**
          * The operation that the producer performs. The
-         * CamelAwsBedrockAgentOperation header replaces this option. The
-         * consumer does not use it: it gets the ingestion job of the
-         * ingestionJobId option in each poll.
+         * CamelAwsBedrockAgentOperation header replaces this option, and the
+         * producer fails when neither is set. The consumer does not use it: it
+         * gets the ingestion job of the ingestionJobId option in each poll.
          * 
          * The option is a:
          * <code>org.apache.camel.component.aws2.bedrock.agent.BedrockAgentOperations</code> type.
          * 
-         * Required: true
          * Group: common
          * 
          * @param operation the value to set
@@ -115,14 +114,13 @@ public interface BedrockAgentEndpointBuilderFactory {
         }
         /**
          * The operation that the producer performs. The
-         * CamelAwsBedrockAgentOperation header replaces this option. The
-         * consumer does not use it: it gets the ingestion job of the
-         * ingestionJobId option in each poll.
+         * CamelAwsBedrockAgentOperation header replaces this option, and the
+         * producer fails when neither is set. The consumer does not use it: it
+         * gets the ingestion job of the ingestionJobId option in each poll.
          * 
          * The option will be converted to a
          * <code>org.apache.camel.component.aws2.bedrock.agent.BedrockAgentOperations</code> type.
          * 
-         * Required: true
          * Group: common
          * 
          * @param operation the value to set
@@ -212,7 +210,6 @@ public interface BedrockAgentEndpointBuilderFactory {
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
-         * Default: false
          * Group: common
          * 
          * @param profileCredentialsName the value to set
@@ -1354,14 +1351,13 @@ public interface BedrockAgentEndpointBuilderFactory {
         }
         /**
          * The operation that the producer performs. The
-         * CamelAwsBedrockAgentOperation header replaces this option. The
-         * consumer does not use it: it gets the ingestion job of the
-         * ingestionJobId option in each poll.
+         * CamelAwsBedrockAgentOperation header replaces this option, and the
+         * producer fails when neither is set. The consumer does not use it: it
+         * gets the ingestion job of the ingestionJobId option in each poll.
          * 
          * The option is a:
          * <code>org.apache.camel.component.aws2.bedrock.agent.BedrockAgentOperations</code> type.
          * 
-         * Required: true
          * Group: common
          * 
          * @param operation the value to set
@@ -1373,14 +1369,13 @@ public interface BedrockAgentEndpointBuilderFactory {
         }
         /**
          * The operation that the producer performs. The
-         * CamelAwsBedrockAgentOperation header replaces this option. The
-         * consumer does not use it: it gets the ingestion job of the
-         * ingestionJobId option in each poll.
+         * CamelAwsBedrockAgentOperation header replaces this option, and the
+         * producer fails when neither is set. The consumer does not use it: it
+         * gets the ingestion job of the ingestionJobId option in each poll.
          * 
          * The option will be converted to a
          * <code>org.apache.camel.component.aws2.bedrock.agent.BedrockAgentOperations</code> type.
          * 
-         * Required: true
          * Group: common
          * 
          * @param operation the value to set
@@ -1470,7 +1465,6 @@ public interface BedrockAgentEndpointBuilderFactory {
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
-         * Default: false
          * Group: common
          * 
          * @param profileCredentialsName the value to set
@@ -1952,14 +1946,13 @@ public interface BedrockAgentEndpointBuilderFactory {
         }
         /**
          * The operation that the producer performs. The
-         * CamelAwsBedrockAgentOperation header replaces this option. The
-         * consumer does not use it: it gets the ingestion job of the
-         * ingestionJobId option in each poll.
+         * CamelAwsBedrockAgentOperation header replaces this option, and the
+         * producer fails when neither is set. The consumer does not use it: it
+         * gets the ingestion job of the ingestionJobId option in each poll.
          * 
          * The option is a:
          * <code>org.apache.camel.component.aws2.bedrock.agent.BedrockAgentOperations</code> type.
          * 
-         * Required: true
          * Group: common
          * 
          * @param operation the value to set
@@ -1971,14 +1964,13 @@ public interface BedrockAgentEndpointBuilderFactory {
         }
         /**
          * The operation that the producer performs. The
-         * CamelAwsBedrockAgentOperation header replaces this option. The
-         * consumer does not use it: it gets the ingestion job of the
-         * ingestionJobId option in each poll.
+         * CamelAwsBedrockAgentOperation header replaces this option, and the
+         * producer fails when neither is set. The consumer does not use it: it
+         * gets the ingestion job of the ingestionJobId option in each poll.
          * 
          * The option will be converted to a
          * <code>org.apache.camel.component.aws2.bedrock.agent.BedrockAgentOperations</code> type.
          * 
-         * Required: true
          * Group: common
          * 
          * @param operation the value to set
@@ -2068,7 +2060,6 @@ public interface BedrockAgentEndpointBuilderFactory {
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
-         * Default: false
          * Group: common
          * 
          * @param profileCredentialsName the value to set
@@ -2596,6 +2587,34 @@ public interface BedrockAgentEndpointBuilderFactory {
          */
         public String awsBedrockAgentIngestionJobFailureReasons() {
             return "CamelAwsBedrockAgentIngestionJobFailureReasons";
+        }
+        /**
+         * The maximum number of ingestion jobs that listIngestionJobs returns
+         * in one page. If not set, Amazon Bedrock uses its default.
+         * 
+         * The option is a: {@code Integer} type.
+         * 
+         * Group: producer
+         * 
+         * @return the name of the header {@code AwsBedrockAgentMaxResults}.
+         */
+        public String awsBedrockAgentMaxResults() {
+            return "CamelAwsBedrockAgentMaxResults";
+        }
+        /**
+         * The token of the next page of the ingestion jobs of
+         * listIngestionJobs. Set it to get that page; listIngestionJobs sets it
+         * when there are more ingestion jobs, and removes it when there are
+         * none.
+         * 
+         * The option is a: {@code String} type.
+         * 
+         * Group: producer
+         * 
+         * @return the name of the header {@code AwsBedrockAgentNextToken}.
+         */
+        public String awsBedrockAgentNextToken() {
+            return "CamelAwsBedrockAgentNextToken";
         }
     }
     static BedrockAgentEndpointBuilder endpointBuilder(String componentName, String path) {

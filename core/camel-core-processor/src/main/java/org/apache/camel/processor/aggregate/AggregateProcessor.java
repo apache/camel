@@ -557,11 +557,17 @@ public class AggregateProcessor extends BaseProcessorSupport
     }
 
     private Object removeFlagCompleteAllGroupsInclusive(Exchange exchange) {
-        return exchange.getIn().removeHeader(Exchange.AGGREGATION_COMPLETE_ALL_GROUPS_INCLUSIVE);
+        Object removedHeader = exchange.getIn().removeHeader(Exchange.AGGREGATION_COMPLETE_ALL_GROUPS_INCLUSIVE);
+        Object removedProp = exchange.removeProperty(ExchangePropertyKey.AGGREGATION_COMPLETE_ALL_GROUPS_INCLUSIVE);
+        return removedHeader == null ? removedProp : removedHeader;
     }
 
     private Boolean isCompleteAllGroupsInclusive(Exchange exchange) {
-        return exchange.getIn().getHeader(Exchange.AGGREGATION_COMPLETE_ALL_GROUPS_INCLUSIVE, false, boolean.class);
+        boolean retVal = exchange.getIn().getHeader(Exchange.AGGREGATION_COMPLETE_ALL_GROUPS_INCLUSIVE, false, boolean.class);
+        if (!retVal) {
+            retVal = exchange.getProperty(ExchangePropertyKey.AGGREGATION_COMPLETE_ALL_GROUPS_INCLUSIVE, boolean.class);
+        }
+        return retVal;
     }
 
     /**

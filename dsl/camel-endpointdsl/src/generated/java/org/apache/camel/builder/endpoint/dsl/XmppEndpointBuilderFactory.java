@@ -45,6 +45,44 @@ public interface XmppEndpointBuilderFactory {
             return (AdvancedXmppEndpointConsumerBuilder) this;
         }
         /**
+         * Whether the consumer puts the received Smack Message
+         * (org.jivesoftware.smack.packet.Message) in the body and in the
+         * CamelXmppDoc header, instead of the text of the message. The
+         * producer, without a room or pubsub, sends the body as it is: a Smack
+         * Stanza or an array of them.
+         * 
+         * The option is a: <code>boolean</code> type.
+         * 
+         * Default: false
+         * Group: common
+         * 
+         * @param doc the value to set
+         * @return the dsl builder
+         */
+        default XmppEndpointConsumerBuilder doc(boolean doc) {
+            doSetProperty("doc", doc);
+            return this;
+        }
+        /**
+         * Whether the consumer puts the received Smack Message
+         * (org.jivesoftware.smack.packet.Message) in the body and in the
+         * CamelXmppDoc header, instead of the text of the message. The
+         * producer, without a room or pubsub, sends the body as it is: a Smack
+         * Stanza or an array of them.
+         * 
+         * The option will be converted to a <code>boolean</code> type.
+         * 
+         * Default: false
+         * Group: common
+         * 
+         * @param doc the value to set
+         * @return the dsl builder
+         */
+        default XmppEndpointConsumerBuilder doc(String doc) {
+            doSetProperty("doc", doc);
+            return this;
+        }
+        /**
          * Whether to log in as the user after connecting. Used only when the
          * user option is set; without a user, the connection always logs in
          * anonymously. If false, the connection is not logged in, so it can
@@ -82,7 +120,8 @@ public interface XmppEndpointBuilderFactory {
         }
         /**
          * The nickname to enter the room with. Used only with the room option.
-         * If not set, the user option is used.
+         * If not set, the user option is used, so it is required with a room
+         * when the user option is not set.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -170,11 +209,12 @@ public interface XmppEndpointBuilderFactory {
         }
         /**
          * Whether the consumer and the chat and room producers connect to the
-         * XMPP server when they start, so that a server that cannot be reached
-         * fails the start. If false, such a producer connects at the first
-         * message, and the consumer tries again every connectionPollDelay
-         * seconds until it is started. The doc and pubsub producers always
-         * connect at the first message.
+         * XMPP server when they start, so that a server that cannot be reached,
+         * a failed login or a refused room entry fails the start. If false,
+         * such a producer connects (and enters its room) at the first message,
+         * and the consumer tries again every connectionPollDelay seconds until
+         * it is started. The doc and pubsub producers always connect at the
+         * first message.
          * 
          * The option is a: <code>boolean</code> type.
          * 
@@ -190,11 +230,12 @@ public interface XmppEndpointBuilderFactory {
         }
         /**
          * Whether the consumer and the chat and room producers connect to the
-         * XMPP server when they start, so that a server that cannot be reached
-         * fails the start. If false, such a producer connects at the first
-         * message, and the consumer tries again every connectionPollDelay
-         * seconds until it is started. The doc and pubsub producers always
-         * connect at the first message.
+         * XMPP server when they start, so that a server that cannot be reached,
+         * a failed login or a refused room entry fails the start. If false,
+         * such a producer connects (and enters its room) at the first message,
+         * and the consumer tries again every connectionPollDelay seconds until
+         * it is started. The doc and pubsub producers always connect at the
+         * first message.
          * 
          * The option will be converted to a <code>boolean</code> type.
          * 
@@ -242,44 +283,6 @@ public interface XmppEndpointBuilderFactory {
          */
         default XmppEndpointConsumerBuilder connectionPollDelay(String connectionPollDelay) {
             doSetProperty("connectionPollDelay", connectionPollDelay);
-            return this;
-        }
-        /**
-         * Whether the consumer puts the received Smack Message
-         * (org.jivesoftware.smack.packet.Message) in the body and in the
-         * CamelXmppDoc header, instead of the text of the message. The
-         * producer, without a room or pubsub, sends the body as it is: a Smack
-         * Stanza or an array of them.
-         * 
-         * The option is a: <code>boolean</code> type.
-         * 
-         * Default: false
-         * Group: consumer
-         * 
-         * @param doc the value to set
-         * @return the dsl builder
-         */
-        default XmppEndpointConsumerBuilder doc(boolean doc) {
-            doSetProperty("doc", doc);
-            return this;
-        }
-        /**
-         * Whether the consumer puts the received Smack Message
-         * (org.jivesoftware.smack.packet.Message) in the body and in the
-         * CamelXmppDoc header, instead of the text of the message. The
-         * producer, without a room or pubsub, sends the body as it is: a Smack
-         * Stanza or an array of them.
-         * 
-         * The option will be converted to a <code>boolean</code> type.
-         * 
-         * Default: false
-         * Group: consumer
-         * 
-         * @param doc the value to set
-         * @return the dsl builder
-         */
-        default XmppEndpointConsumerBuilder doc(String doc) {
-            doSetProperty("doc", doc);
             return this;
         }
         /**
@@ -353,8 +356,8 @@ public interface XmppEndpointBuilderFactory {
         /**
          * The user name to log in with: the localpart of the JID, without the
          * domain. It can also be set in the user info of the URI. If not set,
-         * the connection logs in anonymously (SASL ANONYMOUS), which needs a
-         * connectionConfig that enables it with
+         * the connection logs in anonymously (SASL ANONYMOUS); a
+         * connectionConfig must then enable it with
          * performSaslAnonymousAuthentication().
          * 
          * The option is a: <code>java.lang.String</code> type.
@@ -382,9 +385,10 @@ public interface XmppEndpointBuilderFactory {
         /**
          * Whether to register the user as a new account on the server (XEP-0077
          * In-Band Registration), with the user and password options, before
-         * logging in. The registration is done for each new connection, and the
-         * connection fails when the server refuses it, for example because the
-         * account exists already.
+         * logging in. The registration is done for each new connection: when
+         * the account exists already, the connection logs in to it, and when
+         * the server refuses the registration for another reason, the
+         * connection fails.
          * 
          * The option is a: <code>boolean</code> type.
          * 
@@ -401,9 +405,10 @@ public interface XmppEndpointBuilderFactory {
         /**
          * Whether to register the user as a new account on the server (XEP-0077
          * In-Band Registration), with the user and password options, before
-         * logging in. The registration is done for each new connection, and the
-         * connection fails when the server refuses it, for example because the
-         * account exists already.
+         * logging in. The registration is done for each new connection: when
+         * the account exists already, the connection logs in to it, and when
+         * the server refuses the registration for another reason, the
+         * connection fails.
          * 
          * The option will be converted to a <code>boolean</code> type.
          * 
@@ -601,6 +606,44 @@ public interface XmppEndpointBuilderFactory {
         }
 
         /**
+         * Whether the consumer puts the received Smack Message
+         * (org.jivesoftware.smack.packet.Message) in the body and in the
+         * CamelXmppDoc header, instead of the text of the message. The
+         * producer, without a room or pubsub, sends the body as it is: a Smack
+         * Stanza or an array of them.
+         * 
+         * The option is a: <code>boolean</code> type.
+         * 
+         * Default: false
+         * Group: common
+         * 
+         * @param doc the value to set
+         * @return the dsl builder
+         */
+        default XmppEndpointProducerBuilder doc(boolean doc) {
+            doSetProperty("doc", doc);
+            return this;
+        }
+        /**
+         * Whether the consumer puts the received Smack Message
+         * (org.jivesoftware.smack.packet.Message) in the body and in the
+         * CamelXmppDoc header, instead of the text of the message. The
+         * producer, without a room or pubsub, sends the body as it is: a Smack
+         * Stanza or an array of them.
+         * 
+         * The option will be converted to a <code>boolean</code> type.
+         * 
+         * Default: false
+         * Group: common
+         * 
+         * @param doc the value to set
+         * @return the dsl builder
+         */
+        default XmppEndpointProducerBuilder doc(String doc) {
+            doSetProperty("doc", doc);
+            return this;
+        }
+        /**
          * Whether to log in as the user after connecting. Used only when the
          * user option is set; without a user, the connection always logs in
          * anonymously. If false, the connection is not logged in, so it can
@@ -638,7 +681,8 @@ public interface XmppEndpointBuilderFactory {
         }
         /**
          * The nickname to enter the room with. Used only with the room option.
-         * If not set, the user option is used.
+         * If not set, the user option is used, so it is required with a room
+         * when the user option is not set.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -726,11 +770,12 @@ public interface XmppEndpointBuilderFactory {
         }
         /**
          * Whether the consumer and the chat and room producers connect to the
-         * XMPP server when they start, so that a server that cannot be reached
-         * fails the start. If false, such a producer connects at the first
-         * message, and the consumer tries again every connectionPollDelay
-         * seconds until it is started. The doc and pubsub producers always
-         * connect at the first message.
+         * XMPP server when they start, so that a server that cannot be reached,
+         * a failed login or a refused room entry fails the start. If false,
+         * such a producer connects (and enters its room) at the first message,
+         * and the consumer tries again every connectionPollDelay seconds until
+         * it is started. The doc and pubsub producers always connect at the
+         * first message.
          * 
          * The option is a: <code>boolean</code> type.
          * 
@@ -746,11 +791,12 @@ public interface XmppEndpointBuilderFactory {
         }
         /**
          * Whether the consumer and the chat and room producers connect to the
-         * XMPP server when they start, so that a server that cannot be reached
-         * fails the start. If false, such a producer connects at the first
-         * message, and the consumer tries again every connectionPollDelay
-         * seconds until it is started. The doc and pubsub producers always
-         * connect at the first message.
+         * XMPP server when they start, so that a server that cannot be reached,
+         * a failed login or a refused room entry fails the start. If false,
+         * such a producer connects (and enters its room) at the first message,
+         * and the consumer tries again every connectionPollDelay seconds until
+         * it is started. The doc and pubsub producers always connect at the
+         * first message.
          * 
          * The option will be converted to a <code>boolean</code> type.
          * 
@@ -835,8 +881,8 @@ public interface XmppEndpointBuilderFactory {
         /**
          * The user name to log in with: the localpart of the JID, without the
          * domain. It can also be set in the user info of the URI. If not set,
-         * the connection logs in anonymously (SASL ANONYMOUS), which needs a
-         * connectionConfig that enables it with
+         * the connection logs in anonymously (SASL ANONYMOUS); a
+         * connectionConfig must then enable it with
          * performSaslAnonymousAuthentication().
          * 
          * The option is a: <code>java.lang.String</code> type.
@@ -863,9 +909,10 @@ public interface XmppEndpointBuilderFactory {
         /**
          * Whether to register the user as a new account on the server (XEP-0077
          * In-Band Registration), with the user and password options, before
-         * logging in. The registration is done for each new connection, and the
-         * connection fails when the server refuses it, for example because the
-         * account exists already.
+         * logging in. The registration is done for each new connection: when
+         * the account exists already, the connection logs in to it, and when
+         * the server refuses the registration for another reason, the
+         * connection fails.
          * 
          * The option is a: <code>boolean</code> type.
          * 
@@ -882,9 +929,10 @@ public interface XmppEndpointBuilderFactory {
         /**
          * Whether to register the user as a new account on the server (XEP-0077
          * In-Band Registration), with the user and password options, before
-         * logging in. The registration is done for each new connection, and the
-         * connection fails when the server refuses it, for example because the
-         * account exists already.
+         * logging in. The registration is done for each new connection: when
+         * the account exists already, the connection logs in to it, and when
+         * the server refuses the registration for another reason, the
+         * connection fails.
          * 
          * The option will be converted to a <code>boolean</code> type.
          * 
@@ -1012,6 +1060,44 @@ public interface XmppEndpointBuilderFactory {
         }
 
         /**
+         * Whether the consumer puts the received Smack Message
+         * (org.jivesoftware.smack.packet.Message) in the body and in the
+         * CamelXmppDoc header, instead of the text of the message. The
+         * producer, without a room or pubsub, sends the body as it is: a Smack
+         * Stanza or an array of them.
+         * 
+         * The option is a: <code>boolean</code> type.
+         * 
+         * Default: false
+         * Group: common
+         * 
+         * @param doc the value to set
+         * @return the dsl builder
+         */
+        default XmppEndpointBuilder doc(boolean doc) {
+            doSetProperty("doc", doc);
+            return this;
+        }
+        /**
+         * Whether the consumer puts the received Smack Message
+         * (org.jivesoftware.smack.packet.Message) in the body and in the
+         * CamelXmppDoc header, instead of the text of the message. The
+         * producer, without a room or pubsub, sends the body as it is: a Smack
+         * Stanza or an array of them.
+         * 
+         * The option will be converted to a <code>boolean</code> type.
+         * 
+         * Default: false
+         * Group: common
+         * 
+         * @param doc the value to set
+         * @return the dsl builder
+         */
+        default XmppEndpointBuilder doc(String doc) {
+            doSetProperty("doc", doc);
+            return this;
+        }
+        /**
          * Whether to log in as the user after connecting. Used only when the
          * user option is set; without a user, the connection always logs in
          * anonymously. If false, the connection is not logged in, so it can
@@ -1049,7 +1135,8 @@ public interface XmppEndpointBuilderFactory {
         }
         /**
          * The nickname to enter the room with. Used only with the room option.
-         * If not set, the user option is used.
+         * If not set, the user option is used, so it is required with a room
+         * when the user option is not set.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -1137,11 +1224,12 @@ public interface XmppEndpointBuilderFactory {
         }
         /**
          * Whether the consumer and the chat and room producers connect to the
-         * XMPP server when they start, so that a server that cannot be reached
-         * fails the start. If false, such a producer connects at the first
-         * message, and the consumer tries again every connectionPollDelay
-         * seconds until it is started. The doc and pubsub producers always
-         * connect at the first message.
+         * XMPP server when they start, so that a server that cannot be reached,
+         * a failed login or a refused room entry fails the start. If false,
+         * such a producer connects (and enters its room) at the first message,
+         * and the consumer tries again every connectionPollDelay seconds until
+         * it is started. The doc and pubsub producers always connect at the
+         * first message.
          * 
          * The option is a: <code>boolean</code> type.
          * 
@@ -1157,11 +1245,12 @@ public interface XmppEndpointBuilderFactory {
         }
         /**
          * Whether the consumer and the chat and room producers connect to the
-         * XMPP server when they start, so that a server that cannot be reached
-         * fails the start. If false, such a producer connects at the first
-         * message, and the consumer tries again every connectionPollDelay
-         * seconds until it is started. The doc and pubsub producers always
-         * connect at the first message.
+         * XMPP server when they start, so that a server that cannot be reached,
+         * a failed login or a refused room entry fails the start. If false,
+         * such a producer connects (and enters its room) at the first message,
+         * and the consumer tries again every connectionPollDelay seconds until
+         * it is started. The doc and pubsub producers always connect at the
+         * first message.
          * 
          * The option will be converted to a <code>boolean</code> type.
          * 
@@ -1246,8 +1335,8 @@ public interface XmppEndpointBuilderFactory {
         /**
          * The user name to log in with: the localpart of the JID, without the
          * domain. It can also be set in the user info of the URI. If not set,
-         * the connection logs in anonymously (SASL ANONYMOUS), which needs a
-         * connectionConfig that enables it with
+         * the connection logs in anonymously (SASL ANONYMOUS); a
+         * connectionConfig must then enable it with
          * performSaslAnonymousAuthentication().
          * 
          * The option is a: <code>java.lang.String</code> type.
@@ -1277,9 +1366,10 @@ public interface XmppEndpointBuilderFactory {
         /**
          * Whether to register the user as a new account on the server (XEP-0077
          * In-Band Registration), with the user and password options, before
-         * logging in. The registration is done for each new connection, and the
-         * connection fails when the server refuses it, for example because the
-         * account exists already.
+         * logging in. The registration is done for each new connection: when
+         * the account exists already, the connection logs in to it, and when
+         * the server refuses the registration for another reason, the
+         * connection fails.
          * 
          * The option is a: <code>boolean</code> type.
          * 
@@ -1296,9 +1386,10 @@ public interface XmppEndpointBuilderFactory {
         /**
          * Whether to register the user as a new account on the server (XEP-0077
          * In-Band Registration), with the user and password options, before
-         * logging in. The registration is done for each new connection, and the
-         * connection fails when the server refuses it, for example because the
-         * account exists already.
+         * logging in. The registration is done for each new connection: when
+         * the account exists already, the connection logs in to it, and when
+         * the server refuses the registration for another reason, the
+         * connection fails.
          * 
          * The option will be converted to a <code>boolean</code> type.
          * 
@@ -1408,9 +1499,8 @@ public interface XmppEndpointBuilderFactory {
          * The JID (Jabber ID) of the person to chat with: the producer sends
          * the chat messages to it, and the consumer routes only the chat
          * messages from it (or of every sender, without a participant). The
-         * consumer adds the XMPP domain of the server to a name without a
-         * domain, while the producer needs the full JID. The room option takes
-         * precedence over this option.
+         * XMPP domain of the server is added to a name without a domain. The
+         * room option takes precedence over this option.
          * 
          * @param path host:port/participant
          * @return the dsl builder
@@ -1443,9 +1533,8 @@ public interface XmppEndpointBuilderFactory {
          * The JID (Jabber ID) of the person to chat with: the producer sends
          * the chat messages to it, and the consumer routes only the chat
          * messages from it (or of every sender, without a participant). The
-         * consumer adds the XMPP domain of the server to a name without a
-         * domain, while the producer needs the full JID. The room option takes
-         * precedence over this option.
+         * XMPP domain of the server is added to a name without a domain. The
+         * room option takes precedence over this option.
          * 
          * @param componentName to use a custom component name for the endpoint
          * instead of the default name
@@ -1591,9 +1680,9 @@ public interface XmppEndpointBuilderFactory {
          * is true. The pubsub producer sets it to the PubSub packet that it
          * sends.
          * 
-         * The option is a: {@code org.jivesoftware.smack.packet.Message} type.
+         * The option is a: {@code org.jivesoftware.smack.packet.Stanza} type.
          * 
-         * Group: consumer
+         * Group: common
          * 
          * @return the name of the header {@code XmppDoc}.
          */

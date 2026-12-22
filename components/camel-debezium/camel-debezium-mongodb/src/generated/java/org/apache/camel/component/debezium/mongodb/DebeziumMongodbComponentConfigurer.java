@@ -175,6 +175,10 @@ public class DebeziumMongodbComponentConfigurer extends PropertyConfigurerSuppor
         case "provideTransactionMetadata": getOrCreateConfiguration(target).setProvideTransactionMetadata(property(camelContext, boolean.class, value)); return true;
         case "queryfetchsize":
         case "queryFetchSize": getOrCreateConfiguration(target).setQueryFetchSize(property(camelContext, int.class, value)); return true;
+        case "restartdelay":
+        case "restartDelay": getOrCreateConfiguration(target).setRestartDelay(property(camelContext, java.time.Duration.class, value).toMillis()); return true;
+        case "restartonfailure":
+        case "restartOnFailure": getOrCreateConfiguration(target).setRestartOnFailure(property(camelContext, boolean.class, value)); return true;
         case "retriablerestartconnectorwaitms":
         case "retriableRestartConnectorWaitMs": getOrCreateConfiguration(target).setRetriableRestartConnectorWaitMs(property(camelContext, java.time.Duration.class, value).toMillis()); return true;
         case "schemahistoryinternalfilefilename":
@@ -390,6 +394,10 @@ public class DebeziumMongodbComponentConfigurer extends PropertyConfigurerSuppor
         case "provideTransactionMetadata": return boolean.class;
         case "queryfetchsize":
         case "queryFetchSize": return int.class;
+        case "restartdelay":
+        case "restartDelay": return long.class;
+        case "restartonfailure":
+        case "restartOnFailure": return boolean.class;
         case "retriablerestartconnectorwaitms":
         case "retriableRestartConnectorWaitMs": return long.class;
         case "schemahistoryinternalfilefilename":
@@ -606,6 +614,10 @@ public class DebeziumMongodbComponentConfigurer extends PropertyConfigurerSuppor
         case "provideTransactionMetadata": return getOrCreateConfiguration(target).isProvideTransactionMetadata();
         case "queryfetchsize":
         case "queryFetchSize": return getOrCreateConfiguration(target).getQueryFetchSize();
+        case "restartdelay":
+        case "restartDelay": return getOrCreateConfiguration(target).getRestartDelay();
+        case "restartonfailure":
+        case "restartOnFailure": return getOrCreateConfiguration(target).isRestartOnFailure();
         case "retriablerestartconnectorwaitms":
         case "retriableRestartConnectorWaitMs": return getOrCreateConfiguration(target).getRetriableRestartConnectorWaitMs();
         case "schemahistoryinternalfilefilename":

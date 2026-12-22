@@ -46,10 +46,14 @@ import static org.apache.camel.component.ai.tool.AiTool.SCHEME;
              remote = false,
              headersClass = AiToolConstants.class,
              category = { Category.AI })
-@BodyTypes(consumerOut = @BodyType(value = Carrier.NULL,
+@BodyTypes(consumerOut = @BodyType(value = Carrier.NULL, dependsOn = "argumentsAsBody",
+                                   byOption = @BodyType.When(option = "argumentsAsBody", value = "true",
+                                                             carriers = Carrier.TEXT, javaType = "java.lang.String"),
                                    description = "No body: each argument of the tool call is a header named as its"
                                                  + " parameter, a Map or a List for a nested JSON value. Undeclared"
-                                                 + " arguments and names starting with camel are dropped"),
+                                                 + " arguments and names starting with camel are dropped. With"
+                                                 + " argumentsAsBody=true the body is also set: the same arguments as a"
+                                                 + " JSON object, as a String"),
            consumerReply = @BodyType(value = Carrier.ANY, dependsOn = { "outputSchema", "outputParameters" },
                                      description = "The tool result, as text: the body converted to a String, so a Map, a"
                                                    + " List or a POJO is sent as its toString(): marshal it to JSON first. No"
