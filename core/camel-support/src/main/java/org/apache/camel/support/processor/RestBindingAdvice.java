@@ -427,10 +427,10 @@ public class RestBindingAdvice extends ServiceSupport implements CamelInternalPr
         }
 
         // the format the client named may be one this service does not answer with
-        if (isXml && useOtherFormat(exchange, accept, STATE_XML, xmlMarshal, STATE_JSON, jsonMarshal)) {
+        if (isXml && useOtherFormat(exchange, state, accept, STATE_XML, xmlMarshal, STATE_JSON, jsonMarshal)) {
             isXml = false;
             isJson = true;
-        } else if (isJson && useOtherFormat(exchange, accept, STATE_JSON, jsonMarshal, STATE_XML, xmlMarshal)) {
+        } else if (isJson && useOtherFormat(exchange, state, accept, STATE_JSON, jsonMarshal, STATE_XML, xmlMarshal)) {
             isJson = false;
             isXml = true;
         }
@@ -578,12 +578,12 @@ public class RestBindingAdvice extends ServiceSupport implements CamelInternalPr
      * Whether to answer an object (a Map, a List, a POJO) in the other format than the selected one, because the
      * selected format cannot be used: there is no data format for it and the client accepts any type, or the rest
      * operation produces only the other format. A browser accepts xml and any type (<code>*&#47;*</code>), so without
-     * this it gets no JSON from a service that only has JSON. A Content-Type of the selected format is kept, and so is
-     * a body that is already text, bytes or a stream.
+     * this it gets no JSON from a service that only has JSON. A Content-Type of the selected format that the route set
+     * is kept, and so is a body that is already text, bytes or a stream.
      */
     private boolean useOtherFormat(
-            Exchange exchange, String accept, String format, AsyncProcessor marshal, String otherFormat,
-            AsyncProcessor otherMarshal) {
+            Exchange exchange, Map<String, Object> state, String accept, String format, AsyncProcessor marshal,
+            String otherFormat, AsyncProcessor otherMarshal) {
         // only when the binding mode allows both formats
         boolean both = bindingMode != null
                 && (bindingMode.equals("auto") || bindingMode.contains(format) && bindingMode.contains(otherFormat));
@@ -591,7 +591,9 @@ public class RestBindingAdvice extends ServiceSupport implements CamelInternalPr
             return false;
         }
         String contentType = ExchangeHelper.getContentType(exchange);
-        if (contentType != null && contentType.toLowerCase(Locale.ENGLISH).contains(format)) {
+        // the Content-Type of the request describes its body, not the answer
+        if (contentType != null && !contentType.equals(state.get(STATE_KEY_REQUEST_CONTENT_TYPE))
+                && contentType.toLowerCase(Locale.ENGLISH).contains(format)) {
             return false;
         }
         String types = produces != null ? produces.toLowerCase(Locale.ENGLISH) : "";

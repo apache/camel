@@ -296,7 +296,7 @@ public final class VertxPlatformHttpSupport {
                 : "json".equals(format) ? "; or let the REST binding write it (bindingMode: json)"
                 : "jacksonXml".equals(format)
                         ? "; or let the REST binding write it (bindingMode: xml, which needs"
-                          + " camel-jaxb and a class with JAXB annotations)"
+                          + " camel-jaxb and a class with JAXB annotations, or xmlDataFormat: jacksonXml)"
                 : "";
         return new NoTypeConversionAvailableException(
                 NoTypeConversionAvailableException.createMessage(body, InputStream.class) + ": "

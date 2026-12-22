@@ -14,36 +14,45 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-package org.apache.camel.component.netty.http.rest;
+package org.apache.camel.component.platform.http.vertx;
 
-import java.net.URI;
-import java.net.http.HttpClient;
-import java.net.http.HttpRequest;
-import java.net.http.HttpResponse;
+import jakarta.xml.bind.annotation.XmlAttribute;
+import jakarta.xml.bind.annotation.XmlRootElement;
 
+import io.restassured.response.Response;
+import org.apache.camel.CamelContext;
 import org.apache.camel.builder.RouteBuilder;
-import org.apache.camel.component.netty.http.BaseNettyTestSupport;
 import org.apache.camel.model.rest.RestBindingMode;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.ValueSource;
 
+import static io.restassured.RestAssured.given;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
  * Binding mode auto answers in a format the service has and produces, for the Accept header of a browser too.
  */
-public class RestNettyHttpBindingModeAutoAcceptTest extends BaseNettyTestSupport {
+public class VertxPlatformHttpRestBindingAcceptTest {
 
     private static final String BROWSER = "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8";
     private static final String JSON_CLIENT = "application/json, text/plain, */*";
     private static final String JSON = "{\"id\":123,\"name\":\"Donald Duck\"}";
 
-    @Override
-    public boolean isUseRouteBuilder() {
-        return false;
+    private CamelContext context;
+
+    @BeforeEach
+    public void createCamel() throws Exception {
+        context = VertxPlatformHttpEngineTest.createCamelContext();
+    }
+
+    @AfterEach
+    public void stopCamel() {
+        context.stop();
     }
 
     @ParameterizedTest
@@ -56,7 +65,7 @@ public class RestNettyHttpBindingModeAutoAcceptTest extends BaseNettyTestSupport
     }
 
     @ParameterizedTest
-    @ValueSource(strings = { BROWSER, "application/xml", "application/json, application/xml", "*/*" })
+    @ValueSource(strings = { BROWSER, "application/xml, */*;q=0.5", "application/json, application/xml", "*/*" })
     public void operationThatProducesJsonAnswersJson(String accept) throws Exception {
         start(null, null);
 
@@ -80,7 +89,7 @@ public class RestNettyHttpBindingModeAutoAcceptTest extends BaseNettyTestSupport
     public void serviceWithBothFormatsAnswersTheNamedOne(String accept, String format) throws Exception {
         start(null, null);
 
-        HttpResponse<String> response = get("/users/jaxb", accept);
+        Response response = get("/users/jaxb", accept);
         if ("xml".equals(format)) {
             assertXml(response);
         } else {
@@ -97,22 +106,38 @@ public class RestNettyHttpBindingModeAutoAcceptTest extends BaseNettyTestSupport
         assertJson(get("/users/jaxb-json", BROWSER));
     }
 
+    @ParameterizedTest
+    @ValueSource(strings = { "*/*", BROWSER, "application/json" })
+    public void theContentTypeOfTheRequestIsNotTheOneOfTheAnswer(String accept) throws Exception {
+        start(null, null);
+
+        assertJson(given().header("Accept", accept).contentType("application/xml").body("<user id=\"1\" name=\"Daisy\"/>")
+                .post("/users/xml-to-json"));
+    }
+
+    @Test
+    public void aContentTypeTheRouteSetsIsKept() throws Exception {
+        start(null, null);
+
+        assertXml(get("/users/jaxb-set-xml", "*/*"));
+    }
+
     @Test
     public void bindingModeXmlAnswersXml() throws Exception {
         // the validation creates the json data format too, but the mode allows only xml
         context.getRestConfiguration().setClientRequestValidation(true);
         start(RestBindingMode.xml, null, null);
 
-        assertTrue(get("/users/jaxb-json", "application/json").body().contains("<user "));
+        assertTrue(get("/users/jaxb-json", "application/json").asString().contains("<user "));
     }
 
     @Test
     public void textBodyIsAnsweredAsTheRouteWroteIt() throws Exception {
         start(null, "noSuchXml");
 
-        HttpResponse<String> response = get("/users/text", BROWSER);
+        Response response = get("/users/text", BROWSER);
         assertEquals(200, response.statusCode());
-        assertEquals("<user/>", response.body());
+        assertEquals("<user/>", response.asString());
         assertEquals("application/xml", contentType(response));
     }
 
@@ -124,59 +149,75 @@ public class RestNettyHttpBindingModeAutoAcceptTest extends BaseNettyTestSupport
         context.addRoutes(new RouteBuilder() {
             @Override
             public void configure() {
-                restConfiguration().component("netty-http").host("localhost").port(getPort())
-                        .bindingMode(mode).jsonDataFormat(json).xmlDataFormat(xml);
+                restConfiguration().bindingMode(mode).jsonDataFormat(json).xmlDataFormat(xml);
 
                 rest("/users")
                         .get("/pojo").to("direct:pojo")
                         .get("/json").produces("application/json").to("direct:pojo-json")
-                        .get("/jaxb").outType(UserJaxbPojo.class).to("direct:jaxb")
-                        .get("/jaxb-json").outType(UserJaxbPojo.class).produces("application/json").to("direct:jaxb-json")
-                        .get("/jaxb-xml").outType(UserJaxbPojo.class).produces("application/xml").to("direct:jaxb-xml")
+                        .get("/jaxb").outType(User.class).to("direct:jaxb")
+                        .get("/jaxb-json").outType(User.class).produces("application/json").to("direct:jaxb-json")
+                        .get("/jaxb-xml").outType(User.class).produces("application/xml").to("direct:jaxb-xml")
+                        .get("/jaxb-set-xml").outType(User.class).produces("application/json").to("direct:jaxb-set-xml")
+                        .post("/xml-to-json").type(User.class).consumes("application/xml").produces("application/json")
+                        .to("direct:xml-to-json")
                         .get("/text").to("direct:text");
 
                 for (String name : new String[] { "pojo", "pojo-json" }) {
                     from("direct:" + name).process(e -> {
-                        UserPojo user = new UserPojo();
-                        user.setId(123);
-                        user.setName("Donald Duck");
+                        PlainUser user = new PlainUser();
+                        user.id = 123;
+                        user.name = "Donald Duck";
                         e.getMessage().setBody(user);
                     });
                 }
-                for (String name : new String[] { "jaxb", "jaxb-json", "jaxb-xml" }) {
+                for (String name : new String[] { "jaxb", "jaxb-json", "jaxb-xml", "jaxb-set-xml", "xml-to-json" }) {
                     from("direct:" + name).process(e -> {
-                        UserJaxbPojo user = new UserJaxbPojo();
-                        user.setId(123);
-                        user.setName("Donald Duck");
+                        User user = new User();
+                        user.id = 123;
+                        user.name = "Donald Duck";
+                        if (name.contains("set-xml")) {
+                            e.getMessage().setHeader("Content-Type", "application/xml");
+                        }
                         e.getMessage().setBody(user);
                     });
                 }
                 from("direct:text").setBody(constant("<user/>"));
             }
         });
-        context.start();
+        VertxPlatformHttpEngineTest.startCamelContext(context);
     }
 
-    private HttpResponse<String> get(String path, String accept) throws Exception {
-        HttpRequest request = HttpRequest.newBuilder(URI.create("http://localhost:" + getPort() + path))
-                .header("Accept", accept).build();
-        return HttpClient.newHttpClient().send(request, HttpResponse.BodyHandlers.ofString());
+    private static Response get(String path, String accept) {
+        return given().header("Accept", accept).get(path);
     }
 
-    private static String contentType(HttpResponse<String> response) {
-        return response.headers().firstValue("Content-Type").orElse(null);
+    private static String contentType(Response response) {
+        return response.getHeader("Content-Type");
     }
 
-    private static void assertJson(HttpResponse<String> response) {
+    private static void assertJson(Response response) {
         assertEquals(200, response.statusCode());
         assertEquals("application/json", contentType(response));
-        assertEquals(JSON, response.body());
+        assertEquals(JSON, response.asString());
     }
 
-    private static void assertXml(HttpResponse<String> response) {
+    private static void assertXml(Response response) {
         assertEquals(200, response.statusCode());
         assertEquals("application/xml", contentType(response));
-        assertTrue(response.body().contains("<user name=\"Donald Duck\" id=\"123\"/>")
-                || response.body().contains("<user id=\"123\" name=\"Donald Duck\"/>"), response.body());
+        assertTrue(response.asString().contains("<user name=\"Donald Duck\" id=\"123\"/>")
+                || response.asString().contains("<user id=\"123\" name=\"Donald Duck\"/>"), response.asString());
+    }
+
+    public static class PlainUser {
+        public int id;
+        public String name;
+    }
+
+    @XmlRootElement(name = "user")
+    public static class User {
+        @XmlAttribute
+        public int id;
+        @XmlAttribute
+        public String name;
     }
 }

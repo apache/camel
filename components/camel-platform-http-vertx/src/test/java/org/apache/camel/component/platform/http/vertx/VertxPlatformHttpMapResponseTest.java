@@ -93,7 +93,8 @@ public class VertxPlatformHttpMapResponseTest {
             String xml = handler.handled.get(2).getMessage();
             assertTrue(xml.contains("marshal it first (marshal: jacksonXml, for the Content-Type application/xml), or set the"
                                     + " body to the text, as the last step of the route; or let the REST binding write it"
-                                    + " (bindingMode: xml, which needs camel-jaxb and a class with JAXB annotations)"),
+                                    + " (bindingMode: xml, which needs camel-jaxb and a class with JAXB annotations, or"
+                                    + " xmlDataFormat: jacksonXml)"),
                     xml);
         } finally {
             context.stop();
