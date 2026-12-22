@@ -54,6 +54,7 @@ public interface Transcribe2EndpointBuilderFactory {
          * The option is a:
          * <code>org.apache.camel.component.aws2.transcribe.Transcribe2Operations</code> type.
          * 
+         * Required: true
          * Group: producer
          * 
          * @param operation the value to set
@@ -71,6 +72,7 @@ public interface Transcribe2EndpointBuilderFactory {
          * The option will be converted to a
          * <code>org.apache.camel.component.aws2.transcribe.Transcribe2Operations</code> type.
          * 
+         * Required: true
          * Group: producer
          * 
          * @param operation the value to set
@@ -795,8 +797,8 @@ public interface Transcribe2EndpointBuilderFactory {
         /**
          * A text that the names must contain, without regard to case, to filter
          * the jobs of listTranscriptionJobs and listMedicalTranscriptionJobs,
-         * and the items of listVocabularyFilters, listLanguageModels and
-         * listMedicalVocabularies. listVocabularies does not read it.
+         * and the items of listVocabularies, listVocabularyFilters,
+         * listLanguageModels and listMedicalVocabularies.
          * 
          * The option is a: {@code String} type.
          * 
@@ -944,10 +946,10 @@ public interface Transcribe2EndpointBuilderFactory {
         }
         /**
          * The maximum number of items in one page of the result, for
-         * listVocabularyFilters, listLanguageModels, listMedicalVocabularies
-         * and listMedicalTranscriptionJobs. If not set, Amazon Transcribe
-         * returns at most 5. listTranscriptionJobs and listVocabularies do not
-         * read it.
+         * listTranscriptionJobs, listVocabularies, listVocabularyFilters,
+         * listLanguageModels, listMedicalVocabularies and
+         * listMedicalTranscriptionJobs. If not set, Amazon Transcribe returns
+         * at most 5.
          * 
          * The option is a: {@code Integer} type.
          * 
@@ -960,9 +962,9 @@ public interface Transcribe2EndpointBuilderFactory {
         }
         /**
          * The NextToken of the previous response of the same list operation, to
-         * get the next page, for listVocabularyFilters, listLanguageModels,
-         * listMedicalVocabularies and listMedicalTranscriptionJobs.
-         * listTranscriptionJobs and listVocabularies do not read it.
+         * get the next page, for listTranscriptionJobs, listVocabularies,
+         * listVocabularyFilters, listLanguageModels, listMedicalVocabularies
+         * and listMedicalTranscriptionJobs.
          * 
          * The option is a: {@code String} type.
          * 

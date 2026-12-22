@@ -103,6 +103,7 @@ public class Transcribe2Configuration implements Cloneable, AwsCommonConfigurati
     @UriParam(label = "producer",
               description = "The operation that the producer performs. It is required, as no header replaces it: a"
                             + " producer without an operation fails the exchange.")
+    @Metadata(required = true)
     private Transcribe2Operations operation;
     @UriParam(defaultValue = "false",
               description = "Whether the body is the request object of the AWS SDK for the operation, such as a"
