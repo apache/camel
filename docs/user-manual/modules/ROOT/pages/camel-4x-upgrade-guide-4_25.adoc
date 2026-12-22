@@ -3964,3 +3964,14 @@ all.
 
 The class `org.apache.camel.component.dns.DnsConfiguration` is removed. The endpoint never used it, so its `proto` and
 `domain` options were never options of the `dns` endpoint.
+
+=== camel-rest - a port of the rest configuration without a host is no host for the producer
+
+When neither the `rest` endpoint nor the `rest` component has a `host`, the producer takes the host of the rest
+configuration. When the rest configuration had a port but no host (as is usual for the consumer, such as
+`restConfiguration().port(8080)`), the producer called `http://null:8080`. It now fails to start with the message that
+a host must be configured, as it does when the rest configuration has no port either. An empty `host` option also fails
+to start the producer, where it was turned into `http://`.
+
+The `routeId` option of the `rest` endpoint is labeled `consumer`, as only the consumer uses it (it stores it in the
+rest registry). The Endpoint DSL no longer has a `routeId` method on the producer builder of `rest`.
