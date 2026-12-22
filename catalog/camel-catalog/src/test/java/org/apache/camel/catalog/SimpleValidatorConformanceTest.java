@@ -46,8 +46,8 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * <p>
  * Disabled on s390x (CAMEL-28587): there GraalJS reads every boolean local variable or argument as false, because the
  * interpreter of Truffle (FrameWithoutBoxing) writes a boolean frame slot as a long but reads it back as the first 4
- * bytes, which on a big-endian platform are the high half. The validator is meant for editors and tools in browsers and
- * Node, so the JS engine on s390x is not what this test checks.
+ * bytes, which on a big-endian platform are the high half (https://github.com/oracle/graal/issues/15430). The validator
+ * is meant for editors and tools in browsers and Node, so the JS engine on s390x is not what this test checks.
  */
 @DisabledOnOs(architectures = { "s390x" },
               disabledReason = "GraalJS reads boolean locals as false on big-endian s390x (CAMEL-28587)")
