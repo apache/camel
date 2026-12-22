@@ -78,8 +78,8 @@ public interface MilvusEndpointBuilderFactory {
             return this;
         }
         /**
-         * The host name or IP address of the Milvus server. Not used when a
-         * MilvusClient is set with MilvusConfiguration.setClient().
+         * The host name or IP address of the Milvus server. Not used when the
+         * client option is set.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -94,8 +94,8 @@ public interface MilvusEndpointBuilderFactory {
             return this;
         }
         /**
-         * The gRPC port of the Milvus server. Not used when a MilvusClient is
-         * set with MilvusConfiguration.setClient().
+         * The gRPC port of the Milvus server. Not used when the client option
+         * is set.
          * 
          * The option is a: <code>int</code> type.
          * 
@@ -110,8 +110,8 @@ public interface MilvusEndpointBuilderFactory {
             return this;
         }
         /**
-         * The gRPC port of the Milvus server. Not used when a MilvusClient is
-         * set with MilvusConfiguration.setClient().
+         * The gRPC port of the Milvus server. Not used when the client option
+         * is set.
          * 
          * The option will be converted to a <code>int</code> type.
          * 
@@ -126,13 +126,14 @@ public interface MilvusEndpointBuilderFactory {
             return this;
         }
         /**
-         * The timeout in milliseconds for connecting to the Milvus server,
-         * 10000 if not set. The value must be greater than 0. It is not a
-         * timeout of each request: the requests have no deadline. Not used when
-         * a MilvusClient is set with MilvusConfiguration.setClient().
+         * The timeout in milliseconds for connecting to the Milvus server. The
+         * value must be greater than 0. It is not a timeout of each request:
+         * the requests have no deadline. Not used when the client option is
+         * set.
          * 
          * The option is a: <code>long</code> type.
          * 
+         * Default: 10000
          * Group: producer
          * 
          * @param timeout the value to set
@@ -143,13 +144,14 @@ public interface MilvusEndpointBuilderFactory {
             return this;
         }
         /**
-         * The timeout in milliseconds for connecting to the Milvus server,
-         * 10000 if not set. The value must be greater than 0. It is not a
-         * timeout of each request: the requests have no deadline. Not used when
-         * a MilvusClient is set with MilvusConfiguration.setClient().
+         * The timeout in milliseconds for connecting to the Milvus server. The
+         * value must be greater than 0. It is not a timeout of each request:
+         * the requests have no deadline. Not used when the client option is
+         * set.
          * 
          * The option will be converted to a <code>long</code> type.
          * 
+         * Default: 10000
          * Group: producer
          * 
          * @param timeout the value to set
@@ -163,7 +165,7 @@ public interface MilvusEndpointBuilderFactory {
          * The path of a PEM file with the certificate authority that the client
          * trusts for mutual TLS. Set it together with clientPemPath and
          * clientKeyPath; for one-way TLS use serverPemPath instead. Not used
-         * when a MilvusClient is set with MilvusConfiguration.setClient().
+         * when the client option is set.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -179,7 +181,7 @@ public interface MilvusEndpointBuilderFactory {
         /**
          * The path of a PEM file with the private key (PKCS#8) of the client
          * for mutual TLS. Set it together with caPemPath and clientPemPath. Not
-         * used when a MilvusClient is set with MilvusConfiguration.setClient().
+         * used when the client option is set.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -195,7 +197,7 @@ public interface MilvusEndpointBuilderFactory {
         /**
          * The path of a PEM file with the certificate of the client for mutual
          * TLS. Set it together with caPemPath and clientKeyPath. Not used when
-         * a MilvusClient is set with MilvusConfiguration.setClient().
+         * the client option is set.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -213,8 +215,7 @@ public interface MilvusEndpointBuilderFactory {
          * connection is plaintext, and the token is sent in clear text, unless
          * serverPemPath, or caPemPath with clientPemPath and clientKeyPath, is
          * set. Without these options, the client trusts the certificate
-         * authorities of the JVM. Not used when a MilvusClient is set with
-         * MilvusConfiguration.setClient().
+         * authorities of the JVM. Not used when the client option is set.
          * 
          * The option is a: <code>boolean</code> type.
          * 
@@ -233,8 +234,7 @@ public interface MilvusEndpointBuilderFactory {
          * connection is plaintext, and the token is sent in clear text, unless
          * serverPemPath, or caPemPath with clientPemPath and clientKeyPath, is
          * set. Without these options, the client trusts the certificate
-         * authorities of the JVM. Not used when a MilvusClient is set with
-         * MilvusConfiguration.setClient().
+         * authorities of the JVM. Not used when the client option is set.
          * 
          * The option will be converted to a <code>boolean</code> type.
          * 
@@ -252,8 +252,7 @@ public interface MilvusEndpointBuilderFactory {
          * The name that the client expects in the certificate of the Milvus
          * server (the authority of the gRPC channel), when it differs from the
          * host. Only used with serverPemPath, where the host is used if not
-         * set, or with mutual TLS. Not used when a MilvusClient is set with
-         * MilvusConfiguration.setClient().
+         * set, or with mutual TLS. Not used when the client option is set.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -269,8 +268,8 @@ public interface MilvusEndpointBuilderFactory {
         /**
          * The path of a PEM file with the certificate of the Milvus server, or
          * of the certificate authority that signed it, that the client trusts
-         * for one-way TLS. Setting it connects with TLS. Not used when a
-         * MilvusClient is set with MilvusConfiguration.setClient().
+         * for one-way TLS. Setting it connects with TLS. Not used when the
+         * client option is set.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -286,8 +285,8 @@ public interface MilvusEndpointBuilderFactory {
         /**
          * The token that the client sends to authenticate with Milvus: a user
          * name and password joined by a colon, or an API key of Zilliz Cloud.
-         * If not set, the client sends no credentials. Not used when a
-         * MilvusClient is set with MilvusConfiguration.setClient().
+         * If not set, the client sends no credentials. Not used when the client
+         * option is set.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -358,6 +357,41 @@ public interface MilvusEndpointBuilderFactory {
             doSetProperty("lazyStartProducer", lazyStartProducer);
             return this;
         }
+        /**
+         * The Milvus client to use, for example a MilvusServiceClient that the
+         * application creates and configures. When set, the connection options
+         * (host, port, token, timeout and the TLS options) are not used, and
+         * Camel does not close the client when the endpoint stops.
+         * 
+         * The option is a: <code>io.milvus.client.MilvusClient</code> type.
+         * 
+         * Group: advanced
+         * 
+         * @param client the value to set
+         * @return the dsl builder
+         */
+        default AdvancedMilvusEndpointBuilder client(io.milvus.client.MilvusClient client) {
+            doSetProperty("client", client);
+            return this;
+        }
+        /**
+         * The Milvus client to use, for example a MilvusServiceClient that the
+         * application creates and configures. When set, the connection options
+         * (host, port, token, timeout and the TLS options) are not used, and
+         * Camel does not close the client when the endpoint stops.
+         * 
+         * The option will be converted to a
+         * <code>io.milvus.client.MilvusClient</code> type.
+         * 
+         * Group: advanced
+         * 
+         * @param client the value to set
+         * @return the dsl builder
+         */
+        default AdvancedMilvusEndpointBuilder client(String client) {
+            doSetProperty("client", client);
+            return this;
+        }
     }
 
     public interface MilvusBuilders {
@@ -387,10 +421,10 @@ public interface MilvusEndpointBuilderFactory {
          * Syntax: <code>milvus:collection</code>
          * 
          * Path parameter: collection (required)
-         * The name of the collection that the producer loads into memory before
-         * SEARCH, QUERY and DELETE. The request in the message body names the
-         * collection that the action works on, so it must name the same
-         * collection.
+         * The name of the collection, which identifies the endpoint. The
+         * request in the message body names the collection that the action
+         * works on, and before SEARCH, QUERY and DELETE the producer loads that
+         * collection into memory.
          * 
          * @param path collection
          * @return the dsl builder
@@ -410,10 +444,10 @@ public interface MilvusEndpointBuilderFactory {
          * Syntax: <code>milvus:collection</code>
          * 
          * Path parameter: collection (required)
-         * The name of the collection that the producer loads into memory before
-         * SEARCH, QUERY and DELETE. The request in the message body names the
-         * collection that the action works on, so it must name the same
-         * collection.
+         * The name of the collection, which identifies the endpoint. The
+         * request in the message body names the collection that the action
+         * works on, and before SEARCH, QUERY and DELETE the producer loads that
+         * collection into memory.
          * 
          * @param componentName to use a custom component name for the endpoint
          * instead of the default name
@@ -454,7 +488,7 @@ public interface MilvusEndpointBuilderFactory {
          * after an action that succeeded, so it is always 0. When Milvus
          * returns another code, the producer fails the exchange.
          * 
-         * The option is a: {@code String} type.
+         * The option is a: {@code Integer} type.
          * 
          * Group: producer
          * 
@@ -537,9 +571,11 @@ public interface MilvusEndpointBuilderFactory {
          * The value of the primary key, in the InsertParam or UpsertParam that
          * the milvus:embeddings transformer builds. If not set, the transformer
          * adds no key field, as for a collection whose primary key has autoID
-         * enabled.
+         * enabled. The value is passed to Milvus as is, so its type must match
+         * the type of the key field, for example a Long for an Int64 key or a
+         * String for a VarChar key.
          * 
-         * The option is a: {@code String} type.
+         * The option is a: {@code Object} type.
          * 
          * Group: producer
          * 

@@ -35,6 +35,7 @@ import io.milvus.param.index.CreateIndexParam;
 import org.apache.camel.Exchange;
 import org.apache.camel.Message;
 import org.apache.camel.NoSuchHeaderException;
+import org.apache.camel.RuntimeCamelException;
 import org.apache.camel.support.DefaultProducer;
 
 public class MilvusProducer extends DefaultProducer {
@@ -153,8 +154,7 @@ public class MilvusProducer extends DefaultProducer {
         final Message in = exchange.getMessage();
         final SearchSimpleParam body = in.getMandatoryBody(SearchSimpleParam.class);
 
-        this.client.loadCollection(
-                LoadCollectionParam.newBuilder().withCollectionName(getEndpoint().getCollection()).withSyncLoad(true).build());
+        loadCollection(null, body.getCollectionName());
         R<SearchResponse> result = this.client.search(body);
 
         handleResponseStatus(result);
@@ -166,8 +166,7 @@ public class MilvusProducer extends DefaultProducer {
         final Message in = exchange.getMessage();
         final QueryParam body = in.getMandatoryBody(QueryParam.class);
 
-        this.client.loadCollection(
-                LoadCollectionParam.newBuilder().withCollectionName(getEndpoint().getCollection()).withSyncLoad(true).build());
+        loadCollection(body.getDatabaseName(), body.getCollectionName());
         R<QueryResults> result = this.client.query(body);
 
         handleResponseStatus(result);
@@ -179,8 +178,7 @@ public class MilvusProducer extends DefaultProducer {
         final Message in = exchange.getMessage();
         final DeleteParam body = in.getMandatoryBody(DeleteParam.class);
 
-        this.client.loadCollection(
-                LoadCollectionParam.newBuilder().withCollectionName(getEndpoint().getCollection()).withSyncLoad(true).build());
+        loadCollection(body.getDatabaseName(), body.getCollectionName());
         R<MutationResult> result = this.client.delete(body);
 
         handleResponseStatus(result);
@@ -193,6 +191,23 @@ public class MilvusProducer extends DefaultProducer {
     // Helpers
     //
     // ***************************************
+
+    /**
+     * Loads the collection that the request names into memory, and fails when Milvus does not load it.
+     */
+    private void loadCollection(String databaseName, String collectionName) {
+        LoadCollectionParam.Builder load = LoadCollectionParam.newBuilder()
+                .withCollectionName(collectionName)
+                .withSyncLoad(true);
+        if (databaseName != null) {
+            load.withDatabaseName(databaseName);
+        }
+        R<RpcStatus> result = this.client.loadCollection(load.build());
+        if (result.getStatus() != R.Status.Success.getCode()) {
+            throw new RuntimeCamelException(
+                    "Failed to load the collection " + collectionName + ": " + result.getMessage());
+        }
+    }
 
     private void handleResponseStatus(R<?> r) {
         if (r.getStatus() != R.Status.Success.getCode()) {

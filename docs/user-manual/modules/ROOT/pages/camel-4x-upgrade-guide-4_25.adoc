@@ -3905,3 +3905,19 @@ option by its old name must use the new name.
 The XML and YAML model writers now write each of these data formats by its own name inside `dataFormats` (`<json>` in
 XML, `- json:` in YAML). Before, they wrote only its id, in a `<dataFormat>` element or a `dataFormats` entry with no
 kind, so the kind of data format and its options were lost.
+
+=== camel-milvus - SEARCH, QUERY and DELETE load the collection of the request, and the client option
+
+Before `SEARCH`, `QUERY` and `DELETE`, the producer loads the collection that the request in the message body names
+(and its database, for `QUERY` and `DELETE`), instead of the collection of the endpoint path. Before, a request that
+named another collection than the endpoint path ran on a collection that may not have been loaded. The producer now
+also fails the exchange when Milvus cannot load the collection, instead of ignoring the error.
+
+The `client` option is now a documented option (in the advanced group) of the component and the endpoint, and it is
+autowired: when the registry has exactly one `io.milvus.client.MilvusClient` bean, the component uses it, and the
+`host`, `port`, `token`, `timeout` and TLS options are then not used. Before, the client could only be set in Java
+with `MilvusConfiguration.setClient()`.
+
+The `CamelMilvusOperationStatus` header is documented with the Java type `Integer` (it always was an `Integer`), and
+the `CamelMilvusKeyValue` header with the Java type `Object`, as the `milvus:embeddings` transformer passes it to
+Milvus as is.

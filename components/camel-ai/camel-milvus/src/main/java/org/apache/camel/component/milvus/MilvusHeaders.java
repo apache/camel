@@ -35,7 +35,7 @@ public class MilvusHeaders {
      */
     @Metadata(description = "The status code of the response of Milvus. The producer sets it only after an action that"
                             + " succeeded, so it is always 0. When Milvus returns another code, the producer fails the exchange.",
-              javaType = "String")
+              javaType = "Integer")
     public static final String OPERATION_STATUS = "CamelMilvusOperationStatus";
 
     /**
@@ -86,11 +86,15 @@ public class MilvusHeaders {
 
     /**
      * The value of the primary key, in the InsertParam or UpsertParam that the milvus:embeddings transformer builds. If
-     * not set, the transformer adds no key field, as for a collection whose primary key has autoID enabled.
+     * not set, the transformer adds no key field, as for a collection whose primary key has autoID enabled. The value
+     * is passed to Milvus as is, so its type must match the type of the key field, for example a Long for an Int64 key
+     * or a String for a VarChar key.
      */
     @Metadata(description = "The value of the primary key, in the InsertParam or UpsertParam that the milvus:embeddings"
                             + " transformer builds. If not set, the transformer adds no key field, as for a collection whose"
-                            + " primary key has autoID enabled.",
-              javaType = "String")
+                            + " primary key has autoID enabled."
+                            + " The value is passed to Milvus as is, so its type must match the type of the key field, for"
+                            + " example a Long for an Int64 key or a String for a VarChar key.",
+              javaType = "Object")
     public static final String KEY_VALUE = "CamelMilvusKeyValue";
 }
