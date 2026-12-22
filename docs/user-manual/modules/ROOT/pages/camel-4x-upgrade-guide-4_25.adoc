@@ -3905,10 +3905,3 @@ option by its old name must use the new name.
 The XML and YAML model writers now write each of these data formats by its own name inside `dataFormats` (`<json>` in
 XML, `- json:` in YAML). Before, they wrote only its id, in a `<dataFormat>` element or a `dataFormats` entry with no
 kind, so the kind of data format and its options were lost.
-
-=== camel-xslt-saxon, camel-xj - the resultHandlerFactory option is used
-
-The `resultHandlerFactory` option of `xslt-saxon` and `xj` endpoints had no effect: the result handler of the `output`
-option (`string` by default) always replaced it. A custom result handler factory is now used instead of the `output`
-option, as in the `xslt` component. With `xj` and `transformDirection=XML2JSON`, the custom result handler gets the
-XML that the stylesheet writes, not JSON. Remove the option from an endpoint that relies on the old behaviour.
