@@ -90,15 +90,16 @@ public interface HuggingfaceComponentBuilderFactory {
             return this;
         }
     
+        
         /**
          * The device to run the model on, such as auto, cpu, cuda or mps. Most
          * tasks give it to the Transformers pipeline as device_map, where auto
-         * spreads the model over the available devices. sentence-embeddings
-         * uses cuda for auto when it is available, else cpu, and text-to-image
-         * moves the pipeline to this device.
+         * spreads the model over the available devices. sentence-embeddings and
+         * text-to-image use cuda for auto when it is available, else cpu.
          * 
          * The option is a: &lt;code&gt;java.lang.String&lt;/code&gt; type.
          * 
+         * Default: auto
          * Group: producer
          * 
          * &#64;param device the value to set
@@ -175,6 +176,7 @@ public interface HuggingfaceComponentBuilderFactory {
             return this;
         }
     
+        
         /**
          * The maximum number of new tokens that the model generates, as
          * max_new_tokens, for the text-generation, summarization and chat
@@ -182,6 +184,7 @@ public interface HuggingfaceComponentBuilderFactory {
          * 
          * The option is a: &lt;code&gt;int&lt;/code&gt; type.
          * 
+         * Default: 512
          * Group: producer
          * 
          * &#64;param maxTokens the value to set
@@ -212,12 +215,14 @@ public interface HuggingfaceComponentBuilderFactory {
             return this;
         }
     
+        
         /**
          * The minimum length, in tokens, of the summary that the summarization
          * task generates.
          * 
          * The option is a: &lt;code&gt;int&lt;/code&gt; type.
          * 
+         * Default: 30
          * Group: producer
          * 
          * &#64;param minLength the value to set
@@ -245,6 +250,7 @@ public interface HuggingfaceComponentBuilderFactory {
             return this;
         }
     
+        
         /**
          * The time in seconds that DJL waits for the Python process to start
          * and load the model. With 0 or a negative value, DJL uses the
@@ -252,6 +258,7 @@ public interface HuggingfaceComponentBuilderFactory {
          * 
          * The option is a: &lt;code&gt;int&lt;/code&gt; type.
          * 
+         * Default: -1
          * Group: producer
          * 
          * &#64;param modelLoadingTimeout the value to set
@@ -320,6 +327,7 @@ public interface HuggingfaceComponentBuilderFactory {
             return this;
         }
     
+        
         /**
          * The time in seconds that DJL waits for the Python process to answer
          * one request. With 0 or a negative value, DJL uses the PREDICT_TIMEOUT
@@ -327,6 +335,7 @@ public interface HuggingfaceComponentBuilderFactory {
          * 
          * The option is a: &lt;code&gt;int&lt;/code&gt; type.
          * 
+         * Default: -1
          * Group: producer
          * 
          * &#64;param predictTimeout the value to set
@@ -337,12 +346,14 @@ public interface HuggingfaceComponentBuilderFactory {
             return this;
         }
     
+        
         /**
          * The revision of the model on the Hugging Face Hub: a branch name, a
          * tag name or a commit ID.
          * 
          * The option is a: &lt;code&gt;java.lang.String&lt;/code&gt; type.
          * 
+         * Default: main
          * Group: producer
          * 
          * &#64;param revision the value to set
@@ -369,6 +380,7 @@ public interface HuggingfaceComponentBuilderFactory {
             return this;
         }
     
+        
         /**
          * The sampling temperature for the text-generation, summarization and
          * chat tasks. A higher value gives more random text. A value of 0 or
@@ -377,6 +389,7 @@ public interface HuggingfaceComponentBuilderFactory {
          * 
          * The option is a: &lt;code&gt;float&lt;/code&gt; type.
          * 
+         * Default: 1.0
          * Group: producer
          * 
          * &#64;param temperature the value to set

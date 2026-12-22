@@ -82,12 +82,12 @@ public interface HuggingFaceEndpointBuilderFactory {
         /**
          * The device to run the model on, such as auto, cpu, cuda or mps. Most
          * tasks give it to the Transformers pipeline as device_map, where auto
-         * spreads the model over the available devices. sentence-embeddings
-         * uses cuda for auto when it is available, else cpu, and text-to-image
-         * moves the pipeline to this device.
+         * spreads the model over the available devices. sentence-embeddings and
+         * text-to-image use cuda for auto when it is available, else cpu.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
+         * Default: auto
          * Group: producer
          * 
          * @param device the value to set
@@ -178,6 +178,7 @@ public interface HuggingFaceEndpointBuilderFactory {
          * 
          * The option is a: <code>int</code> type.
          * 
+         * Default: 512
          * Group: producer
          * 
          * @param maxTokens the value to set
@@ -194,6 +195,7 @@ public interface HuggingFaceEndpointBuilderFactory {
          * 
          * The option will be converted to a <code>int</code> type.
          * 
+         * Default: 512
          * Group: producer
          * 
          * @param maxTokens the value to set
@@ -227,6 +229,7 @@ public interface HuggingFaceEndpointBuilderFactory {
          * 
          * The option is a: <code>int</code> type.
          * 
+         * Default: 30
          * Group: producer
          * 
          * @param minLength the value to set
@@ -242,6 +245,7 @@ public interface HuggingFaceEndpointBuilderFactory {
          * 
          * The option will be converted to a <code>int</code> type.
          * 
+         * Default: 30
          * Group: producer
          * 
          * @param minLength the value to set
@@ -275,6 +279,7 @@ public interface HuggingFaceEndpointBuilderFactory {
          * 
          * The option is a: <code>int</code> type.
          * 
+         * Default: -1
          * Group: producer
          * 
          * @param modelLoadingTimeout the value to set
@@ -291,6 +296,7 @@ public interface HuggingFaceEndpointBuilderFactory {
          * 
          * The option will be converted to a <code>int</code> type.
          * 
+         * Default: -1
          * Group: producer
          * 
          * @param modelLoadingTimeout the value to set
@@ -395,6 +401,7 @@ public interface HuggingFaceEndpointBuilderFactory {
          * 
          * The option is a: <code>int</code> type.
          * 
+         * Default: -1
          * Group: producer
          * 
          * @param predictTimeout the value to set
@@ -411,6 +418,7 @@ public interface HuggingFaceEndpointBuilderFactory {
          * 
          * The option will be converted to a <code>int</code> type.
          * 
+         * Default: -1
          * Group: producer
          * 
          * @param predictTimeout the value to set
@@ -426,6 +434,7 @@ public interface HuggingFaceEndpointBuilderFactory {
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
+         * Default: main
          * Group: producer
          * 
          * @param revision the value to set
@@ -458,6 +467,7 @@ public interface HuggingFaceEndpointBuilderFactory {
          * 
          * The option is a: <code>float</code> type.
          * 
+         * Default: 1.0
          * Group: producer
          * 
          * @param temperature the value to set
@@ -475,6 +485,7 @@ public interface HuggingFaceEndpointBuilderFactory {
          * 
          * The option will be converted to a <code>float</code> type.
          * 
+         * Default: 1.0
          * Group: producer
          * 
          * @param temperature the value to set
@@ -719,7 +730,7 @@ public interface HuggingFaceEndpointBuilderFactory {
          * text-to-image, the DJL Audio for text-to-speech, and else the same
          * text as the body.
          * 
-         * The option is a: {@code String} type.
+         * The option is a: {@code Object} type.
          * 
          * Group: producer
          * 
