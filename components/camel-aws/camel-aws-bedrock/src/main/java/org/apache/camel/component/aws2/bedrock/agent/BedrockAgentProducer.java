@@ -160,6 +160,14 @@ public class BedrockAgentProducer extends DefaultProducer {
                     getConfiguration().getKnowledgeBaseId(), "KnowledgeBaseId"));
             builder.dataSourceId(
                     getId(exchange, BedrockAgentConstants.DATASOURCE_ID, getConfiguration().getDataSourceId(), "DataSourceId"));
+            Integer maxResults = exchange.getMessage().getHeader(BedrockAgentConstants.MAX_RESULTS, Integer.class);
+            if (maxResults != null) {
+                builder.maxResults(maxResults);
+            }
+            String nextToken = exchange.getMessage().getHeader(BedrockAgentConstants.NEXT_TOKEN, String.class);
+            if (ObjectHelper.isNotEmpty(nextToken)) {
+                builder.nextToken(nextToken);
+            }
             ListIngestionJobsResponse output = bedrockAgentClient.listIngestionJobs(builder.build());
             Message message = getMessageForResponse(exchange);
             prepareListIngestionJobsResponse(output, message);
@@ -205,6 +213,11 @@ public class BedrockAgentProducer extends DefaultProducer {
     private void prepareListIngestionJobsResponse(ListIngestionJobsResponse result, Message message) {
         if (result.hasIngestionJobSummaries()) {
             message.setBody(result.ingestionJobSummaries());
+        }
+        if (ObjectHelper.isNotEmpty(result.nextToken())) {
+            message.setHeader(BedrockAgentConstants.NEXT_TOKEN, result.nextToken());
+        } else {
+            message.removeHeader(BedrockAgentConstants.NEXT_TOKEN);
         }
     }
 

@@ -25,15 +25,19 @@ import java.util.Collections;
 import com.azure.storage.blob.BlobServiceClient;
 import com.azure.storage.common.StorageSharedKeyCredential;
 import org.apache.camel.Producer;
+import org.apache.camel.ResolveEndpointFailedException;
 import org.apache.camel.component.azure.common.CredentialType;
 import org.apache.camel.component.azure.storage.blob.client.BlobClientFactory;
 import org.apache.camel.support.DefaultExchange;
 import org.apache.camel.test.junit6.CamelTestSupport;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.EnumSource;
 
 import static org.apache.camel.component.azure.common.CredentialType.SHARED_KEY_CREDENTIAL;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -292,4 +296,39 @@ class BlobComponentTest extends CamelTestSupport {
         return new StorageSharedKeyCredential("fakeuser", "fakekey");
     }
 
+    @ParameterizedTest
+    @EnumSource(value = CredentialType.class, mode = EnumSource.Mode.EXCLUDE,
+                names = { "SHARED_ACCOUNT_KEY", "SHARED_KEY_CREDENTIAL", "AZURE_SAS", "AZURE_IDENTITY" })
+    void testUnsupportedCredentialTypeFails(CredentialType type) {
+        // an unsupported credential type must not fall back to the DefaultAzureCredential of azure-identity
+        final BlobConfiguration configuration = new BlobConfiguration();
+        configuration.setAccountName("camelazure");
+        configuration.setAccessKey("fake");
+        configuration.setCredentialType(type);
+
+        IllegalArgumentException e = assertThrows(IllegalArgumentException.class,
+                () -> BlobClientFactory.createBlobServiceClient(configuration));
+        assertTrue(e.getMessage().contains(type.name()), e.getMessage());
+    }
+
+    @Test
+    void testUnsupportedCredentialTypeFailsAtEndpointStart() {
+        // the endpoint starts as soon as it is created, as the context is started
+        ResolveEndpointFailedException e = assertThrows(ResolveEndpointFailedException.class,
+                () -> context.getEndpoint("azure-storage-blob://camelazure/container?blobName=blob&credentialType=CLIENT_SECRET"
+                                          + "&azureClientId=id&azureClientSecret=secret&azureTenantId=tenant"));
+        assertInstanceOf(IllegalArgumentException.class, e.getCause());
+        assertTrue(e.getCause().getMessage().contains("CLIENT_SECRET"), e.getCause().getMessage());
+    }
+
+    @Test
+    void testSharedAccountKeyCredentialType() {
+        final BlobConfiguration configuration = new BlobConfiguration();
+        configuration.setAccountName("camelazure");
+        configuration.setAccessKey("ZmFrZQ==");
+        configuration.setCredentialType(CredentialType.SHARED_ACCOUNT_KEY);
+
+        final BlobServiceClient client = BlobClientFactory.createBlobServiceClient(configuration);
+        assertEquals("camelazure", client.getAccountName());
+    }
 }

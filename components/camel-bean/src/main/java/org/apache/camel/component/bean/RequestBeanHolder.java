@@ -32,7 +32,18 @@ public class RequestBeanHolder implements BeanHolder {
 
     public RequestBeanHolder(BeanHolder holder) {
         this.holder = holder;
-        this.key = "CamelBeanRequestScope-" + holder.getBeanInfo().getType().getName();
+        this.key = "CamelBeanRequestScope-" + scopeName(holder);
+    }
+
+    private static String scopeName(BeanHolder holder) {
+        // resolve the bean info first, which fails early if the bean does not exist
+        String type = holder.getBeanInfo().getType().getName();
+        // a bean from the registry is kept by its name, so two beans of the same class are not mixed up,
+        // and a bean created from a type is kept by its class name
+        if (holder instanceof RegistryBean rb && rb.getName() != null) {
+            return rb.getName();
+        }
+        return type;
     }
 
     @Override

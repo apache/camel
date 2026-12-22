@@ -217,12 +217,17 @@ public interface AiToolComponentBuilderFactory {
     
         /**
          * The fields of the structured output of the tool, set as
-         * outputParameter.NAME=TYPE and outputParameter.NAME.description=TEXT,
-         * from which Camel builds the output JSON Schema that MCP clients see
-         * in tools/list. TYPE is string, integer, number or boolean. When set,
-         * the route must reply with a JSON body, which the MCP server returns
-         * as structured content. Cannot be combined with outputSchema. This is
-         * a multi-value option with prefix: outputParameter.
+         * outputParameter.NAME=TYPE, outputParameter.NAME.description=TEXT,
+         * outputParameter.NAME.required=true or false and
+         * outputParameter.NAME.enum=VALUE1,VALUE2, from which Camel builds the
+         * output JSON Schema that MCP clients see in tools/list. TYPE is
+         * string, integer, number or boolean, and string when not set or not
+         * known (a TYPE that is not known is logged at WARN). The
+         * outputParameter options of the endpoint are added to those set on the
+         * component, as for the parameter options. When set, the route must
+         * reply with a JSON body, which the MCP server returns as structured
+         * content. Cannot be combined with outputSchema. This is a multi-value
+         * option with prefix: outputParameter.
          * 
          * The option is a: &lt;code&gt;java.util.Map&amp;lt;java.lang.String,
          * java.lang.String&amp;gt;&lt;/code&gt; type.
@@ -264,10 +269,13 @@ public interface AiToolComponentBuilderFactory {
          * parameter.NAME.description=TEXT, parameter.NAME.required=true or
          * false and parameter.NAME.enum=VALUE1,VALUE2, from which Camel builds
          * the JSON Schema of the tool input. TYPE is string, integer, number or
-         * boolean, and string when not set or not known. The route receives
-         * each argument as a header named NAME, and a call without a required
-         * argument is refused before the route runs. Cannot be combined with
-         * argSchema. This is a multi-value option with prefix: parameter.
+         * boolean, and string when not set or not known (a TYPE that is not
+         * known is logged at WARN). The parameters set on the component are the
+         * parameters of every tool, and the parameter options of the endpoint
+         * are added to them. The route receives each argument as a header named
+         * NAME, and a call without a required argument is refused before the
+         * route runs. Cannot be combined with argSchema. This is a multi-value
+         * option with prefix: parameter.
          * 
          * The option is a: &lt;code&gt;java.util.Map&amp;lt;java.lang.String,
          * java.lang.String&amp;gt;&lt;/code&gt; type.
@@ -298,7 +306,6 @@ public interface AiToolComponentBuilderFactory {
             return this;
         }
     
-        
         /**
          * Whether the openai producer ends its tool loop with the result of
          * this tool as the reply, without sending the result back to the model.
@@ -308,7 +315,6 @@ public interface AiToolComponentBuilderFactory {
          * 
          * The option is a: &lt;code&gt;java.lang.Boolean&lt;/code&gt; type.
          * 
-         * Default: false
          * Group: consumer
          * 
          * &#64;param returnDirect the value to set

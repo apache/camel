@@ -19,6 +19,7 @@ package org.apache.camel.component.jolt;
 import java.io.File;
 import java.io.InputStream;
 import java.nio.file.Path;
+import java.util.Collections;
 import java.util.Map;
 
 import io.joltcommunity.jolt.Chainr;
@@ -73,13 +74,16 @@ public class JoltEndpoint extends ResourceEndpoint {
     // the package of the Jackson 2 nodes (ObjectNode, ArrayNode, ...), checked by name as Jackson 2 is no dependency
     private static final String JACKSON2_NODE_PACKAGE = "com.fasterxml.jackson.databind.node.";
 
+    // the transform set with setTransform (the transform option of the component), used in place of the spec
     private JoltTransform transform;
+    // the transform built from the spec of resourceUri, kept only when contentCache is true
+    private JoltTransform specTransform;
 
     @UriParam(defaultValue = "Hydrated",
               description = "Whether the producer sets the body to the result of the transform as it is or to its JSON text."
                             + " With Hydrated, the body is the result as it is, which is a Map for a JSON object and a List for"
                             + " a JSON array. With JsonString, the body is the result written as a JSON String.")
-    private JoltInputOutputType outputType;
+    private JoltInputOutputType outputType = JoltInputOutputType.Hydrated;
 
     @UriParam(defaultValue = "Hydrated",
               description = "Whether the producer parses the body as JSON or uses it as it is. With Hydrated, a body that is"
@@ -87,7 +91,7 @@ public class JoltEndpoint extends ResourceEndpoint {
                             + " as JSON, and any other body, such as a Map or a List, is used as it is. With JsonString, the"
                             + " body is always parsed as JSON. With both types, a Jackson JsonNode body is converted to a Map"
                             + " or a List.")
-    private JoltInputOutputType inputType;
+    private JoltInputOutputType inputType = JoltInputOutputType.Hydrated;
 
     @UriParam(defaultValue = "Chainr",
               description = "The JOLT transform that the producer builds from the spec of resourceUri. Chainr: the spec is a"
@@ -117,7 +121,8 @@ public class JoltEndpoint extends ResourceEndpoint {
     @Override
     public void clearContentCache() {
         super.clearContentCache();
-        transform = null;
+        // only the transform built from the spec, as a transform set with setTransform has no spec to read again
+        specTransform = null;
     }
 
     @Override
@@ -131,43 +136,44 @@ public class JoltEndpoint extends ResourceEndpoint {
     }
 
     private JoltTransform getTransform() throws Exception {
+        if (transform != null) {
+            return transform;
+        }
         getInternalLock().lock();
         try {
-            if (transform == null) {
-                if (log.isDebugEnabled()) {
-                    String path = getResourceUri();
-                    log.debug("Jolt content read from resource {} with resourceUri: {} for endpoint {}", getResourceUri(), path,
-                            getEndpointUri());
-                }
-
-                // Sortr does not require a spec
-                if (this.transformDsl == JoltTransformType.Sortr) {
-                    this.transform = new Sortr();
-                } else {
-                    // getResourceAsInputStream also considers the content cache
-                    Object spec = JsonUtils.jsonToObject(getResourceAsInputStream());
-                    switch (this.transformDsl) {
-                        case Shiftr:
-                            this.transform = new Shiftr(spec);
-                            break;
-                        case Defaultr:
-                            this.transform = new Defaultr(spec);
-                            break;
-                        case Removr:
-                            this.transform = new Removr(spec);
-                            break;
-                        case Chainr:
-                        default:
-                            this.transform = Chainr.fromSpec(spec);
-                            break;
-                    }
-                }
-
+            if (specTransform != null) {
+                return specTransform;
             }
-            return transform;
+            JoltTransform answer = createTransform();
+            if (isContentCache()) {
+                specTransform = answer;
+            }
+            return answer;
         } finally {
             getInternalLock().unlock();
         }
+    }
+
+    /**
+     * Builds the transform of the transformDsl from the spec of resourceUri
+     */
+    private JoltTransform createTransform() throws Exception {
+        if (log.isDebugEnabled()) {
+            log.debug("Jolt content read from resourceUri: {} for endpoint {}", getResourceUri(), getEndpointUri());
+        }
+
+        // Sortr does not require a spec
+        if (this.transformDsl == JoltTransformType.Sortr) {
+            return new Sortr();
+        }
+        // getResourceAsInputStream also considers the content cache
+        Object spec = JsonUtils.jsonToObject(getResourceAsInputStream());
+        return switch (this.transformDsl) {
+            case Shiftr -> new Shiftr(spec);
+            case Defaultr -> new Defaultr(spec);
+            case Removr -> new Removr(spec);
+            default -> Chainr.fromSpec(spec);
+        };
     }
 
     /**
@@ -269,11 +275,19 @@ public class JoltEndpoint extends ResourceEndpoint {
         if (allowTemplateFromHeader) {
             inputContextMap = exchange.getIn().getHeader(JoltConstants.JOLT_CONTEXT, Map.class);
         }
+        JoltTransform joltTransform = getTransform();
         Object output;
-        if (inputContextMap != null) {
-            output = ((ContextualTransform) getTransform()).transform(input, inputContextMap);
+        if (inputContextMap != null && joltTransform instanceof ContextualTransform contextual) {
+            output = contextual.transform(input, inputContextMap);
+        } else if (joltTransform instanceof Transform plain) {
+            if (inputContextMap != null) {
+                log.debug("The {} header is ignored as the transform {} does not take a context",
+                        JoltConstants.JOLT_CONTEXT, joltTransform.getClass().getName());
+            }
+            output = plain.transform(input);
         } else {
-            output = ((Transform) getTransform()).transform(input);
+            // a transform that only takes a context
+            output = ((ContextualTransform) joltTransform).transform(input, Collections.emptyMap());
         }
 
         // now lets output the results to the exchange

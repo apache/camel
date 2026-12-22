@@ -44,7 +44,7 @@ Google security credentials can be set through the component endpoint:
 
 [source,java]
 ----
-String endpoint = "google-speech-to-text://recognize?serviceAccountKey=/home/user/Downloads/my-key.json";
+String endpoint = "google-speech-to-text://recognize?serviceAccountKey=file:/home/user/Downloads/my-key.json";
 ----
 
 Or by setting the environment variable `GOOGLE_APPLICATION_CREDENTIALS` :
@@ -52,6 +52,11 @@ Or by setting the environment variable `GOOGLE_APPLICATION_CREDENTIALS` :
 ----
 export GOOGLE_APPLICATION_CREDENTIALS="/home/user/Downloads/my-key.json"
 ----
+
+The `serviceAccountKey` option is loaded as a resource: use the `file:` prefix for a file on the file system, as a
+value without a prefix is read from the classpath. The option (like the other options) can also be set once on the
+component, for example with
+`camel.component.google-speech-to-text.serviceAccountKey=file:/home/user/Downloads/my-key.json`.
 
 
 == URI Format
@@ -72,7 +77,7 @@ Java::
 [source,java]
 ----
 from("direct:start")
-    .to("google-speech-to-text://recognize?serviceAccountKey=/home/user/Downloads/my-key.json");
+    .to("google-speech-to-text://recognize?serviceAccountKey=file:/home/user/Downloads/my-key.json");
 ----
 
 XML::
@@ -81,7 +86,7 @@ XML::
 ----
 <route>
   <from uri="direct:start"/>
-  <to uri="google-speech-to-text://recognize?serviceAccountKey=/home/user/Downloads/my-key.json"/>
+  <to uri="google-speech-to-text://recognize?serviceAccountKey=file:/home/user/Downloads/my-key.json"/>
 </route>
 ----
 
@@ -96,7 +101,7 @@ YAML::
         - to:
             uri: google-speech-to-text://recognize
             parameters:
-              serviceAccountKey: /home/user/Downloads/my-key.json
+              serviceAccountKey: file:/home/user/Downloads/my-key.json
 ----
 ====
 
@@ -175,7 +180,7 @@ Java::
 [source,java]
 ----
 from("direct:start")
-    .to("google-speech-to-text://recognize?serviceAccountKey=/home/user/Downloads/my-key.json&encoding=LINEAR16&sampleRateHertz=16000&languageCode=en-US")
+    .to("google-speech-to-text://recognize?serviceAccountKey=file:/home/user/Downloads/my-key.json&encoding=LINEAR16&sampleRateHertz=16000&languageCode=en-US")
     .log("body:${body}")
     .to("mock:result");
 ----
@@ -186,7 +191,7 @@ XML::
 ----
 <route>
   <from uri="direct:start"/>
-  <to uri="google-speech-to-text://recognize?serviceAccountKey=/home/user/Downloads/my-key.json&amp;encoding=LINEAR16&amp;sampleRateHertz=16000&amp;languageCode=en-US"/>
+  <to uri="google-speech-to-text://recognize?serviceAccountKey=file:/home/user/Downloads/my-key.json&amp;encoding=LINEAR16&amp;sampleRateHertz=16000&amp;languageCode=en-US"/>
   <log message="body:${body}"/>
   <to uri="mock:result"/>
 </route>
@@ -203,7 +208,7 @@ YAML::
         - to:
             uri: google-speech-to-text://recognize
             parameters:
-              serviceAccountKey: /home/user/Downloads/my-key.json
+              serviceAccountKey: file:/home/user/Downloads/my-key.json
               encoding: LINEAR16
               sampleRateHertz: 16000
               languageCode: en-US
@@ -225,7 +230,7 @@ Java::
 [source,java]
 ----
 from("direct:start")
-    .to("google-speech-to-text://recognize?serviceAccountKey=/home/user/Downloads/my-key.json&encoding=FLAC&languageCode=fr-FR")
+    .to("google-speech-to-text://recognize?serviceAccountKey=file:/home/user/Downloads/my-key.json&encoding=FLAC&languageCode=fr-FR")
     .log("body:${body}")
     .to("mock:result");
 ----
@@ -236,7 +241,7 @@ XML::
 ----
 <route>
   <from uri="direct:start"/>
-  <to uri="google-speech-to-text://recognize?serviceAccountKey=/home/user/Downloads/my-key.json&amp;encoding=FLAC&amp;languageCode=fr-FR"/>
+  <to uri="google-speech-to-text://recognize?serviceAccountKey=file:/home/user/Downloads/my-key.json&amp;encoding=FLAC&amp;languageCode=fr-FR"/>
   <log message="body:${body}"/>
   <to uri="mock:result"/>
 </route>
@@ -253,7 +258,7 @@ YAML::
         - to:
             uri: google-speech-to-text://recognize
             parameters:
-              serviceAccountKey: /home/user/Downloads/my-key.json
+              serviceAccountKey: file:/home/user/Downloads/my-key.json
               encoding: FLAC
               languageCode: fr-FR
         - log:
@@ -285,7 +290,7 @@ from("direct:start")
             .build();
         exchange.getIn().setBody(request);
     })
-    .to("google-speech-to-text://recognize?serviceAccountKey=/home/user/Downloads/my-key.json&pojoRequest=true")
+    .to("google-speech-to-text://recognize?serviceAccountKey=file:/home/user/Downloads/my-key.json&pojoRequest=true")
     .log("body:${body}")
     .to("mock:result");
 ----
@@ -302,7 +307,7 @@ Java::
 ----
 from("direct:start")
     .setHeader("CamelGoogleCloudSpeechToTextOperation", constant("recognize"))
-    .to("google-speech-to-text://recognize?serviceAccountKey=/home/user/Downloads/my-key.json")
+    .to("google-speech-to-text://recognize?serviceAccountKey=file:/home/user/Downloads/my-key.json")
     .log("body:${body}")
     .to("mock:result");
 ----
@@ -316,7 +321,7 @@ XML::
   <setHeader name="CamelGoogleCloudSpeechToTextOperation">
     <constant>recognize</constant>
   </setHeader>
-  <to uri="google-speech-to-text://recognize?serviceAccountKey=/home/user/Downloads/my-key.json"/>
+  <to uri="google-speech-to-text://recognize?serviceAccountKey=file:/home/user/Downloads/my-key.json"/>
   <log message="body:${body}"/>
   <to uri="mock:result"/>
 </route>
@@ -336,7 +341,7 @@ YAML::
         - to:
             uri: google-speech-to-text://recognize
             parameters:
-              serviceAccountKey: /home/user/Downloads/my-key.json
+              serviceAccountKey: file:/home/user/Downloads/my-key.json
         - log:
             message: "body:${body}"
         - to:

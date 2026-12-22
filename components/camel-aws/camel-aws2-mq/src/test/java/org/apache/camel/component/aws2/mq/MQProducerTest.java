@@ -44,6 +44,8 @@ import software.amazon.awssdk.services.mq.model.User;
 
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNull;
 
 public class MQProducerTest extends CamelTestSupport {
 
@@ -120,6 +122,45 @@ public class MQProducerTest extends CamelTestSupport {
         CreateBrokerResponse resultGet = (CreateBrokerResponse) exchange.getIn().getBody();
         assertEquals("1", resultGet.brokerId());
         assertEquals("test", resultGet.brokerArn());
+    }
+
+    @Test
+    void mqCreateBrokerWithoutEngineVersionAndUsersTest() {
+        Exchange exchange = template.request("direct:createBroker", new Processor() {
+            @Override
+            public void process(Exchange exchange) {
+                exchange.getIn().setHeader(MQ2Constants.BROKER_NAME, "test");
+                exchange.getIn().setHeader(MQ2Constants.BROKER_DEPLOYMENT_MODE, DeploymentMode.SINGLE_INSTANCE);
+                exchange.getIn().setHeader(MQ2Constants.BROKER_INSTANCE_TYPE, "mq.m7g.large");
+                exchange.getIn().setHeader(MQ2Constants.BROKER_ENGINE, EngineType.RABBITMQ.name());
+            }
+        });
+
+        assertNull(exchange.getException());
+        assertEquals("1", exchange.getMessage().getHeader(MQ2Constants.BROKER_ID));
+        CreateBrokerRequest request = clientMock.getLastCreateBrokerRequest();
+        assertEquals("test", request.brokerName());
+        assertEquals(EngineType.RABBITMQ, request.engineType());
+        assertNull(request.engineVersion());
+        assertFalse(request.hasUsers());
+        assertEquals(Boolean.FALSE, request.publiclyAccessible());
+    }
+
+    @Test
+    void mqCreateBrokerSendsEngineVersionAndUsersTest() {
+        List<User> users = List.of(User.builder().username("camel").password("camelcamel12").build());
+        template.requestBodyAndHeaders("direct:createBroker", "body",
+                Map.of(
+                        MQ2Constants.BROKER_NAME, "test",
+                        MQ2Constants.BROKER_DEPLOYMENT_MODE, DeploymentMode.SINGLE_INSTANCE.toString(),
+                        MQ2Constants.BROKER_INSTANCE_TYPE, "mq.t3.micro",
+                        MQ2Constants.BROKER_ENGINE, EngineType.ACTIVEMQ.name(),
+                        MQ2Constants.BROKER_ENGINE_VERSION, "5.18",
+                        MQ2Constants.BROKER_USERS, users));
+
+        CreateBrokerRequest request = clientMock.getLastCreateBrokerRequest();
+        assertEquals("5.18", request.engineVersion());
+        assertEquals(users, request.users());
     }
 
     @Test

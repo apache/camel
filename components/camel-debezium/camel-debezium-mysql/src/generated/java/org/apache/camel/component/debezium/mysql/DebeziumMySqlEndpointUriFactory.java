@@ -24,7 +24,7 @@ public class DebeziumMySqlEndpointUriFactory extends org.apache.camel.support.co
     private static final Set<String> ENDPOINT_IDENTITY_PROPERTY_NAMES;
     private static final Map<String, String> MULTI_VALUE_PREFIXES;
     static {
-        Set<String> props = new HashSet<>(146);
+        Set<String> props = new HashSet<>(148);
         props.add("additionalProperties");
         props.add("bigintUnsignedHandlingMode");
         props.add("binaryHandlingMode");
@@ -125,6 +125,8 @@ public class DebeziumMySqlEndpointUriFactory extends org.apache.camel.support.co
         props.add("provideTransactionMetadata");
         props.add("queryFetchSize");
         props.add("resolveCreateTableLikeSchema");
+        props.add("restartDelay");
+        props.add("restartOnFailure");
         props.add("retriableRestartConnectorWaitMs");
         props.add("schemaHistoryInternal");
         props.add("schemaHistoryInternalFileFilename");

@@ -23,6 +23,7 @@ public class WeaviateVectorDbEndpointConfigurer extends PropertyConfigurerSuppor
         case "action": target.getConfiguration().setAction(property(camelContext, org.apache.camel.component.weaviate.WeaviateVectorDbAction.class, value)); return true;
         case "apikey":
         case "apiKey": target.getConfiguration().setApiKey(property(camelContext, java.lang.String.class, value)); return true;
+        case "client": target.getConfiguration().setClient(property(camelContext, io.weaviate.client6.v1.api.WeaviateClient.class, value)); return true;
         case "grpchost":
         case "grpcHost": target.getConfiguration().setGrpcHost(property(camelContext, java.lang.String.class, value)); return true;
         case "grpcport":
@@ -36,11 +37,17 @@ public class WeaviateVectorDbEndpointConfigurer extends PropertyConfigurerSuppor
     }
 
     @Override
+    public String[] getAutowiredNames() {
+        return new String[]{"client"};
+    }
+
+    @Override
     public Class<?> getOptionType(String name, boolean ignoreCase) {
         switch (ignoreCase ? name.toLowerCase(Locale.ROOT) : name) {
         case "action": return org.apache.camel.component.weaviate.WeaviateVectorDbAction.class;
         case "apikey":
         case "apiKey": return java.lang.String.class;
+        case "client": return io.weaviate.client6.v1.api.WeaviateClient.class;
         case "grpchost":
         case "grpcHost": return java.lang.String.class;
         case "grpcport":
@@ -60,6 +67,7 @@ public class WeaviateVectorDbEndpointConfigurer extends PropertyConfigurerSuppor
         case "action": return target.getConfiguration().getAction();
         case "apikey":
         case "apiKey": return target.getConfiguration().getApiKey();
+        case "client": return target.getConfiguration().getClient();
         case "grpchost":
         case "grpcHost": return target.getConfiguration().getGrpcHost();
         case "grpcport":
