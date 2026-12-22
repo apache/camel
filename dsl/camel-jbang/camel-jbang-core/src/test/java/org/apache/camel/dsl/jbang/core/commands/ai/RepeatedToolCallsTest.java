@@ -126,16 +126,85 @@ class RepeatedToolCallsTest {
     }
 
     @Test
-    void aToolThatIsNotACatalogReadIsNotRefused() {
-        ToolDescriptor eval = ToolRegistry.findTool("camel_eval_expression");
-        Map<String, String> expr = Map.of("expression", "${body}", "body", "hello");
-        assertThat(eval.isDeterministic(expr)).isTrue();
-        successfulCall(eval, expr);
-        successfulCall(eval, expr);
-        calls.repeatOf(eval, expr);
-        JsonObject fourth = calls.repeatOf(eval, expr);
+    void aToolThatIsNeitherACatalogReadNorAnEvaluationIsNotRefused() {
+        ToolDescriptor validate = ToolRegistry.findTool("camel_validate_source");
+        Map<String, String> source = Map.of("content", "- route:\n    from: timer:x", "file", "x.camel.yaml");
+        assertThat(validate.isDeterministic(source)).isTrue();
+        successfulCall(validate, source);
+        successfulCall(validate, source);
+        calls.repeatOf(validate, source);
+        JsonObject fourth = calls.repeatOf(validate, source);
         assertThat(fourth.get(RepeatedToolCalls.REFUSED)).isNull();
         assertThat(fourth.getString("note")).contains("You asked this 4 times now");
+    }
+
+    /**
+     * CAMEL-28804, q4s night (Dec 2026), transform-order-mapping step 3: the same xpath evaluated 14 times in a row,
+     * and the same note came back 12 times. As for a catalog read, the identical call after the note is refused.
+     */
+    @Test
+    void anIdenticalEvaluationAfterItsNoteIsRefused() {
+        ToolDescriptor eval = ToolRegistry.findTool("camel_eval_expression");
+        Map<String, String> expr = Map.of("expression", "//s:item/available", "language", "xpath", "body", "<stock/>");
+        successfulCall(eval, expr);
+        successfulCall(eval, expr);
+        assertThat(calls.repeatOf(eval, expr).get(RepeatedToolCalls.REFUSED)).isNull();
+
+        JsonObject fourth = calls.repeatOf(eval, expr);
+        assertThat(fourth.getBoolean(RepeatedToolCalls.REFUSED)).isTrue();
+        assertThat(fourth.getInteger("timesAsked")).isEqualTo(4);
+        assertThat(fourth.getString("note"))
+                .isEqualTo("Not answered again: you asked camel_eval_expression this 4 times with the same arguments,"
+                           + " and the answer does not change: it is in your earlier tool result. Change the expression"
+                           + " or the message (body, headers, variables) to learn something new. Or go on with the next"
+                           + " step of your task.");
+
+        // a data format, too
+        ToolDescriptor dataFormat = ToolRegistry.findTool("camel_eval_dataformat");
+        Map<String, String> csv = Map.of("dataFormat", "csv", "body", "a,b");
+        successfulCall(dataFormat, csv);
+        successfulCall(dataFormat, csv);
+        calls.repeatOf(dataFormat, csv);
+        assertThat(calls.repeatOf(dataFormat, csv).getBoolean(RepeatedToolCalls.REFUSED)).isTrue();
+    }
+
+    /**
+     * CAMEL-28804, q4s night (Dec 2026), route-batch-file step 2: ${body[amount]} on a CSV line failed in the running
+     * integration with the same error 17 times in a row, answered in full each time, as a call that failed did not
+     * count. A failure that is the answer to the arguments counts: the third call says what it was, the fourth is
+     * refused.
+     */
+    @Test
+    void anEvaluationThatFailsTheSameWayEachTimeCounts() {
+        ToolDescriptor eval = ToolRegistry.findTool("camel_eval_expression");
+        Map<String, String> expr = Map.of("expression", "${body[amount]}", "body", "PAY001,ORD001,Alice,12.50,EUR");
+        String error = "Failed to invoke method: [amount] on java.lang.String";
+        for (int i = 0; i < 2; i++) {
+            assertThat(calls.repeatOf(eval, expr)).isNull();
+            calls.recordFailedAnswer(eval, expr, error);
+        }
+
+        JsonObject third = calls.repeatOf(eval, expr);
+        assertThat(third.getBoolean("repeated")).isTrue();
+        assertThat(third.get(RepeatedToolCalls.REFUSED)).isNull();
+        assertThat(third.getString("note"))
+                .isEqualTo("The answer was: " + error + ". Change the expression or the message (body, headers,"
+                           + " variables) as the error says. You asked this 3 times now with the same arguments, and the"
+                           + " answer is the same each time.");
+
+        JsonObject fourth = calls.repeatOf(eval, expr);
+        assertThat(fourth.getBoolean(RepeatedToolCalls.REFUSED)).isTrue();
+        assertThat(fourth.getString("note"))
+                .isEqualTo("Not answered again: you asked camel_eval_expression this 4 times with the same arguments,"
+                           + " and it fails the same way each time: " + error + ". Change the expression or the message"
+                           + " (body, headers, variables) as the error says.");
+
+        // an expression whose answer can change is not counted
+        Map<String, String> random = Map.of("expression", "${random(1,10)}");
+        for (int i = 0; i < 3; i++) {
+            calls.recordFailedAnswer(eval, random, error);
+        }
+        assertThat(calls.repeatOf(eval, random)).isNull();
     }
 
     @Test
@@ -197,7 +266,7 @@ class RepeatedToolCallsTest {
                 .contains("Artifact not found: kafak. Ask for one of these instead: kafka, or write the file of your"
                           + " task");
 
-        // a tool that is not a catalog read keeps the note
+        // an evaluation that fails is refused with its own text, not the catalog's (CAMEL-28804)
         ToolDescriptor eval = ToolRegistry.findTool("camel_eval_expression");
         Map<String, String> expr = Map.of("expression", "${foo(}", "body", "x");
         JsonObject bad = new JsonObject();
@@ -206,7 +275,9 @@ class RepeatedToolCallsTest {
             calls.recordSuccessfulAnswer(eval, expr, bad);
         }
         calls.repeatOf(eval, expr);
-        assertThat(calls.repeatOf(eval, expr).get(RepeatedToolCalls.REFUSED)).isNull();
+        assertThat(calls.repeatOf(eval, expr).getString("note"))
+                .contains("it fails the same way each time: Unknown function: foo(.")
+                .doesNotContain("camel_write_file");
     }
 
     @Test

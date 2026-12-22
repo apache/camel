@@ -218,8 +218,59 @@ public final class ExpressionEvaluator {
             addNote(result, calculation);
         }
         addXPathHint(result, lang, expression);
+        if ("error".equals(result.getString("status"))) {
+            String csv = csvNote(r, result.getString("error"));
+            if (csv != null) {
+                addNote(result, csv);
+            }
+        }
         showResultAsJson(result);
         return result;
+    }
+
+    /**
+     * That the body is CSV text to unmarshal with csv first, when an expression that reads the fields of the body fails
+     * on it, else null. The language says that the body is text to unmarshal first, and names csv only for a file name
+     * or Content-Type that says so; for JSON text the tool evaluates again on the parsed body
+     * ({@link #evaluateOnParsedBody}). A CSV line got neither: in the local-model benchmark (q4s, Dec 2026,
+     * route-batch-file step 2) ${body[amount]} on PAY001,ORD001,Alice,not-a-number,EUR failed 17 times in a row.
+     */
+    static String csvNote(Request r, String error) {
+        if (error == null || !READS_DATA.contains(r.language()) || r.expression() == null
+                || !r.expression().contains("body") || !looksLikeCsv(r.body())) {
+            return null;
+        }
+        return "the body is CSV text, not data: in a route, unmarshal: csv gives a List of rows, each a List of values,"
+               + " and with useMaps: true and the column names (the header option, or captureHeaderRecord: true when the"
+               + " first line has them) a Map per row, whose fields a split over the rows reads by column name;"
+               + " camel_eval_dataformat with dataFormat csv shows what the unmarshal gives for this body";
+    }
+
+    /**
+     * Whether the text is lines of values with the same separator (a comma, a semicolon or a tab) between them: at
+     * least two on a single line, or the same number on each of several lines.
+     */
+    static boolean looksLikeCsv(String body) {
+        String text = body != null ? body.strip() : "";
+        // JSON, a List or Map as Java or Groovy prints it, or XML: not CSV
+        if (text.isEmpty() || "{[<".indexOf(text.charAt(0)) >= 0) {
+            return false;
+        }
+        List<String> lines = text.lines().filter(l -> !l.isBlank()).toList();
+        for (char separator : new char[] { ',', ';', '\t' }) {
+            long first = separators(lines.get(0), separator);
+            if (first == 0 || lines.size() == 1 && first < 2) {
+                continue;
+            }
+            if (lines.stream().allMatch(l -> separators(l, separator) == first)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private static long separators(String line, char separator) {
+        return line.chars().filter(c -> c == separator).count();
     }
 
     static final String NULL_NOTE = "evaluated to null: a header, property or variable that is not set (an evaluation has"
@@ -699,15 +750,22 @@ public final class ExpressionEvaluator {
             failed.put("status", "error");
             failed.put("error", e.getMessage());
             String path = pathNote(r, failed);
+            String csv = csvNote(r, e.getMessage());
+            // the integration answered that the expression fails on the message: the same call fails the same way
+            // again, so it counts against the repeat budget of the tool, unlike an integration that did not answer
+            // (local-model benchmark, q4s, Dec 2026: the same failing ${body[amount]} was answered in full 17 times)
+            boolean answered = e instanceof ToolContext.ActionFailedException;
             if (hint == null && ignored == null && elvis == null && filter == null && noBody == null && path == null
-                    && calculation == null) {
-                throw e;
+                    && calculation == null && csv == null) {
+                throw answered ? new ToolExecutionException(e.getMessage(), true) : e;
             }
             throw new ToolExecutionException(
                     e.getMessage() + (hint != null ? "; " + hint : "") + (ignored != null ? "; " + ignored : "")
                                              + (elvis != null ? "; " + elvis : "") + (filter != null ? "; " + filter : "")
                                              + (noBody != null ? "; " + noBody : "") + (path != null ? "; " + path : "")
-                                             + (calculation != null ? "; " + calculation : ""));
+                                             + (calculation != null ? "; " + calculation : "")
+                                             + (csv != null ? "; " + csv : ""),
+                    answered);
         }
         JsonObject out = null;
         try {

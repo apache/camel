@@ -24,6 +24,9 @@ import java.util.List;
 
 import org.apache.camel.model.BeanFactoryDefinition;
 import org.apache.camel.model.app.BeansDefinition;
+import org.apache.camel.model.dataformat.Base64DataFormat;
+import org.apache.camel.model.dataformat.JsonDataFormat;
+import org.apache.camel.model.dataformat.JsonLibrary;
 import org.apache.camel.xml.in.ModelParser;
 import org.apache.camel.yaml.LwModelToYAMLDumper;
 import org.junit.jupiter.api.Test;
@@ -60,6 +63,42 @@ class YamlBeansDumpTest {
                         p2: v2
                         nested.p1: v1a
                         nested.p2: v2a
+                """);
+    }
+
+    /**
+     * The data formats of a {@code <camel>} or {@code <beans>} element are written as a {@code dataFormats} list of
+     * single-key maps, the shape the YAML DSL reads for {@code - dataFormats:}, so two data formats of the same kind do
+     * not overwrite each other, and each keeps its kind and options (CAMEL-28797).
+     */
+    @Test
+    void dataFormatsAreAListOfSingleKeyMaps() throws Exception {
+        JsonDataFormat orderJson = new JsonDataFormat(JsonLibrary.Jackson);
+        orderJson.setId("orderJson");
+        orderJson.setPrettyPrint("true");
+        JsonDataFormat customerJson = new JsonDataFormat(JsonLibrary.Jackson);
+        customerJson.setId("customerJson");
+        Base64DataFormat base64 = new Base64DataFormat();
+        base64.setId("myBase64");
+        base64.setLineLength("60");
+        base64.setUrlSafe("true");
+        BeansDefinition beans = new BeansDefinition();
+        beans.setDataFormats(List.of(orderJson, customerJson, base64));
+
+        YamlModelWriter writer = new YamlModelWriter();
+        String yaml = writer.printAsYaml(List.of(writer.writeBeansDefinition(beans)));
+        assertThat(yaml).isEqualTo("""
+                - beans:
+                    dataFormats:
+                      - json:
+                          id: orderJson
+                          prettyPrint: true
+                      - json:
+                          id: customerJson
+                      - base64:
+                          id: myBase64
+                          lineLength: 60
+                          urlSafe: true
                 """);
     }
 

@@ -50,6 +50,8 @@ public class CamelCliDebuggerFactory implements DebuggerFactory {
             backlog.setStandby(true);
             backlog.setLoggingLevel("DEBUG");
             backlog.setSingleStepIncludeStartEnd(true);
+            // step into the custom Kamelets and route templates, not into the ones of the Kamelet catalog (CAMEL-21610)
+            backlog.setDebugTemplates("custom");
             backlog.setInitialBreakpoints(BacklogDebugger.BREAKPOINT_ALL_ROUTES);
             backlog.setSuspendMode(true); // wait for attach via CLI
 

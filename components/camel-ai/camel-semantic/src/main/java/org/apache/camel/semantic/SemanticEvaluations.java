@@ -47,8 +47,10 @@ public final class SemanticEvaluations {
 
     /** Validate every declaration, including evaluations not referenced by a route. */
     public void validate() {
-        if (!evaluations.isEmpty()) {
-            ((SemanticLanguage) context.resolveLanguage("semantic")).validateDeclarations(evaluations);
+        // the language is a stub when the Camel CLI only loads the routes (camel validate normalize, camel transform):
+        // there is nothing to validate the declarations with
+        if (!evaluations.isEmpty() && context.resolveLanguage("semantic") instanceof SemanticLanguage language) {
+            language.validateDeclarations(evaluations);
         }
     }
 

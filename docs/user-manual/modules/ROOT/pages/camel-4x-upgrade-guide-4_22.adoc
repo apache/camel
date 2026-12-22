@@ -313,6 +313,16 @@ The `headerFilterStrategy` option of the vertx-http component was ignored: the e
 endpoint `headerFilterStrategy` still takes precedence, and without any configuration the default strategy is used as
 before. The rest producer keeps its own default strategy unless a `headerFilterStrategy` parameter is given.
 
+=== camel-netty-http - securityConstraint inclusions match the path with or without a trailing slash
+
+An inclusion of a `SecurityConstraintMapping` that does not end with a wildcard, either an exact path such as `/admin`
+or a regular expression such as `/(admin|reports)`, matched only the path as it was written. It now also matches the
+path with one trailing slash added or removed: `/admin` restricts both `/admin` and `/admin/`, the inclusion `/admin/`
+restricts both as well, and the inclusion `/` also restricts a request to the context path of the endpoint itself,
+whose relative path is empty. The requests that such an inclusion now restricts need valid credentials, and answer with
+status 401 without them. Exclusions still match the path only as it is written, and inclusions that end with a
+wildcard, such as `+/admin/*+`, match the same requests as before.
+
 === camel-cxfrs - response headers named after CXF request properties keep their names
 
 When the `cxfrs` producer copies the headers of a response to the message, a header named after one of the CXF request

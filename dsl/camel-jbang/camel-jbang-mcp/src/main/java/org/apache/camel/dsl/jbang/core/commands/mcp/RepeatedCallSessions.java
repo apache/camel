@@ -116,6 +116,23 @@ public class RepeatedCallSessions {
     }
 
     /**
+     * Records a call that failed the same way it fails each time, such as an expression that does not evaluate on the
+     * message: it counts as an answer that is a miss (see {@link RepeatedToolCalls#recordFailedAnswer}).
+     */
+    void recordFailedAnswer(McpConnection connection, String tool, Map<String, String> args, String error) {
+        if (connection == null || connection.id() == null) {
+            return;
+        }
+        RepeatedToolCalls calls;
+        synchronized (sessions) {
+            calls = sessions.get(connection.id());
+        }
+        if (calls != null) {
+            calls.recordFailedAnswer(ToolRegistry.findTool(tool), args, error);
+        }
+    }
+
+    /**
      * As {@link #recordSuccessfulAnswer(McpConnection, String, Map)}, with the answer, so a repeated miss, such as a
      * name the catalog has not got, gets a note of its own (CAMEL-26932).
      */

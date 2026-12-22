@@ -140,6 +140,50 @@ which is local for a given project/directory (similar to how Maven Wrapper works
 You can add Camel to any Java project, such as adding the necessary Camel dependencies
 to the project build files (Maven or Gradle).
 
+All the `org.apache.camel` artifacts of a project must have the same Camel version. With Maven, import the
+`camel-bom` and declare the Camel dependencies without a `<version>`:
+
+[source,xml]
+----
+<dependencyManagement>
+    <dependencies>
+        <dependency>
+            <groupId>org.apache.camel</groupId>
+            <artifactId>camel-bom</artifactId>
+            <version>${camel.version}</version>
+            <type>pom</type>
+            <scope>import</scope>
+        </dependency>
+    </dependencies>
+</dependencyManagement>
+
+<dependencies>
+    <dependency>
+        <groupId>org.apache.camel</groupId>
+        <artifactId>camel-main</artifactId>
+    </dependency>
+    <dependency>
+        <groupId>org.apache.camel</groupId>
+        <artifactId>camel-kafka</artifactId>
+    </dependency>
+</dependencies>
+----
+
+The BOM also sets the version of the Camel JARs that other dependencies bring in. It manages only Camel artifacts,
+not third-party libraries.
+
+Add the artifact of each feature you use. For example, the `org.apache.camel.main.Main` class is in `camel-main`,
+and the xref:component-dsl.adoc[Component DSL] is in `camel-componentdsl`.
+
+Camel JARs of different versions on the classpath fail at runtime, with errors such as `NoSuchMethodError`,
+`AbstractMethodError` or `NoClassDefFoundError` between Camel classes. The `camel dependency outdated` command
+reports such a JAR with the status `mixed` (see
+xref:camel-jbang-projects.adoc#_checking_for_outdated_dependencies[Checking for outdated dependencies]).
+
+With Spring Boot, import `org.apache.camel.springboot:camel-spring-boot-bom` instead, and use the Camel starters
+without a `<version>`. The xref:camel-jbang-projects.adoc[camel export] command and the
+xref:camel-maven-archetypes.adoc[Camel Maven Archetypes] create projects that already import the BOM.
+
 === Using IDE tooling wizards
 
 Some IDEs have wizards for creating new projects, of which, some have support for
