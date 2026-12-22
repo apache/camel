@@ -370,6 +370,82 @@ public class Ddb2JsonDataTypeTransformerTest {
         Assertions.assertNotNull(transformer);
     }
 
+    @Test
+    void shouldMapArraysAccordingToElementTypes() throws Exception {
+        String json = """
+                {
+                  "strings": ["a", "b"],
+                  "numbers": [1, 2],
+                  "objects": [{"a": 1}, {"b": 2}],
+                  "booleans": [true, false, true],
+                  "mixed": ["a", 1, true],
+                  "nestedArrays": [[1, 2], ["x", "y"]],
+                  "duplicateNumbers": [1, 2, 1],
+                  "duplicateStrings": ["a", "b", "a"],
+                  "emptyList": []
+                }
+                """;
+
+        Exchange exchange = new DefaultExchange(camelContext);
+        exchange.getMessage().setBody(json);
+        exchange.setProperty("operation", Ddb2Operations.PutItem.name());
+
+        transformer.transform(exchange.getMessage(), DataType.ANY, new DataType(AWS_2_DDB_APPLICATION_JSON_TRANSFORMER));
+
+        Map<String, AttributeValue> item = exchange.getMessage().getHeader(Ddb2Constants.ITEM, Map.class);
+        Assertions.assertNotNull(item);
+
+        Assertions.assertEquals(
+                AttributeValue.builder().ss("a", "b").build(),
+                item.get("strings"));
+
+        Assertions.assertEquals(
+                AttributeValue.builder().ns("1", "2").build(),
+                item.get("numbers"));
+
+        Assertions.assertEquals(
+                AttributeValue.builder().l(
+                        AttributeValue.builder().m(Map.of("a", AttributeValue.builder().n("1").build())).build(),
+                        AttributeValue.builder().m(Map.of("b", AttributeValue.builder().n("2").build())).build()).build(),
+                item.get("objects"));
+
+        Assertions.assertEquals(
+                AttributeValue.builder().l(
+                        AttributeValue.builder().bool(true).build(),
+                        AttributeValue.builder().bool(false).build(),
+                        AttributeValue.builder().bool(true).build()).build(),
+                item.get("booleans"));
+
+        Assertions.assertEquals(
+                AttributeValue.builder().l(
+                        AttributeValue.builder().s("a").build(),
+                        AttributeValue.builder().n("1").build(),
+                        AttributeValue.builder().bool(true).build()).build(),
+                item.get("mixed"));
+
+        Assertions.assertEquals(
+                AttributeValue.builder().l(
+                        AttributeValue.builder().ns("1", "2").build(),
+                        AttributeValue.builder().ss("x", "y").build()).build(),
+                item.get("nestedArrays"));
+
+        Assertions.assertEquals(
+                AttributeValue.builder().l(
+                        AttributeValue.builder().n("1").build(),
+                        AttributeValue.builder().n("2").build(),
+                        AttributeValue.builder().n("1").build()).build(),
+                item.get("duplicateNumbers"));
+
+        Assertions.assertEquals(
+                AttributeValue.builder().l(
+                        AttributeValue.builder().s("a").build(),
+                        AttributeValue.builder().s("b").build(),
+                        AttributeValue.builder().s("a").build()).build(),
+                item.get("duplicateStrings"));
+
+        Assertions.assertEquals(AttributeValue.builder().l(List.of()).build(), item.get("emptyList"));
+    }
+
     private void assertAttributeValueMap(Map<String, AttributeValue> attributeValueMap) {
         Assertions.assertEquals(6L, attributeValueMap.size());
         Assertions.assertEquals(AttributeValue.builder().s("Rajesh Koothrappali").build(), attributeValueMap.get("name"));
