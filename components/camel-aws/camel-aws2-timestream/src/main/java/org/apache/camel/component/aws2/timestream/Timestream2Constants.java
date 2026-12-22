@@ -260,13 +260,25 @@ public interface Timestream2Constants {
     String QUERY_NEXT_TOKEN = "CamelAwsTimestreamQueryNextToken";
     /**
      * The maximum number of items that listBatchLoadTasks, listDatabases, listTables and listScheduledQueries return.
-     * The response holds one page only, with a nextToken when there are more.
+     * The response holds one page only, and the CamelAwsTimestreamNextToken header gives the token of the next page
+     * when there are more.
      */
     @Metadata(description = "The maximum number of items that listBatchLoadTasks, listDatabases, listTables and"
-                            + " listScheduledQueries return. The response holds one page only, with a nextToken when"
-                            + " there are more.",
+                            + " listScheduledQueries return. The response holds one page only, and the"
+                            + " CamelAwsTimestreamNextToken header gives the token of the next page when there are more.",
               javaType = "Integer")
     String MAX_RESULTS = "CamelAwsTimestreamMaxResults";
+    /**
+     * The token of a page of the result of listBatchLoadTasks, listDatabases, listTables and listScheduledQueries. As
+     * input, the operation reads the page of this token; as output, it is the token of the next page, and it is removed
+     * after the last page. Set the same other headers to read the next page.
+     */
+    @Metadata(description = "The token of a page of the result of listBatchLoadTasks, listDatabases, listTables and"
+                            + " listScheduledQueries. As input, the operation reads the page of this token; as output, it"
+                            + " is the token of the next page, and it is removed after the last page. Set the same other"
+                            + " headers to read the next page.",
+              javaType = "String")
+    String NEXT_TOKEN = "CamelAwsTimestreamNextToken";
     /**
      * The schedule of the scheduled query that createScheduledQuery creates, as a cron or rate expression, for example
      * rate(1 hour).

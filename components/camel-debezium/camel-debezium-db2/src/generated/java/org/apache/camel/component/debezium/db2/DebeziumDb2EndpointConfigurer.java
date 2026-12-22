@@ -161,6 +161,10 @@ public class DebeziumDb2EndpointConfigurer extends PropertyConfigurerSupport imp
         case "provideTransactionMetadata": target.getConfiguration().setProvideTransactionMetadata(property(camelContext, boolean.class, value)); return true;
         case "queryfetchsize":
         case "queryFetchSize": target.getConfiguration().setQueryFetchSize(property(camelContext, int.class, value)); return true;
+        case "restartdelay":
+        case "restartDelay": target.getConfiguration().setRestartDelay(property(camelContext, java.time.Duration.class, value).toMillis()); return true;
+        case "restartonfailure":
+        case "restartOnFailure": target.getConfiguration().setRestartOnFailure(property(camelContext, boolean.class, value)); return true;
         case "retriablerestartconnectorwaitms":
         case "retriableRestartConnectorWaitMs": target.getConfiguration().setRetriableRestartConnectorWaitMs(property(camelContext, java.time.Duration.class, value).toMillis()); return true;
         case "schemahistoryinternal":
@@ -411,6 +415,10 @@ public class DebeziumDb2EndpointConfigurer extends PropertyConfigurerSupport imp
         case "provideTransactionMetadata": return boolean.class;
         case "queryfetchsize":
         case "queryFetchSize": return int.class;
+        case "restartdelay":
+        case "restartDelay": return long.class;
+        case "restartonfailure":
+        case "restartOnFailure": return boolean.class;
         case "retriablerestartconnectorwaitms":
         case "retriableRestartConnectorWaitMs": return long.class;
         case "schemahistoryinternal":
@@ -662,6 +670,10 @@ public class DebeziumDb2EndpointConfigurer extends PropertyConfigurerSupport imp
         case "provideTransactionMetadata": return target.getConfiguration().isProvideTransactionMetadata();
         case "queryfetchsize":
         case "queryFetchSize": return target.getConfiguration().getQueryFetchSize();
+        case "restartdelay":
+        case "restartDelay": return target.getConfiguration().getRestartDelay();
+        case "restartonfailure":
+        case "restartOnFailure": return target.getConfiguration().isRestartOnFailure();
         case "retriablerestartconnectorwaitms":
         case "retriableRestartConnectorWaitMs": return target.getConfiguration().getRetriableRestartConnectorWaitMs();
         case "schemahistoryinternal":

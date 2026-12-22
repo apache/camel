@@ -16,8 +16,13 @@
  */
 package org.apache.camel.component.telegram;
 
+import java.util.Map;
+
+import org.apache.camel.CatalogCamelContext;
 import org.apache.camel.PropertyBindingException;
 import org.apache.camel.component.telegram.util.TelegramTestSupport;
+import org.apache.camel.util.json.JsonObject;
+import org.apache.camel.util.json.Jsoner;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -44,6 +49,25 @@ public class TelegramComponentParametersTest extends TelegramTestSupport {
         TelegramEndpoint ep3 = (TelegramEndpoint) component
                 .createEndpoint("telegram:bots?authorizationToken=ANOTHER&chatId=123");
         assertEquals("ANOTHER", ep3.getConfiguration().getAuthorizationToken());
+    }
+
+    @Test
+    public void testEndpointAuthorizationTokenIsNotRequiredAndHeadersHaveLabels() throws Exception {
+        JsonObject json = (JsonObject) Jsoner.deserialize(
+                ((CatalogCamelContext) context()).getComponentParameterJsonSchema("telegram"));
+        Map<String, Object> properties = json.getMap("properties");
+        Map<String, Object> headers = json.getMap("headers");
+
+        // the component option authorizationToken is used when the endpoint does not set it
+        assertEquals(Boolean.FALSE, ((Map<?, ?>) properties.get("authorizationToken")).get("required"));
+        // proxyType has no effect (always an HTTP proxy), so it is deprecated
+        assertEquals(Boolean.TRUE, ((Map<?, ?>) properties.get("proxyType")).get("deprecated"));
+
+        assertEquals("producer", ((Map<?, ?>) headers.get(TelegramConstants.TELEGRAM_MEDIA_TYPE)).get("label"));
+        assertEquals("producer", ((Map<?, ?>) headers.get(TelegramConstants.TELEGRAM_MEDIA_TITLE_CAPTION)).get("label"));
+        assertEquals("producer", ((Map<?, ?>) headers.get(TelegramConstants.TELEGRAM_MEDIA_MARKUP)).get("label"));
+        assertEquals("producer", ((Map<?, ?>) headers.get(TelegramConstants.TELEGRAM_PARSE_MODE)).get("label"));
+        assertEquals("consumer", ((Map<?, ?>) headers.get(TelegramConstants.MESSAGE_TIMESTAMP)).get("label"));
     }
 
     @Test

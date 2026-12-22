@@ -51,6 +51,7 @@ public interface QueueEndpointBuilderFactory {
          * which takes the identity from environment variables, a managed
          * identity or a developer tool login. If not set, SHARED_KEY_CREDENTIAL
          * is used when credentials is set, and otherwise SHARED_ACCOUNT_KEY.
+         * The endpoint fails to start with any other value.
          * 
          * The option is a:
          * <code>org.apache.camel.component.azure.common.CredentialType</code>
@@ -74,6 +75,7 @@ public interface QueueEndpointBuilderFactory {
          * which takes the identity from environment variables, a managed
          * identity or a developer tool login. If not set, SHARED_KEY_CREDENTIAL
          * is used when credentials is set, and otherwise SHARED_ACCOUNT_KEY.
+         * The endpoint fails to start with any other value.
          * 
          * The option will be converted to a
          * <code>org.apache.camel.component.azure.common.CredentialType</code>
@@ -1109,6 +1111,7 @@ public interface QueueEndpointBuilderFactory {
          * which takes the identity from environment variables, a managed
          * identity or a developer tool login. If not set, SHARED_KEY_CREDENTIAL
          * is used when credentials is set, and otherwise SHARED_ACCOUNT_KEY.
+         * The endpoint fails to start with any other value.
          * 
          * The option is a:
          * <code>org.apache.camel.component.azure.common.CredentialType</code>
@@ -1132,6 +1135,7 @@ public interface QueueEndpointBuilderFactory {
          * which takes the identity from environment variables, a managed
          * identity or a developer tool login. If not set, SHARED_KEY_CREDENTIAL
          * is used when credentials is set, and otherwise SHARED_ACCOUNT_KEY.
+         * The endpoint fails to start with any other value.
          * 
          * The option will be converted to a
          * <code>org.apache.camel.component.azure.common.CredentialType</code>
@@ -1227,6 +1231,7 @@ public interface QueueEndpointBuilderFactory {
          * The option is a:
          * <code>org.apache.camel.component.azure.storage.queue.QueueOperationDefinition</code> type.
          * 
+         * Default: sendMessage
          * Group: producer
          * 
          * @param operation the value to set
@@ -1244,6 +1249,7 @@ public interface QueueEndpointBuilderFactory {
          * The option will be converted to a
          * <code>org.apache.camel.component.azure.storage.queue.QueueOperationDefinition</code> type.
          * 
+         * Default: sendMessage
          * Group: producer
          * 
          * @param operation the value to set
@@ -1575,6 +1581,7 @@ public interface QueueEndpointBuilderFactory {
          * which takes the identity from environment variables, a managed
          * identity or a developer tool login. If not set, SHARED_KEY_CREDENTIAL
          * is used when credentials is set, and otherwise SHARED_ACCOUNT_KEY.
+         * The endpoint fails to start with any other value.
          * 
          * The option is a:
          * <code>org.apache.camel.component.azure.common.CredentialType</code>
@@ -1598,6 +1605,7 @@ public interface QueueEndpointBuilderFactory {
          * which takes the identity from environment variables, a managed
          * identity or a developer tool login. If not set, SHARED_KEY_CREDENTIAL
          * is used when credentials is set, and otherwise SHARED_ACCOUNT_KEY.
+         * The endpoint fails to start with any other value.
          * 
          * The option will be converted to a
          * <code>org.apache.camel.component.azure.common.CredentialType</code>
@@ -1937,7 +1945,7 @@ public interface QueueEndpointBuilderFactory {
          * 
          * Syntax: <code>azure-storage-queue:accountName/queueName</code>
          * 
-         * Path parameter: accountName
+         * Path parameter: accountName (required)
          * The name of the Azure Storage account, which gives the address
          * https://accountName.queue.core.windows.net of its queue service. If
          * the credentials option is set, the account name of those credentials
@@ -1965,7 +1973,7 @@ public interface QueueEndpointBuilderFactory {
          * 
          * Syntax: <code>azure-storage-queue:accountName/queueName</code>
          * 
-         * Path parameter: accountName
+         * Path parameter: accountName (required)
          * The name of the Azure Storage account, which gives the address
          * https://accountName.queue.core.windows.net of its queue service. If
          * the credentials option is set, the account name of those credentials
@@ -2091,7 +2099,7 @@ public interface QueueEndpointBuilderFactory {
          * 
          * The option is a: {@code String} type.
          * 
-         * Group: producer
+         * Group: common
          * 
          * @return the name of the header {@code AzureStorageQueuePopReceipt}.
          */

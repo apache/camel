@@ -39,7 +39,8 @@ public class Db2ProducerHealthCheck extends AbstractHealthCheck {
     @Override
     protected void doCall(HealthCheckResultBuilder builder, Map<String, Object> options) {
         Ddb2Configuration configuration = ddb2Endpoint.getConfiguration();
-        if (ObjectHelper.isNotEmpty(configuration.getRegion())) {
+        // the region option is only used to build a client, not when a client is set or autowired
+        if (configuration.getAmazonDDBClient() == null && ObjectHelper.isNotEmpty(configuration.getRegion())) {
             if (!DynamoDbClient.serviceMetadata().regions().contains(Region.of(configuration.getRegion()))) {
                 builder.message("The service is not supported in this region");
                 builder.down();

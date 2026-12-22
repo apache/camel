@@ -234,7 +234,8 @@ public class BlobConfiguration implements Cloneable {
                             + " azureClientSecret and azureTenantId when all three are set, and otherwise the"
                             + " DefaultAzureCredential of azure-identity, which takes the identity from environment"
                             + " variables, a managed identity or a developer tool login. If not set, SHARED_KEY_CREDENTIAL"
-                            + " is used when credentials is set, and otherwise AZURE_IDENTITY.")
+                            + " is used when credentials is set, and otherwise AZURE_IDENTITY. The endpoint fails to"
+                            + " start with any other value.")
     private CredentialType credentialType;
     @UriParam(label = "common",
               description = "Whether the producer acquires a lease on the blob before uploadBlockBlob,"
@@ -748,7 +749,7 @@ public class BlobConfiguration implements Cloneable {
      * AZURE_IDENTITY uses azureClientId, azureClientSecret and azureTenantId when all three are set, and otherwise the
      * DefaultAzureCredential of azure-identity, which takes the identity from environment variables, a managed identity
      * or a developer tool login. If not set, SHARED_KEY_CREDENTIAL is used when credentials is set, and otherwise
-     * AZURE_IDENTITY.
+     * AZURE_IDENTITY. The endpoint fails to start with any other value.
      */
     public void setCredentialType(CredentialType credentialType) {
         this.credentialType = credentialType;

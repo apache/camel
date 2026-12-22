@@ -56,7 +56,11 @@ public final class BlobClientFactory {
                 blobServiceClientBuilder.credential(new DefaultAzureCredentialBuilder().build());
             }
         } else {
-            blobServiceClientBuilder.credential(new DefaultAzureCredentialBuilder().build());
+            throw new IllegalArgumentException(
+                    "The credentialType " + configuration.getCredentialType()
+                                               + " is not supported by the azure-storage-blob component. Use"
+                                               + " SHARED_ACCOUNT_KEY, SHARED_KEY_CREDENTIAL, AZURE_SAS or AZURE_IDENTITY,"
+                                               + " or set the serviceClient option.");
         }
         return blobServiceClientBuilder.buildClient();
     }

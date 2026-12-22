@@ -1249,10 +1249,7 @@ public class EndpointSchemaGeneratorMojo extends AbstractGeneratorMojo {
                     Optional<ComponentOptionModel> prev = componentModel.getComponentOptions().stream()
                             .filter(opt -> name.equals(opt.getName())).findAny();
                     if (prev.isPresent()) {
-                        String prv = prev.get().getJavaType();
-                        String cur = fieldTypeName;
-                        if (prv.equals("java.lang.String")
-                                || prv.equals("java.lang.String[]") && cur.equals("java.util.Collection<java.lang.String>")) {
+                        if (isReplaceableBySetter(prev.get().getJavaType(), fieldTypeName)) {
                             componentModel.getComponentOptions().remove(prev.get());
                         } else {
                             accept = false;
@@ -1327,6 +1324,21 @@ public class EndpointSchemaGeneratorMojo extends AbstractGeneratorMojo {
             fieldElement = null;
         }
         return fieldElement;
+    }
+
+    private static boolean isReplacedByComponentSetter(ComponentModel componentModel, String name, String javaType) {
+        return componentModel.getComponentOptions().stream()
+                .anyMatch(o -> name.equals(o.getName()) && o.getConfigurationClass() == null
+                        && isReplaceableBySetter(javaType, o.getJavaType()));
+    }
+
+    /**
+     * Whether a setter of the component class with the given type replaces an option of the same name and of the given
+     * type that is already known, for example an option of the configuration class of the component.
+     */
+    private static boolean isReplaceableBySetter(String optionType, String setterType) {
+        return optionType.equals("java.lang.String")
+                || optionType.equals("java.lang.String[]") && setterType.equals("java.util.Collection<java.lang.String>");
     }
 
     private List<Method> findCandidateClassMethods(Class<?> classElement) {
@@ -1613,8 +1625,12 @@ public class EndpointSchemaGeneratorMojo extends AbstractGeneratorMojo {
         option.setSupportSimpleExpression(supportSimpleExpression);
         option.setImportant(important);
         if (componentOption) {
-            option.setKind("property");
-            componentModel.addComponentOption((ComponentOptionModel) option);
+            // a setter of the component class replaces the option of the same name of its configuration class, also
+            // when the setter is found before the configuration (the order of the declared methods is not fixed)
+            if (!isReplacedByComponentSetter(componentModel, name, fieldTypeName)) {
+                option.setKind("property");
+                componentModel.addComponentOption((ComponentOptionModel) option);
+            }
         } else if (apiOption && apiParam != null) {
             option.setKind("parameter");
             ApiModel api = getOrCreateApiModel(componentModel, apiName, apiParams);

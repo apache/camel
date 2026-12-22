@@ -25,6 +25,7 @@ import java.util.concurrent.atomic.AtomicLong;
 import org.apache.camel.CamelContext;
 import org.apache.camel.Exchange;
 import org.apache.camel.ExchangeTimedOutException;
+import org.apache.camel.component.rocketmq.RocketMQProducer;
 import org.apache.camel.impl.DefaultCamelContext;
 import org.apache.camel.support.DefaultExchange;
 import org.apache.camel.support.service.ServiceHelper;
@@ -33,6 +34,7 @@ import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
+import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertNull;
@@ -43,7 +45,7 @@ import static org.junit.jupiter.api.Assertions.assertNull;
  */
 public class RocketMQReplyManagerSupportTest {
 
-    private static final String KEY = "camel-rocketmq-test-key";
+    private static final String KEY = RocketMQProducer.GENERATE_MESSAGE_KEY_PREFIX + "test-key";
 
     private final AtomicInteger completions = new AtomicInteger();
     private CamelContext context;
@@ -98,6 +100,27 @@ public class RocketMQReplyManagerSupportTest {
 
         assertEquals(1, completions.get(), "The exchange should be completed once");
         assertEquals("Bye World", exchange.getMessage().getBody(String.class));
+    }
+
+    @Test
+    public void testReplyMessageWithKeys() {
+        MessageExt reply = reply("Bye World");
+        reply.setKeys("myKey " + KEY);
+
+        replyManager.onMessage(reply);
+
+        assertEquals(1, completions.get());
+        assertEquals("Bye World", exchange.getMessage().getBody(String.class));
+    }
+
+    @Test
+    public void testMessageWithoutKeysIsIgnored() {
+        // a message without keys on the reply topic is not a reply of this producer: it is ignored (and not
+        // redelivered because of an exception)
+        assertDoesNotThrow(() -> replyManager.onMessage(reply("Hello World")));
+
+        assertEquals(0, completions.get());
+        assertNull(exchange.getException());
     }
 
     private static MessageExt reply(String body) {
