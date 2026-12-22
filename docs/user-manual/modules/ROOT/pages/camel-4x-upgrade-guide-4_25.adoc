@@ -3905,3 +3905,14 @@ option by its old name must use the new name.
 The XML and YAML model writers now write each of these data formats by its own name inside `dataFormats` (`<json>` in
 XML, `- json:` in YAML). Before, they wrote only its id, in a `<dataFormat>` element or a `dataFormats` entry with no
 kind, so the kind of data format and its options were lost.
+
+=== camel-mongodb-gridfs - the endpoint no longer closes the MongoClient, and writeConcern and readPreference work
+
+The `mongodb-gridfs` endpoint no longer closes the `MongoClient` that it looks up from the registry by the
+`connectionBean` name when it shuts down. The client belongs to the application, and other endpoints or the application
+itself can use it as well, as with `camel-mongodb`. A Spring Boot or Quarkus client is closed by the framework that
+created it. If you bind a client into the registry yourself, close it when your application stops (for example with
+`destroyMethod: close` on the bean).
+
+The `writeConcern` and `readPreference` options failed the endpoint with a `NullPointerException`. They now apply to
+the database of the bucket, so to the writes and reads of the producer and the consumer.
