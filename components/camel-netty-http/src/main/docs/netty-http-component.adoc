@@ -410,7 +410,8 @@ there are inclusions and none of them matches the path, the path is not restrict
 An inclusion matches the path with or without one trailing slash, and the empty path the same as `/`: `/admin`
 restricts both `/foo/admin` and `/foo/admin/`, and so does `/admin/`. This also applies to an inclusion that is a
 regular expression, such as `/(admin|reports)`. An exclusion matches the path only as it is: `/public` does not exclude
-`/public/`.
+`/public/`. When both `/admin` and `/admin/` are inclusions, with different roles, the longer one
+(`/admin/`) decides the roles for both paths, as the longest matching inclusion is used.
 
 The roles of a user are the names of the JAAS principals of the login whose class name contains `role` (ignoring
 case). To use other principal classes, set the `roleClassNames` property (a comma-separated list of class names) of
