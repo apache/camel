@@ -17,6 +17,7 @@
 package org.apache.camel.dataformat.tarfile;
 
 import java.io.ByteArrayInputStream;
+import java.io.ByteArrayOutputStream;
 import java.io.File;
 import java.io.FileInputStream;
 import java.io.FileOutputStream;
@@ -25,11 +26,13 @@ import java.io.InputStream;
 import java.io.OutputStream;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
+import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.util.Iterator;
 import java.util.Map;
 import java.util.concurrent.TimeUnit;
 
+import org.apache.camel.CamelContext;
 import org.apache.camel.CamelExecutionException;
 import org.apache.camel.Exchange;
 import org.apache.camel.Processor;
@@ -37,12 +40,16 @@ import org.apache.camel.builder.NotifyBuilder;
 import org.apache.camel.builder.RouteBuilder;
 import org.apache.camel.component.mock.MockEndpoint;
 import org.apache.camel.dataformat.tarfile.TarUtils.EntryMetadata;
+import org.apache.camel.impl.DefaultCamelContext;
+import org.apache.camel.spi.StreamCachingStrategy;
+import org.apache.camel.support.DefaultExchange;
 import org.apache.camel.test.junit6.CamelTestSupport;
 import org.apache.commons.compress.archivers.ArchiveStreamFactory;
 import org.apache.commons.compress.archivers.tar.TarArchiveEntry;
 import org.apache.commons.compress.archivers.tar.TarArchiveInputStream;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
 
 import static org.apache.camel.Exchange.FILE_NAME;
 import static org.apache.camel.dataformat.tarfile.TarUtils.TEXT;
@@ -86,6 +93,32 @@ class TarFileDataFormatTest extends CamelTestSupport {
         EntryMetadata entryMetadata = tarData.get(exchange.getIn().getMessageId());
         assertEquals(TEXT.getBytes(StandardCharsets.UTF_8).length, entryMetadata.size);
         assertFalse(entryMetadata.isDirectory);
+    }
+
+    @Test
+    void testTarOfSpooledBodyWithBlockCipher(@TempDir Path dir) throws Exception {
+        // a block cipher writes its last block only when the output stream of the spool file is closed, so the body can be
+        // written to the tar file only if that stream is closed first
+        // the spool settings are read when the context starts, so this needs a context of its own
+        try (CamelContext spooling = new DefaultCamelContext()) {
+            StreamCachingStrategy strategy = spooling.getStreamCachingStrategy();
+            strategy.setSpoolEnabled(true);
+            strategy.setSpoolDirectory(dir.toFile());
+            strategy.setSpoolThreshold(16);
+            strategy.setSpoolCipher("AES/CBC/PKCS5Padding");
+            spooling.start();
+            Exchange exchange = new DefaultExchange(spooling);
+            exchange.getIn().setHeader(FILE_NAME, "poem.txt");
+
+            ByteArrayOutputStream out = new ByteArrayOutputStream();
+            new TarFileDataFormat().marshal(
+                    exchange, new ByteArrayInputStream(TEXT.getBytes(StandardCharsets.UTF_8)), out);
+
+            try (TarArchiveInputStream tis = new TarArchiveInputStream(new ByteArrayInputStream(out.toByteArray()))) {
+                assertEquals("poem.txt", tis.getNextEntry().getName());
+                assertEquals(TEXT, new String(tis.readAllBytes(), StandardCharsets.UTF_8));
+            }
+        }
     }
 
     @Test
