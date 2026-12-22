@@ -3905,3 +3905,16 @@ option by its old name must use the new name.
 The XML and YAML model writers now write each of these data formats by its own name inside `dataFormats` (`<json>` in
 XML, `- json:` in YAML). Before, they wrote only its id, in a `<dataFormat>` element or a `dataFormats` entry with no
 kind, so the kind of data format and its options were lost.
+
+=== camel-jira - watchedFields is checked at startup, and delay is a consumer option
+
+The `watchUpdates` consumer now trims the names of the `watchedFields` option, so `Status, Priority` watches both
+fields. A name that is not a getter of `com.atlassian.jira.rest.client.api.domain.Issue` (without the `get` prefix,
+case-sensitive) now makes the consumer fail to start. Before, such a route started, and then every poll failed.
+
+The `delay` option is now in the `scheduler` group, labelled `consumer,scheduler` like the other options of the poll.
+In the Endpoint DSL, `delay()` is now only on the consumer builder, as the producer never used it.
+
+An endpoint without the `username`, `accessToken` or `privateKey` option now fails to start with a message that names
+the credential options, instead of `Error generating the OAuth Authorization RSA Signer` caused by a
+`NullPointerException`.

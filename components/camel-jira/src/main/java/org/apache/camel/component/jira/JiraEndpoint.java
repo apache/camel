@@ -59,25 +59,6 @@ import static org.apache.camel.component.jira.JiraConstants.JIRA_REST_CLIENT_FAC
 
 /**
  * Create, update and query issues in Atlassian Jira, and poll Jira for new issues, new comments and changed fields.
- * <p>
- * The endpoint encapsulates portions of the JIRA API, relying on the jira-rest-java-client SDK. Available endpoint URIs
- * include:
- * <p>
- * CONSUMERS jira://newIssues (retrieve only new issues after the route is started) jira://newComments (retrieve only
- * new comments after the route is started) jira://watchChanges (retrieve only defined changes in issues picked base on
- * provided jql)
- * <p>
- * PRODUCERS jira://addIssue (add an issue) jira://addComment (add a comment on a given issue) jira://attach (add an
- * attachment on a given issue) jira://deleteIssue (delete a given issue) jira://updateIssue (update fields of a given
- * issue) jira://transitionIssue (transition a status of a given issue) jira://watchers (add/remove watchers of a given
- * issue)
- * <p>
- * The endpoints will respond with jira-rest-java-client POJOs (Issue, Comment, etc.)
- * <p>
- * Note: Rather than webhooks, this endpoint relies on simple polling. Reasons include: - concerned about
- * reliability/stability if this somehow relied on an exposed, embedded server (Jetty?) - the types of payloads we're
- * polling aren't typically large (plus, paging is available in the API) - need to support apps running somewhere not
- * publicly accessible where a webhook would fail
  */
 @UriEndpoint(firstVersion = "3.0", scheme = "jira", title = "Jira", syntax = "jira:type",
              category = { Category.DOCUMENT }, headersClass = JiraConstants.class)
@@ -154,9 +135,10 @@ public class JiraEndpoint extends ScheduledPollEndpoint implements EndpointServi
     private String jql;
     @UriParam(label = "consumer", defaultValue = "Status,Priority",
               description = "The comma-separated list of the issue fields that the watchUpdates consumer watches for"
-                            + " changes, without spaces. Each name is the name of a getter of"
+                            + " changes. Each name is the name of a getter of"
                             + " com.atlassian.jira.rest.client.api.domain.Issue without the get prefix, case-sensitive, for"
-                            + " example Status, Priority, Summary or Assignee.")
+                            + " example Status, Priority, Summary or Assignee. The consumer fails to start if a name is not"
+                            + " such a getter.")
     private String watchedFields = "Status,Priority";
     @UriParam(label = "consumer", defaultValue = "true",
               description = "Whether the watchUpdates consumer sends only the new value of the changed field as the body,"
@@ -236,6 +218,21 @@ public class JiraEndpoint extends ScheduledPollEndpoint implements EndpointServi
                         builder.setHeader("Authorization", "Bearer " + configuration.getAccessToken());
                     });
                 } else {
+                    if (configuration.getPrivateKey() == null) {
+                        // the OAuth signer needs the private key: say which options are missing, instead of failing
+                        // in the signer
+                        if (configuration.getAccessToken() == null && configuration.getConsumerKey() == null
+                                && configuration.getVerificationCode() == null) {
+                            throw new IllegalArgumentException(
+                                    "No credentials for Jira: set the username and password options for basic"
+                                                               + " authentication, the accessToken option for a personal"
+                                                               + " access token, or the consumerKey, privateKey,"
+                                                               + " verificationCode and accessToken options for OAuth");
+                        }
+                        throw new IllegalArgumentException(
+                                "The privateKey option is required for OAuth authentication with the consumerKey,"
+                                                           + " verificationCode and accessToken options");
+                    }
                     LOG.debug("Connecting to JIRA with OAuth authentication");
                     JiraOAuthAuthenticationHandler oAuthHandler = new JiraOAuthAuthenticationHandler(
                             configuration.getConsumerKey(),
@@ -358,9 +355,9 @@ public class JiraEndpoint extends ScheduledPollEndpoint implements EndpointServi
     }
 
     /**
-     * The comma-separated list of the issue fields that the watchUpdates consumer watches for changes, without spaces.
-     * Each name is the name of a getter of com.atlassian.jira.rest.client.api.domain.Issue without the get prefix,
-     * case-sensitive, for example Status, Priority, Summary or Assignee.
+     * The comma-separated list of the issue fields that the watchUpdates consumer watches for changes. Each name is the
+     * name of a getter of com.atlassian.jira.rest.client.api.domain.Issue without the get prefix, case-sensitive, for
+     * example Status, Priority, Summary or Assignee. The consumer fails to start if a name is not such a getter.
      */
     public void setWatchedFields(String watchChange) {
         this.watchedFields = watchChange;

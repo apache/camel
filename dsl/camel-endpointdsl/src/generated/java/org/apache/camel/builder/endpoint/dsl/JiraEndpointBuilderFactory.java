@@ -45,39 +45,6 @@ public interface JiraEndpointBuilderFactory {
             return (AdvancedJiraEndpointConsumerBuilder) this;
         }
         /**
-         * The time between two polls of the consumer, in milliseconds unless
-         * the timeUnit option sets another unit. The producer does not use it.
-         * 
-         * The option is a: <code>java.lang.Integer</code> type.
-         * 
-         * Default: 6000
-         * Group: common
-         * 
-         * @param delay the value to set
-         * @return the dsl builder
-         */
-        default JiraEndpointConsumerBuilder delay(Integer delay) {
-            doSetProperty("delay", delay);
-            return this;
-        }
-        /**
-         * The time between two polls of the consumer, in milliseconds unless
-         * the timeUnit option sets another unit. The producer does not use it.
-         * 
-         * The option will be converted to a <code>java.lang.Integer</code>
-         * type.
-         * 
-         * Default: 6000
-         * Group: common
-         * 
-         * @param delay the value to set
-         * @return the dsl builder
-         */
-        default JiraEndpointConsumerBuilder delay(String delay) {
-            doSetProperty("delay", delay);
-            return this;
-        }
-        /**
          * The URL of the Jira server, for example https://jira.example.com, to
          * which the component sends its REST API requests.
          * 
@@ -223,10 +190,10 @@ public interface JiraEndpointBuilderFactory {
         }
         /**
          * The comma-separated list of the issue fields that the watchUpdates
-         * consumer watches for changes, without spaces. Each name is the name
-         * of a getter of com.atlassian.jira.rest.client.api.domain.Issue
-         * without the get prefix, case-sensitive, for example Status, Priority,
-         * Summary or Assignee.
+         * consumer watches for changes. Each name is the name of a getter of
+         * com.atlassian.jira.rest.client.api.domain.Issue without the get
+         * prefix, case-sensitive, for example Status, Priority, Summary or
+         * Assignee. The consumer fails to start if a name is not such a getter.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -336,6 +303,39 @@ public interface JiraEndpointBuilderFactory {
          */
         default JiraEndpointConsumerBuilder backoffMultiplier(String backoffMultiplier) {
             doSetProperty("backoffMultiplier", backoffMultiplier);
+            return this;
+        }
+        /**
+         * The time between two polls of the consumer, in milliseconds unless
+         * the timeUnit option sets another unit. The producer does not use it.
+         * 
+         * The option is a: <code>java.lang.Integer</code> type.
+         * 
+         * Default: 6000
+         * Group: scheduler
+         * 
+         * @param delay the value to set
+         * @return the dsl builder
+         */
+        default JiraEndpointConsumerBuilder delay(Integer delay) {
+            doSetProperty("delay", delay);
+            return this;
+        }
+        /**
+         * The time between two polls of the consumer, in milliseconds unless
+         * the timeUnit option sets another unit. The producer does not use it.
+         * 
+         * The option will be converted to a <code>java.lang.Integer</code>
+         * type.
+         * 
+         * Default: 6000
+         * Group: scheduler
+         * 
+         * @param delay the value to set
+         * @return the dsl builder
+         */
+        default JiraEndpointConsumerBuilder delay(String delay) {
+            doSetProperty("delay", delay);
             return this;
         }
         /**
@@ -1007,39 +1007,6 @@ public interface JiraEndpointBuilderFactory {
         }
 
         /**
-         * The time between two polls of the consumer, in milliseconds unless
-         * the timeUnit option sets another unit. The producer does not use it.
-         * 
-         * The option is a: <code>java.lang.Integer</code> type.
-         * 
-         * Default: 6000
-         * Group: common
-         * 
-         * @param delay the value to set
-         * @return the dsl builder
-         */
-        default JiraEndpointProducerBuilder delay(Integer delay) {
-            doSetProperty("delay", delay);
-            return this;
-        }
-        /**
-         * The time between two polls of the consumer, in milliseconds unless
-         * the timeUnit option sets another unit. The producer does not use it.
-         * 
-         * The option will be converted to a <code>java.lang.Integer</code>
-         * type.
-         * 
-         * Default: 6000
-         * Group: common
-         * 
-         * @param delay the value to set
-         * @return the dsl builder
-         */
-        default JiraEndpointProducerBuilder delay(String delay) {
-            doSetProperty("delay", delay);
-            return this;
-        }
-        /**
          * The URL of the Jira server, for example https://jira.example.com, to
          * which the component sends its REST API requests.
          * 
@@ -1223,39 +1190,6 @@ public interface JiraEndpointBuilderFactory {
             return (AdvancedJiraEndpointBuilder) this;
         }
 
-        /**
-         * The time between two polls of the consumer, in milliseconds unless
-         * the timeUnit option sets another unit. The producer does not use it.
-         * 
-         * The option is a: <code>java.lang.Integer</code> type.
-         * 
-         * Default: 6000
-         * Group: common
-         * 
-         * @param delay the value to set
-         * @return the dsl builder
-         */
-        default JiraEndpointBuilder delay(Integer delay) {
-            doSetProperty("delay", delay);
-            return this;
-        }
-        /**
-         * The time between two polls of the consumer, in milliseconds unless
-         * the timeUnit option sets another unit. The producer does not use it.
-         * 
-         * The option will be converted to a <code>java.lang.Integer</code>
-         * type.
-         * 
-         * Default: 6000
-         * Group: common
-         * 
-         * @param delay the value to set
-         * @return the dsl builder
-         */
-        default JiraEndpointBuilder delay(String delay) {
-            doSetProperty("delay", delay);
-            return this;
-        }
         /**
          * The URL of the Jira server, for example https://jira.example.com, to
          * which the component sends its REST API requests.
