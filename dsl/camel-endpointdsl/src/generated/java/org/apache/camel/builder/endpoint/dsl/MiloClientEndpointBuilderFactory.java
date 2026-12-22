@@ -62,155 +62,6 @@ public interface MiloClientEndpointBuilderFactory {
             return this;
         }
         /**
-         * The deadband type of the DataChangeFilter: 0 for none, 1 for an
-         * absolute deadband, 2 for a percentage of the EU range of the node.
-         * Only used when monitorFilterType is dataChangeFilter.
-         * 
-         * The option is a: <code>java.lang.Integer</code> type.
-         * 
-         * Default: 0
-         * Group: common
-         * 
-         * @param dataChangeFilterDeadbandType the value to set
-         * @return the dsl builder
-         */
-        default MiloClientEndpointConsumerBuilder dataChangeFilterDeadbandType(Integer dataChangeFilterDeadbandType) {
-            doSetProperty("dataChangeFilterDeadbandType", dataChangeFilterDeadbandType);
-            return this;
-        }
-        /**
-         * The deadband type of the DataChangeFilter: 0 for none, 1 for an
-         * absolute deadband, 2 for a percentage of the EU range of the node.
-         * Only used when monitorFilterType is dataChangeFilter.
-         * 
-         * The option will be converted to a <code>java.lang.Integer</code>
-         * type.
-         * 
-         * Default: 0
-         * Group: common
-         * 
-         * @param dataChangeFilterDeadbandType the value to set
-         * @return the dsl builder
-         */
-        default MiloClientEndpointConsumerBuilder dataChangeFilterDeadbandType(String dataChangeFilterDeadbandType) {
-            doSetProperty("dataChangeFilterDeadbandType", dataChangeFilterDeadbandType);
-            return this;
-        }
-        /**
-         * The deadband of the DataChangeFilter: a change of the value that is
-         * not larger than the deadband is not reported. Its unit depends on
-         * dataChangeFilterDeadbandType. Only used when monitorFilterType is
-         * dataChangeFilter.
-         * 
-         * The option is a: <code>java.lang.Double</code> type.
-         * 
-         * Default: 0.0
-         * Group: common
-         * 
-         * @param dataChangeFilterDeadbandValue the value to set
-         * @return the dsl builder
-         */
-        default MiloClientEndpointConsumerBuilder dataChangeFilterDeadbandValue(Double dataChangeFilterDeadbandValue) {
-            doSetProperty("dataChangeFilterDeadbandValue", dataChangeFilterDeadbandValue);
-            return this;
-        }
-        /**
-         * The deadband of the DataChangeFilter: a change of the value that is
-         * not larger than the deadband is not reported. Its unit depends on
-         * dataChangeFilterDeadbandType. Only used when monitorFilterType is
-         * dataChangeFilter.
-         * 
-         * The option will be converted to a <code>java.lang.Double</code> type.
-         * 
-         * Default: 0.0
-         * Group: common
-         * 
-         * @param dataChangeFilterDeadbandValue the value to set
-         * @return the dsl builder
-         */
-        default MiloClientEndpointConsumerBuilder dataChangeFilterDeadbandValue(String dataChangeFilterDeadbandValue) {
-            doSetProperty("dataChangeFilterDeadbandValue", dataChangeFilterDeadbandValue);
-            return this;
-        }
-        /**
-         * The changes that the DataChangeFilter reports: Status for a change of
-         * the status, StatusValue also for a change of the value, and
-         * StatusValueTimestamp also for a change of the source timestamp. Only
-         * used when monitorFilterType is dataChangeFilter.
-         * 
-         * The option is a:
-         * <code>org.eclipse.milo.opcua.stack.core.types.enumerated.DataChangeTrigger</code> type.
-         * 
-         * Default: StatusValueTimestamp
-         * Group: common
-         * 
-         * @param dataChangeFilterTrigger the value to set
-         * @return the dsl builder
-         */
-        default MiloClientEndpointConsumerBuilder dataChangeFilterTrigger(org.eclipse.milo.opcua.stack.core.types.enumerated.DataChangeTrigger dataChangeFilterTrigger) {
-            doSetProperty("dataChangeFilterTrigger", dataChangeFilterTrigger);
-            return this;
-        }
-        /**
-         * The changes that the DataChangeFilter reports: Status for a change of
-         * the status, StatusValue also for a change of the value, and
-         * StatusValueTimestamp also for a change of the source timestamp. Only
-         * used when monitorFilterType is dataChangeFilter.
-         * 
-         * The option will be converted to a
-         * <code>org.eclipse.milo.opcua.stack.core.types.enumerated.DataChangeTrigger</code> type.
-         * 
-         * Default: StatusValueTimestamp
-         * Group: common
-         * 
-         * @param dataChangeFilterTrigger the value to set
-         * @return the dsl builder
-         */
-        default MiloClientEndpointConsumerBuilder dataChangeFilterTrigger(String dataChangeFilterTrigger) {
-            doSetProperty("dataChangeFilterTrigger", dataChangeFilterTrigger);
-            return this;
-        }
-        /**
-         * Whether the producer waits for the outcome of a write or method call
-         * and sets it as the body: the StatusCode of a write, or the
-         * CallMethodResult of a method call. If false, the route goes on at
-         * once and a failed request is not reported. The CamelMiloAwait header
-         * replaces this option. Reads (with the CamelMiloNodeIds header) always
-         * wait and set the List of DataValue of the nodes read.
-         * 
-         * The option is a: <code>boolean</code> type.
-         * 
-         * Default: false
-         * Group: common
-         * 
-         * @param defaultAwaitWrites the value to set
-         * @return the dsl builder
-         */
-        default MiloClientEndpointConsumerBuilder defaultAwaitWrites(boolean defaultAwaitWrites) {
-            doSetProperty("defaultAwaitWrites", defaultAwaitWrites);
-            return this;
-        }
-        /**
-         * Whether the producer waits for the outcome of a write or method call
-         * and sets it as the body: the StatusCode of a write, or the
-         * CallMethodResult of a method call. If false, the route goes on at
-         * once and a failed request is not reported. The CamelMiloAwait header
-         * replaces this option. Reads (with the CamelMiloNodeIds header) always
-         * wait and set the List of DataValue of the nodes read.
-         * 
-         * The option will be converted to a <code>boolean</code> type.
-         * 
-         * Default: false
-         * Group: common
-         * 
-         * @param defaultAwaitWrites the value to set
-         * @return the dsl builder
-         */
-        default MiloClientEndpointConsumerBuilder defaultAwaitWrites(String defaultAwaitWrites) {
-            doSetProperty("defaultAwaitWrites", defaultAwaitWrites);
-            return this;
-        }
-        /**
          * A suffix that the client appends to the endpoint URI to get the URI
          * of the discovery endpoint, for example /discovery. Not used when
          * discoveryEndpointUri is set.
@@ -243,19 +94,129 @@ public interface MiloClientEndpointBuilderFactory {
             return this;
         }
         /**
-         * The node ID of a method. When set, the producer calls this method on
-         * the object of the node option, with the input arguments from the
-         * body, instead of writing the body to the node.
+         * The node ID of the node that the consumer monitors and that the
+         * producer writes the body to, for example ns=2;s=item or
+         * nsu=urn:org:apache:camel;s=item. With the method option, the node ID
+         * of the object that the method is called on.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
          * Group: common
          * 
-         * @param method the value to set
+         * @param node the value to set
          * @return the dsl builder
          */
-        default MiloClientEndpointConsumerBuilder method(String method) {
-            doSetProperty("method", method);
+        default MiloClientEndpointConsumerBuilder node(String node) {
+            doSetProperty("node", node);
+            return this;
+        }
+        /**
+         * The deadband type of the DataChangeFilter: 0 for none, 1 for an
+         * absolute deadband, 2 for a percentage of the EU range of the node.
+         * Only used when monitorFilterType is dataChangeFilter.
+         * 
+         * The option is a: <code>java.lang.Integer</code> type.
+         * 
+         * Default: 0
+         * Group: consumer
+         * 
+         * @param dataChangeFilterDeadbandType the value to set
+         * @return the dsl builder
+         */
+        default MiloClientEndpointConsumerBuilder dataChangeFilterDeadbandType(Integer dataChangeFilterDeadbandType) {
+            doSetProperty("dataChangeFilterDeadbandType", dataChangeFilterDeadbandType);
+            return this;
+        }
+        /**
+         * The deadband type of the DataChangeFilter: 0 for none, 1 for an
+         * absolute deadband, 2 for a percentage of the EU range of the node.
+         * Only used when monitorFilterType is dataChangeFilter.
+         * 
+         * The option will be converted to a <code>java.lang.Integer</code>
+         * type.
+         * 
+         * Default: 0
+         * Group: consumer
+         * 
+         * @param dataChangeFilterDeadbandType the value to set
+         * @return the dsl builder
+         */
+        default MiloClientEndpointConsumerBuilder dataChangeFilterDeadbandType(String dataChangeFilterDeadbandType) {
+            doSetProperty("dataChangeFilterDeadbandType", dataChangeFilterDeadbandType);
+            return this;
+        }
+        /**
+         * The deadband of the DataChangeFilter: a change of the value that is
+         * not larger than the deadband is not reported. Its unit depends on
+         * dataChangeFilterDeadbandType. Only used when monitorFilterType is
+         * dataChangeFilter.
+         * 
+         * The option is a: <code>java.lang.Double</code> type.
+         * 
+         * Default: 0.0
+         * Group: consumer
+         * 
+         * @param dataChangeFilterDeadbandValue the value to set
+         * @return the dsl builder
+         */
+        default MiloClientEndpointConsumerBuilder dataChangeFilterDeadbandValue(Double dataChangeFilterDeadbandValue) {
+            doSetProperty("dataChangeFilterDeadbandValue", dataChangeFilterDeadbandValue);
+            return this;
+        }
+        /**
+         * The deadband of the DataChangeFilter: a change of the value that is
+         * not larger than the deadband is not reported. Its unit depends on
+         * dataChangeFilterDeadbandType. Only used when monitorFilterType is
+         * dataChangeFilter.
+         * 
+         * The option will be converted to a <code>java.lang.Double</code> type.
+         * 
+         * Default: 0.0
+         * Group: consumer
+         * 
+         * @param dataChangeFilterDeadbandValue the value to set
+         * @return the dsl builder
+         */
+        default MiloClientEndpointConsumerBuilder dataChangeFilterDeadbandValue(String dataChangeFilterDeadbandValue) {
+            doSetProperty("dataChangeFilterDeadbandValue", dataChangeFilterDeadbandValue);
+            return this;
+        }
+        /**
+         * The changes that the DataChangeFilter reports: Status for a change of
+         * the status, StatusValue also for a change of the value, and
+         * StatusValueTimestamp also for a change of the source timestamp. Only
+         * used when monitorFilterType is dataChangeFilter.
+         * 
+         * The option is a:
+         * <code>org.eclipse.milo.opcua.stack.core.types.enumerated.DataChangeTrigger</code> type.
+         * 
+         * Default: StatusValueTimestamp
+         * Group: consumer
+         * 
+         * @param dataChangeFilterTrigger the value to set
+         * @return the dsl builder
+         */
+        default MiloClientEndpointConsumerBuilder dataChangeFilterTrigger(org.eclipse.milo.opcua.stack.core.types.enumerated.DataChangeTrigger dataChangeFilterTrigger) {
+            doSetProperty("dataChangeFilterTrigger", dataChangeFilterTrigger);
+            return this;
+        }
+        /**
+         * The changes that the DataChangeFilter reports: Status for a change of
+         * the status, StatusValue also for a change of the value, and
+         * StatusValueTimestamp also for a change of the source timestamp. Only
+         * used when monitorFilterType is dataChangeFilter.
+         * 
+         * The option will be converted to a
+         * <code>org.eclipse.milo.opcua.stack.core.types.enumerated.DataChangeTrigger</code> type.
+         * 
+         * Default: StatusValueTimestamp
+         * Group: consumer
+         * 
+         * @param dataChangeFilterTrigger the value to set
+         * @return the dsl builder
+         */
+        default MiloClientEndpointConsumerBuilder dataChangeFilterTrigger(String dataChangeFilterTrigger) {
+            doSetProperty("dataChangeFilterTrigger", dataChangeFilterTrigger);
             return this;
         }
         /**
@@ -269,7 +230,7 @@ public interface MiloClientEndpointBuilderFactory {
          * <code>org.apache.camel.component.milo.client.MonitorFilterType</code>
          * type.
          * 
-         * Group: common
+         * Group: consumer
          * 
          * @param monitorFilterType the value to set
          * @return the dsl builder
@@ -289,127 +250,13 @@ public interface MiloClientEndpointBuilderFactory {
          * <code>org.apache.camel.component.milo.client.MonitorFilterType</code>
          * type.
          * 
-         * Group: common
+         * Group: consumer
          * 
          * @param monitorFilterType the value to set
          * @return the dsl builder
          */
         default MiloClientEndpointConsumerBuilder monitorFilterType(String monitorFilterType) {
             doSetProperty("monitorFilterType", monitorFilterType);
-            return this;
-        }
-        /**
-         * The node ID of the node that the consumer monitors and that the
-         * producer writes the body to, for example ns=2;s=item or
-         * nsu=urn:org:apache:camel;s=item. With the method option, the node ID
-         * of the object that the method is called on.
-         * 
-         * The option is a: <code>java.lang.String</code> type.
-         * 
-         * Group: common
-         * 
-         * @param node the value to set
-         * @return the dsl builder
-         */
-        default MiloClientEndpointConsumerBuilder node(String node) {
-            doSetProperty("node", node);
-            return this;
-        }
-        /**
-         * Omit a data change whose value is null and whose status is Good. A
-         * data change with a Bad or Uncertain status is always delivered.
-         * 
-         * The option is a: <code>boolean</code> type.
-         * 
-         * Default: true
-         * Group: common
-         * 
-         * @param omitNullValues the value to set
-         * @return the dsl builder
-         */
-        default MiloClientEndpointConsumerBuilder omitNullValues(boolean omitNullValues) {
-            doSetProperty("omitNullValues", omitNullValues);
-            return this;
-        }
-        /**
-         * Omit a data change whose value is null and whose status is Good. A
-         * data change with a Bad or Uncertain status is always delivered.
-         * 
-         * The option will be converted to a <code>boolean</code> type.
-         * 
-         * Default: true
-         * Group: common
-         * 
-         * @param omitNullValues the value to set
-         * @return the dsl builder
-         */
-        default MiloClientEndpointConsumerBuilder omitNullValues(String omitNullValues) {
-            doSetProperty("omitNullValues", omitNullValues);
-            return this;
-        }
-        /**
-         * The queue size used for OPC UA subscriptions. If not set, a queue
-         * size of 1 is requested.
-         * 
-         * The option is a: <code>java.lang.Integer</code> type.
-         * 
-         * Group: common
-         * 
-         * @param queueSize the value to set
-         * @return the dsl builder
-         */
-        default MiloClientEndpointConsumerBuilder queueSize(Integer queueSize) {
-            doSetProperty("queueSize", queueSize);
-            return this;
-        }
-        /**
-         * The queue size used for OPC UA subscriptions. If not set, a queue
-         * size of 1 is requested.
-         * 
-         * The option will be converted to a <code>java.lang.Integer</code>
-         * type.
-         * 
-         * Group: common
-         * 
-         * @param queueSize the value to set
-         * @return the dsl builder
-         */
-        default MiloClientEndpointConsumerBuilder queueSize(String queueSize) {
-            doSetProperty("queueSize", queueSize);
-            return this;
-        }
-        /**
-         * The sampling interval in milliseconds that the consumer requests for
-         * its monitored items: how often the server checks the node for a
-         * change.
-         * 
-         * The option is a: <code>java.lang.Double</code> type.
-         * 
-         * Default: 1000.0
-         * Group: common
-         * 
-         * @param samplingInterval the value to set
-         * @return the dsl builder
-         */
-        default MiloClientEndpointConsumerBuilder samplingInterval(Double samplingInterval) {
-            doSetProperty("samplingInterval", samplingInterval);
-            return this;
-        }
-        /**
-         * The sampling interval in milliseconds that the consumer requests for
-         * its monitored items: how often the server checks the node for a
-         * change.
-         * 
-         * The option will be converted to a <code>java.lang.Double</code> type.
-         * 
-         * Default: 1000.0
-         * Group: common
-         * 
-         * @param samplingInterval the value to set
-         * @return the dsl builder
-         */
-        default MiloClientEndpointConsumerBuilder samplingInterval(String samplingInterval) {
-            doSetProperty("samplingInterval", samplingInterval);
             return this;
         }
         /**
@@ -427,6 +274,103 @@ public interface MiloClientEndpointBuilderFactory {
          */
         default MiloClientEndpointConsumerBuilder nodes(String nodes) {
             doSetProperty("nodes", nodes);
+            return this;
+        }
+        /**
+         * Omit a data change whose value is null and whose status is Good. A
+         * data change with a Bad or Uncertain status is always delivered.
+         * 
+         * The option is a: <code>boolean</code> type.
+         * 
+         * Default: true
+         * Group: consumer
+         * 
+         * @param omitNullValues the value to set
+         * @return the dsl builder
+         */
+        default MiloClientEndpointConsumerBuilder omitNullValues(boolean omitNullValues) {
+            doSetProperty("omitNullValues", omitNullValues);
+            return this;
+        }
+        /**
+         * Omit a data change whose value is null and whose status is Good. A
+         * data change with a Bad or Uncertain status is always delivered.
+         * 
+         * The option will be converted to a <code>boolean</code> type.
+         * 
+         * Default: true
+         * Group: consumer
+         * 
+         * @param omitNullValues the value to set
+         * @return the dsl builder
+         */
+        default MiloClientEndpointConsumerBuilder omitNullValues(String omitNullValues) {
+            doSetProperty("omitNullValues", omitNullValues);
+            return this;
+        }
+        /**
+         * The queue size used for OPC UA subscriptions. If not set, a queue
+         * size of 1 is requested.
+         * 
+         * The option is a: <code>java.lang.Integer</code> type.
+         * 
+         * Group: consumer
+         * 
+         * @param queueSize the value to set
+         * @return the dsl builder
+         */
+        default MiloClientEndpointConsumerBuilder queueSize(Integer queueSize) {
+            doSetProperty("queueSize", queueSize);
+            return this;
+        }
+        /**
+         * The queue size used for OPC UA subscriptions. If not set, a queue
+         * size of 1 is requested.
+         * 
+         * The option will be converted to a <code>java.lang.Integer</code>
+         * type.
+         * 
+         * Group: consumer
+         * 
+         * @param queueSize the value to set
+         * @return the dsl builder
+         */
+        default MiloClientEndpointConsumerBuilder queueSize(String queueSize) {
+            doSetProperty("queueSize", queueSize);
+            return this;
+        }
+        /**
+         * The sampling interval in milliseconds that the consumer requests for
+         * its monitored items: how often the server checks the node for a
+         * change.
+         * 
+         * The option is a: <code>java.lang.Double</code> type.
+         * 
+         * Default: 1000.0
+         * Group: consumer
+         * 
+         * @param samplingInterval the value to set
+         * @return the dsl builder
+         */
+        default MiloClientEndpointConsumerBuilder samplingInterval(Double samplingInterval) {
+            doSetProperty("samplingInterval", samplingInterval);
+            return this;
+        }
+        /**
+         * The sampling interval in milliseconds that the consumer requests for
+         * its monitored items: how often the server checks the node for a
+         * change.
+         * 
+         * The option will be converted to a <code>java.lang.Double</code> type.
+         * 
+         * Default: 1000.0
+         * Group: consumer
+         * 
+         * @param samplingInterval the value to set
+         * @return the dsl builder
+         */
+        default MiloClientEndpointConsumerBuilder samplingInterval(String samplingInterval) {
+            doSetProperty("samplingInterval", samplingInterval);
             return this;
         }
         /**
@@ -558,10 +502,11 @@ public interface MiloClientEndpointBuilderFactory {
         }
         /**
          * The type of the key store of keyStoreUrl, as a java.security.KeyStore
-         * type. The default is PKCS12.
+         * type.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
+         * Default: PKCS12
          * Group: client
          * 
          * @param keyStoreType the value to set
@@ -1171,155 +1116,6 @@ public interface MiloClientEndpointBuilderFactory {
             return this;
         }
         /**
-         * The deadband type of the DataChangeFilter: 0 for none, 1 for an
-         * absolute deadband, 2 for a percentage of the EU range of the node.
-         * Only used when monitorFilterType is dataChangeFilter.
-         * 
-         * The option is a: <code>java.lang.Integer</code> type.
-         * 
-         * Default: 0
-         * Group: common
-         * 
-         * @param dataChangeFilterDeadbandType the value to set
-         * @return the dsl builder
-         */
-        default MiloClientEndpointProducerBuilder dataChangeFilterDeadbandType(Integer dataChangeFilterDeadbandType) {
-            doSetProperty("dataChangeFilterDeadbandType", dataChangeFilterDeadbandType);
-            return this;
-        }
-        /**
-         * The deadband type of the DataChangeFilter: 0 for none, 1 for an
-         * absolute deadband, 2 for a percentage of the EU range of the node.
-         * Only used when monitorFilterType is dataChangeFilter.
-         * 
-         * The option will be converted to a <code>java.lang.Integer</code>
-         * type.
-         * 
-         * Default: 0
-         * Group: common
-         * 
-         * @param dataChangeFilterDeadbandType the value to set
-         * @return the dsl builder
-         */
-        default MiloClientEndpointProducerBuilder dataChangeFilterDeadbandType(String dataChangeFilterDeadbandType) {
-            doSetProperty("dataChangeFilterDeadbandType", dataChangeFilterDeadbandType);
-            return this;
-        }
-        /**
-         * The deadband of the DataChangeFilter: a change of the value that is
-         * not larger than the deadband is not reported. Its unit depends on
-         * dataChangeFilterDeadbandType. Only used when monitorFilterType is
-         * dataChangeFilter.
-         * 
-         * The option is a: <code>java.lang.Double</code> type.
-         * 
-         * Default: 0.0
-         * Group: common
-         * 
-         * @param dataChangeFilterDeadbandValue the value to set
-         * @return the dsl builder
-         */
-        default MiloClientEndpointProducerBuilder dataChangeFilterDeadbandValue(Double dataChangeFilterDeadbandValue) {
-            doSetProperty("dataChangeFilterDeadbandValue", dataChangeFilterDeadbandValue);
-            return this;
-        }
-        /**
-         * The deadband of the DataChangeFilter: a change of the value that is
-         * not larger than the deadband is not reported. Its unit depends on
-         * dataChangeFilterDeadbandType. Only used when monitorFilterType is
-         * dataChangeFilter.
-         * 
-         * The option will be converted to a <code>java.lang.Double</code> type.
-         * 
-         * Default: 0.0
-         * Group: common
-         * 
-         * @param dataChangeFilterDeadbandValue the value to set
-         * @return the dsl builder
-         */
-        default MiloClientEndpointProducerBuilder dataChangeFilterDeadbandValue(String dataChangeFilterDeadbandValue) {
-            doSetProperty("dataChangeFilterDeadbandValue", dataChangeFilterDeadbandValue);
-            return this;
-        }
-        /**
-         * The changes that the DataChangeFilter reports: Status for a change of
-         * the status, StatusValue also for a change of the value, and
-         * StatusValueTimestamp also for a change of the source timestamp. Only
-         * used when monitorFilterType is dataChangeFilter.
-         * 
-         * The option is a:
-         * <code>org.eclipse.milo.opcua.stack.core.types.enumerated.DataChangeTrigger</code> type.
-         * 
-         * Default: StatusValueTimestamp
-         * Group: common
-         * 
-         * @param dataChangeFilterTrigger the value to set
-         * @return the dsl builder
-         */
-        default MiloClientEndpointProducerBuilder dataChangeFilterTrigger(org.eclipse.milo.opcua.stack.core.types.enumerated.DataChangeTrigger dataChangeFilterTrigger) {
-            doSetProperty("dataChangeFilterTrigger", dataChangeFilterTrigger);
-            return this;
-        }
-        /**
-         * The changes that the DataChangeFilter reports: Status for a change of
-         * the status, StatusValue also for a change of the value, and
-         * StatusValueTimestamp also for a change of the source timestamp. Only
-         * used when monitorFilterType is dataChangeFilter.
-         * 
-         * The option will be converted to a
-         * <code>org.eclipse.milo.opcua.stack.core.types.enumerated.DataChangeTrigger</code> type.
-         * 
-         * Default: StatusValueTimestamp
-         * Group: common
-         * 
-         * @param dataChangeFilterTrigger the value to set
-         * @return the dsl builder
-         */
-        default MiloClientEndpointProducerBuilder dataChangeFilterTrigger(String dataChangeFilterTrigger) {
-            doSetProperty("dataChangeFilterTrigger", dataChangeFilterTrigger);
-            return this;
-        }
-        /**
-         * Whether the producer waits for the outcome of a write or method call
-         * and sets it as the body: the StatusCode of a write, or the
-         * CallMethodResult of a method call. If false, the route goes on at
-         * once and a failed request is not reported. The CamelMiloAwait header
-         * replaces this option. Reads (with the CamelMiloNodeIds header) always
-         * wait and set the List of DataValue of the nodes read.
-         * 
-         * The option is a: <code>boolean</code> type.
-         * 
-         * Default: false
-         * Group: common
-         * 
-         * @param defaultAwaitWrites the value to set
-         * @return the dsl builder
-         */
-        default MiloClientEndpointProducerBuilder defaultAwaitWrites(boolean defaultAwaitWrites) {
-            doSetProperty("defaultAwaitWrites", defaultAwaitWrites);
-            return this;
-        }
-        /**
-         * Whether the producer waits for the outcome of a write or method call
-         * and sets it as the body: the StatusCode of a write, or the
-         * CallMethodResult of a method call. If false, the route goes on at
-         * once and a failed request is not reported. The CamelMiloAwait header
-         * replaces this option. Reads (with the CamelMiloNodeIds header) always
-         * wait and set the List of DataValue of the nodes read.
-         * 
-         * The option will be converted to a <code>boolean</code> type.
-         * 
-         * Default: false
-         * Group: common
-         * 
-         * @param defaultAwaitWrites the value to set
-         * @return the dsl builder
-         */
-        default MiloClientEndpointProducerBuilder defaultAwaitWrites(String defaultAwaitWrites) {
-            doSetProperty("defaultAwaitWrites", defaultAwaitWrites);
-            return this;
-        }
-        /**
          * A suffix that the client appends to the endpoint URI to get the URI
          * of the discovery endpoint, for example /discovery. Not used when
          * discoveryEndpointUri is set.
@@ -1352,62 +1148,6 @@ public interface MiloClientEndpointBuilderFactory {
             return this;
         }
         /**
-         * The node ID of a method. When set, the producer calls this method on
-         * the object of the node option, with the input arguments from the
-         * body, instead of writing the body to the node.
-         * 
-         * The option is a: <code>java.lang.String</code> type.
-         * 
-         * Group: common
-         * 
-         * @param method the value to set
-         * @return the dsl builder
-         */
-        default MiloClientEndpointProducerBuilder method(String method) {
-            doSetProperty("method", method);
-            return this;
-        }
-        /**
-         * The filter of the monitored items of the consumer. The value
-         * dataChangeFilter sets a DataChangeFilter built from the
-         * dataChangeFilterTrigger, dataChangeFilterDeadbandType and
-         * dataChangeFilterDeadbandValue options. If not set, the monitored
-         * items have no filter.
-         * 
-         * The option is a:
-         * <code>org.apache.camel.component.milo.client.MonitorFilterType</code>
-         * type.
-         * 
-         * Group: common
-         * 
-         * @param monitorFilterType the value to set
-         * @return the dsl builder
-         */
-        default MiloClientEndpointProducerBuilder monitorFilterType(org.apache.camel.component.milo.client.MonitorFilterType monitorFilterType) {
-            doSetProperty("monitorFilterType", monitorFilterType);
-            return this;
-        }
-        /**
-         * The filter of the monitored items of the consumer. The value
-         * dataChangeFilter sets a DataChangeFilter built from the
-         * dataChangeFilterTrigger, dataChangeFilterDeadbandType and
-         * dataChangeFilterDeadbandValue options. If not set, the monitored
-         * items have no filter.
-         * 
-         * The option will be converted to a
-         * <code>org.apache.camel.component.milo.client.MonitorFilterType</code>
-         * type.
-         * 
-         * Group: common
-         * 
-         * @param monitorFilterType the value to set
-         * @return the dsl builder
-         */
-        default MiloClientEndpointProducerBuilder monitorFilterType(String monitorFilterType) {
-            doSetProperty("monitorFilterType", monitorFilterType);
-            return this;
-        }
-        /**
          * The node ID of the node that the consumer monitors and that the
          * producer writes the body to, for example ns=2;s=item or
          * nsu=urn:org:apache:camel;s=item. With the method option, the node ID
@@ -1425,100 +1165,61 @@ public interface MiloClientEndpointBuilderFactory {
             return this;
         }
         /**
-         * Omit a data change whose value is null and whose status is Good. A
-         * data change with a Bad or Uncertain status is always delivered.
+         * Whether the producer waits for the outcome of a write or method call
+         * and sets it as the body: the StatusCode of a write, or the
+         * CallMethodResult of a method call. If false, the route goes on at
+         * once and a failed request is only logged at WARN level. The
+         * CamelMiloAwait header replaces this option. Reads (with the
+         * CamelMiloNodeIds header) always wait and set the List of DataValue of
+         * the nodes read.
          * 
          * The option is a: <code>boolean</code> type.
          * 
-         * Default: true
-         * Group: common
+         * Default: false
+         * Group: producer
          * 
-         * @param omitNullValues the value to set
+         * @param defaultAwaitWrites the value to set
          * @return the dsl builder
          */
-        default MiloClientEndpointProducerBuilder omitNullValues(boolean omitNullValues) {
-            doSetProperty("omitNullValues", omitNullValues);
+        default MiloClientEndpointProducerBuilder defaultAwaitWrites(boolean defaultAwaitWrites) {
+            doSetProperty("defaultAwaitWrites", defaultAwaitWrites);
             return this;
         }
         /**
-         * Omit a data change whose value is null and whose status is Good. A
-         * data change with a Bad or Uncertain status is always delivered.
+         * Whether the producer waits for the outcome of a write or method call
+         * and sets it as the body: the StatusCode of a write, or the
+         * CallMethodResult of a method call. If false, the route goes on at
+         * once and a failed request is only logged at WARN level. The
+         * CamelMiloAwait header replaces this option. Reads (with the
+         * CamelMiloNodeIds header) always wait and set the List of DataValue of
+         * the nodes read.
          * 
          * The option will be converted to a <code>boolean</code> type.
          * 
-         * Default: true
-         * Group: common
+         * Default: false
+         * Group: producer
          * 
-         * @param omitNullValues the value to set
+         * @param defaultAwaitWrites the value to set
          * @return the dsl builder
          */
-        default MiloClientEndpointProducerBuilder omitNullValues(String omitNullValues) {
-            doSetProperty("omitNullValues", omitNullValues);
+        default MiloClientEndpointProducerBuilder defaultAwaitWrites(String defaultAwaitWrites) {
+            doSetProperty("defaultAwaitWrites", defaultAwaitWrites);
             return this;
         }
         /**
-         * The queue size used for OPC UA subscriptions. If not set, a queue
-         * size of 1 is requested.
+         * The node ID of a method. When set, the producer calls this method on
+         * the object of the node option, with the input arguments from the
+         * body, instead of writing the body to the node.
          * 
-         * The option is a: <code>java.lang.Integer</code> type.
+         * The option is a: <code>java.lang.String</code> type.
          * 
-         * Group: common
+         * Group: producer
          * 
-         * @param queueSize the value to set
+         * @param method the value to set
          * @return the dsl builder
          */
-        default MiloClientEndpointProducerBuilder queueSize(Integer queueSize) {
-            doSetProperty("queueSize", queueSize);
-            return this;
-        }
-        /**
-         * The queue size used for OPC UA subscriptions. If not set, a queue
-         * size of 1 is requested.
-         * 
-         * The option will be converted to a <code>java.lang.Integer</code>
-         * type.
-         * 
-         * Group: common
-         * 
-         * @param queueSize the value to set
-         * @return the dsl builder
-         */
-        default MiloClientEndpointProducerBuilder queueSize(String queueSize) {
-            doSetProperty("queueSize", queueSize);
-            return this;
-        }
-        /**
-         * The sampling interval in milliseconds that the consumer requests for
-         * its monitored items: how often the server checks the node for a
-         * change.
-         * 
-         * The option is a: <code>java.lang.Double</code> type.
-         * 
-         * Default: 1000.0
-         * Group: common
-         * 
-         * @param samplingInterval the value to set
-         * @return the dsl builder
-         */
-        default MiloClientEndpointProducerBuilder samplingInterval(Double samplingInterval) {
-            doSetProperty("samplingInterval", samplingInterval);
-            return this;
-        }
-        /**
-         * The sampling interval in milliseconds that the consumer requests for
-         * its monitored items: how often the server checks the node for a
-         * change.
-         * 
-         * The option will be converted to a <code>java.lang.Double</code> type.
-         * 
-         * Default: 1000.0
-         * Group: common
-         * 
-         * @param samplingInterval the value to set
-         * @return the dsl builder
-         */
-        default MiloClientEndpointProducerBuilder samplingInterval(String samplingInterval) {
-            doSetProperty("samplingInterval", samplingInterval);
+        default MiloClientEndpointProducerBuilder method(String method) {
+            doSetProperty("method", method);
             return this;
         }
         /**
@@ -1650,10 +1351,11 @@ public interface MiloClientEndpointBuilderFactory {
         }
         /**
          * The type of the key store of keyStoreUrl, as a java.security.KeyStore
-         * type. The default is PKCS12.
+         * type.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
+         * Default: PKCS12
          * Group: client
          * 
          * @param keyStoreType the value to set
@@ -2192,155 +1894,6 @@ public interface MiloClientEndpointBuilderFactory {
             return this;
         }
         /**
-         * The deadband type of the DataChangeFilter: 0 for none, 1 for an
-         * absolute deadband, 2 for a percentage of the EU range of the node.
-         * Only used when monitorFilterType is dataChangeFilter.
-         * 
-         * The option is a: <code>java.lang.Integer</code> type.
-         * 
-         * Default: 0
-         * Group: common
-         * 
-         * @param dataChangeFilterDeadbandType the value to set
-         * @return the dsl builder
-         */
-        default MiloClientEndpointBuilder dataChangeFilterDeadbandType(Integer dataChangeFilterDeadbandType) {
-            doSetProperty("dataChangeFilterDeadbandType", dataChangeFilterDeadbandType);
-            return this;
-        }
-        /**
-         * The deadband type of the DataChangeFilter: 0 for none, 1 for an
-         * absolute deadband, 2 for a percentage of the EU range of the node.
-         * Only used when monitorFilterType is dataChangeFilter.
-         * 
-         * The option will be converted to a <code>java.lang.Integer</code>
-         * type.
-         * 
-         * Default: 0
-         * Group: common
-         * 
-         * @param dataChangeFilterDeadbandType the value to set
-         * @return the dsl builder
-         */
-        default MiloClientEndpointBuilder dataChangeFilterDeadbandType(String dataChangeFilterDeadbandType) {
-            doSetProperty("dataChangeFilterDeadbandType", dataChangeFilterDeadbandType);
-            return this;
-        }
-        /**
-         * The deadband of the DataChangeFilter: a change of the value that is
-         * not larger than the deadband is not reported. Its unit depends on
-         * dataChangeFilterDeadbandType. Only used when monitorFilterType is
-         * dataChangeFilter.
-         * 
-         * The option is a: <code>java.lang.Double</code> type.
-         * 
-         * Default: 0.0
-         * Group: common
-         * 
-         * @param dataChangeFilterDeadbandValue the value to set
-         * @return the dsl builder
-         */
-        default MiloClientEndpointBuilder dataChangeFilterDeadbandValue(Double dataChangeFilterDeadbandValue) {
-            doSetProperty("dataChangeFilterDeadbandValue", dataChangeFilterDeadbandValue);
-            return this;
-        }
-        /**
-         * The deadband of the DataChangeFilter: a change of the value that is
-         * not larger than the deadband is not reported. Its unit depends on
-         * dataChangeFilterDeadbandType. Only used when monitorFilterType is
-         * dataChangeFilter.
-         * 
-         * The option will be converted to a <code>java.lang.Double</code> type.
-         * 
-         * Default: 0.0
-         * Group: common
-         * 
-         * @param dataChangeFilterDeadbandValue the value to set
-         * @return the dsl builder
-         */
-        default MiloClientEndpointBuilder dataChangeFilterDeadbandValue(String dataChangeFilterDeadbandValue) {
-            doSetProperty("dataChangeFilterDeadbandValue", dataChangeFilterDeadbandValue);
-            return this;
-        }
-        /**
-         * The changes that the DataChangeFilter reports: Status for a change of
-         * the status, StatusValue also for a change of the value, and
-         * StatusValueTimestamp also for a change of the source timestamp. Only
-         * used when monitorFilterType is dataChangeFilter.
-         * 
-         * The option is a:
-         * <code>org.eclipse.milo.opcua.stack.core.types.enumerated.DataChangeTrigger</code> type.
-         * 
-         * Default: StatusValueTimestamp
-         * Group: common
-         * 
-         * @param dataChangeFilterTrigger the value to set
-         * @return the dsl builder
-         */
-        default MiloClientEndpointBuilder dataChangeFilterTrigger(org.eclipse.milo.opcua.stack.core.types.enumerated.DataChangeTrigger dataChangeFilterTrigger) {
-            doSetProperty("dataChangeFilterTrigger", dataChangeFilterTrigger);
-            return this;
-        }
-        /**
-         * The changes that the DataChangeFilter reports: Status for a change of
-         * the status, StatusValue also for a change of the value, and
-         * StatusValueTimestamp also for a change of the source timestamp. Only
-         * used when monitorFilterType is dataChangeFilter.
-         * 
-         * The option will be converted to a
-         * <code>org.eclipse.milo.opcua.stack.core.types.enumerated.DataChangeTrigger</code> type.
-         * 
-         * Default: StatusValueTimestamp
-         * Group: common
-         * 
-         * @param dataChangeFilterTrigger the value to set
-         * @return the dsl builder
-         */
-        default MiloClientEndpointBuilder dataChangeFilterTrigger(String dataChangeFilterTrigger) {
-            doSetProperty("dataChangeFilterTrigger", dataChangeFilterTrigger);
-            return this;
-        }
-        /**
-         * Whether the producer waits for the outcome of a write or method call
-         * and sets it as the body: the StatusCode of a write, or the
-         * CallMethodResult of a method call. If false, the route goes on at
-         * once and a failed request is not reported. The CamelMiloAwait header
-         * replaces this option. Reads (with the CamelMiloNodeIds header) always
-         * wait and set the List of DataValue of the nodes read.
-         * 
-         * The option is a: <code>boolean</code> type.
-         * 
-         * Default: false
-         * Group: common
-         * 
-         * @param defaultAwaitWrites the value to set
-         * @return the dsl builder
-         */
-        default MiloClientEndpointBuilder defaultAwaitWrites(boolean defaultAwaitWrites) {
-            doSetProperty("defaultAwaitWrites", defaultAwaitWrites);
-            return this;
-        }
-        /**
-         * Whether the producer waits for the outcome of a write or method call
-         * and sets it as the body: the StatusCode of a write, or the
-         * CallMethodResult of a method call. If false, the route goes on at
-         * once and a failed request is not reported. The CamelMiloAwait header
-         * replaces this option. Reads (with the CamelMiloNodeIds header) always
-         * wait and set the List of DataValue of the nodes read.
-         * 
-         * The option will be converted to a <code>boolean</code> type.
-         * 
-         * Default: false
-         * Group: common
-         * 
-         * @param defaultAwaitWrites the value to set
-         * @return the dsl builder
-         */
-        default MiloClientEndpointBuilder defaultAwaitWrites(String defaultAwaitWrites) {
-            doSetProperty("defaultAwaitWrites", defaultAwaitWrites);
-            return this;
-        }
-        /**
          * A suffix that the client appends to the endpoint URI to get the URI
          * of the discovery endpoint, for example /discovery. Not used when
          * discoveryEndpointUri is set.
@@ -2373,62 +1926,6 @@ public interface MiloClientEndpointBuilderFactory {
             return this;
         }
         /**
-         * The node ID of a method. When set, the producer calls this method on
-         * the object of the node option, with the input arguments from the
-         * body, instead of writing the body to the node.
-         * 
-         * The option is a: <code>java.lang.String</code> type.
-         * 
-         * Group: common
-         * 
-         * @param method the value to set
-         * @return the dsl builder
-         */
-        default MiloClientEndpointBuilder method(String method) {
-            doSetProperty("method", method);
-            return this;
-        }
-        /**
-         * The filter of the monitored items of the consumer. The value
-         * dataChangeFilter sets a DataChangeFilter built from the
-         * dataChangeFilterTrigger, dataChangeFilterDeadbandType and
-         * dataChangeFilterDeadbandValue options. If not set, the monitored
-         * items have no filter.
-         * 
-         * The option is a:
-         * <code>org.apache.camel.component.milo.client.MonitorFilterType</code>
-         * type.
-         * 
-         * Group: common
-         * 
-         * @param monitorFilterType the value to set
-         * @return the dsl builder
-         */
-        default MiloClientEndpointBuilder monitorFilterType(org.apache.camel.component.milo.client.MonitorFilterType monitorFilterType) {
-            doSetProperty("monitorFilterType", monitorFilterType);
-            return this;
-        }
-        /**
-         * The filter of the monitored items of the consumer. The value
-         * dataChangeFilter sets a DataChangeFilter built from the
-         * dataChangeFilterTrigger, dataChangeFilterDeadbandType and
-         * dataChangeFilterDeadbandValue options. If not set, the monitored
-         * items have no filter.
-         * 
-         * The option will be converted to a
-         * <code>org.apache.camel.component.milo.client.MonitorFilterType</code>
-         * type.
-         * 
-         * Group: common
-         * 
-         * @param monitorFilterType the value to set
-         * @return the dsl builder
-         */
-        default MiloClientEndpointBuilder monitorFilterType(String monitorFilterType) {
-            doSetProperty("monitorFilterType", monitorFilterType);
-            return this;
-        }
-        /**
          * The node ID of the node that the consumer monitors and that the
          * producer writes the body to, for example ns=2;s=item or
          * nsu=urn:org:apache:camel;s=item. With the method option, the node ID
@@ -2443,103 +1940,6 @@ public interface MiloClientEndpointBuilderFactory {
          */
         default MiloClientEndpointBuilder node(String node) {
             doSetProperty("node", node);
-            return this;
-        }
-        /**
-         * Omit a data change whose value is null and whose status is Good. A
-         * data change with a Bad or Uncertain status is always delivered.
-         * 
-         * The option is a: <code>boolean</code> type.
-         * 
-         * Default: true
-         * Group: common
-         * 
-         * @param omitNullValues the value to set
-         * @return the dsl builder
-         */
-        default MiloClientEndpointBuilder omitNullValues(boolean omitNullValues) {
-            doSetProperty("omitNullValues", omitNullValues);
-            return this;
-        }
-        /**
-         * Omit a data change whose value is null and whose status is Good. A
-         * data change with a Bad or Uncertain status is always delivered.
-         * 
-         * The option will be converted to a <code>boolean</code> type.
-         * 
-         * Default: true
-         * Group: common
-         * 
-         * @param omitNullValues the value to set
-         * @return the dsl builder
-         */
-        default MiloClientEndpointBuilder omitNullValues(String omitNullValues) {
-            doSetProperty("omitNullValues", omitNullValues);
-            return this;
-        }
-        /**
-         * The queue size used for OPC UA subscriptions. If not set, a queue
-         * size of 1 is requested.
-         * 
-         * The option is a: <code>java.lang.Integer</code> type.
-         * 
-         * Group: common
-         * 
-         * @param queueSize the value to set
-         * @return the dsl builder
-         */
-        default MiloClientEndpointBuilder queueSize(Integer queueSize) {
-            doSetProperty("queueSize", queueSize);
-            return this;
-        }
-        /**
-         * The queue size used for OPC UA subscriptions. If not set, a queue
-         * size of 1 is requested.
-         * 
-         * The option will be converted to a <code>java.lang.Integer</code>
-         * type.
-         * 
-         * Group: common
-         * 
-         * @param queueSize the value to set
-         * @return the dsl builder
-         */
-        default MiloClientEndpointBuilder queueSize(String queueSize) {
-            doSetProperty("queueSize", queueSize);
-            return this;
-        }
-        /**
-         * The sampling interval in milliseconds that the consumer requests for
-         * its monitored items: how often the server checks the node for a
-         * change.
-         * 
-         * The option is a: <code>java.lang.Double</code> type.
-         * 
-         * Default: 1000.0
-         * Group: common
-         * 
-         * @param samplingInterval the value to set
-         * @return the dsl builder
-         */
-        default MiloClientEndpointBuilder samplingInterval(Double samplingInterval) {
-            doSetProperty("samplingInterval", samplingInterval);
-            return this;
-        }
-        /**
-         * The sampling interval in milliseconds that the consumer requests for
-         * its monitored items: how often the server checks the node for a
-         * change.
-         * 
-         * The option will be converted to a <code>java.lang.Double</code> type.
-         * 
-         * Default: 1000.0
-         * Group: common
-         * 
-         * @param samplingInterval the value to set
-         * @return the dsl builder
-         */
-        default MiloClientEndpointBuilder samplingInterval(String samplingInterval) {
-            doSetProperty("samplingInterval", samplingInterval);
             return this;
         }
         /**
@@ -2671,10 +2071,11 @@ public interface MiloClientEndpointBuilderFactory {
         }
         /**
          * The type of the key store of keyStoreUrl, as a java.security.KeyStore
-         * type. The default is PKCS12.
+         * type.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
+         * Default: PKCS12
          * Group: client
          * 
          * @param keyStoreType the value to set

@@ -34,6 +34,7 @@ import org.apache.camel.Exchange;
 import org.apache.camel.component.slack.helper.SlackHelper;
 import org.apache.camel.component.slack.helper.SlackMessage;
 import org.apache.camel.support.DefaultAsyncProducer;
+import org.apache.camel.util.ObjectHelper;
 
 public class SlackProducer extends DefaultAsyncProducer {
 
@@ -66,7 +67,7 @@ public class SlackProducer extends DefaultAsyncProducer {
 
     @Override
     public boolean process(Exchange exchange, AsyncCallback callback) {
-        if (slackEndpoint.getToken() != null) {
+        if (ObjectHelper.isNotEmpty(slackEndpoint.getToken())) {
             return sendMessageByToken(exchange, callback);
         } else {
             return sendMessageByWebhookURL(exchange, callback);

@@ -60,7 +60,7 @@ public class MongoDbFindOneAndDeleteOperationIT extends AbstractMongoDbITSupport
     @Test
     public void testSimpleDelete() throws InterruptedException {
         mock.expectedMessageCount(1);
-        mock.expectedBodyReceived().body(Document.class);
+        mock.message(0).body().isInstanceOf(Document.class);
 
         // insert two elements and delete one
         String connes = "{\"_id\":\"1\", \"scientist\":\"Connes\", \"fixedField\": \"fixedValue\"}";
@@ -82,7 +82,7 @@ public class MongoDbFindOneAndDeleteOperationIT extends AbstractMongoDbITSupport
     @Test
     public void testDeleteSortBy() throws InterruptedException {
         mock.expectedMessageCount(1);
-        mock.expectedBodyReceived().body(Document.class);
+        mock.message(0).body().isInstanceOf(Document.class);
 
         // When the filter matches several elements, use sortBy to delete the last one
         String connes = "{\"_id\":\"1\", \"scientist\":\"Connes\", \"fixedField\": \"fixedValue\"}";
@@ -105,7 +105,7 @@ public class MongoDbFindOneAndDeleteOperationIT extends AbstractMongoDbITSupport
     @Test
     public void testDeleteProjection() throws InterruptedException {
         mock.expectedMessageCount(1);
-        mock.expectedBodyReceived().body(Document.class);
+        mock.message(0).body().isInstanceOf(Document.class);
 
         String connes = "{\"_id\":\"1\", \"scientist\":\"Connes\", \"fixedField\": \"fixedValue\"}";
         testCollection.insertOne(Document.parse(connes));
@@ -122,7 +122,7 @@ public class MongoDbFindOneAndDeleteOperationIT extends AbstractMongoDbITSupport
     @Test
     public void testDeleteOptions() throws InterruptedException {
         mock.expectedMessageCount(1);
-        mock.expectedBodyReceived().body(Document.class);
+        mock.message(0).body().isInstanceOf(Document.class);
 
         // When the filter matches several elements, use sortBy to delete the last one
         String connes = "{\"_id\":\"1\", \"scientist\":\"Connes\", \"fixedField\": \"fixedValue\"}";

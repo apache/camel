@@ -45,7 +45,7 @@ class TensorFlowServingEndpointIT extends TensorFlowServingITSupport {
     void testModelStatus() throws Exception {
         var mock = getMockEndpoint("mock:result");
         mock.expectedMessageCount(1);
-        mock.expectedBodyReceived().body(GetModelStatus.GetModelStatusResponse.class);
+        mock.message(0).body().isInstanceOf(GetModelStatus.GetModelStatusResponse.class);
         mock.message(0).body().simple("${body.getModelVersionStatus(0).version}").isEqualTo(TEST_MODEL_VERSION);
         mock.message(0).body().simple("${body.getModelVersionStatus(0).state}").isEqualTo("AVAILABLE");
 
@@ -59,7 +59,7 @@ class TensorFlowServingEndpointIT extends TensorFlowServingITSupport {
     void testModelStatus_headers() throws Exception {
         var mock = getMockEndpoint("mock:result");
         mock.expectedMessageCount(1);
-        mock.expectedBodyReceived().body(GetModelStatus.GetModelStatusResponse.class);
+        mock.message(0).body().isInstanceOf(GetModelStatus.GetModelStatusResponse.class);
         mock.message(0).body().simple("${body.getModelVersionStatus(0).version}").isEqualTo(TEST_MODEL_VERSION);
         mock.message(0).body().simple("${body.getModelVersionStatus(0).state}").isEqualTo("AVAILABLE");
 
@@ -76,7 +76,7 @@ class TensorFlowServingEndpointIT extends TensorFlowServingITSupport {
     void testModelMetadata() throws Exception {
         var mock = getMockEndpoint("mock:result");
         mock.expectedMessageCount(1);
-        mock.expectedBodyReceived().body(GetModelMetadata.GetModelMetadataResponse.class);
+        mock.message(0).body().isInstanceOf(GetModelMetadata.GetModelMetadataResponse.class);
         mock.message(0).body().simple("${body.modelSpec.name}").isEqualTo(TEST_MODEL);
         mock.message(0).body().simple("${body.modelSpec.version.value}").isEqualTo(TEST_MODEL_VERSION);
         mock.message(0).body().simple("${body.getMetadataOrThrow('signature_def')}").isNotNull();
@@ -91,7 +91,7 @@ class TensorFlowServingEndpointIT extends TensorFlowServingITSupport {
     void testModelMetadata_headers() throws Exception {
         var mock = getMockEndpoint("mock:result");
         mock.expectedMessageCount(1);
-        mock.expectedBodyReceived().body(GetModelMetadata.GetModelMetadataResponse.class);
+        mock.message(0).body().isInstanceOf(GetModelMetadata.GetModelMetadataResponse.class);
         mock.message(0).body().simple("${body.modelSpec.name}").isEqualTo(TEST_MODEL);
         mock.message(0).body().simple("${body.modelSpec.version.value}").isEqualTo(TEST_MODEL_VERSION);
         mock.message(0).body().simple("${body.getMetadataOrThrow('signature_def')}").isNotNull();
@@ -109,7 +109,7 @@ class TensorFlowServingEndpointIT extends TensorFlowServingITSupport {
     void testClassify() throws Exception {
         var mock = getMockEndpoint("mock:result");
         mock.expectedMessageCount(1);
-        mock.expectedBodyReceived().body(Classification.ClassificationResponse.class);
+        mock.message(0).body().isInstanceOf(Classification.ClassificationResponse.class);
         mock.message(0).body().simple("${body.modelSpec.name}").isEqualTo(TEST_MODEL);
         mock.message(0).body().simple("${body.modelSpec.version.value}").isEqualTo(TEST_MODEL_VERSION);
         mock.message(0).body().simple("${body.result.classificationsCount}").isEqualTo(1);
@@ -135,7 +135,7 @@ class TensorFlowServingEndpointIT extends TensorFlowServingITSupport {
     void testClassify_convertInput() throws Exception {
         var mock = getMockEndpoint("mock:result");
         mock.expectedMessageCount(1);
-        mock.expectedBodyReceived().body(Classification.ClassificationResponse.class);
+        mock.message(0).body().isInstanceOf(Classification.ClassificationResponse.class);
         mock.message(0).body().simple("${body.modelSpec.name}").isEqualTo(TEST_MODEL);
         mock.message(0).body().simple("${body.modelSpec.version.value}").isEqualTo(TEST_MODEL_VERSION);
         mock.message(0).body().simple("${body.result.classificationsCount}").isEqualTo(1);
@@ -160,7 +160,7 @@ class TensorFlowServingEndpointIT extends TensorFlowServingITSupport {
     void testClassify_headers() throws Exception {
         var mock = getMockEndpoint("mock:result");
         mock.expectedMessageCount(1);
-        mock.expectedBodyReceived().body(Classification.ClassificationResponse.class);
+        mock.message(0).body().isInstanceOf(Classification.ClassificationResponse.class);
         mock.message(0).body().simple("${body.modelSpec.name}").isEqualTo(TEST_MODEL);
         mock.message(0).body().simple("${body.modelSpec.version.value}").isEqualTo(TEST_MODEL_VERSION);
         mock.message(0).body().simple("${body.result.classificationsCount}").isEqualTo(1);
@@ -191,7 +191,7 @@ class TensorFlowServingEndpointIT extends TensorFlowServingITSupport {
     void testRegress() throws Exception {
         var mock = getMockEndpoint("mock:result");
         mock.expectedMessageCount(1);
-        mock.expectedBodyReceived().body(RegressionOuterClass.RegressionResponse.class);
+        mock.message(0).body().isInstanceOf(RegressionOuterClass.RegressionResponse.class);
         mock.message(0).body().simple("${body.modelSpec.name}").isEqualTo(TEST_MODEL);
         mock.message(0).body().simple("${body.modelSpec.version.value}").isEqualTo(TEST_MODEL_VERSION);
         mock.message(0).body().simple("${body.result.regressionsCount}").isEqualTo(1);
@@ -216,7 +216,7 @@ class TensorFlowServingEndpointIT extends TensorFlowServingITSupport {
     void testRegress_convertInput() throws Exception {
         var mock = getMockEndpoint("mock:result");
         mock.expectedMessageCount(1);
-        mock.expectedBodyReceived().body(RegressionOuterClass.RegressionResponse.class);
+        mock.message(0).body().isInstanceOf(RegressionOuterClass.RegressionResponse.class);
         mock.message(0).body().simple("${body.modelSpec.name}").isEqualTo(TEST_MODEL);
         mock.message(0).body().simple("${body.modelSpec.version.value}").isEqualTo(TEST_MODEL_VERSION);
         mock.message(0).body().simple("${body.result.regressionsCount}").isEqualTo(1);
@@ -240,7 +240,7 @@ class TensorFlowServingEndpointIT extends TensorFlowServingITSupport {
     void testRegress_headers() throws Exception {
         var mock = getMockEndpoint("mock:result");
         mock.expectedMessageCount(1);
-        mock.expectedBodyReceived().body(RegressionOuterClass.RegressionResponse.class);
+        mock.message(0).body().isInstanceOf(RegressionOuterClass.RegressionResponse.class);
         mock.message(0).body().simple("${body.modelSpec.name}").isEqualTo(TEST_MODEL);
         mock.message(0).body().simple("${body.modelSpec.version.value}").isEqualTo(TEST_MODEL_VERSION);
         mock.message(0).body().simple("${body.result.regressionsCount}").isEqualTo(1);
@@ -270,7 +270,7 @@ class TensorFlowServingEndpointIT extends TensorFlowServingITSupport {
     void testPredict() throws Exception {
         var mock = getMockEndpoint("mock:result");
         mock.expectedMessageCount(1);
-        mock.expectedBodyReceived().body(Predict.PredictResponse.class);
+        mock.message(0).body().isInstanceOf(Predict.PredictResponse.class);
         mock.message(0).body().simple("${body.modelSpec.name}").isEqualTo(TEST_MODEL);
         mock.message(0).body().simple("${body.modelSpec.version.value}").isEqualTo(TEST_MODEL_VERSION);
         mock.message(0).body().simple("${body.outputsCount}").isEqualTo(1);
@@ -299,7 +299,7 @@ class TensorFlowServingEndpointIT extends TensorFlowServingITSupport {
     void testPredict_headers() throws Exception {
         var mock = getMockEndpoint("mock:result");
         mock.expectedMessageCount(1);
-        mock.expectedBodyReceived().body(Predict.PredictResponse.class);
+        mock.message(0).body().isInstanceOf(Predict.PredictResponse.class);
         mock.message(0).body().simple("${body.modelSpec.name}").isEqualTo(TEST_MODEL);
         mock.message(0).body().simple("${body.modelSpec.version.value}").isEqualTo(TEST_MODEL_VERSION);
         mock.message(0).body().simple("${body.outputsCount}").isEqualTo(1);

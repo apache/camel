@@ -16,6 +16,11 @@
  */
 package org.apache.camel.component.consul.endpoint;
 
+import java.nio.charset.Charset;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Optional;
+
 import org.apache.camel.Message;
 import org.apache.camel.component.consul.ConsulConfiguration;
 import org.apache.camel.component.consul.ConsulConstants;
@@ -23,6 +28,7 @@ import org.apache.camel.component.consul.ConsulEndpoint;
 import org.apache.camel.spi.InvokeOnHeader;
 import org.kiwiproject.consul.Consul;
 import org.kiwiproject.consul.KeyValueClient;
+import org.kiwiproject.consul.model.kv.Value;
 import org.kiwiproject.consul.option.PutOptions;
 import org.kiwiproject.consul.option.QueryOptions;
 
@@ -48,17 +54,14 @@ public final class ConsulKeyValueProducer extends AbstractConsulProducer<KeyValu
 
         boolean asString = message.getHeader(ConsulConstants.CONSUL_VALUE_AS_STRING, getConfiguration().isValueAsString(),
                 Boolean.class);
+        // the query options apply to the value as text too
+        Optional<Value> value = getClient().getValue(
+                getMandatoryKey(message),
+                message.getHeader(ConsulConstants.CONSUL_OPTIONS, QueryOptions.BLANK, QueryOptions.class));
         if (asString) {
-            result = getClient()
-                    .getValueAsString(
-                            getMandatoryKey(message))
-                    .orElse(null);
+            result = value.flatMap(v -> v.getValueAsString(Charset.defaultCharset())).orElse(null);
         } else {
-            result = getClient()
-                    .getValue(
-                            getMandatoryKey(message),
-                            message.getHeader(ConsulConstants.CONSUL_OPTIONS, QueryOptions.BLANK, QueryOptions.class))
-                    .orElse(null);
+            result = value.orElse(null);
         }
 
         setBodyAndResult(message, result);
@@ -70,13 +73,19 @@ public final class ConsulKeyValueProducer extends AbstractConsulProducer<KeyValu
 
         boolean asString = message.getHeader(ConsulConstants.CONSUL_VALUE_AS_STRING, getConfiguration().isValueAsString(),
                 Boolean.class);
+        // the query options apply to the values as text too
+        List<Value> values = getClient().getValues(
+                getMandatoryKey(message),
+                message.getHeader(ConsulConstants.CONSUL_OPTIONS, QueryOptions.BLANK, QueryOptions.class));
         if (asString) {
-            result = getClient().getValuesAsString(
-                    getMandatoryKey(message));
+            // as the client does: the values without value are left out
+            List<String> answer = new ArrayList<>(values.size());
+            for (Value v : values) {
+                v.getValueAsString(Charset.defaultCharset()).ifPresent(answer::add);
+            }
+            result = answer;
         } else {
-            result = getClient().getValues(
-                    getMandatoryKey(message),
-                    message.getHeader(ConsulConstants.CONSUL_OPTIONS, QueryOptions.BLANK, QueryOptions.class));
+            result = values;
         }
 
         setBodyAndResult(message, result);

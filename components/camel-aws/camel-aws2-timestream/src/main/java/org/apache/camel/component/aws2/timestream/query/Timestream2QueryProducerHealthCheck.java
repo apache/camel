@@ -40,7 +40,8 @@ public class Timestream2QueryProducerHealthCheck extends AbstractHealthCheck {
     @Override
     protected void doCall(HealthCheckResultBuilder builder, Map<String, Object> options) {
         Timestream2Configuration configuration = timestream2QueryEndpoint.getConfiguration();
-        if (ObjectHelper.isNotEmpty(configuration.getRegion())) {
+        // the region option is only used to build a client, not when a client is set or autowired
+        if (configuration.getAwsTimestreamQueryClient() == null && ObjectHelper.isNotEmpty(configuration.getRegion())) {
             if (!TimestreamQueryClient.serviceMetadata().regions().contains(Region.of(configuration.getRegion()))) {
                 builder.message("The service is not supported in this region");
                 builder.down();

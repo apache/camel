@@ -30,6 +30,7 @@ import org.apache.camel.maven.packaging.endpoint.SomeApiWithOptionalPerMethod;
 import org.apache.camel.maven.packaging.endpoint.SomeApiWithoutParameters;
 import org.apache.camel.maven.packaging.endpoint.SomeComponentWithBooleanOptions;
 import org.apache.camel.maven.packaging.endpoint.SomeComponentWithOptionDocs;
+import org.apache.camel.maven.packaging.endpoint.SomeComponentsWithConfigurationSetter;
 import org.apache.camel.maven.packaging.endpoint.SomeEndpoint;
 import org.apache.camel.maven.packaging.endpoint.SomeEndpointExtendingBodyTypes;
 import org.apache.camel.maven.packaging.endpoint.SomeEndpointUsingEnumConstants;
@@ -330,6 +331,23 @@ class EndpointSchemaGeneratorMojoTest {
                 option(options, "javadocOnly").getDescription());
         assertEquals("In the annotation.", option(options, "annotated").getDescription());
         assertEquals(1, mojo.optionDocs.javadocOnlyCount());
+    }
+
+    @ParameterizedTest
+    @ValueSource(classes = {
+            SomeComponentsWithConfigurationSetter.SomeComponentWithSetterFirst.class,
+            SomeComponentsWithConfigurationSetter.SomeComponentWithConfigurationFirst.class })
+    void testComponentSetterReplacesTheOptionOfItsConfigurationInEitherOrder(Class<?> clazz) {
+        mojo.findComponentClassProperties(model, clazz, "", null, null);
+        List<ComponentModel.ComponentOptionModel> options = model.getComponentOptions();
+        assertEquals(1, options.stream().filter(o -> "secretId".equals(o.getName())).count());
+        ComponentModel.ComponentOptionModel secretId = option(options, "secretId");
+        assertNull(secretId.getConfigurationClass());
+        assertEquals("The ID of the secret of the component.", secretId.getDescription());
+        assertTrue(secretId.isDeprecated());
+        // the other options of the configuration are kept
+        assertEquals(SomeComponentsWithConfigurationSetter.SomeConfiguration.class.getName().replace('$', '.'),
+                option(options, "region").getConfigurationClass());
     }
 
     private static <T extends BaseOptionModel> T option(List<T> options, String name) {

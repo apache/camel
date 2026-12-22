@@ -729,9 +729,9 @@ public interface JGroupsRaftEndpointBuilderFactory {
          * The number of entries in the Raft log of this member. The consumer
          * sets it on each event, and the producer after each set.
          * 
-         * The option is a: {@code int} type.
+         * The option is a: {@code long} type.
          * 
-         * Group: consumer
+         * Group: common
          * 
          * @return the name of the header {@code JGroupsRaftLogSize}.
          */
@@ -742,9 +742,9 @@ public interface JGroupsRaftEndpointBuilderFactory {
          * The commit index: the index of the last log entry that is committed.
          * The consumer sets it on each event, and the producer after each set.
          * 
-         * The option is a: {@code int} type.
+         * The option is a: {@code long} type.
          * 
-         * Group: consumer
+         * Group: common
          * 
          * @return the name of the header {@code JGroupsRaftCommitIndex}.
          */
@@ -755,9 +755,9 @@ public interface JGroupsRaftEndpointBuilderFactory {
          * The current Raft term of this member. The consumer sets it on each
          * event, and the producer after each set.
          * 
-         * The option is a: {@code int} type.
+         * The option is a: {@code long} type.
          * 
-         * Group: consumer
+         * Group: common
          * 
          * @return the name of the header {@code JGroupsRaftCurrentTerm}.
          */
@@ -770,7 +770,7 @@ public interface JGroupsRaftEndpointBuilderFactory {
          * 
          * The option is a: {@code boolean} type.
          * 
-         * Group: consumer
+         * Group: common
          * 
          * @return the name of the header {@code JGroupsRaftIsLeader}.
          */
@@ -782,9 +782,9 @@ public interface JGroupsRaftEndpointBuilderFactory {
          * machine. The consumer sets it on each event, and the producer after
          * each set.
          * 
-         * The option is a: {@code int} type.
+         * The option is a: {@code long} type.
          * 
-         * Group: consumer
+         * Group: common
          * 
          * @return the name of the header {@code JGroupsRaftLastApplied}.
          */
@@ -798,7 +798,7 @@ public interface JGroupsRaftEndpointBuilderFactory {
          * 
          * The option is a: {@code org.jgroups.Address} type.
          * 
-         * Group: consumer
+         * Group: common
          * 
          * @return the name of the header {@code JGroupsRaftLeaderAddress}.
          */
@@ -811,7 +811,7 @@ public interface JGroupsRaftEndpointBuilderFactory {
          * 
          * The option is a: {@code String} type.
          * 
-         * Group: consumer
+         * Group: common
          * 
          * @return the name of the header {@code JGroupsRaftRaftId}.
          */
@@ -864,9 +864,8 @@ public interface JGroupsRaftEndpointBuilderFactory {
         /**
          * How long the producer waits for the set to complete, in the unit of
          * CamelJGroupsRaftSetTimeUnit, before it fails with a TimeoutException.
-         * Used only when CamelJGroupsRaftSetOffset, CamelJGroupsRaftSetLength
-         * and CamelJGroupsRaftSetTimeUnit are set too; otherwise the producer
-         * waits without a timeout.
+         * Used only together with CamelJGroupsRaftSetTimeUnit: if either is
+         * missing, the producer waits without a timeout.
          * 
          * The option is a: {@code Long} type.
          * 
@@ -879,8 +878,7 @@ public interface JGroupsRaftEndpointBuilderFactory {
         }
         /**
          * The java.util.concurrent.TimeUnit of CamelJGroupsRaftSetTimeout. Used
-         * only when CamelJGroupsRaftSetOffset, CamelJGroupsRaftSetLength and
-         * CamelJGroupsRaftSetTimeout are set too.
+         * only together with CamelJGroupsRaftSetTimeout.
          * 
          * The option is a: {@code java.util.concurrent.TimeUnit} type.
          * 

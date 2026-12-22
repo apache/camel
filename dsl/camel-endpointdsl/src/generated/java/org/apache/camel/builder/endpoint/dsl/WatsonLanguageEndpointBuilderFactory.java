@@ -45,22 +45,6 @@ public interface WatsonLanguageEndpointBuilderFactory {
         }
 
         /**
-         * The URL of the Natural Language Understanding service instance, as
-         * given in its service credentials. If not set, the SDK uses
-         * https://api.us-south.natural-language-understanding.watson.cloud.ibm.com (Dallas).
-         * 
-         * The option is a: <code>java.lang.String</code> type.
-         * 
-         * Group: common
-         * 
-         * @param serviceUrl the value to set
-         * @return the dsl builder
-         */
-        default WatsonLanguageEndpointBuilder serviceUrl(String serviceUrl) {
-            doSetProperty("serviceUrl", serviceUrl);
-            return this;
-        }
-        /**
          * Whether to request the categories of the content in a hierarchical
          * taxonomy, by default the top three. The
          * CamelIBMWatsonLanguageAnalyzeCategories header replaces this option.
@@ -303,6 +287,22 @@ public interface WatsonLanguageEndpointBuilderFactory {
             return this;
         }
         /**
+         * The URL of the Natural Language Understanding service instance, as
+         * given in its service credentials. If not set, the SDK uses
+         * https://api.us-south.natural-language-understanding.watson.cloud.ibm.com (Dallas).
+         * 
+         * The option is a: <code>java.lang.String</code> type.
+         * 
+         * Group: producer
+         * 
+         * @param serviceUrl the value to set
+         * @return the dsl builder
+         */
+        default WatsonLanguageEndpointBuilder serviceUrl(String serviceUrl) {
+            doSetProperty("serviceUrl", serviceUrl);
+            return this;
+        }
+        /**
          * The IBM Cloud API key of the Natural Language Understanding service
          * instance. The IBM Cloud IAM authenticator of the SDK exchanges it for
          * an access token. The endpoint fails to start if it is not set.
@@ -457,7 +457,8 @@ public interface WatsonLanguageEndpointBuilderFactory {
          * The operation to perform, analyzeText or analyzeUrl. It replaces the
          * operation option.
          * 
-         * The option is a: {@code String} type.
+         * The option is a: {@code
+         * org.apache.camel.component.ibm.watson.language.WatsonLanguageOperations} type.
          * 
          * Group: producer
          * 
