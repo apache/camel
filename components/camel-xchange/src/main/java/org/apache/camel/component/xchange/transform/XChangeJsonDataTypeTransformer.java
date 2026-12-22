@@ -78,7 +78,8 @@ public class XChangeJsonDataTypeTransformer extends Transformer {
     // type defined outside the org.knowm.xchange packages is still recognised.
     private static boolean isXChangeDto(Object body) {
         for (Class<?> type = body.getClass(); type != null; type = type.getSuperclass()) {
-            if (type.getPackageName().startsWith("org.knowm.xchange")) {
+            String packageName = type.getPackageName();
+            if (packageName.equals("org.knowm.xchange") || packageName.startsWith("org.knowm.xchange.")) {
                 return true;
             }
         }
