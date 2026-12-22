@@ -127,6 +127,8 @@ appear as epoch milliseconds. For example, a `Ticker` for BTC/USDT becomes:
 }
 ----
 
+The following YAML route fetches a ticker and transforms the response to JSON:
+
 [source,yaml]
 ----
 - route:
