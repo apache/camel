@@ -84,24 +84,6 @@ public interface CyberarkVaultComponentBuilderFactory {
             return this;
         }
     
-        /**
-         * To use a custom ConjurClient, for example #myClient from the
-         * registry. When set, the url, account, credential and SSL options are
-         * not used, and the endpoint does not close the client.
-         * 
-         * The option is a:
-         * &lt;code&gt;org.apache.camel.component.cyberark.vault.client.ConjurClient&lt;/code&gt; type.
-         * 
-         * Group: producer
-         * 
-         * &#64;param conjurClient the value to set
-         * &#64;return the dsl builder
-         */
-        default CyberarkVaultComponentBuilder conjurClient(org.apache.camel.component.cyberark.vault.client.ConjurClient conjurClient) {
-            doSetProperty("conjurClient", conjurClient);
-            return this;
-        }
-    
         
         /**
          * Whether the producer should be started lazy (on the first message).
@@ -204,6 +186,24 @@ public interface CyberarkVaultComponentBuilderFactory {
          */
         default CyberarkVaultComponentBuilder autowiredEnabled(boolean autowiredEnabled) {
             doSetProperty("autowiredEnabled", autowiredEnabled);
+            return this;
+        }
+    
+        /**
+         * To use a custom ConjurClient, for example #myClient from the
+         * registry. When set, the url, account, credential and SSL options are
+         * not used, and the endpoint does not close the client.
+         * 
+         * The option is a:
+         * &lt;code&gt;org.apache.camel.component.cyberark.vault.client.ConjurClient&lt;/code&gt; type.
+         * 
+         * Group: advanced
+         * 
+         * &#64;param conjurClient the value to set
+         * &#64;return the dsl builder
+         */
+        default CyberarkVaultComponentBuilder conjurClient(org.apache.camel.component.cyberark.vault.client.ConjurClient conjurClient) {
+            doSetProperty("conjurClient", conjurClient);
             return this;
         }
     
@@ -339,12 +339,12 @@ public interface CyberarkVaultComponentBuilderFactory {
             switch (name) {
             case "account": getOrCreateConfiguration((CyberArkVaultComponent) component).setAccount((java.lang.String) value); return true;
             case "configuration": ((CyberArkVaultComponent) component).setConfiguration((org.apache.camel.component.cyberark.vault.CyberArkVaultConfiguration) value); return true;
-            case "conjurClient": getOrCreateConfiguration((CyberArkVaultComponent) component).setConjurClient((org.apache.camel.component.cyberark.vault.client.ConjurClient) value); return true;
             case "lazyStartProducer": ((CyberArkVaultComponent) component).setLazyStartProducer((boolean) value); return true;
             case "operation": getOrCreateConfiguration((CyberArkVaultComponent) component).setOperation((org.apache.camel.component.cyberark.vault.CyberArkVaultOperations) value); return true;
             case "secretId": getOrCreateConfiguration((CyberArkVaultComponent) component).setSecretId((java.lang.String) value); return true;
             case "url": getOrCreateConfiguration((CyberArkVaultComponent) component).setUrl((java.lang.String) value); return true;
             case "autowiredEnabled": ((CyberArkVaultComponent) component).setAutowiredEnabled((boolean) value); return true;
+            case "conjurClient": getOrCreateConfiguration((CyberArkVaultComponent) component).setConjurClient((org.apache.camel.component.cyberark.vault.client.ConjurClient) value); return true;
             case "apiKey": getOrCreateConfiguration((CyberArkVaultComponent) component).setApiKey((java.lang.String) value); return true;
             case "authToken": getOrCreateConfiguration((CyberArkVaultComponent) component).setAuthToken((java.lang.String) value); return true;
             case "certificatePath": getOrCreateConfiguration((CyberArkVaultComponent) component).setCertificatePath((java.lang.String) value); return true;

@@ -3905,3 +3905,9 @@ option by its old name must use the new name.
 The XML and YAML model writers now write each of these data formats by its own name inside `dataFormats` (`<json>` in
 XML, `- json:` in YAML). Before, they wrote only its id, in a `<dataFormat>` element or a `dataFormats` entry with no
 kind, so the kind of data format and its options were lost.
+
+=== camel-cyberark-vault - the conjurClient option is an advanced option
+
+The `conjurClient` option of `camel-cyberark-vault` now has the `advanced` label, as the client options of other
+components. In the Java Endpoint DSL, set it after `advanced()`, for example
+`cyberarkVault("db/password").advanced().conjurClient(myClient)`.

@@ -25,9 +25,10 @@ You must have access to a CyberArk Conjur instance and have the necessary creden
 cyberark-vault:label[?options]
 ----
 
-Where `label` is a logical name for the endpoint.
+Where `label` is the default ID of the secret, which is the ID of a Conjur variable, for example `db/password`.
 
-You can specify the secret ID either as a URI parameter or via a message header (`CamelCyberArkVaultSecretId`).
+The `secretId` option of the endpoint replaces the ID given by `label`, and the `CamelCyberArkVaultSecretId` message
+header replaces both.
 
 You can append query options to the URI in the following format:
 

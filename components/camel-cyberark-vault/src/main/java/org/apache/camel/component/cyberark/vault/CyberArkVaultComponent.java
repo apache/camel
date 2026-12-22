@@ -43,6 +43,7 @@ public class CyberArkVaultComponent extends DefaultComponent {
                 = this.configuration != null ? this.configuration.copy() : new CyberArkVaultConfiguration();
 
         CyberArkVaultEndpoint endpoint = new CyberArkVaultEndpoint(uri, this, configuration);
+        endpoint.getConfiguration().setLabel(remaining);
         endpoint.getConfiguration().setSecretId(remaining);
         setProperties(endpoint, parameters);
 
