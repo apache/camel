@@ -294,7 +294,10 @@ public final class VertxPlatformHttpSupport {
         String format = BodyFacts.dataFormatOf(contentType);
         String binding = format == null ? "; or let the REST binding write it (bindingMode: json or xml)"
                 : "json".equals(format) ? "; or let the REST binding write it (bindingMode: json)"
-                : "jacksonXml".equals(format) ? "; or let the REST binding write it (bindingMode: xml)" : "";
+                : "jacksonXml".equals(format)
+                        ? "; or let the REST binding write it (bindingMode: xml, which needs"
+                          + " camel-jaxb and a class with JAXB annotations)"
+                : "";
         return new NoTypeConversionAvailableException(
                 NoTypeConversionAvailableException.createMessage(body, InputStream.class) + ": "
                                                       + BodyFacts.describe(exchange) + ", which is not an HTTP response body: "

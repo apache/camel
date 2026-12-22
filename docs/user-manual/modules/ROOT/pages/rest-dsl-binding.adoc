@@ -437,6 +437,12 @@ a `GET` sent with `Content-Type: text/plain`. A `Content-Type` that the route se
 `Content-Type` of an answer that is already text, bytes or a stream. Before Camel 4.24, such a request failed with
 status 500.
 
+With binding mode `auto` or `json_xml`, the `Accept` header of the request selects JSON or XML. When the selected format
+cannot be used, the binding answers an object in the other one: when `produces` of the operation names only the other
+format, or when there is no data format for the selected one and the client also accepts `*/*` or `application/*`. So
+a browser, which accepts XML and `*/*`, gets JSON from a service that has only `camel-jackson3` on the classpath. The
+`q` values of the `Accept` header are not used.
+
 When automatic binding from POJO to JSON/JAXB takes place the existing `content-type` header will by default be replaced with either `application/json` or `application/xml`.
 To disable the default behavior and be able to produce JSON/JAXB responses with custom `content-type` headers (e.g. `application/user.v2+json`) you configure this as shown below:
 
