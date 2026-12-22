@@ -17,6 +17,7 @@
 package org.apache.camel.spring;
 
 import java.util.concurrent.atomic.AtomicReference;
+import java.util.concurrent.locks.ReentrantLock;
 
 import org.apache.camel.Endpoint;
 import org.apache.camel.Processor;
@@ -134,9 +135,7 @@ public class SpringCamelContext extends DefaultCamelContext
         Thread current = Thread.currentThread();
         boolean owner = stopOwner.compareAndSet(null, current);
 
-        if (!owner && stopOwner.get() != current) {
-            // A stop is already running on another thread: wait for it to end.
-            // Calling super.stop() here would fire onContextStopping a second time.
+        if (!owner && stopOwner.get() != current && !holdsLifecycleLock()) {
             awaitStopEnd();
             return;
         }
@@ -153,6 +152,11 @@ public class SpringCamelContext extends DefaultCamelContext
                 }
             }
         }
+    }
+
+    private boolean holdsLifecycleLock() {
+        return getInternalLock() instanceof ReentrantLock lock
+                && lock.isHeldByCurrentThread();
     }
 
     private void awaitStopEnd() {

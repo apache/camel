@@ -25,12 +25,16 @@ import java.util.concurrent.TimeoutException;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.atomic.AtomicReference;
 
+import org.apache.camel.CamelContext;
 import org.apache.camel.ProducerTemplate;
+import org.apache.camel.RuntimeCamelException;
 import org.apache.camel.builder.RouteBuilder;
 import org.apache.camel.spi.OnCamelContextStopping;
+import org.apache.camel.support.LifecycleStrategySupport;
 import org.junit.jupiter.api.Test;
 import org.springframework.context.support.GenericApplicationContext;
 
+import static org.awaitility.Awaitility.await;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -75,11 +79,7 @@ class SpringCamelContextLifecycleTest {
 
             Future<?> stopFuture = executor.submit(context::stop);
 
-            long deadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(5);
-
-            while (!context.isStopping() && System.nanoTime() < deadline) {
-                Thread.sleep(10);
-            }
+            await().atMost(10, TimeUnit.SECONDS).until(context::isStopping);
 
             assertTrue(context.isStopping(), "Context should be stopping");
 
@@ -155,11 +155,7 @@ class SpringCamelContextLifecycleTest {
             Future<?> firstStop = executor.submit(context::stop);
 
             // Wait until Camel enters STOPPING.
-            long deadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(5);
-
-            while (!context.isStopping() && System.nanoTime() < deadline) {
-                Thread.sleep(10);
-            }
+            await().atMost(10, TimeUnit.SECONDS).until(context::isStopping);
 
             assertTrue(context.isStopping(), "Context should enter STOPPING");
 
@@ -174,12 +170,8 @@ class SpringCamelContextLifecycleTest {
                     "Second stop thread should start");
 
             // Wait until Thread B is waiting inside awaitStopEnd().
-            deadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(5);
-
-            while (!isWaitingInAwaitStopEnd(secondStopThread.get())
-                    && System.nanoTime() < deadline) {
-                Thread.sleep(10);
-            }
+            await().atMost(10, TimeUnit.SECONDS)
+                    .until(() -> isWaitingInAwaitStopEnd(secondStopThread.get()));
 
             assertTrue(isWaitingInAwaitStopEnd(secondStopThread.get()),
                     "Second stop thread should be waiting inside awaitStopEnd()");
@@ -258,11 +250,7 @@ class SpringCamelContextLifecycleTest {
             // Thread A initiates graceful shutdown.
             Future<?> firstStop = executor.submit(context::stop);
 
-            long deadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(5);
-
-            while (!context.isStopping() && System.nanoTime() < deadline) {
-                Thread.sleep(10);
-            }
+            await().atMost(10, TimeUnit.SECONDS).until(context::isStopping);
 
             assertTrue(context.isStopping(), "Context should enter STOPPING");
 
@@ -280,12 +268,8 @@ class SpringCamelContextLifecycleTest {
             assertTrue(secondStopStarted.await(5, TimeUnit.SECONDS));
 
             // Verify Thread B is waiting inside awaitStopEnd().
-            deadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(5);
-
-            while (!isWaitingInAwaitStopEnd(secondStopThread.get())
-                    && System.nanoTime() < deadline) {
-                Thread.sleep(10);
-            }
+            await().atMost(10, TimeUnit.SECONDS)
+                    .until(() -> isWaitingInAwaitStopEnd(secondStopThread.get()));
 
             assertTrue(isWaitingInAwaitStopEnd(secondStopThread.get()),
                     "Second stop thread should be waiting inside awaitStopEnd()");
@@ -337,5 +321,78 @@ class SpringCamelContextLifecycleTest {
         }
 
         return false;
+    }
+
+    @Test
+    void testStopDuringFailedStartDoesNotDeadlock() throws Exception {
+        CountDownLatch startEntered = new CountDownLatch(1);
+        CountDownLatch allowStartToFail = new CountDownLatch(1);
+        CountDownLatch stopCallbackEntered = new CountDownLatch(1);
+
+        GenericApplicationContext applicationContext = new GenericApplicationContext();
+        applicationContext.refresh();
+
+        SpringCamelContext context = new SpringCamelContext() {
+            @Override
+            protected void doStart() throws Exception {
+                startEntered.countDown();
+
+                if (!allowStartToFail.await(10, TimeUnit.SECONDS)) {
+                    throw new IllegalStateException("Timed out waiting to fail startup");
+                }
+
+                throw new IllegalStateException("Simulated startup failure");
+            }
+        };
+
+        context.setApplicationContext(applicationContext);
+
+        context.addLifecycleStrategy(new LifecycleStrategySupport() {
+            @Override
+            public void onContextStopping(CamelContext camelContext) {
+                stopCallbackEntered.countDown();
+            }
+        });
+
+        ExecutorService executor = Executors.newFixedThreadPool(2, r -> {
+            Thread thread = new Thread(r);
+            thread.setDaemon(true);
+            return thread;
+        });
+
+        try {
+            // Thread B: Start Camel and wait inside doStart().
+            Future<?> startFuture = executor.submit(() -> assertThrows(RuntimeCamelException.class, context::start));
+
+            assertTrue(
+                    startEntered.await(10, TimeUnit.SECONDS),
+                    "Startup did not enter doStart()");
+
+            // Thread A: Initiate shutdown.
+            Future<?> stopFuture = executor.submit(context::stop);
+
+            // Wait until shutdown reaches its lifecycle callback.
+            assertTrue(
+                    stopCallbackEntered.await(10, TimeUnit.SECONDS),
+                    "Shutdown did not reach onContextStopping()");
+
+            // Allow Thread B to fail startup.
+            allowStartToFail.countDown();
+
+            // Both operations must complete within 10 seconds.
+            startFuture.get(10, TimeUnit.SECONDS);
+            stopFuture.get(10, TimeUnit.SECONDS);
+
+        } finally {
+            allowStartToFail.countDown();
+
+            executor.shutdownNow();
+
+            assertTrue(
+                    executor.awaitTermination(10, TimeUnit.SECONDS),
+                    "Executor did not terminate");
+
+            applicationContext.close();
+        }
     }
 }
