@@ -898,6 +898,13 @@ public class HttpProducer extends DefaultProducer implements LineNumberAware {
                         }
                     } else if (!multipart && data instanceof Map<?, ?> form && contentType != null
                             && HttpConstants.CONTENT_TYPE_WWW_FORM_URLENCODED.equalsIgnoreCase(contentType.getMimeType())) {
+                        if (contentType.getCharset() == null && getEndpoint().isContentTypeCharsetEnabled()) {
+                            // the charset of the exchange, as for a String body
+                            String charset = ExchangeHelper.getCharsetName(exchange, false);
+                            if (charset != null) {
+                                contentType = ContentType.parse(contentType + ";charset=" + charset);
+                            }
+                        }
                         answer = new StringEntity(formOf(exchange, form, contentType.getCharset()), contentType, false);
                     } else if (data instanceof String content) {
                         // be a bit careful with String as any type can most likely be converted to String
@@ -952,16 +959,20 @@ public class HttpProducer extends DefaultProducer implements LineNumberAware {
     }
 
     /**
-     * The URL-encoded form of a Map: a field per entry, and a repeated field for a Collection or an array.
+     * The URL-encoded form of a Map: a field per entry, and a repeated field for a Collection or an array. An entry
+     * with a null key is left out.
      */
     private static String formOf(Exchange exchange, Map<?, ?> form, Charset charset) {
         List<NameValuePair> fields = new ArrayList<>();
         form.forEach((name, value) -> {
+            if (name == null) {
+                return;
+            }
             Collection<?> values = value instanceof Collection<?> c
                     ? c : value instanceof Object[] array ? Arrays.asList(array) : Collections.singletonList(value);
             for (Object v : values) {
-                String text = v == null ? "" : exchange.getContext().getTypeConverter().convertTo(String.class, exchange, v);
-                fields.add(new BasicNameValuePair(String.valueOf(name), text));
+                String text = v == null ? null : exchange.getContext().getTypeConverter().convertTo(String.class, exchange, v);
+                fields.add(new BasicNameValuePair(name.toString(), text == null ? "" : text));
             }
         });
         return WWWFormCodec.format(fields, charset != null ? charset : StandardCharsets.UTF_8);

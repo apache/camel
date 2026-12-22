@@ -95,8 +95,20 @@ public class HttpProducerFormMapBodyTest extends BaseHttpTest {
         Map<String, Object> form = new LinkedHashMap<>();
         form.put("a", null);
         form.put("b", "");
+        // converted to null
+        form.put("c", new NoText());
+        form.put("d", Arrays.asList("x", null));
 
-        assertSent(send(endpointUrl, FORM, form), FORM, "a=&b=");
+        assertSent(send(endpointUrl, FORM, form), FORM, "a=&b=&c=&d=x&d=");
+    }
+
+    @Test
+    public void aNullKeyIsLeftOut() {
+        Map<String, Object> form = new LinkedHashMap<>();
+        form.put(null, "x");
+        form.put("a", "b");
+
+        assertSent(send(endpointUrl, FORM, form), FORM, "a=b");
     }
 
     @Test
@@ -113,6 +125,30 @@ public class HttpProducerFormMapBodyTest extends BaseHttpTest {
             "Application/X-WWW-Form-Urlencoded, application/x-www-form-urlencoded, K%C3%B8benhavn" })
     public void theCharsetIsTheOneOfTheContentType(String contentType, String sent, String value) {
         assertSent(send(endpointUrl, contentType, Map.of("city", "K\u00f8benhavn")), sent, "city=" + value);
+    }
+
+    @ParameterizedTest
+    @CsvSource({
+            "'', application/x-www-form-urlencoded, application/x-www-form-urlencoded; charset=ISO-8859-1, K%F8benhavn",
+            "'', application/x-www-form-urlencoded; charset=UTF-8, application/x-www-form-urlencoded; charset=UTF-8,"
+                                                                                                                         + "K%C3%B8benhavn",
+            "?contentTypeCharsetEnabled=false, application/x-www-form-urlencoded, application/x-www-form-urlencoded,"
+                                                                                                                                             + "K%C3%B8benhavn" })
+    public void theCharsetOfTheExchangeIsUsedAsForAString(String options, String contentType, String sent, String value) {
+        Exchange exchange = template.request(endpointUrl + options, e -> {
+            e.setProperty(Exchange.CHARSET_NAME, "ISO-8859-1");
+            e.getIn().setHeader(Exchange.CONTENT_TYPE, contentType);
+            e.getIn().setBody(Map.of("city", "K\u00f8benhavn"));
+        });
+        assertSent(exchange, sent, "city=" + value);
+
+        // the Content-Type of a String body is the same
+        exchange = template.request(endpointUrl + options, e -> {
+            e.setProperty(Exchange.CHARSET_NAME, "ISO-8859-1");
+            e.getIn().setHeader(Exchange.CONTENT_TYPE, contentType);
+            e.getIn().setBody("a=b");
+        });
+        assertSent(exchange, sent, "a=b");
     }
 
     @Test
@@ -133,5 +169,12 @@ public class HttpProducerFormMapBodyTest extends BaseHttpTest {
         assertThat(exchange.getException()).isNull();
         assertThat(exchange.getMessage().getBody(String.class))
                 .isEqualTo("[Content-Type: " + contentType + "]\n" + body);
+    }
+
+    private static final class NoText {
+        @Override
+        public String toString() {
+            return null;
+        }
     }
 }
