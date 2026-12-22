@@ -3189,6 +3189,18 @@ set on the component must therefore be thread-safe. An endpoint `cookieStore` st
 `bridgeEndpoint` or a `cookieHandler` still keeps no cookies, and without a component `cookieStore` each endpoint keeps
 its own store as before.
 
+=== camel-http - authenticationPreemptive sends the credentials only to the host and port of the endpoint
+
+With `authenticationPreemptive=true`, the Basic credentials or the Bearer token of the endpoint were also sent with the
+first request to a host that the `CamelHttpUri` header names, as in `setHeader("CamelHttpUri", constant("http://newhost"))`
+before `to("http://oldhost?authUsername=...&authPassword=...&authenticationPreemptive=true")`. They now go only to the
+scheme, host and port of the endpoint URI, or to `authHost` (on any port) when it is set: the same scope as when the
+server asks for the credentials. A request that the `CamelHttpUri` or `CamelRestHttpUri` header sends to another scheme,
+host or port is sent without credentials, and a server that requires them answers `401 Unauthorized`. To call a host
+that is computed per message with the credentials, put the URL in the endpoint with `toD`, such as
+`+toD("https://${header.host}/orders?authUsername={{user}}&authPassword=RAW({{password}})&authenticationPreemptive=true")+`,
+or set `authHost` to the host that should receive them.
+
 === camel-cxfrs - response headers named after CXF request properties keep their names
 
 When the `cxfrs` producer copies the headers of a response to the message, a header named after one of the CXF request
