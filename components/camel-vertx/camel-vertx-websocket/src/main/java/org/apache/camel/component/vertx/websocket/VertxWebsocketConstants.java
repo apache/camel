@@ -31,13 +31,17 @@ public final class VertxWebsocketConstants {
      * The key of a peer connected to the server consumer. The server consumer sets it to the key of the peer that the
      * exchange comes from, a key that it creates when the peer connects. The producer sends the message to the peer
      * with this key, or to each peer of a comma-separated list of keys, among the peers that are connected on its path
-     * to a server consumer of this component with the same host name and port.
+     * to a server consumer of this component with the same host name and port. If none of these peers is connected, the
+     * message is not sent. When no server consumer of this component serves the host name and port, the producer does
+     * not use this header, and connects as a WebSocket client.
      */
     @Metadata(description = "The key of a peer connected to the server consumer. The server consumer sets it to the key of the"
                             + " peer that the exchange comes from, a key that it creates when the peer connects. The producer"
                             + " sends the message to the peer with this key, or to each peer of a comma-separated list of keys,"
                             + " among the peers that are connected on its path to a server consumer of this component with the"
-                            + " same host name and port.",
+                            + " same host name and port. If none of these peers is connected, the message is not sent. When"
+                            + " no server consumer of this component serves the host name and port, the producer does not use"
+                            + " this header, and connects as a WebSocket client.",
               javaType = "String")
     public static final String CONNECTION_KEY = "CamelVertxWebsocket.connectionKey";
     /**
