@@ -3905,3 +3905,18 @@ option by its old name must use the new name.
 The XML and YAML model writers now write each of these data formats by its own name inside `dataFormats` (`<json>` in
 XML, `- json:` in YAML). Before, they wrote only its id, in a `<dataFormat>` element or a `dataFormats` entry with no
 kind, so the kind of data format and its options were lost.
+
+=== camel-consul - an unknown API fails, and the event consumer queries at once
+
+An endpoint with an unknown API, such as `consul:kvv` or `consul:events`, now fails to be created with an
+`IllegalArgumentException` that lists the supported APIs. Before, any unknown value gave a `kv` endpoint.
+
+The session actions (`CREATE`, `DESTROY`, `INFO`, `LIST` and `RENEW`) now use the `datacenter` option when the
+`CamelConsulDatacenter` header is not set, as the other actions do. Before, they used the datacenter of the agent.
+
+`GET_VALUE` and `GET_VALUES` with `valueAsString=true` now apply the query options of the `CamelConsulOptions` header,
+as they do without `valueAsString`.
+
+The event consumer now runs the first query as soon as it starts, and the next query as soon as Consul answers. Before,
+it waited `blockSeconds` before each query, on top of the blocking query itself. After a failed query it still waits
+`blockSeconds` (at least one second) before it queries again.

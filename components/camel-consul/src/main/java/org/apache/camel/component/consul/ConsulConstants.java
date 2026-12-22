@@ -128,8 +128,10 @@ public interface ConsulConstants {
      * The options of the request, as an object of org.kiwiproject.consul.option: PutOptions for PUT, QueryOptions for
      * GET_VALUE, GET_VALUES and the event LIST, and EventOptions for FIRE.
      */
-    @Metadata(description = "The options of the request, as an object of org.kiwiproject.consul.option: PutOptions for PUT,"
-                            + " QueryOptions for GET_VALUE, GET_VALUES and the event LIST, and EventOptions for FIRE.")
+    @Metadata(label = "producer",
+              description = "The options of the request, as an object of org.kiwiproject.consul.option: PutOptions for PUT,"
+                            + " QueryOptions for GET_VALUE, GET_VALUES and the event LIST, and EventOptions for FIRE.",
+              javaType = "Object")
     String CONSUL_OPTIONS = "CamelConsulOptions";
     /**
      * Whether the action had a result: false when nothing was found, else the outcome of PUT, LOCK and UNLOCK, and true

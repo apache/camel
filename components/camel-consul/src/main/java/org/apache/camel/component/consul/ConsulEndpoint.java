@@ -135,8 +135,8 @@ public class ConsulEndpoint extends DefaultEndpoint {
     private final ConsulConfiguration configuration;
 
     @UriPath(description = "The Consul API to use: kv, event, agent, catalog, health, session, preparedQuery, coordinates"
-                           + " or status. Only kv and event have a consumer, the others only a producer; any other value"
-                           + " is used as kv.")
+                           + " or status. Only kv and event have a consumer, the others only a producer.",
+             enums = "kv,event,agent,catalog,health,session,preparedQuery,coordinates,status")
     @Metadata(required = true)
     private final String apiEndpoint;
 
