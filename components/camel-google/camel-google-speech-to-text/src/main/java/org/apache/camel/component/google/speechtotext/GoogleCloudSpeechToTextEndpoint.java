@@ -16,6 +16,10 @@
  */
 package org.apache.camel.component.google.speechtotext;
 
+import java.util.Arrays;
+import java.util.stream.Collectors;
+
+import com.google.cloud.speech.v1.RecognitionConfig;
 import com.google.cloud.speech.v1.SpeechClient;
 import org.apache.camel.Category;
 import org.apache.camel.Consumer;
@@ -90,6 +94,11 @@ public class GoogleCloudSpeechToTextEndpoint extends DefaultEndpoint implements 
     @Override
     protected void doStart() throws Exception {
         super.doStart();
+        if (!configuration.isPojoRequest()) {
+            // fail at startup instead of at every message, as the producer uses these values for each message
+            validateOperation(configuration.getOperation());
+            validateEncoding(configuration.getEncoding());
+        }
         if (configuration.getClient() != null) {
             speechClient = configuration.getClient();
         } else {
@@ -102,6 +111,41 @@ public class GoogleCloudSpeechToTextEndpoint extends DefaultEndpoint implements 
         super.doStop();
         if (configuration.getClient() == null && speechClient != null) {
             speechClient.close();
+        }
+    }
+
+    private static void validateOperation(String operation) {
+        if (operation == null) {
+            return;
+        }
+        try {
+            GoogleCloudSpeechToTextOperations.valueOf(operation);
+        } catch (IllegalArgumentException e) {
+            throw new IllegalArgumentException(
+                    "Unknown operation: " + operation + ". Supported operations: "
+                                               + Arrays.toString(GoogleCloudSpeechToTextOperations.values()),
+                    e);
+        }
+    }
+
+    private static void validateEncoding(String encoding) {
+        if (!isSupportedEncoding(encoding)) {
+            String supported = Arrays.stream(RecognitionConfig.AudioEncoding.values())
+                    .filter(e -> e != RecognitionConfig.AudioEncoding.UNRECOGNIZED)
+                    .map(Enum::name)
+                    .collect(Collectors.joining(", "));
+            throw new IllegalArgumentException("Unknown encoding: " + encoding + ". Supported encodings: " + supported);
+        }
+    }
+
+    private static boolean isSupportedEncoding(String encoding) {
+        if (encoding == null) {
+            return false;
+        }
+        try {
+            return RecognitionConfig.AudioEncoding.valueOf(encoding) != RecognitionConfig.AudioEncoding.UNRECOGNIZED;
+        } catch (IllegalArgumentException e) {
+            return false;
         }
     }
 

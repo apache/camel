@@ -147,6 +147,25 @@ public class VertxWebsocketTest extends VertxWebSocketTestSupport {
     }
 
     @Test
+    void sendWithConnectionKeyAndNoPeerConnectedDeliversToNobody() throws Exception {
+        // with no peer connected on the path, for example as the peer of a delayed reply has gone, the producer used
+        // to connect as a client to the server consumer, which routed the message as one from a new peer
+        MockEndpoint mockEndpoint = getMockEndpoint("mock:result");
+        mockEndpoint.expectedMessageCount(0);
+        mockEndpoint.setAssertPeriod(2000);
+
+        VertxWebsocketEndpoint endpoint
+                = context.getEndpoint("vertx-websocket:localhost:" + port + "/test", VertxWebsocketEndpoint.class);
+        assertTrue(endpoint.findPeersForHostPort().isEmpty());
+
+        template.sendBodyAndHeader("vertx-websocket:localhost:" + port + "/test", "Hello World",
+                VertxWebsocketConstants.CONNECTION_KEY, "the-key-of-a-gone-peer");
+
+        mockEndpoint.assertIsSatisfied();
+        assertTrue(endpoint.findPeersForHostPort().isEmpty(), "the producer must not connect as a client");
+    }
+
+    @Test
     void testSendWithConnectionKeyForParameterizedPath() throws Exception {
         int expectedResultCount = 1;
         CountDownLatch latch = new CountDownLatch(expectedResultCount);

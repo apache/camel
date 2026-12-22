@@ -17,9 +17,10 @@
 package org.apache.camel.component.git.consumer;
 
 import java.util.ArrayDeque;
-import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Queue;
+import java.util.Set;
 
 import org.apache.camel.Exchange;
 import org.apache.camel.Processor;
@@ -29,7 +30,8 @@ import org.eclipse.jgit.lib.Ref;
 
 public class GitTagConsumer extends AbstractGitConsumer {
 
-    private final List<String> tagsConsumed = new ArrayList<>();
+    // a set, as every item of every poll is looked up in it
+    private final Set<String> tagsConsumed = new HashSet<>();
 
     public GitTagConsumer(GitEndpoint endpoint, Processor processor) {
         super(endpoint, processor);

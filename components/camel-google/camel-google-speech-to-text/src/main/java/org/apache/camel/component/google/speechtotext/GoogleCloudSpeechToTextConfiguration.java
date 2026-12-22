@@ -27,7 +27,7 @@ import org.apache.camel.spi.UriPath;
 @UriParams
 public class GoogleCloudSpeechToTextConfiguration implements Cloneable, GoogleCommonConfiguration {
 
-    @UriPath(label = "common",
+    @UriPath(label = "common", enums = "recognize",
              description = "The operation to perform. The only operation is recognize, which sends the audio in one synchronous"
                            + " call, so it suits short audio (the service accepts up to one minute). The"
                            + " CamelGoogleCloudSpeechToTextOperation header overrides it, and with pojoRequest=true it is ignored.")
@@ -42,6 +42,7 @@ public class GoogleCloudSpeechToTextConfiguration implements Cloneable, GoogleCo
     private String serviceAccountKey;
 
     @UriParam(defaultValue = "LINEAR16", label = "producer",
+              enums = "ENCODING_UNSPECIFIED,LINEAR16,FLAC,MULAW,AMR,AMR_WB,OGG_OPUS,SPEEX_WITH_HEADER_BYTE,MP3,WEBM_OPUS",
               description = "The encoding of the audio in the message body, as a name of the RecognitionConfig.AudioEncoding"
                             + " enum: ENCODING_UNSPECIFIED, LINEAR16, FLAC, MULAW, AMR, AMR_WB, OGG_OPUS,"
                             + " SPEEX_WITH_HEADER_BYTE, MP3 or WEBM_OPUS. Use ENCODING_UNSPECIFIED to let the service read the"
