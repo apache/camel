@@ -4010,3 +4010,11 @@ The `milo-client` options `samplingInterval`, `queueSize`, `omitNullValues`, `mo
 `dataChangeFilterDeadbandType`, `dataChangeFilterDeadbandValue` and `dataChangeFilterTrigger` now have the `consumer`
 label, and `method` and `defaultAwaitWrites` the `producer` label, as only the consumer or the producer uses them. The
 Endpoint DSL no longer offers them on the producer or the consumer builder that does not use them.
+
+=== camel-qdrant - the client option is autowired
+
+The `client` option is now a documented option (in the advanced group) of the component and the endpoint, and it is
+autowired: when the registry has exactly one `io.qdrant.client.QdrantClient` bean, the component uses it, and the
+`host`, `port`, `tls` and `apiKey` options are then not used (`timeout` then applies only to `SIMILARITY_SEARCH`).
+Before, the client could only be set in Java with `QdrantConfiguration.setClient()`, and the endpoint created its own
+client from the connection options.
