@@ -4660,7 +4660,9 @@ public class StaticEndpointBuilders {
      * Path parameter: apiEndpoint (required)
      * The Consul API to use: kv, event, agent, catalog, health, session,
      * preparedQuery, coordinates or status. Only kv and event have a consumer,
-     * the others only a producer; any other value is used as kv.
+     * the others only a producer.
+     * There are 9 enums and the value can be one of: kv, event, agent, catalog,
+     * health, session, preparedQuery, coordinates, status
      * 
      * @param path apiEndpoint
      * @return the dsl builder
@@ -4682,7 +4684,9 @@ public class StaticEndpointBuilders {
      * Path parameter: apiEndpoint (required)
      * The Consul API to use: kv, event, agent, catalog, health, session,
      * preparedQuery, coordinates or status. Only kv and event have a consumer,
-     * the others only a producer; any other value is used as kv.
+     * the others only a producer.
+     * There are 9 enums and the value can be one of: kv, event, agent, catalog,
+     * health, session, preparedQuery, coordinates, status
      * 
      * @param componentName to use a custom component name for the endpoint
      * instead of the default name
