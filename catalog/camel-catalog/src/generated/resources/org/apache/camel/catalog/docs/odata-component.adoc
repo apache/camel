@@ -118,6 +118,8 @@ http://localhost:8080/odata/Products(101)
 
 The key is treated as an OData key expression. The component does not automatically add quotes or otherwise change the supplied key value, except that it percent-encodes a `?` or `#` in it, so these characters stay in the key instead of starting the query or the fragment of the URI.
 
+The key cannot carry query options. Set the OData options with their headers (`CamelODataFilter`, `CamelODataSelect`, `CamelODataExpand` and so on) or endpoint options, and any other query option, such as `sap-client=100`, as a parameter of the `odata` endpoint URI (with `toD` when it changes per message).
+
 For example, a string key can be supplied as `'ABC-123'`, while a composite key can be supplied as `ProductID=101,CategoryID=5`.
 
 The key value should be a valid and trusted OData key expression.

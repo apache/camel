@@ -314,6 +314,26 @@ public class ODataProducerTest extends CamelTestSupport {
     }
 
     @Test
+    void testProcessReadEntryEncodesTheKeyWithoutQueryOptions() throws Exception {
+        wireMock.stubFor(get(urlPathEqualTo("/odata/Products('A%20B%3FC')"))
+                .willReturn(aResponse()
+                        .withStatus(200)
+                        .withHeader("Content-Type", "application/json")
+                        .withBody("{\"ID\":\"A B?C\"}")));
+
+        Exchange exchange = endpoint.createExchange();
+        exchange.getMessage().setHeader(ODataConstants.OPERATION, ODataOperation.READ_ENTRY);
+        exchange.getMessage().setHeader(ODataConstants.KEY, "'A B?C'");
+
+        producer.process(exchange);
+
+        assertEquals(200, exchange.getMessage().getHeader(Exchange.HTTP_RESPONSE_CODE));
+
+        wireMock.verify(getRequestedFor(urlPathEqualTo("/odata/Products('A%20B%3FC')"))
+                .withQueryParam("$select", absent()));
+    }
+
+    @Test
     void testProcessReadEntrySendsAnEncodedKeyAsGiven() throws Exception {
         wireMock.stubFor(get(urlPathEqualTo("/odata/Products('A%2FB')"))
                 .willReturn(aResponse()
