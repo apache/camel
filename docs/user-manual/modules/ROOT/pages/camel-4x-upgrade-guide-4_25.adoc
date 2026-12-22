@@ -3913,3 +3913,6 @@ The headers `CamelXmlSignatureXpathsToIdAttributes`, `CamelXmlSignatureXAdESQual
 `CamelXmlSignatureXAdESDataObjectFormatEncoding`, `CamelXmlSignatureXAdESNamespace` and `CamelXmlSignatureXAdESPrefix`
 are read only by `xmlsecurity-sign`, and the catalog now lists them only for that endpoint. The Endpoint DSL header
 name builder of `xmlsecurity-verify` no longer has methods for these headers: use the ones of `xmlsecurity-sign`.
+
+The `secureValidation` option of `xmlsecurity-verify` is deprecated. Secure validation is always enabled, and setting
+the option to `false` has no effect. You can remove the option from your endpoints.

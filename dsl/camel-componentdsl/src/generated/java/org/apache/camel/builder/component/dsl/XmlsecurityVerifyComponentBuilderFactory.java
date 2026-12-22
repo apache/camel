@@ -305,6 +305,8 @@ public interface XmlsecurityVerifyComponentBuilderFactory {
          * references and more than 5 transforms per reference. If false, the
          * verifier does not set them and the default of the provider applies,
          * which for the Apache Santuario provider is also secure validation.
+         * Deprecation note: Secure validation is always enabled, the option has
+         * no effect.
          * 
          * The option is a: &lt;code&gt;java.lang.Boolean&lt;/code&gt; type.
          * 
@@ -314,6 +316,7 @@ public interface XmlsecurityVerifyComponentBuilderFactory {
          * &#64;param secureValidation the value to set
          * &#64;return the dsl builder
          */
+        @Deprecated
         default XmlsecurityVerifyComponentBuilder secureValidation(java.lang.Boolean secureValidation) {
             doSetProperty("secureValidation", secureValidation);
             return this;
