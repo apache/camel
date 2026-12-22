@@ -53,12 +53,12 @@ public final class KuduConstants {
               javaType = "org.apache.kudu.client.KuduPredicate")
     public static final String CAMEL_KUDU_SCAN_PREDICATE = "CamelKuduScanPredicate";
     /**
-     * The maximum number of rows that the SCAN operation returns. The value must be a java.lang.Long, as an Integer or
-     * a String fails the exchange. If not set, the number of rows is not limited.
+     * The maximum number of rows that the SCAN operation returns. The value is converted to a long, so an Integer or a
+     * String such as 10 works too. If not set, the number of rows is not limited.
      */
-    @Metadata(description = "The maximum number of rows that the SCAN operation returns. The value must be a"
-                            + " java.lang.Long, as an Integer or a String fails the exchange. If not set, the number of rows"
-                            + " is not limited.",
+    @Metadata(description = "The maximum number of rows that the SCAN operation returns. The value is converted to a"
+                            + " long, so an Integer or a String such as 10 works too. If not set, the number of rows is not"
+                            + " limited.",
               javaType = "long")
     public static final String CAMEL_KUDU_SCAN_LIMIT = "CamelKuduScanLimit";
 

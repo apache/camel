@@ -101,8 +101,8 @@ public class XmppGroupChatProducer extends DefaultProducer {
 
         Message message = chat.createMessage();
         try {
+            // the server sets the from address: the user option is only the localpart of the JID, or not set
             message.setTo(JidCreate.from(room));
-            message.setFrom(JidCreate.from(endpoint.getUser()));
 
             endpoint.getBinding().populateXmppMessage(message, exchange);
 
@@ -178,17 +178,37 @@ public class XmppGroupChatProducer extends DefaultProducer {
                     throw new RuntimeCamelException(
                             "Could not connect to XMPP server:  " + endpoint.getConnectionDescription(), e);
                 } else {
-                    LOG.warn("Could not connect to XMPP server. {}  Producer will attempt lazy connection when needed.",
-                            e.getMessage());
+                    connectAtFirstMessage(e);
+                }
+            } catch (IOException | XMPPException e) {
+                // a failed login, for example
+                if (endpoint.isTestConnectionOnStartup()) {
+                    throw e;
+                } else {
+                    connectAtFirstMessage(e);
                 }
             }
         }
 
         if (chat == null && connection != null) {
-            initializeChat();
+            try {
+                initializeChat();
+            } catch (SmackException | IOException | XMPPException e) {
+                // the room refused the entry, for example: the first message tries again
+                if (endpoint.isTestConnectionOnStartup()) {
+                    throw e;
+                } else {
+                    LOG.warn("Could not enter the XMPP room: {} Producer will try again at the first message.",
+                            e.getMessage());
+                }
+            }
         }
 
         super.doStart();
+    }
+
+    private void connectAtFirstMessage(Exception e) {
+        LOG.warn("Could not connect to XMPP server. {}  Producer will attempt lazy connection when needed.", e.getMessage());
     }
 
     protected void initializeChat()

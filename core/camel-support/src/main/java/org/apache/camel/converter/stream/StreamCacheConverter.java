@@ -55,7 +55,10 @@ public final class StreamCacheConverter {
         // transfer the input stream to a cached output stream, and then creates a new stream cache view
         // of the data, which ensures the input stream is cached and re-readable.
         CachedOutputStream cos = new CachedOutputStream(exchange);
-        IOHelper.copyAndCloseInput(stream, cos);
+        // close it once copied, so that a spooled stream does not hold a file open until the exchange completes
+        try (cos) {
+            IOHelper.copyAndCloseInput(stream, cos);
+        }
         return cos.newStreamCache();
     }
 

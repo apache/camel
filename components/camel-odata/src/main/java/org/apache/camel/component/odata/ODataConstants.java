@@ -30,11 +30,12 @@ public final class ODataConstants {
 
     /**
      * The key of the entity for READ_ENTRY, UPDATE and DELETE, appended to the endpoint URI in parentheses, such as 101
-     * or 'ABC-123'. The value is used as it is, so a string key needs its quotes.
+     * or 'ABC-123'. The value is used as it is, so a string key needs its quotes; only a ? or # in it is
+     * percent-encoded.
      */
     @Metadata(description = "The key of the entity for READ_ENTRY, UPDATE and DELETE, appended to the endpoint URI in"
                             + " parentheses, such as 101 or 'ABC-123'. The value is used as it is, so a string key needs its"
-                            + " quotes.",
+                            + " quotes; only a ? or # in it is percent-encoded.",
               javaType = "String")
     public static final String KEY = "CamelODataKey";
 

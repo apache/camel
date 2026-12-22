@@ -45,9 +45,14 @@ by restarting the connector. `errorsMaxRetries` limits the number of retries: `-
 disables them. `retriableRestartConnectorWaitMs` is the wait before each restart (10 seconds by default). The engine
 stops only when the retries run out, or on an error that cannot be retried.
 
-If the embedded engine stops with an error later, it is not restarted: the route stays started but receives no further
-events. The failure is reported to the consumer exception handler (with `bridgeErrorHandler=true`, to the error handler
+If the embedded engine stops with an error later, it is not restarted by default: the route stays started but receives no
+further events. The failure is reported to the consumer exception handler (with `bridgeErrorHandler=true`, to the error handler
 of the route) and turns the route health check `DOWN`, so it can be picked up by a readiness probe.
+
+Set `restartOnFailure=true` to start a new engine `restartDelay` (10 seconds by default) after such a failure. It continues
+from the stored offsets, so events since the last saved offset are received again. It is tried again after each failure
+until it runs, or the route is stopped. Each failure is reported to the exception handler, and the health check stays
+`DOWN` until the new engine polls. An error while the route starts still fails the start.
 ====
 
 Maven users will need to add the following dependency to their `pom.xml`

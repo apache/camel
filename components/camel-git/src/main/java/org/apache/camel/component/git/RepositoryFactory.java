@@ -17,18 +17,18 @@
 package org.apache.camel.component.git;
 
 import java.io.File;
-import java.io.FileOutputStream;
+import java.io.FileNotFoundException;
 import java.io.IOException;
-import java.net.URI;
-import java.nio.channels.Channels;
-import java.nio.channels.ReadableByteChannel;
+import java.io.InputStream;
 import java.nio.file.Files;
-import java.nio.file.Path;
 import java.util.List;
 
 import org.apache.camel.RuntimeCamelException;
 import org.apache.camel.support.ResourceHelper;
+import org.apache.camel.util.IOHelper;
 import org.apache.camel.util.ObjectHelper;
+import org.eclipse.jgit.errors.ConfigInvalidException;
+import org.eclipse.jgit.lib.Config;
 import org.eclipse.jgit.lib.Repository;
 import org.eclipse.jgit.storage.file.FileRepositoryBuilder;
 import org.eclipse.jgit.util.SystemReader;
@@ -65,25 +65,34 @@ public abstract class RepositoryFactory {
         String schema = ResourceHelper.getScheme(uri);
         String path = uri.substring(schema.length());
 
-        File gitConfigFile;
-        if (ResourceHelper.isClasspathUri(uri)) {
-            gitConfigFile = new File(endpoint.getClass().getClassLoader().getResource(path).getFile());
-        } else if (ResourceHelper.isHttpUri(uri)) {
-            try {
-                gitConfigFile = getTempFileFromHttp(uri);
+        if (ResourceHelper.isClasspathUri(uri) || ResourceHelper.isHttpUri(uri)) {
+            // read the config into memory: a classpath resource may be inside a JAR, and there is no temp file to clean up
+            String text;
+            try (InputStream is = ResourceHelper.resolveMandatoryResourceAsInputStream(endpoint.getCamelContext(), uri)) {
+                text = IOHelper.loadText(is);
+            } catch (FileNotFoundException e) {
+                throw new IllegalArgumentException(String.format("The git config file %s is not found", uri), e);
             } catch (IOException e) {
                 throw new RuntimeCamelException(String.format("Something went wrong when loading: %s", uri), e);
             }
-        } else { //load from system
-            gitConfigFile = new File(path);
-            if (Files.isDirectory(gitConfigFile.toPath()) || !Files.isReadable(gitConfigFile.toPath())) {
+            try {
+                // fail at start on a config that is not valid
+                new Config().fromText(text);
+            } catch (ConfigInvalidException e) {
                 throw new IllegalArgumentException(
-                        String.format(
-                                "The configuration file at %s is unreadable (either missing, lacking proper access permission or is not a regular file)",
-                                path));
+                        String.format("The git config file %s is not valid: %s", uri, e.getMessage()), e);
             }
+            return getRepository(endpoint, CustomConfigSystemReader.fromText(text));
         }
 
+        // load from the file system
+        File gitConfigFile = new File(path);
+        if (Files.isDirectory(gitConfigFile.toPath()) || !Files.isReadable(gitConfigFile.toPath())) {
+            throw new IllegalArgumentException(
+                    String.format(
+                            "The configuration file at %s is unreadable (either missing, lacking proper access permission or is not a regular file)",
+                            path));
+        }
         return getRepository(endpoint, new CustomConfigSystemReader(gitConfigFile));
     }
 
@@ -99,15 +108,6 @@ public abstract class RepositoryFactory {
             throw new RuntimeCamelException(
                     String.format("There was an error opening the repository at %s", endpoint.getLocalPath()), e);
         }
-    }
-
-    private static File getTempFileFromHttp(String url) throws IOException {
-        Path tempFile = Files.createTempFile(null, null);
-        try (ReadableByteChannel byteChannel = Channels.newChannel(URI.create(url).toURL().openStream());
-             FileOutputStream outputStream = new FileOutputStream(tempFile.toString())) {
-            outputStream.getChannel().transferFrom(byteChannel, 0, Long.MAX_VALUE);
-        }
-        return tempFile.toFile();
     }
 
 }

@@ -334,8 +334,8 @@ public interface WhatsAppEndpointBuilderFactory {
         }
         /**
          * In webhook mode, the path at which the webhook receives the requests
-         * of WhatsApp. It replaces the webhookPath of the webhook endpoint; a
-         * leading slash is added when missing, and the webhookBasePath of the
+         * of WhatsApp, when the webhook endpoint has no webhookPath of its own;
+         * a leading slash is added when missing, and the webhookBasePath of the
          * webhook endpoint, when set, is put in front of it.
          * 
          * The option is a: <code>java.lang.String</code> type.
@@ -653,8 +653,8 @@ public interface WhatsAppEndpointBuilderFactory {
         }
         /**
          * In webhook mode, the path at which the webhook receives the requests
-         * of WhatsApp. It replaces the webhookPath of the webhook endpoint; a
-         * leading slash is added when missing, and the webhookBasePath of the
+         * of WhatsApp, when the webhook endpoint has no webhookPath of its own;
+         * a leading slash is added when missing, and the webhookBasePath of the
          * webhook endpoint, when set, is put in front of it.
          * 
          * The option is a: <code>java.lang.String</code> type.
@@ -894,8 +894,8 @@ public interface WhatsAppEndpointBuilderFactory {
         }
         /**
          * In webhook mode, the path at which the webhook receives the requests
-         * of WhatsApp. It replaces the webhookPath of the webhook endpoint; a
-         * leading slash is added when missing, and the webhookBasePath of the
+         * of WhatsApp, when the webhook endpoint has no webhookPath of its own;
+         * a leading slash is added when missing, and the webhookBasePath of the
          * webhook endpoint, when set, is put in front of it.
          * 
          * The option is a: <code>java.lang.String</code> type.

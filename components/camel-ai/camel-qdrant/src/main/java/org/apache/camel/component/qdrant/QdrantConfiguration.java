@@ -34,28 +34,32 @@ public class QdrantConfiguration implements Cloneable {
     private QdrantAction action;
     @Metadata(defaultValue = "localhost")
     @UriParam(description = "The host name or IP address of the Qdrant server."
-                            + " Not used when a QdrantClient is set with QdrantConfiguration.setClient().")
+                            + " Not used when the client option is set.")
     private String host = "localhost";
     @Metadata(defaultValue = "6334")
     @UriParam(description = "The gRPC port of the Qdrant server (the REST port 6333 does not work)."
-                            + " Not used when a QdrantClient is set with QdrantConfiguration.setClient().")
+                            + " Not used when the client option is set.")
     private int port = 6334;
     @Metadata(defaultValue = "false", label = "security")
     @UriParam(description = "Whether to connect to the Qdrant server with TLS. The client trusts the certificate authorities"
                             + " of the JVM. If false, the connection is plaintext, and the API key is sent in clear text."
-                            + " Not used when a QdrantClient is set with QdrantConfiguration.setClient().")
+                            + " Not used when the client option is set.")
     private boolean tls;
     @UriParam(label = "security", security = "secret",
               description = "The API key that the client sends in the api-key metadata of each gRPC request to authenticate"
                             + " with Qdrant. If not set, the client sends no credentials."
-                            + " Not used when a QdrantClient is set with QdrantConfiguration.setClient().")
+                            + " Not used when the client option is set.")
     private String apiKey;
     @UriParam(description = "The deadline of each gRPC request, such as 5s or PT5S (a plain number is milliseconds). A request"
                             + " that takes longer fails with DEADLINE_EXCEEDED. If not set, the requests have no deadline."
-                            + " When a QdrantClient is set with QdrantConfiguration.setClient(), it applies only to"
-                            + " SIMILARITY_SEARCH.")
+                            + " When the client option is set, it applies only to SIMILARITY_SEARCH.")
     private Duration timeout;
     @Metadata(autowired = true)
+    @UriParam(label = "advanced",
+              description = "The Qdrant client to use, for example a QdrantClient that the application creates and"
+                            + " configures. When set, the connection options (host, port, tls and apiKey) are not used,"
+                            + " the timeout option applies only to SIMILARITY_SEARCH, and Camel does not close the client"
+                            + " when the endpoint stops.")
     private QdrantClient client;
     @UriParam(defaultValue = "3",
               description = "The maximum number of points that SIMILARITY_SEARCH returns (the limit of the query)."
@@ -84,8 +88,7 @@ public class QdrantConfiguration implements Cloneable {
     }
 
     /**
-     * The host name or IP address of the Qdrant server. Not used when a QdrantClient is set with
-     * QdrantConfiguration.setClient().
+     * The host name or IP address of the Qdrant server. Not used when the client option is set.
      */
     public void setHost(String host) {
         this.host = host;
@@ -96,8 +99,7 @@ public class QdrantConfiguration implements Cloneable {
     }
 
     /**
-     * The gRPC port of the Qdrant server (the REST port 6333 does not work). Not used when a QdrantClient is set with
-     * QdrantConfiguration.setClient().
+     * The gRPC port of the Qdrant server (the REST port 6333 does not work). Not used when the client option is set.
      */
     public void setPort(int port) {
         this.port = port;
@@ -109,8 +111,8 @@ public class QdrantConfiguration implements Cloneable {
 
     /**
      * Whether to connect to the Qdrant server with TLS. The client trusts the certificate authorities of the JVM. If
-     * false, the connection is plaintext, and the API key is sent in clear text. Not used when a QdrantClient is set
-     * with QdrantConfiguration.setClient().
+     * false, the connection is plaintext, and the API key is sent in clear text. Not used when the client option is
+     * set.
      */
     public void setTls(boolean tls) {
         this.tls = tls;
@@ -122,8 +124,7 @@ public class QdrantConfiguration implements Cloneable {
 
     /**
      * The API key that the client sends in the api-key metadata of each gRPC request to authenticate with Qdrant. If
-     * not set, the client sends no credentials. Not used when a QdrantClient is set with
-     * QdrantConfiguration.setClient().
+     * not set, the client sends no credentials. Not used when the client option is set.
      */
     public void setApiKey(String apiKey) {
         this.apiKey = apiKey;
@@ -135,8 +136,8 @@ public class QdrantConfiguration implements Cloneable {
 
     /**
      * The deadline of each gRPC request, such as 5s or PT5S (a plain number is milliseconds). A request that takes
-     * longer fails with DEADLINE_EXCEEDED. If not set, the requests have no deadline. When a QdrantClient is set with
-     * QdrantConfiguration.setClient(), it applies only to SIMILARITY_SEARCH.
+     * longer fails with DEADLINE_EXCEEDED. If not set, the requests have no deadline. When the client option is set, it
+     * applies only to SIMILARITY_SEARCH.
      */
     public void setTimeout(Duration timeout) {
         this.timeout = timeout;
@@ -147,7 +148,9 @@ public class QdrantConfiguration implements Cloneable {
     }
 
     /**
-     * Reference to a `io.qdrant.client.QdrantClient`.
+     * The Qdrant client to use, for example a QdrantClient that the application creates and configures. When set, the
+     * connection options (host, port, tls and apiKey) are not used, the timeout option applies only to
+     * SIMILARITY_SEARCH, and Camel does not close the client when the endpoint stops.
      */
     public void setClient(QdrantClient client) {
         this.client = client;
