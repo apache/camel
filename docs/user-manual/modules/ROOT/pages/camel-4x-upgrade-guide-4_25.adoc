@@ -3905,3 +3905,16 @@ option by its old name must use the new name.
 The XML and YAML model writers now write each of these data formats by its own name inside `dataFormats` (`<json>` in
 XML, `- json:` in YAML). Before, they wrote only its id, in a `<dataFormat>` element or a `dataFormats` entry with no
 kind, so the kind of data format and its options were lost.
+
+=== camel-xmlsecurity - signer-only headers are no longer listed for xmlsecurity-verify
+
+The headers `CamelXmlSignatureXpathsToIdAttributes`, `CamelXmlSignatureXAdESQualifyingPropertiesId`,
+`CamelXmlSignatureXAdESSignedDataObjectPropertiesId`, `CamelXmlSignatureXAdESSignedSignaturePropertiesId`,
+`CamelXmlSignatureXAdESDataObjectFormatEncoding`, `CamelXmlSignatureXAdESNamespace` and `CamelXmlSignatureXAdESPrefix`
+are read only by `xmlsecurity-sign`, and the catalog now lists them only for that endpoint. The Endpoint DSL header
+name builder of `xmlsecurity-verify` no longer has methods for these headers: use the ones of `xmlsecurity-sign`. The
+catalog now gives `java.util.List<javax.xml.crypto.dsig.spec.XPathFilterParameterSpec>` as the type of
+`CamelXmlSignatureXpathsToIdAttributes`, which is the type the signer reads (it was `String`).
+
+A route that starts `from` an `xmlsecurity-verify` endpoint now fails with an `UnsupportedOperationException`, like
+`xmlsecurity-sign` already did. Before, the verifier endpoint returned a `null` consumer.
