@@ -2809,7 +2809,7 @@ public class StaticEndpointBuilders {
      * describeEndpoints is an operation of both.
      * There are 2 enums and the value can be one of: write, query
      * 
-     * Path parameter: label (required)
+     * Path parameter: label
      * A logical name of the endpoint, which you choose freely. The producer
      * does not use it: the database, table or query to act on is given in
      * headers.
@@ -2839,7 +2839,7 @@ public class StaticEndpointBuilders {
      * describeEndpoints is an operation of both.
      * There are 2 enums and the value can be one of: write, query
      * 
-     * Path parameter: label (required)
+     * Path parameter: label
      * A logical name of the endpoint, which you choose freely. The producer
      * does not use it: the database, table or query to act on is given in
      * headers.
