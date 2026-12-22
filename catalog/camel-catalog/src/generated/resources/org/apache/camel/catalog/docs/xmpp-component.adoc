@@ -64,6 +64,8 @@ to an `XMPPTCPConnectionConfiguration` built with `setCustomSSLContext(sslContex
 With `connectionConfig`, the `host`, `port` and `serviceName` options are not used to connect, but the user and
 password of the endpoint are still used to log in.
 
+With `createAccount=true`, the account is only created over a secure (TLS) connection.
+
 ._Java-only: trusting a private certificate authority with a custom connection configuration_
 [source,java]
 ----

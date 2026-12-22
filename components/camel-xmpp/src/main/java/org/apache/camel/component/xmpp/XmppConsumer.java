@@ -33,12 +33,9 @@ import org.jivesoftware.smack.XMPPConnection;
 import org.jivesoftware.smack.chat2.Chat;
 import org.jivesoftware.smack.chat2.ChatManager;
 import org.jivesoftware.smack.chat2.IncomingChatMessageListener;
-import org.jivesoftware.smack.filter.AndFilter;
 import org.jivesoftware.smack.filter.MessageTypeFilter;
 import org.jivesoftware.smack.filter.OrFilter;
-import org.jivesoftware.smack.filter.StanzaTypeFilter;
 import org.jivesoftware.smack.packet.Message;
-import org.jivesoftware.smack.packet.Presence;
 import org.jivesoftware.smack.packet.Stanza;
 import org.jivesoftware.smack.tcp.XMPPTCPConnection;
 import org.jivesoftware.smackx.muc.MucEnterConfiguration;
@@ -149,14 +146,9 @@ public class XmppConsumer extends DefaultConsumer implements IncomingChatMessage
             connection.addSyncStanzaListener(this, pubsubPacketFilter);
         }
 
-        if (endpoint.getRoom() == null) {
-            chatManager.chatWith(JidCreate.entityBareFrom(endpoint.resolveParticipant(connection)));
-        } else {
-            // add the presence packet listener to the connection so we only get packets that concerns us
-            // we must add the listener before creating the muc
-
-            final AndFilter packetFilter = new AndFilter(new StanzaTypeFilter(Presence.class));
-            connection.addSyncStanzaListener(this, packetFilter);
+        if (endpoint.getRoom() != null) {
+            // no stanza listener for the presences of the room (the consumer routes only messages): Smack keeps one
+            // filter per stanza listener, so it would replace the filter of the pubsub notifications above
             MultiUserChatManager mucm = MultiUserChatManager.getInstanceFor(connection);
             muc = mucm.getMultiUserChat(JidCreate.entityBareFrom(endpoint.resolveRoom(connection)));
             muc.addMessageListener(this);

@@ -187,6 +187,19 @@ final class FakeXmppServer implements AutoCloseable {
     }
 
     /**
+     * Sends a message of the given type and with the given content (such as a body or a pubsub event) to every bound
+     * session.
+     */
+    void sendMessage(String from, String type, String content) throws IOException {
+        for (Session session : sessions) {
+            if (session.jid != null && !session.socket.isClosed()) {
+                session.write("<message from='" + from + "' to='" + session.jid + "' type='" + type + "' id='n"
+                              + counter.incrementAndGet() + "'>" + content + "</message>");
+            }
+        }
+    }
+
+    /**
      * Sends a groupchat message to every occupant of the room.
      */
     void sendGroupChat(String room, String nick, String body) throws IOException {

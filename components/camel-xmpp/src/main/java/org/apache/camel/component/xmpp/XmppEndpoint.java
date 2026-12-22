@@ -123,7 +123,7 @@ public class XmppEndpoint extends DefaultEndpoint implements HeaderFilterStrateg
               description = "Whether to register the user as a new account on the server (XEP-0077 In-Band Registration),"
                             + " with the user and password options, before logging in. The registration is done for each new"
                             + " connection, and the connection fails when the server refuses it, for example because the"
-                            + " account exists already.")
+                            + " account exists already. The account is only created over a secure (TLS) connection.")
     private boolean createAccount;
     @UriParam(label = "common",
               description = "The XEP-0045 Multi-User Chat room to enter, as a room JID with the domain of the chat service, for"
@@ -520,7 +520,8 @@ public class XmppEndpoint extends DefaultEndpoint implements HeaderFilterStrateg
     /**
      * Whether to register the user as a new account on the server (XEP-0077 In-Band Registration), with the user and
      * password options, before logging in. The registration is done for each new connection, and the connection fails
-     * when the server refuses it, for example because the account exists already.
+     * when the server refuses it, for example because the account exists already. The account is only created over a
+     * secure (TLS) connection.
      */
     public void setCreateAccount(boolean createAccount) {
         this.createAccount = createAccount;

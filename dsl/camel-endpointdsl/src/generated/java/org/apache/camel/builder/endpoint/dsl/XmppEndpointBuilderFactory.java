@@ -384,7 +384,8 @@ public interface XmppEndpointBuilderFactory {
          * In-Band Registration), with the user and password options, before
          * logging in. The registration is done for each new connection, and the
          * connection fails when the server refuses it, for example because the
-         * account exists already.
+         * account exists already. The account is only created over a secure
+         * (TLS) connection.
          * 
          * The option is a: <code>boolean</code> type.
          * 
@@ -403,7 +404,8 @@ public interface XmppEndpointBuilderFactory {
          * In-Band Registration), with the user and password options, before
          * logging in. The registration is done for each new connection, and the
          * connection fails when the server refuses it, for example because the
-         * account exists already.
+         * account exists already. The account is only created over a secure
+         * (TLS) connection.
          * 
          * The option will be converted to a <code>boolean</code> type.
          * 
@@ -865,7 +867,8 @@ public interface XmppEndpointBuilderFactory {
          * In-Band Registration), with the user and password options, before
          * logging in. The registration is done for each new connection, and the
          * connection fails when the server refuses it, for example because the
-         * account exists already.
+         * account exists already. The account is only created over a secure
+         * (TLS) connection.
          * 
          * The option is a: <code>boolean</code> type.
          * 
@@ -884,7 +887,8 @@ public interface XmppEndpointBuilderFactory {
          * In-Band Registration), with the user and password options, before
          * logging in. The registration is done for each new connection, and the
          * connection fails when the server refuses it, for example because the
-         * account exists already.
+         * account exists already. The account is only created over a secure
+         * (TLS) connection.
          * 
          * The option will be converted to a <code>boolean</code> type.
          * 
@@ -1279,7 +1283,8 @@ public interface XmppEndpointBuilderFactory {
          * In-Band Registration), with the user and password options, before
          * logging in. The registration is done for each new connection, and the
          * connection fails when the server refuses it, for example because the
-         * account exists already.
+         * account exists already. The account is only created over a secure
+         * (TLS) connection.
          * 
          * The option is a: <code>boolean</code> type.
          * 
@@ -1298,7 +1303,8 @@ public interface XmppEndpointBuilderFactory {
          * In-Band Registration), with the user and password options, before
          * logging in. The registration is done for each new connection, and the
          * connection fails when the server refuses it, for example because the
-         * account exists already.
+         * account exists already. The account is only created over a secure
+         * (TLS) connection.
          * 
          * The option will be converted to a <code>boolean</code> type.
          * 
