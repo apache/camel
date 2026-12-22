@@ -3905,3 +3905,17 @@ option by its old name must use the new name.
 The XML and YAML model writers now write each of these data formats by its own name inside `dataFormats` (`<json>` in
 XML, `- json:` in YAML). Before, they wrote only its id, in a `<dataFormat>` element or a `dataFormats` entry with no
 kind, so the kind of data format and its options were lost.
+
+=== camel-chunk - the extension option is applied, and theme folder errors are reported at startup
+
+The `extension` option was ignored before, and Chunk always loaded the template files of the theme folder with the
+`chtml` extension. Now the option is used: with `extension=html`, `chunk:mytemplate` loads `mytemplate.html`. An
+endpoint that sets `extension` to another value than `chtml` but keeps its templates in `.chtml` files must remove the
+option, or rename the files.
+
+The `themeFolder` option now also works for a folder inside a JAR (such as a Spring Boot fat JAR or a Camel Main uber
+JAR): Chunk then loads the templates from this folder on the classpath. Before, it looked in the `themes` folder on the
+classpath instead.
+
+An endpoint with `themeSubfolder` but no `themeFolder`, or with a `themeFolder` that is not on the classpath, fails to
+start with an `IllegalArgumentException` that names the option. Before, it failed with a `NullPointerException`.
