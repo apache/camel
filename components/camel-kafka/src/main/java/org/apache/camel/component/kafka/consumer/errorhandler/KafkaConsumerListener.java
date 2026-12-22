@@ -121,7 +121,10 @@ public class KafkaConsumerListener implements ConsumerListener<Object, Processin
                 seek(partition, failed.getOffset());
                 processed = false;
             } else if (!processed) {
-                seek(partition, polledRecords.records(partition).get(0).offset());
+                var records = polledRecords.records(partition);
+                if (!records.isEmpty()) {
+                    seek(partition, records.get(0).offset());
+                }
             }
         }
         polledRecords = null;

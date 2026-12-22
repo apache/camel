@@ -555,6 +555,13 @@ processing of a record fails, the consumer pauses the partitions and seeks each 
 was not processed: the records of that poll, or the failed record and the records after it. After the consumer resumes,
 it continues with that record. The `seekTo` option only applies when the consumer starts.
 
+This holds for the running consumer. With an `offsetRepository`, the offset of a failed record is saved as well (unless
+`breakOnFirstError=true`), so a consumer that starts, or gets the partition in a rebalance, before the failed record is
+processed again continues after it.
+
+NOTE: Use the pausable EIP with `consumersCount=1` (the default). The consumer threads of an endpoint share one
+`KafkaConsumerListener`, which works with one Kafka consumer at a time.
+
 IMPORTANT: The pausable EIP is meant to be used as a support mechanism when *there is an exception* somewhere in the route that prevents the exchange from being processed. More specifically,
 the check called by the `pausable` EIP should be used to test for transient conditions preventing the exchange from being processed.
 

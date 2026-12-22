@@ -1389,8 +1389,10 @@ With the pausable EIP and a `KafkaConsumerListener`, the records of the poll aft
 processed, and a record that failed was not processed again: the listener sought the partitions to the beginning (or,
 with `seekTo=END`, to the end). After the resume the consumer read the partitions again from the beginning, or skipped the
 records in between. Now the listener seeks each partition back to its first record that was not processed, so the
-consumer continues with that record after the resume. The `seekTo` option only applies when the consumer starts, and
-`KafkaConsumerListener.setSeekPolicy` is deprecated, as it is no longer used.
+running consumer continues with that record after the resume. The `seekTo` option only applies when the consumer starts.
+
+`KafkaConsumerListener.getSeekPolicy` and `setSeekPolicy` are deprecated, as the seek policy is no longer used. The
+protected method `KafkaConsumerListener.seekConsumer()` is removed: a subclass that overrides or calls it must be changed.
 
 === camel-kafka-share - maxPartitionFetchBytes is deprecated
 

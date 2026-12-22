@@ -57,6 +57,7 @@ class KafkaPausableConsumerSeekTest extends CamelTestSupport {
     private final CountingMockConsumer mockConsumer = new CountingMockConsumer();
     private final AtomicBoolean canContinue = new AtomicBoolean(true);
     private final AtomicBoolean failNextB = new AtomicBoolean();
+    private final AtomicBoolean failNext = new AtomicBoolean();
 
     @BindToRegistry("mockFactory")
     private final KafkaClientFactory factory = new KafkaClientFactory() {
@@ -90,8 +91,8 @@ class KafkaPausableConsumerSeekTest extends CamelTestSupport {
         mock.assertIsSatisfied();
 
         // the check fails after the poll that returns a, b and c: the records of that poll are not processed
-        canContinue.set(false);
-        int poll = addInOnePoll(new ConsumerRecord<>(TOPIC, 0, 1, null, "a"),
+        int poll = addInOnePoll(() -> canContinue.set(false),
+                new ConsumerRecord<>(TOPIC, 0, 1, null, "a"),
                 new ConsumerRecord<>(TOPIC, 0, 2, null, "b"),
                 new ConsumerRecord<>(TOPIC, 1, 0, null, "c"));
         await().atMost(20, TimeUnit.SECONDS).until(() -> mockConsumer.polls.get() > poll);
@@ -113,20 +114,45 @@ class KafkaPausableConsumerSeekTest extends CamelTestSupport {
         mock.assertIsSatisfied();
 
         // b fails once: the consumer continues with b, not again from z, and does not lose c
-        failNextB.set(true);
         mock.reset();
         mock.expectedBodiesReceived("a", "b", "c");
         mock.setAssertPeriod(500);
-        addInOnePoll(new ConsumerRecord<>(TOPIC, 0, 1, null, "a"),
+        addInOnePoll(() -> failNextB.set(true),
+                new ConsumerRecord<>(TOPIC, 0, 1, null, "a"),
                 new ConsumerRecord<>(TOPIC, 0, 2, null, "b"),
                 new ConsumerRecord<>(TOPIC, 0, 3, null, "c"));
         mock.assertIsSatisfied();
     }
 
+    @Test
+    void testPartitionAfterFailedRecordIsProcessedOnceAfterResume() throws Exception {
+        startRoute();
+        MockEndpoint mock = getMockEndpoint("mock:result");
+        mock.expectedBodiesReceived("z");
+        mockConsumer.addRecord(new ConsumerRecord<>(TOPIC, 0, 0, null, "z"));
+        mock.assertIsSatisfied();
+
+        // the first record of the poll fails once, whichever partition the poll returns first: the records of the other
+        // partition come after it, and are not lost
+        mock.reset();
+        mock.expectedBodiesReceivedInAnyOrder("a", "b", "c", "d");
+        mock.setAssertPeriod(500);
+        addInOnePoll(() -> failNext.set(true),
+                new ConsumerRecord<>(TOPIC, 0, 1, null, "a"),
+                new ConsumerRecord<>(TOPIC, 0, 2, null, "b"),
+                new ConsumerRecord<>(TOPIC, 1, 0, null, "c"),
+                new ConsumerRecord<>(TOPIC, 1, 1, null, "d"));
+        mock.assertIsSatisfied();
+    }
+
+    /**
+     * Runs the task and adds the records in the same poll, so that this poll returns all the records.
+     */
     @SafeVarargs
-    private int addInOnePoll(ConsumerRecord<Object, Object>... records) {
+    private int addInOnePoll(Runnable task, ConsumerRecord<Object, Object>... records) {
         AtomicInteger poll = new AtomicInteger(-1);
         mockConsumer.schedulePollTask(() -> {
+            task.run();
             for (ConsumerRecord<Object, Object> record : records) {
                 mockConsumer.addRecord(record);
             }
@@ -148,6 +174,9 @@ class KafkaPausableConsumerSeekTest extends CamelTestSupport {
                         .process(exchange -> {
                             if ("b".equals(exchange.getMessage().getBody()) && failNextB.compareAndSet(true, false)) {
                                 throw new IllegalStateException("b fails once");
+                            }
+                            if (failNext.compareAndSet(true, false)) {
+                                throw new IllegalStateException("the first record fails once");
                             }
                         })
                         .to("mock:result");
