@@ -3911,8 +3911,3 @@ kind, so the kind of data format and its options were lost.
 When it stops, the `aws2-transcribe` component no longer closes the `TranscribeClient` set on its configuration
 (`camel.component.aws2-transcribe.transcribeClient`). That client is given by the application, which may use it
 elsewhere, so the application closes it. A client that an endpoint builds itself is still closed when the endpoint stops.
-
-The `listTranscriptionJobs` and `listVocabularies` operations now read the `CamelAwsTranscribeMaxResults` and
-`CamelAwsTranscribeNextToken` headers, as the other list operations do, and `listVocabularies` also reads
-`CamelAwsTranscribeJobNameContains`. A message that carries one of these headers from an earlier list call now gets a
-page of that size, or the next page, instead of the first page of the default size.
