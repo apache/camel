@@ -97,6 +97,22 @@ with the information.
 * Response code is 400+, Camel regards it as an external server failure
 and will throw a `HttpOperationFailedException` with the information.
 
+=== Authentication
+
+The `basicAuthUsername` and `basicAuthPassword` options send an HTTP Basic `Authorization` header, and the
+`bearerToken` option sends a Bearer `Authorization` header. They are sent with the request, without waiting for the
+server to ask for them.
+
+The credentials are only sent to the scheme, host and port of the endpoint URI. Scheme and host are compared
+case-insensitively, and a URI without a port uses the default port of its scheme (80 for `http`, 443 for `https`).
+When the `CamelHttpUri` header sends the message to another path on the same scheme, host and port, the credentials
+are sent. When it names another scheme, host or port, the request is sent without them. The URI that the Rest DSL
+producer builds has the host of the endpoint, so it gets the credentials.
+
+To call another host with a login, put its URL in the endpoint URI, for example with `toD`, and configure the
+credentials on that endpoint. Credentials set on the vertx-http component apply to every vertx-http endpoint,
+including the endpoints that `toD` creates, so set them on the endpoint when only some hosts should get them.
+
 === throwExceptionOnFailure
 
 The option, `throwExceptionOnFailure`, can be set to `false` to prevent
