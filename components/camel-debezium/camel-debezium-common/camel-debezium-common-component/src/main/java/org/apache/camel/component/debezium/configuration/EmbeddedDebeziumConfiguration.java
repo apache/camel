@@ -85,7 +85,7 @@ public abstract class EmbeddedDebeziumConfiguration implements Cloneable {
                                                 + " KafkaOffsetBackingStore.")
     private int offsetStorageReplicationFactor;
     // offset.commit.policy
-    @UriParam(label = LABEL_NAME,
+    @UriParam(label = LABEL_NAME, defaultValue = "io.debezium.engine.spi.OffsetCommitPolicy$PeriodicCommitOffsetPolicy",
               description = "The Java class that decides when the offsets are committed. It must implement"
                             + " io.debezium.engine.spi.OffsetCommitPolicy. The default PeriodicCommitOffsetPolicy commits"
                             + " every offsetFlushIntervalMs, and AlwaysCommitOffsetPolicy commits after each batch of"
@@ -105,12 +105,18 @@ public abstract class EmbeddedDebeziumConfiguration implements Cloneable {
               javaType = "java.time.Duration")
     private long offsetCommitTimeoutMs = 5000;
     // internal.key.converter
+    @Metadata(deprecationNote = "Debezium 3.x does not read internal.key.converter. Remove this option; there is no"
+                                + " replacement.")
+    @Deprecated
     @UriParam(label = LABEL_NAME, defaultValue = "org.apache.kafka.connect.json.JsonConverter",
               description = "The converter class that Camel passes to Debezium as internal.key.converter. Debezium does"
                             + " not read this property: it always stores the keys of the offsets as JSON, so this option has"
                             + " no effect.")
     private String internalKeyConverter = JsonConverter.class.getName();
     // internal.value.converter
+    @Metadata(deprecationNote = "Debezium 3.x does not read internal.value.converter. Remove this option; there is no"
+                                + " replacement.")
+    @Deprecated
     @UriParam(label = LABEL_NAME, defaultValue = "org.apache.kafka.connect.json.JsonConverter",
               description = "The converter class that Camel passes to Debezium as internal.value.converter. Debezium does"
                             + " not read this property: it always stores the values of the offsets as JSON, so this option"
@@ -129,7 +135,7 @@ public abstract class EmbeddedDebeziumConfiguration implements Cloneable {
               javaType = "java.time.Duration")
     private long restartDelay = 10000;
     // Additional properties
-    @UriParam(label = "common", prefix = "additionalProperties.", multiValue = true,
+    @UriParam(label = LABEL_NAME, prefix = "additionalProperties.", multiValue = true,
               description = "Properties for the Debezium engine and connector that have no option of their own, such as"
                             + " the Kafka brokers of the KafkaOffsetBackingStore or single message transformations, for"
                             + " example additionalProperties.bootstrap.servers=localhost:9092.")
@@ -492,6 +498,7 @@ public abstract class EmbeddedDebeziumConfiguration implements Cloneable {
         this.offsetStoragePartitions = offsetStoragePartitions;
     }
 
+    @Deprecated
     public String getInternalKeyConverter() {
         return internalKeyConverter;
     }
@@ -500,10 +507,12 @@ public abstract class EmbeddedDebeziumConfiguration implements Cloneable {
      * The converter class that Camel passes to Debezium as internal.key.converter. Debezium does not read this
      * property: it always stores the keys of the offsets as JSON, so this option has no effect.
      */
+    @Deprecated
     public void setInternalKeyConverter(String internalKeyConverter) {
         this.internalKeyConverter = internalKeyConverter;
     }
 
+    @Deprecated
     public String getInternalValueConverter() {
         return internalValueConverter;
     }
@@ -512,6 +521,7 @@ public abstract class EmbeddedDebeziumConfiguration implements Cloneable {
      * The converter class that Camel passes to Debezium as internal.value.converter. Debezium does not read this
      * property: it always stores the values of the offsets as JSON, so this option has no effect.
      */
+    @Deprecated
     public void setInternalValueConverter(String internalValueConverter) {
         this.internalValueConverter = internalValueConverter;
     }
