@@ -449,7 +449,6 @@ public abstract class JettyHttpComponent extends HttpCommonComponent
      * {@code filterInit.allowCredentials=true} and is expected to name the origins in {@code filterInit.allowedOrigins}
      * at the same time, which is warned about here if they do not.
      */
-    @SuppressWarnings("unchecked")
     private void applyCorsDefaults(Map<String, Object> filterInitParameters) {
         Object configuredCredentials = filterInitParameters.get(CrossOriginFilter.ALLOW_CREDENTIALS_PARAM);
         if (configuredCredentials == null) {

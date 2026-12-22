@@ -16,8 +16,12 @@
  */
 package org.apache.camel.component.kafka.share;
 
+import java.lang.reflect.Field;
+import java.lang.reflect.Method;
 import java.util.Properties;
 
+import org.apache.camel.spi.Metadata;
+import org.apache.camel.spi.UriParam;
 import org.apache.kafka.clients.consumer.ConsumerConfig;
 import org.apache.kafka.clients.consumer.KafkaShareConsumer;
 import org.apache.kafka.common.config.ConfigException;
@@ -70,6 +74,33 @@ class KafkaShareConfigurationTest {
         assertThatThrownBy(() -> KafkaShareConfiguration.validateShareConsumerProperties(props))
                 .isInstanceOf(IllegalArgumentException.class)
                 .hasMessageContaining(option);
+    }
+
+    @Test
+    void maxPartitionFetchBytesIsDeprecated() throws Exception {
+        // the share consumer of kafka-clients does not send max.partition.fetch.bytes in its fetch requests (CAMEL-27786)
+        Field field = KafkaShareConfiguration.class.getDeclaredField("maxPartitionFetchBytes");
+        Method getter = KafkaShareConfiguration.class.getMethod("getMaxPartitionFetchBytes");
+        Method setter = KafkaShareConfiguration.class.getMethod("setMaxPartitionFetchBytes", Integer.class);
+
+        assertThat(field.isAnnotationPresent(Deprecated.class)).isTrue();
+        assertThat(getter.isAnnotationPresent(Deprecated.class)).isTrue();
+        assertThat(setter.isAnnotationPresent(Deprecated.class)).isTrue();
+        assertThat(field.getAnnotation(Metadata.class).deprecationNote())
+                .contains("fetchMaxBytes")
+                .contains("maxPollRecords");
+        assertThat(field.getAnnotation(UriParam.class).description()).startsWith("Deprecated:");
+    }
+
+    @Test
+    @SuppressWarnings("deprecation")
+    void deprecatedMaxPartitionFetchBytesIsStillPassedToTheClient() {
+        KafkaShareConfiguration configuration = configuration();
+        configuration.setMaxPartitionFetchBytes(2048);
+
+        Properties props = configuration.createShareConsumerProperties();
+
+        assertThat(props).containsEntry(ConsumerConfig.MAX_PARTITION_FETCH_BYTES_CONFIG, 2048);
     }
 
     @Test

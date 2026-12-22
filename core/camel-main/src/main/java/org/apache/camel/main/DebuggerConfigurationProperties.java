@@ -57,6 +57,14 @@ public class DebuggerConfigurationProperties implements BootstrapCloseable {
                             + " the result (the response body or the exception) can be inspected.")
     private boolean singleStepIncludeStartEnd;
 
+    @Metadata(defaultValue = "none", enums = "none,custom,all",
+              description = "Which routes created from route templates or Kamelets the debugger can stop in: none, custom (the"
+                            + " templates and Kamelets that are not from the Kamelet catalog, such as the Kamelets of the"
+                            + " project) or all (also the Kamelets of the catalog). With none, stepping runs a Kamelet as"
+                            + " one step. The _all_routes_ breakpoints are not added to these routes: the debugger steps"
+                            + " into them.")
+    private String debugTemplates = "none";
+
     @Metadata(defaultValue = "32768",
               description = "The maximum number of characters of the message body that the debugger shows; a longer body is"
                             + " clipped. 0 means no limit, and a negative value leaves the body out.")
@@ -183,6 +191,20 @@ public class DebuggerConfigurationProperties implements BootstrapCloseable {
      */
     public void setSingleStepIncludeStartEnd(boolean singleStepIncludeStartEnd) {
         this.singleStepIncludeStartEnd = singleStepIncludeStartEnd;
+    }
+
+    public String getDebugTemplates() {
+        return debugTemplates;
+    }
+
+    /**
+     * Which routes created from route templates or Kamelets the debugger can stop in: none, custom (the templates and
+     * Kamelets that are not from the Kamelet catalog, such as the Kamelets of the project) or all (also the Kamelets of
+     * the catalog). With none, stepping runs a Kamelet as one step. The _all_routes_ breakpoints are not added to these
+     * routes: the debugger steps into them.
+     */
+    public void setDebugTemplates(String debugTemplates) {
+        this.debugTemplates = debugTemplates;
     }
 
     public int getBodyMaxChars() {
@@ -341,6 +363,17 @@ public class DebuggerConfigurationProperties implements BootstrapCloseable {
      */
     public DebuggerConfigurationProperties withSingleStepIncludeStartEnd(boolean singleStepIncludeStartEnd) {
         this.singleStepIncludeStartEnd = singleStepIncludeStartEnd;
+        return this;
+    }
+
+    /**
+     * Which routes created from route templates or Kamelets the debugger can stop in: none, custom (the templates and
+     * Kamelets that are not from the Kamelet catalog, such as the Kamelets of the project) or all (also the Kamelets of
+     * the catalog). With none, stepping runs a Kamelet as one step. The _all_routes_ breakpoints are not added to these
+     * routes: the debugger steps into them.
+     */
+    public DebuggerConfigurationProperties withDebugTemplates(String debugTemplates) {
+        this.debugTemplates = debugTemplates;
         return this;
     }
 

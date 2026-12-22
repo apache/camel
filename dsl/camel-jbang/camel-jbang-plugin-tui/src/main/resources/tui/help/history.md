@@ -168,6 +168,7 @@ Press `Esc` to navigate back one route in drill-down mode.
 - `i` — cycle info panel size (narrow / wide / full) in diagram
 - `n` — toggle description mode
 - `g` — toggle waterfall view
+- `t` — try in Transform: the Transform screen opens with the message at the selected step as the sample, and its headers and variables, to work out a mapping on the message the route really has
 - `h` — toggle headers
 - `b` — toggle body
 - `p` — toggle properties

@@ -9564,8 +9564,9 @@ should be resolved. You can separate multiple schema files by using the ',' char
           <xs:annotation>
             <xs:documentation xml:lang="en">
 <![CDATA[
-Whether to ignore headers that were not unmarshalled. If false, such headers are stored in the header
-org.apache.camel.dataformat.soap.UNMARSHALLED_HEADER_LIST. Default value: false
+Whether to ignore the SOAP headers. If true, unmarshal does not store the SOAP header elements in the header
+org.apache.camel.dataformat.soap.UNMARSHALLED_HEADER_LIST, and marshal does not write the content of that header into
+the SOAP header. Default value: false
 ]]>
             </xs:documentation>
           </xs:annotation>
@@ -11338,7 +11339,8 @@ variable, and not on the current message.
             <xs:documentation xml:lang="en">
 <![CDATA[
 Sets the AggregationStrategy to be used to merge the reply from the external service, into a single outgoing message. By
-default Camel will use the reply from the external service as outgoing message.
+default Camel will use the reply from the external service as outgoing message, but keeps the headers of the incoming
+message that the reply does not have.
 ]]>
             </xs:documentation>
           </xs:annotation>
@@ -12398,7 +12400,8 @@ Whether to auto start this route. Default value: true
           <xs:annotation>
             <xs:documentation xml:lang="en">
 <![CDATA[
-Whether to slow down processing messages by a given delay in msec.
+A debugging aid that sleeps (blocking the thread) the given delay in millis before each step of the route. This is not
+the Delay EIP: to delay messages, use the Delay EIP.
 ]]>
             </xs:documentation>
           </xs:annotation>

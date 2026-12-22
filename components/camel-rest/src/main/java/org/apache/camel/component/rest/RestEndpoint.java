@@ -428,7 +428,6 @@ public class RestEndpoint extends DefaultEndpoint {
         this.bindingMode = RestConfiguration.RestBindingMode.valueOf(bindingMode.toLowerCase());
     }
 
-    @SuppressWarnings("unchecked")
     @Override
     public Producer createProducer() throws Exception {
         validateHost();
@@ -535,7 +534,6 @@ public class RestEndpoint extends DefaultEndpoint {
     private record ProducerFactoryResult(RestProducerFactory factory, String name) {
     }
 
-    @SuppressWarnings("unchecked")
     private ProducerFactoryResult findProducerFactory() {
         RestProducerFactory factory = null;
         String pname = getProducerComponentName();

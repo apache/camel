@@ -208,6 +208,80 @@ For these operations, `accountName` and `queueName` are *required*.
 
 Refer to the example section in this page to learn how to use these operations into your camel application.
 
+=== Consumer: deleting messages and failures
+
+The consumer hides each message it receives for the `visibilityTimeout` (30 seconds if not set), and deletes the
+message from the queue when its exchange completes. When the exchange fails, the message is not deleted: it stays in
+the queue and is received again once its `visibilityTimeout` has passed. An exception that the error handler handles,
+such as with a xref:eips:dead-letter-channel.adoc[Dead Letter Channel], completes the exchange, so the message is deleted.
+
+The `CamelAzureStorageQueueDequeueCount` header tells how many times the message has been received, this time
+included. A route can use it to move a message that keeps failing to another queue (a poison queue), so that it
+is deleted from this queue:
+
+[tabs]
+====
+Java::
++
+[source,java]
+----
+from("azure-storage-queue://cameldev/orders?serviceClient=#client&visibilityTimeout=60s")
+    .choice()
+        .when(simple("${header.CamelAzureStorageQueueDequeueCount} > 5"))
+            .to("azure-storage-queue://cameldev/orders-poison?serviceClient=#client")
+        .otherwise()
+            .to("bean:orderService");
+----
+
+XML::
++
+[source,xml]
+----
+<route>
+    <from uri="azure-storage-queue://cameldev/orders?serviceClient=#client&amp;visibilityTimeout=60s"/>
+    <choice>
+        <when>
+            <simple>${header.CamelAzureStorageQueueDequeueCount} &gt; 5</simple>
+            <to uri="azure-storage-queue://cameldev/orders-poison?serviceClient=#client"/>
+        </when>
+        <otherwise>
+            <to uri="bean:orderService"/>
+        </otherwise>
+    </choice>
+</route>
+----
+
+YAML::
++
+[source,yaml]
+----
+- route:
+    from:
+      uri: azure-storage-queue://cameldev/orders
+      parameters:
+        serviceClient: "#client"
+        visibilityTimeout: 60s
+      steps:
+        - choice:
+            when:
+              - expression:
+                  simple:
+                    expression: "${header.CamelAzureStorageQueueDequeueCount} > 5"
+                steps:
+                  - to:
+                      uri: azure-storage-queue://cameldev/orders-poison
+                      parameters:
+                        serviceClient: "#client"
+            otherwise:
+              steps:
+                - to:
+                    uri: bean:orderService
+----
+====
+
+The redeliveries of the Camel error handler happen in memory, and are lost when the application stops.
+For a long delay between attempts, let the exchange fail and use the `visibilityTimeout` of the queue instead.
+
 == Examples
 
 === Consumer Examples

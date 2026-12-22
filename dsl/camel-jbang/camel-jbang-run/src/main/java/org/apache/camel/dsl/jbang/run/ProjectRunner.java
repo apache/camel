@@ -20,6 +20,7 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
+import java.util.Collection;
 import java.util.stream.Stream;
 
 import org.apache.camel.dsl.jbang.run.common.RuntimeType;
@@ -85,20 +86,59 @@ public class ProjectRunner extends ProjectExporter {
         }
         try (Stream<Path> dirs = Files.list(runDirs)) {
             for (Path dir : dirs.filter(Files::isDirectory).toList()) {
-                Path pidFile = dir.resolve(RUN_PID_FILE);
-                long pid;
-                try {
-                    pid = Long.parseLong(Files.readString(pidFile).trim());
-                } catch (IOException | NumberFormatException e) {
-                    // not known which process runs it
-                    continue;
-                }
-                if (!ProcessHandle.of(pid).map(ProcessHandle::isAlive).orElse(false)) {
+                long pid = runPid(dir);
+                // not known which process runs it, when it has no pid
+                if (pid > 0 && !ProcessHandle.of(pid).map(ProcessHandle::isAlive).orElse(false)) {
                     RunPipeline.removeDir(dir);
                 }
             }
         } catch (IOException e) {
             // best effort: the directory was removed by a later run, or cannot be listed (permissions, I/O)
+        }
+    }
+
+    /**
+     * Finds the directory of a run that one of the given processes runs: the given directory itself when it is the
+     * directory of a run (Quarkus in dev mode runs the integration there), or else one in {@link #RUN_PLATFORM_DIR} of
+     * the given directory. An integration run with Camel Main, Quarkus or Spring Boot is started by camel run
+     * (directly, or by the Maven it starts), which removes the directory of the run when it ends with the integration:
+     * camel restart then relaunches that camel run, which exports the project again, rather than the integration, whose
+     * classes are gone (CAMEL-28443).
+     *
+     * @param  dir  the working directory of the integration
+     * @param  pids the processes that may run it, such as an ancestor of the integration
+     * @return      the directory of the run, in the directory camel run runs in, or null when none of them runs one
+     */
+    public static Path findRunDir(Path dir, Collection<Long> pids) {
+        Path parent = dir.getParent();
+        if (parent != null && parent.getFileName() != null && RUN_PLATFORM_DIR.equals(parent.getFileName().toString())) {
+            return pids.contains(runPid(dir)) ? dir : null;
+        }
+        Path runDirs = dir.resolve(RUN_PLATFORM_DIR);
+        if (!Files.isDirectory(runDirs)) {
+            return null;
+        }
+        try (Stream<Path> dirs = Files.list(runDirs)) {
+            return dirs.filter(Files::isDirectory)
+                    .filter(d -> pids.contains(runPid(d)))
+                    .findFirst()
+                    .orElse(null);
+        } catch (IOException e) {
+            // removed by its run meanwhile, or cannot be listed (permissions, I/O)
+            return null;
+        }
+    }
+
+    /**
+     * The pid of the process that runs the run in the given directory (the Camel CLI), from {@link #RUN_PID_FILE}.
+     *
+     * @return the pid, or -1 when it is not known (no pid file, as in a run of an earlier Camel version)
+     */
+    static long runPid(Path runDir) {
+        try {
+            return Long.parseLong(Files.readString(runDir.resolve(RUN_PID_FILE)).trim());
+        } catch (IOException | NumberFormatException e) {
+            return -1;
         }
     }
 

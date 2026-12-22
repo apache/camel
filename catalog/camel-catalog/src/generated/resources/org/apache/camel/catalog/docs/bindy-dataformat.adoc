@@ -295,13 +295,75 @@ public Class Order {
 }
 ----
 
-As a result, Bindy during the unmarshalling process will generate CSV
+As a result, Bindy during the marshalling process will generate CSV
 like this:
 
 ----
 order id, client id, first name, last name, isin code, instrument name, quantity, currency, date
 10, J, Pauline, M, XD12345678, Fortis Dynamic 15/15, 2500, USD, 08-01-2009
 ----
+
+Bindy writes the header line on every marshal. So when each exchange, such as each message of a Split, is marshalled
+and appended to one file with `fileExist=Append`, every exchange adds its own header line. As `generateHeaderColumns`
+is set in the annotation, a route cannot turn it off for one marshal. Write the header line to the file once, before
+the Split, and marshal the records with a model class without `generateHeaderColumns`.
+
+`@CsvRecord` has no header or footer records, as `@FixedLengthRecord` has (its `header` and `footer` classes):
+`generateHeaderColumns` only writes the names of the columns. For a header or trailer line of your own, add it in the
+route after `marshal`, for example with a `simple` expression:
+
+[tabs]
+====
+Java::
++
+[source,java]
+----
+BindyCsvDataFormat bindy = new BindyCsvDataFormat(Order.class);
+
+from("direct:handleOrders")
+    .marshal(bindy)
+    .transform(simple("HEADER ${date:now:yyyyMMdd}\r\n${body}TRAILER\r\n"))
+    .to("file://outbox");
+----
+
+XML::
++
+[source,xml]
+----
+<route>
+  <from uri="direct:handleOrders"/>
+  <marshal>
+    <bindy type="Csv" classType="com.acme.model.Order"/>
+  </marshal>
+  <transform>
+    <simple>HEADER ${date:now:yyyyMMdd}\r\n${body}TRAILER\r\n</simple>
+  </transform>
+  <to uri="file://outbox"/>
+</route>
+----
+
+YAML::
++
+[source,yaml]
+----
+- route:
+    from:
+      uri: direct:handleOrders
+      steps:
+        - marshal:
+            bindy:
+              type: Csv
+              classType: com.acme.model.Order
+        - transform:
+            expression:
+              simple:
+                expression: "HEADER ${date:now:yyyyMMdd}\r\n${body}TRAILER\r\n"
+        - to:
+            uri: file://outbox
+----
+====
+
+The CSV ends with a line break (`endWithLineBreak`), so the trailer starts on a line of its own.
 
 *case 7: carriage return*
 
@@ -384,6 +446,12 @@ The link annotation will allow linking objects together.
 // annotation options: END
 
 Only one-to-one relation is allowed as of the current version.
+
+For every record, Bindy creates an object of the type of each `@Link` field with its no-argument constructor, so the
+type must be a concrete class, not an interface or an abstract class. Bindy cannot choose the class from the content
+of the record. For a file with several record layouts, split it into lines, route each line with a
+xref:eips:choice-eip.adoc[Content-Based Router] on its record type (for example `+${body} startsWith '01'+`), and
+unmarshal it with a Bindy data format of the class for that layout.
 
 E.g.: If the model class Client is linked to the Order class, then use
 annotation Link in the Order class like this :
@@ -720,8 +788,15 @@ public class Order {
 
 *case 7: defaultValue*
 
-If a field is not defined then uses the value indicated by the
-`defaultValue` attribute.
+A field that is empty gets the value of its `defaultValue` attribute.
+A field of spaces, such as the padding of a fixed-length record, is empty only with `trim = true`.
+Without it, the spaces are parsed, and a number field fails with an `IllegalArgumentException`
+(unless `continueParseOnFailure` is enabled).
+
+An empty field without a `defaultValue` gets `null` for an object type such as `Integer`,
+`""` for a `String` (`null` with `defaultValueStringAsNull`), `false` for a `boolean`,
+and the `MIN_VALUE` constant of the type for the other primitive types, for example `Integer.MIN_VALUE` for an `int`.
+Use a wrapper type or a `defaultValue` to tell an empty field from a value.
 
 *Default value*
 
@@ -769,6 +844,11 @@ public class Order {
 ----
 
 This attribute is only applicable to optional fields.
+
+Bindy maps the values of a CSV line by their position (`pos`) only. On unmarshal, the names in a header line are not
+read: set `skipFirstLine = true` to skip that line. `columnName` is only used to write the header line on marshal. To
+read the columns by their name, use the xref:csv-dataformat.adoc[CSV] data format with `useMaps`, which gives each row
+as a `Map` keyed by the names of the header line.
 
 === 4. FixedLengthRecord
 
@@ -1187,6 +1267,43 @@ public class OrderFooter {
 }
 ----
 
+The header and footer records are not part of the body. Unmarshal returns the
+`Order` records in the body, and puts the header and footer records in the
+message headers `CamelBindyFixedLengthHeader` and `CamelBindyFixedLengthFooter`.
+Each is a `Map` from the class name to the object:
+
+._Java-only: Java Processor_
+[source,java]
+----
+Map<String, Object> header = exchange.getMessage().getHeader("CamelBindyFixedLengthHeader", Map.class);
+OrderHeader orderHeader = (OrderHeader) header.get(OrderHeader.class.getName());
+----
+
+To marshal a header and a footer record, set the same two headers before the
+marshal, with a `Map` of the class name to the object. Bindy writes the header
+record first and the footer record last. It does not fill in the footer for
+you, so set values such as the number of records yourself:
+
+._Java-only: Java Processor_
+[source,java]
+----
+OrderFooter orderFooter = new OrderFooter();
+orderFooter.setNumberOfRecordsInTheFile(orders.size());
+
+exchange.getMessage().setHeader("CamelBindyFixedLengthHeader", Map.of(OrderHeader.class.getName(), orderHeader));
+exchange.getMessage().setHeader("CamelBindyFixedLengthFooter", Map.of(OrderFooter.class.getName(), orderFooter));
+----
+
+Instead of the headers, the body can be a `List` of `Map` rows, with the header
+row first and the footer row last. The `skipHeader` and `skipFooter` options
+leave these records out, on both marshal and unmarshal.
+
+A file with only the header and footer records, and no `Order` records, fails
+to unmarshal with `No records have been defined in the file`. With
+`allowEmptyStream=true` on the data format, the body is an empty `List`
+instead, and the header and footer records are still in the two headers. To
+write such a file, marshal an empty `List` with the two headers set.
+
 *case 7: Skipping content when parsing a fixed length record*
 
 It is common to integrate with systems that provide fixed-length records
@@ -1319,6 +1436,11 @@ The KeyValuePairField annotation defines the property of a key value
 pair field. Each KeyValuePairField is identified by a tag (= key) and
 its value associated, a type (string, int, date, ...), optionally a
 pattern and if the field is required.
+
+The keys in the data are numbers, such as the tags of a FIX message, as `tag` is an `int`.
+Bindy reads the key of each pair as a number, without trimming it,
+so a key such as `Name` (or `8 ` with a space before the separator) fails with a `NumberFormatException`.
+For data with named keys, read the pairs into a `java.util.Map` in a bean or processor, and map them to your class there.
 
 [width="100%",cols="15%s,15%,60%",options="header",]
 |===
@@ -1938,6 +2060,88 @@ from("file://inbox?charset=Cp922")
   .unmarshal("myBindyDataFormat")
   .to("direct:handleOrders");
 ----
+
+==== Large files
+
+Unmarshal reads the lines of the file one at a time, but it keeps the objects
+of all the records in one `List` until the end of the file. For a large CSV
+file, split the file into lines first, in streaming mode, and unmarshal each
+line on its own. Each split message then has one object of the `classType`
+class as its body.
+
+[tabs]
+====
+Java::
++
+[source,java]
+----
+BindyCsvDataFormat bindy = new BindyCsvDataFormat(Order.class);
+
+from("file://inbox")
+    .split().tokenize("\n", false, true).streaming()
+        .unmarshal(bindy)
+        .to("direct:handleSingleOrder")
+    .end();
+----
+
+XML::
++
+[source,xml]
+----
+<route>
+  <from uri="file://inbox"/>
+  <split streaming="true">
+    <tokenize token="\n" skipFirst="true"/>
+    <unmarshal>
+      <bindy type="Csv" classType="com.acme.model.Order"/>
+    </unmarshal>
+    <to uri="direct:handleSingleOrder"/>
+  </split>
+</route>
+----
+
+YAML::
++
+[source,yaml]
+----
+- route:
+    from:
+      uri: file://inbox
+      steps:
+        - split:
+            expression:
+              tokenize:
+                token: "\n"
+                skipFirst: true
+            streaming: true
+            steps:
+              - unmarshal:
+                  bindy:
+                    type: Csv
+                    classType: com.acme.model.Order
+              - to:
+                  uri: direct:handleSingleOrder
+----
+====
+
+The last argument of `tokenize` (`skipFirst` in XML and YAML) skips the first
+line of the file, which is the header line here. Do not use
+`skipFirstLine = true` in the `@CsvRecord` of the model for this: Bindy applies it
+to each unmarshal, so it would skip the only line of each split message, which
+then fails with `No records have been defined in the CSV`. In Java, `body().tokenize("\n", 1, true)` is the same expression, for use in
+`split(...)`.
+
+This works because Bindy reads one record per line: a CSV record with a quoted
+value that spans several lines is not supported.
+
+A line that Bindy cannot read fails only its split message: the
+xref:eips:split-eip.adoc[Split] EIP goes on with the next lines, but the exchange
+then ends with the exception, so the File consumer does not commit the file (it is
+not moved as done). To skip such lines, handle the error per line: wrap the
+`unmarshal` in a `doTry` with a `doCatch` inside the split, which logs
+`${exception.message}` and the line, or set `maxFailedRecords` or `errorThreshold`
+on the split. For a field that may be malformed, `continueParseOnFailure` (see
+"Handling parse failures" above) keeps the line with a fallback value.
 
 === Marshaling
 

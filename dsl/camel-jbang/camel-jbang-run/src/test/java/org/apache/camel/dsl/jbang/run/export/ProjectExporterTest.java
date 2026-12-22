@@ -48,6 +48,8 @@ import org.apache.camel.dsl.jbang.run.common.XmlHelper;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.condition.DisabledOnOs;
+import org.junit.jupiter.api.condition.OS;
 import org.junit.jupiter.api.io.TempDir;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.EnumSource;
@@ -62,6 +64,11 @@ import static org.assertj.core.api.Assertions.assertThat;
  * the silent run of camel-jbang-core does.
  */
 class ProjectExporterTest {
+
+    private static final String GITHUB_ROUTE
+            = "github:apache:camel-kamelets-examples:main:jbang/hello-yaml/hello.camel.yaml";
+    // a route on the test classpath
+    private static final String CLASSPATH_ROUTE = "org/apache/camel/dsl/jbang/run/export/classpath-route.camel.yaml";
 
     // the home of the CLI, where an export locks its work directory
     @TempDir
@@ -383,6 +390,137 @@ class ProjectExporterTest {
         assertThat(exportDir.resolve("src/main/resources/application.properties")).content()
                 .contains("order.period=1000", "camel.server.port=8080")
                 .doesNotContain("camel.component.properties.location");
+    }
+
+    @Test
+    void devRunLoadsTheRoutesFromTheirFiles() throws Exception {
+        // camel run --dev with Camel Main reloads the files it watches, so the routes must not come from their copies
+        // in camel/, and a route from GitHub stays (CAMEL-28398)
+        Path route = writeRoute("shop");
+
+        Properties props = exportRoutes(route, true, GITHUB_ROUTE);
+
+        assertThat(props.getProperty("camel.main.routesIncludePattern"))
+                .isEqualTo("file:" + route.toAbsolutePath().normalize() + "," + GITHUB_ROUTE);
+    }
+
+    @Test
+    void devRunLoadsARouteFromTheClasspathFromItsCopy() throws Exception {
+        // the pattern replaces classpath:camel/* of Camel Main, which loaded the copy of the route from the classpath
+        Path route = writeRoute("shop");
+
+        Properties props = exportRoutes(route, true, "classpath:" + CLASSPATH_ROUTE);
+
+        assertThat(props.getProperty("camel.main.routesIncludePattern"))
+                .isEqualTo("file:" + route.toAbsolutePath().normalize() + ",classpath:camel/classpath-route.camel.yaml");
+    }
+
+    @Test
+    void devRunLeavesOutARouteFileThatWasNotCopied() throws Exception {
+        // the export skips a file that does not exist; Camel Main would fail to start on its location
+        Path route = writeRoute("shop");
+
+        Properties props = exportRoutes(route, true, "file:" + dir.resolve("gone.camel.yaml"));
+
+        assertThat(props.getProperty("camel.main.routesIncludePattern"))
+                .isEqualTo("file:" + route.toAbsolutePath().normalize());
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = { "c++", "%41", "{{a", "a}}" })
+    void devRunLoadsARouteFromItsCopyWhenCamelReadsItsPathDifferently(String folderName) throws Exception {
+        // Camel URL-decodes a file: location when it loads it, but the route reload reads it as it is, and Camel Main
+        // splits the pattern on commas, and reads wildcards, placeholders and (outside Windows) backslashes in it: the
+        // route loads from its copy in camel/, as before
+        Path route = writeRoute(Files.createDirectories(dir.resolve(folderName)), "shop", "shop");
+
+        Properties props = exportRoutes(route, true);
+
+        assertThat(props.getProperty("camel.main.routesIncludePattern")).isEqualTo("classpath:camel/shop.camel.yaml");
+    }
+
+    @ParameterizedTest
+    @DisabledOnOs(value = OS.WINDOWS, disabledReason = "not valid in a folder name, or a separator")
+    @ValueSource(strings = { "a*b", "a?b", "a\\b" })
+    void devRunLoadsARouteFromItsCopyWhenCamelReadsItsPathDifferentlyOutsideWindows(String folderName) throws Exception {
+        // Camel URL-decodes a file: location when it loads it, but the route reload reads it as it is, and Camel Main
+        // splits the pattern on commas, and reads wildcards, placeholders and (outside Windows) backslashes in it: the
+        // route loads from its copy in camel/, as before
+        Path route = writeRoute(Files.createDirectories(dir.resolve(folderName)), "shop", "shop");
+
+        Properties props = exportRoutes(route, true);
+
+        assertThat(props.getProperty("camel.main.routesIncludePattern")).isEqualTo("classpath:camel/shop.camel.yaml");
+    }
+
+    @Test
+    void aPathWithACommaIsNotReadAsWritten() {
+        // Camel Main splits camel.main.routesIncludePattern on commas (the run settings of these tests have the absolute
+        // path in it, and split it too, so this is not tested through an export)
+        assertThat(Exporter.readAsWritten("/home/me/Projects, 2026/shop.camel.yaml")).isFalse();
+        assertThat(Exporter.readAsWritten("/home/me/Projects 2026/shop.camel.yaml")).isTrue();
+    }
+
+    @Test
+    void devRunLoadsARouteFromAFolderWithAPercentThatIsNotAnEscape() throws Exception {
+        // Camel cannot decode 100% and keeps the location as it is, as the route reload does
+        Path route = writeRoute(Files.createDirectories(dir.resolve("100%")), "shop", "shop");
+
+        Properties props = exportRoutes(route, true);
+
+        assertThat(props.getProperty("camel.main.routesIncludePattern"))
+                .isEqualTo("file:" + route.toAbsolutePath().normalize());
+    }
+
+    @Test
+    void devRunEncodesTheNameOfACopy() throws Exception {
+        // the classpath resolver URL-decodes the location too
+        Path route = writeRoute(Files.createDirectories(dir.resolve("c++")), "a+b", "shop");
+
+        Properties props = exportRoutes(route, true);
+
+        assertThat(props.getProperty("camel.main.routesIncludePattern")).isEqualTo("classpath:camel/a%2Bb.camel.yaml");
+    }
+
+    @Test
+    void exportLeavesTheRoutesToTheProject() throws Exception {
+        // camel export, and camel run without --dev: Camel Main loads the routes from camel/ (classpath:camel/*)
+        Path route = writeRoute("shop");
+
+        Properties props = exportRoutes(route, false);
+
+        assertThat(props.getProperty("camel.main.routesIncludePattern")).isNull();
+    }
+
+    /**
+     * Exports the route with camel.main.routesIncludePattern in the run settings, as camel run writes it: the route,
+     * then the other entries.
+     */
+    private Properties exportRoutes(Path route, boolean routesFromSourceFiles, String... otherRoutes) throws Exception {
+        DependencyResolver routes = r -> {
+            Path settings = r.workDir.resolve(ExportHelper.RUN_SETTINGS_FILE);
+            Files.createDirectories(settings.getParent());
+            String pattern = Stream.concat(Stream.of("file:" + r.files.get(0)), Stream.of(otherRoutes))
+                    .collect(Collectors.joining(","));
+            Files.writeString(settings, """
+                    %s
+                    dependency=camel:timer
+                    dependency=camel:log
+                    """.formatted(ExportHelper.propertyLine("camel.main.routesIncludePattern", pattern)));
+            return 0;
+        };
+        Path exportDir = dir.resolve("export");
+        ExportRequest request = request(route, exportDir);
+        request.routesFromSourceFiles = routesFromSourceFiles;
+
+        StringPrinter printer = new StringPrinter();
+        int exit = new ProjectExporter(new ExportContext().withPrinter(printer).withDependencyResolver(routes))
+                .export(request);
+
+        assertThat(exit).as(printer.getOutput()).isZero();
+        // the copy is in the project either way
+        assertThat(exportDir.resolve("src/main/resources/camel").resolve(route.getFileName())).hasSameTextualContentAs(route);
+        return load(exportDir.resolve("src/main/resources/application.properties"));
     }
 
     @Test

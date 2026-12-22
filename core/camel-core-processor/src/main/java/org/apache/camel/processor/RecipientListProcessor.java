@@ -78,6 +78,10 @@ public class RecipientListProcessor extends MulticastProcessor {
     private final String delimiter;
     private final ProducerCache producerCache;
     private int cacheSize;
+    // the normalized uris of the recent recipients (none when caching is disabled), created on start and detached on
+    // stop, so a stopped processor keeps no uri. Each recipient reads it once and adds its uri to the cache it read. The
+    // cache only saves the normalization: the allowed schemes and the endpoint are still checked on every exchange
+    private volatile RecipientUriCache uriCache;
 
     /**
      * Class that represents each step in the recipient list to do
@@ -308,7 +312,7 @@ public class RecipientListProcessor extends MulticastProcessor {
         }
         List<Object> answer = new ArrayList<>();
         while (iter.hasNext()) {
-            answer.add(prepareRecipient(exchange, iter.next()));
+            answer.add(ProcessorHelper.prepareRecipient(exchange, iter.next(), uriCache));
         }
         return answer;
     }
@@ -322,7 +326,8 @@ public class RecipientListProcessor extends MulticastProcessor {
         Endpoint endpoint;
         Producer producer;
         ExchangePattern pattern;
-        recipient = prepareRecipient(exchange, recipient);
+        final RecipientUriCache cache = uriCache;
+        recipient = ProcessorHelper.prepareRecipient(exchange, recipient, cache);
         // enforce the optional allowed-schemes allow-list before the ignoreInvalidEndpoints catch (CAMEL-24298)
         ProcessorHelper.checkAllowedSchemes(allowedSchemes, recipient);
         try {
@@ -344,6 +349,10 @@ public class RecipientListProcessor extends MulticastProcessor {
                 // failure so break out
                 throw e;
             }
+        }
+        if (cache != null) {
+            // keep only a uri that passed the allowed schemes and resolved to an endpoint
+            cache.put(recipient);
         }
 
         // only an accepted recipient gets a copy, and a failing copy is not an invalid endpoint to ignore
@@ -541,10 +550,12 @@ public class RecipientListProcessor extends MulticastProcessor {
     protected void doStart() throws Exception {
         super.doStart();
         ServiceHelper.startService(producerCache);
+        uriCache = cacheSize < 0 ? null : new RecipientUriCache();
     }
 
     @Override
     protected void doStop() throws Exception {
+        uriCache = null;
         ServiceHelper.stopService(producerCache);
         super.doStop();
     }

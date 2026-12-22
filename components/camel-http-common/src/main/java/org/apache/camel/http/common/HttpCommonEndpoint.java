@@ -84,7 +84,9 @@ public abstract class HttpCommonEndpoint extends DefaultEndpoint
                             + " once, and the producer (camel-http) does the same with the response body. When true, the"
                             + " message body is the raw input stream, which can only be read once: use it to stream a"
                             + " large payload directly to a file or another store, or in a proxy route that does not read"
-                            + " the body. The producer then closes the response stream when the exchange completes.")
+                            + " the body. The stream caching of the route (enabled by default) still copies the raw stream"
+                            + " into a stream cache at the next step, unless the route has streamCache=false. The producer"
+                            + " then closes the response stream when the exchange completes.")
     boolean disableStreamCache;
     @UriParam(label = "common",
               description = "If enabled and an exchange fails on the consumer, the consumer sends the exception back in the"
@@ -479,7 +481,9 @@ public abstract class HttpCommonEndpoint extends DefaultEndpoint
      * copies the request body into a stream cache, so it can be read more than once, and the producer (camel-http) does
      * the same with the response body. When true, the message body is the raw input stream, which can only be read
      * once: use it to stream a large payload directly to a file or another store, or in a proxy route that does not
-     * read the body. The producer then closes the response stream when the exchange completes.
+     * read the body. The stream caching of the route (enabled by default) still copies the raw stream into a stream
+     * cache at the next step, unless the route has streamCache=false. The producer then closes the response stream when
+     * the exchange completes.
      */
     public void setDisableStreamCache(boolean disable) {
         this.disableStreamCache = disable;

@@ -39,9 +39,11 @@ import org.apache.camel.dsl.jbang.core.common.ActionClient;
 import org.apache.camel.dsl.jbang.core.common.HeaderText;
 import org.apache.camel.dsl.jbang.core.common.ScratchContextHelper;
 import org.apache.camel.impl.DefaultCamelContext;
+import org.apache.camel.impl.console.LanguageOptions;
 import org.apache.camel.main.download.DependencyDownloaderClassLoader;
 import org.apache.camel.main.download.MavenDependencyDownloader;
 import org.apache.camel.spi.Language;
+import org.apache.camel.support.BodyFacts;
 import org.apache.camel.support.DefaultExchange;
 import org.apache.camel.tooling.model.LanguageModel;
 import org.apache.camel.util.json.DeserializationException;
@@ -90,13 +92,24 @@ public final class ExpressionEvaluator {
      *                   for the other languages
      * @param resultType the class of the result, such as java.lang.String, as the resultType of the language in a
      *                   route, or null for the language's own (nodes for xpath)
+     * @param options    the options of the language as the expression has them in a route, such as the namespace of an
+     *                   xpath, or null for none
      */
     public record Request(
             String language, String expression, String body, Map<String, Object> headers,
-            Map<String, Object> variables, Boolean predicate, String resultType) {
+            Map<String, Object> variables, Boolean predicate, String resultType, Map<String, Object> options) {
 
         public Request(String language, String expression, String body) {
             this(language, expression, body, null, null, null, null);
+        }
+
+        public Request(String language, String expression, String body, Map<String, Object> headers,
+                       Map<String, Object> variables, Boolean predicate, String resultType) {
+            this(language, expression, body, headers, variables, predicate, resultType, null);
+        }
+
+        boolean hasOptions() {
+            return options != null && !options.isEmpty();
         }
 
         boolean isPredicate() {
@@ -171,8 +184,18 @@ public final class ExpressionEvaluator {
             addNote(result, "resultType is not used for a predicate, which gives true or false");
             resultType = null;
         }
-        Request r = new Request(lang, expression, body, request.headers(), request.variables(), predicate, resultType);
-        if (ctx.hasProcess()) {
+        Request r = new Request(
+                lang, expression, body, request.headers(), request.variables(), predicate, resultType,
+                request.options());
+        String older = ctx.hasProcess() && r.hasOptions() ? beforeOptions(ctx) : null;
+        if (older != null) {
+            // an integration before Camel 4.25 ignores the options: an answer that only said so had a model repeat the
+            // same call until its budget ran out, so the options are tried here instead
+            addNote(result, "the integration runs Camel " + older + ", which ignores options (taken from Camel 4.25"
+                            + " on), so this was evaluated locally");
+            result.put("evaluatedIn", "a local scratch context (the options need Camel 4.25)");
+            evaluateLocally(ctx, r, result);
+        } else if (ctx.hasProcess()) {
             result.put("evaluatedIn", "the running integration (pid " + ctx.pid() + ")");
             try {
                 evaluateInProcess(ctx, r, result);
@@ -190,7 +213,12 @@ public final class ExpressionEvaluator {
         }
         addNullAndElvisNotes(ctx, result, r);
         addFilterNote(result, lang, expression);
+        String calculation = calculationNote(lang, expression);
+        if (calculation != null) {
+            addNote(result, calculation);
+        }
         addXPathHint(result, lang, expression);
+        showResultAsJson(result);
         return result;
     }
 
@@ -201,6 +229,9 @@ public final class ExpressionEvaluator {
     static final String NO_BODY_NOTE = "no body was passed, so the body is empty text (\"\"), not null as in a route"
                                        + " whose message has none (after a timer, for example); pass body to evaluate"
                                        + " against a value";
+
+    /** Where an expression was evaluated again, on the body parsed from its JSON text. */
+    static final String PARSED_BODY = "a local scratch context, with the body parsed from its JSON text";
 
     /** The languages whose expressions read the fields of a body that is data, a Map or a List, and not of text. */
     private static final Set<String> READS_DATA = Set.of("simple", "groovy", "mvel", "spel", "js", "javascript",
@@ -306,7 +337,8 @@ public final class ExpressionEvaluator {
      * http-client step 1, where the model then added an unmarshal to a route whose body was a Map already.
      *
      * @return true when the expression gave a value on the parsed body: the result is that value, with a note that says
-     *         so and what the expression gives on the text
+     *         so and what the expression gives on the text; also true when it fails there too with another error, which
+     *         is then the answer ({@link #failsOnTheParsedBodyToo})
      */
     private static boolean evaluateOnParsedBody(ToolContext ctx, Request r, JsonObject result, String error) {
         if (!READS_DATA.contains(r.language()) || r.expression() == null || !r.expression().contains("body")) {
@@ -319,14 +351,15 @@ public final class ExpressionEvaluator {
         JsonObject parsed = new JsonObject();
         evaluateLocally(ctx, r, data, parsed);
         if (!"ok".equals(parsed.getString("status"))) {
-            return false;
+            return failsOnTheParsedBodyToo(result, parsed, data, error);
         }
         result.remove("error");
         result.remove("syntaxError");
         result.remove("syntaxErrorAt");
         result.put("status", "ok");
         result.put("result", parsed.get("result"));
-        result.put("evaluatedIn", "a local scratch context, with the body parsed from its JSON text");
+        copyResultClass(parsed, result);
+        result.put("evaluatedIn", PARSED_BODY);
         if (parsed.get("downloaded") != null) {
             result.put("downloaded", parsed.get("downloaded"));
         }
@@ -339,10 +372,49 @@ public final class ExpressionEvaluator {
     }
 
     /**
+     * The error on the parsed body, as the answer, when the expression fails there too with another error
+     * (CAMEL-28609): that is the error a route gets after unmarshal: json. The error on the text says the body is text
+     * to unmarshal first, which was tried, so a model added an unmarshal to a route that had one: for example
+     * body.collect { it.skuu.toUpperCase() }, where the name is wrong. The same error on both, as a syntax error is,
+     * stays the error on the text.
+     *
+     * @return true when the result is now the error on the parsed body
+     */
+    private static boolean failsOnTheParsedBodyToo(JsonObject result, JsonObject parsed, Object data, String error) {
+        String onData = firstLine(parsed.getString("error"));
+        String onText = withoutUnmarshalAdvice(firstLine(error));
+        // the syntax check does not depend on the body (for Groovy it runs the script on a null body), so a syntax
+        // error fails alike on both, and only the errors tell them apart
+        if (onData.isEmpty() || withoutUnmarshalAdvice(onData).equals(onText)) {
+            return false;
+        }
+        result.put("status", "error");
+        result.put("error", parsed.getString("error"));
+        result.put("evaluatedIn", PARSED_BODY);
+        if (parsed.get("downloaded") != null) {
+            result.put("downloaded", parsed.get("downloaded"));
+        }
+        addNote(result, "the body is JSON text, so this is the error on that text parsed into a "
+                        + (data instanceof Map ? "Map" : "List") + ", as a route has the body after unmarshal: json, or in"
+                        + " a split over that data" + (onText.isEmpty() ? "" : "; on the text itself it fails: " + onText));
+        return true;
+    }
+
+    private static String firstLine(String text) {
+        return text != null ? text.lines().findFirst().orElse("").strip() : "";
+    }
+
+    /** An error without the advice of the language to unmarshal the text first, which was tried. */
+    static String withoutUnmarshalAdvice(String error) {
+        int advice = error.indexOf(" (");
+        return advice > 0 && error.indexOf("not parsed data", advice) > 0 ? error.substring(0, advice) : error;
+    }
+
+    /**
      * The body as data when it is the text of a JSON object or array, else null: as unmarshal: json gives it to a
      * route, maps, lists, text, whole numbers as Integer or Long, and the others as Double.
      */
-    private static Object jsonData(String body) {
+    static Object jsonData(String body) {
         String text = body != null ? body.strip() : "";
         if (!text.startsWith("{") && !text.startsWith("[")) {
             return null;
@@ -386,9 +458,11 @@ public final class ExpressionEvaluator {
      * not read as one is the note, also when the value is not null or the evaluation failed. So is a number added
      * inside ${...}: for ${exchangeProperty.CamelLoopIndex + 1001} the note said the property is not set, and the model
      * wrote the expression into its route, where the property is set and the function is still empty (local-model
-     * benchmark, qwen4, Dec 2026, contracts-soap-client step 1).
+     * benchmark, qwen4, Dec 2026, contracts-soap-client step 1). A path that finds nothing in the body says what the
+     * body has there instead ({@link #pathNote(Request, JsonObject)}).
      */
     static void addNullAndElvisNotes(ToolContext ctx, JsonObject result, Request r) {
+        String path = pathNote(r, result);
         boolean isNull = "ok".equals(result.getString("status")) && result.get("result") == null;
         if (isNull) {
             result.put("result", null);
@@ -397,10 +471,76 @@ public final class ExpressionEvaluator {
         String elvis = elvisNote(ctx, r.language(), r.expression());
         String sum = "simple".equals(r.language()) && r.expression() != null ? SimpleChecks.sumAsText(r.expression()) : null;
         String note = sum != null ? sum
-                : elvis != null ? elvis : isNull ? nullNote(r.language(), r.expression(), r.headers(), r.variables()) : null;
+                : elvis != null ? elvis
+                : path != null ? path
+                : isNull ? nullNote(r.language(), r.expression(), r.headers(), r.variables()) : null;
         if (note != null) {
             result.put("note", result.containsKey("note") ? result.getString("note") + "; " + note : note);
         }
+    }
+
+    /** The prefixes an xpath binds with its namespace option, as a map or as a list of key and value, else null. */
+    private static Map<String, String> namespaces(Request r) {
+        Object value = r.hasOptions() ? r.options().get("namespace") : null;
+        if (value == null && r.hasOptions()) {
+            value = r.options().get("namespaces");
+        }
+        Map<String, String> answer = new LinkedHashMap<>();
+        if (value instanceof Map<?, ?> map) {
+            map.forEach((k, v) -> answer.put(String.valueOf(k), String.valueOf(v)));
+        } else if (value instanceof Collection<?> list) {
+            for (Object element : list) {
+                if (element instanceof Map<?, ?> entry && entry.get("key") != null) {
+                    answer.put(String.valueOf(entry.get("key")), String.valueOf(entry.get("value")));
+                }
+            }
+        }
+        return answer.isEmpty() ? null : answer;
+    }
+
+    /** The languages whose path of the body {@link DocumentPaths} follows. */
+    private static final Set<String> READS_PATHS = Set.of("jsonpath", "jq", "simple", "groovy");
+
+    /** What a path gives that finds nothing: an empty list, or a null for each element (Groovy's body.items.price). */
+    private static final Pattern NOTHING_FOUND = Pattern.compile("\\[((null, )*null)?]");
+
+    /**
+     * Where a path finds nothing in a body that is JSON, in terms of that body (CAMEL-28598): the fields of the object
+     * where the path stopped, where else a field of that name is, and the form that reads a field of each element of an
+     * array. The library answers null, an empty list, or an error in its own terms ("No results for path:
+     * $['customer']", or for simple on the body parsed into a Map that it is text to unmarshal first), and the model
+     * guessed again, a call each time. For jsonpath, jq, and the simple and Groovy paths of the body.
+     *
+     * @return the note when the evaluation failed or gave null or an empty list, and the path finds nothing in the
+     *         body, else null
+     */
+    static String pathNote(Request r, JsonObject result) {
+        if (r.isPredicate()) {
+            return null;
+        }
+        if ("xpath".equals(r.language())) {
+            // an XPath that finds nothing gives empty text, or no nodes, and no error (CAMEL-28604)
+            Object text = result.get("result");
+            boolean nothing = "error".equals(result.getString("status"))
+                    || "ok".equals(result.getString("status")) && (text == null || text.toString().isBlank());
+            return nothing ? XmlPaths.missing(r.expression(), r.body(), result.getString("error"), namespaces(r)) : null;
+        }
+        if (!READS_PATHS.contains(r.language()) || calculationNote(r.language(), r.expression()) != null) {
+            // a path that calculates gets the note that JSONPath cannot, not where its names are
+            return null;
+        }
+        Object value = result.get("result");
+        boolean nothing = "error".equals(result.getString("status"))
+                || "ok".equals(result.getString("status"))
+                        && (value == null || NOTHING_FOUND.matcher(value.toString()).matches());
+        String note = nothing ? DocumentPaths.missing(r.language(), r.expression(), jsonData(r.body())) : null;
+        if (note != null && "error".equals(result.getString("status"))
+                && ("simple".equals(r.language()) || "groovy".equals(r.language()))
+                && !PARSED_BODY.equals(result.getString("evaluatedIn"))) {
+            // the error is the one on the text, which says to unmarshal it: that was tried, and does not help
+            return "on the body parsed from its JSON text, as after unmarshal: json, it fails too: " + note;
+        }
+        return note;
     }
 
     /**
@@ -432,6 +572,11 @@ public final class ExpressionEvaluator {
     /** Adds a note to the result of an evaluation, after the note it has already. */
     private static void addNote(JsonObject result, String note) {
         result.put("note", result.containsKey("note") ? result.getString("note") + "; " + note : note);
+    }
+
+    /** That a jsonpath cannot calculate, when it tries to, else null. */
+    static String calculationNote(String lang, String expression) {
+        return "jsonpath".equals(lang) ? JsonPathChecks.calculation(expression) : null;
     }
 
     /** Adds the note about a jsonpath filter to the result of an evaluation, after the note it has already. */
@@ -485,7 +630,9 @@ public final class ExpressionEvaluator {
             // it, also when the parser only says that a space is missing (r27 rest-code-first step 1)
             return SimpleChecks.filterInFunction(expression);
         }
-        if (!"jsonpath".equals(lang) || expression == null || !expression.contains("[?(") || !"ok".equals(status)) {
+        if (!"jsonpath".equals(lang) || expression == null || !expression.contains("[?(") || !"ok".equals(status)
+                || calculationNote(lang, expression) != null) {
+            // a path that calculates gets the note that JSONPath cannot, not how its filter gives one element
             return null;
         }
         String problem = JsonPathChecks.filterProblem(expression, false);
@@ -498,6 +645,12 @@ public final class ExpressionEvaluator {
         }
         return "a filter gives a list, also for one match; in a route, a resultType that is not a list, such as"
                + " java.lang.String or java.lang.Integer, gives the one value when one element matches";
+    }
+
+    /** The Camel version of the selected integration when it is before 4.25, which has no options of a language. */
+    private static String beforeOptions(ToolContext ctx) {
+        String version = ActionClient.versionOf(ctx.pid());
+        return version != null && !ActionClient.isAtLeast(version, 4, 25) ? version : null;
     }
 
     private static void evaluateInProcess(ToolContext ctx, Request r, JsonObject result) {
@@ -529,6 +682,9 @@ public final class ExpressionEvaluator {
                 if (r.resultType() != null) {
                     root.put("resultType", r.resultType());
                 }
+                if (r.hasOptions()) {
+                    root.put("options", new JsonObject(r.options()));
+                }
             });
         } catch (ToolExecutionException e) {
             // the integration answers an expression that fails as a failed action, a tool error (CAMEL-25398): what
@@ -538,13 +694,20 @@ public final class ExpressionEvaluator {
             String elvis = elvisNote(ctx, r.language(), r.expression());
             String filter = filterNote(r.language(), r.expression(), "error");
             String noBody = noBodyNote(r.language(), r.expression(), r.body());
-            if (hint == null && ignored == null && elvis == null && filter == null && noBody == null) {
+            String calculation = calculationNote(r.language(), r.expression());
+            JsonObject failed = new JsonObject();
+            failed.put("status", "error");
+            failed.put("error", e.getMessage());
+            String path = pathNote(r, failed);
+            if (hint == null && ignored == null && elvis == null && filter == null && noBody == null && path == null
+                    && calculation == null) {
                 throw e;
             }
             throw new ToolExecutionException(
                     e.getMessage() + (hint != null ? "; " + hint : "") + (ignored != null ? "; " + ignored : "")
                                              + (elvis != null ? "; " + elvis : "") + (filter != null ? "; " + filter : "")
-                                             + (noBody != null ? "; " + noBody : ""));
+                                             + (noBody != null ? "; " + noBody : "") + (path != null ? "; " + path : "")
+                                             + (calculation != null ? "; " + calculation : ""));
         }
         JsonObject out = null;
         try {
@@ -560,6 +723,8 @@ public final class ExpressionEvaluator {
         if ("success".equals(out.getString("status"))) {
             result.put("status", "ok");
             result.put("result", out.get("result"));
+            // an integration on a Camel before 4.25 answers without them
+            copyResultClass(out, result);
             return;
         }
         result.put("status", "error");
@@ -650,21 +815,32 @@ public final class ExpressionEvaluator {
             if (r.variables() != null) {
                 r.variables().forEach(exchange::setVariable);
             }
-            Object value;
+            // the options of the language as a route sets them, on the model of the expression (CAMEL-28604)
+            Map<String, Object> options = r.hasOptions() ? new LinkedHashMap<>(r.options()) : null;
+            if (options != null && r.resultType() != null && !r.isPredicate()) {
+                options.putIfAbsent("resultType", r.resultType());
+            }
             if (r.isPredicate()) {
-                Predicate p = language.createPredicate(r.expression());
+                Predicate p = options != null
+                        ? LanguageOptions.createPredicate(context, r.language(), r.expression(), options)
+                        : language.createPredicate(r.expression());
                 p.init(context);
-                value = p.matches(exchange);
+                result.put("status", "ok");
+                result.put("result", String.valueOf(p.matches(exchange)));
             } else {
                 // the resultType of a route goes to the language as its first property, as the reifiers pass it
-                Expression e = r.resultType() != null
-                        ? language.createExpression(r.expression(), new Object[] { resultType(context, r.resultType()) })
+                Expression e = options != null
+                        ? LanguageOptions.createExpression(context, r.language(), r.expression(), options)
+                        : r.resultType() != null
+                                ? language.createExpression(r.expression(),
+                                        new Object[] { resultType(context, r.resultType()) })
                         : language.createExpression(r.expression());
                 e.init(context);
-                value = e.evaluate(exchange, Object.class);
+                Object value = e.evaluate(exchange, Object.class);
+                result.put("status", "ok");
+                result.put("result", text(exchange, value, e));
+                putResultClass(result, value);
             }
-            result.put("status", "ok");
-            result.put("result", text(exchange, value));
         } catch (Exception e) {
             result.put("status", "error");
             result.put("error", rootCause(e));
@@ -685,14 +861,74 @@ public final class ExpressionEvaluator {
 
     /**
      * The value as text, the way the integration answers it: converted by the context, so an XPath node list shows its
-     * XML instead of the name of its class.
+     * XML instead of the name of its class. An object the type converter has no text for, other than its toString(), is
+     * asked of the expression as text instead: a DataSonnet Document gives its content that way, where its toString()
+     * shows the wrapper.
      */
-    private static String text(Exchange exchange, Object value) {
+    private static String text(Exchange exchange, Object value, Expression expression) {
         if (value == null) {
             return null;
         }
         String text = exchange.getContext().getTypeConverter().tryConvertTo(String.class, exchange, value);
-        return text != null ? text : value.toString();
+        if (text == null || BodyFacts.shape(value) == null && BodyFacts.isOnlyToString(value, text)) {
+            try {
+                String asText = expression.evaluate(exchange, String.class);
+                if (asText != null) {
+                    return asText;
+                }
+            } catch (Exception e) {
+                // the value was given: its toString() is the text then
+            }
+            return text != null ? text : value.toString();
+        }
+        return text;
+    }
+
+    /**
+     * The Java class of the value, and the shape of a value that is data: as text a List of one Map and the Map read
+     * almost alike, and a model wrote the one where the next step needed the other (CAMEL-28597). Nothing for null.
+     */
+    private static void putResultClass(JsonObject result, Object value) {
+        if (value == null) {
+            return;
+        }
+        result.put("resultClass", value.getClass().getName());
+        String shape = BodyFacts.shape(value);
+        if (shape != null) {
+            result.put("resultShape", shape);
+            try {
+                result.put("resultJson", Jsoner.serialize(value));
+            } catch (RuntimeException e) {
+                // a value JSON does not have: the result is its text
+            }
+        }
+    }
+
+    /** The class and shape of the result from another answer: the integration's, or the one on the parsed body. */
+    private static void copyResultClass(JsonObject from, JsonObject result) {
+        if (from.get("resultClass") != null) {
+            result.put("resultClass", from.get("resultClass"));
+        }
+        if (from.get("resultShape") != null) {
+            result.put("resultShape", from.get("resultShape"));
+        }
+        // the integration gives it from Camel 4.25 on (CAMEL-28607)
+        if (from.get("resultJson") != null) {
+            result.put("resultJson", from.get("resultJson"));
+        }
+    }
+
+    /**
+     * A result that is data is shown as JSON, as camel_eval_dataformat shows its output: the text of a Map or a List is
+     * its toString, which reads almost like JSON but is not ({sku=MUG}), so a model took it for text, and the next step
+     * of a mapping cannot take it as data (CAMEL-28607). Done last, as the notes read the result as text.
+     */
+    static void showResultAsJson(JsonObject result) {
+        Object json = result.remove("resultJson");
+        if (json != null && "ok".equals(result.getString("status"))) {
+            result.put("result", DataFormatEvaluator.json(json.toString()));
+            addNote(result, "the result is shown as JSON");
+        }
     }
 
     /**
@@ -744,11 +980,11 @@ public final class ExpressionEvaluator {
     }
 
     /**
-     * Downloads the component of a language and keeps its class loader, so the next call does not download again.
-     * Returns null when there is nothing to download (an unknown name) or the download fails, appending the reason to
-     * {@code failure}.
+     * Downloads the component of a language (or of a data format) and keeps its class loader, so the next call does not
+     * download again. Returns null when there is nothing to download (an unknown name) or the download fails, appending
+     * the reason to {@code failure}.
      */
-    private static ClassLoader download(String gav, StringBuilder failure) {
+    static ClassLoader download(String gav, StringBuilder failure) {
         if (gav == null) {
             return null;
         }
@@ -771,6 +1007,11 @@ public final class ExpressionEvaluator {
                 return null;
             }
         });
+    }
+
+    /** The class loader of an artifact downloaded by an earlier call, or null. */
+    static ClassLoader downloaded(String gav) {
+        return gav != null ? DOWNLOADED.get(gav) : null;
     }
 
     /** The class loaders of the languages downloaded so far, so the next call does not download again. */

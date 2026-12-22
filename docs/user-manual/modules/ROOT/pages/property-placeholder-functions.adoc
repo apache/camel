@@ -13,6 +13,10 @@ The xref:components::properties-component.adoc[Properties] component includes th
 * `service.name` - A function to lookup the property from OS environment variables using the service naming idiom returning the hostname part only
 * `service.port` - A function to lookup the property from OS environment variables using the service naming idiom returning the port part only
 
+Other components add functions of their own, such as `base64` from camel-base64, which decodes a Base64 value:
+`{{base64:my.key}}` decodes the value of the property `my.key`, see
+xref:components:dataformats:base64-dataformat.adoc[Base64].
+
 These functions are intended to make it easy to lookup values from the environment, as shown in the example below:
 
 [tabs]
@@ -738,6 +742,6 @@ able to automatically discover the function.
 NOTE: If the custom properties function need logic to startup and shutdown, then the function can extend `ServiceSupport`
 and have this logic in `doStart` and `doStop` methods.
 
-TIP: For an example see the `camel-base64` component.
+TIP: For an example see the `base64` function of the xref:components:dataformats:base64-dataformat.adoc[Base64] data format.
 
 

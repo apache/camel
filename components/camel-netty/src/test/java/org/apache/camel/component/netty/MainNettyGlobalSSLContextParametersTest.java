@@ -57,7 +57,7 @@ public class MainNettyGlobalSSLContextParametersTest extends BaseNettyTest {
                                     = exchange.getIn().getHeader(NettyConstants.NETTY_SSL_SESSION, SSLSession.class);
                             if (session != null) {
                                 X509Certificate cert = (X509Certificate) session.getPeerCertificates()[0];
-                                Principal principal = cert.getSubjectDN();
+                                Principal principal = cert.getSubjectX500Principal();
                                 log.info("Client Cert SubjectDN: {}", principal.getName());
                                 exchange.getMessage().setBody(
                                         "When You Go Home, Tell Them Of Us And Say, For Your Tomorrow, We Gave Our Today.");

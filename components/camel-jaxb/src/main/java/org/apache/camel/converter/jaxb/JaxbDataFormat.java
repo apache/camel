@@ -607,7 +607,6 @@ public class JaxbDataFormat extends ServiceSupport
     }
 
     @Override
-    @SuppressWarnings("unchecked")
     protected void doStart() throws Exception {
         ObjectHelper.notNull(camelContext, "CamelContext");
 

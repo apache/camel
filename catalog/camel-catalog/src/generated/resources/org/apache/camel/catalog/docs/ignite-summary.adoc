@@ -88,6 +88,17 @@ Additionally, if using Camel programmatically, there are several convenience sta
 
 You may use those methods to quickly create a component with your chosen configuration technique.
 
+Each `ignite-*` scheme is a component of its own, and a component that is given a configuration starts its own
+Ignite node. To use one Ignite node for all of them, start the node yourself and give the same `Ignite` instance
+to each component that you use:
+
+[source,java]
+----
+Ignite ignite = Ignition.start(igniteConfiguration);
+context.addComponent("ignite-cache", IgniteCacheComponent.fromIgnite(ignite));
+context.addComponent("ignite-messaging", IgniteMessagingComponent.fromIgnite(ignite));
+----
+
 == General options
 
 All endpoints share the following options:

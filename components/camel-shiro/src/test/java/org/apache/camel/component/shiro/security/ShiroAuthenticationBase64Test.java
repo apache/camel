@@ -79,7 +79,6 @@ public class ShiroAuthenticationBase64Test extends CamelTestSupport {
         securityPolicy.setBase64(true);
 
         return new RouteBuilder() {
-            @SuppressWarnings("unchecked")
             public void configure() {
                 onException(UnknownAccountException.class, IncorrectCredentialsException.class,
                         LockedAccountException.class, AuthenticationException.class).to("mock:authenticationException");

@@ -22,7 +22,6 @@ more than one bean of this type, then Camel will *not* use it.
 |`BacklogTracer` |0..1 |To use a third-party xref:backlog-tracer.adoc[BacklogTracer].
 |`ClassResolver` |0..1 |To use a third-party class resolver. More details at xref:pluggable-class-resolvers.adoc[Pluggable Class Resolvers].
 |`Debugger` |0..1 |To use a xref:debugger.adoc[Debugger] usually for tooling.
-|`Delayer` |0..1 |To use a third-party xref:components:eips:delay-eip.adoc[Delayer].
 |`EventFactory` |0..1 |To use a third-party event factory.
 |`ExecutorServiceManager` |0..1 |To use a third-party executor service manager. More details at xref:threading-model.adoc[Threading Model].
 |`FactoryFinderResolver` |0..1 |To use a third-party factory finder.

@@ -74,7 +74,6 @@ public class UniVocityCsvLazyLoadAsMapTest extends CamelTestSupport {
         // The body arrives via seda (different thread) — headers must still be available
         Object body = mock.getExchanges().get(0).getIn().getBody();
         // The seda consumer already consumed the iterator into a list via the processor
-        @SuppressWarnings("unchecked")
         List<Map<String, String>> rows = (List<Map<String, String>>) body;
         assertEquals(2, rows.size());
         assertEquals(asMap("X", "10", "Y", "20"), rows.get(0));

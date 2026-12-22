@@ -315,6 +315,13 @@ final class TuiToolDefinitions {
                 Map.of("rule", propDef("string", "One-line rule, or several separated by ;")),
                 List.of("rule")), r::callChaosAdd));
         tools.add(tool(toolDef(
+                TransformAiFix.TOOL,
+                "Sets the script of a step of the Transform tab to your fix, after the user asked to fix it: the user "
+                                     + "confirms the change first. Returns what the step gives then.",
+                Map.of("step", propDef("integer", "The step, from 1"),
+                        "script", propDef("string", "The fixed script: an expression, or a data format with its options")),
+                List.of("step", "script")), args -> TransformAiFix.call(r.facade(), args)));
+        tools.add(tool(toolDef(
                 TuiToolGroups.CHAOS_CHANGE_TOOL,
                 "Changes a chaos rule after the user confirms: the rule with the id gets the new rule and its next "
                                                  + "version; the report keeps the old one.",
@@ -465,7 +472,9 @@ final class TuiToolDefinitions {
         addSemanticTools(tools, r);
         tools.add(tool(toolDef(
                 "tui_set_input",
-                "Edit without submitting. SQL: sql. HTTP: path/body/method/content-type/accept. Spans/Classpath: filter. "
+                "Edit without submitting. SQL: sql. Transform (runs): sample, steps (JSON [{kind,script}]), "
+                                 + "step (number), kind (language, unmarshal, marshal), script. "
+                                 + "HTTP: path/body/method/content-type/accept. Spans/Classpath: filter. "
                                  + "Semantic: input, inputMode(text/json), parameter.<name> (maps/lists as JSON); "
                                  + "Sample: sample (exchange JSON), sample.{body,headers,variables}. "
                                  + "Audit: audit.{view,filter,page(latest/older),eventId,case}. "

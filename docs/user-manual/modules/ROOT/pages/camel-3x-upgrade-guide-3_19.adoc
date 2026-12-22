@@ -120,5 +120,6 @@ The introduction of this option changes the default redirect behaviour for produ
 
 The following components that had been marked as deprecated, were removed in this release:
 
-* camel-ahc
-* camel-ahc-ws
+* camel-ahc: use xref:components::http-component.adoc[HTTP] or xref:components::vertx-http-component.adoc[Vert.x HTTP]
+* camel-ahc-ws: use xref:components::vertx-websocket-component.adoc[Vert.x WebSocket]. A consumer that connects to a
+remote WebSocket server as a client needs `consumeAsClient=true` (since Camel 3.21).

@@ -43,7 +43,7 @@ import org.slf4j.LoggerFactory;
 
 /**
  * Switches camel-chaos on in a {@link CamelContext}, found on the classpath ({@code META-INF/services}).
- * <p/>
+ * <p>
  * When the context initializes, before its routes are created, the plugin reads the {@code camel.chaos.*} options from
  * the properties component, and installs the hooks of chaos only with profile {@code dev} or with
  * {@code camel.chaos.enabled=true}, and never with profile {@code prod}. Otherwise it fails closed: nothing is

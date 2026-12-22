@@ -141,7 +141,6 @@ public abstract class YamlModelWriterSupport {
         doWriteElementRefList(jo, "steps", list, writer);
     }
 
-    @SuppressWarnings("unchecked")
     protected <T> void doWriteChildList(
             JsonObject jo, String wrapperKey, String itemKey, List<T> list, Function<T, JsonObject> writer) {
         if (list != null && !list.isEmpty()) {
@@ -194,7 +193,6 @@ public abstract class YamlModelWriterSupport {
         return answer;
     }
 
-    @SuppressWarnings("unchecked")
     protected void doWriteStringList(JsonObject jo, String wrapperKey, String itemKey, List<String> list) {
         if (list != null && !list.isEmpty()) {
             JsonArray arr = new JsonArray();

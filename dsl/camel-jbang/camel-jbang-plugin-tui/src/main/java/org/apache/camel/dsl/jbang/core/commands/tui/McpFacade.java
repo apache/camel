@@ -1292,6 +1292,28 @@ class McpFacade {
      * when the call goes ahead: there is nothing to confirm, the user confirmed it, or a tape drives the monitor (then
      * nothing asks, CAMEL-25444). Otherwise returns the result that tells the model the user rejected it.
      */
+    /**
+     * Sets the script of a step of the Transform tab to the one the AI fixed, following the write mode: confirm shows
+     * the diff, auto applies it, live types it. While a tape drives the monitor nothing asks: it is applied.
+     */
+    JsonObject transformScript(int step, String script) {
+        boolean ask = ctx == null || !ctx.tapeDriven.getAsBoolean();
+        if (tabRegistry == null || tabRegistry.transformTab() == null || bridge == null) {
+            JsonObject result = new JsonObject();
+            result.put("status", "error");
+            result.put("message", "There is no Transform tab to set the script in");
+            return result;
+        }
+        // the fix shows in the Transform tab: there its diff waits, or it is typed
+        navigateToTab("Transform");
+        return tabRegistry.transformTab().proposeFix(step, script, ask ? writeMode : WriteMode.AUTO);
+    }
+
+    /** Whether Shift+F8 on the Transform tab asked the AI for a fix, so the AI panel offers its tool. */
+    boolean transformFixOffered() {
+        return ctx != null && ctx.transformFixOffered;
+    }
+
     JsonObject confirm(ToolConfirms.Call call) {
         if (call == null || ctx != null && ctx.tapeDriven.getAsBoolean()) {
             return null;

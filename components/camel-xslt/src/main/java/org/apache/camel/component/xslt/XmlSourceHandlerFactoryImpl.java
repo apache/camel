@@ -85,11 +85,11 @@ public class XmlSourceHandlerFactoryImpl implements SourceHandlerFactory {
 
     /**
      * Checks whether we need an {@link InputStream} to access the message body.
-     * <p/>
+     * <p>
      * Depending on the content in the message body, we may not need to convert to {@link InputStream}.
      *
      * @param  exchange the current exchange
-     * @return          <tt>true</tt> to convert to {@link InputStream} beforehand converting to {@link Source}
+     * @return          <code>true</code> to convert to {@link InputStream} beforehand converting to {@link Source}
      *                  afterwards.
      */
     protected boolean isInputStreamNeeded(Exchange exchange) {
@@ -118,7 +118,7 @@ public class XmlSourceHandlerFactoryImpl implements SourceHandlerFactory {
 
     /**
      * Converts the inbound body to a {@link Source}, if the body is <b>not</b> already a {@link Source}.
-     * <p/>
+     * <p>
      * This implementation will prefer to source in the following order:
      * <ul>
      * <li>StAX - If StAX is allowed</li>

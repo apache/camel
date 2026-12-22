@@ -402,7 +402,101 @@ Configure data format options with `--option` (repeatable):
 $ camel transform message --body=file:daltons.csv --dataformat=csv --option=captureHeaderRecord=true
 ----
 
+An option the data format does not have is an error that lists the options it has, so a typo such as `useMap` for
+`useMaps` is not silently ignored:
+
+[source,bash]
+----
+$ camel transform message --body=file:orders.csv --dataformat=csv --option=useMap=true
+The data format csv has no option useMap; its options are: format, commentMarkerDisabled, commentMarker, delimiter, ...
+----
+
 NOTE: Some data formats require complex options that cannot be set from the command line.
+
+==== Marshalling
+
+By default a data format unmarshals. Use `--direction=marshal` to go the other way, from data to text or bytes. A body of
+JSON is marshalled as the `Map` or `List` it parses to, as a route has it after `unmarshal: json`:
+
+[source,bash]
+----
+$ camel transform message --body='[{"sku": "MUG", "qty": 2}]' --dataformat=csv --direction=marshal
+----
+
+A body that is not JSON, such as the text to encode with `base64`, is marshalled as text. `--direction=marshal` requires
+Camel 4.25 or newer.
+
+==== Comparing the input and the output
+
+Use `--compare` to see the input and the output side by side, each under its Java class, and the shape of a `Map`
+or `List`. That shows the change of shape by eye, such as a CSV text in and a `List` of `Map` out. In a terminal
+too narrow for two columns, the output is shown under the input.
+
+Given this CSV file (`orders.csv`):
+
+[source,text]
+----
+sku,qty
+MUG,2
+TEE,1
+----
+
+[source,bash]
+----
+$ camel transform message --body=file:orders.csv --dataformat=csv --option=useMaps=true --compare --pretty
+----
+
+Output:
+
+[source,text]
+----
+2026-12-19 12:04:31.112  55793 --- Message transformed (success) (12ms)
+Input: java.lang.String                                    │ Output: java.util.ArrayList
+                                                           │ a List of 2 elements, each a Map of 2 keys: sku, qty
+───────────────────────                                    │ ────────────────────────────────────────────────────
+sku,qty                                                    │ [
+MUG,2                                                      │   {
+TEE,1                                                      │     "sku" : "MUG",
+                                                           │     "qty" : "2"
+                                                           │   },
+                                                           │   {
+                                                           │     "sku" : "TEE",
+                                                           │     "qty" : "1"
+                                                           │   }
+                                                           │ ]
+----
+
+When the transformation fails, the exception is shown as without `--compare`.
+
+==== The answer as JSON
+
+Use `--json` to get the answer of a data format as JSON, for a script or a test to read:
+
+[source,bash]
+----
+$ camel transform message --body=file:orders.csv --dataformat=csv --option=useMaps=true --json
+----
+
+Output:
+
+[source,json]
+----
+{
+  "dataFormat": "csv",
+  "direction": "unmarshal",
+  "evaluatedIn": "an empty Camel this command started (pid 55793)",
+  "status": "ok",
+  "output": "[{\"sku\":\"MUG\",\"qty\":\"2\"},{\"sku\":\"TEE\",\"qty\":\"1\"}]",
+  "note": "the output is shown as JSON",
+  "outputClass": "java.util.ArrayList",
+  "outputShape": "a List of 2 elements, each a Map of 2 keys: sku, qty"
+}
+----
+
+A failed transformation has `"status": "error"` and the `error`, and the command exits with a failure.
+
+TIP: This is the answer the `camel_eval_dataformat` tool of the MCP server gives an AI agent, from the same code, so
+you see what the agent sees (see xref:camel-jbang-mcp.adoc[Camel MCP]).
 
 == Converting DataWeave to DataSonnet
 
@@ -442,6 +536,12 @@ camel eval expression myApp --language=simple --template='${header.myHeader}'
 ----
 
 Use `--predicate` to evaluate as a boolean predicate instead of a value expression.
+
+TIP: In the Camel TUI, the xref:camel-jbang-tui-observe.adoc#_transform[Transform tab] shows the sample, the
+expression and its output side by side, and runs the expression as you type, with data formats as steps before and
+after it.
+
+image::jbang/camel-tui-observe-transform.png[A message of History tried in three steps: unmarshal json, a groovy script that reads its header CamelFileName, and marshal jacksonXml, all run in the integration; the panes show step 3, with the output of step 2 as its Before and the XML as its After]
 
 == Transforming route DSL format
 

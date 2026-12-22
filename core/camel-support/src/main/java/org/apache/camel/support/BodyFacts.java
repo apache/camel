@@ -20,6 +20,7 @@ import java.io.ByteArrayOutputStream;
 import java.io.File;
 import java.io.InputStream;
 import java.io.Reader;
+import java.lang.reflect.Array;
 import java.lang.reflect.Modifier;
 import java.net.URI;
 import java.net.URL;
@@ -27,6 +28,7 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Path;
 import java.time.temporal.Temporal;
 import java.time.temporal.TemporalAmount;
+import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Date;
 import java.util.Iterator;
@@ -614,6 +616,85 @@ public final class BodyFacts {
         return label != null && !label.isBlank()
                 ? node.getShortName() + " (" + StringHelper.limitLength(URISupport.sanitizeUri(label), 60) + ")"
                 : node.getShortName();
+    }
+
+    /** Stands for a null element of a collection in {@link #shape(Object)}, so its class can be asked. */
+    private static final Object NULL_ELEMENT = new Object();
+
+    /**
+     * The shape of data in plain words: the keys of a Map, the size of a List and what its elements are. As text a List
+     * of one Map and the Map itself read almost alike ([{sku=A}] and {sku=A}), and the shape is what the next step of a
+     * route depends on (CAMEL-28597).
+     *
+     * <pre>
+     * a Map of 3 keys: orderId, customer, items
+     * a List of 2 elements, each a Map of 2 keys: sku, qty
+     * a List of 3 elements: Integer, String, Map
+     * </pre>
+     *
+     * @param  value the value, may be null
+     * @return       the shape, or null for a value that is not a Map, a collection or an array (text, a number, an
+     *               object), whose class says what it is
+     */
+    public static String shape(Object value) {
+        if (value instanceof Map<?, ?> map) {
+            return mapShape(map);
+        }
+        List<Object> elements;
+        String what;
+        if (value instanceof Collection<?> c) {
+            elements = c.stream().map(e -> e == null ? NULL_ELEMENT : e).toList();
+            what = value instanceof List<?> ? "List" : value instanceof Set<?> ? "Set" : "collection";
+        } else if (value != null && value.getClass().isArray() && !(value instanceof byte[])
+                && !(value instanceof char[])) {
+            int length = Array.getLength(value);
+            elements = new ArrayList<>(length);
+            for (int i = 0; i < length; i++) {
+                Object e = Array.get(value, i);
+                elements.add(e == null ? NULL_ELEMENT : e);
+            }
+            what = "array";
+        } else {
+            return null;
+        }
+        String article = "array".equals(what) ? "an " : "a ";
+        if (elements.isEmpty()) {
+            return "an empty " + what;
+        }
+        String size = article + what + " of " + elements.size() + (elements.size() == 1 ? " element" : " elements");
+        String each = elements.size() == 1 ? ", " : ", each ";
+        Object first = elements.get(0);
+        if (elements.stream().allMatch(e -> e instanceof Map<?, ?>)) {
+            // the rows of JSON or CSV data: a Map each, whatever its class
+            Map<?, ?> m = (Map<?, ?>) first;
+            if (elements.stream().allMatch(e -> ((Map<?, ?>) e).keySet().equals(m.keySet()))) {
+                return size + each + mapShape(m);
+            }
+            // the keys of the first, as the others have other keys
+            return size + ", each a Map, the first " + mapShape(m).substring("a Map ".length());
+        }
+        if (elements.stream().map(Object::getClass).distinct().count() == 1) {
+            return size + each + (first == NULL_ELEMENT ? "null" : article(typeName(first)));
+        }
+        StringJoiner kinds = new StringJoiner(", ");
+        elements.stream().map(e -> e == NULL_ELEMENT ? "null" : typeName(e)).distinct().forEach(kinds::add);
+        return size + ": " + kinds;
+    }
+
+    private static String mapShape(Map<?, ?> map) {
+        if (map.isEmpty()) {
+            return "an empty Map";
+        }
+        StringJoiner keys = new StringJoiner(", ");
+        map.keySet().stream().limit(MAX_KEYS).forEach(k -> keys.add(String.valueOf(k)));
+        int more = map.size() - MAX_KEYS;
+        return "a Map of " + map.size() + (map.size() == 1 ? " key: " : " keys: ") + keys
+               + (more > 0 ? " and " + more + " more" : "");
+    }
+
+    /** The name with a or an before it: a Map, an Integer. */
+    private static String article(String name) {
+        return ("AEIOU".indexOf(Character.toUpperCase(name.charAt(0))) >= 0 ? "an " : "a ") + name;
     }
 
     /**

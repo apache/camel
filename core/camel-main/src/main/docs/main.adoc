@@ -85,7 +85,7 @@ The camel.main supports 132 options, which are listed below.
 | `camel.main.jmxUpdateRouteEnabled` | Whether to allow updating routes at runtime via JMX using the ManagedRouteMBean. This is disabled by default, but can be enabled for development and troubleshooting purposes, such as updating routes in an existing running Camel via JMX and other tools. | false | boolean
 | `camel.main.loadHealthChecks` | Whether to load custom health checks by scanning the classpath for META-INF/services/org/apache/camel/health-check/*-check files. | false | boolean
 | `camel.main.loadStatisticsEnabled` | Sets whether Camel load (inflight messages, not cpu) statistics is enabled (something like the unix load average). The statistics requires to have camel-management on the classpath as JMX is required. The default value is false. | false | boolean
-| `camel.main.loadTypeConverters` | Whether to load custom type converters by scanning classpath. This is used for backwards compatibility with Camel 2.x. It's recommended to migrate to use fast type converter loading by setting Converter(loader = true) on your custom type converter classes. | false | boolean
+| `camel.main.loadTypeConverters` | Whether to load custom type converters by scanning classpath. This is used for backwards compatibility with Camel 2.x. It's recommended to migrate to use fast type converter loading by setting Converter(generateLoader = true) on your custom type converter classes. | false | boolean
 | `camel.main.logDebugMaxChars` | The maximum number of characters of the message body to include when Camel logs a message, such as in the log component and the error handler; a longer body is clipped. Use -1 to not log the body at all. When not set, the default limit of each logger applies. |  | int
 | `camel.main.logExhaustedMessageBody` | Sets whether to log exhausted message body with message history. Default is false. | false | boolean
 | `camel.main.logLanguage` | To configure the language to use for Log EIP. By default, the simple language is used. However, Camel also supports other languages such as groovy. |  | String
@@ -307,7 +307,7 @@ The camel.management supports 31 options, which are listed below.
 
 
 === Camel Debugger configurations
-The camel.debug supports 15 options, which are listed below.
+The camel.debug supports 16 options, which are listed below.
 
 [width="100%",cols="2,5,^1,2",options="header"]
 |===
@@ -316,6 +316,7 @@ The camel.debug supports 15 options, which are listed below.
 | `camel.debug.bodyIncludeStreams` | Whether to include the message body of stream based messages. If enabled then beware the stream may not be re-readable later. See more about Stream Caching. | false | boolean
 | `camel.debug.bodyMaxChars` | The maximum number of characters of the message body that the debugger shows; a longer body is clipped. 0 means no limit, and a negative value leaves the body out. | 32768 | int
 | `camel.debug.breakpoints` | Allows to pre-configure breakpoints (node ids) to use with debugger on startup. Multiple ids can be separated by comma. Use special value _all_routes_ to add a breakpoint for the first node for every route, in other words this makes it easy to debug from the beginning of every route without knowing the exact node ids. |  | String
+| `camel.debug.debugTemplates` | Which routes created from route templates or Kamelets the debugger can stop in: none, custom (the templates and Kamelets that are not from the Kamelet catalog, such as the Kamelets of the project) or all (also the Kamelets of the catalog). With none, stepping runs a Kamelet as one step. The _all_routes_ breakpoints are not added to these routes: the debugger steps into them. | none | String
 | `camel.debug.enabled` | Whether to enable the debugger, which suspends exchanges at breakpoints so that tooling can inspect them and step through the routes. | false | boolean
 | `camel.debug.fallbackTimeout` | How long, in seconds, an exchange stays suspended at a breakpoint before it continues on its own, when the debugger does not resume it. | 300 | long
 | `camel.debug.includeException` | Whether to include the exception of a failed exchange in the message that the debugger shows. | true | boolean
@@ -1051,6 +1052,44 @@ Package scanning can be turned off by setting `camel.main.basePackageScanEnabled
 
 There is a little overhead when using package scanning as Camel performs this scan during startup.
 
+== Where properties are loaded from
+
+By default, Camel Main loads `application.properties` from the classpath.
+The file is optional: the default location is `classpath:application.properties;optional=true`.
+
+When a profile is set, Camel Main also loads `application-<profile>.properties` from the classpath, if it exists.
+Camel Main takes the profile from the first of these that is set:
+
+* the JVM system property `camel.main.profile`, or the OS environment variable `CAMEL_MAIN_PROFILE`
+* the profile set in Java, such as `main.configure().withProfile("dev")`, or the `-profile` argument of `Main`
+* `camel.main.profile` in `application.properties`
+
+To load the properties from other locations, set the locations in one of these ways, which are checked in this order:
+
+* the `-pl` (or `-propertiesLocation`) argument of `Main`, or `main.setPropertyPlaceholderLocations(...)` in Java
+* the JVM system property `camel.main.property-placeholder-location`, or the OS environment variable
+`CAMEL_MAIN_PROPERTY_PLACEHOLDER_LOCATION`
+
+The `Main` arguments only apply when the application passes them on with `main.run(args)`.
+These locations replace the default locations, including the profile file.
+To still load `application.properties`, add it to the list:
+
+[source,bash]
+----
+java -jar myapp.jar -pl classpath:application.properties,file:/etc/myapp/myapp.properties
+----
+
+Separate multiple locations with a comma.
+A location without a prefix is on the classpath; use `file:` for a file on the file system.
+Add `;optional=true` to a location to ignore it when the file does not exist.
+The files must use the `.properties` syntax: Camel Main does not read `application.yaml`.
+
+When the same key is in more than one location, the value from the first location wins.
+So the values in the profile file win over the values in `application.properties`.
+JVM system properties and OS environment variables override the values from the files.
+For more ways to add properties, see the `camel.main.fileConfigurations` and `camel.main.cloudPropertiesLocation`
+options above.
+
 == Configuring Camel Main applications
 
 You can use _configuration_ classes to configure Camel Main applications from Java.
@@ -1387,6 +1426,50 @@ camel.beans.myprojects[2] = Quarkus
 ----
 
 The List is registered in the Camel Registry with the name `myprojects`.
+
+== Running until the work is done
+
+`Main.run()` starts Camel and blocks until Camel is stopped, for example when the JVM is terminated.
+`Main.start()` starts Camel and returns right away. Your own code then decides when to call `stop()`.
+
+A batch job that must stop when its work is done can use `run()` with one of these options:
+
+[width="100%",cols="1,3",options="header"]
+|===
+| Option | Description
+| `camel.main.durationMaxSeconds` | Stop after this many seconds.
+| `camel.main.durationMaxIdleSeconds` | Stop when Camel has been idle for this many seconds: no message was created, completed or failed, and no message is inflight.
+| `camel.main.durationMaxMessages` | Stop after this many messages are done (completed or failed).
+| `camel.main.durationMaxAction` | What to do when a limit is hit: `shutdown` (the default) stops Camel and the JVM, and `stop` only stops the routes.
+|===
+
+For example, to import the files in a directory and stop when there have been no new files for 10 seconds:
+
+[source,properties]
+----
+camel.main.durationMaxIdleSeconds = 10
+----
+
+`camel.main.duration` is an alias of `durationMaxSeconds` that accepts a time unit, such as `5m`.
+`camel.main.durationHitExitCode` sets the exit code of the JVM when a limit is hit.
+
+These options apply to the whole application. To stop or suspend one route after a number of messages or seconds,
+use a `DurationRoutePolicy` on that route. It has no idle timeout:
+
+[source,java]
+----
+DurationRoutePolicy policy = new DurationRoutePolicy();
+policy.setMaxMessages(100);
+policy.setAction(DurationRoutePolicy.Action.STOP_ROUTE);
+
+from("file:inbox").routeId("import").routePolicy(policy)
+    .to("log:import");
+----
+
+A polling consumer, such as the xref:components::file-component.adoc[File] component, can tell the route that there is
+nothing to poll: with `sendEmptyMessageWhenIdle=true` it sends a message without a body when a poll finds nothing.
+The route can then stop itself, for example with the xref:components::controlbus-component.adoc[Control Bus]
+(`controlbus:route?routeId=current&action=stop`).
 
 == Examples
 

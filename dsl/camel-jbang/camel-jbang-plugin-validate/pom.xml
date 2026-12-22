@@ -58,6 +58,13 @@
             <type>test-jar</type>
             <scope>test</scope>
         </dependency>
+        <!-- the semantic block of the YAML DSL (normalize keeps it) -->
+        <dependency>
+            <groupId>org.apache.camel</groupId>
+            <artifactId>camel-semantic</artifactId>
+            <version>${project.version}</version>
+            <scope>test</scope>
+        </dependency>
         <dependency>
             <groupId>org.apache.camel</groupId>
             <artifactId>camel-test-junit6</artifactId>

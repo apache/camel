@@ -53,7 +53,7 @@ public class PineconeVectorDbConfiguration implements Cloneable {
 
     @UriParam(label = "producer",
               description = "The similarity metric of the index that CREATE_SERVERLESS_INDEX and CREATE_POD_INDEX create:"
-                            + " cosine, euclidean or dotproduct, in lower case. CREATE_SERVERLESS_INDEX requires it,"
+                            + " cosine, euclidean or dotproduct. CREATE_SERVERLESS_INDEX requires it,"
                             + " CREATE_POD_INDEX uses cosine if not set. The CamelPineconeCollectionSimilarityMetric header,"
                             + " when set, wins over this option.")
     private String collectionSimilarityMetric;
@@ -122,7 +122,7 @@ public class PineconeVectorDbConfiguration implements Cloneable {
 
     /**
      * The similarity metric of the index that CREATE_SERVERLESS_INDEX and CREATE_POD_INDEX create: cosine, euclidean or
-     * dotproduct, in lower case. CREATE_SERVERLESS_INDEX requires it, CREATE_POD_INDEX uses cosine if not set. The
+     * dotproduct. CREATE_SERVERLESS_INDEX requires it, CREATE_POD_INDEX uses cosine if not set. The
      * CamelPineconeCollectionSimilarityMetric header, when set, wins over this option.
      */
     public void setCollectionSimilarityMetric(String collectionSimilarityMetric) {

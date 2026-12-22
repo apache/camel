@@ -31,7 +31,6 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 class OpenFeatureInMemoryProviderTest extends CamelTestSupport {
 
-    @SuppressWarnings("unchecked")
     private static Map<String, Flag<?>> flagDefinitions() {
         return Map.of(
                 "feature-x", Flag.<Boolean> builder()

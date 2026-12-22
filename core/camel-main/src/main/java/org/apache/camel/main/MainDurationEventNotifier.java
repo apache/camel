@@ -108,23 +108,21 @@ public class MainDurationEventNotifier extends EventNotifierSupport implements N
             return;
         }
 
-        boolean complete = false;
-        if (maxMessages > 0) {
-            complete = event.getType() == CamelEvent.Type.ExchangeCompleted
-                    || event.getType() == CamelEvent.Type.ExchangeFailed;
+        // completed or failed: counted for maxMessages, and activity for the idle time, also without maxMessages
+        final boolean complete = event.getType() == CamelEvent.Type.ExchangeCompleted
+                || event.getType() == CamelEvent.Type.ExchangeFailed;
 
-            if (complete) {
-                doneMessages.increment();
-                final int doneCount = doneMessages.intValue();
-                final boolean result = doneCount >= maxMessages;
+        if (maxMessages > 0 && complete) {
+            doneMessages.increment();
+            final int doneCount = doneMessages.intValue();
+            final boolean result = doneCount >= maxMessages;
 
-                if (LOG.isTraceEnabled()) {
-                    LOG.trace("Duration max messages check {} >= {} -> {}", doneCount, maxMessages, result);
-                }
+            if (LOG.isTraceEnabled()) {
+                LOG.trace("Duration max messages check {} >= {} -> {}", doneCount, maxMessages, result);
+            }
 
-                if (result && shutdownStrategy.isRunAllowed()) {
-                    triggerDoneEvent();
-                }
+            if (result && shutdownStrategy.isRunAllowed()) {
+                triggerDoneEvent();
             }
         }
 

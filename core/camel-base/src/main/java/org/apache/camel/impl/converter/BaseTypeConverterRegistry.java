@@ -144,7 +144,7 @@ public abstract class BaseTypeConverterRegistry extends CoreTypeConverterRegistr
 
     /**
      * Loads the core type converters which is mandatory to use Camel, and also loads the fast type converters
-     * (generated via @Converter(loader = true).
+     * (generated via @Converter(generateLoader = true)).
      */
     public void loadCoreAndFastTypeConverters() throws Exception {
         Collection<String> names = findTypeConverterLoaderClasses();

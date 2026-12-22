@@ -165,6 +165,64 @@ YAML::
 ----
 ====
 
+== Decoding a property value
+
+camel-base64 also adds the `base64` xref:manual::property-placeholder-functions.adoc[property placeholder function],
+which decodes a Base64 value. Camel finds the function when camel-base64 is on the classpath.
+
+* `{{base64:my.key}}` looks up the property `my.key` and decodes its value.
+* `{{base64:decode:Q2FtZWw=}}` decodes the value as it is written (here to `Camel`).
+* `{{base64:?my.key}}` is an xref:manual::using-propertyplaceholder.adoc#_using_optional_property_placeholders[optional]
+placeholder, for a property that may be missing.
+
+The decoded bytes are returned as text, in the default charset of the JVM.
+
+For example, with the password stored Base64 encoded in `application.properties`:
+
+[source,properties]
+----
+my.password = c2VjcmV0
+----
+
+The endpoint gets the decoded password (`secret`):
+
+[tabs]
+====
+Java::
++
+[source,java]
+----
+from("direct:start")
+    .to("ftp://scott@myserver?password={{base64:my.password}}");
+----
+
+XML::
++
+[source,xml]
+----
+<route>
+  <from uri="direct:start"/>
+  <to uri="ftp://scott@myserver?password={{base64:my.password}}"/>
+</route>
+----
+
+YAML::
++
+[source,yaml]
+----
+- route:
+    from:
+      uri: direct:start
+      steps:
+        - to:
+            uri: "ftp://scott@myserver?password={{base64:my.password}}"
+----
+====
+
+The property can come from any source of the properties component, such as a
+xref:manual::using-propertyplaceholder.adoc#_using_third_party_property_sources[third party property source]
+that reads the properties from a database table.
+
 == Dependencies
 
 To use Base64 in your Camel routes, you need to add a dependency on

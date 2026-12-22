@@ -131,6 +131,39 @@ The `CamelContext.addRoutes(RouterBuilder builder)` method invokes `builder.setC
 
 The `RouteBuilder.from(String uri)` method invokes `getEndpoint(uri)` on the `CamelContext` associated with the `RouteBuilder` object to get the specified `Endpoint` and then puts a `FromBuilder` _wrapper_ around this `Endpoint`. The `FromBuilder.filter(Predicate predicate)` method creates a `FilterProcessor` object for the `Predicate` (that is, condition) object built from the `header("foo").isEqualTo("bar")` expression. In this way, these operations incrementally build up a `Route` object (with a `RouteBuilder` wrapper around it) and add it to the `CamelContext` instance associated with the `RouteBuilder`.
 
+=== When values in configure() are computed
+
+The `configure()` method runs once, when the routes are added to the `CamelContext`.
+Java code in the arguments of a DSL method also runs then, and its result is fixed.
+Every message gets the same value.
+
+For example, these routes compute the value once:
+
+._Java-only: values computed once, when the route is built_
+[source,java]
+----
+from("direct:a")
+    .setHeader("time", simple(String.valueOf(System.currentTimeMillis())))
+    .setBody(constant(new Foo()))
+    .log(body().toString());
+----
+
+The `time` header has the same timestamp for every message, and every message gets the same `Foo` instance.
+The log message is the text `body`, as `body().toString()` is the name of the expression, not the message body.
+
+To compute a value for each message, use a Simple function or a lambda that Camel calls for each message:
+
+._Java-only: values computed for each message_
+[source,java]
+----
+from("direct:a")
+    .setHeader("time", simple("${date:millis}"))
+    .setBody(e -> new Foo())
+    .log("${body}");
+----
+
+`setHeader(String, Supplier)` and `setBody(Function<Exchange, R>)` also take a lambda, such as `setHeader("time", () -> System.currentTimeMillis())`.
+
 
 == More Information
 

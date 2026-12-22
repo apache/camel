@@ -150,7 +150,7 @@ public class CoAPEndpoint extends DefaultEndpoint implements EndpointServiceLoca
                             + " verifier). When not set, the clientAuthentication of the server parameters of"
                             + " sslContextParameters is used, and else NONE.")
     private CertificateAuthenticationMode clientAuthentication;
-    @UriParam(label = "security", enums = "NONE,WANT,REQUIRE",
+    @UriParam(label = "security",
               description = "The alias of the key entry in the key store of sslContextParameters that holds the private key"
                             + " and certificate chain for coaps (DTLS): the identity of a consumer, or of a producer for"
                             + " client authentication. When not set, the first key entry of the key store is used. Not used"
@@ -521,23 +521,35 @@ public class CoAPEndpoint extends DefaultEndpoint implements EndpointServiceLoca
     }
 
     public boolean isClientAuthenticationRequired() {
-        CertificateAuthenticationMode clientAuth = clientAuthentication;
-        if (clientAuth == null && sslContextParameters != null && sslContextParameters.getServerParameters() != null) {
-            clientAuth = CertificateAuthenticationMode
-                    .valueOf(sslContextParameters.getServerParameters().getClientAuthentication());
-        }
-
-        return clientAuth == CertificateAuthenticationMode.NEEDED;
+        return getClientAuthenticationMode() == CertificateAuthenticationMode.NEEDED;
     }
 
     public boolean isClientAuthenticationWanted() {
-        CertificateAuthenticationMode clientAuth = clientAuthentication;
-        if (clientAuth == null && sslContextParameters != null && sslContextParameters.getServerParameters() != null) {
-            clientAuth = CertificateAuthenticationMode
-                    .valueOf(sslContextParameters.getServerParameters().getClientAuthentication());
-        }
+        return getClientAuthenticationMode() == CertificateAuthenticationMode.WANTED;
+    }
 
-        return clientAuth != null && ClientAuthentication.valueOf(String.valueOf(clientAuth)) == ClientAuthentication.WANT;
+    /**
+     * The client authentication of a server: the clientAuthentication option, or else the clientAuthentication of the
+     * server parameters of sslContextParameters, whose values (NONE, WANT, REQUIRE) are those of
+     * {@link ClientAuthentication} and are mapped to the Californium ones (NONE, WANTED, NEEDED).
+     */
+    private CertificateAuthenticationMode getClientAuthenticationMode() {
+        if (clientAuthentication != null) {
+            return clientAuthentication;
+        }
+        if (sslContextParameters == null || sslContextParameters.getServerParameters() == null
+                || sslContextParameters.getServerParameters().getClientAuthentication() == null) {
+            return null;
+        }
+        String value = sslContextParameters.getServerParameters().getClientAuthentication();
+        if (getCamelContext() != null) {
+            value = getCamelContext().resolvePropertyPlaceholders(value);
+        }
+        return switch (ClientAuthentication.valueOf(value)) {
+            case NONE -> CertificateAuthenticationMode.NONE;
+            case WANT -> CertificateAuthenticationMode.WANTED;
+            case REQUIRE -> CertificateAuthenticationMode.NEEDED;
+        };
     }
 
     /**

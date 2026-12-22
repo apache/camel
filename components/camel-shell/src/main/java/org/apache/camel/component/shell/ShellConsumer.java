@@ -21,7 +21,9 @@ import java.util.concurrent.ExecutorService;
 import org.apache.camel.Exchange;
 import org.apache.camel.Processor;
 import org.apache.camel.support.DefaultConsumer;
+import org.jline.reader.EndOfFileException;
 import org.jline.reader.LineReader;
+import org.jline.reader.UserInterruptException;
 import org.jline.terminal.Terminal;
 import org.jline.utils.AttributedStringBuilder;
 import org.jline.utils.AttributedStyle;
@@ -75,14 +77,13 @@ public class ShellConsumer extends DefaultConsumer {
 
                 String line;
                 try {
-                    line = lineReader.readLine(coloredPrompt);
+                    line = readLine(lineReader, coloredPrompt);
                 } catch (Exception e) {
                     LOG.error("Error reading line from shell", e);
                     break;
                 }
 
                 if (line == null) {
-                    LOG.info("Shell consumer received EOF (null line), exiting loop.");
                     break;
                 }
 
@@ -116,6 +117,22 @@ public class ShellConsumer extends DefaultConsumer {
         } finally {
             LOG.info("Shell consumer loop finished.");
             getEndpoint().getCamelContext().stop();
+        }
+    }
+
+    /**
+     * Reads the next line the user types, or returns null when the user ends the shell: Ctrl+D (end of input) or
+     * Ctrl+C. JLine reports both with an exception, which is not an error.
+     */
+    static String readLine(LineReader lineReader, String prompt) {
+        try {
+            return lineReader.readLine(prompt);
+        } catch (EndOfFileException e) {
+            LOG.info("Shell consumer received EOF (Ctrl+D), exiting loop.");
+            return null;
+        } catch (UserInterruptException e) {
+            LOG.info("Shell consumer received interrupt (Ctrl+C), exiting loop.");
+            return null;
         }
     }
 

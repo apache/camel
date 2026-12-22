@@ -315,7 +315,6 @@ public class BlobOperations {
         }
     }
 
-    @SuppressWarnings("rawtypes")
     private String determineFilePath(final Exchange exchange) {
         // First check header
         String filePath = configurationProxy.getFilePath(exchange);

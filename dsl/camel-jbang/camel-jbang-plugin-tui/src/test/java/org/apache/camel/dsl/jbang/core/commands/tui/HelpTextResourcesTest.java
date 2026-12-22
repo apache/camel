@@ -68,6 +68,7 @@ class HelpTextResourcesTest {
             "startup",
             "threads",
             "timeline",
+            "transform",
             "transformers",
             "type-converters");
 

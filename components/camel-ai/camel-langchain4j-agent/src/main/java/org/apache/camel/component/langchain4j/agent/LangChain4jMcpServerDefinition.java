@@ -226,7 +226,6 @@ public class LangChain4jMcpServerDefinition {
      * expire, at the cost of deferring misconfiguration errors (wrong profile name, unreachable OIDC server) to the
      * first request rather than surfacing them at endpoint start.
      */
-    @SuppressWarnings("deprecation")
     private McpTransport buildTransport(CamelContext camelContext) throws Exception {
         if ("http".equalsIgnoreCase(transportType) || "streamableHttp".equalsIgnoreCase(transportType)) {
             if (url == null || url.trim().isEmpty()) {

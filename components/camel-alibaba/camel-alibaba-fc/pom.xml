@@ -48,6 +48,16 @@
             <version>${project.version}</version>
         </dependency>
 
+        <!-- createTeaConfig needs tea-openapi 0.3.22 or later, and tea-openapi needs the tea-util of the same
+             release. Declared before the SDK, which depends on older versions, so that these win in applications too -->
+        <dependency>
+            <groupId>com.aliyun</groupId>
+            <artifactId>tea-openapi</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>com.aliyun</groupId>
+            <artifactId>tea-util</artifactId>
+        </dependency>
         <dependency>
             <groupId>com.aliyun</groupId>
             <artifactId>fc_open20210406</artifactId>

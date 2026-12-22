@@ -579,7 +579,7 @@ public class BeanInfo {
      *
      * @param  pojo                         the bean to invoke a method on
      * @param  exchange                     the message exchange
-     * @param  name                         an optional name of the method that must match, use <tt>null</tt> to
+     * @param  name                         an optional name of the method that must match, use <code>null</code> to
      *                                      indicate all methods
      * @return                              the method to invoke or null if no definitive method could be matched
      * @throws AmbiguousMethodCallException is thrown if cannot choose method due to ambiguity
@@ -1296,12 +1296,12 @@ public class BeanInfo {
 
     /**
      * Do we have a method with the given name?
-     * <p/>
+     * <p>
      * Shorthand method names for getters is supported, so you can pass in eg 'name' and Camel will can find the real
      * 'getName' method instead.
      *
      * @param  methodName the method name
-     * @return            <tt>true</tt> if we have such a method.
+     * @return            <code>true</code> if we have such a method.
      */
     public boolean hasMethod(String methodName) {
         return getOperations(methodName) != null;
@@ -1309,12 +1309,12 @@ public class BeanInfo {
 
     /**
      * Do we have a static method with the given name.
-     * <p/>
+     * <p>
      * Shorthand method names for getters is supported, so you can pass in eg 'name' and Camel will can find the real
      * 'getName' method instead.
      *
      * @param  methodName the method name
-     * @return            <tt>true</tt> if we have such a static method.
+     * @return            <code>true</code> if we have such a static method.
      */
     public boolean hasStaticMethod(String methodName) {
         List<MethodInfo> methods = getOperations(methodName);
@@ -1374,12 +1374,12 @@ public class BeanInfo {
 
     /**
      * Get the operation(s) with the given name. We can have multiple when methods is overloaded.
-     * <p/>
+     * <p>
      * Shorthand method names for getters is supported, so you can pass in eg 'name' and Camel will can find the real
      * 'getName' method instead.
      *
      * @param  methodName the method name
-     * @return            the found method, or <tt>null</tt> if not found
+     * @return            the found method, or <code>null</code> if not found
      */
     private List<MethodInfo> getOperations(String methodName) {
         // do not use qualifier for name

@@ -21,6 +21,8 @@ public class EhcacheAggregationRepositoryConfigurer extends org.apache.camel.sup
         switch (ignoreCase ? name.toLowerCase(Locale.ROOT) : name) {
         case "allowserializedheaders":
         case "allowSerializedHeaders": target.setAllowSerializedHeaders(property(camelContext, boolean.class, value)); return true;
+        case "cachemanager":
+        case "cacheManager": target.setCacheManager(property(camelContext, org.ehcache.CacheManager.class, value)); return true;
         case "cachename":
         case "cacheName": target.setCacheName(property(camelContext, java.lang.String.class, value)); return true;
         case "deadletteruri":
@@ -40,6 +42,8 @@ public class EhcacheAggregationRepositoryConfigurer extends org.apache.camel.sup
         switch (ignoreCase ? name.toLowerCase(Locale.ROOT) : name) {
         case "allowserializedheaders":
         case "allowSerializedHeaders": return boolean.class;
+        case "cachemanager":
+        case "cacheManager": return org.ehcache.CacheManager.class;
         case "cachename":
         case "cacheName": return java.lang.String.class;
         case "deadletteruri":
@@ -60,6 +64,8 @@ public class EhcacheAggregationRepositoryConfigurer extends org.apache.camel.sup
         switch (ignoreCase ? name.toLowerCase(Locale.ROOT) : name) {
         case "allowserializedheaders":
         case "allowSerializedHeaders": return target.isAllowSerializedHeaders();
+        case "cachemanager":
+        case "cacheManager": return target.getCacheManager();
         case "cachename":
         case "cacheName": return target.getCacheName();
         case "deadletteruri":

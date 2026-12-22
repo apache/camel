@@ -278,7 +278,6 @@ public class FaultToleranceProcessor extends BaseProcessorSupport
     }
 
     @Override
-    @SuppressWarnings("unchecked")
     public boolean process(Exchange exchange, AsyncCallback callback) {
         // run this as if we run inside try / catch so there is no regular Camel error handler
         Object previousTryRouteBlock = exchange.getProperty(ExchangePropertyKey.TRY_ROUTE_BLOCK);
@@ -409,7 +408,6 @@ public class FaultToleranceProcessor extends BaseProcessorSupport
     }
 
     @Override
-    @SuppressWarnings("unchecked")
     protected void doInit() throws Exception {
         ObjectHelper.notNull(camelContext, "CamelContext", this);
 

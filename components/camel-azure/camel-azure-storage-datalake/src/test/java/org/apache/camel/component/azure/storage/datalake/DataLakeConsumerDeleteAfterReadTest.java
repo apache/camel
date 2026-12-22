@@ -194,7 +194,6 @@ class DataLakeConsumerDeleteAfterReadTest extends CamelTestSupport {
         return serviceClient;
     }
 
-    @SuppressWarnings("unchecked")
     private DataLakeFileClient fileClient(String name) {
         DataLakeFileClient fileClient = mock(DataLakeFileClient.class);
         when(fileClient.openInputStream()).thenAnswer(i -> {

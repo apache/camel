@@ -18,7 +18,7 @@ package org.apache.camel.component.file;
 
 /**
  * File filter using AntPathMatcher.
- * <p/>
+ * <p>
  * Exclude take precedence over includes. If a file match both exclude and include it will be regarded as excluded.
  */
 public class AntFilter {
@@ -74,8 +74,8 @@ public class AntFilter {
 
     /**
      * Sets case sensitive flag on {@link AntPathMatcherFileFilter}
-     * <p/>
-     * Is by default turned on <tt>true</tt>.
+     * <p>
+     * Is by default turned on <code>true</code>.
      */
     public void setCaseSensitive(boolean caseSensitive) {
         filter.setCaseSensitive(caseSensitive);

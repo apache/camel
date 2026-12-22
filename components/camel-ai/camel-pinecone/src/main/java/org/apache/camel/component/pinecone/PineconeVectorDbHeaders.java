@@ -79,11 +79,11 @@ public class PineconeVectorDbHeaders {
     public static final String COLLECTION_NAME = "CamelPineconeCollectionName";
 
     /**
-     * The similarity metric of the index that CREATE_SERVERLESS_INDEX and CREATE_POD_INDEX create, in lower case. It
-     * wins over the collectionSimilarityMetric option.
+     * The similarity metric of the index that CREATE_SERVERLESS_INDEX and CREATE_POD_INDEX create. It wins over the
+     * collectionSimilarityMetric option.
      */
-    @Metadata(description = "The similarity metric of the index that CREATE_SERVERLESS_INDEX and CREATE_POD_INDEX create,"
-                            + " in lower case. It wins over the collectionSimilarityMetric option.",
+    @Metadata(description = "The similarity metric of the index that CREATE_SERVERLESS_INDEX and CREATE_POD_INDEX create."
+                            + " It wins over the collectionSimilarityMetric option.",
               javaType = "String", enums = "cosine,euclidean,dotproduct")
     public static final String COLLECTION_SIMILARITY_METRIC = "CamelPineconeCollectionSimilarityMetric";
 
@@ -130,12 +130,11 @@ public class PineconeVectorDbHeaders {
     public static final String QUERY_TOP_K = "CamelPineconeQueryTopK";
 
     /**
-     * The namespace in the index that UPSERT, UPDATE, QUERY and QUERY_BY_ID work on. Without it, they work on the
-     * default namespace. FETCH and DELETE_BY_ID do not use it, and always work on the default namespace.
+     * The namespace in the index that UPSERT, UPDATE, QUERY, QUERY_BY_ID, FETCH and DELETE_BY_ID work on. Without it,
+     * they work on the default namespace.
      */
-    @Metadata(description = "The namespace in the index that UPSERT, UPDATE, QUERY and QUERY_BY_ID work on. Without it,"
-                            + " they work on the default namespace. FETCH and DELETE_BY_ID do not use it, and always work"
-                            + " on the default namespace.",
+    @Metadata(description = "The namespace in the index that UPSERT, UPDATE, QUERY, QUERY_BY_ID, FETCH and DELETE_BY_ID"
+                            + " work on. Without it, they work on the default namespace.",
               javaType = "String")
     public static final String NAMESPACE = "CamelPineconeNamespace";
 

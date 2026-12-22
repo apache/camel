@@ -89,7 +89,8 @@ The `camel-launcher` binary no longer include the `edit` plugin commands.
 
 === camel-milo
 
-The camel-milo component has been upgraded to use Eclipse Milo 1.0.5, which includes several breaking API changes:
+The camel-milo component is available again in this release (it was removed in Camel 4.0). It now uses Eclipse Milo
+1.0, which has several breaking API changes compared to Eclipse Milo 0.6 that camel-milo used in Camel 3.x:
 
 ==== Certificate Validation API Changes
 

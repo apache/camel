@@ -26,6 +26,7 @@ NOTE: This requires to enabled JMX by including `camel-management` JAR in the cl
 |`includeExchangeVariables` |`true`|Whether to include the exchange variables in the traced message.
 |`standby` | `false` |Whether the debugger is standby. If a debugger is in standby then the debugger is activated during startup and are ready to be enabled manually via JMX or calling the enableDebugger method.
 |`enabled` |`false` |Whether the debugger is enabled or not.
+|`debugTemplates` |`none` |Which routes created from route templates or Kamelets the debugger can stop in: `none` (stepping runs a Kamelet as one step), `custom` (the templates and Kamelets that are not from the Kamelet catalog, such as the Kamelets of the project) or `all`. The `\_all_routes_` breakpoints are not added to these routes: the debugger steps into them. It is read when the routes are created, set it with `camel.debug.debugTemplates`.
 |`singleStepMode` |`false` |Whether currently in single step mode of a single Exchange.
 |`singleStepLast` |`false` |In single step mode, then when the exchange is complete, then simulate a breakpoint as last, that allows to suspend and watch the exchange when complete (you can see message body as response, failed exception etc).
 |=======================================================================
@@ -37,36 +38,74 @@ NOTE: This requires to enabled JMX by including `camel-management` JAR in the cl
 |Option |Type |Description
 |`addBreakpoint(nodeId)` |`void` |To add a breakpoint at the given node.
 |`addConditionalBreakpoint(nodeId, language, predicate)` |`void` |To add a conditional breakpoint at the given node. The predicate is created from the language parameter.
+|`attach` |`void` |To attach the debugger. In suspended mode, the message processing waits until a debugger is attached.
+|`breakpoints` |`Set<String>` |To get a set of all the nodes which has a breakpoint added.
+|`detach` |`void` |To detach the debugger. In suspended mode, the message processing is suspended again.
 |`disableBreakpoint(nodeId)` |`void` |To disable a breakpoint.
 |`disableDebugger` |`void` |To disable the debugger
+|`dumpTracedMessagesAsJSon(nodeId)` |`String` |To dump the debugged messages from the give node id in JSON format.
 |`dumpTracedMessagesAsXml(nodeId)` |`String` |To dump the debugged messages from the give node id in XML format.
-|`dumpTracedMessagesAsXml(nodeId, boolean)` |`String` |To dump the debugged messages from the give node id in XML format, optionally including the exchange properties.
+|`dumpTracedMessagesAsXml(nodeId, boolean)` |`String` |Deprecated: to dump the debugged messages from the give node id in XML format, optionally including the exchange properties.
 |`enableBreakpoint(nodeId)` |`void` |To activate a breakpoint which has been disabled.
 |`enableDebugger` |`void` |To enable the debugger
 |`evaluateExpressionAtBreakpoint(nodeId, language, expression)` | `String`|To evaluate an expression in any supported language (e.g. Simple) and convert the result to String
 |`evaluateExpressionAtBreakpoint(nodeId, language, expression, resultType)` | `Object`|To evaluate an expression in any supported language (e.g. Simple) and return the result as a given result type
-|`getBreakpoints` |`Set<String>` |To get a set of all the nodes which has a breakpoint added.
-|`getDebuggerCounter` |`long` |Gets the total number of debugged messages.
-|`getSuspendedBreakpointNodeIds` |`Set<String>` |To get a set of all the nodes which has suspended breakpoints (eg an Exchange at the breakpoint which is suspended).
+|`getDebugCounter` |`long` |Gets the total number of debugged messages. In JMX, this is the `DebugCounter` attribute.
+|`messageHistoryOnBreakpointAsXml(nodeId)` |`String` |Returns message history at the given node Id in XML format
+|`removeAllBreakpoints` |`void` |To remove all breakpoints. Suspended breakpoints are resumed first, and single step mode is ended.
 |`removeBreakpoint(nodeId)` |`void` |To remove the breakpoint from the given node id.
-|`resetDebuggerCounter` |`void` |To reset the debugger counter.
+|`removeExchangePropertyOnBreakpoint(nodeId,exchangePropertyName)` |`void` |To remove the Exchange property on the suspended Exchange at the node.
+|`removeExchangeVariableOnBreakpoint(nodeId,variableName)` |`void` |To remove the variable on the suspended Exchange at the node.
+|`removeMessageBodyOnBreakpoint(nodeId)` |`void` |To remove the message body on the suspended Exchange at the node.
+|`removeMessageHeaderOnBreakpoint(nodeId,headerName)` |`void` |To remove the message header on the suspended Exchange at the node.
+|`resetDebugCounter` |`void` |To reset the debugger counter.
 |`resumeAll` |`void` |To resume all suspended breakpoints.
 |`resumeBreakpoint(nodeId)` |`void` |To resume a suspend breakpoint, which will then continue routing the Exchange.
 |`setExchangePropertyOnBreakpoint(nodeId,exchangePropertyName,value)` |`void` |To update/add the Exchange property on the suspended Exchange at the node.
+|`setExchangePropertyOnBreakpoint(nodeId,exchangePropertyName,value,type)` |`void` |To update/add the Exchange property on the suspended Exchange at the node, converted to the given type.
+|`setExchangeVariableOnBreakpoint(nodeId,variableName,value)` |`void` |To update/add the variable on the suspended Exchange at the node.
+|`setExchangeVariableOnBreakpoint(nodeId,variableName,value,type)` |`void` |To update/add the variable on the suspended Exchange at the node, converted to the given type.
 |`setFallbackTimeout(value)` |`long` |Fallback Timeout in seconds (300 seconds as default) when block the message processing in Camel. A timeout used for waiting for a message to arrive at a given breakpoint. `
 |`setMessageBodyOnBreakpoint(nodeId,body)` |`void` |To update the message body on the suspended Exchange at the node.
+|`setMessageBodyOnBreakpoint(nodeId,body,type)` |`void` |To update the message body on the suspended Exchange at the node, converted to the given type.
 |`setMessageHeaderOnBreakpoint(nodeId,headerName,value)` |`void` |To update/add the message header on the suspended Exchange at the node.
-|`stepBreakpoint(nodeId)` |`void` |To start single step mode from a suspended breakpoint at the given node. Then invoke `step` to step to next node in the route.
-|`step` |`void` |To step into the next node when in single step mode.
-|`stepOver` |`void` |To step over the next node when in single step mode.
+|`setMessageHeaderOnBreakpoint(nodeId,headerName,value,type)` |`void` |To update/add the message header on the suspended Exchange at the node, converted to the given type.
 |`skipOver` |`void` |To skip over the next node when in single step mode.
-|`validateConditionalBreakpoint` |`String` |Used for validating if a given predicate is valid or not. Returns null if valid, otherwise a string with the error message.
-|`messageHistoryOnBreakpointAsXml(nodeId)` |`String` |Returns message history at the given node Id in XML format
+|`step` |`void` |To step into the next node when in single step mode.
+|`stepBreakpoint(nodeId)` |`void` |To start single step mode from a suspended breakpoint at the given node. Then invoke `step` to step to next node in the route.
+|`stepOver` |`void` |To step over the next node when in single step mode.
+|`suspendedBreakpointExchangeIds` |`Set<String>` |To get a set of the ids of the exchanges which are suspended at a breakpoint.
+|`suspendedBreakpointNodeIds` |`Set<String>` |To get a set of all the nodes which has suspended breakpoints (eg an Exchange at the breakpoint which is suspended).
+|`validateConditionalBreakpoint(language, predicate)` |`String` |Used for validating if a given predicate is valid or not. Returns null if valid, otherwise a string with the error message.
 |=======================================================================
 
 == Enabling
 
-You would need to enable backlogger debugger using the JMX API.
+With Camel Main (also Camel CLI), set `camel.debug.enabled=true` to install and enable the backlog debugger at startup.
+Use `camel.debug.standby=true` instead to install it without enabling it, and enable it later with `enableDebugger`.
+The other `camel.debug.*` options, such as `camel.debug.breakpoints` and `camel.debug.jmxConnectorPort`,
+are listed in xref:components:others:main.adoc[Camel Main].
+
+The backlog debugger is also installed and enabled when `camel-debug` is on the classpath,
+see xref:debugger.adoc#_camel_route_debugger_through_jmx[Camel Route debugger through JMX].
+
+== Driving the debugger from a client
+
+A client, such as a debugger in an IDE, uses the JMX operations above.
+The MBean has the object name `org.apache.camel:context=<camel-name>,type=tracer,name=BacklogDebugger`.
+A typical flow is:
+
+. Add breakpoints with `addBreakpoint(nodeId)` or `addConditionalBreakpoint(nodeId, language, predicate)`,
+using the ids of the nodes in the routes.
+. Poll `suspendedBreakpointNodeIds` to see when an exchange is suspended at a breakpoint.
+. Inspect the suspended exchange with `dumpTracedMessagesAsXml(nodeId)` or `dumpTracedMessagesAsJSon(nodeId)`,
+or with `+evaluateExpressionAtBreakpoint(nodeId, "simple", "${body}")+`.
+Change it with operations such as `setMessageBodyOnBreakpoint` or `setMessageHeaderOnBreakpoint`.
+. Continue with `resumeBreakpoint(nodeId)`, or start single step mode with `stepBreakpoint(nodeId)` and then call `step`.
+
+A suspended exchange continues on its own after the fallback timeout (300 seconds by default).
+To not miss the first messages, the debugger can suspend all message processing until a client calls `attach`,
+see xref:debugger.adoc#_camel_route_debugger_through_jmx[Camel Route debugger through JMX].
 
 == See Also
 

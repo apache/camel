@@ -196,7 +196,7 @@ class AuthoringToolsTest {
         try {
             assertThatThrownBy(
                     () -> tools.camel_eval_expression(null, "${body}", null, "camel", "no-such-app-xyz-1", null, null, null,
-                            null))
+                            null, null))
                     .isInstanceOf(ToolCallException.class).hasMessageContaining("no-such-app-xyz-1");
             assertThatThrownBy(() -> tools.camel_get_log("no-such-app-xyz-1", null, null, null, null, null))
                     .isInstanceOf(ToolCallException.class).hasMessageContaining("no-such-app-xyz-1");
@@ -209,6 +209,32 @@ class AuthoringToolsTest {
      * CAMEL-26400: the headers, variables, predicate and resultType of camel_eval_expression reach the shared tool; a
      * client sends headers as a JSON object (the schema takes any JSON) or as key=value lines.
      */
+    /**
+     * CAMEL-24908: a data format tried on a sample body, its options as a JSON object; the output comes with its class
+     * and shape.
+     */
+    @Test
+    void evalDataformatTakesTheDirectionAndOptions(@TempDir Path home) {
+        // a home of its own: without a name the tool picks the only running integration of the machine
+        Path previousHome = CommandLineHelper.getHomeDir();
+        CommandLineHelper.useHomeDir(home.toString());
+        try {
+            JsonObject rows = tools.camel_eval_dataformat(null, "json", "[{\"sku\":\"MUG\"}]", null, null, null);
+            assertThat(rows.getString("status")).isEqualTo("ok");
+            assertThat(rows.getString("outputShape")).isEqualTo("a List of 1 element, a Map of 1 key: sku");
+
+            JsonObject text = tools.camel_eval_dataformat(null, "json", "{\"a\":1}", "marshal",
+                    Map.of("prettyPrint", true), null);
+            assertThat(text.getString("status")).isEqualTo("ok");
+            assertThat(text.getString("output")).isEqualTo("{\n  \"a\" : 1\n}");
+
+            assertThatThrownBy(() -> tools.camel_eval_dataformat(null, "json", "{}", "sideways", null, null))
+                    .isInstanceOf(ToolCallException.class).hasMessageContaining("marshal or unmarshal");
+        } finally {
+            CommandLineHelper.useHomeDir(previousHome.toString());
+        }
+    }
+
     @Test
     void evalTakesHeadersVariablesPredicateAndResultType(@TempDir Path home) {
         // a home of its own: without a name the tool picks the only running integration of the machine
@@ -216,27 +242,35 @@ class AuthoringToolsTest {
         CommandLineHelper.useHomeDir(home.toString());
         try {
             JsonObject values = tools.camel_eval_expression(null, "${header.foo}-${variable.bar}", null, null, null,
-                    Map.of("foo", "x"), "bar=y", null, null);
+                    Map.of("foo", "x"), "bar=y", null, null, null);
             assertThat(values.getString("status")).isEqualTo("ok");
             assertThat(values.getString("result")).isEqualTo("x-y");
 
             JsonObject typed = tools.camel_eval_expression(null, "${body}", null, "0042", null, null, null, null,
-                    "java.lang.Integer");
+                    "java.lang.Integer", null);
             assertThat(typed.getString("result")).isEqualTo("42");
             assertThat(typed.getString("resultType")).isEqualTo("java.lang.Integer");
 
-            JsonObject predicate = tools.camel_eval_expression(null, "true", "constant", null, null, null, null, true, null);
+            JsonObject predicate
+                    = tools.camel_eval_expression(null, "true", "constant", null, null, null, null, true, null, null);
             assertThat(predicate.getBoolean("predicate")).isTrue();
             assertThat(predicate.getString("result")).isEqualTo("true");
 
+            // CAMEL-28604: the options of the language as a route sets them, as a JSON object
+            JsonObject options = tools.camel_eval_expression(null, "/o:order/o:id/text()", "xpath",
+                    "<order xmlns=\"urn:acme:order\"><id>7</id></order>", null, null, null, null, null,
+                    Map.of("namespace", Map.of("o", "urn:acme:order")));
+            assertThat(options.getString("status")).isEqualTo("ok");
+            assertThat(options.getString("result")).isEqualTo("7");
+
             assertThatThrownBy(() -> tools.camel_eval_expression(null, "${header.foo}", null, null, null, "foo", null, null,
-                    null)).isInstanceOf(ToolCallException.class).hasMessageContaining("key=value");
+                    null, null)).isInstanceOf(ToolCallException.class).hasMessageContaining("key=value");
 
             // a JSON object is not a string argument, which the security interceptor checks: its JSON is held to the
             // same length limit
             Map<String, Object> large = Map.of("foo", "x".repeat(McpSecurityConfig.DEFAULT_MAX_ARGUMENT_LENGTH));
             assertThatThrownBy(() -> tools.camel_eval_expression(null, "${header.foo}", null, null, null, large, null, null,
-                    null)).isInstanceOf(ToolCallException.class)
+                    null, null)).isInstanceOf(ToolCallException.class)
                     .hasMessageStartingWith("Argument 'headers' is ")
                     .hasMessageContaining(" characters long as JSON, over the limit of "
                                           + McpSecurityConfig.DEFAULT_MAX_ARGUMENT_LENGTH + "; nothing was done");
@@ -426,17 +460,19 @@ class AuthoringToolsTest {
             McpConnection agent = connection("agent-1");
             for (int i = 0; i < 2; i++) {
                 assertThat(counted.camel_eval_expression(agent, "${body.length()}", null, "[1, 2]", null, null, null, null,
-                        null).getString("result")).isEqualTo("6");
+                        null, null).getString("result")).isEqualTo("6");
             }
             JsonObject third = counted.camel_eval_expression(agent, "${body.length()}", null, "[1, 2]", null, null, null,
-                    null, null);
+                    null, null, null);
             assertThat(third.getBoolean("repeated")).isTrue();
             assertThat(third.getString("tool")).isEqualTo("camel_eval_expression");
             assertThat(third.getString("note")).startsWith("Change the expression or the message");
             // a random value is asked again for a new one
             for (int i = 0; i < 3; i++) {
-                assertThat(counted.camel_eval_expression(agent, "${random(1,10)}", null, null, null, null, null, null, null)
-                        .get("repeated")).isNull();
+                assertThat(
+                        counted.camel_eval_expression(agent, "${random(1,10)}", null, null, null, null, null, null, null, null)
+                                .get("repeated"))
+                        .isNull();
             }
         } finally {
             CommandLineHelper.useHomeDir(previousHome.toString());

@@ -662,7 +662,6 @@ final class QuickjsHelper {
      * promise) the rejection is dropped, and QuickJS4J returned the result of the previous evaluation. This function
      * forgets its result once it is read, so such an evaluation gives {@link #NO_RESULT} instead.
      */
-    @SuppressWarnings("rawtypes")
     private static final class EvalFunction extends GuestFunction {
         private final HostFunction setResult;
         private Object result = NO_RESULT;

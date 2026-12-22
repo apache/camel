@@ -216,7 +216,7 @@ public abstract class AbstractBeanProcessor extends AsyncProcessorSupport {
     /**
      * Sets whether to support getter style method name, so you can say the method is called 'name' but it will invoke
      * the 'getName' method.
-     * <p/>
+     * <p>
      * Is by default turned off.
      */
     public void setShorthandMethod(boolean shorthandMethod) {

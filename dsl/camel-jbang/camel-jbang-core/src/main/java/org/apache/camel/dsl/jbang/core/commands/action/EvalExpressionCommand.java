@@ -195,12 +195,25 @@ public class EvalExpressionCommand extends ActionWatchCommand {
         String status = jo.getString("status");
         if ("success".equals(status)) {
             String result = jo.getString("result");
+            // an integration on a Camel before 4.25 answers without them
+            String resultClass = jo.getString("resultClass");
+            String resultShape = jo.getString("resultShape");
             if (jsonOutput) {
                 JsonObject out = new JsonObject();
                 out.put("result", result);
+                if (resultClass != null) {
+                    out.put("resultClass", resultClass);
+                }
+                if (resultShape != null) {
+                    out.put("resultShape", resultShape);
+                }
                 printer().println(out.toJson());
             } else {
                 printer().println(result);
+                if (resultClass != null) {
+                    // on stderr, so the value alone can still be piped
+                    printer().printDiagnostic("(" + resultClass + (resultShape != null ? ": " + resultShape : "") + ")");
+                }
             }
             return 0;
         }
