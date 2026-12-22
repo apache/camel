@@ -77,6 +77,7 @@ public interface AzureStorageQueueComponentBuilderFactory {
          * which takes the identity from environment variables, a managed
          * identity or a developer tool login. If not set, SHARED_KEY_CREDENTIAL
          * is used when credentials is set, and otherwise SHARED_ACCOUNT_KEY.
+         * The endpoint fails to start with any other value.
          * 
          * The option is a:
          * &lt;code&gt;org.apache.camel.component.azure.common.CredentialType&lt;/code&gt; type.
@@ -185,6 +186,7 @@ public interface AzureStorageQueueComponentBuilderFactory {
             return this;
         }
     
+        
         /**
          * The operation that the producer performs. The
          * CamelAzureStorageQueueOperation header replaces this option. If
@@ -193,6 +195,7 @@ public interface AzureStorageQueueComponentBuilderFactory {
          * The option is a:
          * &lt;code&gt;org.apache.camel.component.azure.storage.queue.QueueOperationDefinition&lt;/code&gt; type.
          * 
+         * Default: sendMessage
          * Group: producer
          * 
          * &#64;param operation the value to set

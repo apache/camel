@@ -89,8 +89,8 @@ public interface QdrantComponentBuilderFactory {
     
         
         /**
-         * The host name or IP address of the Qdrant server. Not used when a
-         * QdrantClient is set with QdrantConfiguration.setClient().
+         * The host name or IP address of the Qdrant server. Not used when the
+         * client option is set.
          * 
          * The option is a: &lt;code&gt;java.lang.String&lt;/code&gt; type.
          * 
@@ -152,8 +152,7 @@ public interface QdrantComponentBuilderFactory {
         
         /**
          * The gRPC port of the Qdrant server (the REST port 6333 does not
-         * work). Not used when a QdrantClient is set with
-         * QdrantConfiguration.setClient().
+         * work). Not used when the client option is set.
          * 
          * The option is a: &lt;code&gt;int&lt;/code&gt; type.
          * 
@@ -171,9 +170,8 @@ public interface QdrantComponentBuilderFactory {
         /**
          * The deadline of each gRPC request, such as 5s or PT5S (a plain number
          * is milliseconds). A request that takes longer fails with
-         * DEADLINE_EXCEEDED. If not set, the requests have no deadline. When a
-         * QdrantClient is set with QdrantConfiguration.setClient(), it applies
-         * only to SIMILARITY_SEARCH.
+         * DEADLINE_EXCEEDED. If not set, the requests have no deadline. When
+         * the client option is set, it applies only to SIMILARITY_SEARCH.
          * 
          * The option is a: &lt;code&gt;java.time.Duration&lt;/code&gt; type.
          * 
@@ -210,6 +208,26 @@ public interface QdrantComponentBuilderFactory {
         }
     
         /**
+         * The Qdrant client to use, for example a QdrantClient that the
+         * application creates and configures. When set, the connection options
+         * (host, port, tls and apiKey) are not used, the timeout option applies
+         * only to SIMILARITY_SEARCH, and Camel does not close the client when
+         * the endpoint stops.
+         * 
+         * The option is a:
+         * &lt;code&gt;io.qdrant.client.QdrantClient&lt;/code&gt; type.
+         * 
+         * Group: advanced
+         * 
+         * &#64;param client the value to set
+         * &#64;return the dsl builder
+         */
+        default QdrantComponentBuilder client(io.qdrant.client.QdrantClient client) {
+            doSetProperty("client", client);
+            return this;
+        }
+    
+        /**
          * The Filter that the points must match in SIMILARITY_SEARCH, such as
          * conditions on payload fields. The other actions do not use it. If the
          * registry has a single Filter bean, it is used automatically
@@ -231,8 +249,7 @@ public interface QdrantComponentBuilderFactory {
         /**
          * The API key that the client sends in the api-key metadata of each
          * gRPC request to authenticate with Qdrant. If not set, the client
-         * sends no credentials. Not used when a QdrantClient is set with
-         * QdrantConfiguration.setClient().
+         * sends no credentials. Not used when the client option is set.
          * 
          * The option is a: &lt;code&gt;java.lang.String&lt;/code&gt; type.
          * 
@@ -250,8 +267,8 @@ public interface QdrantComponentBuilderFactory {
         /**
          * Whether to connect to the Qdrant server with TLS. The client trusts
          * the certificate authorities of the JVM. If false, the connection is
-         * plaintext, and the API key is sent in clear text. Not used when a
-         * QdrantClient is set with QdrantConfiguration.setClient().
+         * plaintext, and the API key is sent in clear text. Not used when the
+         * client option is set.
          * 
          * The option is a: &lt;code&gt;boolean&lt;/code&gt; type.
          * 
@@ -294,6 +311,7 @@ public interface QdrantComponentBuilderFactory {
             case "port": getOrCreateConfiguration((QdrantComponent) component).setPort((int) value); return true;
             case "timeout": getOrCreateConfiguration((QdrantComponent) component).setTimeout((java.time.Duration) value); return true;
             case "autowiredEnabled": ((QdrantComponent) component).setAutowiredEnabled((boolean) value); return true;
+            case "client": getOrCreateConfiguration((QdrantComponent) component).setClient((io.qdrant.client.QdrantClient) value); return true;
             case "filter": getOrCreateConfiguration((QdrantComponent) component).setFilter((io.qdrant.client.grpc.Common.Filter) value); return true;
             case "apiKey": getOrCreateConfiguration((QdrantComponent) component).setApiKey((java.lang.String) value); return true;
             case "tls": getOrCreateConfiguration((QdrantComponent) component).setTls((boolean) value); return true;

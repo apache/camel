@@ -70,6 +70,15 @@ public class JMXComponentTest {
     }
 
     @Test
+    public void withoutServerURL() {
+        ResolveEndpointFailedException e = assertThrows(ResolveEndpointFailedException.class,
+                () -> context.getEndpoint("jmx:?objectDomain=FooDomain&objectName=theObjectName"),
+                "missing serverURL should have caused failure");
+        assertTrue(e.getCause() instanceof IllegalArgumentException);
+        assertTrue(e.getCause().getMessage().contains("serverURL"));
+    }
+
+    @Test
     public void withoutDomain() {
         ResolveEndpointFailedException e = assertThrows(ResolveEndpointFailedException.class,
                 () -> context.getEndpoint("jmx:platform?objectName=theObjectName"),

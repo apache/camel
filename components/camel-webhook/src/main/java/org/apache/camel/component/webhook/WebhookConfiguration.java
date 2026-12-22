@@ -71,8 +71,8 @@ public class WebhookConfiguration implements Cloneable {
 
     @UriParam(description = "The path of the webhook, after webhookBasePath. A leading slash is added when missing. If not"
                             + " set, the path is the SHA-256 hash of the delegate endpoint URI in URL-safe Base64, which"
-                            + " stays the same across restarts. The WhatsApp component replaces it with its own webhookPath"
-                            + " option.")
+                            + " stays the same across restarts; for WhatsApp, the path is the webhookPath option of the"
+                            + " WhatsApp endpoint, camel-whatsapp/webhook by default.")
     private String webhookPath;
 
     @UriParam(defaultValue = "true",
@@ -271,8 +271,8 @@ public class WebhookConfiguration implements Cloneable {
 
     /**
      * The path of the webhook, after webhookBasePath. A leading slash is added when missing. If not set, the path is
-     * the SHA-256 hash of the delegate endpoint URI in URL-safe Base64, which stays the same across restarts. The
-     * WhatsApp component replaces it with its own webhookPath option.
+     * the SHA-256 hash of the delegate endpoint URI in URL-safe Base64, which stays the same across restarts; for
+     * WhatsApp, the path is the webhookPath option of the WhatsApp endpoint, camel-whatsapp/webhook by default.
      */
     public void setWebhookPath(String webhookPath) {
         this.webhookPath = webhookPath;

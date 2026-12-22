@@ -50,6 +50,83 @@ public interface GoogleSpeechToTextComponentBuilderFactory {
      */
     interface GoogleSpeechToTextComponentBuilder extends ComponentBuilder<GoogleCloudSpeechToTextComponent> {
     
+        /**
+         * The component configuration.
+         * 
+         * The option is a:
+         * &lt;code&gt;org.apache.camel.component.google.speechtotext.GoogleCloudSpeechToTextConfiguration&lt;/code&gt; type.
+         * 
+         * Group: producer
+         * 
+         * &#64;param configuration the value to set
+         * &#64;return the dsl builder
+         */
+        default GoogleSpeechToTextComponentBuilder configuration(org.apache.camel.component.google.speechtotext.GoogleCloudSpeechToTextConfiguration configuration) {
+            doSetProperty("configuration", configuration);
+            return this;
+        }
+    
+        /**
+         * The service account key file (JSON) used to create the SpeechClient.
+         * It is loaded as a resource with the classpath:, file:, http: or
+         * https: prefix, and a value without a prefix is read from the
+         * classpath. When not set, the Application Default Credentials are
+         * used, for example from the GOOGLE_APPLICATION_CREDENTIALS environment
+         * variable. Not used when the client option is set.
+         * 
+         * The option is a: &lt;code&gt;java.lang.String&lt;/code&gt; type.
+         * 
+         * Group: common
+         * 
+         * &#64;param serviceAccountKey the value to set
+         * &#64;return the dsl builder
+         */
+        default GoogleSpeechToTextComponentBuilder serviceAccountKey(java.lang.String serviceAccountKey) {
+            doSetProperty("serviceAccountKey", serviceAccountKey);
+            return this;
+        }
+    
+        
+        /**
+         * The encoding of the audio in the message body, as a name of the
+         * RecognitionConfig.AudioEncoding enum: ENCODING_UNSPECIFIED, LINEAR16,
+         * FLAC, MULAW, AMR, AMR_WB, OGG_OPUS, SPEEX_WITH_HEADER_BYTE, MP3 or
+         * WEBM_OPUS. Use ENCODING_UNSPECIFIED to let the service read the
+         * encoding from the header of a FLAC or WAV file. Google documents MP3
+         * as available only in the v1p1beta1 API, while this component calls
+         * the v1 API.
+         * 
+         * The option is a: &lt;code&gt;java.lang.String&lt;/code&gt; type.
+         * 
+         * Default: LINEAR16
+         * Group: producer
+         * 
+         * &#64;param encoding the value to set
+         * &#64;return the dsl builder
+         */
+        default GoogleSpeechToTextComponentBuilder encoding(java.lang.String encoding) {
+            doSetProperty("encoding", encoding);
+            return this;
+        }
+    
+        
+        /**
+         * The language of the speech in the audio, as a BCP-47 language tag
+         * such as en-US or fr-FR.
+         * 
+         * The option is a: &lt;code&gt;java.lang.String&lt;/code&gt; type.
+         * 
+         * Default: en-US
+         * Group: producer
+         * 
+         * &#64;param languageCode the value to set
+         * &#64;return the dsl builder
+         */
+        default GoogleSpeechToTextComponentBuilder languageCode(java.lang.String languageCode) {
+            doSetProperty("languageCode", languageCode);
+            return this;
+        }
+    
         
         /**
          * Whether the producer should be started lazy (on the first message).
@@ -77,6 +154,44 @@ public interface GoogleSpeechToTextComponentBuilderFactory {
     
         
         /**
+         * Whether the message body is a RecognizeRequest of the Google Cloud
+         * SDK, which is sent as it is. The request then carries the audio and
+         * its RecognitionConfig, so the operation, encoding, sampleRateHertz
+         * and languageCode options and the operation header are not used.
+         * 
+         * The option is a: &lt;code&gt;boolean&lt;/code&gt; type.
+         * 
+         * Default: false
+         * Group: producer
+         * 
+         * &#64;param pojoRequest the value to set
+         * &#64;return the dsl builder
+         */
+        default GoogleSpeechToTextComponentBuilder pojoRequest(boolean pojoRequest) {
+            doSetProperty("pojoRequest", pojoRequest);
+            return this;
+        }
+    
+        /**
+         * The sample rate in Hertz of the audio in the message body, from 8000
+         * to 48000. When not set, no rate is sent, which works for FLAC and WAV
+         * files that carry it in their header. The service requires it for the
+         * other encodings.
+         * 
+         * The option is a: &lt;code&gt;java.lang.Integer&lt;/code&gt; type.
+         * 
+         * Group: producer
+         * 
+         * &#64;param sampleRateHertz the value to set
+         * &#64;return the dsl builder
+         */
+        default GoogleSpeechToTextComponentBuilder sampleRateHertz(java.lang.Integer sampleRateHertz) {
+            doSetProperty("sampleRateHertz", sampleRateHertz);
+            return this;
+        }
+    
+        
+        /**
          * Whether autowiring is enabled. This is used for automatic autowiring
          * options (the option must be marked as autowired) by looking up in the
          * registry to find if there is a single instance of matching type,
@@ -96,6 +211,27 @@ public interface GoogleSpeechToTextComponentBuilderFactory {
             doSetProperty("autowiredEnabled", autowiredEnabled);
             return this;
         }
+    
+        /**
+         * The SpeechClient to use for the calls. When not set, a single
+         * SpeechClient in the registry is used, otherwise the endpoint creates
+         * one with the serviceAccountKey or the Application Default Credentials
+         * and closes it when it stops. A client that is set or autowired is not
+         * closed by the endpoint.
+         * 
+         * The option is a:
+         * &lt;code&gt;com.google.cloud.speech.v1.SpeechClient&lt;/code&gt;
+         * type.
+         * 
+         * Group: advanced
+         * 
+         * &#64;param client the value to set
+         * &#64;return the dsl builder
+         */
+        default GoogleSpeechToTextComponentBuilder client(com.google.cloud.speech.v1.SpeechClient client) {
+            doSetProperty("client", client);
+            return this;
+        }
     }
 
     class GoogleSpeechToTextComponentBuilderImpl
@@ -105,14 +241,27 @@ public interface GoogleSpeechToTextComponentBuilderFactory {
         protected GoogleCloudSpeechToTextComponent buildConcreteComponent() {
             return new GoogleCloudSpeechToTextComponent();
         }
+        private org.apache.camel.component.google.speechtotext.GoogleCloudSpeechToTextConfiguration getOrCreateConfiguration(GoogleCloudSpeechToTextComponent component) {
+            if (component.getConfiguration() == null) {
+                component.setConfiguration(new org.apache.camel.component.google.speechtotext.GoogleCloudSpeechToTextConfiguration());
+            }
+            return component.getConfiguration();
+        }
         @Override
         protected boolean setPropertyOnComponent(
                 Component component,
                 String name,
                 Object value) {
             switch (name) {
+            case "configuration": ((GoogleCloudSpeechToTextComponent) component).setConfiguration((org.apache.camel.component.google.speechtotext.GoogleCloudSpeechToTextConfiguration) value); return true;
+            case "serviceAccountKey": getOrCreateConfiguration((GoogleCloudSpeechToTextComponent) component).setServiceAccountKey((java.lang.String) value); return true;
+            case "encoding": getOrCreateConfiguration((GoogleCloudSpeechToTextComponent) component).setEncoding((java.lang.String) value); return true;
+            case "languageCode": getOrCreateConfiguration((GoogleCloudSpeechToTextComponent) component).setLanguageCode((java.lang.String) value); return true;
             case "lazyStartProducer": ((GoogleCloudSpeechToTextComponent) component).setLazyStartProducer((boolean) value); return true;
+            case "pojoRequest": getOrCreateConfiguration((GoogleCloudSpeechToTextComponent) component).setPojoRequest((boolean) value); return true;
+            case "sampleRateHertz": getOrCreateConfiguration((GoogleCloudSpeechToTextComponent) component).setSampleRateHertz((java.lang.Integer) value); return true;
             case "autowiredEnabled": ((GoogleCloudSpeechToTextComponent) component).setAutowiredEnabled((boolean) value); return true;
+            case "client": getOrCreateConfiguration((GoogleCloudSpeechToTextComponent) component).setClient((com.google.cloud.speech.v1.SpeechClient) value); return true;
             default: return false;
             }
         }
