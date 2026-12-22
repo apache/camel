@@ -3905,3 +3905,9 @@ option by its old name must use the new name.
 The XML and YAML model writers now write each of these data formats by its own name inside `dataFormats` (`<json>` in
 XML, `- json:` in YAML). Before, they wrote only its id, in a `<dataFormat>` element or a `dataFormats` entry with no
 kind, so the kind of data format and its options were lost.
+
+=== camel-google-speech-to-text - an unknown operation or encoding fails at startup
+
+An endpoint with an unknown operation (such as `google-speech-to-text:recognise`) or an unknown `encoding` (such as
+`encoding=LINEAR`) now fails when the endpoint starts, unless `pojoRequest=true`. Before, the route started and every
+message failed with an `IllegalArgumentException`.
