@@ -254,6 +254,18 @@ The `headerFilterStrategy` option of the vertx-http component was ignored: the e
 endpoint `headerFilterStrategy` still takes precedence, and without any configuration the default strategy is used as
 before. The rest producer keeps its own default strategy unless a `headerFilterStrategy` parameter is given.
 
+=== camel-http - authenticationPreemptive sends the credentials only to the host and port of the endpoint
+
+With `authenticationPreemptive=true`, the Basic credentials or the Bearer token of the endpoint were also sent with the
+first request to a host that the `CamelHttpUri` header names, as in `setHeader("CamelHttpUri", constant("http://newhost"))`
+before `to("http://oldhost?authUsername=...&authPassword=...&authenticationPreemptive=true")`. They now go only to the
+scheme, host and port of the endpoint URI, or to `authHost` (on any port) when it is set: the same scope as when the
+server asks for the credentials. A request that the `CamelHttpUri` or `CamelRestHttpUri` header sends to another scheme,
+host or port is sent without credentials, and a server that requires them answers `401 Unauthorized`. To call a host
+that is computed per message with the credentials, put the URL in the endpoint with `toD`, such as
+`+toD("https://${header.host}/orders?authUsername={{user}}&authPassword=RAW({{password}})&authenticationPreemptive=true")+`,
+or set `authHost` to the host that should receive them.
+
 === camel-netty-http - securityConstraint inclusions match the path with or without a trailing slash
 
 An inclusion of a `SecurityConstraintMapping` that does not end with a wildcard, either an exact path such as `/admin`
