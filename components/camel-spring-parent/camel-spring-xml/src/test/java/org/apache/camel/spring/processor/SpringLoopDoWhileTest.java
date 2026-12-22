@@ -17,6 +17,8 @@
 package org.apache.camel.spring.processor;
 
 import org.apache.camel.CamelContext;
+import org.apache.camel.Exchange;
+import org.apache.camel.Processor;
 import org.apache.camel.processor.LoopDoWhileTest;
 import org.junit.jupiter.api.Disabled;
 
@@ -33,5 +35,17 @@ public class SpringLoopDoWhileTest extends LoopDoWhileTest {
     @Override
     protected CamelContext createCamelContext() throws Exception {
         return createSpringCamelContext(this, "org/apache/camel/spring/processor/SpringLoopDoWhileTest.xml");
+    }
+
+    public static class FetchPageProcessor implements Processor {
+
+        @Override
+        public void process(Exchange exchange) {
+            int page = exchange.getMessage().getHeader("page", 0, Integer.class) + 1;
+            int lastPage = exchange.getMessage().getHeader("lastPage", Integer.class);
+            exchange.getMessage().setHeader("page", page);
+            exchange.getMessage().setHeader("morePages", page < lastPage);
+            exchange.getMessage().setBody("page " + page);
+        }
     }
 }
