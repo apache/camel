@@ -4144,3 +4144,10 @@ elsewhere, so the application closes it. A client that an endpoint builds itself
 The options `proxyUsername` and `proxyPassword` are deprecated. They never had an effect: the Transcribe client that
 the component builds does not authenticate to the proxy. For a proxy that needs credentials, set a `transcribeClient`
 that is configured with them.
+
+=== camel-telegram - the proxyType option is deprecated
+
+The `proxyType` option of `camel-telegram` is deprecated, as it has no effect: the component always connects through an
+HTTP proxy (set with `proxyHost` and `proxyPort`), and the Java HTTP client it uses does not support SOCKS proxies, so
+`SOCKS4` and `SOCKS5` were never applied. Remove the option from your endpoints. To use another kind of proxy, set the
+`client` option to a `java.net.http.HttpClient` that you configure yourself.
