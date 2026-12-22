@@ -20490,7 +20490,7 @@ public class StaticEndpointBuilders {
      * it. If the URI has no host, the defaultHost option of the component is
      * used.
      * 
-     * Path parameter: port (required)
+     * Path parameter: port
      * The port number. The server consumer binds its HTTP server to it, and
      * with 0 to a free port that the operating system picks. The producer and a
      * consumer with consumeAsClient=true connect to it, and with 0 to port 80,
@@ -20527,7 +20527,7 @@ public class StaticEndpointBuilders {
      * it. If the URI has no host, the defaultHost option of the component is
      * used.
      * 
-     * Path parameter: port (required)
+     * Path parameter: port
      * The port number. The server consumer binds its HTTP server to it, and
      * with 0 to a free port that the operating system picks. The producer and a
      * consumer with consumeAsClient=true connect to it, and with 0 to port 80,
