@@ -4561,9 +4561,10 @@ public class StaticEndpointBuilders {
      * Use 0.0.0.0 to listen on all network interfaces; localhost accepts only
      * local connections.
      * 
-     * Path parameter: port (required)
-     * The TCP port that the embedded Jetty server listens on. The producers and
-     * consumers with the same scheme, host and port share one server.
+     * Path parameter: port
+     * The TCP port that the embedded Jetty server listens on. Without a port,
+     * cometd uses 80 and cometds uses 443. The producers and consumers with the
+     * same scheme, host and port share one server.
      * 
      * Path parameter: channelName (required)
      * The name of the Bayeux channel, which is the path of the URI, such as
@@ -4593,9 +4594,10 @@ public class StaticEndpointBuilders {
      * Use 0.0.0.0 to listen on all network interfaces; localhost accepts only
      * local connections.
      * 
-     * Path parameter: port (required)
-     * The TCP port that the embedded Jetty server listens on. The producers and
-     * consumers with the same scheme, host and port share one server.
+     * Path parameter: port
+     * The TCP port that the embedded Jetty server listens on. Without a port,
+     * cometd uses 80 and cometds uses 443. The producers and consumers with the
+     * same scheme, host and port share one server.
      * 
      * Path parameter: channelName (required)
      * The name of the Bayeux channel, which is the path of the URI, such as
@@ -4627,9 +4629,10 @@ public class StaticEndpointBuilders {
      * Use 0.0.0.0 to listen on all network interfaces; localhost accepts only
      * local connections.
      * 
-     * Path parameter: port (required)
-     * The TCP port that the embedded Jetty server listens on. The producers and
-     * consumers with the same scheme, host and port share one server.
+     * Path parameter: port
+     * The TCP port that the embedded Jetty server listens on. Without a port,
+     * cometd uses 80 and cometds uses 443. The producers and consumers with the
+     * same scheme, host and port share one server.
      * 
      * Path parameter: channelName (required)
      * The name of the Bayeux channel, which is the path of the URI, such as

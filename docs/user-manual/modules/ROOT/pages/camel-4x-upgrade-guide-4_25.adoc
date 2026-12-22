@@ -4157,3 +4157,15 @@ HTTP proxy (set with `proxyHost` and `proxyPort`), and the Java HTTP client it u
 The values `APPLY`, `READ_CONTENT_FROM` and `WRITE_CONTENT_TO` of `org.apache.camel.component.jgroups.raft.JGroupsRaftEventType`
 are deprecated. The consumer never sent them in the `CamelJGroupsRaftEventType` header: it sends only `LEADER` and
 `FOLLOWER` (with `enableRoleChangeEvents`). The values will be removed in a future release.
+
+=== camel-cometd - baseResource, filterPath and deprecated options
+
+A `baseResource` value with another prefix than `file:` or `classpath:` now fails the start of the server with an
+`IllegalArgumentException`. Before, such a prefix was ignored without a warning.
+
+The `filterPath` option now defaults to `/cometd/*`, the path of the CometD servlet. Before, `crossOriginFilterOn=true`
+without `filterPath` mapped the cross-origin filter to no request, so the server sent no CORS headers.
+
+The options `multiFrameInterval`, `jsonCommented` and `logLevel` are deprecated. CometD 9 does not read these
+parameters of the servlet, so they have no effect. Remove them from the endpoints; to change the logging of CometD, set
+the level of the `org.cometd` loggers in the logging configuration.
