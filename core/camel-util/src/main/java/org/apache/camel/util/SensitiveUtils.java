@@ -94,7 +94,6 @@ public final class SensitiveUtils {
                     "oauthclientid",
                     "oauthclientsecret",
                     "oauthtoken",
-                    "oauthtokenurl",
                     "p12filename",
                     "passphrase",
                     "passphrasebyte",
@@ -255,7 +254,6 @@ public final class SensitiveUtils {
                                                     + "|\\Qoauthclientid\\E"
                                                     + "|\\Qoauthclientsecret\\E"
                                                     + "|\\Qoauthtoken\\E"
-                                                    + "|\\Qoauthtokenurl\\E"
                                                     + "|\\Qp12filename\\E"
                                                     + "|\\Qpassphrase\\E"
                                                     + "|\\Qpassphrasebyte\\E"
@@ -311,7 +309,7 @@ public final class SensitiveUtils {
                                                     + "|\\Qwebhookurl\\E"
                                                     + "|\\Qwebhookverifytoken\\E"
                                                     + "|\\Qzookeeperpassword\\E"
-    // SENSITIVE-PATTERN: END
+                                                    // SENSITIVE-PATTERN: END
     ;
 
     // credential HTTP headers that neither match a sensitive key nor end in a word that marks a credential,
