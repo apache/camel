@@ -3905,3 +3905,10 @@ option by its old name must use the new name.
 The XML and YAML model writers now write each of these data formats by its own name inside `dataFormats` (`<json>` in
 XML, `- json:` in YAML). Before, they wrote only its id, in a `<dataFormat>` element or a `dataFormats` entry with no
 kind, so the kind of data format and its options were lost.
+
+=== camel-json-validator - allowContextMapAll is no longer an option
+
+`allowContextMapAll` is no longer listed as an option of the `json-validator` endpoint. It was inherited from the
+resource endpoints, where it is meant for template components, and it had no effect on `json-validator`. A URI that
+still sets it creates the endpoint as before. The Endpoint DSL builder of `json-validator` no longer has the
+`allowContextMapAll()` method: remove the call.

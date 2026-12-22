@@ -34,6 +34,7 @@ import org.apache.camel.component.ResourceEndpoint;
 import org.apache.camel.spi.BodyType;
 import org.apache.camel.spi.BodyType.Carrier;
 import org.apache.camel.spi.BodyTypes;
+import org.apache.camel.spi.Metadata;
 import org.apache.camel.spi.UriEndpoint;
 import org.apache.camel.spi.UriParam;
 import tools.jackson.databind.DeserializationFeature;
@@ -61,6 +62,7 @@ import tools.jackson.databind.json.JsonMapper;
            producerOut = @BodyType(value = Carrier.UNCHANGED,
                                    description = "Unchanged: JSON that does not match the schema, or text that is not JSON,"
                                                  + " fails with a JsonValidationException"))
+@Metadata(excludeProperties = "allowContextMapAll")
 public class JsonValidatorEndpoint extends ResourceEndpoint {
 
     private volatile Schema schema;
