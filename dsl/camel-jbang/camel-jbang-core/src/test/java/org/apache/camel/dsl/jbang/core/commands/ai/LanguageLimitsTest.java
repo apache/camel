@@ -138,5 +138,10 @@ class LanguageLimitsTest {
                 "java.lang.IllegalArgumentException: ResultType: java.util.List not supported"))
                 .containsExactly("xquery takes resultType java.lang.String, java.util.Collection (a List of the items)"
                                  + " or org.w3c.dom.Node; leave it out for the result as XML");
+        // text in the default result, a DOM Document
+        assertThat(LanguageLimits.hints(CATALOG, "xquery", "declare namespace s='urn:acme:stock'; string(//s:item/@sku)",
+                "HIERARCHY_REQUEST_ERR: An attempt was made to insert a node where it is not permitted."))
+                .containsExactly("the result of xquery is a DOM Document by default, which cannot hold text, a number or"
+                                 + " more than one element: pass resultType java.lang.String (in a route too)");
     }
 }

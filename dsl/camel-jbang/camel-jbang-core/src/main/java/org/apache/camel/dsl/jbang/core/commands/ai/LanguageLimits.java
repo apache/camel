@@ -264,8 +264,15 @@ final class LanguageLimits {
                        : "");
     }
 
-    /** The result types xquery takes. */
+    /**
+     * The result types xquery takes, and that its default result, a DOM Document, cannot hold text, a number or more
+     * than one element: string(...) fails with HIERARCHY_REQUEST_ERR unless resultType is java.lang.String.
+     */
     static String xqueryResultType(CamelCatalog catalog, String language, String expression, String error) {
+        if (error != null && error.contains("HIERARCHY_REQUEST_ERR")) {
+            return "the result of xquery is a DOM Document by default, which cannot hold text, a number or more than one"
+                   + " element: pass resultType java.lang.String (in a route too)";
+        }
         Matcher m = error != null ? XQUERY_RESULT_TYPE.matcher(error) : null;
         if (m == null || !m.find()) {
             return null;
