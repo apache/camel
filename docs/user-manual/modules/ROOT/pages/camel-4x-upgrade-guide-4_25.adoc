@@ -3905,3 +3905,13 @@ option by its old name must use the new name.
 The XML and YAML model writers now write each of these data formats by its own name inside `dataFormats` (`<json>` in
 XML, `- json:` in YAML). Before, they wrote only its id, in a `<dataFormat>` element or a `dataFormats` entry with no
 kind, so the kind of data format and its options were lost.
+
+=== camel-aws2-sns - a missing topic, or a FIFO topic without messageGroupIdStrategy, fails at start
+
+When the topic is given by name, does not exist, and `autoCreateTopic` is `false` (the default), the endpoint now fails
+to start with an error that names the topic. Before, the endpoint started without a topic, and every publish failed
+with an error of Amazon SNS about a missing parameter.
+
+The producer of a FIFO topic (a name or ARN ending with `.fifo`) now fails to start when the option
+`messageGroupIdStrategy` is not set, unless `batchEnabled` is `true`. Before, it started, and Amazon SNS rejected
+every publish, as it requires a message group ID for a FIFO topic.
