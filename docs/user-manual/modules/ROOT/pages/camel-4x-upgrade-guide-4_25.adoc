@@ -3905,3 +3905,10 @@ option by its old name must use the new name.
 The XML and YAML model writers now write each of these data formats by its own name inside `dataFormats` (`<json>` in
 XML, `- json:` in YAML). Before, they wrote only its id, in a `<dataFormat>` element or a `dataFormats` entry with no
 kind, so the kind of data format and its options were lost.
+
+=== camel-aws2-iam - iamClient is an advanced option
+
+The `iamClient` option is now in the advanced group, like the client options of the other AWS components. In the
+endpoint DSL, the `iamClient(...)` method moved from the `aws2Iam(...)` builder to its advanced builder: call
+`advanced().iamClient(...)` instead. The option is still autowired from the registry, so most routes do not set it at
+all.
