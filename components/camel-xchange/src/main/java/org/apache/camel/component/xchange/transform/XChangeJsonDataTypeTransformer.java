@@ -36,15 +36,16 @@ import tools.jackson.databind.json.JsonMapper;
 
 /**
  * Transforms XChange response payloads to JSON strings. An XChange DTO body (such as a {@code Ticker},
- * {@code AccountInfo}, {@code Wallet} or currency metadata), a {@code List} or {@code Iterable} of DTOs, or a
- * {@code Map} body is serialized with Jackson. A {@link String} or {@code byte[]} body passes through unchanged.
+ * {@code AccountInfo}, {@code Wallet} or currency metadata) is serialized with Jackson, and a {@code List} or
+ * {@code Iterable} body is encoded as a JSON array and a {@code Map} body as a JSON object (DTOs and plain values
+ * alike, mirroring the MongoDB JSON transformer). A {@link String} or {@code byte[]} body passes through unchanged.
  *
  * @since 4.25
  */
 @DataTypeTransformer(name = "xchange:application-json",
                      description = "Transforms XChange DTO payloads to JSON")
-@BodyTypes(transformerIn = @BodyType(value = { Carrier.TEXT, Carrier.BYTES, Carrier.LIST, Carrier.POJO },
-                                     description = "An XChange DTO, a List or Iterable of DTOs, a Map,"
+@BodyTypes(transformerIn = @BodyType(value = { Carrier.TEXT, Carrier.BYTES, Carrier.LIST, Carrier.MAP, Carrier.POJO },
+                                     description = "An XChange DTO, a List or Iterable of DTOs or values, a Map,"
                                                    + " a String or a byte array"),
            transformerOut = @BodyType(value = Carrier.TEXT, javaType = "java.lang.String", format = "json",
                                       description = "JSON as a String, with the Content-Type application/json"))
@@ -78,7 +79,15 @@ public class XChangeJsonDataTypeTransformer extends Transformer {
         message.setHeader(Exchange.CONTENT_TYPE, MimeType.JSON.type());
     }
 
+    // XChange DTOs share no common interface or base class (only Serializable, which is far too broad to test
+    // for), so a DTO is identified by its package. The class hierarchy is walked so that a subclass of an XChange
+    // type defined outside the org.knowm.xchange packages is still recognised.
     private static boolean isXChangeDto(Object body) {
-        return body.getClass().getName().startsWith("org.knowm.xchange.");
+        for (Class<?> type = body.getClass(); type != null; type = type.getSuperclass()) {
+            if (type.getPackageName().startsWith("org.knowm.xchange")) {
+                return true;
+            }
+        }
+        return false;
     }
 }
