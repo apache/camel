@@ -3906,18 +3906,9 @@ The XML and YAML model writers now write each of these data formats by its own n
 XML, `- json:` in YAML). Before, they wrote only its id, in a `<dataFormat>` element or a `dataFormats` entry with no
 kind, so the kind of data format and its options were lost.
 
-=== camel-milo - every configured security policy of milo-server gets endpoints, and option labels
-
-The `securityPolicies` and `securityPoliciesById` options of the `milo-server` component now create endpoints for every
-security policy other than `None`, such as `Aes128_Sha256_RsaOaep` or `Aes256_Sha256_RsaPss`: a TCP endpoint with the
-security mode `SignAndEncrypt` and an HTTPS endpoint with the security mode `Sign`, as for `Basic256Sha256`. Before, only
-`None` and `Basic256Sha256` created endpoints, and the other policies were ignored without a message.
+=== camel-milo - the milo-client options are on the consumer or the producer builder
 
 The `milo-client` options `samplingInterval`, `queueSize`, `omitNullValues`, `monitorFilterType`,
 `dataChangeFilterDeadbandType`, `dataChangeFilterDeadbandValue` and `dataChangeFilterTrigger` now have the `consumer`
 label, and `method` and `defaultAwaitWrites` the `producer` label, as only the consumer or the producer uses them. The
 Endpoint DSL no longer offers them on the producer or the consumer builder that does not use them.
-
-A write or method call of the `milo-client` producer that is not awaited (without `defaultAwaitWrites=true` or the
-`CamelMiloAwait` header) and that fails, or that the server answers with a Bad status code, is now logged at WARN level.
-Before, it was only logged at DEBUG level.
