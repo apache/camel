@@ -195,6 +195,9 @@ public interface TelegramEndpointBuilderFactory {
         /**
          * The type of the proxy. The value is not used: the component always
          * connects through an HTTP proxy, so SOCKS4 and SOCKS5 have no effect.
+         * Deprecation note: Not used: the component always connects through an
+         * HTTP proxy (proxyHost and proxyPort), as the Java HTTP client does
+         * not support SOCKS proxies. Remove the option.
          * 
          * The option is a:
          * <code>org.apache.camel.component.telegram.TelegramProxyType</code>
@@ -206,6 +209,7 @@ public interface TelegramEndpointBuilderFactory {
          * @param proxyType the value to set
          * @return the dsl builder
          */
+        @Deprecated
         default TelegramEndpointConsumerBuilder proxyType(org.apache.camel.component.telegram.TelegramProxyType proxyType) {
             doSetProperty("proxyType", proxyType);
             return this;
@@ -213,6 +217,9 @@ public interface TelegramEndpointBuilderFactory {
         /**
          * The type of the proxy. The value is not used: the component always
          * connects through an HTTP proxy, so SOCKS4 and SOCKS5 have no effect.
+         * Deprecation note: Not used: the component always connects through an
+         * HTTP proxy (proxyHost and proxyPort), as the Java HTTP client does
+         * not support SOCKS proxies. Remove the option.
          * 
          * The option will be converted to a
          * <code>org.apache.camel.component.telegram.TelegramProxyType</code>
@@ -224,6 +231,7 @@ public interface TelegramEndpointBuilderFactory {
          * @param proxyType the value to set
          * @return the dsl builder
          */
+        @Deprecated
         default TelegramEndpointConsumerBuilder proxyType(String proxyType) {
             doSetProperty("proxyType", proxyType);
             return this;
@@ -1155,6 +1163,9 @@ public interface TelegramEndpointBuilderFactory {
         /**
          * The type of the proxy. The value is not used: the component always
          * connects through an HTTP proxy, so SOCKS4 and SOCKS5 have no effect.
+         * Deprecation note: Not used: the component always connects through an
+         * HTTP proxy (proxyHost and proxyPort), as the Java HTTP client does
+         * not support SOCKS proxies. Remove the option.
          * 
          * The option is a:
          * <code>org.apache.camel.component.telegram.TelegramProxyType</code>
@@ -1166,6 +1177,7 @@ public interface TelegramEndpointBuilderFactory {
          * @param proxyType the value to set
          * @return the dsl builder
          */
+        @Deprecated
         default TelegramEndpointProducerBuilder proxyType(org.apache.camel.component.telegram.TelegramProxyType proxyType) {
             doSetProperty("proxyType", proxyType);
             return this;
@@ -1173,6 +1185,9 @@ public interface TelegramEndpointBuilderFactory {
         /**
          * The type of the proxy. The value is not used: the component always
          * connects through an HTTP proxy, so SOCKS4 and SOCKS5 have no effect.
+         * Deprecation note: Not used: the component always connects through an
+         * HTTP proxy (proxyHost and proxyPort), as the Java HTTP client does
+         * not support SOCKS proxies. Remove the option.
          * 
          * The option will be converted to a
          * <code>org.apache.camel.component.telegram.TelegramProxyType</code>
@@ -1184,6 +1199,7 @@ public interface TelegramEndpointBuilderFactory {
          * @param proxyType the value to set
          * @return the dsl builder
          */
+        @Deprecated
         default TelegramEndpointProducerBuilder proxyType(String proxyType) {
             doSetProperty("proxyType", proxyType);
             return this;
@@ -1410,6 +1426,9 @@ public interface TelegramEndpointBuilderFactory {
         /**
          * The type of the proxy. The value is not used: the component always
          * connects through an HTTP proxy, so SOCKS4 and SOCKS5 have no effect.
+         * Deprecation note: Not used: the component always connects through an
+         * HTTP proxy (proxyHost and proxyPort), as the Java HTTP client does
+         * not support SOCKS proxies. Remove the option.
          * 
          * The option is a:
          * <code>org.apache.camel.component.telegram.TelegramProxyType</code>
@@ -1421,6 +1440,7 @@ public interface TelegramEndpointBuilderFactory {
          * @param proxyType the value to set
          * @return the dsl builder
          */
+        @Deprecated
         default TelegramEndpointBuilder proxyType(org.apache.camel.component.telegram.TelegramProxyType proxyType) {
             doSetProperty("proxyType", proxyType);
             return this;
@@ -1428,6 +1448,9 @@ public interface TelegramEndpointBuilderFactory {
         /**
          * The type of the proxy. The value is not used: the component always
          * connects through an HTTP proxy, so SOCKS4 and SOCKS5 have no effect.
+         * Deprecation note: Not used: the component always connects through an
+         * HTTP proxy (proxyHost and proxyPort), as the Java HTTP client does
+         * not support SOCKS proxies. Remove the option.
          * 
          * The option will be converted to a
          * <code>org.apache.camel.component.telegram.TelegramProxyType</code>
@@ -1439,6 +1462,7 @@ public interface TelegramEndpointBuilderFactory {
          * @param proxyType the value to set
          * @return the dsl builder
          */
+        @Deprecated
         default TelegramEndpointBuilder proxyType(String proxyType) {
             doSetProperty("proxyType", proxyType);
             return this;

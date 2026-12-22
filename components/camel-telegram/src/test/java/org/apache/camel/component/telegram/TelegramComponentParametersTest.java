@@ -60,6 +60,8 @@ public class TelegramComponentParametersTest extends TelegramTestSupport {
 
         // the component option authorizationToken is used when the endpoint does not set it
         assertEquals(Boolean.FALSE, ((Map<?, ?>) properties.get("authorizationToken")).get("required"));
+        // proxyType has no effect (always an HTTP proxy), so it is deprecated
+        assertEquals(Boolean.TRUE, ((Map<?, ?>) properties.get("proxyType")).get("deprecated"));
 
         assertEquals("producer", ((Map<?, ?>) headers.get(TelegramConstants.TELEGRAM_MEDIA_TYPE)).get("label"));
         assertEquals("producer", ((Map<?, ?>) headers.get(TelegramConstants.TELEGRAM_MEDIA_TITLE_CAPTION)).get("label"));
