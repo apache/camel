@@ -277,6 +277,21 @@ To call another host with a login, put its URL in the endpoint URI, for example 
 credentials on that endpoint. Credentials set on the component apply to every vertx-http endpoint, including the
 endpoints that `toD` creates.
 
+=== camel-jetty - consumers on the same host and port must use the same SSLContextParameters
+
+All `jetty` consumers on the same host and port are served by one Jetty connector, which is created from the
+`sslContextParameters` of the first consumer to start. A consumer started later with different `sslContextParameters`
+(including one with none while the connector uses some, or the other way round) used to start and be served with the
+first consumer's settings. Such a consumer now fails to start with an `IllegalArgumentException` naming the host and
+port. Give every consumer on a host and port the same `SSLContextParameters` instance (for example the same bean
+reference, the `sslContextParameters` of the component, or the global SSL context parameters), or move consumers that
+need other settings to another port. Connectors configured with the `sslSocketConnectors` or `socketConnectors`
+options are not checked.
+
+The `sslSocketConnectorProperties` of the component now also apply to the TLS connector of an `http` endpoint that has
+`sslContextParameters`; before, they were applied only for `https` endpoints. Such an `http` endpoint also logs a WARN
+when its connector is created, as its URI does not say that it uses TLS.
+
 === camel-cxfrs - response headers named after CXF request properties keep their names
 
 When the `cxfrs` producer copies the headers of a response to the message, a header named after one of the CXF request
