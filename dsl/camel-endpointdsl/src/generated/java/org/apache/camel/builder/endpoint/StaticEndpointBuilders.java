@@ -19190,8 +19190,11 @@ public class StaticEndpointBuilders {
      * The fully qualified class name of the org.xml.sax.ContentHandler that
      * receives the parse events. The producer creates a new instance per
      * message with the no-argument constructor and sets it as the message body
-     * after the parse. Use the #beanName syntax to use one ContentHandler bean
-     * from the registry for all messages instead.
+     * after the parse. Use the #beanName syntax to use a ContentHandler bean
+     * from the registry instead: the bean is looked up per message, so a
+     * prototype-scoped bean gives a new ContentHandler per message, while a
+     * singleton bean is shared by all messages, also by messages that are
+     * parsed at the same time.
      * 
      * @param path contentHandlerClass
      * @return the dsl builder
@@ -19214,8 +19217,11 @@ public class StaticEndpointBuilders {
      * The fully qualified class name of the org.xml.sax.ContentHandler that
      * receives the parse events. The producer creates a new instance per
      * message with the no-argument constructor and sets it as the message body
-     * after the parse. Use the #beanName syntax to use one ContentHandler bean
-     * from the registry for all messages instead.
+     * after the parse. Use the #beanName syntax to use a ContentHandler bean
+     * from the registry instead: the bean is looked up per message, so a
+     * prototype-scoped bean gives a new ContentHandler per message, while a
+     * singleton bean is shared by all messages, also by messages that are
+     * parsed at the same time.
      * 
      * @param componentName to use a custom component name for the endpoint
      * instead of the default name

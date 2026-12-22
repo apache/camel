@@ -3905,3 +3905,10 @@ option by its old name must use the new name.
 The XML and YAML model writers now write each of these data formats by its own name inside `dataFormats` (`<json>` in
 XML, `- json:` in YAML). Before, they wrote only its id, in a `<dataFormat>` element or a `dataFormats` entry with no
 kind, so the kind of data format and its options were lost.
+
+=== camel-stax - a #bean ContentHandler is looked up per message
+
+With `stax:#myHandler`, the `ContentHandler` bean is now looked up in the registry for each message, instead of once
+when the endpoint starts. A singleton bean behaves as before: it is the same handler for all messages, also for
+messages that are parsed at the same time. A prototype-scoped bean now gives a new handler per message, so messages
+that are parsed at the same time no longer send their parse events into the same handler.
