@@ -4151,3 +4151,9 @@ The `proxyType` option of `camel-telegram` is deprecated, as it has no effect: t
 HTTP proxy (set with `proxyHost` and `proxyPort`), and the Java HTTP client it uses does not support SOCKS proxies, so
 `SOCKS4` and `SOCKS5` were never applied. Remove the option from your endpoints. To use another kind of proxy, set the
 `client` option to a `java.net.http.HttpClient` that you configure yourself.
+
+=== camel-jgroups-raft - unused values of JGroupsRaftEventType deprecated
+
+The values `APPLY`, `READ_CONTENT_FROM` and `WRITE_CONTENT_TO` of `org.apache.camel.component.jgroups.raft.JGroupsRaftEventType`
+are deprecated. The consumer never sent them in the `CamelJGroupsRaftEventType` header: it sends only `LEADER` and
+`FOLLOWER` (with `enableRoleChangeEvents`). The values will be removed in a future release.
