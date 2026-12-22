@@ -4077,3 +4077,8 @@ KuduComponent)`.
 A consumer with `pubsub=true` now routes a chat message (of type normal or chat, with a body, from a full JID) only
 once, and only when it comes from the participant. Before, a message of type normal was routed twice, and from every
 sender.
+
+=== camel-rocketmq - the request timeout options are producer options
+
+The options `requestTimeoutMillis` and `requestTimeoutCheckerIntervalMillis` are only used by the producer, and are now
+in the producer (advanced) group. The Endpoint DSL no longer offers them on the consumer builder.

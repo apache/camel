@@ -73,8 +73,7 @@ public interface RocketmqComponentBuilderFactory {
         
         /**
          * Whether the producer and the consumer record message traces, which
-         * the RocketMQ client sends to the trace topic RMQ_SYS_TRACE_TOPIC. The
-         * consumer of replyToTopic does not record traces.
+         * the RocketMQ client sends to the trace topic RMQ_SYS_TRACE_TOPIC.
          * 
          * The option is a: &lt;code&gt;boolean&lt;/code&gt; type.
          * 
@@ -92,8 +91,7 @@ public interface RocketmqComponentBuilderFactory {
         /**
          * The namespace of the topics and groups, which the RocketMQ client
          * sends with each request. Set it for a RocketMQ instance that uses
-         * namespaces, such as a serverless instance. The consumer of
-         * replyToTopic does not use it.
+         * namespaces, such as a serverless instance.
          * 
          * The option is a: &lt;code&gt;java.lang.String&lt;/code&gt; type.
          * 
@@ -122,23 +120,6 @@ public interface RocketmqComponentBuilderFactory {
          */
         default RocketmqComponentBuilder namesrvAddr(java.lang.String namesrvAddr) {
             doSetProperty("namesrvAddr", namesrvAddr);
-            return this;
-        }
-    
-        /**
-         * The tag of each message that the producer sends. The
-         * CamelRocketMQOverrideTag header replaces it. If not set, the messages
-         * are sent with an empty tag.
-         * 
-         * The option is a: &lt;code&gt;java.lang.String&lt;/code&gt; type.
-         * 
-         * Group: common
-         * 
-         * &#64;param sendTag the value to set
-         * &#64;return the dsl builder
-         */
-        default RocketmqComponentBuilder sendTag(java.lang.String sendTag) {
-            doSetProperty("sendTag", sendTag);
             return this;
         }
     
@@ -322,6 +303,23 @@ public interface RocketmqComponentBuilderFactory {
             return this;
         }
     
+        /**
+         * The tag of each message that the producer sends. The
+         * CamelRocketMQOverrideTag header replaces it. If not set, the messages
+         * are sent with an empty tag.
+         * 
+         * The option is a: &lt;code&gt;java.lang.String&lt;/code&gt; type.
+         * 
+         * Group: producer
+         * 
+         * &#64;param sendTag the value to set
+         * &#64;return the dsl builder
+         */
+        default RocketmqComponentBuilder sendTag(java.lang.String sendTag) {
+            doSetProperty("sendTag", sendTag);
+            return this;
+        }
+    
         
         /**
          * Whether the producer waits for the send result before the exchange
@@ -341,6 +339,45 @@ public interface RocketmqComponentBuilderFactory {
          */
         default RocketmqComponentBuilder waitForSendResult(boolean waitForSendResult) {
             doSetProperty("waitForSendResult", waitForSendResult);
+            return this;
+        }
+    
+        
+        /**
+         * How often, in milliseconds, the producer checks for InOut exchanges
+         * whose requestTimeoutMillis has passed. A timeout can be detected up
+         * to this interval late.
+         * 
+         * The option is a: &lt;code&gt;long&lt;/code&gt; type.
+         * 
+         * Default: 1000
+         * Group: producer (advanced)
+         * 
+         * &#64;param requestTimeoutCheckerIntervalMillis the value to set
+         * &#64;return the dsl builder
+         */
+        default RocketmqComponentBuilder requestTimeoutCheckerIntervalMillis(long requestTimeoutCheckerIntervalMillis) {
+            doSetProperty("requestTimeoutCheckerIntervalMillis", requestTimeoutCheckerIntervalMillis);
+            return this;
+        }
+    
+        
+        /**
+         * How long, in milliseconds, the producer waits for the reply of an
+         * InOut exchange on replyToTopic before it fails the exchange with an
+         * ExchangeTimedOutException. A value of 0 or less waits for
+         * Integer.MAX_VALUE milliseconds (about 24 days).
+         * 
+         * The option is a: &lt;code&gt;long&lt;/code&gt; type.
+         * 
+         * Default: 10000
+         * Group: producer (advanced)
+         * 
+         * &#64;param requestTimeoutMillis the value to set
+         * &#64;return the dsl builder
+         */
+        default RocketmqComponentBuilder requestTimeoutMillis(long requestTimeoutMillis) {
+            doSetProperty("requestTimeoutMillis", requestTimeoutMillis);
             return this;
         }
     
@@ -366,53 +403,14 @@ public interface RocketmqComponentBuilderFactory {
             return this;
         }
     
-        
-        /**
-         * How often, in milliseconds, the producer checks for InOut exchanges
-         * whose requestTimeoutMillis has passed. A timeout can be detected up
-         * to this interval late.
-         * 
-         * The option is a: &lt;code&gt;long&lt;/code&gt; type.
-         * 
-         * Default: 1000
-         * Group: advanced
-         * 
-         * &#64;param requestTimeoutCheckerIntervalMillis the value to set
-         * &#64;return the dsl builder
-         */
-        default RocketmqComponentBuilder requestTimeoutCheckerIntervalMillis(long requestTimeoutCheckerIntervalMillis) {
-            doSetProperty("requestTimeoutCheckerIntervalMillis", requestTimeoutCheckerIntervalMillis);
-            return this;
-        }
-    
-        
-        /**
-         * How long, in milliseconds, the producer waits for the reply of an
-         * InOut exchange on replyToTopic before it fails the exchange with an
-         * ExchangeTimedOutException. A value of 0 or less waits for
-         * Integer.MAX_VALUE milliseconds (about 24 days).
-         * 
-         * The option is a: &lt;code&gt;long&lt;/code&gt; type.
-         * 
-         * Default: 10000
-         * Group: advanced
-         * 
-         * &#64;param requestTimeoutMillis the value to set
-         * &#64;return the dsl builder
-         */
-        default RocketmqComponentBuilder requestTimeoutMillis(long requestTimeoutMillis) {
-            doSetProperty("requestTimeoutMillis", requestTimeoutMillis);
-            return this;
-        }
-    
         /**
          * The access key of the RocketMQ ACL credentials. The producer and the
          * consumer sign their requests only when both accessKey and secretKey
-         * are set. The consumer of replyToTopic does not use it.
+         * are set.
          * 
          * The option is a: &lt;code&gt;java.lang.String&lt;/code&gt; type.
          * 
-         * Group: secret
+         * Group: security
          * 
          * &#64;param accessKey the value to set
          * &#64;return the dsl builder
@@ -425,11 +423,11 @@ public interface RocketmqComponentBuilderFactory {
         /**
          * The secret key of the RocketMQ ACL credentials. The producer and the
          * consumer sign their requests only when both accessKey and secretKey
-         * are set. The consumer of replyToTopic does not use it.
+         * are set.
          * 
          * The option is a: &lt;code&gt;java.lang.String&lt;/code&gt; type.
          * 
-         * Group: secret
+         * Group: security
          * 
          * &#64;param secretKey the value to set
          * &#64;return the dsl builder
@@ -457,7 +455,6 @@ public interface RocketmqComponentBuilderFactory {
             case "enableTrace": ((RocketMQComponent) component).setEnableTrace((boolean) value); return true;
             case "namespace": ((RocketMQComponent) component).setNamespace((java.lang.String) value); return true;
             case "namesrvAddr": ((RocketMQComponent) component).setNamesrvAddr((java.lang.String) value); return true;
-            case "sendTag": ((RocketMQComponent) component).setSendTag((java.lang.String) value); return true;
             case "bridgeErrorHandler": ((RocketMQComponent) component).setBridgeErrorHandler((boolean) value); return true;
             case "consumerGroup": ((RocketMQComponent) component).setConsumerGroup((java.lang.String) value); return true;
             case "messageSelectorType": ((RocketMQComponent) component).setMessageSelectorType((java.lang.String) value); return true;
@@ -467,10 +464,11 @@ public interface RocketmqComponentBuilderFactory {
             case "producerGroup": ((RocketMQComponent) component).setProducerGroup((java.lang.String) value); return true;
             case "replyToConsumerGroup": ((RocketMQComponent) component).setReplyToConsumerGroup((java.lang.String) value); return true;
             case "replyToTopic": ((RocketMQComponent) component).setReplyToTopic((java.lang.String) value); return true;
+            case "sendTag": ((RocketMQComponent) component).setSendTag((java.lang.String) value); return true;
             case "waitForSendResult": ((RocketMQComponent) component).setWaitForSendResult((boolean) value); return true;
-            case "autowiredEnabled": ((RocketMQComponent) component).setAutowiredEnabled((boolean) value); return true;
             case "requestTimeoutCheckerIntervalMillis": ((RocketMQComponent) component).setRequestTimeoutCheckerIntervalMillis((long) value); return true;
             case "requestTimeoutMillis": ((RocketMQComponent) component).setRequestTimeoutMillis((long) value); return true;
+            case "autowiredEnabled": ((RocketMQComponent) component).setAutowiredEnabled((boolean) value); return true;
             case "accessKey": ((RocketMQComponent) component).setAccessKey((java.lang.String) value); return true;
             case "secretKey": ((RocketMQComponent) component).setSecretKey((java.lang.String) value); return true;
             default: return false;
