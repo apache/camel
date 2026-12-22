@@ -54,6 +54,30 @@ So they were not used: `as2://client/send` connected over http, and `as2://serve
 `sslContextParameters` (or with `useGlobalSslContextParameters=true`) connects and listens with TLS, and its partners
 must use https. An `sslContext` set on the endpoint takes precedence.
 
+=== camel-core - simple language: method calls on message values use the value unchanged
+
+A method call on a value of the message now runs on the value as it is. This applies to method calls on the body, a
+header, an exchange property or a variable, such as `+${body.trim()}+`, `+${header.foo.toUpperCase()}+`,
+`+${exchangeProperty.foo.substring(1)}+`, `+${variable.foo.length()}+` and `+${bodyAs(String).trim()}+`, to
+`+${convertTo(String).trim()}+`, and to `method(..)` of a value builder in the Java DSL, such as
+`header("foo").method("trim")`.
+
+Before, a String value was first read as an option of the bean language:
+
+* property placeholders in the value were replaced, so `+${body.length()}+` counted the replaced text, and a
+  placeholder for a property that does not exist failed the exchange,
+* a value that starts with `Exchange.`, such as `Exchange.FILE_NAME`, was replaced by the matching constant of
+  `Exchange`, and failed the exchange when there is no such constant,
+* a value that starts with `+#+`, such as a Markdown heading or a hex colour, was looked up in the registry as a
+  bean name, and failed the exchange with a `NoSuchBeanException` when there is no such bean.
+
+Reading a value without a method call, such as `+${body}+` or `+${header.foo}+`, is not affected, and neither are
+values that are not a String. Property placeholders in the route itself, such as in the method name or the bean
+reference of a method call expression, are still resolved.
+
+The `csimple` language is not changed: it compiles a method call on a value of the message to Java code, which runs
+on the value as it is.
+
 === camel-core - a dynamic uri keeps the uri text of the options that a component evaluates for each message
 
 Some components evaluate an endpoint option as an expression for each message, for example the meter name and the
