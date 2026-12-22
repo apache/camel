@@ -17,6 +17,7 @@
 package org.apache.camel.component.activemq;
 
 import java.lang.reflect.Constructor;
+import java.util.Objects;
 
 import jakarta.jms.ConnectionFactory;
 
@@ -38,6 +39,11 @@ public class ActiveMQConfiguration extends JmsConfiguration {
     private boolean useSingleConnection;
     private boolean usePooledConnection = true;
     private boolean trustAllPackages;
+    // the connection factory that this configuration, or the one it was copied from, created, and the credentials it was
+    // created with
+    private ConnectionFactory createdConnectionFactory;
+    private String createdUsername;
+    private String createdPassword;
 
     public ActiveMQConfiguration() {
     }
@@ -155,17 +161,34 @@ public class ActiveMQConfiguration extends JmsConfiguration {
     }
 
     @Override
+    protected boolean isCredentialsApplied(ConnectionFactory connectionFactory, String username, String password) {
+        return connectionFactory != null && connectionFactory == createdConnectionFactory
+                && Objects.equals(username, createdUsername) && Objects.equals(password, createdPassword);
+    }
+
+    @Override
     protected ConnectionFactory createConnectionFactory() {
+        createdConnectionFactory = doCreateConnectionFactory();
+        createdUsername = getUsername();
+        createdPassword = getPassword();
+        return createdConnectionFactory;
+    }
+
+    private ConnectionFactory doCreateConnectionFactory() {
         ActiveMQConnectionFactory answer
                 = new ActiveMQConnectionFactory();
         answer.setTrustAllPackages(trustAllPackages);
-        if (getUsername() != null) {
-            answer.setUserName(getUsername());
-        }
-        if (getPassword() != null) {
-            answer.setPassword(getPassword());
-        }
+        // set the broker URL first, as its jms.userName and jms.password options would replace the credentials
         answer.setBrokerURL(getBrokerURL());
+        // an empty username means no credentials, as with the UserCredentialsConnectionFactoryAdapter of Spring
+        if (!"".equals(getUsername())) {
+            if (getUsername() != null) {
+                answer.setUserName(getUsername());
+            }
+            if (getPassword() != null) {
+                answer.setPassword(getPassword());
+            }
+        }
         CamelContext context = activeMQComponent != null ? activeMQComponent.getCamelContext() : null;
         if (isUseSingleConnection()) {
             SingleConnectionFactory scf = new SingleConnectionFactory(answer);
