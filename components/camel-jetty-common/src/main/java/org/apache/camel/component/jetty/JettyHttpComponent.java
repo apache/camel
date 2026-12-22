@@ -137,14 +137,18 @@ public abstract class JettyHttpComponent extends HttpCommonComponent
         final Server server;
         final ServerConnector connector;
         final CamelServlet servlet;
+        // runs the filters of the endpoint that serves the request
+        final CamelEndpointFilters filters;
         // the thread pool created for this server from minThreads / maxThreads, stopped with the server
         final QueuedThreadPool threadPool;
         int refCount;
 
-        ConnectorRef(Server server, ServerConnector connector, CamelServlet servlet, QueuedThreadPool threadPool) {
+        ConnectorRef(Server server, ServerConnector connector, CamelServlet servlet, CamelEndpointFilters filters,
+                     QueuedThreadPool threadPool) {
             this.server = server;
             this.connector = connector;
             this.servlet = servlet;
+            this.filters = filters;
             this.threadPool = threadPool;
             increment();
         }
@@ -360,10 +364,9 @@ public abstract class JettyHttpComponent extends HttpCommonComponent
             }
             server.addConnector(connector);
 
+            CamelServlet servlet = createServletForConnector(server, connector, endpoint.getHandlers(), endpoint);
             connectorRef = new ConnectorRef(
-                    server, connector,
-                    createServletForConnector(server, connector, endpoint.getHandlers(), endpoint),
-                    ownThreadPool(server));
+                    server, connector, servlet, addEndpointFilters(server, servlet), ownThreadPool(server));
             // must enable session before we start
             if (endpoint.isSessionSupport()) {
                 enableSessionSupport(connectorRef.server, connectorKey);
@@ -397,16 +400,33 @@ public abstract class JettyHttpComponent extends HttpCommonComponent
             connectorRef.increment();
         }
 
-        if (endpoint.isEnableMultipartFilter()) {
-            enableMultipartFilter(endpoint, connectorRef.server);
+        try {
+            if (endpoint.isEnableMultipartFilter()) {
+                enableMultipartFilter(consumer, endpoint, connectorRef);
+            }
+            if (endpoint.getFilters() != null) {
+                for (Filter filter : endpoint.getFilters()) {
+                    connectorRef.filters.addFilter(consumer, filter, endpoint.getFilterInitParameters());
+                }
+            }
+            connectorRef.servlet.connect(consumer);
+        } catch (Exception e) {
+            connectorRef.filters.removeFilters(consumer);
+            throw e;
         }
-
-        if (endpoint.getFilters() != null && !endpoint.getFilters().isEmpty()) {
-            setFilters(endpoint, connectorRef.server);
-        }
-        connectorRef.servlet.connect(consumer);
 
         return connectorRef;
+    }
+
+    /**
+     * Maps the filter that runs the filters of the endpoint that serves the request to every path of the connector, so
+     * the filters apply to each request the endpoint serves, the same way the servlet routes the request.
+     */
+    private static CamelEndpointFilters addEndpointFilters(Server server, CamelServlet servlet) {
+        ServletContextHandler context = server.getDescendant(ServletContextHandler.class);
+        CamelEndpointFilters filters = new CamelEndpointFilters(servlet, context.getServletContext());
+        context.getServletHandler().addFilterWithMapping(new FilterHolder(filters), "/*", 0);
+        return filters;
     }
 
     private void enableJmx(Server server) {
@@ -464,32 +484,10 @@ public abstract class JettyHttpComponent extends HttpCommonComponent
         }
     }
 
-    private void setFilters(JettyHttpEndpoint endpoint, Server server) {
-        ServletContextHandler context = server.getDescendant(ServletContextHandler.class);
-        List<Filter> filters = endpoint.getFilters();
-        for (Filter filter : filters) {
-            FilterHolder filterHolder = new FilterHolder();
-            if (endpoint.getFilterInitParameters() != null) {
-                filterHolder.setInitParameters(endpoint.getFilterInitParameters());
-            }
-            addFilter(endpoint, filter, filterHolder, context);
-        }
-    }
-
-    private void addFilter(
-            JettyHttpEndpoint endpoint, Filter filter, FilterHolder filterHolder, ServletContextHandler context) {
-        addFilter(endpoint, filterHolder, filter, context);
-    }
-
-    private void addFilter(ServletContextHandler context, FilterHolder filterHolder, String pathSpec) {
-        context.getServletHandler().addFilterWithMapping(filterHolder, pathSpec, 0);
-    }
-
-    private void enableMultipartFilter(HttpCommonEndpoint endpoint, Server server) throws Exception {
-        ServletContextHandler context = server.getDescendant(ServletContextHandler.class);
+    private void enableMultipartFilter(HttpConsumer consumer, JettyHttpEndpoint endpoint, ConnectorRef connectorRef)
+            throws Exception {
+        ServletContextHandler context = connectorRef.server.getDescendant(ServletContextHandler.class);
         CamelContext camelContext = this.getCamelContext();
-        FilterHolder filterHolder = new FilterHolder();
-        filterHolder.setInitParameter("deleteFiles", "true");
         if (ObjectHelper.isNotEmpty(camelContext.getGlobalOption(TMP_DIR))) {
             File file = new File(camelContext.getGlobalOption(TMP_DIR));
             if (!file.isDirectory()) {
@@ -500,27 +498,13 @@ public abstract class JettyHttpComponent extends HttpCommonComponent
             context.setAttribute("jakarta.servlet.context.tempdir", file);
         }
         // if a filter ref was provided, use it.
-        Filter filter = ((JettyHttpEndpoint) endpoint).getMultipartFilter();
+        Filter filter = endpoint.getMultipartFilter();
         if (filter == null) {
             // if no filter ref was provided, use the default filter
             filter = new MultiPartFilter();
         }
-        final String pathSpec = addFilter(endpoint, filterHolder, filter, context);
-        LOG.debug("using multipart filter implementation {} for path {}", filter.getClass().getName(), pathSpec);
-    }
-
-    private String addFilter(
-            HttpCommonEndpoint endpoint, FilterHolder filterHolder, Filter filter, ServletContextHandler context) {
-        filterHolder.setFilter(new CamelFilterWrapper(filter));
-        String pathSpec = endpoint.getPath();
-        if (pathSpec == null || pathSpec.isEmpty()) {
-            pathSpec = "/";
-        }
-        if (endpoint.isMatchOnUriPrefix()) {
-            pathSpec = pathSpec.endsWith("/") ? pathSpec + "*" : pathSpec + "/*";
-        }
-        addFilter(context, filterHolder, pathSpec);
-        return pathSpec;
+        connectorRef.filters.addFilter(consumer, filter, Map.of("deleteFiles", "true"));
+        LOG.debug("using multipart filter implementation {} for endpoint {}", filter.getClass().getName(), endpoint);
     }
 
     /**
@@ -536,6 +520,7 @@ public abstract class JettyHttpComponent extends HttpCommonComponent
         Exception[] stopFailure = new Exception[1];
         CONNECTORS.computeIfPresent(connectorKey, (cKey, connectorRef) -> {
             connectorRef.servlet.disconnect(consumer);
+            connectorRef.filters.removeFilters(consumer);
             if (connectorRef.decrement() == 0) {
                 // remove the connector even when stopping it fails (for example on an interrupted thread),
                 // or the next consumer on this port would reuse a connector that no longer listens
