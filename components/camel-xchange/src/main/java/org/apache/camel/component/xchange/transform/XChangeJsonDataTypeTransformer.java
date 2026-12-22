@@ -22,7 +22,6 @@ import java.util.Map;
 
 import org.apache.camel.Exchange;
 import org.apache.camel.Message;
-import org.apache.camel.RuntimeCamelException;
 import org.apache.camel.spi.BodyType;
 import org.apache.camel.spi.BodyType.Carrier;
 import org.apache.camel.spi.BodyTypes;
@@ -30,7 +29,6 @@ import org.apache.camel.spi.DataType;
 import org.apache.camel.spi.DataTypeTransformer;
 import org.apache.camel.spi.MimeType;
 import org.apache.camel.spi.Transformer;
-import tools.jackson.core.JacksonException;
 import tools.jackson.databind.ObjectMapper;
 import tools.jackson.databind.json.JsonMapper;
 
@@ -55,7 +53,7 @@ public class XChangeJsonDataTypeTransformer extends Transformer {
     private static final ObjectMapper OBJECT_MAPPER = JsonMapper.builderWithJackson2Defaults().build();
 
     @Override
-    public void transform(Message message, DataType fromType, DataType toType) {
+    public void transform(Message message, DataType fromType, DataType toType) throws Exception {
         Object body = message.getBody();
 
         if (body == null || body instanceof String || body instanceof byte[]) {
@@ -71,11 +69,7 @@ public class XChangeJsonDataTypeTransformer extends Transformer {
             return;
         }
 
-        try {
-            message.setBody(OBJECT_MAPPER.writeValueAsString(value));
-        } catch (JacksonException e) {
-            throw new RuntimeCamelException("Failed to transform XChange payload to JSON", e);
-        }
+        message.setBody(OBJECT_MAPPER.writeValueAsString(value));
         message.setHeader(Exchange.CONTENT_TYPE, MimeType.JSON.type());
     }
 
