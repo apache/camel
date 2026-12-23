@@ -224,10 +224,15 @@ public class WatsonxAiEndpoint extends DefaultEndpoint implements EndpointServic
     @Override
     protected void doStart() throws Exception {
         super.doStart();
-        validateConfiguration();
-        // processToolCalls is a local operation: no authenticator at startup, so an oauthProfile it inherits does not
-        // contact its identity provider (a message header that selects another operation creates it on first use)
-        if (configuration.getOperation() != WatsonxAiOperations.processToolCalls) {
+        WatsonxAiOperations operation = configuration.getOperation();
+        // without the operation option the operation comes from a message header, so the endpoint cannot know at
+        // startup which credentials and URL its messages need: it checks nothing and creates the authenticator on first
+        // use, where a missing API key or URL fails the exchange
+        // processToolCalls is a local operation: no authenticator at startup either, so an oauthProfile it inherits
+        // does not contact its identity provider (a message header that selects another operation creates it on first
+        // use)
+        if (operation != null && operation != WatsonxAiOperations.processToolCalls) {
+            validateConfiguration();
             Authenticator created = WatsonxAiServiceFactory.createAuthenticator(configuration, getCamelContext());
             synchronized (this) {
                 authenticator = created;
@@ -264,8 +269,9 @@ public class WatsonxAiEndpoint extends DefaultEndpoint implements EndpointServic
     }
 
     /**
-     * The authenticator that the services share: the one created at startup, or else (for a processToolCalls endpoint
-     * whose messages select another operation) one created on first use.
+     * The authenticator that the services share: the one created at startup, or else (for an endpoint without the
+     * operation option, or a processToolCalls endpoint whose messages select another operation) one created on first
+     * use.
      */
     private synchronized Authenticator serviceAuthenticator() {
         if (!isRunAllowed()) {
@@ -293,13 +299,11 @@ public class WatsonxAiEndpoint extends DefaultEndpoint implements EndpointServic
         toolService = null;
     }
 
+    /**
+     * Checks the credentials and the URL that the operation option needs (not called for processToolCalls, a local
+     * operation that needs neither, nor without the operation option).
+     */
     private void validateConfiguration() {
-        // processToolCalls is a local operation that doesn't require API credentials
-        // It uses the ToolRegistry from headers to execute tool calls
-        if (configuration.getOperation() == WatsonxAiOperations.processToolCalls) {
-            return;
-        }
-
         if ((configuration.getApiKey() == null || configuration.getApiKey().isEmpty())
                 && (configuration.getOauthProfile() == null || configuration.getOauthProfile().isEmpty())
                 && configuration.getAuthenticator() == null) {
@@ -454,7 +458,8 @@ public class WatsonxAiEndpoint extends DefaultEndpoint implements EndpointServic
     }
 
     /**
-     * The authenticator that the services of this endpoint share, created when the endpoint starts.
+     * The authenticator that the services of this endpoint share: created when the endpoint starts when the operation
+     * option is set (and is not processToolCalls), else on first use.
      */
     public synchronized Authenticator getAuthenticator() {
         return authenticator;

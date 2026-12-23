@@ -187,7 +187,8 @@ public interface RestPostmanEndpointBuilderFactory {
          * this endpoint as is, and with mock it is answered with a saved
          * example response of the collection, or else a file found by
          * mockIncludePattern. If not set, it is mock when the Camel profile is
-         * dev, and fail otherwise.
+         * dev, and fail otherwise. Default value notice: mock when the Camel
+         * profile is dev.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -377,6 +378,25 @@ public interface RestPostmanEndpointBuilderFactory {
             return (RestPostmanEndpointConsumerBuilder) this;
         }
         /**
+         * The media type accepted in the response, sent as the Accept HTTP
+         * header. If not set, the Accept header of the request in the
+         * collection is used, when it has one. A Postman collection does not
+         * describe responses, so there is nothing else to infer it from. The
+         * consumer registers it as the media type that the served request
+         * produces.
+         * 
+         * The option is a: <code>java.lang.String</code> type.
+         * 
+         * Group: common (advanced)
+         * 
+         * @param consumes the value to set
+         * @return the dsl builder
+         */
+        default AdvancedRestPostmanEndpointConsumerBuilder consumes(String consumes) {
+            doSetProperty("consumes", consumes);
+            return this;
+        }
+        /**
          * Whether to fail when a {{variable}} placeholder used by a selected
          * request cannot be resolved. When false the placeholder is left as-is
          * in headers and bodies, while one left in the URL, the query
@@ -410,6 +430,42 @@ public interface RestPostmanEndpointBuilderFactory {
          */
         default AdvancedRestPostmanEndpointConsumerBuilder failOnUnresolvedVariable(String failOnUnresolvedVariable) {
             doSetProperty("failOnUnresolvedVariable", failOnUnresolvedVariable);
+            return this;
+        }
+        /**
+         * The media type of the request body, sent as the Content-Type HTTP
+         * header. If not set, the Content-Type header of the request in the
+         * collection is used, or else a type inferred from its body mode, such
+         * as application/json for a raw JSON body. The consumer accepts
+         * requests with this Content-Type.
+         * 
+         * The option is a: <code>java.lang.String</code> type.
+         * 
+         * Group: common (advanced)
+         * 
+         * @param produces the value to set
+         * @return the dsl builder
+         */
+        default AdvancedRestPostmanEndpointConsumerBuilder produces(String produces) {
+            doSetProperty("produces", produces);
+            return this;
+        }
+        /**
+         * Filters which requests of the collection are used, by the consumer
+         * and the producer, as comma separated Ant-style patterns matched
+         * against the folder qualified slug of the request, such as
+         * users/getUserById. Prefix a pattern with ! to exclude; with only
+         * exclusions, every other request is kept.
+         * 
+         * The option is a: <code>java.lang.String</code> type.
+         * 
+         * Group: common (advanced)
+         * 
+         * @param requestFilter the value to set
+         * @return the dsl builder
+         */
+        default AdvancedRestPostmanEndpointConsumerBuilder requestFilter(String requestFilter) {
+            doSetProperty("requestFilter", requestFilter);
             return this;
         }
         /**
@@ -563,24 +619,6 @@ public interface RestPostmanEndpointBuilderFactory {
          */
         default AdvancedRestPostmanEndpointConsumerBuilder mockIncludePattern(String mockIncludePattern) {
             doSetProperty("mockIncludePattern", mockIncludePattern);
-            return this;
-        }
-        /**
-         * Filters which requests of the collection are used, by the consumer
-         * and the producer, as comma separated Ant-style patterns matched
-         * against the folder qualified slug of the request, such as
-         * users/getUserById. Prefix a pattern with ! to exclude; with only
-         * exclusions, every other request is kept.
-         * 
-         * The option is a: <code>java.lang.String</code> type.
-         * 
-         * Group: consumer (advanced)
-         * 
-         * @param requestFilter the value to set
-         * @return the dsl builder
-         */
-        default AdvancedRestPostmanEndpointConsumerBuilder requestFilter(String requestFilter) {
-            doSetProperty("requestFilter", requestFilter);
             return this;
         }
         /**
@@ -1004,6 +1042,25 @@ public interface RestPostmanEndpointBuilderFactory {
         }
 
         /**
+         * The media type accepted in the response, sent as the Accept HTTP
+         * header. If not set, the Accept header of the request in the
+         * collection is used, when it has one. A Postman collection does not
+         * describe responses, so there is nothing else to infer it from. The
+         * consumer registers it as the media type that the served request
+         * produces.
+         * 
+         * The option is a: <code>java.lang.String</code> type.
+         * 
+         * Group: common (advanced)
+         * 
+         * @param consumes the value to set
+         * @return the dsl builder
+         */
+        default AdvancedRestPostmanEndpointProducerBuilder consumes(String consumes) {
+            doSetProperty("consumes", consumes);
+            return this;
+        }
+        /**
          * Whether to fail when a {{variable}} placeholder used by a selected
          * request cannot be resolved. When false the placeholder is left as-is
          * in headers and bodies, while one left in the URL, the query
@@ -1040,6 +1097,42 @@ public interface RestPostmanEndpointBuilderFactory {
             return this;
         }
         /**
+         * The media type of the request body, sent as the Content-Type HTTP
+         * header. If not set, the Content-Type header of the request in the
+         * collection is used, or else a type inferred from its body mode, such
+         * as application/json for a raw JSON body. The consumer accepts
+         * requests with this Content-Type.
+         * 
+         * The option is a: <code>java.lang.String</code> type.
+         * 
+         * Group: common (advanced)
+         * 
+         * @param produces the value to set
+         * @return the dsl builder
+         */
+        default AdvancedRestPostmanEndpointProducerBuilder produces(String produces) {
+            doSetProperty("produces", produces);
+            return this;
+        }
+        /**
+         * Filters which requests of the collection are used, by the consumer
+         * and the producer, as comma separated Ant-style patterns matched
+         * against the folder qualified slug of the request, such as
+         * users/getUserById. Prefix a pattern with ! to exclude; with only
+         * exclusions, every other request is kept.
+         * 
+         * The option is a: <code>java.lang.String</code> type.
+         * 
+         * Group: common (advanced)
+         * 
+         * @param requestFilter the value to set
+         * @return the dsl builder
+         */
+        default AdvancedRestPostmanEndpointProducerBuilder requestFilter(String requestFilter) {
+            doSetProperty("requestFilter", requestFilter);
+            return this;
+        }
+        /**
          * Name of the Camel component that performs the HTTP requests, which
          * must implement the RestProducerFactory SPI, as http, vertx-http,
          * undertow and netty-http do. If not set, a component with that
@@ -1056,23 +1149,6 @@ public interface RestPostmanEndpointBuilderFactory {
          */
         default AdvancedRestPostmanEndpointProducerBuilder componentName(String componentName) {
             doSetProperty("componentName", componentName);
-            return this;
-        }
-        /**
-         * The media type accepted in the response, sent as the Accept HTTP
-         * header. If not set, the Accept header of the request in the
-         * collection is used, when it has one. A Postman collection does not
-         * describe responses, so there is nothing else to infer it from.
-         * 
-         * The option is a: <code>java.lang.String</code> type.
-         * 
-         * Group: producer (advanced)
-         * 
-         * @param consumes the value to set
-         * @return the dsl builder
-         */
-        default AdvancedRestPostmanEndpointProducerBuilder consumes(String consumes) {
-            doSetProperty("consumes", consumes);
             return this;
         }
         /**
@@ -1119,23 +1195,6 @@ public interface RestPostmanEndpointBuilderFactory {
          */
         default AdvancedRestPostmanEndpointProducerBuilder lazyStartProducer(String lazyStartProducer) {
             doSetProperty("lazyStartProducer", lazyStartProducer);
-            return this;
-        }
-        /**
-         * The media type of the request body, sent as the Content-Type HTTP
-         * header. If not set, the Content-Type header of the request in the
-         * collection is used, or else a type inferred from its body mode, such
-         * as application/json for a raw JSON body.
-         * 
-         * The option is a: <code>java.lang.String</code> type.
-         * 
-         * Group: producer (advanced)
-         * 
-         * @param produces the value to set
-         * @return the dsl builder
-         */
-        default AdvancedRestPostmanEndpointProducerBuilder produces(String produces) {
-            doSetProperty("produces", produces);
             return this;
         }
         /**
@@ -1527,6 +1586,25 @@ public interface RestPostmanEndpointBuilderFactory {
         }
 
         /**
+         * The media type accepted in the response, sent as the Accept HTTP
+         * header. If not set, the Accept header of the request in the
+         * collection is used, when it has one. A Postman collection does not
+         * describe responses, so there is nothing else to infer it from. The
+         * consumer registers it as the media type that the served request
+         * produces.
+         * 
+         * The option is a: <code>java.lang.String</code> type.
+         * 
+         * Group: common (advanced)
+         * 
+         * @param consumes the value to set
+         * @return the dsl builder
+         */
+        default AdvancedRestPostmanEndpointBuilder consumes(String consumes) {
+            doSetProperty("consumes", consumes);
+            return this;
+        }
+        /**
          * Whether to fail when a {{variable}} placeholder used by a selected
          * request cannot be resolved. When false the placeholder is left as-is
          * in headers and bodies, while one left in the URL, the query
@@ -1560,6 +1638,42 @@ public interface RestPostmanEndpointBuilderFactory {
          */
         default AdvancedRestPostmanEndpointBuilder failOnUnresolvedVariable(String failOnUnresolvedVariable) {
             doSetProperty("failOnUnresolvedVariable", failOnUnresolvedVariable);
+            return this;
+        }
+        /**
+         * The media type of the request body, sent as the Content-Type HTTP
+         * header. If not set, the Content-Type header of the request in the
+         * collection is used, or else a type inferred from its body mode, such
+         * as application/json for a raw JSON body. The consumer accepts
+         * requests with this Content-Type.
+         * 
+         * The option is a: <code>java.lang.String</code> type.
+         * 
+         * Group: common (advanced)
+         * 
+         * @param produces the value to set
+         * @return the dsl builder
+         */
+        default AdvancedRestPostmanEndpointBuilder produces(String produces) {
+            doSetProperty("produces", produces);
+            return this;
+        }
+        /**
+         * Filters which requests of the collection are used, by the consumer
+         * and the producer, as comma separated Ant-style patterns matched
+         * against the folder qualified slug of the request, such as
+         * users/getUserById. Prefix a pattern with ! to exclude; with only
+         * exclusions, every other request is kept.
+         * 
+         * The option is a: <code>java.lang.String</code> type.
+         * 
+         * Group: common (advanced)
+         * 
+         * @param requestFilter the value to set
+         * @return the dsl builder
+         */
+        default AdvancedRestPostmanEndpointBuilder requestFilter(String requestFilter) {
+            doSetProperty("requestFilter", requestFilter);
             return this;
         }
         /**

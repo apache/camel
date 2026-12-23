@@ -181,7 +181,8 @@ public interface AzureEventgridComponentBuilderFactory {
          * tokenCredential set and this option left at ACCESS_KEY, Camel uses
          * AZURE_IDENTITY for a DefaultAzureCredential and TOKEN_CREDENTIAL for
          * any other credential. With only accessKey or azureKeyCredential set,
-         * Camel uses ACCESS_KEY.
+         * Camel uses ACCESS_KEY, unless this option is set to AZURE_IDENTITY or
+         * TOKEN_CREDENTIAL: then the access key is not used.
          * 
          * The option is a:
          * &lt;code&gt;org.apache.camel.component.azure.common.CredentialType&lt;/code&gt; type.

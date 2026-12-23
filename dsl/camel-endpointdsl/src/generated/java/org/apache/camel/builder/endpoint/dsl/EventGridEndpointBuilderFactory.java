@@ -141,7 +141,8 @@ public interface EventGridEndpointBuilderFactory {
          * tokenCredential set and this option left at ACCESS_KEY, Camel uses
          * AZURE_IDENTITY for a DefaultAzureCredential and TOKEN_CREDENTIAL for
          * any other credential. With only accessKey or azureKeyCredential set,
-         * Camel uses ACCESS_KEY.
+         * Camel uses ACCESS_KEY, unless this option is set to AZURE_IDENTITY or
+         * TOKEN_CREDENTIAL: then the access key is not used.
          * 
          * The option is a:
          * <code>org.apache.camel.component.azure.common.CredentialType</code>
@@ -166,7 +167,8 @@ public interface EventGridEndpointBuilderFactory {
          * tokenCredential set and this option left at ACCESS_KEY, Camel uses
          * AZURE_IDENTITY for a DefaultAzureCredential and TOKEN_CREDENTIAL for
          * any other credential. With only accessKey or azureKeyCredential set,
-         * Camel uses ACCESS_KEY.
+         * Camel uses ACCESS_KEY, unless this option is set to AZURE_IDENTITY or
+         * TOKEN_CREDENTIAL: then the access key is not used.
          * 
          * The option will be converted to a
          * <code>org.apache.camel.component.azure.common.CredentialType</code>
@@ -394,9 +396,10 @@ public interface EventGridEndpointBuilderFactory {
             return "CamelAzureEventGridEventTime";
         }
         /**
-         * The ID of the event, the id attribute of the CloudEvent. If not set,
-         * the producer uses a random UUID for each event. For a List body,
-         * every event gets this ID.
+         * The ID of the event, the id attribute of the CloudEvent, for a body
+         * that is a single event. If not set, the producer uses a random UUID.
+         * It is not used for a List body: each event of the List gets its own
+         * random UUID, as the id of a CloudEvent must be unique for its source.
          * 
          * The option is a: {@code String} type.
          * 

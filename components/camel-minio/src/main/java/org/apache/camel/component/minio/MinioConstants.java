@@ -29,7 +29,8 @@ public interface MinioConstants {
      * The name of the bucket of the consumed object. The consumer sets it. The producer does not read it: the
      * CamelMinioOverrideBucketName header sets the bucket of the producer.
      */
-    @Metadata(description = "The name of the bucket of the consumed object. The consumer sets it. The producer does not "
+    @Metadata(label = "consumer",
+              description = "The name of the bucket of the consumed object. The consumer sets it. The producer does not "
                             + "read it: the CamelMinioOverrideBucketName header sets the bucket of the producer.",
               javaType = "String")
     String BUCKET_NAME = "CamelMinioBucketName";
@@ -41,29 +42,27 @@ public interface MinioConstants {
               javaType = "String")
     String DESTINATION_BUCKET_NAME = "CamelMinioDestinationBucketName";
     /**
-     * The Cache-Control of the object. The consumer sets it from the consumed object. The producer stores it as user
-     * metadata (x-amz-meta-Cache-Control) of the object it uploads.
+     * The Cache-Control of the object. The consumer sets it from the consumed object. The producer sets it as the
+     * Cache-Control header of the object it uploads.
      */
     @Metadata(description = "The Cache-Control of the object. The consumer sets it from the consumed object. The "
-                            + "producer stores it as user metadata (x-amz-meta-Cache-Control) of the object it uploads.",
+                            + "producer sets it as the Cache-Control header of the object it uploads.",
               javaType = "String")
     String CACHE_CONTROL = "CamelMinioContentControl";
     /**
-     * The Content-Disposition of the object. The consumer sets it from the consumed object. The producer stores it as
-     * user metadata (x-amz-meta-Content-Disposition) of the object it uploads.
+     * The Content-Disposition of the object. The consumer sets it from the consumed object. The producer sets it as the
+     * Content-Disposition header of the object it uploads.
      */
     @Metadata(description = "The Content-Disposition of the object. The consumer sets it from the consumed object. The "
-                            + "producer stores it as user metadata (x-amz-meta-Content-Disposition) of the object it "
-                            + "uploads.",
+                            + "producer sets it as the Content-Disposition header of the object it uploads.",
               javaType = "String")
     String CONTENT_DISPOSITION = "CamelMinioContentDisposition";
     /**
-     * The Content-Encoding of the object. The consumer sets it from the consumed object. The producer stores it as user
-     * metadata (x-amz-meta-Content-Encoding) of the object it uploads.
+     * The Content-Encoding of the object. The consumer sets it from the consumed object. The producer sets it as the
+     * Content-Encoding header of the object it uploads.
      */
     @Metadata(description = "The Content-Encoding of the object. The consumer sets it from the consumed object. The "
-                            + "producer stores it as user metadata (x-amz-meta-Content-Encoding) of the object it "
-                            + "uploads.",
+                            + "producer sets it as the Content-Encoding header of the object it uploads.",
               javaType = "String")
     String CONTENT_ENCODING = "CamelMinioContentEncoding";
     /**
@@ -78,17 +77,19 @@ public interface MinioConstants {
      * The Content-MD5 of the object that the producer uploads, the Base64 encoded MD5 digest of its content. The
      * producer stores it as user metadata (x-amz-meta-Content-Md5) of the object.
      */
-    @Metadata(description = "The Content-MD5 of the object that the producer uploads, the Base64 encoded MD5 digest of "
+    @Metadata(label = "producer",
+              description = "The Content-MD5 of the object that the producer uploads, the Base64 encoded MD5 digest of "
                             + "its content. The producer stores it as user metadata (x-amz-meta-Content-Md5) of the "
                             + "object.",
               javaType = "String")
     String CONTENT_MD5 = "CamelMinioContentMD5";
     /**
-     * The Content-Type of the object. The consumer sets it from the consumed object. The producer stores it as user
-     * metadata (x-amz-meta-Content-Type) of the object it uploads.
+     * The Content-Type of the object. The consumer sets it from the consumed object. The producer sets it as the
+     * content type of the object it uploads (if not set, application/octet-stream).
      */
     @Metadata(description = "The Content-Type of the object. The consumer sets it from the consumed object. The "
-                            + "producer stores it as user metadata (x-amz-meta-Content-Type) of the object it uploads.",
+                            + "producer sets it as the content type of the object it uploads (if not set, "
+                            + "application/octet-stream).",
               javaType = "String")
     String CONTENT_TYPE = "CamelMinioContentType";
     /**
@@ -118,15 +119,15 @@ public interface MinioConstants {
     /**
      * The value of the Last-Modified HTTP header of the consumed object. The consumer sets it.
      */
-    @Metadata(description = "The value of the Last-Modified HTTP header of the consumed object. The consumer sets it.",
-              javaType = "java.util.Date")
+    @Metadata(label = "consumer",
+              description = "The value of the Last-Modified HTTP header of the consumed object. The consumer sets it.",
+              javaType = "String")
     String LAST_MODIFIED = "CamelMinioLastModified";
     /**
      * The storage class of the object. The consumer sets it from the consumed object when the server returns one. The
      * producer reads it as the storage class of the object it uploads, and it replaces the storageClass option.
      */
-    @Metadata(label = "producer",
-              description = "The storage class of the object. The consumer sets it from the consumed object when the "
+    @Metadata(description = "The storage class of the object. The consumer sets it from the consumed object when the "
                             + "server returns one. The producer reads it as the storage class of the object it uploads, "
                             + "and it replaces the storageClass option.",
               javaType = "String")
@@ -161,7 +162,8 @@ public interface MinioConstants {
      * example AES256. The consumer sets it. The producer does not read it: the serverSideEncryption option sets the
      * encryption of uploads.
      */
-    @Metadata(description = "The server-side encryption algorithm of the consumed object, from the "
+    @Metadata(label = "consumer",
+              description = "The server-side encryption algorithm of the consumed object, from the "
                             + "x-amz-server-side-encryption header, for example AES256. The consumer sets it. The "
                             + "producer does not read it: the serverSideEncryption option sets the encryption of uploads.",
               javaType = "String")
@@ -170,14 +172,16 @@ public interface MinioConstants {
      * The value of the x-amz-expiration header of the consumed object: when a lifecycle rule of the bucket expires the
      * object. The consumer sets it.
      */
-    @Metadata(description = "The value of the x-amz-expiration header of the consumed object: when a lifecycle rule of "
+    @Metadata(label = "consumer",
+              description = "The value of the x-amz-expiration header of the consumed object: when a lifecycle rule of "
                             + "the bucket expires the object. The consumer sets it.",
               javaType = "String")
     String EXPIRATION_TIME = "CamelMinioExpirationTime";
     /**
      * The replication status of the consumed object, from the x-amz-replication-status header. The consumer sets it.
      */
-    @Metadata(description = "The replication status of the consumed object, from the x-amz-replication-status header. "
+    @Metadata(label = "consumer",
+              description = "The replication status of the consumed object, from the x-amz-replication-status header. "
                             + "The consumer sets it.",
               javaType = "String")
     String REPLICATION_STATUS = "CamelMinioReplicationStatus";
@@ -199,17 +203,19 @@ public interface MinioConstants {
     String LENGTH = "CamelMinioLength";
     /**
      * How long, in seconds, the URL of createDownloadLink and createUploadLink is valid: from 1 to 604800 (7 days). The
-     * default is 3600 (one hour).
+     * default is 3600 (one hour). With pojoRequest, an expiry set in the builder of the body takes precedence.
      */
     @Metadata(label = "producer",
               description = "How long, in seconds, the URL of createDownloadLink and createUploadLink is valid: from 1 "
-                            + "to 604800 (7 days). The default is 3600 (one hour).",
+                            + "to 604800 (7 days). The default is 3600 (one hour). With pojoRequest, an expiry set in the "
+                            + "builder of the body takes precedence.",
               javaType = "int")
     String PRESIGNED_URL_EXPIRATION_TIME = "CamelMinioPresignedURLExpirationTime";
     /**
      * The name of the bucket for the producer. It replaces the bucket of the endpoint.
      */
-    @Metadata(description = "The name of the bucket for the producer. It replaces the bucket of the endpoint.",
+    @Metadata(label = "producer",
+              description = "The name of the bucket for the producer. It replaces the bucket of the endpoint.",
               javaType = "String")
     String OVERRIDE_BUCKET_NAME = "CamelMinioOverrideBucketName";
 }

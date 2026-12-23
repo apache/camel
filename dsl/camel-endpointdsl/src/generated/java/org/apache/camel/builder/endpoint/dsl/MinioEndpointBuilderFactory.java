@@ -267,10 +267,10 @@ public interface MinioEndpointBuilderFactory {
             return this;
         }
         /**
-         * Whether the consumer closes the stream that it read the content of
-         * the object from, when the exchange is done. Only used when
-         * includeBody is true. If false, the consumer does not close the
-         * stream.
+         * Whether the consumer closes the stream of the object when the
+         * exchange is done. Deprecation note: Not used: the consumer always
+         * closes the stream right after it read the content of the object into
+         * the body.
          * 
          * The option is a: <code>boolean</code> type.
          * 
@@ -280,15 +280,16 @@ public interface MinioEndpointBuilderFactory {
          * @param autoCloseBody the value to set
          * @return the dsl builder
          */
+        @Deprecated
         default MinioEndpointConsumerBuilder autoCloseBody(boolean autoCloseBody) {
             doSetProperty("autoCloseBody", autoCloseBody);
             return this;
         }
         /**
-         * Whether the consumer closes the stream that it read the content of
-         * the object from, when the exchange is done. Only used when
-         * includeBody is true. If false, the consumer does not close the
-         * stream.
+         * Whether the consumer closes the stream of the object when the
+         * exchange is done. Deprecation note: Not used: the consumer always
+         * closes the stream right after it read the content of the object into
+         * the body.
          * 
          * The option will be converted to a <code>boolean</code> type.
          * 
@@ -298,6 +299,7 @@ public interface MinioEndpointBuilderFactory {
          * @param autoCloseBody the value to set
          * @return the dsl builder
          */
+        @Deprecated
         default MinioEndpointConsumerBuilder autoCloseBody(String autoCloseBody) {
             doSetProperty("autoCloseBody", autoCloseBody);
             return this;
@@ -394,8 +396,9 @@ public interface MinioEndpointBuilderFactory {
         }
         /**
          * The bucket that the consumer moves the consumed objects to, with
-         * moveAfterRead, which requires it. The producer reads the bucket of
-         * copyObject from the CamelMinioDestinationBucketName header instead.
+         * moveAfterRead, which requires it: the consumer fails to start without
+         * it. The producer reads the bucket of copyObject from the
+         * CamelMinioDestinationBucketName header instead.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -494,8 +497,8 @@ public interface MinioEndpointBuilderFactory {
         /**
          * Whether the listing requests of the consumer ask for the user
          * metadata of the objects (a MinIO extension of ListObjectsV2). The
-         * consumer does not set this metadata on the message. The listing fails
-         * if useVersion1 or includeVersions is also true.
+         * consumer does not set this metadata on the message. The consumer
+         * fails to start if useVersion1 or includeVersions is also true.
          * 
          * The option is a: <code>boolean</code> type.
          * 
@@ -512,8 +515,8 @@ public interface MinioEndpointBuilderFactory {
         /**
          * Whether the listing requests of the consumer ask for the user
          * metadata of the objects (a MinIO extension of ListObjectsV2). The
-         * consumer does not set this metadata on the message. The listing fails
-         * if useVersion1 or includeVersions is also true.
+         * consumer does not set this metadata on the message. The consumer
+         * fails to start if useVersion1 or includeVersions is also true.
          * 
          * The option will be converted to a <code>boolean</code> type.
          * 
@@ -563,8 +566,8 @@ public interface MinioEndpointBuilderFactory {
         }
         /**
          * The number of bytes of the object, from offset, that the consumer
-         * gets. With moveAfterRead, the consumer copies only these bytes. The
-         * default 0 means up to the end of the object.
+         * gets. With moveAfterRead, the consumer still moves the whole object.
+         * The default 0 means up to the end of the object.
          * 
          * The option is a: <code>long</code> type.
          * 
@@ -579,8 +582,8 @@ public interface MinioEndpointBuilderFactory {
         }
         /**
          * The number of bytes of the object, from offset, that the consumer
-         * gets. With moveAfterRead, the consumer copies only these bytes. The
-         * default 0 means up to the end of the object.
+         * gets. With moveAfterRead, the consumer still moves the whole object.
+         * The default 0 means up to the end of the object.
          * 
          * The option will be converted to a <code>long</code> type.
          * 
@@ -610,6 +613,7 @@ public interface MinioEndpointBuilderFactory {
             return this;
         }
         /**
+         * The maximum number of connections to the server. Deprecation note:
          * Not used: the component does not pass this value to the MinIO client.
          * Configure the connection pool of the OkHttpClient of the
          * customHttpClient option instead.
@@ -622,11 +626,13 @@ public interface MinioEndpointBuilderFactory {
          * @param maxConnections the value to set
          * @return the dsl builder
          */
+        @Deprecated
         default MinioEndpointConsumerBuilder maxConnections(int maxConnections) {
             doSetProperty("maxConnections", maxConnections);
             return this;
         }
         /**
+         * The maximum number of connections to the server. Deprecation note:
          * Not used: the component does not pass this value to the MinIO client.
          * Configure the connection pool of the OkHttpClient of the
          * customHttpClient option instead.
@@ -639,6 +645,7 @@ public interface MinioEndpointBuilderFactory {
          * @param maxConnections the value to set
          * @return the dsl builder
          */
+        @Deprecated
         default MinioEndpointConsumerBuilder maxConnections(String maxConnections) {
             doSetProperty("maxConnections", maxConnections);
             return this;
@@ -778,8 +785,8 @@ public interface MinioEndpointBuilderFactory {
         }
         /**
          * The position of the first byte of the object that the consumer gets.
-         * With moveAfterRead, the consumer copies only the bytes from this
-         * position. The default 0 is the start of the object.
+         * With moveAfterRead, the consumer still moves the whole object. The
+         * default 0 is the start of the object.
          * 
          * The option is a: <code>long</code> type.
          * 
@@ -794,8 +801,8 @@ public interface MinioEndpointBuilderFactory {
         }
         /**
          * The position of the first byte of the object that the consumer gets.
-         * With moveAfterRead, the consumer copies only the bytes from this
-         * position. The default 0 is the start of the object.
+         * With moveAfterRead, the consumer still moves the whole object. The
+         * default 0 is the start of the object.
          * 
          * The option will be converted to a <code>long</code> type.
          * 
@@ -2851,7 +2858,7 @@ public interface MinioEndpointBuilderFactory {
          * 
          * The option is a: {@code String} type.
          * 
-         * Group: common
+         * Group: consumer
          * 
          * @return the name of the header {@code MinioBucketName}.
          */
@@ -2873,8 +2880,8 @@ public interface MinioEndpointBuilderFactory {
         }
         /**
          * The Cache-Control of the object. The consumer sets it from the
-         * consumed object. The producer stores it as user metadata
-         * (x-amz-meta-Cache-Control) of the object it uploads.
+         * consumed object. The producer sets it as the Cache-Control header of
+         * the object it uploads.
          * 
          * The option is a: {@code String} type.
          * 
@@ -2887,8 +2894,8 @@ public interface MinioEndpointBuilderFactory {
         }
         /**
          * The Content-Disposition of the object. The consumer sets it from the
-         * consumed object. The producer stores it as user metadata
-         * (x-amz-meta-Content-Disposition) of the object it uploads.
+         * consumed object. The producer sets it as the Content-Disposition
+         * header of the object it uploads.
          * 
          * The option is a: {@code String} type.
          * 
@@ -2901,8 +2908,8 @@ public interface MinioEndpointBuilderFactory {
         }
         /**
          * The Content-Encoding of the object. The consumer sets it from the
-         * consumed object. The producer stores it as user metadata
-         * (x-amz-meta-Content-Encoding) of the object it uploads.
+         * consumed object. The producer sets it as the Content-Encoding header
+         * of the object it uploads.
          * 
          * The option is a: {@code String} type.
          * 
@@ -2934,7 +2941,7 @@ public interface MinioEndpointBuilderFactory {
          * 
          * The option is a: {@code String} type.
          * 
-         * Group: common
+         * Group: producer
          * 
          * @return the name of the header {@code MinioContentMD5}.
          */
@@ -2943,8 +2950,8 @@ public interface MinioEndpointBuilderFactory {
         }
         /**
          * The Content-Type of the object. The consumer sets it from the
-         * consumed object. The producer stores it as user metadata
-         * (x-amz-meta-Content-Type) of the object it uploads.
+         * consumed object. The producer sets it as the content type of the
+         * object it uploads (if not set, application/octet-stream).
          * 
          * The option is a: {@code String} type.
          * 
@@ -2999,9 +3006,9 @@ public interface MinioEndpointBuilderFactory {
          * The value of the Last-Modified HTTP header of the consumed object.
          * The consumer sets it.
          * 
-         * The option is a: {@code java.util.Date} type.
+         * The option is a: {@code String} type.
          * 
-         * Group: common
+         * Group: consumer
          * 
          * @return the name of the header {@code MinioLastModified}.
          */
@@ -3016,7 +3023,7 @@ public interface MinioEndpointBuilderFactory {
          * 
          * The option is a: {@code String} type.
          * 
-         * Group: producer
+         * Group: common
          * 
          * @return the name of the header {@code MinioStorageClass}.
          */
@@ -3072,7 +3079,7 @@ public interface MinioEndpointBuilderFactory {
          * 
          * The option is a: {@code String} type.
          * 
-         * Group: common
+         * Group: consumer
          * 
          * @return the name of the header {@code MinioServerSideEncryption}.
          */
@@ -3086,7 +3093,7 @@ public interface MinioEndpointBuilderFactory {
          * 
          * The option is a: {@code String} type.
          * 
-         * Group: common
+         * Group: consumer
          * 
          * @return the name of the header {@code MinioExpirationTime}.
          */
@@ -3099,7 +3106,7 @@ public interface MinioEndpointBuilderFactory {
          * 
          * The option is a: {@code String} type.
          * 
-         * Group: common
+         * Group: consumer
          * 
          * @return the name of the header {@code MinioReplicationStatus}.
          */
@@ -3135,7 +3142,8 @@ public interface MinioEndpointBuilderFactory {
         /**
          * How long, in seconds, the URL of createDownloadLink and
          * createUploadLink is valid: from 1 to 604800 (7 days). The default is
-         * 3600 (one hour).
+         * 3600 (one hour). With pojoRequest, an expiry set in the builder of
+         * the body takes precedence.
          * 
          * The option is a: {@code int} type.
          * 
@@ -3153,7 +3161,7 @@ public interface MinioEndpointBuilderFactory {
          * 
          * The option is a: {@code String} type.
          * 
-         * Group: common
+         * Group: producer
          * 
          * @return the name of the header {@code MinioOverrideBucketName}.
          */
