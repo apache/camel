@@ -24,6 +24,8 @@
        http://camel.apache.org/schema/spring http://camel.apache.org/schema/spring/camel-spring.xsd
     ">
 
+  <bean id="fetchPage" class="org.apache.camel.spring.processor.SpringLoopDoWhileTest$FetchPageProcessor"/>
+
   <camelContext xmlns="http://camel.apache.org/schema/spring">
     <jmxAgent id="jmx" disabled="true"/>
     <!-- START SNIPPET: ex1 -->
@@ -40,6 +42,22 @@
       <to uri="mock:result"/>
     </route>
     <!-- END SNIPPET: ex1 -->
+
+    <!-- the run once, then loop example of loop-eip.adoc -->
+    <route>
+      <from uri="direct:pages"/>
+      <to uri="direct:fetchPage"/>
+      <loop doWhile="true">
+        <simple>${header.morePages}</simple>
+        <to uri="direct:fetchPage"/>
+      </loop>
+      <to uri="mock:pages"/>
+    </route>
+    <route>
+      <from uri="direct:fetchPage"/>
+      <process ref="fetchPage"/>
+      <to uri="mock:page"/>
+    </route>
 
   </camelContext>
 

@@ -51,23 +51,6 @@ public interface IbmWatsonLanguageComponentBuilderFactory {
      */
     interface IbmWatsonLanguageComponentBuilder extends ComponentBuilder<WatsonLanguageComponent> {
     
-        /**
-         * The URL of the Natural Language Understanding service instance, as
-         * given in its service credentials. If not set, the SDK uses
-         * https://api.us-south.natural-language-understanding.watson.cloud.ibm.com (Dallas).
-         * 
-         * The option is a: &lt;code&gt;java.lang.String&lt;/code&gt; type.
-         * 
-         * Group: common
-         * 
-         * &#64;param serviceUrl the value to set
-         * &#64;return the dsl builder
-         */
-        default IbmWatsonLanguageComponentBuilder serviceUrl(java.lang.String serviceUrl) {
-            doSetProperty("serviceUrl", serviceUrl);
-            return this;
-        }
-    
         
         /**
          * Whether to request the categories of the content in a hierarchical
@@ -244,6 +227,23 @@ public interface IbmWatsonLanguageComponentBuilderFactory {
             return this;
         }
     
+        /**
+         * The URL of the Natural Language Understanding service instance, as
+         * given in its service credentials. If not set, the SDK uses
+         * https://api.us-south.natural-language-understanding.watson.cloud.ibm.com (Dallas).
+         * 
+         * The option is a: &lt;code&gt;java.lang.String&lt;/code&gt; type.
+         * 
+         * Group: producer
+         * 
+         * &#64;param serviceUrl the value to set
+         * &#64;return the dsl builder
+         */
+        default IbmWatsonLanguageComponentBuilder serviceUrl(java.lang.String serviceUrl) {
+            doSetProperty("serviceUrl", serviceUrl);
+            return this;
+        }
+    
         
         /**
          * Whether autowiring is enabled. This is used for automatic autowiring
@@ -269,7 +269,8 @@ public interface IbmWatsonLanguageComponentBuilderFactory {
         
         /**
          * Used for enabling or disabling all consumer based health checks from
-         * this component.
+         * this component. Deprecation note: Has no effect: this component has
+         * no consumer and no health checks.
          * 
          * The option is a: &lt;code&gt;boolean&lt;/code&gt; type.
          * 
@@ -279,6 +280,7 @@ public interface IbmWatsonLanguageComponentBuilderFactory {
          * &#64;param healthCheckConsumerEnabled the value to set
          * &#64;return the dsl builder
          */
+        @Deprecated
         default IbmWatsonLanguageComponentBuilder healthCheckConsumerEnabled(boolean healthCheckConsumerEnabled) {
             doSetProperty("healthCheckConsumerEnabled", healthCheckConsumerEnabled);
             return this;
@@ -289,7 +291,8 @@ public interface IbmWatsonLanguageComponentBuilderFactory {
          * Used for enabling or disabling all producer based health checks from
          * this component. Notice: Camel has by default disabled all producer
          * based health-checks. You can turn on producer checks globally by
-         * setting camel.health.producersEnabled=true.
+         * setting camel.health.producersEnabled=true. Deprecation note: Has no
+         * effect: the producer of this component has no health check.
          * 
          * The option is a: &lt;code&gt;boolean&lt;/code&gt; type.
          * 
@@ -299,6 +302,7 @@ public interface IbmWatsonLanguageComponentBuilderFactory {
          * &#64;param healthCheckProducerEnabled the value to set
          * &#64;return the dsl builder
          */
+        @Deprecated
         default IbmWatsonLanguageComponentBuilder healthCheckProducerEnabled(boolean healthCheckProducerEnabled) {
             doSetProperty("healthCheckProducerEnabled", healthCheckProducerEnabled);
             return this;
@@ -341,7 +345,6 @@ public interface IbmWatsonLanguageComponentBuilderFactory {
                 String name,
                 Object value) {
             switch (name) {
-            case "serviceUrl": getOrCreateConfiguration((WatsonLanguageComponent) component).setServiceUrl((java.lang.String) value); return true;
             case "analyzeCategories": getOrCreateConfiguration((WatsonLanguageComponent) component).setAnalyzeCategories((boolean) value); return true;
             case "analyzeConcepts": getOrCreateConfiguration((WatsonLanguageComponent) component).setAnalyzeConcepts((boolean) value); return true;
             case "analyzeEmotion": getOrCreateConfiguration((WatsonLanguageComponent) component).setAnalyzeEmotion((boolean) value); return true;
@@ -351,6 +354,7 @@ public interface IbmWatsonLanguageComponentBuilderFactory {
             case "configuration": ((WatsonLanguageComponent) component).setConfiguration((org.apache.camel.component.ibm.watson.language.WatsonLanguageConfiguration) value); return true;
             case "lazyStartProducer": ((WatsonLanguageComponent) component).setLazyStartProducer((boolean) value); return true;
             case "operation": getOrCreateConfiguration((WatsonLanguageComponent) component).setOperation((org.apache.camel.component.ibm.watson.language.WatsonLanguageOperations) value); return true;
+            case "serviceUrl": getOrCreateConfiguration((WatsonLanguageComponent) component).setServiceUrl((java.lang.String) value); return true;
             case "autowiredEnabled": ((WatsonLanguageComponent) component).setAutowiredEnabled((boolean) value); return true;
             case "healthCheckConsumerEnabled": ((WatsonLanguageComponent) component).setHealthCheckConsumerEnabled((boolean) value); return true;
             case "healthCheckProducerEnabled": ((WatsonLanguageComponent) component).setHealthCheckProducerEnabled((boolean) value); return true;

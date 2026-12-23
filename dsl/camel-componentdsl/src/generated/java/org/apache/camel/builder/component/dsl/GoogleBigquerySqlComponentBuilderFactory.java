@@ -93,8 +93,9 @@ public interface GoogleBigquerySqlComponentBuilderFactory {
         }
     
         /**
-         * The ID of a Google Cloud project. Not used: an endpoint takes the
-         * project ID from its URI.
+         * The ID of the Google Cloud project for the endpoints that leave the
+         * projectId of their URI empty, such as
+         * google-bigquery-sql::classpath:query.sql.
          * 
          * The option is a: &lt;code&gt;java.lang.String&lt;/code&gt; type.
          * 

@@ -139,6 +139,10 @@ IMPORTANT: Notice how the route to be scheduled *MUST* be configured to not
 xref:configuring-route-startup-ordering-and-autostartup.adoc[auto-startup], to let
 the route scheduler take control of starting and stopping the route accordingly.
 
+The policy acts only when one of its cron expressions fires: it does not look at the current time when Camel starts.
+A route with a `routeStartTime` of 8:00 that is deployed at 10:00 stays stopped until 8:00 the next day.
+A stop time that fires while the route is stopped logs a WARN and does nothing.
+
 NOTE: A route policy only starts, stops, suspends or resumes the route. It never creates or sends a message:
 while the route is started, its consumer (such as JMS or file) takes the messages.
 To run a task at a given time, use the xref:components::quartz-component.adoc[Quartz],

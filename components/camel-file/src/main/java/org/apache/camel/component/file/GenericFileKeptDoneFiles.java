@@ -24,19 +24,19 @@ import java.util.Set;
 /**
  * The done files with a fixed name (such as {@code doneFileName=ready}) that a consumer keeps because a poll left files
  * of their directory for the next poll.
- * <p/>
+ * <p>
  * A file is left when the poll did not take it: beyond {@code maxMessagesPerPoll}, or its processing could not start
  * (for example the read lock was not acquired). The last file of the poll then does not delete the done file, so the
  * next poll consumes the files left, and any other file of the directory, as it does whenever the done file is there. A
  * file that was taken and failed is not left: as before, the done file is deleted after the last file of the poll
  * unless that file failed.
- * <p/>
+ * <p>
  * The files of a poll can complete on another thread while the next poll runs (the route continues asynchronously), so
  * the last file of a poll checks the done files kept by its own poll as well as those kept by the current poll (see
  * {@link Batch}). For the same reason a kept done file whose directory has no file listed is not gone while a file of
  * an earlier poll in that directory is still in progress: it stays kept until a complete listing finds the directory
  * without files in progress.
- * <p/>
+ * <p>
  * The state is in memory, and the done files kept by the current poll are forgotten when the consumer stops. The files
  * of a poll that are still routing then keep what their poll kept.
  */

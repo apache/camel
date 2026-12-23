@@ -72,6 +72,56 @@ camel debug hello.yaml --breakpoint=18
 camel debug hello.yaml --breakpoint=18,34
 ----
 
+=== Changing the message at a breakpoint
+
+When the debugger is suspended at a breakpoint, type `e` and press ENTER to change the headers, variables, exchange
+properties and body of the message, for example to try another value without sending a new message. The message opens
+in your editor (the `VISUAL` or `EDITOR` environment variable, or else `nano`, and `notepad` on Windows):
+
+[source,text]
+----
+# Edit the message suspended at node setProperty-321c of route route-07a6, then save and close the editor.
+# ...
+--- headers ---
+CamelTimerCounter: 1
+CamelTimerName: yaml
+--- variables ---
+--- properties ---
+CamelToEndpoint: log://foo
+--- body ---
+Hello World
+----
+
+Each header, variable and exchange property is a line of its own, as `name: value`: change a value, add a line for a
+new one, or delete a line to remove it. The body is all the text after the `--- body ---` line. A changed value or body
+keeps its type, so `CamelTimerCounter: 5` is still a `java.lang.Long`. Save and close the editor: the debugger shows
+the changed message, still suspended at the same breakpoint, and you step on as before. The message is not changed
+when you save the file as it is.
+
+Editing the message needs Camel 4.25 or newer in the integration, and a terminal of its own (not `camel shell`).
+
+=== Debugging inside Kamelets and route templates
+
+When the debugger is at a step that calls a Kamelet, such as `to: kamelet:my-transform`, the next step goes into the
+Kamelet, so you can follow the message through your own Kamelets and route templates. The Kamelets of the
+Kamelet catalog (the `camel-kamelets` JAR) are short wrappers around a component, so the debugger runs them as one
+step. Breakpoints by source file and line number also work in the Kamelet files of the project.
+
+The `--templates` option chooses which Kamelets and route templates the debugger steps into:
+
+- `custom` (default): the Kamelets and route templates of the integration, not the Kamelets of the catalog
+- `all`: also the Kamelets of the catalog
+- `none`: no Kamelet or route template, each one runs as one step
+
+[source,bash]
+----
+camel debug orders.yaml my-transform.kamelet.yaml
+camel debug orders.yaml --templates=all
+----
+
+Only the routes of the integration get the breakpoints that `camel debug` adds by default, not the routes of the
+Kamelets.
+
 === Running the debugger in background mode
 
 Use `--background` to start the debug-enabled integration without an interactive terminal:

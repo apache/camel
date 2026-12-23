@@ -100,9 +100,9 @@ public interface XmppConstants {
      * The received Smack message, set by the consumer when the doc option is true. The pubsub producer sets it to the
      * PubSub packet that it sends.
      */
-    @Metadata(label = "consumer",
+    @Metadata(label = "common",
               description = "The received Smack message, set by the consumer when the doc option is true. The pubsub producer"
                             + " sets it to the PubSub packet that it sends.",
-              javaType = "org.jivesoftware.smack.packet.Message")
+              javaType = "org.jivesoftware.smack.packet.Stanza")
     String DOC_HEADER = "CamelXmppDoc";
 }

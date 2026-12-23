@@ -218,4 +218,99 @@ The body of the second message is:
 The `shop` namespace is mapped to `urn:shop`, allowing the XPath expression
 `//shop:order` to identify the namespaced `order` elements.
 
+== Extraction modes
+
+The `mode` option sets what each token holds:
+
+- `i` (default): the element, with the namespace declarations of its ancestors added to it.
+- `w`: the element, wrapped in its ancestor elements.
+- `u`: the content of the element, without the element itself.
+- `t`: the text content of the element.
+
+The Split EIP page shows the token of each mode for one input, see
+xref:eips:split-eip.adoc#_streaming_big_xml_payloads_using_xml_tokenize_language[Streaming big XML payloads using XML Tokenize language].
+
+== Grouping
+
+The `group` option puts N tokens together in one token, so the Split EIP sends one message for every N elements.
+How the tokens of a group are put together depends on the mode:
+
+- `w`: the elements of the group are wrapped once in their ancestor elements.
+A group holds only elements of the same parent: when the parent ends, the group ends, even if it holds fewer than N elements.
+- `i`, `u` and `t`: the tokens of the group are wrapped in a `<group>` element, which has no namespace.
+
+For example, to split the orders two at a time, and keep the `orders` root element around each pair:
+
+[tabs]
+====
+Java::
++
+[source,java]
+----
+var ns = new org.apache.camel.support.builder.Namespaces("shop", "urn:shop");
+
+from("direct:start")
+  .split()
+    .xtokenize("//shop:order", 'w', ns, 2)
+      .streaming()
+    .to("mock:order");
+----
+
+XML::
++
+[source,xml]
+----
+<route>
+    <from uri="direct:start"/>
+    <split streaming="true">
+        <xtokenize mode="w" group="2">//shop:order
+            <namespace key="shop" value="urn:shop"/>
+        </xtokenize>
+        <to uri="mock:order"/>
+    </split>
+</route>
+----
+
+YAML::
++
+[source,yaml]
+----
+- route:
+    from:
+      uri: 'direct:start'
+      steps:
+        - split:
+            streaming: true
+            expression:
+              xtokenize:
+                expression: '//shop:order'
+                mode: w
+                group: 2
+                namespace:
+                  - key: shop
+                    value: 'urn:shop'
+            steps:
+              - to:
+                  uri: 'mock:order'
+----
+====
+
+With the two orders of the example above, the Split EIP produces one message:
+
+.Output message
+[source,xml]
+----
+<?xml version="1.0" encoding="UTF-8"?>
+<orders xmlns="urn:shop">
+    <order>
+        <id>1001</id>
+        <customer>John</customer>
+    </order><order>
+        <id>1002</id>
+        <customer>Jane</customer>
+    </order></orders>
+----
+
+In mode `i`, the same route produces `<group><order xmlns="urn:shop">...</order><order xmlns="urn:shop">...</order></group>`.
+
 See the xref:eips:split-eip.adoc[Split EIP] for more examples.

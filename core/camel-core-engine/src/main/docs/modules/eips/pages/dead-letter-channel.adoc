@@ -120,6 +120,22 @@ NOTE: The DSLs is planned to be improved in the near future to have a unified
 way of configuring error handling across all DSLs with xref:manual::route-configuration.adoc[Route Configuration].
 When fully implemented, then configuring error handler in Java and Spring XML DSL would be much more similar than currently.
 
+=== Choosing the dead letter queue per message
+
+The dead letter endpoint is created once, when the route starts. Property placeholders (`{{...}}`) in its uri are
+resolved, but a xref:languages:simple-language.adoc[Simple] expression such as `${header.source}` is not evaluated for
+each message. To choose the dead letter queue per message, use a `direct` endpoint as the dead letter queue, and send
+the message on with xref:toD-eip.adoc[ToD]:
+
+._Java-only: choosing the dead letter queue from a header_
+[source,java]
+----
+errorHandler(deadLetterChannel("direct:dlq"));
+
+from("direct:dlq")
+    .toD("jms:queue:${header.source}.DLQ");
+----
+
 === Redelivery
 
 It is common for a temporary outage or database deadlock to cause a message to fail to process; but the chances are if it is tried a few more times with some time delay then it will complete fine.
@@ -226,6 +242,14 @@ YAML::
 The Dead Letter error handler will clear the caused exception (`setException(null)`), by moving the caused exception to a property on the xref:manual::exchange.adoc[Exchange], with the key `Exchange.EXCEPTION_CAUGHT`.
 Then the xref:manual::exchange.adoc[Exchange]
 is moved to the `jms:queue:dead` destination, and the client will not notice the failure.
+
+=== Using onException with the Dead Letter Channel
+
+A matching xref:manual::exception-clause.adoc[onException] with steps runs instead of the dead letter endpoint.
+The message is then not sent to the dead letter endpoint, and the dead letter channel does not handle the exception.
+Use `handled(true)` on the `onException`, otherwise the exchange fails after its steps.
+An `onException` without steps, for example one that only sets redelivery options, still sends the message to the
+dead letter endpoint.
 
 === Moving the original message to the dead letter queue
 
@@ -340,6 +364,10 @@ When messages are passed via external endpoints such as JMS or HTT, then the con
 Also, some EIP patterns such as splitter, multicast, will create a new unit of work boundary for the messages in
 their sub-route (i.e., the _split_ message); however, these EIPs have an option named `shareUnitOfWork` which allows
 combining with the parent unit of work and ends up using the parent original message.
+
+NOTE: The original message is a copy of the message, but its body is the same object. When the route changes the
+body object in place, for example by calling a setter on a POJO or adding to a `List`, then the original body has
+the change too. Set a new body instead of changing it in place, or keep a copy of it in an exchange property.
 
 
 === Calling a processor before redelivery using OnRedelivery

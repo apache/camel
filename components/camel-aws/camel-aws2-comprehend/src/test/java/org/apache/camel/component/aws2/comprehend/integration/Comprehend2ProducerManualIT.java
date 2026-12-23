@@ -266,7 +266,6 @@ public class Comprehend2ProducerManualIT extends CamelTestSupport {
 
         MockEndpoint.assertIsSatisfied(context);
 
-        @SuppressWarnings("unchecked")
         List<?> results = exchange.getIn().getBody(List.class);
         assertNotNull(results);
         assertFalse(results.isEmpty());
@@ -285,7 +284,6 @@ public class Comprehend2ProducerManualIT extends CamelTestSupport {
 
         MockEndpoint.assertIsSatisfied(context);
 
-        @SuppressWarnings("unchecked")
         List<?> labels = exchange.getIn().getBody(List.class);
         assertNotNull(labels);
         assertFalse(labels.isEmpty());

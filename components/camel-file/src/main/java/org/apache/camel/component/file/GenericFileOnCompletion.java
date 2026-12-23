@@ -29,7 +29,7 @@ import org.slf4j.LoggerFactory;
 
 /**
  * On completion strategy that performs the required work after the {@link Exchange} has been processed.
- * <p/>
+ * <p>
  * The work is for example to move the processed file into a backup folder, delete the file or in case of processing
  * failure do a rollback.
  */
@@ -71,7 +71,7 @@ public class GenericFileOnCompletion<T> implements Synchronization {
 
     /**
      * The done files kept for the files the poll left, as the files of the poll of this file see them, when the
-     * endpoint uses a done file with a fixed name; <tt>null</tt> otherwise.
+     * endpoint uses a done file with a fixed name; <code>null</code> otherwise.
      */
     void setKeptDoneFiles(GenericFileKeptDoneFiles.Batch keptDoneFiles) {
         this.keptDoneFiles = keptDoneFiles;

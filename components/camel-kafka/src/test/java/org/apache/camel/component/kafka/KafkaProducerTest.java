@@ -16,6 +16,8 @@
  */
 package org.apache.camel.component.kafka;
 
+import java.io.ByteArrayInputStream;
+import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
 import java.time.LocalDateTime;
 import java.time.ZoneId;
@@ -822,6 +824,80 @@ public class KafkaProducerTest {
     }
 
     @Test
+    public void processSendsListOfPlainElementsWithPartitionKeyMessageKeyAndTimestampHeaders() throws Exception {
+        // CAMEL-28769: the records of plain elements take the partition, key and timestamp from the headers of the
+        // message that holds the body, the same as a single record
+        endpoint.getConfiguration().setTopic("someTopic");
+        Mockito.when(exchange.getIn()).thenReturn(in);
+        Mockito.when(exchange.getMessage()).thenReturn(in);
+        Mockito.when(converter.convertTo(Long.class, exchange, 1234L)).thenReturn(1234L);
+        in.setHeader(KafkaConstants.PARTITION_KEY, 4);
+        in.setHeader(KafkaConstants.KEY, "someKey");
+        in.setHeader(KafkaConstants.OVERRIDE_TIMESTAMP, 1234L);
+        in.setBody(Arrays.asList("a", "b"));
+
+        producer.process(exchange);
+
+        List<ProducerRecord<Object, Object>> records = verifySentRecords(2);
+        for (ProducerRecord<Object, Object> rec : records) {
+            assertEquals("someTopic", rec.topic());
+            assertEquals(4, rec.partition());
+            assertEquals("someKey", rec.key());
+            assertEquals(1234L, rec.timestamp());
+        }
+        assertEquals(Arrays.asList("a", "b"), records.stream().map(ProducerRecord::value).toList());
+        assertNull(in.getHeader(KafkaConstants.OVERRIDE_TIMESTAMP));
+    }
+
+    @Test
+    public void processSendsListOfPlainElementsWithAKeyThatCanBeReadOnlyOnce() throws Exception {
+        // CAMEL-28769: the key of the message is converted once for all the plain elements, so a key that can be read
+        // only once, such as a stream, is not consumed by the first record
+        endpoint.getConfiguration().setTopic("someTopic");
+        Mockito.when(exchange.getIn()).thenReturn(in);
+        Mockito.when(exchange.getMessage()).thenReturn(in);
+        InputStream key = new ByteArrayInputStream("outer".getBytes(StandardCharsets.UTF_8));
+        Mockito.when(converter.tryConvertTo(String.class, exchange, key))
+                .thenAnswer(invocation -> new String(key.readAllBytes(), StandardCharsets.UTF_8));
+        in.setHeader(KafkaConstants.KEY, key);
+        in.setBody(Arrays.asList("a", "b", "c"));
+
+        producer.process(exchange);
+
+        List<ProducerRecord<Object, Object>> records = verifySentRecords(3);
+        assertEquals(Arrays.asList("outer", "outer", "outer"), records.stream().map(ProducerRecord::key).toList());
+        assertEquals(Arrays.asList("a", "b", "c"), records.stream().map(ProducerRecord::value).toList());
+    }
+
+    @Test
+    @SuppressWarnings({ "unchecked", "rawtypes" })
+    public void processAsyncSendsListOfPlainElementsWithPartitionKeyAndKeyOptions() throws Exception {
+        // CAMEL-28769: the partitionKey and key options take precedence over the headers, the same as a single record
+        endpoint.getConfiguration().setTopic("someTopic");
+        endpoint.getConfiguration().setPartitionKey(2);
+        endpoint.getConfiguration().setKey("configKey");
+        KafkaProducer optionsProducer = new KafkaProducer(endpoint);
+        optionsProducer.setKafkaProducer(producer.getKafkaProducer());
+        optionsProducer.setWorkerPool(Executors.newFixedThreadPool(1));
+        Mockito.when(exchange.getIn()).thenReturn(in);
+        Mockito.when(exchange.getMessage()).thenReturn(in);
+        in.setHeader(KafkaConstants.PARTITION_KEY, 4);
+        in.setHeader(KafkaConstants.KEY, "someKey");
+        in.setBody(Arrays.asList("a", "b"));
+
+        optionsProducer.process(exchange, callback);
+
+        ArgumentCaptor<ProducerRecord> captor = ArgumentCaptor.forClass(ProducerRecord.class);
+        Mockito.verify(producer.getKafkaProducer(), Mockito.times(2)).send(captor.capture(), any(Callback.class));
+        for (ProducerRecord<?, ?> rec : captor.getAllValues()) {
+            assertEquals("someTopic", rec.topic());
+            assertEquals(2, rec.partition());
+            assertEquals("configKey", rec.key());
+            assertNull(rec.timestamp());
+        }
+    }
+
+    @Test
     public void processSendMessageWithTopicHeader() throws Exception {
         endpoint.getConfiguration().setTopic("someTopic");
         Mockito.when(exchange.getIn()).thenReturn(in);
@@ -1057,6 +1133,13 @@ public class KafkaProducerTest {
 
         verifySendMessage("sometopic");
         verifySentValues(node);
+    }
+
+    @SuppressWarnings({ "unchecked", "rawtypes" })
+    private List<ProducerRecord<Object, Object>> verifySentRecords(int count) {
+        ArgumentCaptor<ProducerRecord> captor = ArgumentCaptor.forClass(ProducerRecord.class);
+        Mockito.verify(producer.getKafkaProducer(), Mockito.times(count)).send(captor.capture());
+        return (List) captor.getAllValues();
     }
 
     @SuppressWarnings({ "unchecked", "rawtypes" })

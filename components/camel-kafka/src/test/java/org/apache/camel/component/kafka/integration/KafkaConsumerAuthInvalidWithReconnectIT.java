@@ -16,68 +16,74 @@
  */
 package org.apache.camel.component.kafka.integration;
 
-import java.util.Map;
+import java.util.List;
 import java.util.Properties;
 import java.util.concurrent.TimeUnit;
 
 import org.apache.camel.CamelContext;
 import org.apache.camel.builder.RouteBuilder;
+import org.apache.camel.component.kafka.KafkaConsumer;
 import org.apache.camel.component.kafka.MockConsumerInterceptor;
+import org.apache.camel.component.kafka.TaskHealthState;
 import org.apache.camel.component.kafka.integration.common.KafkaAdminUtil;
 import org.apache.camel.component.kafka.integration.common.KafkaTestUtil;
+import org.apache.camel.test.AvailablePortFinder;
 import org.apache.camel.test.infra.core.CamelContextExtension;
 import org.apache.camel.test.infra.core.DefaultCamelContextExtension;
 import org.apache.camel.test.infra.core.annotations.RouteFixture;
 import org.apache.camel.test.infra.kafka.services.ContainerLocalAuthKafkaService;
 import org.apache.kafka.clients.admin.AdminClient;
-import org.apache.kafka.clients.admin.ConsumerGroupDescription;
 import org.apache.kafka.clients.producer.KafkaProducer;
 import org.apache.kafka.common.config.SaslConfigs;
 import org.awaitility.Awaitility;
+import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.AfterEach;
-import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.MethodOrderer;
 import org.junit.jupiter.api.Order;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.TestMethodOrder;
-import org.junit.jupiter.api.condition.EnabledIfSystemProperty;
+import org.junit.jupiter.api.condition.DisabledIfSystemProperty;
 import org.junit.jupiter.api.extension.RegisterExtension;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.fail;
 
 /**
  * A KafkaContainer that supports JAAS+SASL based authentication
  */
-@EnabledIfSystemProperty(named = "kafka.instance.type", matches = "local-kafka-container",
-                         disabledReason = "Requires Kafka container")
-@EnabledIfSystemProperty(named = "kafka.instance.type", matches = "kafka", disabledReason = "Requires Kafka container")
+@DisabledIfSystemProperty(named = "kafka.instance.type", matches = "remote|local-(strimzi|confluent|redpanda)-container",
+                          disabledReason = "Starts its own Apache Kafka container with a SASL_PLAINTEXT listener")
 @TestMethodOrder(MethodOrderer.OrderAnnotation.class)
 public class KafkaConsumerAuthInvalidWithReconnectIT {
     public static final String TOPIC = "test-auth-invalid-with-reconnect";
 
     private static final Logger LOG = LoggerFactory.getLogger(KafkaConsumerAuthInvalidWithReconnectIT.class);
 
-    private static ContainerLocalAuthKafkaService service;
+    // the restarted broker must be reachable at the same address as the first one, so both bind this host port
+    @RegisterExtension
+    private static final AvailablePortFinder.Port KAFKA_HOST_PORT = AvailablePortFinder.find();
+
+    private static ContainerLocalAuthKafkaService service = new ContainerLocalAuthKafkaService(
+            new ContainerLocalAuthKafkaService.StaticKafkaContainer("/kafka-jaas-invalid.config", KAFKA_HOST_PORT.getPort()));
 
     @RegisterExtension
     private static final CamelContextExtension contextExtension = new DefaultCamelContextExtension();
 
     private KafkaProducer<String, String> producer;
 
-    static {
-        service = new ContainerLocalAuthKafkaService(
-                new ContainerLocalAuthKafkaService.StaticKafkaContainer("/kafka-jaas-invalid.config"));
-    }
-
     @BeforeAll
     public static void beforeClass() {
         service.initialize();
         KafkaTestUtil.setServiceProperties(service);
+    }
+
+    @AfterAll
+    public static void afterClass() {
+        service.shutdown();
     }
 
     protected static String getBootstrapServers() {
@@ -139,43 +145,41 @@ public class KafkaConsumerAuthInvalidWithReconnectIT {
     @Test
     @Order(1)
     void testIsDisconnected() {
-        AdminClient adminClient = KafkaAdminUtil.createAuthAdminClient(service);
-
-        final Map<String, ConsumerGroupDescription> allGroups
-                = assertDoesNotThrow(
-                        () -> KafkaAdminUtil.getConsumerGroupInfo("KafkaConsumerAuthInvalidWithReconnectIT", adminClient));
-        final ConsumerGroupDescription groupInfo = allGroups.get("KafkaConsumerAuthInvalidWithReconnectIT");
-
-        Assertions.assertEquals(0, groupInfo.members().size(), "There should be no members in this group");
-        adminClient.close();
+        try (AdminClient adminClient = KafkaAdminUtil.createAuthAdminClient(service)) {
+            KafkaAdminUtil.assertGroupDoesNotExist("KafkaConsumerAuthInvalidWithReconnectIT", adminClient);
+        }
     }
 
     @Test
     @Order(2)
-    void testReconnect() {
+    void testDoesNotReconnectAfterAuthenticationError() {
+        // an authentication error is not recoverable: the consumer stops instead of reconnecting (CAMEL-19285)
+        Awaitility.await().atMost(30, TimeUnit.SECONDS).untilAsserted(this::assertConsumerIsNotRecoverable);
+
         // Shutdown the instance with the auth config that wouldn't allow it to login
         service.shutdown();
 
         // Create a new one with the matching login credentials
         service = new ContainerLocalAuthKafkaService(
-                new ContainerLocalAuthKafkaService.StaticKafkaContainer("/kafka-jaas.config"));
+                new ContainerLocalAuthKafkaService.StaticKafkaContainer("/kafka-jaas.config", KAFKA_HOST_PORT.getPort()));
 
         service.initialize();
 
-        AdminClient adminClient = KafkaAdminUtil.createAuthAdminClient(service);
-        Awaitility.await().atMost(30, TimeUnit.SECONDS).untilAsserted(() -> assertIsConnected(adminClient));
-        adminClient.close();
+        // the consumer does not connect to the new instance, although it would accept the credentials
+        try (AdminClient adminClient = KafkaAdminUtil.createAuthAdminClient(service)) {
+            Awaitility.await().during(5, TimeUnit.SECONDS).atMost(30, TimeUnit.SECONDS).untilAsserted(
+                    () -> KafkaAdminUtil.assertGroupDoesNotExist("KafkaConsumerAuthInvalidWithReconnectIT", adminClient));
+        }
+        assertConsumerIsNotRecoverable();
     }
 
-    private void assertIsConnected(AdminClient adminClient) {
-        final Map<String, ConsumerGroupDescription> allGroups
-                = assertDoesNotThrow(
-                        () -> KafkaAdminUtil.getConsumerGroupInfo("KafkaConsumerAuthInvalidWithReconnectIT", adminClient));
-
-        Assertions.assertTrue(allGroups.size() >= 1,
-                "There should be at least one group named KafkaConsumerAuthInvalidWithReconnectIT");
-
-        final ConsumerGroupDescription groupInfo = allGroups.get("KafkaConsumerAuthInvalidWithReconnectIT");
-        Assertions.assertNotNull(groupInfo, "There should be at least one group named KafkaConsumerAuthInvalidWithReconnectIT");
+    private void assertConsumerIsNotRecoverable() {
+        KafkaConsumer consumer = (KafkaConsumer) contextExtension.getContext().getRoute("full-it").getConsumer();
+        List<TaskHealthState> states = consumer.healthStates();
+        assertFalse(states.isEmpty(), "The consumer should have a task");
+        for (TaskHealthState state : states) {
+            assertFalse(state.isReady(), "The consumer should not be ready");
+            assertFalse(state.isRecoverable(), "The consumer should not be recoverable");
+        }
     }
 }

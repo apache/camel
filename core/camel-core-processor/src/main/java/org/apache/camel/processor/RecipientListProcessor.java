@@ -37,13 +37,11 @@ import org.apache.camel.Exchange;
 import org.apache.camel.ExchangePattern;
 import org.apache.camel.ExchangePropertyKey;
 import org.apache.camel.Expression;
-import org.apache.camel.Message;
 import org.apache.camel.NoTypeConversionAvailableException;
 import org.apache.camel.Processor;
 import org.apache.camel.Producer;
 import org.apache.camel.Route;
 import org.apache.camel.StreamCache;
-import org.apache.camel.spi.DataTypeAware;
 import org.apache.camel.spi.NormalizedEndpointUri;
 import org.apache.camel.spi.ProducerCache;
 import org.apache.camel.support.AsyncProcessorConverterHelper;
@@ -78,6 +76,10 @@ public class RecipientListProcessor extends MulticastProcessor {
     private final String delimiter;
     private final ProducerCache producerCache;
     private int cacheSize;
+    // the normalized uris of the recent recipients (none when caching is disabled), created on start and detached on
+    // stop, so a stopped processor keeps no uri. Each recipient reads it once and adds its uri to the cache it read. The
+    // cache only saves the normalization: the allowed schemes and the endpoint are still checked on every exchange
+    private volatile RecipientUriCache uriCache;
 
     /**
      * Class that represents each step in the recipient list to do
@@ -308,7 +310,7 @@ public class RecipientListProcessor extends MulticastProcessor {
         }
         List<Object> answer = new ArrayList<>();
         while (iter.hasNext()) {
-            answer.add(prepareRecipient(exchange, iter.next()));
+            answer.add(ProcessorHelper.prepareRecipient(exchange, iter.next(), uriCache));
         }
         return answer;
     }
@@ -322,7 +324,8 @@ public class RecipientListProcessor extends MulticastProcessor {
         Endpoint endpoint;
         Producer producer;
         ExchangePattern pattern;
-        recipient = prepareRecipient(exchange, recipient);
+        final RecipientUriCache cache = uriCache;
+        recipient = ProcessorHelper.prepareRecipient(exchange, recipient, cache);
         // enforce the optional allowed-schemes allow-list before the ignoreInvalidEndpoints catch (CAMEL-24298)
         ProcessorHelper.checkAllowedSchemes(allowedSchemes, recipient);
         try {
@@ -345,11 +348,15 @@ public class RecipientListProcessor extends MulticastProcessor {
                 throw e;
             }
         }
+        if (cache != null) {
+            // keep only a uri that passed the allowed schemes and resolved to an endpoint
+            cache.put(recipient);
+        }
 
         // only an accepted recipient gets a copy, and a failing copy is not an invalid endpoint to ignore
         StreamCache streamCacheCopy;
         try {
-            streamCacheCopy = copyStreamCacheForParallelRecipient(exchange, index);
+            streamCacheCopy = copyStreamCacheForParallelBranch(exchange, index);
         } catch (Throwable e) {
             // the producer cache gave an AsyncProducer, which the conversion returns as it is
             releaseProducer(producerCache, endpoint, AsyncProcessorConverterHelper.convert(producer), prototype);
@@ -377,26 +384,6 @@ public class RecipientListProcessor extends MulticastProcessor {
     }
 
     /**
-     * In parallel processing the recipients run at the same time, and they cannot read one stream cache together: each
-     * one would read part of it, and rewind it when it begins. So, as the Multicast EIP does, the first recipient reads
-     * the stream cache of the exchange, and every other recipient reads a copy of it, with its own position
-     * (CAMEL-28410).
-     *
-     * @return the copy for the recipient with this index, or <tt>null</tt> when it reads the body of the exchange
-     */
-    private StreamCache copyStreamCacheForParallelRecipient(Exchange exchange, int index) throws IOException {
-        if (index > 0 && isParallelProcessing() && exchange.getIn().getBody() instanceof StreamCache streamCache) {
-            // the onPrepare of an earlier recipient may have read the stream cache, and some copies start where the
-            // stream cache is: no recipient has begun yet, so the stream cache can be rewound
-            streamCache.reset();
-            // the copy is registered with the exchange, not with the copy of the exchange the recipient gets, so that
-            // the resources of a spooled stream cache are released when the exchange is done, after all the recipients
-            return streamCache.copy(exchange);
-        }
-        return null;
-    }
-
-    /**
      * This logic is similar to MulticastProcessor but we have to return a RecipientProcessorExchangePair instead
      */
     protected ProcessorExchangePair createProcessorExchangePair(
@@ -413,15 +400,7 @@ public class RecipientListProcessor extends MulticastProcessor {
         // copy exchange, and do not share the unit of work
         Exchange copy = processorExchangeFactory.createCorrelatedCopy(exchange, false);
         copy.getExchangeExtension().setTransacted(exchange.isTransacted());
-        if (streamCacheCopy != null) {
-            // keep the data type of the body, which setBody would replace with the type of the stream cache
-            Message in = copy.getIn();
-            if (in instanceof DataTypeAware dataTypeAware && dataTypeAware.hasDataType()) {
-                dataTypeAware.setBody(streamCacheCopy, dataTypeAware.getDataType());
-            } else {
-                in.setBody(streamCacheCopy);
-            }
-        }
+        setStreamCacheBody(copy, streamCacheCopy);
         if (isParallelProcessing()) {
             // do not share JPA EntityManager in parallel mode as it is not thread-safe (CAMEL-22534)
             copy.removeProperty(Exchange.JPA_ENTITY_MANAGER);
@@ -446,19 +425,7 @@ public class RecipientListProcessor extends MulticastProcessor {
         Processor prepared = wrapInErrorHandler(route, copy, producer);
 
         // invoke on prepare on the exchange if specified
-        if (onPrepare != null) {
-            try {
-                onPrepare.process(copy);
-                if (streamCacheCopy != null) {
-                    // the recipient reads its body from the start anyway: rewinding the copy now closes a spool file
-                    // the onPrepare opened, which would otherwise stay open until all the recipients are prepared
-                    MessageHelper.resetStreamCache(copy.getIn());
-                }
-            } catch (Throwable e) {
-                // also an Error, as for an exception: only this part fails (thrown on, it would fail the whole exchange)
-                copy.setException(e);
-            }
-        }
+        prepareExchange(copy, streamCacheCopy != null);
 
         // and create the pair
         return new RecipientProcessorExchangePair(
@@ -541,10 +508,12 @@ public class RecipientListProcessor extends MulticastProcessor {
     protected void doStart() throws Exception {
         super.doStart();
         ServiceHelper.startService(producerCache);
+        uriCache = cacheSize < 0 ? null : new RecipientUriCache();
     }
 
     @Override
     protected void doStop() throws Exception {
+        uriCache = null;
         ServiceHelper.stopService(producerCache);
         super.doStop();
     }

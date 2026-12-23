@@ -69,13 +69,9 @@ public class XmppPrivateChatProducer extends DefaultProducer {
             throw new RuntimeCamelException("Could not connect to XMPP server.", e);
         }
 
-        String participant = endpoint.getParticipant();
         String thread = endpoint.getChatId();
-        if (participant == null) {
-            participant = getParticipant();
-        } else {
-            thread = "Chat:" + participant + ":" + endpoint.getUser();
-        }
+        // a participant without a domain is completed with the XMPP domain of the server, as the consumer does
+        String participant = endpoint.resolveParticipant(connection);
 
         Message message = new Message();
         try {
@@ -131,12 +127,22 @@ public class XmppPrivateChatProducer extends DefaultProducer {
                     throw new RuntimeCamelException(
                             "Could not establish connection to XMPP server: " + endpoint.getConnectionDescription(), e);
                 } else {
-                    LOG.warn("Could not connect to XMPP server: {} Producer will attempt lazy connection when needed.",
-                            e.getMessage());
+                    connectAtFirstMessage(e);
+                }
+            } catch (IOException | XMPPException e) {
+                // a failed login, for example
+                if (endpoint.isTestConnectionOnStartup()) {
+                    throw e;
+                } else {
+                    connectAtFirstMessage(e);
                 }
             }
         }
         super.doStart();
+    }
+
+    private void connectAtFirstMessage(Exception e) {
+        LOG.warn("Could not connect to XMPP server: {} Producer will attempt lazy connection when needed.", e.getMessage());
     }
 
     @Override

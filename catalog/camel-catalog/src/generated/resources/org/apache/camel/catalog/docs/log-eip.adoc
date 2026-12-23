@@ -322,7 +322,12 @@ YAML::
 === Configuring logging name
 
 The log message will be logged at `INFO` level using the route id as the logger name (or source name:line if source location is enabled, see TIP below).
-So for example, if you have not assigned an id to the route, then Camel will use `route-1`, `route-2` as the logger name.
+So for example, if you have not assigned an id to the route, then Camel will use `route1`, `route2` as the logger name.
+
+As the logger name is the route id, it is not under `org.apache.camel`: a log level that you set for `org.apache.camel`
+does not apply to it. Without a level for the route id, the level of the root logger decides, so a root level of
+`WARN` or `ERROR` hides the messages of the Log EIP. Set a `logName` (or the global log name, see below) under a name
+that your logging configuration enables.
 
 To use `fooRoute` as the route id, you can do:
 

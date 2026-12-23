@@ -86,8 +86,12 @@ to `camel-spring-xml` as dependency.
 
 Users that do not use Spring XML should not be affected.
 
-In Spring XML `<proxy>` and <remote>` have been removed. They were only available in Spring XML
+In Spring XML `<proxy>` and `<remote>` have been removed. They were only available in Spring XML
 and not in the other XML DSLs (Blueprint and CDI).
+
+Instead of `<proxy>`, inject the interface with `@Produce("direct:abcService")` on a field of a bean, see
+xref:pojo-producing.adoc[POJO Producing], or create the proxy in a Spring `@Bean` method with
+`new ProxyBuilder(camelContext).endpoint("direct:abcService").build(MyAbcService.class)`.
 
 === camel-spring-boot-starter vs camel-spring-boot-engine-starter
 

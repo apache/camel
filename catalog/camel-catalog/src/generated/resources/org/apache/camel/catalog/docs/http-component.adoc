@@ -156,12 +156,246 @@ YAML::
 ----
 ====
 
+=== Sending a request body
+
+The message body is sent as the body of a `POST`, `PUT` or `PATCH` request. A `GET` or a `DELETE` sends no body,
+unless `getWithBody` or `deleteWithBody` is true. How the body is sent depends on its type:
+
+[width="100%",cols="1,3",options="header"]
+|===
+| Body | How it is sent
+| `null` | No body.
+| `String` | As text.
+| `byte[]`, `InputStream` | As it is.
+| `File`, or the file of the `file` consumer | The content of the file. Without a `Content-Type` header, the type is
+guessed from the file name, and is `application/octet-stream` when it is not known.
+| `HttpEntity` of Apache HttpClient 5 | As it is, with the Content-Type of the entity.
+| Any other type | Converted to an `InputStream`. A `Map`, a `List` or a POJO cannot be converted, and the call fails:
+marshal it first, for example with `marshal().json()` as in the example above.
+|===
+
+Except for an `HttpEntity` body, the `Content-Type` header of the message gives the Content-Type of the request. With
+a `Content-Encoding` header of `gzip`, a `String`, `byte[]` or `InputStream` body is compressed.
+
+A `String`, `byte[]` or `File` body is sent with a `Content-Length` header. An `InputStream` body, and a body of any
+other type that is converted to an `InputStream`, is sent with `Transfer-Encoding: chunked`, as its length is not
+known (except a `ByteArrayInputStream`, which is sent with its length). When the server does
+not accept a chunked request, convert the body to a `byte[]` first, with `convertBodyTo(byte[].class)` before the
+`to`. This reads the whole body into memory.
+
+==== Sending a form
+
+camel-http does not turn a `Map` into a form. Set the body to a `String` of URL-encoded `name=value` pairs joined
+with `&`, and set the `Content-Type` header to `application/x-www-form-urlencoded`. Encode the values yourself,
+for example with `java.net.URLEncoder`.
+
+[tabs]
+====
+Java::
++
+[source,java]
+----
+from("direct:subscribe")
+    .setHeader("Content-Type", constant("application/x-www-form-urlencoded"))
+    .setBody(constant("name=Donald+Duck&email=donald%40example.com"))
+    .to("http://localhost:8080/subscribe");
+----
+
+XML::
++
+[source,xml]
+----
+<route>
+    <from uri="direct:subscribe"/>
+    <setHeader name="Content-Type">
+        <constant>application/x-www-form-urlencoded</constant>
+    </setHeader>
+    <setBody>
+        <constant>name=Donald+Duck&amp;email=donald%40example.com</constant>
+    </setBody>
+    <to uri="http://localhost:8080/subscribe"/>
+</route>
+----
+
+YAML::
++
+[source,yaml]
+----
+- route:
+    from:
+      uri: direct:subscribe
+      steps:
+        - setHeader:
+            name: Content-Type
+            expression:
+              constant:
+                expression: application/x-www-form-urlencoded
+        - setBody:
+            expression:
+              constant:
+                expression: "name=Donald+Duck&email=donald%40example.com"
+        - to:
+            uri: http://localhost:8080/subscribe
+----
+====
+
+==== Uploading a file as multipart/form-data
+
+With `multipartUpload=true` (since Camel 4.12), the body is sent as a `multipart/form-data` request with a single
+part. The part is named by `multipartUploadName` (`data` by default). The part is a file for a `File` body, text for a
+`String` body, and binary for other bodies.
+
+[tabs]
+====
+Java::
++
+[source,java]
+----
+from("file:inbox")
+    .to("http://localhost:8080/upload?multipartUpload=true&multipartUploadName=file");
+----
+
+XML::
++
+[source,xml]
+----
+<route>
+    <from uri="file:inbox"/>
+    <to uri="http://localhost:8080/upload?multipartUpload=true&amp;multipartUploadName=file"/>
+</route>
+----
+
+YAML::
++
+[source,yaml]
+----
+- route:
+    from:
+      uri: file:inbox
+      steps:
+        - to:
+            uri: http://localhost:8080/upload
+            parameters:
+              multipartUpload: true
+              multipartUploadName: file
+----
+====
+
+To send several parts, build an `HttpEntity` with `MultipartEntityBuilder` of Apache HttpClient 5, and set it as the
+body. It is sent as it is. Do not set a `Content-Type` header yourself: the entity gives the Content-Type of the
+request, with the boundary of the parts.
+
+[source,java]
+----
+import org.apache.hc.client5.http.entity.mime.MultipartEntityBuilder;
+import org.apache.hc.core5.http.HttpEntity;
+
+from("file:inbox")
+    .process(exchange -> {
+        File file = exchange.getMessage().getBody(File.class);
+        HttpEntity entity = MultipartEntityBuilder.create()
+                .addBinaryBody("file", file)
+                .addTextBody("description", "The monthly report")
+                .build();
+        exchange.getMessage().setBody(entity);
+    })
+    .to("http://localhost:8080/upload");
+----
+
+=== Request headers
+
+The headers of the message are sent as HTTP request headers, except the headers that the header filter strategy
+filters out. The default strategy, `HttpHeaderFilterStrategy`, filters out:
+
+* headers whose name starts with `Camel`, in any case, such as `CamelHttpMethod` or `CamelFileName`
+* `Content-Length`, `Content-Type`, `Host`, `Cache-Control`, `Connection`, `Date`, `Pragma`, `Trailer`,
+`Transfer-Encoding`, `Upgrade`, `Via` and `Warning`
+
+A header with a `null` value, or with a name that is not a valid HTTP header name, is not sent. A header whose value
+is a collection or an array is sent once for each value.
+
+All other headers are sent, also the headers that came with the message from the consumer, for example the headers
+of an incoming HTTP request or of a JMS message. To see what is sent, turn on
+<<_logging_http_activity,Logging HTTP activity>>.
+
+The `Content-Type` header is not sent as a header of its own: it gives the Content-Type of the request body. A
+request without a body has no Content-Type. So for a `GET` the `Content-Type` header is not sent, unless
+`getWithBody=true` sends the body too.
+
+To stop headers from being sent:
+
+* Set `skipRequestHeaders=true` to send none of the message headers. The `Content-Type` header is still used for the
+request body.
+* Set a header filter strategy of your own with the `headerFilterStrategy` option, on the endpoint or the component.
+For example, to filter out the `Authorization` header as well:
++
+[source,java]
+----
+import org.apache.camel.http.base.HttpHeaderFilterStrategy;
+
+HttpHeaderFilterStrategy filter = new HttpHeaderFilterStrategy();
+filter.getOutFilter().add("Authorization");
+getContext().getRegistry().bind("myHeaderFilter", filter);
+
+from("direct:start")
+    .to("http://localhost:8080/orders?headerFilterStrategy=#myHeaderFilter");
+----
+* Remove the headers before the call, with the xref:eips:removeHeaders-eip.adoc[Remove Headers] EIP.
+
+For example, to remove all headers but `Content-Type`, which the request body needs:
+
+[tabs]
+====
+Java::
++
+[source,java]
+----
+from("direct:start")
+    .removeHeaders("*", "Content-Type")
+    .to("http://localhost:8080/orders");
+----
+
+XML::
++
+[source,xml]
+----
+<route>
+    <from uri="direct:start"/>
+    <removeHeaders pattern="*" excludePattern="Content-Type"/>
+    <to uri="http://localhost:8080/orders"/>
+</route>
+----
+
+YAML::
++
+[source,yaml]
+----
+- route:
+    from:
+      uri: direct:start
+      steps:
+        - removeHeaders:
+            pattern: "*"
+            excludePattern: Content-Type
+        - to:
+            uri: http://localhost:8080/orders
+----
+====
+
+To send a header that the default strategy filters out, such as `Cache-Control` or `Date`, remove it from the out
+filter of your own `HttpHeaderFilterStrategy`, and set that with the `headerFilterStrategy` option. The names in the
+filter are in lower case: `filter.getOutFilter().remove("cache-control")`. A name in another case, such as
+`remove("Cache-Control")`, removes nothing.
+
 === Message Body
 
-Camel will store the HTTP response from the external server on the _OUT_ body.
-All headers from the _IN_ message will be copied to the _OUT_ message,
-so headers are preserved during routing. Additionally, Camel will add the
-HTTP response headers as well to the _OUT_ message headers.
+The response of the server replaces the message body, so the next step of the route reads the response as the body,
+such as `+${body}+`, or `exchange.getMessage().getBody(String.class)` in a processor. The response code is in the
+`CamelHttpResponseCode` header, and the response headers are added to the message headers, unless
+`skipResponseHeaders=true`.
+
+The headers of the message that was sent are kept, unless `copyHeaders=false`. The HTTP protocol headers among them,
+such as `Content-Type` or `Content-Length`, are not kept, and a response header with the same name wins.
 
 === Using System Properties
 
@@ -423,6 +657,12 @@ YAML::
 ----
 ====
 
+The options of the endpoint, such as `authUsername`, are not sent: only the other parameters of the endpoint URI make
+up the query. A query parameter without a value, such as `?execute`, is sent with an empty value (`execute=`).
+To send it as it is, set the query in the `CamelHttpQuery` header, which is sent as given, for example
+`setHeader("CamelHttpQuery", constant("execute"))`. The header replaces the query of the endpoint URI, so put all
+the query parameters in the header.
+
 === How to set the http method (GET/PATCH/POST/PUT/DELETE/HEAD/OPTIONS/TRACE) to the HTTP producer
 
 Set the `httpMethod` option of the endpoint, as in <<_which_http_method_will_be_used,Which HTTP method will be used>>.
@@ -582,6 +822,12 @@ YAML::
 
 There is also support for proxy authentication via the
 `proxyAuthUsername` and `proxyAuthPassword` options.
+
+Camel connects to the proxy with plain HTTP (`proxyAuthScheme=http`, the default), also when the endpoint is an
+`https` URL: the TLS connection to the server runs through the tunnel that the proxy opens. Set
+`proxyAuthScheme=https` only for a proxy that itself listens with TLS. Before Camel 4.18.5, 4.22.1 and 4.23.0, an
+`https` endpoint made Camel connect to the proxy with TLS, which fails on a plain HTTP proxy:
+set `proxyAuthScheme=http` on those versions.
 
 ==== Using proxy settings outside of URI
 
@@ -780,6 +1026,13 @@ can be sent only once: otherwise the request fails with `NonRepeatableRequestExc
 credentials.
 
 When `followRedirects=true`, a redirect to another host does not receive the credentials.
+
+The credentials go only to the scheme, host and port of the endpoint URI (or to `authHost` when it is set), both when
+the server asks for them and when `authenticationPreemptive=true` sends them with the first request. A request that
+the `CamelHttpUri` header sends to another host or port gets no credentials, and the server answers
+`401 Unauthorized`. To call a host that is computed per message, put the URL in the endpoint with
+xref:eips:toD-eip.adoc[toD], such as `+toD("https://${header.host}/orders?authUsername={{user}}&authPassword=RAW({{password}})")+`,
+instead of the header.
 
 The following example sends a bearer token, read from a property, with each request:
 
@@ -1261,27 +1514,34 @@ When the component or the endpoint has a `clientConnectionManager`, Camel uses t
 
 == Removing http protocol headers in the Camel Message
 
-In camel there are a number of components that use the http protocol
-headers to do their business.
+The HTTP consumers put the request line of the incoming request on the message as headers. This applies to
+platform-http, servlet, jetty, undertow and netty-http, and so to every REST DSL service. The HTTP producer reads the
+same headers to build the request it sends:
 
-The components include camel-http, camel-jetty, camel-cxf, etc.
+[cols="1,3",options="header"]
+|===
+| Header | What the HTTP producer does with it
 
-If you are using these component, you may pay attention to the HTTP protocol headers:
+| `CamelHttpUri` | Calls this URI instead of the endpoint URI. Ignored when `bridgeEndpoint=true`.
+| `CamelHttpPath` | Appends this path to the URI.
+| `CamelHttpQuery` | Uses this query string instead of the one of the endpoint URI.
+| `CamelHttpRawQuery` | Uses this query string as it is. It wins over `CamelHttpQuery`.
+| `CamelHttpMethod` | Uses this HTTP method, unless the endpoint has the `httpMethod` option.
+| `Content-Type` | Gives the Content-Type of the request body.
+|===
 
-[source,text]
-----
-  Exchange.CONTENT_ENCODING
-  Exchange.CONTENT_TYPE
-  Exchange.HTTP_BASE_URI
-  Exchange.HTTP_CHARACTER_ENCODING
-  Exchange.HTTP_METHOD
-  Exchange.HTTP_PATH
-  Exchange.HTTP_QUERY
-  Exchange.HTTP_RESPONSE_CODE
-----
+So a route that receives an HTTP request and then calls another HTTP service does not call the URL in the `to`
+as it is. The path, the query string and the method of the incoming request are used for the outgoing call. The
+`CamelHttpUri` header of a consumer holds only the path of the incoming request, without a host. The producer then
+fails with `Invalid url`.
 
-If you don't want these headers to bother your other endpoints, you can
-remove these headers using xref:eips:removeHeaders-eip.adoc[Remove Headers] EIP as follows:
+To call the endpoint URI as written, do one of these before the call:
+
+* Remove the headers with the xref:eips:removeHeaders-eip.adoc[Remove Headers] EIP, as shown below. The pattern
+`CamelHttp*` keeps `Content-Type`.
+* Set `skipControlHeaders=true` on the HTTP endpoint, so it ignores these headers.
+* Set `bridgeEndpoint=true` when the route is a proxy that forwards the request. The producer then ignores
+`CamelHttpUri` but still appends `CamelHttpPath` and uses the query string of the request.
 
 [tabs]
 ====

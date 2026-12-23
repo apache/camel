@@ -45,7 +45,10 @@ public final class StreamSourceCache extends StreamSource implements StreamCache
         if (source.getInputStream() != null) {
             // set up CachedOutputStream with the properties
             CachedOutputStream cos = new CachedOutputStream(exchange);
-            IOHelper.copyAndCloseInput(source.getInputStream(), cos);
+            // close it once copied, so that a spooled stream does not hold a file open until the exchange completes
+            try (cos) {
+                IOHelper.copyAndCloseInput(source.getInputStream(), cos);
+            }
             streamCache = cos.newStreamCache();
             readCache = null;
             setSystemId(source.getSystemId());

@@ -104,6 +104,23 @@ final class ProcessorHelper {
     }
 
     static Object prepareRecipient(Exchange exchange, Object recipient) throws NoTypeConversionAvailableException {
+        return prepareRecipient(exchange, recipient, null);
+    }
+
+    /**
+     * Prepares a recipient of a recipient list, routing slip or dynamic router: a uri is trimmed, its property
+     * placeholders are resolved and it is normalized.
+     *
+     * @param  exchange  the current exchange
+     * @param  recipient the recipient: an endpoint, a normalized uri, or a value that is converted to a uri
+     * @param  cache     the normalized uris of the recent recipients of the processor, or {@code null}. The
+     *                   placeholders are resolved on every exchange before the lookup, as their values can change (such
+     *                   as local properties), so the cache is keyed on the resolved uri. The caller adds a recipient to
+     *                   the cache once it passed the allowed schemes and resolved to an endpoint.
+     * @return           the prepared recipient, or {@code null} for a {@code null} recipient
+     */
+    static Object prepareRecipient(Exchange exchange, Object recipient, RecipientUriCache cache)
+            throws NoTypeConversionAvailableException {
         if (recipient instanceof Endpoint || recipient instanceof NormalizedEndpointUri) {
             return recipient;
         } else if (recipient instanceof String string) {
@@ -125,7 +142,8 @@ final class ProcessorHelper {
             // option values; registry references (#bean:, #type:) are still resolved (CAMEL-27160).
             try {
                 String resolved = EndpointHelper.resolveEndpointUriPropertyPlaceholders(ecc, uri);
-                return NormalizedUri.newNormalizedUri(resolved, false, true);
+                NormalizedUri cached = cache != null && resolved != null ? cache.get(resolved) : null;
+                return cached != null ? cached : NormalizedUri.newNormalizedUri(resolved, false, true);
             } catch (ResolveEndpointFailedException e) {
                 throw e;
             } catch (Exception e) {

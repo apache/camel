@@ -123,6 +123,38 @@ class RestComponentTest {
         assertThat(restEndpoint.getHost()).isEqualTo("https://localhost:8443");
     }
 
+    @Test
+    void testCreateEndpointUsesHostAndPortOfRestConfiguration() {
+        camelContext.getRestConfiguration().setHost("myserver");
+        camelContext.getRestConfiguration().setPort(8080);
+        Endpoint endpoint = camelContext.getEndpoint("rest:get:users");
+
+        RestEndpoint restEndpoint = (RestEndpoint) endpoint;
+        assertThat(restEndpoint.getHost()).isEqualTo("http://myserver:8080");
+    }
+
+    @Test
+    void testPortOfRestConfigurationWithoutHostIsNoHost() {
+        // the rest configuration of a consumer often has a port, but no host
+        camelContext.getRestConfiguration().setPort(8080);
+        RestEndpoint restEndpoint = (RestEndpoint) camelContext.getEndpoint("rest:get:users");
+
+        assertThat(restEndpoint.getHost()).isNull();
+        assertThatThrownBy(restEndpoint::createProducer)
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessageContaining("Hostname must be configured");
+    }
+
+    @Test
+    void testEmptyHostIsNoHost() {
+        RestEndpoint restEndpoint = (RestEndpoint) camelContext.getEndpoint("rest:get:users?host=");
+
+        assertThat(restEndpoint.getHost()).isEmpty();
+        assertThatThrownBy(restEndpoint::createProducer)
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessageContaining("Hostname must be configured");
+    }
+
     // ==================== Component Property Propagation Tests ====================
 
     @Test

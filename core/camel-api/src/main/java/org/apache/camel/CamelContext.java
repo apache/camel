@@ -1572,14 +1572,14 @@ public interface CamelContext extends CamelContextLifecycle, RuntimeConfiguratio
     /**
      * Whether to load custom type converters by scanning classpath. This is used for backwards compatibility with Camel
      * 2.x. It's recommended to migrate to use fast type converter loading by setting
-     * <code>@Converter(loader = true)</code> on your custom type converter classes.
+     * <code>@Converter(generateLoader = true)</code> on your custom type converter classes.
      */
     Boolean isLoadTypeConverters();
 
     /**
      * Whether to load custom type converters by scanning classpath. This is used for backwards compatibility with Camel
      * 2.x. It's recommended to migrate to use fast type converter loading by setting
-     * <code>@Converter(loader = true)</code> on your custom type converter classes.
+     * <code>@Converter(generateLoader = true)</code> on your custom type converter classes.
      *
      * @param loadTypeConverters whether to load custom type converters using classpath scanning.
      */

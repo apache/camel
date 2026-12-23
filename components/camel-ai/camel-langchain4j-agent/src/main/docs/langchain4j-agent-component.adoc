@@ -263,7 +263,7 @@ AgentConfiguration configuration = new AgentConfiguration()
         ToolExecutionResultMessage.from(request, "Unknown tool: " + request.name()));
 ----
 
-Some LangChain4j builder options (for example `beforeToolExecution`, `afterToolExecution`, or `toolSearchStrategy`) are not wrapped individually. Use the customizer escape hatch instead:
+Some LangChain4j builder options (for example `beforeToolExecution`, `afterToolExecution`, or `storeRetrievedContentInChatMemory`) are not wrapped individually. Use the customizer escape hatch instead:
 
 ._Java-only: configure any remaining AiServices builder option_
 [source,java]
@@ -275,7 +275,9 @@ AgentConfiguration configuration = new AgentConfiguration()
         .afterToolExecution(exec -> log.info("Tool finished: {}", exec.result())));
 ----
 
-The customizer runs in `AbstractAgent.configureBuilder()` after all standard Camel wiring (tool providers, MCP, guardrails, RAG, and the first-class tool-calling options above) and before `build()` is called.
+The customizer runs in `AbstractAgent.configureBuilder()` after all standard Camel wiring (tool providers, MCP, guardrails, RAG, and the first-class tool-calling options above) and before `build()` is called. A builder option that the customizer sets can therefore replace the value that Camel set. For example, the builder keeps only one `chatRequestTransformer`: Camel uses it to send the response format of the `jsonSchema` and `outputClass` options (structured output), so a customizer that sets its own transformer replaces it, and the model no longer gets the schema.
+
+The producer applies some endpoint options after the customizer, so they win over the same builder options set by the customizer: `guardrailTags` and `guardrailMaxRetries` (see <<Route guardrails>>), and with `toolSearch=true` the `toolSearchStrategy` option, also when it keeps its default `KEYWORD`.
 
 ==== Route guardrails
 

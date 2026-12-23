@@ -101,7 +101,6 @@ public class MongoDbFindOperationIT extends CamelTestSupport {
         MongoDbComponent component = new MongoDbComponent();
         component.setMongoConnection(mongo);
 
-        @SuppressWarnings("deprecation")
         CamelContext ctx = new DefaultCamelContext();
         ctx.getPropertiesComponent().setLocation("classpath:mongodb.test.properties");
 

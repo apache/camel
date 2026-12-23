@@ -251,16 +251,6 @@ public class KafkaFetchRecords implements Runnable {
 
             if (consumerListener != null) {
                 consumerListener.setConsumer(consumer);
-
-                SeekPolicy seekPolicy = kafkaConsumer.getEndpoint().getConfiguration().getSeekTo();
-                if (seekPolicy == null) {
-                    seekPolicy = kafkaConsumer.getEndpoint().getComponent().getConfiguration().getSeekTo();
-                    if (seekPolicy == null) {
-                        seekPolicy = SeekPolicy.BEGINNING;
-                    }
-                }
-
-                consumerListener.setSeekPolicy(seekPolicy);
             }
 
             initializeConsumer();
@@ -418,7 +408,7 @@ public class KafkaFetchRecords implements Runnable {
                         if (state.get() == State.PAUSED) {
                             continue;
                         }
-                        if (!consumerListener.afterConsume(consumer)) {
+                        if (!consumerListener.afterConsume(allRecords)) {
                             continue;
                         }
                     }

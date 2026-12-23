@@ -35,6 +35,7 @@ import io.quarkiverse.mcp.server.ToolArg;
 import io.quarkiverse.mcp.server.ToolCallException;
 import org.apache.camel.dsl.jbang.assist.KameletDefinitions;
 import org.apache.camel.dsl.jbang.core.commands.ai.ToolDescriptor;
+import org.apache.camel.dsl.jbang.core.commands.ai.ToolExecutionException;
 import org.apache.camel.dsl.jbang.core.commands.ai.ToolRegistry;
 import org.apache.camel.dsl.jbang.core.common.CommandLineHelper;
 import org.apache.camel.util.json.JsonObject;
@@ -477,6 +478,56 @@ class AuthoringToolsTest {
         } finally {
             CommandLineHelper.useHomeDir(previousHome.toString());
         }
+    }
+
+    /**
+     * CAMEL-28804, q4s night (Dec 2026): an evaluation that failed the same way 17 times was answered in full each
+     * time. A failure that is the answer to the arguments gets the note on the third identical call, and the fourth is
+     * refused; a failure to reach an integration is not counted.
+     */
+    @Test
+    void aFourthIdenticalFailingEvaluationIsAToolError(@TempDir Path home) {
+        // a home of its own: without a name the tool picks the only running integration of the machine
+        Path previousHome = CommandLineHelper.getHomeDir();
+        CommandLineHelper.useHomeDir(home.toString());
+        try {
+            AuthoringTools counted = new AuthoringTools();
+            counted.repeatedCalls = new RepeatedCallSessions();
+            McpConnection agent = connection("agent-1");
+            String csv = "PAY001,ORD001,Alice,not-a-number,EUR";
+            for (int i = 0; i < 2; i++) {
+                JsonObject failed = counted.camel_eval_expression(agent, "${body[amount]}", null, csv, null, null, null,
+                        null, null, null);
+                assertThat(failed.getString("status")).isEqualTo("error");
+                assertThat(failed.getString("note")).contains("the body is CSV text");
+            }
+            JsonObject third = counted.camel_eval_expression(agent, "${body[amount]}", null, csv, null, null, null, null,
+                    null, null);
+            assertThat(third.getBoolean("repeated")).isTrue();
+            assertThat(third.getString("note")).startsWith("The answer was: ");
+            assertThatThrownBy(() -> counted.camel_eval_expression(agent, "${body[amount]}", null, csv, null, null, null,
+                    null, null, null))
+                    .isInstanceOf(ToolCallException.class)
+                    .hasMessageStartingWith("Not answered again: you asked camel_eval_expression this 4 times");
+
+            // an integration that is not running is no answer to the arguments: each call is answered
+            for (int i = 0; i < 4; i++) {
+                assertThatThrownBy(() -> counted.camel_eval_expression(agent, "${body}", null, "x", "no-such-app-xyz-2",
+                        null, null, null, null, null))
+                        .isInstanceOf(ToolCallException.class).hasMessageContaining("no-such-app-xyz-2");
+            }
+        } finally {
+            CommandLineHelper.useHomeDir(previousHome.toString());
+        }
+    }
+
+    @Test
+    void onlyAFailureThatIsTheAnswerToTheArgumentsCounts() {
+        assertThat(AuthoringTools.isSameEachTime(
+                new ToolCallException("fails", new ToolExecutionException("fails", true)))).isTrue();
+        assertThat(AuthoringTools.isSameEachTime(
+                new ToolCallException("no answer", new ToolExecutionException("no answer")))).isFalse();
+        assertThat(AuthoringTools.isSameEachTime(new ToolCallException("other"))).isFalse();
     }
 
     private static McpConnection connection(String id) {

@@ -54,14 +54,14 @@ public interface BeanHolder {
     /**
      * Gets a {@link Processor} for this bean, if supported.
      *
-     * @return the {@link Processor}, or <tt>null</tt> if not supported.
+     * @return the {@link Processor}, or <code>null</code> if not supported.
      */
     Processor getProcessor();
 
     /**
      * Whether a {@link Processor} is supported by this bean holder.
      *
-     * @return <tt>true</tt> if the holder can supporting using a processor, <tt>false</tt> otherwise
+     * @return <code>true</code> if the holder can supporting using a processor, <code>false</code> otherwise
      */
     boolean supportProcessor();
 
@@ -72,12 +72,12 @@ public interface BeanHolder {
 
     /**
      * Gets bean info for the given bean.
-     * <p/>
+     * <p>
      * This implementation allows a thread safe usage for {@link BeanHolder} implementations such as the
      * {@link RegistryBean}.
      *
      * @param  bean the bean
-     * @return      <tt>null</tt> if not supported, then use {@link #getBeanInfo()} instead.
+     * @return      <code>null</code> if not supported, then use {@link #getBeanInfo()} instead.
      */
     BeanInfo getBeanInfo(Object bean);
 }

@@ -20,7 +20,9 @@ import java.io.InputStream;
 
 import org.apache.camel.Exchange;
 import org.apache.camel.Expression;
+import org.apache.camel.InvalidPayloadException;
 import org.apache.camel.Message;
+import org.apache.camel.RuntimeCamelException;
 
 /**
  * ZipSplitter the expression builder which can be used after the splitter Based on the thread
@@ -38,6 +40,9 @@ public class ZipSplitter implements Expression {
     public Object evaluate(Exchange exchange) {
         Message inputMessage = exchange.getIn();
         InputStream inputStream = inputMessage.getBody(InputStream.class);
+        if (inputStream == null) {
+            throw new RuntimeCamelException(new InvalidPayloadException(exchange, InputStream.class, inputMessage));
+        }
         ZipIterator zipIterator = new ZipIterator(exchange, inputStream);
         zipIterator.setMaxDecompressedSize(maxDecompressedSize);
         return zipIterator;

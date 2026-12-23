@@ -16,15 +16,25 @@
  */
 package org.apache.camel.main.download;
 
+import java.io.File;
+import java.util.Set;
+import java.util.concurrent.ConcurrentHashMap;
+
 import org.apache.camel.CamelContext;
 import org.apache.camel.spi.ClassResolver;
 import org.apache.camel.spi.FactoryFinder;
 import org.apache.camel.spi.FactoryFinderResolver;
 
-public class DependencyDownloadFactoryFinderResolver implements FactoryFinderResolver {
+/**
+ * Factory finders that download the known dependencies. The classpath grows while Camel runs, so when a JAR is added
+ * the finders forget the keys they did not find: otherwise a lookup before the download, such as for the JSON schema of
+ * a language, would keep the language unknown after its JAR is downloaded.
+ */
+public class DependencyDownloadFactoryFinderResolver implements FactoryFinderResolver, ArtifactDownloadListener {
 
     private final CamelContext camelContext;
     private final KnownDependenciesResolver knownDeps;
+    private final Set<DependencyDownloadFactoryFinder> finders = ConcurrentHashMap.newKeySet();
 
     public DependencyDownloadFactoryFinderResolver(CamelContext camelContext, KnownDependenciesResolver knownDeps) {
         this.camelContext = camelContext;
@@ -33,11 +43,21 @@ public class DependencyDownloadFactoryFinderResolver implements FactoryFinderRes
 
     @Override
     public FactoryFinder resolveBootstrapFactoryFinder(ClassResolver classResolver, String resourcePath) {
-        return new DependencyDownloadFactoryFinder(camelContext, classResolver, resourcePath, knownDeps);
+        return track(new DependencyDownloadFactoryFinder(camelContext, classResolver, resourcePath, knownDeps));
     }
 
     @Override
     public FactoryFinder resolveFactoryFinder(ClassResolver classResolver, String resourcePath) {
-        return new DependencyDownloadFactoryFinder(camelContext, classResolver, resourcePath, knownDeps);
+        return track(new DependencyDownloadFactoryFinder(camelContext, classResolver, resourcePath, knownDeps));
+    }
+
+    @Override
+    public void onDownloadedFile(File file) {
+        finders.forEach(DependencyDownloadFactoryFinder::forgetClassesNotFound);
+    }
+
+    private FactoryFinder track(DependencyDownloadFactoryFinder finder) {
+        finders.add(finder);
+        return finder;
     }
 }

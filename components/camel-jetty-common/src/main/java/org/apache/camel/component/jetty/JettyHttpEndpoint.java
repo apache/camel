@@ -86,8 +86,10 @@ public abstract class JettyHttpEndpoint extends HttpCommonEndpoint implements OA
                             + " another port for other handlers.")
     private List<Handler> handlers;
     @UriParam(label = "consumer,advanced",
-              description = "Servlet Filter beans from the registry, comma-separated, to add in front of the endpoint path (and"
-                            + " the paths below it with matchOnUriPrefix). Each filter gets the filter init parameters.")
+              description = "Servlet Filter beans from the registry, comma-separated, that run once for each request this endpoint"
+                            + " serves (also when the request matches a Rest DSL path template, or the paths below it with"
+                            + " matchOnUriPrefix). Each filter gets the filter init parameters. A filter bean that several endpoints on the same"
+                            + " port use is initialized once, with the filter init parameters of the endpoint that starts first.")
     private List<Filter> filters;
     @UriParam(label = "consumer,advanced", prefix = "filter.", multiValue = true,
               description = "The init parameters of the filters of the endpoint (filters, and the CrossOriginFilter of enableCORS),"
@@ -100,7 +102,8 @@ public abstract class JettyHttpEndpoint extends HttpCommonEndpoint implements OA
     @UriParam(label = "security",
               description = "The SSL/TLS configuration (SSLContextParameters) of the connector that this endpoint creates for its"
                             + " port. When not set, the sslContextParameters of the component is used, or the global ones with"
-                            + " useGlobalSslContextParameters.")
+                            + " useGlobalSslContextParameters. All consumers on the same host and port share one connector, so they"
+                            + " must use the same SSLContextParameters instance, or none.")
     private SSLContextParameters sslContextParameters;
     @UriParam(label = "consumer,security", displayName = "OAuth Profile",
               description = "OAuth profile name for validating incoming Authorization: Bearer tokens. "
@@ -247,8 +250,10 @@ public abstract class JettyHttpEndpoint extends HttpCommonEndpoint implements OA
     }
 
     /**
-     * Servlet Filter beans from the registry, comma-separated, to add in front of the endpoint path (and the paths
-     * below it with matchOnUriPrefix). Each filter gets the filter init parameters.
+     * Servlet Filter beans from the registry, comma-separated, that run once for each request this endpoint serves
+     * (also when the request matches a Rest DSL path template, or the paths below it with matchOnUriPrefix). Each
+     * filter gets the filter init parameters. A filter bean that several endpoints on the same port use is initialized
+     * once, with the filter init parameters of the endpoint that starts first.
      */
     public void setFilters(List<Filter> filterList) {
         this.filters = filterList;
@@ -292,7 +297,8 @@ public abstract class JettyHttpEndpoint extends HttpCommonEndpoint implements OA
     /**
      * The SSL/TLS configuration (SSLContextParameters) of the connector that this endpoint creates for its port. When
      * not set, the sslContextParameters of the component is used, or the global ones with
-     * useGlobalSslContextParameters.
+     * useGlobalSslContextParameters. All consumers on the same host and port share one connector, so they must use the
+     * same SSLContextParameters instance, or none.
      */
     public void setSslContextParameters(SSLContextParameters sslContextParameters) {
         this.sslContextParameters = sslContextParameters;

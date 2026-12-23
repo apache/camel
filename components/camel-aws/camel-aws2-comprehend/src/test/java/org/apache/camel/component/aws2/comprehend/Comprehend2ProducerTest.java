@@ -219,7 +219,6 @@ public class Comprehend2ProducerTest extends CamelTestSupport {
 
         MockEndpoint.assertIsSatisfied(context);
 
-        @SuppressWarnings("unchecked")
         List<?> results = exchange.getIn().getBody(List.class);
         assertNotNull(results);
         assertFalse(results.isEmpty());

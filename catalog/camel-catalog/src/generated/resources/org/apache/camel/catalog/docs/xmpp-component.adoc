@@ -55,6 +55,39 @@ settings) share one XMPP connection, also across endpoints with different partic
 `connectionConfig` option, endpoints share a connection only when they refer to the same `ConnectionConfiguration`
 instance, for example the same bean in the registry, because that class has no `equals()`.
 
+=== TLS
+
+The connection uses STARTTLS and requires it, which is the default security mode of Smack. The certificate of the
+server is checked with the truststore of the JVM. For a server with a self-signed certificate, or a certificate of a
+private certificate authority, add the certificate to the truststore of the JVM, or set the `connectionConfig` option
+to an `XMPPTCPConnectionConfiguration` built with `setCustomSSLContext(sslContext)` (or `setCustomX509TrustManager`).
+With `connectionConfig`, the `host`, `port` and `serviceName` options are not used to connect, but the user and
+password of the endpoint are still used to log in.
+
+With `createAccount=true`, the account is only created over a secure (TLS) connection.
+
+._Java-only: trusting a private certificate authority with a custom connection configuration_
+[source,java]
+----
+KeyStoreParameters truststore = new KeyStoreParameters();
+truststore.setResource("file:/etc/myapp/xmpp-ca.p12");
+truststore.setPassword("changeit");
+TrustManagersParameters trustManagers = new TrustManagersParameters();
+trustManagers.setKeyStore(truststore);
+SSLContextParameters sslContextParameters = new SSLContextParameters();
+sslContextParameters.setTrustManagers(trustManagers);
+
+XMPPTCPConnectionConfiguration config = XMPPTCPConnectionConfiguration.builder()
+        .setHost("xmpp.example.org")
+        .setXmppDomain("example.org")
+        .setCustomSSLContext(sslContextParameters.createSSLContext(context))
+        .build();
+context.getRegistry().bind("xmppConfig", config);
+
+from("direct:start")
+    .to("xmpp://camel@xmpp.example.org/joker@example.org?connectionConfig=#xmppConfig&password=secret");
+----
+
 === Receiving chat messages
 
 A consumer with a participant routes only the chat messages from that participant (any resource of its JID). A consumer

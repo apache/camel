@@ -32,7 +32,7 @@ public interface OptimizedFileFilter extends GenericFileFilter {
      * Tests whether the specified file should be included (quick test using only file name)
      *
      * @param  name the file name
-     * @return      <code>true</code> if and only if <code>file</code> should be included, <tt>null</tt> to use the
+     * @return      <code>true</code> if and only if <code>file</code> should be included, <code>null</code> to use the
      *              {@link #accept(GenericFile)} method.
      */
     Boolean accept(String name);

@@ -168,3 +168,25 @@ When the endpoints share one pool, they get the same connection, whose client id
 with its own `clientId` (for example for a durable subscription) a `connectionFactory` of its own, otherwise its
 consumer cannot connect and keeps retrying. `useSingleConnection=true` cannot be combined with a `clientId`: the shared
 connection of the Spring `SingleConnectionFactory` refuses to set a client id.
+
+== Spring Boot
+
+With Spring Boot, use the `camel-activemq6-starter`. When the application also uses `spring-boot-starter-activemq`,
+Spring Boot creates one `ConnectionFactory` bean from the `spring.activemq.*` properties. The component then uses that
+bean: when no `connectionFactory` is set, it takes the single `ConnectionFactory` of the registry
+(`allowAutoWiredConnectionFactory`, enabled by default).
+
+[source,properties]
+----
+spring.activemq.broker-url = tcp://localhost:61616
+spring.activemq.user = admin
+spring.activemq.password = secret
+----
+
+Set the credentials there, and not with the `username` and `password` options of the component: by default that bean is a
+Spring `CachingConnectionFactory`, which does not support them, and creating the endpoint fails.
+
+The component does not autowire a connection factory when a `transactionManager` is set, or when the registry has more
+than one `ConnectionFactory`. Then set it with `camel.component.activemq6.connection-factory = #bean:myConnectionFactory`.
+Without `spring-boot-starter-activemq`, the component creates its own connection factory from
+`camel.component.activemq6.broker-url`.

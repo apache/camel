@@ -55,6 +55,11 @@ import org.apache.camel.util.json.JsonObject;
  * goes for a catalog read whose answer was a miss, such as a doc section that does not exist: its note says what the
  * answer was, and the next identical call is refused.
  * <p>
+ * The {@link #EVALUATIONS evaluations} are refused the same way: in the local-model benchmark (q4s, Dec 2026) a model
+ * evaluated the same xpath 14 times in a row and got the same note 12 times. An evaluation that fails counts as well
+ * when the failure is the answer to the arguments ({@link #recordFailedAnswer(ToolDescriptor, Map, String)}): the same
+ * failing ${body[amount]} on a CSV line was answered in full 17 times, as a failed call did not count.
+ * <p>
  * One instance tracks one session: a client connection, or a conversation of an AI panel. Call {@link #reset()} when a
  * new session starts on the same instance.
  */
@@ -92,6 +97,12 @@ public final class RepeatedToolCalls {
      * with no write in between, each answer also says to write the file.
      */
     static final Set<String> CATALOG_READS = Set.of("camel_catalog_doc", "camel_catalog_find", "camel_catalog_sample");
+
+    /**
+     * The tools that evaluate an expression or a data format on a sample message: an identical call after the note is
+     * {@link #REFUSED refused}, as a catalog read is.
+     */
+    static final Set<String> EVALUATIONS = Set.of("camel_eval_expression", "camel_eval_dataformat");
 
     /**
      * How many catalog answers in a row, without a write, before each answer also says to write the file. A model can
@@ -186,6 +197,14 @@ public final class RepeatedToolCalls {
         note.put("tool", tool.name());
         note.put("timesAsked", times);
         JsonObject miss = misses.get(key);
+        if (miss != null && times > FULL_ANSWERS + 1 && EVALUATIONS.contains(tool.name())) {
+            // an evaluation that fails the same way each time: the failure, and what to change
+            note.put(REFUSED, true);
+            note.put("note", "Not answered again: you asked " + tool.name() + " this " + times + " times" + same
+                             + ", and it fails the same way each time: " + miss.getString("error") + ". "
+                             + (tool.missHint() != null ? tool.missHint() : NEXT_STEP));
+            return note;
+        }
         if (miss != null && times > FULL_ANSWERS + 1 && CATALOG_READS.contains(tool.name())) {
             // a miss asked again after its note is refused as well: in the local-model benchmark (qwen4, Dec 2026) the
             // note of a miss, the same text each time, came 21 times in a row for a doc section that does not exist
@@ -227,6 +246,14 @@ public final class RepeatedToolCalls {
             note.put("note", "The answer is the same as before, so here are only its YAML examples: adapt one of them and"
                              + " write the file with camel_write_file, which checks the options against the catalog."
                              + " You asked this " + times + " times now" + same + ".");
+            return note;
+        }
+        if (times > FULL_ANSWERS + 1 && EVALUATIONS.contains(tool.name())) {
+            note.put(REFUSED, true);
+            note.put("note", "Not answered again: you asked " + tool.name() + " this " + times + " times" + same
+                             + ", and the answer does not change: it is in your earlier tool result. "
+                             + (tool.repeatHint() != null ? tool.repeatHint() + " Or go on" : "Go on")
+                             + " with the next step of your task.");
             return note;
         }
         if (times > FULL_ANSWERS + 1 && CATALOG_READS.contains(tool.name())) {
@@ -280,6 +307,30 @@ public final class RepeatedToolCalls {
         } else {
             examples.put(key, yaml);
         }
+    }
+
+    /**
+     * Records that a tool failed a call in a way that is its answer to the arguments, so the same call fails the same
+     * way each time ({@link ToolExecutionException#isSameEachTime()}), as an expression that does not evaluate on the
+     * message does. It counts as an answer that is a miss: the third identical call gets a note that says what the
+     * failure was, and the next one of a tool that refuses is refused. A failure of the environment, such as an
+     * integration that does not answer, must not be recorded (CAMEL-25640).
+     *
+     * @param error the error of the call
+     */
+    public synchronized void recordFailedAnswer(ToolDescriptor tool, Map<String, ?> args, String error) {
+        if (tool == null || !tool.isDeterministic(args)) {
+            return;
+        }
+        if (counts.size() >= MAX_TRACKED) {
+            clear();
+        }
+        String key = callKey(tool, args);
+        counts.merge(key, 1, Integer::sum);
+        JsonObject miss = new JsonObject();
+        miss.put("error", error != null ? error.strip() : "failed");
+        misses.put(key, miss);
+        examples.remove(key);
     }
 
     /**

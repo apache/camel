@@ -17,7 +17,7 @@ http://eclipse.org/milo[Eclipse Milo™] implementation.
 
 *Java 11+*: This component requires Java 11+ at runtime.
 
-NOTE: This component uses Eclipse Milo 1.0.5. When migrating from earlier versions,
+NOTE: This component uses Eclipse Milo 1.x. When migrating from earlier versions,
 be aware that the Milo API has undergone significant changes in the 1.0.x series.
 
 Maven users will need to add the following dependency to their `pom.xml`
@@ -428,6 +428,11 @@ For example:
 ----
 milo-client:opc.tcp://localhost:4840?node=RAW(ns=2;s=Temperature)&allowedSecurityPolicies=Basic256Sha256&keyStoreUrl=file:/etc/opcua/client.p12&keyStorePassword=RAW(changeit)&keyAlias=client&keyPassword=RAW(changeit)&trustListDirectory=/etc/opcua/pki
 ----
+
+Without a client key, the connection to an endpoint with a security policy other than `None` fails with
+`no KeyPair configured`. When `allowedSecurityPolicies` is not set, the client uses the most secure endpoint that the
+server offers, so this also happens with the default configuration. Configure `keyStoreUrl` and the related options,
+or set `allowedSecurityPolicies=None` for a server that you connect to without security.
 
 ==== Milo 1.0.5 Migration Notes
 

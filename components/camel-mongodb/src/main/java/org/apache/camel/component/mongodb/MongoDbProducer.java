@@ -61,6 +61,7 @@ import org.bson.BsonValue;
 import org.bson.Document;
 import org.bson.codecs.Decoder;
 import org.bson.codecs.DecoderContext;
+import org.bson.codecs.DocumentCodec;
 import org.bson.conversions.Bson;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -94,6 +95,8 @@ import static org.apache.camel.component.mongodb.MongoDbConstants.WRITERESULT;
 public class MongoDbProducer extends DefaultProducer {
 
     private static final Logger LOG = LoggerFactory.getLogger(MongoDbProducer.class);
+    private static final String INSERT_BODY_ERROR
+            = "MongoDB operation = insert, Body is not conversible to type Document nor List<Document>";
     private static final int MAX_CREATED_INDEXES = 1000;
 
     private final Map<MongoDbOperation, Processor> operations = new EnumMap<>(MongoDbOperation.class);
@@ -495,10 +498,12 @@ public class MongoDbProducer extends DefaultProducer {
 
             // is it batch or single insert
             boolean singleInsert = true;
-            Object insert = exchange.getIn().getBody();
-            // an array of objects is a batch; a byte[] is a payload, such as JSON text, converted to a Document below
+            // an array of objects is a batch; a byte[] is a payload, such as JSON text of one document or of an array
+            Object insert = getListBodyAsText(exchange);
             if (insert instanceof Object[] arr) {
                 insert = Arrays.asList(arr);
+            } else if (insert instanceof String) {
+                insert = jsonArrayToDocuments(exchange, insert);
             }
             if (insert instanceof Collection) {
                 // if the body of type List was obtained, ensure that all items
@@ -509,11 +514,11 @@ public class MongoDbProducer extends DefaultProducer {
                 // okay its not a list, then maybe its a document
                 if (!(insert instanceof Document)) {
                     // try to convert to document
-                    insert = exchange.getContext().getTypeConverter().tryConvertTo(Document.class, exchange, insert);
-                }
-                if (insert == null) {
-                    throw new CamelMongoDbException(
-                            "MongoDB operation = insert, Body is not conversible to type Document nor List<Document>");
+                    try {
+                        insert = toDocument(exchange, insert);
+                    } catch (InvalidPayloadException e) {
+                        throw new CamelMongoDbException(INSERT_BODY_ERROR, e);
+                    }
                 }
             }
 
@@ -532,6 +537,27 @@ public class MongoDbProducer extends DefaultProducer {
             }
             return insert;
         };
+    }
+
+    /**
+     * The documents of a text body that is a JSON array, or the body as it is when it is other text.
+     */
+    private static Object jsonArrayToDocuments(Exchange exchange, Object body) throws CamelMongoDbException {
+        try {
+            List<Bson> array = toBsonList(exchange, body);
+            if (array == null) {
+                return body;
+            }
+            // decode to Java values, such as a String and not a BsonString, as for a single document
+            DocumentCodec codec = new DocumentCodec();
+            List<Document> documents = new ArrayList<>(array.size());
+            for (Bson item : array) {
+                documents.add(codec.decode(new BsonDocumentReader(item.toBsonDocument()), DecoderContext.builder().build()));
+            }
+            return documents;
+        } catch (InvalidPayloadException e) {
+            throw new CamelMongoDbException(INSERT_BODY_ERROR, e);
+        }
     }
 
     private Function<Exchange, Object> createDoUpdate() {
@@ -587,9 +613,10 @@ public class MongoDbProducer extends DefaultProducer {
     }
 
     /**
-     * The body of an update or a findOneAndUpdate without the criteria header, or of an aggregate. A payload body other
-     * than a String, such as JSON text as bytes, a stream, a StreamCache or a file from a Kafka, file or HTTP consumer,
-     * is read as text once, so that a JSON array converts as it does from a String, and a stream is not read twice.
+     * The body of an insert, a save or an aggregate, or of an update or a findOneAndUpdate without the criteria header.
+     * A payload body other than a String, such as JSON text as bytes, a stream, a StreamCache or a file from a Kafka,
+     * file or HTTP consumer, is read as text once, so that a JSON array converts as it does from a String, and a stream
+     * is not read twice.
      */
     private static Object getListBodyAsText(Exchange exchange) {
         Object body = exchange.getIn().getBody();
@@ -609,6 +636,14 @@ public class MongoDbProducer extends DefaultProducer {
         } catch (Exception e) {
             // keep the parse error of a malformed JSON array as the cause
             throw new InvalidPayloadException(exchange, List.class, exchange.getIn(), e);
+        }
+    }
+
+    private static Document toDocument(Exchange exchange, Object body) throws InvalidPayloadException {
+        try {
+            return exchange.getContext().getTypeConverter().mandatoryConvertTo(Document.class, exchange, body);
+        } catch (Exception e) {
+            throw new InvalidPayloadException(exchange, Document.class, exchange.getIn(), e);
         }
     }
 
@@ -730,7 +765,13 @@ public class MongoDbProducer extends DefaultProducer {
         return exchange -> {
             try {
                 MongoCollection<Document> dbCol = calculateCollection(exchange);
-                Document saveObj = exchange.getIn().getMandatoryBody(Document.class);
+                Object body = getListBodyAsText(exchange);
+                if (body instanceof Collection || body instanceof Object[]
+                        || body instanceof String && toBsonList(exchange, body) != null) {
+                    throw new CamelMongoDbException(
+                            "MongoDB operation = save, save takes one document; use operation=insert for a list");
+                }
+                Document saveObj = toDocument(exchange, body);
                 ReplaceOptions options = new ReplaceOptions().upsert(true);
                 Object result;
                 if (null == saveObj.get(MONGO_ID)) {

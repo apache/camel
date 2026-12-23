@@ -301,7 +301,6 @@ final class FakePulsar {
         boolean closed;
         boolean delivering;
 
-        @SuppressWarnings("unchecked")
         FakeConsumer(Builder b, int n) {
             this.name = b.consumerName + "#" + n;
             this.type = b.type;
@@ -445,7 +444,6 @@ final class FakePulsar {
         return ((Id) idOrMessage).seq;
     }
 
-    @SuppressWarnings("unchecked")
     private Message<byte[]> message(int seq) {
         String id = log.get(seq);
         Id messageId = new Id(seq);

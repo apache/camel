@@ -163,7 +163,8 @@ public final class DataFormatEvaluator {
                             + " it parses to is marshalled, as a route has it after unmarshal: json");
         }
         for (String note : new String[] {
-                DataFormatNotes.xmlOfData(name, request.marshal(), data), DataFormatNotes.csvHeader(name, options) }) {
+                DataFormatNotes.xmlOfData(name, request.marshal(), data), DataFormatNotes.csvHeader(name, options),
+                BodyKinds.dataFormatNote(name, request.marshal(), request.body()) }) {
             if (note != null) {
                 addNote(result, note);
             }

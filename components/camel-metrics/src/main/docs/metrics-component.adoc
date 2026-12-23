@@ -57,6 +57,11 @@ This default registry can be replaced with a custom one by providing
 a `MetricRegistry` bean. If multiple `MetricRegistry` beans exist in the
 application, the one with name `metricRegistry` is used.
 
+The `metrics:` endpoints and the route policies (`MetricsRoutePolicy` and `MetricsRoutePolicyFactory`) use the same
+registry only when a `MetricRegistry` bean named `metricRegistry` is bound. The route policies look up the bean by that
+name only. Without it, the component and the route policies each create their own registry, and then the metrics of
+the `metrics:` endpoints are not in the JMX reporter of a route policy with `useJmx=true`.
+
 
 == Usage
 
@@ -968,8 +973,9 @@ want fine-grained mbeans per statistics type.
 statistics in json format
 
 |metricsRegistry |  |Allow using a shared
-`com.codahale.metrics.MetricRegistry`. If none is provided, then Camel
-will create a shared instance used by the CamelContext.
+`com.codahale.metrics.MetricRegistry`. If none is provided, then the
+`metricRegistry` bean is used, or else a new registry that the route
+policies share (not the registry of the `metrics:` endpoints).
 
 |rateUnit |TimeUnit.SECONDS |The unit to use for rate in the metrics
 reporter or when dumping the statistics as json.
@@ -1043,8 +1049,10 @@ want fine-grained mbeans per statistics type.
 statistics in json format
 
 |metricsRegistry |  |Allow using a shared
-`com.codahale.metrics.MetricRegistry`. If none is provided, then Camel
-will create a shared instance used by the CamelContext.
+`com.codahale.metrics.MetricRegistry`. If none is provided, then the
+`metricRegistry` bean is used, or else a new registry for the message
+history (not the registry of the `metrics:` endpoints or of the route
+policies).
 
 |rateUnit |TimeUnit.SECONDS |The unit to use for rate in the metrics
 reporter or when dumping the statistics as json.

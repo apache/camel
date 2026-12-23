@@ -49,8 +49,9 @@ import org.xml.sax.InputSource;
  * of that name is, and a name written another way.
  * <p>
  * Only for a location path that can be read from the text: {@code /order/item[2]/sku}, {@code /o:order/@id},
- * {@code /order/id/text()}, {@code /*[local-name()='order']}. A predicate, {@code //}, an axis, a function or an
- * operator is no such path, and gives no note.
+ * {@code /order/id/text()}, {@code /*[local-name()='order']}, also one that starts with {@code //}, such as
+ * {@code //s:item/s:available}, and one in {@code string()} or {@code normalize-space()}. A predicate, {@code //} after
+ * the start, an axis, another function or an operator is no such path, and gives no note.
  */
 final class XmlPaths {
 
@@ -63,13 +64,18 @@ final class XmlPaths {
             = Pattern.compile("\\*\\[local-name\\(\\)\\s*=\\s*(['\"])([A-Za-z_][\\w.-]*)\\1](?:\\[(\\d{1,6})])?");
     private static final Pattern ATTRIBUTE = Pattern.compile("@(?:[A-Za-z_][\\w.-]*:)?([A-Za-z_][\\w.-]*)");
     private static final Pattern UNBOUND_PREFIX = Pattern.compile("Prefix must resolve to a namespace: ([\\w.-]+)");
+    // a function that gives the text of the nodes of a path: the path finds nothing when the text is empty
+    private static final Pattern TEXT_OF = Pattern.compile("(?:string|normalize-space)\\((.+)\\)");
 
     /** An element step: its prefix (null for none), local name, whether in any namespace, and position (0 for any). */
     private record Step(String prefix, String name, boolean anyNamespace, int position) {
     }
 
-    /** The location path: its element steps, and the attribute or text() it ends with. */
-    private record Path(List<Step> steps, String attribute, boolean text) {
+    /**
+     * The location path: its element steps, the attribute or text() it ends with, and whether its first step is any
+     * element of the document ({@code //}) instead of the root element.
+     */
+    private record Path(List<Step> steps, String attribute, boolean text, boolean descendant) {
     }
 
     private XmlPaths() {
@@ -87,7 +93,7 @@ final class XmlPaths {
      */
     static String missing(String expression, String xml, String error, Map<String, String> namespaces) {
         Map<String, String> bound = namespaces != null ? namespaces : Map.of();
-        Path path = expression != null ? path(expression.strip()) : null;
+        Path path = expression != null ? path(unwrap(expression.strip())) : null;
         if (path == null || xml == null || !xml.strip().startsWith("<")) {
             return null;
         }
@@ -100,21 +106,36 @@ final class XmlPaths {
         Node at = doc;
         boolean outsideNamespace = false;
         for (Step step : path.steps()) {
-            List<Element> named = new ArrayList<>();
-            for (Element child : children(at)) {
-                if (step.name().equals(child.getLocalName())) {
-                    named.add(child);
+            Element element;
+            if (found.isEmpty() && path.descendant()) {
+                // //item: the first element item anywhere in the document; //item[2]: the first that is the second
+                // item of its parent
+                List<Element> named = new ArrayList<>();
+                descendants(doc.getDocumentElement(), step, named, new int[] { 0 });
+                if (named.isEmpty()) {
+                    return step.position() > 0 && anywhere(doc, step.name())
+                            ? "no element has " + step.position() + " child elements " + step.name() + ", so //"
+                              + step.name() + "[" + step.position() + "] finds nothing"
+                            : noElementAnywhere(doc, step.name());
                 }
+                element = named.get(0);
+            } else {
+                List<Element> named = new ArrayList<>();
+                for (Element child : children(at)) {
+                    if (step.name().equals(child.getLocalName())) {
+                        named.add(child);
+                    }
+                }
+                if (named.isEmpty()) {
+                    return noElement(doc, found, step.name(), at);
+                }
+                if (step.position() > named.size()) {
+                    return "there " + (named.size() == 1 ? "is 1 element " : "are " + named.size() + " elements ")
+                           + step.name() + " in " + (found.isEmpty() ? "the document" : render(found))
+                           + ", so it has no " + step.name() + "[" + step.position() + "]";
+                }
+                element = named.get(Math.max(step.position(), 1) - 1);
             }
-            if (named.isEmpty()) {
-                return noElement(doc, found, step.name(), at);
-            }
-            if (step.position() > named.size()) {
-                return "there " + (named.size() == 1 ? "is 1 element " : "are " + named.size() + " elements ")
-                       + step.name() + " in " + (found.isEmpty() ? "the document" : render(found))
-                       + ", so it has no " + step.name() + "[" + step.position() + "]";
-            }
-            Element element = named.get(Math.max(step.position(), 1) - 1);
             if (!step.anyNamespace() && step.prefix() == null && element.getNamespaceURI() != null) {
                 outsideNamespace = true;
             }
@@ -146,10 +167,11 @@ final class XmlPaths {
 
     /** The steps of a location path, else null. */
     private static Path path(String text) {
-        if (text.contains("//") || text.contains("::") || text.contains("|") || text.contains(" ")) {
+        boolean descendant = text.startsWith("//");
+        String rest = descendant ? text.substring(2) : text.startsWith("/") ? text.substring(1) : text;
+        if (rest.contains("//") || rest.contains("::") || rest.contains("|") || rest.contains(" ")) {
             return null;
         }
-        String rest = text.startsWith("/") ? text.substring(1) : text;
         List<String> parts = split(rest);
         if (parts == null || parts.isEmpty()) {
             return null;
@@ -173,7 +195,13 @@ final class XmlPaths {
                 return null;
             }
         }
-        return steps.isEmpty() ? null : new Path(steps, attribute, textNode);
+        return steps.isEmpty() ? null : new Path(steps, attribute, textNode, descendant);
+    }
+
+    /** The path in string() or normalize-space(), which give empty text when it finds nothing, else the XPath. */
+    private static String unwrap(String expression) {
+        Matcher m = TEXT_OF.matcher(expression);
+        return m.matches() ? m.group(1).strip() : expression;
     }
 
     /** The steps of a path, split on / outside brackets, else null. */
@@ -203,7 +231,7 @@ final class XmlPaths {
     }
 
     /** The document, parsed without its DTD or external entities, else null. */
-    private static Document parse(String xml) {
+    static Document parse(String xml) {
         try {
             DocumentBuilderFactory dbf = DocumentBuilderFactory.newInstance();
             dbf.setNamespaceAware(true);
@@ -280,6 +308,50 @@ final class XmlPaths {
         return sb.append("; no element ").append(name).append(" is anywhere in the document").toString();
     }
 
+    /** What to say when no element of the document has the name of the first step of a path that starts with //. */
+    private static String noElementAnywhere(Document doc, String name) {
+        Set<String> names = new LinkedHashSet<>();
+        allNames(doc.getDocumentElement(), names, new int[] { 0 });
+        String close = DocumentPaths.closeName(names, name);
+        return "no element " + name + " is anywhere in the document" + (close != null ? "; did you mean " + close + "?" : "");
+    }
+
+    /** Whether the document has an element of the name. */
+    private static boolean anywhere(Document doc, String name) {
+        Set<String> places = new LinkedHashSet<>();
+        search(doc.getDocumentElement(), name, places, new int[] { 0 });
+        return !places.isEmpty();
+    }
+
+    /**
+     * Collects the elements of the document that the first step of a path that starts with // finds, in document order:
+     * those of its name, at its position among the elements of that name of their parent when it has one.
+     */
+    private static void descendants(Element element, Step step, List<Element> answer, int[] visits) {
+        if (!answer.isEmpty() || ++visits[0] > MAX_VISITS) {
+            return;
+        }
+        if (step.name().equals(element.getLocalName())
+                && (step.position() == 0 || positionAmongSiblings(element) == step.position())) {
+            answer.add(element);
+            return;
+        }
+        for (Element child : children(element)) {
+            descendants(child, step, answer, visits);
+        }
+    }
+
+    /** The position of the element among the elements of its name of its parent, from 1. */
+    private static int positionAmongSiblings(Element element) {
+        int position = 1;
+        for (Node n = element.getPreviousSibling(); n != null; n = n.getPreviousSibling()) {
+            if (n instanceof Element e && element.getLocalName().equals(e.getLocalName())) {
+                position++;
+            }
+        }
+        return position;
+    }
+
     private static String noAttribute(Element element, List<Element> found, String name) {
         String attributes = attributeNames(element);
         StringBuilder sb = new StringBuilder("the element ").append(render(found)).append(" has no attribute ")
@@ -302,12 +374,18 @@ final class XmlPaths {
     private static String namespaceNote(Path path, List<Element> found, boolean outsideNamespace) {
         Map<String, String> bindings = new LinkedHashMap<>();
         StringBuilder route = new StringBuilder();
+        // the steps without a prefix whose element is in a namespace, when other steps have one
+        List<String> unprefixed = new ArrayList<>();
+        boolean prefixed = path.steps().stream().anyMatch(s -> s.prefix() != null);
         for (int i = 0; i < found.size(); i++) {
             Element e = found.get(i);
             Step step = path.steps().get(i);
-            route.append('/');
+            route.append(start(found, i));
             String uri = e.getNamespaceURI();
             if (uri != null && !step.anyNamespace()) {
+                if (step.prefix() == null && prefixed && !unprefixed.contains(step.name())) {
+                    unprefixed.add(step.name());
+                }
                 String prefix = step.prefix() != null ? step.prefix() : prefixFor(e, uri, bindings);
                 bindings.putIfAbsent(prefix, uri);
                 route.append(prefix).append(':');
@@ -322,7 +400,7 @@ final class XmlPaths {
         String end = path.attribute() != null ? "/@" + path.attribute() : path.text() ? "/text()" : "";
         StringBuilder here = new StringBuilder();
         for (int i = 0; i < found.size(); i++) {
-            here.append('/').append(step(found.get(i)));
+            here.append(start(found, i)).append(step(found.get(i)));
             appendPosition(here, path.steps().get(i));
         }
         String namespaces = bindings.entrySet().stream().map(b -> b.getKey() + "=" + b.getValue())
@@ -331,9 +409,16 @@ final class XmlPaths {
                 .reduce((a, b) -> a + ", " + b).orElse("");
         String json = bindings.entrySet().stream().map(b -> "\"" + b.getKey() + "\": \"" + b.getValue() + "\"")
                 .reduce((a, b) -> a + ", " + b).orElse("");
-        String why = outsideNamespace
-                ? "the elements of this path are in a namespace (" + namespaces + "), and a name without a prefix in an"
-                  + " XPath is in no namespace, so it finds nothing"
+        String why = outsideNamespace && !unprefixed.isEmpty()
+                // //s:item/available: the prefix is on the first step only (local-model benchmark, q4s, Dec 2026)
+                ? "the step" + (unprefixed.size() == 1 ? " " : "s ") + String.join(", ", unprefixed)
+                  + (unprefixed.size() == 1 ? " has" : " have") + " no prefix, but "
+                  + (unprefixed.size() == 1 ? "its element is" : "their elements are") + " in a namespace ("
+                  + namespaces + ") as well, and a name without a prefix in an XPath is in no namespace, so it finds"
+                  + " nothing: every step of the path needs a prefix"
+                : outsideNamespace
+                        ? "the elements of this path are in a namespace (" + namespaces + "), and a name without a"
+                          + " prefix in an XPath is in no namespace, so it finds nothing"
                 : "its prefixes are not bound; the elements of this path are in "
                   + (bindings.size() == 1 ? "the namespace " : "the namespaces ") + namespaces;
         return why + "; " + route + end + " with options {\"namespace\": {" + json + "}} reads it, as a route does"
@@ -398,10 +483,18 @@ final class XmlPaths {
     /** The XPath of the elements, as the evaluation reads it: with local-name() for an element in a namespace. */
     private static String render(List<Element> elements) {
         StringBuilder sb = new StringBuilder();
-        for (Element e : elements) {
-            sb.append('/').append(step(e));
+        for (int i = 0; i < elements.size(); i++) {
+            sb.append(start(elements, i)).append(step(elements.get(i)));
         }
         return sb.toString();
+    }
+
+    /**
+     * The / before the element at the index of the elements of a path, or // before the first when it is not the root
+     * element: a path that starts with // found it.
+     */
+    private static String start(List<Element> elements, int index) {
+        return index == 0 && !(elements.get(0).getParentNode() instanceof Document) ? "//" : "/";
     }
 
     private static String step(Element e) {

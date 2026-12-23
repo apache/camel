@@ -101,6 +101,52 @@ certificate. The KeyStore holding the certificate and the private key
 must contain only a single certificate-private key entry.
 ====
 
+==== Where to set the credentials
+
+The login options (`loginUrl`, `clientId`, `clientSecret`, `userName`, `password`, `refreshToken`, `keystore`,
+`authenticationType` and `lazyLogin`) are options of the component, not of the endpoint.
+An endpoint URI such as `salesforce:query?clientId=...` fails, as `clientId` is not an endpoint option.
+The component logs in once, when it starts, and all its endpoints share that session.
+
+Set them as component options, for example in `application.properties`:
+
+[source,properties]
+----
+camel.component.salesforce.login-url=https://login.salesforce.com
+camel.component.salesforce.client-id=my-consumer-key
+camel.component.salesforce.client-secret=my-consumer-secret
+camel.component.salesforce.refresh-token=my-refresh-token
+----
+
+Or on the component in Java:
+
+[source,java]
+----
+SalesforceComponent salesforce = context.getComponent("salesforce", SalesforceComponent.class);
+salesforce.setClientId("my-consumer-key");
+salesforce.setClientSecret("my-consumer-secret");
+salesforce.setRefreshToken("my-refresh-token");
+----
+
+To connect to several Salesforce orgs, add a second component under another name, with the credentials of the other
+org, and use that name as the scheme of its endpoints:
+
+[source,java]
+----
+SalesforceComponent other = new SalesforceComponent();
+other.setLoginUrl("https://test.salesforce.com");
+other.setClientId("other-consumer-key");
+other.setClientSecret("other-consumer-secret");
+other.setRefreshToken("other-refresh-token");
+context.addComponent("salesforce-other", other);
+
+from("salesforce-other:subscribe:event/Order_Event__e")
+    .to("salesforce:createSObject?sObjectName=Order__c");
+----
+
+With `lazyLogin=true`, the component does not log in when it starts, but when a producer sends its first request.
+Only producers support it: the `subscribe` and `pubSubSubscribe` consumers fail to start with `lazyLogin=true`.
+
 === General Usage
 
 ==== URI format

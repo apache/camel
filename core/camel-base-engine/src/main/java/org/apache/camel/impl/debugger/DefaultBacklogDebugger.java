@@ -90,6 +90,7 @@ public final class DefaultBacklogDebugger extends ServiceSupport implements Back
     private boolean suspendMode;
     private String initialBreakpoints;
     private volatile boolean singleStepIncludeStartEnd;
+    private volatile String debugTemplates = "none";
     private volatile int bodyMaxChars = 32 * 1024;
     private volatile boolean bodyIncludeStreams;
     private volatile boolean bodyIncludeFiles = true;
@@ -771,6 +772,16 @@ public final class DefaultBacklogDebugger extends ServiceSupport implements Back
     }
 
     @Override
+    public String getDebugTemplates() {
+        return debugTemplates;
+    }
+
+    @Override
+    public void setDebugTemplates(String debugTemplates) {
+        this.debugTemplates = debugTemplates;
+    }
+
+    @Override
     public int getBodyMaxChars() {
         return bodyMaxChars;
     }
@@ -928,8 +939,17 @@ public final class DefaultBacklogDebugger extends ServiceSupport implements Back
                         message.getToNodeShortName(), message.getToNodeLabel(),
                         message.getToNodeLevel(), message.getExchangeId(), message.getCorrelationExchangeId(),
                         message.getBreadcrumbId(),
-                        false, false,
+                        message.isRest(), message.isTemplate(),
                         dumpAsJSonObject(suspendedExchange.getExchange())));
+    }
+
+    /**
+     * Whether the node is in a route created from a route template or Kamelet, which the debugger only stops in when
+     * debugTemplates is custom or all.
+     */
+    private static boolean isTemplate(NamedNode definition) {
+        NamedRoute route = CamelContextHelper.getRoute(definition);
+        return route != null && route.isCreatedFromTemplate();
     }
 
     private JsonObject dumpAsJSonObject(Exchange exchange) {
@@ -990,7 +1010,7 @@ public final class DefaultBacklogDebugger extends ServiceSupport implements Back
                             camelContext,
                             first, false, uid, timestamp, source, fromRouteId, routeId, toNode, toNodeParentId, null, null,
                             toNodeShortName, toNodeLabel, level, exchangeId, correlationExchangeId, breadcrumbId,
-                            false, false, data);
+                            false, isTemplate(definition), data);
 
             // suspend at this breakpoint, with the suspended exchange that matchProcess registered for this exchange:
             // the breakpoint may have been resumed before this exchange got here, and another exchange may be suspended
@@ -1089,7 +1109,7 @@ public final class DefaultBacklogDebugger extends ServiceSupport implements Back
                             false, false, uid, timestamp, source, fromRouteId, routeId, toNode, toNodeParentId, null, null,
                             toNodeShortName, toNodeLabel, level,
                             exchangeId, correlationExchangeId, breadcrumbId,
-                            false, false, data);
+                            false, isTemplate(definition), data);
             suspendStep(toNode, exchange, msg);
         }
 

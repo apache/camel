@@ -69,7 +69,6 @@ public final class AwsClientBuilderUtil {
      * @param  <C>                   The client type
      * @return                       The configured AWS client
      */
-    @SuppressWarnings("unchecked")
     public static <B extends AwsClientBuilder<B, C> & SdkSyncClientBuilder<B, C>, C extends SdkClient> C buildClient(
             AwsCommonConfiguration config,
             Supplier<B> builderSupplier,
@@ -163,7 +162,6 @@ public final class AwsClientBuilderUtil {
      * @param  <C>                   The client type
      * @return                       The configured AWS async client
      */
-    @SuppressWarnings("unchecked")
     public static <B extends AwsClientBuilder<B, C> & SdkAsyncClientBuilder<B, C>, C extends SdkClient> C buildAsyncClient(
             AwsCommonConfiguration config,
             Supplier<B> builderSupplier,

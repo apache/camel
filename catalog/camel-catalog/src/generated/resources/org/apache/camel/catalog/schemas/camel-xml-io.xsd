@@ -9564,8 +9564,9 @@ should be resolved. You can separate multiple schema files by using the ',' char
           <xs:annotation>
             <xs:documentation xml:lang="en">
 <![CDATA[
-Whether to ignore headers that were not unmarshalled. If false, such headers are stored in the header
-org.apache.camel.dataformat.soap.UNMARSHALLED_HEADER_LIST. Default value: false
+Whether to ignore the SOAP headers. If true, unmarshal does not store the SOAP header elements in the header
+org.apache.camel.dataformat.soap.UNMARSHALLED_HEADER_LIST, and marshal does not write the content of that header into
+the SOAP header. Default value: false
 ]]>
             </xs:documentation>
           </xs:annotation>
@@ -11338,7 +11339,8 @@ variable, and not on the current message.
             <xs:documentation xml:lang="en">
 <![CDATA[
 Sets the AggregationStrategy to be used to merge the reply from the external service, into a single outgoing message. By
-default Camel will use the reply from the external service as outgoing message.
+default Camel will use the reply from the external service as outgoing message, but keeps the headers of the incoming
+message that the reply does not have.
 ]]>
             </xs:documentation>
           </xs:annotation>
@@ -12398,7 +12400,8 @@ Whether to auto start this route. Default value: true
           <xs:annotation>
             <xs:documentation xml:lang="en">
 <![CDATA[
-Whether to slow down processing messages by a given delay in msec.
+A debugging aid that sleeps (blocking the thread) the given delay in millis before each step of the route. This is not
+the Delay EIP: to delay messages, use the Delay EIP.
 ]]>
             </xs:documentation>
           </xs:annotation>
@@ -14676,15 +14679,59 @@ List of data formats.
         </xs:annotation>
         <xs:complexType>
           <xs:sequence>
-            <xs:element maxOccurs="unbounded" minOccurs="0" name="dataFormat" type="tns:dataFormat">
-              <xs:annotation>
-                <xs:documentation xml:lang="en">
-<![CDATA[
-Camel data formats.
-]]>
-                </xs:documentation>
-              </xs:annotation>
-            </xs:element>
+            <xs:choice maxOccurs="unbounded" minOccurs="0">
+              <xs:element ref="tns:asn1"/>
+              <xs:element ref="tns:avro"/>
+              <xs:element ref="tns:barcode"/>
+              <xs:element ref="tns:base64"/>
+              <xs:element ref="tns:beanio"/>
+              <xs:element ref="tns:bindy"/>
+              <xs:element ref="tns:cbor"/>
+              <xs:element ref="tns:crypto"/>
+              <xs:element ref="tns:csv"/>
+              <xs:element ref="tns:custom"/>
+              <xs:element ref="tns:dfdl"/>
+              <xs:element ref="tns:fhirJson"/>
+              <xs:element ref="tns:fhirXml"/>
+              <xs:element ref="tns:flatpack"/>
+              <xs:element ref="tns:fory"/>
+              <xs:element ref="tns:grok"/>
+              <xs:element ref="tns:groovyJson"/>
+              <xs:element ref="tns:groovyXml"/>
+              <xs:element ref="tns:gzipDeflater"/>
+              <xs:element ref="tns:hl7"/>
+              <xs:element ref="tns:ical"/>
+              <xs:element ref="tns:iso8583"/>
+              <xs:element ref="tns:jacksonXml"/>
+              <xs:element ref="tns:jaxb"/>
+              <xs:element ref="tns:json"/>
+              <xs:element ref="tns:jsonApi"/>
+              <xs:element ref="tns:lzf"/>
+              <xs:element ref="tns:mimeMultipart"/>
+              <xs:element ref="tns:ocsf"/>
+              <xs:element ref="tns:parquetAvro"/>
+              <xs:element ref="tns:pgp"/>
+              <xs:element ref="tns:pqc"/>
+              <xs:element ref="tns:protobuf"/>
+              <xs:element ref="tns:rss"/>
+              <xs:element ref="tns:smooks"/>
+              <xs:element ref="tns:soap"/>
+              <xs:element ref="tns:swiftMt"/>
+              <xs:element ref="tns:swiftMx"/>
+              <xs:element ref="tns:syslog"/>
+              <xs:element ref="tns:tarFile"/>
+              <xs:element ref="tns:toon"/>
+              <xs:element ref="tns:ubl"/>
+              <xs:element ref="tns:thrift"/>
+              <xs:element ref="tns:univocityCsv"/>
+              <xs:element ref="tns:univocityFixed"/>
+              <xs:element ref="tns:univocityTsv"/>
+              <xs:element ref="tns:xmlSecurity"/>
+              <xs:element ref="tns:xsdJson"/>
+              <xs:element ref="tns:yaml"/>
+              <xs:element ref="tns:zipDeflater"/>
+              <xs:element ref="tns:zipFile"/>
+            </xs:choice>
           </xs:sequence>
         </xs:complexType>
       </xs:element>

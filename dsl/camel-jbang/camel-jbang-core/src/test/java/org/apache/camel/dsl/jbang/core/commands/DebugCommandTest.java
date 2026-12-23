@@ -52,6 +52,7 @@ class DebugCommandTest {
     private final AtomicBoolean running = new AtomicBoolean(true);
     private final AtomicReference<String> requestFile = new AtomicReference<>();
     private final AtomicReference<JsonObject> request = new AtomicReference<>();
+    private final AtomicReference<String> answer = new AtomicReference<>("{\"status\":\"success\"}");
     private Thread integration;
 
     @BeforeEach
@@ -97,6 +98,35 @@ class DebugCommandTest {
         assertThat(request.get().getString("command")).isEqualTo("step");
     }
 
+    @Test
+    void editCommand() throws Exception {
+        integration("4.25.0", true);
+
+        String error = Debug.sendEditCommand(PID, "to1",
+                new DebugMessageEdit.Change("setheader", "num", "42", "java.lang.Integer"));
+
+        assertThat(error).isNull();
+        assertThat(request.get().getString("action")).isEqualTo("debug");
+        assertThat(request.get().getString("command")).isEqualTo("setheader");
+        assertThat(request.get().getString("breakpoint")).isEqualTo("to1");
+        assertThat(request.get().getString("name")).isEqualTo("num");
+        assertThat(request.get().getString("value")).isEqualTo("42");
+        assertThat(request.get().getString("type")).isEqualTo("java.lang.Integer");
+    }
+
+    @Test
+    void editCommandFails() throws Exception {
+        answer.set("{\"status\":\"failed\",\"error\":\"Cannot convert the value to java.lang.Integer\"}");
+        integration("4.25.0", true);
+
+        String error = Debug.sendEditCommand(PID, "to1", new DebugMessageEdit.Change("setbody", null, "Bye", null));
+
+        assertThat(error).isEqualTo("Cannot convert the value to java.lang.Integer");
+        assertThat(request.get().getString("command")).isEqualTo("setbody");
+        assertThat(request.get().containsKey("name")).isFalse();
+        assertThat(request.get().containsKey("type")).isFalse();
+    }
+
     /**
      * A fake integration with the given version of Camel that takes the next action, and confirms it when asked to (as
      * the connector does since Camel 4.24).
@@ -128,7 +158,7 @@ class DebugCommandTest {
             requestFile.set(file.getFileName().toString());
             if (confirms) {
                 Files.writeString(file.resolveSibling(file.getFileName().toString().replace("-action-", "-output-")),
-                        "{\"status\":\"success\"}");
+                        answer.get());
             }
             Files.delete(file);
         } catch (Exception e) {

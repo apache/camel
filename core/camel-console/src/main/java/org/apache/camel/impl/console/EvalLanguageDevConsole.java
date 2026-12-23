@@ -179,6 +179,15 @@ public class EvalLanguageDevConsole extends AbstractDevConsole {
      */
     private Expression createExpression(String language, String template, Map<String, Object> options)
             throws Exception {
+        Expression answer = newExpression(language, template, options);
+        // as a route does: xquery compiles its query in init, and without it fails with "config is null"
+        // (CAMEL-28806)
+        answer.init(getCamelContext());
+        return answer;
+    }
+
+    private Expression newExpression(String language, String template, Map<String, Object> options)
+            throws Exception {
         Map<String, Object> languageOptions = languageOptions(options);
         if (languageOptions != null) {
             String resultType = optionString(options, RESULT_TYPE);
@@ -201,9 +210,11 @@ public class EvalLanguageDevConsole extends AbstractDevConsole {
 
     private Predicate createPredicate(String language, String template, Map<String, Object> options) throws Exception {
         Map<String, Object> languageOptions = languageOptions(options);
-        return languageOptions != null
+        Predicate answer = languageOptions != null
                 ? LanguageOptions.createPredicate(getCamelContext(), language, template, languageOptions)
                 : getCamelContext().resolveLanguage(language).createPredicate(template);
+        answer.init(getCamelContext());
+        return answer;
     }
 
     /** The options of the language as a route sets them (CAMEL-28604), or null when there are none. */

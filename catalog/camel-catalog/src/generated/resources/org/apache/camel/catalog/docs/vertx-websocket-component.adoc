@@ -143,6 +143,73 @@ URI, Camel decodes the URI before the component reads it, so write a value that 
 token or a signature) as a raw value, for example `token=RAW(a+b/c=)`. It then reaches the server as written. See
 xref:manual::endpoint.adoc#_configuring_parameter_values_using_raw_values_such_as_passwords[raw values].
 
+=== Connecting to a remote WebSocket server
+
+The producer and a consumer with `consumeAsClient=true` are WebSocket clients. They connect to the server at the host,
+port and path of the URI. Use them in place of the `camel-ahc-ws` component, which is no longer part of Camel.
+
+* Start the address with `wss:` to connect with TLS, such as `vertx-websocket:wss://example.com/chat`. Without a port,
+the client connects to port 443 with TLS, and to port 80 without TLS. See <<_ssl,SSL>> for the certificates.
+* Add HTTP headers to the handshake request with options that have the `handshake.` prefix.
+`handshake.Authorization=RAW(Bearer {{api.token}})` sends an `Authorization` header with the token of the
+`api.token` property.
+* When a consumer loses its connection, it reconnects. `reconnectInitialDelay` is the delay before the first attempt,
+`reconnectInterval` the time between the attempts (1000 milliseconds by default), and `maxReconnectAttempts` the
+limit (no limit by default).
+
+[tabs]
+====
+Java::
++
+[source,java]
+----
+from("vertx-websocket:wss://example.com/feed?consumeAsClient=true&reconnectInterval=5000"
+        + "&handshake.Authorization=RAW(Bearer {{api.token}})")
+    .log("Got WebSocket message ${body}");
+
+from("direct:send")
+    .to("vertx-websocket:wss://example.com/chat?handshake.Authorization=RAW(Bearer {{api.token}})");
+----
+
+XML::
++
+[source,xml]
+----
+<route>
+  <from uri="vertx-websocket:wss://example.com/feed?consumeAsClient=true&amp;reconnectInterval=5000&amp;handshake.Authorization=RAW(Bearer {{api.token}})"/>
+  <log message="Got WebSocket message ${body}"/>
+</route>
+<route>
+  <from uri="direct:send"/>
+  <to uri="vertx-websocket:wss://example.com/chat?handshake.Authorization=RAW(Bearer {{api.token}})"/>
+</route>
+----
+
+YAML::
++
+[source,yaml]
+----
+- route:
+    from:
+      uri: vertx-websocket:wss://example.com/feed
+      parameters:
+        consumeAsClient: true
+        reconnectInterval: 5000
+        handshake.Authorization: "RAW(Bearer {{api.token}})"
+      steps:
+        - log:
+            message: "Got WebSocket message ${body}"
+- route:
+    from:
+      uri: direct:send
+      steps:
+        - to:
+            uri: vertx-websocket:wss://example.com/chat
+            parameters:
+              handshake.Authorization: "RAW(Bearer {{api.token}})"
+----
+====
+
 === Path & query parameters
 
 The WebSocket server consumer supports the configuration of parameterized paths. The path parameter value will be set
@@ -305,6 +372,11 @@ Multiple peers can be specified as a comma separated list.
 The value of the `connectionKey` can be determined whenever a peer triggers an event on the vertx-websocket
 consumer, where a unique key identifying the peer will be propagated via the `CamelVertxWebsocket.connectionKey` header.
 
+If none of the peers with these keys is connected, for example because the peer has disconnected before a delayed reply,
+the message is not sent, and a WARN is logged. The header is only used when a vertx-websocket consumer serves the host
+name and port of the producer. Otherwise the producer ignores it and connects as a WebSocket client, so a route can
+forward the messages of a vertx-websocket consumer to an external WebSocket server.
+
 [tabs]
 ====
 Java::
@@ -367,8 +439,13 @@ YAML::
 
 === SSL
 
-By default, the `ws://` protocol is used, but secure connections with `wss://` are supported by configuring the consumer or producer
-via the `sslContextParameters` URI parameter and the xref:manual::camel-configuration-utilities.adoc[Camel JSSE Configuration Utility]
+By default, the `ws://` protocol is used. A producer, or a consumer with `consumeAsClient=true`, connects with TLS when the
+address starts with `wss:`. It then trusts the server certificates that the JVM trusts by default, and needs no other
+setting. Set the `sslContextParameters` URI parameter, with the
+xref:manual::camel-configuration-utilities.adoc[Camel JSSE Configuration Utility], to use your own key or trust material.
+A client with `sslContextParameters` always connects with TLS.
+
+A server consumer serves `wss://` only when `sslContextParameters` is set, with the key material of the server.
 
 All consumers on the same host and port are served by one HTTP server, so they must use the same `sslContextParameters`
 instance. A consumer whose `sslContextParameters` differ from those of the consumers already started on its host and

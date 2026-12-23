@@ -41,9 +41,14 @@ Debezium gives each task `internal.task.management.timeout.ms` (40 seconds by de
 `additionalProperties.internal.task.management.timeout.ms`) to start, and the start waits that long for each task and
 once more for the connector; if the engine has not reported back by then, the route starts anyway, with a `WARN` in the log.
 
-If the embedded engine stops with an error later, it is not restarted: the route stays started but receives no further
-events. The failure is reported to the consumer exception handler (with `bridgeErrorHandler=true`, to the error handler
+If the embedded engine stops with an error later, it is not restarted by default: the route stays started but receives no
+further events. The failure is reported to the consumer exception handler (with `bridgeErrorHandler=true`, to the error handler
 of the route) and turns the route health check `DOWN`, so it can be picked up by a readiness probe.
+
+Set `restartOnFailure=true` to start a new engine `restartDelay` (10 seconds by default) after such a failure. It continues
+from the stored offsets, so events since the last saved offset are received again. It is tried again after each failure
+until it runs, or the route is stopped. Each failure is reported to the exception handler, and the health check stays
+`DOWN` until the new engine polls. An error while the route starts still fails the start.
 ====
 
 Maven users will need to add the following dependency to their `pom.xml` for this component.
@@ -105,6 +110,10 @@ snapshot included. A relative name is in the folder the integration runs in, suc
 To save the position in a Kafka topic instead, such as for an integration that has no lasting disk, set `offsetStorage`
 to `org.apache.kafka.connect.storage.KafkaOffsetBackingStore`, with `offsetStorageTopic`, `offsetStoragePartitions`,
 `offsetStorageReplicationFactor` and the Kafka brokers as `additionalProperties.bootstrap.servers`.
+The Kafka clients of the offset store take their other settings from `additionalProperties` too, such as
+`additionalProperties.security.protocol=SASL_SSL`, `additionalProperties.sasl.mechanism=PLAIN` and
+`additionalProperties.sasl.jaas.config=...` for a broker that requires authentication. The options of the
+xref:kafka-component.adoc[Kafka] component (`camel.component.kafka.*`) do not apply to Debezium.
 
 == Examples
 

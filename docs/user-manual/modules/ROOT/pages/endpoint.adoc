@@ -210,11 +210,12 @@ XML::
 
 === Configuring parameter values using raw values, such as passwords
 
-When configuring endpoint options using URI syntax, then the values is
-by default URI encoded. This can be a problem if you want to configure
-passwords and just use the value _as is_ without any encoding. For
-example, you may have a plus sign in the password, which would be decimal
-encoded by default.
+Camel decodes the option values of an endpoint URI as URL query values:
+a `+` becomes a space, and a `%xx` escape becomes the character it encodes.
+This can be a problem for values that must be used _as is_, such as passwords.
+A `+` in a password becomes a space, and a `&` ends the value.
+Encoding the character does not help: `%2B` also becomes a space, and `%26` also ends the value.
+Wrap such a value in `RAW(...)` instead, which keeps it as typed.
 
 You can define parameter value to be *raw* using the following syntax `RAW(value)`, e.g.
 the value starts with `RAW(` and then ends with the parenthesis `)`.

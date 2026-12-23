@@ -85,7 +85,6 @@ class MongoDbConsumerStopTest {
     }
 
     @BeforeEach
-    @SuppressWarnings("unchecked")
     void setUp() {
         ListCollectionNamesIterable names = mock(ListCollectionNamesIterable.class);
         when(names.spliterator()).thenAnswer(i -> List.of("events").spliterator());

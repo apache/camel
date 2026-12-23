@@ -359,6 +359,80 @@ public class CustomEndpointUriFactoryTest extends ContextTestSupport {
         Assertions.assertEquals("jmsx:foo?tag.foo=123&tag.bar=456&deliveryPersistent=true", uri);
     }
 
+    @Test
+    public void testOptionalFirstPathParameterBeforeSlash() throws Exception {
+        // CAMEL-28817: an unset optional first path parameter removed the colon of the scheme (acme3/c)
+        EndpointUriFactory assembler = new MyOptionalFirstAssembler("acme3:accountName/containerName");
+        assembler.setCamelContext(context);
+
+        Assertions.assertEquals("acme3:/c", assembler.buildUri("acme3", params("containerName", "c")));
+        Assertions.assertEquals("acme3:/c?verbose=true",
+                assembler.buildUri("acme3", params("containerName", "c", "verbose", true)));
+        // the normal cases are as before
+        Assertions.assertEquals("acme3:acc/c", assembler.buildUri("acme3", params("accountName", "acc", "containerName", "c")));
+        Assertions.assertEquals("acme3:acc", assembler.buildUri("acme3", params("accountName", "acc")));
+        Assertions.assertEquals("acme3", assembler.buildUri("acme3", params()));
+        Assertions.assertEquals("acme3?verbose=true", assembler.buildUri("acme3", params("verbose", true)));
+    }
+
+    @Test
+    public void testOptionalFirstPathParameterBeforeHash() throws Exception {
+        // CAMEL-28817: such as rest-openapi:specificationUri#operationId
+        EndpointUriFactory assembler = new MyOptionalFirstAssembler("acme3:specificationUri#operationId");
+        assembler.setCamelContext(context);
+
+        Assertions.assertEquals("acme3:#op", assembler.buildUri("acme3", params("operationId", "op")));
+        Assertions.assertEquals("acme3:spec.json#op",
+                assembler.buildUri("acme3", params("specificationUri", "spec.json", "operationId", "op")));
+        Assertions.assertEquals("acme3:spec.json", assembler.buildUri("acme3", params("specificationUri", "spec.json")));
+        Assertions.assertEquals("acme3", assembler.buildUri("acme3", params()));
+    }
+
+    @Test
+    public void testOptionalHostPortAndPath() throws Exception {
+        // CAMEL-28817: such as vertx-websocket:host:port/path with an optional host and port
+        EndpointUriFactory assembler = new MyOptionalFirstAssembler("acme3:host:port/path");
+        assembler.setCamelContext(context);
+
+        // only the path (was acme3/test)
+        Assertions.assertEquals("acme3:/test", assembler.buildUri("acme3", params("path", "test")));
+        // a missing first part before a colon is left out together with one colon, as before (type:name syntax
+        // such as jms:destinationType:destinationName, where jms:foo is a queue)
+        Assertions.assertEquals("acme3:8080/test", assembler.buildUri("acme3", params("port", 8080, "path", "test")));
+        Assertions.assertEquals("acme3:8080", assembler.buildUri("acme3", params("port", 8080)));
+        // the normal cases are as before
+        Assertions.assertEquals("acme3:localhost:8080/test",
+                assembler.buildUri("acme3", params("host", "localhost", "port", 8080, "path", "test")));
+        Assertions.assertEquals("acme3:localhost/test",
+                assembler.buildUri("acme3", params("host", "localhost", "path", "test")));
+        Assertions.assertEquals("acme3:localhost:8080", assembler.buildUri("acme3", params("host", "localhost", "port", 8080)));
+        Assertions.assertEquals("acme3:localhost", assembler.buildUri("acme3", params("host", "localhost")));
+        Assertions.assertEquals("acme3", assembler.buildUri("acme3", params()));
+    }
+
+    @Test
+    public void testOptionalFirstOfThreeSlashParts() throws Exception {
+        // CAMEL-28817: such as pgevent:host:port/database/channel without host and port
+        EndpointUriFactory assembler = new MyOptionalFirstAssembler("acme3:host/database/channel");
+        assembler.setCamelContext(context);
+
+        Assertions.assertEquals("acme3:/db/ch", assembler.buildUri("acme3", params("database", "db", "channel", "ch")));
+        Assertions.assertEquals("acme3:/ch", assembler.buildUri("acme3", params("channel", "ch")));
+        Assertions.assertEquals("acme3:/db", assembler.buildUri("acme3", params("database", "db")));
+        Assertions.assertEquals("acme3:h/db/ch",
+                assembler.buildUri("acme3", params("host", "h", "database", "db", "channel", "ch")));
+        Assertions.assertEquals("acme3:h", assembler.buildUri("acme3", params("host", "h")));
+        Assertions.assertEquals("acme3", assembler.buildUri("acme3", params()));
+    }
+
+    private static Map<String, Object> params(Object... keyValues) {
+        Map<String, Object> answer = new LinkedHashMap<>();
+        for (int i = 0; i < keyValues.length; i += 2) {
+            answer.put((String) keyValues[i], keyValues[i + 1]);
+        }
+        return answer;
+    }
+
     private static class MyAssembler extends EndpointUriFactorySupport implements EndpointUriFactory {
 
         private static final String SYNTAX = "acme:name:port";
@@ -540,6 +614,54 @@ public class CustomEndpointUriFactoryTest extends ContextTestSupport {
         public String buildUri(String scheme, Map<String, Object> properties, boolean encode) {
             return super.buildUri(scheme, copyParameters(properties), encode);
         }
+    }
+
+    /**
+     * All path parameters are optional, built in the order of the syntax as the generated factories do.
+     */
+    private static class MyOptionalFirstAssembler extends EndpointUriFactorySupport implements EndpointUriFactory {
+
+        private final String syntax;
+
+        MyOptionalFirstAssembler(String syntax) {
+            this.syntax = syntax;
+        }
+
+        @Override
+        public boolean isEnabled(String scheme) {
+            return "acme3".equals(scheme);
+        }
+
+        @Override
+        public String buildUri(String scheme, Map<String, Object> properties, boolean encode) {
+            String uri = syntax;
+            Map<String, Object> copy = copyParameters(properties);
+            for (String name : syntax.substring(syntax.indexOf(':') + 1).split("[:/#]")) {
+                uri = buildPathParameter(syntax, uri, name, null, false, copy);
+            }
+            return buildQueryParameters(uri, copy, encode);
+        }
+
+        @Override
+        public Set<String> propertyNames() {
+            return Collections.emptySet();
+        }
+
+        @Override
+        public Set<String> secretPropertyNames() {
+            return Collections.emptySet();
+        }
+
+        @Override
+        public Map<String, String> multiValuePrefixes() {
+            return Collections.emptyMap();
+        }
+
+        @Override
+        public boolean isLenientProperties() {
+            return false;
+        }
+
     }
 
     private static class MyCQLAssembler extends EndpointUriFactorySupport implements EndpointUriFactory {

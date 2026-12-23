@@ -22,10 +22,8 @@ import java.io.Closeable;
 import java.io.EOFException;
 import java.io.IOException;
 import java.io.InputStream;
-import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Iterator;
-import java.util.List;
 import java.util.Objects;
 import java.util.zip.DataFormatException;
 
@@ -60,7 +58,6 @@ public class ZipIterator implements Iterator<Message>, Closeable {
     // a commons-compress ZipArchiveInputStream, or a zip4j ZipInputStream when a password is given
     private volatile InputStream zipInputStream;
     private volatile Entry currentEntry;
-    private volatile List<CachedOutputStream> cachedOutputStreamsToClose = new ArrayList<>();
     private volatile Message parent;
     private volatile boolean first;
     // only when a password is given: zip4j does not fail at a damaged entry header or at data that is not a zip file
@@ -90,7 +87,7 @@ public class ZipIterator implements Iterator<Message>, Closeable {
         this.passwordSource = passwordSource;
         this.allowEmptyDirectory = false;
 
-        Objects.requireNonNull(inputStream);
+        Objects.requireNonNull(inputStream, "inputStream");
 
         if (password != null) {
             if (inputStream instanceof ZipArchiveInputStream) {
@@ -200,7 +197,9 @@ public class ZipIterator implements Iterator<Message>, Closeable {
                 } else {
                     CachedOutputStream cos = new CachedOutputStream(exchange);
                     long size;
-                    try {
+                    // closing the cache here completes its spool file, if any (a block cipher writes its last block then), and
+                    // keeps no file open per entry; the body stays readable, and the exchange deletes the file on completion
+                    try (cos) {
                         size = IOHelper.copy(zipInputStream, cos, IOHelper.DEFAULT_BUFFER_SIZE, false, maxDecompressedSize);
                     } catch (IOException e) {
                         if (password != null) {
@@ -211,7 +210,6 @@ public class ZipIterator implements Iterator<Message>, Closeable {
                     // the size of this entry, not the one of the archive the headers are copied from
                     answer.setHeader(Exchange.FILE_LENGTH, size);
                     answer.setBody(cos.getInputStream());
-                    cachedOutputStreamsToClose.add(cos);
                 }
 
                 return answer;
@@ -343,9 +341,6 @@ public class ZipIterator implements Iterator<Message>, Closeable {
         zipInputStream = null;
         currentEntry = null;
 
-        for (CachedOutputStream cos : cachedOutputStreamsToClose) {
-            IOHelper.close(cos);
-        }
         if (password != null) {
             Arrays.fill(password, '\0');
         }

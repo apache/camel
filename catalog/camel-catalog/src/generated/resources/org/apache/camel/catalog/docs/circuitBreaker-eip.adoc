@@ -197,6 +197,116 @@ YAML::
 ----
 ====
 
+== Circuit breaker per endpoint in a failover load balancer
+
+To call one of several services, and skip a service while its breaker is open, put one circuit breaker in front of each
+service, and let a xref:failoverLoadBalancer-eip.adoc[Failover Load Balancer] choose among them. Each circuit breaker
+EIP has its own breaker, so one service that is down does not open the breaker of the others.
+
+The failover load balancer moves on to the next service only when the exchange fails. By default, an open breaker does
+not fail the exchange: the message continues unchanged, and the load balancer sees a success. With Resilience4j, set
+`throwExceptionWhenHalfOpenOrOpenState` to `true`, so a rejected call fails with an exception. Do not use `onFallback`
+in these circuit breakers, as a fallback also hides the failure from the load balancer.
+
+[tabs]
+====
+Java::
++
+[source,java]
+----
+from("direct:start")
+    .loadBalance().failover()
+        .to("direct:service-a")
+        .to("direct:service-b")
+    .end();
+
+from("direct:service-a")
+    .circuitBreaker()
+        .resilience4jConfiguration().throwExceptionWhenHalfOpenOrOpenState(true).end()
+        .to("http://service-a/api")
+    .end();
+
+from("direct:service-b")
+    .circuitBreaker()
+        .resilience4jConfiguration().throwExceptionWhenHalfOpenOrOpenState(true).end()
+        .to("http://service-b/api")
+    .end();
+----
+
+XML::
++
+[source,xml]
+----
+<route>
+  <from uri="direct:start"/>
+  <loadBalance>
+    <failoverLoadBalancer/>
+    <to uri="direct:service-a"/>
+    <to uri="direct:service-b"/>
+  </loadBalance>
+</route>
+
+<route>
+  <from uri="direct:service-a"/>
+  <circuitBreaker>
+    <resilience4jConfiguration throwExceptionWhenHalfOpenOrOpenState="true"/>
+    <to uri="http://service-a/api"/>
+  </circuitBreaker>
+</route>
+
+<route>
+  <from uri="direct:service-b"/>
+  <circuitBreaker>
+    <resilience4jConfiguration throwExceptionWhenHalfOpenOrOpenState="true"/>
+    <to uri="http://service-b/api"/>
+  </circuitBreaker>
+</route>
+----
+
+YAML::
++
+[source,yaml]
+----
+- route:
+    from:
+      uri: direct:start
+      steps:
+        - loadBalance:
+            failoverLoadBalancer: {}
+            steps:
+              - to:
+                  uri: direct:service-a
+              - to:
+                  uri: direct:service-b
+- route:
+    from:
+      uri: direct:service-a
+      steps:
+        - circuitBreaker:
+            resilience4jConfiguration:
+              throwExceptionWhenHalfOpenOrOpenState: true
+            steps:
+              - to:
+                  uri: http://service-a/api
+- route:
+    from:
+      uri: direct:service-b
+      steps:
+        - circuitBreaker:
+            resilience4jConfiguration:
+              throwExceptionWhenHalfOpenOrOpenState: true
+            steps:
+              - to:
+                  uri: http://service-b/api
+----
+====
+
+The xref:fault-tolerance-eip.adoc[Fault Tolerance] implementation has no such option: an open breaker always lets the
+message continue unchanged. Use Resilience4j for this pattern.
+
+TIP: To stop consuming messages while a downstream service is down, instead of skipping the calls, see the
+`ThrottlingExceptionRoutePolicy` in xref:manual::route-policy.adoc[Route Policy].
+
 == Route lifecycle and breaker state
 
 When a route is stopped and started, the circuit breaker state is reset (an OPEN breaker returns to CLOSED)

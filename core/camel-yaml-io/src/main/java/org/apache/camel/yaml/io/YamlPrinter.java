@@ -64,7 +64,6 @@ public final class YamlPrinter {
         }
     }
 
-    @SuppressWarnings("unchecked")
     private static void writeMappingEntries(StringBuilder sb, Map<?, ?> map, int indent, boolean firstInline) {
         boolean first = true;
         for (Map.Entry<?, ?> entry : map.entrySet()) {

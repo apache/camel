@@ -65,8 +65,9 @@ public class SoapDataFormat extends DataFormatDefinition {
     private String schema;
     @XmlAttribute
     @Metadata(label = "advanced", javaType = "java.lang.Boolean",
-              description = "Whether to ignore headers that were not unmarshalled."
-                            + " If false, such headers are stored in the header org.apache.camel.dataformat.soap.UNMARSHALLED_HEADER_LIST.")
+              description = "Whether to ignore the SOAP headers. If true, unmarshal does not store the SOAP header elements"
+                            + " in the header org.apache.camel.dataformat.soap.UNMARSHALLED_HEADER_LIST, and marshal does not"
+                            + " write the content of that header into the SOAP header.")
     private String ignoreUnmarshalledHeaders;
 
     public SoapDataFormat() {
@@ -275,16 +276,18 @@ public class SoapDataFormat extends DataFormatDefinition {
         }
 
         /**
-         * Whether to ignore headers that were not unmarshalled. If false, such headers are stored in the header
-         * org.apache.camel.dataformat.soap.UNMARSHALLED_HEADER_LIST.
+         * Whether to ignore the SOAP headers. If true, unmarshal does not store the SOAP header elements in the header
+         * org.apache.camel.dataformat.soap.UNMARSHALLED_HEADER_LIST, and marshal does not write the content of that
+         * header into the SOAP header.
          */
         public Builder ignoreUnmarshalledHeaders(boolean ignoreUnmarshalledHeaders) {
             return ignoreUnmarshalledHeaders(Boolean.toString(ignoreUnmarshalledHeaders));
         }
 
         /**
-         * Whether to ignore headers that were not unmarshalled. If false, such headers are stored in the header
-         * org.apache.camel.dataformat.soap.UNMARSHALLED_HEADER_LIST.
+         * Whether to ignore the SOAP headers. If true, unmarshal does not store the SOAP header elements in the header
+         * org.apache.camel.dataformat.soap.UNMARSHALLED_HEADER_LIST, and marshal does not write the content of that
+         * header into the SOAP header.
          */
         public Builder ignoreUnmarshalledHeaders(String ignoreUnmarshalledHeaders) {
             this.ignoreUnmarshalledHeaders = ignoreUnmarshalledHeaders;

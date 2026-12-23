@@ -28,7 +28,7 @@ public interface SmbFileOperations extends GenericFileOperations<FileIdBothDirec
      *
      * @param  configuration                       configuration
      * @param  exchange                            the exchange that trigger the connect (if any)
-     * @return                                     <tt>true</tt> if connected
+     * @return                                     <code>true</code> if connected
      * @throws GenericFileOperationFailedException can be thrown
      */
     boolean connect(SmbConfiguration configuration, Exchange exchange) throws GenericFileOperationFailedException;
@@ -36,7 +36,7 @@ public interface SmbFileOperations extends GenericFileOperations<FileIdBothDirec
     /**
      * Returns whether we are connected to the remote server or not
      *
-     * @return                                     <tt>true</tt> if connected, <tt>false</tt> if not
+     * @return                                     <code>true</code> if connected, <code>false</code> if not
      * @throws GenericFileOperationFailedException can be thrown
      */
     boolean isConnected() throws GenericFileOperationFailedException;

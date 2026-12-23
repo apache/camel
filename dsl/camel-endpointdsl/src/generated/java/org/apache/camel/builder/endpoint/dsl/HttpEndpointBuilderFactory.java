@@ -52,7 +52,10 @@ public interface HttpEndpointBuilderFactory {
          * true, the message body is the raw input stream, which can only be
          * read once: use it to stream a large payload directly to a file or
          * another store, or in a proxy route that does not read the body. The
-         * producer then closes the response stream when the exchange completes.
+         * stream caching of the route (enabled by default) still copies the raw
+         * stream into a stream cache at the next step, unless the route has
+         * streamCache=false. The producer then closes the response stream when
+         * the exchange completes.
          * 
          * The option is a: <code>boolean</code> type.
          * 
@@ -74,7 +77,10 @@ public interface HttpEndpointBuilderFactory {
          * true, the message body is the raw input stream, which can only be
          * read once: use it to stream a large payload directly to a file or
          * another store, or in a proxy route that does not read the body. The
-         * producer then closes the response stream when the exchange completes.
+         * stream caching of the route (enabled by default) still copies the raw
+         * stream into a stream cache at the next step, unless the route has
+         * streamCache=false. The producer then closes the response stream when
+         * the exchange completes.
          * 
          * The option will be converted to a <code>boolean</code> type.
          * 
