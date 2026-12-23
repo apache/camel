@@ -19,6 +19,7 @@ package org.apache.camel.component.schematron;
 import java.io.IOException;
 import java.io.InputStream;
 import java.net.URI;
+import java.net.URL;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
@@ -118,6 +119,16 @@ public class SchematronRulesTest extends CamelTestSupport {
     }
 
     @Test
+    public void testIncludeWithDocumentedClasspathResolver() throws Exception {
+        // the resolver of the "Rules that include other rules" section of schematron-component.adoc
+        context.getRegistry().bind("includeResolver", new ClasspathIncludeResolver("sch-include"));
+        String uri = "schematron:sch-include/rules-with-include.sch?uriResolver=#includeResolver";
+
+        assertEquals(Constants.SUCCESS, validate(uri, VALID).getMessage().getHeader(Constants.VALIDATION_STATUS));
+        assertEquals(Constants.FAILED, validate(uri, INVALID).getMessage().getHeader(Constants.VALIDATION_STATUS));
+    }
+
+    @Test
     public void testIncludeWithoutResolverIsNotNullPointerException() {
         Exception e = assertThrows(Exception.class,
                 () -> context.getEndpoint("schematron:sch-include/rules-with-include.sch"));
@@ -168,6 +179,32 @@ public class SchematronRulesTest extends CamelTestSupport {
             try {
                 URI uri = URI.create(base).resolve(href);
                 return new StreamSource(uri.toURL().openStream(), uri.toString());
+            } catch (IOException e) {
+                throw new TransformerException(e);
+            }
+        }
+    }
+
+    /**
+     * The example resolver of the documentation: loads the included rules from a classpath folder
+     */
+    private static class ClasspathIncludeResolver implements URIResolver {
+
+        private final String folder;
+
+        ClasspathIncludeResolver(String folder) {
+            this.folder = folder;
+        }
+
+        @Override
+        public Source resolve(String href, String base) throws TransformerException {
+            String name = folder + "/" + href;
+            URL url = ClasspathIncludeResolver.class.getClassLoader().getResource(name);
+            if (url == null) {
+                throw new TransformerException("Included rules not found on the classpath: " + name);
+            }
+            try {
+                return new StreamSource(url.openStream(), url.toExternalForm());
             } catch (IOException e) {
                 throw new TransformerException(e);
             }
