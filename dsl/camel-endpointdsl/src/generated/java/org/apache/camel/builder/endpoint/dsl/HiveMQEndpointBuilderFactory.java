@@ -225,6 +225,46 @@ public interface HiveMQEndpointBuilderFactory {
             return this;
         }
         /**
+         * The number of messages the consumer routes at the same time. With 1,
+         * the consumer routes the messages one at a time in the order they
+         * arrive, which keeps the order MQTT gives per topic. With a higher
+         * value, the consumer routes up to that many messages in parallel on a
+         * pool of that many threads, and the messages are no longer routed in
+         * the order they arrive.
+         * 
+         * The option is a: <code>int</code> type.
+         * 
+         * Default: 1
+         * Group: consumer
+         * 
+         * @param concurrentConsumers the value to set
+         * @return the dsl builder
+         */
+        default HiveMQEndpointConsumerBuilder concurrentConsumers(int concurrentConsumers) {
+            doSetProperty("concurrentConsumers", concurrentConsumers);
+            return this;
+        }
+        /**
+         * The number of messages the consumer routes at the same time. With 1,
+         * the consumer routes the messages one at a time in the order they
+         * arrive, which keeps the order MQTT gives per topic. With a higher
+         * value, the consumer routes up to that many messages in parallel on a
+         * pool of that many threads, and the messages are no longer routed in
+         * the order they arrive.
+         * 
+         * The option will be converted to a <code>int</code> type.
+         * 
+         * Default: 1
+         * Group: consumer
+         * 
+         * @param concurrentConsumers the value to set
+         * @return the dsl builder
+         */
+        default HiveMQEndpointConsumerBuilder concurrentConsumers(String concurrentConsumers) {
+            doSetProperty("concurrentConsumers", concurrentConsumers);
+            return this;
+        }
+        /**
          * The password for MQTT simple authentication with the broker. It is
          * sent only when username is set.
          * 

@@ -4289,3 +4289,10 @@ The display names of these properties changed accordingly, for example from `Res
 The `retained` option is used only by the producer, and it is now listed among the producer options. The Endpoint DSL
 consumer builder of `hivemq` no longer has the `retained` method: remove it from the `from` endpoints, where it had no
 effect.
+
+=== camel-hivemq - the consumer routes messages in arrival order
+
+The consumer now routes the messages one at a time, in the order they arrive, as the new `concurrentConsumers` option
+defaults to 1. Before, it routed them in parallel on a thread pool of 10 to 20 threads, so messages of the same topic
+could be routed out of order. Set `concurrentConsumers` to a value above 1 to route messages in parallel as before (on a
+pool of that many threads).

@@ -219,6 +219,28 @@ public interface HivemqComponentBuilderFactory {
     
         
         /**
+         * The number of messages the consumer routes at the same time. With 1,
+         * the consumer routes the messages one at a time in the order they
+         * arrive, which keeps the order MQTT gives per topic. With a higher
+         * value, the consumer routes up to that many messages in parallel on a
+         * pool of that many threads, and the messages are no longer routed in
+         * the order they arrive.
+         * 
+         * The option is a: &lt;code&gt;int&lt;/code&gt; type.
+         * 
+         * Default: 1
+         * Group: consumer
+         * 
+         * &#64;param concurrentConsumers the value to set
+         * &#64;return the dsl builder
+         */
+        default HivemqComponentBuilder concurrentConsumers(int concurrentConsumers) {
+            doSetProperty("concurrentConsumers", concurrentConsumers);
+            return this;
+        }
+    
+        
+        /**
          * Whether the producer should be started lazy (on the first message).
          * By starting lazy you can use this to allow CamelContext and routes to
          * startup in situations where a producer may otherwise fail during
@@ -362,6 +384,7 @@ public interface HivemqComponentBuilderFactory {
             case "port": getOrCreateConfiguration((HiveMQComponent) component).setPort((int) value); return true;
             case "qos": getOrCreateConfiguration((HiveMQComponent) component).setQos((com.hivemq.client.mqtt.datatypes.MqttQos) value); return true;
             case "bridgeErrorHandler": ((HiveMQComponent) component).setBridgeErrorHandler((boolean) value); return true;
+            case "concurrentConsumers": getOrCreateConfiguration((HiveMQComponent) component).setConcurrentConsumers((int) value); return true;
             case "lazyStartProducer": ((HiveMQComponent) component).setLazyStartProducer((boolean) value); return true;
             case "retained": getOrCreateConfiguration((HiveMQComponent) component).setRetained((boolean) value); return true;
             case "autowiredEnabled": ((HiveMQComponent) component).setAutowiredEnabled((boolean) value); return true;

@@ -274,6 +274,11 @@ Incoming MQTT messages are acknowledged automatically by the HiveMQ client
 when they are received. Acknowledgement is **not** tied to Camel route
 success or failure. Manual acknowledgement is not supported.
 
+=== Message order
+
+The consumer routes the messages one at a time, in the order they arrive. Set `concurrentConsumers` to a value above 1
+to route up to that many messages in parallel, which gives up that order.
+
 === Current limitations
 
 The following MQTT 5 / client features are **not** implemented and may be
