@@ -36,6 +36,7 @@ class HiveMQConfigurationTest {
         assertThat(config.getQos()).isEqualTo(MqttQos.AT_LEAST_ONCE);
         assertThat(config.isRetained()).isFalse();
         assertThat(config.isCleanStart()).isTrue();
+        assertThat(config.getSessionExpiryInterval()).isZero();
         assertThat(config.isSsl()).isFalse();
     }
 

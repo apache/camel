@@ -57,12 +57,21 @@ public class HiveMQConfiguration implements Cloneable {
                             + " it.")
     private boolean retained;
 
+    @UriParam(defaultValue = "0",
+              description = "The session expiry interval in seconds that the client sends when it connects with MQTT 5:"
+                            + " how long the broker keeps the session (subscriptions and queued QoS 1/2 messages) after"
+                            + " the client disconnects. With 0 the session ends when the client disconnects, and"
+                            + " 4294967295 means the session never expires. Set it together with cleanStart false and a"
+                            + " clientId, so that a consumer gets its session back when it connects again. It only applies"
+                            + " to MQTT 5: MQTT 3.1.1 has no session expiry interval, and the option is ignored (with a WARN log).")
+    private long sessionExpiryInterval;
+
     @UriParam(defaultValue = "true",
               description = "Whether to initiate a clean session upon connecting to the broker (called clean session in"
                             + " MQTT 3.1.1 and clean start in MQTT 5). The two protocol versions behave differently when"
                             + " this is false: with MQTT 3.1.1 the broker keeps the session (subscriptions and queued QoS"
-                            + " 1/2 messages) indefinitely, while with MQTT 5 the session still expires on disconnect,"
-                            + " since this component does not set a session expiry interval.")
+                            + " 1/2 messages) indefinitely, while with MQTT 5 the broker keeps the session only for the"
+                            + " sessionExpiryInterval, which is 0 by default, so the session ends on disconnect.")
     private boolean cleanStart = true;
 
     @UriParam(label = "security", description = "The user name for MQTT simple authentication with the broker.")
@@ -154,6 +163,21 @@ public class HiveMQConfiguration implements Cloneable {
         this.retained = retained;
     }
 
+    public long getSessionExpiryInterval() {
+        return sessionExpiryInterval;
+    }
+
+    /**
+     * The session expiry interval in seconds that the client sends when it connects with MQTT 5: how long the broker
+     * keeps the session (subscriptions and queued QoS 1/2 messages) after the client disconnects. With 0 the session
+     * ends when the client disconnects, and 4294967295 means the session never expires. Set it together with cleanStart
+     * false and a clientId, so that a consumer gets its session back when it connects again. It only applies to MQTT 5:
+     * MQTT 3.1.1 has no session expiry interval, and the option is ignored (with a WARN log).
+     */
+    public void setSessionExpiryInterval(long sessionExpiryInterval) {
+        this.sessionExpiryInterval = sessionExpiryInterval;
+    }
+
     public boolean isCleanStart() {
         return cleanStart;
     }
@@ -161,8 +185,8 @@ public class HiveMQConfiguration implements Cloneable {
     /**
      * Whether to initiate a clean session upon connecting to the broker (called clean session in MQTT 3.1.1 and clean
      * start in MQTT 5). The two protocol versions behave differently when this is false: with MQTT 3.1.1 the broker
-     * keeps the session (subscriptions and queued QoS 1/2 messages) indefinitely, while with MQTT 5 the session still
-     * expires on disconnect, since this component does not set a session expiry interval.
+     * keeps the session (subscriptions and queued QoS 1/2 messages) indefinitely, while with MQTT 5 the broker keeps
+     * the session only for the sessionExpiryInterval, which is 0 by default, so the session ends on disconnect.
      */
     public void setCleanStart(boolean cleanStart) {
         this.cleanStart = cleanStart;
