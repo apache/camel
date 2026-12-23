@@ -29,6 +29,7 @@ import org.mockito.MockedConstruction;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertSame;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.same;
 import static org.mockito.Mockito.RETURNS_SELF;
@@ -79,6 +80,52 @@ class EventGridTokenCredentialTest extends CamelTestSupport {
 
             verify(builders.constructed().get(0)).credential(any(DefaultAzureCredential.class));
         }
+    }
+
+    @Test
+    void explicitAzureIdentityIsKeptWithAccessKey() throws Exception {
+        EventGridEndpoint endpoint = context.getEndpoint(TOPIC + "?accessKey=myKey&credentialType=AZURE_IDENTITY",
+                EventGridEndpoint.class);
+        assertEquals(CredentialType.AZURE_IDENTITY, endpoint.getConfiguration().getCredentialType());
+
+        try (MockedConstruction<EventGridPublisherClientBuilder> builders
+                = mockConstruction(EventGridPublisherClientBuilder.class, withSettings().defaultAnswer(RETURNS_SELF))) {
+            Producer producer = endpoint.createProducer();
+            producer.start();
+            producer.stop();
+
+            EventGridPublisherClientBuilder builder = builders.constructed().get(0);
+            verify(builder).credential(any(DefaultAzureCredential.class));
+            verify(builder, never()).credential(any(AzureKeyCredential.class));
+        }
+    }
+
+    @Test
+    void explicitTokenCredentialTypeIsKeptWithAzureKeyCredential() {
+        context.getRegistry().bind("key", new AzureKeyCredential("myKey"));
+
+        EventGridEndpoint endpoint = context.getEndpoint(TOPIC + "?azureKeyCredential=#key&credentialType=TOKEN_CREDENTIAL",
+                EventGridEndpoint.class);
+        assertEquals(CredentialType.TOKEN_CREDENTIAL, endpoint.getConfiguration().getCredentialType());
+
+        // TOKEN_CREDENTIAL without a tokenCredential still fails, the access key is not used instead
+        Exception e = assertThrows(Exception.class, () -> endpoint.createProducer().start());
+        assertEquals("Token credential must be provided", rootCause(e).getMessage());
+    }
+
+    @Test
+    void accessKeyWithAccessKeyType() {
+        EventGridEndpoint endpoint = context.getEndpoint(TOPIC + "?accessKey=myKey&credentialType=ACCESS_KEY",
+                EventGridEndpoint.class);
+        assertEquals(CredentialType.ACCESS_KEY, endpoint.getConfiguration().getCredentialType());
+    }
+
+    private static Throwable rootCause(Throwable e) {
+        Throwable cause = e;
+        while (cause.getCause() != null) {
+            cause = cause.getCause();
+        }
+        return cause;
     }
 
     private static void assertCredentialOfClient(EventGridEndpoint endpoint, TokenCredential credential) throws Exception {

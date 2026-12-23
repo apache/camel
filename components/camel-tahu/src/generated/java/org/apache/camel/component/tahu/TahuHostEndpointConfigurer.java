@@ -33,8 +33,6 @@ public class TahuHostEndpointConfigurer extends PropertyConfigurerSupport implem
         case "keepalivetimeout":
         case "keepAliveTimeout": target.getConfiguration().setKeepAliveTimeout(property(camelContext, int.class, value)); return true;
         case "password": target.getConfiguration().setPassword(property(camelContext, java.lang.String.class, value)); return true;
-        case "rebirthdebouncedelay":
-        case "rebirthDebounceDelay": target.getConfiguration().setRebirthDebounceDelay(property(camelContext, long.class, value)); return true;
         case "servers": target.getConfiguration().setServers(property(camelContext, java.lang.String.class, value)); return true;
         case "sslcontextparameters":
         case "sslContextParameters": target.getConfiguration().setSslContextParameters(property(camelContext, org.apache.camel.support.jsse.SSLContextParameters.class, value)); return true;
@@ -59,8 +57,6 @@ public class TahuHostEndpointConfigurer extends PropertyConfigurerSupport implem
         case "keepalivetimeout":
         case "keepAliveTimeout": return int.class;
         case "password": return java.lang.String.class;
-        case "rebirthdebouncedelay":
-        case "rebirthDebounceDelay": return long.class;
         case "servers": return java.lang.String.class;
         case "sslcontextparameters":
         case "sslContextParameters": return org.apache.camel.support.jsse.SSLContextParameters.class;
@@ -86,8 +82,6 @@ public class TahuHostEndpointConfigurer extends PropertyConfigurerSupport implem
         case "keepalivetimeout":
         case "keepAliveTimeout": return target.getConfiguration().getKeepAliveTimeout();
         case "password": return target.getConfiguration().getPassword();
-        case "rebirthdebouncedelay":
-        case "rebirthDebounceDelay": return target.getConfiguration().getRebirthDebounceDelay();
         case "servers": return target.getConfiguration().getServers();
         case "sslcontextparameters":
         case "sslContextParameters": return target.getConfiguration().getSslContextParameters();
