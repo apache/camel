@@ -4433,3 +4433,13 @@ that matches no bean was ignored before, and the route then failed only when it 
 creation of the endpoint fails at startup with an `IllegalArgumentException` that names the option and the bean, unless
 the object itself is also set (the `keystore`, `privateKey`, `publicKey` or `certificate` option), which is then used as
 before. The `secureRandomName` option is not changed.
+
+=== camel-huaweicloud-smn - the client is created at startup, no subject by default
+
+The `hwcloud-smn` producer creates its SMN client when it starts, and no longer when the first message is sent. Missing
+credentials (`accessKey`, `secretKey` or `serviceKeys`), a missing `projectId` or an unknown `region` (when `endpoint`
+is not set) now fail the route at startup, instead of every message. A client set with the `smnClient` option is used
+as is.
+
+When the `CamelHwCloudSmnSubject` exchange property is not set, the message is published without a subject. Before,
+the producer sent the text `DEFAULT_SUBJECT` as the subject. Set the property to keep a subject on your messages.

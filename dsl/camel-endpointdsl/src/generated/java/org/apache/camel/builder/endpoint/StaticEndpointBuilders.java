@@ -9570,6 +9570,7 @@ public class StaticEndpointBuilders {
      * Path parameter: smnService (required)
      * The SMN service that the producer calls. Only publishMessageService is
      * supported.
+     * There are 1 enums and the value can be one of: publishMessageService
      * 
      * @param path smnService
      * @return the dsl builder
@@ -9591,6 +9592,7 @@ public class StaticEndpointBuilders {
      * Path parameter: smnService (required)
      * The SMN service that the producer calls. Only publishMessageService is
      * supported.
+     * There are 1 enums and the value can be one of: publishMessageService
      * 
      * @param componentName to use a custom component name for the endpoint
      * instead of the default name
