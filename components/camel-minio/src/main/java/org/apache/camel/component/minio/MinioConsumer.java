@@ -45,9 +45,7 @@ import org.apache.camel.Processor;
 import org.apache.camel.spi.Synchronization;
 import org.apache.camel.support.EmptyAsyncCallback;
 import org.apache.camel.support.ScheduledBatchPollingConsumer;
-import org.apache.camel.support.SynchronizationAdapter;
 import org.apache.camel.util.CastUtils;
-import org.apache.camel.util.IOHelper;
 import org.apache.camel.util.URISupport;
 import org.apache.commons.compress.utils.IOUtils;
 import org.slf4j.Logger;
@@ -84,6 +82,14 @@ public class MinioConsumer extends ScheduledBatchPollingConsumer {
     protected void doStart() throws Exception {
         super.doStart();
 
+        if (getConfiguration().isIncludeUserMetadata()
+                && (getConfiguration().isUseVersion1() || getConfiguration().isIncludeVersions())) {
+            // the listing request rejects this combination, so every poll would fail
+            throw new IllegalArgumentException(
+                    "includeUserMetadata cannot be used together with useVersion1 or includeVersions: the listing of the "
+                                               + "user metadata is only supported by the version 2 listing of the objects");
+        }
+
         if (getConfiguration().isMoveAfterRead()) {
             String destinationBucketName = getConfiguration().getDestinationBucketName();
 
@@ -105,7 +111,8 @@ public class MinioConsumer extends ScheduledBatchPollingConsumer {
                     }
                 }
             } else {
-                LOG.warn("invalid destinationBucketName found: {}", destinationBucketName);
+                // without a destination the object can neither be moved nor deleted, so every poll would consume it again
+                throw new IllegalArgumentException("The destinationBucketName option must be set when moveAfterRead is true");
             }
         }
     }
@@ -404,19 +411,12 @@ public class MinioConsumer extends ScheduledBatchPollingConsumer {
             String srcBucketName = exchange.getIn().getHeader(MinioConstants.BUCKET_NAME, String.class);
             String srcObjectName = exchange.getIn().getHeader(MinioConstants.OBJECT_NAME, String.class);
             if (getConfiguration().isIncludeBody()) {
-                InputStream minioObject;
                 try {
-                    minioObject = getObject(srcBucketName, getMinioClient(), srcObjectName);
-                    exchange.getIn().setBody(IOUtils.toByteArray(minioObject));
-                    anyGot = true;
-                    if (getConfiguration().isAutoCloseBody()) {
-                        exchange.getExchangeExtension().addOnCompletion(new SynchronizationAdapter() {
-                            @Override
-                            public void onDone(Exchange exchange) {
-                                IOHelper.close(minioObject);
-                            }
-                        });
+                    // the content is read into a byte array, so the stream is closed right away (the route never sees it)
+                    try (InputStream minioObject = getObject(srcBucketName, getMinioClient(), srcObjectName)) {
+                        exchange.getIn().setBody(IOUtils.toByteArray(minioObject));
                     }
+                    anyGot = true;
                 } catch (Exception e) {
                     // the exchange is not routed, so nothing else gives it back to the exchange factory
                     releaseExchange(exchange, false);
@@ -556,10 +556,10 @@ public class MinioConsumer extends ScheduledBatchPollingConsumer {
 
         SourceObject.Builder copySourceBuilder = SourceObject.builder().bucket(srcBucketName).object(srcObjectName);
 
+        // the offset and length options select the part of the object that the consumer reads, not the part that is
+        // moved: the whole object is copied, as the source is deleted afterwards
         MinioChecks.checkIfConfigIsNotEmptyAndSetAndConfig(getConfiguration()::getServerSideEncryptionCustomerKey,
                 copySourceBuilder::ssec);
-        MinioChecks.checkLengthAndSetConfig(getConfiguration()::getOffset, copySourceBuilder::offset);
-        MinioChecks.checkLengthAndSetConfig(getConfiguration()::getLength, copySourceBuilder::length);
         MinioChecks.checkIfConfigIsNotEmptyAndSetAndConfig(getConfiguration()::getVersionId, copySourceBuilder::versionId);
         MinioChecks.checkIfConfigIsNotEmptyAndSetAndConfig(getConfiguration()::getMatchETag, copySourceBuilder::matchETag);
         MinioChecks.checkIfConfigIsNotEmptyAndSetAndConfig(getConfiguration()::getNotMatchETag,
