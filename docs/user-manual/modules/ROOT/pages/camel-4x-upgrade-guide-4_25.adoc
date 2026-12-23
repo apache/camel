@@ -654,6 +654,25 @@ duplicate was detected. Set `processorName` to a name that is unique for each re
 `dataSource` or a `jdbcTemplate` now fails with an `IllegalArgumentException` (`Set dataSource or jdbcTemplate on
 JdbcMessageIdRepository`) instead of a `NullPointerException`.
 
+=== camel-pgvector, camel-pg-replication-slot, Camel CLI - the PostgreSQL driver rejects unknown ssl values
+
+Camel uses the PostgreSQL JDBC driver 42.7.15, which fixes CVE-2026-134845. When `sslmode` is not set, the `ssl`
+property of the JDBC URL or of the `DataSource` now accepts only `true`, `false` (in any case) or an empty value. Any
+other value, such as `ssl=1` or `ssl=require`, fails the connection with `Invalid ssl value`. Before, the driver used
+`sslmode=prefer` for these values, so the connection could be made without TLS. Use `sslmode`, for example
+`sslmode=require`, or `ssl=true`, which verifies the certificate and the host name of the server.
+
+=== camel-sql - batches with the SQL Server driver and prepareMethod=none
+
+The Camel CLI downloads the SQL Server JDBC driver 13.6.3. With `prepareMethod=none` in the JDBC URL, this driver changes
+how a batch (`batch=true`) behaves:
+
+* The driver returns the update counts that the server sends. Before, it returned `1` for each statement that succeeded.
+  The `CamelSqlUpdateCount` header can therefore have a different value. Statements for which the server sends no count,
+  for example with `SET NOCOUNT ON`, are not counted.
+* A batch with a statement that returns rows, such as an `UPDATE` with an `OUTPUT` clause, now fails the exchange with a
+  `BatchUpdateException`. Before, the rows were ignored.
+
 === camel-sql - a negative fetchSize is passed to the JDBC driver
 
 A negative `fetchSize` on the `sql` endpoint or component is now set on the statement, so the MySQL driver can read
@@ -1024,6 +1043,14 @@ When CORS is enabled with `Access-Control-Allow-Credentials=true` (`corsAllowCre
 and leaves out `Access-Control-Allow-Credentials`. Camel logs a WARN when the routes start. To allow credentials,
 configure the allowed origin, for example `corsHeaderProperty("Access-Control-Allow-Origin", "https://app.example.com")`.
 This matches what `platform-http-vertx` and `camel-a2a` already do.
+
+=== Rest DSL - binding mode auto answers in a format the service has
+
+With `bindingMode` `auto` or `json_xml`, an `Accept` header that names only one of JSON and XML selected that format, even
+when `produces` named only the other one or, with `auto`, the service had no data format for it. A browser, which accepts XML and
+`*/*`, then got a 500, the `toString()` of the object, or XML with the `Content-Type` `application/json` from a service
+that answers JSON. The object is now written in the other format in these cases. A `Content-Type` of the selected format
+that the route sets, and a body that is already text, bytes or a stream, are kept.
 
 === camel-servlet, camel-jetty, camel-platform-http-vertx - fileNameExtWhitelist rejects file names with no extension
 
@@ -1631,6 +1658,70 @@ reconnect listed the tools again and published them, so that a tool added, remov
 startup reached the model. When the tools listed after the reconnect differ, a WARN is logged. A server that was
 unreachable at startup still publishes the tools of its first listing. Set `mcpToolRefresh=true` (the default) to
 follow the tools of the server.
+
+=== camel-openai - Java code that builds Decisions requests may have to change
+
+Camel uses `openai-java` 4.101.0, which changes the classes of the Decisions API. The other operations and the
+`openai-decisions` Semantic expert are not affected. Java code that builds the request of `openai:decisions` with a text
+input and with instructions given as a `String` is not affected either.
+
+Other code that builds the request may have to be changed and compiled again. Without that, it fails with a
+`NoSuchMethodError` or a `ClassCastException`:
+
+* The input of a request is now a list of `DecisionInputItem`. Replace `inputOfDecisionInputMessages` with
+  `inputOfDecisionInputItems`, and `DecisionInputMessage.builder()` with `DecisionInputMessage.User.builder()`:
++
+[source,java]
+----
+var message = DecisionInputMessage.User.builder().contentOfParts(parts).build();
+var request = DecisionCreateParams.builder()
+    .model("gpt-6-luna")
+    .inputOfDecisionInputItems(List.of(
+        DecisionInputItem.ofDecisionInputMessage(DecisionInputMessage.ofUser(message))))
+    .addPredicateQuestion("Is the device damaged?")
+    .build();
+----
+* The `instructions()` method of a question now returns an `Instructions` object instead of a `String`. Use
+  `instructions().asString()` to read the text.
+* The `instructions(JsonField)` method of the question builders now takes an `Instructions` value instead of a `String`.
+  Use `instructions(String)` to set the text.
+
+As before, Camel accepts only text and user messages with text or inline images. It rejects the other input items and
+the instructions with images or JSON that the new classes can build. The prompt cache settings that the new classes add
+to a request are accepted.
+
+=== camel-openai - Proxy-Authorization header and exceptions of the OpenAI client
+
+`openai-java` 4.101.0 also changes the following:
+
+* A `Proxy-Authorization` header set with `additionalHeader` is only sent to an HTTP proxy, for a request to an `http`
+  URL. Before, it was also sent to the server itself.
+* The exception for a reply that the client cannot read, `OpenAIInvalidDataException`, can no longer be serialized when
+  it has the headers of the reply. This affects routes that send the exception to another system as a Java object, for
+  example with `transferException=true` of the JMS component.
+
+=== camel-spring-ai - new default models of the Spring AI OpenAI provider
+
+Camel uses Spring AI 2.1.1, which changes the models that its OpenAI provider uses when the application does not set
+one:
+
+[options="header"]
+|===
+| Spring AI model | Before | Now
+| `OpenAiChatModel`, `OpenAiResponsesChatModel` | `gpt-5-mini` | `gpt-5.4-mini`
+| `OpenAiImageModel` | `gpt-image-1-mini` | `gpt-image-2.6-flare`
+|===
+
+OpenAI has shut down the previous models, so an application that relied on them already fails when it calls OpenAI. To
+use another model than the new default, set it in the options of the model, for example with
+`OpenAiChatOptions.builder().model(...)`. This also applies to an OpenAI-compatible server that still serves the
+previous models.
+
+=== camel-spring-ai-chat - the reasoning summary of OpenAiResponsesChatModel has paragraphs
+
+With Spring AI 2.1.1, `OpenAiResponsesChatModel` separates the entries of a reasoning summary with a blank line. Before,
+it joined them without a separator. The `CamelSpringAiChatReasoning` header, and the `reasoning` entry of the
+`CamelSpringAiChatResponseMetadata` header, therefore have a different text when a summary has more than one entry.
 
 === camel-docling - the OAuth token of oauthProfile is resolved per request
 
@@ -2714,6 +2805,25 @@ agent's default datacenter. Because Consul sessions are local to a datacenter, `
 the same datacenter as the Consul agent's node; setting it to a remote datacenter will cause session
 creation to fail.
 
+=== camel-spring-redis - RENAME and RENAMENX keep the TTL of the key on a Redis Cluster
+
+Camel uses Spring Data Redis 4.2.1 (Spring Boot 4.2.1). On a Redis Cluster, when the old and the new key are in different
+hash slots, the `RENAME` and `RENAMENX` commands copy the value to the new key and delete the old key. The new key now
+keeps the TTL of the old key. Before, the new key never expired. To keep a renamed key without a TTL, send a `PERSIST`
+command for it after the rename. These renames now also call `PTTL`, so a Redis user restricted with ACL rules needs the
+permission for that command.
+
+=== camel-spring-ws - an HTTP error response with a SOAP content type and no content fails the exchange
+
+Camel uses Spring WS 5.1.1 (Spring Boot 4.2.1). The `spring-ws` producer now fails the exchange with a
+`WebServiceTransportException` when the web service answers without content and with one of these:
+
+* HTTP status 500 and the content type `text/xml` or `application/soap+xml`
+* HTTP status 400 and the content type `application/soap+xml`
+
+`onException` and the error handler of the route then apply, including redelivery. Before, the exchange completed without
+an error and without a response. Error responses without content and with another content type already failed the exchange.
+
 === camel-spring-jdbc - the connection of a Spring transaction is left to the transaction manager
 
 Inside a Spring transaction, the `spring-jdbc` producer used the connection of the transaction, but with the default
@@ -3285,6 +3395,12 @@ The `headerFilterStrategy` option of the vertx-http component was ignored: the e
 `VertxHttpHeaderFilterStrategy`. It is now used by the endpoints that do not set their own `headerFilterStrategy`. An
 endpoint `headerFilterStrategy` still takes precedence, and without any configuration the default strategy is used as
 before. The rest producer keeps its own default strategy unless a `headerFilterStrategy` parameter is given.
+
+=== camel-http - a Map body is sent as a form
+
+A `Map` body with the `Content-Type` `application/x-www-form-urlencoded` is now sent as a form, with the names and values
+URL-encoded. Before, the call failed, or sent what a type converter made of the `Map` (such as JSON, with the Jackson type
+converters enabled).
 
 === camel-http - the component cookieStore is used
 
@@ -3964,6 +4080,26 @@ in Java code, where the statistics were counted before. A different value set af
 example through `camel.context.typeConverterStatisticsEnabled`) has no effect, as before, but it is now set back to the
 value in use and a WARN is logged.
 
+=== camel-bindy - a CSV model with two fields on the same position fails
+
+In a CSV model (`@CsvRecord` and the classes it links to), two `@DataField` annotations with the same `pos` are now
+rejected with an `IllegalArgumentException` that names both fields and their classes, when the data format builds the
+model (on the first marshal or unmarshal). Before, only a WARN was logged: one field silently replaced the other, which
+of the two depended on the order in which the model classes were scanned, and the field counts used for the
+mandatory-field check counted both. Give each field its own position.
+
+Positions with gaps (for example `1`, `2`, `4`) are still allowed, and the default values of such a model are now also
+set when a line has fewer fields than the model, instead of failing with a `NullPointerException`. The default values
+are now also set when a line only misses its last field (with or without gaps in the positions): before, they were only
+set when the line was short by more than one field. A primitive field (for example `int`) at a position that the line
+does not have now gets its default value too; before, it kept the Java default (`0`).
+
+A CSV line with a value at a position that has no `@DataField` still fails, but with an `IllegalArgumentException` that
+names the line and the position, instead of "No position N defined for the field". In all the Bindy formats (CSV,
+fixed-length and key-value pair), unmarshalling with a model that has an interface or an abstract class as the type of a
+`@Link` field now fails with an `IllegalArgumentException` that names the field, instead of a `RuntimeCamelException`
+caused by an `InstantiationException`. Such a model can still be marshalled.
+
 === camel-xml-io - the data formats of <camel><dataFormats> are in the XML schema
 
 `camel-xml-io.xsd` (and `camel-spring.xsd`) now declares the data formats inside the `<dataFormats>` of a `<camel>`
@@ -4228,3 +4364,24 @@ name builder of `xmlsecurity-verify` no longer has methods for these headers: us
 
 The `secureValidation` option of `xmlsecurity-verify` is deprecated. Secure validation is always enabled, and setting
 the option to `false` has no effect. You can remove the option from your endpoints.
+
+=== camel-catalog - names of the EIP exchange properties
+
+The catalog now lists the exchange properties of an EIP by the names that Camel sets. Before, the names of 8 properties
+were built from the field name of the Java constant and did not exist on the exchange. This only affects tools that read
+the catalog, or routes that copied a wrong name from the documentation; the properties that Camel sets are unchanged.
+
+In the `circuitBreaker` EIP:
+
+* `CamelResponseSuccessfulExecution` is now `CamelCircuitBreakerSuccessfulExecution`
+* `CamelResponseFromFallback` is now `CamelCircuitBreakerResponseFromFallback`
+* `CamelResponseShortCircuited` is now `CamelCircuitBreakerResponseShortCircuited`
+* `CamelResponseTimedOut` is now `CamelCircuitBreakerResponseTimedOut`
+* `CamelResponseRejected` is now `CamelCircuitBreakerResponseRejected`
+* `CamelResponseIgnored` is now `CamelCircuitBreakerResponseIgnored`
+* `CamelResponseState` is now `CamelCircuitBreakerState`
+
+In the `intercept`, `interceptFrom` and `interceptSendToEndpoint` EIPs, `CamelInterceptedRouteEndpointUri` is now
+`CamelInterceptedParentEndpointUri`.
+
+The display names of these properties changed accordingly, for example from `Response State` to `Circuit Breaker State`.
