@@ -17,11 +17,15 @@
 package org.apache.camel.component.caffeine;
 
 import java.lang.reflect.Array;
+import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
+import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.TimeUnit;
 
 import com.github.benmanes.caffeine.cache.Caffeine;
+import org.apache.camel.Exchange;
+import org.apache.camel.NoTypeConversionAvailableException;
 import org.apache.camel.util.ObjectHelper;
 
 public final class CaffeineHelper {
@@ -54,22 +58,54 @@ public final class CaffeineHelper {
     }
 
     /**
-     * Converts the value of the CamelCaffeineKeys header to the Set of keys: a Set as it is, the elements of an
-     * Iterable or array, or the comma separated keys of a String.
+     * Converts a key to a String, the same way as the CamelCaffeineKey header.
      *
-     * @param  keys                     the value of the header
-     * @return                          the Set of keys, or null when the value is null
-     * @throws IllegalArgumentException when the value is not a Set, Iterable, array or String
+     * @param  exchange                           the exchange
+     * @param  key                                the key
+     * @return                                    the key as String
+     * @throws NoTypeConversionAvailableException when the key does not convert to a String
      */
-    @SuppressWarnings("unchecked")
-    public static Set<Object> toKeySet(Object keys) {
+    public static String toKey(Exchange exchange, Object key) throws NoTypeConversionAvailableException {
+        if (key instanceof String text) {
+            return text;
+        }
+        return exchange.getContext().getTypeConverter().mandatoryConvertTo(String.class, exchange, key);
+    }
+
+    /**
+     * Converts a Map of entries to a Map whose keys are converted to a String, the same way as the CamelCaffeineKey
+     * header.
+     *
+     * @param  exchange                           the exchange
+     * @param  entries                            the entries
+     * @return                                    the entries with String keys
+     * @throws NoTypeConversionAvailableException when a key does not convert to a String
+     */
+    public static Map<String, Object> toEntries(Exchange exchange, Map<?, ?> entries)
+            throws NoTypeConversionAvailableException {
+        Map<String, Object> answer = new LinkedHashMap<>(entries.size());
+        for (Map.Entry<?, ?> entry : entries.entrySet()) {
+            answer.put(toKey(exchange, entry.getKey()), entry.getValue());
+        }
+        return answer;
+    }
+
+    /**
+     * Converts the value of the CamelCaffeineKeys header to the Set of keys: the elements of a Set, any other Iterable
+     * or array, or the comma separated keys of a String. Each key is converted to a String, the same way as the
+     * CamelCaffeineKey header.
+     *
+     * @param  exchange                           the exchange
+     * @param  keys                               the value of the header
+     * @return                                    the Set of keys, or null when the value is null
+     * @throws IllegalArgumentException           when the value is not a Set, Iterable, array or String
+     * @throws NoTypeConversionAvailableException when a key does not convert to a String
+     */
+    public static Set<String> toKeySet(Exchange exchange, Object keys) throws NoTypeConversionAvailableException {
         if (keys == null) {
             return null;
         }
-        if (keys instanceof Set<?> set) {
-            return (Set<Object>) set;
-        }
-        Set<Object> answer = new LinkedHashSet<>();
+        Set<String> answer = new LinkedHashSet<>();
         if (keys instanceof String text) {
             for (String k : text.split(",")) {
                 String key = k.trim();
@@ -78,11 +114,13 @@ public final class CaffeineHelper {
                 }
             }
         } else if (keys instanceof Iterable<?> iterable) {
-            iterable.forEach(answer::add);
+            for (Object key : iterable) {
+                answer.add(toKey(exchange, key));
+            }
         } else if (keys.getClass().isArray()) {
             int length = Array.getLength(keys);
             for (int i = 0; i < length; i++) {
-                answer.add(Array.get(keys, i));
+                answer.add(toKey(exchange, Array.get(keys, i)));
             }
         } else {
             throw new IllegalArgumentException(

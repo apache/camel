@@ -28,6 +28,7 @@ import org.apache.camel.component.caffeine.CaffeineConstants;
 import org.apache.camel.spi.InvokeOnHeader;
 import org.apache.camel.support.HeaderSelectorProducer;
 
+import static org.apache.camel.component.caffeine.CaffeineHelper.toEntries;
 import static org.apache.camel.component.caffeine.CaffeineHelper.toKeySet;
 
 public class CaffeineLoadCacheProducer extends HeaderSelectorProducer {
@@ -49,48 +50,54 @@ public class CaffeineLoadCacheProducer extends HeaderSelectorProducer {
     public void onCleanUp(Message message) {
         cache.cleanUp();
 
-        setResult(message, true, null, null);
+        setResult(message, true, null);
     }
 
     @InvokeOnHeader(CaffeineConstants.ACTION_PUT)
     public void onPut(Message message) throws Exception {
-        cache.put(getKey(message), getValue(message, configuration.getValueType()));
+        Object oldValue = cache.asMap().put(getKey(message), getValue(message, configuration.getValueType()));
 
-        setResult(message, true, null, null);
+        setResult(message, true, null);
+        if (oldValue != null) {
+            message.setHeader(CaffeineConstants.OLD_VALUE, oldValue);
+        } else {
+            message.removeHeader(CaffeineConstants.OLD_VALUE);
+        }
     }
 
     @InvokeOnHeader(CaffeineConstants.ACTION_PUT_ALL)
     public void onPutAll(Message message) throws Exception {
-        cache.putAll((Map) getValue(message, Map.class.getName()));
+        Map<?, ?> entries = (Map<?, ?>) getValue(message, Map.class.getName());
+        cache.putAll(toEntries(message.getExchange(), entries));
 
-        setResult(message, true, null, null);
+        setResult(message, true, null);
     }
 
     @InvokeOnHeader(CaffeineConstants.ACTION_GET)
     public void onGet(Message message) throws Exception {
         Object result = cache.get(getKey(message));
 
-        setResult(message, true, result, null);
+        setResult(message, true, result);
     }
 
     @InvokeOnHeader(CaffeineConstants.ACTION_GET_ALL)
-    public void onGetAll(Message message) {
-        Set<Object> keys = toKeySet(message.getHeader(CaffeineConstants.KEYS));
+    public void onGetAll(Message message) throws Exception {
+        Set<String> keys = toKeySet(message.getExchange(), message.getHeader(CaffeineConstants.KEYS));
         Object result = cache.getAll(keys != null ? keys : Collections.emptySet());
 
-        setResult(message, true, result, null);
+        setResult(message, true, result);
     }
 
     @InvokeOnHeader(CaffeineConstants.ACTION_INVALIDATE)
     public void onInvalidate(Message message) throws Exception {
         cache.invalidate(getKey(message));
 
-        setResult(message, true, null, null);
+        setResult(message, true, null);
     }
 
     @InvokeOnHeader(CaffeineConstants.ACTION_INVALIDATE_ALL)
-    public void onInvalidateAll(Message message) {
-        Set<Object> keys = toKeySet(message.getHeader(CaffeineConstants.KEYS));
+    public void onInvalidateAll(Message message) throws Exception {
+        Set<String> keys = toKeySet(message.getExchange(), message.getHeader(CaffeineConstants.KEYS));
         /* Empty cache if no key set is provided
            - implies no deletions at all if an empty key set is provided */
         if (keys == null) {
@@ -99,7 +106,7 @@ public class CaffeineLoadCacheProducer extends HeaderSelectorProducer {
             cache.invalidateAll(keys);
         }
 
-        setResult(message, true, null, null);
+        setResult(message, true, null);
     }
 
     @InvokeOnHeader(CaffeineConstants.ACTION_AS_MAP)
@@ -107,7 +114,7 @@ public class CaffeineLoadCacheProducer extends HeaderSelectorProducer {
         Map<?, ?> result = cache.asMap();
 
         message.setHeader(CaffeineConstants.KEYS, result.keySet());
-        setResult(message, true, result, null);
+        setResult(message, true, result);
     }
 
     // ****************************
@@ -147,13 +154,10 @@ public class CaffeineLoadCacheProducer extends HeaderSelectorProducer {
         return value;
     }
 
-    private void setResult(Message message, boolean success, Object result, Object oldValue) {
+    private void setResult(Message message, boolean success, Object result) {
         message.setHeader(CaffeineConstants.ACTION_SUCCEEDED, success);
-        message.setHeader(CaffeineConstants.ACTION_HAS_RESULT, oldValue != null || result != null);
+        message.setHeader(CaffeineConstants.ACTION_HAS_RESULT, result != null);
 
-        if (oldValue != null) {
-            message.setHeader(CaffeineConstants.OLD_VALUE, oldValue);
-        }
         if (result != null) {
             message.setBody(result);
         }

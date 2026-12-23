@@ -84,7 +84,7 @@ abstract class DefaultCaffeineSendDynamicAware extends SendDynamicAwareSupport {
             Object keys = entry.getProperties().get("keys");
             if (keys != null) {
                 // the keys action headers take a Set of keys, and the keys from the uri are a comma separated list
-                ex.getMessage().setHeader(CaffeineConstants.KEYS, CaffeineHelper.toKeySet(keys.toString()));
+                ex.getMessage().setHeader(CaffeineConstants.KEYS, CaffeineHelper.toKeySet(ex, keys.toString()));
             }
             Object value = entry.getProperties().get("value");
             if (value != null) {

@@ -17,8 +17,10 @@
 package org.apache.camel.component.caffeine.loadcache;
 
 import java.util.Map;
+import java.util.Set;
 
 import org.apache.camel.CamelExecutionException;
+import org.apache.camel.Exchange;
 import org.apache.camel.builder.RouteBuilder;
 import org.apache.camel.component.caffeine.CaffeineConstants;
 import org.junit.jupiter.api.BeforeEach;
@@ -26,6 +28,7 @@ import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertInstanceOf;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
 public class CaffeineLoadCacheKeysHeaderTest extends CaffeineLoadCacheTestSupport {
@@ -60,6 +63,35 @@ public class CaffeineLoadCacheKeysHeaderTest extends CaffeineLoadCacheTestSuppor
         assertEquals(3, getTestCache().asMap().size());
     }
 
+    @Test
+    public void testPutAllWithIntegerKeys() {
+        getTestCache().invalidateAll();
+        template.sendBody("direct:putAll", Map.of(1, 100, 2, 200));
+
+        // the loader would answer 2 and 3
+        assertEquals(100, template.requestBodyAndHeader("direct:get", null, CaffeineConstants.KEY, 1));
+        assertEquals(Map.of("1", 100, "2", 200),
+                template.requestBodyAndHeader("direct:getAll", null, CaffeineConstants.KEYS, Set.of(1, 2)));
+    }
+
+    @Test
+    public void testPutSetsOldValue() {
+        Exchange first = template.request("direct:put", e -> {
+            e.getMessage().setHeader(CaffeineConstants.KEY, "4");
+            e.getMessage().setBody(40);
+        });
+        assertNull(first.getMessage().getHeader(CaffeineConstants.OLD_VALUE));
+        assertEquals(false, first.getMessage().getHeader(CaffeineConstants.ACTION_HAS_RESULT));
+
+        Exchange second = template.request("direct:put", e -> {
+            e.getMessage().setHeader(CaffeineConstants.KEY, "4");
+            e.getMessage().setBody(41);
+        });
+        assertEquals(40, second.getMessage().getHeader(CaffeineConstants.OLD_VALUE));
+        assertEquals(false, second.getMessage().getHeader(CaffeineConstants.ACTION_HAS_RESULT));
+        assertEquals(41, getTestCache().getIfPresent("4"));
+    }
+
     @Override
     protected RouteBuilder createRouteBuilder() {
         return new RouteBuilder() {
@@ -68,6 +100,12 @@ public class CaffeineLoadCacheKeysHeaderTest extends CaffeineLoadCacheTestSuppor
                         .to("caffeine-loadcache://cache?action=GET_ALL");
                 from("direct:invalidateAll")
                         .to("caffeine-loadcache://cache?action=INVALIDATE_ALL");
+                from("direct:putAll")
+                        .to("caffeine-loadcache://cache?action=PUT_ALL");
+                from("direct:put")
+                        .to("caffeine-loadcache://cache?action=PUT");
+                from("direct:get")
+                        .to("caffeine-loadcache://cache?action=GET");
             }
         };
     }
