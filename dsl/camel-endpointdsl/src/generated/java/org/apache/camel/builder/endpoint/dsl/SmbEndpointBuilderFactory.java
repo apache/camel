@@ -1003,11 +1003,13 @@ public interface SmbEndpointBuilderFactory {
          * readLockMinAge, once the file is older than that) and it has at least
          * readLockMinLength bytes. It waits up to readLockTimeout, so it cannot
          * consume files as fast as the others. - rename - Renames the file, and
-         * back, to test whether it can get the lock. When the rename fails, the
-         * file is skipped with a WARN and tried again on the next poll. The
-         * other read locks of the file component (markerFile, fileLock and the
-         * idempotent read locks) are not supported, and fail when the consumer
-         * is created.
+         * back, to test whether it can get the lock. When the server refuses
+         * the rename (for example a sharing violation, as the file is still
+         * open by its writer), it tries again every readLockCheckInterval, up
+         * to readLockTimeout; then the file is skipped and tried again on the
+         * next poll. The other read locks of the file component (markerFile,
+         * fileLock and the idempotent read locks) are not supported, and fail
+         * when the consumer is created.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
