@@ -4461,3 +4461,10 @@ an `embedding` or a `rerank` on the same exchange sent the request to the model 
 that read the model that answered from `CamelIBMWatsonxAiModelId` must read `CamelIBMWatsonxAiResponseModelId` instead.
 The `chat`, `chatStreaming` and `deploymentChat` operations set the model that answered in
 `CamelIBMWatsonxAiResponseModelId` too.
+
+=== camel-azure-eventgrid - an explicit credentialType is kept
+
+An endpoint with `credentialType` set to `AZURE_IDENTITY` or `TOKEN_CREDENTIAL`, and also the `accessKey` or
+`azureKeyCredential` option set, now authenticates with the given `credentialType` instead of the access key. Before,
+the access key options changed the `credentialType` to `ACCESS_KEY`. To keep the old behaviour, remove the access key
+options or set `credentialType=ACCESS_KEY`.
