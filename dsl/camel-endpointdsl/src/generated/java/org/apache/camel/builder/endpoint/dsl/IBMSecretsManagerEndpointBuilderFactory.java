@@ -283,8 +283,9 @@ public interface IBMSecretsManagerEndpointBuilderFactory {
             return "CamelIbmSecretsManagerSecretName";
         }
         /**
-         * Not used by any operation: getSecret always returns the current
-         * version of the secret.
+         * The ID of the version of the secret for getSecret, or the alias
+         * current or previous. When it is not set, getSecret returns the
+         * current version of the secret.
          * 
          * The option is a: {@code String} type.
          * 

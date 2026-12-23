@@ -43,10 +43,12 @@ public final class IBMSecretsManagerConstants {
 
     // headers set by the producer only
     /**
-     * Not used by any operation: getSecret always returns the current version of the secret.
+     * The ID of the version of the secret for getSecret, or the alias current or previous. When it is not set,
+     * getSecret returns the current version of the secret.
      */
-    @Metadata(label = "producer", description = "Not used by any operation: getSecret always returns the current version of the"
-                                                + " secret.",
+    @Metadata(label = "producer",
+              description = "The ID of the version of the secret for getSecret, or the alias current or previous. When"
+                            + " it is not set, getSecret returns the current version of the secret.",
               javaType = "String")
     public static final String SECRET_VERSION = HEADER_PREFIX + "SecretVersion";
 
