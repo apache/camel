@@ -116,12 +116,24 @@ public class NewIssuesConsumer extends AbstractJiraConsumer {
      * @return {@link DateTimeZone} of the user
      */
     private DateTimeZone getUserTimeZone() {
-        URI userURI = URI.create(getEndpoint().getConfiguration().getJiraUrl()).resolve("rest/api/latest/myself");
+        URI userURI = myselfUri(getEndpoint().getConfiguration().getJiraUrl());
         final User user = getEndpoint().getClient().getUserClient().getUser(userURI).claim();
         final String timezone = user.getTimezone();
 
         LOG.debug("Using user {} with timezone {}", user.getName(), timezone);
         return DateTimeZone.forID(timezone);
+    }
+
+    /**
+     * The URI of the current user, appended to the jiraUrl so that the context path of a Jira such as
+     * https://example.com/jira is kept, with or without a trailing slash.
+     */
+    static URI myselfUri(String jiraUrl) {
+        int end = jiraUrl.length();
+        while (end > 0 && jiraUrl.charAt(end - 1) == '/') {
+            end--;
+        }
+        return URI.create(jiraUrl.substring(0, end) + "/rest/api/latest/myself");
     }
 
     /**
@@ -172,7 +184,9 @@ public class NewIssuesConsumer extends AbstractJiraConsumer {
             issues = getAllIssues(String.format(NEW_ISSUES_JQL_FORMAT, getStartTimestamp(), getEndpoint().getJql()));
             issues.removeIf(i -> !i.getCreationDate().isAfter(startTime));
         } else {
-            issues = getIssues(getEndpoint().getJql());
+            // no issue at startup: every issue is new. Read all of them, newest first, as the newest one becomes the
+            // latest issue and the next polls ask only for the issues created after it
+            issues = getAllIssues(getEndpoint().getJql() + " ORDER BY created DESC");
         }
 
         if (!issues.isEmpty()) {

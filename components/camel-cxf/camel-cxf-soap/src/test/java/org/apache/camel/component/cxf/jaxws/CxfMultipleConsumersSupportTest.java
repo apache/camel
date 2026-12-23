@@ -66,17 +66,18 @@ public class CxfMultipleConsumersSupportTest extends CamelTestSupport {
         context.addRoutes(new RouteBuilder() {
             @Override
             public void configure() throws Exception {
-                from(SIMPLE_ENDPOINT_URI).to("mock:a");
+                from(SIMPLE_ENDPOINT_URI).routeId("first").to("mock:a");
 
                 from("direct:start").to("mock:result");
 
-                from(SIMPLE_ENDPOINT_URI).to("mock:b");
+                from(SIMPLE_ENDPOINT_URI).routeId("third").to("mock:b");
             }
         });
         Exception e = assertThrows(Exception.class, context::start);
         assertTrue(e.getMessage().endsWith(
                 "Multiple consumers for the same endpoint is not allowed: cxf://http://localhost:" + PORT.getPort()
-                                           + "/CxfMultipleConsumersSupportTest/test?serviceClass=org.apache.camel.component.cxf.jaxws.HelloService"));
+                                           + "/CxfMultipleConsumersSupportTest/test?serviceClass=org.apache.camel.component.cxf.jaxws.HelloService"
+                                           + ", already consumed by route: first"));
     }
 
     @Test

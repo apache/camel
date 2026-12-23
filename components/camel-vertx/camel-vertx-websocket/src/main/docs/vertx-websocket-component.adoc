@@ -372,6 +372,11 @@ Multiple peers can be specified as a comma separated list.
 The value of the `connectionKey` can be determined whenever a peer triggers an event on the vertx-websocket
 consumer, where a unique key identifying the peer will be propagated via the `CamelVertxWebsocket.connectionKey` header.
 
+If none of the peers with these keys is connected, for example because the peer has disconnected before a delayed reply,
+the message is not sent, and a WARN is logged. The header is only used when a vertx-websocket consumer serves the host
+name and port of the producer. Otherwise the producer ignores it and connects as a WebSocket client, so a route can
+forward the messages of a vertx-websocket consumer to an external WebSocket server.
+
 [tabs]
 ====
 Java::

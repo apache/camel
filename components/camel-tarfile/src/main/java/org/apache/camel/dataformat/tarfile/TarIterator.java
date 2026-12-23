@@ -21,9 +21,8 @@ import java.io.ByteArrayInputStream;
 import java.io.Closeable;
 import java.io.IOException;
 import java.io.InputStream;
-import java.util.ArrayList;
 import java.util.Iterator;
-import java.util.List;
+import java.util.Objects;
 
 import org.apache.camel.Exchange;
 import org.apache.camel.Message;
@@ -56,7 +55,6 @@ public class TarIterator implements Iterator<Message>, Closeable {
     private final Exchange exchange;
     private long maxDecompressedSize = -1;
     private volatile TarArchiveInputStream tarInputStream;
-    private final List<CachedOutputStream> cachedOutputStreamsToClose = new ArrayList<>();
     private volatile Message parent;
     private volatile boolean first;
     private boolean allowEmptyDirectory;
@@ -64,6 +62,9 @@ public class TarIterator implements Iterator<Message>, Closeable {
     public TarIterator(Exchange exchange, InputStream inputStream) {
         this.exchange = exchange;
         this.allowEmptyDirectory = false;
+
+        Objects.requireNonNull(inputStream, "inputStream");
+
         if (inputStream instanceof TarArchiveInputStream) {
             tarInputStream = (TarArchiveInputStream) inputStream;
         } else {
@@ -144,8 +145,11 @@ public class TarIterator implements Iterator<Message>, Closeable {
                     // copy the entry into a stream cache, as all the entries share the stream of the archive,
                     // so the body can be read after the next entry is taken (CAMEL-26004)
                     CachedOutputStream cos = new CachedOutputStream(exchange);
-                    cachedOutputStreamsToClose.add(cos);
-                    IOHelper.copy(tarInputStream, cos, IOHelper.DEFAULT_BUFFER_SIZE, false, maxDecompressedSize);
+                    // closing the cache here completes its spool file, if any (a block cipher writes its last block then), and
+                    // keeps no file open per entry; the body stays readable, and the exchange deletes the file on completion
+                    try (cos) {
+                        IOHelper.copy(tarInputStream, cos, IOHelper.DEFAULT_BUFFER_SIZE, false, maxDecompressedSize);
+                    }
                     answer.setBody(cos.getInputStream());
                 }
                 return answer;
@@ -190,10 +194,6 @@ public class TarIterator implements Iterator<Message>, Closeable {
     public void close() throws IOException {
         IOHelper.close(tarInputStream);
         tarInputStream = null;
-
-        for (CachedOutputStream cos : cachedOutputStreamsToClose) {
-            IOHelper.close(cos);
-        }
     }
 
     public boolean isAllowEmptyDirectory() {

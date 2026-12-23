@@ -2809,7 +2809,7 @@ public class StaticEndpointBuilders {
      * describeEndpoints is an operation of both.
      * There are 2 enums and the value can be one of: write, query
      * 
-     * Path parameter: label (required)
+     * Path parameter: label
      * A logical name of the endpoint, which you choose freely. The producer
      * does not use it: the database, table or query to act on is given in
      * headers.
@@ -2839,7 +2839,7 @@ public class StaticEndpointBuilders {
      * describeEndpoints is an operation of both.
      * There are 2 enums and the value can be one of: write, query
      * 
-     * Path parameter: label (required)
+     * Path parameter: label
      * A logical name of the endpoint, which you choose freely. The producer
      * does not use it: the database, table or query to act on is given in
      * headers.
@@ -3491,7 +3491,7 @@ public class StaticEndpointBuilders {
      * 
      * Syntax: <code>azure-storage-queue:accountName/queueName</code>
      * 
-     * Path parameter: accountName
+     * Path parameter: accountName (required)
      * The name of the Azure Storage account, which gives the address
      * https://accountName.queue.core.windows.net of its queue service. If the
      * credentials option is set, the account name of those credentials gives
@@ -3519,7 +3519,7 @@ public class StaticEndpointBuilders {
      * 
      * Syntax: <code>azure-storage-queue:accountName/queueName</code>
      * 
-     * Path parameter: accountName
+     * Path parameter: accountName (required)
      * The name of the Azure Storage account, which gives the address
      * https://accountName.queue.core.windows.net of its queue service. If the
      * credentials option is set, the account name of those credentials gives
@@ -4561,9 +4561,10 @@ public class StaticEndpointBuilders {
      * Use 0.0.0.0 to listen on all network interfaces; localhost accepts only
      * local connections.
      * 
-     * Path parameter: port (required)
-     * The TCP port that the embedded Jetty server listens on. The producers and
-     * consumers with the same scheme, host and port share one server.
+     * Path parameter: port
+     * The TCP port that the embedded Jetty server listens on. Without a port,
+     * cometd uses 80 and cometds uses 443. The producers and consumers with the
+     * same scheme, host and port share one server.
      * 
      * Path parameter: channelName (required)
      * The name of the Bayeux channel, which is the path of the URI, such as
@@ -4593,9 +4594,10 @@ public class StaticEndpointBuilders {
      * Use 0.0.0.0 to listen on all network interfaces; localhost accepts only
      * local connections.
      * 
-     * Path parameter: port (required)
-     * The TCP port that the embedded Jetty server listens on. The producers and
-     * consumers with the same scheme, host and port share one server.
+     * Path parameter: port
+     * The TCP port that the embedded Jetty server listens on. Without a port,
+     * cometd uses 80 and cometds uses 443. The producers and consumers with the
+     * same scheme, host and port share one server.
      * 
      * Path parameter: channelName (required)
      * The name of the Bayeux channel, which is the path of the URI, such as
@@ -4627,9 +4629,10 @@ public class StaticEndpointBuilders {
      * Use 0.0.0.0 to listen on all network interfaces; localhost accepts only
      * local connections.
      * 
-     * Path parameter: port (required)
-     * The TCP port that the embedded Jetty server listens on. The producers and
-     * consumers with the same scheme, host and port share one server.
+     * Path parameter: port
+     * The TCP port that the embedded Jetty server listens on. Without a port,
+     * cometd uses 80 and cometds uses 443. The producers and consumers with the
+     * same scheme, host and port share one server.
      * 
      * Path parameter: channelName (required)
      * The name of the Bayeux channel, which is the path of the URI, such as
@@ -4657,7 +4660,9 @@ public class StaticEndpointBuilders {
      * Path parameter: apiEndpoint (required)
      * The Consul API to use: kv, event, agent, catalog, health, session,
      * preparedQuery, coordinates or status. Only kv and event have a consumer,
-     * the others only a producer; any other value is used as kv.
+     * the others only a producer.
+     * There are 9 enums and the value can be one of: kv, event, agent, catalog,
+     * health, session, preparedQuery, coordinates, status
      * 
      * @param path apiEndpoint
      * @return the dsl builder
@@ -4679,7 +4684,9 @@ public class StaticEndpointBuilders {
      * Path parameter: apiEndpoint (required)
      * The Consul API to use: kv, event, agent, catalog, health, session,
      * preparedQuery, coordinates or status. Only kv and event have a consumer,
-     * the others only a producer; any other value is used as kv.
+     * the others only a producer.
+     * There are 9 enums and the value can be one of: kv, event, agent, catalog,
+     * health, session, preparedQuery, coordinates, status
      * 
      * @param componentName to use a custom component name for the endpoint
      * instead of the default name
@@ -4771,10 +4778,12 @@ public class StaticEndpointBuilders {
      * Syntax: <code>couchbase:protocol://hostname:port</code>
      * 
      * Path parameter: protocol (required)
-     * The scheme of the endpoint address, such as http, which is needed to
-     * parse the address. The connection to the cluster does not use it: the SDK
-     * connects to the hostname and the additionalHosts with its default ports,
-     * unless connectionString is set
+     * The scheme of the endpoint address, needed to parse it. A secure scheme
+     * (couchbases or https) makes the SDK connect to the cluster with TLS; a
+     * plain scheme (couchbase or http) connects without TLS. The hostname and
+     * the additionalHosts are used with the SDK default ports; the port in the
+     * address is not used for the connection. Not used when connectionString is
+     * set
      * 
      * Path parameter: hostname (required)
      * The host name of a node of the Couchbase cluster, which the SDK
@@ -4805,10 +4814,12 @@ public class StaticEndpointBuilders {
      * Syntax: <code>couchbase:protocol://hostname:port</code>
      * 
      * Path parameter: protocol (required)
-     * The scheme of the endpoint address, such as http, which is needed to
-     * parse the address. The connection to the cluster does not use it: the SDK
-     * connects to the hostname and the additionalHosts with its default ports,
-     * unless connectionString is set
+     * The scheme of the endpoint address, needed to parse it. A secure scheme
+     * (couchbases or https) makes the SDK connect to the cluster with TLS; a
+     * plain scheme (couchbase or http) connects without TLS. The hostname and
+     * the additionalHosts are used with the SDK default ports; the port in the
+     * address is not used for the connection. Not used when connectionString is
+     * set
      * 
      * Path parameter: hostname (required)
      * The host name of a node of the Couchbase cluster, which the SDK
@@ -5325,9 +5336,12 @@ public class StaticEndpointBuilders {
      * Path parameter: name (required)
      * The name of the data format, for example jaxb, csv or jackson. The
      * endpoint gets its own instance of the data format, configured first from
-     * the global camel.dataformat properties of this data format and then from
-     * the other URI parameters of the endpoint. If no data format of this name
-     * can be created, the DataFormat bean of this name in the registry is used.
+     * the DataFormat bean of this name in the registry or the global
+     * camel.dataformat properties of this data format, and then from the other
+     * URI parameters of the endpoint. If no data format of this name can be
+     * created, the DataFormat bean of this name in the registry is used, and
+     * the URI parameters are set on that bean, which is shared with the other
+     * users of the bean.
      * 
      * Path parameter: operation (required)
      * Whether the producer marshals the message body into the data format
@@ -5355,9 +5369,12 @@ public class StaticEndpointBuilders {
      * Path parameter: name (required)
      * The name of the data format, for example jaxb, csv or jackson. The
      * endpoint gets its own instance of the data format, configured first from
-     * the global camel.dataformat properties of this data format and then from
-     * the other URI parameters of the endpoint. If no data format of this name
-     * can be created, the DataFormat bean of this name in the registry is used.
+     * the DataFormat bean of this name in the registry or the global
+     * camel.dataformat properties of this data format, and then from the other
+     * URI parameters of the endpoint. If no data format of this name can be
+     * created, the DataFormat bean of this name in the registry is used, and
+     * the URI parameters are set on that bean, which is shared with the other
+     * users of the bean.
      * 
      * Path parameter: operation (required)
      * Whether the producer marshals the message body into the data format
@@ -7431,10 +7448,15 @@ public class StaticEndpointBuilders {
      * 
      * Path parameter: projectId (required)
      * The ID of the Google Cloud project of the dataset. The endpoint sets it
-     * as the project of the BigQuery client that it creates.
+     * as the project of the BigQuery client that it creates, and the rows go to
+     * the dataset in this project also with a client from a connectionFactory.
+     * If empty, such as google-bigquery::mydataset:mytable, the projectId of
+     * the component is used.
      * 
      * Path parameter: datasetId (required)
-     * The ID of the BigQuery dataset that holds the table.
+     * The ID of the BigQuery dataset that holds the table. If empty, such as
+     * google-bigquery:myproject::mytable, the datasetId of the component is
+     * used.
      * 
      * Path parameter: tableId
      * The ID of the table to insert the rows into. The
@@ -7459,10 +7481,15 @@ public class StaticEndpointBuilders {
      * 
      * Path parameter: projectId (required)
      * The ID of the Google Cloud project of the dataset. The endpoint sets it
-     * as the project of the BigQuery client that it creates.
+     * as the project of the BigQuery client that it creates, and the rows go to
+     * the dataset in this project also with a client from a connectionFactory.
+     * If empty, such as google-bigquery::mydataset:mytable, the projectId of
+     * the component is used.
      * 
      * Path parameter: datasetId (required)
-     * The ID of the BigQuery dataset that holds the table.
+     * The ID of the BigQuery dataset that holds the table. If empty, such as
+     * google-bigquery:myproject::mytable, the datasetId of the component is
+     * used.
      * 
      * Path parameter: tableId
      * The ID of the table to insert the rows into. The
@@ -7489,7 +7516,9 @@ public class StaticEndpointBuilders {
      * 
      * Path parameter: projectId (required)
      * The ID of the Google Cloud project that runs the query jobs. The endpoint
-     * also sets it as the project of the BigQuery client that it creates.
+     * also sets it as the project of the BigQuery client that it creates. If
+     * empty, such as google-bigquery-sql::classpath:query.sql, the projectId of
+     * the component is used.
      * 
      * Path parameter: queryString (required)
      * The GoogleSQL (standard SQL) query or statement to run, or a resource
@@ -7519,7 +7548,9 @@ public class StaticEndpointBuilders {
      * 
      * Path parameter: projectId (required)
      * The ID of the Google Cloud project that runs the query jobs. The endpoint
-     * also sets it as the project of the BigQuery client that it creates.
+     * also sets it as the project of the BigQuery client that it creates. If
+     * empty, such as google-bigquery-sql::classpath:query.sql, the projectId of
+     * the component is used.
      * 
      * Path parameter: queryString (required)
      * The GoogleSQL (standard SQL) query or statement to run, or a resource
@@ -8126,6 +8157,7 @@ public class StaticEndpointBuilders {
      * the audio in one synchronous call, so it suits short audio (the service
      * accepts up to one minute). The CamelGoogleCloudSpeechToTextOperation
      * header overrides it, and with pojoRequest=true it is ignored.
+     * There are 1 enums and the value can be one of: recognize
      * 
      * @param path operation
      * @return the dsl builder
@@ -8148,6 +8180,7 @@ public class StaticEndpointBuilders {
      * the audio in one synchronous call, so it suits short audio (the service
      * accepts up to one minute). The CamelGoogleCloudSpeechToTextOperation
      * header overrides it, and with pojoRequest=true it is ignored.
+     * There are 1 enums and the value can be one of: recognize
      * 
      * @param componentName to use a custom component name for the endpoint
      * instead of the default name
@@ -9553,6 +9586,7 @@ public class StaticEndpointBuilders {
      * Path parameter: smnService (required)
      * The SMN service that the producer calls. Only publishMessageService is
      * supported.
+     * There are 1 enums and the value can be one of: publishMessageService
      * 
      * @param path smnService
      * @return the dsl builder
@@ -9574,6 +9608,7 @@ public class StaticEndpointBuilders {
      * Path parameter: smnService (required)
      * The SMN service that the producer calls. Only publishMessageService is
      * supported.
+     * There are 1 enums and the value can be one of: publishMessageService
      * 
      * @param componentName to use a custom component name for the endpoint
      * instead of the default name
@@ -10939,7 +10974,7 @@ public class StaticEndpointBuilders {
      * 
      * Syntax: <code>jmx:serverURL</code>
      * 
-     * Path parameter: serverURL
+     * Path parameter: serverURL (required)
      * The MBean server to connect to: platform for the platform MBean server of
      * the JVM that runs Camel, or the JMX service URL of a remote MBean server,
      * for example service:jmx:rmi:///jndi/rmi://localhost:1099/jmxrmi. The
@@ -10962,7 +10997,7 @@ public class StaticEndpointBuilders {
      * 
      * Syntax: <code>jmx:serverURL</code>
      * 
-     * Path parameter: serverURL
+     * Path parameter: serverURL (required)
      * The MBean server to connect to: platform for the platform MBean server of
      * the JVM that runs Camel, or the JMX service URL of a remote MBean server,
      * for example service:jmx:rmi:///jndi/rmi://localhost:1099/jmxrmi. The
@@ -12678,7 +12713,7 @@ public class StaticEndpointBuilders {
      * The RPC port of the Kudu master, which is 7051 in a default Kudu
      * installation.
      * 
-     * Path parameter: tableName
+     * Path parameter: tableName (required)
      * The name of the Kudu table that the operation reads, writes or creates.
      * 
      * @param path host:port/tableName
@@ -12707,7 +12742,7 @@ public class StaticEndpointBuilders {
      * The RPC port of the Kudu master, which is 7051 in a default Kudu
      * installation.
      * 
-     * Path parameter: tableName
+     * Path parameter: tableName (required)
      * The name of the Kudu table that the operation reads, writes or creates.
      * 
      * @param componentName to use a custom component name for the endpoint
@@ -13860,9 +13895,10 @@ public class StaticEndpointBuilders {
      * Syntax: <code>milvus:collection</code>
      * 
      * Path parameter: collection (required)
-     * The name of the collection that the producer loads into memory before
-     * SEARCH, QUERY and DELETE. The request in the message body names the
-     * collection that the action works on, so it must name the same collection.
+     * The name of the collection, which identifies the endpoint. The request in
+     * the message body names the collection that the action works on, and
+     * before SEARCH, QUERY and DELETE the producer loads that collection into
+     * memory.
      * 
      * @param path collection
      * @return the dsl builder
@@ -13882,9 +13918,10 @@ public class StaticEndpointBuilders {
      * Syntax: <code>milvus:collection</code>
      * 
      * Path parameter: collection (required)
-     * The name of the collection that the producer loads into memory before
-     * SEARCH, QUERY and DELETE. The request in the message body names the
-     * collection that the action works on, so it must name the same collection.
+     * The name of the collection, which identifies the endpoint. The request in
+     * the message body names the collection that the action works on, and
+     * before SEARCH, QUERY and DELETE the producer loads that collection into
+     * memory.
      * 
      * @param componentName to use a custom component name for the endpoint
      * instead of the default name
@@ -14217,7 +14254,8 @@ public class StaticEndpointBuilders {
      * 
      * Path parameter: connectionBean (required)
      * The name of the com.mongodb.client.MongoClient bean in the registry that
-     * connects to MongoDB. The endpoint closes this client when it shuts down.
+     * connects to MongoDB. The application owns this client: the endpoint does
+     * not close it.
      * 
      * @param path connectionBean
      * @return the dsl builder
@@ -14238,7 +14276,8 @@ public class StaticEndpointBuilders {
      * 
      * Path parameter: connectionBean (required)
      * The name of the com.mongodb.client.MongoClient bean in the registry that
-     * connects to MongoDB. The endpoint closes this client when it shuts down.
+     * connects to MongoDB. The application owns this client: the endpoint does
+     * not close it.
      * 
      * @param componentName to use a custom component name for the endpoint
      * instead of the default name
@@ -15968,7 +16007,8 @@ public class StaticEndpointBuilders {
      * slot name.
      * 
      * Path parameter: host
-     * The host name or IP address of the PostgreSQL server.
+     * The host name or IP address of the PostgreSQL server. In the endpoint URI
+     * an IPv6 address is in brackets, for example [::1].
      * Default value: localhost
      * 
      * Path parameter: port
@@ -15978,7 +16018,6 @@ public class StaticEndpointBuilders {
      * Path parameter: database (required)
      * The name of the database to connect to. A logical replication slot
      * belongs to one database and decodes only the changes of that database.
-     * The endpoint accepts only letters, digits and underscores in the name.
      * 
      * Path parameter: outputPlugin (required)
      * The name of the logical decoding output plugin, for example
@@ -16011,7 +16050,8 @@ public class StaticEndpointBuilders {
      * slot name.
      * 
      * Path parameter: host
-     * The host name or IP address of the PostgreSQL server.
+     * The host name or IP address of the PostgreSQL server. In the endpoint URI
+     * an IPv6 address is in brackets, for example [::1].
      * Default value: localhost
      * 
      * Path parameter: port
@@ -16021,7 +16061,6 @@ public class StaticEndpointBuilders {
      * Path parameter: database (required)
      * The name of the database to connect to. A logical replication slot
      * belongs to one database and decodes only the changes of that database.
-     * The endpoint accepts only letters, digits and underscores in the name.
      * 
      * Path parameter: outputPlugin (required)
      * The name of the logical decoding output plugin, for example
@@ -17912,7 +17951,8 @@ public class StaticEndpointBuilders {
      * #general, a channel ID, or a user ID for a direct message, as
      * chat.postMessage of Slack accepts. For the consumer, the name of the
      * conversation without #, such as general, which it looks up among the
-     * conversations of conversationType.
+     * conversations of conversationType. A direct message (IM) has no name:
+     * give the user ID of the other member, or the ID of the conversation.
      * 
      * @param path channel
      * @return the dsl builder
@@ -17936,7 +17976,8 @@ public class StaticEndpointBuilders {
      * #general, a channel ID, or a user ID for a direct message, as
      * chat.postMessage of Slack accepts. For the consumer, the name of the
      * conversation without #, such as general, which it looks up among the
-     * conversations of conversationType.
+     * conversations of conversationType. A direct message (IM) has no name:
+     * give the user ID of the other member, or the ID of the conversation.
      * 
      * @param componentName to use a custom component name for the endpoint
      * instead of the default name
@@ -19190,8 +19231,11 @@ public class StaticEndpointBuilders {
      * The fully qualified class name of the org.xml.sax.ContentHandler that
      * receives the parse events. The producer creates a new instance per
      * message with the no-argument constructor and sets it as the message body
-     * after the parse. Use the #beanName syntax to use one ContentHandler bean
-     * from the registry for all messages instead.
+     * after the parse. Use the #beanName syntax to use a ContentHandler bean
+     * from the registry instead: the bean is looked up per message, so a
+     * prototype-scoped bean gives a new ContentHandler per message, while a
+     * singleton bean is shared by all messages, also by messages that are
+     * parsed at the same time.
      * 
      * @param path contentHandlerClass
      * @return the dsl builder
@@ -19214,8 +19258,11 @@ public class StaticEndpointBuilders {
      * The fully qualified class name of the org.xml.sax.ContentHandler that
      * receives the parse events. The producer creates a new instance per
      * message with the no-argument constructor and sets it as the message body
-     * after the parse. Use the #beanName syntax to use one ContentHandler bean
-     * from the registry for all messages instead.
+     * after the parse. Use the #beanName syntax to use a ContentHandler bean
+     * from the registry instead: the bean is looked up per message, so a
+     * prototype-scoped bean gives a new ContentHandler per message, while a
+     * singleton bean is shared by all messages, also by messages that are
+     * parsed at the same time.
      * 
      * @param componentName to use a custom component name for the endpoint
      * instead of the default name
@@ -20490,7 +20537,7 @@ public class StaticEndpointBuilders {
      * it. If the URI has no host, the defaultHost option of the component is
      * used.
      * 
-     * Path parameter: port (required)
+     * Path parameter: port
      * The port number. The server consumer binds its HTTP server to it, and
      * with 0 to a free port that the operating system picks. The producer and a
      * consumer with consumeAsClient=true connect to it, and with 0 to port 80,
@@ -20527,7 +20574,7 @@ public class StaticEndpointBuilders {
      * it. If the URI has no host, the defaultHost option of the component is
      * used.
      * 
-     * Path parameter: port (required)
+     * Path parameter: port
      * The port number. The server consumer binds its HTTP server to it, and
      * with 0 to a free port that the operating system picks. The producer and a
      * consumer with consumeAsClient=true connect to it, and with 0 to port 80,
@@ -21147,9 +21194,9 @@ public class StaticEndpointBuilders {
      * Path parameter: participant
      * The JID (Jabber ID) of the person to chat with: the producer sends the
      * chat messages to it, and the consumer routes only the chat messages from
-     * it (or of every sender, without a participant). The consumer adds the
-     * XMPP domain of the server to a name without a domain, while the producer
-     * needs the full JID. The room option takes precedence over this option.
+     * it (or of every sender, without a participant). The XMPP domain of the
+     * server is added to a name without a domain. The room option takes
+     * precedence over this option.
      * 
      * @param path host:port/participant
      * @return the dsl builder
@@ -21181,9 +21228,9 @@ public class StaticEndpointBuilders {
      * Path parameter: participant
      * The JID (Jabber ID) of the person to chat with: the producer sends the
      * chat messages to it, and the consumer routes only the chat messages from
-     * it (or of every sender, without a participant). The consumer adds the
-     * XMPP domain of the server to a name without a domain, while the producer
-     * needs the full JID. The room option takes precedence over this option.
+     * it (or of every sender, without a participant). The XMPP domain of the
+     * server is added to a name without a domain. The room option takes
+     * precedence over this option.
      * 
      * @param componentName to use a custom component name for the endpoint
      * instead of the default name

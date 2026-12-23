@@ -118,6 +118,27 @@ class HandlerValuesTest {
     }
 
     @Test
+    void textToImageTurnsTheAutoDeviceIntoATorchDevice() {
+        HuggingFaceConfiguration config = new HuggingFaceConfiguration();
+        config.setModelId("CompVis/stable-diffusion-v1-4");
+        assertEquals("auto", config.getDevice());
+        String script = new TextToImagePredictor(endpoint(config)).getPythonScript();
+
+        // auto is not a torch device, so the pipeline must not be moved to it
+        assertTrue(script.contains("device = 'auto'"), script);
+        assertTrue(script.contains("if device == 'auto':"), script);
+        assertTrue(script.contains("device = 'cuda' if torch.cuda.is_available() else 'cpu'"), script);
+        assertTrue(script.contains("pipe = pipe.to(device)"), script);
+        assertFalse(script.contains("pipe.to('auto')"), script);
+
+        config.setDevice("cpu");
+        script = new TextToImagePredictor(endpoint(config)).getPythonScript();
+        assertTrue(script.contains("device = 'cpu'"), script);
+        assertTrue(script.contains("from_pretrained(\n                'CompVis/stable-diffusion-v1-4',"), script);
+        assertTrue(script.contains("revision='main',"), script);
+    }
+
+    @Test
     @ResourceLock(Resources.LOCALE)
     void temperatureIsWrittenWithADotInEveryLocale() {
         HuggingFaceConfiguration config = new HuggingFaceConfiguration();

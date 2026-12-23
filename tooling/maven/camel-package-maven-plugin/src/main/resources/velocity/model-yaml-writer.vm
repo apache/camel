@@ -169,7 +169,19 @@ public class YamlModelWriter extends YamlModelWriterSupport {
                             #end
                         #end
                     #elseif( $member.xmlElements )
-                        #if( $list )
+                        #if( $list && $member.xmlElementWrapper )
+        // a list of single-key maps (such as - json: ...), so two elements of the same kind do not overwrite each other
+        doWriteChildList(jo, "${member.xmlElementWrapper.name()}", null, def.${member.getter}(), item -> {
+            JsonObject child = new JsonObject();
+            switch (item.getClass().getSimpleName()) {
+                            #foreach( $elem in $member.xmlElements.value() )
+                                #set( $t = $elem.type().simpleName )
+                case "${t}" -> doWriteChildElement(child, "${elem.name()}", (${t}) item, this::doWrite${t});
+                            #end
+            }
+            return child.isEmpty() ? null : child;
+        });
+                        #elseif( $list )
         if (def.${member.getter}() != null) {
             for (var item : def.${member.getter}()) {
                 switch (item.getClass().getSimpleName()) {

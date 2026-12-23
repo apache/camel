@@ -38,6 +38,10 @@ import software.amazon.awssdk.services.transcribe.model.DeleteVocabularyRequest;
 import software.amazon.awssdk.services.transcribe.model.DeleteVocabularyResponse;
 import software.amazon.awssdk.services.transcribe.model.ListTagsForResourceRequest;
 import software.amazon.awssdk.services.transcribe.model.ListTagsForResourceResponse;
+import software.amazon.awssdk.services.transcribe.model.ListTranscriptionJobsRequest;
+import software.amazon.awssdk.services.transcribe.model.ListTranscriptionJobsResponse;
+import software.amazon.awssdk.services.transcribe.model.ListVocabulariesRequest;
+import software.amazon.awssdk.services.transcribe.model.ListVocabulariesResponse;
 import software.amazon.awssdk.services.transcribe.model.ListVocabularyFiltersRequest;
 import software.amazon.awssdk.services.transcribe.model.ListVocabularyFiltersResponse;
 import software.amazon.awssdk.services.transcribe.model.StartMedicalTranscriptionJobRequest;
@@ -288,6 +292,46 @@ public class Transcribe2ProducerImplementedOperationsTest extends CamelTestSuppo
         assertThat(captor.getValue().resourceArn()).isEqualTo("arn:aws:transcribe:::job/j");
     }
 
+    @Test
+    public void listTranscriptionJobsReadsThePagingHeaders() throws Exception {
+        when(transcribeClient.listTranscriptionJobs(any(ListTranscriptionJobsRequest.class)))
+                .thenReturn(ListTranscriptionJobsResponse.builder().build());
+
+        template.send("direct:listTranscriptionJobs", exchange -> {
+            exchange.getIn().setHeader(Transcribe2Constants.JOB_NAME_CONTAINS, "job");
+            exchange.getIn().setHeader(Transcribe2Constants.STATUS, "COMPLETED");
+            exchange.getIn().setHeader(Transcribe2Constants.MAX_RESULTS, 20);
+            exchange.getIn().setHeader(Transcribe2Constants.NEXT_TOKEN, "token-2");
+        });
+
+        ArgumentCaptor<ListTranscriptionJobsRequest> captor = ArgumentCaptor.forClass(ListTranscriptionJobsRequest.class);
+        verify(transcribeClient).listTranscriptionJobs(captor.capture());
+        assertThat(captor.getValue().jobNameContains()).isEqualTo("job");
+        assertThat(captor.getValue().statusAsString()).isEqualTo("COMPLETED");
+        assertThat(captor.getValue().maxResults()).isEqualTo(20);
+        assertThat(captor.getValue().nextToken()).isEqualTo("token-2");
+    }
+
+    @Test
+    public void listVocabulariesReadsThePagingAndNameHeaders() throws Exception {
+        when(transcribeClient.listVocabularies(any(ListVocabulariesRequest.class)))
+                .thenReturn(ListVocabulariesResponse.builder().build());
+
+        template.send("direct:listVocabularies", exchange -> {
+            exchange.getIn().setHeader(Transcribe2Constants.JOB_NAME_CONTAINS, "vocab");
+            exchange.getIn().setHeader(Transcribe2Constants.STATUS, "READY");
+            exchange.getIn().setHeader(Transcribe2Constants.MAX_RESULTS, "10");
+            exchange.getIn().setHeader(Transcribe2Constants.NEXT_TOKEN, "token-3");
+        });
+
+        ArgumentCaptor<ListVocabulariesRequest> captor = ArgumentCaptor.forClass(ListVocabulariesRequest.class);
+        verify(transcribeClient).listVocabularies(captor.capture());
+        assertThat(captor.getValue().nameContains()).isEqualTo("vocab");
+        assertThat(captor.getValue().stateEqualsAsString()).isEqualTo("READY");
+        assertThat(captor.getValue().maxResults()).isEqualTo(10);
+        assertThat(captor.getValue().nextToken()).isEqualTo("token-3");
+    }
+
     @Override
     protected RouteBuilder createRouteBuilder() {
         return new RouteBuilder() {
@@ -306,6 +350,8 @@ public class Transcribe2ProducerImplementedOperationsTest extends CamelTestSuppo
                 from("direct:tagResource").to(base + "tagResource");
                 from("direct:untagResource").to(base + "untagResource");
                 from("direct:listTagsForResource").to(base + "listTagsForResource");
+                from("direct:listTranscriptionJobs").to(base + "listTranscriptionJobs");
+                from("direct:listVocabularies").to(base + "listVocabularies");
             }
         };
     }

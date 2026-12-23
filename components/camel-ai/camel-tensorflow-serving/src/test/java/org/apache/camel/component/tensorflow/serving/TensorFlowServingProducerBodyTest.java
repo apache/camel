@@ -20,7 +20,9 @@ import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.util.List;
 import java.util.Map;
+import java.util.UUID;
 import java.util.concurrent.BlockingQueue;
+import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.concurrent.LinkedBlockingQueue;
 import java.util.concurrent.TimeUnit;
 import java.util.stream.Stream;
@@ -35,6 +37,13 @@ import org.apache.camel.CamelContext;
 import org.apache.camel.Exchange;
 import org.apache.camel.InvalidPayloadException;
 import org.apache.camel.test.junit6.CamelTestSupport;
+import org.apache.logging.log4j.Level;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.core.LogEvent;
+import org.apache.logging.log4j.core.Logger;
+import org.apache.logging.log4j.core.LoggerContext;
+import org.apache.logging.log4j.core.appender.AbstractAppender;
+import org.apache.logging.log4j.core.config.Property;
 import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
@@ -60,6 +69,7 @@ import tensorflow.serving.Predict;
 import tensorflow.serving.PredictionServiceGrpc;
 import tensorflow.serving.RegressionOuterClass;
 
+import static org.awaitility.Awaitility.await;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertNull;
@@ -245,6 +255,96 @@ class TensorFlowServingProducerBodyTest extends CamelTestSupport {
         assertEquals(List.of("signature_def"), sent.getMetadataFieldList());
     }
 
+    @Test
+    void predictWithoutModelNameOptionUsesTheModelSpecOfTheBody() {
+        Predict.PredictRequest request = predictRequest().toBuilder()
+                .setModelSpec(Model.ModelSpec.newBuilder().setName("other"))
+                .build();
+
+        Exchange exchange = template.send("tensorflow-serving:predict", e -> e.getMessage().setBody(request));
+
+        assertNull(exchange.getException());
+        assertEquals("other", sent(Predict.PredictRequest.class).getModelSpec().getName());
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = { "model-status", "model-metadata", "classify", "regress", "predict" })
+    void noModelNameFails(String api) {
+        Exchange exchange = template.send("tensorflow-serving:" + api, e -> {
+        });
+
+        IllegalArgumentException e = assertInstanceOf(IllegalArgumentException.class, exchange.getException());
+        assertTrue(e.getMessage().contains("modelName option"), e.getMessage());
+        assertTrue(e.getMessage().contains(TensorFlowServingConstants.MODEL_NAME), e.getMessage());
+        assertTrue(REQUESTS.isEmpty(), "No request must be sent");
+    }
+
+    @Test
+    void versionHeaderReplacesTheVersionLabelOption() {
+        Exchange exchange = template.send("tensorflow-serving:predict?modelName=" + MODEL + "&modelVersionLabel=stable",
+                e -> e.getMessage().setHeader(TensorFlowServingConstants.MODEL_VERSION, 7L));
+
+        assertNull(exchange.getException());
+        Model.ModelSpec spec = sent(Predict.PredictRequest.class).getModelSpec();
+        assertEquals(Model.ModelSpec.VersionChoiceCase.VERSION, spec.getVersionChoiceCase());
+        assertEquals(7L, spec.getVersion().getValue());
+    }
+
+    @Test
+    void versionLabelHeaderReplacesTheVersionOption() {
+        Exchange exchange = template.send("tensorflow-serving:predict?modelName=" + MODEL + "&modelVersion=3",
+                e -> e.getMessage().setHeader(TensorFlowServingConstants.MODEL_VERSION_LABEL, "canary"));
+
+        assertNull(exchange.getException());
+        Model.ModelSpec spec = sent(Predict.PredictRequest.class).getModelSpec();
+        assertEquals(Model.ModelSpec.VersionChoiceCase.VERSION_LABEL, spec.getVersionChoiceCase());
+        assertEquals("canary", spec.getVersionLabel());
+    }
+
+    @Test
+    void versionOptionWithoutHeaders() {
+        Exchange exchange = template.send("tensorflow-serving:predict?modelName=" + MODEL + "&modelVersion=3", e -> {
+        });
+
+        assertNull(exchange.getException());
+        assertEquals(3L, sent(Predict.PredictRequest.class).getModelSpec().getVersion().getValue());
+    }
+
+    @Test
+    void versionAndVersionLabelOptionsWarnOnceAndUseTheLabel() {
+        // a unique label, so warnings of other endpoints in the same JVM are not counted
+        String label = "stable-" + UUID.randomUUID();
+        String uri = "tensorflow-serving:predict?modelName=" + MODEL + "&modelVersion=3&modelVersionLabel=" + label;
+        Logger logger = (Logger) LogManager.getLogger(TensorFlowServingEndpoint.class);
+        // the test classes may run in parallel: an appender attached while another one still starts log4j is lost
+        LoggerContext logging = logger.getContext();
+        await().atMost(30, TimeUnit.SECONDS).until(logging::isStarted);
+        WarnCaptor captor = new WarnCaptor();
+        logger.addAppender(captor);
+        // addAppender creates a non-additive logger config, which would hide this logger from the root appenders
+        logger.setAdditive(true);
+        try {
+            Exchange first = template.send(uri, e -> {
+            });
+            Exchange second = template.send(uri, e -> {
+            });
+
+            assertNull(first.getException());
+            assertNull(second.getException());
+            List<String> warnings = captor.messages.stream().filter(m -> m.contains(label)).toList();
+            assertEquals(1, warnings.size(), () -> "Warnings: " + captor.messages);
+            assertTrue(warnings.get(0).contains("modelVersionLabel is used and modelVersion is ignored"), warnings.get(0));
+            for (int i = 0; i < 2; i++) {
+                Model.ModelSpec spec = sent(Predict.PredictRequest.class).getModelSpec();
+                assertEquals(Model.ModelSpec.VersionChoiceCase.VERSION_LABEL, spec.getVersionChoiceCase());
+                assertEquals(label, spec.getVersionLabel());
+            }
+        } finally {
+            logger.removeAppender(captor);
+            captor.stop();
+        }
+    }
+
     @ParameterizedTest
     @ValueSource(strings = { "model-status", "predict" })
     @Timeout(20)
@@ -291,6 +391,22 @@ class TensorFlowServingProducerBodyTest extends CamelTestSupport {
         REQUESTS.add(request);
         observer.onNext(response);
         observer.onCompleted();
+    }
+
+    private static final class WarnCaptor extends AbstractAppender {
+        private final List<String> messages = new CopyOnWriteArrayList<>();
+
+        WarnCaptor() {
+            super("TensorFlowServingProducerBodyTestCaptor", null, null, false, Property.EMPTY_ARRAY);
+            start();
+        }
+
+        @Override
+        public void append(LogEvent event) {
+            if (event.getLevel() == Level.WARN) {
+                messages.add(event.getMessage().getFormattedMessage());
+            }
+        }
     }
 
     private static final class RecordingModelService extends ModelServiceGrpc.ModelServiceImplBase {

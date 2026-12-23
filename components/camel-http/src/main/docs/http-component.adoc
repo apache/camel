@@ -185,9 +185,29 @@ not accept a chunked request, convert the body to a `byte[]` first, with `conver
 
 ==== Sending a form
 
-camel-http does not turn a `Map` into a form. Set the body to a `String` of URL-encoded `name=value` pairs joined
-with `&`, and set the `Content-Type` header to `application/x-www-form-urlencoded`. Encode the values yourself,
-for example with `java.net.URLEncoder`.
+Set the `Content-Type` header to `application/x-www-form-urlencoded`, and the body to a `Map` (since Camel 4.25) or to
+the text of the form.
+
+A `Map` is sent with one field per entry. camel-http encodes the names and values, in the charset of the `Content-Type`
+header, or else in the one of the exchange (`CamelCharsetName`, when `contentTypeCharsetEnabled` is `true`), or in UTF-8.
+A `Collection` or an array is sent as a repeated field, a `null` value as an empty field, and any other value is
+converted to a `String`. An entry with a `null` key is left out. Without the `Content-Type` header, a `Map` body is not
+sent as a form.
+
+[source,java]
+----
+from("direct:subscribe")
+    .setHeader("Content-Type", constant("application/x-www-form-urlencoded"))
+    .process(e -> e.getMessage().setBody(Map.of("name", "Donald Duck", "color", List.of("red", "blue"))))
+    .to("http://localhost:8080/subscribe");
+----
+
+The body of a form that `platform-http` received is such a `Map`, and can be sent on. But `platform-http` also sets a
+message header for each field, and camel-http sends the message headers as HTTP headers. Remove the headers of the fields
+first, with `removeHeader` or `removeHeaders`, so that a field such as a password is not sent as an HTTP header too.
+
+A `String` is sent as it is: URL-encoded `name=value` pairs joined with `&`. Encode the values yourself, for example with
+`java.net.URLEncoder`.
 
 [tabs]
 ====
@@ -1027,8 +1047,9 @@ credentials.
 
 When `followRedirects=true`, a redirect to another host does not receive the credentials.
 
-When the server asks for the credentials, they are offered only to the scheme, host and port of the endpoint URI. A
-request that the `CamelHttpUri` header sends to another host gets no credentials, and the server answers
+The credentials go only to the scheme, host and port of the endpoint URI (or to `authHost` when it is set), both when
+the server asks for them and when `authenticationPreemptive=true` sends them with the first request. A request that
+the `CamelHttpUri` header sends to another host or port gets no credentials, and the server answers
 `401 Unauthorized`. To call a host that is computed per message, put the URL in the endpoint with
 xref:eips:toD-eip.adoc[toD], such as `+toD("https://${header.host}/orders?authUsername={{user}}&authPassword=RAW({{password}})")+`,
 instead of the header.

@@ -222,6 +222,12 @@ the following code:
 resultEndpoint.message(0).header("foo").isEqualTo("bar");
 ----
 
+NOTE: Use `message(index)` or `allMessages()` for predicates such as `isEqualTo` and `contains`.
+The `expectedBodyReceived()` method takes the expected body as an expression, for example
+`expectedBodyReceived().constant("foo")`, and fails if a predicate is added to it.
+It also expects exactly one message, while `message(index)` and `allMessages()` do not set the expected number of
+messages, so call `expectedMessageCount` as well.
+
 There are some examples of the Mock endpoint in use in the
 https://github.com/apache/camel/tree/main/core/camel-core/src/test/java/org/apache/camel/processor[`camel-core`
 processor tests].

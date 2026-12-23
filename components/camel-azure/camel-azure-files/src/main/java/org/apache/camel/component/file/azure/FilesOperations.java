@@ -752,18 +752,54 @@ public class FilesOperations extends NormalizedOperations {
     }
 
     private ShareServiceClient createClient() {
-        var builder = new ShareServiceClientBuilder().endpoint(HTTPS + "://" + configuration.getHost());
-        var sharedKey = configuration.getSharedKey();
-        if (configuration.getCredentialType().equals(CredentialType.SHARED_ACCOUNT_KEY) && sharedKey != null) {
-            var keyB64 = FilesURIStrings.reconstructBase64EncodedValue(sharedKey);
-            builder.credential(new StorageSharedKeyCredential(configuration.getAccount(), keyB64));
-        } else if (configuration.getCredentialType().equals(CredentialType.AZURE_SAS)) {
-            builder = builder.sasToken(token.toURIQuery());
-        } else if (configuration.getCredentialType().equals(CredentialType.AZURE_IDENTITY)) {
-            builder = builder.credential(new DefaultAzureCredentialBuilder().build());
+        var builder = new ShareServiceClientBuilder().endpoint(serviceEndpoint());
+        var credentialType = configuration.getCredentialType();
+        if (credentialType == CredentialType.SHARED_ACCOUNT_KEY) {
+            builder.credential(createSharedKeyCredential());
+        } else if (credentialType == CredentialType.AZURE_SAS) {
+            if (ObjectHelper.isEmpty(token.getSig()) || ObjectHelper.isEmpty(token.getSv())) {
+                throw new GenericFileOperationFailedException(
+                        "The options sig and sv of the SAS token must be configured when credentialType=AZURE_SAS");
+            }
+            builder.sasToken(token.toURIQuery());
+        } else if (credentialType == CredentialType.AZURE_IDENTITY) {
+            builder.credential(new DefaultAzureCredentialBuilder().build());
             builder.shareTokenIntent(ShareTokenIntent.BACKUP);
+        } else {
+            throw new GenericFileOperationFailedException(
+                    "The credentialType " + credentialType
+                                                          + " is not supported by azure-files: use SHARED_ACCOUNT_KEY, AZURE_SAS or AZURE_IDENTITY");
         }
         return builder.buildClient();
+    }
+
+    /**
+     * The URL of the file service: HTTPS to the host, with the port when it is not the default port of HTTPS.
+     */
+    String serviceEndpoint() {
+        var port = configuration.getPort();
+        var answer = HTTPS + "://" + configuration.getHost();
+        if (port > 0 && port != FilesConfiguration.DEFAULT_HTTPS_PORT) {
+            answer += ":" + port;
+        }
+        return answer;
+    }
+
+    /**
+     * The shared key credential signs the requests with the name of the storage account, so it gets the account name
+     * also when the endpoint URI gives the host name of the file service (myaccount.file.core.windows.net).
+     */
+    StorageSharedKeyCredential createSharedKeyCredential() {
+        var sharedKey = configuration.getSharedKey();
+        if (ObjectHelper.isEmpty(sharedKey)) {
+            throw new GenericFileOperationFailedException(
+                    "The option sharedKey must be configured when credentialType=SHARED_ACCOUNT_KEY");
+        }
+        var account = configuration.getAccount();
+        var dot = account.indexOf('.');
+        var accountName = dot > 0 ? account.substring(0, dot) : account;
+        var keyB64 = FilesURIStrings.reconstructBase64EncodedValue(sharedKey);
+        return new StorageSharedKeyCredential(accountName, keyB64);
     }
 
     void reconnectIfNecessary(Exchange exchange) throws GenericFileOperationFailedException {

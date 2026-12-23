@@ -131,9 +131,10 @@ public class ConsulComponent extends DefaultComponent implements SSLContextParam
                         remaining, uri, this, configuration, Optional.of(ConsulSessionProducer::new), Optional.empty());
                 break;
             default:
-                endpoint = new ConsulEndpoint(
-                        remaining, uri, this, configuration, Optional.of(ConsulKeyValueProducer::new),
-                        Optional.of(ConsulKeyValueConsumer::new));
+                // a typo must not silently give a kv endpoint
+                throw new IllegalArgumentException(
+                        "Unknown Consul API: " + remaining + ". Supported APIs: kv, event, agent, catalog, health, session,"
+                                                   + " preparedQuery, coordinates and status");
         }
 
         setProperties(endpoint, parameters);

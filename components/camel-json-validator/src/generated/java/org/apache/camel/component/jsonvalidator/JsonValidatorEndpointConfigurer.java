@@ -20,8 +20,6 @@ public class JsonValidatorEndpointConfigurer extends PropertyConfigurerSupport i
     public boolean configure(CamelContext camelContext, Object obj, String name, Object value, boolean ignoreCase) {
         JsonValidatorEndpoint target = (JsonValidatorEndpoint) obj;
         switch (ignoreCase ? name.toLowerCase(Locale.ROOT) : name) {
-        case "allowcontextmapall":
-        case "allowContextMapAll": target.setAllowContextMapAll(property(camelContext, boolean.class, value)); return true;
         case "contentcache":
         case "contentCache": target.setContentCache(property(camelContext, boolean.class, value)); return true;
         case "disableddeserializationfeatures":
@@ -49,8 +47,6 @@ public class JsonValidatorEndpointConfigurer extends PropertyConfigurerSupport i
     @Override
     public Class<?> getOptionType(String name, boolean ignoreCase) {
         switch (ignoreCase ? name.toLowerCase(Locale.ROOT) : name) {
-        case "allowcontextmapall":
-        case "allowContextMapAll": return boolean.class;
         case "contentcache":
         case "contentCache": return boolean.class;
         case "disableddeserializationfeatures":
@@ -79,8 +75,6 @@ public class JsonValidatorEndpointConfigurer extends PropertyConfigurerSupport i
     public Object getOptionValue(Object obj, String name, boolean ignoreCase) {
         JsonValidatorEndpoint target = (JsonValidatorEndpoint) obj;
         switch (ignoreCase ? name.toLowerCase(Locale.ROOT) : name) {
-        case "allowcontextmapall":
-        case "allowContextMapAll": return target.isAllowContextMapAll();
         case "contentcache":
         case "contentCache": return target.isContentCache();
         case "disableddeserializationfeatures":

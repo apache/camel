@@ -72,18 +72,22 @@ public class JGroupsRaftProducer extends DefaultProducer {
         TimeUnit setTimeUnit = exchange.getIn().getHeader(JGroupsRaftConstants.HEADER_JGROUPSRAFT_SET_TIMEUNIT, TimeUnit.class);
 
         if (body != null) {
+            // the offset and the length are used together, else the whole body is set
+            int offset = 0;
+            int length = body.length;
+            if (setOffset != null && setLength != null) {
+                offset = setOffset;
+                length = setLength;
+            }
             byte[] result;
-            if (setOffset != null && setLength != null && setTimeout != null && setTimeUnit != null) {
-                LOG.debug("Calling set(byte[] {}, int {}, int {}, long {}, TimeUnit {}) method on raftHandle.", body, setOffset,
-                        setLength, setTimeout, setTimeUnit);
-                result = endpoint.getResolvedRaftHandle().set(body, setOffset, setLength, setTimeout, setTimeUnit);
-            } else if (setOffset != null && setLength != null) {
-                LOG.debug("Calling set(byte[] {}, int {}, int {}) method on raftHandle.", body, setOffset, setLength);
-                result = endpoint.getResolvedRaftHandle().set(body, setOffset, setLength);
+            // the timeout and the time unit are used together, also without the offset and the length
+            if (setTimeout != null && setTimeUnit != null) {
+                LOG.debug("Calling set(byte[] {}, int {}, int {}, long {}, TimeUnit {}) method on raftHandle.", body, offset,
+                        length, setTimeout, setTimeUnit);
+                result = endpoint.getResolvedRaftHandle().set(body, offset, length, setTimeout, setTimeUnit);
             } else {
-                LOG.debug("Calling set(byte[] {}, int {}, int {} (i.e. body.length)) method on raftHandle.", body, 0,
-                        body.length);
-                result = endpoint.getResolvedRaftHandle().set(body, 0, body.length);
+                LOG.debug("Calling set(byte[] {}, int {}, int {}) method on raftHandle.", body, offset, length);
+                result = endpoint.getResolvedRaftHandle().set(body, offset, length);
             }
             endpoint.populateJGroupsRaftHeaders(exchange);
             exchange.getIn().setBody(result);

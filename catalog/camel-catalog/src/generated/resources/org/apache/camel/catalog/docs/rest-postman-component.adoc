@@ -260,6 +260,13 @@ If two requests share an HTTP method and path, which is common when a collection
 of the same call, the consumer fails at startup rather than letting one silently shadow the other. Use `requestFilter`
 to choose between them.
 
+How the requests are serviced can be customized by setting a `RestPostmanProcessorStrategy` on the component, with
+the `restPostmanProcessorStrategy` component option. This custom strategy is one instance that is shared by every
+endpoint of the component: the component starts and stops it, so stopping or removing one route does not affect the
+others. Each consumer sets the options of its own endpoint, such as `missingRequest` and `mockIncludePattern`, on this
+shared strategy, so a custom strategy should not rely on them being per endpoint. Without a custom strategy, every
+endpoint uses its own default strategy.
+
 === Variables
 
 `+{{variable}}+` placeholders are resolved from the collection's own `variable` arrays, with folder scopes overriding

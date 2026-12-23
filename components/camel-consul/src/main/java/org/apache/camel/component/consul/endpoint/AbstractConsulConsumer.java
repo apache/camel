@@ -22,7 +22,6 @@ import java.util.function.Function;
 
 import org.apache.camel.Processor;
 import org.apache.camel.component.consul.ConsulConfiguration;
-import org.apache.camel.component.consul.ConsulConstants;
 import org.apache.camel.component.consul.ConsulEndpoint;
 import org.apache.camel.support.DefaultConsumer;
 import org.apache.camel.util.ObjectHelper;
@@ -43,7 +42,8 @@ abstract class AbstractConsulConsumer<C> extends DefaultConsumer {
 
         this.endpoint = endpoint;
         this.configuration = configuration;
-        this.key = ObjectHelper.notNull(configuration.getKey(), ConsulConstants.CONSUL_KEY);
+        // the consumer watches the key option (it does not read the CamelConsulKey header)
+        this.key = ObjectHelper.notNull(configuration.getKey(), "key", endpoint);
         this.index = new AtomicReference<>(configuration.getFirstIndex());
         this.clientSupplier = clientSupplier;
         this.watcher = null;

@@ -65,14 +65,13 @@ public interface Transcribe2Constants {
     String MEDIA_URI = "CamelAwsTranscribeMediaUri";
     /**
      * A text that the names must contain, without regard to case, to filter the jobs of listTranscriptionJobs and
-     * listMedicalTranscriptionJobs, and the items of listVocabularyFilters, listLanguageModels and
-     * listMedicalVocabularies. listVocabularies does not read it.
+     * listMedicalTranscriptionJobs, and the items of listVocabularies, listVocabularyFilters, listLanguageModels and
+     * listMedicalVocabularies.
      */
     @Metadata(label = "producer",
               description = "A text that the names must contain, without regard to case, to filter the jobs of"
-                            + " listTranscriptionJobs and listMedicalTranscriptionJobs, and the items of"
-                            + " listVocabularyFilters, listLanguageModels and listMedicalVocabularies. listVocabularies"
-                            + " does not read it.",
+                            + " listTranscriptionJobs and listMedicalTranscriptionJobs, and the items of listVocabularies,"
+                            + " listVocabularyFilters, listLanguageModels and listMedicalVocabularies.",
               javaType = "String")
     String JOB_NAME_CONTAINS = "CamelAwsTranscribeJobNameContains";
     /**
@@ -165,26 +164,25 @@ public interface Transcribe2Constants {
               javaType = "List<String>")
     String TAG_KEYS = "CamelAwsTranscribeTagKeys";
     /**
-     * The maximum number of items in one page of the result, for listVocabularyFilters, listLanguageModels,
-     * listMedicalVocabularies and listMedicalTranscriptionJobs. If not set, Amazon Transcribe returns at most 5.
-     * listTranscriptionJobs and listVocabularies do not read it.
+     * The maximum number of items in one page of the result, for listTranscriptionJobs, listVocabularies,
+     * listVocabularyFilters, listLanguageModels, listMedicalVocabularies and listMedicalTranscriptionJobs. If not set,
+     * Amazon Transcribe returns at most 5.
      */
     @Metadata(label = "producer",
-              description = "The maximum number of items in one page of the result, for listVocabularyFilters,"
-                            + " listLanguageModels, listMedicalVocabularies and listMedicalTranscriptionJobs. If not set,"
-                            + " Amazon Transcribe returns at most 5. listTranscriptionJobs and listVocabularies do not read"
-                            + " it.",
+              description = "The maximum number of items in one page of the result, for listTranscriptionJobs,"
+                            + " listVocabularies, listVocabularyFilters, listLanguageModels, listMedicalVocabularies and"
+                            + " listMedicalTranscriptionJobs. If not set, Amazon Transcribe returns at most 5.",
               javaType = "Integer")
     String MAX_RESULTS = "CamelAwsTranscribeMaxResults";
     /**
      * The NextToken of the previous response of the same list operation, to get the next page, for
-     * listVocabularyFilters, listLanguageModels, listMedicalVocabularies and listMedicalTranscriptionJobs.
-     * listTranscriptionJobs and listVocabularies do not read it.
+     * listTranscriptionJobs, listVocabularies, listVocabularyFilters, listLanguageModels, listMedicalVocabularies and
+     * listMedicalTranscriptionJobs.
      */
     @Metadata(label = "producer",
               description = "The NextToken of the previous response of the same list operation, to get the next page, for"
-                            + " listVocabularyFilters, listLanguageModels, listMedicalVocabularies and"
-                            + " listMedicalTranscriptionJobs. listTranscriptionJobs and listVocabularies do not read it.",
+                            + " listTranscriptionJobs, listVocabularies, listVocabularyFilters, listLanguageModels,"
+                            + " listMedicalVocabularies and listMedicalTranscriptionJobs.",
               javaType = "String")
     String NEXT_TOKEN = "CamelAwsTranscribeNextToken";
     /**

@@ -79,7 +79,7 @@ public final class XmlSignatureConstants {
     @Metadata(description = "A java.util.List of javax.xml.crypto.dsig.spec.XPathFilterParameterSpec that selects the ID"
                             + " attributes of the elements that get a detached signature. Replaces the xpathsToIdAttributes option."
                             + " Only the signer reads it.",
-              javaType = "String")
+              javaType = "java.util.List<javax.xml.crypto.dsig.spec.XPathFilterParameterSpec>", applicableFor = SCHEME_SIGN)
     public static final String HEADER_XPATHS_TO_ID_ATTRIBUTES = "CamelXmlSignatureXpathsToIdAttributes";
 
     /**
@@ -104,7 +104,7 @@ public final class XmlSignatureConstants {
      */
     @Metadata(description = "The Id attribute of the XAdES QualifyingProperties element. Only used by the signer when the"
                             + " properties option is an XAdESSignatureProperties. If not set, the element has no Id attribute.",
-              javaType = "String")
+              javaType = "String", applicableFor = SCHEME_SIGN)
     public static final String HEADER_XADES_QUALIFYING_PROPERTIES_ID = "CamelXmlSignatureXAdESQualifyingPropertiesId";
 
     /**
@@ -113,7 +113,7 @@ public final class XmlSignatureConstants {
      */
     @Metadata(description = "The Id attribute of the XAdES SignedDataObjectProperties element. Only used by the signer when the"
                             + " properties option is an XAdESSignatureProperties. If not set, the element has no Id attribute.",
-              javaType = "String")
+              javaType = "String", applicableFor = SCHEME_SIGN)
     public static final String HEADER_XADES_SIGNED_DATA_OBJECT_PROPERTIES_ID
             = "CamelXmlSignatureXAdESSignedDataObjectPropertiesId";
 
@@ -123,7 +123,7 @@ public final class XmlSignatureConstants {
      */
     @Metadata(description = "The Id attribute of the XAdES SignedSignatureProperties element. Only used by the signer when the"
                             + " properties option is an XAdESSignatureProperties. If not set, the element has no Id attribute.",
-              javaType = "String")
+              javaType = "String", applicableFor = SCHEME_SIGN)
     public static final String HEADER_XADES_SIGNED_SIGNATURE_PROPERTIES_ID
             = "CamelXmlSignatureXAdESSignedSignaturePropertiesId";
 
@@ -135,7 +135,7 @@ public final class XmlSignatureConstants {
     @Metadata(description = "The text of the Encoding element of the XAdES DataObjectFormat element. Only used by the signer when"
                             + " the properties option is an XAdESSignatureProperties that adds a DataObjectFormat element. If not"
                             + " set, there is no Encoding element.",
-              javaType = "String")
+              javaType = "String", applicableFor = SCHEME_SIGN)
     public static final String HEADER_XADES_DATA_OBJECT_FORMAT_ENCODING = "CamelXmlSignatureXAdESDataObjectFormatEncoding";
 
     /**
@@ -147,7 +147,7 @@ public final class XmlSignatureConstants {
                             + " http://uri.etsi.org/01903/v1.1.1#, http://uri.etsi.org/01903/v1.2.2# or"
                             + " http://uri.etsi.org/01903/v1.3.2#. Replaces the namespace of the XAdESSignatureProperties of the"
                             + " properties option. Only used by the signer.",
-              javaType = "String")
+              javaType = "String", applicableFor = SCHEME_SIGN)
     public static final String HEADER_XADES_NAMESPACE = "CamelXmlSignatureXAdESNamespace";
 
     /**
@@ -157,7 +157,7 @@ public final class XmlSignatureConstants {
     @Metadata(description = "The namespace prefix of the XAdES elements; an empty value means no prefix. Replaces the prefix of"
                             + " the XAdESSignatureProperties of the properties option, which is etsi by default. Only used by the"
                             + " signer.",
-              javaType = "String")
+              javaType = "String", applicableFor = SCHEME_SIGN)
     public static final String HEADER_XADES_PREFIX = "CamelXmlSignatureXAdESPrefix";
     /**
      * The character encoding of the output body, which the signer and the default xmlSignature2Message of the verifier

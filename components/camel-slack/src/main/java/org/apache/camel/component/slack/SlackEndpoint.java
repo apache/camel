@@ -58,7 +58,8 @@ public class SlackEndpoint extends ScheduledPollEndpoint {
     @UriPath(description = "For the producer, where the message goes: a channel name such as #general, a channel ID, or a"
                            + " user ID for a direct message, as chat.postMessage of Slack accepts. For the consumer, the name"
                            + " of the conversation without #, such as general, which it looks up among the conversations"
-                           + " of conversationType.")
+                           + " of conversationType. A direct message (IM) has no name: give the user ID of the other"
+                           + " member, or the ID of the conversation.")
     @Metadata(required = true)
     private String channel;
     @UriParam(label = "producer,security", secret = true,
@@ -66,7 +67,7 @@ public class SlackEndpoint extends ScheduledPollEndpoint {
                             + " starts with https://hooks.slack.com/services/. It is used only when no token is set. The"
                             + " consumer does not use it.")
     private String webhookUrl;
-    @UriParam(label = "producer", security = "secret",
+    @UriParam(label = "producer",
               description = "The name shown as the author of the messages that the producer sends. Slack applies it only"
                             + " for a bot token with the chat:write.customize scope, or for a legacy incoming webhook.")
     @Deprecated
@@ -93,8 +94,8 @@ public class SlackEndpoint extends ScheduledPollEndpoint {
               description = "The maximum number of messages that the consumer requests from the conversation "
                             + "history at a time. When more new messages are available, the consumer reads the "
                             + "following pages in the same poll.")
-    private String maxResults = "10";
-    @UriParam(label = "consumer", defaultValue = "https://slack.com",
+    private int maxResults = 10;
+    @UriParam(defaultValue = "https://slack.com",
               description = "The base URL of the Slack Web API. The consumer, and the producer with a token, call the"
                             + " API methods at this URL followed by /api/. Change it for a proxy or a test server only.")
     private String serverUrl = "https://slack.com";
@@ -105,7 +106,8 @@ public class SlackEndpoint extends ScheduledPollEndpoint {
     @UriParam(label = "consumer", enums = "PUBLIC_CHANNEL,PRIVATE_CHANNEL,MPIM,IM", defaultValue = "PUBLIC_CHANNEL",
               description = "The type of the conversation that the consumer reads, which it looks up by its name with"
                             + " conversations.list of Slack: a public channel, a private channel, a group direct message"
-                            + " (MPIM) or a direct message (IM). The token needs the scopes of that type, such as"
+                            + " (MPIM) or a direct message (IM), which it looks up by the user ID of the other member"
+                            + " or the conversation ID instead. The token needs the scopes of that type, such as"
                             + " groups:history and groups:read for PRIVATE_CHANNEL.")
     private ConversationType conversationType = ConversationType.PUBLIC_CHANNEL;
 
@@ -170,7 +172,8 @@ public class SlackEndpoint extends ScheduledPollEndpoint {
     /**
      * For the producer, where the message goes: a channel name such as #general, a channel ID, or a user ID for a
      * direct message, as chat.postMessage of Slack accepts. For the consumer, the name of the conversation without #,
-     * such as general, which it looks up among the conversations of conversationType.
+     * such as general, which it looks up among the conversations of conversationType. A direct message (IM) has no
+     * name: give the user ID of the other member, or the ID of the conversation.
      */
     public void setChannel(String channel) {
         this.channel = channel;
@@ -226,7 +229,7 @@ public class SlackEndpoint extends ScheduledPollEndpoint {
         this.token = token;
     }
 
-    public String getMaxResults() {
+    public int getMaxResults() {
         return maxResults;
     }
 
@@ -234,7 +237,7 @@ public class SlackEndpoint extends ScheduledPollEndpoint {
      * The maximum number of messages that the consumer requests from the conversation history at a time. When more new
      * messages are available, the consumer reads the following pages in the same poll.
      */
-    public void setMaxResults(String maxResult) {
+    public void setMaxResults(int maxResult) {
         this.maxResults = maxResult;
     }
 
@@ -264,8 +267,9 @@ public class SlackEndpoint extends ScheduledPollEndpoint {
 
     /**
      * The type of the conversation that the consumer reads, which it looks up by its name with conversations.list of
-     * Slack: a public channel, a private channel, a group direct message (MPIM) or a direct message (IM). The token
-     * needs the scopes of that type, such as groups:history and groups:read for PRIVATE_CHANNEL.
+     * Slack: a public channel, a private channel, a group direct message (MPIM) or a direct message (IM), which it
+     * looks up by the user ID of the other member or the conversation ID instead. The token needs the scopes of that
+     * type, such as groups:history and groups:read for PRIVATE_CHANNEL.
      */
     public void setConversationType(ConversationType conversationType) {
         this.conversationType = conversationType;

@@ -377,7 +377,7 @@ public class WatsonxAiConfiguration implements Cloneable {
     private String governanceInstanceId;
 
     // Advanced
-    @UriParam(label = "advanced",
+    @UriParam(label = "advanced", javaType = "java.time.Duration",
               description = "The timeout of each HTTP request to watsonx.ai and to IBM Cloud IAM, in milliseconds; the"
                             + " watsonx.ai SDK uses 60 seconds when not set. The streaming operations wait for the end of"
                             + " the stream at most this timeout and 30 seconds more.")

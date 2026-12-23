@@ -118,8 +118,8 @@ class ExpressionEvaluatorLanguageTest {
         assertThat(one.getString("evaluatedIn")).isEqualTo("a local scratch context, with the body parsed from its JSON text");
         assertThat(one.getString("note")).startsWith("the body is JSON text, so this is the result on that text parsed into"
                                                      + " a List, as a route has the body after unmarshal: json, or in a split"
-                                                     + " over that data; on the text itself it fails: No such property: sku"
-                                                     + " for class: java.lang.String");
+                                                     + " over that data; on the text itself it fails (the body is text, not"
+                                                     + " data)");
         // r28l-7 connect-http-client step 1: one line of an order, read with simple
         JsonObject sku = ExpressionEvaluator.evaluate(new ToolContext(), "simple", "${body[sku]}",
                 "{\"sku\": \"CAMEL-MUG\", \"qty\": 1, \"price\": 9.50}");

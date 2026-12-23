@@ -36,7 +36,6 @@ import java.util.HashMap;
 import java.util.HashSet;
 import java.util.LinkedHashSet;
 import java.util.List;
-import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 import java.util.TreeSet;
@@ -403,7 +402,8 @@ public class SchemaGeneratorMojo extends AbstractGeneratorMojo {
         return model;
     }
 
-    protected void findEipModelExchangeProperties(Class<?> classElement, String name, EipModel eipModel) {
+    protected void findEipModelExchangeProperties(Class<?> classElement, String name, EipModel eipModel)
+            throws MojoExecutionException {
         // load Exchange and find options for this EIP
         Class<?> clazz;
         if ("circuitBreaker".equals(name)) {
@@ -421,11 +421,12 @@ public class SchemaGeneratorMojo extends AbstractGeneratorMojo {
                     if (lab.equals(name)) {
                         EipOptionModel o = new EipOptionModel();
                         o.setKind("exchangeProperty");
-                        // SPLIT_INDEX => CamelSplitIndex
-                        String n = field.getName().toLowerCase(Locale.ROOT).replace('_', '-');
-                        String n2 = SchemaHelper.dashToCamelCase(n);
-                        String valueName = "Camel" + Character.toUpperCase(n2.charAt(0)) + n2.substring(1);
-                        o.setName(valueName);
+                        // the name is the value of the constant, as the field may be named differently
+                        try {
+                            o.setName((String) field.get(null));
+                        } catch (IllegalAccessException e) {
+                            throw new MojoExecutionException("Cannot read the constant " + field, e);
+                        }
                         o.setDescription(metadata.description());
                         o.setImportant(metadata.important());
                         if (!metadata.displayName().isEmpty()) {
@@ -802,7 +803,9 @@ public class SchemaGeneratorMojo extends AbstractGeneratorMojo {
             String defaultValue = findDefaultValue(fieldElement, fieldTypeName);
             String docComment = findJavaDoc(fieldElement, fieldName, name, classElement, true);
 
-            boolean required = true;
+            // a wrapped list, such as <dataFormats>, is required only if its wrapper element is (or @Metadata says so)
+            XmlElementWrapper wrapper = fieldElement.getAnnotation(XmlElementWrapper.class);
+            boolean required = wrapper == null || wrapper.required();
             required = findRequired(fieldElement, required);
 
             // gather oneOf of the elements

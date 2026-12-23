@@ -49,6 +49,13 @@ using the # syntax as shown:
 stax:#myHandler
 ----
 
+The bean is looked up in the Registry for each message, and is set as the message body after the parse.
+A singleton bean is the same `ContentHandler` for all messages: when messages are parsed at the same time
+(such as with `threads`, a parallel `split` or concurrent consumers), the parse events of these messages go into
+the same handler, and these messages get the same handler as their body.
+Register the bean with the prototype scope to get a new `ContentHandler` per message,
+or use the class name of the handler instead of the `#` syntax.
+
 
 // component options: START
 include::partial$component-configure-options.adoc[]

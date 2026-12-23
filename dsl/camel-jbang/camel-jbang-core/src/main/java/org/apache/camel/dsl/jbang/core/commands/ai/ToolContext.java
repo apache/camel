@@ -359,7 +359,8 @@ public class ToolContext {
     /**
      * Runs an action on the selected integration, and returns the answer as the integration wrote it.
      *
-     * @throws ToolExecutionException when the integration answers that the action failed, or does not answer in time
+     * @throws ToolExecutionException when the integration answers that the action failed
+     *                                ({@link ActionFailedException}), or does not answer in time
      */
     public String executeAction(String action, Consumer<JsonObject> configure) {
         requireProcess();
@@ -387,13 +388,25 @@ public class ToolContext {
         if (json != null) {
             ActionClient.ActionResult result = ActionClient.result(json);
             if (!result.isOk()) {
-                throw new ToolExecutionException(result.error());
+                throw new ActionFailedException(result.error());
             }
             if (unescapeCodeLines(json)) {
                 return json.toJson();
             }
         }
         return answer;
+    }
+
+    /**
+     * The integration answered that the action failed, such as an expression that does not evaluate on the message: it
+     * did answer, so this is not a failure to reach it, which {@link #executeAction(String, Consumer)} throws as a
+     * plain {@link ToolExecutionException}.
+     */
+    public static final class ActionFailedException extends ToolExecutionException {
+
+        public ActionFailedException(String message) {
+            super(message);
+        }
     }
 
     public JsonObject readErrorFile() {

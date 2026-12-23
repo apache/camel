@@ -77,7 +77,10 @@ The producer supports the following operations, set with the `operation` option 
 - startIngestionJob: starts an ingestion job of the data source `dataSourceId` into the knowledge base `knowledgeBaseId`.
 The body is set to the id of the new ingestion job.
 - listIngestionJobs: lists the ingestion jobs of the data source `dataSourceId` of the knowledge base `knowledgeBaseId`.
-The body is set to the list of `IngestionJobSummary` of the AWS SDK.
+The body is set to the list of `IngestionJobSummary` of the AWS SDK. The list is one page: the
+`CamelAwsBedrockAgentMaxResults` header sets its size, and when there are more ingestion jobs, the
+`CamelAwsBedrockAgentNextToken` header is set to the token of the next page. Send it back in the same header to get
+that page; the header is removed on the last page.
 - getIngestionJob: gets the ingestion job `ingestionJobId` of the data source `dataSourceId` of the knowledge base `knowledgeBaseId`.
 The body is set to the `IngestionJob` of the AWS SDK, the `CamelAwsBedrockAgentIngestionJobStatus` header to its status,
 and the `CamelAwsBedrockAgentIngestionJobFailureReasons` header to its failure reasons, if it has any.
