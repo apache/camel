@@ -4418,3 +4418,18 @@ location from these options.
 The `flowControlWindow` option is now a producer option. The consumer never used it: it uses
 `initialFlowControlWindow`. In the Endpoint DSL, the consumer builder no longer has the `flowControlWindow` method:
 remove it from the consumer endpoints, or use `initialFlowControlWindow` to set the window of the consumer.
+
+=== camel-crypto - getPrivateKey() returns the privateKey option
+
+`DigitalSignatureConfiguration.getPrivateKey()` and `DigitalSignatureEndpoint.getPrivateKey()` now return the value of
+the `privateKey` option. Before, they looked up the key of the `alias` in the keystore with the `password` option, and
+failed with a `NullPointerException` when no password was set. Code that wants the keystore entry calls
+`DigitalSignatureConfiguration.getPrivateKey(alias, password)`. The sign operation itself is not changed.
+
+=== camel-crypto - an unknown bean name in keystoreName, privateKeyName, publicKeyName or certificateName fails at startup
+
+The `keystoreName`, `privateKeyName`, `publicKeyName` and `certificateName` options name a bean in the registry. A name
+that matches no bean was ignored before, and the route then failed only when it signed or verified a message. Now the
+creation of the endpoint fails at startup with an `IllegalArgumentException` that names the option and the bean, unless
+the object itself is also set (the `keystore`, `privateKey`, `publicKey` or `certificate` option), which is then used as
+before. The `secureRandomName` option is not changed.
