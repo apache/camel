@@ -803,6 +803,53 @@ scheme to every node.
 
 The `user` and `password` are now only offered to the nodes whose scheme is one of the schemes of the configured hosts.
 
+=== camel-spring-ai - new default models of the Spring AI OpenAI provider
+
+Camel uses Spring AI 2.0.4, which changes the models that its OpenAI provider uses when the application does not set
+one:
+
+[options="header"]
+|===
+| Spring AI model | Before | Now
+| `OpenAiChatModel` | `gpt-5-mini` | `gpt-5.4-mini`
+| `OpenAiImageModel` | `gpt-image-1-mini` | `gpt-image-2.6-flare`
+|===
+
+OpenAI has shut down the previous models, so an application that relied on them already fails when it calls OpenAI. To
+use another model than the new default, set it in the options of the model, for example with
+`OpenAiChatOptions.builder().model(...)`. This also applies to an OpenAI-compatible server that still serves the
+previous models.
+
+=== camel-spring-ai-vector-store - no commas in the IN and NIN values of a filter for Azure AI Search
+
+With Spring AI 2.0.4, the vector store for Azure AI Search rejects a filter expression with a comma inside a value of
+`IN` or `NIN`, with an `IllegalArgumentException`. Before, Azure split such a value at the comma. Write each value as its
+own list element, for example `tenant IN ['a', 'b']` instead of `tenant IN ['a,b']`. To match a value that contains a
+comma, compare it with `==`.
+
+=== camel-openai - changes of the OpenAI client
+
+Camel uses `openai-java` 4.101.0 (before 4.49.0), which changes the following:
+
+* The client waits at most 8 seconds before a retry, also when the `Retry-After` header of the server asks for more. A
+  route that relied on a longer wait can now fail with a `RateLimitException`. Increase `maxRetries`, or use the
+  redelivery of the Camel error handler with a longer delay.
+* The `CamelOpenAIResponseModel` header of the `responses` operation has another text for the models that the client now
+  knows. For example, it is `ResponsesModel{chat=gpt-5.5}` instead of `ResponsesModel{string=gpt-5.5}`. Check only for
+  the name of the model, for example with the `contains` operator of the Simple language.
+* A `Proxy-Authorization` header set with `additionalHeader` is only sent to an HTTP proxy, for a request to an `http`
+  URL. Before, it was also sent to the server itself.
+* The exception for a reply that the client cannot read, `OpenAIInvalidDataException`, can no longer be serialized when
+  it has the headers of the reply. This affects routes that send the exception to another system as a Java object, for
+  example with `transferException=true` of the JMS component.
+* With `streaming=true`, the `obfuscation` field of a chunk and the `audio` field of its delta are no longer in
+  `_additionalProperties()`. Use the `obfuscation()` and `audio()` methods.
+* With an Azure OpenAI base URL that has a query after `/openai/v1`, the client no longer adds the deployment and the
+  `api-version` to the URL. With the older Azure URLs, the `responses` operation now puts the plain name of the model
+  in the URL. Check the mappings of a gateway in front of Azure OpenAI.
+* Java code that uses the classes of the client may have to change. For example, `callId()` of the function call outputs
+  in the Responses API now returns an `Optional`.
+
 === camel-keycloak - JWKS public key resolution rate limiting
 
 `KeycloakSecurityPolicy` now rate limits the refresh of the public keys from the JWKS endpoint of Keycloak

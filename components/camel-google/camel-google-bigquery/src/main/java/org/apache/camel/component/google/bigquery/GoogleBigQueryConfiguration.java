@@ -28,8 +28,8 @@ public class GoogleBigQueryConfiguration implements Cloneable, GoogleCommonConfi
 
     @UriParam(description = "The org.apache.camel.component.google.bigquery.GoogleBigQueryConnectionFactory that provides the"
                             + " BigQuery client. If not set, the connectionFactory of the component is used, and if that is not"
-                            + " set either, the endpoint creates one from the serviceAccountKey and projectId options. With a"
-                            + " factory that is set, the rows go to the dataset in the default project of its client.")
+                            + " set either, the endpoint creates one from the serviceAccountKey and projectId options. The rows"
+                            + " go to the dataset in the projectId of the endpoint, whatever the default project of the client.")
     @Metadata(autowired = true)
     private GoogleBigQueryConnectionFactory connectionFactory;
 
@@ -39,11 +39,16 @@ public class GoogleBigQueryConfiguration implements Cloneable, GoogleCommonConfi
     private String useAsInsertId;
 
     @UriPath(label = "common", description = "The ID of the Google Cloud project of the dataset. The endpoint sets it as the"
-                                             + " project of the BigQuery client that it creates.")
+                                             + " project of the BigQuery client that it creates, and the rows go to the"
+                                             + " dataset in this project also with a client from a connectionFactory. If empty,"
+                                             + " such as google-bigquery::mydataset:mytable, the projectId of the"
+                                             + " component is used.")
     @Metadata(required = true)
     private String projectId;
 
-    @UriPath(label = "common", description = "The ID of the BigQuery dataset that holds the table.")
+    @UriPath(label = "common", description = "The ID of the BigQuery dataset that holds the table. If empty, such as"
+                                             + " google-bigquery:myproject::mytable, the datasetId of the component is"
+                                             + " used.")
     @Metadata(required = true)
     private String datasetId;
 
@@ -82,8 +87,8 @@ public class GoogleBigQueryConfiguration implements Cloneable, GoogleCommonConfi
     /**
      * The org.apache.camel.component.google.bigquery.GoogleBigQueryConnectionFactory that provides the BigQuery client.
      * If not set, the connectionFactory of the component is used, and if that is not set either, the endpoint creates
-     * one from the serviceAccountKey and projectId options. With a factory that is set, the rows go to the dataset in
-     * the default project of its client.
+     * one from the serviceAccountKey and projectId options. The rows go to the dataset in the projectId of the
+     * endpoint, whatever the default project of the client.
      */
     public void setConnectionFactory(GoogleBigQueryConnectionFactory connectionFactory) {
         this.connectionFactory = connectionFactory;
@@ -109,7 +114,8 @@ public class GoogleBigQueryConfiguration implements Cloneable, GoogleCommonConfi
 
     /**
      * The ID of the Google Cloud project of the dataset. The endpoint sets it as the project of the BigQuery client
-     * that it creates.
+     * that it creates, and the rows go to the dataset in this project also with a client from a connectionFactory. If
+     * empty, such as google-bigquery::mydataset:mytable, the projectId of the component is used.
      */
     public GoogleBigQueryConfiguration setProjectId(String projectId) {
         this.projectId = projectId;
@@ -121,7 +127,8 @@ public class GoogleBigQueryConfiguration implements Cloneable, GoogleCommonConfi
     }
 
     /**
-     * The ID of the BigQuery dataset that holds the table.
+     * The ID of the BigQuery dataset that holds the table. If empty, such as google-bigquery:myproject::mytable, the
+     * datasetId of the component is used.
      */
     public GoogleBigQueryConfiguration setDatasetId(String datasetId) {
         this.datasetId = datasetId;
