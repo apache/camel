@@ -47,8 +47,8 @@ public class EventGridComponent extends DefaultComponent {
     protected Endpoint createEndpoint(String uri, String remaining, Map<String, Object> parameters) throws Exception {
         final EventGridConfiguration configuration = this.configuration.copy();
 
-        // Set the topic endpoint from the remaining part if not using a custom client
-        if (configuration.getPublisherClient() == null && ObjectHelper.isNotEmpty(remaining)) {
+        // the topic endpoint from the uri path, also with a custom publisherClient (which the producer uses instead)
+        if (ObjectHelper.isNotEmpty(remaining)) {
             configuration.setTopicEndpoint(remaining);
         }
 
@@ -72,7 +72,11 @@ public class EventGridComponent extends DefaultComponent {
             }
         } else if (endpoint.getConfiguration().getAzureKeyCredential() != null
                 || endpoint.getConfiguration().getAccessKey() != null) {
-            endpoint.getConfiguration().setCredentialType(CredentialType.ACCESS_KEY);
+            // keep an explicit AZURE_IDENTITY or TOKEN_CREDENTIAL: the access key is then not used
+            CredentialType type = endpoint.getConfiguration().getCredentialType();
+            if (type == null || type == CredentialType.ACCESS_KEY) {
+                endpoint.getConfiguration().setCredentialType(CredentialType.ACCESS_KEY);
+            }
         }
 
         validateConfigurations(configuration);

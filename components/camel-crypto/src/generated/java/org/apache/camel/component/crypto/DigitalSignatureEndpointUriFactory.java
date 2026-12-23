@@ -46,11 +46,9 @@ public class DigitalSignatureEndpointUriFactory extends org.apache.camel.support
         props.add("secureRandomName");
         props.add("signatureHeaderName");
         PROPERTY_NAMES = Collections.unmodifiableSet(props);
-        Set<String> secretProps = new HashSet<>(4);
+        Set<String> secretProps = new HashSet<>(2);
         secretProps.add("password");
         secretProps.add("privateKey");
-        secretProps.add("privateKeyName");
-        secretProps.add("secureRandom");
         SECRET_PROPERTY_NAMES = Collections.unmodifiableSet(secretProps);
         ENDPOINT_IDENTITY_PROPERTY_NAMES = Collections.emptySet();
         MULTI_VALUE_PREFIXES = Collections.emptyMap();
