@@ -60,10 +60,20 @@ public class CaffeineLoadCacheComponent extends DefaultComponent {
 
     protected LoadingCache<?, ?> getOrCreateCache(String name, CaffeineConfiguration configuration) {
         return caches.computeIfAbsent(name, key -> {
+            if (configuration.getCacheLoader() == null) {
+                throw new IllegalArgumentException(
+                        "LoadingCache instance '" + name
+                                                   + "' not found and cannot be created as the cacheLoader option is not set");
+            }
             Caffeine<?, ?> builder = Caffeine.newBuilder();
             defineBuilder(builder, configuration);
             return builder.build(configuration.getCacheLoader());
         });
+    }
+
+    @Override
+    protected void doShutdown() throws Exception {
+        caches.clear();
     }
 
     public CaffeineConfiguration getConfiguration() {

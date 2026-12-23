@@ -17,7 +17,9 @@
 package org.apache.camel.component.caffeine;
 
 import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
 import java.util.Map;
+import java.util.Set;
 
 import org.apache.camel.Exchange;
 import org.apache.camel.Processor;
@@ -83,13 +85,25 @@ abstract class DefaultCaffeineSendDynamicAware extends SendDynamicAwareSupport {
             }
             Object keys = entry.getProperties().get("keys");
             if (keys != null) {
-                ex.getMessage().setHeader(CaffeineConstants.KEYS, key);
+                // the keys action headers take a Set of keys, and the keys from the uri are a comma separated list
+                ex.getMessage().setHeader(CaffeineConstants.KEYS, toKeySet(keys));
             }
             Object value = entry.getProperties().get("value");
             if (value != null) {
                 ex.getMessage().setHeader(CaffeineConstants.VALUE, value);
             }
         };
+    }
+
+    private static Set<String> toKeySet(Object keys) {
+        Set<String> answer = new LinkedHashSet<>();
+        for (String k : keys.toString().split(",")) {
+            String key = k.trim();
+            if (!key.isEmpty()) {
+                answer.add(key);
+            }
+        }
+        return answer;
     }
 
     @Override
