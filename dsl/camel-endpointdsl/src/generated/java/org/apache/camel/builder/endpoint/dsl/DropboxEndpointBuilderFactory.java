@@ -80,16 +80,57 @@ public interface DropboxEndpointBuilderFactory {
             return this;
         }
         /**
+         * Whether the get operation, when remotePath is a folder, downloads the
+         * files in all its subfolders as well (the recursive listing of the
+         * Dropbox list_folder API). When false, only the files directly in the
+         * folder are downloaded and its subfolders are skipped. The downloaded
+         * files are keyed by their full path on Dropbox, so files with the same
+         * name in different subfolders are told apart.
+         * 
+         * The option is a: <code>boolean</code> type.
+         * 
+         * Default: false
+         * Group: common
+         * 
+         * @param recursive the value to set
+         * @return the dsl builder
+         */
+        default DropboxEndpointConsumerBuilder recursive(boolean recursive) {
+            doSetProperty("recursive", recursive);
+            return this;
+        }
+        /**
+         * Whether the get operation, when remotePath is a folder, downloads the
+         * files in all its subfolders as well (the recursive listing of the
+         * Dropbox list_folder API). When false, only the files directly in the
+         * folder are downloaded and its subfolders are skipped. The downloaded
+         * files are keyed by their full path on Dropbox, so files with the same
+         * name in different subfolders are told apart.
+         * 
+         * The option will be converted to a <code>boolean</code> type.
+         * 
+         * Default: false
+         * Group: common
+         * 
+         * @param recursive the value to set
+         * @return the dsl builder
+         */
+        default DropboxEndpointConsumerBuilder recursive(String recursive) {
+            doSetProperty("recursive", recursive);
+            return this;
+        }
+        /**
          * The path on Dropbox, starting with /. put: where to upload to, by
          * default the localPath; when the path does not exist yet and ends with
          * /, the name of the local file is appended (for the message body the
          * CamelDropboxPutFileName or CamelFileName header, else the message
          * id). get: the file to download, or the folder whose files are
-         * downloaded (only the files directly in it: a subfolder is skipped).
-         * del: the file or folder to delete, a folder with all its content.
-         * move: the file or folder to move. search: the folder to search in,
-         * with its subfolders. The CamelDropboxRemotePath header overrides it
-         * for the producer.
+         * downloaded (only the files directly in it, unless recursive is
+         * enabled). del: the file or folder to delete, a folder with all its
+         * content. move: the file or folder to move. search: the folder to
+         * search in, with its subfolders (required by the search producer; when
+         * not set, a search consumer searches the whole Dropbox). The
+         * CamelDropboxRemotePath header overrides it for the producer.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -421,16 +462,57 @@ public interface DropboxEndpointBuilderFactory {
             return this;
         }
         /**
+         * Whether the get operation, when remotePath is a folder, downloads the
+         * files in all its subfolders as well (the recursive listing of the
+         * Dropbox list_folder API). When false, only the files directly in the
+         * folder are downloaded and its subfolders are skipped. The downloaded
+         * files are keyed by their full path on Dropbox, so files with the same
+         * name in different subfolders are told apart.
+         * 
+         * The option is a: <code>boolean</code> type.
+         * 
+         * Default: false
+         * Group: common
+         * 
+         * @param recursive the value to set
+         * @return the dsl builder
+         */
+        default DropboxEndpointProducerBuilder recursive(boolean recursive) {
+            doSetProperty("recursive", recursive);
+            return this;
+        }
+        /**
+         * Whether the get operation, when remotePath is a folder, downloads the
+         * files in all its subfolders as well (the recursive listing of the
+         * Dropbox list_folder API). When false, only the files directly in the
+         * folder are downloaded and its subfolders are skipped. The downloaded
+         * files are keyed by their full path on Dropbox, so files with the same
+         * name in different subfolders are told apart.
+         * 
+         * The option will be converted to a <code>boolean</code> type.
+         * 
+         * Default: false
+         * Group: common
+         * 
+         * @param recursive the value to set
+         * @return the dsl builder
+         */
+        default DropboxEndpointProducerBuilder recursive(String recursive) {
+            doSetProperty("recursive", recursive);
+            return this;
+        }
+        /**
          * The path on Dropbox, starting with /. put: where to upload to, by
          * default the localPath; when the path does not exist yet and ends with
          * /, the name of the local file is appended (for the message body the
          * CamelDropboxPutFileName or CamelFileName header, else the message
          * id). get: the file to download, or the folder whose files are
-         * downloaded (only the files directly in it: a subfolder is skipped).
-         * del: the file or folder to delete, a folder with all its content.
-         * move: the file or folder to move. search: the folder to search in,
-         * with its subfolders. The CamelDropboxRemotePath header overrides it
-         * for the producer.
+         * downloaded (only the files directly in it, unless recursive is
+         * enabled). del: the file or folder to delete, a folder with all its
+         * content. move: the file or folder to move. search: the folder to
+         * search in, with its subfolders (required by the search producer; when
+         * not set, a search consumer searches the whole Dropbox). The
+         * CamelDropboxRemotePath header overrides it for the producer.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -807,16 +889,57 @@ public interface DropboxEndpointBuilderFactory {
             return this;
         }
         /**
+         * Whether the get operation, when remotePath is a folder, downloads the
+         * files in all its subfolders as well (the recursive listing of the
+         * Dropbox list_folder API). When false, only the files directly in the
+         * folder are downloaded and its subfolders are skipped. The downloaded
+         * files are keyed by their full path on Dropbox, so files with the same
+         * name in different subfolders are told apart.
+         * 
+         * The option is a: <code>boolean</code> type.
+         * 
+         * Default: false
+         * Group: common
+         * 
+         * @param recursive the value to set
+         * @return the dsl builder
+         */
+        default DropboxEndpointBuilder recursive(boolean recursive) {
+            doSetProperty("recursive", recursive);
+            return this;
+        }
+        /**
+         * Whether the get operation, when remotePath is a folder, downloads the
+         * files in all its subfolders as well (the recursive listing of the
+         * Dropbox list_folder API). When false, only the files directly in the
+         * folder are downloaded and its subfolders are skipped. The downloaded
+         * files are keyed by their full path on Dropbox, so files with the same
+         * name in different subfolders are told apart.
+         * 
+         * The option will be converted to a <code>boolean</code> type.
+         * 
+         * Default: false
+         * Group: common
+         * 
+         * @param recursive the value to set
+         * @return the dsl builder
+         */
+        default DropboxEndpointBuilder recursive(String recursive) {
+            doSetProperty("recursive", recursive);
+            return this;
+        }
+        /**
          * The path on Dropbox, starting with /. put: where to upload to, by
          * default the localPath; when the path does not exist yet and ends with
          * /, the name of the local file is appended (for the message body the
          * CamelDropboxPutFileName or CamelFileName header, else the message
          * id). get: the file to download, or the folder whose files are
-         * downloaded (only the files directly in it: a subfolder is skipped).
-         * del: the file or folder to delete, a folder with all its content.
-         * move: the file or folder to move. search: the folder to search in,
-         * with its subfolders. The CamelDropboxRemotePath header overrides it
-         * for the producer.
+         * downloaded (only the files directly in it, unless recursive is
+         * enabled). del: the file or folder to delete, a folder with all its
+         * content. move: the file or folder to move. search: the folder to
+         * search in, with its subfolders (required by the search producer; when
+         * not set, a search consumer searches the whole Dropbox). The
+         * CamelDropboxRemotePath header overrides it for the producer.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 

@@ -301,7 +301,7 @@ public final class DropboxAPIFacade {
     }
 
     /**
-     * Get the content of every file inside the remote path.
+     * Get the content of every file directly inside the remote path (a subfolder is skipped).
      *
      * @param  remotePath       the remote path where to download from
      * @return                  a result object with the content (ByteArrayOutputStream) of every files inside the
@@ -309,17 +309,35 @@ public final class DropboxAPIFacade {
      * @throws DropboxException if an error occurs
      */
     public DropboxFileDownloadResult get(String remotePath) throws DropboxException {
-        return new DropboxFileDownloadResult(downloadFilesInFolder(remotePath));
+        return get(remotePath, false);
     }
 
-    private Map<String, Object> downloadFilesInFolder(String path) throws DropboxException {
+    /**
+     * Get the content of every file inside the remote path.
+     *
+     * @param  remotePath       the remote path where to download from
+     * @param  recursive        whether the files in all subfolders of a folder are downloaded as well, otherwise only
+     *                          the files directly in the folder
+     * @return                  a result object with the content (ByteArrayOutputStream) of every files inside the
+     *                          remote path, keyed by the path of the file on Dropbox.
+     * @throws DropboxException if an error occurs
+     */
+    public DropboxFileDownloadResult get(String remotePath, boolean recursive) throws DropboxException {
+        return new DropboxFileDownloadResult(downloadFilesInFolder(remotePath, recursive));
+    }
+
+    private Map<String, Object> downloadFilesInFolder(String path, boolean recursive) throws DropboxException {
         try {
-            ListFolderResult folderResult = client.files().listFolder(path.equals("/") ? "" : path);
+            String folder = path.equals("/") ? "" : path;
+            ListFolderResult folderResult = recursive
+                    ? client.files().listFolderBuilder(folder).withRecursive(true).start()
+                    : client.files().listFolder(folder);
             Map<String, Object> returnMap = new LinkedHashMap<>();
             while (true) {
                 for (Metadata entry : folderResult.getEntries()) {
                     if (!(entry instanceof FileMetadata)) {
-                        // only the files directly in the folder are downloaded: skip a subfolder
+                        // a folder entry is not downloaded: without recursive its files are not listed either,
+                        // with recursive they are listed as entries of their own
                         LOG.debug("skipping path={} as it is not a file", entry.getPathDisplay());
                         continue;
                     }

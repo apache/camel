@@ -25,12 +25,14 @@ import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 
 import com.dropbox.core.DbxDownloader;
 import com.dropbox.core.v2.DbxClientV2;
 import com.dropbox.core.v2.files.DbxUserFilesRequests;
+import com.dropbox.core.v2.files.DbxUserListFolderBuilder;
 import com.dropbox.core.v2.files.DownloadError;
 import com.dropbox.core.v2.files.DownloadErrorException;
 import com.dropbox.core.v2.files.FileMetadata;
@@ -43,8 +45,12 @@ import com.dropbox.core.v2.files.Metadata;
 import com.dropbox.core.v2.files.UploadBuilder;
 import com.dropbox.core.v2.files.WriteMode;
 import org.apache.camel.CamelContext;
+import org.apache.camel.Exchange;
+import org.apache.camel.Producer;
+import org.apache.camel.component.dropbox.DropboxEndpoint;
 import org.apache.camel.component.dropbox.dto.DropboxFileDownloadResult;
 import org.apache.camel.component.dropbox.dto.DropboxFileUploadResult;
+import org.apache.camel.component.dropbox.util.DropboxConstants;
 import org.apache.camel.component.dropbox.util.DropboxException;
 import org.apache.camel.component.dropbox.util.DropboxResultCode;
 import org.apache.camel.component.dropbox.util.DropboxUploadMode;
@@ -65,6 +71,7 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyLong;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
@@ -130,6 +137,70 @@ class DropboxAPIFacadeTest {
 
         assertEquals(List.of("/docs/a.txt", "/docs/b.txt"), new ArrayList<>(result.getEntries().keySet()),
                 "the files of the folder, without its subfolder");
+    }
+
+    @Test
+    void getOfFolderWithoutRecursiveSkipsTheFilesOfSubfolders() throws Exception {
+        when(files.listFolder("/docs")).thenReturn(
+                new ListFolderResult(List.of(file("/docs/a.txt"), folder("/docs/sub")), "cursor-1", false));
+
+        DropboxFileDownloadResult result = new DropboxAPIFacade(client, new DefaultExchange(context)).get("/docs", false);
+
+        assertEquals(List.of("/docs/a.txt"), new ArrayList<>(result.getEntries().keySet()));
+        verify(files, never()).listFolderBuilder(anyString());
+        verify(files, never()).download("/docs/sub/a.txt");
+    }
+
+    @Test
+    void getOfFolderWithRecursiveIncludesTheFilesOfSubfolders() throws Exception {
+        DbxUserListFolderBuilder builder = recursiveListing("/docs");
+
+        DropboxFileDownloadResult result = new DropboxAPIFacade(client, new DefaultExchange(context)).get("/docs", true);
+
+        // keyed by the full path, so the two a.txt files are told apart
+        assertEquals(List.of("/docs/a.txt", "/docs/sub/a.txt", "/docs/sub/deeper/c.txt"),
+                new ArrayList<>(result.getEntries().keySet()));
+        verify(builder).withRecursive(true);
+        verify(files, never()).listFolder(anyString());
+    }
+
+    @Test
+    void getProducerUsesTheRecursiveOption() throws Exception {
+        recursiveListing("/docs");
+        context.getRegistry().bind("dbx", client);
+        DropboxEndpoint endpoint = context.getEndpoint("dropbox://get?accessToken=accessToken&expireIn=1000"
+                                                       + "&refreshToken=refreshToken&apiKey=apiKey&apiSecret=apiSecret"
+                                                       + "&client=#dbx&remotePath=/docs&recursive=true",
+                DropboxEndpoint.class);
+        Producer producer = endpoint.createProducer();
+        producer.start();
+        try {
+            Exchange exchange = new DefaultExchange(context);
+            producer.process(exchange);
+
+            assertEquals("/docs/a.txt\n/docs/sub/a.txt\n/docs/sub/deeper/c.txt\n",
+                    exchange.getIn().getHeader(DropboxConstants.DOWNLOADED_FILES));
+            assertEquals(Set.of("/docs/a.txt", "/docs/sub/a.txt", "/docs/sub/deeper/c.txt"),
+                    exchange.getIn().getBody(Map.class).keySet());
+        } finally {
+            producer.stop();
+        }
+    }
+
+    /**
+     * A recursive listing of the folder in two pages, as the service answers it: the folders are entries of their own
+     * and the files of the subfolders follow.
+     */
+    private DbxUserListFolderBuilder recursiveListing(String folder) throws Exception {
+        DbxUserListFolderBuilder builder = mock(DbxUserListFolderBuilder.class);
+        when(files.listFolderBuilder(folder)).thenReturn(builder);
+        when(builder.withRecursive(true)).thenReturn(builder);
+        when(builder.start()).thenReturn(new ListFolderResult(
+                List.of(folder(folder), file(folder + "/a.txt"), folder(folder + "/sub")), "cursor-1", true));
+        when(files.listFolderContinue("cursor-1")).thenReturn(new ListFolderResult(
+                List.of(file(folder + "/sub/a.txt"), folder(folder + "/sub/deeper"), file(folder + "/sub/deeper/c.txt")),
+                "cursor-2", false));
+        return builder;
     }
 
     @Test
