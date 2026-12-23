@@ -25,9 +25,10 @@ You must have access to a CyberArk Conjur instance and have the necessary creden
 cyberark-vault:label[?options]
 ----
 
-Where `label` is a logical name for the endpoint.
+Where `label` is the default ID of the secret, which is the ID of a Conjur variable, for example `db/password`.
 
-You can specify the secret ID either as a URI parameter or via a message header (`CamelCyberArkVaultSecretId`).
+The `secretId` option of the endpoint replaces the ID given by `label`, and the `CamelCyberArkVaultSecretId` message
+header replaces both.
 
 You can append query options to the URI in the following format:
 
@@ -350,6 +351,9 @@ YAML::
 ----
 ====
 
+NOTE: When the secret ID comes from a message header, whoever sends the message chooses which secret is read.
+Check the value in the route before the `cyberark-vault` endpoint, or map it from a fixed set of secret IDs.
+
 Retrieve a specific version of a secret:
 
 [tabs]
@@ -574,6 +578,9 @@ YAML::
             message: "Secret ${header.secretPath} created/updated"
 ----
 ====
+
+NOTE: When the secret ID comes from a message header, whoever sends the message chooses which secret is written.
+Check the value in the route before the `cyberark-vault` endpoint, or map it from a fixed set of secret IDs.
 
 === SSL Certificate Verification
 

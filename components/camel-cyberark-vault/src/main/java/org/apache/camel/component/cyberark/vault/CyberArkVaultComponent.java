@@ -43,6 +43,7 @@ public class CyberArkVaultComponent extends DefaultComponent {
                 = this.configuration != null ? this.configuration.copy() : new CyberArkVaultConfiguration();
 
         CyberArkVaultEndpoint endpoint = new CyberArkVaultEndpoint(uri, this, configuration);
+        endpoint.getConfiguration().setLabel(remaining);
         endpoint.getConfiguration().setSecretId(remaining);
         setProperties(endpoint, parameters);
 
@@ -79,5 +80,25 @@ public class CyberArkVaultComponent extends DefaultComponent {
      */
     public void setConfiguration(CyberArkVaultConfiguration configuration) {
         this.configuration = configuration;
+    }
+
+    @Deprecated
+    public String getSecretId() {
+        return configuration != null ? configuration.getSecretId() : null;
+    }
+
+    /**
+     * The ID of the secret. It has no effect on the component.
+     */
+    @Deprecated
+    @Metadata(description = "The ID of the secret. It has no effect on the component.",
+              deprecationNote = "This option has no effect, because the URI path of every endpoint sets the ID of the secret."
+                                + " Set the ID of the secret in the endpoint URI, or with the CamelCyberArkVaultSecretId"
+                                + " header.")
+    public void setSecretId(String secretId) {
+        if (configuration == null) {
+            configuration = new CyberArkVaultConfiguration();
+        }
+        configuration.setSecretId(secretId);
     }
 }
