@@ -64,8 +64,9 @@ public interface DropboxEndpointBuilderFactory {
         /**
          * The text to search for with the search operation, the query of the
          * Dropbox search (files/search_v2), at most 1000 characters. Required
-         * by search: without a query the search fails. The CamelDropboxQuery
-         * header overrides it for the producer.
+         * by search: without a query a search consumer fails to start, and a
+         * search producer fails the exchange. The CamelDropboxQuery header
+         * overrides it for the producer.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -84,11 +85,11 @@ public interface DropboxEndpointBuilderFactory {
          * /, the name of the local file is appended (for the message body the
          * CamelDropboxPutFileName or CamelFileName header, else the message
          * id). get: the file to download, or the folder whose files are
-         * downloaded (only the files directly in it: the download fails when
-         * the folder has a subfolder). del: the file or folder to delete, a
-         * folder with all its content. move: the file or folder to move.
-         * search: the folder to search in, with its subfolders. The
-         * CamelDropboxRemotePath header overrides it for the producer.
+         * downloaded (only the files directly in it: a subfolder is skipped).
+         * del: the file or folder to delete, a folder with all its content.
+         * move: the file or folder to move. search: the folder to search in,
+         * with its subfolders. The CamelDropboxRemotePath header overrides it
+         * for the producer.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -404,8 +405,9 @@ public interface DropboxEndpointBuilderFactory {
         /**
          * The text to search for with the search operation, the query of the
          * Dropbox search (files/search_v2), at most 1000 characters. Required
-         * by search: without a query the search fails. The CamelDropboxQuery
-         * header overrides it for the producer.
+         * by search: without a query a search consumer fails to start, and a
+         * search producer fails the exchange. The CamelDropboxQuery header
+         * overrides it for the producer.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -424,11 +426,11 @@ public interface DropboxEndpointBuilderFactory {
          * /, the name of the local file is appended (for the message body the
          * CamelDropboxPutFileName or CamelFileName header, else the message
          * id). get: the file to download, or the folder whose files are
-         * downloaded (only the files directly in it: the download fails when
-         * the folder has a subfolder). del: the file or folder to delete, a
-         * folder with all its content. move: the file or folder to move.
-         * search: the folder to search in, with its subfolders. The
-         * CamelDropboxRemotePath header overrides it for the producer.
+         * downloaded (only the files directly in it: a subfolder is skipped).
+         * del: the file or folder to delete, a folder with all its content.
+         * move: the file or folder to move. search: the folder to search in,
+         * with its subfolders. The CamelDropboxRemotePath header overrides it
+         * for the producer.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -789,8 +791,9 @@ public interface DropboxEndpointBuilderFactory {
         /**
          * The text to search for with the search operation, the query of the
          * Dropbox search (files/search_v2), at most 1000 characters. Required
-         * by search: without a query the search fails. The CamelDropboxQuery
-         * header overrides it for the producer.
+         * by search: without a query a search consumer fails to start, and a
+         * search producer fails the exchange. The CamelDropboxQuery header
+         * overrides it for the producer.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -809,11 +812,11 @@ public interface DropboxEndpointBuilderFactory {
          * /, the name of the local file is appended (for the message body the
          * CamelDropboxPutFileName or CamelFileName header, else the message
          * id). get: the file to download, or the folder whose files are
-         * downloaded (only the files directly in it: the download fails when
-         * the folder has a subfolder). del: the file or folder to delete, a
-         * folder with all its content. move: the file or folder to move.
-         * search: the folder to search in, with its subfolders. The
-         * CamelDropboxRemotePath header overrides it for the producer.
+         * downloaded (only the files directly in it: a subfolder is skipped).
+         * del: the file or folder to delete, a folder with all its content.
+         * move: the file or folder to move. search: the folder to search in,
+         * with its subfolders. The CamelDropboxRemotePath header overrides it
+         * for the producer.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 

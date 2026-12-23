@@ -83,7 +83,7 @@ public class DropboxConfiguration {
                             + " when the path does not exist yet and ends with /, the name of the local file is appended"
                             + " (for the message body the CamelDropboxPutFileName or CamelFileName header, else the message"
                             + " id). get: the file to download, or the folder whose files are downloaded (only the"
-                            + " files directly in it: the download fails when the folder has a subfolder). del: the file or folder to delete, a folder"
+                            + " files directly in it: a subfolder is skipped). del: the file or folder to delete, a folder"
                             + " with all its content. move: the file or folder to move. search: the folder to search in,"
                             + " with its subfolders. The CamelDropboxRemotePath header overrides it for the producer.")
     private String remotePath;
@@ -96,8 +96,9 @@ public class DropboxConfiguration {
     //search query on dropbox
     @UriParam(label = "common",
               description = "The text to search for with the search operation, the query of the Dropbox search"
-                            + " (files/search_v2), at most 1000 characters. Required by search: without a query the"
-                            + " search fails. The CamelDropboxQuery header overrides it for the producer.")
+                            + " (files/search_v2), at most 1000 characters. Required by search: without a query a"
+                            + " search consumer fails to start, and a search producer fails the exchange. The"
+                            + " CamelDropboxQuery header overrides it for the producer.")
     private String query;
     //in case of uploading if force or add existing file
     @UriParam(label = "producer",
@@ -241,9 +242,9 @@ public class DropboxConfiguration {
      * The path on Dropbox, starting with /. put: where to upload to, by default the localPath; when the path does not
      * exist yet and ends with /, the name of the local file is appended (for the message body the
      * CamelDropboxPutFileName or CamelFileName header, else the message id). get: the file to download, or the folder
-     * whose files are downloaded (only the files directly in it: the download fails when the folder has a subfolder).
-     * del: the file or folder to delete, a folder with all its content. move: the file or folder to move. search: the
-     * folder to search in, with its subfolders. The CamelDropboxRemotePath header overrides it for the producer.
+     * whose files are downloaded (only the files directly in it: a subfolder is skipped). del: the file or folder to
+     * delete, a folder with all its content. move: the file or folder to move. search: the folder to search in, with
+     * its subfolders. The CamelDropboxRemotePath header overrides it for the producer.
      */
     public void setRemotePath(String remotePath) {
         this.remotePath = remotePath;
@@ -267,8 +268,8 @@ public class DropboxConfiguration {
 
     /**
      * The text to search for with the search operation, the query of the Dropbox search (files/search_v2), at most 1000
-     * characters. Required by search: without a query the search fails. The CamelDropboxQuery header overrides it for
-     * the producer.
+     * characters. Required by search: without a query a search consumer fails to start, and a search producer fails the
+     * exchange. The CamelDropboxQuery header overrides it for the producer.
      */
     public void setQuery(String query) {
         this.query = query;

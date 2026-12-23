@@ -4228,3 +4228,12 @@ name builder of `xmlsecurity-verify` no longer has methods for these headers: us
 
 The `secureValidation` option of `xmlsecurity-verify` is deprecated. Secure validation is always enabled, and setting
 the option to `false` has no effect. You can remove the option from your endpoints.
+
+=== camel-dropbox - spaces in the CamelDropboxRemotePath header, consumers check their options
+
+The `CamelDropboxRemotePath` header is now used as is. Before, each whitespace character in it was replaced with
+`+`, so a header of `/my docs/a.txt` worked on the Dropbox path `/my+docs/a.txt`. If you relied on this, put the `+`
+in the header yourself.
+
+A `dropbox:search` consumer without the `query` option, and a `dropbox:get` consumer without the `remotePath` option,
+now fail to start with a `DropboxException`. Before, such a consumer started, and failed at each poll.

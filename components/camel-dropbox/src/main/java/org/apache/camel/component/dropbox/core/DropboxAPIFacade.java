@@ -21,6 +21,7 @@ import java.io.File;
 import java.io.FileInputStream;
 import java.io.IOException;
 import java.io.InputStream;
+import java.nio.file.Path;
 import java.util.AbstractMap;
 import java.util.ArrayList;
 import java.util.Collection;
@@ -150,16 +151,14 @@ public final class DropboxAPIFacade {
             }
 
             HashMap<String, DropboxResultCode> resultMap = new HashMap<>(listFiles.size());
+            // the files are listed as absolute paths, also for a relative localPath: relativize them to the folder
+            Path localFolder = fileLocalPath.toPath().toAbsolutePath().normalize();
             for (File file : listFiles) {
-                String absPath = file.getAbsolutePath();
-                int indexRemainingPath = localPath.length();
-                if (!localPath.endsWith("/")) {
-                    indexRemainingPath += 1;
-                }
-                String remainingPath = absPath.substring(indexRemainingPath);
+                String remainingPath = localFolder.relativize(file.toPath().toAbsolutePath().normalize()).toString()
+                        .replace(File.separatorChar, '/');
                 dropboxPath = dropboxPath + remainingPath;
                 try {
-                    LOG.debug("Uploading: {},{}", fileLocalPath, dropboxPath);
+                    LOG.debug("Uploading: {},{}", file, dropboxPath);
                     FileMetadata uploadedFile = putSingleFile(file, dropboxPath, mode);
                     if (uploadedFile == null) {
                         resultMap.put(dropboxPath, DropboxResultCode.KO);
@@ -173,7 +172,7 @@ public final class DropboxAPIFacade {
             }
             return new DropboxFileUploadResult(resultMap);
         } else {
-            return null;
+            throw new DropboxException(localPath + " is neither a file nor a directory");
         }
     }
 
@@ -319,6 +318,11 @@ public final class DropboxAPIFacade {
             Map<String, Object> returnMap = new LinkedHashMap<>();
             while (true) {
                 for (Metadata entry : folderResult.getEntries()) {
+                    if (!(entry instanceof FileMetadata)) {
+                        // only the files directly in the folder are downloaded: skip a subfolder
+                        LOG.debug("skipping path={} as it is not a file", entry.getPathDisplay());
+                        continue;
+                    }
                     Map.Entry<String, Object> singleFile = downloadSingleFile(entry.getPathDisplay());
                     if (singleFile == null) {
                         continue;
@@ -333,20 +337,13 @@ public final class DropboxAPIFacade {
             }
             return returnMap;
         } catch (ListFolderErrorException e) {
-            try (DbxDownloader<FileMetadata> listing = client.files().download(path)) {
-                if (listing == null) {
-                    return Map.of();
-                } else {
-                    LOG.debug("downloading a single file...");
-                    Map.Entry<String, Object> entry = downloadSingleFile(path);
-                    if (entry == null) {
-                        return Map.of();
-                    }
-                    return Map.of(entry.getKey(), entry.getValue());
-                }
-            } catch (DbxException dbxException) {
-                throw new DropboxException(dbxException);
+            // the path is not a folder: download it as a single file
+            LOG.debug("downloading a single file...");
+            Map.Entry<String, Object> entry = downloadSingleFile(path);
+            if (entry == null) {
+                return Map.of();
             }
+            return Map.of(entry.getKey(), entry.getValue());
         } catch (DbxException e) {
             throw new DropboxException(e);
         }
