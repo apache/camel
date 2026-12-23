@@ -27,7 +27,7 @@ public final class HiveMQConstants {
     @Metadata(description = "The topic of the received message, set by the consumer. With a wildcard subscription it is"
                             + " the actual topic name. The producer does not read this header: use CamelHiveMQOverrideTopic"
                             + " to publish to another topic.",
-              javaType = "String")
+              label = "consumer", javaType = "String")
     public static final String MQTT_TOPIC = "CamelHiveMQTopic";
 
     /**
@@ -57,7 +57,7 @@ public final class HiveMQConstants {
     @Metadata(description = "The topic that the producer publishes to instead of the topic of the endpoint. toD sets it to"
                             + " the topic of its URI and removes it after the send, but keeps a header that is already set,"
                             + " which then replaces the topic of the toD URI.",
-              javaType = "String")
+              label = "producer", javaType = "String")
     public static final String OVERRIDE_TOPIC = "CamelHiveMQOverrideTopic";
 
     public static final String DEFAULT_HOST = "localhost";

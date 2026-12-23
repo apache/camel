@@ -21,7 +21,10 @@ import java.util.Date;
 import java.util.HashMap;
 import java.util.Map;
 
+import org.apache.camel.CamelExchangeException;
 import org.apache.camel.EndpointInject;
+import org.apache.camel.Exchange;
+import org.apache.camel.NoSuchBeanException;
 import org.apache.camel.builder.RouteBuilder;
 import org.apache.camel.component.mock.MockEndpoint;
 import org.apache.camel.spi.Registry;
@@ -35,9 +38,11 @@ import org.springframework.batch.core.configuration.JobRegistry;
 import org.springframework.batch.core.job.Job;
 import org.springframework.batch.core.launch.JobLauncher;
 
-import static org.apache.camel.test.junit6.TestSupport.header;
+import static org.junit.jupiter.api.Assertions.assertInstanceOf;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
 @MockitoSettings(strictness = Strictness.LENIENT)
@@ -88,9 +93,17 @@ public class SpringBatchEndpointDynamicTest extends CamelTestSupport {
         errorEndpoint.expectedMessageCount(1);
 
         //dynamic job should fail as header is not present and the job is dynamic
-        TestSupport.sendBody(template, "direct:dyanmic?block=false", "Start the job, please.");
+        TestSupport.sendBody(template, "direct:dynamic", "Start the job, please.");
         mockEndpoint.assertIsSatisfied();
-        mockEndpoint.assertIsSatisfied();
+        errorEndpoint.assertIsSatisfied();
+
+        Exception cause = errorEndpoint.getReceivedExchanges().get(0).getProperty(Exchange.EXCEPTION_CAUGHT, Exception.class);
+        assertInstanceOf(CamelExchangeException.class, cause);
+        assertTrue(cause.getMessage().startsWith("The header " + SpringBatchConstants.JOB_NAME
+                                                 + " with the name of the job to launch is required, as the endpoint has"
+                                                 + " jobFromHeader=true"),
+                cause.getMessage());
+        verifyNoInteractions(jobLauncher);
     }
 
     @Test
@@ -100,11 +113,15 @@ public class SpringBatchEndpointDynamicTest extends CamelTestSupport {
         errorEndpoint.expectedMessageCount(1);
 
         //dynamic job should fail as header is present but the job does not exist
-        header(SpringBatchConstants.JOB_NAME).append("thisJobDoesNotExsistAtAll" + Date.from(Instant.now()));
-        TestSupport.sendBody(template, "direct:dyanmic?block=false", "Start the job, please.");
+        TestSupport.sendBody(template, "direct:dynamic", "Start the job, please.",
+                Map.of(SpringBatchConstants.JOB_NAME, "thisJobDoesNotExsistAtAll" + Date.from(Instant.now())));
 
         mockEndpoint.assertIsSatisfied();
-        mockEndpoint.assertIsSatisfied();
+        errorEndpoint.assertIsSatisfied();
+
+        Exception cause = errorEndpoint.getReceivedExchanges().get(0).getProperty(Exchange.EXCEPTION_CAUGHT, Exception.class);
+        assertInstanceOf(NoSuchBeanException.class, cause);
+        verifyNoInteractions(jobLauncher);
     }
 
     @Test

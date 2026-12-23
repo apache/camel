@@ -41,6 +41,7 @@ import com.google.cloud.functions.v1.GenerateDownloadUrlRequest;
 import com.google.cloud.functions.v1.GenerateDownloadUrlResponse;
 import com.google.cloud.functions.v1.GenerateUploadUrlRequest;
 import com.google.cloud.functions.v1.GenerateUploadUrlResponse;
+import com.google.cloud.functions.v1.GetFunctionRequest;
 import com.google.cloud.functions.v1.HttpsTrigger;
 import com.google.cloud.functions.v1.ListFunctionsRequest;
 import com.google.cloud.functions.v1.LocationName;
@@ -127,8 +128,14 @@ public class GoogleCloudFunctionsProducer extends DefaultProducer {
     private void getFunction(CloudFunctionsServiceClient client, Exchange exchange) throws InvalidPayloadException {
         CloudFunction response = null;
         if (getConfiguration().isPojoRequest()) {
-            CloudFunctionName request = exchange.getIn().getMandatoryBody(CloudFunctionName.class);
-            response = client.getFunction(request);
+            Object body = exchange.getIn().getBody();
+            if (body instanceof GetFunctionRequest request) {
+                response = client.getFunction(request);
+            } else {
+                // a CloudFunctionName, as before
+                CloudFunctionName request = exchange.getIn().getMandatoryBody(CloudFunctionName.class);
+                response = client.getFunction(request);
+            }
         } else {
             CloudFunctionName cfName = CloudFunctionName.of(getConfiguration().getProject(),
                     getConfiguration().getLocation(), getConfiguration().getFunctionName());
