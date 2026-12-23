@@ -9285,6 +9285,8 @@ public class StaticEndpointBuilders {
      * The operation that the producer performs: createInstance, deleteInstance,
      * listInstances, queryInstance or updateInstance. The
      * CamelHwCloudDmsOperation exchange property replaces this option.
+     * There are 5 enums and the value can be one of: createInstance,
+     * deleteInstance, listInstances, queryInstance, updateInstance
      * 
      * @param path operation
      * @return the dsl builder
@@ -9307,6 +9309,8 @@ public class StaticEndpointBuilders {
      * The operation that the producer performs: createInstance, deleteInstance,
      * listInstances, queryInstance or updateInstance. The
      * CamelHwCloudDmsOperation exchange property replaces this option.
+     * There are 5 enums and the value can be one of: createInstance,
+     * deleteInstance, listInstances, queryInstance, updateInstance
      * 
      * @param componentName to use a custom component name for the endpoint
      * instead of the default name
