@@ -74,4 +74,15 @@ public class TahuHostEndpoint extends TahuDefaultEndpoint {
         return hostId;
     }
 
+    /**
+     * Only an Edge Node endpoint of tahu-edge uses rebirthDebounceDelay, so it is not an option of tahu-host. The
+     * setter is kept so that an existing tahu-host URI with the option still starts; the value is not used.
+     *
+     * @deprecated tahu-host does not use rebirthDebounceDelay: remove it from the endpoint
+     */
+    @Deprecated(since = "4.25.0")
+    public void setRebirthDebounceDelay(long rebirthDebounceDelay) {
+        getConfiguration().setRebirthDebounceDelay(rebirthDebounceDelay);
+    }
+
 }

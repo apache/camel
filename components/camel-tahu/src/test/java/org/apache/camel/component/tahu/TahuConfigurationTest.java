@@ -18,7 +18,6 @@ package org.apache.camel.component.tahu;
 
 import java.util.List;
 
-import org.apache.camel.ResolveEndpointFailedException;
 import org.apache.camel.test.junit6.CamelTestSupport;
 import org.apache.camel.test.junit6.TestSupport;
 import org.eclipse.tahu.model.MqttServerDefinition;
@@ -28,7 +27,6 @@ import org.slf4j.LoggerFactory;
 
 import static org.hamcrest.MatcherAssert.assertThat;
 import static org.hamcrest.Matchers.allOf;
-import static org.hamcrest.Matchers.containsString;
 import static org.hamcrest.Matchers.hasItems;
 import static org.hamcrest.Matchers.hasProperty;
 import static org.hamcrest.Matchers.hasSize;
@@ -36,7 +34,6 @@ import static org.hamcrest.Matchers.is;
 import static org.hamcrest.Matchers.notNullValue;
 import static org.hamcrest.Matchers.nullValue;
 import static org.hamcrest.Matchers.startsWith;
-import static org.junit.jupiter.api.Assertions.assertThrows;
 
 @SuppressWarnings("unused")
 public class TahuConfigurationTest extends CamelTestSupport {
@@ -134,13 +131,14 @@ public class TahuConfigurationTest extends CamelTestSupport {
     }
 
     @Test
-    public void hostAppRejectsRebirthDebounceDelay() {
-        // only an Edge Node uses rebirthDebounceDelay, so it is not an option of tahu-host
+    public void hostAppStillAcceptsDeprecatedRebirthDebounceDelay() throws Exception {
+        // rebirthDebounceDelay is not an option of tahu-host any more (only an Edge Node uses it), but an existing URI
+        // with it still starts
         String uri = TahuConstants.HOST_APP_SCHEME + ":RebirthHostApp?rebirthDebounceDelay=2000";
 
-        ResolveEndpointFailedException e = assertThrows(ResolveEndpointFailedException.class,
-                () -> context.getEndpoint(uri));
-        assertThat(e.getMessage(), containsString("rebirthDebounceDelay"));
+        try (TahuDefaultEndpoint endpoint = TestSupport.resolveMandatoryEndpoint(context, uri, TahuDefaultEndpoint.class)) {
+            assertThat(endpoint, hasProperty("hostId", is("RebirthHostApp")));
+        }
     }
 
     @Test
