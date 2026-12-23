@@ -219,6 +219,30 @@ class CouchbaseStartupChecksTest {
     }
 
     @Test
+    void theViewQueryTakesTheSdkDefaultWhenQueryTimeoutIs0() throws Exception {
+        assertEquals(Optional.empty(), pollViewOptions(URI + VIEW + "&queryTimeout=0").build().timeout());
+    }
+
+    /** 2500 used to mean "not set", so an explicit 2500 was not applied. */
+    @Test
+    void theViewQueryTakesAnExplicitQueryTimeoutOf2500() throws Exception {
+        assertEquals(Optional.of(Duration.ofMillis(2500)),
+                pollViewOptions(URI + VIEW + "&queryTimeout=2500").build().timeout());
+    }
+
+    @Test
+    void aNegativeQueryTimeoutFailsAtStartupOfTheConsumer() {
+        Exception e = assertThrows(Exception.class, () -> startConsumer(URI + "&queryTimeout=-1"));
+        assertEquals("queryTimeout must not be negative (queryTimeout=-1): use 0 for the SDK default", startupFailure(e));
+    }
+
+    @Test
+    void aNegativeQueryTimeoutFailsAtStartupOfTheProducer() {
+        Exception e = assertThrows(Exception.class, () -> startProducer(URI + "&queryTimeout=-1"));
+        assertEquals("queryTimeout must not be negative (queryTimeout=-1): use 0 for the SDK default", startupFailure(e));
+    }
+
+    @Test
     void theReadOfADocumentTakes2500MillisWhenQueryTimeoutIsNotSet() throws Exception {
         assertEquals(Optional.of(Duration.ofMillis(2500)), pollReadTimeout(URI));
     }

@@ -1248,33 +1248,35 @@ public interface CouchbaseEndpointBuilderFactory {
         }
         /**
          * The timeout in milliseconds of the SQL++ queries and the view queries
-         * of the consumer. When not set, the SDK default (75 seconds) applies.
-         * It is also the timeout of CCB_GET and of the read of a document by
-         * the consumer, 2500 milliseconds when not set, and the shortest
-         * timeout of CCB_PUT, CCB_DEL and the remove of the consumer (see
-         * producerRetryAttempts).
+         * of the consumer. 0 or not set means the SDK default (75 seconds); a
+         * negative value fails at startup. It is also the timeout of CCB_GET
+         * and of the read of a document by the consumer, 2500 milliseconds when
+         * 0, and the shortest timeout of CCB_PUT, CCB_DEL and the remove of the
+         * consumer (see producerRetryAttempts).
          * 
-         * The option is a: <code>java.lang.Long</code> type.
+         * The option is a: <code>long</code> type.
          * 
+         * Default: 0
          * Group: advanced
          * 
          * @param queryTimeout the value to set
          * @return the dsl builder
          */
-        default AdvancedCouchbaseEndpointConsumerBuilder queryTimeout(Long queryTimeout) {
+        default AdvancedCouchbaseEndpointConsumerBuilder queryTimeout(long queryTimeout) {
             doSetProperty("queryTimeout", queryTimeout);
             return this;
         }
         /**
          * The timeout in milliseconds of the SQL++ queries and the view queries
-         * of the consumer. When not set, the SDK default (75 seconds) applies.
-         * It is also the timeout of CCB_GET and of the read of a document by
-         * the consumer, 2500 milliseconds when not set, and the shortest
-         * timeout of CCB_PUT, CCB_DEL and the remove of the consumer (see
-         * producerRetryAttempts).
+         * of the consumer. 0 or not set means the SDK default (75 seconds); a
+         * negative value fails at startup. It is also the timeout of CCB_GET
+         * and of the read of a document by the consumer, 2500 milliseconds when
+         * 0, and the shortest timeout of CCB_PUT, CCB_DEL and the remove of the
+         * consumer (see producerRetryAttempts).
          * 
-         * The option will be converted to a <code>java.lang.Long</code> type.
+         * The option will be converted to a <code>long</code> type.
          * 
+         * Default: 0
          * Group: advanced
          * 
          * @param queryTimeout the value to set
@@ -1751,33 +1753,35 @@ public interface CouchbaseEndpointBuilderFactory {
         }
         /**
          * The timeout in milliseconds of the SQL++ queries and the view queries
-         * of the consumer. When not set, the SDK default (75 seconds) applies.
-         * It is also the timeout of CCB_GET and of the read of a document by
-         * the consumer, 2500 milliseconds when not set, and the shortest
-         * timeout of CCB_PUT, CCB_DEL and the remove of the consumer (see
-         * producerRetryAttempts).
+         * of the consumer. 0 or not set means the SDK default (75 seconds); a
+         * negative value fails at startup. It is also the timeout of CCB_GET
+         * and of the read of a document by the consumer, 2500 milliseconds when
+         * 0, and the shortest timeout of CCB_PUT, CCB_DEL and the remove of the
+         * consumer (see producerRetryAttempts).
          * 
-         * The option is a: <code>java.lang.Long</code> type.
+         * The option is a: <code>long</code> type.
          * 
+         * Default: 0
          * Group: advanced
          * 
          * @param queryTimeout the value to set
          * @return the dsl builder
          */
-        default AdvancedCouchbaseEndpointProducerBuilder queryTimeout(Long queryTimeout) {
+        default AdvancedCouchbaseEndpointProducerBuilder queryTimeout(long queryTimeout) {
             doSetProperty("queryTimeout", queryTimeout);
             return this;
         }
         /**
          * The timeout in milliseconds of the SQL++ queries and the view queries
-         * of the consumer. When not set, the SDK default (75 seconds) applies.
-         * It is also the timeout of CCB_GET and of the read of a document by
-         * the consumer, 2500 milliseconds when not set, and the shortest
-         * timeout of CCB_PUT, CCB_DEL and the remove of the consumer (see
-         * producerRetryAttempts).
+         * of the consumer. 0 or not set means the SDK default (75 seconds); a
+         * negative value fails at startup. It is also the timeout of CCB_GET
+         * and of the read of a document by the consumer, 2500 milliseconds when
+         * 0, and the shortest timeout of CCB_PUT, CCB_DEL and the remove of the
+         * consumer (see producerRetryAttempts).
          * 
-         * The option will be converted to a <code>java.lang.Long</code> type.
+         * The option will be converted to a <code>long</code> type.
          * 
+         * Default: 0
          * Group: advanced
          * 
          * @param queryTimeout the value to set
@@ -1974,33 +1978,35 @@ public interface CouchbaseEndpointBuilderFactory {
         }
         /**
          * The timeout in milliseconds of the SQL++ queries and the view queries
-         * of the consumer. When not set, the SDK default (75 seconds) applies.
-         * It is also the timeout of CCB_GET and of the read of a document by
-         * the consumer, 2500 milliseconds when not set, and the shortest
-         * timeout of CCB_PUT, CCB_DEL and the remove of the consumer (see
-         * producerRetryAttempts).
+         * of the consumer. 0 or not set means the SDK default (75 seconds); a
+         * negative value fails at startup. It is also the timeout of CCB_GET
+         * and of the read of a document by the consumer, 2500 milliseconds when
+         * 0, and the shortest timeout of CCB_PUT, CCB_DEL and the remove of the
+         * consumer (see producerRetryAttempts).
          * 
-         * The option is a: <code>java.lang.Long</code> type.
+         * The option is a: <code>long</code> type.
          * 
+         * Default: 0
          * Group: advanced
          * 
          * @param queryTimeout the value to set
          * @return the dsl builder
          */
-        default AdvancedCouchbaseEndpointBuilder queryTimeout(Long queryTimeout) {
+        default AdvancedCouchbaseEndpointBuilder queryTimeout(long queryTimeout) {
             doSetProperty("queryTimeout", queryTimeout);
             return this;
         }
         /**
          * The timeout in milliseconds of the SQL++ queries and the view queries
-         * of the consumer. When not set, the SDK default (75 seconds) applies.
-         * It is also the timeout of CCB_GET and of the read of a document by
-         * the consumer, 2500 milliseconds when not set, and the shortest
-         * timeout of CCB_PUT, CCB_DEL and the remove of the consumer (see
-         * producerRetryAttempts).
+         * of the consumer. 0 or not set means the SDK default (75 seconds); a
+         * negative value fails at startup. It is also the timeout of CCB_GET
+         * and of the read of a document by the consumer, 2500 milliseconds when
+         * 0, and the shortest timeout of CCB_PUT, CCB_DEL and the remove of the
+         * consumer (see producerRetryAttempts).
          * 
-         * The option will be converted to a <code>java.lang.Long</code> type.
+         * The option will be converted to a <code>long</code> type.
          * 
+         * Default: 0
          * Group: advanced
          * 
          * @param queryTimeout the value to set

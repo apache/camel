@@ -72,7 +72,7 @@ public class CouchbaseEndpointConfigurer extends PropertyConfigurerSupport imple
         case "producerretrypause":
         case "producerRetryPause": target.setProducerRetryPause(property(camelContext, int.class, value)); return true;
         case "querytimeout":
-        case "queryTimeout": target.setQueryTimeout(property(camelContext, java.lang.Long.class, value)); return true;
+        case "queryTimeout": target.setQueryTimeout(property(camelContext, java.time.Duration.class, value).toMillis()); return true;
         case "rangeendkey":
         case "rangeEndKey": target.setRangeEndKey(property(camelContext, java.lang.String.class, value)); return true;
         case "rangestartkey":
@@ -165,7 +165,7 @@ public class CouchbaseEndpointConfigurer extends PropertyConfigurerSupport imple
         case "producerretrypause":
         case "producerRetryPause": return int.class;
         case "querytimeout":
-        case "queryTimeout": return java.lang.Long.class;
+        case "queryTimeout": return long.class;
         case "rangeendkey":
         case "rangeEndKey": return java.lang.String.class;
         case "rangestartkey":

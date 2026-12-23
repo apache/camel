@@ -279,12 +279,13 @@ public class CouchbaseEndpoint extends ScheduledPollEndpoint implements Endpoint
     private String consumerProcessedStrategy = DEFAULT_CONSUME_PROCESSED_STRATEGY;
 
     // Connection fine tuning parameters
-    @UriParam(label = "advanced", javaType = "java.time.Duration",
-              description = "The timeout in milliseconds of the SQL++ queries and the view queries of the consumer. When"
-                            + " not set, the SDK default (75 seconds) applies. It is also the timeout of CCB_GET and of"
-                            + " the read of a document by the consumer, 2500 milliseconds when not set, and the shortest"
-                            + " timeout of CCB_PUT, CCB_DEL and the remove of the consumer (see producerRetryAttempts)")
-    private Long queryTimeout;
+    @UriParam(label = "advanced", defaultValue = "0", javaType = "java.time.Duration",
+              description = "The timeout in milliseconds of the SQL++ queries and the view queries of the consumer. 0 or"
+                            + " not set means the SDK default (75 seconds); a negative value fails at startup. It is also"
+                            + " the timeout of CCB_GET and of the read of a document by the consumer, 2500 milliseconds"
+                            + " when 0, and the shortest timeout of CCB_PUT, CCB_DEL and the remove of the consumer (see"
+                            + " producerRetryAttempts)")
+    private long queryTimeout;
 
     // Connection fine tuning parameters
     @UriParam(label = "advanced", defaultValue = "30000", javaType = "java.time.Duration",
@@ -344,6 +345,7 @@ public class CouchbaseEndpoint extends ScheduledPollEndpoint implements Endpoint
 
     @Override
     public Producer createProducer() throws Exception {
+        checkQueryTimeout();
         // the producer only does key-value operations, which need the collection of the scope
         checkCollectionWithScope("the producer");
         return new CouchbaseProducer(this, createClient(), persistTo, replicateTo);
@@ -351,6 +353,7 @@ public class CouchbaseEndpoint extends ScheduledPollEndpoint implements Endpoint
 
     @Override
     public Consumer createConsumer(Processor processor) throws Exception {
+        checkQueryTimeout();
         checkConsumerProcessedStrategy();
         // the consumer reads (fullDocument) and removes (delete) documents by id in the collection. A consumer that
         // does neither only runs its query on the scope, which works without a collection
@@ -361,6 +364,16 @@ public class CouchbaseEndpoint extends ScheduledPollEndpoint implements Endpoint
         setPollStrategy(consumer.getPollStrategy());
         configureConsumer(consumer);
         return consumer;
+    }
+
+    /**
+     * Fails when queryTimeout is negative: 0 means the SDK default, and a negative timeout is not valid.
+     */
+    void checkQueryTimeout() {
+        if (queryTimeout < 0) {
+            throw new IllegalArgumentException(
+                    "queryTimeout must not be negative (queryTimeout=" + queryTimeout + "): use 0 for the SDK default");
+        }
     }
 
     /**
@@ -842,26 +855,26 @@ public class CouchbaseEndpoint extends ScheduledPollEndpoint implements Endpoint
         this.consumerProcessedStrategy = consumerProcessedStrategy;
     }
 
-    public Long getQueryTimeout() {
+    public long getQueryTimeout() {
         return queryTimeout;
     }
 
     /**
-     * The timeout in milliseconds of the SQL++ queries and the view queries of the consumer. When not set, the SDK
-     * default (75 seconds) applies. It is also the timeout of CCB_GET and of the read of a document by the consumer,
-     * 2500 milliseconds when not set, and the shortest timeout of CCB_PUT, CCB_DEL and the remove of the consumer (see
-     * producerRetryAttempts)
+     * The timeout in milliseconds of the SQL++ queries and the view queries of the consumer. 0 or not set means the SDK
+     * default (75 seconds); a negative value fails at startup. It is also the timeout of CCB_GET and of the read of a
+     * document by the consumer, 2500 milliseconds when 0, and the shortest timeout of CCB_PUT, CCB_DEL and the remove
+     * of the consumer (see producerRetryAttempts)
      */
-    public void setQueryTimeout(Long queryTimeout) {
+    public void setQueryTimeout(long queryTimeout) {
         this.queryTimeout = queryTimeout;
     }
 
     /**
      * The timeout in milliseconds of a read of a document by id (CCB_GET and the read of the consumer): queryTimeout,
-     * or 2500 when that is not set, as before queryTimeout could be left unset.
+     * or 2500 when it is 0 (not set).
      */
     long getKeyValueReadTimeout() {
-        return queryTimeout != null ? queryTimeout : DEFAULT_QUERY_TIMEOUT;
+        return queryTimeout > 0 ? queryTimeout : DEFAULT_QUERY_TIMEOUT;
     }
 
     public long getConnectTimeout() {
@@ -1021,10 +1034,10 @@ public class CouchbaseEndpoint extends ScheduledPollEndpoint implements Endpoint
         ClusterEnvironment.Builder cfb = ClusterEnvironment.builder();
         cfb.jsonSerializer(DefaultJsonSerializer.create());
         // connectTimeout is always applied, so that the documented default of 30s holds rather than the SDK's
-        // own 10s. queryTimeout is applied only when it is set, any value (2500 included); when it is not set the
+        // own 10s. queryTimeout is applied only when it is set (> 0), any value (2500 included); when it is 0 the
         // SDK default of 75s applies to the SQL++ queries
         cfb.timeoutConfig().connectTimeout(Duration.ofMillis(connectTimeout));
-        if (queryTimeout != null) {
+        if (queryTimeout > 0) {
             cfb.timeoutConfig().queryTimeout(Duration.ofMillis(queryTimeout));
         }
         // A secure scheme (couchbases/https) must turn on TLS on the environment itself. The SDK derives TLS from the

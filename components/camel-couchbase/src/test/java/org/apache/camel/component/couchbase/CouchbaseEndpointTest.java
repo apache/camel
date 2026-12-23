@@ -40,7 +40,6 @@ import org.mockito.MockedStatic;
 import static org.apache.camel.component.couchbase.CouchbaseConstants.DEFAULT_COUCHBASE_PORT;
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
@@ -190,7 +189,7 @@ public class CouchbaseEndpointTest {
         endpoint.setConsumerProcessedStrategy("delete");
         assertEquals("delete", endpoint.getConsumerProcessedStrategy());
 
-        endpoint.setQueryTimeout(1L);
+        endpoint.setQueryTimeout(1);
         assertEquals(1L, endpoint.getQueryTimeout());
 
         endpoint.setDescending(false);
@@ -362,7 +361,7 @@ public class CouchbaseEndpointTest {
     @Test
     void queryTimeoutIsAppliedWhenSet() {
         CouchbaseEndpoint endpoint = new CouchbaseEndpoint();
-        endpoint.setQueryTimeout(9999L);
+        endpoint.setQueryTimeout(9999);
         ClusterEnvironment env = endpoint.createClusterEnvironment();
         try {
             assertEquals(Duration.ofMillis(9999), env.timeoutConfig().queryTimeout());
@@ -375,7 +374,7 @@ public class CouchbaseEndpointTest {
     @Test
     void anExplicitQueryTimeoutOf2500IsApplied() {
         CouchbaseEndpoint endpoint = new CouchbaseEndpoint();
-        endpoint.setQueryTimeout(2500L);
+        endpoint.setQueryTimeout(2500);
         ClusterEnvironment env = endpoint.createClusterEnvironment();
         try {
             assertEquals(Duration.ofMillis(2500), env.timeoutConfig().queryTimeout());
@@ -385,9 +384,9 @@ public class CouchbaseEndpointTest {
     }
 
     @Test
-    void theSdkQueryTimeoutAppliesWhenQueryTimeoutIsNotSet() {
+    void theSdkQueryTimeoutAppliesWhenQueryTimeoutIs0() {
         CouchbaseEndpoint endpoint = new CouchbaseEndpoint();
-        assertNull(endpoint.getQueryTimeout());
+        assertEquals(0L, endpoint.getQueryTimeout());
         ClusterEnvironment env = endpoint.createClusterEnvironment();
         try {
             assertEquals(Duration.ofSeconds(75), env.timeoutConfig().queryTimeout());
@@ -396,16 +395,16 @@ public class CouchbaseEndpointTest {
         }
     }
 
-    /** CCB_GET, the read of the consumer and the shortest write timeout keep 2500 when queryTimeout is not set. */
+    /** CCB_GET, the read of the consumer and the shortest write timeout keep 2500 when queryTimeout is 0. */
     @Test
-    void theKeyValueTimeoutsKeep2500WhenQueryTimeoutIsNotSet() {
+    void theKeyValueTimeoutsKeep2500WhenQueryTimeoutIs0() {
         CouchbaseEndpoint endpoint = new CouchbaseEndpoint();
         endpoint.setProducerRetryAttempts(1);
         endpoint.setProducerRetryPause(100);
         assertEquals(2500, endpoint.getKeyValueReadTimeout());
         assertEquals(2500, endpoint.getWriteQueryTimeout());
 
-        endpoint.setQueryTimeout(4000L);
+        endpoint.setQueryTimeout(4000);
         assertEquals(4000, endpoint.getKeyValueReadTimeout());
         assertEquals(4000, endpoint.getWriteQueryTimeout());
     }

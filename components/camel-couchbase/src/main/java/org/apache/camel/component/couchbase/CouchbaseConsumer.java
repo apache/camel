@@ -120,8 +120,8 @@ public class CouchbaseConsumer extends ScheduledBatchPollingConsumer implements 
         }
 
         // the SQL++ query timeout is set on the cluster environment; a view query takes its own
-        Long queryTimeout = endpoint.getQueryTimeout();
-        if (queryTimeout != null) {
+        long queryTimeout = endpoint.getQueryTimeout();
+        if (queryTimeout > 0) {
             viewOptions.timeout(Duration.ofMillis(queryTimeout));
         }
 
