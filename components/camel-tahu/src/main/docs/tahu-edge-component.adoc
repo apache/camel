@@ -75,6 +75,20 @@ that Edge Node should use when publishing its NBIRTH message and setting its NDE
 Should another Sparkplug spec-compliant Eclipse Tahu `BdSeqManager` instance be
 required, use the `bdSeqManager` Endpoint property setter method.
 
+==== One Tahu Client per Edge Node
+
+The producers of the same Edge Node (the same Group ID and Edge Node ID) share one Tahu
+client, which holds the MQTT connection of the Edge Node. The client is shared by all
+CamelContexts of the JVM, not only by the routes of one CamelContext.
+
+The Edge Node Producer that starts first creates the client from the options of its
+endpoint: the MQTT server connection options (`servers`, `clientId`, `username`,
+`password`, `keepAliveTimeout`, `rebirthDebounceDelay`) and the Sparkplug options
+`primaryHostId`, `deviceIds`, `useAliases`, `bdSeqManager` and `bdSeqNumPath`. Another
+Edge Node Endpoint with the same path but other values of these options uses this client
+as it is, so its own values of these options are not used. Configure them on one
+Edge Node Endpoint per Edge Node.
+
 === Device Endpoint Configuration
 
 Sparkplug Devices are identified by a unique combination of the Edge Node Descriptor

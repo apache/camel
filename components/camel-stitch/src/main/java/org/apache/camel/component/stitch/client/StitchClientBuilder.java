@@ -77,8 +77,8 @@ public final class StitchClientBuilder {
             return new StitchClientImpl(HttpClient.create(connectionProvider), getBaseUrl(region), token);
         }
 
-        // otherwise create using the default options
-        return new StitchClientImpl(HttpClient.create(), getBaseUrl(region), token);
+        // otherwise create using the default options, which is the only case where the client owns the connection provider
+        return new StitchClientImpl(HttpClient.create(), getBaseUrl(region), token, true);
     }
 
     private String getBaseUrl(final StitchRegion stitchRegion) {

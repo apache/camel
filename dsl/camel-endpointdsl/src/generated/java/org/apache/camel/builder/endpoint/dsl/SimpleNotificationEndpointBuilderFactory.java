@@ -45,22 +45,6 @@ public interface SimpleNotificationEndpointBuilderFactory {
         }
 
         /**
-         * The access key ID (AK) of the Huawei Cloud credentials. If not set,
-         * the accessKey of the serviceKeys option is used.
-         * 
-         * The option is a: <code>java.lang.String</code> type.
-         * 
-         * Required: true
-         * Group: producer
-         * 
-         * @param accessKey the value to set
-         * @return the dsl builder
-         */
-        default SimpleNotificationEndpointBuilder accessKey(String accessKey) {
-            doSetProperty("accessKey", accessKey);
-            return this;
-        }
-        /**
          * The endpoint URL of SMN, for example
          * https://smn.cn-north-4.myhuaweicloud.com. When set, the client uses
          * it instead of the endpoint of the region option. The region option is
@@ -145,81 +129,6 @@ public interface SimpleNotificationEndpointBuilderFactory {
             return this;
         }
         /**
-         * The host name or IP address of the proxy server. The producer uses a
-         * proxy only when this option is set.
-         * 
-         * The option is a: <code>java.lang.String</code> type.
-         * 
-         * Group: producer
-         * 
-         * @param proxyHost the value to set
-         * @return the dsl builder
-         */
-        default SimpleNotificationEndpointBuilder proxyHost(String proxyHost) {
-            doSetProperty("proxyHost", proxyHost);
-            return this;
-        }
-        /**
-         * The password to authenticate with the proxy server. It is used only
-         * when the proxyHost and proxyUser options are set.
-         * 
-         * The option is a: <code>java.lang.String</code> type.
-         * 
-         * Group: producer
-         * 
-         * @param proxyPassword the value to set
-         * @return the dsl builder
-         */
-        default SimpleNotificationEndpointBuilder proxyPassword(String proxyPassword) {
-            doSetProperty("proxyPassword", proxyPassword);
-            return this;
-        }
-        /**
-         * The port of the proxy server. It is used only when the proxyHost
-         * option is set.
-         * 
-         * The option is a: <code>int</code> type.
-         * 
-         * Group: producer
-         * 
-         * @param proxyPort the value to set
-         * @return the dsl builder
-         */
-        default SimpleNotificationEndpointBuilder proxyPort(int proxyPort) {
-            doSetProperty("proxyPort", proxyPort);
-            return this;
-        }
-        /**
-         * The port of the proxy server. It is used only when the proxyHost
-         * option is set.
-         * 
-         * The option will be converted to a <code>int</code> type.
-         * 
-         * Group: producer
-         * 
-         * @param proxyPort the value to set
-         * @return the dsl builder
-         */
-        default SimpleNotificationEndpointBuilder proxyPort(String proxyPort) {
-            doSetProperty("proxyPort", proxyPort);
-            return this;
-        }
-        /**
-         * The user name to authenticate with the proxy server. It is used only
-         * when the proxyHost option is set.
-         * 
-         * The option is a: <code>java.lang.String</code> type.
-         * 
-         * Group: producer
-         * 
-         * @param proxyUser the value to set
-         * @return the dsl builder
-         */
-        default SimpleNotificationEndpointBuilder proxyUser(String proxyUser) {
-            doSetProperty("proxyUser", proxyUser);
-            return this;
-        }
-        /**
          * The region ID of SMN, for example cn-north-4. The producer uses it in
          * the URN of the topic, and to find the endpoint of SMN when the
          * endpoint option is not set.
@@ -237,55 +146,93 @@ public interface SimpleNotificationEndpointBuilderFactory {
             return this;
         }
         /**
-         * The secret access key (SK) of the Huawei Cloud credentials. If not
-         * set, the secretKey of the serviceKeys option is used.
+         * The host name or IP address of the proxy server. The producer uses a
+         * proxy only when this option is set.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
-         * Required: true
-         * Group: producer
+         * Group: proxy
          * 
-         * @param secretKey the value to set
+         * @param proxyHost the value to set
          * @return the dsl builder
          */
-        default SimpleNotificationEndpointBuilder secretKey(String secretKey) {
-            doSetProperty("secretKey", secretKey);
+        default SimpleNotificationEndpointBuilder proxyHost(String proxyHost) {
+            doSetProperty("proxyHost", proxyHost);
             return this;
         }
         /**
-         * The AK/SK pair as an
-         * org.apache.camel.component.huaweicloud.common.models.ServiceKeys. Its
-         * accessKey and its secretKey are each used when the option of the same
-         * name is not set.
+         * The password to authenticate with the proxy server. It is used only
+         * when the proxyHost and proxyUser options are set.
          * 
-         * The option is a:
-         * <code>org.apache.camel.component.huaweicloud.common.models.ServiceKeys</code> type.
+         * The option is a: <code>java.lang.String</code> type.
          * 
-         * Group: producer
+         * Group: proxy
          * 
-         * @param serviceKeys the value to set
+         * @param proxyPassword the value to set
          * @return the dsl builder
          */
-        default SimpleNotificationEndpointBuilder serviceKeys(org.apache.camel.component.huaweicloud.common.models.ServiceKeys serviceKeys) {
-            doSetProperty("serviceKeys", serviceKeys);
+        default SimpleNotificationEndpointBuilder proxyPassword(String proxyPassword) {
+            doSetProperty("proxyPassword", proxyPassword);
             return this;
         }
         /**
-         * The AK/SK pair as an
-         * org.apache.camel.component.huaweicloud.common.models.ServiceKeys. Its
-         * accessKey and its secretKey are each used when the option of the same
-         * name is not set.
+         * The port of the proxy server. It is used only when the proxyHost
+         * option is set.
          * 
-         * The option will be converted to a
-         * <code>org.apache.camel.component.huaweicloud.common.models.ServiceKeys</code> type.
+         * The option is a: <code>int</code> type.
          * 
-         * Group: producer
+         * Group: proxy
          * 
-         * @param serviceKeys the value to set
+         * @param proxyPort the value to set
          * @return the dsl builder
          */
-        default SimpleNotificationEndpointBuilder serviceKeys(String serviceKeys) {
-            doSetProperty("serviceKeys", serviceKeys);
+        default SimpleNotificationEndpointBuilder proxyPort(int proxyPort) {
+            doSetProperty("proxyPort", proxyPort);
+            return this;
+        }
+        /**
+         * The port of the proxy server. It is used only when the proxyHost
+         * option is set.
+         * 
+         * The option will be converted to a <code>int</code> type.
+         * 
+         * Group: proxy
+         * 
+         * @param proxyPort the value to set
+         * @return the dsl builder
+         */
+        default SimpleNotificationEndpointBuilder proxyPort(String proxyPort) {
+            doSetProperty("proxyPort", proxyPort);
+            return this;
+        }
+        /**
+         * The user name to authenticate with the proxy server. It is used only
+         * when the proxyHost option is set.
+         * 
+         * The option is a: <code>java.lang.String</code> type.
+         * 
+         * Group: proxy
+         * 
+         * @param proxyUser the value to set
+         * @return the dsl builder
+         */
+        default SimpleNotificationEndpointBuilder proxyUser(String proxyUser) {
+            doSetProperty("proxyUser", proxyUser);
+            return this;
+        }
+        /**
+         * The access key ID (AK) of the Huawei Cloud credentials. If not set,
+         * the accessKey of the serviceKeys option is used.
+         * 
+         * The option is a: <code>java.lang.String</code> type.
+         * 
+         * Group: security
+         * 
+         * @param accessKey the value to set
+         * @return the dsl builder
+         */
+        default SimpleNotificationEndpointBuilder accessKey(String accessKey) {
+            doSetProperty("accessKey", accessKey);
             return this;
         }
         /**
@@ -318,6 +265,57 @@ public interface SimpleNotificationEndpointBuilderFactory {
          */
         default SimpleNotificationEndpointBuilder ignoreSslVerification(String ignoreSslVerification) {
             doSetProperty("ignoreSslVerification", ignoreSslVerification);
+            return this;
+        }
+        /**
+         * The secret access key (SK) of the Huawei Cloud credentials. If not
+         * set, the secretKey of the serviceKeys option is used.
+         * 
+         * The option is a: <code>java.lang.String</code> type.
+         * 
+         * Group: security
+         * 
+         * @param secretKey the value to set
+         * @return the dsl builder
+         */
+        default SimpleNotificationEndpointBuilder secretKey(String secretKey) {
+            doSetProperty("secretKey", secretKey);
+            return this;
+        }
+        /**
+         * The AK/SK pair as an
+         * org.apache.camel.component.huaweicloud.common.models.ServiceKeys. Its
+         * accessKey and its secretKey are each used when the option of the same
+         * name is not set.
+         * 
+         * The option is a:
+         * <code>org.apache.camel.component.huaweicloud.common.models.ServiceKeys</code> type.
+         * 
+         * Group: security
+         * 
+         * @param serviceKeys the value to set
+         * @return the dsl builder
+         */
+        default SimpleNotificationEndpointBuilder serviceKeys(org.apache.camel.component.huaweicloud.common.models.ServiceKeys serviceKeys) {
+            doSetProperty("serviceKeys", serviceKeys);
+            return this;
+        }
+        /**
+         * The AK/SK pair as an
+         * org.apache.camel.component.huaweicloud.common.models.ServiceKeys. Its
+         * accessKey and its secretKey are each used when the option of the same
+         * name is not set.
+         * 
+         * The option will be converted to a
+         * <code>org.apache.camel.component.huaweicloud.common.models.ServiceKeys</code> type.
+         * 
+         * Group: security
+         * 
+         * @param serviceKeys the value to set
+         * @return the dsl builder
+         */
+        default SimpleNotificationEndpointBuilder serviceKeys(String serviceKeys) {
+            doSetProperty("serviceKeys", serviceKeys);
             return this;
         }
     }
@@ -395,6 +393,7 @@ public interface SimpleNotificationEndpointBuilderFactory {
          * Path parameter: smnService (required)
          * The SMN service that the producer calls. Only publishMessageService
          * is supported.
+         * There are 1 enums and the value can be one of: publishMessageService
          * 
          * @param path smnService
          * @return the dsl builder
@@ -416,6 +415,7 @@ public interface SimpleNotificationEndpointBuilderFactory {
          * Path parameter: smnService (required)
          * The SMN service that the producer calls. Only publishMessageService
          * is supported.
+         * There are 1 enums and the value can be one of: publishMessageService
          * 
          * @param componentName to use a custom component name for the endpoint
          * instead of the default name
