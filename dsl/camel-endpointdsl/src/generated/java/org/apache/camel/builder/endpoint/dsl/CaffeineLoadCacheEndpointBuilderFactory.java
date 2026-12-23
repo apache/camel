@@ -655,10 +655,11 @@ public interface CaffeineLoadCacheEndpointBuilderFactory {
             return "CamelCaffeineKey";
         }
         /**
-         * The Set of the keys to get for GET_ALL, which gets no entries without
-         * it, and of the keys to invalidate for INVALIDATE_ALL, which
-         * invalidates all the entries without it. AS_MAP sets it to the keys of
-         * the cache.
+         * The keys to get for GET_ALL, which gets no entries without it, and
+         * the keys to invalidate for INVALIDATE_ALL, which invalidates all the
+         * entries without it: a Set, any other Iterable or array, or a comma
+         * separated String of keys. A value of another type fails the exchange.
+         * AS_MAP sets it to the Set of the keys of the cache.
          * 
          * The option is a: {@code Set} type.
          * 
