@@ -193,7 +193,11 @@ public class StitchProducerOperations {
     }
 
     private static Collection<String> splitKeys(final String csv) {
-        return Arrays.asList(csv.split(",").clone());
+        // trim the names and drop the empty ones, as for the key_names of a Map body
+        return Arrays.stream(csv.split(","))
+                .map(String::trim)
+                .filter(ObjectHelper::isNotEmpty)
+                .toList();
     }
 
     private <R> R getOption(

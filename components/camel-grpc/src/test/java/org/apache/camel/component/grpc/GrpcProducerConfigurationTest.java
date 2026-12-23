@@ -95,4 +95,14 @@ class GrpcProducerConfigurationTest extends CamelTestSupport {
         IllegalArgumentException e = assertThrows(IllegalArgumentException.class, producer::start);
         assertTrue(e.getMessage().contains("keyCertChainResource"), e.getMessage());
     }
+
+    @Test
+    void streamingWithoutStreamRepliesTo() {
+        // the error must name the streamRepliesTo option, which the user has to set
+        Endpoint endpoint = context.getEndpoint("grpc://localhost:1101/org.apache.camel.component.grpc.PingPong"
+                                                + "?producerStrategy=STREAMING");
+
+        IllegalStateException e = assertThrows(IllegalStateException.class, endpoint::createProducer);
+        assertEquals("The streamRepliesTo property is mandatory when using the STREAMING mode", e.getMessage());
+    }
 }

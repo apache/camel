@@ -92,7 +92,8 @@ public interface CryptoComponentBuilderFactory {
     
         /**
          * The name of a java.security.cert.Certificate bean in the registry to
-         * use as the certificate option. A name with no such bean is ignored.
+         * use as the certificate option. A name with no such bean fails the
+         * creation of the endpoint, unless the certificate option is set.
          * 
          * The option is a: &lt;code&gt;java.lang.String&lt;/code&gt; type.
          * 
@@ -128,7 +129,8 @@ public interface CryptoComponentBuilderFactory {
     
         /**
          * The name of a java.security.KeyStore bean in the registry to use as
-         * the keystore option. A name with no such bean is ignored.
+         * the keystore option. A name with no such bean fails the creation of
+         * the endpoint, unless the keystore option is set.
          * 
          * The option is a: &lt;code&gt;java.lang.String&lt;/code&gt; type.
          * 
@@ -187,7 +189,8 @@ public interface CryptoComponentBuilderFactory {
     
         /**
          * The name of a java.security.PrivateKey bean in the registry to use as
-         * the privateKey option. A name with no such bean is ignored.
+         * the privateKey option. A name with no such bean fails the creation of
+         * the endpoint, unless the privateKey option is set.
          * 
          * The option is a: &lt;code&gt;java.lang.String&lt;/code&gt; type.
          * 
@@ -221,7 +224,8 @@ public interface CryptoComponentBuilderFactory {
     
         /**
          * The name of a java.security.PublicKey bean in the registry to use as
-         * the publicKey option. A name with no such bean is ignored.
+         * the publicKey option. A name with no such bean fails the creation of
+         * the endpoint, unless the publicKey option is set.
          * 
          * The option is a: &lt;code&gt;java.lang.String&lt;/code&gt; type.
          * 
@@ -251,13 +255,14 @@ public interface CryptoComponentBuilderFactory {
             return this;
         }
     
+        
         /**
          * The name of the header in which the sign operation stores the Base64
-         * encoded signature, and from which the verify operation reads it. If
-         * not set, CamelDigitalSignature is used.
+         * encoded signature, and from which the verify operation reads it.
          * 
          * The option is a: &lt;code&gt;java.lang.String&lt;/code&gt; type.
          * 
+         * Default: CamelDigitalSignature
          * Group: producer
          * 
          * &#64;param signatureHeaderName the value to set
