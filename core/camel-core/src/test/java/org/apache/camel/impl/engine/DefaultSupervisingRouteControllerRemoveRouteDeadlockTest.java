@@ -26,6 +26,7 @@ import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicReference;
 import java.util.concurrent.locks.Lock;
+import java.util.concurrent.locks.ReentrantLock;
 
 import org.apache.camel.CamelContext;
 import org.apache.camel.Consumer;
@@ -71,6 +72,7 @@ class DefaultSupervisingRouteControllerRemoveRouteDeadlockTest {
     private final AtomicBoolean failingA = new AtomicBoolean();
     private final AtomicBoolean failingB = new AtomicBoolean();
     private final AtomicReference<Throwable> removeFailure = new AtomicReference<>();
+    private final AtomicReference<Thread> restartThread = new AtomicReference<>();
     private CamelContext context;
     private boolean deadlocked;
 
@@ -94,7 +96,7 @@ class DefaultSupervisingRouteControllerRemoveRouteDeadlockTest {
         Thread remove = removeRouteA();
         // stopping route b holds the controller lock and then waits for the route lock that the removal holds
         Thread stop = startThread("stop-b", () -> context.getRouteController().stopRoute("b"));
-        awaitBlockedOnRouteLock("stop-b");
+        awaitBlockedOnRouteLock(stop);
         continueShutdown.countDown();
 
         assertCompletes(remove, stop);
@@ -110,14 +112,15 @@ class DefaultSupervisingRouteControllerRemoveRouteDeadlockTest {
         createContext(10);
         context.start();
         SupervisingRouteController src = context.getRouteController().supervising();
-        await().atMost(10, TimeUnit.SECONDS).until(() -> src.getRestartingRouteState("a") != null);
+        await().atMost(10, TimeUnit.SECONDS)
+                .until(() -> src.getRestartingRouteState("a") != null && restartThread.get() != null);
 
         Thread remove = removeRouteA();
         // the next restart attempt of route a holds the controller lock and then waits for the route lock
-        String attempt = awaitBlockedOnRouteLock("SupervisingRouteController");
+        awaitBlockedOnRouteLock(restartThread.get());
         continueShutdown.countDown();
 
-        assertCompletes(remove, findThread(attempt), false);
+        assertCompletes(remove, restartThread.get(), false);
         assertNull(removeFailure.get(), "removeRoute failed");
         assertNull(context.getRoute("a"), "route a is not removed");
         await().atMost(10, TimeUnit.SECONDS).until(() -> src.getRestartingRouteState("a") == null);
@@ -145,7 +148,7 @@ class DefaultSupervisingRouteControllerRemoveRouteDeadlockTest {
         // removing route a cancels its restart task, and the task completes in the removing thread
         Thread remove = removeRouteA();
         Thread stop = startThread("stop-b", () -> context.getRouteController().stopRoute("b"));
-        awaitBlockedOnRouteLock("stop-b");
+        awaitBlockedOnRouteLock(stop);
         continueShutdown.countDown();
 
         assertCompletes(remove, stop);
@@ -189,21 +192,14 @@ class DefaultSupervisingRouteControllerRemoveRouteDeadlockTest {
         try {
             proceed.countDown();
             // the timer thread waits for the lock of the controller
-            String me = Thread.currentThread().getName();
-            await().atMost(10, TimeUnit.SECONDS).until(() -> {
-                ThreadInfo info = threads.getThreadInfo(timer.get().threadId());
-                return info != null && me.equals(info.getLockOwnerName());
-            });
+            await().atMost(10, TimeUnit.SECONDS).until(() -> isWaitingFor(lock, timer.get()));
             context.getRouteController().stopRoute("a");
         } finally {
             lock.unlock();
         }
         // the timer thread is done with the task
-        await().atMost(10, TimeUnit.SECONDS).until(() -> {
-            ThreadInfo info = threads.getThreadInfo(timer.get().threadId(), 50);
-            return info != null && Arrays.stream(info.getStackTrace())
-                    .noneMatch(s -> s.getClassName().contains("DefaultSupervisingRouteController"));
-        });
+        await().atMost(10, TimeUnit.SECONDS).until(() -> Arrays.stream(timer.get().getStackTrace())
+                .noneMatch(s -> s.getClassName().contains("DefaultSupervisingRouteController")));
         assertEquals(ServiceStatus.Stopped, context.getRouteController().getRouteStatus("a"));
         assertTrue(src.getExhaustedRoutes().isEmpty(), "a route is reported as exhausted");
         assertFalse(src.hasUnhealthyRoutes(), "the controller reports unhealthy routes");
@@ -251,25 +247,21 @@ class DefaultSupervisingRouteControllerRemoveRouteDeadlockTest {
     }
 
     /**
-     * Waits until a thread whose name contains the given text waits for a lock that the removing thread holds.
+     * Waits until the given thread waits for the route lock, which the removing thread holds.
      */
-    private String awaitBlockedOnRouteLock(String namePart) {
-        AtomicReference<String> name = new AtomicReference<>();
-        await().atMost(10, TimeUnit.SECONDS).until(() -> {
-            for (ThreadInfo info : threads.dumpAllThreads(true, true)) {
-                if (info.getThreadName().contains(namePart) && "remove-a".equals(info.getLockOwnerName())) {
-                    name.set(info.getThreadName());
-                    return true;
-                }
-            }
-            return false;
-        });
-        return name.get();
+    private void awaitBlockedOnRouteLock(Thread thread) {
+        await().atMost(10, TimeUnit.SECONDS).until(() -> isWaitingFor(routeLock(), thread));
     }
 
-    private static Thread findThread(String name) {
-        return Thread.getAllStackTraces().keySet().stream().filter(t -> t.getName().equals(name)).findFirst()
-                .orElseThrow();
+    private Lock routeLock() {
+        return ((AbstractCamelContext) context).getLock();
+    }
+
+    /**
+     * Asks the lock, as a thread dump does not include virtual threads.
+     */
+    private static boolean isWaitingFor(Lock lock, Thread thread) {
+        return ((ReentrantLock) lock).hasQueuedThread(thread);
     }
 
     private void assertCompletes(Thread remove, Thread other) throws InterruptedException {
@@ -279,8 +271,9 @@ class DefaultSupervisingRouteControllerRemoveRouteDeadlockTest {
     private void assertCompletes(Thread remove, Thread other, boolean otherEnds) throws InterruptedException {
         remove.join(10_000);
         if (remove.isAlive()) {
+            deadlocked = true;
+            // does not find a deadlock of virtual threads
             long[] ids = threads.findDeadlockedThreads();
-            deadlocked = ids != null;
             StringBuilder sb = new StringBuilder("removeRoute did not complete");
             if (ids != null) {
                 sb.append(", deadlock:");
@@ -296,10 +289,7 @@ class DefaultSupervisingRouteControllerRemoveRouteDeadlockTest {
             assertFalse(other.isAlive(), other.getName() + " did not complete");
         } else {
             // a pooled thread does not end, but must no longer wait for the route lock
-            await().atMost(10, TimeUnit.SECONDS).until(() -> {
-                ThreadInfo info = threads.getThreadInfo(other.threadId());
-                return info == null || !"remove-a".equals(info.getLockOwnerName());
-            });
+            await().atMost(10, TimeUnit.SECONDS).until(() -> !isWaitingFor(routeLock(), other));
         }
     }
 
@@ -324,6 +314,9 @@ class DefaultSupervisingRouteControllerRemoveRouteDeadlockTest {
                     return new DefaultConsumer(this, processor) {
                         @Override
                         protected void doStart() throws Exception {
+                            if (isA && Thread.currentThread().getName().contains("SupervisingRouteController")) {
+                                restartThread.set(Thread.currentThread());
+                            }
                             if (isA ? failingA.get() : failingB.get()) {
                                 throw new IllegalStateException("Cannot connect");
                             }

@@ -5336,9 +5336,12 @@ public class StaticEndpointBuilders {
      * Path parameter: name (required)
      * The name of the data format, for example jaxb, csv or jackson. The
      * endpoint gets its own instance of the data format, configured first from
-     * the global camel.dataformat properties of this data format and then from
-     * the other URI parameters of the endpoint. If no data format of this name
-     * can be created, the DataFormat bean of this name in the registry is used.
+     * the DataFormat bean of this name in the registry or the global
+     * camel.dataformat properties of this data format, and then from the other
+     * URI parameters of the endpoint. If no data format of this name can be
+     * created, the DataFormat bean of this name in the registry is used, and
+     * the URI parameters are set on that bean, which is shared with the other
+     * users of the bean.
      * 
      * Path parameter: operation (required)
      * Whether the producer marshals the message body into the data format
@@ -5366,9 +5369,12 @@ public class StaticEndpointBuilders {
      * Path parameter: name (required)
      * The name of the data format, for example jaxb, csv or jackson. The
      * endpoint gets its own instance of the data format, configured first from
-     * the global camel.dataformat properties of this data format and then from
-     * the other URI parameters of the endpoint. If no data format of this name
-     * can be created, the DataFormat bean of this name in the registry is used.
+     * the DataFormat bean of this name in the registry or the global
+     * camel.dataformat properties of this data format, and then from the other
+     * URI parameters of the endpoint. If no data format of this name can be
+     * created, the DataFormat bean of this name in the registry is used, and
+     * the URI parameters are set on that bean, which is shared with the other
+     * users of the bean.
      * 
      * Path parameter: operation (required)
      * Whether the producer marshals the message body into the data format
@@ -7442,10 +7448,15 @@ public class StaticEndpointBuilders {
      * 
      * Path parameter: projectId (required)
      * The ID of the Google Cloud project of the dataset. The endpoint sets it
-     * as the project of the BigQuery client that it creates.
+     * as the project of the BigQuery client that it creates, and the rows go to
+     * the dataset in this project also with a client from a connectionFactory.
+     * If empty, such as google-bigquery::mydataset:mytable, the projectId of
+     * the component is used.
      * 
      * Path parameter: datasetId (required)
-     * The ID of the BigQuery dataset that holds the table.
+     * The ID of the BigQuery dataset that holds the table. If empty, such as
+     * google-bigquery:myproject::mytable, the datasetId of the component is
+     * used.
      * 
      * Path parameter: tableId
      * The ID of the table to insert the rows into. The
@@ -7470,10 +7481,15 @@ public class StaticEndpointBuilders {
      * 
      * Path parameter: projectId (required)
      * The ID of the Google Cloud project of the dataset. The endpoint sets it
-     * as the project of the BigQuery client that it creates.
+     * as the project of the BigQuery client that it creates, and the rows go to
+     * the dataset in this project also with a client from a connectionFactory.
+     * If empty, such as google-bigquery::mydataset:mytable, the projectId of
+     * the component is used.
      * 
      * Path parameter: datasetId (required)
-     * The ID of the BigQuery dataset that holds the table.
+     * The ID of the BigQuery dataset that holds the table. If empty, such as
+     * google-bigquery:myproject::mytable, the datasetId of the component is
+     * used.
      * 
      * Path parameter: tableId
      * The ID of the table to insert the rows into. The
@@ -9570,6 +9586,7 @@ public class StaticEndpointBuilders {
      * Path parameter: smnService (required)
      * The SMN service that the producer calls. Only publishMessageService is
      * supported.
+     * There are 1 enums and the value can be one of: publishMessageService
      * 
      * @param path smnService
      * @return the dsl builder
@@ -9591,6 +9608,7 @@ public class StaticEndpointBuilders {
      * Path parameter: smnService (required)
      * The SMN service that the producer calls. Only publishMessageService is
      * supported.
+     * There are 1 enums and the value can be one of: publishMessageService
      * 
      * @param componentName to use a custom component name for the endpoint
      * instead of the default name
@@ -15989,7 +16007,8 @@ public class StaticEndpointBuilders {
      * slot name.
      * 
      * Path parameter: host
-     * The host name or IP address of the PostgreSQL server.
+     * The host name or IP address of the PostgreSQL server. In the endpoint URI
+     * an IPv6 address is in brackets, for example [::1].
      * Default value: localhost
      * 
      * Path parameter: port
@@ -15999,7 +16018,6 @@ public class StaticEndpointBuilders {
      * Path parameter: database (required)
      * The name of the database to connect to. A logical replication slot
      * belongs to one database and decodes only the changes of that database.
-     * The endpoint accepts only letters, digits and underscores in the name.
      * 
      * Path parameter: outputPlugin (required)
      * The name of the logical decoding output plugin, for example
@@ -16032,7 +16050,8 @@ public class StaticEndpointBuilders {
      * slot name.
      * 
      * Path parameter: host
-     * The host name or IP address of the PostgreSQL server.
+     * The host name or IP address of the PostgreSQL server. In the endpoint URI
+     * an IPv6 address is in brackets, for example [::1].
      * Default value: localhost
      * 
      * Path parameter: port
@@ -16042,7 +16061,6 @@ public class StaticEndpointBuilders {
      * Path parameter: database (required)
      * The name of the database to connect to. A logical replication slot
      * belongs to one database and decodes only the changes of that database.
-     * The endpoint accepts only letters, digits and underscores in the name.
      * 
      * Path parameter: outputPlugin (required)
      * The name of the logical decoding output plugin, for example

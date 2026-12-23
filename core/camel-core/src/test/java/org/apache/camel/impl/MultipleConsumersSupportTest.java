@@ -45,16 +45,17 @@ public class MultipleConsumersSupportTest extends ContextTestSupport {
                 my.setCamelContext(context);
                 my.setEndpointUriIfNotSpecified("my:endpoint");
 
-                from(my).to("mock:a");
+                from(my).routeId("first").to("mock:a");
 
                 from("direct:start").to("mock:result");
 
-                from(my).to("mock:b");
+                from(my).routeId("third").to("mock:b");
             }
         });
 
         Exception e = assertThrows(Exception.class, () -> context.start(), "Should have thrown exception");
-        assertTrue(e.getMessage().endsWith("Multiple consumers for the same endpoint is not allowed: my:endpoint"));
+        assertTrue(e.getMessage().endsWith(
+                "Multiple consumers for the same endpoint is not allowed: my:endpoint, already consumed by route: first"));
     }
 
     @Test

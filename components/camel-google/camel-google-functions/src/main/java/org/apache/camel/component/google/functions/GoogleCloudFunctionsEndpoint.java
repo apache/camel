@@ -115,6 +115,18 @@ public class GoogleCloudFunctionsEndpoint extends DefaultEndpoint implements End
     @Override
     protected void doStart() throws Exception {
         super.doStart();
+        if (!configuration.isPojoRequest()) {
+            // every operation builds the name of the location or the function from these options, and the SDK
+            // would fail on the first message with a NullPointerException that does not name the option
+            if (ObjectHelper.isEmpty(configuration.getProject())) {
+                throw new IllegalArgumentException(
+                        "The project option must be set on the google-functions endpoint, unless pojoRequest=true");
+            }
+            if (ObjectHelper.isEmpty(configuration.getLocation())) {
+                throw new IllegalArgumentException(
+                        "The location option must be set on the google-functions endpoint, unless pojoRequest=true");
+            }
+        }
         if (configuration.getClient() != null) {
             cloudFunctionsClient = configuration.getClient();
         } else {
@@ -136,8 +148,8 @@ public class GoogleCloudFunctionsEndpoint extends DefaultEndpoint implements End
 
     @Override
     public String getServiceUrl() {
-        if (ObjectHelper.isNotEmpty(configuration.getFunctionName()) && ObjectHelper.isNotEmpty(
-                ObjectHelper.isNotEmpty(configuration.getProject()) && ObjectHelper.isNotEmpty(configuration.getLocation()))) {
+        if (ObjectHelper.isNotEmpty(configuration.getFunctionName()) && ObjectHelper.isNotEmpty(configuration.getProject())
+                && ObjectHelper.isNotEmpty(configuration.getLocation())) {
             return getServiceProtocol() + ":" + configuration.getProject() + ":" + configuration.getFunctionName() + ":"
                    + configuration.getLocation();
         }

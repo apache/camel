@@ -970,7 +970,9 @@ public interface PgReplicationSlotEndpointBuilderFactory {
          * received and flushed. While a message is routed, the consumer also
          * sends a status update at this interval, so that the server does not
          * close the connection when routing takes longer than
-         * wal_sender_timeout.
+         * wal_sender_timeout. Use 0 to turn the status updates off, also during
+         * routing; the server then closes the connection when no status update
+         * arrives within wal_sender_timeout.
          * 
          * The option is a: <code>java.lang.Integer</code> type.
          * 
@@ -990,7 +992,9 @@ public interface PgReplicationSlotEndpointBuilderFactory {
          * received and flushed. While a message is routed, the consumer also
          * sends a status update at this interval, so that the server does not
          * close the connection when routing takes longer than
-         * wal_sender_timeout.
+         * wal_sender_timeout. Use 0 to turn the status updates off, also during
+         * routing; the server then closes the connection when no status update
+         * arrives within wal_sender_timeout.
          * 
          * The option will be converted to a <code>java.lang.Integer</code>
          * type.
@@ -1040,7 +1044,8 @@ public interface PgReplicationSlotEndpointBuilderFactory {
          * a slot name.
          * 
          * Path parameter: host
-         * The host name or IP address of the PostgreSQL server.
+         * The host name or IP address of the PostgreSQL server. In the endpoint
+         * URI an IPv6 address is in brackets, for example [::1].
          * Default value: localhost
          * 
          * Path parameter: port
@@ -1050,8 +1055,7 @@ public interface PgReplicationSlotEndpointBuilderFactory {
          * Path parameter: database (required)
          * The name of the database to connect to. A logical replication slot
          * belongs to one database and decodes only the changes of that
-         * database. The endpoint accepts only letters, digits and underscores
-         * in the name.
+         * database.
          * 
          * Path parameter: outputPlugin (required)
          * The name of the logical decoding output plugin, for example
@@ -1084,7 +1088,8 @@ public interface PgReplicationSlotEndpointBuilderFactory {
          * a slot name.
          * 
          * Path parameter: host
-         * The host name or IP address of the PostgreSQL server.
+         * The host name or IP address of the PostgreSQL server. In the endpoint
+         * URI an IPv6 address is in brackets, for example [::1].
          * Default value: localhost
          * 
          * Path parameter: port
@@ -1094,8 +1099,7 @@ public interface PgReplicationSlotEndpointBuilderFactory {
          * Path parameter: database (required)
          * The name of the database to connect to. A logical replication slot
          * belongs to one database and decodes only the changes of that
-         * database. The endpoint accepts only letters, digits and underscores
-         * in the name.
+         * database.
          * 
          * Path parameter: outputPlugin (required)
          * The name of the logical decoding output plugin, for example
