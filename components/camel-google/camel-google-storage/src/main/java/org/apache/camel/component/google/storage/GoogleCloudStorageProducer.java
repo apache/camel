@@ -299,6 +299,9 @@ public class GoogleCloudStorageProducer extends DefaultProducer {
         BlobId targetBlobId = BlobId.of(bucketNameDestination, destinationObjectName);
         CopyRequest request = CopyRequest.of(sourceBlobId, targetBlobId);
         CopyWriter copyWriter = storage.copy(request);
+        // a rewrite between locations or storage classes can take several calls: finish the copy before the exchange
+        // continues, getResult() of the body then returns the Blob of the copy
+        copyWriter.getResult();
 
         Message message = getMessageForResponse(exchange);
         message.setBody(copyWriter);
