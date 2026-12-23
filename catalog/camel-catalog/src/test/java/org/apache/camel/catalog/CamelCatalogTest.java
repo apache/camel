@@ -19,6 +19,7 @@ package org.apache.camel.catalog;
 import java.io.FileInputStream;
 import java.io.IOException;
 import java.io.InputStream;
+import java.lang.reflect.Field;
 import java.nio.charset.StandardCharsets;
 import java.util.Collection;
 import java.util.HashMap;
@@ -27,10 +28,15 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.TreeMap;
+import java.util.TreeSet;
 import java.util.stream.Stream;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import org.apache.camel.Exchange;
+import org.apache.camel.spi.CircuitBreakerConstants;
+import org.apache.camel.spi.Metadata;
 import org.apache.camel.tooling.model.ApiReferenceModel;
 import org.apache.camel.tooling.model.ArtifactModel;
 import org.apache.camel.tooling.model.ComponentModel;
@@ -318,6 +324,34 @@ public class CamelCatalogTest {
         assertEquals(List.of("chunking", "text-splitter", "document-splitter"), chunker.getAliases());
         // the Split EIP keeps its chunk alias
         assertTrue(catalog.eipModel("split").getAliases().contains("chunk"));
+    }
+
+    @Test
+    public void testEipExchangePropertiesAreConstantValues() throws Exception {
+        // users copy these names into their routes, so they must be the names Camel sets on the exchange
+        Map<String, Set<String>> expected = new TreeMap<>();
+        for (Class<?> clazz : List.of(Exchange.class, CircuitBreakerConstants.class)) {
+            for (Field field : clazz.getFields()) {
+                Metadata metadata = field.getAnnotation(Metadata.class);
+                if (metadata != null) {
+                    for (String label : metadata.label().split(",")) {
+                        expected.computeIfAbsent(label, k -> new TreeSet<>()).add((String) field.get(null));
+                    }
+                }
+            }
+        }
+        // the only labels that are not the name of an EIP, so that a misspelled label fails the test
+        expected.remove("");
+        expected.remove("consumer");
+        assertTrue(expected.get("circuitBreaker").contains("CamelCircuitBreakerState"));
+
+        Map<String, Set<String>> actual = new TreeMap<>();
+        for (String name : catalog.findModelNames()) {
+            for (EipModel.EipOptionModel property : catalog.eipModel(name).getExchangeProperties()) {
+                actual.computeIfAbsent(name, k -> new TreeSet<>()).add(property.getName());
+            }
+        }
+        assertEquals(expected, actual);
     }
 
     @Test
