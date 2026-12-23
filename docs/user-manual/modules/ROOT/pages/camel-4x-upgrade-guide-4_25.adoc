@@ -654,6 +654,25 @@ duplicate was detected. Set `processorName` to a name that is unique for each re
 `dataSource` or a `jdbcTemplate` now fails with an `IllegalArgumentException` (`Set dataSource or jdbcTemplate on
 JdbcMessageIdRepository`) instead of a `NullPointerException`.
 
+=== camel-pgvector, camel-pg-replication-slot, Camel CLI - the PostgreSQL driver rejects unknown ssl values
+
+Camel uses the PostgreSQL JDBC driver 42.7.15, which fixes CVE-2026-134845. When `sslmode` is not set, the `ssl`
+property of the JDBC URL or of the `DataSource` now accepts only `true`, `false` (in any case) or an empty value. Any
+other value, such as `ssl=1` or `ssl=require`, fails the connection with `Invalid ssl value`. Before, the driver used
+`sslmode=prefer` for these values, so the connection could be made without TLS. Use `sslmode`, for example
+`sslmode=require`, or `ssl=true`, which verifies the certificate and the host name of the server.
+
+=== camel-sql - batches with the SQL Server driver and prepareMethod=none
+
+The Camel CLI downloads the SQL Server JDBC driver 13.6.3. With `prepareMethod=none` in the JDBC URL, this driver changes
+how a batch (`batch=true`) behaves:
+
+* The driver returns the update counts that the server sends. Before, it returned `1` for each statement that succeeded.
+  The `CamelSqlUpdateCount` header can therefore have a different value. Statements for which the server sends no count,
+  for example with `SET NOCOUNT ON`, are not counted.
+* A batch with a statement that returns rows, such as an `UPDATE` with an `OUTPUT` clause, now fails the exchange with a
+  `BatchUpdateException`. Before, the rows were ignored.
+
 === camel-sql - a negative fetchSize is passed to the JDBC driver
 
 A negative `fetchSize` on the `sql` endpoint or component is now set on the statement, so the MySQL driver can read
@@ -1639,6 +1658,70 @@ reconnect listed the tools again and published them, so that a tool added, remov
 startup reached the model. When the tools listed after the reconnect differ, a WARN is logged. A server that was
 unreachable at startup still publishes the tools of its first listing. Set `mcpToolRefresh=true` (the default) to
 follow the tools of the server.
+
+=== camel-openai - Java code that builds Decisions requests may have to change
+
+Camel uses `openai-java` 4.101.0, which changes the classes of the Decisions API. The other operations and the
+`openai-decisions` Semantic expert are not affected. Java code that builds the request of `openai:decisions` with a text
+input and with instructions given as a `String` is not affected either.
+
+Other code that builds the request may have to be changed and compiled again. Without that, it fails with a
+`NoSuchMethodError` or a `ClassCastException`:
+
+* The input of a request is now a list of `DecisionInputItem`. Replace `inputOfDecisionInputMessages` with
+  `inputOfDecisionInputItems`, and `DecisionInputMessage.builder()` with `DecisionInputMessage.User.builder()`:
++
+[source,java]
+----
+var message = DecisionInputMessage.User.builder().contentOfParts(parts).build();
+var request = DecisionCreateParams.builder()
+    .model("gpt-6-luna")
+    .inputOfDecisionInputItems(List.of(
+        DecisionInputItem.ofDecisionInputMessage(DecisionInputMessage.ofUser(message))))
+    .addPredicateQuestion("Is the device damaged?")
+    .build();
+----
+* The `instructions()` method of a question now returns an `Instructions` object instead of a `String`. Use
+  `instructions().asString()` to read the text.
+* The `instructions(JsonField)` method of the question builders now takes an `Instructions` value instead of a `String`.
+  Use `instructions(String)` to set the text.
+
+As before, Camel accepts only text and user messages with text or inline images. It rejects the other input items and
+the instructions with images or JSON that the new classes can build. The prompt cache settings that the new classes add
+to a request are accepted.
+
+=== camel-openai - Proxy-Authorization header and exceptions of the OpenAI client
+
+`openai-java` 4.101.0 also changes the following:
+
+* A `Proxy-Authorization` header set with `additionalHeader` is only sent to an HTTP proxy, for a request to an `http`
+  URL. Before, it was also sent to the server itself.
+* The exception for a reply that the client cannot read, `OpenAIInvalidDataException`, can no longer be serialized when
+  it has the headers of the reply. This affects routes that send the exception to another system as a Java object, for
+  example with `transferException=true` of the JMS component.
+
+=== camel-spring-ai - new default models of the Spring AI OpenAI provider
+
+Camel uses Spring AI 2.1.1, which changes the models that its OpenAI provider uses when the application does not set
+one:
+
+[options="header"]
+|===
+| Spring AI model | Before | Now
+| `OpenAiChatModel`, `OpenAiResponsesChatModel` | `gpt-5-mini` | `gpt-5.4-mini`
+| `OpenAiImageModel` | `gpt-image-1-mini` | `gpt-image-2.6-flare`
+|===
+
+OpenAI has shut down the previous models, so an application that relied on them already fails when it calls OpenAI. To
+use another model than the new default, set it in the options of the model, for example with
+`OpenAiChatOptions.builder().model(...)`. This also applies to an OpenAI-compatible server that still serves the
+previous models.
+
+=== camel-spring-ai-chat - the reasoning summary of OpenAiResponsesChatModel has paragraphs
+
+With Spring AI 2.1.1, `OpenAiResponsesChatModel` separates the entries of a reasoning summary with a blank line. Before,
+it joined them without a separator. The `CamelSpringAiChatReasoning` header, and the `reasoning` entry of the
+`CamelSpringAiChatResponseMetadata` header, therefore have a different text when a summary has more than one entry.
 
 === camel-docling - the OAuth token of oauthProfile is resolved per request
 
@@ -2721,6 +2804,25 @@ query. If you set `datacenter`, those operations now target the specified datace
 agent's default datacenter. Because Consul sessions are local to a datacenter, `datacenter` must name
 the same datacenter as the Consul agent's node; setting it to a remote datacenter will cause session
 creation to fail.
+
+=== camel-spring-redis - RENAME and RENAMENX keep the TTL of the key on a Redis Cluster
+
+Camel uses Spring Data Redis 4.2.1 (Spring Boot 4.2.1). On a Redis Cluster, when the old and the new key are in different
+hash slots, the `RENAME` and `RENAMENX` commands copy the value to the new key and delete the old key. The new key now
+keeps the TTL of the old key. Before, the new key never expired. To keep a renamed key without a TTL, send a `PERSIST`
+command for it after the rename. These renames now also call `PTTL`, so a Redis user restricted with ACL rules needs the
+permission for that command.
+
+=== camel-spring-ws - an HTTP error response with a SOAP content type and no content fails the exchange
+
+Camel uses Spring WS 5.1.1 (Spring Boot 4.2.1). The `spring-ws` producer now fails the exchange with a
+`WebServiceTransportException` when the web service answers without content and with one of these:
+
+* HTTP status 500 and the content type `text/xml` or `application/soap+xml`
+* HTTP status 400 and the content type `application/soap+xml`
+
+`onException` and the error handler of the route then apply, including redelivery. Before, the exchange completed without
+an error and without a response. Error responses without content and with another content type already failed the exchange.
 
 === camel-spring-jdbc - the connection of a Spring transaction is left to the transaction manager
 
@@ -4283,6 +4385,89 @@ In the `intercept`, `interceptFrom` and `interceptSendToEndpoint` EIPs, `CamelIn
 `CamelInterceptedParentEndpointUri`.
 
 The display names of these properties changed accordingly, for example from `Response State` to `Circuit Breaker State`.
+
+=== camel-aws-cloudtrail - the default delay of the consumer is 5 seconds
+
+The default `delay` of the `aws-cloudtrail` consumer is now 5000 ms (5 seconds) instead of 500 ms. AWS allows two
+`LookupEvents` requests per second per account and Region, so one consumer polling every 500 ms used the whole quota,
+and CloudTrail makes events visible minutes after they happen anyway. Set `delay=500` on the endpoint to keep the old
+polling rate.
+
+=== camel-hivemq - the retained option is a producer option
+
+The `retained` option is used only by the producer, and it is now listed among the producer options. The Endpoint DSL
+consumer builder of `hivemq` no longer has the `retained` method: remove it from the `from` endpoints, where it had no
+effect.
+
+=== camel-hivemq - the consumer routes messages in arrival order
+
+The consumer now routes the messages one at a time, in the order they arrive, as the new `concurrentConsumers` option
+defaults to 1. Before, it routed them in parallel on a thread pool of 10 to 20 threads, so messages of the same topic
+could be routed out of order. Set `concurrentConsumers` to a value above 1 to route messages in parallel as before (on a
+pool of that many threads).
+
+=== camel-google-functions - a missing project or location fails at startup
+
+A `google-functions` endpoint without the `project` or the `location` option now fails to start with an
+`IllegalArgumentException` that names the missing option, unless `pojoRequest=true`. Before, the endpoint started, and
+every message failed with a `NullPointerException`, because every operation builds the name of the function or the
+location from these options.
+
+=== camel-grpc - flowControlWindow is a producer option
+
+The `flowControlWindow` option is now a producer option. The consumer never used it: it uses
+`initialFlowControlWindow`. In the Endpoint DSL, the consumer builder no longer has the `flowControlWindow` method:
+remove it from the consumer endpoints, or use `initialFlowControlWindow` to set the window of the consumer.
+
+=== camel-crypto - getPrivateKey() returns the privateKey option
+
+`DigitalSignatureConfiguration.getPrivateKey()` and `DigitalSignatureEndpoint.getPrivateKey()` now return the value of
+the `privateKey` option. Before, they looked up the key of the `alias` in the keystore with the `password` option, and
+failed with a `NullPointerException` when no password was set. Code that wants the keystore entry calls
+`DigitalSignatureConfiguration.getPrivateKey(alias, password)`. The sign operation itself is not changed.
+
+=== camel-crypto - an unknown bean name in keystoreName, privateKeyName, publicKeyName or certificateName fails at startup
+
+The `keystoreName`, `privateKeyName`, `publicKeyName` and `certificateName` options name a bean in the registry. A name
+that matches no bean was ignored before, and the route then failed only when it signed or verified a message. Now the
+creation of the endpoint fails at startup with an `IllegalArgumentException` that names the option and the bean, unless
+the object itself is also set (the `keystore`, `privateKey`, `publicKey` or `certificate` option), which is then used as
+before. The `secureRandomName` option is not changed.
+
+=== camel-huaweicloud-smn - the client is created at startup, no subject by default
+
+The `hwcloud-smn` producer creates its SMN client when it starts, and no longer when the first message is sent. Missing
+credentials (`accessKey`, `secretKey` or `serviceKeys`), a missing `projectId` or an unknown `region` (when `endpoint`
+is not set) now fail the route at startup, instead of every message. A client set with the `smnClient` option is used
+as is.
+
+When the `CamelHwCloudSmnSubject` exchange property is not set, the message is published without a subject. Before,
+the producer sent the text `DEFAULT_SUBJECT` as the subject. Set the property to keep a subject on your messages.
+
+=== camel-dataformat - a DataFormat bean of the same name configures the endpoint
+
+A `dataformat:` endpoint for a built-in data format, such as `dataformat:csv:marshal`, now always copies the options
+of a DataFormat bean of the same name in the registry (for example a `CsvDataFormat` bean named `csv`) onto its own
+instance, and then applies the endpoint URI parameters. Before, the options of the bean were copied only when another
+route or the global configuration had resolved the data format before the endpoint was created, so the result
+depended on the order in which routes and endpoints were created.
+
+=== camel-ibm-watsonx-ai - the model that answered is in the CamelIBMWatsonxAiResponseModelId header
+
+The `embedding`, `rerank`, `tokenize`, `forecast` and `deploymentForecast` operations now set the model that answered
+in the new `CamelIBMWatsonxAiResponseModelId` header, instead of the `CamelIBMWatsonxAiModelId` header. The
+`CamelIBMWatsonxAiModelId` header is only the model of `chat` and `chatStreaming` for the request. Before, a `chat` after
+an `embedding` or a `rerank` on the same exchange sent the request to the model of the embedding or the rerank. Routes
+that read the model that answered from `CamelIBMWatsonxAiModelId` must read `CamelIBMWatsonxAiResponseModelId` instead.
+The `chat`, `chatStreaming` and `deploymentChat` operations set the model that answered in
+`CamelIBMWatsonxAiResponseModelId` too.
+
+=== camel-azure-eventgrid - an explicit credentialType is kept
+
+An endpoint with `credentialType` set to `AZURE_IDENTITY` or `TOKEN_CREDENTIAL`, and also the `accessKey` or
+`azureKeyCredential` option set, now authenticates with the given `credentialType` instead of the access key. Before,
+the access key options changed the `credentialType` to `ACCESS_KEY`. To keep the old behaviour, remove the access key
+options or set `credentialType=ACCESS_KEY`.
 
 === camel-tahu - rebirthDebounceDelay of tahu-host is deprecated
 
