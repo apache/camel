@@ -1,0 +1,34 @@
+{
+  "transformer": {
+    "kind": "transformer",
+    "name": "solr:application-json",
+    "title": "Solr (Application Json)",
+    "description": "Transforms Solr search results to JSON",
+    "deprecated": false,
+    "javaType": "org.apache.camel.component.solr.transform.SolrJsonDataTypeTransformer",
+    "groupId": "org.apache.camel",
+    "artifactId": "camel-solr",
+    "version": "4.25.0-SNAPSHOT"
+  },
+  "bodyTypes": {
+    "transformerIn": {
+      "carriers": [
+        "text",
+        "bytes",
+        "map",
+        "list",
+        "pojo"
+      ],
+      "description": "A SolrDocument, a SolrDocumentList, a QueryResponse, the NamedList response of Solr, a List or Iterable of SolrDocument, a String or a byte array"
+    },
+    "transformerOut": {
+      "carriers": [
+        "text"
+      ],
+      "javaType": "java.lang.String",
+      "format": "json",
+      "description": "JSON as a String, with the Content-Type application\/json"
+    }
+  }
+}
+
