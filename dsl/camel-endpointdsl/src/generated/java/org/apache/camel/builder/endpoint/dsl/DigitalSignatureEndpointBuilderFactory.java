@@ -82,7 +82,8 @@ public interface DigitalSignatureEndpointBuilderFactory {
         }
         /**
          * The name of a java.security.cert.Certificate bean in the registry to
-         * use as the certificate option. A name with no such bean is ignored.
+         * use as the certificate option. A name with no such bean fails the
+         * creation of the endpoint, unless the certificate option is set.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -134,7 +135,8 @@ public interface DigitalSignatureEndpointBuilderFactory {
         }
         /**
          * The name of a java.security.KeyStore bean in the registry to use as
-         * the keystore option. A name with no such bean is ignored.
+         * the keystore option. A name with no such bean fails the creation of
+         * the endpoint, unless the keystore option is set.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -182,7 +184,8 @@ public interface DigitalSignatureEndpointBuilderFactory {
         }
         /**
          * The name of a java.security.PrivateKey bean in the registry to use as
-         * the privateKey option. A name with no such bean is ignored.
+         * the privateKey option. A name with no such bean fails the creation of
+         * the endpoint, unless the privateKey option is set.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -214,7 +217,8 @@ public interface DigitalSignatureEndpointBuilderFactory {
         }
         /**
          * The name of a java.security.PublicKey bean in the registry to use as
-         * the publicKey option. A name with no such bean is ignored.
+         * the publicKey option. A name with no such bean fails the creation of
+         * the endpoint, unless the publicKey option is set.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
