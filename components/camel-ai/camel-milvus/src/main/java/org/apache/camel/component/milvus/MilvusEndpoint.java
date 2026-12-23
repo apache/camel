@@ -97,9 +97,9 @@ import org.apache.camel.util.ObjectHelper;
 public class MilvusEndpoint extends DefaultEndpoint implements EndpointServiceLocation {
 
     @Metadata(required = true)
-    @UriPath(description = "The name of the collection that the producer loads into memory before SEARCH, QUERY and DELETE."
-                           + " The request in the message body names the collection that the action works on, so it must"
-                           + " name the same collection.")
+    @UriPath(description = "The name of the collection, which identifies the endpoint. The request in the message body"
+                           + " names the collection that the action works on, and before SEARCH, QUERY and DELETE the"
+                           + " producer loads that collection into memory.")
     private final String collection;
 
     @UriParam

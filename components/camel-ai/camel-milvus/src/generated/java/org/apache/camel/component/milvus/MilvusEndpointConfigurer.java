@@ -23,6 +23,7 @@ public class MilvusEndpointConfigurer extends PropertyConfigurerSupport implemen
         case "action": target.getConfiguration().setAction(property(camelContext, org.apache.camel.component.milvus.MilvusAction.class, value)); return true;
         case "capempath":
         case "caPemPath": target.getConfiguration().setCaPemPath(property(camelContext, java.lang.String.class, value)); return true;
+        case "client": target.getConfiguration().setClient(property(camelContext, io.milvus.client.MilvusClient.class, value)); return true;
         case "clientkeypath":
         case "clientKeyPath": target.getConfiguration().setClientKeyPath(property(camelContext, java.lang.String.class, value)); return true;
         case "clientpempath":
@@ -43,11 +44,17 @@ public class MilvusEndpointConfigurer extends PropertyConfigurerSupport implemen
     }
 
     @Override
+    public String[] getAutowiredNames() {
+        return new String[]{"client"};
+    }
+
+    @Override
     public Class<?> getOptionType(String name, boolean ignoreCase) {
         switch (ignoreCase ? name.toLowerCase(Locale.ROOT) : name) {
         case "action": return org.apache.camel.component.milvus.MilvusAction.class;
         case "capempath":
         case "caPemPath": return java.lang.String.class;
+        case "client": return io.milvus.client.MilvusClient.class;
         case "clientkeypath":
         case "clientKeyPath": return java.lang.String.class;
         case "clientpempath":
@@ -74,6 +81,7 @@ public class MilvusEndpointConfigurer extends PropertyConfigurerSupport implemen
         case "action": return target.getConfiguration().getAction();
         case "capempath":
         case "caPemPath": return target.getConfiguration().getCaPemPath();
+        case "client": return target.getConfiguration().getClient();
         case "clientkeypath":
         case "clientKeyPath": return target.getConfiguration().getClientKeyPath();
         case "clientpempath":

@@ -32,7 +32,7 @@ public class WatsonLanguageConfiguration implements Cloneable {
     @Metadata(required = true)
     private String apiKey;
 
-    @UriParam(label = "common",
+    @UriParam(label = "producer",
               description = "The URL of the Natural Language Understanding service instance, as given in its service"
                             + " credentials. If not set, the SDK uses"
                             + " https://api.us-south.natural-language-understanding.watson.cloud.ibm.com (Dallas).")

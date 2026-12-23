@@ -47,7 +47,7 @@ public class SlackEndpointConfigurer extends PropertyConfigurerSupport implement
         case "lazystartproducer":
         case "lazyStartProducer": target.setLazyStartProducer(property(camelContext, boolean.class, value)); return true;
         case "maxresults":
-        case "maxResults": target.setMaxResults(property(camelContext, java.lang.String.class, value)); return true;
+        case "maxResults": target.setMaxResults(property(camelContext, int.class, value)); return true;
         case "naturalorder":
         case "naturalOrder": target.setNaturalOrder(property(camelContext, boolean.class, value)); return true;
         case "pollstrategy":
@@ -109,7 +109,7 @@ public class SlackEndpointConfigurer extends PropertyConfigurerSupport implement
         case "lazystartproducer":
         case "lazyStartProducer": return boolean.class;
         case "maxresults":
-        case "maxResults": return java.lang.String.class;
+        case "maxResults": return int.class;
         case "naturalorder":
         case "naturalOrder": return boolean.class;
         case "pollstrategy":

@@ -30,12 +30,16 @@ final class LumberjackChannelInitializer extends ChannelInitializer<Channel> {
     private final SSLContext sslContext;
     private final EventExecutorGroup messageExecutorService;
     private final LumberjackMessageProcessor messageProcessor;
+    private final int maxFrameSize;
+    private final long maxDecompressedSize;
 
     LumberjackChannelInitializer(SSLContext sslContext, EventExecutorGroup messageExecutorService,
-                                 LumberjackMessageProcessor messageProcessor) {
+                                 LumberjackMessageProcessor messageProcessor, int maxFrameSize, long maxDecompressedSize) {
         this.sslContext = sslContext;
         this.messageExecutorService = messageExecutorService;
         this.messageProcessor = messageProcessor;
+        this.maxFrameSize = maxFrameSize;
+        this.maxDecompressedSize = maxDecompressedSize;
     }
 
     @Override
@@ -53,7 +57,8 @@ final class LumberjackChannelInitializer extends ChannelInitializer<Channel> {
         pipeline.addLast(new LumberjackAckEncoder());
 
         // Add the lumberjack frame decoder and bridge to Camel
-        addToPipeline(pipeline, new LumberjackFrameDecoder(), new LumberjackMessageHandler(messageProcessor));
+        addToPipeline(pipeline, new LumberjackFrameDecoder(maxFrameSize, maxDecompressedSize),
+                new LumberjackMessageHandler(messageProcessor));
     }
 
     // addLast(EventExecutorGroup, ...) is deprecated in Netty 4.2 (Netty points to addLast(String, ChannelHandler)), but

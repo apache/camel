@@ -197,7 +197,7 @@ public class TelegramServiceRestBotAPIAdapter implements TelegramService {
 
     @Override
     public boolean setWebhook(String url, String secretToken) {
-        String uri = baseUri + "/setWebhook?url=" + url;
+        String uri = baseUri + "/setWebhook?url=" + URLEncoder.encode(url, StandardCharsets.UTF_8);
         if (secretToken != null) {
             uri += "&secret_token=" + URLEncoder.encode(secretToken, StandardCharsets.UTF_8);
         }

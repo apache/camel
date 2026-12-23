@@ -44,9 +44,8 @@ class KServeEndpointIT extends KServeITSupport {
     void testInfer() throws Exception {
         var mock = getMockEndpoint("mock:result");
         mock.expectedMessageCount(1);
-        mock.expectedBodyReceived()
-                .body(GrpcPredictV2.ModelInferResponse.class)
-                .simple("${body.rawOutputContentsCount").isEqualTo(2);
+        mock.message(0).body().isInstanceOf(GrpcPredictV2.ModelInferResponse.class);
+        mock.message(0).body().simple("${body.rawOutputContentsCount}").isEqualTo(2);
 
         var request = createInferRequest();
         template.sendBody("direct:infer", request);
@@ -62,9 +61,8 @@ class KServeEndpointIT extends KServeITSupport {
     void testInfer_version() throws Exception {
         var mock = getMockEndpoint("mock:result");
         mock.expectedMessageCount(1);
-        mock.expectedBodyReceived()
-                .body(GrpcPredictV2.ModelInferResponse.class)
-                .simple("${body.rawOutputContentsCount").isEqualTo(2);
+        mock.message(0).body().isInstanceOf(GrpcPredictV2.ModelInferResponse.class);
+        mock.message(0).body().simple("${body.rawOutputContentsCount}").isEqualTo(2);
 
         var request = createInferRequest();
         template.sendBody("direct:infer_version", request);
@@ -80,9 +78,8 @@ class KServeEndpointIT extends KServeITSupport {
     void testInfer_headers() throws Exception {
         var mock = getMockEndpoint("mock:result");
         mock.expectedMessageCount(1);
-        mock.expectedBodyReceived()
-                .body(GrpcPredictV2.ModelInferResponse.class)
-                .simple("${body.rawOutputContentsCount").isEqualTo(2);
+        mock.message(0).body().isInstanceOf(GrpcPredictV2.ModelInferResponse.class);
+        mock.message(0).body().simple("${body.rawOutputContentsCount}").isEqualTo(2);
 
         var request = createInferRequest();
         template.send("direct:infer_headers", e -> {
@@ -138,9 +135,8 @@ class KServeEndpointIT extends KServeITSupport {
     void testModelReady() throws Exception {
         var mock = getMockEndpoint("mock:result");
         mock.expectedMessageCount(1);
-        mock.expectedBodyReceived()
-                .body(GrpcPredictV2.ModelReadyResponse.class)
-                .simple("${body.ready}").isEqualTo("true");
+        mock.message(0).body().isInstanceOf(GrpcPredictV2.ModelReadyResponse.class);
+        mock.message(0).body().simple("${body.ready}").isEqualTo("true");
 
         template.sendBody("direct:model-ready", null);
 
@@ -152,9 +148,8 @@ class KServeEndpointIT extends KServeITSupport {
     void testModelReady_version() throws Exception {
         var mock = getMockEndpoint("mock:result");
         mock.expectedMessageCount(1);
-        mock.expectedBodyReceived()
-                .body(GrpcPredictV2.ModelReadyResponse.class)
-                .simple("${body.ready}").isEqualTo("true");
+        mock.message(0).body().isInstanceOf(GrpcPredictV2.ModelReadyResponse.class);
+        mock.message(0).body().simple("${body.ready}").isEqualTo("true");
 
         template.sendBody("direct:model-ready_version", null);
 
@@ -166,9 +161,8 @@ class KServeEndpointIT extends KServeITSupport {
     void testModelReady_headers() throws Exception {
         var mock = getMockEndpoint("mock:result");
         mock.expectedMessageCount(1);
-        mock.expectedBodyReceived()
-                .body(GrpcPredictV2.ModelReadyResponse.class)
-                .simple("${body.ready}").isEqualTo("true");
+        mock.message(0).body().isInstanceOf(GrpcPredictV2.ModelReadyResponse.class);
+        mock.message(0).body().simple("${body.ready}").isEqualTo("true");
 
         template.send("direct:model-ready_headers", e -> {
             e.getMessage().setHeader(KServeConstants.MODEL_NAME, TEST_MODEL);
@@ -183,7 +177,7 @@ class KServeEndpointIT extends KServeITSupport {
     void testModelMetadata() throws Exception {
         var mock = getMockEndpoint("mock:result");
         mock.expectedMessageCount(1);
-        mock.expectedBodyReceived().body(GrpcPredictV2.ModelMetadataResponse.class);
+        mock.message(0).body().isInstanceOf(GrpcPredictV2.ModelMetadataResponse.class);
         mock.message(0).body().simple("${body.name}").isEqualTo(TEST_MODEL);
         mock.message(0).body().simple("${body.getVersions(0)}").isEqualTo(TEST_MODEL_VERSION);
 
@@ -197,7 +191,7 @@ class KServeEndpointIT extends KServeITSupport {
     void testModelMetadata_version() throws Exception {
         var mock = getMockEndpoint("mock:result");
         mock.expectedMessageCount(1);
-        mock.expectedBodyReceived().body(GrpcPredictV2.ModelMetadataResponse.class);
+        mock.message(0).body().isInstanceOf(GrpcPredictV2.ModelMetadataResponse.class);
         mock.message(0).body().simple("${body.name}").isEqualTo(TEST_MODEL);
         mock.message(0).body().simple("${body.getVersions(0)}").isEqualTo(TEST_MODEL_VERSION);
 
@@ -211,7 +205,7 @@ class KServeEndpointIT extends KServeITSupport {
     void testModelMetadata_headers() throws Exception {
         var mock = getMockEndpoint("mock:result");
         mock.expectedMessageCount(1);
-        mock.expectedBodyReceived().body(GrpcPredictV2.ModelMetadataResponse.class);
+        mock.message(0).body().isInstanceOf(GrpcPredictV2.ModelMetadataResponse.class);
         mock.message(0).body().simple("${body.name}").isEqualTo(TEST_MODEL);
         mock.message(0).body().simple("${body.getVersions(0)}").isEqualTo(TEST_MODEL_VERSION);
 
@@ -228,9 +222,8 @@ class KServeEndpointIT extends KServeITSupport {
     void testServerReady() throws Exception {
         var mock = getMockEndpoint("mock:result");
         mock.expectedMessageCount(1);
-        mock.expectedBodyReceived()
-                .body(GrpcPredictV2.ServerReadyResponse.class)
-                .simple("${body.ready}").isEqualTo("true");
+        mock.message(0).body().isInstanceOf(GrpcPredictV2.ServerReadyResponse.class);
+        mock.message(0).body().simple("${body.ready}").isEqualTo("true");
 
         template.sendBody("direct:server-ready", null);
 
@@ -242,9 +235,8 @@ class KServeEndpointIT extends KServeITSupport {
     void testServerLive() throws Exception {
         var mock = getMockEndpoint("mock:result");
         mock.expectedMessageCount(1);
-        mock.expectedBodyReceived()
-                .body(GrpcPredictV2.ServerLiveResponse.class)
-                .simple("${body.live}").isEqualTo("true");
+        mock.message(0).body().isInstanceOf(GrpcPredictV2.ServerLiveResponse.class);
+        mock.message(0).body().simple("${body.live}").isEqualTo("true");
 
         template.sendBody("direct:server-live", null);
 
@@ -256,7 +248,7 @@ class KServeEndpointIT extends KServeITSupport {
     void testServerMetadata() throws Exception {
         var mock = getMockEndpoint("mock:result");
         mock.expectedMessageCount(1);
-        mock.expectedBodyReceived().body(GrpcPredictV2.ServerMetadataResponse.class);
+        mock.message(0).body().isInstanceOf(GrpcPredictV2.ServerMetadataResponse.class);
         // IT uses Triton Inference Server
         mock.message(0).body().simple("${body.name}").isEqualTo("triton");
         mock.message(0).body().simple("${body.version}").isNotNull();

@@ -24,6 +24,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicInteger;
+import java.util.function.Consumer;
 
 import org.apache.camel.ContextTestSupport;
 import org.apache.camel.Exchange;
@@ -358,6 +359,34 @@ public class MockEndpointTest extends ContextTestSupport {
         sendMessages(1);
 
         mock.assertIsNotSatisfied();
+    }
+
+    @Test
+    public void testBodyWithPredicateFails() {
+        // would not match the received body
+        assertBodyPredicateNotSupported(clause -> clause.body().isEqualTo("other"));
+        // would match the received body, but is still a misuse as the predicate is not evaluated
+        assertBodyPredicateNotSupported(clause -> clause.body().isEqualTo("<message>1</message>"));
+        // no expression for the expected body
+        assertBodyPredicateNotSupported(clause -> clause.predicate(body().isNotNull()));
+        assertBodyPredicateNotSupported(AssertionClause::predicate);
+        assertBodyPredicateNotSupported(AssertionClause::arrives);
+    }
+
+    @Test
+    public void testBodyWithPredicateFailsAfterMessageReceived() throws Exception {
+        sendMessages(1);
+
+        // fail fast mode does not run assertions that are added after the message was received
+        assertBodyPredicateNotSupported(clause -> clause.body().isEqualTo("other"));
+    }
+
+    private void assertBodyPredicateNotSupported(Consumer<AssertionClause> misuse) {
+        AssertionClause clause = getMockEndpoint("mock:result").expectedBodyReceived();
+
+        AssertionError e = assertThrows(AssertionError.class, () -> misuse.accept(clause));
+        assertTrue(e.getMessage().contains("expectedBodyReceived() does not support predicates"), e.getMessage());
+        assertTrue(e.getMessage().contains("Use message(index) or allMessages()"), e.getMessage());
     }
 
     @Test

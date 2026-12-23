@@ -24,6 +24,7 @@ import java.util.*;
 
 import org.apache.camel.CamelContext;
 import org.apache.camel.RuntimeCamelException;
+import org.apache.camel.spi.Metadata;
 import org.apache.camel.spi.UriParam;
 import org.apache.camel.spi.UriParams;
 import org.apache.camel.support.jsse.SSLContextParameters;
@@ -61,6 +62,8 @@ public abstract class ConsulClientConfiguration implements Cloneable {
     @UriParam(javaType = "java.lang.String",
               description = "Comma separated tags. The consul endpoints do not use this option, so setting it has no"
                             + " effect.")
+    @Metadata(deprecationNote = "Not used: the consul endpoints do not read this option, so setting it has no effect")
+    @Deprecated
     private String tags;
 
     @UriParam(label = "security",
@@ -184,10 +187,12 @@ public abstract class ConsulClientConfiguration implements Cloneable {
         this.consistencyMode = consistencyMode;
     }
 
+    @Deprecated
     public String getTags() {
         return tags;
     }
 
+    @Deprecated
     public Collection<String> getTagAsSet() {
         if (tags != null) {
             return Set.of(tags.split(","));
@@ -199,6 +204,7 @@ public abstract class ConsulClientConfiguration implements Cloneable {
     /**
      * Comma separated tags. The consul endpoints do not use this option, so setting it has no effect.
      */
+    @Deprecated
     public void setTags(String tags) {
         this.tags = tags;
     }

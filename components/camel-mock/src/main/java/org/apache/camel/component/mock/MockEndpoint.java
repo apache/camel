@@ -1042,10 +1042,28 @@ public class MockEndpoint extends DefaultEndpoint implements BrowsableEndpoint, 
 
     /**
      * Adds an expectation that the given body value are received by this endpoint
+     * <p/>
+     * The expected body is given as an expression, for example <tt>expectedBodyReceived().constant("foo")</tt>.
+     * <p/>
+     * <b>Important:</b> This sets {@link #expectedMessageCount(int)} to 1.
+     * <p/>
+     * <b>Important:</b> Predicates such as <tt>isEqualTo</tt> or <tt>contains</tt> are not supported, and adding one
+     * fails with an {@link AssertionError}. Use {@link #message(int)} or {@link #allMessages()} for predicates,
+     * together with {@link #expectedMessageCount(int)}, which they do not set.
      */
     public AssertionClause expectedBodyReceived() {
         expectedMessageCount(1);
         final AssertionClause clause = new AssertionClauseTask(this) {
+            @Override
+            protected void addPredicate(Predicate predicate) {
+                // the predicate would never be evaluated, so fail right away instead of letting the test pass
+                fail("expectedBodyReceived() does not support predicates (isEqualTo, contains, isNull, ...)."
+                     + " Use message(index) or allMessages() for predicates, together with expectedMessageCount,"
+                     + " such as expectedMessageCount(1) and message(0).body().isEqualTo(...),"
+                     + " or give the expected body as an expression, such as expectedBodyReceived().constant(...)"
+                     + " or expectedBodyReceived().simple(...)");
+            }
+
             @Override
             public void assertOnIndex(int index) {
                 if (index == 0) {

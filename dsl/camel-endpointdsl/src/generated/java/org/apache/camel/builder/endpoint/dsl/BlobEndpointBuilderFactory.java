@@ -259,7 +259,8 @@ public interface BlobEndpointBuilderFactory {
          * otherwise the DefaultAzureCredential of azure-identity, which takes
          * the identity from environment variables, a managed identity or a
          * developer tool login. If not set, SHARED_KEY_CREDENTIAL is used when
-         * credentials is set, and otherwise AZURE_IDENTITY.
+         * credentials is set, and otherwise AZURE_IDENTITY. The endpoint fails
+         * to start with any other value.
          * 
          * The option is a:
          * <code>org.apache.camel.component.azure.common.CredentialType</code>
@@ -284,7 +285,8 @@ public interface BlobEndpointBuilderFactory {
          * otherwise the DefaultAzureCredential of azure-identity, which takes
          * the identity from environment variables, a managed identity or a
          * developer tool login. If not set, SHARED_KEY_CREDENTIAL is used when
-         * credentials is set, and otherwise AZURE_IDENTITY.
+         * credentials is set, and otherwise AZURE_IDENTITY. The endpoint fails
+         * to start with any other value.
          * 
          * The option will be converted to a
          * <code>org.apache.camel.component.azure.common.CredentialType</code>
@@ -1905,7 +1907,8 @@ public interface BlobEndpointBuilderFactory {
          * otherwise the DefaultAzureCredential of azure-identity, which takes
          * the identity from environment variables, a managed identity or a
          * developer tool login. If not set, SHARED_KEY_CREDENTIAL is used when
-         * credentials is set, and otherwise AZURE_IDENTITY.
+         * credentials is set, and otherwise AZURE_IDENTITY. The endpoint fails
+         * to start with any other value.
          * 
          * The option is a:
          * <code>org.apache.camel.component.azure.common.CredentialType</code>
@@ -1930,7 +1933,8 @@ public interface BlobEndpointBuilderFactory {
          * otherwise the DefaultAzureCredential of azure-identity, which takes
          * the identity from environment variables, a managed identity or a
          * developer tool login. If not set, SHARED_KEY_CREDENTIAL is used when
-         * credentials is set, and otherwise AZURE_IDENTITY.
+         * credentials is set, and otherwise AZURE_IDENTITY. The endpoint fails
+         * to start with any other value.
          * 
          * The option will be converted to a
          * <code>org.apache.camel.component.azure.common.CredentialType</code>
@@ -3240,7 +3244,8 @@ public interface BlobEndpointBuilderFactory {
          * otherwise the DefaultAzureCredential of azure-identity, which takes
          * the identity from environment variables, a managed identity or a
          * developer tool login. If not set, SHARED_KEY_CREDENTIAL is used when
-         * credentials is set, and otherwise AZURE_IDENTITY.
+         * credentials is set, and otherwise AZURE_IDENTITY. The endpoint fails
+         * to start with any other value.
          * 
          * The option is a:
          * <code>org.apache.camel.component.azure.common.CredentialType</code>
@@ -3265,7 +3270,8 @@ public interface BlobEndpointBuilderFactory {
          * otherwise the DefaultAzureCredential of azure-identity, which takes
          * the identity from environment variables, a managed identity or a
          * developer tool login. If not set, SHARED_KEY_CREDENTIAL is used when
-         * credentials is set, and otherwise AZURE_IDENTITY.
+         * credentials is set, and otherwise AZURE_IDENTITY. The endpoint fails
+         * to start with any other value.
          * 
          * The option will be converted to a
          * <code>org.apache.camel.component.azure.common.CredentialType</code>
