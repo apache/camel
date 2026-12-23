@@ -444,6 +444,33 @@ _Account_ SObject, you can generate the SOQL SELECT by invoking:
 String allCustomFieldsQuery = QueryHelper.queryToFetchFilteredFieldsOf(new Account(), SObjectField::isCustom);
 ----
 
+=== JSON data type transformer
+
+The `salesforce:application-json` data type transformer converts Salesforce response payloads to JSON strings. It accepts:
+
+* A Salesforce DTO body (such as an `SObject`, a `GlobalObjects` or a `CreateSObjectResult`) -- serializes it with the Salesforce Jackson `ObjectMapper`.
+* A `List` or `Iterable` body, or a `Map` body -- serializes it as a JSON array or object. Elements and values may be DTOs or plain values, mirroring the MongoDB JSON transformer.
+* A `String`, `byte[]` or `InputStream` body -- passes through unchanged, so raw payloads are left as they are.
+* Other body types pass through unchanged without a `Content-Type` header.
+
+The transformer sets the `Content-Type` header to `application/json` when it converts a body.
+
+The following YAML route transforms a Salesforce response to JSON:
+
+[source,yaml]
+----
+- route:
+    from:
+      uri: direct:account
+      steps:
+        - to:
+            uri: salesforce:getGlobalObjects
+        - transformDataType:
+            toType: salesforce:application-json
+        - log:
+            message: "JSON result: ${body}"
+----
+
 [[MavenPlugin]]
 === Camel Salesforce Maven Plugin
 
