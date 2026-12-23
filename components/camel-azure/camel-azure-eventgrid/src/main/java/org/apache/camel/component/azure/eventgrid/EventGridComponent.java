@@ -47,8 +47,8 @@ public class EventGridComponent extends DefaultComponent {
     protected Endpoint createEndpoint(String uri, String remaining, Map<String, Object> parameters) throws Exception {
         final EventGridConfiguration configuration = this.configuration.copy();
 
-        // Set the topic endpoint from the remaining part if not using a custom client
-        if (configuration.getPublisherClient() == null && ObjectHelper.isNotEmpty(remaining)) {
+        // the topic endpoint from the uri path, also with a custom publisherClient (which the producer uses instead)
+        if (ObjectHelper.isNotEmpty(remaining)) {
             configuration.setTopicEndpoint(remaining);
         }
 
