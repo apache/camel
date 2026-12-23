@@ -117,8 +117,10 @@ class OpenAIDecisionsSemanticAdapterTest {
     void imageBodyFormsReachTheProviderAndStreamsRemainReplayable() {
         Expression expression = expression(evaluation("boolean", Map.of()));
         respond = request -> {
-            assertThat(request.input().asDecisionInputMessages().get(0).content().asParts().get(0)
-                    .asInputImage().imageUrl()).isEqualTo("data:image/png;base64,AQID");
+            assertThat(
+                    request.input().asDecisionInputItems().get(0).asDecisionInputMessage().asUser().content().asParts().get(0)
+                            .asInputImage().imageUrl())
+                    .isEqualTo("data:image/png;base64,AQID");
             return response(predicate("question", 0.9));
         };
         byte[] bytes = new byte[] { 1, 2, 3 };
@@ -325,7 +327,8 @@ class OpenAIDecisionsSemanticAdapterTest {
         assertThat(adapter.evaluateBatch(batch, input)).hasSize(2);
         ArgumentCaptor<DecisionCreateParams> capture = ArgumentCaptor.forClass(DecisionCreateParams.class);
         verify(client.decisions()).create(capture.capture());
-        var parts = capture.getValue().input().asDecisionInputMessages().get(0).content().asParts();
+        var parts = capture.getValue().input().asDecisionInputItems().get(0).asDecisionInputMessage().asUser().content()
+                .asParts();
         assertThat(parts.get(0).asInputText().text()).isEqualTo("Inspect");
         assertThat(parts.get(1).asInputImage().detail().orElseThrow().asString()).isEqualTo("high");
         assertThat(parts.get(2).asInputText().text()).isEqualTo("and explain");
