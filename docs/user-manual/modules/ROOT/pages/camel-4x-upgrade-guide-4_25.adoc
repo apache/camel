@@ -1025,6 +1025,14 @@ and leaves out `Access-Control-Allow-Credentials`. Camel logs a WARN when the ro
 configure the allowed origin, for example `corsHeaderProperty("Access-Control-Allow-Origin", "https://app.example.com")`.
 This matches what `platform-http-vertx` and `camel-a2a` already do.
 
+=== Rest DSL - binding mode auto answers in a format the service has
+
+With `bindingMode` `auto` or `json_xml`, an `Accept` header that names only one of JSON and XML selected that format, even
+when `produces` named only the other one or, with `auto`, the service had no data format for it. A browser, which accepts XML and
+`*/*`, then got a 500, the `toString()` of the object, or XML with the `Content-Type` `application/json` from a service
+that answers JSON. The object is now written in the other format in these cases. A `Content-Type` of the selected format
+that the route sets, and a body that is already text, bytes or a stream, are kept.
+
 === camel-servlet, camel-jetty, camel-platform-http-vertx - fileNameExtWhitelist rejects file names with no extension
 
 The `fileNameExtWhitelist` option of the HTTP consumers (`camel-servlet`, `camel-jetty` and
@@ -3286,6 +3294,12 @@ The `headerFilterStrategy` option of the vertx-http component was ignored: the e
 endpoint `headerFilterStrategy` still takes precedence, and without any configuration the default strategy is used as
 before. The rest producer keeps its own default strategy unless a `headerFilterStrategy` parameter is given.
 
+=== camel-http - a Map body is sent as a form
+
+A `Map` body with the `Content-Type` `application/x-www-form-urlencoded` is now sent as a form, with the names and values
+URL-encoded. Before, the call failed, or sent what a type converter made of the `Map` (such as JSON, with the Jackson type
+converters enabled).
+
 === camel-http - the component cookieStore is used
 
 The `cookieStore` option of the http component was ignored: each endpoint always had its own `BasicCookieStore`. It is
@@ -3964,6 +3978,26 @@ in Java code, where the statistics were counted before. A different value set af
 example through `camel.context.typeConverterStatisticsEnabled`) has no effect, as before, but it is now set back to the
 value in use and a WARN is logged.
 
+=== camel-bindy - a CSV model with two fields on the same position fails
+
+In a CSV model (`@CsvRecord` and the classes it links to), two `@DataField` annotations with the same `pos` are now
+rejected with an `IllegalArgumentException` that names both fields and their classes, when the data format builds the
+model (on the first marshal or unmarshal). Before, only a WARN was logged: one field silently replaced the other, which
+of the two depended on the order in which the model classes were scanned, and the field counts used for the
+mandatory-field check counted both. Give each field its own position.
+
+Positions with gaps (for example `1`, `2`, `4`) are still allowed, and the default values of such a model are now also
+set when a line has fewer fields than the model, instead of failing with a `NullPointerException`. The default values
+are now also set when a line only misses its last field (with or without gaps in the positions): before, they were only
+set when the line was short by more than one field. A primitive field (for example `int`) at a position that the line
+does not have now gets its default value too; before, it kept the Java default (`0`).
+
+A CSV line with a value at a position that has no `@DataField` still fails, but with an `IllegalArgumentException` that
+names the line and the position, instead of "No position N defined for the field". In all the Bindy formats (CSV,
+fixed-length and key-value pair), unmarshalling with a model that has an interface or an abstract class as the type of a
+`@Link` field now fails with an `IllegalArgumentException` that names the field, instead of a `RuntimeCamelException`
+caused by an `InstantiationException`. Such a model can still be marshalled.
+
 === camel-xml-io - the data formats of <camel><dataFormats> are in the XML schema
 
 `camel-xml-io.xsd` (and `camel-spring.xsd`) now declares the data formats inside the `<dataFormats>` of a `<camel>`
@@ -4228,6 +4262,27 @@ name builder of `xmlsecurity-verify` no longer has methods for these headers: us
 
 The `secureValidation` option of `xmlsecurity-verify` is deprecated. Secure validation is always enabled, and setting
 the option to `false` has no effect. You can remove the option from your endpoints.
+
+=== camel-catalog - names of the EIP exchange properties
+
+The catalog now lists the exchange properties of an EIP by the names that Camel sets. Before, the names of 8 properties
+were built from the field name of the Java constant and did not exist on the exchange. This only affects tools that read
+the catalog, or routes that copied a wrong name from the documentation; the properties that Camel sets are unchanged.
+
+In the `circuitBreaker` EIP:
+
+* `CamelResponseSuccessfulExecution` is now `CamelCircuitBreakerSuccessfulExecution`
+* `CamelResponseFromFallback` is now `CamelCircuitBreakerResponseFromFallback`
+* `CamelResponseShortCircuited` is now `CamelCircuitBreakerResponseShortCircuited`
+* `CamelResponseTimedOut` is now `CamelCircuitBreakerResponseTimedOut`
+* `CamelResponseRejected` is now `CamelCircuitBreakerResponseRejected`
+* `CamelResponseIgnored` is now `CamelCircuitBreakerResponseIgnored`
+* `CamelResponseState` is now `CamelCircuitBreakerState`
+
+In the `intercept`, `interceptFrom` and `interceptSendToEndpoint` EIPs, `CamelInterceptedRouteEndpointUri` is now
+`CamelInterceptedParentEndpointUri`.
+
+The display names of these properties changed accordingly, for example from `Response State` to `Circuit Breaker State`.
 
 === camel-openfga - a zero readTimeout fails at startup
 
