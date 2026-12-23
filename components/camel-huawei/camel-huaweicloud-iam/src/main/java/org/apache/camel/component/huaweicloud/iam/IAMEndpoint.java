@@ -34,8 +34,6 @@ import org.apache.camel.spi.UriParam;
 import org.apache.camel.spi.UriPath;
 import org.apache.camel.support.DefaultEndpoint;
 import org.apache.camel.util.ObjectHelper;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 
 /**
  * List, read and update the users and user groups of Huawei Cloud Identity and Access Management (IAM).
@@ -65,8 +63,6 @@ import org.slf4j.LoggerFactory;
                                                  + " as domain_id, as in the JSON of the request"))
 public class IAMEndpoint extends DefaultEndpoint {
 
-    private static final Logger LOG = LoggerFactory.getLogger(IAMEndpoint.class);
-
     @UriPath(description = "The operation that the producer performs: listUsers, getUser, updateUser, listGroups, getGroupUsers"
                            + " or updateGroup. The CamelHwCloudIamOperation exchange property replaces this option.",
              displayName = "Operation", label = "producer",
@@ -75,13 +71,13 @@ public class IAMEndpoint extends DefaultEndpoint {
     private String operation;
 
     @UriParam(description = "The region ID of IAM, for example cn-north-4. The producer uses it to find the endpoint of IAM, and"
-                            + " fails to start the client when the Huawei Cloud SDK does not know the region for IAM.",
+                            + " fails to start when the Huawei Cloud SDK does not know the region for IAM.",
               displayName = "Service region")
     @Metadata(required = true)
     private String region;
 
-    @UriParam(description = "The host name or IP address of the proxy server. The producer uses a proxy only when this option"
-                            + " and the proxyPort option are set, and logs a warning when this option is set without the"
+    @UriParam(description = "The host name or IP address of the proxy server. The producer uses a proxy when this option"
+                            + " and the proxyPort option are set, and fails to start when this option is set without the"
                             + " proxyPort option.",
               displayName = "Proxy server host", label = "proxy")
     @Metadata(required = false)
@@ -181,7 +177,7 @@ public class IAMEndpoint extends DefaultEndpoint {
 
     /**
      * The region ID of IAM, for example cn-north-4. The producer uses it to find the endpoint of IAM, and fails to
-     * start the client when the Huawei Cloud SDK does not know the region for IAM.
+     * start when the Huawei Cloud SDK does not know the region for IAM.
      */
     public void setRegion(String region) {
         this.region = region;
@@ -192,8 +188,8 @@ public class IAMEndpoint extends DefaultEndpoint {
     }
 
     /**
-     * The host name or IP address of the proxy server. The producer uses a proxy only when this option and the
-     * proxyPort option are set, and logs a warning when this option is set without the proxyPort option.
+     * The host name or IP address of the proxy server. The producer uses a proxy when this option and the proxyPort
+     * option are set, and fails to start when this option is set without the proxyPort option.
      */
     public void setProxyHost(String proxyHost) {
         this.proxyHost = proxyHost;
@@ -344,9 +340,9 @@ public class IAMEndpoint extends DefaultEndpoint {
         HttpConfig httpConfig = HttpConfig.getDefaultHttpConfig();
         httpConfig.withIgnoreSSLVerification(isIgnoreSslVerification());
         if (ObjectHelper.isNotEmpty(getProxyHost()) && getProxyPort() <= 0) {
-            LOG.warn("The proxyHost option is set without a proxyPort above 0: the proxy is not used, and IAM is called"
-                     + " directly. Set the proxyPort option to use the proxy {}.",
-                    getProxyHost());
+            throw new IllegalArgumentException(
+                    "The proxyHost option is set without a proxyPort above 0. Set the proxyPort option to use the proxy "
+                                               + getProxyHost());
         }
         if (ObjectHelper.isNotEmpty(getProxyHost())
                 && getProxyPort() > 0) {

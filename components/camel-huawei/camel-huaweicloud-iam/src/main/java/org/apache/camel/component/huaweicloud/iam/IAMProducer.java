@@ -51,7 +51,7 @@ import tools.jackson.databind.json.JsonMapper;
 public class IAMProducer extends DefaultProducer {
     private static final Logger LOG = LoggerFactory.getLogger(IAMProducer.class);
     private IAMEndpoint endpoint;
-    private volatile IamClient iamClient;
+    private IamClient iamClient;
     private ObjectMapper mapper;
 
     public IAMProducer(IAMEndpoint endpoint) {
@@ -64,22 +64,14 @@ public class IAMProducer extends DefaultProducer {
         super.doStart();
         // the Jackson annotations of the SDK model give the field names of the IAM API, such as domain_id
         this.mapper = JsonMapper.builderWithJackson2Defaults().build();
+        // create the client at startup, so missing or invalid credentials and an unknown region fail the route startup
+        this.iamClient = endpoint.initClient();
+        LOG.debug("IAM client initialized");
     }
 
     public void process(Exchange exchange) throws Exception {
 
         ClientConfigurations clientConfigurations = new ClientConfigurations();
-
-        if (this.iamClient == null) {
-            // concurrent first messages must not each create a client
-            synchronized (this) {
-                if (this.iamClient == null) {
-                    LOG.info("Initializing SDK client");
-                    this.iamClient = endpoint.initClient();
-                    LOG.info("IAM client initialized");
-                }
-            }
-        }
 
         updateClientConfigs(exchange, clientConfigurations);
 

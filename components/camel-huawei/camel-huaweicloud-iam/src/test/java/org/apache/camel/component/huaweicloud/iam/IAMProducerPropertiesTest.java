@@ -16,8 +16,6 @@
  */
 package org.apache.camel.component.huaweicloud.iam;
 
-import java.util.concurrent.CountDownLatch;
-import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.atomic.AtomicReference;
 
@@ -27,18 +25,19 @@ import com.huaweicloud.sdk.iam.v3.model.KeystoneListUsersForGroupByAdminResponse
 import com.huaweicloud.sdk.iam.v3.model.ShowUserRequest;
 import com.huaweicloud.sdk.iam.v3.model.ShowUserResponse;
 import org.apache.camel.Exchange;
+import org.apache.camel.builder.RouteBuilder;
 import org.apache.camel.component.huaweicloud.iam.constants.IAMProperties;
 import org.apache.camel.support.DefaultExchange;
 import org.apache.camel.test.junit6.CamelTestSupport;
 import org.junit.jupiter.api.Test;
 
-import static org.awaitility.Awaitility.await;
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.fail;
 
 /**
- * The exchange properties are converted to String, and concurrent first messages create one client.
+ * The exchange properties are converted to String, and the client is created when the producer starts.
  */
 public class IAMProducerPropertiesTest extends CamelTestSupport {
 
@@ -112,45 +111,69 @@ public class IAMProducerPropertiesTest extends CamelTestSupport {
     }
 
     @Test
-    public void testConcurrentFirstMessagesCreateOneClient() throws Exception {
+    public void testClientCreatedOnceAtStart() throws Exception {
         AtomicInteger created = new AtomicInteger();
-        CountDownLatch release = new CountDownLatch(1);
         IAMEndpoint endpoint = new IAMEndpoint("hwcloud-iam:listUsers", "listUsers", null) {
             @Override
             public IamClient initClient() {
                 created.incrementAndGet();
-                try {
-                    release.await(20, TimeUnit.SECONDS);
-                } catch (InterruptedException e) {
-                    Thread.currentThread().interrupt();
-                }
                 return capturingClient;
             }
         };
         IAMProducer producer = startProducer(endpoint);
-        AtomicReference<Exception> failure = new AtomicReference<>();
-        Runnable send = () -> {
-            try {
-                producer.process(new DefaultExchange(context));
-            } catch (Exception e) {
-                failure.set(e);
-            }
-        };
+        assertEquals(1, created.get());
 
-        Thread first = new Thread(send, "first");
-        first.start();
-        await().atMost(20, TimeUnit.SECONDS).until(() -> created.get() == 1);
-        Thread second = new Thread(send, "second");
-        second.start();
-        // the second message either waits for the first one to create the client, or creates one too
-        await().atMost(20, TimeUnit.SECONDS)
-                .until(() -> created.get() == 2 || second.getState() == Thread.State.BLOCKED);
-        release.countDown();
-        first.join(20000);
-        second.join(20000);
+        producer.process(new DefaultExchange(context));
+        producer.process(new DefaultExchange(context));
 
-        assertNull(failure.get());
         assertEquals(1, created.get());
         producer.stop();
+    }
+
+    @Test
+    public void testRouteWithoutCredentialsFailsToStart() {
+        Exception e = assertThrows(Exception.class, () -> context.addRoutes(new RouteBuilder() {
+            @Override
+            public void configure() {
+                from("direct:noCredentials").routeId("noCredentials")
+                        .to("hwcloud-iam:listUsers?region=cn-north-4");
+            }
+        }));
+
+        assertCause(e, "Authentication parameter 'access key (AK)' not found");
+    }
+
+    @Test
+    public void testUnknownRegionFailsAtStart() {
+        IAMEndpoint endpoint = new IAMEndpoint("hwcloud-iam:listUsers", "listUsers", null);
+        endpoint.setAccessKey("dummy_access_key");
+        endpoint.setSecretKey("dummy_secret_key");
+        endpoint.setRegion("no-such-region");
+
+        Exception e = assertThrows(Exception.class, () -> startProducer(endpoint));
+
+        assertCause(e, "no-such-region");
+    }
+
+    @Test
+    public void testProxyHostWithoutProxyPortFailsAtStart() {
+        IAMEndpoint endpoint = new IAMEndpoint("hwcloud-iam:listUsers", "listUsers", null);
+        endpoint.setAccessKey("dummy_access_key");
+        endpoint.setSecretKey("dummy_secret_key");
+        endpoint.setRegion("cn-north-4");
+        endpoint.setProxyHost("proxy.example.com");
+
+        Exception e = assertThrows(Exception.class, () -> startProducer(endpoint));
+
+        assertCause(e, "proxyPort");
+    }
+
+    private static void assertCause(Throwable e, String message) {
+        for (Throwable t = e; t != null; t = t.getCause()) {
+            if (t instanceof IllegalArgumentException && t.getMessage() != null && t.getMessage().contains(message)) {
+                return;
+            }
+        }
+        fail("No IllegalArgumentException with \"" + message + "\" in the causes of " + e);
     }
 }

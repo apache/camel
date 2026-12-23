@@ -63,8 +63,8 @@ public interface IAMEndpointBuilderFactory {
         }
         /**
          * The region ID of IAM, for example cn-north-4. The producer uses it to
-         * find the endpoint of IAM, and fails to start the client when the
-         * Huawei Cloud SDK does not know the region for IAM.
+         * find the endpoint of IAM, and fails to start when the Huawei Cloud
+         * SDK does not know the region for IAM.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -95,8 +95,8 @@ public interface IAMEndpointBuilderFactory {
         }
         /**
          * The host name or IP address of the proxy server. The producer uses a
-         * proxy only when this option and the proxyPort option are set, and
-         * logs a warning when this option is set without the proxyPort option.
+         * proxy when this option and the proxyPort option are set, and fails to
+         * start when this option is set without the proxyPort option.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
