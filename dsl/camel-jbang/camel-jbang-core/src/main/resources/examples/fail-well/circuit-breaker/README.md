@@ -50,7 +50,7 @@ Stop it with `ctrl` + `c`; the state logged on each line is the breaker's state 
 - The supplier is a second route with `noErrorHandler`, so its exception reaches the breaker; it is down while
   the timer counter is 4 to 12.
 - `CamelCircuitBreakerState` and `CamelCircuitBreakerResponseRejected` are exchange properties the breaker sets;
-  `CamelCircuitBreakerResponseSuccessfulExecution` and `CamelCircuitBreakerResponseFromFallback` are others.
+  `CamelCircuitBreakerSuccessfulExecution` and `CamelCircuitBreakerResponseFromFallback` are others.
 
 ## Build it step by step
 
