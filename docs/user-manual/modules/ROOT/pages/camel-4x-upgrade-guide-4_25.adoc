@@ -4392,3 +4392,16 @@ The default `delay` of the `aws-cloudtrail` consumer is now 5000 ms (5 seconds) 
 `LookupEvents` requests per second per account and Region, so one consumer polling every 500 ms used the whole quota,
 and CloudTrail makes events visible minutes after they happen anyway. Set `delay=500` on the endpoint to keep the old
 polling rate.
+
+=== camel-hivemq - the retained option is a producer option
+
+The `retained` option is used only by the producer, and it is now listed among the producer options. The Endpoint DSL
+consumer builder of `hivemq` no longer has the `retained` method: remove it from the `from` endpoints, where it had no
+effect.
+
+=== camel-hivemq - the consumer routes messages in arrival order
+
+The consumer now routes the messages one at a time, in the order they arrive, as the new `concurrentConsumers` option
+defaults to 1. Before, it routed them in parallel on a thread pool of 10 to 20 threads, so messages of the same topic
+could be routed out of order. Set `concurrentConsumers` to a value above 1 to route messages in parallel as before (on a
+pool of that many threads).
