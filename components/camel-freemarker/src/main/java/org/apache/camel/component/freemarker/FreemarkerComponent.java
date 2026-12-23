@@ -81,10 +81,11 @@ public class FreemarkerComponent extends DefaultComponent {
         Configuration config;
         String encoding = getAndRemoveParameter(parameters, "encoding", String.class);
         boolean cache = getAndRemoveParameter(parameters, "contentCache", Boolean.class, contentCache);
-        int templateUpdateDelay = getAndRemoveParameter(parameters, "templateUpdateDelay", Integer.class, 0);
+        Integer templateUpdateDelay = getAndRemoveParameter(parameters, "templateUpdateDelay", Integer.class);
         if (cache) {
             config = getConfiguration();
-            if (templateUpdateDelay > 0) {
+            // 0 is valid: FreeMarker then checks the template for changes on every use
+            if (templateUpdateDelay != null && templateUpdateDelay >= 0) {
                 config.setTemplateUpdateDelayMilliseconds(1000L * templateUpdateDelay);
             }
         } else {

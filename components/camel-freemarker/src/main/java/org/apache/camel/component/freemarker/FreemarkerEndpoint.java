@@ -76,12 +76,13 @@ public class FreemarkerEndpoint extends ResourceEndpoint {
                             + " already text.")
     private String encoding;
     @UriParam(description = "The number of seconds after which FreeMarker checks again whether a cached template changed, and"
-                            + " reloads it if so (the template update delay of the Configuration). 0 or less keeps the delay of"
-                            + " the Configuration, which is 5 seconds unless set otherwise. Only used when contentCache is true,"
+                            + " reloads it if so (the template update delay of the Configuration). 0 checks the template for"
+                            + " changes on every use. If not set, or negative, the delay of the Configuration is kept, which is"
+                            + " 5 seconds unless set otherwise. Only used when contentCache is true,"
                             + " and only for a resourceUri without a scheme: the producer reads a resourceUri with a scheme,"
                             + " such as classpath: or file:, once and does not check it for changes. Not applied to a"
                             + " Configuration that the configuration option of the endpoint sets.")
-    private int templateUpdateDelay;
+    private Integer templateUpdateDelay;
     @UriParam(description = "The freemarker.template.Configuration that the endpoint uses, in place of the copy of the"
                             + " Configuration of the component. FreeMarker uses it as it is: the templateUpdateDelay and"
                             + " localizedLookup options, and the template cache that contentCache=false turns off, are not"
@@ -142,18 +143,19 @@ public class FreemarkerEndpoint extends ResourceEndpoint {
         return encoding;
     }
 
-    public int getTemplateUpdateDelay() {
+    public Integer getTemplateUpdateDelay() {
         return templateUpdateDelay;
     }
 
     /**
      * The number of seconds after which FreeMarker checks again whether a cached template changed, and reloads it if so
-     * (the template update delay of the Configuration). 0 or less keeps the delay of the Configuration, which is 5
-     * seconds unless set otherwise. Only used when contentCache is true, and only for a resourceUri without a scheme:
-     * the producer reads a resourceUri with a scheme, such as classpath: or file:, once and does not check it for
-     * changes. Not applied to a Configuration that the configuration option of the endpoint sets.
+     * (the template update delay of the Configuration). 0 checks the template for changes on every use. If not set, or
+     * negative, the delay of the Configuration is kept, which is 5 seconds unless set otherwise. Only used when
+     * contentCache is true, and only for a resourceUri without a scheme: the producer reads a resourceUri with a
+     * scheme, such as classpath: or file:, once and does not check it for changes. Not applied to a Configuration that
+     * the configuration option of the endpoint sets.
      */
-    public void setTemplateUpdateDelay(int templateUpdateDelay) {
+    public void setTemplateUpdateDelay(Integer templateUpdateDelay) {
         this.templateUpdateDelay = templateUpdateDelay;
     }
 
