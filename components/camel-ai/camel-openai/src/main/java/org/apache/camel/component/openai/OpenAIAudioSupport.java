@@ -18,11 +18,20 @@ package org.apache.camel.component.openai;
 
 import java.io.ByteArrayInputStream;
 import java.io.File;
+import java.io.IOException;
 import java.io.InputStream;
+import java.nio.charset.StandardCharsets;
 import java.nio.file.Path;
 import java.util.function.Consumer;
 
 import com.openai.core.MultipartField;
+import com.openai.core.ObjectMappers;
+import com.openai.core.http.HttpResponseFor;
+import com.openai.errors.OpenAIInvalidDataException;
+import com.openai.models.audio.transcriptions.Transcription;
+import com.openai.models.audio.transcriptions.TranscriptionCreateResponse;
+import com.openai.models.audio.translations.Translation;
+import com.openai.models.audio.translations.TranslationCreateResponse;
 import org.apache.camel.Exchange;
 import org.apache.camel.Message;
 import org.apache.camel.WrappedFile;
@@ -102,5 +111,47 @@ final class OpenAIAudioSupport {
             return ObjectHelper.isNotEmpty(headerValue) ? headerValue : defaultValue;
         }
         return defaultValue;
+    }
+
+    /**
+     * Reads the reply of a transcription. The SDK fails on a verbose reply without duration or language, which
+     * OpenAI-compatible servers may send, so here the type of the response depends on the fields that the reply has.
+     */
+    static TranscriptionCreateResponse readTranscription(
+            HttpResponseFor<TranscriptionCreateResponse> reply, String responseFormat)
+            throws IOException {
+        if ("verbose_json".equals(responseFormat)) {
+            try {
+                return ObjectMappers.jsonMapper().readValue(reply.body(), TranscriptionCreateResponse.class);
+            } catch (Exception e) {
+                throw new OpenAIInvalidDataException("Error reading response", e);
+            }
+        }
+        if ("diarized_json".equals(responseFormat)) {
+            // the body of the message is the JSON of the reply
+            String json = new String(reply.body().readAllBytes(), StandardCharsets.UTF_8);
+            return TranscriptionCreateResponse.ofTranscription(Transcription.builder().text(json).build());
+        }
+        return reply.parse();
+    }
+
+    /**
+     * Reads the reply of a translation. A server may answer with JSON also when a plain text format is requested, and
+     * the SDK does not parse it then.
+     */
+    static TranslationCreateResponse readTranslation(
+            HttpResponseFor<TranslationCreateResponse> reply, String responseFormat) {
+        if (!"text".equals(responseFormat) && !"srt".equals(responseFormat) && !"vtt".equals(responseFormat)) {
+            return reply.parse();
+        }
+        try {
+            String text = new String(reply.body().readAllBytes(), StandardCharsets.UTF_8);
+            if (text.stripLeading().startsWith("{")) {
+                return ObjectMappers.jsonMapper().readValue(text, TranslationCreateResponse.class);
+            }
+            return TranslationCreateResponse.ofTranslation(Translation.builder().text(text).build());
+        } catch (Exception e) {
+            throw new OpenAIInvalidDataException("Error reading response", e);
+        }
     }
 }

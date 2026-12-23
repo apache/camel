@@ -19,6 +19,7 @@ package org.apache.camel.component.openai;
 import java.util.ArrayList;
 import java.util.List;
 
+import com.openai.core.http.HttpResponseFor;
 import com.openai.models.audio.AudioResponseFormat;
 import com.openai.models.audio.transcriptions.TranscriptionCreateParams;
 import com.openai.models.audio.transcriptions.TranscriptionCreateResponse;
@@ -96,8 +97,11 @@ public class OpenAIAudioTranscriptionProducer extends DefaultProducer {
         }
 
         TranscriptionCreateParams params = paramsBuilder.build();
-        TranscriptionCreateResponse response = getEndpoint().getClient()
-                .audio().transcriptions().create(params);
+        TranscriptionCreateResponse response;
+        try (HttpResponseFor<TranscriptionCreateResponse> reply = getEndpoint().getClient()
+                .audio().transcriptions().withRawResponse().create(params)) {
+            response = OpenAIAudioSupport.readTranscription(reply, responseFormat);
+        }
 
         Message out = exchange.getMessage();
 
