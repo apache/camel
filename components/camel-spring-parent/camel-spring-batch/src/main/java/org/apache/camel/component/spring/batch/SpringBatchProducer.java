@@ -90,11 +90,14 @@ public class SpringBatchProducer extends DefaultProducer {
         }
 
         if (job2run == null) {
-            exchange.setException(new CamelExchangeException(
-                    "jobName was not specified in the endpoint construction "
-                                                             + " and header " + SpringBatchConstants.JOB_NAME
-                                                             + " could not be found",
-                    exchange));
+            String msg;
+            if (getEndpoint().isJobFromHeader()) {
+                msg = "The header " + SpringBatchConstants.JOB_NAME
+                      + " with the name of the job to launch is required, as the endpoint has jobFromHeader=true";
+            } else {
+                msg = "No job to launch, as the endpoint has no jobName";
+            }
+            exchange.setException(new CamelExchangeException(msg, exchange));
             return;
         }
 
@@ -104,8 +107,8 @@ public class SpringBatchProducer extends DefaultProducer {
         } else {
             jobExecution = jobLauncher.run(job2run, jobParameters);
         }
-        exchange.getOut().getHeaders().putAll(exchange.getIn().getHeaders());
-        exchange.getOut().setBody(jobExecution);
+        // the headers stay as they were, only the body is the job execution
+        exchange.getMessage().setBody(jobExecution);
     }
 
     /**

@@ -28,6 +28,7 @@ import org.apache.camel.spi.annotations.Component;
 import org.apache.camel.support.DefaultComponent;
 import org.apache.camel.support.PropertyBindingSupport;
 import org.apache.camel.support.PropertyConfigurerHelper;
+import org.apache.camel.support.ResolverHelper;
 import org.apache.camel.util.StringHelper;
 
 /**
@@ -84,18 +85,21 @@ public class DataFormatComponent extends DefaultComponent {
 
     /**
      * Copies the configuration of an auto-configured data format (e.g. set up via global
-     * {@code camel.dataformat.<name>.*} properties) onto the newly created data format instance, so that
-     * {@code dataformat:} endpoints honor global configuration. The endpoint URI parameters are bound afterwards and
-     * therefore take precedence over the copied values.
+     * {@code camel.dataformat.<name>.*} properties), or of the DataFormat bean of this name in the registry, onto the
+     * newly created data format instance, so that {@code dataformat:} endpoints honor this configuration. The endpoint
+     * URI parameters are bound afterwards and therefore take precedence over the copied values.
      */
     private void copyGlobalConfiguration(String name, DataFormat target, PropertyConfigurer configurer) {
         CamelContext context = getCamelContext();
-        // only relevant when a generic data format has been auto-configured, e.g. via camel.dataformat.<name>.*
-        if (!context.getDataFormatNames().contains(name)) {
+        // only relevant when a generic data format has been auto-configured, e.g. via camel.dataformat.<name>.*,
+        // or when the registry has a DataFormat bean of this name (which the marshal and unmarshal EIPs use as well);
+        // check the registry too, so the result does not depend on whether something resolved the name before
+        if (!context.getDataFormatNames().contains(name)
+                && ResolverHelper.lookupDataFormatInRegistryWithFallback(context, name) == null) {
             return;
         }
         DataFormat template = context.resolveDataFormat(name);
-        if (template == null || template == target) {
+        if (template == null || template == target || !target.getClass().isInstance(template)) {
             return;
         }
         PropertyConfigurer getter = configurer;

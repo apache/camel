@@ -19,8 +19,6 @@ package org.apache.camel.component.tahu;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
-import java.util.concurrent.ConcurrentHashMap;
-import java.util.concurrent.ConcurrentMap;
 
 import org.apache.camel.CamelContext;
 import org.apache.camel.ResolveEndpointFailedException;
@@ -30,8 +28,6 @@ import org.apache.camel.support.DefaultComponent;
 import org.apache.camel.util.ObjectHelper;
 
 public abstract class TahuDefaultComponent extends DefaultComponent implements SSLContextParametersAware {
-
-    protected final ConcurrentMap<String, TahuDefaultEndpoint> endpoints = new ConcurrentHashMap<>();
 
     @Metadata(label = "advanced",
               description = "The shared configuration of the endpoints. Each endpoint gets a copy of it, which the options"
@@ -75,28 +71,20 @@ public abstract class TahuDefaultComponent extends DefaultComponent implements S
             throw new ResolveEndpointFailedException(uri, "empty remaining segments");
         }
 
-        TahuDefaultEndpoint answer = endpoints.computeIfAbsent(remaining, r -> {
-            List<String> descriptorSegments = getDescriptorSegments(remaining);
+        // a new endpoint each time: Camel caches endpoints by their full URI, so another URI with the same path but
+        // other options gets an endpoint of its own with these options
+        List<String> descriptorSegments = getDescriptorSegments(remaining);
 
-            // Each endpoint can have its own configuration so make a copy of the
-            // configuration
-            TahuConfiguration endpointConfig = getConfiguration().copy();
+        // Each endpoint can have its own configuration so make a copy of the
+        // configuration
+        TahuConfiguration endpointConfig = getConfiguration().copy();
 
-            if (endpointConfig.getSslContextParameters() == null) {
-                endpointConfig.setSslContextParameters(retrieveGlobalSslContextParameters());
-            }
+        if (endpointConfig.getSslContextParameters() == null) {
+            endpointConfig.setSslContextParameters(retrieveGlobalSslContextParameters());
+        }
 
-            try {
-                TahuDefaultEndpoint newEndpoint = doCreateEndpoint(uri, descriptorSegments, endpointConfig);
-
-                setProperties(newEndpoint, parameters);
-
-                return newEndpoint;
-            } catch (Exception e) {
-                throw new ResolveEndpointFailedException(uri, e);
-            }
-        });
-
+        TahuDefaultEndpoint answer = doCreateEndpoint(uri, descriptorSegments, endpointConfig);
+        setProperties(answer, parameters);
         return answer;
     }
 
@@ -119,12 +107,6 @@ public abstract class TahuDefaultComponent extends DefaultComponent implements S
      */
     TahuConfiguration createConfiguration() {
         return new TahuConfiguration();
-    }
-
-    @Override
-    protected void doStop() throws Exception {
-        endpoints.clear();
-        super.doStop();
     }
 
     @Override

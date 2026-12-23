@@ -50,6 +50,43 @@ public interface GoogleFunctionsComponentBuilderFactory {
      */
     interface GoogleFunctionsComponentBuilder extends ComponentBuilder<GoogleCloudFunctionsComponent> {
     
+        /**
+         * The component configuration.
+         * 
+         * The option is a:
+         * &lt;code&gt;org.apache.camel.component.google.functions.GoogleCloudFunctionsConfiguration&lt;/code&gt; type.
+         * 
+         * Group: producer
+         * 
+         * &#64;param configuration the value to set
+         * &#64;return the dsl builder
+         */
+        default GoogleFunctionsComponentBuilder configuration(org.apache.camel.component.google.functions.GoogleCloudFunctionsConfiguration configuration) {
+            doSetProperty("configuration", configuration);
+            return this;
+        }
+    
+        /**
+         * The service account key file (JSON) used to create the
+         * CloudFunctionsServiceClient. It is loaded as a resource with the
+         * classpath:, file:, http: or https: prefix, and a value without a
+         * prefix is read from the classpath. When not set, the Application
+         * Default Credentials are used, for example from the
+         * GOOGLE_APPLICATION_CREDENTIALS environment variable. Not used when
+         * the client option is set.
+         * 
+         * The option is a: &lt;code&gt;java.lang.String&lt;/code&gt; type.
+         * 
+         * Group: common
+         * 
+         * &#64;param serviceAccountKey the value to set
+         * &#64;return the dsl builder
+         */
+        default GoogleFunctionsComponentBuilder serviceAccountKey(java.lang.String serviceAccountKey) {
+            doSetProperty("serviceAccountKey", serviceAccountKey);
+            return this;
+        }
+    
         
         /**
          * Whether the producer should be started lazy (on the first message).
@@ -75,6 +112,86 @@ public interface GoogleFunctionsComponentBuilderFactory {
             return this;
         }
     
+        /**
+         * The region of the functions, for example us-central1. Every operation
+         * needs it, unless pojoRequest=true, where the request object names the
+         * location. Without it, the endpoint fails to start.
+         * 
+         * The option is a: &lt;code&gt;java.lang.String&lt;/code&gt; type.
+         * 
+         * Group: producer
+         * 
+         * &#64;param location the value to set
+         * &#64;return the dsl builder
+         */
+        default GoogleFunctionsComponentBuilder location(java.lang.String location) {
+            doSetProperty("location", location);
+            return this;
+        }
+    
+        
+        /**
+         * The operation that the producer performs with the Cloud Functions v1
+         * API. When not set, callFunction is used, which Google allows only for
+         * limited traffic, such as tests. The
+         * CamelGoogleCloudFunctionsOperation header overrides this option.
+         * updateFunction works only with pojoRequest=true.
+         * 
+         * The option is a:
+         * &lt;code&gt;org.apache.camel.component.google.functions.GoogleCloudFunctionsOperations&lt;/code&gt; type.
+         * 
+         * Default: callFunction
+         * Group: producer
+         * 
+         * &#64;param operation the value to set
+         * &#64;return the dsl builder
+         */
+        default GoogleFunctionsComponentBuilder operation(org.apache.camel.component.google.functions.GoogleCloudFunctionsOperations operation) {
+            doSetProperty("operation", operation);
+            return this;
+        }
+    
+        
+        /**
+         * Whether the message body is the request object of the Google Cloud
+         * SDK for the operation, which is sent as it is: a
+         * ListFunctionsRequest, a GetFunctionRequest or a CloudFunctionName for
+         * getFunction, a CallFunctionRequest, a GenerateDownloadUrlRequest, a
+         * GenerateUploadUrlRequest, a CreateFunctionRequest, an
+         * UpdateFunctionRequest or a DeleteFunctionRequest. The project,
+         * location and functionName options and the createFunction headers are
+         * then not used.
+         * 
+         * The option is a: &lt;code&gt;boolean&lt;/code&gt; type.
+         * 
+         * Default: false
+         * Group: producer
+         * 
+         * &#64;param pojoRequest the value to set
+         * &#64;return the dsl builder
+         */
+        default GoogleFunctionsComponentBuilder pojoRequest(boolean pojoRequest) {
+            doSetProperty("pojoRequest", pojoRequest);
+            return this;
+        }
+    
+        /**
+         * The ID of the Google Cloud project that holds the functions. Every
+         * operation needs it, unless pojoRequest=true, where the request object
+         * names the project. Without it, the endpoint fails to start.
+         * 
+         * The option is a: &lt;code&gt;java.lang.String&lt;/code&gt; type.
+         * 
+         * Group: producer
+         * 
+         * &#64;param project the value to set
+         * &#64;return the dsl builder
+         */
+        default GoogleFunctionsComponentBuilder project(java.lang.String project) {
+            doSetProperty("project", project);
+            return this;
+        }
+    
         
         /**
          * Whether autowiring is enabled. This is used for automatic autowiring
@@ -96,6 +213,26 @@ public interface GoogleFunctionsComponentBuilderFactory {
             doSetProperty("autowiredEnabled", autowiredEnabled);
             return this;
         }
+    
+        /**
+         * The CloudFunctionsServiceClient to use for the calls. When not set, a
+         * single CloudFunctionsServiceClient in the registry is used, otherwise
+         * the endpoint creates one with the serviceAccountKey or the
+         * Application Default Credentials and closes it when it stops. A client
+         * that is set or autowired is not closed by the endpoint.
+         * 
+         * The option is a:
+         * &lt;code&gt;com.google.cloud.functions.v1.CloudFunctionsServiceClient&lt;/code&gt; type.
+         * 
+         * Group: advanced
+         * 
+         * &#64;param client the value to set
+         * &#64;return the dsl builder
+         */
+        default GoogleFunctionsComponentBuilder client(com.google.cloud.functions.v1.CloudFunctionsServiceClient client) {
+            doSetProperty("client", client);
+            return this;
+        }
     }
 
     class GoogleFunctionsComponentBuilderImpl
@@ -105,14 +242,27 @@ public interface GoogleFunctionsComponentBuilderFactory {
         protected GoogleCloudFunctionsComponent buildConcreteComponent() {
             return new GoogleCloudFunctionsComponent();
         }
+        private org.apache.camel.component.google.functions.GoogleCloudFunctionsConfiguration getOrCreateConfiguration(GoogleCloudFunctionsComponent component) {
+            if (component.getConfiguration() == null) {
+                component.setConfiguration(new org.apache.camel.component.google.functions.GoogleCloudFunctionsConfiguration());
+            }
+            return component.getConfiguration();
+        }
         @Override
         protected boolean setPropertyOnComponent(
                 Component component,
                 String name,
                 Object value) {
             switch (name) {
+            case "configuration": ((GoogleCloudFunctionsComponent) component).setConfiguration((org.apache.camel.component.google.functions.GoogleCloudFunctionsConfiguration) value); return true;
+            case "serviceAccountKey": getOrCreateConfiguration((GoogleCloudFunctionsComponent) component).setServiceAccountKey((java.lang.String) value); return true;
             case "lazyStartProducer": ((GoogleCloudFunctionsComponent) component).setLazyStartProducer((boolean) value); return true;
+            case "location": getOrCreateConfiguration((GoogleCloudFunctionsComponent) component).setLocation((java.lang.String) value); return true;
+            case "operation": getOrCreateConfiguration((GoogleCloudFunctionsComponent) component).setOperation((org.apache.camel.component.google.functions.GoogleCloudFunctionsOperations) value); return true;
+            case "pojoRequest": getOrCreateConfiguration((GoogleCloudFunctionsComponent) component).setPojoRequest((boolean) value); return true;
+            case "project": getOrCreateConfiguration((GoogleCloudFunctionsComponent) component).setProject((java.lang.String) value); return true;
             case "autowiredEnabled": ((GoogleCloudFunctionsComponent) component).setAutowiredEnabled((boolean) value); return true;
+            case "client": getOrCreateConfiguration((GoogleCloudFunctionsComponent) component).setClient((com.google.cloud.functions.v1.CloudFunctionsServiceClient) value); return true;
             default: return false;
             }
         }

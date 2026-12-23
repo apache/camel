@@ -44,12 +44,14 @@ public class GoogleCloudFunctionsConfiguration implements Cloneable, GoogleCommo
 
     @UriParam(label = "producer",
               description = "The ID of the Google Cloud project that holds the functions. Every operation needs it, unless"
-                            + " pojoRequest=true, where the request object names the project.")
+                            + " pojoRequest=true, where the request object names the project. Without it, the endpoint"
+                            + " fails to start.")
     private String project;
 
     @UriParam(label = "producer",
               description = "The region of the functions, for example us-central1. Every operation needs it, unless"
-                            + " pojoRequest=true, where the request object names the location.")
+                            + " pojoRequest=true, where the request object names the location. Without it, the endpoint"
+                            + " fails to start.")
     private String location;
 
     @UriParam(label = "producer",
@@ -57,12 +59,14 @@ public class GoogleCloudFunctionsConfiguration implements Cloneable, GoogleCommo
                             + " callFunction is used, which Google allows only for limited traffic, such as tests. The"
                             + " CamelGoogleCloudFunctionsOperation header overrides this option. updateFunction works only"
                             + " with pojoRequest=true.",
+              defaultValue = "callFunction",
               enums = "listFunctions,getFunction,callFunction,generateDownloadUrl,generateUploadUrl,createFunction,updateFunction,deleteFunction")
     private GoogleCloudFunctionsOperations operation;
 
-    @UriParam(defaultValue = "false",
+    @UriParam(label = "producer", defaultValue = "false",
               description = "Whether the message body is the request object of the Google Cloud SDK for the operation, which"
-                            + " is sent as it is: a ListFunctionsRequest, a CloudFunctionName for getFunction, a"
+                            + " is sent as it is: a ListFunctionsRequest, a GetFunctionRequest or a CloudFunctionName for"
+                            + " getFunction, a"
                             + " CallFunctionRequest, a GenerateDownloadUrlRequest, a GenerateUploadUrlRequest, a"
                             + " CreateFunctionRequest, an UpdateFunctionRequest or a DeleteFunctionRequest. The project,"
                             + " location and functionName options and the createFunction headers are then not used.")
@@ -110,7 +114,7 @@ public class GoogleCloudFunctionsConfiguration implements Cloneable, GoogleCommo
 
     /**
      * The ID of the Google Cloud project that holds the functions. Every operation needs it, unless pojoRequest=true,
-     * where the request object names the project.
+     * where the request object names the project. Without it, the endpoint fails to start.
      */
     public void setProject(String project) {
         this.project = project;
@@ -122,7 +126,7 @@ public class GoogleCloudFunctionsConfiguration implements Cloneable, GoogleCommo
 
     /**
      * The region of the functions, for example us-central1. Every operation needs it, unless pojoRequest=true, where
-     * the request object names the location.
+     * the request object names the location. Without it, the endpoint fails to start.
      */
     public void setLocation(String location) {
         this.location = location;
@@ -160,9 +164,10 @@ public class GoogleCloudFunctionsConfiguration implements Cloneable, GoogleCommo
 
     /**
      * Whether the message body is the request object of the Google Cloud SDK for the operation, which is sent as it is:
-     * a ListFunctionsRequest, a CloudFunctionName for getFunction, a CallFunctionRequest, a GenerateDownloadUrlRequest,
-     * a GenerateUploadUrlRequest, a CreateFunctionRequest, an UpdateFunctionRequest or a DeleteFunctionRequest. The
-     * project, location and functionName options and the createFunction headers are then not used.
+     * a ListFunctionsRequest, a GetFunctionRequest or a CloudFunctionName for getFunction, a CallFunctionRequest, a
+     * GenerateDownloadUrlRequest, a GenerateUploadUrlRequest, a CreateFunctionRequest, an UpdateFunctionRequest or a
+     * DeleteFunctionRequest. The project, location and functionName options and the createFunction headers are then not
+     * used.
      */
     public void setPojoRequest(boolean pojoRequest) {
         this.pojoRequest = pojoRequest;

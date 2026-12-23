@@ -49,7 +49,7 @@ public class TahuConfiguration implements Cloneable {
     @UriParam(label = "common",
               description = "The MQTT client ID for each server whose definition in the servers option has no client ID. If"
                             + " neither is set, a random client ID that starts with Camel is generated for the server.")
-    @Metadata(applicableFor = { TahuConstants.EDGE_NODE_SCHEME, TahuConstants.HOST_APP_SCHEME }, required = true)
+    @Metadata(applicableFor = { TahuConstants.EDGE_NODE_SCHEME, TahuConstants.HOST_APP_SCHEME })
     private String clientId;
 
     @UriParam(label = "common", defaultValue = "false",
@@ -70,8 +70,8 @@ public class TahuConfiguration implements Cloneable {
 
     @UriParam(label = "common", defaultValue = "5000",
               description = "The time in milliseconds after a birth or rebirth during which the Edge Node ignores further"
-                            + " rebirth requests. Only an Edge Node endpoint of tahu-edge uses it, tahu-host does not.")
-    @Metadata(applicableFor = { TahuConstants.EDGE_NODE_SCHEME, TahuConstants.HOST_APP_SCHEME })
+                            + " rebirth requests. Used by an Edge Node endpoint of tahu-edge only.")
+    @Metadata(applicableFor = TahuConstants.EDGE_NODE_SCHEME)
     private long rebirthDebounceDelay = 5000L;
 
     @UriParam(label = "common", defaultValue = "30",
@@ -194,7 +194,7 @@ public class TahuConfiguration implements Cloneable {
 
     /**
      * The time in milliseconds after a birth or rebirth during which the Edge Node ignores further rebirth requests.
-     * Only an Edge Node endpoint of tahu-edge uses it, tahu-host does not.
+     * Used by an Edge Node endpoint of tahu-edge only.
      */
     public void setRebirthDebounceDelay(long rebirthDebounceDelay) {
         this.rebirthDebounceDelay = rebirthDebounceDelay;
