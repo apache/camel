@@ -81,7 +81,13 @@ public class InfluxDbProducer extends DefaultProducer {
                 if (LOG.isDebugEnabled()) {
                     LOG.debug("Writing point {}", p.lineProtocol());
                 }
-                connection.write(dataBaseName, retentionPolicy, p);
+                if (ObjectHelper.isEmpty(dataBaseName) && ObjectHelper.isEmpty(retentionPolicy)) {
+                    // the database and the retention policy of the client
+                    connection.write(p);
+                } else {
+                    // no retention policy (null) means the default retention policy of the database
+                    connection.write(dataBaseName, ObjectHelper.isEmpty(retentionPolicy) ? null : retentionPolicy, p);
+                }
             } catch (Exception ex) {
                 exchange.setException(new CamelInfluxDbException(ex));
             }

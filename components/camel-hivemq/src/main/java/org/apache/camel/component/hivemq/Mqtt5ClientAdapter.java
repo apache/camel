@@ -19,6 +19,7 @@ package org.apache.camel.component.hivemq;
 import java.nio.charset.StandardCharsets;
 import java.util.Optional;
 import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.Executor;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicReference;
@@ -101,11 +102,20 @@ final class Mqtt5ClientAdapter implements HiveMQClientAdapter {
     }
 
     @Override
-    public CompletableFuture<?> subscribe(String topicFilter, MqttQos qos, Consumer<HiveMQMessage> callback) {
+    public CompletableFuture<?> subscribe(
+            String topicFilter, MqttQos qos, Consumer<HiveMQMessage> callback, Executor executor) {
+        if (executor == null) {
+            return client.subscribeWith()
+                    .topicFilter(topicFilter)
+                    .qos(qos)
+                    .callback(publish -> callback.accept(toMessage(publish)))
+                    .send();
+        }
         return client.subscribeWith()
                 .topicFilter(topicFilter)
                 .qos(qos)
                 .callback(publish -> callback.accept(toMessage(publish)))
+                .executor(executor)
                 .send();
     }
 

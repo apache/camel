@@ -36,9 +36,8 @@ public class StitchConfiguration implements Cloneable {
                            + " name is longer than the destination allows.")
     private String tableName;
     @UriParam(label = "security", security = "secret",
-              description = "The access token of the Stitch Import API, sent as a Bearer token. It is required, also when"
-                            + " stitchClient is set.")
-    @Metadata(required = true)
+              description = "The access token of the Stitch Import API, sent as a Bearer token. It is required, unless"
+                            + " stitchClient is set, which does not use it.")
     private String token;
     @UriParam(label = "producer", defaultValue = "EUROPE",
               description = "The region of the Stitch account, which selects the host of the Import API: EUROPE"
@@ -52,7 +51,8 @@ public class StitchConfiguration implements Cloneable {
     @Metadata(autowired = true)
     private StitchSchema stitchSchema;
     @UriParam(label = "producer",
-              description = "The Primary Key fields of the source table, as a comma separated list without spaces. Stitch"
+              description = "The Primary Key fields of the source table, as a comma separated list; spaces around the names"
+                            + " are removed and empty names are dropped. Stitch"
                             + " uses them to de-duplicate the records when it loads them, and loads the table append-only"
                             + " when there are none. The CamelStitchKeyNames header overrides it, and the names are added"
                             + " to the key_names of a StitchRequestBody or Map body.")
@@ -94,7 +94,8 @@ public class StitchConfiguration implements Cloneable {
     }
 
     /**
-     * The access token of the Stitch Import API, sent as a Bearer token. It is required, also when stitchClient is set.
+     * The access token of the Stitch Import API, sent as a Bearer token. It is required, unless stitchClient is set,
+     * which does not use it.
      */
     public void setToken(String token) {
         this.token = token;
@@ -129,10 +130,10 @@ public class StitchConfiguration implements Cloneable {
     }
 
     /**
-     * The Primary Key fields of the source table, as a comma separated list without spaces. Stitch uses them to
-     * de-duplicate the records when it loads them, and loads the table append-only when there are none. The
-     * CamelStitchKeyNames header overrides it, and the names are added to the key_names of a StitchRequestBody or Map
-     * body.
+     * The Primary Key fields of the source table, as a comma separated list; spaces around the names are removed and
+     * empty names are dropped. Stitch uses them to de-duplicate the records when it loads them, and loads the table
+     * append-only when there are none. The CamelStitchKeyNames header overrides it, and the names are added to the
+     * key_names of a StitchRequestBody or Map body.
      */
     public void setKeyNames(String keyNames) {
         this.keyNames = keyNames;

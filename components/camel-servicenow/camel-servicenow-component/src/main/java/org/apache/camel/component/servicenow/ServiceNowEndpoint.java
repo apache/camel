@@ -78,6 +78,11 @@ public class ServiceNowEndpoint extends DefaultEndpoint {
     @Override
     public Producer createProducer() throws Exception {
         ServiceNowProducer producer = configuration.getRelease().get(this);
+        if (producer == null) {
+            throw new IllegalArgumentException(
+                    "The ServiceNow release " + configuration.getRelease().name()
+                                               + " is not supported, use FUJI or HELSINKI");
+        }
         LOGGER.info("Producer for ServiceNow Rel. {} = {}/{}",
                 configuration.getRelease().name(),
                 producer.getRelease().name(),
