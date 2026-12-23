@@ -61,6 +61,7 @@ See xref:manual::producertemplate.adoc#_calling_a_route_from_java_code[Calling a
 Only one route can consume from a direct endpoint.
 A second route that consumes from the same endpoint fails to start with
 `Multiple consumers for the same endpoint is not allowed: direct://processOrder`.
+The message also names the route that already consumes from the endpoint.
 To send a message to several routes, use the xref:eips:multicast-eip.adoc[Multicast] or
 xref:eips:recipientList-eip.adoc[Recipient List] EIP, or the xref:seda-component.adoc[SEDA] component with
 `multipleConsumers=true`.
