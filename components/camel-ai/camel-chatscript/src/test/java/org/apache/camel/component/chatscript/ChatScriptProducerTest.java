@@ -19,6 +19,8 @@ package org.apache.camel.component.chatscript;
 import org.apache.camel.CamelContext;
 import org.apache.camel.Exchange;
 import org.apache.camel.Producer;
+import org.apache.camel.ResolveEndpointFailedException;
+import org.apache.camel.component.chatscript.utils.ChatScriptConstants;
 import org.apache.camel.impl.DefaultCamelContext;
 import org.apache.camel.support.DefaultExchange;
 import org.junit.jupiter.api.AfterEach;
@@ -49,6 +51,13 @@ class ChatScriptProducerTest {
                 "chatscript:localhost:1024/testbot?chatUserName=alice", ChatScriptEndpoint.class);
         assertEquals("alice", endpoint.getBot().getUserName(),
                 "the configured chatUserName must be the conversation user name");
+    }
+
+    @Test
+    void emptyBotNameIsRejected() {
+        Exception e = assertThrows(ResolveEndpointFailedException.class,
+                () -> context.getEndpoint("chatscript:localhost:1024/"));
+        assertEquals(ChatScriptConstants.URI_ERROR, e.getCause().getMessage());
     }
 
     @Test

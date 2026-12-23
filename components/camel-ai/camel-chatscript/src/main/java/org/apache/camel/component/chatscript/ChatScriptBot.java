@@ -16,12 +16,14 @@
  */
 package org.apache.camel.component.chatscript;
 
-import java.io.BufferedReader;
 import java.io.IOException;
-import java.io.InputStreamReader;
-import java.io.PrintWriter;
+import java.io.InputStream;
+import java.io.OutputStream;
 import java.net.InetSocketAddress;
 import java.net.Socket;
+import java.nio.charset.StandardCharsets;
+import java.util.Set;
+import java.util.concurrent.ConcurrentHashMap;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -36,7 +38,8 @@ public class ChatScriptBot {
     String message;
     String botName;
     String userName;
-    boolean initialized;
+    // the users whose conversation was started with the empty message, as the ChatScript protocol requires
+    private final Set<String> startedUsers = ConcurrentHashMap.newKeySet();
 
     public ChatScriptBot(String iHost, int port, String iBotName, String iUserName) {
         this.host = iHost;
@@ -55,7 +58,7 @@ public class ChatScriptBot {
      * is the greeting of the bot.
      */
     public String sendChat(ChatScriptMessage input) throws Exception {
-        if (!initialized) {
+        if (!startedUsers.contains(userOf(input))) {
             String greeting = init(input);
             if (input.getBody() == null || input.getBody().isEmpty()) {
                 // the empty message that started the conversation was the message itself
@@ -75,18 +78,35 @@ public class ChatScriptBot {
         try (Socket echoSocket = new Socket()) {
             echoSocket.connect(new InetSocketAddress(this.host, this.port), CONNECT_TIMEOUT_MILLIS);
             echoSocket.setSoTimeout(READ_TIMEOUT_MILLIS);
-            try (PrintWriter out = new PrintWriter(echoSocket.getOutputStream(), true)) {
-                try (BufferedReader in = new BufferedReader(new InputStreamReader(echoSocket.getInputStream()))) {
-                    out.println(msg);
-                    resp = in.readLine();
-                }
-            }
+            OutputStream out = echoSocket.getOutputStream();
+            out.write((msg + "\n").getBytes(StandardCharsets.UTF_8));
+            out.flush();
+            // the server sends the reply and closes the connection, and the reply can have several lines
+            InputStream in = echoSocket.getInputStream();
+            resp = trimReply(new String(in.readAllBytes(), StandardCharsets.UTF_8));
         } catch (IOException e) {
             throw new Exception("Unable to send message to ChatScript Server. Reason:" + e.getMessage(), e);
         }
 
         return resp;
+    }
 
+    private static String trimReply(String reply) {
+        // remove the line break and the null characters at the end of the reply
+        int end = reply.length();
+        while (end > 0) {
+            char c = reply.charAt(end - 1);
+            if (c == '\n' || c == '\r' || c == 0) {
+                end--;
+            } else {
+                break;
+            }
+        }
+        return reply.substring(0, end);
+    }
+
+    private static String userOf(ChatScriptMessage input) {
+        return input.getUserName() != null ? input.getUserName() : "";
     }
 
     /**
@@ -97,7 +117,7 @@ public class ChatScriptBot {
         ChatScriptMessage g = new ChatScriptMessage(input.getUserName(), this.botName, "");
         String response = doMessage(g);
         LOG.info("Conversation started between the bot {} and {}", this.botName, input.getUserName());
-        initialized = true;
+        startedUsers.add(userOf(input));
         return response;
     }
 
@@ -119,7 +139,7 @@ public class ChatScriptBot {
     public void reset(String user) {
         try {
             doMessage(new ChatScriptMessage(user, this.botName, ":reset").toCSFormat());
-            initialized = false;
+            startedUsers.remove(user != null ? user : "");
         } catch (Exception e) {
             LOG.warn("Failed to reset the ChatScript conversation: {}", e.getMessage(), e);
         }
@@ -165,12 +185,23 @@ public class ChatScriptBot {
         this.userName = iUserName;
     }
 
+    /**
+     * Whether the conversation of the user of this bot (the chatUserName option of the endpoint) was started.
+     */
     public boolean isInitialized() {
-        return initialized;
+        return startedUsers.contains(this.userName != null ? this.userName : "");
     }
 
+    /**
+     * Marks the conversation of the user of this bot (the chatUserName option of the endpoint) as started or not.
+     */
     public void setInitialized(boolean initialized) {
-        this.initialized = initialized;
+        String user = this.userName != null ? this.userName : "";
+        if (initialized) {
+            startedUsers.add(user);
+        } else {
+            startedUsers.remove(user);
+        }
     }
 
 }

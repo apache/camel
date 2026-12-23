@@ -87,11 +87,11 @@ public class ChatScriptEndpoint extends DefaultEndpoint {
         if (ObjectHelper.isEmpty(host)) {
             throw new IllegalArgumentException(ChatScriptConstants.URI_ERROR);
         }
-        botName = remainingUri.getPath();
+        // the path is the bot name after the leading slash, so a path of only "/" has no bot name
+        botName = remainingUri.getPath().substring(1);
         if (ObjectHelper.isEmpty(botName)) {
             throw new IllegalArgumentException(ChatScriptConstants.URI_ERROR);
         }
-        botName = botName.substring(1);
     }
 
     public boolean isResetChat() {
