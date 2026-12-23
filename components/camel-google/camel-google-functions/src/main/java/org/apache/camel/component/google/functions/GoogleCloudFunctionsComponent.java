@@ -27,7 +27,7 @@ import org.apache.camel.support.DefaultComponent;
 @Component("google-functions")
 public class GoogleCloudFunctionsComponent extends DefaultComponent {
 
-    @Metadata
+    @Metadata(description = "The component configuration")
     private GoogleCloudFunctionsConfiguration configuration = new GoogleCloudFunctionsConfiguration();
 
     public GoogleCloudFunctionsComponent() {
@@ -52,5 +52,12 @@ public class GoogleCloudFunctionsComponent extends DefaultComponent {
 
     public GoogleCloudFunctionsConfiguration getConfiguration() {
         return configuration;
+    }
+
+    /**
+     * The component configuration
+     */
+    public void setConfiguration(GoogleCloudFunctionsConfiguration configuration) {
+        this.configuration = configuration;
     }
 }

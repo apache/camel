@@ -30,6 +30,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.CopyOnWriteArrayList;
+import java.util.function.Consumer;
 
 import org.apache.camel.builder.RouteBuilder;
 import org.apache.camel.impl.DefaultCamelContext;
@@ -187,6 +188,13 @@ class PgReplicationSlotConsumerReconnectTest {
     }
 
     static PgReplicationSlotConsumer startRoute(DefaultCamelContext context, FakeServer server) throws Exception {
+        return startRoute(context, server, e -> {
+        });
+    }
+
+    static PgReplicationSlotConsumer startRoute(
+            DefaultCamelContext context, FakeServer server, Consumer<PgReplicationSlotEndpoint> configurer)
+            throws Exception {
         PgReplicationSlotComponent component = new PgReplicationSlotComponent();
         context.addComponent("pg-replication-slot", component);
         PgReplicationSlotEndpoint endpoint
@@ -198,6 +206,7 @@ class PgReplicationSlotConsumerReconnectTest {
                 };
         endpoint.setCamelContext(context);
         endpoint.setStartScheduler(false);
+        configurer.accept(endpoint);
         context.addRoutes(new RouteBuilder() {
             @Override
             public void configure() {
@@ -258,6 +267,8 @@ class PgReplicationSlotConsumerReconnectTest {
         int flushed;
         // when set, the LSN of every message, as the BEGIN and the first change of a transaction have the same LSN
         LogSequenceNumber sameLsn;
+        // the output plugin that the slot was created with (pg_replication_slots.plugin)
+        String slotPlugin = "test_decoding";
 
         FakeServer(Exception ioFailureCause) {
             this.ioFailureCause = ioFailureCause;
@@ -351,6 +362,7 @@ class PgReplicationSlotConsumerReconnectTest {
                 when(rs.next()).thenReturn(true);
                 // the slot exists and is not used by another connection
                 when(rs.getInt(1)).thenReturn(sql.contains("active = true") ? 0 : 1);
+                when(rs.getString(1)).thenAnswer(r -> server.slotPlugin);
                 PreparedStatement ps = mock(PreparedStatement.class);
                 when(ps.executeQuery()).thenAnswer(q -> {
                     query();

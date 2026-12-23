@@ -34,6 +34,9 @@ import org.apache.camel.spi.UriEndpoint;
 import org.apache.camel.spi.UriParam;
 import org.apache.camel.spi.UriPath;
 import org.apache.camel.support.DefaultEndpoint;
+import org.apache.camel.util.URISupport;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import tensorflow.serving.ModelServiceGrpc;
 import tensorflow.serving.PredictionServiceGrpc;
 
@@ -78,6 +81,8 @@ import tensorflow.serving.PredictionServiceGrpc;
                                                  + " output tensors by name"))
 public class TensorFlowServingEndpoint extends DefaultEndpoint {
 
+    private static final Logger LOG = LoggerFactory.getLogger(TensorFlowServingEndpoint.class);
+
     @UriPath(enums = "model-status,model-metadata,classify,regress,predict",
              description = "The TensorFlow Serving API that the producer calls: model-status (GetModelStatus of the"
                            + " ModelService), or model-metadata (GetModelMetadata), classify, regress or predict of the"
@@ -109,6 +114,19 @@ public class TensorFlowServingEndpoint extends DefaultEndpoint {
         channel = Grpc.newChannelBuilder(configuration.getTarget(), credentials).build();
         modelService = ModelServiceGrpc.newBlockingStub(channel);
         predictionService = PredictionServiceGrpc.newBlockingStub(channel);
+    }
+
+    @Override
+    protected void doStart() throws Exception {
+        super.doStart();
+
+        // the version and the version label are one choice (the version_choice oneof of ModelSpec): the label wins
+        if (configuration.getModelVersion() != null && configuration.getModelVersionLabel() != null) {
+            LOG.warn("Both the modelVersion ({}) and modelVersionLabel ({}) options are set on endpoint {}: TensorFlow"
+                     + " Serving accepts only one, so modelVersionLabel is used and modelVersion is ignored",
+                    configuration.getModelVersion(), configuration.getModelVersionLabel(),
+                    URISupport.sanitizeUri(getEndpointUri()));
+        }
     }
 
     @Override

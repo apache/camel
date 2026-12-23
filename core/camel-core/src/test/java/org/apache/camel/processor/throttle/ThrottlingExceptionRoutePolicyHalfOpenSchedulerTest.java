@@ -19,9 +19,11 @@ package org.apache.camel.processor.throttle;
 import java.util.List;
 import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.ThreadPoolExecutor;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicInteger;
 
+import org.apache.camel.CamelContext;
 import org.apache.camel.CamelExecutionException;
 import org.apache.camel.Consumer;
 import org.apache.camel.ContextTestSupport;
@@ -30,6 +32,7 @@ import org.apache.camel.Route;
 import org.apache.camel.builder.RouteBuilder;
 import org.apache.camel.component.log.ConsumingAppender;
 import org.apache.camel.spi.ExceptionHandler;
+import org.apache.camel.support.LifecycleStrategySupport;
 import org.apache.camel.support.service.ServiceSupport;
 import org.apache.camel.throttling.ThrottlingExceptionRoutePolicy;
 import org.apache.logging.log4j.Level;
@@ -59,6 +62,7 @@ class ThrottlingExceptionRoutePolicyHalfOpenSchedulerTest extends ContextTestSup
     private final LatchPolicy handlerPolicy = new LatchPolicy(100, 1);
     private final List<Throwable> handled = new CopyOnWriteArrayList<>();
     private final AtomicInteger handlerChecks = new AtomicInteger();
+    private final List<ThreadPoolExecutor> schedulers = new CopyOnWriteArrayList<>();
 
     @Test
     void testHalfOpenChecksRunOnOneThreadOfThePolicy() throws Exception {
@@ -86,12 +90,12 @@ class ThrottlingExceptionRoutePolicyHalfOpenSchedulerTest extends ContextTestSup
     void testRemovingTheRouteEndsTheThreadOfTheHalfOpenCheck() throws Exception {
         assertThrows(CamelExecutionException.class, () -> template.sendBody("direct:removed", "fail"));
         assertEquals("opened", removePolicy.getStateAsString());
-        assertEquals(1, schedulerThreads().size(), "the half open check is scheduled");
+        assertEquals(1, schedulerThreads(), "the half open check is scheduled");
 
         context.getRouteController().stopRoute("removed");
         assertTrue(context.removeRoute("removed"));
 
-        await().atMost(30, TimeUnit.SECONDS).until(() -> schedulerThreads().isEmpty());
+        await().atMost(30, TimeUnit.SECONDS).until(() -> schedulerThreads() == 0);
         assertEquals(1, removePolicy.halfOpened.getCount(), "the check scheduled before the removal must not run");
     }
 
@@ -116,7 +120,7 @@ class ThrottlingExceptionRoutePolicyHalfOpenSchedulerTest extends ContextTestSup
 
         context.getRouteController().stopRoute("shared2");
         assertTrue(context.removeRoute("shared2"));
-        await().atMost(30, TimeUnit.SECONDS).until(() -> schedulerThreads().isEmpty());
+        await().atMost(30, TimeUnit.SECONDS).until(() -> schedulerThreads() == 0);
     }
 
     @Test
@@ -209,9 +213,27 @@ class ThrottlingExceptionRoutePolicyHalfOpenSchedulerTest extends ContextTestSup
                 && name.endsWith(" - ThrottlingExceptionRoutePolicy");
     }
 
-    private List<Thread> schedulerThreads() {
-        return Thread.getAllStackTraces().keySet().stream().filter(Thread::isAlive).filter(this::isSchedulerThread)
-                .toList();
+    /**
+     * The number of threads of the schedulers. Asks the schedulers, as a thread dump does not include virtual threads.
+     */
+    private int schedulerThreads() {
+        return schedulers.stream().mapToInt(ThreadPoolExecutor::getPoolSize).sum();
+    }
+
+    @Override
+    protected CamelContext createCamelContext() throws Exception {
+        CamelContext context = super.createCamelContext();
+        context.addLifecycleStrategy(new LifecycleStrategySupport() {
+            @Override
+            public void onThreadPoolAdd(
+                    CamelContext camelContext, ThreadPoolExecutor threadPool, String id, String sourceId, String routeId,
+                    String threadPoolProfileId) {
+                if ("ThrottlingExceptionRoutePolicy".equals(sourceId)) {
+                    schedulers.add(threadPool);
+                }
+            }
+        });
+        return context;
     }
 
     @Override

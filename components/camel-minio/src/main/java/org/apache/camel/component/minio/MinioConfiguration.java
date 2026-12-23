@@ -107,9 +107,11 @@ public class MinioConfiguration implements Cloneable {
                             + "objectName is set.",
               label = "consumer", defaultValue = "10")
     private int maxMessagesPerPoll = 10;
-    @UriParam(description = "Not used: the component does not pass this value to the MinIO client. Configure the connection "
-                            + "pool of the OkHttpClient of the customHttpClient option instead.",
+    @UriParam(description = "The maximum number of connections to the server.",
               label = "consumer", defaultValue = "60")
+    @Metadata(deprecationNote = "Not used: the component does not pass this value to the MinIO client. Configure the "
+                                + "connection pool of the OkHttpClient of the customHttpClient option instead.")
+    @Deprecated(since = "4.25")
     private int maxConnections = 50 + maxMessagesPerPoll;
     @UriParam(description = "The name of the one object that the consumer gets in each poll, instead of listing the bucket. "
                             + "When set, the endpoint does not check or create the bucket, and does not set the policy, at "
@@ -122,7 +124,7 @@ public class MinioConfiguration implements Cloneable {
     private String delimiter;
     @UriParam(description = "Whether the listing requests of the consumer ask for the user metadata of the objects (a MinIO "
                             + "extension of ListObjectsV2). The consumer does not set this metadata on the message. The "
-                            + "listing fails if useVersion1 or includeVersions is also true.",
+                            + "consumer fails to start if useVersion1 or includeVersions is also true.",
               label = "consumer")
     private boolean includeUserMetadata;
     @UriParam(description = "Whether the consumer lists all versions of the objects. It still gets each listed object name "
@@ -150,11 +152,11 @@ public class MinioConfiguration implements Cloneable {
               label = "consumer")
     private boolean includeFolders;
     @UriParam(description = "The position of the first byte of the object that the consumer gets. With moveAfterRead, the "
-                            + "consumer copies only the bytes from this position. The default 0 is the start of the object.",
+                            + "consumer still moves the whole object. The default 0 is the start of the object.",
               label = "consumer")
     private long offset;
     @UriParam(description = "The number of bytes of the object, from offset, that the consumer gets. With moveAfterRead, the "
-                            + "consumer copies only these bytes. The default 0 means up to the end of the object.",
+                            + "consumer still moves the whole object. The default 0 means up to the end of the object.",
               label = "consumer")
     private long length;
     @UriParam(description = "The version of the objects that the consumer gets, deletes with deleteAfterRead and copies with "
@@ -179,7 +181,8 @@ public class MinioConfiguration implements Cloneable {
               label = "consumer")
     private ZonedDateTime unModifiedSince;
     @UriParam(description = "The bucket that the consumer moves the consumed objects to, with moveAfterRead, which requires "
-                            + "it. The producer reads the bucket of copyObject from the CamelMinioDestinationBucketName header "
+                            + "it: the consumer fails to start without it. The producer reads the bucket of copyObject from the "
+                            + "CamelMinioDestinationBucketName header "
                             + "instead.",
               label = "consumer")
     private String destinationBucketName;
@@ -207,10 +210,11 @@ public class MinioConfiguration implements Cloneable {
                             + "the body is null and the headers carry the metadata of the object.",
               label = "consumer", defaultValue = "true")
     private boolean includeBody = true;
-    @UriParam(description = "Whether the consumer closes the stream that it read the content of the object from, when the "
-                            + "exchange is done. Only used when includeBody is true. If false, the consumer does not close the "
-                            + "stream.",
+    @UriParam(description = "Whether the consumer closes the stream of the object when the exchange is done.",
               label = "consumer", defaultValue = "true")
+    @Metadata(deprecationNote = "Not used: the consumer always closes the stream right after it read the content of the "
+                                + "object into the body.")
+    @Deprecated(since = "4.25")
     private boolean autoCloseBody = true;
 
     @UriParam(description = "The name of the object that the producer uploads, gets, deletes, copies (the source of "
@@ -422,14 +426,15 @@ public class MinioConfiguration implements Cloneable {
         this.maxMessagesPerPoll = maxMessagesPerPoll;
     }
 
+    @Deprecated(since = "4.25")
     public int getMaxConnections() {
         return maxConnections;
     }
 
     /**
-     * Not used: the component does not pass this value to the MinIO client. Configure the connection pool of the
-     * OkHttpClient of the customHttpClient option instead.
+     * The maximum number of connections to the server.
      */
+    @Deprecated(since = "4.25")
     public void setMaxConnections(int maxConnections) {
         this.maxConnections = maxConnections;
     }
@@ -464,8 +469,8 @@ public class MinioConfiguration implements Cloneable {
 
     /**
      * Whether the listing requests of the consumer ask for the user metadata of the objects (a MinIO extension of
-     * ListObjectsV2). The consumer does not set this metadata on the message. The listing fails if useVersion1 or
-     * includeVersions is also true.
+     * ListObjectsV2). The consumer does not set this metadata on the message. The consumer fails to start if
+     * useVersion1 or includeVersions is also true.
      */
     public void setIncludeUserMetadata(boolean includeUserMetadata) {
         this.includeUserMetadata = includeUserMetadata;
@@ -545,8 +550,8 @@ public class MinioConfiguration implements Cloneable {
     }
 
     /**
-     * The position of the first byte of the object that the consumer gets. With moveAfterRead, the consumer copies only
-     * the bytes from this position. The default 0 is the start of the object.
+     * The position of the first byte of the object that the consumer gets. With moveAfterRead, the consumer still moves
+     * the whole object. The default 0 is the start of the object.
      */
     public void setOffset(long offset) {
         this.offset = offset;
@@ -557,8 +562,8 @@ public class MinioConfiguration implements Cloneable {
     }
 
     /**
-     * The number of bytes of the object, from offset, that the consumer gets. With moveAfterRead, the consumer copies
-     * only these bytes. The default 0 means up to the end of the object.
+     * The number of bytes of the object, from offset, that the consumer gets. With moveAfterRead, the consumer still
+     * moves the whole object. The default 0 means up to the end of the object.
      */
     public void setLength(long length) {
         this.length = length;
@@ -629,8 +634,9 @@ public class MinioConfiguration implements Cloneable {
     }
 
     /**
-     * The bucket that the consumer moves the consumed objects to, with moveAfterRead, which requires it. The producer
-     * reads the bucket of copyObject from the CamelMinioDestinationBucketName header instead.
+     * The bucket that the consumer moves the consumed objects to, with moveAfterRead, which requires it: the consumer
+     * fails to start without it. The producer reads the bucket of copyObject from the CamelMinioDestinationBucketName
+     * header instead.
      */
     public void setDestinationBucketName(String destinationBucketName) {
         this.destinationBucketName = destinationBucketName;
@@ -697,14 +703,15 @@ public class MinioConfiguration implements Cloneable {
         this.includeBody = includeBody;
     }
 
+    @Deprecated(since = "4.25")
     public boolean isAutoCloseBody() {
         return autoCloseBody;
     }
 
     /**
-     * Whether the consumer closes the stream that it read the content of the object from, when the exchange is done.
-     * Only used when includeBody is true. If false, the consumer does not close the stream.
+     * Whether the consumer closes the stream of the object when the exchange is done.
      */
+    @Deprecated(since = "4.25")
     public void setAutoCloseBody(boolean autoCloseBody) {
         this.autoCloseBody = autoCloseBody;
     }

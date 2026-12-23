@@ -83,7 +83,7 @@ class HelsinkiServiceNowServiceCatalogItemsProcessor extends AbstractServiceNowP
                         .types(MediaType.APPLICATION_JSON_TYPE)
                         .path("sn_sc")
                         .path(apiVersion)
-                        .path("items")
+                        .path("servicecatalog")
                         .path("items")
                         .path(sysId)
                         .query(ServiceNowParams.SYSPARM_VIEW, in)
@@ -146,7 +146,7 @@ class HelsinkiServiceNowServiceCatalogItemsProcessor extends AbstractServiceNowP
                 .path("servicecatalog")
                 .path("items")
                 .path(ObjectHelper.notNull(sysId, "sysId"))
-                .path("submit_guide")
+                .path("checkout_guide")
                 .query(responseModel)
                 .invoke(HttpMethod.POST, in.getMandatoryBody());
 
@@ -177,7 +177,7 @@ class HelsinkiServiceNowServiceCatalogItemsProcessor extends AbstractServiceNowP
                 .path(ObjectHelper.notNull(sysId, "sysId"))
                 .path("add_to_cart")
                 .query(responseModel)
-                .invoke(HttpMethod.POST);
+                .invoke(HttpMethod.POST, in.getBody());
 
         setBodyAndHeaders(in, responseModel, response);
     }
