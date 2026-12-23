@@ -36,6 +36,7 @@ import org.apache.camel.spi.annotations.Component;
 import org.apache.camel.support.DefaultComponent;
 import org.apache.camel.support.jsse.SSLContextParameters;
 import org.apache.camel.util.ObjectHelper;
+import org.apache.camel.util.StringHelper;
 import org.cometd.bayeux.server.BayeuxServer;
 import org.cometd.bayeux.server.SecurityPolicy;
 import org.cometd.server.BayeuxServerImpl;
@@ -51,6 +52,7 @@ import org.eclipse.jetty.server.ServerConnector;
 import org.eclipse.jetty.server.handler.ContextHandlerCollection;
 import org.eclipse.jetty.util.StringUtil;
 import org.eclipse.jetty.util.resource.MountedPathResourceFactory;
+import org.eclipse.jetty.util.resource.ResourceFactory;
 import org.eclipse.jetty.util.ssl.SslContextFactory;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -212,6 +214,7 @@ public class CometdComponent extends DefaultComponent implements SSLContextParam
         }
     }
 
+    @SuppressWarnings("deprecation")
     protected CometDServlet createServletForConnector(Server server, CometdEndpoint endpoint)
             throws Exception {
         CometDServlet servlet = new CometDServlet();
@@ -227,16 +230,28 @@ public class CometdComponent extends DefaultComponent implements SSLContextParam
 
         // Use baseResource to pass as a parameter the url
         // pointing to by example classpath:webapp
-        if (endpoint.getBaseResource() != null) {
-            String[] resources = endpoint.getBaseResource().split(":");
-            LOG.debug(">>> Protocol found: {}, and resource: {}", resources[0], resources[1]);
+        String baseResource = endpoint.getBaseResource();
+        if (baseResource != null) {
+            // split at the first colon only, as the location may have colons too (such as file:C:/web)
+            String prefix = StringHelper.before(baseResource, ":");
+            String location = StringHelper.after(baseResource, ":");
+            LOG.debug("Base resource prefix: {}, and location: {}", prefix, location);
 
-            if (resources[0].equals("file")) {
-                context.setBaseResource(new MountedPathResourceFactory().newResource(resources[1]));
-            } else if (resources[0].equals("classpath")) {
+            if ("file".equals(prefix)) {
+                context.setBaseResource(new MountedPathResourceFactory().newResource(location));
+            } else if ("classpath".equals(prefix)) {
                 // Create a URL handler using classpath protocol
-                URL url = this.getCamelContext().getClassResolver().loadResourceAsURL(resources[1]);
-                context.setBaseResource(new MountedPathResourceFactory().newResource(url));
+                URL url = this.getCamelContext().getClassResolver().loadResourceAsURL(location);
+                if (url == null) {
+                    throw new IllegalArgumentException(
+                            "The baseResource " + baseResource + " is not found on the classpath");
+                }
+                // a directory (file:) or a folder in a jar (jar:), which is mounted while the context runs
+                context.setBaseResource(ResourceFactory.of(context).newResource(url));
+            } else {
+                throw new IllegalArgumentException(
+                        "The baseResource " + baseResource
+                                                   + " must start with file: or classpath:, such as classpath:webapp");
             }
         }
 

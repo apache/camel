@@ -88,8 +88,11 @@ interchangeable: see xref:#_query_placeholders[Query Placeholders] below.
 You can externalize your SQL queries to files in the classpath or file system as shown:
 
 ----
-google-bigquery-sql:project-17248459:classpath:delete.sql
+google-bigquery-sql://project-17248459:classpath:delete.sql
 ----
+
+The `projectId` option of the component is the default of the endpoints that leave it empty in the URI: with it set on
+the component, `google-bigquery-sql::classpath:delete.sql` runs the query in that project.
 
 
 // component options: START

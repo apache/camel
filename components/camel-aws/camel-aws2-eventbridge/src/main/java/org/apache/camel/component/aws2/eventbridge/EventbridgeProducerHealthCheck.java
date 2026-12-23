@@ -39,7 +39,8 @@ public class EventbridgeProducerHealthCheck extends AbstractHealthCheck {
     @Override
     protected void doCall(HealthCheckResultBuilder builder, Map<String, Object> options) {
         EventbridgeConfiguration configuration = eventbridgeEndpoint.getConfiguration();
-        if (ObjectHelper.isNotEmpty(configuration.getRegion())) {
+        // the region option is only used to build a client, not when a client is set or autowired
+        if (configuration.getEventbridgeClient() == null && ObjectHelper.isNotEmpty(configuration.getRegion())) {
             if (!EventBridgeClient.serviceMetadata().regions().contains(Region.of(configuration.getRegion()))) {
                 builder.message("The service is not supported in this region");
                 builder.down();

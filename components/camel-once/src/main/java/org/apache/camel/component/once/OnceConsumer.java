@@ -165,9 +165,11 @@ public class OnceConsumer extends DefaultConsumer implements StartupListener {
             }
         }
 
+        boolean resource = false;
         if (ResourceHelper.hasScheme(answer)) {
             try (InputStream is = ResourceHelper.resolveMandatoryResourceAsInputStream(camelContext, answer)) {
                 answer = camelContext.getTypeConverter().mandatoryConvertTo(String.class, is);
+                resource = true;
             }
         }
 
@@ -176,16 +178,21 @@ public class OnceConsumer extends DefaultConsumer implements StartupListener {
         }
 
         // data may be boolean, integer, or literal
-        if ("true".equalsIgnoreCase(answer)) {
+        // a resource often ends with a line break, so its text is trimmed for the boolean and number check,
+        // but any other text from a resource is kept as is
+        String text = resource && answer != null ? answer.trim() : answer;
+        if ("true".equalsIgnoreCase(text)) {
             return true;
-        } else if ("false".equalsIgnoreCase(answer)) {
+        } else if ("false".equalsIgnoreCase(text)) {
             return false;
         } else {
-            Object val = camelContext.getTypeConverter().tryConvertTo(Integer.class, exchange, data);
+            // convert the resolved text (which may be loaded from a resource), the same as true/false above
+            Object source = text != null ? text : data;
+            Object val = camelContext.getTypeConverter().tryConvertTo(Integer.class, exchange, source);
             if (val != null) {
                 return val;
             }
-            val = camelContext.getTypeConverter().tryConvertTo(Long.class, exchange, data);
+            val = camelContext.getTypeConverter().tryConvertTo(Long.class, exchange, source);
             if (val != null) {
                 return val;
             }

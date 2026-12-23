@@ -24,6 +24,7 @@ import org.apache.camel.component.xmlsecurity.api.DefaultXmlSignature2Message;
 import org.apache.camel.component.xmlsecurity.api.ValidationFailedHandler;
 import org.apache.camel.component.xmlsecurity.api.XmlSignature2Message;
 import org.apache.camel.component.xmlsecurity.api.XmlSignatureChecker;
+import org.apache.camel.spi.Metadata;
 import org.apache.camel.spi.UriParam;
 import org.apache.camel.spi.UriParams;
 
@@ -79,6 +80,8 @@ public class XmlVerifierConfiguration extends XmlSignatureConfiguration {
                             + " example, MD5 algorithms, more than 30 references and more than 5 transforms per reference. If false,"
                             + " the verifier does not set them and the default of the provider applies, which for the Apache"
                             + " Santuario provider is also secure validation.")
+    @Metadata(deprecationNote = "Secure validation is always enabled, the option has no effect")
+    @Deprecated
     private Boolean secureValidation = Boolean.TRUE;
 
     public XmlVerifierConfiguration() {
@@ -192,6 +195,7 @@ public class XmlVerifierConfiguration extends XmlSignatureConfiguration {
         this.removeSignatureElements = removeSignatureElements;
     }
 
+    @Deprecated
     public Boolean getSecureValidation() {
         return secureValidation;
     }
@@ -201,7 +205,10 @@ public class XmlVerifierConfiguration extends XmlSignatureConfiguration {
      * org.jcp.xml.dsig.secureValidation to true, which makes the XML signature provider reject, for example, MD5
      * algorithms, more than 30 references and more than 5 transforms per reference. If false, the verifier does not set
      * them and the default of the provider applies, which for the Apache Santuario provider is also secure validation.
+     *
+     * @deprecated Secure validation is always enabled, the option has no effect
      */
+    @Deprecated
     public void setSecureValidation(Boolean secureValidation) {
         this.secureValidation = secureValidation;
     }

@@ -27,7 +27,7 @@ import org.apache.camel.support.DefaultComponent;
 @Component("google-speech-to-text")
 public class GoogleCloudSpeechToTextComponent extends DefaultComponent {
 
-    @Metadata
+    @Metadata(description = "The component configuration")
     private GoogleCloudSpeechToTextConfiguration configuration = new GoogleCloudSpeechToTextConfiguration();
 
     public GoogleCloudSpeechToTextComponent() {
@@ -53,5 +53,12 @@ public class GoogleCloudSpeechToTextComponent extends DefaultComponent {
 
     public GoogleCloudSpeechToTextConfiguration getConfiguration() {
         return configuration;
+    }
+
+    /**
+     * The component configuration
+     */
+    public void setConfiguration(GoogleCloudSpeechToTextConfiguration configuration) {
+        this.configuration = configuration;
     }
 }

@@ -39,7 +39,8 @@ public class Polly2ProducerHealthCheck extends AbstractHealthCheck {
     @Override
     protected void doCall(HealthCheckResultBuilder builder, Map<String, Object> options) {
         Polly2Configuration configuration = polly2Endpoint.getConfiguration();
-        if (ObjectHelper.isNotEmpty(configuration.getRegion())) {
+        // the region option is only used to build a client, not when a client is set or autowired
+        if (configuration.getPollyClient() == null && ObjectHelper.isNotEmpty(configuration.getRegion())) {
             if (!PollyClient.serviceMetadata().regions().contains(Region.of(configuration.getRegion()))) {
                 builder.message("The service is not supported in this region");
                 builder.down();

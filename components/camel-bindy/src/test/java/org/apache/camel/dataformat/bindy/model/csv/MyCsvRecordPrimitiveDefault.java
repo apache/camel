@@ -14,38 +14,32 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-package org.apache.camel.component.dns;
+package org.apache.camel.dataformat.bindy.model.csv;
 
-import org.apache.camel.spi.UriParam;
-import org.apache.camel.spi.UriParams;
+import org.apache.camel.dataformat.bindy.annotation.CsvRecord;
+import org.apache.camel.dataformat.bindy.annotation.DataField;
 
-@UriParams
-public class DnsConfiguration {
-    @UriParam(defaultValue = "_tcp")
-    String proto = "_tcp";
+@CsvRecord(separator = ",")
+public class MyCsvRecordPrimitiveDefault {
 
-    @UriParam
-    String domain;
+    @DataField(pos = 1)
+    private String name;
+    @DataField(pos = 2, defaultValue = "5")
+    private int quantity;
 
-    public String getProto() {
-        return proto;
+    public String getName() {
+        return name;
     }
 
-    /**
-     * The transport protocol of the desired service.
-     */
-    public void setProto(String proto) {
-        this.proto = proto;
+    public void setName(String name) {
+        this.name = name;
     }
 
-    public String getDomain() {
-        return domain;
+    public int getQuantity() {
+        return quantity;
     }
 
-    /**
-     * The domain name;
-     */
-    public void setDomain(String domain) {
-        this.domain = domain;
+    public void setQuantity(int quantity) {
+        this.quantity = quantity;
     }
 }

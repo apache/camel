@@ -81,13 +81,25 @@ public abstract class EndpointUriFactorySupport implements EndpointUriFactory {
             // the option is optional, and we have no default or value for it, so we need to
             // remove it from the syntax
             if (pos != -1) {
+                int scheme = uri.indexOf(':');
                 // remove from syntax
                 uri = uri.substring(0, pos) + uri.substring(pos + name.length());
-                pos = pos - 1;
-                // remove the separator char
-                char ch = uri.charAt(pos);
-                if (!Character.isLetterOrDigit(ch)) {
-                    uri = uri.substring(0, pos) + uri.substring(pos + 1);
+                // the first path parameter, and another part follows after a separator such as / or #: keep the
+                // colon of the scheme and the separator, so the next part stays in its place
+                // (scheme:/containerName and not scheme/containerName) (CAMEL-28817)
+                boolean keepSeparator = pos - 1 == scheme && pos < uri.length() && uri.charAt(pos) != ':';
+                if (!keepSeparator) {
+                    pos = pos - 1;
+                    // remove the separator char (for the first path parameter the colon of the scheme, which is
+                    // as the type:name syntax expects it, such as jms:destinationType:destinationName -> jms:foo)
+                    char ch = uri.charAt(pos);
+                    if (!Character.isLetterOrDigit(ch)) {
+                        uri = uri.substring(0, pos) + uri.substring(pos + 1);
+                        if (uri.length() == scheme + 1) {
+                            // no path parameter is left after the kept separator (scheme:/) so only the scheme remains
+                            uri = uri.substring(0, scheme);
+                        }
+                    }
                 }
             }
         }

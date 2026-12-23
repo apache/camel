@@ -389,6 +389,8 @@ public interface XmlVerifierEndpointBuilderFactory {
          * references and more than 5 transforms per reference. If false, the
          * verifier does not set them and the default of the provider applies,
          * which for the Apache Santuario provider is also secure validation.
+         * Deprecation note: Secure validation is always enabled, the option has
+         * no effect.
          * 
          * The option is a: <code>java.lang.Boolean</code> type.
          * 
@@ -398,6 +400,7 @@ public interface XmlVerifierEndpointBuilderFactory {
          * @param secureValidation the value to set
          * @return the dsl builder
          */
+        @Deprecated
         default XmlVerifierEndpointBuilder secureValidation(Boolean secureValidation) {
             doSetProperty("secureValidation", secureValidation);
             return this;
@@ -410,6 +413,8 @@ public interface XmlVerifierEndpointBuilderFactory {
          * references and more than 5 transforms per reference. If false, the
          * verifier does not set them and the default of the provider applies,
          * which for the Apache Santuario provider is also secure validation.
+         * Deprecation note: Secure validation is always enabled, the option has
+         * no effect.
          * 
          * The option will be converted to a <code>java.lang.Boolean</code>
          * type.
@@ -420,6 +425,7 @@ public interface XmlVerifierEndpointBuilderFactory {
          * @param secureValidation the value to set
          * @return the dsl builder
          */
+        @Deprecated
         default XmlVerifierEndpointBuilder secureValidation(String secureValidation) {
             doSetProperty("secureValidation", secureValidation);
             return this;
@@ -795,116 +801,6 @@ public interface XmlVerifierEndpointBuilderFactory {
          */
         public String xmlSignatureSchemaResourceUri() {
             return "CamelXmlSignatureSchemaResourceUri";
-        }
-        /**
-         * A java.util.List of
-         * javax.xml.crypto.dsig.spec.XPathFilterParameterSpec that selects the
-         * ID attributes of the elements that get a detached signature. Replaces
-         * the xpathsToIdAttributes option. Only the signer reads it.
-         * 
-         * The option is a: {@code String} type.
-         * 
-         * Group: producer
-         * 
-         * @return the name of the header {@code
-         * XmlSignatureXpathsToIdAttributes}.
-         */
-        public String xmlSignatureXpathsToIdAttributes() {
-            return "CamelXmlSignatureXpathsToIdAttributes";
-        }
-        /**
-         * The Id attribute of the XAdES QualifyingProperties element. Only used
-         * by the signer when the properties option is an
-         * XAdESSignatureProperties. If not set, the element has no Id
-         * attribute.
-         * 
-         * The option is a: {@code String} type.
-         * 
-         * Group: producer
-         * 
-         * @return the name of the header {@code
-         * XmlSignatureXAdESQualifyingPropertiesId}.
-         */
-        public String xmlSignatureXAdESQualifyingPropertiesId() {
-            return "CamelXmlSignatureXAdESQualifyingPropertiesId";
-        }
-        /**
-         * The Id attribute of the XAdES SignedDataObjectProperties element.
-         * Only used by the signer when the properties option is an
-         * XAdESSignatureProperties. If not set, the element has no Id
-         * attribute.
-         * 
-         * The option is a: {@code String} type.
-         * 
-         * Group: producer
-         * 
-         * @return the name of the header {@code
-         * XmlSignatureXAdESSignedDataObjectPropertiesId}.
-         */
-        public String xmlSignatureXAdESSignedDataObjectPropertiesId() {
-            return "CamelXmlSignatureXAdESSignedDataObjectPropertiesId";
-        }
-        /**
-         * The Id attribute of the XAdES SignedSignatureProperties element. Only
-         * used by the signer when the properties option is an
-         * XAdESSignatureProperties. If not set, the element has no Id
-         * attribute.
-         * 
-         * The option is a: {@code String} type.
-         * 
-         * Group: producer
-         * 
-         * @return the name of the header {@code
-         * XmlSignatureXAdESSignedSignaturePropertiesId}.
-         */
-        public String xmlSignatureXAdESSignedSignaturePropertiesId() {
-            return "CamelXmlSignatureXAdESSignedSignaturePropertiesId";
-        }
-        /**
-         * The text of the Encoding element of the XAdES DataObjectFormat
-         * element. Only used by the signer when the properties option is an
-         * XAdESSignatureProperties that adds a DataObjectFormat element. If not
-         * set, there is no Encoding element.
-         * 
-         * The option is a: {@code String} type.
-         * 
-         * Group: producer
-         * 
-         * @return the name of the header {@code
-         * XmlSignatureXAdESDataObjectFormatEncoding}.
-         */
-        public String xmlSignatureXAdESDataObjectFormatEncoding() {
-            return "CamelXmlSignatureXAdESDataObjectFormatEncoding";
-        }
-        /**
-         * The namespace of the XAdES elements, which selects the XAdES version:
-         * http://uri.etsi.org/01903/v1.1.1#, http://uri.etsi.org/01903/v1.2.2#
-         * or http://uri.etsi.org/01903/v1.3.2#. Replaces the namespace of the
-         * XAdESSignatureProperties of the properties option. Only used by the
-         * signer.
-         * 
-         * The option is a: {@code String} type.
-         * 
-         * Group: producer
-         * 
-         * @return the name of the header {@code XmlSignatureXAdESNamespace}.
-         */
-        public String xmlSignatureXAdESNamespace() {
-            return "CamelXmlSignatureXAdESNamespace";
-        }
-        /**
-         * The namespace prefix of the XAdES elements; an empty value means no
-         * prefix. Replaces the prefix of the XAdESSignatureProperties of the
-         * properties option, which is etsi by default. Only used by the signer.
-         * 
-         * The option is a: {@code String} type.
-         * 
-         * Group: producer
-         * 
-         * @return the name of the header {@code XmlSignatureXAdESPrefix}.
-         */
-        public String xmlSignatureXAdESPrefix() {
-            return "CamelXmlSignatureXAdESPrefix";
         }
         /**
          * The character encoding of the output body, which the signer and the

@@ -55,12 +55,13 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * The getAllColumns and updateTable operations, with a JDK HttpServer as the watsonx.data service and as the IAM token
- * service.
+ * The createSchema, getAllColumns and updateTable operations, with a JDK HttpServer as the watsonx.data service and as
+ * the IAM token service.
  */
 class WatsonxDataProducerTest extends CamelTestSupport {
 
     private static final String TABLE_PATH = "/catalogs/iceberg_data/schemas/sales/tables/orders";
+    private static final String SCHEMAS_PATH = "/catalogs/iceberg_data/schemas";
     private static final String TABLE_PATCH = "{\"name\":\"orders_v2\"}";
     private static final String ACCEPTED_BODIES
             = "a java.util.Map, or a JSON object as text (a String, byte[], InputStream or file)";
@@ -74,6 +75,8 @@ class WatsonxDataProducerTest extends CamelTestSupport {
     private volatile String patchRequestUri;
     private volatile String patchContentType;
     private volatile String patchBody;
+    private volatile String createSchemaRequestUri;
+    private volatile String createSchemaBody;
 
     @Override
     protected void setupResources() throws Exception {
@@ -90,6 +93,11 @@ class WatsonxDataProducerTest extends CamelTestSupport {
             respond(exchange, "{\"columns\":[{\"catalog\":\"iceberg_data\",\"schema\":\"sales\",\"table\":\"orders\","
                               + "\"columns\":[{\"column\":\"id\",\"type\":\"bigint\",\"nullable\":false,\"index\":1,"
                               + "\"comment\":\"the order id\"}]}],\"count\":1}");
+        });
+        server.createContext(SCHEMAS_PATH, exchange -> {
+            createSchemaRequestUri = exchange.getRequestMethod() + " " + exchange.getRequestURI();
+            createSchemaBody = new String(exchange.getRequestBody().readAllBytes(), StandardCharsets.UTF_8);
+            respond(exchange, "{\"custom_path\":\"s3a://bucket/new_schema\"}");
         });
         server.createContext(TABLE_PATH, exchange -> {
             patchRequests.incrementAndGet();
@@ -113,6 +121,33 @@ class WatsonxDataProducerTest extends CamelTestSupport {
         // the endpoint authenticates with an IAM API key: take the token from the stub instead of IBM Cloud
         WatsonxDataEndpoint endpoint = context.getEndpoint(watsonxDataUri(), WatsonxDataEndpoint.class);
         ((IamAuthenticator) endpoint.getWatsonxDataService().getAuthenticator()).setURL(serverUrl());
+    }
+
+    @Test
+    void createSchemaTakesSchemaNameFromOption() {
+        createSchema(Map.of());
+
+        assertCreateSchemaSent("sales");
+    }
+
+    @Test
+    void createSchemaTakesSchemaNameFromHeaderOverOption() {
+        createSchema(Map.of(WatsonxDataConstants.SCHEMA_NAME, "marketing"));
+
+        assertCreateSchemaSent("marketing");
+    }
+
+    private void createSchema(Map<String, Object> extraHeaders) {
+        Map<String, Object> headers = new HashMap<>(extraHeaders);
+        headers.put(WatsonxDataConstants.OPERATION, WatsonxDataOperations.createSchema);
+        headers.put(WatsonxDataConstants.CUSTOM_PATH, "s3a://bucket/new_schema");
+        template.requestBodyAndHeaders("direct:start", null, headers);
+    }
+
+    private void assertCreateSchemaSent(String schemaName) {
+        assertEquals("POST " + SCHEMAS_PATH + "?engine_id=presto-01", createSchemaRequestUri);
+        assertEquals(JsonParser.parseString("{\"custom_path\":\"s3a://bucket/new_schema\",\"name\":\"" + schemaName + "\"}"),
+                JsonParser.parseString(createSchemaBody));
     }
 
     @Test

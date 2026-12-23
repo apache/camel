@@ -77,10 +77,14 @@ public class JmsConfiguration implements Cloneable {
                             + " (see allowAutoWiredConnectionFactory).")
     private ConnectionFactory connectionFactory;
     @UriParam(label = "security", security = "secret",
-              description = "Username to use with the ConnectionFactory. You can also configure username/password directly on the ConnectionFactory.")
+              description = "Username to use with the ConnectionFactory. You can also configure username/password directly on the ConnectionFactory."
+                            + " Cannot be used when the connectionFactory that you set, or that is autowired, is a Spring"
+                            + " SingleConnectionFactory or CachingConnectionFactory: set the credentials on its target"
+                            + " connection factory instead.")
     private String username;
     @UriParam(label = "security", security = "secret",
-              description = "Password to use with the ConnectionFactory. You can also configure username/password directly on the ConnectionFactory.")
+              description = "Password to use with the ConnectionFactory. You can also configure username/password directly on the ConnectionFactory."
+                            + " See username for the connection factories that do not support it.")
     private String password;
 
     private int acknowledgementMode = -1;
@@ -1102,7 +1106,9 @@ public class JmsConfiguration implements Cloneable {
 
     /**
      * Username to use with the ConnectionFactory. You can also configure username/password directly on the
-     * ConnectionFactory.
+     * ConnectionFactory. Cannot be used when the connectionFactory that you set, or that is autowired, is a Spring
+     * SingleConnectionFactory or CachingConnectionFactory: set the credentials on its target connection factory
+     * instead.
      */
     public void setUsername(String username) {
         this.username = username;
@@ -1114,7 +1120,7 @@ public class JmsConfiguration implements Cloneable {
 
     /**
      * Password to use with the ConnectionFactory. You can also configure username/password directly on the
-     * ConnectionFactory.
+     * ConnectionFactory. See username for the connection factories that do not support it.
      */
     public void setPassword(String password) {
         this.password = password;
@@ -2108,6 +2114,15 @@ public class JmsConfiguration implements Cloneable {
      */
     void setConnectionFactoryNotAutowiredReason(String connectionFactoryNotAutowiredReason) {
         this.connectionFactoryNotAutowiredReason = connectionFactoryNotAutowiredReason;
+    }
+
+    /**
+     * Whether the connection factory already authenticates with the given credentials, because this configuration, or
+     * the one it was copied from, created it with them. The endpoint then uses the connection factory as it is, without
+     * wrapping it with the credentials.
+     */
+    protected boolean isCredentialsApplied(ConnectionFactory connectionFactory, String username, String password) {
+        return false;
     }
 
     /**

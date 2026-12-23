@@ -428,8 +428,11 @@ public interface Aws2TranscribeComponentBuilderFactory {
         }
     
         /**
-         * The password for the proxy. It is not used: the Transcribe client
-         * that the component builds does not authenticate to the proxy.
+         * This option has no effect: the Transcribe client that the component
+         * builds does not authenticate to the proxy. For a proxy that needs
+         * credentials, set a transcribeClient that is configured with them.
+         * Deprecation note: Not used: the Transcribe client does not
+         * authenticate to the proxy.
          * 
          * The option is a: &lt;code&gt;java.lang.String&lt;/code&gt; type.
          * 
@@ -438,14 +441,18 @@ public interface Aws2TranscribeComponentBuilderFactory {
          * &#64;param proxyPassword the value to set
          * &#64;return the dsl builder
          */
+        @Deprecated
         default Aws2TranscribeComponentBuilder proxyPassword(java.lang.String proxyPassword) {
             doSetProperty("proxyPassword", proxyPassword);
             return this;
         }
     
         /**
-         * The user name for the proxy. It is not used: the Transcribe client
-         * that the component builds does not authenticate to the proxy.
+         * This option has no effect: the Transcribe client that the component
+         * builds does not authenticate to the proxy. For a proxy that needs
+         * credentials, set a transcribeClient that is configured with them.
+         * Deprecation note: Not used: the Transcribe client does not
+         * authenticate to the proxy.
          * 
          * The option is a: &lt;code&gt;java.lang.String&lt;/code&gt; type.
          * 
@@ -454,6 +461,7 @@ public interface Aws2TranscribeComponentBuilderFactory {
          * &#64;param proxyUsername the value to set
          * &#64;return the dsl builder
          */
+        @Deprecated
         default Aws2TranscribeComponentBuilder proxyUsername(java.lang.String proxyUsername) {
             doSetProperty("proxyUsername", proxyUsername);
             return this;

@@ -78,7 +78,7 @@ public class JMXEndpointUriFactory extends org.apache.camel.support.component.En
 
         Map<String, Object> copy = copyParameters(properties);
 
-        uri = buildPathParameter(syntax, uri, "serverURL", null, false, copy);
+        uri = buildPathParameter(syntax, uri, "serverURL", null, true, copy);
         uri = buildQueryParameters(uri, copy, encode);
         return uri;
     }

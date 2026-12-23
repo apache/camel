@@ -21,6 +21,7 @@ import java.security.cert.X509Certificate;
 import java.util.Set;
 
 import org.apache.camel.component.milo.KeyStoreLoader;
+import org.apache.camel.test.AvailablePortFinder;
 import org.apache.camel.test.junit6.CamelTestSupport;
 import org.eclipse.milo.opcua.sdk.server.EndpointConfig;
 import org.eclipse.milo.opcua.stack.core.security.SecurityPolicy;
@@ -30,6 +31,7 @@ import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.TestInfo;
+import org.junit.jupiter.api.extension.RegisterExtension;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -39,6 +41,9 @@ import org.slf4j.LoggerFactory;
 public class ServerSetSecurityPoliciesTest extends CamelTestSupport {
 
     private static final Logger LOG = LoggerFactory.getLogger(ServerSetSecurityPoliciesTest.class);
+
+    @RegisterExtension
+    AvailablePortFinder.Port serverPort = AvailablePortFinder.find();
 
     @BeforeEach
     public void setup(TestInfo testInfo) {
@@ -115,6 +120,50 @@ public class ServerSetSecurityPoliciesTest extends CamelTestSupport {
                     hasEndpoint(endpoints, TransportProfile.HTTPS_UABINARY, SecurityPolicy.Basic256Sha256,
                             MessageSecurityMode.Sign),
                     "expected an HTTPS endpoint with Basic256Sha256 / Sign");
+        }
+    }
+
+    @Test
+    public void testEveryPolicyOtherThanNoneHasATcpAndAnHttpsEndpoint() throws Exception {
+        try (final MiloServerComponent component = new MiloServerComponent()) {
+            component.setCertificate(loadTestCertificate());
+
+            final Set<SecurityPolicy> policies = Set.of(
+                    SecurityPolicy.Basic256, SecurityPolicy.Aes128_Sha256_RsaOaep, SecurityPolicy.Aes256_Sha256_RsaPss);
+            final Set<EndpointConfig> endpoints = component.createEndpointConfigs(null, policies);
+
+            for (final SecurityPolicy policy : policies) {
+                Assertions.assertTrue(
+                        hasEndpoint(endpoints, TransportProfile.TCP_UASC_UABINARY, policy,
+                                MessageSecurityMode.SignAndEncrypt),
+                        "expected a TCP endpoint with " + policy + " / SignAndEncrypt");
+                Assertions.assertTrue(
+                        hasEndpoint(endpoints, TransportProfile.HTTPS_UABINARY, policy, MessageSecurityMode.Sign),
+                        "expected an HTTPS endpoint with " + policy + " / Sign");
+            }
+            Assertions.assertFalse(
+                    hasEndpoint(endpoints, TransportProfile.TCP_UASC_UABINARY, SecurityPolicy.None, MessageSecurityMode.None),
+                    "expected no endpoint with no security");
+        }
+    }
+
+    @Test
+    public void testSecurityPolicyByIdCreatesEndpointsAtStart() throws Exception {
+        try (final MiloServerComponent component = new MiloServerComponent()) {
+            component.setPort(serverPort.getPort());
+            component.setCertificate(loadTestCertificate());
+            component.setSecurityPoliciesById("Aes256_Sha256_RsaPss");
+            component.setCamelContext(context);
+            component.start();
+            try {
+                final Set<EndpointConfig> endpoints = component.getServer().getConfig().getEndpoints();
+                Assertions.assertTrue(
+                        hasEndpoint(endpoints, TransportProfile.TCP_UASC_UABINARY, SecurityPolicy.Aes256_Sha256_RsaPss,
+                                MessageSecurityMode.SignAndEncrypt),
+                        "expected a TCP endpoint with Aes256_Sha256_RsaPss / SignAndEncrypt, got " + endpoints);
+            } finally {
+                component.stop();
+            }
         }
     }
 
