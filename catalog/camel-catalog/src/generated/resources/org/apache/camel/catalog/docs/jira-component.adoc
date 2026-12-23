@@ -302,3 +302,53 @@ All messages also contain the following headers that add additional info about t
 * `issueKey`: Key of the updated issue
 * `changed`: name of the updated field (i.e., Status)
 * `watchedIssues`: list of all issue keys that are watched in the time of update
+
+=== JSON data type transformer
+
+The `jira:application-json` data type transformer converts Jira payloads to JSON strings. It accepts:
+
+* An `Issue` body: serializes it as a JSON object with the key, summary, description, status, priority, issue type,
+  assignee, reporter, creation and update dates (ISO-8601), labels and components.
+* A `Comment` body: serializes it as a JSON object with the id, body, author display name, creation and update dates
+  (ISO-8601).
+* A `List` or `Iterable` of `Issue` or of `Comment` (such as the comments of `fetchComments`): serializes each element
+  and wraps them in a JSON array. An empty `List` or `Iterable` gives `[]`, including an empty collection of another
+  type (such as the components of an issue when `watchUpdates` reports that they were cleared).
+* A `null`, `String` or `byte[]` body, a list with mixed elements, or any other body (such as the `Status`,
+  `BasicPriority` or `User` that `watchUpdates` sends when `sendOnlyUpdatedField=true`): passes through unchanged, and
+  the transformer does not set a `Content-Type` header.
+
+The transformer sets the `Content-Type` header to `application/json` when it converts a body.
+
+The `assignee` and `reporter` fields are JSON objects with the `displayName` and `emailAddress` of the user, or `null`
+when the issue is unassigned or has no reporter. `emailAddress` can be `null` on Jira Cloud, where the email address
+of a user is private by default. The `author` of a comment is the display name of the author, or `null` when the
+comment has no author. `labels` and `components` are JSON arrays, empty when the issue has none. The order of `labels`
+is the iteration order of the `Set` that the Jira client returns, so it is not guaranteed. All fields are always
+present; a field without a value is `null`.
+
+[source,yaml]
+----
+- route:
+    from:
+      uri: jira://newIssues?jiraUrl=...
+      steps:
+        - transformDataType:
+            toType: jira:application-json
+        - log:
+            message: "JSON issue: ${body}"
+----
+
+For example, an issue produces:
+
+[source,json]
+----
+{"key":"CAMEL-1","summary":"Add JSON transformer","description":"Transform Jira payloads to JSON","status":"Open","priority":"Major","issuetype":"New Feature","assignee":{"displayName":"Jane Doe","emailAddress":"jane@example.com"},"reporter":{"displayName":"Alice Smith","emailAddress":"alice@example.com"},"created":"2026-01-15T10:30:00.000Z","updated":"2026-02-20T14:45:30.123Z","labels":["json"],"components":["camel-jira"]}
+----
+
+and a comment produces:
+
+[source,json]
+----
+{"id":10001,"body":"Looks good to me","author":"Jane Doe","created":"2026-01-15T10:30:00.000Z","updated":"2026-02-20T14:45:30.123Z"}
+----
