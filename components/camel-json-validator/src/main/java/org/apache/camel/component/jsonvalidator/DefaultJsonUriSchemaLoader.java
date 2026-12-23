@@ -42,8 +42,10 @@ public class DefaultJsonUriSchemaLoader implements JsonUriSchemaLoader {
     @Override
     public Schema createSchema(CamelContext camelContext, String schemaUri) throws Exception {
         // Load the schema content
-        InputStream stream = ResourceHelper.resolveMandatoryResourceAsInputStream(camelContext, schemaUri);
-        JsonNode node = mapper.readTree(stream);
+        JsonNode node;
+        try (InputStream stream = ResourceHelper.resolveMandatoryResourceAsInputStream(camelContext, schemaUri)) {
+            node = mapper.readTree(stream);
+        }
 
         // Determine schema version from $schema property or use the default
         SpecificationVersion version = getSpecificationVersion(node).orElse(defaultVersion);
