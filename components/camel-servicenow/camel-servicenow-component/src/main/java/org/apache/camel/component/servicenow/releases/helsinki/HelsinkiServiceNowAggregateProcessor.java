@@ -62,7 +62,6 @@ class HelsinkiServiceNowAggregateProcessor extends AbstractServiceNowProcessor {
                 .query(ServiceNowParams.SYSPARM_AVG_FIELDS, in)
                 .query(ServiceNowParams.SYSPARM_COUNT, in)
                 .query(ServiceNowParams.SYSPARM_MIN_FIELDS, in)
-                .query(ServiceNowParams.SYSPARM_QUERY, in)
                 .query(ServiceNowParams.SYSPARM_MAX_FIELDS, in)
                 .query(ServiceNowParams.SYSPARM_SUM_FIELDS, in)
                 .query(ServiceNowParams.SYSPARM_GROUP_BY, in)

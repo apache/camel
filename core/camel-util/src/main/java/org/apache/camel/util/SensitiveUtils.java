@@ -94,7 +94,6 @@ public final class SensitiveUtils {
                     "oauthclientid",
                     "oauthclientsecret",
                     "oauthtoken",
-                    "oauthtokenurl",
                     "p12filename",
                     "passphrase",
                     "passphrasebyte",
@@ -253,7 +252,6 @@ public final class SensitiveUtils {
                                                     + "|\\Qoauthclientid\\E"
                                                     + "|\\Qoauthclientsecret\\E"
                                                     + "|\\Qoauthtoken\\E"
-                                                    + "|\\Qoauthtokenurl\\E"
                                                     + "|\\Qp12filename\\E"
                                                     + "|\\Qpassphrase\\E"
                                                     + "|\\Qpassphrasebyte\\E"

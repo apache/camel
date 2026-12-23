@@ -55,7 +55,6 @@
   "oauthclientid",
   "oauthclientsecret",
   "oauthtoken",
-  "oauthtokenurl",
   "p12filename",
   "passphrase",
   "passphrasebyte",
