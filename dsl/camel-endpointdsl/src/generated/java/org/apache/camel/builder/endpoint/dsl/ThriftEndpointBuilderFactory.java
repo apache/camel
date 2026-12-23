@@ -128,12 +128,12 @@ public interface ThriftEndpointBuilderFactory {
         /**
          * The Thrift protocol (TProtocol) that the calls are serialized with:
          * BINARY (TBinaryProtocol), JSON (TJSONProtocol), SJSON
-         * (TSimpleJSONProtocol, which can only write, so a producer call fails
-         * when it reads the reply) or COMPACT (TCompactProtocol). The producer
-         * and the consumer must use the same protocol. With negotiationType SSL
-         * or compressionType ZLIB the producer and the consumer always use
-         * BINARY. The consumer cannot read calls with SJSON, and uses BINARY
-         * then.
+         * (TSimpleJSONProtocol) or COMPACT (TCompactProtocol). The producer and
+         * the consumer must use the same protocol. With negotiationType SSL or
+         * compressionType ZLIB the producer and the consumer always use BINARY.
+         * SJSON can only write, so use it only for oneway methods: a producer
+         * call of a method with a reply fails before it is sent, and the
+         * consumer cannot read calls with SJSON and uses BINARY then.
          * 
          * The option is a:
          * <code>org.apache.camel.component.thrift.ThriftExchangeProtocol</code>
@@ -152,12 +152,12 @@ public interface ThriftEndpointBuilderFactory {
         /**
          * The Thrift protocol (TProtocol) that the calls are serialized with:
          * BINARY (TBinaryProtocol), JSON (TJSONProtocol), SJSON
-         * (TSimpleJSONProtocol, which can only write, so a producer call fails
-         * when it reads the reply) or COMPACT (TCompactProtocol). The producer
-         * and the consumer must use the same protocol. With negotiationType SSL
-         * or compressionType ZLIB the producer and the consumer always use
-         * BINARY. The consumer cannot read calls with SJSON, and uses BINARY
-         * then.
+         * (TSimpleJSONProtocol) or COMPACT (TCompactProtocol). The producer and
+         * the consumer must use the same protocol. With negotiationType SSL or
+         * compressionType ZLIB the producer and the consumer always use BINARY.
+         * SJSON can only write, so use it only for oneway methods: a producer
+         * call of a method with a reply fails before it is sent, and the
+         * consumer cannot read calls with SJSON and uses BINARY then.
          * 
          * The option will be converted to a
          * <code>org.apache.camel.component.thrift.ThriftExchangeProtocol</code>
@@ -636,12 +636,12 @@ public interface ThriftEndpointBuilderFactory {
         /**
          * The Thrift protocol (TProtocol) that the calls are serialized with:
          * BINARY (TBinaryProtocol), JSON (TJSONProtocol), SJSON
-         * (TSimpleJSONProtocol, which can only write, so a producer call fails
-         * when it reads the reply) or COMPACT (TCompactProtocol). The producer
-         * and the consumer must use the same protocol. With negotiationType SSL
-         * or compressionType ZLIB the producer and the consumer always use
-         * BINARY. The consumer cannot read calls with SJSON, and uses BINARY
-         * then.
+         * (TSimpleJSONProtocol) or COMPACT (TCompactProtocol). The producer and
+         * the consumer must use the same protocol. With negotiationType SSL or
+         * compressionType ZLIB the producer and the consumer always use BINARY.
+         * SJSON can only write, so use it only for oneway methods: a producer
+         * call of a method with a reply fails before it is sent, and the
+         * consumer cannot read calls with SJSON and uses BINARY then.
          * 
          * The option is a:
          * <code>org.apache.camel.component.thrift.ThriftExchangeProtocol</code>
@@ -660,12 +660,12 @@ public interface ThriftEndpointBuilderFactory {
         /**
          * The Thrift protocol (TProtocol) that the calls are serialized with:
          * BINARY (TBinaryProtocol), JSON (TJSONProtocol), SJSON
-         * (TSimpleJSONProtocol, which can only write, so a producer call fails
-         * when it reads the reply) or COMPACT (TCompactProtocol). The producer
-         * and the consumer must use the same protocol. With negotiationType SSL
-         * or compressionType ZLIB the producer and the consumer always use
-         * BINARY. The consumer cannot read calls with SJSON, and uses BINARY
-         * then.
+         * (TSimpleJSONProtocol) or COMPACT (TCompactProtocol). The producer and
+         * the consumer must use the same protocol. With negotiationType SSL or
+         * compressionType ZLIB the producer and the consumer always use BINARY.
+         * SJSON can only write, so use it only for oneway methods: a producer
+         * call of a method with a reply fails before it is sent, and the
+         * consumer cannot read calls with SJSON and uses BINARY then.
          * 
          * The option will be converted to a
          * <code>org.apache.camel.component.thrift.ThriftExchangeProtocol</code>
@@ -979,12 +979,12 @@ public interface ThriftEndpointBuilderFactory {
         /**
          * The Thrift protocol (TProtocol) that the calls are serialized with:
          * BINARY (TBinaryProtocol), JSON (TJSONProtocol), SJSON
-         * (TSimpleJSONProtocol, which can only write, so a producer call fails
-         * when it reads the reply) or COMPACT (TCompactProtocol). The producer
-         * and the consumer must use the same protocol. With negotiationType SSL
-         * or compressionType ZLIB the producer and the consumer always use
-         * BINARY. The consumer cannot read calls with SJSON, and uses BINARY
-         * then.
+         * (TSimpleJSONProtocol) or COMPACT (TCompactProtocol). The producer and
+         * the consumer must use the same protocol. With negotiationType SSL or
+         * compressionType ZLIB the producer and the consumer always use BINARY.
+         * SJSON can only write, so use it only for oneway methods: a producer
+         * call of a method with a reply fails before it is sent, and the
+         * consumer cannot read calls with SJSON and uses BINARY then.
          * 
          * The option is a:
          * <code>org.apache.camel.component.thrift.ThriftExchangeProtocol</code>
@@ -1003,12 +1003,12 @@ public interface ThriftEndpointBuilderFactory {
         /**
          * The Thrift protocol (TProtocol) that the calls are serialized with:
          * BINARY (TBinaryProtocol), JSON (TJSONProtocol), SJSON
-         * (TSimpleJSONProtocol, which can only write, so a producer call fails
-         * when it reads the reply) or COMPACT (TCompactProtocol). The producer
-         * and the consumer must use the same protocol. With negotiationType SSL
-         * or compressionType ZLIB the producer and the consumer always use
-         * BINARY. The consumer cannot read calls with SJSON, and uses BINARY
-         * then.
+         * (TSimpleJSONProtocol) or COMPACT (TCompactProtocol). The producer and
+         * the consumer must use the same protocol. With negotiationType SSL or
+         * compressionType ZLIB the producer and the consumer always use BINARY.
+         * SJSON can only write, so use it only for oneway methods: a producer
+         * call of a method with a reply fails before it is sent, and the
+         * consumer cannot read calls with SJSON and uses BINARY then.
          * 
          * The option will be converted to a
          * <code>org.apache.camel.component.thrift.ThriftExchangeProtocol</code>
