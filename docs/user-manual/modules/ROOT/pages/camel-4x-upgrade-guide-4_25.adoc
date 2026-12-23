@@ -4292,8 +4292,8 @@ to start. Before, such a route started, and then every poll failed.
 
 The `newIssues`, `newComments` and `watchUpdates` consumers now fail to start without the `jql` option (or with a blank
 one). Before, `newIssues` sent a query that started with `null` and failed on every poll, and `newComments` and
-`watchUpdates` sent an empty query, which Jira answers with all the issues the user can see. Set `jql` to the query
-that selects the issues, for example `jql=RAW(project=CAMEL)`.
+`watchUpdates` sent an empty query, which Jira Server and Data Center answer with all the issues the user can see. Set
+`jql` to the query that selects the issues, for example `jql=RAW(project=CAMEL)`.
 
 In the Endpoint DSL, `delay()` is now only on the consumer builder, as the producer never used it.
 
