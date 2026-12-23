@@ -71,10 +71,9 @@ public class ServiceNowEndpointUriFactory extends org.apache.camel.support.compo
         props.add("topLevelOnly");
         props.add("userName");
         PROPERTY_NAMES = Collections.unmodifiableSet(props);
-        Set<String> secretProps = new HashSet<>(6);
+        Set<String> secretProps = new HashSet<>(5);
         secretProps.add("oauthClientId");
         secretProps.add("oauthClientSecret");
-        secretProps.add("oauthTokenUrl");
         secretProps.add("password");
         secretProps.add("proxyPassword");
         secretProps.add("userName");

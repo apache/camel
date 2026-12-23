@@ -57,33 +57,33 @@ import org.apache.camel.support.DefaultEndpoint;
 public class SimpleNotificationEndpoint extends DefaultEndpoint {
 
     @UriPath(description = "The SMN service that the producer calls. Only publishMessageService is supported.",
-             displayName = "Service name", label = "producer")
+             displayName = "Service name", label = "producer", enums = "publishMessageService")
     @Metadata(required = true)
     private String smnService;
 
     @UriParam(description = "The operation that the producer performs: publishAsTextMessage or publishAsTemplatedMessage. The"
                             + " CamelHwCloudSmnOperation exchange property replaces this option.",
-              displayName = "Operation name", label = "producer")
+              displayName = "Operation name", label = "producer", enums = "publishAsTextMessage,publishAsTemplatedMessage")
     @Metadata(required = true)
     private String operation;
 
     @UriParam(description = "The AK/SK pair as an org.apache.camel.component.huaweicloud.common.models.ServiceKeys. Its"
                             + " accessKey and its secretKey are each used when the option of the same name is not set.",
               displayName = "Service Configuration",
-              security = "secret")
+              security = "secret", label = "security")
     @Metadata(required = false)
     private ServiceKeys serviceKeys;
 
     @UriParam(description = "The access key ID (AK) of the Huawei Cloud credentials. If not set, the accessKey of the"
                             + " serviceKeys option is used.",
-              displayName = "API access key (AK)", security = "secret")
-    @Metadata(required = true)
+              displayName = "API access key (AK)", security = "secret", label = "security")
+    @Metadata(required = false)
     private String accessKey;
 
     @UriParam(description = "The secret access key (SK) of the Huawei Cloud credentials. If not set, the secretKey of the"
                             + " serviceKeys option is used.",
-              displayName = "API secret key (SK)", security = "secret")
-    @Metadata(required = true)
+              displayName = "API secret key (SK)", security = "secret", label = "security")
+    @Metadata(required = false)
     private String secretKey;
 
     @UriParam(description = "The ID of the Huawei Cloud project of the topic. The producer uses it in the URN of the topic"
@@ -94,24 +94,24 @@ public class SimpleNotificationEndpoint extends DefaultEndpoint {
 
     @UriParam(description = "The host name or IP address of the proxy server. The producer uses a proxy only when this option"
                             + " is set.",
-              displayName = "Proxy server host")
+              displayName = "Proxy server host", label = "proxy")
     @Metadata(required = false)
     private String proxyHost;
 
     @UriParam(description = "The port of the proxy server. It is used only when the proxyHost option is set.",
-              displayName = "Proxy server port")
+              displayName = "Proxy server port", label = "proxy")
     @Metadata(required = false)
     private int proxyPort;
 
     @UriParam(description = "The user name to authenticate with the proxy server. It is used only when the proxyHost option"
                             + " is set.",
-              displayName = "Proxy user", security = "secret")
+              displayName = "Proxy user", security = "secret", label = "proxy")
     @Metadata(required = false)
     private String proxyUser;
 
     @UriParam(description = "The password to authenticate with the proxy server. It is used only when the proxyHost and"
                             + " proxyUser options are set.",
-              displayName = "Proxy password", security = "secret")
+              displayName = "Proxy password", security = "secret", label = "proxy")
     @Metadata(required = false)
     private String proxyPassword;
 
