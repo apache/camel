@@ -227,6 +227,8 @@ The `expectedBodyReceived()` method takes the expected body as an expression, fo
 `expectedBodyReceived().constant("foo")`, and fails if a predicate is added to it.
 It also expects exactly one message, while `message(index)` and `allMessages()` do not set the expected number of
 messages, so call `expectedMessageCount` as well.
+The `expectsAscending()`, `expectsDescending()` and `expectsNoDuplicates()` methods take only an expression too,
+for example `expectsAscending().header("counter")`. They fail if a predicate is added to them.
 
 There are some examples of the Mock endpoint in use in the
 https://github.com/apache/camel/tree/main/core/camel-core/src/test/java/org/apache/camel/processor[`camel-core`

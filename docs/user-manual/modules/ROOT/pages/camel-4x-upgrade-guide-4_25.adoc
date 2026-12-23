@@ -1255,6 +1255,21 @@ To check the type of the body, use `mock.message(0).body().isInstanceOf(Foo.clas
 `mock.expectedBodyReceived().body(Foo.class)` is still accepted, but it only compares the body with itself converted to
 that type.
 
+=== camel-mock - expectsAscending(), expectsDescending() and expectsNoDuplicates() fail when a predicate is added to them
+
+A predicate added to `MockEndpoint.expectsAscending()`, `expectsDescending()` or `expectsNoDuplicates()` was never
+checked. For example, `mock.expectsAscending().header("seq").isGreaterThan(5)` never checked that the values are
+greater than 5. Adding a predicate now fails with an `AssertionError` that tells what to use instead. So tests that
+passed without checking the predicate can start to fail.
+
+Give only the expression to these methods, and use `message(index)` or `allMessages()` for predicates:
+
+[source,java]
+----
+mock.expectsAscending().header("seq");
+mock.allMessages().header("seq").isGreaterThan(5);
+----
+
 === camel-micrometer - counter decrement is deprecated
 
 The `decrement` option and the `CamelMetricsCounterDecrement` header of the counter type are deprecated. Micrometer
