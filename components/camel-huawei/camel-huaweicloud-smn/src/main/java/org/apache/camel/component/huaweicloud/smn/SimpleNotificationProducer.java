@@ -59,18 +59,23 @@ public class SimpleNotificationProducer extends DefaultProducer {
         super(endpoint);
     }
 
+    @Override
+    protected void doStart() throws Exception {
+        super.doStart();
+        // create the client at startup: missing credentials or an unknown region fail the route, not the first message
+        validateAndInitializeSmnClient((SimpleNotificationEndpoint) super.getEndpoint(), new ClientConfigurations());
+    }
+
+    @Override
+    protected void doStop() throws Exception {
+        super.doStop();
+        // a restarted producer creates the client again, with the options of that time
+        smnClient = null;
+    }
+
     public void process(Exchange exchange) throws Exception {
 
         ClientConfigurations clientConfigurations = new ClientConfigurations();
-
-        if (smnClient == null) {
-            // concurrent first messages must not each create a client
-            synchronized (this) {
-                if (smnClient == null) {
-                    validateAndInitializeSmnClient((SimpleNotificationEndpoint) super.getEndpoint(), clientConfigurations);
-                }
-            }
-        }
 
         String service = ((SimpleNotificationEndpoint) super.getEndpoint()).getSmnService();
 
@@ -324,7 +329,7 @@ public class SimpleNotificationProducer extends DefaultProducer {
     }
 
     /**
-     * initialization of smn client. this is lazily initialized on the first message
+     * initialization of smn client. this is done when the producer starts
      *
      * @param  clientConfigurations
      * @return
@@ -427,9 +432,9 @@ public class SimpleNotificationProducer extends DefaultProducer {
         }
         if (ObjectHelper.isEmpty(exchange.getProperty(SmnProperties.NOTIFICATION_SUBJECT))) {
             if (LOG.isDebugEnabled()) {
-                LOG.debug("notification subject not found. defaulting to 'DEFAULT_SUBJECT'");
+                LOG.debug("notification subject not found. sending the message without a subject");
             }
-            clientConfigurations.setSubject("DEFAULT_SUBJECT");
+            clientConfigurations.setSubject(null);
         } else {
             clientConfigurations.setSubject(exchange.getProperty(SmnProperties.NOTIFICATION_SUBJECT, String.class));
         }

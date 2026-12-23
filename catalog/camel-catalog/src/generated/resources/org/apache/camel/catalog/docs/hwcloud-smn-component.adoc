@@ -53,7 +53,7 @@ include::partial$component-endpoint-headers.adoc[]
 |=======================================================================
 |Property |Type |Description
 
-|`CamelHwCloudSmnSubject` |`String` |Subject tag for the outgoing notification. When not set, the subject is `DEFAULT_SUBJECT`
+|`CamelHwCloudSmnSubject` |`String` |Subject tag for the outgoing notification. When not set, the message is published without a subject
 
 |`CamelHwCloudSmnTopic` |`String` |Smn topic into which the message is to be posted
 

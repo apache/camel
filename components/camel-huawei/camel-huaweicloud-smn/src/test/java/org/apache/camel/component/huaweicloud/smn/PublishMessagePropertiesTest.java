@@ -18,11 +18,6 @@ package org.apache.camel.component.huaweicloud.smn;
 
 import java.util.Map;
 import java.util.TreeMap;
-import java.util.concurrent.CountDownLatch;
-import java.util.concurrent.ExecutorService;
-import java.util.concurrent.Executors;
-import java.util.concurrent.Future;
-import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicInteger;
 
 import com.huaweicloud.sdk.smn.v2.SmnClient;
@@ -41,10 +36,12 @@ import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * The TTL and the template tags exchange properties of other types than Integer and HashMap, and the creation of the
- * client by concurrent first messages.
+ * The TTL and the template tags exchange properties of other types than Integer and HashMap, the subject, and the
+ * creation of the client when the producer starts.
  */
 class PublishMessagePropertiesTest extends CamelTestSupport {
 
@@ -166,39 +163,90 @@ class PublishMessagePropertiesTest extends CamelTestSupport {
     }
 
     @Test
-    void concurrentFirstMessagesCreateOneClient() throws Exception {
+    void noSubjectSendsNone() {
+        template.sendBody("direct:text", "Hello");
+
+        assertNull(client.request.getBody().getSubject());
+    }
+
+    @Test
+    void clientCreatedOnceAtStart() throws Exception {
         SimpleNotificationEndpoint endpoint = context.getEndpoint(
                 "hwcloud-smn:publishMessageService?operation=publishAsTextMessage&endpoint=https://smn.example.com"
                                                                   + options(false),
                 SimpleNotificationEndpoint.class);
         AtomicInteger created = new AtomicInteger();
-        CountDownLatch bothCreating = new CountDownLatch(2);
+        RecordingSmnClient created1 = new RecordingSmnClient();
         SimpleNotificationProducer producer = new SimpleNotificationProducer(endpoint) {
             @Override
             SmnClient initializeClient(ClientConfigurations clientConfigurations) {
                 created.incrementAndGet();
-                bothCreating.countDown();
-                try {
-                    // without a guard the other first message creates a client meanwhile
-                    bothCreating.await(2, TimeUnit.SECONDS);
-                } catch (InterruptedException e) {
-                    Thread.currentThread().interrupt();
-                }
-                return new RecordingSmnClient();
+                return created1;
             }
         };
 
-        ExecutorService executor = Executors.newFixedThreadPool(2);
+        producer.start();
         try {
-            Future<?> first = executor.submit(() -> send(producer));
-            Future<?> second = executor.submit(() -> send(producer));
-            first.get(30, TimeUnit.SECONDS);
-            second.get(30, TimeUnit.SECONDS);
+            assertEquals(1, created.get());
+            send(producer);
+            send(producer);
         } finally {
-            executor.shutdownNow();
+            producer.stop();
         }
 
         assertEquals(1, created.get());
+        assertEquals("Hello", created1.request.getBody().getMessage());
+    }
+
+    @Test
+    void noCredentialsFailsAtStart() {
+        SimpleNotificationEndpoint endpoint = context.getEndpoint(
+                "hwcloud-smn:publishMessageService?operation=publishAsTextMessage&projectId="
+                                                                  + testConfiguration.getProperty("projectId")
+                                                                  + "&region=" + testConfiguration.getProperty("region"),
+                SimpleNotificationEndpoint.class);
+        SimpleNotificationProducer producer = new SimpleNotificationProducer(endpoint);
+
+        Exception e = assertThrows(Exception.class, producer::start);
+        assertTrue(hasCause(e, IllegalArgumentException.class), "expected an IllegalArgumentException, got: " + e);
+    }
+
+    @Test
+    void unknownRegionFailsAtStart() {
+        SimpleNotificationEndpoint endpoint = context.getEndpoint(
+                "hwcloud-smn:publishMessageService?operation=publishAsTextMessage&accessKey=ak&secretKey=sk&projectId="
+                                                                  + testConfiguration.getProperty("projectId")
+                                                                  + "&region=no-such-region",
+                SimpleNotificationEndpoint.class);
+        SimpleNotificationProducer producer = new SimpleNotificationProducer(endpoint);
+
+        Exception e = assertThrows(Exception.class, producer::start);
+        assertTrue(hasCause(e, IllegalArgumentException.class), "expected an IllegalArgumentException, got: " + e);
+    }
+
+    @Test
+    void routeWithoutCredentialsFailsAtStartup() throws Exception {
+        RouteBuilder routes = new RouteBuilder() {
+            @Override
+            public void configure() {
+                from("direct:noCredentials").routeId("noCredentials")
+                        .to("hwcloud-smn:publishMessageService?operation=publishAsTextMessage&projectId="
+                            + testConfiguration.getProperty("projectId") + "&region="
+                            + testConfiguration.getProperty("region"));
+            }
+        };
+
+        Exception e = assertThrows(Exception.class, () -> context.addRoutes(routes));
+        assertTrue(hasCause(e, IllegalArgumentException.class), "expected an IllegalArgumentException, got: " + e);
+    }
+
+    private static boolean hasCause(Throwable e, Class<? extends Throwable> type) {
+        for (Throwable t = e; t != null; t = t.getCause()) {
+            if (type.isInstance(t)) {
+                return true;
+            }
+        }
+        return false;
     }
 
     private Void send(SimpleNotificationProducer producer) throws Exception {

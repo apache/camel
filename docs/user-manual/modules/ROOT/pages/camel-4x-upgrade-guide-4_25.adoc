@@ -4228,3 +4228,13 @@ name builder of `xmlsecurity-verify` no longer has methods for these headers: us
 
 The `secureValidation` option of `xmlsecurity-verify` is deprecated. Secure validation is always enabled, and setting
 the option to `false` has no effect. You can remove the option from your endpoints.
+
+=== camel-huaweicloud-smn - the client is created at startup, no subject by default
+
+The `hwcloud-smn` producer creates its SMN client when it starts, and no longer when the first message is sent. Missing
+credentials (`accessKey`, `secretKey` or `serviceKeys`), a missing `projectId` or an unknown `region` (when `endpoint`
+is not set) now fail the route at startup, instead of every message. A client set with the `smnClient` option is used
+as is.
+
+When the `CamelHwCloudSmnSubject` exchange property is not set, the message is published without a subject. Before,
+the producer sent the text `DEFAULT_SUBJECT` as the subject. Set the property to keep a subject on your messages.
