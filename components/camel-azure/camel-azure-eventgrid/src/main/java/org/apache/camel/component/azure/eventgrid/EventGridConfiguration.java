@@ -62,7 +62,8 @@ public class EventGridConfiguration implements Cloneable {
                             + " DefaultAzureCredential of the Azure Identity library (the tokenCredential option when it is"
                             + " set, otherwise a new one). With tokenCredential set and this option left at ACCESS_KEY,"
                             + " Camel uses AZURE_IDENTITY for a DefaultAzureCredential and TOKEN_CREDENTIAL for any other"
-                            + " credential. With only accessKey or azureKeyCredential set, Camel uses ACCESS_KEY.")
+                            + " credential. With only accessKey or azureKeyCredential set, Camel uses ACCESS_KEY, unless"
+                            + " this option is set to AZURE_IDENTITY or TOKEN_CREDENTIAL: then the access key is not used.")
     private CredentialType credentialType = CredentialType.ACCESS_KEY;
 
     @UriParam(label = "producer",
@@ -131,7 +132,8 @@ public class EventGridConfiguration implements Cloneable {
      * the tokenCredential option, or AZURE_IDENTITY with a DefaultAzureCredential of the Azure Identity library (the
      * tokenCredential option when it is set, otherwise a new one). With tokenCredential set and this option left at
      * ACCESS_KEY, Camel uses AZURE_IDENTITY for a DefaultAzureCredential and TOKEN_CREDENTIAL for any other credential.
-     * With only accessKey or azureKeyCredential set, Camel uses ACCESS_KEY.
+     * With only accessKey or azureKeyCredential set, Camel uses ACCESS_KEY, unless this option is set to AZURE_IDENTITY
+     * or TOKEN_CREDENTIAL: then the access key is not used.
      */
     public void setCredentialType(CredentialType credentialType) {
         this.credentialType = credentialType;

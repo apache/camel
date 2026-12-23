@@ -23,7 +23,7 @@ public class TahuHostEndpointUriFactory extends org.apache.camel.support.compone
     private static final Set<String> ENDPOINT_IDENTITY_PROPERTY_NAMES;
     private static final Map<String, String> MULTI_VALUE_PREFIXES;
     static {
-        Set<String> props = new HashSet<>(12);
+        Set<String> props = new HashSet<>(11);
         props.add("bridgeErrorHandler");
         props.add("checkClientIdLength");
         props.add("clientId");
@@ -32,7 +32,6 @@ public class TahuHostEndpointUriFactory extends org.apache.camel.support.compone
         props.add("hostId");
         props.add("keepAliveTimeout");
         props.add("password");
-        props.add("rebirthDebounceDelay");
         props.add("servers");
         props.add("sslContextParameters");
         props.add("username");

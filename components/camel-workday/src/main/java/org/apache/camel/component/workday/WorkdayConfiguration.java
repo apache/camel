@@ -90,7 +90,7 @@ public class WorkdayConfiguration {
               description = "The Apache HttpClient connection pool (PoolingHttpClientConnectionManager) that is used for the token"
                             + " requests and the Workday calls. By default each endpoint has its own pool, with the HttpClient"
                             + " defaults of 25 connections in total and 5 per route.")
-    private PoolingHttpClientConnectionManager httpConnectionManager = new PoolingHttpClientConnectionManager();
+    private PoolingHttpClientConnectionManager httpConnectionManager;
 
     private Map<String, Object> parameters;
 

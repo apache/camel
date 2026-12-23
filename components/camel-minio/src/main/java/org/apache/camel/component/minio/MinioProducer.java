@@ -20,6 +20,7 @@ import java.io.File;
 import java.io.FileInputStream;
 import java.io.IOException;
 import java.io.InputStream;
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -38,8 +39,10 @@ import io.minio.RemoveObjectsArgs;
 import io.minio.Result;
 import io.minio.SourceObject;
 import io.minio.errors.MinioException;
+import io.minio.messages.DeleteResult;
 import io.minio.messages.Item;
 import io.minio.messages.ListAllMyBucketsResult;
+import org.apache.camel.CamelExchangeException;
 import org.apache.camel.Endpoint;
 import org.apache.camel.Exchange;
 import org.apache.camel.InvalidPayloadException;
@@ -140,10 +143,12 @@ public class MinioProducer extends DefaultProducer {
             final String bucketName = determineBucketName(exchange);
             final String objectName = determineObjectName(exchange);
             Map<String, String> objectMetadata = determineMetadata(exchange);
+            Map<String, String> objectHeaders = determineObjectHeaders(exchange);
             Map<String, String> extraHeaders = determineExtraHeaders(exchange);
 
             // the content-length may already be known
-            long contentLength = Long.parseLong(objectMetadata.getOrDefault(Exchange.CONTENT_LENGTH, "-1"));
+            Long knownLength = exchange.getIn().getHeader(MinioConstants.CONTENT_LENGTH, Long.class);
+            long contentLength = knownLength != null ? knownLength : -1;
 
             // Use getBody() first to check for WrappedFile before any type conversion
             Object object = exchange.getIn().getBody();
@@ -174,11 +179,8 @@ public class MinioProducer extends DefaultProducer {
                         contentLength = PayloadHelper.getLength(inputStream);
                     }
                 }
-                if (contentLength >= 0) {
-                    // also an empty body, so a stale content-length header is not stored as metadata
-                    objectMetadata.put(Exchange.CONTENT_LENGTH, String.valueOf(contentLength));
-                }
-                doPutObject(exchange, bucketName, objectName, objectMetadata, extraHeaders, inputStream, contentLength);
+                doPutObject(exchange, bucketName, objectName, objectMetadata, objectHeaders, extraHeaders, inputStream,
+                        contentLength);
             } finally {
                 IOHelper.close(inputStream);
             }
@@ -210,13 +212,22 @@ public class MinioProducer extends DefaultProducer {
 
     private void doPutObject(
             Exchange exchange, String bucketName, String objectName, Map<String, String> objectMetadata,
-            Map<String, String> extraHeaders, InputStream inputStream, long contentLength)
+            Map<String, String> objectHeaders, Map<String, String> extraHeaders, InputStream inputStream,
+            long contentLength)
             throws IOException, MinioException {
         PutObjectArgs.Builder putObjectRequest = PutObjectArgs.builder()
                 .stream(inputStream, contentLength, -1L)
                 .bucket(bucketName)
                 .object(objectName)
                 .userMetadata(objectMetadata);
+
+        String contentType = exchange.getIn().getHeader(MinioConstants.CONTENT_TYPE, String.class);
+        if (isNotEmpty(contentType)) {
+            putObjectRequest.contentType(contentType);
+        }
+        if (!objectHeaders.isEmpty()) {
+            putObjectRequest.headers(objectHeaders);
+        }
 
         if (getConfiguration().getServerSideEncryptionCustomerKey() != null) {
             putObjectRequest.sse(getConfiguration().getServerSideEncryptionCustomerKey());
@@ -332,7 +343,21 @@ public class MinioProducer extends DefaultProducer {
         if (getConfiguration().isPojoRequest()) {
             RemoveObjectsArgs.Builder payload = exchange.getIn().getMandatoryBody(RemoveObjectsArgs.Builder.class);
             if (isNotEmpty(payload)) {
-                minioClient.removeObjects(payload.build()).iterator().hasNext();
+                // the client sends the delete requests (1000 objects each) while the results are read, and reports
+                // each object that could not be deleted as a result, after which it sends no further requests; a
+                // failed request is thrown by Result.get()
+                RemoveObjectsArgs args = payload.build();
+                List<String> errors = new ArrayList<>();
+                for (Result<DeleteResult.Error> result : minioClient.removeObjects(args)) {
+                    DeleteResult.Error error = result.get();
+                    errors.add(error.objectName() + " (" + error.code() + ": " + error.message() + ")");
+                }
+                if (!errors.isEmpty()) {
+                    throw new CamelExchangeException(
+                            "Failed to delete " + errors.size() + " object(s) from bucket " + args.bucket()
+                                                     + ": " + String.join(", ", errors),
+                            exchange);
+                }
                 Message message = getMessageForResponse(exchange);
                 message.setBody(true);
             }
@@ -463,7 +488,14 @@ public class MinioProducer extends DefaultProducer {
             GetPresignedObjectUrlArgs.Builder payload
                     = exchange.getIn().getMandatoryBody(GetPresignedObjectUrlArgs.Builder.class);
             if (isNotEmpty(payload)) {
-                GetPresignedObjectUrlArgs args = payload.expiry(expiry).method(method).build();
+                // the method follows the operation (GET for createDownloadLink, PUT for createUploadLink). The expiry
+                // set in the builder is kept: the header (or one hour) only applies when the builder does not set one
+                // (the builder starts with the maximum, 7 days, so setting that value in the builder is the same as not
+                // setting it)
+                GetPresignedObjectUrlArgs args = payload.method(method).build();
+                if (args.expiry() == GetPresignedObjectUrlArgs.DEFAULT_EXPIRY_TIME) {
+                    args = payload.expiry(expiry).build();
+                }
                 String response = minioClient.getPresignedObjectUrl(args);
                 message.setBody(response);
             }
@@ -489,34 +521,38 @@ public class MinioProducer extends DefaultProducer {
         return operation;
     }
 
-    private Map<String, String> determineMetadata(final Exchange exchange) {
-        Map<String, String> objectMetadata = new HashMap<>();
-
-        Long contentLength = exchange.getIn().getHeader(MinioConstants.CONTENT_LENGTH, Long.class);
-        if (isNotEmpty(contentLength)) {
-            objectMetadata.put(Exchange.CONTENT_LENGTH, String.valueOf(contentLength));
-        }
-
-        String contentType = exchange.getIn().getHeader(MinioConstants.CONTENT_TYPE, String.class);
-        if (isNotEmpty(contentType)) {
-            objectMetadata.put("Content-Type", contentType);
-        }
+    /**
+     * The HTTP headers of the object that the producer uploads (the content type is passed on its own).
+     */
+    private Map<String, String> determineObjectHeaders(final Exchange exchange) {
+        Map<String, String> objectHeaders = new HashMap<>();
 
         String cacheControl = exchange.getIn().getHeader(MinioConstants.CACHE_CONTROL, String.class);
         if (isNotEmpty(cacheControl)) {
-            objectMetadata.put("Cache-Control", cacheControl);
+            objectHeaders.put("Cache-Control", cacheControl);
         }
 
         String contentDisposition = exchange.getIn().getHeader(MinioConstants.CONTENT_DISPOSITION, String.class);
         if (isNotEmpty(contentDisposition)) {
-            objectMetadata.put("Content-Disposition", contentDisposition);
+            objectHeaders.put("Content-Disposition", contentDisposition);
         }
 
         String contentEncoding = exchange.getIn().getHeader(MinioConstants.CONTENT_ENCODING, String.class);
         if (isNotEmpty(contentEncoding)) {
-            objectMetadata.put("Content-Encoding", contentEncoding);
+            objectHeaders.put("Content-Encoding", contentEncoding);
         }
 
+        return objectHeaders;
+    }
+
+    /**
+     * The user metadata (x-amz-meta-*) of the object that the producer uploads.
+     */
+    private Map<String, String> determineMetadata(final Exchange exchange) {
+        Map<String, String> objectMetadata = new HashMap<>();
+
+        // the Content-MD5 of the whole object cannot be sent as the HTTP header of the request: the client uploads an
+        // object larger than 5 MiB in parts, and the header would be sent with the request that starts the upload
         String contentMD5 = exchange.getIn().getHeader(MinioConstants.CONTENT_MD5, String.class);
         if (isNotEmpty(contentMD5)) {
             objectMetadata.put("Content-Md5", contentMD5);

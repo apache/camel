@@ -1917,8 +1917,7 @@ public interface WatsonxAiEndpointBuilderFactory {
         }
         /**
          * The model of chat and chatStreaming for this request, overriding the
-         * modelId option. embedding, rerank, tokenize, forecast and
-         * deploymentForecast set it to the model that answered.
+         * modelId option.
          * 
          * The option is a: {@code String} type.
          * 
@@ -1928,6 +1927,19 @@ public interface WatsonxAiEndpointBuilderFactory {
          */
         public String iBMWatsonxAiModelId() {
             return "CamelIBMWatsonxAiModelId";
+        }
+        /**
+         * The model that answered chat, chatStreaming, deploymentChat,
+         * embedding, rerank, tokenize, forecast and deploymentForecast.
+         * 
+         * The option is a: {@code String} type.
+         * 
+         * Group: producer
+         * 
+         * @return the name of the header {@code IBMWatsonxAiResponseModelId}.
+         */
+        public String iBMWatsonxAiResponseModelId() {
+            return "CamelIBMWatsonxAiResponseModelId";
         }
         /**
          * The ID of the deployment of the deployment operations. Overrides the

@@ -20,8 +20,10 @@ import org.apache.camel.Exchange;
 import org.apache.camel.component.bean.BeanProcessor;
 import org.apache.camel.support.DefaultProducer;
 import org.apache.camel.support.ExchangeHelper;
+import org.apache.ibatis.binding.BindingException;
 import org.apache.ibatis.session.ExecutorType;
 import org.apache.ibatis.session.SqlSession;
+import org.apache.ibatis.type.TypeException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -100,7 +102,15 @@ public class MyBatisBeanProducer extends DefaultProducer {
     private BeanProcessor createBeanProcessor(SqlSession session) throws Exception {
         // discover the bean and get the mapper
         // is the bean a alias type
-        Class<?> clazz = session.getConfiguration().getTypeAliasRegistry().resolveAlias(endpoint.getBeanName());
+        Class<?> clazz;
+        try {
+            // MyBatis resolves an alias, or loads the name as a class name, and fails when it cannot load it
+            clazz = session.getConfiguration().getTypeAliasRegistry().resolveAlias(endpoint.getBeanName());
+        } catch (TypeException e) {
+            LOG.debug("MyBatis cannot resolve: {} as a typeAlias or class name, using the Camel class resolver",
+                    endpoint.getBeanName(), e);
+            clazz = null;
+        }
         if (clazz == null) {
             // its maybe a FQN so try to use Camel to lookup the class
             clazz = getEndpoint().getCamelContext().getClassResolver().resolveMandatoryClass(endpoint.getBeanName());
@@ -109,10 +119,12 @@ public class MyBatisBeanProducer extends DefaultProducer {
         LOG.debug("Resolved MyBatis Bean: {} as class: {}", endpoint.getBeanName(), clazz);
 
         // find the mapper
-        Object mapper = session.getMapper(clazz);
-        if (mapper == null) {
+        Object mapper;
+        try {
+            mapper = session.getMapper(clazz);
+        } catch (BindingException e) {
             throw new IllegalArgumentException(
-                    "No Mapper with typeAlias or class name: " + endpoint.getBeanName() + " in MyBatis configuration.");
+                    "No Mapper with typeAlias or class name: " + endpoint.getBeanName() + " in MyBatis configuration.", e);
         }
         LOG.debug("Resolved MyBatis Bean mapper: {}", mapper);
 
