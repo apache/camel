@@ -32,14 +32,18 @@ import org.apache.camel.spi.DataType;
 import org.apache.camel.spi.DataTypeTransformer;
 import org.apache.camel.spi.MimeType;
 import org.apache.camel.spi.Transformer;
+import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.ObjectMapper;
 
 /**
  * Transforms Salesforce response payloads to JSON strings. A Salesforce DTO body (such as an {@code SObject}, a
- * {@code GlobalObjects} or a {@code CreateSObjectResult}) is serialized with the Salesforce Jackson
- * {@link ObjectMapper}, and a {@code List} or {@code Iterable} body is encoded as a JSON array and a {@code Map} body
- * as a JSON object (DTOs and plain values alike, mirroring the MongoDB JSON transformer). A {@link String},
- * {@code byte[]} or {@link InputStream} body passes through unchanged, so raw payloads are left as they are.
+ * {@code GlobalObjects}, a {@code Limits}, an {@code Approvals}, a composite response, a {@code PlatformEvent} or a
+ * Bulk API {@code JobInfo}) is serialized with the Salesforce Jackson {@link ObjectMapper}, as is a {@link JsonNode}
+ * body, preserving its field names. A {@code List} or {@code Iterable} body is encoded as a JSON array and a
+ * {@code Map} body as a JSON object (DTOs and plain values alike, mirroring the MongoDB JSON transformer). A
+ * {@link String}, {@code byte[]} or {@link InputStream} body passes through unchanged, so raw payloads are left as they
+ * are. Streamed query results ({@code streamQueryResult=true}) arrive as an {@link java.util.Iterator} and are not
+ * converted.
  *
  * @since 4.25
  */
@@ -57,6 +61,8 @@ public class SalesforceJsonDataTypeTransformer extends Transformer {
     // Jackson's ObjectMapper is thread-safe, so no need to create a pool nor synchronize access to it
     private static final ObjectMapper OBJECT_MAPPER = JsonUtils.createObjectMapper();
 
+    private static final String DTO_PACKAGE = "org.apache.camel.component.salesforce.api.dto";
+
     @Override
     public void transform(Message message, DataType fromType, DataType toType) throws Exception {
         Object body = message.getBody();
@@ -65,16 +71,28 @@ public class SalesforceJsonDataTypeTransformer extends Transformer {
             return;
         }
 
+        // JsonNode and some DTOs (such as ApprovalResult) are Iterable, so they must be
+        // checked first, otherwise their field names and other properties would be lost
         Object value = body;
-        if (body instanceof Iterable<?> iterable && !(body instanceof List<?>)) {
+        if (body instanceof JsonNode || body instanceof AbstractDTOBase || isSalesforceDto(body)
+                || body instanceof List<?> || body instanceof Map<?, ?>) {
+            // serialize as is
+        } else if (body instanceof Iterable<?> iterable) {
             List<Object> list = new ArrayList<>();
             iterable.forEach(list::add);
             value = list;
-        } else if (!(body instanceof AbstractDTOBase) && !(body instanceof List<?>) && !(body instanceof Map<?, ?>)) {
+        } else {
             return;
         }
 
         message.setBody(OBJECT_MAPPER.writeValueAsString(value));
         message.setHeader(Exchange.CONTENT_TYPE, MimeType.JSON.type());
+    }
+
+    private static boolean isSalesforceDto(Object body) {
+        // not every Salesforce DTO extends AbstractDTOBase, for example Limits, Approvals,
+        // the composite responses, PlatformEvent and the Bulk API v1 types
+        String packageName = body.getClass().getPackageName();
+        return DTO_PACKAGE.equals(packageName) || packageName.startsWith(DTO_PACKAGE + ".");
     }
 }
