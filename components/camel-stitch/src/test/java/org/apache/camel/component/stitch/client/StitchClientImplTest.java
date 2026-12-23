@@ -19,6 +19,7 @@ package org.apache.camel.component.stitch.client;
 import java.io.IOException;
 import java.io.InputStream;
 import java.net.InetSocketAddress;
+import java.util.List;
 import java.util.Map;
 
 import com.sun.net.httpserver.HttpServer;
@@ -57,6 +58,9 @@ class StitchClientImplTest extends CamelTestSupport {
                 is.readAllBytes();
             }
             httpExchange.getResponseHeaders().add("Test", "empty");
+            // a repeated header must not fail the exchange
+            httpExchange.getResponseHeaders().add("Multi", "a");
+            httpExchange.getResponseHeaders().add("Multi", "b");
             // -1 is no response body
             httpExchange.sendResponseHeaders(statusCode, -1);
             httpExchange.close();
@@ -90,6 +94,7 @@ class StitchClientImplTest extends CamelTestSupport {
         assertEquals(200, exchange.getMessage().getHeader(StitchConstants.CODE));
         assertEquals("", exchange.getMessage().getHeader(StitchConstants.STATUS));
         assertEquals("empty", exchange.getMessage().getHeader(StitchConstants.HEADERS, Map.class).get("Test"));
+        assertEquals(List.of("a", "b"), exchange.getMessage().getHeader(StitchConstants.HEADERS, Map.class).get("Multi"));
     }
 
     @Test

@@ -90,6 +90,8 @@ public class StitchEndpoint extends DefaultEndpoint {
         // only close if it is created by the endpoint
         if (ObjectHelper.isEmpty(configuration.getStitchClient()) && stitchClient != null) {
             stitchClient.close();
+            // create a new client when the endpoint is started again
+            stitchClient = null;
         }
 
         super.doStop();

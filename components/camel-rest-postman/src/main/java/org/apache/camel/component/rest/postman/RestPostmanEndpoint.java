@@ -61,6 +61,7 @@ import org.apache.camel.spi.UriPath;
 import org.apache.camel.support.CamelContextHelper;
 import org.apache.camel.support.DefaultEndpoint;
 import org.apache.camel.support.processor.RestBindingAdvice;
+import org.apache.camel.support.service.ServiceHelper;
 import org.apache.camel.util.URISupport;
 import org.apache.camel.util.UnsafeUriCharactersEncoder;
 import org.slf4j.Logger;
@@ -124,7 +125,7 @@ public class RestPostmanEndpoint extends DefaultEndpoint {
                            + " request in that folder, and leaving it out selects the whole collection. Append a"
                            + " slash to force a folder match when a request and a folder share a name. A consumer"
                            + " serves only the selected requests.",
-             label = "producer")
+             label = "common")
     private String requestId;
 
     @UriParam
@@ -224,6 +225,7 @@ public class RestPostmanEndpoint extends DefaultEndpoint {
         String path = determineConsumerBasePath(bindings);
 
         RestPostmanProcessorStrategy strategy = getComponent().createProcessorStrategy();
+        boolean ownsStrategy = strategy != getComponent().getRestPostmanProcessorStrategy();
         // these are endpoint level options, so they have to come from this endpoint's configuration rather than
         // from the component wide template the strategy was built with
         if (configuration.getMissingRequest() != null) {
@@ -235,8 +237,10 @@ public class RestPostmanEndpoint extends DefaultEndpoint {
 
         RestPostmanProcessor restPostmanProcessor = new RestPostmanProcessor(
                 bindings, PostmanRedactor.redact(collection.getJson()), collectionSource, path,
-                configuration.getApiContextPath(), configuration.isClientRequestValidation(), strategy);
+                configuration.getApiContextPath(), configuration.isClientRequestValidation(), strategy, ownsStrategy);
         CamelContextAware.trySetCamelContext(restPostmanProcessor, getCamelContext());
+        // the consumer is created again when the route is restarted, so release what the previous one started
+        ServiceHelper.stopService(this.postmanProcessor);
         this.postmanProcessor = restPostmanProcessor;
 
         // the per-request binding advice replaces the stock one, exactly as the OpenAPI equivalent does
@@ -456,12 +460,18 @@ public class RestPostmanEndpoint extends DefaultEndpoint {
         }
 
         Map<String, Object> nested = new LinkedHashMap<>();
+        // only the TLS options that are set: the rest component logs a WARN for every existing component it is given
+        // component options for, so an always present useGlobalSslContextParameters=false would log one per component
         Map<String, Object> componentOptions = new LinkedHashMap<>();
-        componentOptions.put("useGlobalSslContextParameters", configuration.isUseGlobalSslContextParameters());
+        if (configuration.isUseGlobalSslContextParameters()) {
+            componentOptions.put("useGlobalSslContextParameters", true);
+        }
         if (configuration.getSslContextParameters() != null) {
             componentOptions.put("sslContextParameters", configuration.getSslContextParameters());
         }
-        nested.put("component", componentOptions);
+        if (!componentOptions.isEmpty()) {
+            nested.put("component", componentOptions);
+        }
 
         // leftover URI parameters are literal values, except where they name a path parameter, which would then be
         // sent both in the path and as a query parameter
@@ -631,5 +641,12 @@ public class RestPostmanEndpoint extends DefaultEndpoint {
 
     RestPostmanProcessor getPostmanProcessor() {
         return postmanProcessor;
+    }
+
+    @Override
+    protected void doStop() throws Exception {
+        super.doStop();
+        ServiceHelper.stopService(postmanProcessor);
+        postmanProcessor = null;
     }
 }
