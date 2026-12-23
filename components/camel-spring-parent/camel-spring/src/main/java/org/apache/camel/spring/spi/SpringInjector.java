@@ -18,6 +18,7 @@ package org.apache.camel.spring.spi;
 
 import java.lang.reflect.Method;
 import java.lang.reflect.Modifier;
+import java.util.function.Consumer;
 
 import org.apache.camel.CamelContext;
 import org.apache.camel.CamelContextAware;
@@ -78,6 +79,21 @@ public class SpringInjector implements Injector {
             value = applicationContext.getBeanFactory().createBean(type, AutowireCapableBeanFactory.AUTOWIRE_NO, false);
         }
         return type.cast(value);
+    }
+
+    @Override
+    public <T> T newInstance(Class<T> type, Consumer<T> configurer) {
+        AutowireCapableBeanFactory factory = applicationContext.getBeanFactory();
+        T bean = type.cast(factory.autowire(type, autowireMode, dependencyCheck));
+        if (autowireMode == AutowireCapableBeanFactory.AUTOWIRE_CONSTRUCTOR) {
+            // only the constructor has been autowired, so inject the annotated fields and methods as well
+            factory.autowireBean(bean);
+        }
+        // the setters may need the camel context
+        CamelContextAware.trySetCamelContext(bean, camelContext);
+        configurer.accept(bean);
+        // the init callbacks can use the configured properties (this may return a proxy of the bean)
+        return type.cast(factory.initializeBean(bean, type.getName()));
     }
 
     @Override
