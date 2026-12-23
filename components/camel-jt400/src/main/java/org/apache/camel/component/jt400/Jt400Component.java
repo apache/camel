@@ -79,6 +79,8 @@ public class Jt400Component extends HealthCheckComponent {
         String type = remaining.substring(remaining.lastIndexOf('.') + 1).toUpperCase();
         Jt400Endpoint endpoint = new Jt400Endpoint(uri, this, connectionPool);
         setProperties(endpoint, properties);
+        // the user profile and the password can come from the user info and from the options, so check them now
+        endpoint.getConfiguration().validateCredentials();
         endpoint.setType(Jt400Type.valueOf(type));
         return endpoint;
     }

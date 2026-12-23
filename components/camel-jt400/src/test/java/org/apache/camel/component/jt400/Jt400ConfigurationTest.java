@@ -69,17 +69,33 @@ public class Jt400ConfigurationTest extends Jt400TestSupport {
     }
 
     @Test
-    public void testUriWithoutPassword() {
-        IllegalArgumentException e = assertThrows(IllegalArgumentException.class,
-                () -> new Jt400Configuration("jt400://USER@host/QSYS.LIB/LIBRARY.LIB/QUEUE.DTAQ", getConnectionPool()));
-        assertTrue(e.getMessage().contains("jt400://userID:password@systemName/objectPath"), e.getMessage());
+    public void testUriWithoutPassword() throws Exception {
+        Jt400Configuration configuration
+                = new Jt400Configuration("jt400://USER@host/QSYS.LIB/LIBRARY.LIB/QUEUE.DTAQ", getConnectionPool());
+        assertEquals("USER", configuration.getUserID());
+        IllegalArgumentException e = assertThrows(IllegalArgumentException.class, configuration::validateCredentials);
+        assertTrue(e.getMessage().contains("password option"), e.getMessage());
     }
 
     @Test
-    public void testUriWithoutUserInfo() {
-        IllegalArgumentException e = assertThrows(IllegalArgumentException.class,
-                () -> new Jt400Configuration("jt400://host/QSYS.LIB/LIBRARY.LIB/QUEUE.DTAQ", getConnectionPool()));
-        assertTrue(e.getMessage().contains("jt400://userID:password@systemName/objectPath"), e.getMessage());
+    public void testUriWithoutUserInfo() throws Exception {
+        Jt400Configuration configuration
+                = new Jt400Configuration("jt400://host/QSYS.LIB/LIBRARY.LIB/QUEUE.DTAQ", getConnectionPool());
+        assertEquals("host", configuration.getSystemName());
+        assertEquals("/QSYS.LIB/LIBRARY.LIB/QUEUE.DTAQ", configuration.getObjectPath());
+        IllegalArgumentException e = assertThrows(IllegalArgumentException.class, configuration::validateCredentials);
+        assertTrue(e.getMessage().contains("userID option"), e.getMessage());
+    }
+
+    @Test
+    public void testUriWithoutUserInfoAndOptionsSet() throws Exception {
+        Jt400Configuration configuration
+                = new Jt400Configuration("jt400://host/QSYS.LIB/LIBRARY.LIB/QUEUE.DTAQ", getConnectionPool());
+        configuration.setUserID("USER");
+        configuration.setPassword("password");
+        configuration.validateCredentials();
+        assertEquals("USER", configuration.getUserID());
+        assertEquals("password", configuration.getPassword());
     }
 
     @Test

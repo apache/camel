@@ -34,28 +34,40 @@ for this component:
 To send or receive data from a data queue
 
 ----
-jt400://user:password@system/QSYS.LIB/library.LIB/queue.DTAQ[?options]
+jt400://system/QSYS.LIB/library.LIB/queue.DTAQ?userID=user&password=RAW(secret)[&options]
 ----
 
 To send or receive messages from a message queue
 
 ----
-jt400://user:password@system/QSYS.LIB/library.LIB/queue.MSGQ[?options]
+jt400://system/QSYS.LIB/library.LIB/queue.MSGQ?userID=user&password=RAW(secret)[&options]
 ----
 
 To call a program
 
 ----
-jt400://user:password@system/QSYS.LIB/library.LIB/program.PGM[?options]
+jt400://system/QSYS.LIB/library.LIB/program.PGM?userID=user&password=RAW(secret)[&options]
 ----
 
 To call a service program
 
 ----
-jt400://user:password@system/QSYS.LIB/library.LIB/program.SRVPGM[?options]
+jt400://system/QSYS.LIB/library.LIB/program.SRVPGM?userID=user&password=RAW(secret)[&options]
 ----
 
 The suffix of the object path (`.DTAQ`, `.MSGQ`, `.PGM` or `.SRVPGM`) selects what the endpoint works with.
+
+The user profile and its password are set with the `userID` and `password` options. Wrap the password in `RAW()`
+when it has characters such as `&` or `+`, so it is used as is:
+
+----
+jt400://mysystem/QSYS.LIB/MYLIB.LIB/MYQ.DTAQ?userID=bob&password=RAW(secret)
+----
+
+They can also be given in the user info before the system name, as in
+`jt400://bob:secret@mysystem/QSYS.LIB/MYLIB.LIB/MYQ.DTAQ`, or mixed, as in
+`jt400://bob@mysystem/QSYS.LIB/MYLIB.LIB/MYQ.DTAQ?password=RAW(secret)`. The endpoint fails to start when the user
+profile or the password is missing, or when the user info and the option give different values for it.
 
 
 // component options: START
