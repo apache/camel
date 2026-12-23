@@ -249,7 +249,7 @@ public abstract class AbstractServiceNowProcessor implements Processor {
     }
 
     protected Class<?> getResponseModel(Message message) {
-        return getRequestModel(message, null);
+        return getResponseModel(message, null);
     }
 
     protected Class<?> getResponseModel(Message message, String modelName) {

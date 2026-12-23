@@ -77,6 +77,23 @@ public class TikaDetectTest extends CamelTestSupport {
     }
 
     @Test
+    public void testJsonDetect() throws Exception {
+        resultEndpoint.setExpectedMessageCount(1);
+        resultEndpoint.expectedMessagesMatches(new Predicate() {
+            @Override
+            public boolean matches(Exchange exchange) {
+                Object body = exchange.getIn().getBody(String.class);
+                assertThat(body, instanceOf(String.class));
+                assertThat((String) body, containsString("application/json"));
+                return true;
+            }
+        });
+
+        template.sendBody("direct:start", "{\"name\":\"Camel\",\"tags\":[\"a\",\"b\"]}");
+        resultEndpoint.assertIsSatisfied();
+    }
+
+    @Test
     public void testDetectBodyNotStream() {
         Exception e = assertThrows(CamelExecutionException.class,
                 () -> template.sendBody("direct:start", List.of("a", "b")));
