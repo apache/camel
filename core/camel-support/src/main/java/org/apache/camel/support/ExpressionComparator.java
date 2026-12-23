@@ -18,12 +18,23 @@ package org.apache.camel.support;
 
 import java.util.Comparator;
 
+import org.w3c.dom.NodeList;
+
 import org.apache.camel.Exchange;
 import org.apache.camel.Expression;
+import org.apache.camel.TypeConverter;
 
 /**
  * An implementation of {@link Comparator} that takes an {@link Expression} which is evaluated on each exchange to be
  * compared
+ * <p>
+ * The two values are compared by the first of these rules that applies:
+ * <ul>
+ * <li>by their {@link Long} values, when both convert to a {@link Long}</li>
+ * <li>as text, when both are a {@link NodeList} and both convert to a {@link String}</li>
+ * <li>with {@link ObjectHelper#compare(Object, Object)}</li>
+ * </ul>
+ * The default result type of an XPath expression is {@link NodeList}.
  */
 public class ExpressionComparator implements Comparator<Exchange> {
     private final Expression expression;
@@ -38,10 +49,21 @@ public class ExpressionComparator implements Comparator<Exchange> {
         Object o2 = expression.evaluate(e2, Object.class);
 
         // if they are numeric then use numeric comparison instead of text
-        Long l1 = e1.getContext().getTypeConverter().tryConvertTo(Long.class, e1, o1);
-        Long l2 = e1.getContext().getTypeConverter().tryConvertTo(Long.class, e2, o2);
+        TypeConverter converter = e1.getContext().getTypeConverter();
+        Long l1 = converter.tryConvertTo(Long.class, e1, o1);
+        Long l2 = converter.tryConvertTo(Long.class, e2, o2);
         if (l1 != null && l2 != null) {
             return l1.compareTo(l2);
+        }
+
+        // compare two NodeList values (the default result type of an xpath expression) as text when both convert to
+        // a String, as ObjectHelper can end up comparing their hashCode
+        if (o1 instanceof NodeList && o2 instanceof NodeList) {
+            String s1 = converter.tryConvertTo(String.class, e1, o1);
+            String s2 = converter.tryConvertTo(String.class, e2, o2);
+            if (s1 != null && s2 != null) {
+                return s1.compareTo(s2);
+            }
         }
 
         return ObjectHelper.compare(o1, o2);
