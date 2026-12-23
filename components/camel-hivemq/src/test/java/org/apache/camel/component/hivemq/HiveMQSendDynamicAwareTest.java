@@ -25,6 +25,8 @@ import org.apache.camel.support.DefaultExchange;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -97,5 +99,32 @@ class HiveMQSendDynamicAwareTest {
         String staticUri = sendDynamicAware.resolveStaticUri(exchange, entry);
 
         assertThat(staticUri).isEqualTo("hivemq:devices/${header.deviceId}/telemetry?host=localhost&port=1883");
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = { "hivemq", "hive", "mq", "q", "h" })
+    @DisplayName("Static URI replaces the topic path, not a part of the scheme that equals the topic")
+    void testResolveStaticUriTopicInScheme(String topic) throws Exception {
+        Exchange exchange = new DefaultExchange(camelContext);
+        DynamicAwareEntry entry = new DynamicAwareEntry(
+                "hivemq:" + topic + "?host=localhost",
+                "hivemq:${header.t}?host=localhost",
+                null,
+                null);
+
+        assertThat(sendDynamicAware.resolveStaticUri(exchange, entry)).isEqualTo("hivemq:${header.t}?host=localhost");
+    }
+
+    @Test
+    @DisplayName("Static URI of the slashed form replaces the topic path, not the scheme")
+    void testResolveStaticUriSlashedTopicInScheme() throws Exception {
+        Exchange exchange = new DefaultExchange(camelContext);
+        DynamicAwareEntry entry = new DynamicAwareEntry(
+                "hivemq://mq",
+                "hivemq://${header.t}",
+                null,
+                null);
+
+        assertThat(sendDynamicAware.resolveStaticUri(exchange, entry)).isEqualTo("hivemq://${header.t}");
     }
 }

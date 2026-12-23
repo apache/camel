@@ -111,7 +111,7 @@ public class TahuConfigurationTest extends CamelTestSupport {
     @Test
     public void checkBasicHostAppOptions() throws Exception {
         String uri = TahuConstants.HOST_APP_SCHEME
-                     + ":BasicHostApp?clientId=client1&username=amq&password=amq&rebirthDebounceDelay=2000&keepAliveTimeout=20";
+                     + ":BasicHostApp?clientId=client1&username=amq&password=amq&keepAliveTimeout=20";
 
         try (TahuDefaultEndpoint endpoint = TestSupport.resolveMandatoryEndpoint(context, uri, TahuDefaultEndpoint.class)) {
 
@@ -126,8 +126,18 @@ public class TahuConfigurationTest extends CamelTestSupport {
                             hasProperty("checkClientIdLength", is(false)),
                             hasProperty("username", is("amq")),
                             hasProperty("password", is("amq")),
-                            hasProperty("rebirthDebounceDelay", is(2000L)),
                             hasProperty("keepAliveTimeout", is(20))));
+        }
+    }
+
+    @Test
+    public void hostAppStillAcceptsDeprecatedRebirthDebounceDelay() throws Exception {
+        // rebirthDebounceDelay is not an option of tahu-host any more (only an Edge Node uses it), but an existing URI
+        // with it still starts
+        String uri = TahuConstants.HOST_APP_SCHEME + ":RebirthHostApp?rebirthDebounceDelay=2000";
+
+        try (TahuDefaultEndpoint endpoint = TestSupport.resolveMandatoryEndpoint(context, uri, TahuDefaultEndpoint.class)) {
+            assertThat(endpoint, hasProperty("hostId", is("RebirthHostApp")));
         }
     }
 

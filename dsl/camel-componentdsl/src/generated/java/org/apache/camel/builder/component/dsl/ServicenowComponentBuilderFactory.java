@@ -53,6 +53,22 @@ public interface ServicenowComponentBuilderFactory {
     interface ServicenowComponentBuilder extends ComponentBuilder<ServiceNowComponent> {
     
         /**
+         * The base URL of the ServiceNow REST API. If not set,
+         * https://{instanceName}.service-now.com/api is used.
+         * 
+         * The option is a: &lt;code&gt;java.lang.String&lt;/code&gt; type.
+         * 
+         * Group: producer
+         * 
+         * &#64;param apiUrl the value to set
+         * &#64;return the dsl builder
+         */
+        default ServicenowComponentBuilder apiUrl(java.lang.String apiUrl) {
+            doSetProperty("apiUrl", apiUrl);
+            return this;
+        }
+    
+        /**
          * The shared configuration of the endpoints. Each endpoint starts from
          * a copy of it.
          * 
@@ -774,22 +790,6 @@ public interface ServicenowComponentBuilderFactory {
         }
     
         /**
-         * The base URL of the ServiceNow REST API. If not set,
-         * https://{instanceName}.service-now.com/api is used.
-         * 
-         * The option is a: &lt;code&gt;java.lang.String&lt;/code&gt; type.
-         * 
-         * Group: security
-         * 
-         * &#64;param apiUrl the value to set
-         * &#64;return the dsl builder
-         */
-        default ServicenowComponentBuilder apiUrl(java.lang.String apiUrl) {
-            doSetProperty("apiUrl", apiUrl);
-            return this;
-        }
-    
-        /**
          * The client ID of the OAuth application in ServiceNow. When it and
          * oauthClientSecret are set, the producer gets an access token from
          * oauthTokenUrl with the password grant of userName and password, and
@@ -960,6 +960,7 @@ public interface ServicenowComponentBuilderFactory {
                 String name,
                 Object value) {
             switch (name) {
+            case "apiUrl": getOrCreateConfiguration((ServiceNowComponent) component).setApiUrl((java.lang.String) value); return true;
             case "configuration": ((ServiceNowComponent) component).setConfiguration((org.apache.camel.component.servicenow.ServiceNowConfiguration) value); return true;
             case "display": getOrCreateConfiguration((ServiceNowComponent) component).setDisplay((java.lang.String) value); return true;
             case "displayValue": getOrCreateConfiguration((ServiceNowComponent) component).setDisplayValue((java.lang.String) value); return true;
@@ -998,7 +999,6 @@ public interface ServicenowComponentBuilderFactory {
             case "timeFormat": getOrCreateConfiguration((ServiceNowComponent) component).setTimeFormat((java.lang.String) value); return true;
             case "proxyHost": getOrCreateConfiguration((ServiceNowComponent) component).setProxyHost((java.lang.String) value); return true;
             case "proxyPort": getOrCreateConfiguration((ServiceNowComponent) component).setProxyPort((java.lang.Integer) value); return true;
-            case "apiUrl": getOrCreateConfiguration((ServiceNowComponent) component).setApiUrl((java.lang.String) value); return true;
             case "oauthClientId": getOrCreateConfiguration((ServiceNowComponent) component).setOauthClientId((java.lang.String) value); return true;
             case "oauthClientSecret": getOrCreateConfiguration((ServiceNowComponent) component).setOauthClientSecret((java.lang.String) value); return true;
             case "oauthTokenUrl": getOrCreateConfiguration((ServiceNowComponent) component).setOauthTokenUrl((java.lang.String) value); return true;

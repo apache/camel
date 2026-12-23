@@ -117,7 +117,9 @@ public class FilesConsumer extends RemoteFileConsumer<ShareFileItem> {
             int depth) {
         LOG.trace("pollDirectory({},,{})", path, depth);
 
-        return doPollDirectory(dynamic, FilesPath.trimTrailingSeparator(path), null, fileList, depth);
+        // the share root keeps its separator, so the files listed in it get absolute paths such as /order.xml
+        String dir = FilesPath.isRoot(path) ? path : FilesPath.trimTrailingSeparator(path);
+        return doPollDirectory(dynamic, dir, null, fileList, depth);
     }
 
     @Override
