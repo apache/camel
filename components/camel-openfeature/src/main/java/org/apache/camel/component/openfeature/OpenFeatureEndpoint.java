@@ -426,7 +426,7 @@ public class OpenFeatureEndpoint extends DefaultEndpoint {
             FlagdOptions.FlagdOptionsBuilder builder = FlagdOptions.builder()
                     .host(configuration.getHost())
                     .port(configuration.getPort())
-                    .deadline(configuration.getDeadline());
+                    .deadline(flagdDeadline());
             if (configuration.isTls()) {
                 builder.tls(true);
                 if (configuration.getCertPath() != null) {
@@ -440,11 +440,20 @@ public class OpenFeatureEndpoint extends DefaultEndpoint {
                                            + "' bean of type FeatureProvider, or configure flags, flagsResource, or host for the default flagd provider.");
     }
 
+    private int flagdDeadline() {
+        int deadline = configuration.getDeadline();
+        if (deadline <= 0) {
+            throw new IllegalArgumentException(
+                    "deadline must be greater than 0 for the flagd provider, was: " + deadline);
+        }
+        return deadline;
+    }
+
     private FlagdProvider createFileProviderFromPath(String path) {
         FlagdOptions options = FlagdOptions.builder()
                 .resolverType(Config.Resolver.FILE)
                 .offlineFlagSourcePath(path)
-                .deadline(configuration.getDeadline())
+                .deadline(flagdDeadline())
                 .build();
         return new FlagdProvider(options);
     }
@@ -458,7 +467,7 @@ public class OpenFeatureEndpoint extends DefaultEndpoint {
             FlagdOptions options = FlagdOptions.builder()
                     .resolverType(Config.Resolver.FILE)
                     .offlineFlagSourcePath(tmp.getAbsolutePath())
-                    .deadline(configuration.getDeadline())
+                    .deadline(flagdDeadline())
                     .build();
             FlagdProvider provider = new FlagdProvider(options);
             OpenFeatureComponent.ProviderRegistration reg

@@ -19,6 +19,8 @@ package org.apache.camel.component.openfeature;
 import java.io.File;
 import java.io.IOException;
 import java.nio.file.Files;
+import java.util.Collections;
+import java.util.IdentityHashMap;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.atomic.AtomicBoolean;
@@ -44,6 +46,8 @@ public class OpenFeatureComponent extends DefaultComponent {
     private volatile OpenFeatureAPI api;
     private final Map<String, DomainBinding> domainBindings = new ConcurrentHashMap<>();
     private final ConcurrentHashMap<String, Object> domainLocks = new ConcurrentHashMap<>();
+    // one wrapper per provider bean, so a bean that several domains use is still one provider of the API
+    private final Map<FeatureProvider, FeatureProvider> sharedProviders = Collections.synchronizedMap(new IdentityHashMap<>());
 
     private static class DomainBinding {
         final FeatureProvider provider;
@@ -138,10 +142,13 @@ public class OpenFeatureComponent extends DefaultComponent {
         domainBindings.clear();
         domainLocks.clear();
         try {
+            // shuts down every provider of the API: the providers that the component does not own are registered
+            // through a SharedFeatureProvider, whose shutdown does nothing
             localApi.shutdown();
         } catch (Exception e) {
             LOG.debug("Error shutting down OpenFeature API: {}", e.getMessage(), e);
         }
+        sharedProviders.clear();
         super.doStop();
     }
 
@@ -164,8 +171,10 @@ public class OpenFeatureComponent extends DefaultComponent {
             }
 
             ProviderRegistration reg = providerSupplier.get();
+            FeatureProvider apiProvider = reg.owned
+                    ? reg.provider : sharedProviders.computeIfAbsent(reg.provider, SharedFeatureProvider::new);
             try {
-                localApi.setProviderAndWait(domain, reg.provider);
+                localApi.setProviderAndWait(domain, apiProvider);
             } catch (Exception e) {
                 if (reg.owned) {
                     try {
