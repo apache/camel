@@ -17,11 +17,11 @@
 package org.apache.camel.component.jira.consumer;
 
 import java.lang.reflect.Method;
-import java.util.ArrayList;
-import java.util.Arrays;
+import java.lang.reflect.Modifier;
 import java.util.Collection;
 import java.util.HashMap;
-import java.util.List;
+import java.util.LinkedHashMap;
+import java.util.Map;
 import java.util.Objects;
 import java.util.stream.Collectors;
 
@@ -37,13 +37,44 @@ public class WatchUpdatesConsumer extends AbstractJiraConsumer {
 
     private static final Logger LOG = LoggerFactory.getLogger(WatchUpdatesConsumer.class);
     final HashMap<Long, Issue> watchedIssues = new HashMap<>();
-    List<String> watchedFieldsList;
+    // the getter of Issue of each watched field, by the name of the field
+    final Map<String, Method> watchedFields;
     String watchedIssuesKeys;
 
     public WatchUpdatesConsumer(JiraEndpoint endpoint, Processor processor) {
         super(endpoint, processor);
-        this.watchedFieldsList = new ArrayList<>();
-        this.watchedFieldsList = Arrays.asList(endpoint.getWatchedFields().split(","));
+        this.watchedFields = resolveWatchedFields(endpoint.getWatchedFields());
+    }
+
+    /**
+     * Finds the getter of Issue of each field of the comma-separated list, so that a name that is not a field fails
+     * when the consumer is created, and not in every poll.
+     */
+    static Map<String, Method> resolveWatchedFields(String watchedFields) {
+        Map<String, Method> answer = new LinkedHashMap<>();
+        if (watchedFields == null) {
+            return answer;
+        }
+        for (String name : watchedFields.split(",")) {
+            String field = name.trim();
+            if (field.isEmpty()) {
+                continue;
+            }
+            Method getter;
+            try {
+                getter = Issue.class.getDeclaredMethod("get" + field);
+            } catch (NoSuchMethodException e) {
+                getter = null;
+            }
+            if (getter == null || !Modifier.isPublic(getter.getModifiers())) {
+                throw new IllegalArgumentException(
+                        "Cannot watch the field " + field + " of the watchedFields option: " + Issue.class.getName()
+                                                   + " has no getter get" + field
+                                                   + " (the names are case-sensitive, for example Status or Priority)");
+            }
+            answer.put(field, getter);
+        }
+        return answer;
     }
 
     @Override
@@ -78,8 +109,8 @@ public class WatchUpdatesConsumer extends AbstractJiraConsumer {
         Issue original = watchedIssues.get(issue.getId());
         if (original != null) {
             boolean issueChanged = false;
-            for (String field : this.watchedFieldsList) {
-                issueChanged |= hasFieldChanged(issue, original, field);
+            for (Map.Entry<String, Method> field : this.watchedFields.entrySet()) {
+                issueChanged |= hasFieldChanged(issue, original, field.getKey(), field.getValue());
             }
             if (issueChanged) {
                 watchedIssues.put(issue.getId(), issue);
@@ -87,8 +118,7 @@ public class WatchUpdatesConsumer extends AbstractJiraConsumer {
         }
     }
 
-    private boolean hasFieldChanged(Issue changed, Issue original, String fieldName) throws Exception {
-        Method get = Issue.class.getDeclaredMethod("get" + fieldName);
+    private boolean hasFieldChanged(Issue changed, Issue original, String fieldName, Method get) throws Exception {
         Object originalField = get.invoke(original);
         Object changedField = get.invoke(changed);
 

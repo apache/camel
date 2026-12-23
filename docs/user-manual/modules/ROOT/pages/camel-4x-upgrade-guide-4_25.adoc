@@ -4539,3 +4539,61 @@ With `preCompile=true` on the jte component, an endpoint whose `resourceUri` has
 or `jte:classpath:pages/welcome.jte`, now fails to start with an `IllegalArgumentException`. With precompiled templates
 the `resourceUri` is the name of a precompiled template, such as `pages/welcome.jte`. Before, the endpoint started, and
 each message failed with a `NullPointerException`.
+
+=== camel-pg-replication-slot - a negative statusInterval fails at startup
+
+The endpoint now fails to start with an `IllegalArgumentException` when the `statusInterval` option is negative, such
+as `statusInterval=-1`. Before, the consumer started, and then every poll failed after reading the first message, so
+nothing was routed. Use `statusInterval=0` to turn the status updates off, or a positive number of seconds.
+
+=== camel-json-validator - allowContextMapAll is no longer an option
+
+`allowContextMapAll` is no longer listed as an option of the `json-validator` endpoint. It was inherited from the
+resource endpoints, where it is meant for template components, and it had no effect on `json-validator`: remove it
+from the URI. The Endpoint DSL builder of `json-validator` no longer has the `allowContextMapAll()` method: remove the
+call.
+
+=== camel-xj - allowStAX is not an option of xj
+
+The `allowStAX` option, inherited from `xslt-saxon`, is no longer an option of `xj`: it had no effect, as `xj` always
+uses StAX. An endpoint URI that sets it still works, and the option is still ignored. The `xj` Endpoint DSL builder no
+longer has `allowStAX()`: remove the call.
+
+=== camel-influxdb - checkDatabaseExistence and the retentionPolicy default
+
+With `checkDatabaseExistence=true` and `autoCreateDatabase=false` (the default), a database that is not listed by
+`SHOW DATABASES` now fails the start of the endpoint. Before, the check ran but a missing database was neither reported
+nor created. Set `autoCreateDatabase=true` to create the database instead.
+
+`checkDatabaseExistence=true` now also requires the `databaseName` option. Before, the check ran on a null name, and
+with `autoCreateDatabase=true` sent `CREATE DATABASE null`.
+
+The `retentionPolicy` option no longer defaults to `default`, a retention policy that InfluxDB 1.0 and later do not
+create (they name it `autogen`). When it is not set, the point is written without a retention policy, so the default
+retention policy of the database applies, or, when `databaseName` is not set either, the retention policy of the
+InfluxDB client. To keep the old behaviour, set `retentionPolicy=default` (this only works on a database that has a
+retention policy with that name).
+
+=== camel-google-bigquery - the table header applies per exchange
+
+In a grouped exchange, an exchange without the `CamelGoogleBigQueryTableId` header now goes to the `tableId` of the
+endpoint, as an exchange without the `CamelGoogleBigQueryTableSuffix` or `CamelGoogleBigQueryPartitionDecorator`
+header goes without suffix or partition. Before, it went to the table of the exchange before it in the group. When the
+endpoint has no `tableId`, every exchange of the group must now have the header, otherwise the grouped exchange fails
+and none of its rows is inserted.
+
+=== camel-jira - the consumers require jql, watchedFields is checked at startup, delay is a consumer option, and ISSUE_COMMENT is deprecated
+
+A name in the `watchedFields` option of the `watchUpdates` consumer that is not a getter of
+`com.atlassian.jira.rest.client.api.domain.Issue` (without the `get` prefix, case-sensitive) now makes the consumer fail
+to start. Before, such a route started, and then every poll failed.
+
+The `newIssues`, `newComments` and `watchUpdates` consumers now fail to start without the `jql` option (or with a blank
+one). Before, `newIssues` sent a query that started with `null` and failed on every poll, and `newComments` and
+`watchUpdates` sent an empty query, which Jira Server and Data Center answer with all the issues the user can see. Set
+`jql` to the query that selects the issues, for example `jql=RAW(project=CAMEL)`.
+
+In the Endpoint DSL, `delay()` is now only on the consumer builder, as the producer never used it.
+
+The `JiraConstants.ISSUE_COMMENT` constant (`CamelJiraIssueComment`) is deprecated: nothing reads this header, as the
+`addComment` producer takes the comment from the message body.
