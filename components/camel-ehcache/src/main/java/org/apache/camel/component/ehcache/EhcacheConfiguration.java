@@ -48,8 +48,8 @@ public class EhcacheConfiguration implements Cloneable {
     private String action;
     @UriParam(label = "producer",
               description = "The default key of the cache entry for PUT, PUT_IF_ABSENT, GET, REMOVE and REPLACE. The"
-                            + " CamelEhcacheKey header takes precedence. Unlike the header, this key is used as it is, not"
-                            + " converted to the keyType.")
+                            + " CamelEhcacheKey header takes precedence. Like the header, it is converted to the key type"
+                            + " of the cache.")
     private Object key;
     @UriParam(description = "The Ehcache CacheManager to use. It takes precedence over cacheManagerConfiguration and"
                             + " configurationUri. Camel neither initializes nor closes it, so it must be initialized before"
@@ -79,17 +79,19 @@ public class EhcacheConfiguration implements Cloneable {
     private Map<String, CacheConfiguration> configurations;
     @UriParam(label = "advanced",
               description = "The fully qualified class name of the keys of the cache, such as java.lang.String. The producer"
-                            + " converts the CamelEhcacheKey header to this type. When not set, the key type of the"
-                            + " CacheConfiguration of the cache is used, else java.lang.Object. The cache is looked up with"
-                            + " this type: it must be the key type of a cache that the CacheManager already has, or the"
-                            + " producer or consumer fails to start.")
+                            + " converts the keys to the key type of the cache. When not set, the key type of the"
+                            + " CacheConfiguration of the cache is used, else the key type of the cache that the CacheManager"
+                            + " already has, else java.lang.Object. The cache is looked up with this type: it must be the key"
+                            + " type of a cache that the CacheManager already has, or the producer or consumer fails to"
+                            + " start.")
     private String keyType;
     @UriParam(label = "advanced",
               description = "The fully qualified class name of the values of the cache, such as java.lang.String. The"
-                            + " producer converts the message body to this type for PUT, PUT_IF_ABSENT and REPLACE. When not"
-                            + " set, the value type of the CacheConfiguration of the cache is used, else java.lang.Object."
-                            + " The cache is looked up with this type: it must be the value type of a cache that the"
-                            + " CacheManager already has, or the producer or consumer fails to start.")
+                            + " producer converts the values (the message body or the CamelEhcacheValue header) to the value"
+                            + " type of the cache. When not set, the value type of the CacheConfiguration of the cache is"
+                            + " used, else the value type of the cache that the CacheManager already has, else"
+                            + " java.lang.Object. The cache is looked up with this type: it must be the value type of a cache"
+                            + " that the CacheManager already has, or the producer or consumer fails to start.")
     private String valueType;
     @UriParam(label = "consumer", defaultValue = "ORDERED",
               description = "The ordering of the cache events that the consumer receives: ORDERED keeps the order in"
@@ -177,7 +179,7 @@ public class EhcacheConfiguration implements Cloneable {
 
     /**
      * The default key of the cache entry for PUT, PUT_IF_ABSENT, GET, REMOVE and REPLACE. The CamelEhcacheKey header
-     * takes precedence. Unlike the header, this key is used as it is, not converted to the keyType.
+     * takes precedence. Like the header, it is converted to the key type of the cache.
      */
     public void setKey(Object key) {
         this.key = key;
@@ -333,10 +335,11 @@ public class EhcacheConfiguration implements Cloneable {
     }
 
     /**
-     * The fully qualified class name of the keys of the cache, such as java.lang.String. The producer converts the
-     * CamelEhcacheKey header to this type. When not set, the key type of the CacheConfiguration of the cache is used,
-     * else java.lang.Object. The cache is looked up with this type: it must be the key type of a cache that the
-     * CacheManager already has, or the producer or consumer fails to start.
+     * The fully qualified class name of the keys of the cache, such as java.lang.String. The producer converts the keys
+     * to the key type of the cache. When not set, the key type of the CacheConfiguration of the cache is used, else the
+     * key type of the cache that the CacheManager already has, else java.lang.Object. The cache is looked up with this
+     * type: it must be the key type of a cache that the CacheManager already has, or the producer or consumer fails to
+     * start.
      */
     public void setKeyType(String keyType) {
         this.keyType = keyType;
@@ -348,9 +351,10 @@ public class EhcacheConfiguration implements Cloneable {
 
     /**
      * The fully qualified class name of the values of the cache, such as java.lang.String. The producer converts the
-     * message body to this type for PUT, PUT_IF_ABSENT and REPLACE. When not set, the value type of the
-     * CacheConfiguration of the cache is used, else java.lang.Object. The cache is looked up with this type: it must be
-     * the value type of a cache that the CacheManager already has, or the producer or consumer fails to start.
+     * values (the message body or the CamelEhcacheValue header) to the value type of the cache. When not set, the value
+     * type of the CacheConfiguration of the cache is used, else the value type of the cache that the CacheManager
+     * already has, else java.lang.Object. The cache is looked up with this type: it must be the value type of a cache
+     * that the CacheManager already has, or the producer or consumer fails to start.
      */
     public void setValueType(String valueType) {
         this.valueType = valueType;

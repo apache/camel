@@ -4228,3 +4228,10 @@ name builder of `xmlsecurity-verify` no longer has methods for these headers: us
 
 The `secureValidation` option of `xmlsecurity-verify` is deprecated. Secure validation is always enabled, and setting
 the option to `false` has no effect. You can remove the option from your endpoints.
+
+=== camel-ehcache - CamelEhcacheActionSucceeded is false when PUT_IF_ABSENT or REPLACE changes nothing
+
+The producer now sets the `CamelEhcacheActionSucceeded` header to `false` when the action left the cache as it was:
+a `PUT_IF_ABSENT` when the key already had a value, and a `REPLACE` without the `CamelEhcacheOldValue` header when
+the key had no value. Before, the header was `true` in both cases. A `REMOVE` or `REPLACE` with the
+`CamelEhcacheOldValue` header already worked this way.
