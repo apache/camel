@@ -61,9 +61,10 @@ double probability = response.answers().get(0).asPredicate().probability();
 Use a model and API endpoint that implement Decisions. Inputs are text or native ordered user
 messages with text and images; images use inline PNG, JPEG, GIF or WebP base64 data URLs. The
 instructions of a question are text. Other input items and modalities, and hosted image URLs, are
-rejected by this integration. The prompt cache settings of the request are sent as they are. Requests contain 1–200
-questions and at most 128 images. Responses are validated against the complete request before
-returning any result. OpenAI predicate probabilities have no built-in Boolean threshold.
+rejected by this integration. The prompt cache settings of the request are sent as they are.
+Requests contain 1–200 questions and at most 128 images. Responses are validated against the
+complete request before returning any result. OpenAI predicate probabilities have no built-in
+Boolean threshold.
 
 Refusal raises `OpenAIDecisionRefusalException`, invalid provider output raises
 `OpenAIDecisionResponseException`, and transport/API/client-start failures raise
@@ -107,7 +108,7 @@ See xref:others:openai-batch.adoc[Batch API operations] for usage (building the 
 * `audio-translation` - Transcribe and translate audio files into English text (e.g., Whisper)
 * `audio-speech` - Synthesize spoken audio from text using text-to-speech models (e.g., gpt-4o-mini-tts, tts-1)
 * `moderation` - Check text or an image against the OpenAI usage policies before it reaches a model
-* `image-generation` - Generate images from a text prompt (e.g., gpt-image-1, gpt-image-1-mini)
+* `image-generation` - Generate images from a text prompt (e.g., gpt-image-2.6-flare, gpt-image-2.6-sunburst)
 * `image-edit` - Edit an existing image, optionally through a mask, from a text prompt
 * `webhook` - Receive the events OpenAI sends when a background response, a batch or a job finishes. It is a
 consumer: it is used in a `from`, see xref:others:openai-webhooks.adoc[Webhook Events]
