@@ -81,21 +81,18 @@ public class MyBatisConsumer extends ScheduledBatchPollingConsumer {
         // okay we have some response from MyBatis so lets mark the consumer as ready
         forceConsumerAsReady();
 
-        // create a list of exchange objects with the data
+        // create a list with the data, the exchange of each item is created when processBatch routes it, so the items
+        // above maxMessagesPerPoll do not get an exchange that is never routed or released
         Queue<DataHolder> answer = new LinkedList<>();
         if (useIterator) {
             for (Object item : data) {
-                Exchange exchange = createExchange(item);
                 DataHolder holder = new DataHolder();
-                holder.exchange = exchange;
                 holder.data = item;
                 answer.add(holder);
             }
         } else {
             if (!data.isEmpty() || routeEmptyResultSet) {
-                Exchange exchange = createExchange(data);
                 DataHolder holder = new DataHolder();
-                holder.exchange = exchange;
                 holder.data = data;
                 answer.add(holder);
             }
@@ -121,8 +118,12 @@ public class MyBatisConsumer extends ScheduledBatchPollingConsumer {
         for (int index = 0; index < total && isBatchAllowed(); index++) {
             // only loop if we are started (allowed to run)
             DataHolder holder = ObjectHelper.cast(DataHolder.class, exchanges.poll());
-            Exchange exchange = holder.exchange;
             Object data = holder.data;
+            Exchange exchange = holder.exchange;
+            if (exchange == null) {
+                exchange = createExchange(data);
+                holder.exchange = exchange;
+            }
 
             // add current index and total as properties
             exchange.setProperty(ExchangePropertyKey.BATCH_INDEX, index);
