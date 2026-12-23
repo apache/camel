@@ -425,13 +425,16 @@ public interface OpenFeatureEndpointBuilderFactory {
          * 
          * Path parameter: domain (required)
          * The OpenFeature domain that the provider is bound to, and whose
-         * client evaluates the flags. Endpoints with the same domain share one
-         * provider: the first endpoint that starts sets it up. An endpoint that
-         * sets provider options (provider, host, port, tls, certPath, deadline,
-         * flags or flagsResource) to other values than the provider of the
-         * domain was created from fails to start: use another domain for a
-         * different provider. An endpoint that sets no provider options uses
-         * the provider of the domain.
+         * client evaluates the flags. The endpoints with the same domain share
+         * one provider. The provider options (provider, host, port, tls,
+         * certPath, deadline, flags and flagsResource) that any endpoint of the
+         * domain sets on its URI apply to that provider, whichever endpoint
+         * starts first, and an endpoint that sets no provider options uses it
+         * too. Endpoints of a domain that set the same provider option to
+         * different values fail, and so does an endpoint created after the
+         * CamelContext started that sets a provider option to another value
+         * than the provider of the domain was created from. Use another domain
+         * for a different provider.
          * 
          * Path parameter: evaluationType
          * The type of flag evaluation: boolean and isEnabled both evaluate a
@@ -463,13 +466,16 @@ public interface OpenFeatureEndpointBuilderFactory {
          * 
          * Path parameter: domain (required)
          * The OpenFeature domain that the provider is bound to, and whose
-         * client evaluates the flags. Endpoints with the same domain share one
-         * provider: the first endpoint that starts sets it up. An endpoint that
-         * sets provider options (provider, host, port, tls, certPath, deadline,
-         * flags or flagsResource) to other values than the provider of the
-         * domain was created from fails to start: use another domain for a
-         * different provider. An endpoint that sets no provider options uses
-         * the provider of the domain.
+         * client evaluates the flags. The endpoints with the same domain share
+         * one provider. The provider options (provider, host, port, tls,
+         * certPath, deadline, flags and flagsResource) that any endpoint of the
+         * domain sets on its URI apply to that provider, whichever endpoint
+         * starts first, and an endpoint that sets no provider options uses it
+         * too. Endpoints of a domain that set the same provider option to
+         * different values fail, and so does an endpoint created after the
+         * CamelContext started that sets a provider option to another value
+         * than the provider of the domain was created from. Use another domain
+         * for a different provider.
          * 
          * Path parameter: evaluationType
          * The type of flag evaluation: boolean and isEnabled both evaluate a

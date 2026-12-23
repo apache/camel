@@ -47,25 +47,122 @@ class OpenFeatureDomainProviderOptionsTest {
         return context;
     }
 
+    private static OpenFeatureComponent component(CamelContext context) {
+        return context.getComponent("openfeature", OpenFeatureComponent.class);
+    }
+
     @Test
-    void testDifferentHostFails() throws Exception {
-        try (CamelContext context = startWith(CREATOR, "openfeature:checkout?flagKey=enrichment-enabled&host=flagd-b")) {
-            assertThatThrownBy(context::start)
-                    .rootCause()
-                    .isInstanceOf(IllegalArgumentException.class)
-                    .hasMessage("Domain checkout already uses a provider created with host=flagd-a; this endpoint sets"
-                                + " host=flagd-b. Use another domain for a different provider.");
+    void testOptionsOfLaterEndpointApplyWhenEndpointWithoutOptionsStartsFirst() throws Exception {
+        try (CamelContext context = startWith("openfeature:checkout?flagKey=disabled-flag",
+                "openfeature:checkout?flagKey=enrichment-enabled&deadline=1000&flagsResource=" + FLAGS_RESOURCE)) {
+            context.start();
+            assertThat(component(context).providerOptions("checkout"))
+                    .containsEntry("deadline", "1000")
+                    .containsEntry("flagsResource", FLAGS_RESOURCE);
+            assertThat(context.createProducerTemplate().requestBody("direct:creator", "ignored")).isEqualTo(false);
+            assertThat(context.createProducerTemplate().requestBody("direct:other", "ignored")).isEqualTo(true);
         }
     }
 
     @Test
-    void testOptionNotSetOnCreatorFails() throws Exception {
-        try (CamelContext context
-                = startWith(CREATOR, "openfeature:checkout?flagKey=enrichment-enabled&certPath=/etc/ca.pem")) {
+    void testOptionsApplyWhenEndpointWithOptionsStartsFirst() throws Exception {
+        try (CamelContext context = startWith(
+                "openfeature:checkout?flagKey=enrichment-enabled&deadline=1000&flagsResource=" + FLAGS_RESOURCE,
+                "openfeature:checkout?flagKey=disabled-flag")) {
+            context.start();
+            assertThat(component(context).providerOptions("checkout"))
+                    .containsEntry("deadline", "1000")
+                    .containsEntry("flagsResource", FLAGS_RESOURCE);
+            assertThat(context.createProducerTemplate().requestBody("direct:creator", "ignored")).isEqualTo(true);
+            assertThat(context.createProducerTemplate().requestBody("direct:other", "ignored")).isEqualTo(false);
+        }
+    }
+
+    @Test
+    void testOptionsOfEndpointsAreCombined() throws Exception {
+        try (CamelContext context = startWith("openfeature:checkout?flagKey=disabled-flag&deadline=1000",
+                "openfeature:checkout?flagKey=enrichment-enabled&flagsResource=" + FLAGS_RESOURCE)) {
+            context.start();
+            assertThat(component(context).providerOptions("checkout"))
+                    .containsEntry("deadline", "1000")
+                    .containsEntry("flagsResource", FLAGS_RESOURCE);
+            assertThat(context.createProducerTemplate().requestBody("direct:creator", "ignored")).isEqualTo(false);
+            assertThat(context.createProducerTemplate().requestBody("direct:other", "ignored")).isEqualTo(true);
+        }
+    }
+
+    @Test
+    void testOptionsStillApplyAfterRestart() throws Exception {
+        try (CamelContext context = startWith("openfeature:checkout?flagKey=disabled-flag",
+                "openfeature:checkout?flagKey=enrichment-enabled&deadline=1000&flagsResource=" + FLAGS_RESOURCE)) {
+            context.start();
+            context.stop();
+            context.start();
+            assertThat(component(context).providerOptions("checkout"))
+                    .containsEntry("deadline", "1000")
+                    .containsEntry("flagsResource", FLAGS_RESOURCE);
+            assertThat(context.createProducerTemplate().requestBody("direct:creator", "ignored")).isEqualTo(false);
+            assertThat(context.createProducerTemplate().requestBody("direct:other", "ignored")).isEqualTo(true);
+        }
+    }
+
+    @Test
+    void testDifferentHostFailsAtEndpointCreation() throws Exception {
+        try (CamelContext context = new DefaultCamelContext()) {
+            context.getEndpoint("openfeature:checkout?flagKey=a&host=flagd-a");
+            assertThatThrownBy(() -> context.getEndpoint("openfeature:checkout?flagKey=b&host=flagd-b"))
+                    .rootCause()
+                    .isInstanceOf(IllegalArgumentException.class)
+                    .hasMessage("Domain checkout: another endpoint of the domain sets host=flagd-a, and this endpoint"
+                                + " sets host=flagd-b. The endpoints of a domain share one provider: use another domain"
+                                + " for a different provider.");
+        }
+    }
+
+    @Test
+    void testDifferentHostFailsAtEndpointCreationInOtherOrder() throws Exception {
+        try (CamelContext context = new DefaultCamelContext()) {
+            context.getEndpoint("openfeature:checkout?flagKey=b&host=flagd-b");
+            assertThatThrownBy(() -> context.getEndpoint("openfeature:checkout?flagKey=a&host=flagd-a"))
+                    .rootCause()
+                    .isInstanceOf(IllegalArgumentException.class)
+                    .hasMessageContaining("another endpoint of the domain sets host=flagd-b, and this endpoint sets"
+                                          + " host=flagd-a");
+        }
+    }
+
+    @Test
+    void testDifferentHostInRoutesFailsOnStart() throws Exception {
+        try (CamelContext context = startWith(CREATOR, "openfeature:checkout?flagKey=enrichment-enabled&host=flagd-b")) {
             assertThatThrownBy(context::start)
                     .rootCause()
                     .isInstanceOf(IllegalArgumentException.class)
-                    .hasMessageContaining("created with certPath=(not set); this endpoint sets certPath=/etc/ca.pem");
+                    .hasMessageContaining("Domain checkout: another endpoint of the domain sets host=flagd-a, and this"
+                                          + " endpoint sets host=flagd-b");
+        }
+    }
+
+    @Test
+    void testDynamicEndpointWithDifferentOptionFails() throws Exception {
+        try (CamelContext context = new DefaultCamelContext()) {
+            context.addRoutes(new RouteBuilder() {
+                @Override
+                public void configure() {
+                    from("direct:creator").to(CREATOR);
+                    from("direct:dynamic").toD("openfeature:checkout?flagKey=enrichment-enabled&host=${header.host}");
+                }
+            });
+            context.start();
+            assertThat(context.createProducerTemplate().requestBody("direct:creator", "ignored")).isEqualTo(true);
+            // the same value is fine
+            assertThat(context.createProducerTemplate().requestBodyAndHeader("direct:dynamic", "ignored", "host",
+                    "flagd-a")).isEqualTo(true);
+            assertThatThrownBy(() -> context.createProducerTemplate().requestBodyAndHeader("direct:dynamic", "ignored",
+                    "host", "flagd-b"))
+                    .rootCause()
+                    .isInstanceOf(IllegalArgumentException.class)
+                    .hasMessage("Domain checkout already uses a provider created with host=flagd-a; this endpoint sets"
+                                + " host=flagd-b. Use another domain for a different provider.");
         }
     }
 
@@ -78,8 +175,8 @@ class OpenFeatureDomainProviderOptionsTest {
             assertThatThrownBy(context::start)
                     .rootCause()
                     .isInstanceOf(IllegalArgumentException.class)
-                    .hasMessageContaining("created with flags=(inline flag definitions); this endpoint sets"
-                                          + " flags=(other inline flag definitions)")
+                    .hasMessageContaining("another endpoint of the domain sets flags=(inline flag definitions), and this"
+                                          + " endpoint sets flags=(other inline flag definitions)")
                     .message().doesNotContain("variants");
         }
     }
@@ -125,15 +222,17 @@ class OpenFeatureDomainProviderOptionsTest {
             context.addRoutes(new RouteBuilder() {
                 @Override
                 public void configure() {
-                    from("direct:endpoint")
-                            .to("openfeature:flags?flagKey=enrichment-enabled&deadline=5000&flagsResource="
-                                + FLAGS_RESOURCE);
+                    // the endpoint of the language (openfeature:flags, without provider options) starts first
                     from("direct:language")
                             .filter().language("openfeature", "enrichment-enabled")
                             .setBody(constant("enabled"));
+                    from("direct:endpoint")
+                            .to("openfeature:flags?flagKey=enrichment-enabled&deadline=5000&flagsResource="
+                                + FLAGS_RESOURCE);
                 }
             });
             context.start();
+            assertThat(component(context).providerOptions("flags")).containsEntry("deadline", "5000");
             assertThat(context.createProducerTemplate().requestBody("direct:endpoint", "ignored")).isEqualTo(true);
             assertThat(context.createProducerTemplate().requestBody("direct:language", "ignored")).isEqualTo("enabled");
         }

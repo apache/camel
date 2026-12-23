@@ -332,6 +332,26 @@ public class OpenFeatureConfiguration implements Cloneable {
         return answer;
     }
 
+    /**
+     * Sets the provider options, given with the names and values of {@link #providerOptions()}.
+     */
+    void applyProviderOptions(Map<String, String> options) {
+        for (Map.Entry<String, String> option : options.entrySet()) {
+            String value = option.getValue();
+            switch (option.getKey()) {
+                case "provider" -> provider = value;
+                case "host" -> host = value;
+                case "port" -> port = Integer.parseInt(value);
+                case "tls" -> tls = Boolean.parseBoolean(value);
+                case "certPath" -> certPath = value;
+                case "deadline" -> deadline = Integer.parseInt(value);
+                case "flags" -> flags = value;
+                case "flagsResource" -> flagsResource = value;
+                default -> throw new IllegalArgumentException("Not a provider option: " + option.getKey());
+            }
+        }
+    }
+
     void validate() {
         if (flags != null && flagsResource != null) {
             throw new IllegalArgumentException("flags and flagsResource are mutually exclusive");
