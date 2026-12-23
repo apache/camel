@@ -4228,10 +4228,3 @@ name builder of `xmlsecurity-verify` no longer has methods for these headers: us
 
 The `secureValidation` option of `xmlsecurity-verify` is deprecated. Secure validation is always enabled, and setting
 the option to `false` has no effect. You can remove the option from your endpoints.
-
-=== camel-openfeature - the component no longer shuts down a FeatureProvider bean
-
-When it stops, the `openfeature` component no longer shuts down a `FeatureProvider` bean from the registry (set with
-the `provider` option, or the bean named `flags`). That provider is given by the application, which may use it
-elsewhere or start the CamelContext again, so the application shuts it down. A flagd provider that an endpoint builds
-itself from `flags`, `flagsResource` or `host` is still shut down.
