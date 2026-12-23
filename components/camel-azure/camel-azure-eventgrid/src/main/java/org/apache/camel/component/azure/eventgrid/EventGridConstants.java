@@ -47,11 +47,13 @@ public final class EventGridConstants {
     public static final String EVENT_TIME = HEADER_PREFIX + "EventTime";
 
     /**
-     * The ID of the event, the id attribute of the CloudEvent. If not set, the producer uses a random UUID for each
-     * event. For a List body, every event gets this ID.
+     * The ID of the event, the id attribute of the CloudEvent, for a body that is a single event. If not set, the
+     * producer uses a random UUID. It is not used for a List body: each event of the List gets its own random UUID, as
+     * the id of a CloudEvent must be unique for its source.
      */
-    @Metadata(description = "The ID of the event, the id attribute of the CloudEvent. If not set, the producer uses a"
-                            + " random UUID for each event. For a List body, every event gets this ID.",
+    @Metadata(description = "The ID of the event, the id attribute of the CloudEvent, for a body that is a single event."
+                            + " If not set, the producer uses a random UUID. It is not used for a List body: each event of"
+                            + " the List gets its own random UUID, as the id of a CloudEvent must be unique for its source.",
               javaType = "String", label = "producer")
     public static final String ID = HEADER_PREFIX + "Id";
 

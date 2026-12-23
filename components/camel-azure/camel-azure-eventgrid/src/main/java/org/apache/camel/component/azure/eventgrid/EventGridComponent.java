@@ -72,7 +72,11 @@ public class EventGridComponent extends DefaultComponent {
             }
         } else if (endpoint.getConfiguration().getAzureKeyCredential() != null
                 || endpoint.getConfiguration().getAccessKey() != null) {
-            endpoint.getConfiguration().setCredentialType(CredentialType.ACCESS_KEY);
+            // keep an explicit AZURE_IDENTITY or TOKEN_CREDENTIAL: the access key is then not used
+            CredentialType type = endpoint.getConfiguration().getCredentialType();
+            if (type == null || type == CredentialType.ACCESS_KEY) {
+                endpoint.getConfiguration().setCredentialType(CredentialType.ACCESS_KEY);
+            }
         }
 
         validateConfigurations(configuration);
