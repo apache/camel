@@ -37,6 +37,7 @@ class HiveMQConfigurationTest {
         assertThat(config.isRetained()).isFalse();
         assertThat(config.isCleanStart()).isTrue();
         assertThat(config.isSsl()).isFalse();
+        assertThat(config.getConcurrentConsumers()).isEqualTo(1);
     }
 
     @Test

@@ -84,7 +84,6 @@ public interface TahuHostEndpointBuilderFactory {
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
-         * Required: true
          * Group: common
          * 
          * @param clientId the value to set
@@ -122,40 +121,6 @@ public interface TahuHostEndpointBuilderFactory {
          */
         default TahuHostEndpointBuilder keepAliveTimeout(String keepAliveTimeout) {
             doSetProperty("keepAliveTimeout", keepAliveTimeout);
-            return this;
-        }
-        /**
-         * The time in milliseconds after a birth or rebirth during which the
-         * Edge Node ignores further rebirth requests. Only an Edge Node
-         * endpoint of tahu-edge uses it, tahu-host does not.
-         * 
-         * The option is a: <code>long</code> type.
-         * 
-         * Default: 5000
-         * Group: common
-         * 
-         * @param rebirthDebounceDelay the value to set
-         * @return the dsl builder
-         */
-        default TahuHostEndpointBuilder rebirthDebounceDelay(long rebirthDebounceDelay) {
-            doSetProperty("rebirthDebounceDelay", rebirthDebounceDelay);
-            return this;
-        }
-        /**
-         * The time in milliseconds after a birth or rebirth during which the
-         * Edge Node ignores further rebirth requests. Only an Edge Node
-         * endpoint of tahu-edge uses it, tahu-host does not.
-         * 
-         * The option will be converted to a <code>long</code> type.
-         * 
-         * Default: 5000
-         * Group: common
-         * 
-         * @param rebirthDebounceDelay the value to set
-         * @return the dsl builder
-         */
-        default TahuHostEndpointBuilder rebirthDebounceDelay(String rebirthDebounceDelay) {
-            doSetProperty("rebirthDebounceDelay", rebirthDebounceDelay);
             return this;
         }
         /**

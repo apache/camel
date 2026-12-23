@@ -45,7 +45,7 @@ Google security credentials can be set through the component endpoint:
 
 [source,java]
 ----
-String endpoint = "google-functions://myCamelFunction?serviceAccountKey=/home/user/Downloads/my-key.json";
+String endpoint = "google-functions://myCamelFunction?serviceAccountKey=file:/home/user/Downloads/my-key.json&project=myProject&location=us-central1";
 ----
 
 Or by setting the environment variable `GOOGLE_APPLICATION_CREDENTIALS` :
@@ -141,7 +141,7 @@ Java::
 [source,java]
 ----
 from("direct:start")
-    .to("google-functions://myCamelFunction?project=myProject&location=us-central1&operation=callFunction&serviceAccountKey=/home/user/Downloads/my-key.json");
+    .to("google-functions://myCamelFunction?project=myProject&location=us-central1&operation=callFunction&serviceAccountKey=file:/home/user/Downloads/my-key.json");
 ----
 
 XML::
@@ -150,7 +150,7 @@ XML::
 ----
 <route>
   <from uri="direct:start"/>
-  <to uri="google-functions://myCamelFunction?project=myProject&amp;location=us-central1&amp;operation=callFunction&amp;serviceAccountKey=/home/user/Downloads/my-key.json"/>
+  <to uri="google-functions://myCamelFunction?project=myProject&amp;location=us-central1&amp;operation=callFunction&amp;serviceAccountKey=file:/home/user/Downloads/my-key.json"/>
 </route>
 ----
 
@@ -168,7 +168,7 @@ YAML::
               project: myProject
               location: us-central1
               operation: callFunction
-              serviceAccountKey: /home/user/Downloads/my-key.json
+              serviceAccountKey: file:/home/user/Downloads/my-key.json
 ----
 ====
 
@@ -247,7 +247,7 @@ Java::
 [source,java]
 ----
 from("direct:start")
-    .to("google-functions://myCamelFunction?serviceAccountKey=/home/user/Downloads/my-key.json&project=myProject&location=us-central1&operation=listFunctions")
+    .to("google-functions://myCamelFunction?serviceAccountKey=file:/home/user/Downloads/my-key.json&project=myProject&location=us-central1&operation=listFunctions")
     .log("body:${body}");
 ----
 
@@ -257,7 +257,7 @@ XML::
 ----
 <route>
   <from uri="direct:start"/>
-  <to uri="google-functions://myCamelFunction?serviceAccountKey=/home/user/Downloads/my-key.json&amp;project=myProject&amp;location=us-central1&amp;operation=listFunctions"/>
+  <to uri="google-functions://myCamelFunction?serviceAccountKey=file:/home/user/Downloads/my-key.json&amp;project=myProject&amp;location=us-central1&amp;operation=listFunctions"/>
   <log message="body:${body}"/>
 </route>
 ----
@@ -273,7 +273,7 @@ YAML::
         - to:
             uri: google-functions://myCamelFunction
             parameters:
-              serviceAccountKey: /home/user/Downloads/my-key.json
+              serviceAccountKey: file:/home/user/Downloads/my-key.json
               project: myProject
               location: us-central1
               operation: listFunctions
@@ -293,7 +293,7 @@ Java::
 [source,java]
 ----
 from("direct:start")
-    .to("google-functions://myCamelFunction?serviceAccountKey=/home/user/Downloads/my-key.json&project=myProject&location=us-central1&operation=getFunction")
+    .to("google-functions://myCamelFunction?serviceAccountKey=file:/home/user/Downloads/my-key.json&project=myProject&location=us-central1&operation=getFunction")
     .log("body:${body}")
     .to("mock:result");
 ----
@@ -304,7 +304,7 @@ XML::
 ----
 <route>
   <from uri="direct:start"/>
-  <to uri="google-functions://myCamelFunction?serviceAccountKey=/home/user/Downloads/my-key.json&amp;project=myProject&amp;location=us-central1&amp;operation=getFunction"/>
+  <to uri="google-functions://myCamelFunction?serviceAccountKey=file:/home/user/Downloads/my-key.json&amp;project=myProject&amp;location=us-central1&amp;operation=getFunction"/>
   <log message="body:${body}"/>
   <to uri="mock:result"/>
 </route>
@@ -321,7 +321,7 @@ YAML::
         - to:
             uri: google-functions://myCamelFunction
             parameters:
-              serviceAccountKey: /home/user/Downloads/my-key.json
+              serviceAccountKey: file:/home/user/Downloads/my-key.json
               project: myProject
               location: us-central1
               operation: getFunction
@@ -344,7 +344,7 @@ Java::
 ----
 from("direct:start")
     .setBody(constant("just a message"))
-    .to("google-functions://myCamelFunction?serviceAccountKey=/home/user/Downloads/my-key.json&project=myProject&location=us-central1&operation=callFunction")
+    .to("google-functions://myCamelFunction?serviceAccountKey=file:/home/user/Downloads/my-key.json&project=myProject&location=us-central1&operation=callFunction")
     .log("body:${body}")
     .to("mock:result");
 ----
@@ -358,7 +358,7 @@ XML::
   <setBody>
     <constant>just a message</constant>
   </setBody>
-  <to uri="google-functions://myCamelFunction?serviceAccountKey=/home/user/Downloads/my-key.json&amp;project=myProject&amp;location=us-central1&amp;operation=callFunction"/>
+  <to uri="google-functions://myCamelFunction?serviceAccountKey=file:/home/user/Downloads/my-key.json&amp;project=myProject&amp;location=us-central1&amp;operation=callFunction"/>
   <log message="body:${body}"/>
   <to uri="mock:result"/>
 </route>
@@ -377,7 +377,7 @@ YAML::
         - to:
             uri: google-functions://myCamelFunction
             parameters:
-              serviceAccountKey: /home/user/Downloads/my-key.json
+              serviceAccountKey: file:/home/user/Downloads/my-key.json
               project: myProject
               location: us-central1
               operation: callFunction
@@ -409,7 +409,7 @@ Java::
 [source,java]
 ----
 from("direct:start")
-    .to("google-functions://myCamelFunction?serviceAccountKey=/home/user/Downloads/my-key.json&project=myProject&location=us-central1&operation=generateDownloadUrl")
+    .to("google-functions://myCamelFunction?serviceAccountKey=file:/home/user/Downloads/my-key.json&project=myProject&location=us-central1&operation=generateDownloadUrl")
     .log("body:${body}")
     .to("mock:result");
 ----
@@ -420,7 +420,7 @@ XML::
 ----
 <route>
   <from uri="direct:start"/>
-  <to uri="google-functions://myCamelFunction?serviceAccountKey=/home/user/Downloads/my-key.json&amp;project=myProject&amp;location=us-central1&amp;operation=generateDownloadUrl"/>
+  <to uri="google-functions://myCamelFunction?serviceAccountKey=file:/home/user/Downloads/my-key.json&amp;project=myProject&amp;location=us-central1&amp;operation=generateDownloadUrl"/>
   <log message="body:${body}"/>
   <to uri="mock:result"/>
 </route>
@@ -437,7 +437,7 @@ YAML::
         - to:
             uri: google-functions://myCamelFunction
             parameters:
-              serviceAccountKey: /home/user/Downloads/my-key.json
+              serviceAccountKey: file:/home/user/Downloads/my-key.json
               project: myProject
               location: us-central1
               operation: generateDownloadUrl
@@ -457,7 +457,7 @@ Java::
 [source,java]
 ----
 from("direct:start")
-    .to("google-functions://myCamelFunction?serviceAccountKey=/home/user/Downloads/my-key.json&project=myProject&location=us-central1&operation=generateUploadUrl")
+    .to("google-functions://myCamelFunction?serviceAccountKey=file:/home/user/Downloads/my-key.json&project=myProject&location=us-central1&operation=generateUploadUrl")
     .log("body:${body}")
     .to("mock:result");
 ----
@@ -468,7 +468,7 @@ XML::
 ----
 <route>
   <from uri="direct:start"/>
-  <to uri="google-functions://myCamelFunction?serviceAccountKey=/home/user/Downloads/my-key.json&amp;project=myProject&amp;location=us-central1&amp;operation=generateUploadUrl"/>
+  <to uri="google-functions://myCamelFunction?serviceAccountKey=file:/home/user/Downloads/my-key.json&amp;project=myProject&amp;location=us-central1&amp;operation=generateUploadUrl"/>
   <log message="body:${body}"/>
   <to uri="mock:result"/>
 </route>
@@ -485,7 +485,7 @@ YAML::
         - to:
             uri: google-functions://myCamelFunction
             parameters:
-              serviceAccountKey: /home/user/Downloads/my-key.json
+              serviceAccountKey: file:/home/user/Downloads/my-key.json
               project: myProject
               location: us-central1
               operation: generateUploadUrl
@@ -508,7 +508,7 @@ from("direct:start")
     .setHeader(GoogleCloudFunctionsConstants.ENTRY_POINT, constant("com.example.Example"))
     .setHeader(GoogleCloudFunctionsConstants.RUNTIME, constant("java11"))
     .setHeader(GoogleCloudFunctionsConstants.SOURCE_ARCHIVE_URL, constant("gs://myBucket/source.zip"))
-    .to("google-functions://myCamelFunction?serviceAccountKey=/home/user/Downloads/my-key.json&project=myProject&location=us-central1&operation=createFunction")
+    .to("google-functions://myCamelFunction?serviceAccountKey=file:/home/user/Downloads/my-key.json&project=myProject&location=us-central1&operation=createFunction")
     .log("body:${body}")
     .to("mock:result");
 ----
@@ -528,7 +528,7 @@ XML::
   <setHeader name="CamelGoogleCloudFunctionsSourceArchiveUrl">
     <constant>gs://myBucket/source.zip</constant>
   </setHeader>
-  <to uri="google-functions://myCamelFunction?serviceAccountKey=/home/user/Downloads/my-key.json&amp;project=myProject&amp;location=us-central1&amp;operation=createFunction"/>
+  <to uri="google-functions://myCamelFunction?serviceAccountKey=file:/home/user/Downloads/my-key.json&amp;project=myProject&amp;location=us-central1&amp;operation=createFunction"/>
   <log message="body:${body}"/>
   <to uri="mock:result"/>
 </route>
@@ -554,7 +554,7 @@ YAML::
         - to:
             uri: google-functions://myCamelFunction
             parameters:
-              serviceAccountKey: /home/user/Downloads/my-key.json
+              serviceAccountKey: file:/home/user/Downloads/my-key.json
               project: myProject
               location: us-central1
               operation: createFunction
@@ -578,7 +578,7 @@ from("direct:start")
         .setUpdateMask(FieldMask.newBuilder().build()).build();
       exchange.getIn().setBody(request);
     })
-    .to("google-functions://myCamelFunction?serviceAccountKey=/home/user/Downloads/my-key.json&project=myProject&location=us-central1&operation=updateFunction&pojoRequest=true")
+    .to("google-functions://myCamelFunction?serviceAccountKey=file:/home/user/Downloads/my-key.json&project=myProject&location=us-central1&operation=updateFunction&pojoRequest=true")
     .log("body:${body}")
     .to("mock:result");
 ----
@@ -592,7 +592,7 @@ Java::
 [source,java]
 ----
 from("direct:start")
-    .to("google-functions://myCamelFunction?serviceAccountKey=/home/user/Downloads/my-key.json&project=myProject&location=us-central1&operation=deleteFunction")
+    .to("google-functions://myCamelFunction?serviceAccountKey=file:/home/user/Downloads/my-key.json&project=myProject&location=us-central1&operation=deleteFunction")
     .log("body:${body}")
     .to("mock:result");
 ----
@@ -603,7 +603,7 @@ XML::
 ----
 <route>
   <from uri="direct:start"/>
-  <to uri="google-functions://myCamelFunction?serviceAccountKey=/home/user/Downloads/my-key.json&amp;project=myProject&amp;location=us-central1&amp;operation=deleteFunction"/>
+  <to uri="google-functions://myCamelFunction?serviceAccountKey=file:/home/user/Downloads/my-key.json&amp;project=myProject&amp;location=us-central1&amp;operation=deleteFunction"/>
   <log message="body:${body}"/>
   <to uri="mock:result"/>
 </route>
@@ -620,7 +620,7 @@ YAML::
         - to:
             uri: google-functions://myCamelFunction
             parameters:
-              serviceAccountKey: /home/user/Downloads/my-key.json
+              serviceAccountKey: file:/home/user/Downloads/my-key.json
               project: myProject
               location: us-central1
               operation: deleteFunction
