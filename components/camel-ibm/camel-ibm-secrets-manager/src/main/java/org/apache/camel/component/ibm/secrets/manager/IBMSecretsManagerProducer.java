@@ -197,7 +197,17 @@ public class IBMSecretsManagerProducer extends DefaultProducer {
     }
 
     private void listSecrets(Exchange exchange) {
-        Response<SecretMetadataPaginatedCollection> result = getEndpoint().getSecretManager().listSecrets().execute();
+        ListSecretsOptions.Builder listSecretsOptionsBuilder = new ListSecretsOptions.Builder();
+        Long offset = exchange.getMessage().getHeader(IBMSecretsManagerConstants.OFFSET, Long.class);
+        if (offset != null) {
+            listSecretsOptionsBuilder.offset(offset);
+        }
+        Long limit = exchange.getMessage().getHeader(IBMSecretsManagerConstants.LIMIT, Long.class);
+        if (limit != null) {
+            listSecretsOptionsBuilder.limit(limit);
+        }
+        Response<SecretMetadataPaginatedCollection> result
+                = getEndpoint().getSecretManager().listSecrets(listSecretsOptionsBuilder.build()).execute();
         exchange.getMessage().setBody(result.getResult());
     }
 
