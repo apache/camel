@@ -40,6 +40,7 @@ import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertInstanceOf;
+import static org.junit.jupiter.api.Assertions.assertNull;
 
 /**
  * The TTL and the template tags exchange properties of other types than Integer and HashMap, and the creation of the
@@ -72,6 +73,10 @@ class PublishMessagePropertiesTest extends CamelTestSupport {
                 from("direct:templated")
                         .setProperty(SmnProperties.NOTIFICATION_TOPIC_NAME, constant(testConfiguration.getProperty("topic")))
                         .setProperty(SmnProperties.TEMPLATE_NAME, constant("hello-template"))
+                        .to("hwcloud-smn:publishMessageService?operation=publishAsTemplatedMessage" + options(true));
+
+                from("direct:templatedNoName")
+                        .setProperty(SmnProperties.NOTIFICATION_TOPIC_NAME, constant(testConfiguration.getProperty("topic")))
                         .to("hwcloud-smn:publishMessageService?operation=publishAsTemplatedMessage" + options(true));
             }
         };
@@ -112,6 +117,36 @@ class PublishMessagePropertiesTest extends CamelTestSupport {
         template.sendBody("direct:text", "Hello");
 
         assertEquals("3600", client.request.getBody().getTimeToLive());
+    }
+
+    @Test
+    void subjectNotAStringIsConverted() {
+        template.send("direct:text", e -> {
+            e.getMessage().setBody("Hello");
+            e.setProperty(SmnProperties.NOTIFICATION_SUBJECT, new StringBuilder("Order shipped"));
+        });
+
+        assertEquals("Order shipped", client.request.getBody().getSubject());
+    }
+
+    @Test
+    void operationNotAStringIsConverted() {
+        template.send("direct:templated", e -> {
+            e.getMessage().setBody("Hello");
+            e.setProperty(SmnProperties.SMN_OPERATION, new StringBuilder("publishAsTextMessage"));
+        });
+
+        // the text operation sends no template name
+        assertNull(client.request.getBody().getMessageTemplateName());
+        assertEquals("Hello", client.request.getBody().getMessage());
+    }
+
+    @Test
+    void templateNameNotAStringIsConverted() {
+        template.send("direct:templatedNoName",
+                e -> e.setProperty(SmnProperties.TEMPLATE_NAME, new StringBuilder("order-template")));
+
+        assertEquals("order-template", client.request.getBody().getMessageTemplateName());
     }
 
     @Test

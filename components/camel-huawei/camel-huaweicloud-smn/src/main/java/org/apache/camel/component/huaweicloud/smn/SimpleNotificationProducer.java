@@ -146,7 +146,7 @@ public class SimpleNotificationProducer extends DefaultProducer {
                         .withMessage(toMessage(exchange.getMessage()))
                         .withSubject(clientConfigurations.getSubject())
                         .withTimeToLive(String.valueOf(clientConfigurations.getMessageTtl()))
-                        .withMessageTemplateName((String) exchange.getProperty(SmnProperties.TEMPLATE_NAME))
+                        .withMessageTemplateName(exchange.getProperty(SmnProperties.TEMPLATE_NAME, String.class))
                         .withTags(tags);
 
                 response = smnClient.publishMessage(new PublishMessageRequest()
@@ -393,7 +393,8 @@ public class SimpleNotificationProducer extends DefaultProducer {
             throw new IllegalArgumentException("operation name not found");
         } else {
             clientConfigurations.setOperation(exchange.getProperty(SmnProperties.SMN_OPERATION) != null
-                    ? (String) exchange.getProperty(SmnProperties.SMN_OPERATION) : simpleNotificationEndpoint.getOperation());
+                    ? exchange.getProperty(SmnProperties.SMN_OPERATION, String.class)
+                    : simpleNotificationEndpoint.getOperation());
         }
 
         // verifying if exchange has valid body content. this is mandatory for 'publish as text' operation
@@ -430,7 +431,7 @@ public class SimpleNotificationProducer extends DefaultProducer {
             }
             clientConfigurations.setSubject("DEFAULT_SUBJECT");
         } else {
-            clientConfigurations.setSubject((String) exchange.getProperty(SmnProperties.NOTIFICATION_SUBJECT));
+            clientConfigurations.setSubject(exchange.getProperty(SmnProperties.NOTIFICATION_SUBJECT, String.class));
         }
 
         // checking for optional field 'message ttl'
