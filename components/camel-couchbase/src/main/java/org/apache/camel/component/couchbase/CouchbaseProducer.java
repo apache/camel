@@ -73,7 +73,8 @@ public class CouchbaseProducer extends DefaultProducer {
         // timeout and retry strategy
         this.producerRetryPause = endpoint.getProducerRetryPause();
         this.writeQueryTimeout = endpoint.getWriteQueryTimeout();
-        this.queryTimeout = endpoint.getQueryTimeout();
+        // CCB_GET keeps 2500 milliseconds when queryTimeout is not set
+        this.queryTimeout = endpoint.getKeyValueReadTimeout();
 
         switch (persistTo) {
             case 0:

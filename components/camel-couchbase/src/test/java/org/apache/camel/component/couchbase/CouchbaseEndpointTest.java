@@ -40,6 +40,7 @@ import org.mockito.MockedStatic;
 import static org.apache.camel.component.couchbase.CouchbaseConstants.DEFAULT_COUCHBASE_PORT;
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
@@ -361,13 +362,52 @@ public class CouchbaseEndpointTest {
     @Test
     void queryTimeoutIsAppliedWhenSet() {
         CouchbaseEndpoint endpoint = new CouchbaseEndpoint();
-        endpoint.setQueryTimeout(9999);
+        endpoint.setQueryTimeout(9999L);
         ClusterEnvironment env = endpoint.createClusterEnvironment();
         try {
             assertEquals(Duration.ofMillis(9999), env.timeoutConfig().queryTimeout());
         } finally {
             env.shutdown();
         }
+    }
+
+    /** 2500 used to mean "not set", so an explicit 2500 was ignored and the SQL++ queries kept the SDK's 75s. */
+    @Test
+    void anExplicitQueryTimeoutOf2500IsApplied() {
+        CouchbaseEndpoint endpoint = new CouchbaseEndpoint();
+        endpoint.setQueryTimeout(2500L);
+        ClusterEnvironment env = endpoint.createClusterEnvironment();
+        try {
+            assertEquals(Duration.ofMillis(2500), env.timeoutConfig().queryTimeout());
+        } finally {
+            env.shutdown();
+        }
+    }
+
+    @Test
+    void theSdkQueryTimeoutAppliesWhenQueryTimeoutIsNotSet() {
+        CouchbaseEndpoint endpoint = new CouchbaseEndpoint();
+        assertNull(endpoint.getQueryTimeout());
+        ClusterEnvironment env = endpoint.createClusterEnvironment();
+        try {
+            assertEquals(Duration.ofSeconds(75), env.timeoutConfig().queryTimeout());
+        } finally {
+            env.shutdown();
+        }
+    }
+
+    /** CCB_GET, the read of the consumer and the shortest write timeout keep 2500 when queryTimeout is not set. */
+    @Test
+    void theKeyValueTimeoutsKeep2500WhenQueryTimeoutIsNotSet() {
+        CouchbaseEndpoint endpoint = new CouchbaseEndpoint();
+        endpoint.setProducerRetryAttempts(1);
+        endpoint.setProducerRetryPause(100);
+        assertEquals(2500, endpoint.getKeyValueReadTimeout());
+        assertEquals(2500, endpoint.getWriteQueryTimeout());
+
+        endpoint.setQueryTimeout(4000L);
+        assertEquals(4000, endpoint.getKeyValueReadTimeout());
+        assertEquals(4000, endpoint.getWriteQueryTimeout());
     }
 
     /**
