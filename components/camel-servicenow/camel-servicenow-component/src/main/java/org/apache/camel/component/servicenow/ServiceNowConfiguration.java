@@ -65,11 +65,10 @@ public class ServiceNowConfiguration implements Cloneable {
     private String oauthClientSecret;
     @UriParam(description = "The URL of the OAuth token endpoint of ServiceNow. If not set, "
                             + "https://{instanceName}.service-now.com/oauth_token.do is used.",
-              label = "security", security = "secret")
+              label = "security")
     private String oauthTokenUrl;
     @UriParam(description = "The base URL of the ServiceNow REST API. If not set, https://{instanceName}.service-now.com/api "
-                            + "is used.",
-              label = "security")
+                            + "is used.")
     private String apiUrl;
     @UriParam(description = "The version of the REST API, for example v1, which the producer adds to the request path. If "
                             + "not set, the path has no version and ServiceNow uses the latest one. The "
@@ -848,6 +847,7 @@ public class ServiceNowConfiguration implements Cloneable {
             this.responseModels = new HashMap<>();
         }
 
+        this.responseModels.clear();
         this.responseModels.putAll(models);
     }
 
@@ -856,7 +856,6 @@ public class ServiceNowConfiguration implements Cloneable {
             this.responseModels = new HashMap<>();
         }
 
-        this.responseModels.clear();
         this.responseModels.put(name, type);
     }
 
@@ -880,7 +879,15 @@ public class ServiceNowConfiguration implements Cloneable {
 
     public ServiceNowConfiguration copy() {
         try {
-            return (ServiceNowConfiguration) super.clone();
+            ServiceNowConfiguration copy = (ServiceNowConfiguration) super.clone();
+            // the endpoints add their own models, so they must not share the maps of the component configuration
+            if (requestModels != null) {
+                copy.requestModels = new HashMap<>(requestModels);
+            }
+            if (responseModels != null) {
+                copy.responseModels = new HashMap<>(responseModels);
+            }
+            return copy;
         } catch (CloneNotSupportedException e) {
             throw new RuntimeCamelException(e);
         }

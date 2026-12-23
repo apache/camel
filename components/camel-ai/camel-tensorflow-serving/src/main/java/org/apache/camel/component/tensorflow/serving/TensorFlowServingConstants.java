@@ -61,19 +61,22 @@ public interface TensorFlowServingConstants {
     String MODEL_NAME = "CamelTensorFlowServingModelName";
 
     /**
-     * The version number of the model to use. It replaces the modelVersion option. A version label, if one is set, is
-     * used instead of it.
+     * The version number of the model to use. It replaces the modelVersion and modelVersionLabel options. The
+     * CamelTensorFlowServingModelVersionLabel header, if set, is used instead of it.
      */
-    @Metadata(description = "The version number of the model to use. It replaces the modelVersion option. A version label, if"
-                            + " one is set, is used instead of it.",
+    @Metadata(description = "The version number of the model to use. It replaces the modelVersion and modelVersionLabel"
+                            + " options. The CamelTensorFlowServingModelVersionLabel header, if set, is used instead of"
+                            + " it.",
               javaType = "long")
     String MODEL_VERSION = "CamelTensorFlowServingModelVersion";
 
     /**
-     * The label of the model version to use, for example stable or canary. It replaces the modelVersionLabel option.
+     * The label of the model version to use, for example stable or canary. It replaces the modelVersionLabel and
+     * modelVersion options, and it is used instead of the CamelTensorFlowServingModelVersion header.
      */
     @Metadata(description = "The label of the model version to use, for example stable or canary. It replaces the"
-                            + " modelVersionLabel option.",
+                            + " modelVersionLabel and modelVersion options, and it is used instead of the"
+                            + " CamelTensorFlowServingModelVersion header.",
               javaType = "String")
     String MODEL_VERSION_LABEL = "CamelTensorFlowServingModelVersionLabel";
 
