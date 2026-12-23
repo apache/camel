@@ -72,9 +72,11 @@ public interface WatsonxAiConstants {
     String MODEL_ID = HEADER_PREFIX + "ModelId";
 
     /**
-     * The model that answered embedding, rerank, tokenize, forecast and deploymentForecast.
+     * The model that answered chat, chatStreaming, deploymentChat, embedding, rerank, tokenize, forecast and
+     * deploymentForecast.
      */
-    @Metadata(description = "The model that answered embedding, rerank, tokenize, forecast and deploymentForecast.",
+    @Metadata(description = "The model that answered chat, chatStreaming, deploymentChat, embedding, rerank, tokenize,"
+                            + " forecast and deploymentForecast.",
               javaType = "String")
     String RESPONSE_MODEL_ID = HEADER_PREFIX + "ResponseModelId";
 

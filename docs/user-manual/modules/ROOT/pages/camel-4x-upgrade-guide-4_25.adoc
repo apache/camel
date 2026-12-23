@@ -4236,3 +4236,5 @@ in the new `CamelIBMWatsonxAiResponseModelId` header, instead of the `CamelIBMWa
 `CamelIBMWatsonxAiModelId` header is only the model of `chat` and `chatStreaming` for the request. Before, a `chat` after
 an `embedding` or a `rerank` on the same exchange sent the request to the model of the embedding or the rerank. Routes
 that read the model that answered from `CamelIBMWatsonxAiModelId` must read `CamelIBMWatsonxAiResponseModelId` instead.
+The `chat`, `chatStreaming` and `deploymentChat` operations set the model that answered in
+`CamelIBMWatsonxAiResponseModelId` too.

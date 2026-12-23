@@ -1929,8 +1929,8 @@ public interface WatsonxAiEndpointBuilderFactory {
             return "CamelIBMWatsonxAiModelId";
         }
         /**
-         * The model that answered embedding, rerank, tokenize, forecast and
-         * deploymentForecast.
+         * The model that answered chat, chatStreaming, deploymentChat,
+         * embedding, rerank, tokenize, forecast and deploymentForecast.
          * 
          * The option is a: {@code String} type.
          * 
