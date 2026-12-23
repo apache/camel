@@ -51,7 +51,7 @@ public class HiveMQConfiguration implements Cloneable {
                             + " consumer acknowledges a QoS 1 or 2 message when it receives it, before the route processes it.")
     private MqttQos qos = MqttQos.AT_LEAST_ONCE;
 
-    @UriParam(defaultValue = "false",
+    @UriParam(label = "producer", defaultValue = "false",
               description = "Whether the producer publishes messages with the retain flag, so that the broker keeps the last"
                             + " message of the topic and sends it to new subscribers. The CamelHiveMQRetained header replaces"
                             + " it.")

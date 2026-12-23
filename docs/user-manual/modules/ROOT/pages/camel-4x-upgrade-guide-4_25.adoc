@@ -4228,3 +4228,9 @@ name builder of `xmlsecurity-verify` no longer has methods for these headers: us
 
 The `secureValidation` option of `xmlsecurity-verify` is deprecated. Secure validation is always enabled, and setting
 the option to `false` has no effect. You can remove the option from your endpoints.
+
+=== camel-hivemq - the retained option is a producer option
+
+The `retained` option is used only by the producer, and it is now listed among the producer options. The Endpoint DSL
+consumer builder of `hivemq` no longer has the `retained` method: remove it from the `from` endpoints, where it had no
+effect.

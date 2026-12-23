@@ -225,40 +225,6 @@ public interface HiveMQEndpointBuilderFactory {
             return this;
         }
         /**
-         * Whether the producer publishes messages with the retain flag, so that
-         * the broker keeps the last message of the topic and sends it to new
-         * subscribers. The CamelHiveMQRetained header replaces it.
-         * 
-         * The option is a: <code>boolean</code> type.
-         * 
-         * Default: false
-         * Group: common
-         * 
-         * @param retained the value to set
-         * @return the dsl builder
-         */
-        default HiveMQEndpointConsumerBuilder retained(boolean retained) {
-            doSetProperty("retained", retained);
-            return this;
-        }
-        /**
-         * Whether the producer publishes messages with the retain flag, so that
-         * the broker keeps the last message of the topic and sends it to new
-         * subscribers. The CamelHiveMQRetained header replaces it.
-         * 
-         * The option will be converted to a <code>boolean</code> type.
-         * 
-         * Default: false
-         * Group: common
-         * 
-         * @param retained the value to set
-         * @return the dsl builder
-         */
-        default HiveMQEndpointConsumerBuilder retained(String retained) {
-            doSetProperty("retained", retained);
-            return this;
-        }
-        /**
          * The password for MQTT simple authentication with the broker. It is
          * sent only when username is set.
          * 
@@ -651,7 +617,7 @@ public interface HiveMQEndpointBuilderFactory {
          * The option is a: <code>boolean</code> type.
          * 
          * Default: false
-         * Group: common
+         * Group: producer
          * 
          * @param retained the value to set
          * @return the dsl builder
@@ -668,7 +634,7 @@ public interface HiveMQEndpointBuilderFactory {
          * The option will be converted to a <code>boolean</code> type.
          * 
          * Default: false
-         * Group: common
+         * Group: producer
          * 
          * @param retained the value to set
          * @return the dsl builder
@@ -992,40 +958,6 @@ public interface HiveMQEndpointBuilderFactory {
             return this;
         }
         /**
-         * Whether the producer publishes messages with the retain flag, so that
-         * the broker keeps the last message of the topic and sends it to new
-         * subscribers. The CamelHiveMQRetained header replaces it.
-         * 
-         * The option is a: <code>boolean</code> type.
-         * 
-         * Default: false
-         * Group: common
-         * 
-         * @param retained the value to set
-         * @return the dsl builder
-         */
-        default HiveMQEndpointBuilder retained(boolean retained) {
-            doSetProperty("retained", retained);
-            return this;
-        }
-        /**
-         * Whether the producer publishes messages with the retain flag, so that
-         * the broker keeps the last message of the topic and sends it to new
-         * subscribers. The CamelHiveMQRetained header replaces it.
-         * 
-         * The option will be converted to a <code>boolean</code> type.
-         * 
-         * Default: false
-         * Group: common
-         * 
-         * @param retained the value to set
-         * @return the dsl builder
-         */
-        default HiveMQEndpointBuilder retained(String retained) {
-            doSetProperty("retained", retained);
-            return this;
-        }
-        /**
          * The password for MQTT simple authentication with the broker. It is
          * sent only when username is set.
          * 
@@ -1188,7 +1120,7 @@ public interface HiveMQEndpointBuilderFactory {
          * 
          * The option is a: {@code String} type.
          * 
-         * Group: common
+         * Group: consumer
          * 
          * @return the name of the header {@code HiveMQTopic}.
          */
@@ -1233,7 +1165,7 @@ public interface HiveMQEndpointBuilderFactory {
          * 
          * The option is a: {@code String} type.
          * 
-         * Group: common
+         * Group: producer
          * 
          * @return the name of the header {@code HiveMQOverrideTopic}.
          */

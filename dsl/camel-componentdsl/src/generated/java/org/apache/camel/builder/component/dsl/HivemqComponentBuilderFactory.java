@@ -191,25 +191,6 @@ public interface HivemqComponentBuilderFactory {
     
         
         /**
-         * Whether the producer publishes messages with the retain flag, so that
-         * the broker keeps the last message of the topic and sends it to new
-         * subscribers. The CamelHiveMQRetained header replaces it.
-         * 
-         * The option is a: &lt;code&gt;boolean&lt;/code&gt; type.
-         * 
-         * Default: false
-         * Group: common
-         * 
-         * &#64;param retained the value to set
-         * &#64;return the dsl builder
-         */
-        default HivemqComponentBuilder retained(boolean retained) {
-            doSetProperty("retained", retained);
-            return this;
-        }
-    
-        
-        /**
          * Allows for bridging the consumer to the Camel routing Error Handler,
          * which means any exceptions (if possible) occurred while the Camel
          * consumer is trying to pickup incoming messages, or the likes, will
@@ -258,6 +239,25 @@ public interface HivemqComponentBuilderFactory {
          */
         default HivemqComponentBuilder lazyStartProducer(boolean lazyStartProducer) {
             doSetProperty("lazyStartProducer", lazyStartProducer);
+            return this;
+        }
+    
+        
+        /**
+         * Whether the producer publishes messages with the retain flag, so that
+         * the broker keeps the last message of the topic and sends it to new
+         * subscribers. The CamelHiveMQRetained header replaces it.
+         * 
+         * The option is a: &lt;code&gt;boolean&lt;/code&gt; type.
+         * 
+         * Default: false
+         * Group: producer
+         * 
+         * &#64;param retained the value to set
+         * &#64;return the dsl builder
+         */
+        default HivemqComponentBuilder retained(boolean retained) {
+            doSetProperty("retained", retained);
             return this;
         }
     
@@ -361,9 +361,9 @@ public interface HivemqComponentBuilderFactory {
             case "mqttVersion": getOrCreateConfiguration((HiveMQComponent) component).setMqttVersion((com.hivemq.client.mqtt.MqttVersion) value); return true;
             case "port": getOrCreateConfiguration((HiveMQComponent) component).setPort((int) value); return true;
             case "qos": getOrCreateConfiguration((HiveMQComponent) component).setQos((com.hivemq.client.mqtt.datatypes.MqttQos) value); return true;
-            case "retained": getOrCreateConfiguration((HiveMQComponent) component).setRetained((boolean) value); return true;
             case "bridgeErrorHandler": ((HiveMQComponent) component).setBridgeErrorHandler((boolean) value); return true;
             case "lazyStartProducer": ((HiveMQComponent) component).setLazyStartProducer((boolean) value); return true;
+            case "retained": getOrCreateConfiguration((HiveMQComponent) component).setRetained((boolean) value); return true;
             case "autowiredEnabled": ((HiveMQComponent) component).setAutowiredEnabled((boolean) value); return true;
             case "password": getOrCreateConfiguration((HiveMQComponent) component).setPassword((java.lang.String) value); return true;
             case "ssl": getOrCreateConfiguration((HiveMQComponent) component).setSsl((boolean) value); return true;
