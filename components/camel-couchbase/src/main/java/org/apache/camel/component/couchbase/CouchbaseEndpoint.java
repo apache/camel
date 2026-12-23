@@ -266,7 +266,7 @@ public class CouchbaseEndpoint extends ScheduledPollEndpoint implements Endpoint
     private int consumerRetryPause = DEFAULT_PAUSE_BETWEEN_RETRIES;
 
     // Consumer strategy
-    @UriParam(label = "consumer", defaultValue = DEFAULT_CONSUME_PROCESSED_STRATEGY,
+    @UriParam(label = "consumer", defaultValue = DEFAULT_CONSUME_PROCESSED_STRATEGY, enums = "none,delete,filter",
               description = "What the consumer does with a document after its message is processed: delete removes it"
                             + " from the collection when the exchange completes (a failed exchange keeps it for the next"
                             + " poll); none and filter leave it in place, so the next poll reads it again")
@@ -637,11 +637,12 @@ public class CouchbaseEndpoint extends ScheduledPollEndpoint implements Endpoint
         if (hasStart || hasEnd) {
             sb.append(" WHERE ");
             if (hasStart && hasEnd) {
-                sb.append("META().id >= '").append(startKey).append("' AND META().id <= '").append(endKey).append('\'');
+                sb.append("META().id >= ").append(stringLiteral(startKey)).append(" AND META().id <= ")
+                        .append(stringLiteral(endKey));
             } else if (hasStart) {
-                sb.append("META().id >= '").append(startKey).append('\'');
+                sb.append("META().id >= ").append(stringLiteral(startKey));
             } else {
-                sb.append("META().id <= '").append(endKey).append('\'');
+                sb.append("META().id <= ").append(stringLiteral(endKey));
             }
         }
 
@@ -661,6 +662,22 @@ public class CouchbaseEndpoint extends ScheduledPollEndpoint implements Endpoint
         }
 
         return sb.toString();
+    }
+
+    /**
+     * The value as a SQL++ string literal in single quotes, with a backslash before each backslash and single quote in
+     * it, so that a document id such as {@code O'Brien} keeps the query valid.
+     */
+    static String stringLiteral(String value) {
+        StringBuilder sb = new StringBuilder(value.length() + 2).append('\'');
+        for (int i = 0; i < value.length(); i++) {
+            char c = value.charAt(i);
+            if (c == '\\' || c == '\'') {
+                sb.append('\\');
+            }
+            sb.append(c);
+        }
+        return sb.append('\'').toString();
     }
 
     @Deprecated

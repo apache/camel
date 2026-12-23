@@ -291,6 +291,23 @@ public class CouchbaseEndpointTest {
     }
 
     /**
+     * The range keys are document ids put into the query as string literals: a single quote or a backslash in one used
+     * to end the literal early and make the query invalid.
+     */
+    @Test
+    public void testBuildSqlQueryEscapesQuotesAndBackslashesInRangeKeys() {
+        CouchbaseEndpoint endpoint = new CouchbaseEndpoint();
+        endpoint.setBucket("myBucket");
+        endpoint.setCollection("people");
+        endpoint.setRangeStartKey("O'Brien");
+        endpoint.setRangeEndKey("dir\\name");
+        String query = endpoint.buildSqlQuery();
+        assertEquals(
+                "SELECT META().id AS __id, * FROM `people` WHERE META().id >= 'O\\'Brien' AND META().id <= 'dir\\\\name'",
+                query);
+    }
+
+    /**
      * Verifies that the ClusterEnvironment is configured with DefaultJsonSerializer to prevent the Couchbase SDK from
      * auto-detecting non-shaded Jackson on the classpath (CAMEL-22090). When non-shaded Jackson is present (e.g., via
      * camel-jackson, Spring Boot, or Quarkus), auto-detection would cause the SDK to use JacksonJsonSerializer, leading

@@ -17,7 +17,6 @@
 package org.apache.camel.component.couchbase;
 
 import java.io.InputStream;
-import java.util.Map;
 import java.util.concurrent.atomic.AtomicLong;
 
 import com.couchbase.client.core.error.InvalidArgumentException;
@@ -156,17 +155,12 @@ public class CouchbaseProducer extends DefaultProducer {
 
     @Override
     public void process(Exchange exchange) throws Exception {
-        Map<String, Object> headers = exchange.getIn().getHeaders();
-
         // the header, else the key option. The header is left on the message, so that a later couchbase endpoint in
         // the route, such as a CCB_GET after a CCB_PUT, works on the same document
         String id = exchange.getIn().getHeader(HEADER_ID, String.class);
         if (id == null) {
             id = endpoint.getKey();
         }
-
-        int ttl = (headers.containsKey(HEADER_TTL))
-                ? Integer.parseInt(exchange.getIn().getHeader(HEADER_TTL, String.class)) : DEFAULT_TTL;
 
         if (endpoint.isAutoStartIdForInserts()) {
             id = Long.toString(startId.getAndIncrement());
@@ -178,6 +172,10 @@ public class CouchbaseProducer extends DefaultProducer {
         switch (endpoint.getOperation()) {
             case COUCHBASE_PUT -> {
                 LOG.trace("Type of operation: PUT");
+                // only CCB_PUT stores a document with an expiry, so the header is read (and converted) only here: a
+                // header that is not a number must not fail a CCB_GET or a CCB_DEL
+                Integer header = exchange.getIn().getHeader(HEADER_TTL, Integer.class);
+                int ttl = header != null ? header : DEFAULT_TTL;
                 Object content = exchange.getIn().getBody();
                 if (content instanceof InputStream || content instanceof StreamCache) {
                     content = exchange.getIn().getMandatoryBody(byte[].class);

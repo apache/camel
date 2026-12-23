@@ -2146,7 +2146,7 @@ public interface CouchbaseEndpointBuilderFactory {
          * The expiry of the document that CCB_PUT stores, in seconds. 0, the
          * default, means the document does not expire.
          * 
-         * The option is a: {@code String} type.
+         * The option is a: {@code Integer} type.
          * 
          * Group: producer
          * 
