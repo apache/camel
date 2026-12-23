@@ -72,7 +72,7 @@ To use this component, you have multiple options to provide the required Azure a
 
 - Via Azure Identity, when specifying `credentialType=AZURE_IDENTITY` and providing required https://github.com/Azure/azure-sdk-for-java/tree/main/sdk/identity/azure-identity#environment-variables[environment variables]. This enables service principal (e.g. app registration) authentication with secret/certificate as well as username password. 
 - Via shared storage account key, when specifying `credentialType=SHARED_ACCOUNT_KEY` and providing `sharedKey` for your Azure account, this is the simplest way to get started. The sharedKey can be generated through your Azure portal.
-- Via Azure SAS, when specifying `credentialType=AZURE_SAS` and providing a SAS Token parameter through the `token` parameter.
+- Via Azure SAS, when specifying `credentialType=AZURE_SAS` and providing the parts of the SAS token as the options `sv`, `ss`, `srt`, `sp`, `se`, `st`, `spr`, `sig`, `si`, `sr`, `sdd` and `sip`. A SAS token copied from the Azure portal can be appended to the endpoint URI as it is, after `credentialType=AZURE_SAS`.
 
 // component options: START
 include::partial$component-configure-options.adoc[]
@@ -84,7 +84,7 @@ include::partial$component-endpoint-headers.adoc[]
 === Endpoint URI Examples
 
 ----
-azure-files://camelazurefiles.file.core.windows.net/samples?sv=2022-11-02&ss=f&srt=sco&sp=rwdlc&se=2023-06-18T22:29:13Z&st=2023-06-05T14:29:13Z&spr=https&sig=MPsMh8zci0v3To7IT9SKdaFGZV8ezno63m9C8s9bdVQ%3D
+azure-files://camelazurefiles.file.core.windows.net/samples?credentialType=AZURE_SAS&sv=2022-11-02&ss=f&srt=sco&sp=rwdlc&se=2023-06-18T22:29:13Z&st=2023-06-05T14:29:13Z&spr=https&sig=MPsMh8zci0v3To7IT9SKdaFGZV8ezno63m9C8s9bdVQ%3D
 ----
 
 ----

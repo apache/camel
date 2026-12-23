@@ -67,7 +67,7 @@ public class TokenizationHandler extends AbstractWatsonxAiHandler {
         Map<String, Object> headers = new HashMap<>();
         headers.put(WatsonxAiConstants.TOKEN_COUNT, response.result().tokenCount());
         headers.put(WatsonxAiConstants.TOKENS, response.result().tokens());
-        headers.put(WatsonxAiConstants.MODEL_ID, response.modelId());
+        headers.put(WatsonxAiConstants.RESPONSE_MODEL_ID, response.modelId());
 
         return WatsonxAiOperationResponse.create(response.result().tokenCount(), headers);
     }

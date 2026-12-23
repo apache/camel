@@ -22,7 +22,9 @@ import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
  * Unit tests for the WatsonxAiComponent.
@@ -124,7 +126,7 @@ class WatsonxAiComponentTest {
 
             // Missing apiKey should fail on start
             WatsonxAiEndpoint endpoint = (WatsonxAiEndpoint) context.getEndpoint(
-                    "ibm-watsonx-ai:test?baseUrl=https://test.example.com");
+                    "ibm-watsonx-ai:test?baseUrl=https://test.example.com&operation=chat");
 
             assertThrows(IllegalArgumentException.class, endpoint::start);
         }
@@ -138,9 +140,62 @@ class WatsonxAiComponentTest {
 
             // Missing baseUrl should fail on start
             WatsonxAiEndpoint endpoint = (WatsonxAiEndpoint) context.getEndpoint(
-                    "ibm-watsonx-ai:test?apiKey=test-key");
+                    "ibm-watsonx-ai:test?apiKey=test-key&operation=chat");
 
-            assertThrows(IllegalArgumentException.class, endpoint::start);
+            IllegalArgumentException e = assertThrows(IllegalArgumentException.class, endpoint::start);
+            assertEquals("Base URL is required", e.getMessage());
+        }
+    }
+
+    @Test
+    void testEndpointWithoutOperationOptionStartsWithoutBaseUrl() throws Exception {
+        try (CamelContext context = new DefaultCamelContext()) {
+            context.addComponent("ibm-watsonx-ai", new WatsonxAiComponent());
+
+            // the operation comes from a message header (runTool needs the wxUrl, not the baseUrl), so the endpoint
+            // cannot check the baseUrl at startup
+            WatsonxAiEndpoint endpoint = (WatsonxAiEndpoint) context.getEndpoint(
+                    "ibm-watsonx-ai:test?apiKey=test-key&wxUrl=https://api.dataplatform.cloud.ibm.com");
+
+            endpoint.start();
+            try {
+                assertTrue(endpoint.isStarted());
+                // created on first use
+                assertNull(endpoint.getAuthenticator());
+            } finally {
+                endpoint.stop();
+            }
+        }
+    }
+
+    @Test
+    void testEndpointWithoutOperationOptionStartsWithoutCredentials() throws Exception {
+        try (CamelContext context = new DefaultCamelContext()) {
+            context.addComponent("ibm-watsonx-ai", new WatsonxAiComponent());
+
+            // processToolCalls from a message header needs no credentials at all
+            WatsonxAiEndpoint endpoint = (WatsonxAiEndpoint) context.getEndpoint("ibm-watsonx-ai:test");
+
+            endpoint.start();
+            try {
+                assertTrue(endpoint.isStarted());
+                assertNull(endpoint.getAuthenticator());
+            } finally {
+                endpoint.stop();
+            }
+        }
+    }
+
+    @Test
+    void testEndpointWithOperationOptionChecksCredentialsAtStartup() throws Exception {
+        try (CamelContext context = new DefaultCamelContext()) {
+            context.addComponent("ibm-watsonx-ai", new WatsonxAiComponent());
+
+            WatsonxAiEndpoint endpoint = (WatsonxAiEndpoint) context.getEndpoint(
+                    "ibm-watsonx-ai:test?wxUrl=https://api.dataplatform.cloud.ibm.com&operation=runTool");
+
+            IllegalArgumentException e = assertThrows(IllegalArgumentException.class, endpoint::start);
+            assertEquals("API key is required (or set oauthProfile or authenticator)", e.getMessage());
         }
     }
 

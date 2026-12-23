@@ -17,12 +17,14 @@
 package org.apache.camel.component.hivemq;
 
 import java.util.Optional;
+import java.util.concurrent.Executor;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicBoolean;
 
 import org.apache.camel.Exchange;
 import org.apache.camel.Processor;
+import org.apache.camel.spi.ExecutorServiceManager;
 import org.apache.camel.support.DefaultConsumer;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -33,6 +35,7 @@ public class HiveMQConsumer extends DefaultConsumer {
     private final HiveMQEndpoint endpoint;
     private HiveMQClientAdapter client;
     private ExecutorService executor;
+    private volatile boolean parallel;
 
     public HiveMQConsumer(HiveMQEndpoint endpoint, Processor processor) {
         super(endpoint, processor);
@@ -42,11 +45,29 @@ public class HiveMQConsumer extends DefaultConsumer {
     @Override
     protected void doStart() throws Exception {
         super.doStart();
-        executor = endpoint.getCamelContext().getExecutorServiceManager().newDefaultThreadPool(this, "HiveMQConsumer");
+        int concurrentConsumers = endpoint.getConfiguration().getConcurrentConsumers();
+        if (concurrentConsumers < 1) {
+            throw new IllegalArgumentException(
+                    "concurrentConsumers must be 1 or higher, was: " + concurrentConsumers);
+        }
+        ExecutorServiceManager manager = endpoint.getCamelContext().getExecutorServiceManager();
+        Executor callbackExecutor;
+        if (concurrentConsumers == 1) {
+            // the client calls back on this thread one message at a time, so the route processes the messages in the
+            // order they arrive, without blocking the threads the client shares with other clients
+            executor = manager.newSingleThreadExecutor(this, "HiveMQConsumer");
+            callbackExecutor = executor;
+            parallel = false;
+        } else {
+            // the client calls back on its own threads, which hand each message over to the pool
+            executor = manager.newFixedThreadPool(this, "HiveMQConsumer", concurrentConsumers);
+            callbackExecutor = null;
+            parallel = true;
+        }
         client = endpoint.createClient();
         endpoint.connect(client);
 
-        client.subscribe(endpoint.getTopic(), endpoint.getConfiguration().getQos(), this::onMessage)
+        client.subscribe(endpoint.getTopic(), endpoint.getConfiguration().getQos(), this::onMessage, callbackExecutor)
                 .orTimeout(HiveMQConstants.DEFAULT_CONNECT_TIMEOUT_SECONDS, TimeUnit.SECONDS)
                 .join();
     }
@@ -92,7 +113,8 @@ public class HiveMQConsumer extends DefaultConsumer {
         exchange.getIn().setHeader(HiveMQConstants.MQTT_RETAINED, message.retained());
 
         ExecutorService worker = executor;
-        if (worker == null) {
+        if (!parallel || worker == null) {
+            // concurrentConsumers 1: this is the single thread of the consumer, which routes in arrival order
             processExchange(exchange);
             return;
         }
