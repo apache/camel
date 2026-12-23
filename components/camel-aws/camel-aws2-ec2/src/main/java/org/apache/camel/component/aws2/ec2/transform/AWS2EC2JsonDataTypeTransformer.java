@@ -28,7 +28,8 @@ import org.apache.camel.spi.Transformer;
 /**
  * Transforms AWS EC2 response payloads to JSON strings. An AWS SDK v2 response or model object (such as
  * {@code DescribeInstancesResponse}, {@code RunInstancesResponse} or an {@code Instance}), or a {@code List} of them,
- * is written as JSON with Gson. A {@code String}, {@code byte[]} or {@code InputStream} body passes through unchanged.
+ * is written as JSON with the AWS member names of its fields (such as {@code Reservations} and {@code InstanceId}). A
+ * {@code String}, {@code byte[]} or {@code InputStream} body passes through unchanged.
  *
  * @since 4.25
  */

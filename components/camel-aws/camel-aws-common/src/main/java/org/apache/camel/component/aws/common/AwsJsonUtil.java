@@ -16,66 +16,41 @@
  */
 package org.apache.camel.component.aws.common;
 
-import java.io.File;
-import java.io.InputStream;
-import java.io.Reader;
-import java.nio.file.Path;
 import java.time.Instant;
+import java.util.ArrayList;
 import java.util.Base64;
 import java.util.List;
+import java.util.Map;
 
-import com.google.gson.ExclusionStrategy;
-import com.google.gson.FieldAttributes;
-import com.google.gson.Gson;
-import com.google.gson.GsonBuilder;
-import com.google.gson.JsonPrimitive;
-import com.google.gson.JsonSerializer;
 import org.apache.camel.Exchange;
 import org.apache.camel.Message;
-import org.apache.camel.StreamCache;
-import org.apache.camel.WrappedFile;
 import org.apache.camel.spi.MimeType;
+import org.apache.camel.util.json.JsonArray;
+import org.apache.camel.util.json.JsonObject;
 import software.amazon.awssdk.core.SdkBytes;
+import software.amazon.awssdk.core.SdkField;
 import software.amazon.awssdk.core.SdkPojo;
+import software.amazon.awssdk.core.util.SdkAutoConstructList;
+import software.amazon.awssdk.core.util.SdkAutoConstructMap;
 
 /**
- * Writes AWS SDK v2 model objects, and lists of them, as JSON with Gson for the application-json data type transformers
- * of the AWS components.
+ * Writes AWS SDK v2 model objects, and lists of them, as JSON for the application-json data type transformers of the
+ * AWS components.
  * <p>
  * Any {@link SdkPojo} is written, which covers the SDK model objects such as {@code S3Object} or {@code Message} as
- * well as the service responses and requests. {@code Instant} fields are written as epoch milliseconds,
- * {@link SdkBytes} fields as Base64 strings, null fields are omitted and an empty list is written as an empty JSON
- * array.
+ * well as the service responses and requests. The fields are the ones the SDK describes with
+ * {@link SdkPojo#sdkFields()}, keyed by their AWS member name ({@code Contents}, {@code IsTruncated}, ...), the names
+ * of the AWS API and CLI output. Fields without a value are omitted, including the lists and maps that the SDK leaves
+ * unset ({@link SdkAutoConstructList} and {@link SdkAutoConstructMap}); a list or map that is set to an empty value is
+ * written as {@code []} or {@code {}}. {@link Instant} fields are written as epoch milliseconds, {@link SdkBytes}
+ * fields as Base64 strings, and enum fields as their name.
  * <p>
  * The transport metadata that the SDK adds to its response objects ({@code sdkHttpResponse} and
- * {@code responseMetadata}) is left out: it is not part of the response payload, and every service response declares
- * its own {@code responseMetadata} field on top of the one of {@code AwsResponse}, which Gson rejects as a duplicate
- * field.
+ * {@code responseMetadata}) is not a modeled field, so it is not written.
  *
  * @since 4.25
  */
 public final class AwsJsonUtil {
-
-    private static final Gson GSON = new GsonBuilder()
-            .registerTypeAdapter(Instant.class,
-                    (JsonSerializer<Instant>) (instant, type, context) -> new JsonPrimitive(instant.toEpochMilli()))
-            .registerTypeAdapter(SdkBytes.class,
-                    (JsonSerializer<SdkBytes>) (bytes, type, context) -> new JsonPrimitive(
-                            Base64.getEncoder().encodeToString(bytes.asByteArray())))
-            .disableHtmlEscaping()
-            // the exclusion applies to deserialization too: Gson rejects duplicate field names in both directions
-            .setExclusionStrategies(new ExclusionStrategy() {
-                @Override
-                public boolean shouldSkipField(FieldAttributes field) {
-                    return "sdkHttpResponse".equals(field.getName()) || "responseMetadata".equals(field.getName());
-                }
-
-                @Override
-                public boolean shouldSkipClass(Class<?> clazz) {
-                    return false;
-                }
-            })
-            .create();
 
     private AwsJsonUtil() {
     }
@@ -88,29 +63,69 @@ public final class AwsJsonUtil {
      */
     public static void transform(Message message) {
         Object body = message.getBody();
-        if (body == null || body instanceof String || body instanceof byte[] || isStreamOrFile(body)) {
+        if (body instanceof SdkPojo pojo) {
+            message.setBody(toJson(pojo).toJson());
+        } else if (body instanceof Iterable<?> iterable) {
+            // copy once: the Iterable may only be iterated a single time
+            List<Object> elements = new ArrayList<>();
+            iterable.forEach(elements::add);
+            if (!elements.stream().allMatch(SdkPojo.class::isInstance)) {
+                return;
+            }
+            JsonArray array = new JsonArray();
+            for (Object element : elements) {
+                array.add(toJson((SdkPojo) element));
+            }
+            message.setBody(array.toJson());
+        } else {
             return;
         }
-        if (!isAwsModel(body) && !isAwsModelList(body)) {
-            return;
-        }
-        message.setBody(GSON.toJson(body));
         message.setHeader(Exchange.CONTENT_TYPE, MimeType.JSON.type());
     }
 
-    private static boolean isAwsModel(Object body) {
-        return body instanceof SdkPojo;
-    }
-
-    private static boolean isAwsModelList(Object body) {
-        if (!(body instanceof List<?> list)) {
-            return false;
+    private static JsonObject toJson(SdkPojo pojo) {
+        JsonObject json = new JsonObject();
+        for (SdkField<?> field : pojo.sdkFields()) {
+            Object value = field.getValueOrDefault(pojo);
+            if (value == null || value instanceof SdkAutoConstructList || value instanceof SdkAutoConstructMap) {
+                continue;
+            }
+            json.put(field.memberName(), toJsonValue(value));
         }
-        return list.isEmpty() || list.stream().allMatch(SdkPojo.class::isInstance);
+        return json;
     }
 
-    private static boolean isStreamOrFile(Object body) {
-        return body instanceof InputStream || body instanceof Reader || body instanceof StreamCache
-                || body instanceof File || body instanceof Path || body instanceof WrappedFile;
+    private static Object toJsonValue(Object value) {
+        if (value == null || value instanceof String || value instanceof Number || value instanceof Boolean) {
+            return value;
+        }
+        if (value instanceof SdkPojo pojo) {
+            return toJson(pojo);
+        }
+        if (value instanceof SdkBytes bytes) {
+            return Base64.getEncoder().encodeToString(bytes.asByteArray());
+        }
+        if (value instanceof Instant instant) {
+            return instant.toEpochMilli();
+        }
+        if (value instanceof Enum<?> e) {
+            return e.name();
+        }
+        if (value instanceof byte[] bytes) {
+            return Base64.getEncoder().encodeToString(bytes);
+        }
+        if (value instanceof Map<?, ?> map) {
+            JsonObject json = new JsonObject();
+            map.forEach((key, val) -> json.put(String.valueOf(key), toJsonValue(val)));
+            return json;
+        }
+        if (value instanceof Iterable<?> iterable) {
+            JsonArray array = new JsonArray();
+            for (Object element : iterable) {
+                array.add(toJsonValue(element));
+            }
+            return array;
+        }
+        return String.valueOf(value);
     }
 }

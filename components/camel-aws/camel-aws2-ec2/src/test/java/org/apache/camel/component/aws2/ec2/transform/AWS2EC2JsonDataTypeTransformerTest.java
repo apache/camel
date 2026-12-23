@@ -43,6 +43,7 @@ import software.amazon.awssdk.services.ec2.model.RunInstancesResponse;
 import software.amazon.awssdk.services.ec2.model.TerminateInstancesResponse;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
@@ -82,17 +83,21 @@ class AWS2EC2JsonDataTypeTransformerTest {
 
         assertInstanceOf(String.class, exchange.getMessage().getBody());
         JsonObject json = (JsonObject) Jsoner.deserialize(exchange.getMessage().getBody(String.class));
-        JsonArray reservations = json.getJsonArray("reservations");
+        JsonArray reservations = json.getJsonArray("Reservations");
         assertEquals(1, reservations.size());
         JsonObject reservation = reservations.getJsonObject(0);
-        assertEquals("r-1", reservation.getString("reservationId"));
-        assertEquals("123456789012", reservation.getString("ownerId"));
-        JsonObject instance = reservation.getJsonArray("instances").getJsonObject(0);
-        assertEquals("i-1", instance.getString("instanceId"));
-        assertEquals("t3.micro", instance.getString("instanceType"));
-        assertEquals(1767323045123L, instance.getLong("launchTime"));
-        assertEquals("running", instance.getJsonObject("state").getString("name"));
-        assertEquals(16, instance.getJsonObject("state").getInteger("code"));
+        assertEquals("r-1", reservation.getString("ReservationId"));
+        assertEquals("123456789012", reservation.getString("OwnerId"));
+        // the SDK leaves Groups unset: an auto-construct list is omitted
+        assertFalse(reservation.containsKey("Groups"));
+        JsonObject instance = reservation.getJsonArray("Instances").getJsonObject(0);
+        assertEquals("i-1", instance.getString("InstanceId"));
+        assertEquals("t3.micro", instance.getString("InstanceType"));
+        assertEquals(1767323045123L, instance.getLong("LaunchTime"));
+        assertEquals("running", instance.getJsonObject("State").getString("Name"));
+        assertEquals(16, instance.getJsonObject("State").getInteger("Code"));
+        assertFalse(instance.containsKey("Tags"));
+        assertFalse(instance.containsKey("SecurityGroups"));
         assertEquals("application/json", exchange.getMessage().getHeader(Exchange.CONTENT_TYPE));
     }
 
@@ -108,8 +113,9 @@ class AWS2EC2JsonDataTypeTransformerTest {
 
         assertInstanceOf(String.class, exchange.getMessage().getBody());
         JsonObject json = (JsonObject) Jsoner.deserialize(exchange.getMessage().getBody(String.class));
-        assertEquals("r-2", json.getString("reservationId"));
-        assertEquals("i-2", json.getJsonArray("instances").getJsonObject(0).getString("instanceId"));
+        assertEquals("r-2", json.getString("ReservationId"));
+        assertEquals("i-2", json.getJsonArray("Instances").getJsonObject(0).getString("InstanceId"));
+        assertFalse(json.containsKey("Groups"));
         assertEquals("application/json", exchange.getMessage().getHeader(Exchange.CONTENT_TYPE));
     }
 
@@ -127,12 +133,12 @@ class AWS2EC2JsonDataTypeTransformerTest {
 
         assertInstanceOf(String.class, exchange.getMessage().getBody());
         JsonObject json = (JsonObject) Jsoner.deserialize(exchange.getMessage().getBody(String.class));
-        JsonArray terminating = json.getJsonArray("terminatingInstances");
+        JsonArray terminating = json.getJsonArray("TerminatingInstances");
         assertEquals(1, terminating.size());
         JsonObject change = terminating.getJsonObject(0);
-        assertEquals("i-1", change.getString("instanceId"));
-        assertEquals("shutting-down", change.getJsonObject("currentState").getString("name"));
-        assertEquals("running", change.getJsonObject("previousState").getString("name"));
+        assertEquals("i-1", change.getString("InstanceId"));
+        assertEquals("shutting-down", change.getJsonObject("CurrentState").getString("Name"));
+        assertEquals("running", change.getJsonObject("PreviousState").getString("Name"));
         assertEquals("application/json", exchange.getMessage().getHeader(Exchange.CONTENT_TYPE));
     }
 
@@ -147,8 +153,8 @@ class AWS2EC2JsonDataTypeTransformerTest {
         assertInstanceOf(String.class, exchange.getMessage().getBody());
         JsonArray json = (JsonArray) Jsoner.deserialize(exchange.getMessage().getBody(String.class));
         assertEquals(2, json.size());
-        assertEquals("i-1", json.getJsonObject(0).getString("instanceId"));
-        assertEquals("i-2", json.getJsonObject(1).getString("instanceId"));
+        assertEquals("i-1", json.getJsonObject(0).getString("InstanceId"));
+        assertEquals("i-2", json.getJsonObject(1).getString("InstanceId"));
         assertEquals("application/json", exchange.getMessage().getHeader(Exchange.CONTENT_TYPE));
     }
 

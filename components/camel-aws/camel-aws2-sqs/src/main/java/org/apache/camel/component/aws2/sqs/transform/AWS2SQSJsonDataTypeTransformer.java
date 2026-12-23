@@ -28,8 +28,8 @@ import org.apache.camel.spi.Transformer;
 /**
  * Transforms AWS SQS response payloads to JSON strings. An AWS SDK v2 response or model object (such as
  * {@code SendMessageResponse} or a {@code Message}), or a {@code List} of them (such as a {@code List<Message>}), is
- * written as JSON with Gson. A {@code String} or {@code byte[]} body (such as the message body that the consumer
- * leaves) passes through unchanged.
+ * written as JSON with the AWS member names of its fields (such as {@code MessageId} and {@code Body}). A
+ * {@code String} or {@code byte[]} body (such as the message body that the consumer leaves) passes through unchanged.
  *
  * @since 4.25
  */

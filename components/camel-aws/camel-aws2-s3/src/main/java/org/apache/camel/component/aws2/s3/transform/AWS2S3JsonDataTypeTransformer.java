@@ -28,8 +28,9 @@ import org.apache.camel.spi.Transformer;
 /**
  * Transforms AWS S3 response payloads to JSON strings. An AWS SDK v2 response or model object (such as
  * {@code ListObjectsResponse}, {@code CopyObjectResponse} or an {@code S3Object}), or a {@code List} of them (such as
- * the {@code List<S3Object>} body of {@code listObjects}), is written as JSON with Gson. A {@code String},
- * {@code byte[]} or {@code InputStream} body (such as the {@code getObject} response) passes through unchanged.
+ * the {@code List<S3Object>} body of {@code listObjects}), is written as JSON with the AWS member names of its fields
+ * (such as {@code Contents} and {@code IsTruncated}). A {@code String}, {@code byte[]} or {@code InputStream} body
+ * (such as the {@code getObject} response) passes through unchanged.
  *
  * @since 4.25
  */

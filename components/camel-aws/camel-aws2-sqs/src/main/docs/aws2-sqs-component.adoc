@@ -179,7 +179,7 @@ The `aws2-sqs:application-json` data type transformer converts AWS SQS response 
 
 * An AWS SDK v2 response or model object, such as `SendMessageResponse`, `SendMessageBatchResponse`,
   `DeleteMessageResponse`, `ListQueuesResponse`, `PurgeQueueResponse`, `DeleteQueueResponse` or a `Message` --
-  serializes it to JSON with Gson.
+  serializes it to JSON with the AWS member names of its fields.
 * A `List` of AWS SDK v2 model objects -- serializes it to a JSON array.
 * A `String`, `byte[]` or stream body -- passes through unchanged. The consumer sets the body of each message to its
   `body()` string, and the default send operation leaves the body as the message text.
@@ -188,9 +188,11 @@ The `aws2-sqs:application-json` data type transformer converts AWS SQS response 
 The transformer sets the `Content-Type` header to `application/json` when it converts a body. It does not set or
 remove the header when the body passes through.
 
-Null fields are omitted, and an empty list is written as `[]`. Binary values (`SdkBytes`) are written as Base64
-strings. The SDK transport metadata (`sdkHttpResponse`, `responseMetadata`) is not part of the payload and is left
-out.
+The JSON keys are the AWS member names of the SDK model fields (`MessageId`, `Body`, `MD5OfMessageBody`, ...),
+the names of the AWS API and CLI output, not the Java field names. Fields without a value are omitted, including the
+lists and maps that the SDK leaves unset; a list or map that is set to an empty value is written as `[]` or `{}`.
+Binary values (`SdkBytes`) are written as Base64 strings and enum fields as their name. The SDK transport metadata
+(`sdkHttpResponse`, `responseMetadata`) is not a modeled field and is left out.
 
 Note that the default send operation sets the response fields as headers (`CamelAwsSqsMessageId`,
 `CamelAwsSqsMD5OfBody`, `CamelAwsSqsSequenceNumber`) and leaves the body unchanged; `sendBatchMessage` sets the body

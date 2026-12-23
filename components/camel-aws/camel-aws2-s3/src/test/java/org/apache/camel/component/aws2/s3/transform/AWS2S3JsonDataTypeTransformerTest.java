@@ -80,18 +80,21 @@ class AWS2S3JsonDataTypeTransformerTest {
 
         assertInstanceOf(String.class, exchange.getMessage().getBody());
         JsonObject json = (JsonObject) Jsoner.deserialize(exchange.getMessage().getBody(String.class));
-        assertEquals("my-bucket", json.getString("name"));
-        assertEquals("docs/", json.getString("prefix"));
-        assertEquals(1000, json.getInteger("maxKeys"));
-        assertFalse(json.getBoolean("isTruncated"));
+        assertEquals("my-bucket", json.getString("Name"));
+        assertEquals("docs/", json.getString("Prefix"));
+        assertEquals(1000, json.getInteger("MaxKeys"));
+        assertFalse(json.getBoolean("IsTruncated"));
         assertFalse(json.containsKey("sdkHttpResponse"));
         assertFalse(json.containsKey("responseMetadata"));
-        JsonArray contents = json.getJsonArray("contents");
+        // the SDK leaves CommonPrefixes unset: an auto-construct list is omitted
+        assertFalse(json.containsKey("CommonPrefixes"));
+        JsonArray contents = json.getJsonArray("Contents");
         assertEquals(2, contents.size());
-        assertEquals("docs/a.txt", contents.getJsonObject(0).getString("key"));
-        assertEquals("etag-a", contents.getJsonObject(0).getString("eTag"));
-        assertEquals(10L, contents.getJsonObject(0).getLong("size"));
-        assertEquals("docs/b.txt", contents.getJsonObject(1).getString("key"));
+        assertEquals("docs/a.txt", contents.getJsonObject(0).getString("Key"));
+        assertEquals("etag-a", contents.getJsonObject(0).getString("ETag"));
+        assertEquals(10L, contents.getJsonObject(0).getLong("Size"));
+        assertFalse(contents.getJsonObject(0).containsKey("ChecksumAlgorithm"));
+        assertEquals("docs/b.txt", contents.getJsonObject(1).getString("Key"));
         assertEquals("application/json", exchange.getMessage().getHeader(Exchange.CONTENT_TYPE));
     }
 
@@ -109,10 +112,10 @@ class AWS2S3JsonDataTypeTransformerTest {
 
         assertInstanceOf(String.class, exchange.getMessage().getBody());
         JsonObject json = (JsonObject) Jsoner.deserialize(exchange.getMessage().getBody(String.class));
-        assertEquals("v1", json.getString("versionId"));
-        JsonObject result = json.getJsonObject("copyObjectResult");
-        assertEquals("etag-copy", result.getString("eTag"));
-        assertEquals(1767323045123L, result.getLong("lastModified"));
+        assertEquals("v1", json.getString("VersionId"));
+        JsonObject result = json.getJsonObject("CopyObjectResult");
+        assertEquals("etag-copy", result.getString("ETag"));
+        assertEquals(1767323045123L, result.getLong("LastModified"));
         assertEquals("application/json", exchange.getMessage().getHeader(Exchange.CONTENT_TYPE));
     }
 
@@ -124,8 +127,8 @@ class AWS2S3JsonDataTypeTransformerTest {
 
         assertInstanceOf(String.class, exchange.getMessage().getBody());
         JsonObject json = (JsonObject) Jsoner.deserialize(exchange.getMessage().getBody(String.class));
-        assertEquals("etag-put", json.getString("eTag"));
-        assertEquals("v2", json.getString("versionId"));
+        assertEquals("etag-put", json.getString("ETag"));
+        assertEquals("v2", json.getString("VersionId"));
         assertEquals("application/json", exchange.getMessage().getHeader(Exchange.CONTENT_TYPE));
     }
 
@@ -137,8 +140,8 @@ class AWS2S3JsonDataTypeTransformerTest {
 
         assertInstanceOf(String.class, exchange.getMessage().getBody());
         JsonObject json = (JsonObject) Jsoner.deserialize(exchange.getMessage().getBody(String.class));
-        assertTrue(json.getBoolean("deleteMarker"));
-        assertEquals("v3", json.getString("versionId"));
+        assertTrue(json.getBoolean("DeleteMarker"));
+        assertEquals("v3", json.getString("VersionId"));
         assertEquals("application/json", exchange.getMessage().getHeader(Exchange.CONTENT_TYPE));
     }
 
@@ -153,9 +156,9 @@ class AWS2S3JsonDataTypeTransformerTest {
         assertInstanceOf(String.class, exchange.getMessage().getBody());
         JsonArray json = (JsonArray) Jsoner.deserialize(exchange.getMessage().getBody(String.class));
         assertEquals(2, json.size());
-        assertEquals("a.txt", json.getJsonObject(0).getString("key"));
-        assertEquals(1L, json.getJsonObject(0).getLong("size"));
-        assertEquals("b.txt", json.getJsonObject(1).getString("key"));
+        assertEquals("a.txt", json.getJsonObject(0).getString("Key"));
+        assertEquals(1L, json.getJsonObject(0).getLong("Size"));
+        assertEquals("b.txt", json.getJsonObject(1).getString("Key"));
         assertEquals("application/json", exchange.getMessage().getHeader(Exchange.CONTENT_TYPE));
     }
 

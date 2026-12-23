@@ -41,6 +41,7 @@ import software.amazon.awssdk.services.sqs.model.SendMessageBatchResultEntry;
 import software.amazon.awssdk.services.sqs.model.SendMessageResponse;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
@@ -73,9 +74,9 @@ class AWS2SQSJsonDataTypeTransformerTest {
 
         assertInstanceOf(String.class, exchange.getMessage().getBody());
         JsonObject json = (JsonObject) Jsoner.deserialize(exchange.getMessage().getBody(String.class));
-        assertEquals("msg-1", json.getString("messageId"));
-        assertEquals("md5-1", json.getString("md5OfMessageBody"));
-        assertEquals("seq-1", json.getString("sequenceNumber"));
+        assertEquals("msg-1", json.getString("MessageId"));
+        assertEquals("md5-1", json.getString("MD5OfMessageBody"));
+        assertEquals("seq-1", json.getString("SequenceNumber"));
         assertEquals("application/json", exchange.getMessage().getHeader(Exchange.CONTENT_TYPE));
     }
 
@@ -90,11 +91,14 @@ class AWS2SQSJsonDataTypeTransformerTest {
         assertInstanceOf(String.class, exchange.getMessage().getBody());
         JsonArray json = (JsonArray) Jsoner.deserialize(exchange.getMessage().getBody(String.class));
         assertEquals(2, json.size());
-        assertEquals("m-1", json.getJsonObject(0).getString("messageId"));
-        assertEquals("rh-1", json.getJsonObject(0).getString("receiptHandle"));
-        assertEquals("hello", json.getJsonObject(0).getString("body"));
-        assertEquals("m-2", json.getJsonObject(1).getString("messageId"));
-        assertEquals("world", json.getJsonObject(1).getString("body"));
+        assertEquals("m-1", json.getJsonObject(0).getString("MessageId"));
+        assertEquals("rh-1", json.getJsonObject(0).getString("ReceiptHandle"));
+        assertEquals("hello", json.getJsonObject(0).getString("Body"));
+        assertEquals("m-2", json.getJsonObject(1).getString("MessageId"));
+        assertEquals("world", json.getJsonObject(1).getString("Body"));
+        // the SDK leaves Attributes and MessageAttributes unset: auto-construct maps are omitted
+        assertFalse(json.getJsonObject(0).containsKey("Attributes"));
+        assertFalse(json.getJsonObject(0).containsKey("MessageAttributes"));
         assertEquals("application/json", exchange.getMessage().getHeader(Exchange.CONTENT_TYPE));
     }
 
@@ -110,11 +114,12 @@ class AWS2SQSJsonDataTypeTransformerTest {
 
         assertInstanceOf(String.class, exchange.getMessage().getBody());
         JsonObject json = (JsonObject) Jsoner.deserialize(exchange.getMessage().getBody(String.class));
-        JsonArray successful = json.getJsonArray("successful");
+        JsonArray successful = json.getJsonArray("Successful");
         assertEquals(1, successful.size());
-        assertEquals("1", successful.getJsonObject(0).getString("id"));
-        assertEquals("m-1", successful.getJsonObject(0).getString("messageId"));
-        assertEquals(0, json.getJsonArray("failed").size());
+        assertEquals("1", successful.getJsonObject(0).getString("Id"));
+        assertEquals("m-1", successful.getJsonObject(0).getString("MessageId"));
+        // Failed is set to an empty list, not left unset: it is written as []
+        assertEquals(0, json.getJsonArray("Failed").size());
         assertEquals("application/json", exchange.getMessage().getHeader(Exchange.CONTENT_TYPE));
     }
 
@@ -132,9 +137,11 @@ class AWS2SQSJsonDataTypeTransformerTest {
 
         assertInstanceOf(String.class, exchange.getMessage().getBody());
         JsonObject json = (JsonObject) Jsoner.deserialize(exchange.getMessage().getBody(String.class));
-        JsonObject attribute = json.getJsonObject("messageAttributes").getJsonObject("bin");
-        assertEquals("Binary", attribute.getString("dataType"));
-        assertEquals("YWJj", attribute.getString("binaryValue"));
+        JsonObject attribute = json.getJsonObject("MessageAttributes").getJsonObject("bin");
+        assertEquals("Binary", attribute.getString("DataType"));
+        assertEquals("YWJj", attribute.getString("BinaryValue"));
+        assertFalse(attribute.containsKey("StringListValues"));
+        assertFalse(attribute.containsKey("BinaryListValues"));
         assertEquals("application/json", exchange.getMessage().getHeader(Exchange.CONTENT_TYPE));
     }
 
