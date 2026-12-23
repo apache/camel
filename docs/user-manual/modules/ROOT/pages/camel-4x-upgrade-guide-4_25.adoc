@@ -4582,6 +4582,14 @@ The endpoint now fails to start with an `IllegalArgumentException` when the `sta
 as `statusInterval=-1`. Before, the consumer started, and then every poll failed after reading the first message, so
 nothing was routed. Use `statusInterval=0` to turn the status updates off, or a positive number of seconds.
 
+=== camel-thrift - the consumer uses the exchangeProtocol option
+
+A `thrift` consumer now reads the calls and writes the replies with the protocol of the `exchangeProtocol` option, as
+the producer does. Before, the consumer ignored the option and always used `BINARY`. A consumer with
+`exchangeProtocol=JSON` or `exchangeProtocol=COMPACT` now needs clients that use the same protocol; set
+`exchangeProtocol=BINARY` (the default) to keep serving binary clients. With `negotiationType=SSL`, `compressionType=ZLIB`
+or `exchangeProtocol=SJSON` the consumer still uses `BINARY`.
+
 === camel-json-validator - allowContextMapAll is no longer an option
 
 `allowContextMapAll` is no longer listed as an option of the `json-validator` endpoint. It was inherited from the
