@@ -91,9 +91,9 @@ Supported modalities are text, images and ordered combinations of text and image
 Audio, video, file IDs, hosted image URLs and other modalities are rejected; no transcription,
 OCR, URL fetching or modality conversion service is invoked.
 The native image representation follows the Decisions guide: an inline base64 data URL for
-PNG, JPEG, GIF or WebP. Use the Camel-managed OpenAI Java SDK (4.78.0 or newer, which includes
-Decisions). The generic API reference may describe additional forms; this adapter validates
-the forms supported by this integration.
+PNG, JPEG, GIF or WebP. Use the Camel-managed OpenAI Java SDK (4.91.0 or newer 4.x, which has
+the Decisions classes that this adapter uses). The generic API reference may describe additional
+forms; this adapter validates the forms supported by this integration.
 
 For a single image in the message body, set `Content-Type` to the image MIME type, for example
 `image/png`. The body may be a `byte[]`, `InputStream`, Camel `StreamCache`, or plain base64

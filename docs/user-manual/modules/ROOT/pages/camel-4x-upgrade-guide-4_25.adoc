@@ -1659,6 +1659,60 @@ startup reached the model. When the tools listed after the reconnect differ, a W
 unreachable at startup still publishes the tools of its first listing. Set `mcpToolRefresh=true` (the default) to
 follow the tools of the server.
 
+=== camel-openai - Java code that builds Decisions requests may have to change
+
+Camel uses `openai-java` 4.101.0, which changes the classes of the Decisions API. The other operations and the
+`openai-decisions` Semantic expert are not affected. Java code that builds the request of `openai:decisions` with a text
+input and with instructions given as a `String` is not affected either.
+
+Other code that builds the request may have to be changed and compiled again. Without that, it fails with a
+`NoSuchMethodError` or a `ClassCastException`:
+
+* The input of a request is now a list of `DecisionInputItem`. Replace `inputOfDecisionInputMessages` with
+  `inputOfDecisionInputItems`, and `DecisionInputMessage.builder()` with `DecisionInputMessage.User.builder()`:
++
+[source,java]
+----
+var message = DecisionInputMessage.User.builder().contentOfParts(parts).build();
+var request = DecisionCreateParams.builder()
+    .model("gpt-6-luna")
+    .inputOfDecisionInputItems(List.of(
+        DecisionInputItem.ofDecisionInputMessage(DecisionInputMessage.ofUser(message))))
+    .addPredicateQuestion("Is the device damaged?")
+    .build();
+----
+* The `instructions()` method of a question now returns an `Instructions` object instead of a `String`. Use
+  `instructions().asString()` to read the text.
+* The `instructions(JsonField)` method of the question builders now takes an `Instructions` value instead of a `String`.
+  Use `instructions(String)` to set the text.
+
+As before, Camel accepts only text and user messages with text or inline images. It rejects the other input items and
+the instructions with images or JSON that the new classes can build. The prompt cache settings that the new classes add
+to a request are accepted.
+
+=== camel-spring-ai - new default models of the Spring AI OpenAI provider
+
+Camel uses Spring AI 2.1.1, which changes the models that its OpenAI provider uses when the application does not set
+one:
+
+[options="header"]
+|===
+| Spring AI model | Before | Now
+| `OpenAiChatModel`, `OpenAiResponsesChatModel` | `gpt-5-mini` | `gpt-5.4-mini`
+| `OpenAiImageModel` | `gpt-image-1-mini` | `gpt-image-2.6-flare`
+|===
+
+OpenAI has shut down the previous models, so an application that relied on them already fails when it calls OpenAI. To
+use another model than the new default, set it in the options of the model, for example with
+`OpenAiChatOptions.builder().model(...)`. This also applies to an OpenAI-compatible server that still serves the
+previous models.
+
+=== camel-spring-ai-chat - the reasoning summary of OpenAiResponsesChatModel has paragraphs
+
+With Spring AI 2.1.1, `OpenAiResponsesChatModel` separates the entries of a reasoning summary with a blank line. Before,
+it joined them without a separator. The `CamelSpringAiChatReasoning` header, and the `reasoning` entry of the
+`CamelSpringAiChatResponseMetadata` header, therefore have a different text when a summary has more than one entry.
+
 === camel-docling - the OAuth token of oauthProfile is resolved per request
 
 With `oauthProfile`, the endpoint used to resolve the access token once at startup and bake it into the

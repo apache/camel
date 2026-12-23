@@ -434,7 +434,7 @@
         <mcp-java-sdk-version>2.2.0</mcp-java-sdk-version>
         <mssql-jdbc-version>13.6.3.jre11</mssql-jdbc-version>
         <ojdbc-version>23.26.4.0.0</ojdbc-version>
-        <openai-java-version>4.78.0</openai-java-version>
+        <openai-java-version>4.101.0</openai-java-version>
         <openapi-generator-version>7.28.0</openapi-generator-version>
         <openjpa-version>4.1.1</openjpa-version>
         <opensearch-rest-client-version>3.10.1</opensearch-rest-client-version>
@@ -519,7 +519,7 @@
         <snmp4j-version>3.13.2</snmp4j-version>
         <solr-version>10.1.0</solr-version>
         <splunk-version>1.9.5_1</splunk-version>
-        <spring-ai-version>2.1.0</spring-ai-version>
+        <spring-ai-version>2.1.1</spring-ai-version>
         <spring-cloud-config-version>5.1.1</spring-cloud-config-version>
         <spring-batch-version>6.1.1</spring-batch-version>
         <spring-boot-version>4.2.1</spring-boot-version>

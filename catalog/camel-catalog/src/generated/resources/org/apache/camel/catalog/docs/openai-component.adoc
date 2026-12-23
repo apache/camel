@@ -58,9 +58,10 @@ var response = template.requestBody("openai:decisions", request, Decision.class)
 double probability = response.answers().get(0).asPredicate().probability();
 ----
 
-Use a model and API endpoint that implement Decisions. Inputs are text or native ordered
-text/image messages; images use inline PNG, JPEG, GIF or WebP base64 data URLs. Other input
-modalities and hosted image URLs are rejected by this integration. Requests contain 1–200
+Use a model and API endpoint that implement Decisions. Inputs are text or native ordered user
+messages with text and images; images use inline PNG, JPEG, GIF or WebP base64 data URLs. The
+instructions of a question are text. Other input items and modalities, and hosted image URLs, are
+rejected by this integration. The prompt cache settings of the request are sent as they are. Requests contain 1–200
 questions and at most 128 images. Responses are validated against the complete request before
 returning any result. OpenAI predicate probabilities have no built-in Boolean threshold.
 
