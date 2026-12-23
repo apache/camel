@@ -21,7 +21,6 @@ import java.io.InputStream;
 import java.io.Reader;
 import java.nio.file.Path;
 import java.util.Collection;
-import java.util.HashMap;
 import java.util.Map;
 
 import javax.xml.transform.Source;
@@ -54,7 +53,7 @@ import tools.jackson.databind.json.JsonMapper;
 public class SimpleNotificationProducer extends DefaultProducer {
     private static final Logger LOG = LoggerFactory.getLogger(SimpleNotificationProducer.class);
     private static final ObjectMapper JSON_MAPPER = JsonMapper.builderWithJackson2Defaults().build();
-    private SmnClient smnClient;
+    private volatile SmnClient smnClient;
 
     public SimpleNotificationProducer(SimpleNotificationEndpoint endpoint) {
         super(endpoint);
@@ -65,7 +64,12 @@ public class SimpleNotificationProducer extends DefaultProducer {
         ClientConfigurations clientConfigurations = new ClientConfigurations();
 
         if (smnClient == null) {
-            validateAndInitializeSmnClient((SimpleNotificationEndpoint) super.getEndpoint(), clientConfigurations);
+            // concurrent first messages must not each create a client
+            synchronized (this) {
+                if (smnClient == null) {
+                    validateAndInitializeSmnClient((SimpleNotificationEndpoint) super.getEndpoint(), clientConfigurations);
+                }
+            }
         }
 
         String service = ((SimpleNotificationEndpoint) super.getEndpoint()).getSmnService();
@@ -135,12 +139,15 @@ public class SimpleNotificationProducer extends DefaultProducer {
                 if (LOG.isDebugEnabled()) {
                     LOG.debug("Publishing as templated message");
                 }
+                // any Map of tags, not only a HashMap
+                @SuppressWarnings("unchecked")
+                Map<String, String> tags = exchange.getProperty(SmnProperties.TEMPLATE_TAGS, Map.class);
                 apiBody = new PublishMessageRequestBody()
                         .withMessage(toMessage(exchange.getMessage()))
                         .withSubject(clientConfigurations.getSubject())
                         .withTimeToLive(String.valueOf(clientConfigurations.getMessageTtl()))
                         .withMessageTemplateName((String) exchange.getProperty(SmnProperties.TEMPLATE_NAME))
-                        .withTags((HashMap<String, String>) exchange.getProperty(SmnProperties.TEMPLATE_TAGS));
+                        .withTags(tags);
 
                 response = smnClient.publishMessage(new PublishMessageRequest()
                         .withBody(apiBody)
@@ -322,7 +329,7 @@ public class SimpleNotificationProducer extends DefaultProducer {
      * @param  clientConfigurations
      * @return
      */
-    private SmnClient initializeClient(ClientConfigurations clientConfigurations) {
+    SmnClient initializeClient(ClientConfigurations clientConfigurations) {
         if (LOG.isDebugEnabled()) {
             LOG.debug("Initializing Smn client");
         }
@@ -418,8 +425,8 @@ public class SimpleNotificationProducer extends DefaultProducer {
             LOG.debug("Inspecting notification subject value");
         }
         if (ObjectHelper.isEmpty(exchange.getProperty(SmnProperties.NOTIFICATION_SUBJECT))) {
-            if (LOG.isWarnEnabled()) {
-                LOG.warn("notification subject not found. defaulting to 'DEFAULT_SUBJECT'");
+            if (LOG.isDebugEnabled()) {
+                LOG.debug("notification subject not found. defaulting to 'DEFAULT_SUBJECT'");
             }
             clientConfigurations.setSubject("DEFAULT_SUBJECT");
         } else {
@@ -431,12 +438,13 @@ public class SimpleNotificationProducer extends DefaultProducer {
             LOG.debug("Inspecting TTL");
         }
         if (ObjectHelper.isEmpty(exchange.getProperty(SmnProperties.NOTIFICATION_TTL))) {
-            if (LOG.isWarnEnabled()) {
-                LOG.warn("TTL not found. defaulting to default value {}", simpleNotificationEndpoint.getMessageTtl());
+            if (LOG.isDebugEnabled()) {
+                LOG.debug("TTL not found. defaulting to default value {}", simpleNotificationEndpoint.getMessageTtl());
             }
             clientConfigurations.setMessageTtl(simpleNotificationEndpoint.getMessageTtl());
         } else {
-            clientConfigurations.setMessageTtl((int) exchange.getProperty(SmnProperties.NOTIFICATION_TTL));
+            // a String (such as a constant in XML or YAML) or a Long is converted
+            clientConfigurations.setMessageTtl(exchange.getProperty(SmnProperties.NOTIFICATION_TTL, Integer.class));
         }
     }
 }
