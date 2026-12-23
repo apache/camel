@@ -692,7 +692,9 @@ public interface JettyHttp12EndpointBuilderFactory {
          * The SSL/TLS configuration (SSLContextParameters) of the connector
          * that this endpoint creates for its port. When not set, the
          * sslContextParameters of the component is used, or the global ones
-         * with useGlobalSslContextParameters.
+         * with useGlobalSslContextParameters. All consumers on the same host
+         * and port share one connector, so they must use the same
+         * SSLContextParameters instance, or none.
          * 
          * The option is a:
          * <code>org.apache.camel.support.jsse.SSLContextParameters</code> type.
@@ -710,7 +712,9 @@ public interface JettyHttp12EndpointBuilderFactory {
          * The SSL/TLS configuration (SSLContextParameters) of the connector
          * that this endpoint creates for its port. When not set, the
          * sslContextParameters of the component is used, or the global ones
-         * with useGlobalSslContextParameters.
+         * with useGlobalSslContextParameters. All consumers on the same host
+         * and port share one connector, so they must use the same
+         * SSLContextParameters instance, or none.
          * 
          * The option will be converted to a
          * <code>org.apache.camel.support.jsse.SSLContextParameters</code> type.
@@ -1057,9 +1061,13 @@ public interface JettyHttp12EndpointBuilderFactory {
             return this;
         }
         /**
-         * Servlet Filter beans from the registry, comma-separated, to add in
-         * front of the endpoint path (and the paths below it with
-         * matchOnUriPrefix). Each filter gets the filter init parameters.
+         * Servlet Filter beans from the registry, comma-separated, that run
+         * once for each request this endpoint serves (also when the request
+         * matches a Rest DSL path template, or the paths below it with
+         * matchOnUriPrefix). Each filter gets the filter init parameters. A
+         * filter bean that several endpoints on the same port use is
+         * initialized once, with the filter init parameters of the endpoint
+         * that starts first.
          * 
          * The option is a:
          * <code>java.util.List&lt;jakarta.servlet.Filter&gt;</code> type.
@@ -1074,9 +1082,13 @@ public interface JettyHttp12EndpointBuilderFactory {
             return this;
         }
         /**
-         * Servlet Filter beans from the registry, comma-separated, to add in
-         * front of the endpoint path (and the paths below it with
-         * matchOnUriPrefix). Each filter gets the filter init parameters.
+         * Servlet Filter beans from the registry, comma-separated, that run
+         * once for each request this endpoint serves (also when the request
+         * matches a Rest DSL path template, or the paths below it with
+         * matchOnUriPrefix). Each filter gets the filter init parameters. A
+         * filter bean that several endpoints on the same port use is
+         * initialized once, with the filter init parameters of the endpoint
+         * that starts first.
          * 
          * The option will be converted to a
          * <code>java.util.List&lt;jakarta.servlet.Filter&gt;</code> type.

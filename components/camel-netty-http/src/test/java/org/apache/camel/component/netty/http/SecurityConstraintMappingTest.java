@@ -18,6 +18,7 @@ package org.apache.camel.component.netty.http;
 
 import org.junit.jupiter.api.Test;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 
@@ -113,6 +114,80 @@ public class SecurityConstraintMappingTest {
         assertNull(matcher.restricted("/public/open"));
         assertNull(matcher.restricted("/index"));
         assertNull(matcher.restricted("/index.html"));
+    }
+
+    @Test
+    public void inclusionMatchesPathWithTrailingSlash() {
+        SecurityConstraintMapping matcher = new SecurityConstraintMapping();
+        matcher.addInclusion("/admin");
+
+        assertNotNull(matcher.restricted("/admin"));
+        assertNotNull(matcher.restricted("/admin/"));
+        assertNotNull(matcher.restricted("/ADMIN/"));
+        assertNull(matcher.restricted("/admin/x"));
+        assertNull(matcher.restricted("/admin/x/"));
+        assertNull(matcher.restricted("/adminx/"));
+    }
+
+    @Test
+    public void inclusionWithTrailingSlashMatchesPathWithout() {
+        SecurityConstraintMapping matcher = new SecurityConstraintMapping();
+        matcher.addInclusion("/admin/");
+
+        assertNotNull(matcher.restricted("/admin/"));
+        assertNotNull(matcher.restricted("/admin"));
+        assertNull(matcher.restricted("/admin/x"));
+    }
+
+    @Test
+    public void regexInclusionMatchesPathWithTrailingSlash() {
+        SecurityConstraintMapping matcher = new SecurityConstraintMapping();
+        matcher.addInclusion("/reports/[0-9]+");
+
+        assertNotNull(matcher.restricted("/reports/42"));
+        assertNotNull(matcher.restricted("/reports/42/"));
+        assertNull(matcher.restricted("/reports/x/"));
+    }
+
+    @Test
+    public void rootInclusionMatchesEmptyPath() {
+        SecurityConstraintMapping matcher = new SecurityConstraintMapping();
+        matcher.addInclusion("/");
+
+        assertNotNull(matcher.restricted(""));
+        assertNotNull(matcher.restricted("/"));
+        assertNull(matcher.restricted("/x"));
+    }
+
+    @Test
+    public void wildcardInclusionMatchesPathWithAndWithoutTrailingSlash() {
+        SecurityConstraintMapping matcher = new SecurityConstraintMapping();
+        matcher.addInclusion("/admin/*");
+
+        assertNotNull(matcher.restricted("/admin"));
+        assertNotNull(matcher.restricted("/admin/"));
+        assertNotNull(matcher.restricted("/admin/x/"));
+        assertNull(matcher.restricted("/adminx"));
+    }
+
+    @Test
+    public void rolesOfInclusionApplyToPathWithTrailingSlash() {
+        SecurityConstraintMapping matcher = new SecurityConstraintMapping();
+        matcher.addInclusion("/*", "user");
+        matcher.addInclusion("/admin", "admin");
+
+        assertEquals("admin", matcher.restricted("/admin"));
+        assertEquals("admin", matcher.restricted("/admin/"));
+        assertEquals("user", matcher.restricted("/other/"));
+    }
+
+    @Test
+    public void exclusionMatchesPathOnlyAsItIs() {
+        SecurityConstraintMapping matcher = new SecurityConstraintMapping();
+        matcher.addExclusion("/public");
+
+        assertNull(matcher.restricted("/public"));
+        assertNotNull(matcher.restricted("/public/"));
     }
 
 }

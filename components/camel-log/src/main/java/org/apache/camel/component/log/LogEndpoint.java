@@ -54,6 +54,7 @@ public class LogEndpoint extends ProcessorEndpoint implements LineNumberAware {
     private volatile Processor logger;
     private Logger providedLogger;
     private ExchangeFormatter localFormatter;
+    private boolean showExchangePatternSet;
     private int lineNumber;
     private String location;
 
@@ -79,8 +80,9 @@ public class LogEndpoint extends ProcessorEndpoint implements LineNumberAware {
               description = "Whether the groupInterval throughput logging skips an interval in which no new exchanges"
                             + " arrived. If false, it logs the statistics every interval.")
     private boolean groupActiveOnly = true;
-    @UriParam(description = "The delay, in milliseconds, before the groupInterval throughput logging logs its first"
-                            + " statistics. If not set, 1000 is used.")
+    @UriParam(defaultValue = "1000",
+              description = "The delay, in milliseconds, before the groupInterval throughput logging logs its first"
+                            + " statistics.")
     private Long groupDelay;
     @UriParam(description = "Whether to mask sensitive values, such as passwords and passphrases, in the log message. If not"
                             + " set, the logMask setting of the route, or of the CamelContext, is used. A"
@@ -100,7 +102,8 @@ public class LogEndpoint extends ProcessorEndpoint implements LineNumberAware {
     private boolean showExchangeId;
     @UriParam(label = "formatting",
               description = "Show the exchange pattern (InOnly or InOut). When none of the formatting options is set, the"
-                            + " endpoint uses the default output of the component, which shows the exchange pattern anyway.")
+                            + " endpoint uses the default output of the component, which shows the exchange pattern. Set this"
+                            + " option to false to hide it.")
     private boolean showExchangePattern;
     @UriParam(label = "formatting",
               description = "Show the exchange properties (only custom). Use showAllProperties to show both internal and custom properties.")
@@ -208,8 +211,10 @@ public class LogEndpoint extends ProcessorEndpoint implements LineNumberAware {
         if (this.localFormatter == null) {
 
             // are any options configured if not we can optimize to use shared default
-            boolean changed = showExchangePattern || !skipBodyLineSeparator || !showBody || !showBodyType || maxChars != 10000
-                    || style != DefaultExchangeFormatter.OutputStyle.Default || plain;
+            // the shared default shows the exchange pattern, so setting showExchangePattern (also to false) is a change
+            boolean changed
+                    = showExchangePatternSet || !skipBodyLineSeparator || !showBody || !showBodyType || maxChars != 10000
+                            || style != DefaultExchangeFormatter.OutputStyle.Default || plain;
             changed |= showRouteId || showRouteGroup;
             changed |= showExchangeId || showProperties || showAllProperties || showVariables || showHeaders || showException
                     || showCaughtException
@@ -429,8 +434,7 @@ public class LogEndpoint extends ProcessorEndpoint implements LineNumberAware {
     }
 
     /**
-     * The delay, in milliseconds, before the groupInterval throughput logging logs its first statistics. If not set,
-     * 1000 is used.
+     * The delay, in milliseconds, before the groupInterval throughput logging logs its first statistics.
      */
     public void setGroupDelay(Long groupDelay) {
         this.groupDelay = groupDelay;
@@ -522,10 +526,11 @@ public class LogEndpoint extends ProcessorEndpoint implements LineNumberAware {
 
     /**
      * Show the exchange pattern (InOnly or InOut). When none of the formatting options is set, the endpoint uses the
-     * default output of the component, which shows the exchange pattern anyway.
+     * default output of the component, which shows the exchange pattern. Set this option to false to hide it.
      */
     public void setShowExchangePattern(boolean showExchangePattern) {
         this.showExchangePattern = showExchangePattern;
+        this.showExchangePatternSet = true;
     }
 
     public boolean isShowProperties() {

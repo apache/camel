@@ -34,6 +34,7 @@ public class QueueConfiguration implements Cloneable {
                            + " https://accountName.queue.core.windows.net of its queue service. If the credentials option is"
                            + " set, the account name of those credentials gives the address instead. Not used when"
                            + " serviceClient is set.")
+    @Metadata(required = true)
     private String accountName;
     @UriPath(description = "The name of the queue. Required for the consumer and for each producer operation except"
                            + " listQueues. The CamelAzureStorageQueueName header replaces this option for the producer.")
@@ -57,7 +58,7 @@ public class QueueConfiguration implements Cloneable {
                             + " connect.")
     @Metadata(autowired = true)
     private QueueServiceClient serviceClient;
-    @UriParam(label = "producer",
+    @UriParam(label = "producer", defaultValue = "sendMessage",
               description = "The operation that the producer performs. The CamelAzureStorageQueueOperation header replaces"
                             + " this option. If neither is set, the producer performs sendMessage.")
     private QueueOperationDefinition operation = QueueOperationDefinition.sendMessage;
@@ -107,7 +108,8 @@ public class QueueConfiguration implements Cloneable {
                             + " SHARED_KEY_CREDENTIAL both use the credentials option if it is set, and otherwise accountName"
                             + " and accessKey. AZURE_IDENTITY uses the DefaultAzureCredential of azure-identity, which takes"
                             + " the identity from environment variables, a managed identity or a developer tool login. If not"
-                            + " set, SHARED_KEY_CREDENTIAL is used when credentials is set, and otherwise SHARED_ACCOUNT_KEY.")
+                            + " set, SHARED_KEY_CREDENTIAL is used when credentials is set, and otherwise SHARED_ACCOUNT_KEY."
+                            + " The endpoint fails to start with any other value.")
     private CredentialType credentialType;
 
     public String getAccountName() {
@@ -285,7 +287,7 @@ public class QueueConfiguration implements Cloneable {
      * the credentials option if it is set, and otherwise accountName and accessKey. AZURE_IDENTITY uses the
      * DefaultAzureCredential of azure-identity, which takes the identity from environment variables, a managed identity
      * or a developer tool login. If not set, SHARED_KEY_CREDENTIAL is used when credentials is set, and otherwise
-     * SHARED_ACCOUNT_KEY.
+     * SHARED_ACCOUNT_KEY. The endpoint fails to start with any other value.
      */
     public void setCredentialType(CredentialType credentialType) {
         this.credentialType = credentialType;

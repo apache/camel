@@ -90,6 +90,15 @@ public class Timestream2QueryProducer extends DefaultProducer {
         return operation;
     }
 
+    private static void setNextToken(Message message, String nextToken) {
+        if (nextToken != null) {
+            message.setHeader(Timestream2Constants.NEXT_TOKEN, nextToken);
+        } else {
+            // the last page: a route that loops while the header is set stops
+            message.removeHeader(Timestream2Constants.NEXT_TOKEN);
+        }
+    }
+
     protected Timestream2Configuration getConfiguration() {
         return getEndpoint().getConfiguration();
     }
@@ -458,6 +467,10 @@ public class Timestream2QueryProducer extends DefaultProducer {
                 Integer maxResults = exchange.getIn().getHeader(Timestream2Constants.MAX_RESULTS, Integer.class);
                 builder.maxResults(maxResults);
             }
+            String nextToken = exchange.getIn().getHeader(Timestream2Constants.NEXT_TOKEN, String.class);
+            if (ObjectHelper.isNotEmpty(nextToken)) {
+                builder.nextToken(nextToken);
+            }
 
             ListScheduledQueriesResponse result;
             try {
@@ -468,6 +481,7 @@ public class Timestream2QueryProducer extends DefaultProducer {
             }
             Message message = getMessageForResponse(exchange);
             message.setBody(result);
+            setNextToken(message, result.nextToken());
         }
     }
 

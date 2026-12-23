@@ -35,7 +35,7 @@ public final class ConsulSessionProducer extends AbstractConsulProducer<SessionC
     @InvokeOnHeader(ConsulSessionActions.CREATE)
     protected void create(Message message) throws Exception {
         setBodyAndResult(message, getClient().createSession(message.getMandatoryBody(Session.class),
-                message.getHeader(ConsulConstants.CONSUL_DATACENTER, String.class)));
+                datacenter(message)));
     }
 
     @InvokeOnHeader(ConsulSessionActions.DESTROY)
@@ -44,9 +44,9 @@ public final class ConsulSessionProducer extends AbstractConsulProducer<SessionC
 
         if (ObjectHelper.isEmpty(sessionId)) {
             getClient().destroySession(message.getMandatoryBody(String.class),
-                    message.getHeader(ConsulConstants.CONSUL_DATACENTER, String.class));
+                    datacenter(message));
         } else {
-            getClient().destroySession(sessionId, message.getHeader(ConsulConstants.CONSUL_DATACENTER, String.class));
+            getClient().destroySession(sessionId, datacenter(message));
         }
 
         setBodyAndResult(message, null, true);
@@ -59,17 +59,17 @@ public final class ConsulSessionProducer extends AbstractConsulProducer<SessionC
         if (ObjectHelper.isEmpty(sessionId)) {
             setBodyAndResult(message,
                     getClient().getSessionInfo(message.getMandatoryBody(String.class),
-                            message.getHeader(ConsulConstants.CONSUL_DATACENTER, String.class)).orElse(null));
+                            datacenter(message)).orElse(null));
         } else {
             setBodyAndResult(message,
-                    getClient().getSessionInfo(sessionId, message.getHeader(ConsulConstants.CONSUL_DATACENTER, String.class))
+                    getClient().getSessionInfo(sessionId, datacenter(message))
                             .orElse(null));
         }
     }
 
     @InvokeOnHeader(ConsulSessionActions.LIST)
     protected void list(Message message) throws Exception {
-        setBodyAndResult(message, getClient().listSessions(message.getHeader(ConsulConstants.CONSUL_DATACENTER, String.class)));
+        setBodyAndResult(message, getClient().listSessions(datacenter(message)));
     }
 
     @InvokeOnHeader(ConsulSessionActions.RENEW)
@@ -78,12 +78,17 @@ public final class ConsulSessionProducer extends AbstractConsulProducer<SessionC
 
         if (ObjectHelper.isEmpty(sessionId)) {
             setBodyAndResult(message,
-                    getClient().renewSession(message.getHeader(ConsulConstants.CONSUL_DATACENTER, String.class),
+                    getClient().renewSession(datacenter(message),
                             message.getMandatoryBody(String.class)).orElse(null));
         } else {
             setBodyAndResult(message,
-                    getClient().renewSession(message.getHeader(ConsulConstants.CONSUL_DATACENTER, String.class), sessionId)
+                    getClient().renewSession(datacenter(message), sessionId)
                             .orElse(null));
         }
+    }
+
+    private String datacenter(Message message) {
+        // the header overrides the datacenter option, as in the other producers
+        return message.getHeader(ConsulConstants.CONSUL_DATACENTER, getConfiguration().getDatacenter(), String.class);
     }
 }

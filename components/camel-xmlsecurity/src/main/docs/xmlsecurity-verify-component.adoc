@@ -102,7 +102,7 @@ signature has the following structure (Variables are surrounded by `[]`).
        <SignedInfo>
              <Reference URI="">
                    <Transform Algorithm="http://www.w3.org/2000/09/xmldsig#enveloped-signature"/>
-                   (<Transform>)* <!-- By default "http://www.w3.org/2006/12/xml-c14n11" is added to the transforms -->
+                   (<Transform>)* <!-- By default "http://www.w3.org/TR/2001/REC-xml-c14n-20010315" is added to the transforms -->
                    <DigestMethod>
                    <DigestValue>
              </Reference>
@@ -128,7 +128,7 @@ signature has the structure:
 <Signature Id="generated_unique_signature_id">
   <SignedInfo>
          <Reference URI="#generated_unique_object_id" type="[optional_type_value]">
-               (<Transform>)* <!-- By default "http://www.w3.org/2006/12/xml-c14n11" is added to the transforms -->
+               (<Transform>)* <!-- By default "http://www.w3.org/TR/2001/REC-xml-c14n-20010315" is added to the transforms -->
                <DigestMethod>
                <DigestValue>
          </Reference>
@@ -166,7 +166,7 @@ Elements):
       <SignatureMethod>
       <Reference URI="#[id_value]" type="[optional_type_value]">
       <!-- reference URI contains the ID attribute value of the signed element -->
-            (<Transform>)* <!-- By default "http://www.w3.org/2006/12/xml-c14n11" is added to the transforms -->
+            (<Transform>)* <!-- By default "http://www.w3.org/TR/2001/REC-xml-c14n-20010315" is added to the transforms -->
             <DigestMethod>
             <DigestValue>
       </Reference>
@@ -302,7 +302,7 @@ signers whose certificate a CA issued, and to check revocation, implement a `Key
 Set it with the `keySelector` option, such as `keySelector=#mySelector`.
 
 In the example, the default signature algorithm
-`\http://www.w3.org/2000/09/xmldsig#rsa-sha1` is used. You can set the
+`\http://www.w3.org/2001/04/xmldsig-more#rsa-sha256` is used. You can set the
 signature algorithm of your choice by the option `signatureAlgorithm`
 (see below). The signer endpoint creates an _enveloping_ XML signature.
 If you want to create an _enveloped_ XML signature, then you must specify

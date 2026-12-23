@@ -39,7 +39,9 @@ public class Athena2ProducerHealthCheck extends AbstractHealthCheck {
     @Override
     protected void doCall(HealthCheckResultBuilder builder, Map<String, Object> options) {
         try {
-            if (ObjectHelper.isNotEmpty(athena2Endpoint.getConfiguration().getRegion())) {
+            // the region option is only used to build a client, not when a client is set or autowired
+            if (athena2Endpoint.getConfiguration().getAmazonAthenaClient() == null
+                    && ObjectHelper.isNotEmpty(athena2Endpoint.getConfiguration().getRegion())) {
                 if (!AthenaClient.serviceMetadata().regions()
                         .contains(Region.of(athena2Endpoint.getConfiguration().getRegion()))) {
                     builder.message("The service is not supported in this region");

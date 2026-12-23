@@ -231,7 +231,7 @@ final class XmlPaths {
     }
 
     /** The document, parsed without its DTD or external entities, else null. */
-    private static Document parse(String xml) {
+    static Document parse(String xml) {
         try {
             DocumentBuilderFactory dbf = DocumentBuilderFactory.newInstance();
             dbf.setNamespaceAware(true);

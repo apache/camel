@@ -239,17 +239,17 @@ class ExpressionEvaluatorNotesTest {
 
     @Test
     void whatLooksLikeCsv() {
-        assertThat(ExpressionEvaluator.looksLikeCsv("PAY001,ORD001,Alice,not-a-number,EUR")).isTrue();
-        assertThat(ExpressionEvaluator.looksLikeCsv("id,amount\n1,10\n2,20\n")).isTrue();
-        assertThat(ExpressionEvaluator.looksLikeCsv("id;amount\n1;10")).isTrue();
-        assertThat(ExpressionEvaluator.looksLikeCsv("\"PAY001\",\"Alice\",\"EUR\"")).isTrue();
+        assertThat(BodyKinds.looksLikeCsv("PAY001,ORD001,Alice,not-a-number,EUR")).isTrue();
+        assertThat(BodyKinds.looksLikeCsv("id,amount\n1,10\n2,20\n")).isTrue();
+        assertThat(BodyKinds.looksLikeCsv("id;amount\n1;10")).isTrue();
+        assertThat(BodyKinds.looksLikeCsv("\"PAY001\",\"Alice\",\"EUR\"")).isTrue();
         // text with a comma, lines with another number of values, JSON, a List as Groovy prints it, XML
-        assertThat(ExpressionEvaluator.looksLikeCsv("Hello, world")).isFalse();
-        assertThat(ExpressionEvaluator.looksLikeCsv("a,b\nc")).isFalse();
-        assertThat(ExpressionEvaluator.looksLikeCsv("{\"a\": 1, \"b\": 2, \"c\": 3}")).isFalse();
-        assertThat(ExpressionEvaluator.looksLikeCsv("[[id:1, amount:100], [id:2, amount:200]]")).isFalse();
-        assertThat(ExpressionEvaluator.looksLikeCsv("<a>1,2,3</a>")).isFalse();
-        assertThat(ExpressionEvaluator.looksLikeCsv(null)).isFalse();
-        assertThat(ExpressionEvaluator.looksLikeCsv("  ")).isFalse();
+        assertThat(BodyKinds.looksLikeCsv("Hello, world")).isFalse();
+        assertThat(BodyKinds.looksLikeCsv("a,b\nc")).isFalse();
+        assertThat(BodyKinds.looksLikeCsv("{\"a\": 1, \"b\": 2, \"c\": 3}")).isFalse();
+        assertThat(BodyKinds.looksLikeCsv("[[id:1, amount:100], [id:2, amount:200]]")).isFalse();
+        assertThat(BodyKinds.looksLikeCsv("<a>1,2,3</a>")).isFalse();
+        assertThat(BodyKinds.looksLikeCsv(null)).isFalse();
+        assertThat(BodyKinds.looksLikeCsv("  ")).isFalse();
     }
 }

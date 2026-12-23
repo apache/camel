@@ -96,6 +96,9 @@ that the component creates. They are not used when you set a `connectionFactory`
 the single `ConnectionFactory` bean of the registry (`allowAutoWiredConnectionFactory`, enabled by default). When `brokerURL` is set on the component, and that connection factory is an `ActiveMQConnectionFactory`
 (also inside a Spring `CachingConnectionFactory`), the component writes the URL into it.
 
+The `username` and `password` options cannot be used with a Spring `CachingConnectionFactory` or
+`SingleConnectionFactory` that you set, or that is autowired: set the credentials on its target connection factory.
+
 == Examples
 
 The following examples connect to the broker of the `brokerURL` component option, see "Connecting to the broker".

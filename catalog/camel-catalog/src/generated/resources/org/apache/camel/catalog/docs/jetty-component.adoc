@@ -522,11 +522,24 @@ from("jetty:https://0.0.0.0:8443/myservice?sslContextParameters=#serverSsl")
 Without `sslContextParameters`, set `needClientAuth` (or `wantClientAuth`) in the `sslSocketConnectorProperties` of the
 component, as shown in the next section.
 
+==== Several consumers on the same host and port
+
+All consumers on the same host and port share one Jetty connector, which is created from the SSL configuration of the
+consumer that starts first. They must therefore use the same `SSLContextParameters` instance (for example the same bean
+reference, the `sslContextParameters` of the component, or the global SSL context parameters), or none. A consumer
+whose `sslContextParameters` differ from those of the connector fails to start with an `IllegalArgumentException`
+naming the host and port. Use another port for consumers that need another SSL configuration, such as a client
+certificate.
+
+An `http` endpoint that has `sslContextParameters` (also from the component or the global SSL context parameters) gets
+a TLS connector, and Camel logs a WARN, as the URI does not say so. Use `https` in the URI when TLS is intended.
+
 ==== Configuring general SSL properties
 
 With the `sslSocketConnectorProperties` option you can set properties of the
-Jetty `SslContextFactory.Server` of all the https connectors that the
-component creates. The keys are the names of the properties of
+Jetty `SslContextFactory.Server` of all the TLS connectors that the
+component creates (for `https` endpoints, and for `http` endpoints with
+`sslContextParameters`). The keys are the names of the properties of
 `SslContextFactory.Server`, and a property that does not exist fails the
 creation of the connector.
 

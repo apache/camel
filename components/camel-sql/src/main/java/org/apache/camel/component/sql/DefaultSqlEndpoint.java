@@ -80,7 +80,9 @@ public abstract class DefaultSqlEndpoint extends DefaultPollingEndpoint implemen
               description = "The number of rows that the JDBC driver fetches from the database at a time when more rows are"
                             + " needed (Statement.setFetchSize). It is a hint that the driver may ignore: a higher value"
                             + " reads a large result faster at the cost of memory. 0 (the default) does not set it, so the"
-                            + " driver default applies.")
+                            + " driver default applies. A negative value is passed to the driver"
+                            + " as well: the MySQL driver reads the rows one at a time with -2147483648 (Integer.MIN_VALUE). Most drivers"
+                            + " reject any other negative value.")
     private int fetchSize;
     @UriParam(label = "advanced",
               description = "A custom org.apache.camel.component.sql.SqlPrepareStatementStrategy that prepares the query"
@@ -271,7 +273,9 @@ public abstract class DefaultSqlEndpoint extends DefaultPollingEndpoint implemen
     /**
      * The number of rows that the JDBC driver fetches from the database at a time when more rows are needed
      * (Statement.setFetchSize). It is a hint that the driver may ignore: a higher value reads a large result faster at
-     * the cost of memory. 0 (the default) does not set it, so the driver default applies.
+     * the cost of memory. 0 (the default) does not set it, so the driver default applies. A negative value is passed to
+     * the driver as well: the MySQL driver reads the rows one at a time with -2147483648 (Integer.MIN_VALUE). Most
+     * drivers reject any other negative value.
      */
     public void setFetchSize(int fetchSize) {
         this.fetchSize = fetchSize;

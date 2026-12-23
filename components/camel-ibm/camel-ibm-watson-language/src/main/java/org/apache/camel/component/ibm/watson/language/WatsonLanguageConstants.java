@@ -28,7 +28,7 @@ public interface WatsonLanguageConstants {
      * The operation to perform, analyzeText or analyzeUrl. It replaces the operation option.
      */
     @Metadata(description = "The operation to perform, analyzeText or analyzeUrl. It replaces the operation option.",
-              javaType = "String")
+              javaType = "org.apache.camel.component.ibm.watson.language.WatsonLanguageOperations")
     String OPERATION = "CamelIBMWatsonLanguageOperation";
 
     // Natural Language Understanding headers

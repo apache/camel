@@ -43,13 +43,9 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
 /**
- * CAMEL-28687: the iterator must not keep the stream cache of every entry until the split ends. The body of an entry
- * shares the buffer of its in-memory cache, so holding the cache in the iterator would keep the decompressed bytes of
- * all the entries of a large archive in memory. The iterator keeps only the caches that spooled to a file, to close
- * their open file stream; the spool files themselves are deleted by the stream cache when the exchange completes.
- * <p>
- * The tests count the caches the iterator keeps, as a check that the bytes can be collected would depend on the garbage
- * collector.
+ * The stream caches of the entries: each entry is copied into its own cache, which is closed as soon as the entry is
+ * copied. The body stays readable, from the buffer of the cache or from its spool file, and the spool files are deleted
+ * by the stream cache when the exchange completes.
  */
 class TarIteratorStreamCacheTest extends CamelTestSupport {
 
@@ -59,7 +55,7 @@ class TarIteratorStreamCacheTest extends CamelTestSupport {
     private static final String LARGE = "large entry ".repeat(200);
 
     @TempDir
-    static Path dir;
+    Path dir;
 
     @Override
     protected CamelContext createCamelContext() throws Exception {
@@ -72,40 +68,54 @@ class TarIteratorStreamCacheTest extends CamelTestSupport {
     }
 
     @Test
-    void anInMemoryEntryIsNotKeptByTheIterator() throws Exception {
+    void inMemoryEntriesAreReadableAfterTheIteratorIsClosed() throws Exception {
         Exchange exchange = new DefaultExchange(context);
         List<Message> parts = new ArrayList<>();
         try (TarIterator iterator = new TarIterator(exchange, new ByteArrayInputStream(archive(SMALL, SMALL, SMALL)))) {
             while (iterator.hasNext()) {
                 parts.add(iterator.next());
-                // the iterator must hold no reference to the in-memory caches, so their bytes live only as long as
-                // their body
-                assertEquals(0, iterator.getCachedOutputStreamsToCloseCount());
             }
         }
-        assertEquals(3, parts.size());
         // each body still holds its own bytes after the next entries were read (CAMEL-26004), and after the iterator
         // is closed, as an in-memory body does not depend on the iterator
-        for (Message part : parts) {
-            assertEquals(SMALL, content(part));
-        }
+        assertEquals(List.of(SMALL, SMALL, SMALL), parts.stream().map(this::content).toList());
+        assertEquals(0, spoolFiles());
     }
 
     @Test
-    void onlySpooledEntriesAreKeptByTheIterator() throws Exception {
+    void onlyLargeEntriesSpoolAndTheirFilesAreDeletedWhenTheExchangeCompletes() throws Exception {
         Exchange exchange = new DefaultExchange(context);
+        List<Message> parts = new ArrayList<>();
         try (TarIterator iterator = new TarIterator(exchange, new ByteArrayInputStream(archive(LARGE, SMALL, LARGE)))) {
-            List<Message> parts = new ArrayList<>();
             while (iterator.hasNext()) {
                 parts.add(iterator.next());
             }
-            // only the two large entries spooled, so only their caches hold an open file stream to close
-            assertEquals(2, iterator.getCachedOutputStreamsToCloseCount());
-            assertEquals(2, spoolFiles());
-            assertEquals(List.of(LARGE, SMALL, LARGE), parts.stream().map(this::content).toList());
         }
+        // closing the caches and the iterator keeps the spool files, as the bodies are read from them
+        assertEquals(2, spoolFiles());
+        assertEquals(List.of(LARGE, SMALL, LARGE), parts.stream().map(this::content).toList());
 
         // the spool files are deleted by the stream cache itself, when the exchange completes
+        UnitOfWorkHelper.doneSynchronizations(exchange, exchange.getExchangeExtension().handoverCompletions());
+        assertEquals(0, spoolFiles());
+    }
+
+    @Test
+    void aSpooledEntryIsCompleteBeforeTheIteratorIsClosed() throws Exception {
+        // a block cipher writes its last block only when the stream of the spool file is closed, so the entry can be read
+        // here only if the iterator closed its cache, and does not keep a file open for every entry until the split ends
+        context.getStreamCachingStrategy().setSpoolCipher("AES/CBC/PKCS5Padding");
+        Exchange exchange = new DefaultExchange(context);
+        try (TarIterator iterator = new TarIterator(exchange, new ByteArrayInputStream(archive(LARGE, LARGE)))) {
+            int count = 0;
+            while (iterator.hasNext()) {
+                assertEquals(LARGE, content(iterator.next()));
+                count++;
+            }
+            assertEquals(2, count);
+            assertEquals(2, spoolFiles());
+        }
+
         UnitOfWorkHelper.doneSynchronizations(exchange, exchange.getExchangeExtension().handoverCompletions());
         assertEquals(0, spoolFiles());
     }
@@ -114,10 +124,9 @@ class TarIteratorStreamCacheTest extends CamelTestSupport {
     void theSpoolFileOfAnEntryThatFailsIsDeletedWhenTheExchangeCompletes() throws Exception {
         Exchange exchange = new DefaultExchange(context);
         try (TarIterator iterator = new TarIterator(exchange, new ByteArrayInputStream(archive(LARGE)))) {
-            // the entry spools past the threshold, then fails at the maximum size: the iterator never keeps its cache
+            // the entry spools past the threshold, then fails at the maximum size
             iterator.setMaxDecompressedSize(LARGE.length() - 1);
             assertThrows(RuntimeCamelException.class, iterator::hasNext);
-            assertEquals(0, iterator.getCachedOutputStreamsToCloseCount());
             assertEquals(1, spoolFiles());
         }
 
@@ -131,7 +140,7 @@ class TarIteratorStreamCacheTest extends CamelTestSupport {
         return context.getTypeConverter().convertTo(String.class, part.getBody());
     }
 
-    private static long spoolFiles() throws IOException {
+    private long spoolFiles() throws IOException {
         Path spool = dir.resolve("spool");
         if (!Files.exists(spool)) {
             return 0;

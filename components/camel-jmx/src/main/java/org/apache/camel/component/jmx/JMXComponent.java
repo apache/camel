@@ -22,6 +22,7 @@ import org.apache.camel.Endpoint;
 import org.apache.camel.spi.annotations.Component;
 import org.apache.camel.support.DefaultComponent;
 import org.apache.camel.support.PropertyBindingSupport;
+import org.apache.camel.util.ObjectHelper;
 import org.apache.camel.util.PropertiesHelper;
 
 /**
@@ -41,6 +42,10 @@ public class JMXComponent extends DefaultComponent {
         JMXEndpoint endpoint = new JMXEndpoint(uri, this);
         PropertyBindingSupport.bindProperties(getCamelContext(), endpoint, parameters);
 
+        if (ObjectHelper.isEmpty(remaining)) {
+            throw new IllegalArgumentException(
+                    "Must specify the serverURL: platform or the JMX service URL of a remote MBean server");
+        }
         endpoint.setServerURL(remaining);
 
         Map objectProperties = PropertiesHelper.extractProperties(parameters, "key.");
