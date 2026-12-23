@@ -74,7 +74,7 @@ camel dependency outdated [options]
 | `--resource-dir,--resource-dirs` | Additional resource directories to include in src/main/resources (recursive, preserving structure) |  | List
 | `--runtime` | Runtime (camel-main, spring-boot, quarkus) |  | RuntimeType
 | `--skip-plugins` | Skip plugins during export | false | boolean
-| `--spring-boot-version` | Spring Boot version | 4.2.0 | String
+| `--spring-boot-version` | Spring Boot version | 4.2.1 | String
 | `--transitive` | Also the transitive dependencies, with the dependency of the project that brings each in (VIA) |  | boolean
 | `--verbose` | Verbose output of startup activity (dependency resolution and downloading | false | boolean
 | `--yes,-y` | Automatically answer yes to confirmation prompts (e.g. when using --clean-dir) | false | boolean
