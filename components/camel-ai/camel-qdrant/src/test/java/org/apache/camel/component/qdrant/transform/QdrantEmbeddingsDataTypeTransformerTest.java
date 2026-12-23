@@ -27,6 +27,7 @@ import io.qdrant.client.grpc.Common;
 import io.qdrant.client.grpc.JsonWithInt.Value;
 import io.qdrant.client.grpc.Points;
 import org.apache.camel.Exchange;
+import org.apache.camel.TypeConversionException;
 import org.apache.camel.ai.CamelLangchain4jAttributes;
 import org.apache.camel.component.qdrant.QdrantHeaders;
 import org.apache.camel.impl.DefaultCamelContext;
@@ -69,6 +70,25 @@ class QdrantEmbeddingsDataTypeTransformerTest {
             assertThat(payload.get("source").getStringValue()).isEqualTo("doc.txt");
             assertThat(payload.get("index").getIntegerValue()).isEqualTo(3L);
             assertThat(payload.get("score").getDoubleValue()).isEqualTo(0.75);
+        }
+    }
+
+    @Test
+    void rejectsAStringPointIdThatIsNeitherANumberNorAUuid() throws Exception {
+        try (DefaultCamelContext context = new DefaultCamelContext()) {
+            context.start();
+
+            Exchange exchange = new DefaultExchange(context);
+            exchange.getMessage().setHeader(CamelLangchain4jAttributes.CAMEL_LANGCHAIN4J_EMBEDDING_VECTOR,
+                    new Embedding(new float[] { 0.1f, 0.2f, 0.3f }));
+            exchange.getMessage().setHeader(QdrantHeaders.POINT_ID, "point-1");
+            exchange.getMessage().setBody(TextSegment.from("hello"));
+
+            assertThatThrownBy(() -> new QdrantEmbeddingsDataTypeTransformer()
+                    .transform(exchange.getMessage(), DataType.ANY, DataType.ANY))
+                    .isInstanceOf(TypeConversionException.class)
+                    .hasRootCauseInstanceOf(IllegalArgumentException.class)
+                    .hasMessageContaining("point-1");
         }
     }
 

@@ -155,7 +155,7 @@ public class QdrantProducer extends DefaultAsyncProducer {
                     } else {
                         in.setHeader(QdrantHeaders.OPERATION_ID, r.getOperationId());
                         in.setHeader(QdrantHeaders.OPERATION_STATUS, r.getStatus().name());
-                        in.setHeader(QdrantHeaders.OPERATION_STATUS_VALUE, r.getStatus().getNumber());
+                        in.setHeader(QdrantHeaders.OPERATION_STATUS_VALUE, r.getStatusValue());
                     }
                 });
 
@@ -231,7 +231,7 @@ public class QdrantProducer extends DefaultAsyncProducer {
                     } else {
                         in.setHeader(QdrantHeaders.OPERATION_ID, r.getOperationId());
                         in.setHeader(QdrantHeaders.OPERATION_STATUS, r.getStatus().name());
-                        in.setHeader(QdrantHeaders.OPERATION_STATUS_VALUE, r.getStatus().getNumber());
+                        in.setHeader(QdrantHeaders.OPERATION_STATUS_VALUE, r.getStatusValue());
                     }
                 });
 
@@ -350,7 +350,7 @@ public class QdrantProducer extends DefaultAsyncProducer {
                     private void handle(T result, Throwable t) {
                         try {
                             consumer.accept(result, t);
-                        } catch (Exception e) {
+                        } catch (Throwable e) {
                             exchange.setException(e);
                         } finally {
                             callback.done(false);
