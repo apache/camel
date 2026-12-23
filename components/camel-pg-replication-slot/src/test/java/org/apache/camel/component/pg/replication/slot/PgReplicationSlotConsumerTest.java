@@ -18,9 +18,17 @@ package org.apache.camel.component.pg.replication.slot;
 
 import java.util.HashSet;
 import java.util.List;
+import java.util.concurrent.CopyOnWriteArrayList;
 
 import org.apache.camel.component.pg.replication.slot.PgReplicationSlotConsumerReconnectTest.FakeServer;
 import org.apache.camel.impl.DefaultCamelContext;
+import org.apache.logging.log4j.Level;
+import org.apache.logging.log4j.core.LogEvent;
+import org.apache.logging.log4j.core.LoggerContext;
+import org.apache.logging.log4j.core.appender.AbstractAppender;
+import org.apache.logging.log4j.core.config.Configuration;
+import org.apache.logging.log4j.core.config.LoggerConfig;
+import org.apache.logging.log4j.core.config.Property;
 import org.junit.jupiter.api.Test;
 import org.postgresql.replication.LogSequenceNumber;
 
@@ -79,5 +87,93 @@ class PgReplicationSlotConsumerTest {
             assertEquals(List.of("first", "second"), server.received);
             assertEquals(List.of(), server.pollFailures, "the polls failed");
         }
+    }
+
+    @Test
+    void existingSlotWithAnotherPluginLogsOneWarnAtStart() throws Exception {
+        FakeServer server = new FakeServer(new IllegalStateException("not used"));
+        server.slotPlugin = "wal2json";
+        List<String> warnings = captureWarnings(() -> {
+            try (DefaultCamelContext context = new DefaultCamelContext()) {
+                PgReplicationSlotConsumer consumer = startRoute(context, server);
+                server.publish("first");
+                pollUntilReceived(consumer, server, 1);
+
+                // the connection is lost: the reconnect does not log it again
+                server.stop();
+                server.start();
+                server.publish("second");
+                pollUntilReceived(consumer, server, 2);
+                assertEquals(2, server.connections.size(), "the consumer did not connect again");
+            }
+        });
+
+        assertEquals(List.of("The replication slot slot exists with the output plugin wal2json, not with the outputPlugin"
+                             + " test_decoding of the endpoint. PostgreSQL decodes the changes with the plugin of the slot"
+                             + " (wal2json)."),
+                warnings);
+    }
+
+    @Test
+    void existingSlotWithAnotherPluginLogsAWarnWithoutAutoCreateSlot() throws Exception {
+        FakeServer server = new FakeServer(new IllegalStateException("not used"));
+        server.slotPlugin = "pgoutput";
+        List<String> warnings = captureWarnings(() -> {
+            try (DefaultCamelContext context = new DefaultCamelContext()) {
+                startRoute(context, server, e -> e.setAutoCreateSlot(false));
+            }
+        });
+
+        assertEquals(1, warnings.size(), "the warnings: " + warnings);
+    }
+
+    @Test
+    void existingSlotWithTheSamePluginLogsNoWarn() throws Exception {
+        FakeServer server = new FakeServer(new IllegalStateException("not used"));
+        List<String> warnings = captureWarnings(() -> {
+            try (DefaultCamelContext context = new DefaultCamelContext()) {
+                PgReplicationSlotConsumer consumer = startRoute(context, server);
+                server.publish("first");
+                pollUntilReceived(consumer, server, 1);
+            }
+        });
+
+        assertEquals(List.of(), warnings);
+    }
+
+    /**
+     * Runs the action and returns the WARN messages that the consumer logged meanwhile (on the thread of the action).
+     */
+    private static List<String> captureWarnings(ThrowingRunnable action) throws Exception {
+        String name = PgReplicationSlotConsumer.class.getName();
+        List<String> warnings = new CopyOnWriteArrayList<>();
+        AbstractAppender appender = new AbstractAppender("warnings", null, null, false, Property.EMPTY_ARRAY) {
+            @Override
+            public void append(LogEvent event) {
+                if (event.getLevel() == Level.WARN) {
+                    warnings.add(event.getMessage().getFormattedMessage());
+                }
+            }
+        };
+        appender.start();
+        LoggerContext loggerContext = LoggerContext.getContext(false);
+        Configuration config = loggerContext.getConfiguration();
+        LoggerConfig loggerConfig = new LoggerConfig(name, Level.INFO, false);
+        loggerConfig.addAppender(appender, Level.WARN, null);
+        config.addLogger(name, loggerConfig);
+        loggerContext.updateLoggers();
+        try {
+            action.run();
+        } finally {
+            config.removeLogger(name);
+            loggerContext.updateLoggers();
+            appender.stop();
+        }
+        return warnings;
+    }
+
+    @FunctionalInterface
+    private interface ThrowingRunnable {
+        void run() throws Exception;
     }
 }

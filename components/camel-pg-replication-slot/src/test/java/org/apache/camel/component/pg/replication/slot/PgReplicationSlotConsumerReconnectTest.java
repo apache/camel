@@ -267,6 +267,8 @@ class PgReplicationSlotConsumerReconnectTest {
         int flushed;
         // when set, the LSN of every message, as the BEGIN and the first change of a transaction have the same LSN
         LogSequenceNumber sameLsn;
+        // the output plugin that the slot was created with (pg_replication_slots.plugin)
+        String slotPlugin = "test_decoding";
 
         FakeServer(Exception ioFailureCause) {
             this.ioFailureCause = ioFailureCause;
@@ -360,6 +362,7 @@ class PgReplicationSlotConsumerReconnectTest {
                 when(rs.next()).thenReturn(true);
                 // the slot exists and is not used by another connection
                 when(rs.getInt(1)).thenReturn(sql.contains("active = true") ? 0 : 1);
+                when(rs.getString(1)).thenAnswer(r -> server.slotPlugin);
                 PreparedStatement ps = mock(PreparedStatement.class);
                 when(ps.executeQuery()).thenAnswer(q -> {
                     query();
