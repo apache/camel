@@ -4468,3 +4468,10 @@ An endpoint with `credentialType` set to `AZURE_IDENTITY` or `TOKEN_CREDENTIAL`,
 `azureKeyCredential` option set, now authenticates with the given `credentialType` instead of the access key. Before,
 the access key options changed the `credentialType` to `ACCESS_KEY`. To keep the old behaviour, remove the access key
 options or set `credentialType=ACCESS_KEY`.
+
+=== camel-tahu - rebirthDebounceDelay of tahu-host is deprecated
+
+The `rebirthDebounceDelay` option is used only by an Edge Node endpoint of `tahu-edge`; a `tahu-host` endpoint never
+used it. It is no longer listed as an endpoint option of `tahu-host`, and the Endpoint DSL builder of `tahu-host` no
+longer has the `rebirthDebounceDelay` method. A `tahu-host` URI with `rebirthDebounceDelay` still starts, but the
+option is deprecated and has no effect: remove it from your `tahu-host` endpoints.
