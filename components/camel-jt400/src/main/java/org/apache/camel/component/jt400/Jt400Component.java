@@ -50,9 +50,11 @@ public class Jt400Component extends HealthCheckComponent {
     @Metadata(label = "advanced",
               description = "The AS400ConnectionPool for the connections to the IBM i system. An endpoint can use another"
                             + " pool with the connectionPool URI parameter, a reference to a bean in the registry such as"
-                            + " #myPool. When not set, the component creates a default pool on first use. The component"
-                            + " closes this pool when it shuts down.")
+                            + " #myPool. When not set, the component creates a default pool on first use, and closes it"
+                            + " when it shuts down. A pool that is set here is not closed by the component.")
     private AS400ConnectionPool connectionPool;
+    // whether the component created the connection pool (and must close it)
+    private boolean createdConnectionPool;
 
     public Jt400Component() {
     }
@@ -87,6 +89,7 @@ public class Jt400Component extends HealthCheckComponent {
             if (connectionPool == null) {
                 LOG.info("Instantiating the default connection pool ...");
                 connectionPool = new AS400ConnectionPool();
+                createdConnectionPool = true;
             }
             return connectionPool;
         } finally {
@@ -97,19 +100,22 @@ public class Jt400Component extends HealthCheckComponent {
     /**
      * The AS400ConnectionPool for the connections to the IBM i system. An endpoint can use another pool with the
      * connectionPool URI parameter, a reference to a bean in the registry such as #myPool. When not set, the component
-     * creates a default pool on first use. The component closes this pool when it shuts down.
+     * creates a default pool on first use, and closes it when it shuts down. A pool that is set here is not closed by
+     * the component.
      */
     public void setConnectionPool(AS400ConnectionPool connectionPool) {
         this.connectionPool = connectionPool;
+        this.createdConnectionPool = false;
     }
 
     @Override
     protected void doShutdown() throws Exception {
         super.doShutdown();
-        if (connectionPool != null) {
+        if (connectionPool != null && createdConnectionPool) {
             LOG.info("Shutting down the default connection pool {} ...", connectionPool);
             connectionPool.close();
             connectionPool = null;
+            createdConnectionPool = false;
         }
     }
 

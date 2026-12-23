@@ -20,6 +20,8 @@ import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 public class Jt400ConfigurationTest extends Jt400TestSupport {
 
@@ -64,6 +66,20 @@ public class Jt400ConfigurationTest extends Jt400TestSupport {
     @Test
     public void testDefaultFormat() {
         assertEquals(Jt400Configuration.Format.text, jt400Configuration.getFormat());
+    }
+
+    @Test
+    public void testUriWithoutPassword() {
+        IllegalArgumentException e = assertThrows(IllegalArgumentException.class,
+                () -> new Jt400Configuration("jt400://USER@host/QSYS.LIB/LIBRARY.LIB/QUEUE.DTAQ", getConnectionPool()));
+        assertTrue(e.getMessage().contains("jt400://userID:password@systemName/objectPath"), e.getMessage());
+    }
+
+    @Test
+    public void testUriWithoutUserInfo() {
+        IllegalArgumentException e = assertThrows(IllegalArgumentException.class,
+                () -> new Jt400Configuration("jt400://host/QSYS.LIB/LIBRARY.LIB/QUEUE.DTAQ", getConnectionPool()));
+        assertTrue(e.getMessage().contains("jt400://userID:password@systemName/objectPath"), e.getMessage());
     }
 
     @Test

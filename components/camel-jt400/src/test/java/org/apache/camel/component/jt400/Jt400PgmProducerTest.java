@@ -42,6 +42,9 @@ public class Jt400PgmProducerTest extends Jt400TestSupport {
     private static final String PGM_URI_NO_LENGTH = "jt400://USER:password@host/qsys.lib/library.lib/prog.pgm"
                                                     + "?connectionPool=#mockPool";
 
+    private static final String SRVPGM_URI = "jt400://USER:password@host/qsys.lib/library.lib/srvpgm.srvpgm"
+                                             + "?connectionPool=#mockPool&procedureName=proc";
+
     private final AS400 iSeries = new AS400("host", "USER", "password");
 
     @Test
@@ -112,6 +115,41 @@ public class Jt400PgmProducerTest extends Jt400TestSupport {
         IllegalArgumentException e = assertThrows(IllegalArgumentException.class,
                 () -> createParameterList(endpoint, new Object[] { 1, 2L, null }));
         assertTrue(e.getMessage().contains("fieldsLength"), e.getMessage());
+    }
+
+    @Test
+    public void testServiceProgramParametersPassedByValueOnlyUpTo4Bytes() throws Exception {
+        Jt400Endpoint endpoint = context.getEndpoint(SRVPGM_URI + "&fieldsLength=4,8,4,10,2,10,6&outputFieldsIdx=5,6",
+                Jt400Endpoint.class);
+
+        ProgramParameter[] parameters = createParameterList(endpoint,
+                new Object[] { 1, 2L, "ABCD", "ABCDEFGHIJ", new byte[] { 1, 2 }, null, "IN" });
+
+        // input-only: by value when it fits in 4 bytes, otherwise by reference
+        assertEquals(ProgramParameter.PASS_BY_VALUE, parameters[0].getParameterType());
+        assertEquals(ProgramParameter.PASS_BY_REFERENCE, parameters[1].getParameterType());
+        assertArrayEquals(new byte[] { 0, 0, 0, 0, 0, 0, 0, 2 }, parameters[1].getInputData());
+        assertEquals(ProgramParameter.PASS_BY_VALUE, parameters[2].getParameterType());
+        assertEquals(ProgramParameter.PASS_BY_REFERENCE, parameters[3].getParameterType());
+        assertEquals(10, parameters[3].getInputData().length);
+        assertEquals(ProgramParameter.PASS_BY_VALUE, parameters[4].getParameterType());
+        // output-only and input-output: always by reference
+        assertEquals(ProgramParameter.PASS_BY_REFERENCE, parameters[5].getParameterType());
+        assertEquals(10, parameters[5].getOutputDataLength());
+        assertEquals(ProgramParameter.PASS_BY_REFERENCE, parameters[6].getParameterType());
+        assertEquals(6, parameters[6].getOutputDataLength());
+    }
+
+    @Test
+    public void testProgramParameterTypeUnchanged() throws Exception {
+        Jt400Endpoint endpoint = context.getEndpoint(PGM_URI + ",10&outputFieldsIdx=2", Jt400Endpoint.class);
+
+        ProgramParameter[] parameters = createParameterList(endpoint, new Object[] { 1, "ABCDEFGH", null });
+
+        // unchanged for a program (*PGM) call, which does not use the parameter type
+        assertEquals(ProgramParameter.PASS_BY_VALUE, parameters[0].getParameterType());
+        assertEquals(ProgramParameter.PASS_BY_VALUE, parameters[1].getParameterType());
+        assertEquals(ProgramParameter.PASS_BY_VALUE, parameters[2].getParameterType());
     }
 
     @Test

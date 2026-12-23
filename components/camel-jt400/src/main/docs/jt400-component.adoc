@@ -109,6 +109,10 @@ objects representing the values as they were returned by the program.
 Input-only parameters will contain the same data as the beginning of the invocation.
 A program call endpoint can only be used as a producer.
 
+For a service program (`.SRVPGM`), the input and output parameters and the output-only parameters are passed
+by reference. An input-only parameter is passed by value when it is at most 4 bytes long (such as an `int`),
+and by reference otherwise (such as a `long`, or a text or `byte[]` value longer than 4 bytes).
+
 == Example
 
 In the snippet below, the data for an exchange sent to the

@@ -221,7 +221,13 @@ public class Jt400Configuration {
         ObjectHelper.notNull(connectionPool, "connectionPool", this);
 
         URI uri = new URI(endpointUri);
-        String[] credentials = uri.getUserInfo().split(":", 2);
+        String userInfo = uri.getUserInfo();
+        if (userInfo == null || userInfo.indexOf(':') < 0) {
+            throw new IllegalArgumentException(
+                    "The jt400 endpoint URI must contain the user profile and the password before the system name, as in"
+                                               + " jt400://userID:password@systemName/objectPath");
+        }
+        String[] credentials = userInfo.split(":", 2);
         systemName = uri.getHost();
         userID = credentials[0];
         password = credentials[1];
@@ -537,7 +543,9 @@ public class Jt400Configuration {
                 system = connectionPool.getConnection(systemName, userID, password);
             }
 
-            if (ccsid != DEFAULT_SYSTEM_CCSID) {
+            // the CCSID cannot be changed once the AS400 object has connected (its properties are then frozen),
+            // which is the case for an object that is reused from the pool: it got the CCSID on its first use
+            if (ccsid != DEFAULT_SYSTEM_CCSID && !system.arePropertiesFrozen()) {
                 system.setCcsid(ccsid);
             }
             try {

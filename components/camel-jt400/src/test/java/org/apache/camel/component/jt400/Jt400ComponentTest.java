@@ -16,10 +16,15 @@
  */
 package org.apache.camel.component.jt400;
 
+import java.util.concurrent.atomic.AtomicBoolean;
+
+import com.ibm.as400.access.AS400ConnectionPool;
 import org.apache.camel.Endpoint;
 import org.junit.jupiter.api.Test;
 
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNotSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -91,6 +96,42 @@ public class Jt400ComponentTest extends Jt400TestSupport {
         assertNotNull(endpoint);
         assertTrue(endpoint instanceof Jt400Endpoint);
         assertTrue(((Jt400Endpoint) endpoint).isSecured());
+    }
+
+    @Test
+    public void testUserConnectionPoolNotClosedOnShutdown() {
+        AtomicBoolean closed = new AtomicBoolean();
+        MockAS400ConnectionPool pool = new MockAS400ConnectionPool() {
+            @Override
+            public void close() {
+                closed.set(true);
+                super.close();
+            }
+        };
+        try {
+            Jt400Component jt400 = new Jt400Component();
+            jt400.setCamelContext(context);
+            jt400.setConnectionPool(pool);
+            jt400.start();
+            jt400.shutdown();
+
+            assertFalse(closed.get(), "the connection pool of the user must not be closed");
+        } finally {
+            pool.close();
+        }
+    }
+
+    @Test
+    public void testDefaultConnectionPoolClosedOnShutdown() {
+        Jt400Component jt400 = new Jt400Component();
+        jt400.setCamelContext(context);
+        jt400.start();
+        AS400ConnectionPool pool = jt400.getConnectionPool();
+        jt400.shutdown();
+
+        // the default pool is closed and a new one is created on the next use
+        assertNotSame(pool, jt400.getConnectionPool());
+        jt400.getConnectionPool().close();
     }
 
 }

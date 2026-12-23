@@ -40,6 +40,9 @@ public class Jt400PgmProducer extends DefaultProducer {
 
     private static final Logger LOG = LoggerFactory.getLogger(Jt400PgmProducer.class);
 
+    // the largest parameter that a service program call can pass by value
+    private static final int MAX_PASS_BY_VALUE_LENGTH = 4;
+
     public Jt400PgmProducer(Jt400Endpoint endpoint) {
         super(endpoint);
     }
@@ -159,7 +162,12 @@ public class Jt400PgmProducer extends DefaultProducer {
             } else if (input) {
                 LOG.trace("Parameter {} is input.", i);
                 if (inputData != null) {
-                    parameterList[i] = new ProgramParameter(inputData);
+                    if (getISeriesEndpoint().getType() == Jt400Type.SRVPGM && inputData.length > MAX_PASS_BY_VALUE_LENGTH) {
+                        // a service program call can pass at most 4 bytes by value
+                        parameterList[i] = new ProgramParameter(ProgramParameter.PASS_BY_REFERENCE, inputData);
+                    } else {
+                        parameterList[i] = new ProgramParameter(inputData);
+                    }
                 } else {
                     parameterList[i] = new ProgramParameter();
                     parameterList[i].setParameterType(ProgramParameter.PASS_BY_REFERENCE);
@@ -168,7 +176,13 @@ public class Jt400PgmProducer extends DefaultProducer {
             } else {
                 // output
                 LOG.trace("Parameter {} is output.", i);
-                parameterList[i] = new ProgramParameter(getISeriesEndpoint().getOutputFieldLength(i));
+                if (getISeriesEndpoint().getType() == Jt400Type.PGM) {
+                    parameterList[i] = new ProgramParameter(getISeriesEndpoint().getOutputFieldLength(i));
+                } else {
+                    // a service program procedure can only return data in a parameter passed by reference
+                    parameterList[i] = new ProgramParameter(
+                            ProgramParameter.PASS_BY_REFERENCE, getISeriesEndpoint().getOutputFieldLength(i));
+                }
             }
         }
 

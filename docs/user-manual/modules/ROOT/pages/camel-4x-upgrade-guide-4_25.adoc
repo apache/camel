@@ -4228,3 +4228,9 @@ name builder of `xmlsecurity-verify` no longer has methods for these headers: us
 
 The `secureValidation` option of `xmlsecurity-verify` is deprecated. Secure validation is always enabled, and setting
 the option to `false` has no effect. You can remove the option from your endpoints.
+
+=== camel-jt400 - the component no longer closes the connection pool set on it
+
+When a connection pool is set on the jt400 component (the `connectionPool` component option), the component no
+longer closes it when it shuts down: the application that created the pool closes it. The default pool that the
+component creates when the option is not set is still closed by the component.
