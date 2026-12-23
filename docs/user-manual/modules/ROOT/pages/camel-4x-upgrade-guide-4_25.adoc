@@ -654,6 +654,25 @@ duplicate was detected. Set `processorName` to a name that is unique for each re
 `dataSource` or a `jdbcTemplate` now fails with an `IllegalArgumentException` (`Set dataSource or jdbcTemplate on
 JdbcMessageIdRepository`) instead of a `NullPointerException`.
 
+=== camel-pgvector, camel-pg-replication-slot, Camel CLI - the PostgreSQL driver rejects unknown ssl values
+
+Camel uses the PostgreSQL JDBC driver 42.7.15, which fixes CVE-2026-134845. When `sslmode` is not set, the `ssl`
+property of the JDBC URL or of the `DataSource` now accepts only `true`, `false` (in any case) or an empty value. Any
+other value, such as `ssl=1` or `ssl=require`, fails the connection with `Invalid ssl value`. Before, the driver used
+`sslmode=prefer` for these values, so the connection could be made without TLS. Use `sslmode`, for example
+`sslmode=require`, or `ssl=true`, which verifies the certificate and the host name of the server.
+
+=== camel-sql - batches with the SQL Server driver and prepareMethod=none
+
+The Camel CLI downloads the SQL Server JDBC driver 13.6.3. With `prepareMethod=none` in the JDBC URL, this driver changes
+how a batch (`batch=true`) behaves:
+
+* The driver returns the update counts that the server sends. Before, it returned `1` for each statement that succeeded.
+  The `CamelSqlUpdateCount` header can therefore have a different value. Statements for which the server sends no count,
+  for example with `SET NOCOUNT ON`, are not counted.
+* A batch with a statement that returns rows, such as an `UPDATE` with an `OUTPUT` clause, now fails the exchange with a
+  `BatchUpdateException`. Before, the rows were ignored.
+
 === camel-sql - a negative fetchSize is passed to the JDBC driver
 
 A negative `fetchSize` on the `sql` endpoint or component is now set on the statement, so the MySQL driver can read
@@ -2721,6 +2740,25 @@ query. If you set `datacenter`, those operations now target the specified datace
 agent's default datacenter. Because Consul sessions are local to a datacenter, `datacenter` must name
 the same datacenter as the Consul agent's node; setting it to a remote datacenter will cause session
 creation to fail.
+
+=== camel-spring-redis - RENAME and RENAMENX keep the TTL of the key on a Redis Cluster
+
+Camel uses Spring Data Redis 4.2.1 (Spring Boot 4.2.1). On a Redis Cluster, when the old and the new key are in different
+hash slots, the `RENAME` and `RENAMENX` commands copy the value to the new key and delete the old key. The new key now
+keeps the TTL of the old key. Before, the new key never expired. To keep a renamed key without a TTL, send a `PERSIST`
+command for it after the rename. These renames now also call `PTTL`, so a Redis user restricted with ACL rules needs the
+permission for that command.
+
+=== camel-spring-ws - an HTTP error response with a SOAP content type and no content fails the exchange
+
+Camel uses Spring WS 5.1.1 (Spring Boot 4.2.1). The `spring-ws` producer now fails the exchange with a
+`WebServiceTransportException` when the web service answers without content and with one of these:
+
+* HTTP status 500 and the content type `text/xml` or `application/soap+xml`
+* HTTP status 400 and the content type `application/soap+xml`
+
+`onException` and the error handler of the route then apply, including redelivery. Before, the exchange completed without
+an error and without a response. Error responses without content and with another content type already failed the exchange.
 
 === camel-spring-jdbc - the connection of a Spring transaction is left to the transaction manager
 
