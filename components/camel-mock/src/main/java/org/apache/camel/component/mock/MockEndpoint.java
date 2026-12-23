@@ -1226,9 +1226,19 @@ public class MockEndpoint extends DefaultEndpoint implements BrowsableEndpoint, 
     /**
      * Adds an expectation that messages received should have ascending values of the given expression such as a user
      * generated counter value
+     * <p/>
+     * The expression is given on the returned clause, for example <tt>expectsAscending().header("counter")</tt>.
+     * <p/>
+     * <b>Important:</b> Predicates such as <tt>isEqualTo</tt> or <tt>contains</tt> are not supported, and adding one
+     * fails with an {@link AssertionError}. Use {@link #message(int)} or {@link #allMessages()} for predicates.
      */
     public AssertionClause expectsAscending() {
         final AssertionClause clause = new AssertionClauseTask(this) {
+            @Override
+            protected void addPredicate(Predicate predicate) {
+                failPredicateNotSupported("expectsAscending");
+            }
+
             @Override
             public void assertOnIndex(int index) {
                 assertMessagesSorted(createExpression(getCamelContext()), true, index);
@@ -1272,9 +1282,19 @@ public class MockEndpoint extends DefaultEndpoint implements BrowsableEndpoint, 
     /**
      * Adds an expectation that messages received should have descending values of the given expression such as a user
      * generated counter value
+     * <p/>
+     * The expression is given on the returned clause, for example <tt>expectsDescending().header("counter")</tt>.
+     * <p/>
+     * <b>Important:</b> Predicates such as <tt>isEqualTo</tt> or <tt>contains</tt> are not supported, and adding one
+     * fails with an {@link AssertionError}. Use {@link #message(int)} or {@link #allMessages()} for predicates.
      */
     public AssertionClause expectsDescending() {
         final AssertionClause clause = new AssertionClauseTask(this) {
+            @Override
+            protected void addPredicate(Predicate predicate) {
+                failPredicateNotSupported("expectsDescending");
+            }
+
             @Override
             public void assertOnIndex(int index) {
                 assertMessagesSorted(createExpression(getCamelContext()), false, index);
@@ -1342,11 +1362,21 @@ public class MockEndpoint extends DefaultEndpoint implements BrowsableEndpoint, 
     /**
      * Adds an expectation that no duplicate messages should be received using the expression to determine the message
      * ID
+     * <p/>
+     * The expression is given on the returned clause, for example <tt>expectsNoDuplicates().header("counter")</tt>.
+     * <p/>
+     * <b>Important:</b> Predicates such as <tt>isEqualTo</tt> or <tt>contains</tt> are not supported, and adding one
+     * fails with an {@link AssertionError}. Use {@link #message(int)} or {@link #allMessages()} for predicates.
      */
     public AssertionClause expectsNoDuplicates() {
         final AssertionClause clause = new AssertionClauseTask(this) {
             private final Map<Object, Exchange> map = new HashMap<>();
             private Expression exp;
+
+            @Override
+            protected void addPredicate(Predicate predicate) {
+                failPredicateNotSupported("expectsNoDuplicates");
+            }
 
             @Override
             public void assertOnIndex(int index) {
@@ -1364,6 +1394,15 @@ public class MockEndpoint extends DefaultEndpoint implements BrowsableEndpoint, 
         };
         expects(clause);
         return clause;
+    }
+
+    private void failPredicateNotSupported(String method) {
+        // the clause only uses its expression, and would never evaluate the predicate, so fail right away, as the
+        // test could pass without checking it
+        fail(method + "() does not support predicates (isEqualTo, contains, isNull, ...)."
+             + " Use message(index) or allMessages() for predicates, such as allMessages().header(...).isEqualTo(...),"
+             + " and give only the expression to " + method + "(), such as " + method + "().header(...)"
+             + " or " + method + "().body()");
     }
 
     /**
@@ -1394,13 +1433,13 @@ public class MockEndpoint extends DefaultEndpoint implements BrowsableEndpoint, 
         ExpressionComparator comparator = new ExpressionComparator(expression);
 
         int prev = index - 1;
-        if (prev > 0) {
+        if (prev >= 0) {
             List<Exchange> list = getReceivedExchanges();
             Exchange e1 = list.get(prev);
             Exchange e2 = list.get(index);
             int result = comparator.compare(e1, e2);
             if (result == 0) {
-                fail("Messages not " + type + ". Messages" + prev + " and " + index + " are equal with value: "
+                fail("Messages not " + type + ". Messages " + prev + " and " + index + " are equal with value: "
                      + expression.evaluate(e1, Object.class) + " for expression: " + expression + ". Exchanges: " + e1 + " and "
                      + e2);
             } else {
