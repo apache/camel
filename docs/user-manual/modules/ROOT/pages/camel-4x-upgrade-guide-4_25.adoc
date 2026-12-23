@@ -3978,6 +3978,26 @@ in Java code, where the statistics were counted before. A different value set af
 example through `camel.context.typeConverterStatisticsEnabled`) has no effect, as before, but it is now set back to the
 value in use and a WARN is logged.
 
+=== camel-bindy - a CSV model with two fields on the same position fails
+
+In a CSV model (`@CsvRecord` and the classes it links to), two `@DataField` annotations with the same `pos` are now
+rejected with an `IllegalArgumentException` that names both fields and their classes, when the data format builds the
+model (on the first marshal or unmarshal). Before, only a WARN was logged: one field silently replaced the other, which
+of the two depended on the order in which the model classes were scanned, and the field counts used for the
+mandatory-field check counted both. Give each field its own position.
+
+Positions with gaps (for example `1`, `2`, `4`) are still allowed, and the default values of such a model are now also
+set when a line has fewer fields than the model, instead of failing with a `NullPointerException`. The default values
+are now also set when a line only misses its last field (with or without gaps in the positions): before, they were only
+set when the line was short by more than one field. A primitive field (for example `int`) at a position that the line
+does not have now gets its default value too; before, it kept the Java default (`0`).
+
+A CSV line with a value at a position that has no `@DataField` still fails, but with an `IllegalArgumentException` that
+names the line and the position, instead of "No position N defined for the field". In all the Bindy formats (CSV,
+fixed-length and key-value pair), unmarshalling with a model that has an interface or an abstract class as the type of a
+`@Link` field now fails with an `IllegalArgumentException` that names the field, instead of a `RuntimeCamelException`
+caused by an `InstantiationException`. Such a model can still be marshalled.
+
 === camel-xml-io - the data formats of <camel><dataFormats> are in the XML schema
 
 `camel-xml-io.xsd` (and `camel-spring.xsd`) now declares the data formats inside the `<dataFormats>` of a `<camel>`
