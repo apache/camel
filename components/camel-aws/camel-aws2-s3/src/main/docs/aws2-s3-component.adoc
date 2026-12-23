@@ -119,6 +119,42 @@ larger stream fails, and its multipart upload is aborted. A `partSize` of 2 GiB 
 part: the stream is then copied first to find its length, as without `multiPartUpload`. See
 xref:manual::large-payloads.adoc[Large payloads].
 
+=== JSON data type transformer
+
+The `aws2-s3:application-json` data type transformer converts AWS S3 response payloads to JSON strings. It accepts:
+
+* An AWS SDK v2 response or model object, such as `ListObjectsResponse`, `CopyObjectResponse`, `PutObjectResponse`,
+  `DeleteObjectResponse` or an `S3Object` -- serializes it to JSON with Gson.
+* A `List` of AWS SDK v2 model objects, such as the `List<S3Object>` body of `listObjects` -- serializes it to a JSON
+  array.
+* A `String`, `byte[]` or `InputStream` body -- passes through unchanged. This includes the
+  `ResponseInputStream<GetObjectResponse>` body of `getObject` and `getObjectRange`.
+* Other body types, such as the `Boolean` body of `deleteObject`, pass through unchanged without setting a
+  `Content-Type` header.
+
+The transformer sets the `Content-Type` header to `application/json` when it converts a body. It does not set or
+remove the header when the body passes through.
+
+Note that `putObject` sets the response fields as headers and leaves the body unchanged, `deleteObject` sets the body
+to `true`, and `copyObject` sets the body to `CopyObjectResponse` only when `pojoRequest=true`; `listObjects` sets
+the body to a `List<S3Object>`.
+
+[source,yaml]
+----
+- route:
+    from:
+      uri: direct:listObjects
+      steps:
+        - to:
+            uri: aws2-s3://myBucket
+            parameters:
+              operation: listObjects
+        - transformDataType:
+            toType: aws2-s3:application-json
+        - log:
+            message: "JSON result: ${body}"
+----
+
 == Examples
 
 For example, to read file `hello.txt` from bucket `helloBucket`, use the following snippet:

@@ -82,6 +82,36 @@ For more information about this you can look at https://docs.aws.amazon.com/sdk-
 - createTags
 - deleteTags
 
+=== JSON data type transformer
+
+The `aws2-ec2:application-json` data type transformer converts AWS EC2 response payloads to JSON strings. It accepts:
+
+* An AWS SDK v2 response or model object, such as `DescribeInstancesResponse`, `RunInstancesResponse`,
+  `TerminateInstancesResponse`, `StartInstancesResponse`, `StopInstancesResponse` or an `Instance` -- serializes it to
+  JSON with Gson.
+* A `List` of AWS SDK v2 model objects -- serializes it to a JSON array.
+* A `String`, `byte[]` or `InputStream` body -- passes through unchanged.
+* Other body types pass through unchanged without setting a `Content-Type` header.
+
+The transformer sets the `Content-Type` header to `application/json` when it converts a body. It does not set or
+remove the header when the body passes through.
+
+[source,yaml]
+----
+- route:
+    from:
+      uri: direct:describeInstances
+      steps:
+        - to:
+            uri: aws2-ec2://TestDomain
+            parameters:
+              operation: describeInstances
+        - transformDataType:
+            toType: aws2-ec2:application-json
+        - log:
+            message: "JSON result: ${body}"
+----
+
 == Examples
 
 === Producer Examples

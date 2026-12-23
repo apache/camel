@@ -173,6 +173,42 @@ YAML::
 ----
 ====
 
+=== JSON data type transformer
+
+The `aws2-sqs:application-json` data type transformer converts AWS SQS response payloads to JSON strings. It accepts:
+
+* An AWS SDK v2 response or model object, such as `SendMessageResponse`, `SendMessageBatchResponse`,
+  `DeleteMessageResponse`, `ListQueuesResponse`, `PurgeQueueResponse`, `DeleteQueueResponse` or a `Message` --
+  serializes it to JSON with Gson.
+* A `List` of AWS SDK v2 model objects, such as a `List<Message>` -- serializes it to a JSON array.
+* A `String` or `byte[]` body -- passes through unchanged. The consumer sets the body of each message to its
+  `body()` string, and the default send operation leaves the body as the message text.
+* Other body types pass through unchanged without setting a `Content-Type` header.
+
+The transformer sets the `Content-Type` header to `application/json` when it converts a body. It does not set or
+remove the header when the body passes through.
+
+Note that the default send operation sets the response fields as headers (`CamelAwsSqsMessageId`,
+`CamelAwsSqsMD5OfBody`, `CamelAwsSqsSequenceNumber`) and leaves the body unchanged; `sendBatchMessage` sets the body
+to `SendMessageBatchResponse`, and `deleteMessage`, `listQueues`, `purgeQueue` and `deleteQueue` set their response
+objects as body.
+
+[source,yaml]
+----
+- route:
+    from:
+      uri: direct:listQueues
+      steps:
+        - to:
+            uri: aws2-sqs://myQueue
+            parameters:
+              operation: listQueues
+        - transformDataType:
+            toType: aws2-sqs:application-json
+        - log:
+            message: "JSON result: ${body}"
+----
+
 == Examples
 
 === Advanced AmazonSQS configuration
