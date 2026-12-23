@@ -4232,8 +4232,8 @@ the option to `false` has no effect. You can remove the option from your endpoin
 === camel-catalog - names of the EIP exchange properties
 
 The catalog now lists the exchange properties of an EIP by the names that Camel sets. Before, the names of 8 properties
-were built from the Java constant and did not exist on the exchange. This only affects tools that read the catalog, or
-routes that copied a wrong name from the documentation; the properties that Camel sets are unchanged.
+were built from the field name of the Java constant and did not exist on the exchange. This only affects tools that read
+the catalog, or routes that copied a wrong name from the documentation; the properties that Camel sets are unchanged.
 
 In the `circuitBreaker` EIP:
 
