@@ -3286,6 +3286,12 @@ The `headerFilterStrategy` option of the vertx-http component was ignored: the e
 endpoint `headerFilterStrategy` still takes precedence, and without any configuration the default strategy is used as
 before. The rest producer keeps its own default strategy unless a `headerFilterStrategy` parameter is given.
 
+=== camel-http - a Map body is sent as a form
+
+A `Map` body with the `Content-Type` `application/x-www-form-urlencoded` is now sent as a form, with the names and values
+URL-encoded. Before, the call failed, or sent what a type converter made of the `Map` (such as JSON, with the Jackson type
+converters enabled).
+
 === camel-http - the component cookieStore is used
 
 The `cookieStore` option of the http component was ignored: each endpoint always had its own `BasicCookieStore`. It is
