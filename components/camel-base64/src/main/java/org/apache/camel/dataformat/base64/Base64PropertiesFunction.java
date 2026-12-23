@@ -27,7 +27,7 @@ public class Base64PropertiesFunction implements PropertiesFunction {
     private final Base64 codec;
 
     public Base64PropertiesFunction() {
-        this.codec = new Base64(lineLength, lineSeparator, true);
+        this.codec = Base64.builder().setLineLength(lineLength).setLineSeparator(lineSeparator).setUrlSafe(true).get();
     }
 
     @Override
