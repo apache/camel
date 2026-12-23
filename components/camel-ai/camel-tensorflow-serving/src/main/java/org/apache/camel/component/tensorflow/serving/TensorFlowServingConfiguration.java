@@ -40,20 +40,24 @@ public class TensorFlowServingConfiguration implements Cloneable {
 
     @UriParam(label = "common",
               description = "The name of the model (servable) to call. The CamelTensorFlowServingModelName header replaces"
-                            + " this option, and the model_spec of a request in the body replaces both. The option or the"
-                            + " header must be set, even when the request in the body names the model.")
+                            + " this option, and the model_spec of a request in the body replaces both. When neither the option nor"
+                            + " the header is set, the model_spec of the request in the body must name the model.")
     private String modelName;
 
     @UriParam(label = "common",
               description = "The version number of the model to use. If no version and no version label is set, the server"
                             + " uses the best available version, typically the latest. The CamelTensorFlowServingModelVersion"
-                            + " header replaces this option, and a version label, if one is set, is used instead of it.")
+                            + " and CamelTensorFlowServingModelVersionLabel headers pick the version: when one of them is"
+                            + " set, it replaces both this option and modelVersionLabel. The modelVersionLabel option, if"
+                            + " set, is used instead of this option.")
     private Long modelVersion;
 
     @UriParam(label = "common",
               description = "The label of the model version to use, as assigned by version_labels in the model server"
-                            + " configuration, for example stable or canary. The CamelTensorFlowServingModelVersionLabel"
-                            + " header replaces this option. A version label is used instead of a version number.")
+                            + " configuration, for example stable or canary. The CamelTensorFlowServingModelVersion and"
+                            + " CamelTensorFlowServingModelVersionLabel headers pick the version: when one of them is set,"
+                            + " it replaces both this option and modelVersion. This option, if set, is used instead of"
+                            + " the modelVersion option.")
     private String modelVersionLabel;
 
     @UriParam(label = "common",
@@ -111,8 +115,8 @@ public class TensorFlowServingConfiguration implements Cloneable {
 
     /**
      * The name of the model (servable) to call. The CamelTensorFlowServingModelName header replaces this option, and
-     * the model_spec of a request in the body replaces both. The option or the header must be set, even when the
-     * request in the body names the model.
+     * the model_spec of a request in the body replaces both. When neither the option nor the header is set, the
+     * model_spec of the request in the body must name the model.
      */
     public void setModelName(String modelName) {
         this.modelName = modelName;
@@ -124,8 +128,9 @@ public class TensorFlowServingConfiguration implements Cloneable {
 
     /**
      * The version number of the model to use. If no version and no version label is set, the server uses the best
-     * available version, typically the latest. The CamelTensorFlowServingModelVersion header replaces this option, and
-     * a version label, if one is set, is used instead of it.
+     * available version, typically the latest. The CamelTensorFlowServingModelVersion and
+     * CamelTensorFlowServingModelVersionLabel headers pick the version: when one of them is set, it replaces both this
+     * option and modelVersionLabel. The modelVersionLabel option, if set, is used instead of this option.
      */
     public void setModelVersion(Long modelVersion) {
         this.modelVersion = modelVersion;
@@ -137,8 +142,9 @@ public class TensorFlowServingConfiguration implements Cloneable {
 
     /**
      * The label of the model version to use, as assigned by version_labels in the model server configuration, for
-     * example stable or canary. The CamelTensorFlowServingModelVersionLabel header replaces this option. A version
-     * label is used instead of a version number.
+     * example stable or canary. The CamelTensorFlowServingModelVersion and CamelTensorFlowServingModelVersionLabel
+     * headers pick the version: when one of them is set, it replaces both this option and modelVersion. This option, if
+     * set, is used instead of the modelVersion option.
      */
     public void setModelVersionLabel(String modelVersionLabel) {
         this.modelVersionLabel = modelVersionLabel;

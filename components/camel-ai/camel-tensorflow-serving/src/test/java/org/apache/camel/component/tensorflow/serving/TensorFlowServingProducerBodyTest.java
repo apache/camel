@@ -245,6 +245,61 @@ class TensorFlowServingProducerBodyTest extends CamelTestSupport {
         assertEquals(List.of("signature_def"), sent.getMetadataFieldList());
     }
 
+    @Test
+    void predictWithoutModelNameOptionUsesTheModelSpecOfTheBody() {
+        Predict.PredictRequest request = predictRequest().toBuilder()
+                .setModelSpec(Model.ModelSpec.newBuilder().setName("other"))
+                .build();
+
+        Exchange exchange = template.send("tensorflow-serving:predict", e -> e.getMessage().setBody(request));
+
+        assertNull(exchange.getException());
+        assertEquals("other", sent(Predict.PredictRequest.class).getModelSpec().getName());
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = { "model-status", "model-metadata", "classify", "regress", "predict" })
+    void noModelNameFails(String api) {
+        Exchange exchange = template.send("tensorflow-serving:" + api, e -> {
+        });
+
+        IllegalArgumentException e = assertInstanceOf(IllegalArgumentException.class, exchange.getException());
+        assertTrue(e.getMessage().contains("modelName option"), e.getMessage());
+        assertTrue(e.getMessage().contains(TensorFlowServingConstants.MODEL_NAME), e.getMessage());
+        assertTrue(REQUESTS.isEmpty(), "No request must be sent");
+    }
+
+    @Test
+    void versionHeaderReplacesTheVersionLabelOption() {
+        Exchange exchange = template.send("tensorflow-serving:predict?modelName=" + MODEL + "&modelVersionLabel=stable",
+                e -> e.getMessage().setHeader(TensorFlowServingConstants.MODEL_VERSION, 7L));
+
+        assertNull(exchange.getException());
+        Model.ModelSpec spec = sent(Predict.PredictRequest.class).getModelSpec();
+        assertEquals(Model.ModelSpec.VersionChoiceCase.VERSION, spec.getVersionChoiceCase());
+        assertEquals(7L, spec.getVersion().getValue());
+    }
+
+    @Test
+    void versionLabelHeaderReplacesTheVersionOption() {
+        Exchange exchange = template.send("tensorflow-serving:predict?modelName=" + MODEL + "&modelVersion=3",
+                e -> e.getMessage().setHeader(TensorFlowServingConstants.MODEL_VERSION_LABEL, "canary"));
+
+        assertNull(exchange.getException());
+        Model.ModelSpec spec = sent(Predict.PredictRequest.class).getModelSpec();
+        assertEquals(Model.ModelSpec.VersionChoiceCase.VERSION_LABEL, spec.getVersionChoiceCase());
+        assertEquals("canary", spec.getVersionLabel());
+    }
+
+    @Test
+    void versionOptionWithoutHeaders() {
+        Exchange exchange = template.send("tensorflow-serving:predict?modelName=" + MODEL + "&modelVersion=3", e -> {
+        });
+
+        assertNull(exchange.getException());
+        assertEquals(3L, sent(Predict.PredictRequest.class).getModelSpec().getVersion().getValue());
+    }
+
     @ParameterizedTest
     @ValueSource(strings = { "model-status", "predict" })
     @Timeout(20)
