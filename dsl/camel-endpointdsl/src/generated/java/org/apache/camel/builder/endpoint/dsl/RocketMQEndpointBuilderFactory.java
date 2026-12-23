@@ -63,8 +63,7 @@ public interface RocketMQEndpointBuilderFactory {
         }
         /**
          * Whether the producer and the consumer record message traces, which
-         * the RocketMQ client sends to the trace topic RMQ_SYS_TRACE_TOPIC. The
-         * consumer of replyToTopic does not record traces.
+         * the RocketMQ client sends to the trace topic RMQ_SYS_TRACE_TOPIC.
          * 
          * The option is a: <code>boolean</code> type.
          * 
@@ -80,8 +79,7 @@ public interface RocketMQEndpointBuilderFactory {
         }
         /**
          * Whether the producer and the consumer record message traces, which
-         * the RocketMQ client sends to the trace topic RMQ_SYS_TRACE_TOPIC. The
-         * consumer of replyToTopic does not record traces.
+         * the RocketMQ client sends to the trace topic RMQ_SYS_TRACE_TOPIC.
          * 
          * The option will be converted to a <code>boolean</code> type.
          * 
@@ -98,8 +96,7 @@ public interface RocketMQEndpointBuilderFactory {
         /**
          * The namespace of the topics and groups, which the RocketMQ client
          * sends with each request. Set it for a RocketMQ instance that uses
-         * namespaces, such as a serverless instance. The consumer of
-         * replyToTopic does not use it.
+         * namespaces, such as a serverless instance.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -199,7 +196,7 @@ public interface RocketMQEndpointBuilderFactory {
         /**
          * The access key of the RocketMQ ACL credentials. The producer and the
          * consumer sign their requests only when both accessKey and secretKey
-         * are set. The consumer of replyToTopic does not use it.
+         * are set.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -215,7 +212,7 @@ public interface RocketMQEndpointBuilderFactory {
         /**
          * The secret key of the RocketMQ ACL credentials. The producer and the
          * consumer sign their requests only when both accessKey and secretKey
-         * are set. The consumer of replyToTopic does not use it.
+         * are set.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -356,76 +353,6 @@ public interface RocketMQEndpointBuilderFactory {
             doSetProperty("exchangePattern", exchangePattern);
             return this;
         }
-        /**
-         * How often, in milliseconds, the producer checks for InOut exchanges
-         * whose requestTimeoutMillis has passed. A timeout can be detected up
-         * to this interval late.
-         * 
-         * The option is a: <code>long</code> type.
-         * 
-         * Default: 1000
-         * Group: advanced
-         * 
-         * @param requestTimeoutCheckerIntervalMillis the value to set
-         * @return the dsl builder
-         */
-        default AdvancedRocketMQEndpointConsumerBuilder requestTimeoutCheckerIntervalMillis(long requestTimeoutCheckerIntervalMillis) {
-            doSetProperty("requestTimeoutCheckerIntervalMillis", requestTimeoutCheckerIntervalMillis);
-            return this;
-        }
-        /**
-         * How often, in milliseconds, the producer checks for InOut exchanges
-         * whose requestTimeoutMillis has passed. A timeout can be detected up
-         * to this interval late.
-         * 
-         * The option will be converted to a <code>long</code> type.
-         * 
-         * Default: 1000
-         * Group: advanced
-         * 
-         * @param requestTimeoutCheckerIntervalMillis the value to set
-         * @return the dsl builder
-         */
-        default AdvancedRocketMQEndpointConsumerBuilder requestTimeoutCheckerIntervalMillis(String requestTimeoutCheckerIntervalMillis) {
-            doSetProperty("requestTimeoutCheckerIntervalMillis", requestTimeoutCheckerIntervalMillis);
-            return this;
-        }
-        /**
-         * How long, in milliseconds, the producer waits for the reply of an
-         * InOut exchange on replyToTopic before it fails the exchange with an
-         * ExchangeTimedOutException. A value of 0 or less waits for
-         * Integer.MAX_VALUE milliseconds (about 24 days).
-         * 
-         * The option is a: <code>long</code> type.
-         * 
-         * Default: 10000
-         * Group: advanced
-         * 
-         * @param requestTimeoutMillis the value to set
-         * @return the dsl builder
-         */
-        default AdvancedRocketMQEndpointConsumerBuilder requestTimeoutMillis(long requestTimeoutMillis) {
-            doSetProperty("requestTimeoutMillis", requestTimeoutMillis);
-            return this;
-        }
-        /**
-         * How long, in milliseconds, the producer waits for the reply of an
-         * InOut exchange on replyToTopic before it fails the exchange with an
-         * ExchangeTimedOutException. A value of 0 or less waits for
-         * Integer.MAX_VALUE milliseconds (about 24 days).
-         * 
-         * The option will be converted to a <code>long</code> type.
-         * 
-         * Default: 10000
-         * Group: advanced
-         * 
-         * @param requestTimeoutMillis the value to set
-         * @return the dsl builder
-         */
-        default AdvancedRocketMQEndpointConsumerBuilder requestTimeoutMillis(String requestTimeoutMillis) {
-            doSetProperty("requestTimeoutMillis", requestTimeoutMillis);
-            return this;
-        }
     }
 
     /**
@@ -458,8 +385,7 @@ public interface RocketMQEndpointBuilderFactory {
         }
         /**
          * Whether the producer and the consumer record message traces, which
-         * the RocketMQ client sends to the trace topic RMQ_SYS_TRACE_TOPIC. The
-         * consumer of replyToTopic does not record traces.
+         * the RocketMQ client sends to the trace topic RMQ_SYS_TRACE_TOPIC.
          * 
          * The option is a: <code>boolean</code> type.
          * 
@@ -475,8 +401,7 @@ public interface RocketMQEndpointBuilderFactory {
         }
         /**
          * Whether the producer and the consumer record message traces, which
-         * the RocketMQ client sends to the trace topic RMQ_SYS_TRACE_TOPIC. The
-         * consumer of replyToTopic does not record traces.
+         * the RocketMQ client sends to the trace topic RMQ_SYS_TRACE_TOPIC.
          * 
          * The option will be converted to a <code>boolean</code> type.
          * 
@@ -493,8 +418,7 @@ public interface RocketMQEndpointBuilderFactory {
         /**
          * The namespace of the topics and groups, which the RocketMQ client
          * sends with each request. Set it for a RocketMQ instance that uses
-         * namespaces, such as a serverless instance. The consumer of
-         * replyToTopic does not use it.
+         * namespaces, such as a serverless instance.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -631,7 +555,7 @@ public interface RocketMQEndpointBuilderFactory {
         /**
          * The access key of the RocketMQ ACL credentials. The producer and the
          * consumer sign their requests only when both accessKey and secretKey
-         * are set. The consumer of replyToTopic does not use it.
+         * are set.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -647,7 +571,7 @@ public interface RocketMQEndpointBuilderFactory {
         /**
          * The secret key of the RocketMQ ACL credentials. The producer and the
          * consumer sign their requests only when both accessKey and secretKey
-         * are set. The consumer of replyToTopic does not use it.
+         * are set.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -724,7 +648,7 @@ public interface RocketMQEndpointBuilderFactory {
          * The option is a: <code>long</code> type.
          * 
          * Default: 1000
-         * Group: advanced
+         * Group: producer (advanced)
          * 
          * @param requestTimeoutCheckerIntervalMillis the value to set
          * @return the dsl builder
@@ -741,7 +665,7 @@ public interface RocketMQEndpointBuilderFactory {
          * The option will be converted to a <code>long</code> type.
          * 
          * Default: 1000
-         * Group: advanced
+         * Group: producer (advanced)
          * 
          * @param requestTimeoutCheckerIntervalMillis the value to set
          * @return the dsl builder
@@ -759,7 +683,7 @@ public interface RocketMQEndpointBuilderFactory {
          * The option is a: <code>long</code> type.
          * 
          * Default: 10000
-         * Group: advanced
+         * Group: producer (advanced)
          * 
          * @param requestTimeoutMillis the value to set
          * @return the dsl builder
@@ -777,7 +701,7 @@ public interface RocketMQEndpointBuilderFactory {
          * The option will be converted to a <code>long</code> type.
          * 
          * Default: 10000
-         * Group: advanced
+         * Group: producer (advanced)
          * 
          * @param requestTimeoutMillis the value to set
          * @return the dsl builder
@@ -819,8 +743,7 @@ public interface RocketMQEndpointBuilderFactory {
         }
         /**
          * Whether the producer and the consumer record message traces, which
-         * the RocketMQ client sends to the trace topic RMQ_SYS_TRACE_TOPIC. The
-         * consumer of replyToTopic does not record traces.
+         * the RocketMQ client sends to the trace topic RMQ_SYS_TRACE_TOPIC.
          * 
          * The option is a: <code>boolean</code> type.
          * 
@@ -836,8 +759,7 @@ public interface RocketMQEndpointBuilderFactory {
         }
         /**
          * Whether the producer and the consumer record message traces, which
-         * the RocketMQ client sends to the trace topic RMQ_SYS_TRACE_TOPIC. The
-         * consumer of replyToTopic does not record traces.
+         * the RocketMQ client sends to the trace topic RMQ_SYS_TRACE_TOPIC.
          * 
          * The option will be converted to a <code>boolean</code> type.
          * 
@@ -854,8 +776,7 @@ public interface RocketMQEndpointBuilderFactory {
         /**
          * The namespace of the topics and groups, which the RocketMQ client
          * sends with each request. Set it for a RocketMQ instance that uses
-         * namespaces, such as a serverless instance. The consumer of
-         * replyToTopic does not use it.
+         * namespaces, such as a serverless instance.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -887,7 +808,7 @@ public interface RocketMQEndpointBuilderFactory {
         /**
          * The access key of the RocketMQ ACL credentials. The producer and the
          * consumer sign their requests only when both accessKey and secretKey
-         * are set. The consumer of replyToTopic does not use it.
+         * are set.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -903,7 +824,7 @@ public interface RocketMQEndpointBuilderFactory {
         /**
          * The secret key of the RocketMQ ACL credentials. The producer and the
          * consumer sign their requests only when both accessKey and secretKey
-         * are set. The consumer of replyToTopic does not use it.
+         * are set.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -929,76 +850,6 @@ public interface RocketMQEndpointBuilderFactory {
             return (RocketMQEndpointBuilder) this;
         }
 
-        /**
-         * How often, in milliseconds, the producer checks for InOut exchanges
-         * whose requestTimeoutMillis has passed. A timeout can be detected up
-         * to this interval late.
-         * 
-         * The option is a: <code>long</code> type.
-         * 
-         * Default: 1000
-         * Group: advanced
-         * 
-         * @param requestTimeoutCheckerIntervalMillis the value to set
-         * @return the dsl builder
-         */
-        default AdvancedRocketMQEndpointBuilder requestTimeoutCheckerIntervalMillis(long requestTimeoutCheckerIntervalMillis) {
-            doSetProperty("requestTimeoutCheckerIntervalMillis", requestTimeoutCheckerIntervalMillis);
-            return this;
-        }
-        /**
-         * How often, in milliseconds, the producer checks for InOut exchanges
-         * whose requestTimeoutMillis has passed. A timeout can be detected up
-         * to this interval late.
-         * 
-         * The option will be converted to a <code>long</code> type.
-         * 
-         * Default: 1000
-         * Group: advanced
-         * 
-         * @param requestTimeoutCheckerIntervalMillis the value to set
-         * @return the dsl builder
-         */
-        default AdvancedRocketMQEndpointBuilder requestTimeoutCheckerIntervalMillis(String requestTimeoutCheckerIntervalMillis) {
-            doSetProperty("requestTimeoutCheckerIntervalMillis", requestTimeoutCheckerIntervalMillis);
-            return this;
-        }
-        /**
-         * How long, in milliseconds, the producer waits for the reply of an
-         * InOut exchange on replyToTopic before it fails the exchange with an
-         * ExchangeTimedOutException. A value of 0 or less waits for
-         * Integer.MAX_VALUE milliseconds (about 24 days).
-         * 
-         * The option is a: <code>long</code> type.
-         * 
-         * Default: 10000
-         * Group: advanced
-         * 
-         * @param requestTimeoutMillis the value to set
-         * @return the dsl builder
-         */
-        default AdvancedRocketMQEndpointBuilder requestTimeoutMillis(long requestTimeoutMillis) {
-            doSetProperty("requestTimeoutMillis", requestTimeoutMillis);
-            return this;
-        }
-        /**
-         * How long, in milliseconds, the producer waits for the reply of an
-         * InOut exchange on replyToTopic before it fails the exchange with an
-         * ExchangeTimedOutException. A value of 0 or less waits for
-         * Integer.MAX_VALUE milliseconds (about 24 days).
-         * 
-         * The option will be converted to a <code>long</code> type.
-         * 
-         * Default: 10000
-         * Group: advanced
-         * 
-         * @param requestTimeoutMillis the value to set
-         * @return the dsl builder
-         */
-        default AdvancedRocketMQEndpointBuilder requestTimeoutMillis(String requestTimeoutMillis) {
-            doSetProperty("requestTimeoutMillis", requestTimeoutMillis);
-            return this;
-        }
     }
 
     public interface RocketMQBuilders {
@@ -1077,7 +928,7 @@ public interface RocketMQEndpointBuilderFactory {
          * 
          * The option is a: {@code String} type.
          * 
-         * Group: consumer
+         * Group: common
          * 
          * @return the name of the header {@code RocketMQTopic}.
          */
@@ -1089,7 +940,7 @@ public interface RocketMQEndpointBuilderFactory {
          * 
          * The option is a: {@code String} type.
          * 
-         * Group: consumer
+         * Group: common
          * 
          * @return the name of the header {@code RocketMQTag}.
          */
@@ -1102,7 +953,7 @@ public interface RocketMQEndpointBuilderFactory {
          * 
          * The option is a: {@code String} type.
          * 
-         * Group: consumer
+         * Group: common
          * 
          * @return the name of the header {@code RocketMQKey}.
          */
@@ -1153,7 +1004,7 @@ public interface RocketMQEndpointBuilderFactory {
          * 
          * The option is a: {@code String} type.
          * 
-         * Group: consumer
+         * Group: common
          * 
          * @return the name of the header {@code RocketMQBrokerName}.
          */
@@ -1165,7 +1016,7 @@ public interface RocketMQEndpointBuilderFactory {
          * 
          * The option is a: {@code int} type.
          * 
-         * Group: consumer
+         * Group: common
          * 
          * @return the name of the header {@code RocketMQQueueId}.
          */
@@ -1177,7 +1028,7 @@ public interface RocketMQEndpointBuilderFactory {
          * 
          * The option is a: {@code int} type.
          * 
-         * Group: consumer
+         * Group: common
          * 
          * @return the name of the header {@code RocketMQStoreSize}.
          */
@@ -1189,7 +1040,7 @@ public interface RocketMQEndpointBuilderFactory {
          * 
          * The option is a: {@code long} type.
          * 
-         * Group: consumer
+         * Group: common
          * 
          * @return the name of the header {@code RocketMQQueueOffset}.
          */
@@ -1202,7 +1053,7 @@ public interface RocketMQEndpointBuilderFactory {
          * 
          * The option is a: {@code int} type.
          * 
-         * Group: consumer
+         * Group: common
          * 
          * @return the name of the header {@code RocketMQSysFlag}.
          */
@@ -1215,7 +1066,7 @@ public interface RocketMQEndpointBuilderFactory {
          * 
          * The option is a: {@code long} type.
          * 
-         * Group: consumer
+         * Group: common
          * 
          * @return the name of the header {@code RocketMQBornTimestamp}.
          */
@@ -1227,7 +1078,7 @@ public interface RocketMQEndpointBuilderFactory {
          * 
          * The option is a: {@code java.net.SocketAddress} type.
          * 
-         * Group: consumer
+         * Group: common
          * 
          * @return the name of the header {@code RocketMQBornHost}.
          */
@@ -1240,7 +1091,7 @@ public interface RocketMQEndpointBuilderFactory {
          * 
          * The option is a: {@code long} type.
          * 
-         * Group: consumer
+         * Group: common
          * 
          * @return the name of the header {@code RocketMQStoreTimestamp}.
          */
@@ -1252,7 +1103,7 @@ public interface RocketMQEndpointBuilderFactory {
          * 
          * The option is a: {@code java.net.SocketAddress} type.
          * 
-         * Group: consumer
+         * Group: common
          * 
          * @return the name of the header {@code RocketMQStoreHost}.
          */
@@ -1266,7 +1117,7 @@ public interface RocketMQEndpointBuilderFactory {
          * 
          * The option is a: {@code String} type.
          * 
-         * Group: consumer
+         * Group: common
          * 
          * @return the name of the header {@code RocketMQMsgId}.
          */
@@ -1278,7 +1129,7 @@ public interface RocketMQEndpointBuilderFactory {
          * 
          * The option is a: {@code long} type.
          * 
-         * Group: consumer
+         * Group: common
          * 
          * @return the name of the header {@code RocketMQCommitLogOffset}.
          */
@@ -1291,7 +1142,7 @@ public interface RocketMQEndpointBuilderFactory {
          * 
          * The option is a: {@code int} type.
          * 
-         * Group: consumer
+         * Group: common
          * 
          * @return the name of the header {@code RocketMQBodyCrc}.
          */
@@ -1304,7 +1155,7 @@ public interface RocketMQEndpointBuilderFactory {
          * 
          * The option is a: {@code int} type.
          * 
-         * Group: consumer
+         * Group: common
          * 
          * @return the name of the header {@code RocketMQReconsumeTimes}.
          */
@@ -1317,7 +1168,7 @@ public interface RocketMQEndpointBuilderFactory {
          * 
          * The option is a: {@code long} type.
          * 
-         * Group: consumer
+         * Group: common
          * 
          * @return the name of the header {@code
          * RocketMQPreparedTransactionOffset}.

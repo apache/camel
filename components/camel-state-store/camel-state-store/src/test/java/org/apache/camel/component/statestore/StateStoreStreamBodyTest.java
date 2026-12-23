@@ -18,6 +18,7 @@ package org.apache.camel.component.statestore;
 
 import java.io.ByteArrayInputStream;
 import java.io.StringReader;
+import java.time.Duration;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.atomic.AtomicBoolean;
@@ -42,7 +43,7 @@ class StateStoreStreamBodyTest extends CamelTestSupport {
     // not ASCII, so a wrong charset shows
     private static final String TEXT = "caf\u00e9";
 
-    // the backends of the stores whose first get fails
+    // the backends of the stores whose first put fails
     private final FailingOnceBackend redeliveryBackend = new FailingOnceBackend();
     private final FailingOnceBackend failingBackend = new FailingOnceBackend();
 
@@ -83,7 +84,7 @@ class StateStoreStreamBodyTest extends CamelTestSupport {
 
     @Test
     void testRedeliveryStoresAllTheBytes() {
-        // the first get of the backend fails, and the error handler sends the message as it came to the producer
+        // the first put of the backend fails, and the error handler sends the message as it came to the producer
         // again, with the stream cache reset
         put("direct:putRedelivery", new ByteArrayInputStream(BINARY), "redelivered");
 
@@ -97,7 +98,7 @@ class StateStoreStreamBodyTest extends CamelTestSupport {
         MockEndpoint failed = getMockEndpoint("mock:failed");
         failed.expectedMessageCount(1);
 
-        // the first get of the backend fails, after the put has read the stream, which cannot be read again
+        // the first put of the backend fails, after the producer has read the stream, which cannot be read again
         put("direct:putFailing", new ByteArrayInputStream(BINARY), "failed");
 
         failed.assertIsSatisfied();
@@ -234,18 +235,18 @@ class StateStoreStreamBodyTest extends CamelTestSupport {
     }
 
     /**
-     * A backend whose first get fails, as a remote backend may on a transient error.
+     * A backend whose first put fails, as a remote backend may on a transient error.
      */
     private static final class FailingOnceBackend extends MemoryKeyValueRepository {
 
         private final AtomicBoolean failed = new AtomicBoolean();
 
         @Override
-        public Object get(String key) {
+        public Object put(String key, Object value, Duration ttl) {
             if (failed.compareAndSet(false, true)) {
-                throw new IllegalStateException("The first get of the backend fails");
+                throw new IllegalStateException("The first put of the backend fails");
             }
-            return super.get(key);
+            return super.put(key, value, ttl);
         }
     }
 }

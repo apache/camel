@@ -54,7 +54,7 @@ public class IAM2Component extends HealthCheckComponent {
                 && Boolean.FALSE.equals(configuration.isUseSessionCredentials()) && configuration.getIamClient() == null
                 && (configuration.getAccessKey() == null || configuration.getSecretKey() == null)) {
             throw new IllegalArgumentException(
-                    "seDefaultCredentialsProvider is set to false, useProfileCredentialsProvider is set to false, useSessionCredentials is set to false, Amazon IAM client or accessKey and secretKey must be specified");
+                    "useDefaultCredentialsProvider is set to false, useProfileCredentialsProvider is set to false, useSessionCredentials is set to false, Amazon IAM client or accessKey and secretKey must be specified");
         }
 
         return endpoint;

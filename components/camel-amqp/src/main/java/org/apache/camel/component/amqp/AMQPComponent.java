@@ -55,37 +55,43 @@ public class AMQPComponent extends JmsComponent {
                             + " connectionFactory of the component. The host, port, useSsl, keystore and truststore options are"
                             + " then not used.")
     private String brokerUrl;
-    @Metadata(description = "The host name or IP address of the AMQP broker, default localhost. The component connects to"
+    @Metadata(defaultValue = AMQP_DEFAULT_HOST,
+              description = "The host name or IP address of the AMQP broker, default localhost. The component connects to"
                             + " amqp://host:port (amqps:// with useSsl) when neither brokerUrl nor connectionFactory is set.")
     private String host;
-    @Metadata(description = "The port of the AMQP broker, default 5672, also with useSsl. It is used with host when neither"
+    @Metadata(defaultValue = "5672",
+              description = "The port of the AMQP broker, default 5672, also with useSsl. It is used with host when neither"
                             + " brokerUrl nor connectionFactory is set.")
     private Integer port;
-    @Metadata(description = "Whether the connection factory that the component creates, from brokerUrl or from host and"
+    @Metadata(defaultValue = "true",
+              description = "Whether the connection factory that the component creates, from brokerUrl or from host and"
                             + " port, adds the topic:// prefix to the address of each topic (the topicPrefix option of Qpid"
                             + " JMS). The prefix is added unless this is false. A connectionFactory that you set yourself is"
                             + " not changed.")
     private Boolean useTopicPrefix;
-    @Metadata(description = "Whether the component connects to the broker over TLS, with an amqps:// connection URI built"
+    @Metadata(label = "security",
+              description = "Whether the component connects to the broker over TLS, with an amqps:// connection URI built"
                             + " from host and port. Only then are the keystore and truststore options used. Not used when"
                             + " brokerUrl or connectionFactory is set.")
     private Boolean useSsl;
-    @Metadata(description = "The path of the keystore file with the client certificate and key that the client presents to"
+    @Metadata(label = "security",
+              description = "The path of the keystore file with the client certificate and key that the client presents to"
                             + " the broker over TLS (the transport.keyStoreLocation option of Qpid JMS). Used only with useSsl."
                             + " When not set, Qpid JMS uses the javax.net.ssl.keyStore system property.")
     private String keyStoreLocation;
-    @Metadata(defaultValue = "JKS",
+    @Metadata(label = "security", defaultValue = "JKS",
               description = "The type of the keystore file, such as JKS or PKCS12. Used only with useSsl and"
                             + " keyStoreLocation.")
     private String keyStoreType = "JKS";
     @Metadata(label = "security", security = "secret",
               description = "The password of the keystore file. Used only with useSsl and keyStoreLocation.")
     private String keyStorePassword;
-    @Metadata(description = "The path of the truststore file with the certificates that the client trusts to verify the"
+    @Metadata(label = "security",
+              description = "The path of the truststore file with the certificates that the client trusts to verify the"
                             + " broker over TLS (the transport.trustStoreLocation option of Qpid JMS). Used only with useSsl."
                             + " When not set, Qpid JMS uses the javax.net.ssl.trustStore system property.")
     private String trustStoreLocation;
-    @Metadata(defaultValue = "JKS",
+    @Metadata(label = "security", defaultValue = "JKS",
               description = "The type of the truststore file, such as JKS or PKCS12. Used only with useSsl and"
                             + " trustStoreLocation.")
     private String trustStoreType = "JKS";
@@ -280,14 +286,12 @@ public class AMQPComponent extends JmsComponent {
      * Whether the message annotations of a received AMQP message become message headers, named JMS_AMQP_MA_ followed by
      * the annotation name. The delivery annotations are not mapped, as the Qpid JMS client gives no access to them.
      */
-    @Metadata(displayName = "Include AMQP Annotations",
+    @Metadata(displayName = "Include AMQP Annotations", label = "consumer,advanced",
               description = "Whether the message annotations of a received AMQP message become message headers, named"
                             + " JMS_AMQP_MA_ followed by the annotation name. The delivery annotations are not mapped, as the"
                             + " Qpid JMS client gives no access to them.")
     public void setIncludeAmqpAnnotations(boolean includeAmqpAnnotations) {
-        if (getConfiguration() instanceof AMQPConfiguration amqpConfiguration) {
-            amqpConfiguration.setIncludeAmqpAnnotations(includeAmqpAnnotations);
-        }
+        setIncludeAmqpAnnotations(getConfiguration(), includeAmqpAnnotations);
     }
 
     public boolean isIncludeAmqpAnnotations() {
@@ -301,11 +305,23 @@ public class AMQPComponent extends JmsComponent {
     protected void setProperties(Endpoint bean, Map<String, Object> parameters) throws Exception {
         Object includeAmqpAnnotations = parameters.remove("includeAmqpAnnotations");
         if (includeAmqpAnnotations != null) {
-            ((AMQPConfiguration) ((JmsEndpoint) bean).getConfiguration())
-                    .setIncludeAmqpAnnotations(
-                            PropertyConfigurerSupport.property(getCamelContext(), boolean.class, includeAmqpAnnotations));
+            setIncludeAmqpAnnotations(((JmsEndpoint) bean).getConfiguration(),
+                    PropertyConfigurerSupport.property(getCamelContext(), boolean.class, includeAmqpAnnotations));
         }
         super.setProperties(bean, parameters);
+    }
+
+    private static void setIncludeAmqpAnnotations(JmsConfiguration configuration, boolean includeAmqpAnnotations) {
+        if (configuration instanceof AMQPConfiguration amqpConfiguration) {
+            amqpConfiguration.setIncludeAmqpAnnotations(includeAmqpAnnotations);
+        } else if (includeAmqpAnnotations) {
+            // a plain JmsConfiguration, such as with new AMQPComponent(new JmsConfiguration(connectionFactory)), has no
+            // place for the option, and the binding would not map the annotations
+            throw new IllegalArgumentException(
+                    "The includeAmqpAnnotations option requires the configuration of the amqp component to be an "
+                                               + AMQPConfiguration.class.getName() + ", but it is a "
+                                               + configuration.getClass().getName());
+        }
     }
 
     public String getBrokerUrl() {

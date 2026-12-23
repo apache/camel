@@ -32,6 +32,7 @@ public class WeaviateVectorDbComponentConfigurer extends PropertyConfigurerSuppo
         case "apiKey": getOrCreateConfiguration(target).setApiKey(property(camelContext, java.lang.String.class, value)); return true;
         case "autowiredenabled":
         case "autowiredEnabled": target.setAutowiredEnabled(property(camelContext, boolean.class, value)); return true;
+        case "client": getOrCreateConfiguration(target).setClient(property(camelContext, io.weaviate.client6.v1.api.WeaviateClient.class, value)); return true;
         case "configuration": target.setConfiguration(property(camelContext, org.apache.camel.component.weaviate.WeaviateVectorDbConfiguration.class, value)); return true;
         case "grpchost":
         case "grpcHost": getOrCreateConfiguration(target).setGrpcHost(property(camelContext, java.lang.String.class, value)); return true;
@@ -46,6 +47,11 @@ public class WeaviateVectorDbComponentConfigurer extends PropertyConfigurerSuppo
     }
 
     @Override
+    public String[] getAutowiredNames() {
+        return new String[]{"client"};
+    }
+
+    @Override
     public Class<?> getOptionType(String name, boolean ignoreCase) {
         switch (ignoreCase ? name.toLowerCase(Locale.ROOT) : name) {
         case "action": return org.apache.camel.component.weaviate.WeaviateVectorDbAction.class;
@@ -53,6 +59,7 @@ public class WeaviateVectorDbComponentConfigurer extends PropertyConfigurerSuppo
         case "apiKey": return java.lang.String.class;
         case "autowiredenabled":
         case "autowiredEnabled": return boolean.class;
+        case "client": return io.weaviate.client6.v1.api.WeaviateClient.class;
         case "configuration": return org.apache.camel.component.weaviate.WeaviateVectorDbConfiguration.class;
         case "grpchost":
         case "grpcHost": return java.lang.String.class;
@@ -75,6 +82,7 @@ public class WeaviateVectorDbComponentConfigurer extends PropertyConfigurerSuppo
         case "apiKey": return getOrCreateConfiguration(target).getApiKey();
         case "autowiredenabled":
         case "autowiredEnabled": return target.isAutowiredEnabled();
+        case "client": return getOrCreateConfiguration(target).getClient();
         case "configuration": return target.getConfiguration();
         case "grpchost":
         case "grpcHost": return getOrCreateConfiguration(target).getGrpcHost();

@@ -147,11 +147,10 @@ public interface WatsonxDataEndpointBuilderFactory {
             return this;
         }
         /**
-         * The name of the schema for deleteSchema and the table operations,
-         * except registerTable; getAllColumns returns only the columns of this
-         * schema. The CamelIBMWatsonxDataSchemaName header overrides it.
-         * createSchema ignores this option and takes the name of the new schema
-         * from the header only.
+         * The name of the schema for createSchema, deleteSchema and the table
+         * operations, except registerTable; getAllColumns returns only the
+         * columns of this schema. The CamelIBMWatsonxDataSchemaName header
+         * overrides it.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -356,8 +355,7 @@ public interface WatsonxDataEndpointBuilderFactory {
             return "CamelIBMWatsonxDataCatalogName";
         }
         /**
-         * The name of the schema. Overrides the schemaName option. createSchema
-         * takes the name of the new schema from this header only.
+         * The name of the schema. Overrides the schemaName option.
          * 
          * The option is a: {@code String} type.
          * 

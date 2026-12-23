@@ -46,6 +46,8 @@ public class CometdCrossOriginFilterTest extends CamelTestSupport {
     AvailablePortFinder.Port nullOriginPort = AvailablePortFinder.find();
     @RegisterExtension
     AvailablePortFinder.Port namedAndNullOriginPort = AvailablePortFinder.find();
+    @RegisterExtension
+    AvailablePortFinder.Port defaultFilterPathPort = AvailablePortFinder.find();
 
     @Test
     void testDefaultOriginsDoNotAllowCredentials() throws Exception {
@@ -78,6 +80,12 @@ public class CometdCrossOriginFilterTest extends CamelTestSupport {
         HttpResponse<String> response = post(namedOriginPort.getPort(), ORIGIN);
         assertEquals(ORIGIN, response.headers().firstValue("Access-Control-Allow-Origin").orElse(null));
         assertEquals("true", response.headers().firstValue("Access-Control-Allow-Credentials").orElse(null));
+    }
+
+    @Test
+    void testDefaultFilterPathIsTheCometdServlet() throws Exception {
+        // without filterPath the filter is mapped to the path of the CometD servlet
+        assertNoCredentials(defaultFilterPathPort.getPort());
     }
 
     private void assertNoCredentials(int port) throws Exception {
@@ -125,6 +133,8 @@ public class CometdCrossOriginFilterTest extends CamelTestSupport {
                 from("cometd://127.0.0.1:" + namedAndNullOriginPort.getPort() + "/service/test" + options
                      + "&allowedOrigins=" + ORIGIN + ",null")
                         .to("mock:namedAndNull");
+                from("cometd://127.0.0.1:" + defaultFilterPathPort.getPort() + "/service/test?crossOriginFilterOn=true")
+                        .to("mock:defaultFilterPath");
             }
         };
     }

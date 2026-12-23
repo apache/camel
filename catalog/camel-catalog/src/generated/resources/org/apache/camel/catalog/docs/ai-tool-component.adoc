@@ -147,6 +147,10 @@ YAML::
 
 The values of `parameter.NAME.enum` are written in the generated JSON Schema as values of the parameter type: `parameter.level=integer` with `parameter.level.enum=1,2,3` allows the numbers 1, 2 and 3. A value that is not of that type, such as `high` on an `integer`, fails the route at startup.
 
+The type of a parameter is `string`, `integer` (also `int` and `long`), `number` (also `double` and `float`) or `boolean` (also `bool`). A parameter without a type is a `string`. A type that is not known, such as a typo (`intger`) or a JSON Schema type such as `array` or `object`, is logged at `WARN` when the route starts, and the parameter is then a `string`: use `argSchema` for arrays and objects.
+
+Parameters set on the component, in its `configuration`, are parameters of every tool. The `+parameter.*+` options of an endpoint are added to them, and an option of the endpoint, such as `parameter.locale.required=true`, replaces the same option of the component for this tool only. The `+outputParameter.*+` options work in the same way.
+
 === Complex Parameters with argSchema
 
 Use `argSchema` when the flat `+parameter.*+` syntax is not expressive enough for nested objects, arrays, or other advanced JSON Schema constructs. `argSchema` is mutually exclusive with `+parameter.*+`.

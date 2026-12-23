@@ -52,12 +52,13 @@ public class WebhookComponent extends DefaultComponent {
 
         WebhookConfiguration config = configuration != null ? configuration.copy() : new WebhookConfiguration();
 
+        WebhookEndpoint endpoint = new WebhookEndpoint(uri, this, config);
+        setProperties(endpoint, parameters);
+
+        // check the REST configuration after the endpoint options are set, to use the webhookComponentName of the endpoint
         RestConfiguration restConfig
                 = CamelContextHelper.getRestConfiguration(getCamelContext(), config.getWebhookComponentName());
         config.storeConfiguration(restConfig);
-
-        WebhookEndpoint endpoint = new WebhookEndpoint(uri, this, config);
-        setProperties(endpoint, parameters);
         // we need to apply the params here
         if (parameters != null && !parameters.isEmpty()) {
             delegateUri = delegateUri + "?" + resolveDelegateUriQuery(uri, parameters);

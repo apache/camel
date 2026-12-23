@@ -53,9 +53,11 @@ public class AiToolConfiguration implements Cloneable {
     @UriParam(description = "The input parameters of the tool, set as parameter.NAME=TYPE,"
                             + " parameter.NAME.description=TEXT, parameter.NAME.required=true or false and"
                             + " parameter.NAME.enum=VALUE1,VALUE2, from which Camel builds the JSON Schema of the tool"
-                            + " input. TYPE is string, integer, number or boolean, and string when not set or not known."
-                            + " The route receives each argument as a header named NAME, and a call without a required"
-                            + " argument is refused before the route runs. Cannot be combined with argSchema.",
+                            + " input. TYPE is string, integer, number or boolean, and string when not set or not known"
+                            + " (a TYPE that is not known is logged at WARN). The parameters set on the component are"
+                            + " the parameters of every tool, and the parameter options of the endpoint are added to"
+                            + " them. The route receives each argument as a header named NAME, and a call without a"
+                            + " required argument is refused before the route runs. Cannot be combined with argSchema.",
               prefix = "parameter.", multiValue = true)
     private Map<String, String> parameters;
 
@@ -78,11 +80,14 @@ public class AiToolConfiguration implements Cloneable {
     private boolean argumentsAsBody;
 
     @Metadata(label = "consumer")
-    @UriParam(description = "The fields of the structured output of the tool, set as outputParameter.NAME=TYPE and"
-                            + " outputParameter.NAME.description=TEXT, from which Camel builds the output JSON Schema that"
-                            + " MCP clients see in tools/list. TYPE is string, integer, number or boolean. When set, the"
-                            + " route must reply with a JSON body, which the MCP server returns as structured content."
-                            + " Cannot be combined with outputSchema.",
+    @UriParam(description = "The fields of the structured output of the tool, set as outputParameter.NAME=TYPE,"
+                            + " outputParameter.NAME.description=TEXT, outputParameter.NAME.required=true or false and"
+                            + " outputParameter.NAME.enum=VALUE1,VALUE2, from which Camel builds the output JSON Schema"
+                            + " that MCP clients see in tools/list. TYPE is string, integer, number or boolean, and string"
+                            + " when not set or not known (a TYPE that is not known is logged at WARN). The"
+                            + " outputParameter options of the endpoint are added to those set on the component, as for"
+                            + " the parameter options. When set, the route must reply with a JSON body, which the MCP"
+                            + " server returns as structured content. Cannot be combined with outputSchema.",
               prefix = "outputParameter.", multiValue = true)
     private Map<String, String> outputParameters;
 
@@ -124,7 +129,7 @@ public class AiToolConfiguration implements Cloneable {
                             + "Advisory for MCP clients; not enforced by Camel.")
     private Boolean openWorldHint;
 
-    @Metadata(label = "consumer", defaultValue = "false")
+    @Metadata(label = "consumer")
     @UriParam(description = "Whether the openai producer ends its tool loop with the result of this tool as the reply,"
                             + " without sending the result back to the model. It does so only when every tool that the"
                             + " model called in that turn sets returnDirect. The other AI producers ignore it, and some"
@@ -201,9 +206,10 @@ public class AiToolConfiguration implements Cloneable {
     /**
      * The input parameters of the tool, set as parameter.NAME=TYPE, parameter.NAME.description=TEXT,
      * parameter.NAME.required=true or false and parameter.NAME.enum=VALUE1,VALUE2, from which Camel builds the JSON
-     * Schema of the tool input. TYPE is string, integer, number or boolean, and string when not set or not known. The
-     * route receives each argument as a header named NAME, and a call without a required argument is refused before the
-     * route runs. Cannot be combined with argSchema.
+     * Schema of the tool input. TYPE is string, integer, number or boolean, and string when not set or not known (a
+     * TYPE that is not known is logged at WARN). The parameters set on the component are the parameters of every tool,
+     * and the parameter options of the endpoint are added to them. The route receives each argument as a header named
+     * NAME, and a call without a required argument is refused before the route runs. Cannot be combined with argSchema.
      */
     public void setParameters(Map<String, String> parameters) {
         this.parameters = parameters;
@@ -243,10 +249,13 @@ public class AiToolConfiguration implements Cloneable {
     }
 
     /**
-     * The fields of the structured output of the tool, set as outputParameter.NAME=TYPE and
-     * outputParameter.NAME.description=TEXT, from which Camel builds the output JSON Schema that MCP clients see in
-     * tools/list. TYPE is string, integer, number or boolean. When set, the route must reply with a JSON body, which
-     * the MCP server returns as structured content. Cannot be combined with outputSchema.
+     * The fields of the structured output of the tool, set as outputParameter.NAME=TYPE,
+     * outputParameter.NAME.description=TEXT, outputParameter.NAME.required=true or false and
+     * outputParameter.NAME.enum=VALUE1,VALUE2, from which Camel builds the output JSON Schema that MCP clients see in
+     * tools/list. TYPE is string, integer, number or boolean, and string when not set or not known (a TYPE that is not
+     * known is logged at WARN). The outputParameter options of the endpoint are added to those set on the component, as
+     * for the parameter options. When set, the route must reply with a JSON body, which the MCP server returns as
+     * structured content. Cannot be combined with outputSchema.
      */
     public void setOutputParameters(Map<String, String> outputParameters) {
         this.outputParameters = outputParameters;

@@ -70,7 +70,7 @@ public class CometdEndpointUriFactory extends org.apache.camel.support.component
         Map<String, Object> copy = copyParameters(properties);
 
         uri = buildPathParameter(syntax, uri, "host", null, true, copy);
-        uri = buildPathParameter(syntax, uri, "port", null, true, copy);
+        uri = buildPathParameter(syntax, uri, "port", null, false, copy);
         uri = buildPathParameter(syntax, uri, "channelName", null, true, copy);
         uri = buildQueryParameters(uri, copy, encode);
         return uri;
