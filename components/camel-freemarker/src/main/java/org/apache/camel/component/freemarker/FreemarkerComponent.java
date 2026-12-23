@@ -20,6 +20,7 @@ import java.net.URL;
 import java.util.Map;
 
 import freemarker.cache.NullCacheStorage;
+import freemarker.cache.SoftCacheStorage;
 import freemarker.cache.URLTemplateLoader;
 import freemarker.template.Configuration;
 import org.apache.camel.Endpoint;
@@ -131,7 +132,13 @@ public class FreemarkerComponent extends DefaultComponent {
                     }
                 });
             }
-            return (Configuration) configuration.clone();
+            Configuration answer = (Configuration) configuration.clone();
+            if (!answer.isCacheStorageExplicitlySet()) {
+                // a clone shares the template cache storage of the original, and clears it, so give each copy its own
+                // storage, so an endpoint does not clear or share the cached templates of the other endpoints
+                answer.setCacheStorage(new SoftCacheStorage());
+            }
+            return answer;
         } finally {
             lock.unlock();
         }

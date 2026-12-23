@@ -154,10 +154,11 @@ public interface FreemarkerEndpointBuilderFactory {
          * The name of the character encoding (charset) that FreeMarker uses to
          * read the template of resourceUri, for example UTF-8. If not set,
          * FreeMarker uses the default encoding of the Configuration, which is
-         * the default charset of the JVM unless set otherwise. Only used for a
-         * resourceUri without a scheme: the producer reads a resourceUri with a
-         * scheme, such as classpath: or file:, with the default charset of the
-         * JVM. Not used for the CamelFreemarkerTemplate header, which is
+         * the default charset of the JVM unless set otherwise. A resourceUri
+         * with a scheme, such as classpath: or file:, is read by the producer,
+         * with this encoding, or the default charset of the JVM if not set.
+         * Also used for the template that the CamelFreemarkerResourceUri header
+         * names, but not for the CamelFreemarkerTemplate header, which is
          * already text.
          * 
          * The option is a: <code>java.lang.String</code> type.
