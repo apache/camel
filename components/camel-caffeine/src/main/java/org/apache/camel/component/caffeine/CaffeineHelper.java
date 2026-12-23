@@ -16,6 +16,9 @@
  */
 package org.apache.camel.component.caffeine;
 
+import java.lang.reflect.Array;
+import java.util.LinkedHashSet;
+import java.util.Set;
 import java.util.concurrent.TimeUnit;
 
 import com.github.benmanes.caffeine.cache.Caffeine;
@@ -48,6 +51,45 @@ public final class CaffeineHelper {
         if (ObjectHelper.isNotEmpty(configuration.getRemovalListener())) {
             builder.removalListener(configuration.getRemovalListener());
         }
+    }
+
+    /**
+     * Converts the value of the CamelCaffeineKeys header to the Set of keys: a Set as it is, the elements of an
+     * Iterable or array, or the comma separated keys of a String.
+     *
+     * @param  keys                     the value of the header
+     * @return                          the Set of keys, or null when the value is null
+     * @throws IllegalArgumentException when the value is not a Set, Iterable, array or String
+     */
+    @SuppressWarnings("unchecked")
+    public static Set<Object> toKeySet(Object keys) {
+        if (keys == null) {
+            return null;
+        }
+        if (keys instanceof Set<?> set) {
+            return (Set<Object>) set;
+        }
+        Set<Object> answer = new LinkedHashSet<>();
+        if (keys instanceof String text) {
+            for (String k : text.split(",")) {
+                String key = k.trim();
+                if (!key.isEmpty()) {
+                    answer.add(key);
+                }
+            }
+        } else if (keys instanceof Iterable<?> iterable) {
+            iterable.forEach(answer::add);
+        } else if (keys.getClass().isArray()) {
+            int length = Array.getLength(keys);
+            for (int i = 0; i < length; i++) {
+                answer.add(Array.get(keys, i));
+            }
+        } else {
+            throw new IllegalArgumentException(
+                    "The " + CaffeineConstants.KEYS + " header must be a Set, Iterable, array or comma separated String"
+                                               + " of keys, but was: " + keys.getClass().getName());
+        }
+        return answer;
     }
 
 }

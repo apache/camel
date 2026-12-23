@@ -28,6 +28,8 @@ import org.apache.camel.component.caffeine.CaffeineConstants;
 import org.apache.camel.spi.InvokeOnHeader;
 import org.apache.camel.support.HeaderSelectorProducer;
 
+import static org.apache.camel.component.caffeine.CaffeineHelper.toKeySet;
+
 public class CaffeineLoadCacheProducer extends HeaderSelectorProducer {
     private final CaffeineConfiguration configuration;
     private final LoadingCache cache;
@@ -73,7 +75,8 @@ public class CaffeineLoadCacheProducer extends HeaderSelectorProducer {
 
     @InvokeOnHeader(CaffeineConstants.ACTION_GET_ALL)
     public void onGetAll(Message message) {
-        Object result = cache.getAll(message.getHeader(CaffeineConstants.KEYS, Collections::emptySet, Set.class));
+        Set<Object> keys = toKeySet(message.getHeader(CaffeineConstants.KEYS));
+        Object result = cache.getAll(keys != null ? keys : Collections.emptySet());
 
         setResult(message, true, result, null);
     }
@@ -87,7 +90,7 @@ public class CaffeineLoadCacheProducer extends HeaderSelectorProducer {
 
     @InvokeOnHeader(CaffeineConstants.ACTION_INVALIDATE_ALL)
     public void onInvalidateAll(Message message) {
-        Set<?> keys = message.getHeader(CaffeineConstants.KEYS, Set.class);
+        Set<Object> keys = toKeySet(message.getHeader(CaffeineConstants.KEYS));
         /* Empty cache if no key set is provided
            - implies no deletions at all if an empty key set is provided */
         if (keys == null) {
