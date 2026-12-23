@@ -57,16 +57,17 @@ public class SpringBatchEndpoint extends DefaultEndpoint {
                             + " of each message instead of the jobName path, and looks the job up for every message. The"
                             + " exchange fails when the header is missing. When false, that header is ignored.")
     private boolean jobFromHeader;
-    @UriParam(description = "The JobOperator that starts the job (JobOperator.start), instead of the jobOperator or"
-                            + " jobLauncher of the component. Used instead of the jobLauncher when both are set. When the"
-                            + " endpoint and the component set neither, the endpoint uses the single JobOperator of the"
-                            + " registry, or else the single JobLauncher of the registry, and fails to start when there is"
-                            + " none. Note that Spring Batch starts a job that has a JobParametersIncrementer as its next"
-                            + " instance, and ignores the job parameters of the message then.")
+    @UriParam(description = "The JobOperator that starts the job with JobOperator.start, instead of the jobLauncher of the"
+                            + " endpoint and the jobOperator or jobLauncher of the component. Only used when it is set. Note"
+                            + " that JobOperator.start of Spring Batch ignores the job parameters (the message headers) of a"
+                            + " job that has a JobParametersIncrementer, and starts the next instance of that job instead.")
     private JobOperator jobOperator;
     @Deprecated
-    @UriParam(description = "The JobLauncher that runs the job (JobLauncher.run), instead of the jobOperator or jobLauncher"
-                            + " of the component. Only used when no jobOperator is set on the endpoint.")
+    @UriParam(description = "The JobLauncher that runs the job with JobLauncher.run, instead of the jobOperator or"
+                            + " jobLauncher of the component. Only used when no jobOperator is set on the endpoint. When the"
+                            + " endpoint and the component set no jobOperator and no jobLauncher, the endpoint uses the single"
+                            + " JobLauncher of the registry (a JobOperator bean is also a JobLauncher), and fails to start"
+                            + " when there is none or more than one.")
     @Metadata(deprecationNote = "Use jobOperator, JobLauncher is deprecated for removal in Spring Batch 6")
     private JobLauncher jobLauncher;
     @UriParam(description = "The JobRegistry in which the job is looked up by its name, instead of the jobRegistry of the"
@@ -117,10 +118,8 @@ public class SpringBatchEndpoint extends DefaultEndpoint {
             jobLauncher = batchComponent.getJobLauncher();
         }
         if (jobOperator == null && jobLauncher == null) {
-            jobOperator = CamelContextHelper.findSingleByType(getCamelContext(), JobOperator.class);
-            if (jobOperator == null) {
-                jobLauncher = CamelContextHelper.mandatoryFindSingleByType(getCamelContext(), JobLauncher.class);
-            }
+            // a JobOperator is only used when it is set, a JobOperator bean of the registry is found as a JobLauncher
+            jobLauncher = CamelContextHelper.mandatoryFindSingleByType(getCamelContext(), JobLauncher.class);
         }
         if (job == null && jobName != null && !jobFromHeader) {
             if (jobRegistry != null) {
@@ -150,11 +149,10 @@ public class SpringBatchEndpoint extends DefaultEndpoint {
     }
 
     /**
-     * The JobOperator that starts the job (JobOperator.start), instead of the jobOperator or jobLauncher of the
-     * component. Used instead of the jobLauncher when both are set. When the endpoint and the component set neither,
-     * the endpoint uses the single JobOperator of the registry, or else the single JobLauncher of the registry, and
-     * fails to start when there is none. Note that Spring Batch starts a job that has a JobParametersIncrementer as its
-     * next instance, and ignores the job parameters of the message then.
+     * The JobOperator that starts the job with JobOperator.start, instead of the jobLauncher of the endpoint and the
+     * jobOperator or jobLauncher of the component. Only used when it is set. Note that JobOperator.start of Spring
+     * Batch ignores the job parameters (the message headers) of a job that has a JobParametersIncrementer, and starts
+     * the next instance of that job instead.
      */
     public void setJobOperator(JobOperator jobOperator) {
         this.jobOperator = jobOperator;
@@ -166,8 +164,10 @@ public class SpringBatchEndpoint extends DefaultEndpoint {
     }
 
     /**
-     * The JobLauncher that runs the job (JobLauncher.run), instead of the jobOperator or jobLauncher of the component.
-     * Only used when no jobOperator is set on the endpoint.
+     * The JobLauncher that runs the job with JobLauncher.run, instead of the jobOperator or jobLauncher of the
+     * component. Only used when no jobOperator is set on the endpoint. When the endpoint and the component set no
+     * jobOperator and no jobLauncher, the endpoint uses the single JobLauncher of the registry (a JobOperator bean is
+     * also a JobLauncher), and fails to start when there is none or more than one.
      */
     @Deprecated
     public void setJobLauncher(JobLauncher jobLauncher) {

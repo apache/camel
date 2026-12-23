@@ -32,6 +32,7 @@ import org.springframework.batch.core.launch.JobLauncher;
 import org.springframework.batch.core.launch.JobOperator;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
@@ -41,8 +42,8 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 /**
- * The producer starts the job with the JobOperator when one is set or found, and keeps running it with the (deprecated)
- * JobLauncher when only a JobLauncher is configured.
+ * The producer starts the job with the JobOperator only when one is set on the endpoint or the component; otherwise it
+ * runs the job with the (deprecated) JobLauncher as before, also when the registry has a JobOperator bean.
  */
 public class SpringBatchJobOperatorTest {
 
@@ -95,36 +96,49 @@ public class SpringBatchJobOperatorTest {
     }
 
     @Test
-    public void shouldStartJobWithJobOperatorFromRegistry() throws Exception {
+    public void shouldRunJobWithJobOperatorBeanOfRegistryAsJobLauncher() throws Exception {
+        // a JobOperator bean in the registry (as in Spring Boot) is not used as jobOperator: the job is run with
+        // JobLauncher.run, which uses the headers as job parameters
         JobOperator jobOperator = jobOperator();
-        registry.bind("someJobOperator", jobOperator);
+        registry.bind("jobOperator", jobOperator);
+        addRoute("spring-batch:mockJob");
+        camelContext.start();
 
-        Object body = sendTo("spring-batch:mockJob");
+        Object body;
+        try (ProducerTemplate template = camelContext.createProducerTemplate()) {
+            body = template.requestBodyAndHeader("direct:start", "Start the job", "foo", "bar");
+        }
 
         assertSame(jobExecution, body);
-        verify(jobOperator).start(eq(job), any(JobParameters.class));
-        verify(jobOperator, never()).run(any(Job.class), any(JobParameters.class));
+        ArgumentCaptor<JobParameters> captor = ArgumentCaptor.forClass(JobParameters.class);
+        verify(jobOperator).run(eq(job), captor.capture());
+        assertEquals("bar", captor.getValue().getString("foo"));
+        verify(jobOperator, never()).start(any(Job.class), any(JobParameters.class));
+        assertNull(camelContext.getComponent("spring-batch", SpringBatchComponent.class).getJobOperator());
+        assertNull(camelContext.getEndpoint("spring-batch:mockJob", SpringBatchEndpoint.class).getJobOperator());
     }
 
     @Test
-    public void shouldPreferJobOperatorOverJobLauncherFromRegistry() throws Exception {
+    public void shouldRunJobWithJobLauncherNamedBeanOverJobOperatorBean() throws Exception {
         JobOperator jobOperator = jobOperator();
         JobLauncher jobLauncher = mock(JobLauncher.class);
+        when(jobLauncher.run(eq(job), any(JobParameters.class))).thenReturn(jobExecution);
         registry.bind("jobOperator", jobOperator);
         registry.bind("jobLauncher", jobLauncher);
 
         Object body = sendTo("spring-batch:mockJob");
 
         assertSame(jobExecution, body);
-        verify(jobOperator).start(eq(job), any(JobParameters.class));
-        verify(jobLauncher, never()).run(any(Job.class), any(JobParameters.class));
+        verify(jobLauncher).run(eq(job), any(JobParameters.class));
+        verify(jobOperator, never()).start(any(Job.class), any(JobParameters.class));
+        verify(jobOperator, never()).run(any(Job.class), any(JobParameters.class));
     }
 
     @Test
     public void shouldPassHeadersAsJobParametersToJobOperator() throws Exception {
         JobOperator jobOperator = jobOperator();
-        registry.bind("jobOperator", jobOperator);
-        addRoute("spring-batch:mockJob");
+        registry.bind("myJobOperator", jobOperator);
+        addRoute("spring-batch:mockJob?jobOperator=#myJobOperator");
         camelContext.start();
 
         try (ProducerTemplate template = camelContext.createProducerTemplate()) {
@@ -153,7 +167,9 @@ public class SpringBatchJobOperatorTest {
         JobOperator jobOperator = jobOperator();
         JobLauncher jobLauncher = mock(JobLauncher.class);
         when(jobLauncher.run(eq(job), any(JobParameters.class))).thenReturn(jobExecution);
-        registry.bind("jobOperator", jobOperator);
+        SpringBatchComponent component = new SpringBatchComponent();
+        component.setJobOperator(jobOperator);
+        camelContext.addComponent("spring-batch", component);
         registry.bind("myJobLauncher", jobLauncher);
 
         Object body = sendTo("spring-batch:mockJob?jobLauncher=#myJobLauncher");
@@ -166,6 +182,7 @@ public class SpringBatchJobOperatorTest {
     private JobOperator jobOperator() throws Exception {
         JobOperator jobOperator = mock(JobOperator.class);
         when(jobOperator.start(any(Job.class), any(JobParameters.class))).thenReturn(jobExecution);
+        when(jobOperator.run(any(Job.class), any(JobParameters.class))).thenReturn(jobExecution);
         return jobOperator;
     }
 

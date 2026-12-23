@@ -36,7 +36,7 @@ public class SpringBatchComponentConfigurer extends PropertyConfigurerSupport im
 
     @Override
     public String[] getAutowiredNames() {
-        return new String[]{"jobLauncher", "jobOperator", "jobRegistry"};
+        return new String[]{"jobLauncher", "jobRegistry"};
     }
 
     @Override

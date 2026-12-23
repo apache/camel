@@ -29,17 +29,18 @@ import org.springframework.batch.core.launch.JobOperator;
 @Component("spring-batch")
 public class SpringBatchComponent extends DefaultComponent {
 
-    @Metadata(autowired = true,
-              description = "The JobOperator that starts the jobs of all endpoints, unless an endpoint sets its own jobOperator"
-                            + " or jobLauncher. When not set, the component uses the single JobOperator of the registry, or"
-                            + " else the bean named jobOperator. Used instead of the jobLauncher of the component when both"
-                            + " are set.")
+    @Metadata(description = "The JobOperator that starts the jobs of all endpoints with JobOperator.start, unless an endpoint"
+                            + " sets its own jobOperator or jobLauncher. Only used when it is set: it is not autowired, and"
+                            + " it is used instead of the jobLauncher of the component. Note that JobOperator.start of Spring"
+                            + " Batch ignores the job parameters (the message headers) of a job that has a"
+                            + " JobParametersIncrementer, and starts the next instance of that job instead.")
     private JobOperator jobOperator;
     @Deprecated
     @Metadata(autowired = true,
-              description = "The JobLauncher that runs the jobs of all endpoints, unless an endpoint sets its own jobOperator"
-                            + " or jobLauncher. Only used when no jobOperator is set or found. When not set, the component"
-                            + " uses the single JobLauncher of the registry, or else the bean named jobLauncher.")
+              description = "The JobLauncher that runs the jobs of all endpoints with JobLauncher.run, unless an endpoint"
+                            + " sets its own jobOperator or jobLauncher, or the component sets a jobOperator. When not set,"
+                            + " the component uses the single JobLauncher of the registry, or else the bean named"
+                            + " jobLauncher (a JobOperator bean is also a JobLauncher).")
     private JobLauncher jobLauncher;
     @Metadata(autowired = true,
               description = "The JobRegistry in which the endpoints look up the job by its name, unless an endpoint sets its"
@@ -62,10 +63,6 @@ public class SpringBatchComponent extends DefaultComponent {
     @Override
     protected void doInit() throws Exception {
         super.doInit();
-        if (jobOperator == null) {
-            jobOperator = getCamelContext().getRegistry()
-                    .lookupByNameAndType(SpringBatchConstants.DEFAULT_JOB_OPERATOR_REF_NAME, JobOperator.class);
-        }
         if (jobLauncher == null) {
             jobLauncher = getCamelContext().getRegistry()
                     .lookupByNameAndType(SpringBatchConstants.DEFAULT_JOB_LAUNCHER_REF_NAME, JobLauncher.class);
@@ -77,9 +74,10 @@ public class SpringBatchComponent extends DefaultComponent {
     }
 
     /**
-     * The JobOperator that starts the jobs of all endpoints, unless an endpoint sets its own jobOperator or
-     * jobLauncher. When not set, the component uses the single JobOperator of the registry, or else the bean named
-     * jobOperator. Used instead of the jobLauncher of the component when both are set.
+     * The JobOperator that starts the jobs of all endpoints with JobOperator.start, unless an endpoint sets its own
+     * jobOperator or jobLauncher. Only used when it is set: it is not autowired, and it is used instead of the
+     * jobLauncher of the component. Note that JobOperator.start of Spring Batch ignores the job parameters (the message
+     * headers) of a job that has a JobParametersIncrementer, and starts the next instance of that job instead.
      */
     public void setJobOperator(JobOperator jobOperator) {
         this.jobOperator = jobOperator;
@@ -91,9 +89,9 @@ public class SpringBatchComponent extends DefaultComponent {
     }
 
     /**
-     * The JobLauncher that runs the jobs of all endpoints, unless an endpoint sets its own jobOperator or jobLauncher.
-     * Only used when no jobOperator is set or found. When not set, the component uses the single JobLauncher of the
-     * registry, or else the bean named jobLauncher.
+     * The JobLauncher that runs the jobs of all endpoints with JobLauncher.run, unless an endpoint sets its own
+     * jobOperator or jobLauncher, or the component sets a jobOperator. When not set, the component uses the single
+     * JobLauncher of the registry, or else the bean named jobLauncher (a JobOperator bean is also a JobLauncher).
      */
     @Deprecated
     @Metadata(autowired = true,

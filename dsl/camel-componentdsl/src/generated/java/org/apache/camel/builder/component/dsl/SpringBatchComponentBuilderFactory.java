@@ -51,12 +51,13 @@ public interface SpringBatchComponentBuilderFactory {
     interface SpringBatchComponentBuilder extends ComponentBuilder<SpringBatchComponent> {
     
         /**
-         * The JobLauncher that runs the jobs of all endpoints, unless an
-         * endpoint sets its own jobOperator or jobLauncher. Only used when no
-         * jobOperator is set or found. When not set, the component uses the
-         * single JobLauncher of the registry, or else the bean named
-         * jobLauncher. Deprecation note: Use jobOperator, JobLauncher is
-         * deprecated for removal in Spring Batch 6.
+         * The JobLauncher that runs the jobs of all endpoints with
+         * JobLauncher.run, unless an endpoint sets its own jobOperator or
+         * jobLauncher, or the component sets a jobOperator. When not set, the
+         * component uses the single JobLauncher of the registry, or else the
+         * bean named jobLauncher (a JobOperator bean is also a JobLauncher).
+         * Deprecation note: Use jobOperator, JobLauncher is deprecated for
+         * removal in Spring Batch 6.
          * 
          * The option is a:
          * &lt;code&gt;org.springframework.batch.core.launch.JobLauncher&lt;/code&gt; type.
@@ -73,11 +74,13 @@ public interface SpringBatchComponentBuilderFactory {
         }
     
         /**
-         * The JobOperator that starts the jobs of all endpoints, unless an
-         * endpoint sets its own jobOperator or jobLauncher. When not set, the
-         * component uses the single JobOperator of the registry, or else the
-         * bean named jobOperator. Used instead of the jobLauncher of the
-         * component when both are set.
+         * The JobOperator that starts the jobs of all endpoints with
+         * JobOperator.start, unless an endpoint sets its own jobOperator or
+         * jobLauncher. Only used when it is set: it is not autowired, and it is
+         * used instead of the jobLauncher of the component. Note that
+         * JobOperator.start of Spring Batch ignores the job parameters (the
+         * message headers) of a job that has a JobParametersIncrementer, and
+         * starts the next instance of that job instead.
          * 
          * The option is a:
          * &lt;code&gt;org.springframework.batch.core.launch.JobOperator&lt;/code&gt; type.

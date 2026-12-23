@@ -57,27 +57,31 @@ include::partial$component-endpoint-headers.adoc[]
 == Usage
 
 When the Spring Batch component receives the message, it triggers the job
-execution. The job is started with `JobOperator.start(job, jobParameters)` of the
-`org.springframework.batch.core.launch.JobOperator`, or run with `JobLauncher.run(job, jobParameters)` of the
-`org.springframework.batch.core.launch.JobLauncher`, taken from the first of:
+execution. The job runs with `JobLauncher.run(job, jobParameters)` of the first
+`org.springframework.batch.core.launch.JobLauncher` of:
 
-* the `jobOperator` option of the endpoint, such as `jobOperator=#myJobOperator`.
 * the `jobLauncher` option of the endpoint, such as `jobLauncher=#myJobLauncher`.
-* the `jobOperator` option of the component, which is the single `JobOperator` bean of the registry, or else the bean
-  named `jobOperator`, when it is not set.
-* the `jobLauncher` option of the component, which is the single `JobLauncher` bean of the registry, or else the bean
-  named `jobLauncher`, when it is not set.
-* the single `JobOperator` bean of the registry, or else the single `JobLauncher` bean of the registry.
+* the `jobLauncher` option of the component, or else the bean named `jobLauncher` in the registry.
+* the single `JobLauncher` bean of the registry.
 
-When none of these gives a `JobOperator` or a `JobLauncher` (also when the registry has more than one, and none of
-them has the default name), the endpoint fails to start.
-
-NOTE: `JobLauncher` is deprecated for removal in Spring Batch 6, and so is the `jobLauncher` option. Use `jobOperator`
-instead. A `JobOperator` is also a `JobLauncher` in Spring Batch 6: a `JobOperator` that is set as `jobLauncher` runs
+When none of these gives a `JobLauncher` (also when the registry has more than one, and none of them is named
+`jobLauncher`), the endpoint fails to start. A `JobOperator` is also a `JobLauncher` in Spring Batch 6, so a
+`JobOperator` bean of the registry (such as the `jobOperator` that Spring Boot registers) is found this way, and runs
 the job with `JobLauncher.run`.
 
-`JobOperator.start` and `JobLauncher.run` differ for a job that has a `JobParametersIncrementer`: `JobOperator.start`
-starts the next instance of such a job, and ignores the job parameters of the message (Spring Batch logs a warning).
+When the `jobOperator` option is set, on the endpoint (such as `jobOperator=#myJobOperator`) or on the component, the
+job is started with `JobOperator.start(job, jobParameters)` of that
+`org.springframework.batch.core.launch.JobOperator` instead. The `jobOperator` of the endpoint comes first, then the
+`jobLauncher` of the endpoint, then the `jobOperator` of the component, then the `jobLauncher` of the component. The
+`jobOperator` option is only used when it is set: it is not autowired, and a `JobOperator` bean of the registry is not
+used as `jobOperator`.
+
+IMPORTANT: `JobOperator.start` of Spring Batch ignores the job parameters (the message headers) of a job that has a
+`JobParametersIncrementer`, and starts the next instance of that job instead (Spring Batch logs a warning).
+`JobLauncher.run` uses the job parameters of the message.
+
+NOTE: `JobLauncher` is deprecated for removal in Spring Batch 6, and so is the `jobLauncher` option. Use `jobOperator`
+instead.
 
 The registry is the one of the `CamelContext`. The beans of a Spring application context, such as the `jobOperator`
 that `@EnableBatchProcessing` registers, are only in it when Camel runs in that Spring application context (Camel

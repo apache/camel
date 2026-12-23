@@ -24,7 +24,6 @@ import org.apache.camel.spi.Metadata;
 public final class SpringBatchConstants {
 
     public static final String DEFAULT_JOB_LAUNCHER_REF_NAME = "jobLauncher";
-    public static final String DEFAULT_JOB_OPERATOR_REF_NAME = "jobOperator";
 
     /**
      * The name of the Spring Batch job to launch for this message, looked up like the jobName path. Only read when the
