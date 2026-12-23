@@ -244,11 +244,11 @@ public interface DigitalSignatureEndpointBuilderFactory {
         }
         /**
          * The name of the header in which the sign operation stores the Base64
-         * encoded signature, and from which the verify operation reads it. If
-         * not set, CamelDigitalSignature is used.
+         * encoded signature, and from which the verify operation reads it.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
+         * Default: CamelDigitalSignature
          * Group: producer
          * 
          * @param signatureHeaderName the value to set

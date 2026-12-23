@@ -60,7 +60,7 @@ public class DigitalSignatureConfiguration implements Cloneable, CamelContextAwa
     private KeyStore keystore;
     @UriParam(description = "The java.security.SecureRandom that the sign operation passes to Signature.initSign. If not set,"
                             + " the signature provider uses its own source of randomness.",
-              label = "advanced", security = "secret")
+              label = "advanced")
     private SecureRandom secureRandom;
     @UriParam(description = "The standard name of the signature algorithm of the Java Cryptography Architecture, for example"
                             + " SHA256withRSA or SHA256withECDSA. It must match the type of the key, and the sign and verify"
@@ -76,7 +76,8 @@ public class DigitalSignatureConfiguration implements Cloneable, CamelContextAwa
                             + " supports the algorithm is used.")
     private String provider;
     @UriParam(description = "The name of the header in which the sign operation stores the Base64 encoded signature, and from"
-                            + " which the verify operation reads it. If not set, CamelDigitalSignature is used.")
+                            + " which the verify operation reads it.",
+              defaultValue = DigitalSignatureConstants.SIGNATURE)
     private String signatureHeaderName;
     @UriParam(description = "The alias of the keystore entry: the sign operation signs with its private key, and the verify"
                             + " operation verifies with its certificate. If not set and the keystore holds exactly one entry,"
@@ -103,8 +104,7 @@ public class DigitalSignatureConfiguration implements Cloneable, CamelContextAwa
                             + " option. A name with no such bean is ignored.")
     private String certificateName;
     @UriParam(description = "The name of a java.security.PrivateKey bean in the registry to use as the privateKey option. A"
-                            + " name with no such bean is ignored.",
-              security = "secret")
+                            + " name with no such bean is ignored.")
     private String privateKeyName;
     @UriParam(description = "The name of a java.security.KeyStore bean in the registry to use as the keystore option. A name"
                             + " with no such bean is ignored.")
@@ -182,7 +182,7 @@ public class DigitalSignatureConfiguration implements Cloneable, CamelContextAwa
     }
 
     public PrivateKey getPrivateKey() {
-        return getPrivateKey(alias, password.toCharArray());
+        return privateKey;
     }
 
     /**
@@ -191,7 +191,7 @@ public class DigitalSignatureConfiguration implements Cloneable, CamelContextAwa
      * @param alias the alias used to retrieve the Certificate from the keystore.
      */
     public PrivateKey getPrivateKey(String alias) {
-        return getPrivateKey(alias, password.toCharArray());
+        return getPrivateKey(alias, password != null ? password.toCharArray() : null);
     }
 
     /**
@@ -449,7 +449,7 @@ public class DigitalSignatureConfiguration implements Cloneable, CamelContextAwa
 
     /**
      * The name of the header in which the sign operation stores the Base64 encoded signature, and from which the verify
-     * operation reads it. If not set, CamelDigitalSignature is used.
+     * operation reads it.
      */
     public void setSignatureHeaderName(String signatureHeaderName) {
         this.signatureHeaderName = signatureHeaderName;

@@ -16,6 +16,8 @@
  */
 package org.apache.camel.component.crypto;
 
+import java.security.KeyPairGenerator;
+import java.security.PrivateKey;
 import java.security.SecureRandom;
 
 import org.apache.camel.CamelContext;
@@ -78,6 +80,41 @@ public class DigitalSignatureConfigurationTest {
 
             assertSame(random, configuration.getSecureRandom(),
                     "a name that resolves to nothing must leave the configured SecureRandom alone");
+        }
+    }
+
+    @Test
+    public void privateKeyOptionShouldBeReadableWithoutAPassword() throws Exception {
+        try (CamelContext context = new DefaultCamelContext()) {
+            KeyPairGenerator generator = KeyPairGenerator.getInstance("RSA");
+            generator.initialize(2048);
+            PrivateKey privateKey = generator.generateKeyPair().getPrivate();
+            context.getRegistry().bind("myPrivateKey", privateKey);
+            context.start();
+
+            DigitalSignatureEndpoint endpoint
+                    = context.getEndpoint("crypto:sign:basic?privateKey=#myPrivateKey", DigitalSignatureEndpoint.class);
+
+            assertSame(privateKey, endpoint.getPrivateKey());
+            assertSame(privateKey, endpoint.getConfiguration().getPrivateKey("unknownAlias"));
+            assertSame(privateKey,
+                    new DigitalSignatureEndpointConfigurer().getOptionValue(endpoint, "privateKey", false),
+                    "the configurer has to return the value of the privateKey option");
+        }
+    }
+
+    @Test
+    public void nameShouldBeStoredFromTheUri() throws Exception {
+        try (CamelContext context = new DefaultCamelContext()) {
+            context.start();
+
+            DigitalSignatureEndpoint sign = context.getEndpoint("crypto:sign:basic", DigitalSignatureEndpoint.class);
+            assertEquals(CryptoOperation.sign, sign.getConfiguration().getCryptoOperation());
+            assertEquals("basic", sign.getConfiguration().getName());
+
+            DigitalSignatureEndpoint verify = context.getEndpoint("crypto:verify://other", DigitalSignatureEndpoint.class);
+            assertEquals(CryptoOperation.verify, verify.getConfiguration().getCryptoOperation());
+            assertEquals("other", verify.getConfiguration().getName());
         }
     }
 

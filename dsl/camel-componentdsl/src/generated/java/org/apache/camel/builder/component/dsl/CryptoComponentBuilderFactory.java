@@ -251,13 +251,14 @@ public interface CryptoComponentBuilderFactory {
             return this;
         }
     
+        
         /**
          * The name of the header in which the sign operation stores the Base64
-         * encoded signature, and from which the verify operation reads it. If
-         * not set, CamelDigitalSignature is used.
+         * encoded signature, and from which the verify operation reads it.
          * 
          * The option is a: &lt;code&gt;java.lang.String&lt;/code&gt; type.
          * 
+         * Default: CamelDigitalSignature
          * Group: producer
          * 
          * &#64;param signatureHeaderName the value to set
