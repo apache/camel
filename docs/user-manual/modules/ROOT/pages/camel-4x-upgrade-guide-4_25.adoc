@@ -4228,3 +4228,11 @@ name builder of `xmlsecurity-verify` no longer has methods for these headers: us
 
 The `secureValidation` option of `xmlsecurity-verify` is deprecated. Secure validation is always enabled, and setting
 the option to `false` has no effect. You can remove the option from your endpoints.
+
+=== camel-dataformat - a DataFormat bean of the same name configures the endpoint
+
+A `dataformat:` endpoint for a built-in data format, such as `dataformat:csv:marshal`, now always copies the options
+of a DataFormat bean of the same name in the registry (for example a `CsvDataFormat` bean named `csv`) onto its own
+instance, and then applies the endpoint URI parameters. Before, the options of the bean were copied only when another
+route or the global configuration had resolved the data format before the endpoint was created, so the result
+depended on the order in which routes and endpoints were created.
