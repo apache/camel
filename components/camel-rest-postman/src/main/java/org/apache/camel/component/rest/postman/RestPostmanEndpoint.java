@@ -124,7 +124,7 @@ public class RestPostmanEndpoint extends DefaultEndpoint {
                            + " request in that folder, and leaving it out selects the whole collection. Append a"
                            + " slash to force a folder match when a request and a folder share a name. A consumer"
                            + " serves only the selected requests.",
-             label = "producer")
+             label = "common")
     private String requestId;
 
     @UriParam
@@ -456,12 +456,18 @@ public class RestPostmanEndpoint extends DefaultEndpoint {
         }
 
         Map<String, Object> nested = new LinkedHashMap<>();
+        // only the TLS options that are set: the rest component logs a WARN for every existing component it is given
+        // component options for, so an always present useGlobalSslContextParameters=false would log one per component
         Map<String, Object> componentOptions = new LinkedHashMap<>();
-        componentOptions.put("useGlobalSslContextParameters", configuration.isUseGlobalSslContextParameters());
+        if (configuration.isUseGlobalSslContextParameters()) {
+            componentOptions.put("useGlobalSslContextParameters", true);
+        }
         if (configuration.getSslContextParameters() != null) {
             componentOptions.put("sslContextParameters", configuration.getSslContextParameters());
         }
-        nested.put("component", componentOptions);
+        if (!componentOptions.isEmpty()) {
+            nested.put("component", componentOptions);
+        }
 
         // leftover URI parameters are literal values, except where they name a path parameter, which would then be
         // sent both in the path and as a query parameter
