@@ -46,9 +46,10 @@ public interface StitchEndpointBuilderFactory {
         }
 
         /**
-         * The Primary Key fields of the source table, as a comma separated list
-         * without spaces. Stitch uses them to de-duplicate the records when it
-         * loads them, and loads the table append-only when there are none. The
+         * The Primary Key fields of the source table, as a comma separated
+         * list; spaces around the names are removed and empty names are
+         * dropped. Stitch uses them to de-duplicate the records when it loads
+         * them, and loads the table append-only when there are none. The
          * CamelStitchKeyNames header overrides it, and the names are added to
          * the key_names of a StitchRequestBody or Map body.
          * 
@@ -139,11 +140,10 @@ public interface StitchEndpointBuilderFactory {
         }
         /**
          * The access token of the Stitch Import API, sent as a Bearer token. It
-         * is required, also when stitchClient is set.
+         * is required, unless stitchClient is set, which does not use it.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
-         * Required: true
          * Group: security
          * 
          * @param token the value to set
@@ -432,7 +432,8 @@ public interface StitchEndpointBuilderFactory {
         /**
          * The Primary Key fields of the source table. It overrides the keyNames
          * option. Accepted as a Collection of String or as a comma-separated
-         * String without spaces.
+         * String; the names of a String are trimmed and empty names are
+         * dropped.
          * 
          * The option is a: {@code Collection<String>} type.
          * 
@@ -459,7 +460,9 @@ public interface StitchEndpointBuilderFactory {
         }
         /**
          * The HTTP headers of the response of the Stitch Import API, by header
-         * name. Set only when the request succeeds.
+         * name. A header that is repeated in the response, such as Set-Cookie,
+         * has its values as a List of String. Set only when the request
+         * succeeds.
          * 
          * The option is a: {@code Map<String, Object>} type.
          * 
