@@ -1690,6 +1690,16 @@ As before, Camel accepts only text and user messages with text or inline images.
 the instructions with images or JSON that the new classes can build. The prompt cache settings that the new classes add
 to a request are accepted.
 
+=== camel-openai - Proxy-Authorization header and exceptions of the OpenAI client
+
+`openai-java` 4.101.0 also changes the following:
+
+* A `Proxy-Authorization` header set with `additionalHeader` is only sent to an HTTP proxy, for a request to an `http`
+  URL. Before, it was also sent to the server itself.
+* The exception for a reply that the client cannot read, `OpenAIInvalidDataException`, can no longer be serialized when
+  it has the headers of the reply. This affects routes that send the exception to another system as a Java object, for
+  example with `transferException=true` of the JMS component.
+
 === camel-spring-ai - new default models of the Spring AI OpenAI provider
 
 Camel uses Spring AI 2.1.1, which changes the models that its OpenAI provider uses when the application does not set
