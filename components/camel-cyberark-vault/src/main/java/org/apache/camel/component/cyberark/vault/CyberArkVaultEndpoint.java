@@ -16,6 +16,8 @@
  */
 package org.apache.camel.component.cyberark.vault;
 
+import java.util.Locale;
+
 import javax.net.ssl.SSLContext;
 
 import org.apache.camel.Category;
@@ -149,6 +151,13 @@ public class CyberArkVaultEndpoint extends DefaultEndpoint implements EndpointSe
 
     @Override
     public String getServiceProtocol() {
+        String url = configuration.getUrl();
+        if (ObjectHelper.isNotEmpty(url)) {
+            int pos = url.indexOf("://");
+            if (pos > 0) {
+                return url.substring(0, pos).toLowerCase(Locale.ROOT);
+            }
+        }
         return "https";
     }
 }
