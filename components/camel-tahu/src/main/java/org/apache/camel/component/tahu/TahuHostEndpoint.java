@@ -42,6 +42,7 @@ import org.apache.camel.util.ObjectHelper;
                                    description = "The body of the Sparkplug payload as a byte array when it has one, else"
                                                  + " no body, as for most messages and for the exchange of each metric. The"
                                                  + " metrics are the CamelTahuMetric.<name> headers, each a Tahu Metric"))
+@Metadata(excludeProperties = "rebirthDebounceDelay")
 public class TahuHostEndpoint extends TahuDefaultEndpoint {
 
     @UriPath(label = "consumer",
@@ -71,6 +72,17 @@ public class TahuHostEndpoint extends TahuDefaultEndpoint {
 
     public String getHostId() {
         return hostId;
+    }
+
+    /**
+     * Only an Edge Node endpoint of tahu-edge uses rebirthDebounceDelay, so it is not an option of tahu-host. The
+     * setter is kept so that an existing tahu-host URI with the option still starts; the value is not used.
+     *
+     * @deprecated tahu-host does not use rebirthDebounceDelay: remove it from the endpoint
+     */
+    @Deprecated(since = "4.25.0")
+    public void setRebirthDebounceDelay(long rebirthDebounceDelay) {
+        getConfiguration().setRebirthDebounceDelay(rebirthDebounceDelay);
     }
 
 }

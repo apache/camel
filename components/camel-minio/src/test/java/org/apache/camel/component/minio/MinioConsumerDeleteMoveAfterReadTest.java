@@ -29,6 +29,7 @@ import org.junit.jupiter.api.Test;
 
 import static org.apache.camel.builder.Builder.simple;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
@@ -132,6 +133,43 @@ class MinioConsumerDeleteMoveAfterReadTest extends CamelTestSupport {
         mock.assertIsSatisfied();
         assertEquals(List.of("inbox/todo/a.txt -> archive/done.txt"), s3.copies());
         assertEquals(List.of("todo/a.txt"), s3.deletes());
+    }
+
+    @Test
+    void moveAfterReadWithOffsetAndLengthMovesTheWholeObject() throws Exception {
+        // the offset and length select the bytes the consumer reads, not the bytes it moves: the source is deleted
+        // after the copy, so a copy of only that range would lose the rest of the object
+        MockEndpoint mock = getMockEndpoint("mock:result");
+        mock.expectedBodiesReceived("ell");
+        MinioConsumer consumer = startRoute("&moveAfterRead=true&destinationBucketName=archive&offset=1&length=3",
+                route -> route.convertBodyTo(String.class));
+
+        assertEquals(1, consumer.poll());
+
+        mock.assertIsSatisfied();
+        assertEquals(List.of("inbox/todo/a.txt -> archive/todo/a.txt"), s3.copies(),
+                "the whole object is copied with a plain copy request, not a ranged compose");
+        assertEquals(List.of("todo/a.txt"), s3.deletes());
+    }
+
+    @Test
+    void moveAfterReadWithoutDestinationBucketFailsTheStart() {
+        // without a destination the object can neither be moved nor deleted, so every poll would consume it again
+        Exception e = assertThrows(Exception.class, () -> startRoute("&moveAfterRead=true", route -> {
+        }));
+
+        assertTrue(hasCause(e, "The destinationBucketName option must be set when moveAfterRead is true"),
+                () -> "unexpected exception: " + e);
+        assertEquals(List.of(), s3.deletes());
+    }
+
+    private static boolean hasCause(Throwable e, String message) {
+        for (Throwable t = e; t != null; t = t.getCause()) {
+            if (t instanceof IllegalArgumentException && message.equals(t.getMessage())) {
+                return true;
+            }
+        }
+        return false;
     }
 
     @Test

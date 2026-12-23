@@ -34,7 +34,7 @@ class FujiServiceNowImportSetProcessor extends FujiServiceNowProcessor {
 
     @Override
     protected void doProcess(
-            Exchange exchange, Class<?> requestModel, Class<?> responseModel, String action, String apiVersion,
+            Exchange exchange, Class<?> requestModel, Class<?> responseModel, String apiVersion, String action,
             String tableName, String sysId)
             throws Exception {
         Response response;

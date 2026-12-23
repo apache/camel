@@ -33,6 +33,8 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ConcurrentSkipListMap;
 import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.concurrent.atomic.AtomicInteger;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 import com.sun.net.httpserver.HttpExchange;
 import com.sun.net.httpserver.HttpServer;
@@ -40,8 +42,9 @@ import com.sun.net.httpserver.HttpServer;
 /**
  * A minimal in-process fake of the S3 API calls the minio consumer and producer make for a single bucket: head bucket,
  * list objects (v2, with a prefix, paginated with max-keys and start-after/continuation-token), stat, get (also of a
- * byte range), put, copy and delete object. A copy to another bucket is answered and recorded, but the other bucket
- * holds nothing. The gets (or the stats and gets) of an object can be refused with 403 (AccessDenied).
+ * byte range), put, copy, delete object and delete objects (in quiet mode). A copy to another bucket is answered and
+ * recorded, but the other bucket holds nothing. The gets (or the stats and gets) of an object can be refused with 403
+ * (AccessDenied), and so can the delete of an object in a delete objects request.
  */
 final class FakeS3Server {
 
@@ -50,6 +53,8 @@ final class FakeS3Server {
     private final NavigableMap<String, byte[]> objects = new ConcurrentSkipListMap<>();
     private final Map<String, AtomicInteger> gets = new ConcurrentHashMap<>();
     private final Map<String, Map<String, String>> userMetadata = new ConcurrentHashMap<>();
+    private final Map<String, Map<String, String>> putHeaders = new ConcurrentHashMap<>();
+    private final Set<String> refusedDeletes = ConcurrentHashMap.newKeySet();
     private final Set<String> deleteWhenListed = ConcurrentHashMap.newKeySet();
     private final Set<String> deleteWhenStatted = ConcurrentHashMap.newKeySet();
     private final Set<String> refusedGets = ConcurrentHashMap.newKeySet();
@@ -108,6 +113,14 @@ final class FakeS3Server {
         refusedGets.add(key);
     }
 
+    /**
+     * The delete of the object in a delete objects request is refused (reported as an AccessDenied error of the
+     * object).
+     */
+    void refuseDeletes(String key) {
+        refusedDeletes.add(key);
+    }
+
     boolean contains(String key) {
         return objects.containsKey(key);
     }
@@ -124,6 +137,13 @@ final class FakeS3Server {
      */
     Map<String, String> userMetadata(String key) {
         return userMetadata.get(key);
+    }
+
+    /**
+     * The request headers (names in lower case) of the last put of the object, or null.
+     */
+    Map<String, String> putHeaders(String key) {
+        return putHeaders.get(key);
     }
 
     int gets(String key) {
@@ -169,6 +189,8 @@ final class FakeS3Server {
         if (key == null) {
             if ("GET".equals(method) && query(http).containsKey("list-type")) {
                 list(http, query(http));
+            } else if ("POST".equals(method) && query(http).containsKey("delete")) {
+                deleteObjects(http);
             } else {
                 // head bucket, location, ...
                 respond(http, 200, null, null);
@@ -222,12 +244,15 @@ final class FakeS3Server {
                     objects.put(key, is.readAllBytes());
                 }
                 Map<String, String> meta = new HashMap<>();
+                Map<String, String> headers = new HashMap<>();
                 http.getRequestHeaders().forEach((name, values) -> {
+                    headers.put(name.toLowerCase(Locale.ROOT), values.get(0));
                     if (name.toLowerCase(Locale.ROOT).startsWith("x-amz-meta-")) {
                         meta.put(name.toLowerCase(Locale.ROOT), values.get(0));
                     }
                 });
                 userMetadata.put(key, meta);
+                putHeaders.put(key, headers);
                 http.getResponseHeaders().add("ETag", "\"0123456789abcdef0123456789abcdef\"");
                 http.sendResponseHeaders(200, -1);
                 http.close();
@@ -261,6 +286,29 @@ final class FakeS3Server {
                      + "<CopyObjectResult xmlns=\"http://s3.amazonaws.com/doc/2006-03-01/\">"
                      + "<LastModified>2026-10-09T00:00:00.000Z</LastModified>"
                      + "<ETag>\"0123456789abcdef0123456789abcdef\"</ETag></CopyObjectResult>";
+        respond(http, 200, "application/xml", xml);
+    }
+
+    private void deleteObjects(HttpExchange http) throws IOException {
+        String request;
+        try (InputStream is = http.getRequestBody()) {
+            request = new String(is.readAllBytes(), StandardCharsets.UTF_8);
+        }
+        // quiet mode: only the objects that could not be deleted are in the answer
+        StringBuilder errors = new StringBuilder();
+        Matcher matcher = Pattern.compile("<Key>(.*?)</Key>").matcher(request);
+        while (matcher.find()) {
+            String key = matcher.group(1);
+            if (refusedDeletes.contains(key)) {
+                errors.append("<Error><Key>").append(key).append("</Key><Code>AccessDenied</Code>")
+                        .append("<Message>Access Denied</Message></Error>");
+            } else {
+                deletes.add(key);
+                objects.remove(key);
+            }
+        }
+        String xml = "<?xml version=\"1.0\" encoding=\"UTF-8\"?>"
+                     + "<DeleteResult xmlns=\"http://s3.amazonaws.com/doc/2006-03-01/\">" + errors + "</DeleteResult>";
         respond(http, 200, "application/xml", xml);
     }
 

@@ -301,9 +301,6 @@ public class XsltSaxonEndpoint extends XsltEndpoint {
 
         LOG.debug("Using TransformerFactory {}", factory);
         xslt.setTransformerFactory(factory);
-        if (getResultHandlerFactory() != null) {
-            xslt.setResultHandlerFactory(getResultHandlerFactory());
-        }
         if (getErrorListener() != null) {
             xslt.errorListener(getErrorListener());
         }
@@ -322,6 +319,11 @@ public class XsltSaxonEndpoint extends XsltEndpoint {
         }
 
         configureOutput(xslt, getOutput().name());
+
+        // a custom result handler factory is used instead of the output option, so it is set after configureOutput
+        if (getResultHandlerFactory() != null) {
+            xslt.setResultHandlerFactory(getResultHandlerFactory());
+        }
 
         // any additional transformer parameters then make a copy to avoid side effects
         if (getParameters() != null) {
