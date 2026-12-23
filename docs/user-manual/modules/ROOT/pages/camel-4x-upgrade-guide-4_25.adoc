@@ -4566,3 +4566,11 @@ create (they name it `autogen`). When it is not set, the point is written withou
 retention policy of the database applies, or, when `databaseName` is not set either, the retention policy of the
 InfluxDB client. To keep the old behaviour, set `retentionPolicy=default` (this only works on a database that has a
 retention policy with that name).
+
+=== camel-google-bigquery - the table header applies per exchange
+
+In a grouped exchange, an exchange without the `CamelGoogleBigQueryTableId` header now goes to the `tableId` of the
+endpoint, as an exchange without the `CamelGoogleBigQueryTableSuffix` or `CamelGoogleBigQueryPartitionDecorator`
+header goes without suffix or partition. Before, it went to the table of the exchange before it in the group. When the
+endpoint has no `tableId`, every exchange of the group must now have the header, otherwise the grouped exchange fails
+and none of its rows is inserted.

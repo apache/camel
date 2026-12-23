@@ -68,8 +68,9 @@ public interface GoogleBigqueryComponentBuilderFactory {
         }
     
         /**
-         * The ID of a BigQuery dataset. Not used: an endpoint takes the dataset
-         * ID from its URI.
+         * The ID of the BigQuery dataset for the endpoints that leave the
+         * datasetId of their URI empty, such as
+         * google-bigquery:myproject::mytable.
          * 
          * The option is a: &lt;code&gt;java.lang.String&lt;/code&gt; type.
          * 
@@ -109,8 +110,9 @@ public interface GoogleBigqueryComponentBuilderFactory {
         }
     
         /**
-         * The ID of a Google Cloud project. Not used: an endpoint takes the
-         * project ID from its URI.
+         * The ID of the Google Cloud project for the endpoints that leave the
+         * projectId of their URI empty, such as
+         * google-bigquery::mydataset:mytable.
          * 
          * The option is a: &lt;code&gt;java.lang.String&lt;/code&gt; type.
          * 
