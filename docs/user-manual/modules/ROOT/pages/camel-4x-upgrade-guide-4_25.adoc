@@ -368,6 +368,23 @@ Reading a value without a method call, such as `+${body}+` or `+${header.foo}+`,
 values that are not a String. Property placeholders in the route itself, such as in the method name or the bean
 reference of a method call expression, are still resolved.
 
+=== camel-core - simple language: the math functions read decimal numbers
+
+The math functions of the simple language (`abs`, `average`, `ceil`, `floor`, `max`, `min`, `round` and `sum`) read
+whole and decimal numbers. A result that is a whole number is a `Long` as before, and a result with decimals is a
+`BigDecimal`:
+
+* `sum`, `max`, `min` and `average` left out a decimal value, such as `12.5`, and gave `null` when no value was left.
+  Now they include it: `${sum(12.5,20.0)}` gives `32.5`.
+* `average` divided whole numbers as whole numbers: `${average(1,2)}` gave `1`, and now gives `1.5`.
+* `abs` failed on a decimal value, such as `${abs(-1.5)}`, and now gives `1.5`.
+* A value that is not a number, such as `seven` in a list that `sum` adds up, was left out by `sum`, `max`, `min` and
+  `average`. Now it fails with a `NumberFormatException` that names the function and the argument, as the other math
+  functions already failed. A `null` or empty value is still left out.
+
+The error for a value that is not a number says that simple has no arithmetic operators when the argument has one,
+such as `${round(3 * 12.5, 2)}`.
+
 === camel-core - intercept no longer intercepts the steps of onCompletion and of other intercepts
 
 The xref:components:eips:intercept.adoc[intercept] is for the main route path. The `onCompletion` and the steps inside an

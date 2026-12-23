@@ -58,6 +58,20 @@ class EvalHintsTest {
         assertThat(result.getString("result")).isEqualTo("42.5");
     }
 
+    /** CAMEL-28826: arithmetic of numbers in a math function fails; the note says to calculate it in groovy. */
+    @Test
+    void arithmeticInARoundGetsTheGroovyCalculation() {
+        JsonObject result = eval("simple", "${round(3 * 12.5, 2)}", null);
+        assertThat(result.getString("status")).isEqualTo("error");
+        assertThat(result.getString("error")).contains("Function round: the argument 3 * 12.5 is not a number");
+        assertThat(result.getString("note")).contains("simple has no arithmetic operators (+ - * /), so 3 * 12.5 is not"
+                                                      + " calculated: groovy can, such as 3 * 12.5")
+                .doesNotContain(".sum {");
+
+        result = eval("groovy", "3 * 12.5", null);
+        assertThat(result.getString("result")).isEqualTo("37.5");
+    }
+
     /** A projection that calculates gets the note that simple cannot, not the one about picking an element. */
     @Test
     void aProjectionThatCalculatesGetsOneNote() {
