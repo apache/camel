@@ -4590,3 +4590,13 @@ In the Endpoint DSL, `delay()` is now only on the consumer builder, as the produ
 
 The `JiraConstants.ISSUE_COMMENT` constant (`CamelJiraIssueComment`) is deprecated: nothing reads this header, as the
 `addComment` producer takes the comment from the message body.
+
+=== camel-cyberark-vault - the conjurClient option is an advanced option, the component secretId option is deprecated
+
+The `conjurClient` option of `camel-cyberark-vault` now has the `advanced` label, as the client options of other
+components. In the Java Endpoint DSL, set it after `advanced()`, for example
+`cyberarkVault("db/password").advanced().conjurClient(myClient)`.
+
+The `secretId` option of the `cyberark-vault` component (not of the endpoint) is deprecated. It never had an effect,
+because the URI path of every endpoint sets the ID of the secret. Set the ID of the secret in the endpoint URI, with the
+`secretId` endpoint option, or with the `CamelCyberArkVaultSecretId` header.
