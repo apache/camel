@@ -508,6 +508,25 @@ built a new `DefaultAzureCredential` with the default settings, so a credential 
 `AZURE_IDENTITY` still builds a new `DefaultAzureCredential`. In camel-azure-eventgrid, an explicit `credentialType`
 `TOKEN_CREDENTIAL` or `AZURE_IDENTITY` is no longer replaced when `tokenCredential` is set.
 
+=== camel-spring-redis - RENAME and RENAMENX keep the TTL of the key on a Redis Cluster
+
+Camel uses Spring Data Redis 4.1.4 (Spring Boot 4.1.4). On a Redis Cluster, when the old and the new key are in different
+hash slots, the `RENAME` and `RENAMENX` commands copy the value to the new key and delete the old key. The new key now
+keeps the TTL of the old key. Before, the new key never expired. To keep a renamed key without a TTL, send a `PERSIST`
+command for it after the rename. These renames now also call `PTTL`, so a Redis user restricted with ACL rules needs the
+permission for that command.
+
+=== camel-spring-ws - an HTTP error response with a SOAP content type and no content fails the exchange
+
+Camel uses Spring WS 5.0.5 (Spring Boot 4.1.4). The `spring-ws` producer now fails the exchange with a
+`WebServiceTransportException` when the web service answers without content and with one of these:
+
+* HTTP status 500 and the content type `text/xml` or `application/soap+xml`
+* HTTP status 400 and the content type `application/soap+xml`
+
+`onException` and the error handler of the route then apply, including redelivery. Before, the exchange completed without
+an error and without a response. Error responses without content and with another content type already failed the exchange.
+
 === Weighted Load Balancer EIP
 
 The distribution ratios of the weighted load balancer are now validated when the route starts. A negative ratio,
