@@ -174,7 +174,6 @@ public class GrpcConsumer extends DefaultConsumer {
 
         server = serverBuilder.addService(ServerInterceptors.intercept(bindableService, headerInterceptor))
                 .maxInboundMessageSize(configuration.getMaxMessageSize())
-                .flowControlWindow(configuration.getFlowControlWindow())
                 .maxConcurrentCallsPerConnection(configuration.getMaxConcurrentCallsPerConnection())
                 .initialFlowControlWindow(configuration.getInitialFlowControlWindow())
                 .keepAliveTime(configuration.getKeepAliveTime(), TimeUnit.MILLISECONDS)

@@ -66,8 +66,10 @@ public class StitchComponent extends DefaultComponent {
     }
 
     private void validateConfigurations(final StitchConfiguration configuration) {
-        if (ObjectHelper.isEmpty(configuration.getToken())) {
-            throw new IllegalArgumentException("Token must be configured in 'token' option.");
+        // a custom StitchClient does not use the token
+        if (configuration.getStitchClient() == null && ObjectHelper.isEmpty(configuration.getToken())) {
+            throw new IllegalArgumentException(
+                    "Token must be configured in 'token' option, unless the 'stitchClient' option is set.");
         }
     }
 }

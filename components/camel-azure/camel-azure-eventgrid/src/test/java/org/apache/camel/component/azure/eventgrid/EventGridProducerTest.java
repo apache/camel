@@ -214,6 +214,26 @@ class EventGridProducerTest extends CamelTestSupport {
     }
 
     @Test
+    void idHeaderIsNotUsedForAList() throws Exception {
+        Exchange result = template.send(URI, e -> {
+            e.getIn().setBody(List.of("Hello", "World"));
+            e.getIn().setHeader(EventGridConstants.ID, "order-1");
+            e.getIn().setHeader(EventGridConstants.SUBJECT, "/orders/1");
+        });
+
+        assertNull(result.getException());
+        List<Map<String, Object>> events = publishedEvents();
+        assertEquals(2, events.size());
+        // the id of a CloudEvent must be unique for its source: each event gets its own random id
+        assertNotEquals("order-1", events.get(0).get("id"));
+        assertNotEquals("order-1", events.get(1).get("id"));
+        assertNotEquals(events.get(0).get("id"), events.get(1).get("id"));
+        // the other headers apply to every event
+        assertEquals("/orders/1", events.get(0).get("subject"));
+        assertEquals("/orders/1", events.get(1).get("subject"));
+    }
+
+    @Test
     void headersSetTheAttributesOfTheEvent() throws Exception {
         OffsetDateTime time = OffsetDateTime.parse("2026-11-02T10:15:30Z");
 

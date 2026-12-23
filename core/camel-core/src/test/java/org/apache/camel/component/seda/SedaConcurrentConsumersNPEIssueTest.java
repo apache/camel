@@ -41,7 +41,7 @@ public class SedaConcurrentConsumersNPEIssueTest extends ContextTestSupport {
                         "Should have thrown exception");
 
         assertEquals("Failed to start route: first because: Multiple consumers for the same endpoint is not allowed:"
-                     + " seda://foo?concurrentConsumers=5",
+                     + " seda://foo?concurrentConsumers=5, already consumed by route: second",
                 e.getMessage());
     }
 
@@ -62,7 +62,7 @@ public class SedaConcurrentConsumersNPEIssueTest extends ContextTestSupport {
                         "Should have thrown exception");
 
         assertEquals("Failed to start route: first because: Multiple consumers for the same endpoint is not allowed:"
-                     + " seda://foo?concurrentConsumers=5",
+                     + " seda://foo?concurrentConsumers=5, already consumed by route: second",
                 e.getMessage());
     }
 

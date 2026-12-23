@@ -92,16 +92,18 @@ public class RestPostmanConfiguration implements Cloneable {
                             + " or else the first of http, vertx-http, undertow and netty-http on the classpath.")
     private String componentName;
 
-    @UriParam(label = "producer,advanced")
+    @UriParam(label = "common,advanced")
     @Metadata(description = "The media type accepted in the response, sent as the `Accept` HTTP header. If not set,"
                             + " the Accept header of the request in the collection is used, when it has one. A Postman"
-                            + " collection does not describe responses, so there is nothing else to infer it from.")
+                            + " collection does not describe responses, so there is nothing else to infer it from. The"
+                            + " consumer registers it as the media type that the served request produces.")
     private String consumes;
 
-    @UriParam(label = "producer,advanced")
+    @UriParam(label = "common,advanced")
     @Metadata(description = "The media type of the request body, sent as the `Content-Type` HTTP header. If not set,"
                             + " the Content-Type header of the request in the collection is used, or else a type"
-                            + " inferred from its body mode, such as application/json for a raw JSON body.")
+                            + " inferred from its body mode, such as application/json for a raw JSON body. The"
+                            + " consumer accepts requests with this Content-Type.")
     private String produces;
 
     @UriParam(label = "producer,advanced", enums = "placeholder,literal", defaultValue = "placeholder")
@@ -124,7 +126,8 @@ public class RestPostmanConfiguration implements Cloneable {
                             + " that capability already in the Camel context is used, or else platform-http.")
     private String consumerComponentName;
 
-    @UriParam(label = "consumer", enums = "fail,ignore,mock", defaultValue = "fail")
+    @UriParam(label = "consumer", enums = "fail,ignore,mock", defaultValue = "fail",
+              defaultValueNote = "mock when the Camel profile is dev")
     @Metadata(description = "What the consumer does with a request of the collection that has no route consuming"
                             + " from the direct endpoint named after the request id, such as direct:getUserById. With fail the route does not start, with ignore a warning is"
                             + " logged and such a request goes on to the route of this endpoint as is, and with mock"
@@ -156,7 +159,7 @@ public class RestPostmanConfiguration implements Cloneable {
                             + " the values of secret variables are replaced. If not set, the document is not served.")
     private String apiContextPath;
 
-    @UriParam(label = "consumer,advanced")
+    @UriParam(label = "common,advanced")
     @Metadata(description = "Filters which requests of the collection are used, by the consumer and the producer, as"
                             + " comma separated Ant-style patterns matched against the folder qualified slug of the"
                             + " request, such as users/getUserById. Prefix a pattern with ! to exclude; with only"
@@ -328,7 +331,8 @@ public class RestPostmanConfiguration implements Cloneable {
     /**
      * The media type accepted in the response, sent as the {@code Accept} HTTP header. If not set, the Accept header of
      * the request in the collection is used, when it has one. A Postman collection does not describe responses, so
-     * there is nothing else to infer it from.
+     * there is nothing else to infer it from. The consumer registers it as the media type that the served request
+     * produces.
      */
     public void setConsumes(String consumes) {
         this.consumes = RestPostmanHelper.isMediaRange(consumes, "consumes");
@@ -341,7 +345,7 @@ public class RestPostmanConfiguration implements Cloneable {
     /**
      * The media type of the request body, sent as the {@code Content-Type} HTTP header. If not set, the Content-Type
      * header of the request in the collection is used, or else a type inferred from its body mode, such as
-     * application/json for a raw JSON body.
+     * application/json for a raw JSON body. The consumer accepts requests with this Content-Type.
      */
     public void setProduces(String produces) {
         this.produces = RestPostmanHelper.isMediaRange(produces, "produces");

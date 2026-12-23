@@ -46,6 +46,21 @@ public interface ServiceNowEndpointBuilderFactory {
         }
 
         /**
+         * The base URL of the ServiceNow REST API. If not set,
+         * https://{instanceName}.service-now.com/api is used.
+         * 
+         * The option is a: <code>java.lang.String</code> type.
+         * 
+         * Group: producer
+         * 
+         * @param apiUrl the value to set
+         * @return the dsl builder
+         */
+        default ServiceNowEndpointBuilder apiUrl(String apiUrl) {
+            doSetProperty("apiUrl", apiUrl);
+            return this;
+        }
+        /**
          * Which scorecards a scorecards request returns by the Display field of
          * their indicator: true for only those with Display selected, all for
          * any (sysparm_display). The CamelServiceNowDisplay header replaces
@@ -858,21 +873,6 @@ public interface ServiceNowEndpointBuilderFactory {
          */
         default ServiceNowEndpointBuilder proxyPort(String proxyPort) {
             doSetProperty("proxyPort", proxyPort);
-            return this;
-        }
-        /**
-         * The base URL of the ServiceNow REST API. If not set,
-         * https://{instanceName}.service-now.com/api is used.
-         * 
-         * The option is a: <code>java.lang.String</code> type.
-         * 
-         * Group: security
-         * 
-         * @param apiUrl the value to set
-         * @return the dsl builder
-         */
-        default ServiceNowEndpointBuilder apiUrl(String apiUrl) {
-            doSetProperty("apiUrl", apiUrl);
             return this;
         }
         /**
