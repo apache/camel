@@ -137,15 +137,19 @@ public class IBMSecretsManagerProducer extends DefaultProducer {
     }
 
     private void getSecret(Exchange exchange) {
-        GetSecretOptions.Builder getSecretOptionsBuilder = new GetSecretOptions.Builder();
-        if (ObjectHelper.isNotEmpty(exchange.getMessage().getHeader(IBMSecretsManagerConstants.SECRET_ID, String.class))) {
-            getSecretOptionsBuilder.id(exchange.getMessage().getHeader(IBMSecretsManagerConstants.SECRET_ID, String.class));
-        } else {
+        String secretId = exchange.getMessage().getHeader(IBMSecretsManagerConstants.SECRET_ID, String.class);
+        if (ObjectHelper.isEmpty(secretId)) {
             throw new IllegalArgumentException(
                     "Secret ID must be specified. Set the header '" + IBMSecretsManagerConstants.SECRET_ID
                                                + "' with the secret ID.");
         }
-        Response<Secret> getResp = getEndpoint().getSecretManager().getSecret(getSecretOptionsBuilder.build()).execute();
+        String version = exchange.getMessage().getHeader(IBMSecretsManagerConstants.SECRET_VERSION, String.class);
+        if (ObjectHelper.isNotEmpty(version)) {
+            getSecretVersion(exchange, secretId, version);
+            return;
+        }
+        GetSecretOptions getSecretOptions = new GetSecretOptions.Builder().id(secretId).build();
+        Response<Secret> getResp = getEndpoint().getSecretManager().getSecret(getSecretOptions).execute();
 
         Secret secret = getResp.getResult();
         String secretType = secret.getSecretType();
@@ -157,6 +161,26 @@ public class IBMSecretsManagerProducer extends DefaultProducer {
             // service_credentials, username_password, iam_credentials, imported_cert, public_cert, private_cert and
             // custom_credentials: the Secret of the IBM SDK, with the fields of its type
             exchange.getMessage().setBody(secret);
+        }
+    }
+
+    private void getSecretVersion(Exchange exchange, String secretId, String version) {
+        GetSecretVersionOptions getSecretVersionOptions = new GetSecretVersionOptions.Builder()
+                .secretId(secretId)
+                .id(version)
+                .build();
+        Response<SecretVersion> getResp
+                = getEndpoint().getSecretManager().getSecretVersion(getSecretVersionOptions).execute();
+
+        SecretVersion secretVersion = getResp.getResult();
+        String secretType = secretVersion.getSecretType();
+        if (SecretVersion.SecretType.ARBITRARY.equals(secretType)) {
+            exchange.getMessage().setBody(secretVersion.getPayload());
+        } else if (SecretVersion.SecretType.KV.equals(secretType)) {
+            exchange.getMessage().setBody(secretVersion.getData());
+        } else {
+            // the other secret types: the SecretVersion of the IBM SDK, with the fields of its type
+            exchange.getMessage().setBody(secretVersion);
         }
     }
 
@@ -173,7 +197,17 @@ public class IBMSecretsManagerProducer extends DefaultProducer {
     }
 
     private void listSecrets(Exchange exchange) {
-        Response<SecretMetadataPaginatedCollection> result = getEndpoint().getSecretManager().listSecrets().execute();
+        ListSecretsOptions.Builder listSecretsOptionsBuilder = new ListSecretsOptions.Builder();
+        Long offset = exchange.getMessage().getHeader(IBMSecretsManagerConstants.OFFSET, Long.class);
+        if (offset != null) {
+            listSecretsOptionsBuilder.offset(offset);
+        }
+        Long limit = exchange.getMessage().getHeader(IBMSecretsManagerConstants.LIMIT, Long.class);
+        if (limit != null) {
+            listSecretsOptionsBuilder.limit(limit);
+        }
+        Response<SecretMetadataPaginatedCollection> result
+                = getEndpoint().getSecretManager().listSecrets(listSecretsOptionsBuilder.build()).execute();
         exchange.getMessage().setBody(result.getResult());
     }
 
