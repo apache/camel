@@ -169,7 +169,7 @@
         <formatter-maven-plugin-version>2.29.0</formatter-maven-plugin-version>
         <rewrite-maven-plugin-version>6.45.0</rewrite-maven-plugin-version>
         <ftpserver-version>1.2.1</ftpserver-version>
-        <freemarker-version>2.3.34</freemarker-version>
+        <freemarker-version>2.3.35</freemarker-version>
         <fory-version>1.5.0</fory-version>
         <j8583-version>3.0.1</j8583-version>
         <jakarta-jms-api-version>3.1.0</jakarta-jms-api-version>
@@ -228,10 +228,10 @@
         <hibernate-validator-version>9.1.3.Final</hibernate-validator-version>
         <hibernate-version>7.4.5.Final</hibernate-version>
         <hsqldb-version>2.7.4</hsqldb-version>
-        <mariadb-version>3.5.10</mariadb-version>
+        <mariadb-version>3.5.11</mariadb-version>
         <mariadb4j-version>3.3.1</mariadb4j-version>
-        <httpcore-version>5.4.3</httpcore-version>
-        <httpclient-version>5.6.3</httpclient-version>
+        <httpcore-version>5.4.4</httpcore-version>
+        <httpclient-version>5.6.5</httpclient-version>
         <httpcore4-version>4.4.16</httpcore4-version>
         <httpclient4-version>4.5.14</httpclient4-version>
         <httpasyncclient-version>4.1.5</httpasyncclient-version>
@@ -348,7 +348,7 @@
         <libphonenumber-version>9.0.36</libphonenumber-version>
         <!-- virtual dependency only used by Eclipse m2e -->
         <lifecycle-mapping-version>1.0.0</lifecycle-mapping-version>
-        <log4j2-version>2.25.4</log4j2-version>
+        <log4j2-version>2.25.6</log4j2-version>
         <logback-version>1.6.1</logback-version>
         <lucene-version>9.12.3</lucene-version>
         <littleproxy-version>2.8.0</littleproxy-version>
@@ -381,8 +381,8 @@
         <maven-wagon-version>3.5.2</maven-wagon-version>
         <maven-war-plugin-version>3.5.1</maven-war-plugin-version>
         <metrics-version>4.2.39</metrics-version>
-        <micrometer-version>1.17.3</micrometer-version>
-        <micrometer-tracing-version>1.7.3</micrometer-tracing-version>
+        <micrometer-version>1.17.4</micrometer-version>
+        <micrometer-tracing-version>1.7.4</micrometer-tracing-version>
         <microprofile-config-version>3.1.1</microprofile-config-version>
         <milo-version>1.1.6</milo-version>
         <milvus-client-version>2.6.22</milvus-client-version>
@@ -398,7 +398,7 @@
         <narayana-version>7.3.4.Final</narayana-version>
         <neoscada-version>0.4.0</neoscada-version>
         <neo4j-version>6.2.0</neo4j-version>
-        <netty-version>4.2.21.Final</netty-version>
+        <netty-version>4.2.22.Final</netty-version>
         <networknt-json-schema-validator-version>2.0.1</networknt-json-schema-validator-version>
         <nimbus-jose-jwt>10.9.1</nimbus-jose-jwt>
         <olingo2-version>2.0.13</olingo2-version>
@@ -452,8 +452,8 @@
         <quartz-version>2.5.2</quartz-version>
         <quickfixj-version>3.0.1</quickfixj-version>
         <reactive-streams-version>1.0.4</reactive-streams-version>
-        <reactor-version>3.8.9</reactor-version>
-        <reactor-netty-version>1.3.9</reactor-netty-version>
+        <reactor-version>3.8.10</reactor-version>
+        <reactor-netty-version>1.3.10</reactor-netty-version>
         <redisson-version>4.6.1</redisson-version>
         <resilience4j-version>2.4.0</resilience4j-version>
         <rest-assured-version>6.0.1</rest-assured-version>
@@ -484,16 +484,16 @@
         <splunk-version>1.9.5_1</splunk-version>
         <spock-version>2.4-groovy-5.0</spock-version>
         <spring-ai-version>2.0.4</spring-ai-version>
-        <spring-cloud-config-version>5.0.7</spring-cloud-config-version>
-        <spring-batch-version>6.0.6</spring-batch-version>
-        <spring-boot-version>4.1.3</spring-boot-version>
-        <spring-data-redis-version>4.1.3</spring-data-redis-version>
-        <spring-ldap-version>4.1.3</spring-ldap-version>
+        <spring-cloud-config-version>5.0.8</spring-cloud-config-version>
+        <spring-batch-version>6.0.7</spring-batch-version>
+        <spring-boot-version>4.1.4</spring-boot-version>
+        <spring-data-redis-version>4.1.4</spring-data-redis-version>
+        <spring-ldap-version>4.1.4</spring-ldap-version>
         <spring-vault-core-version>4.1.2</spring-vault-core-version>
-        <spring-version>7.0.11</spring-version>
-        <spring-rabbitmq-version>4.1.3</spring-rabbitmq-version>
-        <spring-security-version>7.1.3</spring-security-version>
-        <spring-ws-version>5.0.4</spring-ws-version>
+        <spring-version>7.0.12</spring-version>
+        <spring-rabbitmq-version>4.1.4</spring-rabbitmq-version>
+        <spring-security-version>7.1.4</spring-security-version>
+        <spring-ws-version>5.0.5</spring-ws-version>
         <sql-maven-plugin-version>3.0.0</sql-maven-plugin-version>
         <squareup-okhttp5-version>5.4.0</squareup-okhttp5-version>
         <squareup-okio-version>1.17.5</squareup-okio-version>
