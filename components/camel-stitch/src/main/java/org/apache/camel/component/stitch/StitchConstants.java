@@ -40,11 +40,12 @@ public final class StitchConstants {
     public static final String SCHEMA = HEADER_PREFIX + "Schema";
     /**
      * The Primary Key fields of the source table. It overrides the keyNames option. Accepted as a Collection of String
-     * or as a comma-separated String without spaces.
+     * or as a comma-separated String; the names of a String are trimmed and empty names are dropped.
      */
     @Metadata(label = "producer",
               description = "The Primary Key fields of the source table. It overrides the keyNames option."
-                            + " Accepted as a Collection of String or as a comma-separated String without spaces.",
+                            + " Accepted as a Collection of String or as a comma-separated String; the names of a String"
+                            + " are trimmed and empty names are dropped.",
               javaType = "Collection<String>")
     public static final String KEY_NAMES = HEADER_PREFIX + "KeyNames";
     // headers set by producer
@@ -58,10 +59,12 @@ public final class StitchConstants {
               javaType = "Integer")
     public static final String CODE = HEADER_PREFIX + "Code";
     /**
-     * The HTTP headers of the response of the Stitch Import API, by header name. Set only when the request succeeds.
+     * The HTTP headers of the response of the Stitch Import API, by header name. A header that is repeated in the
+     * response, such as Set-Cookie, has its values as a List of String. Set only when the request succeeds.
      */
     @Metadata(label = "producer", description = "The HTTP headers of the response of the Stitch Import API, by header name."
-                                                + " Set only when the request succeeds.",
+                                                + " A header that is repeated in the response, such as Set-Cookie, has"
+                                                + " its values as a List of String. Set only when the request succeeds.",
               javaType = "Map<String, Object>")
     public static final String HEADERS = HEADER_PREFIX + "Headers";
     /**

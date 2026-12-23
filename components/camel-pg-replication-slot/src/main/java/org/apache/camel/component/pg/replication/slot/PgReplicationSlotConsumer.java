@@ -62,7 +62,7 @@ public class PgReplicationSlotConsumer extends ScheduledPollConsumer {
 
     @Override
     protected void doStart() throws Exception {
-        this.connect();
+        this.connect(true);
 
         if (this.scheduledExecutor == null) {
             this.scheduledExecutor = this.getEndpoint().getCamelContext().getExecutorServiceManager()
@@ -95,7 +95,7 @@ public class PgReplicationSlotConsumer extends ScheduledPollConsumer {
             // The connection was lost in an earlier poll (or connecting again failed): connect again.
             if (this.connection == null) {
                 LOG.debug("Connecting to PostgreSQL server again.");
-                this.connect();
+                this.connect(false);
             }
 
             stream = getStream();
@@ -144,27 +144,38 @@ public class PgReplicationSlotConsumer extends ScheduledPollConsumer {
         message.setHeader(PgReplicationSlotConstants.LSN, stream.getLastReceiveLSN().asString());
         message.setBody(this.payload);
 
+        // statusInterval 0 turns the status updates off (as in the PostgreSQL JDBC driver): no keep-alive while the
+        // exchange is routed either; the period of the keep-alive task must be positive
         final long delay = this.endpoint.getStatusInterval();
-        ScheduledFuture<?> scheduledFuture = this.scheduledExecutor.scheduleAtFixedRate(() -> {
-            try {
-                LOG.debug("Processing took too long. Sending status update to avoid disconnect.");
-                stream.forceUpdateStatus();
-            } catch (SQLException e) {
-                LOG.error(e.getMessage(), e);
-            }
-        }, delay, delay, TimeUnit.SECONDS);
+        final ScheduledFuture<?> scheduledFuture;
+        if (delay > 0) {
+            scheduledFuture = this.scheduledExecutor.scheduleAtFixedRate(() -> {
+                try {
+                    LOG.debug("Processing took too long. Sending status update to avoid disconnect.");
+                    stream.forceUpdateStatus();
+                } catch (SQLException e) {
+                    LOG.error(e.getMessage(), e);
+                }
+            }, delay, delay, TimeUnit.SECONDS);
+        } else {
+            scheduledFuture = null;
+        }
 
         exchange.getExchangeExtension().addOnCompletion(new Synchronization() {
             @Override
             public void onComplete(Exchange exchange) {
                 processCommit(exchange);
-                scheduledFuture.cancel(true);
+                if (scheduledFuture != null) {
+                    scheduledFuture.cancel(true);
+                }
             }
 
             @Override
             public void onFailure(Exchange exchange) {
                 processRollback(exchange);
-                scheduledFuture.cancel(true);
+                if (scheduledFuture != null) {
+                    scheduledFuture.cancel(true);
+                }
             }
         });
 
@@ -210,15 +221,28 @@ public class PgReplicationSlotConsumer extends ScheduledPollConsumer {
                 .make();
     }
 
-    private boolean isSlotCreated() throws SQLException {
-        String sql = "SELECT count(*) FROM pg_replication_slots WHERE slot_name = ?";
+    /**
+     * Whether the slot exists. When it exists and checkPlugin is true, logs a WARN if the slot was created with another
+     * output plugin than the outputPlugin of the endpoint: PostgreSQL decodes the changes with the plugin of the slot.
+     */
+    private boolean isSlotCreated(boolean checkPlugin) throws SQLException {
+        String sql = "SELECT plugin FROM pg_replication_slots WHERE slot_name = ?";
 
         try (PreparedStatement ps = this.connection.prepareStatement(sql)) {
             ps.setString(1, this.endpoint.getSlot());
 
             try (ResultSet rs = ps.executeQuery()) {
-                rs.next();
-                return rs.getInt(1) > 0;
+                if (!rs.next()) {
+                    return false;
+                }
+                // the plugin is null for a physical slot, which PostgreSQL refuses for logical replication
+                String plugin = rs.getString(1);
+                if (checkPlugin && plugin != null && !plugin.equals(this.endpoint.getOutputPlugin())) {
+                    LOG.warn("The replication slot {} exists with the output plugin {}, not with the outputPlugin {} of the"
+                             + " endpoint. PostgreSQL decodes the changes with the plugin of the slot ({}).",
+                            this.endpoint.getSlot(), plugin, this.endpoint.getOutputPlugin(), plugin);
+                }
+                return true;
             }
         }
     }
@@ -300,15 +324,26 @@ public class PgReplicationSlotConsumer extends ScheduledPollConsumer {
         return true;
     }
 
-    private void connect() throws SQLException {
+    /**
+     * Connects to the server, and creates the slot when autoCreateSlot is on and the slot does not exist.
+     *
+     * @param start true when the consumer starts: then the output plugin of an existing slot is checked (once, not at
+     *              every reconnect)
+     */
+    private void connect(boolean start) throws SQLException {
         disconnect();
 
         this.connection = this.endpoint.newDbConnection();
         try {
             this.pgConnection = this.connection.unwrap(PGConnection.class);
 
-            if (Boolean.TRUE.equals(this.endpoint.getAutoCreateSlot()) && !this.isSlotCreated()) {
-                this.createSlot();
+            boolean autoCreate = Boolean.TRUE.equals(this.endpoint.getAutoCreateSlot());
+            // the query runs at a reconnect only when the slot may have to be created
+            if (autoCreate || start) {
+                boolean exists = this.isSlotCreated(start);
+                if (!exists && autoCreate) {
+                    this.createSlot();
+                }
             }
         } catch (SQLException | RuntimeException e) {
             // leave no half-set-up connection behind, so that the next attempt starts from the beginning

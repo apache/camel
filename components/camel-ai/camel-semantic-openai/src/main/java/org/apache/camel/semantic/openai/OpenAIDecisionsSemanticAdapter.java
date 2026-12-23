@@ -26,6 +26,7 @@ import com.openai.models.decisions.Decision;
 import com.openai.models.decisions.DecisionChoiceOption;
 import com.openai.models.decisions.DecisionCreateParams;
 import com.openai.models.decisions.DecisionInputImage;
+import com.openai.models.decisions.DecisionInputItem;
 import com.openai.models.decisions.DecisionInputMessage;
 import com.openai.models.decisions.DecisionInputPart;
 import com.openai.models.decisions.DecisionInputText;
@@ -285,8 +286,8 @@ public class OpenAIDecisionsSemanticAdapter implements SemanticAdapter, CamelCon
                 parts.add(DecisionInputPart.ofInputImage(image.build()));
             }
         }
-        return DecisionCreateParams.Input.ofDecisionInputMessages(List.of(
-                DecisionInputMessage.builder().contentOfParts(parts).build()));
+        return DecisionCreateParams.Input.ofDecisionInputItems(List.of(DecisionInputItem.ofDecisionInputMessage(
+                DecisionInputMessage.ofUser(DecisionInputMessage.User.builder().contentOfParts(parts).build()))));
     }
 
     private static DecisionCreateParams.Question question(String name, SemanticEvaluation evaluation) {

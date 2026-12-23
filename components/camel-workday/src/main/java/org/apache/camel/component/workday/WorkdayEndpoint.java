@@ -32,6 +32,7 @@ import org.apache.camel.spi.EndpointServiceLocation;
 import org.apache.camel.spi.UriEndpoint;
 import org.apache.camel.spi.UriParam;
 import org.apache.camel.support.DefaultEndpoint;
+import org.apache.hc.client5.http.impl.io.PoolingHttpClientConnectionManager;
 
 /**
  * Read custom reports through Workday Report-as-a-Service (RaaS) and resources of the Workday REST API.
@@ -50,12 +51,36 @@ public class WorkdayEndpoint extends DefaultEndpoint implements EndpointServiceL
     @UriParam
     private WorkdayConfiguration workdayConfiguration;
 
+    private PoolingHttpClientConnectionManager defaultConnectionManager;
+
     public WorkdayEndpoint() {
     }
 
     public WorkdayEndpoint(String uri, WorkdayComponent component, WorkdayConfiguration configuration) {
         super(uri, component);
         this.workdayConfiguration = configuration;
+    }
+
+    @Override
+    protected void doStart() throws Exception {
+        super.doStart();
+        if (workdayConfiguration.getHttpConnectionManager() == null) {
+            // the default pool of this endpoint, closed when the endpoint stops
+            defaultConnectionManager = new PoolingHttpClientConnectionManager();
+            workdayConfiguration.setHttpConnectionManager(defaultConnectionManager);
+        }
+    }
+
+    @Override
+    protected void doStop() throws Exception {
+        if (defaultConnectionManager != null) {
+            if (workdayConfiguration.getHttpConnectionManager() == defaultConnectionManager) {
+                workdayConfiguration.setHttpConnectionManager(null);
+            }
+            defaultConnectionManager.close();
+            defaultConnectionManager = null;
+        }
+        super.doStop();
     }
 
     @Override

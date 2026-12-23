@@ -32,7 +32,6 @@ import org.apache.camel.spi.Metadata;
 import org.apache.camel.spi.UriEndpoint;
 import org.apache.camel.spi.UriParam;
 import org.apache.camel.spi.UriPath;
-import org.apache.camel.support.DefaultHeaderFilterStrategy;
 import org.apache.camel.util.ObjectHelper;
 import org.eclipse.tahu.message.BdSeqManager;
 import org.eclipse.tahu.message.model.DeviceDescriptor;
@@ -103,9 +102,12 @@ public class TahuEdgeEndpoint extends TahuDefaultEndpoint implements HeaderFilte
     private boolean useAliases = false;
 
     @UriParam(label = "producer,advanced",
-              description = "To use a custom HeaderFilterStrategy to filter headers used as Sparkplug metrics",
-              defaultValueNote = "Defaults to sending all Camel Message headers with name prefixes of \""
-                                 + TahuConstants.METRIC_HEADER_PREFIX + "\", including those with null values")
+              description = "To use a custom HeaderFilterStrategy to filter the headers of the message that the producer"
+                            + " makes the payload of: a header for which the strategy returns true (applyFilterToCamelHeaders)"
+                            + " does not become a metric. Not used when the body is a SparkplugBPayload.",
+              defaultValueNote = "Without it no header is filtered: each header whose name starts with \""
+                                 + TahuConstants.METRIC_HEADER_PREFIX + "\", or whose value is a Tahu Metric,"
+                                 + " becomes a metric")
     @Metadata(applicableFor = TahuConstants.EDGE_NODE_SCHEME)
     private volatile HeaderFilterStrategy headerFilterStrategy;
 
@@ -113,7 +115,8 @@ public class TahuEdgeEndpoint extends TahuDefaultEndpoint implements HeaderFilte
               description = "The org.eclipse.tahu.message.BdSeqManager that keeps the birth-death sequence number (bdSeq)"
                             + " of the Edge Node from one MQTT session to the next. If not set, a CamelBdSeqManager keeps it"
                             + " in a file below the bdSeqNumPath directory. Used by an Edge Node endpoint only.",
-              defaultValue = "org.apache.camel.component.tahu.CamelBdSeqManager")
+              defaultValueNote = "Uses org.apache.camel.component.tahu.handlers.CamelBdSeqManager, which keeps the number in a"
+                                 + " file below the bdSeqNumPath directory")
     @Metadata(applicableFor = TahuConstants.EDGE_NODE_SCHEME)
     private volatile BdSeqManager bdSeqManager;
 
@@ -264,25 +267,15 @@ public class TahuEdgeEndpoint extends TahuDefaultEndpoint implements HeaderFilte
 
     @Override
     public HeaderFilterStrategy getHeaderFilterStrategy() {
-        HeaderFilterStrategy existingStrategy = this.headerFilterStrategy;
-        if (existingStrategy == null) {
-            DefaultHeaderFilterStrategy strategy = new DefaultHeaderFilterStrategy();
-            this.headerFilterStrategy = existingStrategy = strategy;
-
-            strategy.setFilterOnMatch(false);
-
-            strategy.setOutFilter((String) null);
-            strategy.setOutFilterPattern((String) null);
-            strategy.setOutFilterStartsWith(TahuConstants.METRIC_HEADER_PREFIX);
-
-            strategy.setAllowNullValues(true);
-        }
-
-        return existingStrategy;
+        // no default strategy: without one the producer makes a metric of each header with the metric name prefix or a
+        // Metric value (a strategy that keeps only the prefixed headers would drop those Metric headers and the UUID)
+        return headerFilterStrategy;
     }
 
     /**
-     * To use a custom HeaderFilterStrategy to filter headers used as Sparkplug metrics
+     * To use a custom HeaderFilterStrategy to filter the headers of the message that the producer makes the payload of:
+     * a header for which the strategy returns true (applyFilterToCamelHeaders) does not become a metric. Not used when
+     * the body is a SparkplugBPayload.
      */
     @Override
     public void setHeaderFilterStrategy(HeaderFilterStrategy strategy) {
