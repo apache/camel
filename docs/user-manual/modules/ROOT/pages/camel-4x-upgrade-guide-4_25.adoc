@@ -4405,3 +4405,10 @@ The consumer now routes the messages one at a time, in the order they arrive, as
 defaults to 1. Before, it routed them in parallel on a thread pool of 10 to 20 threads, so messages of the same topic
 could be routed out of order. Set `concurrentConsumers` to a value above 1 to route messages in parallel as before (on a
 pool of that many threads).
+
+=== camel-google-functions - a missing project or location fails at startup
+
+A `google-functions` endpoint without the `project` or the `location` option now fails to start with an
+`IllegalArgumentException` that names the missing option, unless `pojoRequest=true`. Before, the endpoint started, and
+every message failed with a `NullPointerException`, because every operation builds the name of the function or the
+location from these options.
