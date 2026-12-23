@@ -24,14 +24,22 @@ import org.apache.camel.spi.annotations.Component;
 import org.apache.camel.support.DefaultComponent;
 import org.springframework.batch.core.configuration.JobRegistry;
 import org.springframework.batch.core.launch.JobLauncher;
+import org.springframework.batch.core.launch.JobOperator;
 
 @Component("spring-batch")
 public class SpringBatchComponent extends DefaultComponent {
 
     @Metadata(autowired = true,
-              description = "The JobLauncher that runs the jobs of all endpoints, unless an endpoint sets its own. When not"
-                            + " set, the component uses the single JobLauncher of the registry, or else the bean named"
-                            + " jobLauncher.")
+              description = "The JobOperator that starts the jobs of all endpoints, unless an endpoint sets its own jobOperator"
+                            + " or jobLauncher. When not set, the component uses the single JobOperator of the registry, or"
+                            + " else the bean named jobOperator. Used instead of the jobLauncher of the component when both"
+                            + " are set.")
+    private JobOperator jobOperator;
+    @Deprecated
+    @Metadata(autowired = true,
+              description = "The JobLauncher that runs the jobs of all endpoints, unless an endpoint sets its own jobOperator"
+                            + " or jobLauncher. Only used when no jobOperator is set or found. When not set, the component"
+                            + " uses the single JobLauncher of the registry, or else the bean named jobLauncher.")
     private JobLauncher jobLauncher;
     @Metadata(autowired = true,
               description = "The JobRegistry in which the endpoints look up the job by its name, unless an endpoint sets its"
@@ -44,8 +52,9 @@ public class SpringBatchComponent extends DefaultComponent {
 
     @Override
     protected Endpoint createEndpoint(String uri, String remaining, Map<String, Object> parameters) throws Exception {
-        SpringBatchEndpoint endpoint = new SpringBatchEndpoint(
-                uri, this, jobLauncher, remaining, jobRegistry);
+        // the jobOperator and jobLauncher of the component are applied when the endpoint starts, and only when the
+        // endpoint sets neither of them
+        SpringBatchEndpoint endpoint = new SpringBatchEndpoint(uri, this, remaining, jobRegistry);
         setProperties(endpoint, parameters);
         return endpoint;
     }
@@ -53,20 +62,42 @@ public class SpringBatchComponent extends DefaultComponent {
     @Override
     protected void doInit() throws Exception {
         super.doInit();
+        if (jobOperator == null) {
+            jobOperator = getCamelContext().getRegistry()
+                    .lookupByNameAndType(SpringBatchConstants.DEFAULT_JOB_OPERATOR_REF_NAME, JobOperator.class);
+        }
         if (jobLauncher == null) {
             jobLauncher = getCamelContext().getRegistry()
                     .lookupByNameAndType(SpringBatchConstants.DEFAULT_JOB_LAUNCHER_REF_NAME, JobLauncher.class);
         }
     }
 
+    public JobOperator getJobOperator() {
+        return jobOperator;
+    }
+
+    /**
+     * The JobOperator that starts the jobs of all endpoints, unless an endpoint sets its own jobOperator or
+     * jobLauncher. When not set, the component uses the single JobOperator of the registry, or else the bean named
+     * jobOperator. Used instead of the jobLauncher of the component when both are set.
+     */
+    public void setJobOperator(JobOperator jobOperator) {
+        this.jobOperator = jobOperator;
+    }
+
+    @Deprecated
     public JobLauncher getJobLauncher() {
         return jobLauncher;
     }
 
     /**
-     * The JobLauncher that runs the jobs of all endpoints, unless an endpoint sets its own. When not set, the component
-     * uses the single JobLauncher of the registry, or else the bean named jobLauncher.
+     * The JobLauncher that runs the jobs of all endpoints, unless an endpoint sets its own jobOperator or jobLauncher.
+     * Only used when no jobOperator is set or found. When not set, the component uses the single JobLauncher of the
+     * registry, or else the bean named jobLauncher.
      */
+    @Deprecated
+    @Metadata(autowired = true,
+              deprecationNote = "Use jobOperator, JobLauncher is deprecated for removal in Spring Batch 6")
     public void setJobLauncher(JobLauncher jobLauncher) {
         this.jobLauncher = jobLauncher;
     }

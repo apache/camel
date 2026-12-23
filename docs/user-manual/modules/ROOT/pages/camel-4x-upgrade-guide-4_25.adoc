@@ -4283,3 +4283,17 @@ In the `intercept`, `interceptFrom` and `interceptSendToEndpoint` EIPs, `CamelIn
 `CamelInterceptedParentEndpointUri`.
 
 The display names of these properties changed accordingly, for example from `Response State` to `Circuit Breaker State`.
+
+=== camel-spring-batch - the jobLauncher option is deprecated in favour of jobOperator
+
+Spring Batch 6 deprecates `JobLauncher` for removal. The `jobLauncher` option of the component and the endpoint is
+deprecated; use the new `jobOperator` option instead. The producer starts the job with `JobOperator.start(job,
+jobParameters)` when it has a `JobOperator`, and keeps running it with `JobLauncher.run(job, jobParameters)` when only a
+`JobLauncher` is configured.
+
+The `jobOperator` option of the component is autowired: when the registry has a single `JobOperator` bean (such as the
+`jobOperator` that Spring Boot and `@EnableBatchProcessing` register), or a bean named `jobOperator`, the endpoints use
+it, unless an endpoint sets its own `jobOperator` or `jobLauncher`. Before, the same bean was used as the `JobLauncher`.
+The difference is for a job that has a `JobParametersIncrementer`: `JobOperator.start` starts the next instance of such
+a job and ignores the job parameters (the message headers). To keep running such a job with `JobLauncher.run`, set
+`jobLauncher` on the endpoint, for example `jobLauncher=#jobOperator`.
