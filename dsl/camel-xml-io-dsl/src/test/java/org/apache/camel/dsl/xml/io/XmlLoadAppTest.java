@@ -449,7 +449,8 @@ public class XmlLoadAppTest {
             // test that loaded route works
             MockEndpoint bar = context.getEndpoint("mock:result", MockEndpoint.class);
 
-            Base64 codec = new Base64(60, new byte[] { '\r', '\n' }, true);
+            Base64 codec
+                    = Base64.builder().setLineLength(60).setLineSeparator(new byte[] { '\r', '\n' }).setUrlSafe(true).get();
             byte[] encoded = codec.encode("Hi World".getBytes());
             bar.expectedBodiesReceived(encoded);
             context.createProducerTemplate().sendBody("direct:start", "Hi World");
