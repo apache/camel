@@ -53,6 +53,8 @@ class OpenAIAudioReplyFormatTest extends CamelTestSupport {
             exchange.getResponseHeaders().set("Content-Type", contentType);
             exchange.sendResponseHeaders(200, bytes.length + missingBytes);
             exchange.getResponseBody().write(bytes);
+            // on JDK 25 the headers are only sent with the flush, and closing an incomplete reply does not flush
+            exchange.getResponseBody().flush();
             exchange.close();
         });
         server.start();
