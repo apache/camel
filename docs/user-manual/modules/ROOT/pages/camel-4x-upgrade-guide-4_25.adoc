@@ -4284,11 +4284,16 @@ In the `intercept`, `interceptFrom` and `interceptSendToEndpoint` EIPs, `CamelIn
 
 The display names of these properties changed accordingly, for example from `Response State` to `Circuit Breaker State`.
 
-=== camel-jira - watchedFields is checked at startup, delay is a consumer option, and ISSUE_COMMENT is deprecated
+=== camel-jira - the consumers require jql, watchedFields is checked at startup, delay is a consumer option, and ISSUE_COMMENT is deprecated
 
 A name in the `watchedFields` option of the `watchUpdates` consumer that is not a getter of
 `com.atlassian.jira.rest.client.api.domain.Issue` (without the `get` prefix, case-sensitive) now makes the consumer fail
 to start. Before, such a route started, and then every poll failed.
+
+The `newIssues`, `newComments` and `watchUpdates` consumers now fail to start without the `jql` option (or with a blank
+one). Before, `newIssues` sent a query that started with `null` and failed on every poll, and `newComments` and
+`watchUpdates` sent an empty query, which Jira answers with all the issues the user can see. Set `jql` to the query
+that selects the issues, for example `jql=RAW(project=CAMEL)`.
 
 In the Endpoint DSL, `delay()` is now only on the consumer builder, as the producer never used it.
 
