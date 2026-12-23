@@ -4228,3 +4228,10 @@ name builder of `xmlsecurity-verify` no longer has methods for these headers: us
 
 The `secureValidation` option of `xmlsecurity-verify` is deprecated. Secure validation is always enabled, and setting
 the option to `false` has no effect. You can remove the option from your endpoints.
+
+=== camel-workday - report parameters are URL-encoded
+
+The endpoint parameters that `workday:report` adds to the report URL as query parameters are now URL-encoded. Before,
+they were added as they are, so a value with a space, `&`, `#` or `%` failed or was split into extra parameters. If
+you encoded a value yourself to work around this (such as `RAW(John%20Smith)`), remove that encoding: write the value
+as it is (`John%20Smith`, or `RAW(John Smith)`), as it is now encoded once more.
