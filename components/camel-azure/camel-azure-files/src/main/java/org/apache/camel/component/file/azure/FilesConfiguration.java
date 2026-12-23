@@ -35,8 +35,8 @@ public class FilesConfiguration extends RemoteFileConfiguration {
 
     @UriParam(label = "common", security = "secret",
               description = "The access key of the storage account, for credentialType=SHARED_ACCOUNT_KEY. The component"
-                            + " signs the requests with this key and the account option as the account name, so the endpoint"
-                            + " URI must give the account name, not the host name. A + in the key can stay unencoded in the"
+                            + " signs the requests with this key and the name of the account, which is the account option,"
+                            + " or the part of the host name before the first dot. A + in the key can stay unencoded in the"
                             + " endpoint URI.")
     private String sharedKey;
 
@@ -54,14 +54,13 @@ public class FilesConfiguration extends RemoteFileConfiguration {
     @Metadata(required = true)
     private String share;
 
-    @UriParam(label = "common", enums = "SHARED_ACCOUNT_KEY,SHARED_KEY_CREDENTIAL,AZURE_IDENTITY,AZURE_SAS",
+    @UriParam(label = "common", enums = "SHARED_ACCOUNT_KEY,AZURE_IDENTITY,AZURE_SAS",
               defaultValue = "SHARED_ACCOUNT_KEY",
               description = "How the component authenticates: SHARED_ACCOUNT_KEY with the sharedKey option, AZURE_SAS with"
                             + " the SAS token options (sv, sig, se and the others), or AZURE_IDENTITY with the"
                             + " DefaultAzureCredential of the Azure Identity library and the backup intent, which needs the"
-                            + " Storage File Data Privileged Reader or Contributor role. SHARED_KEY_CREDENTIAL is not"
-                            + " supported: with it, or with SHARED_ACCOUNT_KEY and no sharedKey, the requests carry no"
-                            + " credentials.")
+                            + " Storage File Data Privileged Reader or Contributor role. The connection fails when sharedKey,"
+                            + " or sv and sig, are not set for the chosen type.")
     private CredentialType credentialType = SHARED_ACCOUNT_KEY;
 
     public FilesConfiguration() {
@@ -156,8 +155,8 @@ public class FilesConfiguration extends RemoteFileConfiguration {
 
     /**
      * The access key of the storage account, for credentialType=SHARED_ACCOUNT_KEY. The component signs the requests
-     * with this key and the account option as the account name, so the endpoint URI must give the account name, not the
-     * host name. A + in the key can stay unencoded in the endpoint URI.
+     * with this key and the name of the account, which is the account option, or the part of the host name before the
+     * first dot. A + in the key can stay unencoded in the endpoint URI.
      */
     public void setSharedKey(String sharedKey) {
         this.sharedKey = sharedKey;
@@ -170,9 +169,8 @@ public class FilesConfiguration extends RemoteFileConfiguration {
     /**
      * How the component authenticates: SHARED_ACCOUNT_KEY with the sharedKey option, AZURE_SAS with the SAS token
      * options (sv, sig, se and the others), or AZURE_IDENTITY with the DefaultAzureCredential of the Azure Identity
-     * library and the backup intent, which needs the Storage File Data Privileged Reader or Contributor role.
-     * SHARED_KEY_CREDENTIAL is not supported: with it, or with SHARED_ACCOUNT_KEY and no sharedKey, the requests carry
-     * no credentials.
+     * library and the backup intent, which needs the Storage File Data Privileged Reader or Contributor role. The
+     * connection fails when sharedKey, or sv and sig, are not set for the chosen type.
      */
     public void setCredentialType(CredentialType credentialType) {
         this.credentialType = credentialType;

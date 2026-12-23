@@ -56,6 +56,7 @@ import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 public class GoogleCloudFunctionsComponentTest extends GoogleCloudFunctionsBaseTest {
@@ -258,6 +259,27 @@ public class GoogleCloudFunctionsComponentTest extends GoogleCloudFunctionsBaseT
         assertEquals(cfName.toString(), actualRequest.getName());
         assertTrue(channelProvider.isHeaderSent(ApiClientHeaderProvider.getDefaultApiClientHeaderKey(),
                 GaxGrpcProperties.getDefaultApiClientHeaderPattern()));
+    }
+
+    @Test
+    public void getFunctionPojoWithGetFunctionRequestTest() {
+        CloudFunctionName cfName = CloudFunctionName.of(project, location, functionName);
+        CloudFunction expectedResponse = CloudFunction.newBuilder().setName(cfName.toString())
+                .setEntryPoint("entryPoint-1979329474").setRuntime("runtime1550962648").build();
+        mockCloudFunctionsService.addResponse(expectedResponse);
+
+        GetFunctionRequest request = GetFunctionRequest.newBuilder().setName(cfName.toString()).build();
+        Exchange exchange = template.send("direct:getFunctionPojo", ExchangePattern.InOut, exc -> {
+            exc.getIn().setBody(request);
+        });
+        assertNull(exchange.getException());
+        CloudFunction actualResponse = exchange.getMessage().getBody(CloudFunction.class);
+        assertEquals(expectedResponse, actualResponse);
+
+        List<AbstractMessage> actualRequests = mockCloudFunctionsService.getRequests();
+        assertEquals(1, actualRequests.size());
+        GetFunctionRequest actualRequest = (GetFunctionRequest) actualRequests.get(0);
+        assertEquals(cfName.toString(), actualRequest.getName());
     }
 
     @Test
