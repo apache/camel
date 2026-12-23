@@ -51,7 +51,7 @@ public class HiveMQConfiguration implements Cloneable {
                             + " consumer acknowledges a QoS 1 or 2 message when it receives it, before the route processes it.")
     private MqttQos qos = MqttQos.AT_LEAST_ONCE;
 
-    @UriParam(defaultValue = "false",
+    @UriParam(label = "producer", defaultValue = "false",
               description = "Whether the producer publishes messages with the retain flag, so that the broker keeps the last"
                             + " message of the topic and sends it to new subscribers. The CamelHiveMQRetained header replaces"
                             + " it.")
@@ -64,6 +64,13 @@ public class HiveMQConfiguration implements Cloneable {
                             + " 1/2 messages) indefinitely, while with MQTT 5 the session still expires on disconnect,"
                             + " since this component does not set a session expiry interval.")
     private boolean cleanStart = true;
+
+    @UriParam(label = "consumer", defaultValue = "1",
+              description = "The number of messages the consumer routes at the same time. With 1, the consumer routes the"
+                            + " messages one at a time in the order they arrive, which keeps the order MQTT gives per topic."
+                            + " With a higher value, the consumer routes up to that many messages in parallel on a pool of"
+                            + " that many threads, and the messages are no longer routed in the order they arrive.")
+    private int concurrentConsumers = 1;
 
     @UriParam(label = "security", description = "The user name for MQTT simple authentication with the broker.")
     @Metadata(label = "security")
@@ -166,6 +173,20 @@ public class HiveMQConfiguration implements Cloneable {
      */
     public void setCleanStart(boolean cleanStart) {
         this.cleanStart = cleanStart;
+    }
+
+    public int getConcurrentConsumers() {
+        return concurrentConsumers;
+    }
+
+    /**
+     * The number of messages the consumer routes at the same time. With 1, the consumer routes the messages one at a
+     * time in the order they arrive, which keeps the order MQTT gives per topic. With a higher value, the consumer
+     * routes up to that many messages in parallel on a pool of that many threads, and the messages are no longer routed
+     * in the order they arrive.
+     */
+    public void setConcurrentConsumers(int concurrentConsumers) {
+        this.concurrentConsumers = concurrentConsumers;
     }
 
     public String getUsername() {

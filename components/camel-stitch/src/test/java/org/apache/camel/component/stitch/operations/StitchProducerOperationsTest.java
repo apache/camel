@@ -111,6 +111,38 @@ class StitchProducerOperationsTest extends CamelTestSupport {
     }
 
     @Test
+    void testKeyNamesAreTrimmed() {
+        final StitchConfiguration configuration = new StitchConfiguration();
+        configuration.setTableName("test_table");
+        configuration.setStitchSchema(StitchSchema.builder().addKeyword("field_1", "integer").build());
+        configuration.setKeyNames("field_1, field_2,");
+
+        final StitchMessage message = StitchMessage.builder()
+                .withData("field_1", "data")
+                .withSequence(0)
+                .build();
+
+        final StitchProducerOperations operations = new StitchProducerOperations(new TestClient(), configuration);
+
+        // the option
+        final Exchange exchange = new DefaultExchange(context);
+        exchange.getMessage().setBody(message);
+        assertEquals(
+                "{\"table_name\":\"test_table\",\"schema\":{\"field_1\":\"integer\"},\"messages\":[{\"action\":\"upsert\","
+                     + "\"sequence\":0,\"data\":{\"field_1\":\"data\"}}],\"key_names\":[\"field_1\",\"field_2\"]}",
+                JsonUtils.convertMapToJson(operations.createStitchRequestBody(exchange.getMessage()).toMap()));
+
+        // the header
+        final Exchange exchange2 = new DefaultExchange(context);
+        exchange2.getMessage().setBody(message);
+        exchange2.getMessage().setHeader(StitchConstants.KEY_NAMES, " field_3 , ,field_4 ");
+        assertEquals(
+                "{\"table_name\":\"test_table\",\"schema\":{\"field_1\":\"integer\"},\"messages\":[{\"action\":\"upsert\","
+                     + "\"sequence\":0,\"data\":{\"field_1\":\"data\"}}],\"key_names\":[\"field_3\",\"field_4\"]}",
+                JsonUtils.convertMapToJson(operations.createStitchRequestBody(exchange2.getMessage()).toMap()));
+    }
+
+    @Test
     void testKeyNamesAsStringHeader() {
         // CamelStitchKeyNames set as a comma-separated String via header (backward-compatible path)
         final StitchConfiguration configuration = new StitchConfiguration();

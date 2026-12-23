@@ -53,25 +53,6 @@ public interface Aws2Ec2ComponentBuilderFactory {
     interface Aws2Ec2ComponentBuilder extends ComponentBuilder<AWS2EC2Component> {
     
         /**
-         * To use a custom software.amazon.awssdk.services.ec2.Ec2Client. When
-         * this option is set or autowired, the region, credentials, proxy,
-         * endpoint override and trustAllCertificates options are not used. The
-         * endpoint does not close a client that is set or autowired.
-         * 
-         * The option is a:
-         * &lt;code&gt;software.amazon.awssdk.services.ec2.Ec2Client&lt;/code&gt; type.
-         * 
-         * Group: producer
-         * 
-         * &#64;param amazonEc2Client the value to set
-         * &#64;return the dsl builder
-         */
-        default Aws2Ec2ComponentBuilder amazonEc2Client(software.amazon.awssdk.services.ec2.Ec2Client amazonEc2Client) {
-            doSetProperty("amazonEc2Client", amazonEc2Client);
-            return this;
-        }
-    
-        /**
          * The configuration that the endpoints of this component start from.
          * Each endpoint uses a copy of it.
          * 
@@ -201,6 +182,25 @@ public interface Aws2Ec2ComponentBuilderFactory {
          */
         default Aws2Ec2ComponentBuilder uriEndpointOverride(java.lang.String uriEndpointOverride) {
             doSetProperty("uriEndpointOverride", uriEndpointOverride);
+            return this;
+        }
+    
+        /**
+         * To use a custom software.amazon.awssdk.services.ec2.Ec2Client. When
+         * this option is set or autowired, the region, credentials, proxy,
+         * endpoint override and trustAllCertificates options are not used. The
+         * endpoint does not close a client that is set or autowired.
+         * 
+         * The option is a:
+         * &lt;code&gt;software.amazon.awssdk.services.ec2.Ec2Client&lt;/code&gt; type.
+         * 
+         * Group: producer (advanced)
+         * 
+         * &#64;param amazonEc2Client the value to set
+         * &#64;return the dsl builder
+         */
+        default Aws2Ec2ComponentBuilder amazonEc2Client(software.amazon.awssdk.services.ec2.Ec2Client amazonEc2Client) {
+            doSetProperty("amazonEc2Client", amazonEc2Client);
             return this;
         }
     
@@ -485,7 +485,6 @@ public interface Aws2Ec2ComponentBuilderFactory {
                 String name,
                 Object value) {
             switch (name) {
-            case "amazonEc2Client": getOrCreateConfiguration((AWS2EC2Component) component).setAmazonEc2Client((software.amazon.awssdk.services.ec2.Ec2Client) value); return true;
             case "configuration": ((AWS2EC2Component) component).setConfiguration((org.apache.camel.component.aws2.ec2.AWS2EC2Configuration) value); return true;
             case "lazyStartProducer": ((AWS2EC2Component) component).setLazyStartProducer((boolean) value); return true;
             case "operation": getOrCreateConfiguration((AWS2EC2Component) component).setOperation((org.apache.camel.component.aws2.ec2.AWS2EC2Operations) value); return true;
@@ -493,6 +492,7 @@ public interface Aws2Ec2ComponentBuilderFactory {
             case "pojoRequest": getOrCreateConfiguration((AWS2EC2Component) component).setPojoRequest((boolean) value); return true;
             case "region": getOrCreateConfiguration((AWS2EC2Component) component).setRegion((java.lang.String) value); return true;
             case "uriEndpointOverride": getOrCreateConfiguration((AWS2EC2Component) component).setUriEndpointOverride((java.lang.String) value); return true;
+            case "amazonEc2Client": getOrCreateConfiguration((AWS2EC2Component) component).setAmazonEc2Client((software.amazon.awssdk.services.ec2.Ec2Client) value); return true;
             case "autowiredEnabled": ((AWS2EC2Component) component).setAutowiredEnabled((boolean) value); return true;
             case "healthCheckConsumerEnabled": ((AWS2EC2Component) component).setHealthCheckConsumerEnabled((boolean) value); return true;
             case "healthCheckProducerEnabled": ((AWS2EC2Component) component).setHealthCheckProducerEnabled((boolean) value); return true;

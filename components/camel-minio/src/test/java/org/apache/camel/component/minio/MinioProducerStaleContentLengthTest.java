@@ -33,6 +33,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
 
 /**
@@ -92,13 +93,15 @@ class MinioProducerStaleContentLengthTest extends CamelTestSupport {
     }
 
     @Test
-    void emptyBodyStoresItsLengthAsContentLengthMetadata() {
+    void emptyBodyIsStoredWithoutContentLengthMetadata() {
         Exchange result = put("empty.txt", 10L, new byte[0]);
 
         assertNull(result.getException());
         assertEquals("", stored("empty.txt"));
-        assertEquals("0", s3.userMetadata("empty.txt").get("x-amz-meta-content-length"),
-                "the content-length metadata must be the length of the upload, not the stale header");
+        assertEquals("0", s3.putHeaders("empty.txt").get("content-length"),
+                "the upload must have the length of the body, not the stale header");
+        assertFalse(s3.userMetadata("empty.txt").containsKey("x-amz-meta-content-length"),
+                "the length of the object is not stored as user metadata");
     }
 
     @Test
