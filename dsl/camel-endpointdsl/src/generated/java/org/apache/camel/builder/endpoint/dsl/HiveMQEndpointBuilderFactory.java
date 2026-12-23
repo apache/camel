@@ -225,40 +225,6 @@ public interface HiveMQEndpointBuilderFactory {
             return this;
         }
         /**
-         * Whether the producer publishes messages with the retain flag, so that
-         * the broker keeps the last message of the topic and sends it to new
-         * subscribers. The CamelHiveMQRetained header replaces it.
-         * 
-         * The option is a: <code>boolean</code> type.
-         * 
-         * Default: false
-         * Group: common
-         * 
-         * @param retained the value to set
-         * @return the dsl builder
-         */
-        default HiveMQEndpointConsumerBuilder retained(boolean retained) {
-            doSetProperty("retained", retained);
-            return this;
-        }
-        /**
-         * Whether the producer publishes messages with the retain flag, so that
-         * the broker keeps the last message of the topic and sends it to new
-         * subscribers. The CamelHiveMQRetained header replaces it.
-         * 
-         * The option will be converted to a <code>boolean</code> type.
-         * 
-         * Default: false
-         * Group: common
-         * 
-         * @param retained the value to set
-         * @return the dsl builder
-         */
-        default HiveMQEndpointConsumerBuilder retained(String retained) {
-            doSetProperty("retained", retained);
-            return this;
-        }
-        /**
          * The session expiry interval in seconds that the client sends when it
          * connects with MQTT 5: how long the broker keeps the session
          * (subscriptions and queued QoS 1/2 messages) after the client
@@ -302,6 +268,46 @@ public interface HiveMQEndpointBuilderFactory {
          */
         default HiveMQEndpointConsumerBuilder sessionExpiryInterval(String sessionExpiryInterval) {
             doSetProperty("sessionExpiryInterval", sessionExpiryInterval);
+            return this;
+        }
+        /**
+         * The number of messages the consumer routes at the same time. With 1,
+         * the consumer routes the messages one at a time in the order they
+         * arrive, which keeps the order MQTT gives per topic. With a higher
+         * value, the consumer routes up to that many messages in parallel on a
+         * pool of that many threads, and the messages are no longer routed in
+         * the order they arrive.
+         * 
+         * The option is a: <code>int</code> type.
+         * 
+         * Default: 1
+         * Group: consumer
+         * 
+         * @param concurrentConsumers the value to set
+         * @return the dsl builder
+         */
+        default HiveMQEndpointConsumerBuilder concurrentConsumers(int concurrentConsumers) {
+            doSetProperty("concurrentConsumers", concurrentConsumers);
+            return this;
+        }
+        /**
+         * The number of messages the consumer routes at the same time. With 1,
+         * the consumer routes the messages one at a time in the order they
+         * arrive, which keeps the order MQTT gives per topic. With a higher
+         * value, the consumer routes up to that many messages in parallel on a
+         * pool of that many threads, and the messages are no longer routed in
+         * the order they arrive.
+         * 
+         * The option will be converted to a <code>int</code> type.
+         * 
+         * Default: 1
+         * Group: consumer
+         * 
+         * @param concurrentConsumers the value to set
+         * @return the dsl builder
+         */
+        default HiveMQEndpointConsumerBuilder concurrentConsumers(String concurrentConsumers) {
+            doSetProperty("concurrentConsumers", concurrentConsumers);
             return this;
         }
         /**
@@ -690,40 +696,6 @@ public interface HiveMQEndpointBuilderFactory {
             return this;
         }
         /**
-         * Whether the producer publishes messages with the retain flag, so that
-         * the broker keeps the last message of the topic and sends it to new
-         * subscribers. The CamelHiveMQRetained header replaces it.
-         * 
-         * The option is a: <code>boolean</code> type.
-         * 
-         * Default: false
-         * Group: common
-         * 
-         * @param retained the value to set
-         * @return the dsl builder
-         */
-        default HiveMQEndpointProducerBuilder retained(boolean retained) {
-            doSetProperty("retained", retained);
-            return this;
-        }
-        /**
-         * Whether the producer publishes messages with the retain flag, so that
-         * the broker keeps the last message of the topic and sends it to new
-         * subscribers. The CamelHiveMQRetained header replaces it.
-         * 
-         * The option will be converted to a <code>boolean</code> type.
-         * 
-         * Default: false
-         * Group: common
-         * 
-         * @param retained the value to set
-         * @return the dsl builder
-         */
-        default HiveMQEndpointProducerBuilder retained(String retained) {
-            doSetProperty("retained", retained);
-            return this;
-        }
-        /**
          * The session expiry interval in seconds that the client sends when it
          * connects with MQTT 5: how long the broker keeps the session
          * (subscriptions and queued QoS 1/2 messages) after the client
@@ -767,6 +739,40 @@ public interface HiveMQEndpointBuilderFactory {
          */
         default HiveMQEndpointProducerBuilder sessionExpiryInterval(String sessionExpiryInterval) {
             doSetProperty("sessionExpiryInterval", sessionExpiryInterval);
+            return this;
+        }
+        /**
+         * Whether the producer publishes messages with the retain flag, so that
+         * the broker keeps the last message of the topic and sends it to new
+         * subscribers. The CamelHiveMQRetained header replaces it.
+         * 
+         * The option is a: <code>boolean</code> type.
+         * 
+         * Default: false
+         * Group: producer
+         * 
+         * @param retained the value to set
+         * @return the dsl builder
+         */
+        default HiveMQEndpointProducerBuilder retained(boolean retained) {
+            doSetProperty("retained", retained);
+            return this;
+        }
+        /**
+         * Whether the producer publishes messages with the retain flag, so that
+         * the broker keeps the last message of the topic and sends it to new
+         * subscribers. The CamelHiveMQRetained header replaces it.
+         * 
+         * The option will be converted to a <code>boolean</code> type.
+         * 
+         * Default: false
+         * Group: producer
+         * 
+         * @param retained the value to set
+         * @return the dsl builder
+         */
+        default HiveMQEndpointProducerBuilder retained(String retained) {
+            doSetProperty("retained", retained);
             return this;
         }
         /**
@@ -1084,40 +1090,6 @@ public interface HiveMQEndpointBuilderFactory {
             return this;
         }
         /**
-         * Whether the producer publishes messages with the retain flag, so that
-         * the broker keeps the last message of the topic and sends it to new
-         * subscribers. The CamelHiveMQRetained header replaces it.
-         * 
-         * The option is a: <code>boolean</code> type.
-         * 
-         * Default: false
-         * Group: common
-         * 
-         * @param retained the value to set
-         * @return the dsl builder
-         */
-        default HiveMQEndpointBuilder retained(boolean retained) {
-            doSetProperty("retained", retained);
-            return this;
-        }
-        /**
-         * Whether the producer publishes messages with the retain flag, so that
-         * the broker keeps the last message of the topic and sends it to new
-         * subscribers. The CamelHiveMQRetained header replaces it.
-         * 
-         * The option will be converted to a <code>boolean</code> type.
-         * 
-         * Default: false
-         * Group: common
-         * 
-         * @param retained the value to set
-         * @return the dsl builder
-         */
-        default HiveMQEndpointBuilder retained(String retained) {
-            doSetProperty("retained", retained);
-            return this;
-        }
-        /**
          * The session expiry interval in seconds that the client sends when it
          * connects with MQTT 5: how long the broker keeps the session
          * (subscriptions and queued QoS 1/2 messages) after the client
@@ -1326,7 +1298,7 @@ public interface HiveMQEndpointBuilderFactory {
          * 
          * The option is a: {@code String} type.
          * 
-         * Group: common
+         * Group: consumer
          * 
          * @return the name of the header {@code HiveMQTopic}.
          */
@@ -1371,7 +1343,7 @@ public interface HiveMQEndpointBuilderFactory {
          * 
          * The option is a: {@code String} type.
          * 
-         * Group: common
+         * Group: producer
          * 
          * @return the name of the header {@code HiveMQOverrideTopic}.
          */

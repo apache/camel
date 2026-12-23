@@ -459,7 +459,7 @@ public interface CloudtrailEndpointBuilderFactory {
          * 
          * The option is a: <code>long</code> type.
          * 
-         * Default: 500
+         * Default: 5000
          * Group: scheduler
          * 
          * @param delay the value to set
@@ -474,7 +474,7 @@ public interface CloudtrailEndpointBuilderFactory {
          * 
          * The option will be converted to a <code>long</code> type.
          * 
-         * Default: 500
+         * Default: 5000
          * Group: scheduler
          * 
          * @param delay the value to set

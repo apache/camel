@@ -26,6 +26,8 @@ public class HiveMQEndpointConfigurer extends PropertyConfigurerSupport implemen
         case "cleanStart": target.getConfiguration().setCleanStart(property(camelContext, boolean.class, value)); return true;
         case "clientid":
         case "clientId": target.getConfiguration().setClientId(property(camelContext, java.lang.String.class, value)); return true;
+        case "concurrentconsumers":
+        case "concurrentConsumers": target.getConfiguration().setConcurrentConsumers(property(camelContext, int.class, value)); return true;
         case "exceptionhandler":
         case "exceptionHandler": target.setExceptionHandler(property(camelContext, org.apache.camel.spi.ExceptionHandler.class, value)); return true;
         case "exchangepattern":
@@ -56,6 +58,8 @@ public class HiveMQEndpointConfigurer extends PropertyConfigurerSupport implemen
         case "cleanStart": return boolean.class;
         case "clientid":
         case "clientId": return java.lang.String.class;
+        case "concurrentconsumers":
+        case "concurrentConsumers": return int.class;
         case "exceptionhandler":
         case "exceptionHandler": return org.apache.camel.spi.ExceptionHandler.class;
         case "exchangepattern":
@@ -87,6 +91,8 @@ public class HiveMQEndpointConfigurer extends PropertyConfigurerSupport implemen
         case "cleanStart": return target.getConfiguration().isCleanStart();
         case "clientid":
         case "clientId": return target.getConfiguration().getClientId();
+        case "concurrentconsumers":
+        case "concurrentConsumers": return target.getConfiguration().getConcurrentConsumers();
         case "exceptionhandler":
         case "exceptionHandler": return target.getExceptionHandler();
         case "exchangepattern":

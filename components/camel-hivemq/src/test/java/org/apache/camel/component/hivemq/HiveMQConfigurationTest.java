@@ -38,6 +38,7 @@ class HiveMQConfigurationTest {
         assertThat(config.isCleanStart()).isTrue();
         assertThat(config.getSessionExpiryInterval()).isZero();
         assertThat(config.isSsl()).isFalse();
+        assertThat(config.getConcurrentConsumers()).isEqualTo(1);
     }
 
     @Test
