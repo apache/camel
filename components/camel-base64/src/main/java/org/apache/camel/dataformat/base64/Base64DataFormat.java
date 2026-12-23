@@ -68,7 +68,8 @@ public class Base64DataFormat extends ServiceSupport implements DataFormat, Data
     private void marshalStreaming(Exchange exchange, Object graph, OutputStream stream) throws Exception {
         InputStream decoded = ExchangeHelper.convertToMandatoryType(exchange, InputStream.class, graph);
 
-        Base64OutputStream base64Output = new Base64OutputStream(stream, true, lineLength, lineSeparator);
+        Base64OutputStream base64Output = Base64OutputStream.builder().setOutputStream(stream).setEncode(true)
+                .setBaseNCodec(Base64.builder().setLineLength(lineLength).setLineSeparator(lineSeparator).get()).get();
         try {
             IOHelper.copy(decoded, base64Output);
         } finally {
@@ -79,7 +80,7 @@ public class Base64DataFormat extends ServiceSupport implements DataFormat, Data
     private void marshalUrlSafe(Exchange exchange, Object graph, OutputStream stream) throws Exception {
         byte[] decoded = ExchangeHelper.convertToMandatoryType(exchange, byte[].class, graph);
 
-        Base64 codec = new Base64(lineLength, lineSeparator, true);
+        Base64 codec = Base64.builder().setLineLength(lineLength).setLineSeparator(lineSeparator).setUrlSafe(true).get();
         byte[] encoded = codec.encode(decoded);
 
         stream.write(encoded);
@@ -90,7 +91,8 @@ public class Base64DataFormat extends ServiceSupport implements DataFormat, Data
     public Object unmarshal(Exchange exchange, InputStream input) throws Exception {
         // decode now, as the input stream is closed when unmarshal returns (CAMEL-25995)
         OutputStreamBuilder osb = OutputStreamBuilder.withExchange(exchange);
-        InputStream decoded = new Base64InputStream(input, false, lineLength, lineSeparator);
+        InputStream decoded = Base64InputStream.builder().setInputStream(input).setEncode(false)
+                .setBaseNCodec(Base64.builder().setLineLength(lineLength).setLineSeparator(lineSeparator).get()).get();
         try {
             IOHelper.copy(decoded, osb);
             return osb.build();
