@@ -4451,3 +4451,13 @@ of a DataFormat bean of the same name in the registry (for example a `CsvDataFor
 instance, and then applies the endpoint URI parameters. Before, the options of the bean were copied only when another
 route or the global configuration had resolved the data format before the endpoint was created, so the result
 depended on the order in which routes and endpoints were created.
+
+=== camel-ibm-watsonx-ai - the model that answered is in the CamelIBMWatsonxAiResponseModelId header
+
+The `embedding`, `rerank`, `tokenize`, `forecast` and `deploymentForecast` operations now set the model that answered
+in the new `CamelIBMWatsonxAiResponseModelId` header, instead of the `CamelIBMWatsonxAiModelId` header. The
+`CamelIBMWatsonxAiModelId` header is only the model of `chat` and `chatStreaming` for the request. Before, a `chat` after
+an `embedding` or a `rerank` on the same exchange sent the request to the model of the embedding or the rerank. Routes
+that read the model that answered from `CamelIBMWatsonxAiModelId` must read `CamelIBMWatsonxAiResponseModelId` instead.
+The `chat`, `chatStreaming` and `deploymentChat` operations set the model that answered in
+`CamelIBMWatsonxAiResponseModelId` too.

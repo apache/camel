@@ -87,7 +87,7 @@ public class RerankHandler extends AbstractWatsonxAiHandler {
         // Build response headers
         Map<String, Object> headers = new HashMap<>();
         headers.put(WatsonxAiConstants.INPUT_TOKEN_COUNT, response.inputTokenCount());
-        headers.put(WatsonxAiConstants.MODEL_ID, response.modelId());
+        headers.put(WatsonxAiConstants.RESPONSE_MODEL_ID, response.modelId());
 
         return WatsonxAiOperationResponse.create(response.results(), headers);
     }
