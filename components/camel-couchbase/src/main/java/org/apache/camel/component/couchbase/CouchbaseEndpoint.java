@@ -23,6 +23,7 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.locks.Lock;
@@ -98,9 +99,11 @@ import static org.apache.camel.component.couchbase.CouchbaseConstants.DEFAULT_VI
                                                  + " header stays on the message"))
 public class CouchbaseEndpoint extends ScheduledPollEndpoint implements EndpointServiceLocation {
 
-    @UriPath(description = "The scheme of the endpoint address, such as http, which is needed to parse the address."
-                           + " The connection to the cluster does not use it: the SDK connects to the hostname and the"
-                           + " additionalHosts with its default ports, unless connectionString is set")
+    @UriPath(description = "The scheme of the endpoint address, needed to parse it. A secure scheme (couchbases or"
+                           + " https) makes the SDK connect to the cluster with TLS; a plain scheme (couchbase or http)"
+                           + " connects without TLS. The hostname and the additionalHosts are used with the SDK default"
+                           + " ports; the port in the address is not used for the connection. Not used when"
+                           + " connectionString is set")
     @Metadata(required = true)
     private String protocol;
     @UriPath(description = "The host name of a node of the Couchbase cluster, which the SDK bootstraps the connection"
@@ -352,9 +355,10 @@ public class CouchbaseEndpoint extends ScheduledPollEndpoint implements Endpoint
     }
 
     /**
-     * The scheme of the endpoint address, such as http, which is needed to parse the address. The connection to the
-     * cluster does not use it: the SDK connects to the hostname and the additionalHosts with its default ports, unless
-     * connectionString is set
+     * The scheme of the endpoint address, needed to parse it. A secure scheme (couchbases or https) makes the SDK
+     * connect to the cluster with TLS; a plain scheme (couchbase or http) connects without TLS. The hostname and the
+     * additionalHosts are used with the SDK default ports; the port in the address is not used for the connection. Not
+     * used when connectionString is set
      */
     public void setProtocol(String protocol) {
         this.protocol = protocol;
@@ -836,6 +840,41 @@ public class CouchbaseEndpoint extends ScheduledPollEndpoint implements Endpoint
     }
 
     /**
+     * Whether {@code scheme} asks for a secure (TLS) connection: {@code couchbases} or {@code https}.
+     */
+    private static boolean isSecureScheme(String scheme) {
+        if (scheme == null) {
+            return false;
+        }
+        String s = scheme.toLowerCase(Locale.ROOT);
+        return "couchbases".equals(s) || "https".equals(s);
+    }
+
+    /**
+     * The Couchbase SDK connection scheme for the endpoint {@code protocol}: {@code couchbases} (TLS) for a secure
+     * scheme ({@code couchbases} or {@code https}), {@code couchbase} (without TLS) otherwise. Used to build the SDK
+     * connection string when connectionString is not set, so the scheme of the endpoint address selects the transport
+     * instead of being dropped.
+     */
+    private static String connectionScheme(String protocol) {
+        return isSecureScheme(protocol) ? "couchbases" : "couchbase";
+    }
+
+    /**
+     * Whether a secure (TLS) connection is requested: the scheme of the explicit {@code connectionString} when one is
+     * set, otherwise the endpoint {@code protocol}. The cluster environment must enable TLS for a secure scheme,
+     * because the SDK applies the connection-string scheme only when it owns the environment; with the pre-built
+     * environment this endpoint supplies, a {@code couchbases://} string against a non-TLS environment is rejected.
+     */
+    private boolean secureConnectionRequested() {
+        if (connectionString != null && !connectionString.isEmpty()) {
+            int sep = connectionString.indexOf("://");
+            return sep > 0 && isSecureScheme(connectionString.substring(0, sep));
+        }
+        return isSecureScheme(protocol);
+    }
+
+    /**
      * The bucket on this endpoint's cluster, creating the cluster on first use.
      * <p/>
      * Package-private because the consumer and the producer take their handles again on every start: this endpoint
@@ -859,7 +898,8 @@ public class CouchbaseEndpoint extends ScheduledPollEndpoint implements Endpoint
                     String addHosts = hosts.stream()
                             .map(URI::getHost)
                             .collect(Collectors.joining(","));
-                    connStr = !addHosts.isEmpty() ? addHosts : hostname;
+                    String hostList = !addHosts.isEmpty() ? addHosts : hostname;
+                    connStr = connectionScheme(protocol) + "://" + hostList;
                 }
 
                 cluster = Cluster.connect(connStr, ClusterOptions
@@ -918,6 +958,14 @@ public class CouchbaseEndpoint extends ScheduledPollEndpoint implements Endpoint
         cfb.timeoutConfig().connectTimeout(Duration.ofMillis(connectTimeout));
         if (queryTimeout != DEFAULT_QUERY_TIMEOUT) {
             cfb.timeoutConfig().queryTimeout(Duration.ofMillis(queryTimeout));
+        }
+        // A secure scheme (couchbases/https) must turn on TLS on the environment itself. The SDK derives TLS from the
+        // connection-string scheme only when it builds the environment; this endpoint hands it a pre-built one, and the
+        // SDK then rejects a couchbases:// string against a non-TLS environment instead of connecting. TLS verifies the
+        // cluster certificate against the JVM default trust store; a self-signed cluster certificate needs further
+        // configuration (a future option), not a plain couchbases:// URI.
+        if (secureConnectionRequested()) {
+            cfb.securityConfig().enableTls(true);
         }
         return cfb.build();
     }

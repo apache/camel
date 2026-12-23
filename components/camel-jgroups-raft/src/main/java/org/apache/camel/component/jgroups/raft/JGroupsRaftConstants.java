@@ -23,33 +23,33 @@ public final class JGroupsRaftConstants {
      * The number of entries in the Raft log of this member. The consumer sets it on each event, and the producer after
      * each set.
      */
-    @Metadata(label = "consumer",
+    @Metadata(label = "common",
               description = "The number of entries in the Raft log of this member. The consumer sets it on each event,"
                             + " and the producer after each set.",
-              javaType = "int")
+              javaType = "long")
     public static final String HEADER_JGROUPSRAFT_LOG_SIZE = "CamelJGroupsRaftLogSize";
     public static final String DEFAULT_JGROUPSRAFT_CONFIG = "raft.xml";
     /**
      * The commit index: the index of the last log entry that is committed. The consumer sets it on each event, and the
      * producer after each set.
      */
-    @Metadata(label = "consumer",
+    @Metadata(label = "common",
               description = "The commit index: the index of the last log entry that is committed. The consumer sets it"
                             + " on each event, and the producer after each set.",
-              javaType = "int")
+              javaType = "long")
     public static final String HEADER_JGROUPSRAFT_COMMIT_INDEX = "CamelJGroupsRaftCommitIndex";
     /**
      * The current Raft term of this member. The consumer sets it on each event, and the producer after each set.
      */
-    @Metadata(label = "consumer",
+    @Metadata(label = "common",
               description = "The current Raft term of this member. The consumer sets it on each event, and the producer"
                             + " after each set.",
-              javaType = "int")
+              javaType = "long")
     public static final String HEADER_JGROUPSRAFT_CURRENT_TERM = "CamelJGroupsRaftCurrentTerm";
     /**
      * Whether this member is the Raft leader. The consumer sets it on each event, and the producer after each set.
      */
-    @Metadata(label = "consumer",
+    @Metadata(label = "common",
               description = "Whether this member is the Raft leader. The consumer sets it on each event, and the"
                             + " producer after each set.",
               javaType = "boolean")
@@ -58,16 +58,16 @@ public final class JGroupsRaftConstants {
      * The index of the last log entry that this member applied to its state machine. The consumer sets it on each
      * event, and the producer after each set.
      */
-    @Metadata(label = "consumer",
+    @Metadata(label = "common",
               description = "The index of the last log entry that this member applied to its state machine. The"
                             + " consumer sets it on each event, and the producer after each set.",
-              javaType = "int")
+              javaType = "long")
     public static final String HEADER_JGROUPSRAFT_LAST_APPLIED = "CamelJGroupsRaftLastApplied";
     /**
      * The JGroups address of the Raft leader, or null if no leader is known. The consumer sets it on each event, and
      * the producer after each set.
      */
-    @Metadata(label = "consumer",
+    @Metadata(label = "common",
               description = "The JGroups address of the Raft leader, or null if no leader is known. The consumer sets"
                             + " it on each event, and the producer after each set.",
               javaType = "org.jgroups.Address")
@@ -75,7 +75,7 @@ public final class JGroupsRaftConstants {
     /**
      * The Raft ID of this member. The consumer sets it on each event, and the producer after each set.
      */
-    @Metadata(label = "consumer",
+    @Metadata(label = "common",
               description = "The Raft ID of this member. The consumer sets it on each event, and the producer after"
                             + " each set.",
               javaType = "String")
@@ -85,6 +85,7 @@ public final class JGroupsRaftConstants {
      * enableRoleChangeEvents.
      */
     @Metadata(label = "consumer",
+              enums = "LEADER,FOLLOWER",
               description = "The role that this member changed to: LEADER, or FOLLOWER (also for a Learner). The"
                             + " consumer sets it only with enableRoleChangeEvents.",
               javaType = "org.apache.camel.component.jgroups.raft.JGroupsRaftEventType")
@@ -109,24 +110,23 @@ public final class JGroupsRaftConstants {
     public static final String HEADER_JGROUPSRAFT_SET_LENGTH = "CamelJGroupsRaftSetLength";
     /**
      * How long the producer waits for the set to complete, in the unit of CamelJGroupsRaftSetTimeUnit, before it fails
-     * with a TimeoutException. Used only when CamelJGroupsRaftSetOffset, CamelJGroupsRaftSetLength and
-     * CamelJGroupsRaftSetTimeUnit are set too; otherwise the producer waits without a timeout.
+     * with a TimeoutException. Used only together with CamelJGroupsRaftSetTimeUnit: if either is missing, the producer
+     * waits without a timeout.
      */
     @Metadata(label = "producer",
               description = "How long the producer waits for the set to complete, in the unit of"
-                            + " CamelJGroupsRaftSetTimeUnit, before it fails with a TimeoutException. Used only when"
-                            + " CamelJGroupsRaftSetOffset, CamelJGroupsRaftSetLength and CamelJGroupsRaftSetTimeUnit are"
-                            + " set too; otherwise the producer waits without a timeout.",
+                            + " CamelJGroupsRaftSetTimeUnit, before it fails with a TimeoutException. Used only together"
+                            + " with CamelJGroupsRaftSetTimeUnit: if either is missing, the producer waits without a"
+                            + " timeout.",
               javaType = "Long")
     public static final String HEADER_JGROUPSRAFT_SET_TIMEOUT = "CamelJGroupsRaftSetTimeout";
     /**
-     * The java.util.concurrent.TimeUnit of CamelJGroupsRaftSetTimeout. Used only when CamelJGroupsRaftSetOffset,
-     * CamelJGroupsRaftSetLength and CamelJGroupsRaftSetTimeout are set too.
+     * The java.util.concurrent.TimeUnit of CamelJGroupsRaftSetTimeout. Used only together with
+     * CamelJGroupsRaftSetTimeout.
      */
     @Metadata(label = "producer",
-              description = "The java.util.concurrent.TimeUnit of CamelJGroupsRaftSetTimeout. Used only when"
-                            + " CamelJGroupsRaftSetOffset, CamelJGroupsRaftSetLength and CamelJGroupsRaftSetTimeout are"
-                            + " set too.",
+              description = "The java.util.concurrent.TimeUnit of CamelJGroupsRaftSetTimeout. Used only together"
+                            + " with CamelJGroupsRaftSetTimeout.",
               javaType = "java.util.concurrent.TimeUnit")
     public static final String HEADER_JGROUPSRAFT_SET_TIMEUNIT = "CamelJGroupsRaftSetTimeUnit";
 

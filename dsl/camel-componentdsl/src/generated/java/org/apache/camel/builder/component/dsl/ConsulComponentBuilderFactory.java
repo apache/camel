@@ -126,7 +126,8 @@ public interface ConsulComponentBuilderFactory {
     
         /**
          * Comma separated tags. The consul endpoints do not use this option, so
-         * setting it has no effect.
+         * setting it has no effect. Deprecation note: Not used: the consul
+         * endpoints do not read this option, so setting it has no effect.
          * 
          * The option is a: &lt;code&gt;java.lang.String&lt;/code&gt; type.
          * 
@@ -135,6 +136,7 @@ public interface ConsulComponentBuilderFactory {
          * &#64;param tags the value to set
          * &#64;return the dsl builder
          */
+        @Deprecated
         default ConsulComponentBuilder tags(java.lang.String tags) {
             doSetProperty("tags", tags);
             return this;

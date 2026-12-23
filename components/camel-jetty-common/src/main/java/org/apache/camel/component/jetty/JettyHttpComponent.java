@@ -141,15 +141,23 @@ public abstract class JettyHttpComponent extends HttpCommonComponent
         final CamelEndpointFilters filters;
         // the thread pool created for this server from minThreads / maxThreads, stopped with the server
         final QueuedThreadPool threadPool;
+        // the SSLContextParameters the connector was created with (null when none)
+        final SSLContextParameters sslContextParameters;
+        // whether the connector is one of sslSocketConnectors or socketConnectors, which do not use the
+        // SSLContextParameters of the endpoints
+        final boolean configuredConnector;
         int refCount;
 
         ConnectorRef(Server server, ServerConnector connector, CamelServlet servlet, CamelEndpointFilters filters,
-                     QueuedThreadPool threadPool) {
+                     QueuedThreadPool threadPool, SSLContextParameters sslContextParameters,
+                     boolean configuredConnector) {
             this.server = server;
             this.connector = connector;
             this.servlet = servlet;
             this.filters = filters;
             this.threadPool = threadPool;
+            this.sslContextParameters = sslContextParameters;
+            this.configuredConnector = configuredConnector;
             increment();
         }
 
@@ -351,7 +359,8 @@ public abstract class JettyHttpComponent extends HttpCommonComponent
     private ConnectorRef connect(
             HttpConsumer consumer, JettyHttpEndpoint endpoint, String connectorKey, ConnectorRef connectorRef)
             throws Exception {
-        if (connectorRef == null) {
+        boolean existing = connectorRef != null;
+        if (!existing) {
             Server server = createServer();
             ServerConnector connector = getConnector(server, endpoint);
             if ("localhost".equalsIgnoreCase(endpoint.getHttpUri().getHost())) {
@@ -366,7 +375,8 @@ public abstract class JettyHttpComponent extends HttpCommonComponent
 
             CamelServlet servlet = createServletForConnector(server, connector, endpoint.getHandlers(), endpoint);
             connectorRef = new ConnectorRef(
-                    server, connector, servlet, addEndpointFilters(server, servlet), ownThreadPool(server));
+                    server, connector, servlet, addEndpointFilters(server, servlet), ownThreadPool(server),
+                    endpoint.getSslContextParameters(), isConfiguredConnector(connector));
             // must enable session before we start
             if (endpoint.isSessionSupport()) {
                 enableSessionSupport(connectorRef.server, connectorKey);
@@ -376,6 +386,7 @@ public abstract class JettyHttpComponent extends HttpCommonComponent
             LOG.debug("Adding connector key: {} -> {}", connectorKey, connectorRef);
         } else {
             LOG.debug("Using existing connector key: {} -> {}", connectorKey, connectorRef);
+            validateSslContextParameters(endpoint, connectorKey, connectorRef);
 
             // check if there are any new handlers, and if so then we need to re-start the server
             if (endpoint.getHandlers() != null && !endpoint.getHandlers().isEmpty()) {
@@ -396,8 +407,6 @@ public abstract class JettyHttpComponent extends HttpCommonComponent
             if (endpoint.isSessionSupport()) {
                 enableSessionSupport(connectorRef.server, connectorKey);
             }
-            // ref track the connector
-            connectorRef.increment();
         }
 
         try {
@@ -415,7 +424,47 @@ public abstract class JettyHttpComponent extends HttpCommonComponent
             throw e;
         }
 
+        if (existing) {
+            // ref track the connector, once the consumer is connected (disconnect only releases a connected consumer)
+            connectorRef.increment();
+        }
+
         return connectorRef;
+    }
+
+    /**
+     * All consumers on the same host and port are served by the one connector that the first consumer created, so a
+     * consumer with other SSLContextParameters would not be served with its own SSL configuration.
+     */
+    private static void validateSslContextParameters(
+            JettyHttpEndpoint endpoint, String connectorKey, ConnectorRef connectorRef) {
+        if (connectorRef.configuredConnector) {
+            // the connector is configured by sslSocketConnectors or socketConnectors, which do not use the
+            // SSLContextParameters of the endpoints
+            return;
+        }
+        SSLContextParameters connectorSslContextParameters = connectorRef.sslContextParameters;
+        SSLContextParameters endpointSslContextParameters = endpoint.getSslContextParameters();
+        if (endpointSslContextParameters != connectorSslContextParameters) {
+            String created;
+            if (connectorSslContextParameters == null) {
+                created = "without sslContextParameters";
+            } else if (endpointSslContextParameters == null) {
+                created = "with sslContextParameters";
+            } else {
+                created = "with other sslContextParameters";
+            }
+            throw new IllegalArgumentException(
+                    "Cannot start the consumer for " + URISupport.sanitizeUri(endpoint.getEndpointUri())
+                                               + " because the Jetty connector on " + connectorKey + " was created "
+                                               + created + ". All consumers on the same host and port must use the same"
+                                               + " SSLContextParameters instance, or none.");
+        }
+    }
+
+    private boolean isConfiguredConnector(ServerConnector connector) {
+        return sslSocketConnectors != null && sslSocketConnectors.containsValue(connector)
+                || socketConnectors != null && socketConnectors.containsValue(connector);
     }
 
     /**
@@ -519,6 +568,11 @@ public abstract class JettyHttpComponent extends HttpCommonComponent
         // the failure to stop the connector of the last consumer, thrown once the connector is removed
         Exception[] stopFailure = new Exception[1];
         CONNECTORS.computeIfPresent(connectorKey, (cKey, connectorRef) -> {
+            if (connectorRef.servlet.getConsumers().get(consumer.getEndpoint().getEndpointUri()) != consumer) {
+                // the consumer failed to connect (for example its SSL configuration differs from the connector),
+                // so it holds no reference to the connector of the consumers that run on this port
+                return connectorRef;
+            }
             connectorRef.servlet.disconnect(consumer);
             connectorRef.filters.removeFilters(consumer);
             if (connectorRef.decrement() == 0) {
@@ -682,6 +736,13 @@ public abstract class JettyHttpComponent extends HttpCommonComponent
                 sslcf = (SslContextFactory.Server) createSslContextFactory(endpointSslContextParameters, false);
             } catch (Exception e) {
                 throw new RuntimeCamelException(e);
+            }
+            if (!"https".equals(endpoint.getProtocol())) {
+                LOG.warn("The Jetty connector on {}:{} uses TLS, as the endpoint {} has sslContextParameters (or"
+                         + " useGlobalSslContextParameters) although its URI uses {}. Use https in the URI (or as the"
+                         + " scheme of the rest configuration) when TLS is intended.",
+                        endpoint.getHttpUri().getHost(), endpoint.getPort(),
+                        URISupport.sanitizeUri(endpoint.getEndpointUri()), endpoint.getProtocol());
             }
         } else if ("https".equals(endpoint.getProtocol())) {
             sslcf = new SslContextFactory.Server();
@@ -896,9 +957,10 @@ public abstract class JettyHttpComponent extends HttpCommonComponent
         return sslSocketConnectorProperties;
     }
 
-    @Metadata(description = "Properties to set on the Jetty SslContextFactory.Server of the https connectors that the component"
-                            + " creates, for example needClientAuth or excludeProtocols. A property that does not exist fails the"
-                            + " creation of the connector.",
+    @Metadata(description = "Properties to set on the Jetty SslContextFactory.Server of the TLS connectors that the component"
+                            + " creates (for https endpoints, and for http endpoints with sslContextParameters), for example"
+                            + " needClientAuth or excludeProtocols. A property that does not exist fails the creation of the"
+                            + " connector.",
               label = "security")
     public void setSslSocketConnectorProperties(Map<String, Object> sslSocketConnectorProperties) {
         this.sslSocketConnectorProperties = sslSocketConnectorProperties;

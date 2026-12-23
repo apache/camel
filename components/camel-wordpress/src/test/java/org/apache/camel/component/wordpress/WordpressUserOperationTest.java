@@ -55,7 +55,7 @@ public class WordpressUserOperationTest extends WordpressComponentTestSupport {
     @Test
     public void testInsertUser() throws InterruptedException {
         MockEndpoint mock = getMockEndpoint("mock:resultInsert");
-        mock.expectedBodyReceived().body(User.class);
+        mock.message(0).body().isInstanceOf(User.class);
         mock.expectedMessageCount(1);
 
         final User request = new User();
@@ -75,7 +75,7 @@ public class WordpressUserOperationTest extends WordpressComponentTestSupport {
     @Test
     public void testUpdateUser() throws InterruptedException {
         MockEndpoint mock = getMockEndpoint("mock:resultUpdate");
-        mock.expectedBodyReceived().body(User.class);
+        mock.message(0).body().isInstanceOf(User.class);
         mock.expectedMessageCount(1);
 
         final User request = new User();
@@ -91,7 +91,7 @@ public class WordpressUserOperationTest extends WordpressComponentTestSupport {
     @Test
     public void testDeleteUser() throws InterruptedException {
         MockEndpoint mock = getMockEndpoint("mock:resultDelete");
-        mock.expectedBodyReceived().body(User.class);
+        mock.message(0).body().isInstanceOf(User.class);
         mock.expectedMessageCount(1);
 
         final User response = (User) template.requestBody("direct:deleteUser", "");

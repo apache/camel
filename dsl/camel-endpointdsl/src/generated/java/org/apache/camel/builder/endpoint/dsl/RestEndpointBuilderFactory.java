@@ -113,23 +113,6 @@ public interface RestEndpointBuilderFactory {
             return this;
         }
         /**
-         * The id of the route of this REST service, which the consumer stores
-         * in the rest registry to count the requests of the service. The Rest
-         * DSL sets it to the id of the route that it creates. This option does
-         * not set the id of the route.
-         * 
-         * The option is a: <code>java.lang.String</code> type.
-         * 
-         * Group: common
-         * 
-         * @param routeId the value to set
-         * @return the dsl builder
-         */
-        default RestEndpointConsumerBuilder routeId(String routeId) {
-            doSetProperty("routeId", routeId);
-            return this;
-        }
-        /**
          * The name of the Camel component that runs the REST service, such as
          * platform-http, servlet or jetty. If not set, the component of the
          * rest configuration is used. If that is not set either, the consumer
@@ -163,6 +146,23 @@ public interface RestEndpointBuilderFactory {
          */
         default RestEndpointConsumerBuilder description(String description) {
             doSetProperty("description", description);
+            return this;
+        }
+        /**
+         * The id of the route of this REST service, which the consumer stores
+         * in the rest registry to count the requests of the service. The Rest
+         * DSL sets it to the id of the route that it creates. This option does
+         * not set the id of the route.
+         * 
+         * The option is a: <code>java.lang.String</code> type.
+         * 
+         * Group: consumer
+         * 
+         * @param routeId the value to set
+         * @return the dsl builder
+         */
+        default RestEndpointConsumerBuilder routeId(String routeId) {
+            doSetProperty("routeId", routeId);
             return this;
         }
     }
@@ -372,23 +372,6 @@ public interface RestEndpointBuilderFactory {
          */
         default RestEndpointProducerBuilder produces(String produces) {
             doSetProperty("produces", produces);
-            return this;
-        }
-        /**
-         * The id of the route of this REST service, which the consumer stores
-         * in the rest registry to count the requests of the service. The Rest
-         * DSL sets it to the id of the route that it creates. This option does
-         * not set the id of the route.
-         * 
-         * The option is a: <code>java.lang.String</code> type.
-         * 
-         * Group: common
-         * 
-         * @param routeId the value to set
-         * @return the dsl builder
-         */
-        default RestEndpointProducerBuilder routeId(String routeId) {
-            doSetProperty("routeId", routeId);
             return this;
         }
         /**
@@ -643,23 +626,6 @@ public interface RestEndpointBuilderFactory {
          */
         default RestEndpointBuilder produces(String produces) {
             doSetProperty("produces", produces);
-            return this;
-        }
-        /**
-         * The id of the route of this REST service, which the consumer stores
-         * in the rest registry to count the requests of the service. The Rest
-         * DSL sets it to the id of the route that it creates. This option does
-         * not set the id of the route.
-         * 
-         * The option is a: <code>java.lang.String</code> type.
-         * 
-         * Group: common
-         * 
-         * @param routeId the value to set
-         * @return the dsl builder
-         */
-        default RestEndpointBuilder routeId(String routeId) {
-            doSetProperty("routeId", routeId);
             return this;
         }
     }

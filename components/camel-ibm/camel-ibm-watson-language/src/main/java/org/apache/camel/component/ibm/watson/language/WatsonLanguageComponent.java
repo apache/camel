@@ -55,4 +55,44 @@ public class WatsonLanguageComponent extends HealthCheckComponent {
     public void setConfiguration(WatsonLanguageConfiguration configuration) {
         this.configuration = configuration;
     }
+
+    @Override
+    @Deprecated(since = "4.25")
+    public boolean isHealthCheckConsumerEnabled() {
+        return super.isHealthCheckConsumerEnabled();
+    }
+
+    /**
+     * Used for enabling or disabling all consumer based health checks from this component
+     */
+    @Override
+    @Deprecated(since = "4.25")
+    @Metadata(label = "health", defaultValue = "true",
+              description = "Used for enabling or disabling all consumer based health checks from this component",
+              deprecationNote = "Has no effect: this component has no consumer and no health checks.")
+    public void setHealthCheckConsumerEnabled(boolean healthCheckConsumerEnabled) {
+        super.setHealthCheckConsumerEnabled(healthCheckConsumerEnabled);
+    }
+
+    @Override
+    @Deprecated(since = "4.25")
+    public boolean isHealthCheckProducerEnabled() {
+        return super.isHealthCheckProducerEnabled();
+    }
+
+    /**
+     * Used for enabling or disabling all producer based health checks from this component. Notice: Camel has by default
+     * disabled all producer based health-checks. You can turn on producer checks globally by setting
+     * camel.health.producersEnabled=true.
+     */
+    @Override
+    @Deprecated(since = "4.25")
+    @Metadata(label = "health", defaultValue = "true",
+              description = "Used for enabling or disabling all producer based health checks from this component."
+                            + " Notice: Camel has by default disabled all producer based health-checks."
+                            + " You can turn on producer checks globally by setting camel.health.producersEnabled=true.",
+              deprecationNote = "Has no effect: the producer of this component has no health check.")
+    public void setHealthCheckProducerEnabled(boolean healthCheckProducerEnabled) {
+        super.setHealthCheckProducerEnabled(healthCheckProducerEnabled);
+    }
 }

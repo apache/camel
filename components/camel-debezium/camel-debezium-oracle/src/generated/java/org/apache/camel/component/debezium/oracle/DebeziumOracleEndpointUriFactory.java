@@ -24,7 +24,7 @@ public class DebeziumOracleEndpointUriFactory extends org.apache.camel.support.c
     private static final Set<String> ENDPOINT_IDENTITY_PROPERTY_NAMES;
     private static final Map<String, String> MULTI_VALUE_PREFIXES;
     static {
-        Set<String> props = new HashSet<>(173);
+        Set<String> props = new HashSet<>(175);
         props.add("additionalProperties");
         props.add("archiveDestinationName");
         props.add("archiveLogHours");
@@ -151,6 +151,8 @@ public class DebeziumOracleEndpointUriFactory extends org.apache.camel.support.c
         props.add("provideTransactionMetadata");
         props.add("queryFetchSize");
         props.add("racNodes");
+        props.add("restartDelay");
+        props.add("restartOnFailure");
         props.add("retriableRestartConnectorWaitMs");
         props.add("schemaHistoryInternal");
         props.add("schemaHistoryInternalFileFilename");

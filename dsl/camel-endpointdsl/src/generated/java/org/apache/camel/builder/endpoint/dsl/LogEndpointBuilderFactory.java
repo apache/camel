@@ -81,10 +81,11 @@ public interface LogEndpointBuilderFactory {
         }
         /**
          * The delay, in milliseconds, before the groupInterval throughput
-         * logging logs its first statistics. If not set, 1000 is used.
+         * logging logs its first statistics.
          * 
          * The option is a: <code>java.lang.Long</code> type.
          * 
+         * Default: 1000
          * Group: producer
          * 
          * @param groupDelay the value to set
@@ -96,10 +97,11 @@ public interface LogEndpointBuilderFactory {
         }
         /**
          * The delay, in milliseconds, before the groupInterval throughput
-         * logging logs its first statistics. If not set, 1000 is used.
+         * logging logs its first statistics.
          * 
          * The option will be converted to a <code>java.lang.Long</code> type.
          * 
+         * Default: 1000
          * Group: producer
          * 
          * @param groupDelay the value to set
@@ -645,7 +647,8 @@ public interface LogEndpointBuilderFactory {
         /**
          * Show the exchange pattern (InOnly or InOut). When none of the
          * formatting options is set, the endpoint uses the default output of
-         * the component, which shows the exchange pattern anyway.
+         * the component, which shows the exchange pattern. Set this option to
+         * false to hide it.
          * 
          * The option is a: <code>boolean</code> type.
          * 
@@ -662,7 +665,8 @@ public interface LogEndpointBuilderFactory {
         /**
          * Show the exchange pattern (InOnly or InOut). When none of the
          * formatting options is set, the endpoint uses the default output of
-         * the component, which shows the exchange pattern anyway.
+         * the component, which shows the exchange pattern. Set this option to
+         * false to hide it.
          * 
          * The option will be converted to a <code>boolean</code> type.
          * 

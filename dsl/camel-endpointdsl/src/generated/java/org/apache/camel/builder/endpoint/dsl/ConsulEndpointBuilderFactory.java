@@ -164,7 +164,8 @@ public interface ConsulEndpointBuilderFactory {
         }
         /**
          * Comma separated tags. The consul endpoints do not use this option, so
-         * setting it has no effect.
+         * setting it has no effect. Deprecation note: Not used: the consul
+         * endpoints do not read this option, so setting it has no effect.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -173,6 +174,7 @@ public interface ConsulEndpointBuilderFactory {
          * @param tags the value to set
          * @return the dsl builder
          */
+        @Deprecated
         default ConsulEndpointConsumerBuilder tags(String tags) {
             doSetProperty("tags", tags);
             return this;
@@ -837,7 +839,8 @@ public interface ConsulEndpointBuilderFactory {
         }
         /**
          * Comma separated tags. The consul endpoints do not use this option, so
-         * setting it has no effect.
+         * setting it has no effect. Deprecation note: Not used: the consul
+         * endpoints do not read this option, so setting it has no effect.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -846,6 +849,7 @@ public interface ConsulEndpointBuilderFactory {
          * @param tags the value to set
          * @return the dsl builder
          */
+        @Deprecated
         default ConsulEndpointProducerBuilder tags(String tags) {
             doSetProperty("tags", tags);
             return this;
@@ -1352,7 +1356,8 @@ public interface ConsulEndpointBuilderFactory {
         }
         /**
          * Comma separated tags. The consul endpoints do not use this option, so
-         * setting it has no effect.
+         * setting it has no effect. Deprecation note: Not used: the consul
+         * endpoints do not read this option, so setting it has no effect.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -1361,6 +1366,7 @@ public interface ConsulEndpointBuilderFactory {
          * @param tags the value to set
          * @return the dsl builder
          */
+        @Deprecated
         default ConsulEndpointBuilder tags(String tags) {
             doSetProperty("tags", tags);
             return this;
@@ -1699,7 +1705,9 @@ public interface ConsulEndpointBuilderFactory {
          * Path parameter: apiEndpoint (required)
          * The Consul API to use: kv, event, agent, catalog, health, session,
          * preparedQuery, coordinates or status. Only kv and event have a
-         * consumer, the others only a producer; any other value is used as kv.
+         * consumer, the others only a producer.
+         * There are 9 enums and the value can be one of: kv, event, agent,
+         * catalog, health, session, preparedQuery, coordinates, status
          * 
          * @param path apiEndpoint
          * @return the dsl builder
@@ -1721,7 +1729,9 @@ public interface ConsulEndpointBuilderFactory {
          * Path parameter: apiEndpoint (required)
          * The Consul API to use: kv, event, agent, catalog, health, session,
          * preparedQuery, coordinates or status. Only kv and event have a
-         * consumer, the others only a producer; any other value is used as kv.
+         * consumer, the others only a producer.
+         * There are 9 enums and the value can be one of: kv, event, agent,
+         * catalog, health, session, preparedQuery, coordinates, status
          * 
          * @param componentName to use a custom component name for the endpoint
          * instead of the default name
@@ -1937,9 +1947,9 @@ public interface ConsulEndpointBuilderFactory {
          * org.kiwiproject.consul.option: PutOptions for PUT, QueryOptions for
          * GET_VALUE, GET_VALUES and the event LIST, and EventOptions for FIRE.
          * 
-         * The option is a: {@code } type.
+         * The option is a: {@code Object} type.
          * 
-         * Group: common
+         * Group: producer
          * 
          * @return the name of the header {@code ConsulOptions}.
          */

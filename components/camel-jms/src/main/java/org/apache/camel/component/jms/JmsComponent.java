@@ -39,6 +39,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.core.task.TaskExecutor;
 import org.springframework.jms.connection.JmsTransactionManager;
+import org.springframework.jms.connection.SingleConnectionFactory;
 import org.springframework.jms.connection.UserCredentialsConnectionFactoryAdapter;
 import org.springframework.jms.core.JmsOperations;
 import org.springframework.jms.listener.AbstractMessageListenerContainer;
@@ -1319,18 +1320,25 @@ public class JmsComponent extends HeaderFilterStrategyComponent {
             endpoint.getConfiguration().setConnectionFactory(cf);
         }
 
-        // if username or password provided then wrap the connection factory
+        // with a username and password then wrap the connection factory, unless the configuration created it with them
         String cfUsername = getAndRemoveParameter(parameters, "username", String.class, getConfiguration().getUsername());
         String cfPassword = getAndRemoveParameter(parameters, "password", String.class, getConfiguration().getPassword());
         if (cfUsername != null && cfPassword != null) {
-            cf = endpoint.getConfiguration().getOrCreateConnectionFactory();
-            ObjectHelper.notNull(cf, "ConnectionFactory");
-            LOG.debug(
-                    "Wrapping existing ConnectionFactory with UserCredentialsConnectionFactoryAdapter using username: {} and password: ******",
-                    cfUsername);
-            endpoint.getConfiguration().setConnectionFactory(credentialsConnectionFactory(cf, cfUsername, cfPassword));
+            // set the credentials first, as the configuration may create the connection factory with them
             endpoint.getConfiguration().setUsername(cfUsername);
             endpoint.getConfiguration().setPassword(cfPassword);
+            cf = endpoint.getConfiguration().getOrCreateConnectionFactory();
+            ObjectHelper.notNull(cf, "ConnectionFactory");
+            if (!endpoint.getConfiguration().isCredentialsApplied(cf, cfUsername, cfPassword)) {
+                // the adapter opens a connection without credentials when the username is empty
+                if (cf instanceof SingleConnectionFactory && !cfUsername.isEmpty()) {
+                    throw new IllegalArgumentException(credentialsNotSupportedMessage(cf));
+                }
+                LOG.debug(
+                        "Wrapping existing ConnectionFactory with UserCredentialsConnectionFactoryAdapter using username: {} and password: ******",
+                        cfUsername);
+                endpoint.getConfiguration().setConnectionFactory(credentialsConnectionFactory(cf, cfUsername, cfPassword));
+            }
         } else {
             // if only username or password was provided then fail
             if (cfUsername != null || cfPassword != null) {
@@ -1393,6 +1401,15 @@ public class JmsComponent extends HeaderFilterStrategyComponent {
             }
             return answer.adapter;
         }
+    }
+
+    private static String credentialsNotSupportedMessage(ConnectionFactory connectionFactory) {
+        return "The options username and password cannot be used with a " + connectionFactory.getClass().getSimpleName()
+               + ", as it shares one connection and does not support credentials per connection."
+               + " Remove the options from the component or the endpoint, and set the credentials on its target connection"
+               + " factory (with Spring Boot and ActiveMQ: spring.activemq.user and spring.activemq.password), or make its"
+               + " target a UserCredentialsConnectionFactoryAdapter with the credentials. When the component created the"
+               + " connection factory (useSingleConnection), use the credentials of the component on the endpoint.";
     }
 
     private static ConnectionFactory createCredentialsConnectionFactory(

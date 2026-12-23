@@ -580,6 +580,18 @@ passed as the file name, is answered with the argument the source goes in.
   and the `options` that bind them (`/o:order/o:id` with `{"namespace": {"o": "urn:acme:order"}}`), which is the
   `namespace` option of the xpath in a route (`namespace: [{key: o, value: urn:acme:order}]`), or the form that needs
   no namespaces (`/*[local-name()='order']/*[local-name()='id']`). A prefix bound to another namespace is named.
+  Two general checks add a short note to an error, and to a result that gives nothing (null, empty, or the text of
+  a calculation that was not done). The body: whether it is JSON, XML, CSV, YAML, or a List or Map as Groovy or
+  Java prints it (`[[id:1, amount:100]]`), and what the language reads, with one hint for each: CSV and XML text
+  read as fields, how a route unmarshals them; XML for `jsonpath`, or JSON for `xpath`, the language that reads it;
+  a printed List, to pass it as JSON text, as no data format reads it; a JSON array read as one object
+  (`body.orderId` gives the field of each element), to pick an element or split. The language: what it cannot do,
+  from one table: `simple` and `jsonpath` cannot calculate over a list, and the note gives the Groovy expression
+  that can, with the names of the expression (`body.lines.sum { it.qty * it.price }`); `${...}` is simple syntax,
+  which `groovy` and `jsonpath` do not have; a language such as `groovy` is not a function of simple; the
+  `jsonpath` function of simple takes the path alone; an option the language does not have lists those it has; and
+  the result types `xquery` takes. A result that gives nothing, with no other note, says what the body has: the keys
+  of a JSON object, the root element of XML and its namespace, or the lines and columns of CSV.
 
 | `camel_eval_dataformat`
 | Tries a data format on a sample body, as `marshal` or `unmarshal` does in a route, in the running integration
@@ -593,7 +605,9 @@ passed as the file name, is answered with the argument the source goes in.
   of a Map or List in `outputShape` (`a List of 1 element, a Map of 2 keys: sku, qty`), or the error of the data
   format, so an agent that writes a mapping sees what the next step of the route gets without reloading it.
   A body that starts with `file:` is text, not a file to read. An integration before Camel 4.25 only unmarshals:
-  a marshal, or a body that starts with `file:`, runs locally instead, which the answer notes.
+  a marshal, or a body that starts with `file:`, runs locally instead, which the answer notes. The same check of
+  the body as for `camel_eval_expression` notes an unmarshal whose data format reads another kind of text than the
+  body is, such as `json` on XML or CSV text.
 
 | `camel_dependency_for_class`
 | Which Maven dependency provides a class, and how to declare it. Local first: the known dependencies
@@ -1001,11 +1015,14 @@ accept `nameOrPid`). A call that names the integration with another argument the
   type (`variedBodyTypes`), and those reached with bodies of more than one kind (`mixedBodyKinds`), which need attention.
 
 | `camel_runtime_route_source`
-| Get the source code of routes in the running Camel application. Supports wildcard filtering.
+| Get the source code of routes in the running Camel application. Supports wildcard filtering. `limit` is the most
+  routes to return (all by default). Each route repeats the whole file it was loaded from, so the code is cut at
+  `maxChars` characters in all (20,000 by default); a route that lost lines says `codeTruncated`, and the answer
+  says what was cut.
 
 | `camel_runtime_route_dump`
 | Dump route definitions in XML, YAML or Java DSL format. `routeId` takes a route id or a pattern such as `orders*`
-  (all routes when omitted).
+  (all routes when omitted). `limit` is the most routes to return (all by default).
 
 | `camel_runtime_route_structure`
 | Show the route structure as a tree of processors, for the routes `routeId` names (a route id or a pattern, all
@@ -1015,7 +1032,8 @@ accept `nameOrPid`). A call that names the integration with another argument the
   `yaml`, `text`, `binary` or the media type), to compare with the format the catalog says a step takes, and for a
   step that calls a Kamelet the data type the Kamelet turns the body into (`kameletInput`, with `takesBody` false when
   its transformer does not take the body);
-  `varied=true` keeps only the steps reached with more than one body type or format.
+  `varied=true` keeps only the steps reached with more than one body type or format. `limit` is the most routes to
+  return (all by default), counted before the `varied` filter.
 
 | `camel_runtime_processor_detail`
 | Show the configured options of every processor in a route: each processor's type, id, and configured options
@@ -1085,7 +1103,8 @@ accept `nameOrPid`). A call that names the integration with another argument the
 | Get the message history trace of the last completed exchange. Shows the route path, processors visited,
   headers, body, and timing. It is recorded when message history is on and the tracer is enabled or on standby,
   which is the default of `camel run` (dev profile); elsewhere set `camel.main.message-history=true` and
-  `camel.trace.standby=true`.
+  `camel.trace.standby=true`. `summary=true` gives only the steps, each with route, node, elapsed, and the body's type
+  and size.
 
 | `camel_runtime_thread_dump`
 | Get a JVM thread dump showing thread names, states, and stack traces.
@@ -1338,7 +1357,8 @@ a| Trace how a running application used AI. The answer starts with the GenAI cal
   characters and the answer at 6,000, and it says what was cut.
 
 | `camel_runtime_browse`
-| Browse messages in a Camel endpoint (e.g., messages queued in a SEDA endpoint).
+| Browse messages in a Camel endpoint (e.g., messages queued in a SEDA endpoint). `limit` is the most messages to
+  return (50 by default) and `bodyMaxChars` the most characters of each body (32768 by default).
 |===
 
 == Available Prompts

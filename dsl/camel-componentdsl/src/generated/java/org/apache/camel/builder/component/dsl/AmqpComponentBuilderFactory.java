@@ -172,6 +172,7 @@ public interface AmqpComponentBuilderFactory {
             return this;
         }
     
+        
         /**
          * The host name or IP address of the AMQP broker, default localhost.
          * The component connects to amqp://host:port (amqps:// with useSsl)
@@ -179,6 +180,7 @@ public interface AmqpComponentBuilderFactory {
          * 
          * The option is a: &lt;code&gt;java.lang.String&lt;/code&gt; type.
          * 
+         * Default: localhost
          * Group: common
          * 
          * &#64;param host the value to set
@@ -186,26 +188,6 @@ public interface AmqpComponentBuilderFactory {
          */
         default AmqpComponentBuilder host(java.lang.String host) {
             doSetProperty("host", host);
-            return this;
-        }
-    
-        
-        /**
-         * Whether the message annotations of a received AMQP message become
-         * message headers, named JMS_AMQP_MA_ followed by the annotation name.
-         * The delivery annotations are not mapped, as the Qpid JMS client gives
-         * no access to them.
-         * 
-         * The option is a: &lt;code&gt;boolean&lt;/code&gt; type.
-         * 
-         * Default: false
-         * Group: common
-         * 
-         * &#64;param includeAmqpAnnotations the value to set
-         * &#64;return the dsl builder
-         */
-        default AmqpComponentBuilder includeAmqpAnnotations(boolean includeAmqpAnnotations) {
-            doSetProperty("includeAmqpAnnotations", includeAmqpAnnotations);
             return this;
         }
     
@@ -230,49 +212,14 @@ public interface AmqpComponentBuilderFactory {
             return this;
         }
     
-        /**
-         * The path of the keystore file with the client certificate and key
-         * that the client presents to the broker over TLS (the
-         * transport.keyStoreLocation option of Qpid JMS). Used only with
-         * useSsl. When not set, Qpid JMS uses the javax.net.ssl.keyStore system
-         * property.
-         * 
-         * The option is a: &lt;code&gt;java.lang.String&lt;/code&gt; type.
-         * 
-         * Group: common
-         * 
-         * &#64;param keyStoreLocation the value to set
-         * &#64;return the dsl builder
-         */
-        default AmqpComponentBuilder keyStoreLocation(java.lang.String keyStoreLocation) {
-            doSetProperty("keyStoreLocation", keyStoreLocation);
-            return this;
-        }
-    
         
-        /**
-         * The type of the keystore file, such as JKS or PKCS12. Used only with
-         * useSsl and keyStoreLocation.
-         * 
-         * The option is a: &lt;code&gt;java.lang.String&lt;/code&gt; type.
-         * 
-         * Default: JKS
-         * Group: common
-         * 
-         * &#64;param keyStoreType the value to set
-         * &#64;return the dsl builder
-         */
-        default AmqpComponentBuilder keyStoreType(java.lang.String keyStoreType) {
-            doSetProperty("keyStoreType", keyStoreType);
-            return this;
-        }
-    
         /**
          * The port of the AMQP broker, default 5672, also with useSsl. It is
          * used with host when neither brokerUrl nor connectionFactory is set.
          * 
          * The option is a: &lt;code&gt;java.lang.Integer&lt;/code&gt; type.
          * 
+         * Default: 5672
          * Group: common
          * 
          * &#64;param port the value to set
@@ -322,61 +269,7 @@ public interface AmqpComponentBuilderFactory {
             return this;
         }
     
-        /**
-         * The path of the truststore file with the certificates that the client
-         * trusts to verify the broker over TLS (the
-         * transport.trustStoreLocation option of Qpid JMS). Used only with
-         * useSsl. When not set, Qpid JMS uses the javax.net.ssl.trustStore
-         * system property.
-         * 
-         * The option is a: &lt;code&gt;java.lang.String&lt;/code&gt; type.
-         * 
-         * Group: common
-         * 
-         * &#64;param trustStoreLocation the value to set
-         * &#64;return the dsl builder
-         */
-        default AmqpComponentBuilder trustStoreLocation(java.lang.String trustStoreLocation) {
-            doSetProperty("trustStoreLocation", trustStoreLocation);
-            return this;
-        }
-    
         
-        /**
-         * The type of the truststore file, such as JKS or PKCS12. Used only
-         * with useSsl and trustStoreLocation.
-         * 
-         * The option is a: &lt;code&gt;java.lang.String&lt;/code&gt; type.
-         * 
-         * Default: JKS
-         * Group: common
-         * 
-         * &#64;param trustStoreType the value to set
-         * &#64;return the dsl builder
-         */
-        default AmqpComponentBuilder trustStoreType(java.lang.String trustStoreType) {
-            doSetProperty("trustStoreType", trustStoreType);
-            return this;
-        }
-    
-        /**
-         * Whether the component connects to the broker over TLS, with an
-         * amqps:// connection URI built from host and port. Only then are the
-         * keystore and truststore options used. Not used when brokerUrl or
-         * connectionFactory is set.
-         * 
-         * The option is a: &lt;code&gt;java.lang.Boolean&lt;/code&gt; type.
-         * 
-         * Group: common
-         * 
-         * &#64;param useSsl the value to set
-         * &#64;return the dsl builder
-         */
-        default AmqpComponentBuilder useSsl(java.lang.Boolean useSsl) {
-            doSetProperty("useSsl", useSsl);
-            return this;
-        }
-    
         /**
          * Whether the connection factory that the component creates, from
          * brokerUrl or from host and port, adds the topic:// prefix to the
@@ -386,6 +279,7 @@ public interface AmqpComponentBuilderFactory {
          * 
          * The option is a: &lt;code&gt;java.lang.Boolean&lt;/code&gt; type.
          * 
+         * Default: true
          * Group: common
          * 
          * &#64;param useTopicPrefix the value to set
@@ -837,6 +731,26 @@ public interface AmqpComponentBuilderFactory {
          */
         default AmqpComponentBuilder exposeListenerSession(boolean exposeListenerSession) {
             doSetProperty("exposeListenerSession", exposeListenerSession);
+            return this;
+        }
+    
+        
+        /**
+         * Whether the message annotations of a received AMQP message become
+         * message headers, named JMS_AMQP_MA_ followed by the annotation name.
+         * The delivery annotations are not mapped, as the Qpid JMS client gives
+         * no access to them.
+         * 
+         * The option is a: &lt;code&gt;boolean&lt;/code&gt; type.
+         * 
+         * Default: false
+         * Group: consumer (advanced)
+         * 
+         * &#64;param includeAmqpAnnotations the value to set
+         * &#64;return the dsl builder
+         */
+        default AmqpComponentBuilder includeAmqpAnnotations(boolean includeAmqpAnnotations) {
+            doSetProperty("includeAmqpAnnotations", includeAmqpAnnotations);
             return this;
         }
     
@@ -2373,6 +2287,25 @@ public interface AmqpComponentBuilderFactory {
         }
     
         /**
+         * The path of the keystore file with the client certificate and key
+         * that the client presents to the broker over TLS (the
+         * transport.keyStoreLocation option of Qpid JMS). Used only with
+         * useSsl. When not set, Qpid JMS uses the javax.net.ssl.keyStore system
+         * property.
+         * 
+         * The option is a: &lt;code&gt;java.lang.String&lt;/code&gt; type.
+         * 
+         * Group: security
+         * 
+         * &#64;param keyStoreLocation the value to set
+         * &#64;return the dsl builder
+         */
+        default AmqpComponentBuilder keyStoreLocation(java.lang.String keyStoreLocation) {
+            doSetProperty("keyStoreLocation", keyStoreLocation);
+            return this;
+        }
+    
+        /**
          * The password of the keystore file. Used only with useSsl and
          * keyStoreLocation.
          * 
@@ -2388,9 +2321,28 @@ public interface AmqpComponentBuilderFactory {
             return this;
         }
     
+        
+        /**
+         * The type of the keystore file, such as JKS or PKCS12. Used only with
+         * useSsl and keyStoreLocation.
+         * 
+         * The option is a: &lt;code&gt;java.lang.String&lt;/code&gt; type.
+         * 
+         * Default: JKS
+         * Group: security
+         * 
+         * &#64;param keyStoreType the value to set
+         * &#64;return the dsl builder
+         */
+        default AmqpComponentBuilder keyStoreType(java.lang.String keyStoreType) {
+            doSetProperty("keyStoreType", keyStoreType);
+            return this;
+        }
+    
         /**
          * Password to use with the ConnectionFactory. You can also configure
-         * username/password directly on the ConnectionFactory.
+         * username/password directly on the ConnectionFactory. See username for
+         * the connection factories that do not support it.
          * 
          * The option is a: &lt;code&gt;java.lang.String&lt;/code&gt; type.
          * 
@@ -2401,6 +2353,25 @@ public interface AmqpComponentBuilderFactory {
          */
         default AmqpComponentBuilder password(java.lang.String password) {
             doSetProperty("password", password);
+            return this;
+        }
+    
+        /**
+         * The path of the truststore file with the certificates that the client
+         * trusts to verify the broker over TLS (the
+         * transport.trustStoreLocation option of Qpid JMS). Used only with
+         * useSsl. When not set, Qpid JMS uses the javax.net.ssl.trustStore
+         * system property.
+         * 
+         * The option is a: &lt;code&gt;java.lang.String&lt;/code&gt; type.
+         * 
+         * Group: security
+         * 
+         * &#64;param trustStoreLocation the value to set
+         * &#64;return the dsl builder
+         */
+        default AmqpComponentBuilder trustStoreLocation(java.lang.String trustStoreLocation) {
+            doSetProperty("trustStoreLocation", trustStoreLocation);
             return this;
         }
     
@@ -2420,9 +2391,30 @@ public interface AmqpComponentBuilderFactory {
             return this;
         }
     
+        
+        /**
+         * The type of the truststore file, such as JKS or PKCS12. Used only
+         * with useSsl and trustStoreLocation.
+         * 
+         * The option is a: &lt;code&gt;java.lang.String&lt;/code&gt; type.
+         * 
+         * Default: JKS
+         * Group: security
+         * 
+         * &#64;param trustStoreType the value to set
+         * &#64;return the dsl builder
+         */
+        default AmqpComponentBuilder trustStoreType(java.lang.String trustStoreType) {
+            doSetProperty("trustStoreType", trustStoreType);
+            return this;
+        }
+    
         /**
          * Username to use with the ConnectionFactory. You can also configure
-         * username/password directly on the ConnectionFactory.
+         * username/password directly on the ConnectionFactory. Cannot be used
+         * when the connectionFactory that you set, or that is autowired, is a
+         * Spring SingleConnectionFactory or CachingConnectionFactory: set the
+         * credentials on its target connection factory instead.
          * 
          * The option is a: &lt;code&gt;java.lang.String&lt;/code&gt; type.
          * 
@@ -2433,6 +2425,24 @@ public interface AmqpComponentBuilderFactory {
          */
         default AmqpComponentBuilder username(java.lang.String username) {
             doSetProperty("username", username);
+            return this;
+        }
+    
+        /**
+         * Whether the component connects to the broker over TLS, with an
+         * amqps:// connection URI built from host and port. Only then are the
+         * keystore and truststore options used. Not used when brokerUrl or
+         * connectionFactory is set.
+         * 
+         * The option is a: &lt;code&gt;java.lang.Boolean&lt;/code&gt; type.
+         * 
+         * Group: security
+         * 
+         * &#64;param useSsl the value to set
+         * &#64;return the dsl builder
+         */
+        default AmqpComponentBuilder useSsl(java.lang.Boolean useSsl) {
+            doSetProperty("useSsl", useSsl);
             return this;
         }
     
@@ -2586,16 +2596,10 @@ public interface AmqpComponentBuilderFactory {
             case "disableReplyTo": getOrCreateConfiguration((AMQPComponent) component).setDisableReplyTo((boolean) value); return true;
             case "durableSubscriptionName": getOrCreateConfiguration((AMQPComponent) component).setDurableSubscriptionName((java.lang.String) value); return true;
             case "host": ((AMQPComponent) component).setHost((java.lang.String) value); return true;
-            case "includeAmqpAnnotations": ((AMQPComponent) component).setIncludeAmqpAnnotations((boolean) value); return true;
             case "jmsMessageType": getOrCreateConfiguration((AMQPComponent) component).setJmsMessageType((org.apache.camel.component.jms.JmsMessageType) value); return true;
-            case "keyStoreLocation": ((AMQPComponent) component).setKeyStoreLocation((java.lang.String) value); return true;
-            case "keyStoreType": ((AMQPComponent) component).setKeyStoreType((java.lang.String) value); return true;
             case "port": ((AMQPComponent) component).setPort((java.lang.Integer) value); return true;
             case "replyTo": getOrCreateConfiguration((AMQPComponent) component).setReplyTo((java.lang.String) value); return true;
             case "testConnectionOnStartup": getOrCreateConfiguration((AMQPComponent) component).setTestConnectionOnStartup((boolean) value); return true;
-            case "trustStoreLocation": ((AMQPComponent) component).setTrustStoreLocation((java.lang.String) value); return true;
-            case "trustStoreType": ((AMQPComponent) component).setTrustStoreType((java.lang.String) value); return true;
-            case "useSsl": ((AMQPComponent) component).setUseSsl((java.lang.Boolean) value); return true;
             case "useTopicPrefix": ((AMQPComponent) component).setUseTopicPrefix((java.lang.Boolean) value); return true;
             case "acknowledgementModeName": getOrCreateConfiguration((AMQPComponent) component).setAcknowledgementModeName((java.lang.String) value); return true;
             case "artemisConsumerPriority": getOrCreateConfiguration((AMQPComponent) component).setArtemisConsumerPriority((int) value); return true;
@@ -2617,6 +2621,7 @@ public interface AmqpComponentBuilderFactory {
             case "eagerLoadingOfProperties": getOrCreateConfiguration((AMQPComponent) component).setEagerLoadingOfProperties((boolean) value); return true;
             case "eagerPoisonBody": getOrCreateConfiguration((AMQPComponent) component).setEagerPoisonBody((java.lang.String) value); return true;
             case "exposeListenerSession": getOrCreateConfiguration((AMQPComponent) component).setExposeListenerSession((boolean) value); return true;
+            case "includeAmqpAnnotations": ((AMQPComponent) component).setIncludeAmqpAnnotations((boolean) value); return true;
             case "replyToConsumerType": getOrCreateConfiguration((AMQPComponent) component).setReplyToConsumerType((org.apache.camel.component.jms.ConsumerType) value); return true;
             case "replyToSameDestinationAllowed": getOrCreateConfiguration((AMQPComponent) component).setReplyToSameDestinationAllowed((boolean) value); return true;
             case "taskExecutor": getOrCreateConfiguration((AMQPComponent) component).setTaskExecutor((org.springframework.core.task.TaskExecutor) value); return true;
@@ -2691,10 +2696,15 @@ public interface AmqpComponentBuilderFactory {
             case "errorHandlerLoggingLevel": getOrCreateConfiguration((AMQPComponent) component).setErrorHandlerLoggingLevel((org.apache.camel.LoggingLevel) value); return true;
             case "errorHandlerLogStackTrace": getOrCreateConfiguration((AMQPComponent) component).setErrorHandlerLogStackTrace((boolean) value); return true;
             case "deserializationFilter": getOrCreateConfiguration((AMQPComponent) component).setDeserializationFilter((java.lang.String) value); return true;
+            case "keyStoreLocation": ((AMQPComponent) component).setKeyStoreLocation((java.lang.String) value); return true;
             case "keyStorePassword": ((AMQPComponent) component).setKeyStorePassword((java.lang.String) value); return true;
+            case "keyStoreType": ((AMQPComponent) component).setKeyStoreType((java.lang.String) value); return true;
             case "password": getOrCreateConfiguration((AMQPComponent) component).setPassword((java.lang.String) value); return true;
+            case "trustStoreLocation": ((AMQPComponent) component).setTrustStoreLocation((java.lang.String) value); return true;
             case "trustStorePassword": ((AMQPComponent) component).setTrustStorePassword((java.lang.String) value); return true;
+            case "trustStoreType": ((AMQPComponent) component).setTrustStoreType((java.lang.String) value); return true;
             case "username": getOrCreateConfiguration((AMQPComponent) component).setUsername((java.lang.String) value); return true;
+            case "useSsl": ((AMQPComponent) component).setUseSsl((java.lang.Boolean) value); return true;
             case "transacted": getOrCreateConfiguration((AMQPComponent) component).setTransacted((boolean) value); return true;
             case "transactedInOut": getOrCreateConfiguration((AMQPComponent) component).setTransactedInOut((boolean) value); return true;
             case "lazyCreateTransactionManager": getOrCreateConfiguration((AMQPComponent) component).setLazyCreateTransactionManager((boolean) value); return true;

@@ -175,6 +175,7 @@ public interface JMXEndpointBuilderFactory {
          * 
          * The option is a: <code>int</code> type.
          * 
+         * Default: 0
          * Group: counter
          * 
          * @param initThreshold the value to set
@@ -193,6 +194,7 @@ public interface JMXEndpointBuilderFactory {
          * 
          * The option will be converted to a <code>int</code> type.
          * 
+         * Default: 0
          * Group: counter
          * 
          * @param initThreshold the value to set
@@ -211,6 +213,7 @@ public interface JMXEndpointBuilderFactory {
          * 
          * The option is a: <code>int</code> type.
          * 
+         * Default: 0
          * Group: counter
          * 
          * @param modulus the value to set
@@ -229,6 +232,7 @@ public interface JMXEndpointBuilderFactory {
          * 
          * The option will be converted to a <code>int</code> type.
          * 
+         * Default: 0
          * Group: counter
          * 
          * @param modulus the value to set
@@ -246,6 +250,7 @@ public interface JMXEndpointBuilderFactory {
          * 
          * The option is a: <code>int</code> type.
          * 
+         * Default: 0
          * Group: counter
          * 
          * @param offset the value to set
@@ -263,6 +268,7 @@ public interface JMXEndpointBuilderFactory {
          * 
          * The option will be converted to a <code>int</code> type.
          * 
+         * Default: 0
          * Group: counter
          * 
          * @param offset the value to set
@@ -744,9 +750,8 @@ public interface JMXEndpointBuilderFactory {
         }
         /**
          * An object that the MBean server hands back with each notification,
-         * which the consumer puts in the jmx.handback header. With monitorType
-         * this option is not used, and the header holds the monitor MBean
-         * instead.
+         * which the consumer puts in the jmx.handback header. With monitorType,
+         * the header holds the monitor MBean when this option is not set.
          * 
          * The option is a: <code>java.lang.Object</code> type.
          * 
@@ -761,9 +766,8 @@ public interface JMXEndpointBuilderFactory {
         }
         /**
          * An object that the MBean server hands back with each notification,
-         * which the consumer puts in the jmx.handback header. With monitorType
-         * this option is not used, and the header holds the monitor MBean
-         * instead.
+         * which the consumer puts in the jmx.handback header. With monitorType,
+         * the header holds the monitor MBean when this option is not set.
          * 
          * The option will be converted to a <code>java.lang.Object</code> type.
          * 
@@ -995,7 +999,7 @@ public interface JMXEndpointBuilderFactory {
          * 
          * Syntax: <code>jmx:serverURL</code>
          * 
-         * Path parameter: serverURL
+         * Path parameter: serverURL (required)
          * The MBean server to connect to: platform for the platform MBean
          * server of the JVM that runs Camel, or the JMX service URL of a remote
          * MBean server, for example
@@ -1019,7 +1023,7 @@ public interface JMXEndpointBuilderFactory {
          * 
          * Syntax: <code>jmx:serverURL</code>
          * 
-         * Path parameter: serverURL
+         * Path parameter: serverURL (required)
          * The MBean server to connect to: platform for the platform MBean
          * server of the JVM that runs Camel, or the JMX service URL of a remote
          * MBean server, for example

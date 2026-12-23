@@ -155,6 +155,100 @@ class RuntimeToolsTest {
     }
 
     @Test
+    void theRouteReadsPassTheLimitOfRoutesToTheConsole() throws Exception {
+        answers.put("source", Map.of("routes", List.of()));
+        answers.put("route-dump", Map.of("routes", List.of()));
+        answers.put("route-structure", Map.of("routes", List.of()));
+
+        for (String tool : List.of("get_route_source", "get_route_dump", "get_route_structure")) {
+            // no limit: the console is not bounded, as before
+            call(tool, Map.of());
+            assertThat(integration.lastAction().containsKey("limit")).as(tool).isFalse();
+            call(tool, Map.of("limit", "3"));
+            assertThat(integration.lastAction().getInteger("limit")).as(tool).isEqualTo(3);
+            // the one limit rule: below 1 is no limit
+            call(tool, Map.of("limit", "0"));
+            assertThat(integration.lastAction().containsKey("limit")).as(tool).isFalse();
+            assertThatThrownBy(() -> call(tool, Map.of("limit", "many")))
+                    .isInstanceOf(ToolExecutionException.class)
+                    .hasMessage("limit must be a whole number, got: many");
+        }
+    }
+
+    @Test
+    void browsingAnEndpointCanBoundTheBody() throws Exception {
+        answers.put("browse", Map.of("browse", List.of()));
+
+        call("browse_endpoint", Map.of("endpoint", "seda:orders"));
+        assertThat(integration.lastAction().containsKey("bodyMaxChars")).isFalse();
+        call("browse_endpoint", Map.of("endpoint", "seda:orders", "bodyMaxChars", "200"));
+        assertThat(integration.lastAction().getInteger("bodyMaxChars")).isEqualTo(200);
+        assertThatThrownBy(() -> call("browse_endpoint", Map.of("endpoint", "seda:orders", "bodyMaxChars", "big")))
+                .isInstanceOf(ToolExecutionException.class)
+                .hasMessage("bodyMaxChars must be a whole number, got: big");
+    }
+
+    @Test
+    void theSourceOfTheRoutesIsCappedByDefaultAndTheCapIsSaid() throws Exception {
+        // two routes of one file: each answer repeats the whole file, 15 lines of 1000 characters
+        List<Object> routes = List.of(sourceRoute("a", 15), sourceRoute("b", 15));
+        answers.put("source", Map.of("routes", routes));
+
+        // the default cap is 20000 characters: route a in full, route b cut after the 5 lines that fit
+        JsonObject capped = (JsonObject) Jsoner.deserialize(call("get_route_source", Map.of()).toString());
+        assertThat(codeLines(routeAt(capped, 0))).isEqualTo(15);
+        assertThat(routeAt(capped, 0).containsKey("codeTruncated")).isFalse();
+        assertThat(codeLines(routeAt(capped, 1))).isEqualTo(5);
+        assertThat(routeAt(capped, 1).getBoolean("codeTruncated")).isTrue();
+        assertThat(capped.getString("note")).contains("maxChars");
+
+        // a bigger cap gives everything, and no note
+        JsonObject all = (JsonObject) Jsoner.deserialize(
+                call("get_route_source", Map.of("maxChars", "100000")).toString());
+        assertThat(codeLines(routeAt(all, 1))).isEqualTo(15);
+        assertThat(all.containsKey("note")).isFalse();
+
+        // a smaller cap cuts the first route, and a later one keeps its id but no code
+        JsonObject small = (JsonObject) Jsoner.deserialize(
+                call("get_route_source", Map.of("maxChars", "3000")).toString());
+        assertThat(codeLines(routeAt(small, 0))).isEqualTo(3);
+        assertThat(routeAt(small, 1).getString("routeId")).isEqualTo("b");
+        assertThat(routeAt(small, 1).containsKey("code")).isFalse();
+        assertThat(routeAt(small, 1).getBoolean("codeTruncated")).isTrue();
+
+        // the one limit rule: below 1 is the default cap, not a number fails
+        JsonObject zero = (JsonObject) Jsoner.deserialize(
+                call("get_route_source", Map.of("maxChars", "0")).toString());
+        assertThat(codeLines(routeAt(zero, 1))).isEqualTo(5);
+        assertThatThrownBy(() -> call("get_route_source", Map.of("maxChars", "lots")))
+                .isInstanceOf(ToolExecutionException.class)
+                .hasMessage("maxChars must be a whole number, got: lots");
+    }
+
+    private static JsonObject sourceRoute(String id, int lines) {
+        JsonObject route = new JsonObject();
+        route.put("routeId", id);
+        route.put("from", "timer:" + id);
+        JsonArray code = new JsonArray();
+        for (int i = 1; i <= lines; i++) {
+            JsonObject line = new JsonObject();
+            line.put("line", i);
+            line.put("code", "x".repeat(1000));
+            code.add(line);
+        }
+        route.put("code", code);
+        return route;
+    }
+
+    private static JsonObject routeAt(JsonObject answer, int index) {
+        return (JsonObject) ((JsonArray) answer.get("routes")).get(index);
+    }
+
+    private static int codeLines(JsonObject route) {
+        return ((JsonArray) route.get("code")).size();
+    }
+
+    @Test
     void theGenAiCallsComeFromTheGenAiAction() throws Exception {
         answers.put("genai", Map.of("level", "full", "calls", List.of()));
 
