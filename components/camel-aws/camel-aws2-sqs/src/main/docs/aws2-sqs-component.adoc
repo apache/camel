@@ -180,13 +180,17 @@ The `aws2-sqs:application-json` data type transformer converts AWS SQS response 
 * An AWS SDK v2 response or model object, such as `SendMessageResponse`, `SendMessageBatchResponse`,
   `DeleteMessageResponse`, `ListQueuesResponse`, `PurgeQueueResponse`, `DeleteQueueResponse` or a `Message` --
   serializes it to JSON with Gson.
-* A `List` of AWS SDK v2 model objects, such as a `List<Message>` -- serializes it to a JSON array.
-* A `String` or `byte[]` body -- passes through unchanged. The consumer sets the body of each message to its
+* A `List` of AWS SDK v2 model objects -- serializes it to a JSON array.
+* A `String`, `byte[]` or stream body -- passes through unchanged. The consumer sets the body of each message to its
   `body()` string, and the default send operation leaves the body as the message text.
 * Other body types pass through unchanged without setting a `Content-Type` header.
 
 The transformer sets the `Content-Type` header to `application/json` when it converts a body. It does not set or
 remove the header when the body passes through.
+
+Null fields are omitted, and an empty list is written as `[]`. Binary values (`SdkBytes`) are written as Base64
+strings. The SDK transport metadata (`sdkHttpResponse`, `responseMetadata`) is not part of the payload and is left
+out.
 
 Note that the default send operation sets the response fields as headers (`CamelAwsSqsMessageId`,
 `CamelAwsSqsMD5OfBody`, `CamelAwsSqsSequenceNumber`) and leaves the body unchanged; `sendBatchMessage` sets the body

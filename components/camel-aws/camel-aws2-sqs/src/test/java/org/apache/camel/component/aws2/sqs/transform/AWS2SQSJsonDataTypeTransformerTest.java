@@ -33,7 +33,9 @@ import org.apache.camel.util.json.JsonArray;
 import org.apache.camel.util.json.JsonObject;
 import org.apache.camel.util.json.Jsoner;
 import org.junit.jupiter.api.Test;
+import software.amazon.awssdk.core.SdkBytes;
 import software.amazon.awssdk.services.sqs.model.Message;
+import software.amazon.awssdk.services.sqs.model.MessageAttributeValue;
 import software.amazon.awssdk.services.sqs.model.SendMessageBatchResponse;
 import software.amazon.awssdk.services.sqs.model.SendMessageBatchResultEntry;
 import software.amazon.awssdk.services.sqs.model.SendMessageResponse;
@@ -113,6 +115,26 @@ class AWS2SQSJsonDataTypeTransformerTest {
         assertEquals("1", successful.getJsonObject(0).getString("id"));
         assertEquals("m-1", successful.getJsonObject(0).getString("messageId"));
         assertEquals(0, json.getJsonArray("failed").size());
+        assertEquals("application/json", exchange.getMessage().getHeader(Exchange.CONTENT_TYPE));
+    }
+
+    @Test
+    void shouldSerializeBinaryMessageAttributesAsBase64() throws Exception {
+        Message message = Message.builder()
+                .messageId("m-1")
+                .messageAttributes(Map.of("bin", MessageAttributeValue.builder()
+                        .dataType("Binary")
+                        .binaryValue(SdkBytes.fromUtf8String("abc"))
+                        .build()))
+                .build();
+
+        Exchange exchange = transform(message);
+
+        assertInstanceOf(String.class, exchange.getMessage().getBody());
+        JsonObject json = (JsonObject) Jsoner.deserialize(exchange.getMessage().getBody(String.class));
+        JsonObject attribute = json.getJsonObject("messageAttributes").getJsonObject("bin");
+        assertEquals("Binary", attribute.getString("dataType"));
+        assertEquals("YWJj", attribute.getString("binaryValue"));
         assertEquals("application/json", exchange.getMessage().getHeader(Exchange.CONTENT_TYPE));
     }
 

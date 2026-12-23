@@ -21,6 +21,7 @@ import java.io.InputStream;
 import java.io.Reader;
 import java.nio.file.Path;
 import java.time.Instant;
+import java.util.Base64;
 import java.util.List;
 
 import com.google.gson.ExclusionStrategy;
@@ -34,6 +35,7 @@ import org.apache.camel.Message;
 import org.apache.camel.StreamCache;
 import org.apache.camel.WrappedFile;
 import org.apache.camel.spi.MimeType;
+import software.amazon.awssdk.core.SdkBytes;
 import software.amazon.awssdk.core.SdkPojo;
 
 /**
@@ -41,8 +43,9 @@ import software.amazon.awssdk.core.SdkPojo;
  * of the AWS components.
  * <p>
  * Any {@link SdkPojo} is written, which covers the SDK model objects such as {@code S3Object} or {@code Message} as
- * well as the service responses and requests. {@code Instant} fields are written as epoch milliseconds. An empty list
- * is written as an empty JSON array.
+ * well as the service responses and requests. {@code Instant} fields are written as epoch milliseconds,
+ * {@link SdkBytes} fields as Base64 strings, null fields are omitted and an empty list is written as an empty JSON
+ * array.
  * <p>
  * The transport metadata that the SDK adds to its response objects ({@code sdkHttpResponse} and
  * {@code responseMetadata}) is left out: it is not part of the response payload, and every service response declares
@@ -56,6 +59,9 @@ public final class AwsJsonUtil {
     private static final Gson GSON = new GsonBuilder()
             .registerTypeAdapter(Instant.class,
                     (JsonSerializer<Instant>) (instant, type, context) -> new JsonPrimitive(instant.toEpochMilli()))
+            .registerTypeAdapter(SdkBytes.class,
+                    (JsonSerializer<SdkBytes>) (bytes, type, context) -> new JsonPrimitive(
+                            Base64.getEncoder().encodeToString(bytes.asByteArray())))
             .disableHtmlEscaping()
             // the exclusion applies to deserialization too: Gson rejects duplicate field names in both directions
             .setExclusionStrategies(new ExclusionStrategy() {
@@ -78,20 +84,18 @@ public final class AwsJsonUtil {
      * Writes the body as JSON and sets the Content-Type header to application/json when the body is an AWS SDK v2 model
      * object or a list of them. A null, String, byte[], stream, file or any other body is left unchanged.
      *
-     * @param  message the message whose body to transform
-     * @return         true when the body was transformed, false when it was left unchanged
+     * @param message the message whose body to transform
      */
-    public static boolean transform(Message message) {
+    public static void transform(Message message) {
         Object body = message.getBody();
         if (body == null || body instanceof String || body instanceof byte[] || isStreamOrFile(body)) {
-            return false;
+            return;
         }
         if (!isAwsModel(body) && !isAwsModelList(body)) {
-            return false;
+            return;
         }
         message.setBody(GSON.toJson(body));
         message.setHeader(Exchange.CONTENT_TYPE, MimeType.JSON.type());
-        return true;
     }
 
     private static boolean isAwsModel(Object body) {

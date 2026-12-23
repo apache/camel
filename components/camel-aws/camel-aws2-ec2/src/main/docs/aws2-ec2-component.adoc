@@ -96,6 +96,9 @@ The `aws2-ec2:application-json` data type transformer converts AWS EC2 response 
 The transformer sets the `Content-Type` header to `application/json` when it converts a body. It does not set or
 remove the header when the body passes through.
 
+`Instant` fields are written as epoch milliseconds. Null fields are omitted, and an empty list is written as `[]`.
+The SDK transport metadata (`sdkHttpResponse`, `responseMetadata`) is not part of the payload and is left out.
+
 [source,yaml]
 ----
 - route:

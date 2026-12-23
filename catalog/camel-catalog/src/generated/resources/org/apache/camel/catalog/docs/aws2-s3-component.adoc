@@ -135,6 +135,9 @@ The `aws2-s3:application-json` data type transformer converts AWS S3 response pa
 The transformer sets the `Content-Type` header to `application/json` when it converts a body. It does not set or
 remove the header when the body passes through.
 
+`Instant` fields are written as epoch milliseconds. Null fields are omitted, and an empty list is written as `[]`.
+The SDK transport metadata (`sdkHttpResponse`, `responseMetadata`) is not part of the payload and is left out.
+
 Note that `putObject` sets the response fields as headers and leaves the body unchanged, `deleteObject` sets the body
 to `true`, and `copyObject` sets the body to `CopyObjectResponse` only when `pojoRequest=true`; `listObjects` sets
 the body to a `List<S3Object>`.

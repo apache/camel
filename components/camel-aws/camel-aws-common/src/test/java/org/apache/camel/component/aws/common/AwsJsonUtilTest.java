@@ -34,6 +34,9 @@ import org.apache.camel.util.json.JsonObject;
 import org.apache.camel.util.json.Jsoner;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
+import software.amazon.awssdk.core.SdkBytes;
+import software.amazon.awssdk.core.SdkField;
+import software.amazon.awssdk.core.SdkPojo;
 import software.amazon.awssdk.services.sts.model.Credentials;
 import software.amazon.awssdk.services.sts.model.GetCallerIdentityResponse;
 
@@ -112,6 +115,15 @@ class AwsJsonUtilTest {
     }
 
     @Test
+    void serializesSdkBytesAsBase64() throws Exception {
+        Exchange exchange = transform(new BinaryModel());
+
+        JsonObject json = (JsonObject) Jsoner.deserialize(exchange.getMessage().getBody(String.class));
+        assertThat(json.getString("data")).isEqualTo("YWJj");
+        assertThat(exchange.getMessage().getHeader(Exchange.CONTENT_TYPE)).isEqualTo("application/json");
+    }
+
+    @Test
     void passesThroughStringBytesStreamsFilesNullAndOtherBodies(@TempDir Path dir) throws Exception {
         String text = "{\"key\":\"value\"}";
         byte[] bytes = text.getBytes(StandardCharsets.UTF_8);
@@ -129,5 +141,15 @@ class AwsJsonUtilTest {
         Exchange exchange = transform(null);
         assertThat(exchange.getMessage().getBody()).isNull();
         assertThat(exchange.getMessage().getHeader(Exchange.CONTENT_TYPE)).isNull();
+    }
+
+    private static final class BinaryModel implements SdkPojo {
+
+        private final SdkBytes data = SdkBytes.fromUtf8String("abc");
+
+        @Override
+        public List<SdkField<?>> sdkFields() {
+            return List.of();
+        }
     }
 }
