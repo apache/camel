@@ -77,6 +77,10 @@ export GOOGLE_APPLICATION_CREDENTIALS="/home/user/Downloads/my-key.json"
 google-bigquery://project-id:datasetId[:tableId]?[options]
 ----
 
+The `projectId` and `datasetId` options of the component are the defaults of the endpoints that leave them empty in
+the URI: with both set on the component, `google-bigquery:::mytable` inserts into `mytable` of that project and
+dataset, and `google-bigquery::mydataset:mytable` uses only the project of the component.
+
 // component options: START
 include::partial$component-configure-options.adoc[]
 include::partial$component-endpoint-options.adoc[]
@@ -90,9 +94,11 @@ include::partial$component-endpoint-headers.adoc[]
 Producer endpoints can accept and deliver to BigQuery individual and grouped
 exchanges alike. Grouped exchanges have `Exchange.GROUPED_EXCHANGE` property set.
 
-Google BigQuery producer will send a grouped exchange in a single api call unless different table suffix or
-partition decorators are specified. In that case, it will break it down to ensure data is written with the
-correct suffix or partition decorator.
+Google BigQuery producer will send a grouped exchange in a single api call unless different table ids, table suffix or
+partition decorators are specified. In that case, it will break it down to ensure data is written to the
+correct table, suffix or partition decorator. Each of the `CamelGoogleBigQueryTableId`, `CamelGoogleBigQueryTableSuffix`
+and `CamelGoogleBigQueryPartitionDecorator` headers applies only to the exchange that has it: an exchange of the group
+without the table id header goes to the `tableId` of the endpoint.
 
 Google BigQuery endpoint expects the payload to be either a map or list of maps. A payload containing a map
 will insert a single row, and a payload containing a list of maps will insert a row for each entry in the list.
