@@ -41,6 +41,7 @@ import io.modelcontextprotocol.server.transport.StdioServerTransportProvider;
 import io.modelcontextprotocol.spec.McpError;
 import io.modelcontextprotocol.spec.McpSchema;
 import org.apache.camel.CamelContext;
+import org.apache.camel.Ordered;
 import org.apache.camel.StartupListener;
 import org.apache.camel.component.ai.tool.AiToolAnnotations;
 import org.apache.camel.component.mcp.server.McpPromptSdkSupport;
@@ -87,6 +88,9 @@ public class StdioMcpServerEngine extends ServiceSupport implements McpServerEng
     private OutputStream outputStream;
     private PrintStream originalOut;
     private boolean startupListenerAdded;
+    // the server is built and the queues are drained on the thread that starts the context, while a route can register
+    // on the thread of the supervising route controller
+    private final Object registrationLock = new Object();
     private final List<McpServerFeatures.SyncToolSpecification> pendingTools = new ArrayList<>();
     private final List<McpServerFeatures.SyncResourceSpecification> pendingResources = new ArrayList<>();
     private final List<McpServerFeatures.SyncResourceTemplateSpecification> pendingResourceTemplates = new ArrayList<>();
@@ -94,7 +98,9 @@ public class StdioMcpServerEngine extends ServiceSupport implements McpServerEng
 
     // Package-private to allow tests to verify pending prompt lifecycle.
     int pendingPromptCount() {
-        return pendingPrompts.size();
+        synchronized (registrationLock) {
+            return pendingPrompts.size();
+        }
     }
 
     @Override
@@ -184,7 +190,14 @@ public class StdioMcpServerEngine extends ServiceSupport implements McpServerEng
         }
     }
 
-    private final class ServerStartupListener implements StartupListener {
+    private final class ServerStartupListener implements StartupListener, Ordered {
+
+        @Override
+        public int getOrder() {
+            // after the listener of the supervising route controller, which starts its routes in
+            // onCamelContextFullyStarted, and before DeferServiceStartupListener, which has Ordered.LOWEST
+            return Ordered.LOWEST - 1;
+        }
 
         @Override
         public void onCamelContextStarted(CamelContext context, boolean alreadyStarted) {
@@ -204,6 +217,12 @@ public class StdioMcpServerEngine extends ServiceSupport implements McpServerEng
     }
 
     private void startServer() {
+        synchronized (registrationLock) {
+            doStartServer();
+        }
+    }
+
+    private void doStartServer() {
         if (server != null || !isStartingOrStarted()) {
             return;
         }
@@ -243,6 +262,12 @@ public class StdioMcpServerEngine extends ServiceSupport implements McpServerEng
 
     @Override
     protected void doStop() throws Exception {
+        synchronized (registrationLock) {
+            stopServer();
+        }
+    }
+
+    private void stopServer() {
         if (server != null) {
             // closeGracefully() shuts down the MCP sync server and its stdio transport provider
             // (including custom stdin/stdout streams when setTransportStreams was used).
@@ -346,12 +371,14 @@ public class StdioMcpServerEngine extends ServiceSupport implements McpServerEng
     @Override
     public void toolAdded(McpServerTool tool) {
         McpServerFeatures.SyncToolSpecification spec = buildToolSpecification(tool);
-        if (server == null) {
-            pendingTools.add(spec);
-            LOG.debug("MCP tool queued until stdio server starts: {}", tool.name());
-            return;
+        synchronized (registrationLock) {
+            if (server == null) {
+                pendingTools.add(spec);
+                LOG.debug("MCP tool queued until stdio server starts: {}", tool.name());
+                return;
+            }
+            addTool(spec);
         }
-        addTool(spec);
         LOG.debug("MCP tool added: {}", tool.name());
     }
 
@@ -398,12 +425,14 @@ public class StdioMcpServerEngine extends ServiceSupport implements McpServerEng
                     }
                     return new McpSchema.ReadResourceResult(List.of(contents));
                 });
-        if (server == null) {
-            pendingResources.add(spec);
-            LOG.debug("MCP resource queued until stdio server starts: {}", resource.uri());
-            return;
+        synchronized (registrationLock) {
+            if (server == null) {
+                pendingResources.add(spec);
+                LOG.debug("MCP resource queued until stdio server starts: {}", resource.uri());
+                return;
+            }
+            addResource(spec);
         }
-        addResource(spec);
     }
 
     private void addResource(McpServerFeatures.SyncResourceSpecification spec) {
@@ -419,15 +448,17 @@ public class StdioMcpServerEngine extends ServiceSupport implements McpServerEng
 
     @Override
     public void resourceRemoved(String resourceUri) {
-        pendingResources.removeIf(spec -> resourceUri.equals(spec.resource().uri()));
-        if (server == null) {
-            return;
-        }
-        try {
-            server.removeResource(resourceUri);
-            LOG.debug("MCP resource removed: {}", resourceUri);
-        } catch (Exception e) {
-            LOG.debug("Failed to remove MCP resource {}: {}", resourceUri, e.getMessage());
+        synchronized (registrationLock) {
+            pendingResources.removeIf(spec -> resourceUri.equals(spec.resource().uri()));
+            if (server == null) {
+                return;
+            }
+            try {
+                server.removeResource(resourceUri);
+                LOG.debug("MCP resource removed: {}", resourceUri);
+            } catch (Exception e) {
+                LOG.debug("Failed to remove MCP resource {}: {}", resourceUri, e.getMessage());
+            }
         }
     }
 
@@ -466,12 +497,14 @@ public class StdioMcpServerEngine extends ServiceSupport implements McpServerEng
                     }
                     return new McpSchema.ReadResourceResult(List.of(contents));
                 });
-        if (server == null) {
-            pendingResourceTemplates.add(spec);
-            LOG.debug("MCP resource template queued until stdio server starts: {}", resourceTemplate.uriTemplate());
-            return;
+        synchronized (registrationLock) {
+            if (server == null) {
+                pendingResourceTemplates.add(spec);
+                LOG.debug("MCP resource template queued until stdio server starts: {}", resourceTemplate.uriTemplate());
+                return;
+            }
+            addResourceTemplate(spec);
         }
-        addResourceTemplate(spec);
     }
 
     private void addResourceTemplate(McpServerFeatures.SyncResourceTemplateSpecification spec) {
@@ -487,16 +520,18 @@ public class StdioMcpServerEngine extends ServiceSupport implements McpServerEng
 
     @Override
     public void resourceTemplateRemoved(String uriTemplate) {
-        pendingResourceTemplates.removeIf(spec -> uriTemplate.equals(spec.resourceTemplate().uriTemplate()));
-        if (server == null) {
-            return;
-        }
-        try {
-            // the SDK notifies resources/list_changed itself
-            server.removeResourceTemplate(uriTemplate);
-            LOG.debug("MCP resource template removed: {}", uriTemplate);
-        } catch (Exception e) {
-            LOG.debug("Failed to remove MCP resource template {}: {}", uriTemplate, e.getMessage());
+        synchronized (registrationLock) {
+            pendingResourceTemplates.removeIf(spec -> uriTemplate.equals(spec.resourceTemplate().uriTemplate()));
+            if (server == null) {
+                return;
+            }
+            try {
+                // the SDK notifies resources/list_changed itself
+                server.removeResourceTemplate(uriTemplate);
+                LOG.debug("MCP resource template removed: {}", uriTemplate);
+            } catch (Exception e) {
+                LOG.debug("Failed to remove MCP resource template {}: {}", uriTemplate, e.getMessage());
+            }
         }
     }
 
@@ -506,22 +541,28 @@ public class StdioMcpServerEngine extends ServiceSupport implements McpServerEng
     }
 
     int pendingResourceCount() {
-        return pendingResources.size();
+        synchronized (registrationLock) {
+            return pendingResources.size();
+        }
     }
 
     int pendingResourceTemplateCount() {
-        return pendingResourceTemplates.size();
+        synchronized (registrationLock) {
+            return pendingResourceTemplates.size();
+        }
     }
 
     @Override
     public void promptAdded(McpServerPrompt prompt) {
         McpServerFeatures.SyncPromptSpecification spec = McpPromptSdkSupport.buildSpecification(prompt, jsonMapper());
-        if (server == null) {
-            pendingPrompts.add(spec);
-            LOG.debug("MCP prompt queued until stdio server starts: {}", prompt.name());
-            return;
+        synchronized (registrationLock) {
+            if (server == null) {
+                pendingPrompts.add(spec);
+                LOG.debug("MCP prompt queued until stdio server starts: {}", prompt.name());
+                return;
+            }
+            addPrompt(spec);
         }
-        addPrompt(spec);
     }
 
     private void addPrompt(McpServerFeatures.SyncPromptSpecification spec) {
@@ -537,20 +578,22 @@ public class StdioMcpServerEngine extends ServiceSupport implements McpServerEng
 
     @Override
     public void promptRemoved(String promptName) {
-        for (Iterator<McpServerFeatures.SyncPromptSpecification> iterator = pendingPrompts.iterator();
-             iterator.hasNext();) {
-            if (promptName.equals(iterator.next().prompt().name())) {
-                iterator.remove();
+        synchronized (registrationLock) {
+            for (Iterator<McpServerFeatures.SyncPromptSpecification> iterator = pendingPrompts.iterator();
+                 iterator.hasNext();) {
+                if (promptName.equals(iterator.next().prompt().name())) {
+                    iterator.remove();
+                }
             }
-        }
-        if (server == null) {
-            return;
-        }
-        try {
-            server.removePrompt(promptName);
-            LOG.debug("MCP prompt removed: {}", promptName);
-        } catch (Exception e) {
-            LOG.debug("Failed to remove MCP prompt {}: {}", promptName, e.getMessage());
+            if (server == null) {
+                return;
+            }
+            try {
+                server.removePrompt(promptName);
+                LOG.debug("MCP prompt removed: {}", promptName);
+            } catch (Exception e) {
+                LOG.debug("Failed to remove MCP prompt {}: {}", promptName, e.getMessage());
+            }
         }
     }
 
@@ -561,15 +604,17 @@ public class StdioMcpServerEngine extends ServiceSupport implements McpServerEng
 
     @Override
     public void toolRemoved(String toolName) {
-        removePendingTool(toolName);
-        if (server == null) {
-            return;
-        }
-        try {
-            server.removeTool(toolName);
-            LOG.debug("MCP tool removed: {}", toolName);
-        } catch (Exception e) {
-            LOG.debug("Failed to remove MCP tool {}: {}", toolName, e.getMessage());
+        synchronized (registrationLock) {
+            removePendingTool(toolName);
+            if (server == null) {
+                return;
+            }
+            try {
+                server.removeTool(toolName);
+                LOG.debug("MCP tool removed: {}", toolName);
+            } catch (Exception e) {
+                LOG.debug("Failed to remove MCP tool {}: {}", toolName, e.getMessage());
+            }
         }
     }
 

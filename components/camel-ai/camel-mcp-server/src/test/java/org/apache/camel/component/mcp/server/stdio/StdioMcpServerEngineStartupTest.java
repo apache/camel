@@ -212,6 +212,41 @@ class StdioMcpServerEngineStartupTest {
     }
 
     @Test
+    void toolsAddedFromAnotherThreadWhileTheServerIsBuiltAreAllServed() throws Exception {
+        int queued = 2000;
+        StdioMcpServerEngine engine = newEngine();
+        engine.start();
+        ExecutorService executor = Executors.newSingleThreadExecutor();
+        try {
+            for (int i = 0; i < queued; i++) {
+                engine.toolAdded(sampleTool("queued_" + i));
+            }
+            // a route of the supervising route controller registers on its own thread, while the context start
+            // builds the server and adds the queued tools: keep adding until the start is over, so the two overlap
+            CountDownLatch adding = new CountDownLatch(1);
+            Future<Integer> registrations = executor.submit(() -> {
+                int added = 0;
+                adding.countDown();
+                while (!camelContext.isStarted() || added == 0) {
+                    engine.toolAdded(sampleTool("concurrent_" + added++));
+                }
+                return added;
+            });
+            assertThat(adding.await(10, TimeUnit.SECONDS)).isTrue();
+            camelContext.start();
+            int concurrent = registrations.get(30, TimeUnit.SECONDS);
+
+            send(INITIALIZE + INITIALIZED + LIST_TOOLS);
+            await().atMost(10, TimeUnit.SECONDS).until(() -> response(2).isPresent());
+            assertThat(Pattern.compile("\"name\":\"(queued|concurrent)_\\d+\"").matcher(response(2).get()).results()
+                    .count()).isEqualTo(queued + concurrent);
+        } finally {
+            executor.shutdownNow();
+            engine.stop();
+        }
+    }
+
+    @Test
     void promptAddedBeforeTheServerIsBuiltReturnsStructuredContent() throws Exception {
         StdioMcpServerEngine engine = newEngine();
         engine.start();
