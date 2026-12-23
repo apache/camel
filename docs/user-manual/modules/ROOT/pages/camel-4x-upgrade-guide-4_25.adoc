@@ -4228,3 +4228,9 @@ name builder of `xmlsecurity-verify` no longer has methods for these headers: us
 
 The `secureValidation` option of `xmlsecurity-verify` is deprecated. Secure validation is always enabled, and setting
 the option to `false` has no effect. You can remove the option from your endpoints.
+
+=== camel-grpc - flowControlWindow is a producer option
+
+The `flowControlWindow` option is now a producer option. The consumer never used it: it uses
+`initialFlowControlWindow`. In the Endpoint DSL, the consumer builder no longer has the `flowControlWindow` method:
+remove it from the consumer endpoints, or use `initialFlowControlWindow` to set the window of the consumer.

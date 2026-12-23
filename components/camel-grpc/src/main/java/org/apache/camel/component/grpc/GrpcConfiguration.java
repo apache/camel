@@ -177,7 +177,7 @@ public class GrpcConfiguration {
                             + " with the PROPAGATION or DELEGATION strategy, and the producer to the streamRepliesTo endpoint.")
     private boolean forwardOnError;
 
-    @UriParam(defaultValue = "" + NettyChannelBuilder.DEFAULT_FLOW_CONTROL_WINDOW,
+    @UriParam(label = "producer", defaultValue = "" + NettyChannelBuilder.DEFAULT_FLOW_CONTROL_WINDOW,
               description = "The HTTP/2 flow control window size in bytes of the producer. The consumer uses"
                             + " initialFlowControlWindow instead.")
     private int flowControlWindow = NettyChannelBuilder.DEFAULT_FLOW_CONTROL_WINDOW;
