@@ -23,14 +23,17 @@ import org.apache.camel.Endpoint;
 import org.apache.camel.spi.Metadata;
 import org.apache.camel.spi.annotations.Component;
 import org.apache.camel.support.DefaultComponent;
+import org.apache.camel.util.ObjectHelper;
 
 @Component("google-bigquery")
 public class GoogleBigQueryComponent extends DefaultComponent {
 
-    @Metadata(description = "The ID of a Google Cloud project. Not used: an endpoint takes the project ID from its URI.")
+    @Metadata(description = "The ID of the Google Cloud project for the endpoints that leave the projectId of their URI"
+                            + " empty, such as google-bigquery::mydataset:mytable.")
     private String projectId;
 
-    @Metadata(description = "The ID of a BigQuery dataset. Not used: an endpoint takes the dataset ID from its URI.")
+    @Metadata(description = "The ID of the BigQuery dataset for the endpoints that leave the datasetId of their URI empty,"
+                            + " such as google-bigquery:myproject::mytable.")
     private String datasetId;
 
     @Metadata
@@ -70,6 +73,13 @@ public class GoogleBigQueryComponent extends DefaultComponent {
 
         GoogleBigQueryEndpoint endpoint = new GoogleBigQueryEndpoint(uri, this, conf);
         setProperties(endpoint, parameters);
+        // the project and dataset of the component, for an endpoint that leaves them empty in its URI
+        if (ObjectHelper.isEmpty(conf.getProjectId())) {
+            conf.setProjectId(projectId);
+        }
+        if (ObjectHelper.isEmpty(conf.getDatasetId())) {
+            conf.setDatasetId(datasetId);
+        }
         return endpoint;
     }
 
@@ -78,7 +88,8 @@ public class GoogleBigQueryComponent extends DefaultComponent {
     }
 
     /**
-     * The ID of a Google Cloud project. Not used: an endpoint takes the project ID from its URI.
+     * The ID of the Google Cloud project for the endpoints that leave the projectId of their URI empty, such as
+     * google-bigquery::mydataset:mytable.
      */
     public void setProjectId(String projectId) {
         this.projectId = projectId;
@@ -89,7 +100,8 @@ public class GoogleBigQueryComponent extends DefaultComponent {
     }
 
     /**
-     * The ID of a BigQuery dataset. Not used: an endpoint takes the dataset ID from its URI.
+     * The ID of the BigQuery dataset for the endpoints that leave the datasetId of their URI empty, such as
+     * google-bigquery:myproject::mytable.
      */
     public void setDatasetId(String datasetId) {
         this.datasetId = datasetId;
