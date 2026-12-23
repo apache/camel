@@ -35,6 +35,8 @@ import tools.jackson.core.json.JsonFactory;
  * Transform JSON to XML and XML to JSON with an XSLT stylesheet.
  */
 @ManagedResource(description = "Managed XJEndpoint")
+// allowStAX is inherited from xslt-saxon, but xj always uses StAX
+@Metadata(excludeProperties = "allowStAX")
 @UriEndpoint(firstVersion = "3.0.0", scheme = "xj", title = "XJ", syntax = "xj:resourceUri", producerOnly = true,
              remote = false, category = { Category.TRANSFORMATION }, headersClass = XJConstants.class)
 @BodyTypes(producerIn = @BodyType(value = { Carrier.TEXT, Carrier.BYTES, Carrier.STREAM, Carrier.FILE, Carrier.POJO },
