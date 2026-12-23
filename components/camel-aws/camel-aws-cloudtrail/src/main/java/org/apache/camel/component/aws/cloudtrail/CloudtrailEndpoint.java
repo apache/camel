@@ -17,6 +17,7 @@
 package org.apache.camel.component.aws.cloudtrail;
 
 import java.util.Map;
+import java.util.concurrent.TimeUnit;
 
 import org.apache.camel.Category;
 import org.apache.camel.Consumer;
@@ -29,6 +30,7 @@ import org.apache.camel.spi.BodyTypes;
 import org.apache.camel.spi.EndpointServiceLocation;
 import org.apache.camel.spi.UriEndpoint;
 import org.apache.camel.spi.UriParam;
+import org.apache.camel.support.ScheduledPollConsumer;
 import org.apache.camel.support.ScheduledPollEndpoint;
 import org.apache.camel.util.ObjectHelper;
 import software.amazon.awssdk.services.cloudtrail.CloudTrailClient;
@@ -46,8 +48,18 @@ import software.amazon.awssdk.services.cloudtrail.CloudTrailClient;
                                                  + " fields"))
 public class CloudtrailEndpoint extends ScheduledPollEndpoint implements EndpointServiceLocation {
 
+    /**
+     * The default delay between polls in milliseconds. LookupEvents allows two requests per second per account and
+     * Region, and CloudTrail makes events visible minutes after their event time, so polling every 500 ms (the default
+     * of the scheduled poll consumers) would use the whole quota for no fresher events.
+     */
+    static final long DEFAULT_CONSUMER_DELAY = 5000;
+
     @UriParam
     private CloudtrailConfiguration configuration;
+    @UriParam(defaultValue = "" + DEFAULT_CONSUMER_DELAY, label = "consumer,scheduler",
+              description = "Milliseconds before the next poll.")
+    private long delay = -1;
 
     private CloudTrailClient cloudTrailClient;
 
@@ -85,6 +97,34 @@ public class CloudtrailEndpoint extends ScheduledPollEndpoint implements Endpoin
         consumer.setSchedulerProperties(getSchedulerProperties());
         configureConsumer(consumer);
         return consumer;
+    }
+
+    @Override
+    protected void doConfigureConsumer(Consumer consumer) {
+        super.doConfigureConsumer(consumer);
+        if (delay < 0 && consumer instanceof ScheduledPollConsumer spc) {
+            // the delay is not set, so use the default of this component (in the time unit of the consumer)
+            spc.setDelay(Math.max(1, getTimeUnit().convert(DEFAULT_CONSUMER_DELAY, TimeUnit.MILLISECONDS)));
+        }
+    }
+
+    @Override
+    public long getDelay() {
+        return delay;
+    }
+
+    /**
+     * Milliseconds before the next poll.
+     */
+    @Override
+    public void setDelay(long delay) {
+        super.setDelay(delay);
+        this.delay = delay;
+    }
+
+    @Override
+    public long getDefaultDelay() {
+        return DEFAULT_CONSUMER_DELAY;
     }
 
     @Override
