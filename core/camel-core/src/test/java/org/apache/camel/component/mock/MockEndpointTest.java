@@ -84,6 +84,78 @@ public class MockEndpointTest extends ContextTestSupport {
     }
 
     @Test
+    public void testAscendingMessagesPassWithTwo() throws Exception {
+        MockEndpoint resultEndpoint = getMockEndpoint("mock:result");
+        resultEndpoint.expectsAscending(header("counter").convertTo(Number.class));
+
+        sendMessages(11, 12);
+
+        resultEndpoint.assertIsSatisfied();
+    }
+
+    @Test
+    public void testAscendingMessagesFailOnFirstTwo() throws Exception {
+        MockEndpoint resultEndpoint = getMockEndpoint("mock:result");
+        resultEndpoint.expectsAscending(header("counter").convertTo(Number.class));
+
+        sendMessages(12, 11, 13);
+
+        resultEndpoint.assertIsNotSatisfied("Message 0 has value: 12 and message 1 has value: 11");
+    }
+
+    @Test
+    public void testDescendingMessagesFailOnFirstTwo() throws Exception {
+        MockEndpoint resultEndpoint = getMockEndpoint("mock:result");
+        resultEndpoint.expectsDescending(header("counter").convertTo(Number.class));
+
+        sendMessages(11, 12);
+
+        resultEndpoint.assertIsNotSatisfied("Message 0 has value: 11 and message 1 has value: 12");
+    }
+
+    @Test
+    public void testAscendingMessagesFailOnFirstTwoEqual() throws Exception {
+        MockEndpoint resultEndpoint = getMockEndpoint("mock:result");
+        resultEndpoint.expectsAscending(header("counter").convertTo(Number.class));
+
+        sendMessages(11, 11);
+
+        resultEndpoint.assertIsNotSatisfied("Messages 0 and 1 are equal with value: 11");
+    }
+
+    @Test
+    public void testAscendingMessagesFailOnFirstTwoWithoutFailFast() throws Exception {
+        MockEndpoint resultEndpoint = getMockEndpoint("mock:result");
+        resultEndpoint.setFailFast(false);
+        resultEndpoint.expectsAscending(header("counter").convertTo(Number.class));
+
+        sendMessages(12, 11);
+
+        resultEndpoint.assertIsNotSatisfied("Message 0 has value: 12 and message 1 has value: 11");
+    }
+
+    @Test
+    public void testAscendingClauseFailsOnFirstTwo() throws Exception {
+        MockEndpoint resultEndpoint = getMockEndpoint("mock:result");
+        resultEndpoint.expectsAscending().header("counter");
+
+        sendMessages(12, 11);
+
+        resultEndpoint.assertIsNotSatisfied("Message 0 has value: 12 and message 1 has value: 11");
+    }
+
+    @Test
+    public void testAssertMessagesDescendingFailsOnFirstTwo() {
+        MockEndpoint resultEndpoint = getMockEndpoint("mock:result");
+
+        sendMessages(11, 12);
+
+        AssertionError e = assertThrows(AssertionError.class,
+                () -> resultEndpoint.assertMessagesDescending(header("counter")));
+        assertTrue(e.getMessage().contains("Message 0 has value: 11 and message 1 has value: 12"), e.getMessage());
+    }
+
+    @Test
     public void testExpectsBodiesInOrder() throws Exception {
         MockEndpoint resultEndpoint = getMockEndpoint("mock:result");
         resultEndpoint.expectedBodiesReceived(listOfMessages(11, 12, 13, 14, 15));

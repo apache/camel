@@ -1247,6 +1247,16 @@ frame that declares a negative length, a compressed frame with a payload length 
 compressed frame nested in the payload of another compressed frame (Beats never sends one), and a
 compressed payload that ends with an incomplete frame.
 
+=== camel-mock - expectsAscending and expectsDescending compare the first two messages
+
+`MockEndpoint.expectsAscending`, `expectsDescending`, `assertMessagesAscending` and `assertMessagesDescending` did not
+compare the first two messages with each other. So these checks could pass when only these two messages were in the
+wrong order, or had equal values. The checks no longer skip this pair. So a test that passed with such messages can
+start to fail.
+
+The checks compare two values that both convert to a `Long` by these `Long` values. So the `Double` values 1.2 and 1.9
+count as equal, now for the first two messages too.
+
 === camel-mock - expectedBodyReceived() fails when a predicate is added to it
 
 A predicate added to `MockEndpoint.expectedBodyReceived()` was never checked. For example,

@@ -1433,13 +1433,13 @@ public class MockEndpoint extends DefaultEndpoint implements BrowsableEndpoint, 
         ExpressionComparator comparator = new ExpressionComparator(expression);
 
         int prev = index - 1;
-        if (prev > 0) {
+        if (prev >= 0) {
             List<Exchange> list = getReceivedExchanges();
             Exchange e1 = list.get(prev);
             Exchange e2 = list.get(index);
             int result = comparator.compare(e1, e2);
             if (result == 0) {
-                fail("Messages not " + type + ". Messages" + prev + " and " + index + " are equal with value: "
+                fail("Messages not " + type + ". Messages " + prev + " and " + index + " are equal with value: "
                      + expression.evaluate(e1, Object.class) + " for expression: " + expression + ". Exchanges: " + e1 + " and "
                      + e2);
             } else {
