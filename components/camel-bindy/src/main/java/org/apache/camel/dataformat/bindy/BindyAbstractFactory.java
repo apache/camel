@@ -17,6 +17,7 @@
 package org.apache.camel.dataformat.bindy;
 
 import java.lang.reflect.Field;
+import java.lang.reflect.Modifier;
 import java.lang.reflect.ParameterizedType;
 import java.lang.reflect.Type;
 import java.text.NumberFormat;
@@ -45,6 +46,8 @@ public abstract class BindyAbstractFactory implements BindyFactory {
     protected FormatFactory formatFactory;
     protected Set<Class<?>> models;
     protected Set<String> modelClassNames;
+    // the @Link field that brought each linked class into the model, to name it when the class cannot be created
+    private final Map<Class<?>, Field> linkFieldsByType = new HashMap<>();
     protected String crlf;
     protected String eol;
 
@@ -73,6 +76,7 @@ public abstract class BindyAbstractFactory implements BindyFactory {
     public void initModel() throws Exception {
         models = new HashSet<>();
         modelClassNames = new HashSet<>();
+        linkFieldsByType.clear();
 
         loadModels(type);
     }
@@ -94,6 +98,7 @@ public abstract class BindyAbstractFactory implements BindyFactory {
                 if (LOG.isDebugEnabled()) {
                     LOG.debug("Class linked: {}, Field: {}", field.getType(), field);
                 }
+                linkFieldsByType.putIfAbsent(field.getType(), field);
 
                 models.add(field.getType());
                 modelClassNames.add(field.getType().getName());
@@ -118,6 +123,22 @@ public abstract class BindyAbstractFactory implements BindyFactory {
                 loadModels(clazz);
             }
 
+        }
+    }
+
+    /**
+     * Checks that Bindy can create the type of a {@link Link} field, which it only needs on unmarshal: marshal reads
+     * the linked object that the model already has, so a model with an abstract class or an interface as a link can be
+     * marshalled.
+     */
+    private static void checkLinkFieldType(Field field) {
+        Class<?> type = field.getType();
+        if (type.isInterface() || type.isPrimitive() || type.isArray() || Modifier.isAbstract(type.getModifiers())) {
+            throw new IllegalArgumentException(
+                    "The @Link field " + field.getName() + " of " + field.getDeclaringClass().getName() + " has the type "
+                                               + type.getName()
+                                               + ", which Bindy cannot create: @Link needs a concrete class with a"
+                                               + " no-arg constructor");
         }
     }
 
@@ -165,6 +186,10 @@ public abstract class BindyAbstractFactory implements BindyFactory {
         Map<String, Object> mapModel = new HashMap<>();
 
         for (Class<?> cl : models) {
+            Field linkField = linkFieldsByType.get(cl);
+            if (linkField != null) {
+                checkLinkFieldType(linkField);
+            }
             Object obj = ObjectHelper.newInstance(cl);
 
             // Add instance of the class to the Map Model
