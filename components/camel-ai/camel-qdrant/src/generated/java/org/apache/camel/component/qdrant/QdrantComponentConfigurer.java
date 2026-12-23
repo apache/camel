@@ -32,6 +32,7 @@ public class QdrantComponentConfigurer extends PropertyConfigurerSupport impleme
         case "apiKey": getOrCreateConfiguration(target).setApiKey(property(camelContext, java.lang.String.class, value)); return true;
         case "autowiredenabled":
         case "autowiredEnabled": target.setAutowiredEnabled(property(camelContext, boolean.class, value)); return true;
+        case "client": getOrCreateConfiguration(target).setClient(property(camelContext, io.qdrant.client.QdrantClient.class, value)); return true;
         case "configuration": target.setConfiguration(property(camelContext, org.apache.camel.component.qdrant.QdrantConfiguration.class, value)); return true;
         case "filter": getOrCreateConfiguration(target).setFilter(property(camelContext, io.qdrant.client.grpc.Common.Filter.class, value)); return true;
         case "host": getOrCreateConfiguration(target).setHost(property(camelContext, java.lang.String.class, value)); return true;
@@ -48,7 +49,7 @@ public class QdrantComponentConfigurer extends PropertyConfigurerSupport impleme
 
     @Override
     public String[] getAutowiredNames() {
-        return new String[]{"filter"};
+        return new String[]{"client", "filter"};
     }
 
     @Override
@@ -59,6 +60,7 @@ public class QdrantComponentConfigurer extends PropertyConfigurerSupport impleme
         case "apiKey": return java.lang.String.class;
         case "autowiredenabled":
         case "autowiredEnabled": return boolean.class;
+        case "client": return io.qdrant.client.QdrantClient.class;
         case "configuration": return org.apache.camel.component.qdrant.QdrantConfiguration.class;
         case "filter": return io.qdrant.client.grpc.Common.Filter.class;
         case "host": return java.lang.String.class;
@@ -82,6 +84,7 @@ public class QdrantComponentConfigurer extends PropertyConfigurerSupport impleme
         case "apiKey": return getOrCreateConfiguration(target).getApiKey();
         case "autowiredenabled":
         case "autowiredEnabled": return target.isAutowiredEnabled();
+        case "client": return getOrCreateConfiguration(target).getClient();
         case "configuration": return target.getConfiguration();
         case "filter": return getOrCreateConfiguration(target).getFilter();
         case "host": return getOrCreateConfiguration(target).getHost();

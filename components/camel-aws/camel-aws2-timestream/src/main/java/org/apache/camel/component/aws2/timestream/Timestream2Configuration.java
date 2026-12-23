@@ -36,12 +36,10 @@ public class Timestream2Configuration implements Cloneable, AwsCommonConfigurati
     private Timestream2ClientType clientType;
     @UriPath(description = "A logical name of the endpoint, which you choose freely. The producer does not use it: the"
                            + " database, table or query to act on is given in headers.")
-    @Metadata(required = true)
     private String label;
     @UriParam(description = "The operation that the producer performs, which must be one of the clientType of the endpoint:"
                             + " the query and scheduled query operations for query, the others for write, and"
                             + " describeEndpoints for both. The CamelAwsTimestreamOperation header replaces this option.")
-    @Metadata(required = true)
     private Timestream2Operations operation;
     @UriParam(label = "security", security = "secret",
               description = "The access key ID of the AWS credentials, used together with the secretKey option. It is"
@@ -140,6 +138,27 @@ public class Timestream2Configuration implements Cloneable, AwsCommonConfigurati
 
     public Timestream2ClientType getClientType() {
         return clientType;
+    }
+
+    /**
+     * The type of the client: write for the databases, tables, batch load tasks and records of the Write API of Amazon
+     * Timestream for LiveAnalytics, or query for the queries and scheduled queries of its Query API. describeEndpoints
+     * is an operation of both.
+     */
+    public void setClientType(Timestream2ClientType clientType) {
+        this.clientType = clientType;
+    }
+
+    public String getLabel() {
+        return label;
+    }
+
+    /**
+     * A logical name of the endpoint, which you choose freely. The producer does not use it: the database, table or
+     * query to act on is given in headers.
+     */
+    public void setLabel(String label) {
+        this.label = label;
     }
 
     public TimestreamWriteClient getAwsTimestreamWriteClient() {

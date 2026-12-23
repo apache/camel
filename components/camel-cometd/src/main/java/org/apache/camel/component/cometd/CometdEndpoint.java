@@ -72,9 +72,9 @@ public class CometdEndpoint extends DefaultEndpoint implements EndpointServiceLo
                            + " all network interfaces; localhost accepts only local connections.")
     @Metadata(required = true)
     private String host;
-    @UriPath(description = "The TCP port that the embedded Jetty server listens on. The producers and consumers with the same"
-                           + " scheme, host and port share one server.")
-    @Metadata(required = true)
+    @UriPath(description = "The TCP port that the embedded Jetty server listens on. Without a port, cometd uses 80 and"
+                           + " cometds uses 443. The producers and consumers with the same scheme, host and port share one"
+                           + " server.")
     private int port;
     @UriPath(description = "The name of the Bayeux channel, which is the path of the URI, such as /channel/orders. The"
                            + " consumer receives the messages that clients publish to this channel, and the producer"
@@ -103,10 +103,16 @@ public class CometdEndpoint extends DefaultEndpoint implements EndpointServiceLo
     @UriParam(defaultValue = "1500",
               description = "Passed to the CometD servlet as the multiFrameInterval parameter, which CometD 9 does not read,"
                             + " so it has no effect.")
+    @Metadata(deprecationNote = "CometD 9 does not read the multiFrameInterval parameter of the servlet, so this option"
+                                + " has no effect. Remove it from the endpoint.")
+    @Deprecated
     private int multiFrameInterval = 1500;
     @UriParam(defaultValue = "true",
               description = "Passed to the CometD servlet as the JSONCommented parameter, which CometD 9 does not read, so it"
                             + " has no effect.")
+    @Metadata(deprecationNote = "CometD 9 does not read the JSONCommented parameter of the servlet, so this option has no"
+                                + " effect. Remove it from the endpoint.")
+    @Deprecated
     private boolean jsonCommented = true;
     @UriParam(label = "consumer",
               description = "Whether the consumer adds the attributes of the CometD session of the publishing client as"
@@ -116,10 +122,13 @@ public class CometdEndpoint extends DefaultEndpoint implements EndpointServiceLo
     @UriParam(defaultValue = "1", enums = "0,1,2",
               description = "Passed to the CometD servlet as the logLevel parameter, which CometD 9 does not read, so it has"
                             + " no effect. Set the level of the org.cometd loggers in the logging configuration instead.")
+    @Metadata(deprecationNote = "CometD 9 does not read the logLevel parameter of the servlet, so this option has no"
+                                + " effect. Set the level of the org.cometd loggers in the logging configuration instead.")
+    @Deprecated
     private int logLevel = 1;
     @UriParam(description = "Whether the server adds the Jetty CrossOriginFilter, which answers the CORS requests of the"
-                            + " origins in allowedOrigins. The filter is mapped to filterPath, so set that option too. The"
-                            + " first endpoint that starts the server of the host and port sets it.")
+                            + " origins in allowedOrigins. The filter is mapped to filterPath. The first endpoint that starts"
+                            + " the server of the host and port sets it.")
     private boolean crossOriginFilterOn;
     @UriParam(defaultValue = "*",
               description = "The comma-separated list of origins that the cross-origin filter allows, such as"
@@ -133,9 +142,10 @@ public class CometdEndpoint extends DefaultEndpoint implements EndpointServiceLo
                             + "mechanism. This option applies to the shared CometD server on the host and port; the "
                             + "first endpoint to configure the server sets this value.")
     private String allowedTransports = "websocket,long-polling";
-    @UriParam(description = "The servlet path pattern that the cross-origin filter is mapped to, such as /cometd/*. Used only"
-                            + " when crossOriginFilterOn is true; without a value the filter applies to no request.")
-    private String filterPath;
+    @UriParam(defaultValue = "/cometd/*",
+              description = "The servlet path pattern that the cross-origin filter is mapped to. The default is the path"
+                            + " of the CometD servlet. Used only when crossOriginFilterOn is true.")
+    private String filterPath = "/cometd/*";
     @UriParam(label = "producer",
               description = "Whether the producer disconnects the local session of its CometD service after each message it"
                             + " publishes to the channel. CometD does not sweep local sessions, so they stay in the server"
@@ -269,6 +279,7 @@ public class CometdEndpoint extends DefaultEndpoint implements EndpointServiceLo
         this.maxInterval = maxInterval;
     }
 
+    @Deprecated
     public int getMultiFrameInterval() {
         return multiFrameInterval;
     }
@@ -277,10 +288,12 @@ public class CometdEndpoint extends DefaultEndpoint implements EndpointServiceLo
      * Passed to the CometD servlet as the multiFrameInterval parameter, which CometD 9 does not read, so it has no
      * effect.
      */
+    @Deprecated
     public void setMultiFrameInterval(int multiFrameInterval) {
         this.multiFrameInterval = multiFrameInterval;
     }
 
+    @Deprecated
     public boolean isJsonCommented() {
         return jsonCommented;
     }
@@ -288,6 +301,7 @@ public class CometdEndpoint extends DefaultEndpoint implements EndpointServiceLo
     /**
      * Passed to the CometD servlet as the JSONCommented parameter, which CometD 9 does not read, so it has no effect.
      */
+    @Deprecated
     public void setJsonCommented(boolean commented) {
         jsonCommented = commented;
     }
@@ -305,6 +319,7 @@ public class CometdEndpoint extends DefaultEndpoint implements EndpointServiceLo
         return sessionHeadersEnabled;
     }
 
+    @Deprecated
     public int getLogLevel() {
         return logLevel;
     }
@@ -313,6 +328,7 @@ public class CometdEndpoint extends DefaultEndpoint implements EndpointServiceLo
      * Passed to the CometD servlet as the logLevel parameter, which CometD 9 does not read, so it has no effect. Set
      * the level of the org.cometd loggers in the logging configuration instead.
      */
+    @Deprecated
     public void setLogLevel(int logLevel) {
         this.logLevel = logLevel;
     }
@@ -336,8 +352,8 @@ public class CometdEndpoint extends DefaultEndpoint implements EndpointServiceLo
 
     /**
      * Whether the server adds the Jetty CrossOriginFilter, which answers the CORS requests of the origins in
-     * allowedOrigins. The filter is mapped to filterPath, so set that option too. The first endpoint that starts the
-     * server of the host and port sets it.
+     * allowedOrigins. The filter is mapped to filterPath. The first endpoint that starts the server of the host and
+     * port sets it.
      */
     public void setCrossOriginFilterOn(boolean crossOriginFilterOn) {
         this.crossOriginFilterOn = crossOriginFilterOn;
@@ -361,8 +377,8 @@ public class CometdEndpoint extends DefaultEndpoint implements EndpointServiceLo
     }
 
     /**
-     * The servlet path pattern that the cross-origin filter is mapped to, such as /cometd/*. Used only when
-     * crossOriginFilterOn is true; without a value the filter applies to no request.
+     * The servlet path pattern that the cross-origin filter is mapped to. The default is the path of the CometD
+     * servlet. Used only when crossOriginFilterOn is true.
      */
     public void setFilterPath(String filterPath) {
         this.filterPath = filterPath;

@@ -122,7 +122,8 @@ public class WatsonLanguageEndpoint extends DefaultEndpoint implements EndpointS
         return "https";
     }
 
-    private NaturalLanguageUnderstanding createNluClient() {
+    // package-private so a test can give a client that calls a local server
+    NaturalLanguageUnderstanding createNluClient() {
         IamAuthenticator authenticator = (new IamAuthenticator.Builder()).apikey(configuration.getApiKey()).build();
         NaturalLanguageUnderstanding service = new NaturalLanguageUnderstanding("2022-04-07", authenticator);
 

@@ -223,6 +223,10 @@ public class DebeziumMySqlComponentConfigurer extends PropertyConfigurerSupport 
         case "queryFetchSize": getOrCreateConfiguration(target).setQueryFetchSize(property(camelContext, int.class, value)); return true;
         case "resolvecreatetablelikeschema":
         case "resolveCreateTableLikeSchema": getOrCreateConfiguration(target).setResolveCreateTableLikeSchema(property(camelContext, boolean.class, value)); return true;
+        case "restartdelay":
+        case "restartDelay": getOrCreateConfiguration(target).setRestartDelay(property(camelContext, java.time.Duration.class, value).toMillis()); return true;
+        case "restartonfailure":
+        case "restartOnFailure": getOrCreateConfiguration(target).setRestartOnFailure(property(camelContext, boolean.class, value)); return true;
         case "retriablerestartconnectorwaitms":
         case "retriableRestartConnectorWaitMs": getOrCreateConfiguration(target).setRetriableRestartConnectorWaitMs(property(camelContext, java.time.Duration.class, value).toMillis()); return true;
         case "schemahistoryinternal":
@@ -518,6 +522,10 @@ public class DebeziumMySqlComponentConfigurer extends PropertyConfigurerSupport 
         case "queryFetchSize": return int.class;
         case "resolvecreatetablelikeschema":
         case "resolveCreateTableLikeSchema": return boolean.class;
+        case "restartdelay":
+        case "restartDelay": return long.class;
+        case "restartonfailure":
+        case "restartOnFailure": return boolean.class;
         case "retriablerestartconnectorwaitms":
         case "retriableRestartConnectorWaitMs": return long.class;
         case "schemahistoryinternal":
@@ -814,6 +822,10 @@ public class DebeziumMySqlComponentConfigurer extends PropertyConfigurerSupport 
         case "queryFetchSize": return getOrCreateConfiguration(target).getQueryFetchSize();
         case "resolvecreatetablelikeschema":
         case "resolveCreateTableLikeSchema": return getOrCreateConfiguration(target).isResolveCreateTableLikeSchema();
+        case "restartdelay":
+        case "restartDelay": return getOrCreateConfiguration(target).getRestartDelay();
+        case "restartonfailure":
+        case "restartOnFailure": return getOrCreateConfiguration(target).isRestartOnFailure();
         case "retriablerestartconnectorwaitms":
         case "retriableRestartConnectorWaitMs": return getOrCreateConfiguration(target).getRetriableRestartConnectorWaitMs();
         case "schemahistoryinternal":

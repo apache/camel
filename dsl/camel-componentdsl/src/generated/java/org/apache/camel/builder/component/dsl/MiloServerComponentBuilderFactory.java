@@ -52,12 +52,13 @@ public interface MiloServerComponentBuilderFactory {
      */
     interface MiloServerComponentBuilder extends ComponentBuilder<MiloServerComponent> {
     
+        
         /**
-         * The application name of the server. If not set, Apache Camel Milo
-         * Server is used.
+         * The application name of the server.
          * 
          * The option is a: &lt;code&gt;java.lang.String&lt;/code&gt; type.
          * 
+         * Default: Apache Camel Milo Server
          * Group: common
          * 
          * &#64;param applicationName the value to set
@@ -68,12 +69,13 @@ public interface MiloServerComponentBuilderFactory {
             return this;
         }
     
+        
         /**
-         * The application URI of the server. If not set,
-         * urn:org:apache:camel:milo:server is used.
+         * The application URI of the server.
          * 
          * The option is a: &lt;code&gt;java.lang.String&lt;/code&gt; type.
          * 
+         * Default: urn:org:apache:camel:milo:server
          * Group: common
          * 
          * &#64;param applicationUri the value to set
@@ -84,6 +86,7 @@ public interface MiloServerComponentBuilderFactory {
             return this;
         }
     
+        
         /**
          * A comma-separated list of the local addresses that the server binds
          * to. If not set, it binds to localhost. For each address, the server
@@ -92,6 +95,7 @@ public interface MiloServerComponentBuilderFactory {
          * 
          * The option is a: &lt;code&gt;java.lang.String&lt;/code&gt; type.
          * 
+         * Default: localhost
          * Group: common
          * 
          * &#64;param bindAddresses the value to set
@@ -171,12 +175,13 @@ public interface MiloServerComponentBuilderFactory {
             return this;
         }
     
+        
         /**
-         * The product URI of the server. If not set, urn:org:apache:camel:milo
-         * is used.
+         * The product URI of the server.
          * 
          * The option is a: &lt;code&gt;java.lang.String&lt;/code&gt; type.
          * 
+         * Default: urn:org:apache:camel:milo
          * Group: common
          * 
          * &#64;param productUri the value to set
@@ -362,10 +367,11 @@ public interface MiloServerComponentBuilderFactory {
     
         /**
          * The security policies of the endpoints of the server, as a Set of
-         * org.eclipse.milo.opcua.stack.core.security.SecurityPolicy. Only None
-         * and Basic256Sha256 create endpoints, Basic256Sha256 with the security
-         * mode SignAndEncrypt. If neither this option nor securityPoliciesById
-         * is set, the endpoints use None.
+         * org.eclipse.milo.opcua.stack.core.security.SecurityPolicy. Each
+         * policy other than None gets a TCP endpoint with the security mode
+         * SignAndEncrypt and an HTTPS endpoint with the security mode Sign. If
+         * neither this option nor securityPoliciesById is set, the endpoints
+         * use None.
          * 
          * The option is a:
          * &lt;code&gt;java.util.Set&amp;lt;org.eclipse.milo.opcua.stack.core.security.SecurityPolicy&amp;gt;&lt;/code&gt; type.
@@ -384,8 +390,7 @@ public interface MiloServerComponentBuilderFactory {
          * A comma-separated list of the security policies of the endpoints of
          * the server, as URIs or as names of
          * org.eclipse.milo.opcua.stack.core.security.SecurityPolicy. They are
-         * added to the securityPolicies option. Only None and Basic256Sha256
-         * create endpoints.
+         * added to the securityPolicies option.
          * 
          * The option is a: &lt;code&gt;java.lang.String&lt;/code&gt; type.
          * 
@@ -417,6 +422,7 @@ public interface MiloServerComponentBuilderFactory {
             return this;
         }
     
+        
         /**
          * The security policy of the UserName user token policy, which the
          * client uses to encrypt the password, as a name of
@@ -427,6 +433,7 @@ public interface MiloServerComponentBuilderFactory {
          * The option is a:
          * &lt;code&gt;org.eclipse.milo.opcua.stack.core.security.SecurityPolicy&lt;/code&gt; type.
          * 
+         * Default: Basic256Sha256
          * Group: security
          * 
          * &#64;param usernameSecurityPolicyUri the value to set

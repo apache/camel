@@ -36,7 +36,7 @@ public class IAM2Configuration implements Cloneable, AwsCommonConfiguration {
                             + " autowired, the credentials, region, proxy, endpoint override and trustAllCertificates options"
                             + " are not used to build a client. The Camel endpoint does not close a client that is set or"
                             + " autowired.")
-    @Metadata(autowired = true)
+    @Metadata(label = "advanced", autowired = true)
     private IamClient iamClient;
     @UriParam(label = "security", security = "secret",
               description = "The access key ID of the AWS credentials, used together with the secretKey option. It is not"

@@ -63,8 +63,13 @@ public class CometdProducer extends DefaultProducer implements CometdProducerCon
 
     @Override
     public void doStop() throws Exception {
-        super.stop();
+        if (service != null) {
+            // the service belongs to the server of this start: a restarted producer may get another server
+            service.getLocalSession().disconnect();
+            service = null;
+        }
         endpoint.disconnect(this);
+        super.doStop();
     }
 
     @Override
@@ -117,6 +122,9 @@ public class CometdProducer extends DefaultProducer implements CometdProducerCon
                             exchange.getIn());
                     channel.publish(serverSession, mutable, new Promise<>() {
                     });
+                } else {
+                    LOG.debug("Message not published as no client or consumer is subscribed to the channel {}: {}",
+                            channelName, exchange);
                 }
             } finally {
                 if (disconnectLocalSession && serverSession.isLocalSession()) {

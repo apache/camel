@@ -58,7 +58,7 @@ public class WordpressPostOperationTest extends WordpressComponentTestSupport {
     @Test
     public void testInsertPost() throws InterruptedException {
         MockEndpoint mock = getMockEndpoint("mock:resultInsert");
-        mock.expectedBodyReceived().body(Post.class);
+        mock.message(0).body().isInstanceOf(Post.class);
         mock.expectedMessageCount(1);
 
         final Post request = new Post();
@@ -75,7 +75,7 @@ public class WordpressPostOperationTest extends WordpressComponentTestSupport {
     @Test
     public void testUpdatePost() throws InterruptedException {
         MockEndpoint mock = getMockEndpoint("mock:resultUpdate");
-        mock.expectedBodyReceived().body(Post.class);
+        mock.message(0).body().isInstanceOf(Post.class);
         mock.expectedMessageCount(1);
 
         final Post request = new Post();
@@ -149,7 +149,7 @@ public class WordpressPostOperationTest extends WordpressComponentTestSupport {
     @Test
     public void testDeletePost() throws InterruptedException {
         MockEndpoint mock = getMockEndpoint("mock:resultDelete");
-        mock.expectedBodyReceived().body(Post.class);
+        mock.message(0).body().isInstanceOf(Post.class);
         mock.expectedMessageCount(1);
 
         final Post response = (Post) template.requestBody("direct:deletePost", "");

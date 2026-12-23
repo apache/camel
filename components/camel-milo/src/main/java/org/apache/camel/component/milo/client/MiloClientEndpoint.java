@@ -82,38 +82,38 @@ public class MiloClientEndpoint extends DefaultEndpoint {
                             + " value is of.")
     private String nodes;
 
-    @UriParam(description = "The node ID of a method. When set, the producer calls this method on the object of the node"
+    @UriParam(label = "producer",
+              description = "The node ID of a method. When set, the producer calls this method on the object of the node"
                             + " option, with the input arguments from the body, instead of writing the body to the node.")
     private String method;
 
-    @UriParam(defaultValue = "1000.0",
+    @UriParam(label = "consumer", defaultValue = "1000.0",
               description = "The sampling interval in milliseconds that the consumer requests for its monitored items: how"
                             + " often the server checks the node for a change.")
     private Double samplingInterval = 1000.0;
 
-    @UriParam(description = "The queue size used for OPC UA subscriptions. If not set, a queue size of 1 is requested.")
+    @UriParam(label = "consumer",
+              description = "The queue size used for OPC UA subscriptions. If not set, a queue size of 1 is requested.")
     private Integer queueSize;
 
     @UriParam
     private MiloClientConfiguration configuration;
 
-    @UriParam(description = "Whether the producer waits for the outcome of a write or method call and sets it as the"
+    @UriParam(label = "producer",
+              description = "Whether the producer waits for the outcome of a write or method call and sets it as the"
                             + " body: the StatusCode of a write, or the CallMethodResult of a method call. If false, the"
-                            + " route goes on at once and a failed request is not reported. The CamelMiloAwait header"
-                            + " replaces this option. Reads (with the CamelMiloNodeIds header) always wait and set the"
-                            + " List of DataValue of the nodes read.")
+                            + " route goes on at once and a failed request is only logged at WARN level. The"
+                            + " CamelMiloAwait header replaces this option. Reads (with the CamelMiloNodeIds header) always"
+                            + " wait and set the List of DataValue of the nodes read.")
     private boolean defaultAwaitWrites;
 
-    @UriParam(defaultValue = "true",
+    @UriParam(label = "consumer", defaultValue = "true",
               description = "Omit a data change whose value is null and whose status is Good. A data change with a Bad or"
                             + " Uncertain status is always delivered.")
     private boolean omitNullValues = true;
 
     @UriParam
     private MonitorFilterConfiguration monitorFilterConfiguration;
-
-    @UriParam
-    private MonitorFilterType monitorFilterType;
 
     public MiloClientEndpoint(final String uri, final MiloClientComponent component, final String endpointUri,
                               final MiloClientConnectionManager connectionManager) {
@@ -253,20 +253,23 @@ public class MiloClientEndpoint extends DefaultEndpoint {
 
     /**
      * Whether the producer waits for the outcome of a write or method call and sets it as the body: the StatusCode of a
-     * write, or the CallMethodResult of a method call. If false, the route goes on at once and a failed request is not
-     * reported. The CamelMiloAwait header replaces this option. Reads (with the CamelMiloNodeIds header) always wait
-     * and set the List of DataValue of the nodes read.
+     * write, or the CallMethodResult of a method call. If false, the route goes on at once and a failed request is only
+     * logged at WARN level. The CamelMiloAwait header replaces this option. Reads (with the CamelMiloNodeIds header)
+     * always wait and set the List of DataValue of the nodes read.
      */
     public void setDefaultAwaitWrites(final boolean defaultAwaitWrites) {
         this.defaultAwaitWrites = defaultAwaitWrites;
     }
 
     public MonitorFilterType getMonitorFilterType() {
-        return monitorFilterType;
+        return monitorFilterConfiguration.getMonitorFilterType();
     }
 
+    /**
+     * Sets the monitorFilterType option of {@link #getMonitorFilterConfiguration()}, which the consumer uses.
+     */
     public void setMonitorFilterType(MonitorFilterType monitorFilterType) {
-        this.monitorFilterType = monitorFilterType;
+        monitorFilterConfiguration.setMonitorFilterType(monitorFilterType);
     }
 
     public boolean isOmitNullValues() {

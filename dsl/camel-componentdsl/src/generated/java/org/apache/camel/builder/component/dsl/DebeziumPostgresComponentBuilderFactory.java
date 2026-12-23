@@ -62,7 +62,7 @@ public interface DebeziumPostgresComponentBuilderFactory {
          * The option is a: &lt;code&gt;java.util.Map&amp;lt;java.lang.String,
          * java.lang.Object&amp;gt;&lt;/code&gt; type.
          * 
-         * Group: common
+         * Group: consumer
          * 
          * &#64;param additionalProperties the value to set
          * &#64;return the dsl builder
@@ -123,7 +123,8 @@ public interface DebeziumPostgresComponentBuilderFactory {
          * The converter class that Camel passes to Debezium as
          * internal.key.converter. Debezium does not read this property: it
          * always stores the keys of the offsets as JSON, so this option has no
-         * effect.
+         * effect. Deprecation note: Debezium 3.x does not read
+         * internal.key.converter. Remove this option; there is no replacement.
          * 
          * The option is a: &lt;code&gt;java.lang.String&lt;/code&gt; type.
          * 
@@ -133,6 +134,7 @@ public interface DebeziumPostgresComponentBuilderFactory {
          * &#64;param internalKeyConverter the value to set
          * &#64;return the dsl builder
          */
+        @Deprecated
         default DebeziumPostgresComponentBuilder internalKeyConverter(java.lang.String internalKeyConverter) {
             doSetProperty("internalKeyConverter", internalKeyConverter);
             return this;
@@ -143,7 +145,9 @@ public interface DebeziumPostgresComponentBuilderFactory {
          * The converter class that Camel passes to Debezium as
          * internal.value.converter. Debezium does not read this property: it
          * always stores the values of the offsets as JSON, so this option has
-         * no effect.
+         * no effect. Deprecation note: Debezium 3.x does not read
+         * internal.value.converter. Remove this option; there is no
+         * replacement.
          * 
          * The option is a: &lt;code&gt;java.lang.String&lt;/code&gt; type.
          * 
@@ -153,11 +157,13 @@ public interface DebeziumPostgresComponentBuilderFactory {
          * &#64;param internalValueConverter the value to set
          * &#64;return the dsl builder
          */
+        @Deprecated
         default DebeziumPostgresComponentBuilder internalValueConverter(java.lang.String internalValueConverter) {
             doSetProperty("internalValueConverter", internalValueConverter);
             return this;
         }
     
+        
         /**
          * The Java class that decides when the offsets are committed. It must
          * implement io.debezium.engine.spi.OffsetCommitPolicy. The default
@@ -166,6 +172,8 @@ public interface DebeziumPostgresComponentBuilderFactory {
          * 
          * The option is a: &lt;code&gt;java.lang.String&lt;/code&gt; type.
          * 
+         * Default:
+         * io.debezium.engine.spi.OffsetCommitPolicy$PeriodicCommitOffsetPolicy
          * Group: consumer
          * 
          * &#64;param offsetCommitPolicy the value to set
@@ -304,6 +312,47 @@ public interface DebeziumPostgresComponentBuilderFactory {
          */
         default DebeziumPostgresComponentBuilder offsetStorageTopic(java.lang.String offsetStorageTopic) {
             doSetProperty("offsetStorageTopic", offsetStorageTopic);
+            return this;
+        }
+    
+        
+        /**
+         * How long to wait before a failed engine is restarted, when
+         * restartOnFailure is true. The default is 10 seconds.
+         * 
+         * The option is a: &lt;code&gt;long&lt;/code&gt; type.
+         * 
+         * Default: 10000
+         * Group: consumer
+         * 
+         * &#64;param restartDelay the value to set
+         * &#64;return the dsl builder
+         */
+        default DebeziumPostgresComponentBuilder restartDelay(long restartDelay) {
+            doSetProperty("restartDelay", restartDelay);
+            return this;
+        }
+    
+        
+        /**
+         * Whether to start a new Debezium engine, after restartDelay, when the
+         * engine fails after the consumer has started. It continues from the
+         * stored offsets, and is tried again until it runs or the consumer is
+         * stopped. Each failure is reported to the exception handler, and the
+         * health check is DOWN until the new engine polls. When false, the
+         * consumer receives no more events after such a failure until the route
+         * is restarted.
+         * 
+         * The option is a: &lt;code&gt;boolean&lt;/code&gt; type.
+         * 
+         * Default: false
+         * Group: consumer
+         * 
+         * &#64;param restartOnFailure the value to set
+         * &#64;return the dsl builder
+         */
+        default DebeziumPostgresComponentBuilder restartOnFailure(boolean restartOnFailure) {
+            doSetProperty("restartOnFailure", restartOnFailure);
             return this;
         }
     
@@ -2859,6 +2908,8 @@ public interface DebeziumPostgresComponentBuilderFactory {
             case "offsetStoragePartitions": getOrCreateConfiguration((DebeziumPostgresComponent) component).setOffsetStoragePartitions((int) value); return true;
             case "offsetStorageReplicationFactor": getOrCreateConfiguration((DebeziumPostgresComponent) component).setOffsetStorageReplicationFactor((int) value); return true;
             case "offsetStorageTopic": getOrCreateConfiguration((DebeziumPostgresComponent) component).setOffsetStorageTopic((java.lang.String) value); return true;
+            case "restartDelay": getOrCreateConfiguration((DebeziumPostgresComponent) component).setRestartDelay((long) value); return true;
+            case "restartOnFailure": getOrCreateConfiguration((DebeziumPostgresComponent) component).setRestartOnFailure((boolean) value); return true;
             case "autowiredEnabled": ((DebeziumPostgresComponent) component).setAutowiredEnabled((boolean) value); return true;
             case "binaryHandlingMode": getOrCreateConfiguration((DebeziumPostgresComponent) component).setBinaryHandlingMode((java.lang.String) value); return true;
             case "columnExcludeList": getOrCreateConfiguration((DebeziumPostgresComponent) component).setColumnExcludeList((java.lang.String) value); return true;

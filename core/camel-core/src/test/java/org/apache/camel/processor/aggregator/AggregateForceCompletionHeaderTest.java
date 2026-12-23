@@ -71,6 +71,8 @@ public class AggregateForceCompletionHeaderTest extends ContextTestSupport {
         getMockEndpoint("mock:aggregated").expectedBodiesReceivedInAnyOrder("test1test3", "test2test4", "test5");
         getMockEndpoint("mock:aggregated").expectedPropertyReceived(Exchange.AGGREGATED_COMPLETED_BY, "force");
         getMockEndpoint("mock:aggregated").allMessages().header(Exchange.AGGREGATION_COMPLETE_ALL_GROUPS_INCLUSIVE).isNull();
+        getMockEndpoint("mock:aggregated").allMessages().exchangeProperty(Exchange.AGGREGATION_COMPLETE_ALL_GROUPS_INCLUSIVE)
+                .isNull();
 
         // now send a message to trigger completion of all groups, message
         // should be aggregated
@@ -82,12 +84,65 @@ public class AggregateForceCompletionHeaderTest extends ContextTestSupport {
         assertMockEndpointsSatisfied();
     }
 
+    @Test
+    public void testForceCompletionTrueInclusiveProperty() throws Exception {
+
+        getMockEndpoint("mock:aggregated").expectedMessageCount(0);
+
+        template.sendBodyAndHeader("direct:start", "test1", "id", "1");
+        template.sendBodyAndHeader("direct:start", "test2", "id", "2");
+        template.sendBodyAndHeader("direct:start", "test3", "id", "1");
+        template.sendBodyAndHeader("direct:start", "test4", "id", "2");
+
+        assertMockEndpointsSatisfied();
+
+        getMockEndpoint("mock:aggregated").expectedMessageCount(3);
+        getMockEndpoint("mock:aggregated").expectedBodiesReceivedInAnyOrder("test1test3", "test2test4", "test5");
+        getMockEndpoint("mock:aggregated").expectedPropertyReceived(Exchange.AGGREGATED_COMPLETED_BY, "force");
+        getMockEndpoint("mock:aggregated").allMessages().header(Exchange.AGGREGATION_COMPLETE_ALL_GROUPS_INCLUSIVE).isNull();
+        getMockEndpoint("mock:aggregated").allMessages().exchangeProperty(Exchange.AGGREGATION_COMPLETE_ALL_GROUPS_INCLUSIVE)
+                .isNull();
+
+        // now send a message with exchange property to trigger completion of all groups,
+        // message should be aggregated
+        template.send("direct:start", exchange -> {
+            exchange.getIn().setHeader("id", "3");
+            exchange.getIn().setBody("test5");
+            exchange.setProperty(Exchange.AGGREGATION_COMPLETE_ALL_GROUPS_INCLUSIVE, true);
+        });
+
+        assertMockEndpointsSatisfied();
+    }
+
+    @Test
+    public void testForceCompletionTrueInclusiveSplitProperty() throws Exception {
+
+        getMockEndpoint("mock:aggregated").expectedMessageCount(2);
+        getMockEndpoint("mock:aggregated").expectedBodiesReceivedInAnyOrder("ac", "bd");
+        getMockEndpoint("mock:aggregated").expectedPropertyReceived(Exchange.AGGREGATED_COMPLETED_BY, "force");
+        getMockEndpoint("mock:aggregated").allMessages().header(Exchange.AGGREGATION_COMPLETE_ALL_GROUPS_INCLUSIVE).isNull();
+        getMockEndpoint("mock:aggregated").allMessages().exchangeProperty(Exchange.AGGREGATION_COMPLETE_ALL_GROUPS_INCLUSIVE)
+                .isNull();
+
+        template.sendBody("direct:split", "1:a,2:b,1:c,2:d");
+
+        assertMockEndpointsSatisfied();
+    }
+
     @Override
     protected RouteBuilder createRouteBuilder() {
         return new RouteBuilder() {
 
             @Override
             public void configure() {
+
+                from("direct:split")
+                        .split(body().tokenize(","))
+                        .setHeader("id", simple("${body.substring(0, 1)}"))
+                        .setBody(simple("${body.substring(2)}"))
+                        .setProperty(Exchange.AGGREGATION_COMPLETE_ALL_GROUPS_INCLUSIVE,
+                                exchangeProperty(Exchange.SPLIT_COMPLETE))
+                        .to("direct:start");
 
                 from("direct:start").aggregate(header("id"), new MyAggregationStrategy()).completionSize(10)
                         .to("mock:aggregated");

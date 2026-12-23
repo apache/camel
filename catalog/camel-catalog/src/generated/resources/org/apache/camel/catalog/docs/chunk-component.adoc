@@ -24,8 +24,10 @@ generate responses for requests.
 chunk:templateName[?options]
 ----------------------------
 
-Where *templateName* is the classpath-local URI of the template to
-invoke.
+Where *templateName* is the name of the template to invoke. A name without a scheme, such as
+`mytemplate`, is a template file of the theme folder: Chunk loads the file `mytemplate.chtml` from the
+_themes_ folder of the working directory first, then from the _themes_ folder on the classpath.
+A name with a scheme, such as `classpath:`, `file:` or `http:`, is loaded as a resource.
 
 You can append query options to the URI in the following format: `?option=value&option=value&...`
 
@@ -38,9 +40,9 @@ include::partial$component-endpoint-headers.adoc[]
 
 
 Chunk component will look for a specific template in the _themes_ folder
-with extensions _.chtml_ or _.cxml. _If you need to specify a different
-folder or extensions, you will need to use the specific options listed
-above.
+with the extension _.chtml_. If you need to specify a different
+folder or extension, you will need to use the `themeFolder`, `themeSubfolder` and `extension`
+options listed above.
 
 == Usage
 

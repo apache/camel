@@ -20,7 +20,9 @@ import java.io.InputStream;
 
 import org.apache.camel.Exchange;
 import org.apache.camel.Expression;
+import org.apache.camel.InvalidPayloadException;
 import org.apache.camel.Message;
+import org.apache.camel.RuntimeCamelException;
 
 /**
  * TarSplitter the expression builder which can be used after the splitter Based on the ZipSplitter from camel-zipfile
@@ -38,6 +40,9 @@ public class TarSplitter implements Expression {
     public Object evaluate(Exchange exchange) {
         Message inputMessage = exchange.getIn();
         InputStream inputStream = inputMessage.getBody(InputStream.class);
+        if (inputStream == null) {
+            throw new RuntimeCamelException(new InvalidPayloadException(exchange, InputStream.class, inputMessage));
+        }
         TarIterator tarIterator = new TarIterator(exchange, inputStream);
         tarIterator.setMaxDecompressedSize(maxDecompressedSize);
         return tarIterator;
