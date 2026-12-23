@@ -315,8 +315,8 @@ public interface LumberjackEndpointBuilderFactory {
          * Path parameter: host (required)
          * The host name or IP address of the network interface to listen on for
          * the connections of the Lumberjack clients, such as 0.0.0.0 to listen
-         * on all the interfaces. An IPv6 address literal is not supported, as
-         * the first colon ends the host.
+         * on all the interfaces. Enclose an IPv6 address literal in brackets,
+         * such as [::1] or [::].
          * 
          * Path parameter: port
          * The TCP port to listen on for the connections of the Lumberjack
@@ -343,8 +343,8 @@ public interface LumberjackEndpointBuilderFactory {
          * Path parameter: host (required)
          * The host name or IP address of the network interface to listen on for
          * the connections of the Lumberjack clients, such as 0.0.0.0 to listen
-         * on all the interfaces. An IPv6 address literal is not supported, as
-         * the first colon ends the host.
+         * on all the interfaces. Enclose an IPv6 address literal in brackets,
+         * such as [::1] or [::].
          * 
          * Path parameter: port
          * The TCP port to listen on for the connections of the Lumberjack

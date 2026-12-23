@@ -18,6 +18,7 @@ package org.apache.camel.component.lumberjack.io;
 
 import java.net.InetSocketAddress;
 import java.util.concurrent.ThreadFactory;
+import java.util.function.Supplier;
 
 import javax.net.ssl.SSLContext;
 
@@ -31,6 +32,7 @@ import io.netty.channel.nio.NioIoHandler;
 import io.netty.channel.socket.nio.NioServerSocketChannel;
 import io.netty.util.concurrent.DefaultEventExecutorGroup;
 import io.netty.util.concurrent.EventExecutorGroup;
+import org.apache.camel.spi.ExceptionHandler;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -48,6 +50,7 @@ public final class LumberjackServer {
     private final LumberjackMessageProcessor messageProcessor;
     private final int maxFrameSize;
     private final long maxDecompressedSize;
+    private final Supplier<ExceptionHandler> exceptionHandler;
 
     private EventExecutorGroup executorService;
     private EventLoopGroup bossGroup;
@@ -56,6 +59,19 @@ public final class LumberjackServer {
 
     public LumberjackServer(String host, int port, SSLContext sslContext, ThreadFactory threadFactory,
                             LumberjackMessageProcessor messageProcessor, int maxFrameSize, long maxDecompressedSize) {
+        this(host, port, sslContext, threadFactory, messageProcessor, maxFrameSize, maxDecompressedSize, null);
+    }
+
+    /**
+     * Creates the server.
+     *
+     * @param exceptionHandler gives the handler of the errors that close a connection, such as a malformed frame (the
+     *                         exception handler of the consumer); when {@code null} or when it gives {@code null}, the
+     *                         error is logged at WARN level
+     */
+    public LumberjackServer(String host, int port, SSLContext sslContext, ThreadFactory threadFactory,
+                            LumberjackMessageProcessor messageProcessor, int maxFrameSize, long maxDecompressedSize,
+                            Supplier<ExceptionHandler> exceptionHandler) {
         this.host = host;
         this.port = port;
         this.sslContext = sslContext;
@@ -63,6 +79,7 @@ public final class LumberjackServer {
         this.messageProcessor = messageProcessor;
         this.maxFrameSize = maxFrameSize;
         this.maxDecompressedSize = maxDecompressedSize;
+        this.exceptionHandler = exceptionHandler;
     }
 
     /**
@@ -83,7 +100,7 @@ public final class LumberjackServer {
         // Create the channel initializer
         ChannelHandler initializer
                 = new LumberjackChannelInitializer(
-                        sslContext, executorService, messageProcessor, maxFrameSize, maxDecompressedSize);
+                        sslContext, executorService, messageProcessor, maxFrameSize, maxDecompressedSize, exceptionHandler);
 
         // Bootstrap the netty server
         ServerBootstrap serverBootstrap = new ServerBootstrap()

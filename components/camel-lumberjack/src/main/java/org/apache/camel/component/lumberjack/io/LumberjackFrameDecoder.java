@@ -119,6 +119,12 @@ final class LumberjackFrameDecoder extends ByteToMessageDecoder {
                 default:
                     throw new RuntimeCamelException("Unsupported frame type=" + frameType);
             }
+        } catch (Exception e) {
+            // the connection is closed after this error: drop the buffered bytes, so they are not decoded again (and
+            // the error reported again) when the decoder decodes what is left as the channel becomes inactive
+            in.skipBytes(in.readableBytes());
+            frameDecoded = true;
+            throw e;
         } finally {
             if (!frameDecoded) {
                 LOG.debug("Not enough data to decode a complete frame, retry when more data is available. Reader index was {}",
@@ -143,6 +149,7 @@ final class LumberjackFrameDecoder extends ByteToMessageDecoder {
 
         Object jsonMessage = jackson.readValue(jsonStr, Object.class);
 
+        checkWindowStarted(TYPE_JSON);
         window.addMessage(new LumberjackMessage(sequenceNumber, jsonMessage));
         sendWindowIfComplete(out);
         return true;
@@ -173,6 +180,7 @@ final class LumberjackFrameDecoder extends ByteToMessageDecoder {
             dataMessage.put(key, value);
         }
 
+        checkWindowStarted(TYPE_DATA);
         window.addMessage(new LumberjackMessage(sequenceNumber, dataMessage));
         sendWindowIfComplete(out);
         return true;
@@ -284,6 +292,19 @@ final class LumberjackFrameDecoder extends ByteToMessageDecoder {
             throw new TooLongFrameException(
                     "Declared length " + length + " in Lumberjack frame exceeds the configured maxFrameSize of "
                                             + maxFrameSize);
+        }
+    }
+
+    /**
+     * A data (D) or JSON (J) frame belongs to the window that a window (W) frame starts: reject a message frame that
+     * comes before any window frame, as the protocol error it is.
+     *
+     * @param frameType the type of the message frame
+     */
+    private void checkWindowStarted(int frameType) {
+        if (window == null) {
+            throw new CorruptedFrameException(
+                    "Lumberjack frame of type " + (char) frameType + " received before a window (W) frame");
         }
     }
 

@@ -34,7 +34,8 @@ public class LumberjackConsumer extends DefaultConsumer {
                               int maxFrameSize, long maxDecompressedSize) {
         super(endpoint, processor);
         lumberjackServer = new LumberjackServer(
-                host, port, sslContext, getThreadFactory(), this::onMessageReceived, maxFrameSize, maxDecompressedSize);
+                host, port, sslContext, getThreadFactory(), this::onMessageReceived, maxFrameSize, maxDecompressedSize,
+                this::getExceptionHandler);
     }
 
     @Override

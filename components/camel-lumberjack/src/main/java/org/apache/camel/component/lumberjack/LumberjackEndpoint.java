@@ -48,8 +48,8 @@ public class LumberjackEndpoint extends DefaultEndpoint {
     static final long DEFAULT_MAX_DECOMPRESSED_SIZE = 134217728L;
 
     @UriPath(description = "The host name or IP address of the network interface to listen on for the connections of"
-                           + " the Lumberjack clients, such as 0.0.0.0 to listen on all the interfaces. An IPv6 address literal"
-                           + " is not supported, as the first colon ends the host.")
+                           + " the Lumberjack clients, such as 0.0.0.0 to listen on all the interfaces. Enclose an IPv6"
+                           + " address literal in brackets, such as [::1] or [::].")
     @Metadata(required = true)
     private final String host;
     @UriPath(description = "The TCP port to listen on for the connections of the Lumberjack clients. 0 lets the"
@@ -96,7 +96,18 @@ public class LumberjackEndpoint extends DefaultEndpoint {
 
     @Override
     public LumberjackConsumer createConsumer(Processor processor) throws Exception {
-        return new LumberjackConsumer(this, processor, host, port, provideSSLContext(), maxFrameSize, maxDecompressedSize);
+        LumberjackConsumer consumer
+                = new LumberjackConsumer(this, processor, host, port, provideSSLContext(), maxFrameSize, maxDecompressedSize);
+        configureConsumer(consumer);
+        return consumer;
+    }
+
+    public String getHost() {
+        return host;
+    }
+
+    public int getPort() {
+        return port;
     }
 
     public SSLContextParameters getSslContextParameters() {
