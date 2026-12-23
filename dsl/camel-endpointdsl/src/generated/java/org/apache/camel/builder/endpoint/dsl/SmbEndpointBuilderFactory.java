@@ -3344,7 +3344,9 @@ public interface SmbEndpointBuilderFactory {
          * rename. It applies to every rename: the move, preMove and moveFailed
          * options and the rename read lock of the consumer, and the
          * tempFileName option and fileExist=Move of the producer. It takes
-         * precedence over copyAndDeleteOnRenameFail.
+         * precedence over copyAndDeleteOnRenameFail. With readLock=rename, each
+         * read lock attempt copies the whole file twice (to the lock name and
+         * back), so use another read lock for large files.
          * 
          * The option is a: <code>boolean</code> type.
          * 
@@ -3364,7 +3366,9 @@ public interface SmbEndpointBuilderFactory {
          * rename. It applies to every rename: the move, preMove and moveFailed
          * options and the rename read lock of the consumer, and the
          * tempFileName option and fileExist=Move of the producer. It takes
-         * precedence over copyAndDeleteOnRenameFail.
+         * precedence over copyAndDeleteOnRenameFail. With readLock=rename, each
+         * read lock attempt copies the whole file twice (to the lock name and
+         * back), so use another read lock for large files.
          * 
          * The option will be converted to a <code>boolean</code> type.
          * 
