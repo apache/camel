@@ -46,6 +46,8 @@ public abstract class BindyAbstractFactory implements BindyFactory {
     protected FormatFactory formatFactory;
     protected Set<Class<?>> models;
     protected Set<String> modelClassNames;
+    // the @Link field that brought each linked class into the model, to name it when the class cannot be created
+    private final Map<Class<?>, Field> linkFieldsByType = new HashMap<>();
     protected String crlf;
     protected String eol;
 
@@ -74,6 +76,7 @@ public abstract class BindyAbstractFactory implements BindyFactory {
     public void initModel() throws Exception {
         models = new HashSet<>();
         modelClassNames = new HashSet<>();
+        linkFieldsByType.clear();
 
         loadModels(type);
     }
@@ -95,7 +98,7 @@ public abstract class BindyAbstractFactory implements BindyFactory {
                 if (LOG.isDebugEnabled()) {
                     LOG.debug("Class linked: {}, Field: {}", field.getType(), field);
                 }
-                checkLinkFieldType(field);
+                linkFieldsByType.putIfAbsent(field.getType(), field);
 
                 models.add(field.getType());
                 modelClassNames.add(field.getType().getName());
@@ -124,34 +127,10 @@ public abstract class BindyAbstractFactory implements BindyFactory {
     }
 
     /**
-     * Checks that the types of the {@link Link} fields of the model, and of the classes it links, can be created by
-     * Bindy, so a model with an interface or an abstract class as a link fails when the data format starts, and not on
-     * the first message.
-     *
-     * @param  root                     the model class
-     * @throws IllegalArgumentException if a {@link Link} field does not have a concrete class as type
+     * Checks that Bindy can create the type of a {@link Link} field, which it only needs on unmarshal: marshal reads
+     * the linked object that the model already has, so a model with an abstract class or an interface as a link can be
+     * marshalled.
      */
-    public static void checkLinkFields(Class<?> root) {
-        checkLinkFields(root, new HashSet<>());
-    }
-
-    private static void checkLinkFields(Class<?> model, Set<Class<?>> visited) {
-        if (!visited.add(model)) {
-            return;
-        }
-        for (Field field : model.getDeclaredFields()) {
-            if (field.getAnnotation(Link.class) != null) {
-                checkLinkFieldType(field);
-                checkLinkFields(field.getType(), visited);
-            }
-            if (field.getAnnotation(OneToMany.class) != null
-                    && field.getGenericType() instanceof ParameterizedType listType
-                    && listType.getActualTypeArguments()[0] instanceof Class<?> clazz) {
-                checkLinkFields(clazz, visited);
-            }
-        }
-    }
-
     private static void checkLinkFieldType(Field field) {
         Class<?> type = field.getType();
         if (type.isInterface() || type.isPrimitive() || type.isArray() || Modifier.isAbstract(type.getModifiers())) {
@@ -207,6 +186,10 @@ public abstract class BindyAbstractFactory implements BindyFactory {
         Map<String, Object> mapModel = new HashMap<>();
 
         for (Class<?> cl : models) {
+            Field linkField = linkFieldsByType.get(cl);
+            if (linkField != null) {
+                checkLinkFieldType(linkField);
+            }
             Object obj = ObjectHelper.newInstance(cl);
 
             // Add instance of the class to the Map Model

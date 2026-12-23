@@ -3703,4 +3703,11 @@ mandatory-field check counted both. Give each field its own position.
 Positions with gaps (for example `1`, `2`, `4`) are still allowed, and the default values of such a model are now also
 set when a line has fewer fields than the model, instead of failing with a `NullPointerException`. The default values
 are now also set when a line only misses its last field (with or without gaps in the positions): before, they were only
-set when the line was short by more than one field.
+set when the line was short by more than one field. A primitive field (for example `int`) at a position that the line
+does not have now gets its default value too; before, it kept the Java default (`0`).
+
+A CSV line with a value at a position that has no `@DataField` still fails, but with an `IllegalArgumentException` that
+names the line and the position, instead of "No position N defined for the field". In all the Bindy formats (CSV,
+fixed-length and key-value pair), unmarshalling with a model that has an interface or an abstract class as the type of a
+`@Link` field now fails with an `IllegalArgumentException` that names the field, instead of a `RuntimeCamelException`
+caused by an `InstantiationException`. Such a model can still be marshalled.

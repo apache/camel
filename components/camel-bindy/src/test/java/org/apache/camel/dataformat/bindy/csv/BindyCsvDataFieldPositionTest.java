@@ -22,6 +22,7 @@ import org.apache.camel.component.mock.MockEndpoint;
 import org.apache.camel.dataformat.bindy.model.csv.MyCsvRecordDuplicatePosition;
 import org.apache.camel.dataformat.bindy.model.csv.MyCsvRecordLinkInterface;
 import org.apache.camel.dataformat.bindy.model.csv.MyCsvRecordPositionGap;
+import org.apache.camel.dataformat.bindy.model.csv.MyCsvRecordPrimitiveDefault;
 import org.apache.camel.model.dataformat.BindyType;
 import org.apache.camel.test.junit6.CamelTestSupport;
 import org.junit.jupiter.api.Test;
@@ -124,23 +125,52 @@ public class BindyCsvDataFieldPositionTest extends CamelTestSupport {
     }
 
     @Test
-    public void testLinkToInterfaceFailsOnStart() {
-        Exception e = assertThrows(Exception.class, () -> context.addRoutes(new RouteBuilder() {
+    public void testUnmarshalWithLinkToInterfaceIsRejectedWithClearMessage() throws Exception {
+        // the route starts, as a marshal-only route can use such a model; unmarshal needs to create the linked object
+        context.addRoutes(new RouteBuilder() {
             @Override
             public void configure() {
                 from("direct:link").unmarshal().bindy(BindyType.Csv, MyCsvRecordLinkInterface.class)
                         .to("mock:result");
             }
-        }));
+        });
 
-        Throwable cause = e;
-        while (cause != null && !(cause instanceof IllegalArgumentException)) {
-            cause = cause.getCause();
-        }
-        assertNotNull(cause, "expected an IllegalArgumentException in the cause chain of " + e);
+        CamelExecutionException e = assertThrows(CamelExecutionException.class,
+                () -> template.sendBody("direct:link", "Camel"));
+
+        IllegalArgumentException cause = assertInstanceOf(IllegalArgumentException.class, e.getCause());
         String message = cause.getMessage();
         assertTrue(message.contains("@Link field linked"), message);
         assertTrue(message.contains(MyCsvRecordLinkInterface.Linked.class.getName()), message);
         assertTrue(message.contains("concrete class"), message);
+    }
+
+    @Test
+    public void testDefaultValueOfPrimitiveFieldOnShortLine() throws Exception {
+        context.addRoutes(new RouteBuilder() {
+            @Override
+            public void configure() {
+                from("direct:primitive").unmarshal().bindy(BindyType.Csv, MyCsvRecordPrimitiveDefault.class)
+                        .to("mock:result");
+            }
+        });
+
+        MockEndpoint mock = getMockEndpoint("mock:result");
+        mock.expectedMessageCount(2);
+
+        // the line ends before the quantity, so it gets its default value, as a field that is not primitive does
+        template.sendBody("direct:primitive", "Camel");
+        // a value in the line is kept
+        template.sendBody("direct:primitive", "Camel,7");
+
+        mock.assertIsSatisfied();
+
+        MyCsvRecordPrimitiveDefault shortLine
+                = mock.getReceivedExchanges().get(0).getMessage().getBody(MyCsvRecordPrimitiveDefault.class);
+        assertEquals("Camel", shortLine.getName());
+        assertEquals(5, shortLine.getQuantity());
+        MyCsvRecordPrimitiveDefault fullLine
+                = mock.getReceivedExchanges().get(1).getMessage().getBody(MyCsvRecordPrimitiveDefault.class);
+        assertEquals(7, fullLine.getQuantity());
     }
 }

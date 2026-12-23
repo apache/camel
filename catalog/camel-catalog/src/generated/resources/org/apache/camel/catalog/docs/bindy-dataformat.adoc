@@ -417,9 +417,10 @@ public class Client {
 }
 ----
 
-The type of a `@Link` field must be a concrete class with a no-arg constructor, as Bindy creates the linked object.
-A model with an interface or an abstract class as the type of a `@Link` field is rejected with an
-`IllegalArgumentException` when the data format starts.
+To unmarshal, the type of a `@Link` field must be a concrete class with a no-arg constructor, as Bindy creates the
+linked object. Unmarshalling with a model that has an interface or an abstract class as the type of a `@Link` field
+fails with an `IllegalArgumentException` that names the field. Marshal reads the linked object that the model
+already has, so such a model can be marshalled.
 
 === 3. DataField
 
