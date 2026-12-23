@@ -4385,3 +4385,10 @@ In the `intercept`, `interceptFrom` and `interceptSendToEndpoint` EIPs, `CamelIn
 `CamelInterceptedParentEndpointUri`.
 
 The display names of these properties changed accordingly, for example from `Response State` to `Circuit Breaker State`.
+
+=== camel-aws-cloudtrail - the default delay of the consumer is 5 seconds
+
+The default `delay` of the `aws-cloudtrail` consumer is now 5000 ms (5 seconds) instead of 500 ms. AWS allows two
+`LookupEvents` requests per second per account and Region, so one consumer polling every 500 ms used the whole quota,
+and CloudTrail makes events visible minutes after they happen anyway. Set `delay=500` on the endpoint to keep the old
+polling rate.
