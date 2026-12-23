@@ -16,92 +16,125 @@
  */
 package org.apache.camel.component.influxdb;
 
+import java.util.Arrays;
 import java.util.Collections;
+import java.util.List;
 import java.util.concurrent.TimeUnit;
 
-import org.apache.camel.EndpointInject;
 import org.apache.camel.builder.RouteBuilder;
 import org.apache.camel.component.mock.MockEndpoint;
-import org.apache.camel.test.junit6.TestSupport;
 import org.influxdb.dto.Point;
 import org.influxdb.dto.Query;
 import org.influxdb.dto.QueryResult;
-import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.mockito.ArgumentCaptor;
 import org.mockito.Mockito;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 public class InfluxDbEnsureDatabaseExistsTest extends AbstractInfluxDbTest {
 
     private static final String DB_NAME = "dbName";
 
-    @EndpointInject("mock:test")
-    MockEndpoint successEndpoint;
+    @Test
+    public void testWithExistingDB() throws Exception {
+        stubShowDatabases(DB_NAME);
 
-    @EndpointInject("mock:error")
-    MockEndpoint errorEndpoint;
-
-    @Override
-    protected RouteBuilder createRouteBuilder() {
-        return new RouteBuilder() {
+        context.addRoutes(new RouteBuilder() {
             public void configure() {
-
-                errorHandler(deadLetterChannel("mock:error").redeliveryDelay(0).maximumRedeliveries(0));
-
-                //test route
                 from("direct:test")
                         .to("influxdb:influxDbBean?databaseName=dbName&checkDatabaseExistence=true&autoCreateDatabase=true")
                         .to("mock:test");
             }
-        };
-    }
+        });
 
-    @BeforeEach
-    public void resetEndpoints() {
-        errorEndpoint.reset();
-        successEndpoint.reset();
-    }
+        MockEndpoint mock = getMockEndpoint("mock:test");
+        mock.expectedMessageCount(1);
+        template.sendBody("direct:test", createPoint());
+        mock.assertIsSatisfied();
 
-    @Test
-    public void testWithExistingDB() throws InterruptedException {
-
-        errorEndpoint.expectedMessageCount(0);
-        successEndpoint.expectedMessageCount(1);
-
-        QueryResult queryResult = new QueryResult();
-        queryResult.setResults(null);
-        QueryResult.Result result = new QueryResult.Result();
-        QueryResult.Series serie = new QueryResult.Series();
-        serie.setValues(Collections.singletonList(Collections.singletonList(DB_NAME)));
-        result.setSeries(Collections.singletonList(serie));
-        queryResult.setResults(Collections.singletonList(result));
-
-        Mockito.when(mockedDbConnection.query(Mockito.any(Query.class))).thenReturn(queryResult);
-
-        TestSupport.sendBody(template, "direct:test", createPoint());
-
-        //if db exist, there will be only 1 call to show databases.
-        Mockito.verify(mockedDbConnection, Mockito.times(2)).query(Mockito.any(Query.class));
-
-        errorEndpoint.assertIsSatisfied();
-        successEndpoint.assertIsSatisfied();
+        // only SHOW DATABASES, the database is not created
+        assertEquals(List.of("SHOW DATABASES"), queriedCommands(1));
     }
 
     @Test
-    public void testWithNonExistingDB() throws InterruptedException {
+    public void testWithExistingDBNotListedFirst() {
+        stubShowDatabases("_internal", "other", DB_NAME);
 
-        errorEndpoint.expectedMessageCount(0);
-        successEndpoint.expectedMessageCount(1);
+        context.getEndpoint("influxdb:influxDbBean?databaseName=dbName&checkDatabaseExistence=true&autoCreateDatabase=true");
 
+        assertEquals(List.of("SHOW DATABASES"), queriedCommands(1));
+    }
+
+    @Test
+    public void testWithNonExistingDBIsCreated() {
+        stubShowDatabases("_internal", "other");
+
+        context.getEndpoint("influxdb:influxDbBean?databaseName=dbName&checkDatabaseExistence=true&autoCreateDatabase=true");
+
+        assertEquals(List.of("SHOW DATABASES", "CREATE DATABASE dbName"), queriedCommands(2));
+    }
+
+    @Test
+    public void testWithNoDatabasesIsCreated() {
         QueryResult queryResult = new QueryResult();
         queryResult.setResults(Collections.singletonList(new QueryResult.Result()));
+        Mockito.when(mockedDbConnection.query(Mockito.any(Query.class))).thenReturn(queryResult);
 
-        TestSupport.sendBody(template, "direct:test", createPoint());
+        context.getEndpoint("influxdb:influxDbBean?databaseName=dbName&checkDatabaseExistence=true&autoCreateDatabase=true");
 
-        //if db does not exist, there will be 2 queries (show databases and create database)
-        Mockito.verify(mockedDbConnection, Mockito.times(2)).query(Mockito.any(Query.class));
+        assertEquals(List.of("SHOW DATABASES", "CREATE DATABASE dbName"), queriedCommands(2));
+    }
 
-        errorEndpoint.assertIsSatisfied();
-        successEndpoint.assertIsSatisfied();
+    @Test
+    public void testWithNonExistingDBFailsWithoutAutoCreate() {
+        stubShowDatabases("_internal", "other");
+
+        Exception e = assertThrows(Exception.class,
+                () -> context.getEndpoint("influxdb:influxDbBean?databaseName=dbName&checkDatabaseExistence=true"));
+        assertTrue(rootCauseMessage(e).contains("The database dbName does not exist"), rootCauseMessage(e));
+
+        // the database is not created
+        assertEquals(List.of("SHOW DATABASES"), queriedCommands(1));
+    }
+
+    @Test
+    public void testCheckWithoutDatabaseNameFails() {
+        stubShowDatabases(DB_NAME);
+
+        Exception e = assertThrows(Exception.class,
+                () -> context.getEndpoint("influxdb:influxDbBean?checkDatabaseExistence=true&autoCreateDatabase=true"));
+        assertTrue(rootCauseMessage(e).contains("databaseName option must be set"), rootCauseMessage(e));
+
+        Mockito.verify(mockedDbConnection, Mockito.never()).query(Mockito.any(Query.class));
+    }
+
+    private void stubShowDatabases(String... names) {
+        QueryResult.Series serie = new QueryResult.Series();
+        serie.setName("databases");
+        serie.setColumns(Collections.singletonList("name"));
+        serie.setValues(Arrays.stream(names).map(n -> Collections.<Object> singletonList(n)).toList());
+        QueryResult.Result result = new QueryResult.Result();
+        result.setSeries(Collections.singletonList(serie));
+        QueryResult queryResult = new QueryResult();
+        queryResult.setResults(Collections.singletonList(result));
+        Mockito.when(mockedDbConnection.query(Mockito.any(Query.class))).thenReturn(queryResult);
+    }
+
+    private List<String> queriedCommands(int times) {
+        ArgumentCaptor<Query> captor = ArgumentCaptor.forClass(Query.class);
+        Mockito.verify(mockedDbConnection, Mockito.times(times)).query(captor.capture());
+        return captor.getAllValues().stream().map(Query::getCommand).toList();
+    }
+
+    private static String rootCauseMessage(Throwable e) {
+        Throwable t = e;
+        while (t.getCause() != null && t.getCause() != t) {
+            t = t.getCause();
+        }
+        return t.getMessage();
     }
 
     private Point createPoint() {

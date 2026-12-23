@@ -38,6 +38,8 @@ import org.w3c.dom.Document;
 import com.ibm.cloud.sdk.core.security.NoAuthAuthenticator;
 import com.ibm.cloud.secrets_manager_sdk.secrets_manager.v2.SecretsManager;
 import com.ibm.cloud.secrets_manager_sdk.secrets_manager.v2.model.Secret;
+import com.ibm.cloud.secrets_manager_sdk.secrets_manager.v2.model.SecretMetadataPaginatedCollection;
+import com.ibm.cloud.secrets_manager_sdk.secrets_manager.v2.model.SecretVersion;
 import com.sun.net.httpserver.HttpExchange;
 import com.sun.net.httpserver.HttpServer;
 import org.apache.camel.CamelContext;
@@ -86,7 +88,16 @@ class IBMSecretsManagerProducerBodyTest extends CamelTestSupport {
             "service_credentials", "{\"credentials\":{\"apikey\":\"my-api-key\"}}",
             "custom_credentials", "{\"credentials_content\":{\"token\":\"my-token\"}}");
 
+    // the fields of the previous version of a secret, by secret id
+    private static final Map<String, String> PREVIOUS_VERSIONS = Map.of(
+            "arbitrary", "{\"payload\":\"old-s3cr3t\"}",
+            "kv", "{\"data\":{\"username\":\"admin\",\"password\":\"old-s3cr3t\"}}",
+            "username_password", "{\"username\":\"admin\",\"password\":\"old-s3cr3t\"}");
+
+    private static final String PREVIOUS_VERSION_ID = "previous-version-id";
+
     private static final Map<String, String> REQUESTS = new ConcurrentHashMap<>();
+    private static final Map<String, String> QUERIES = new ConcurrentHashMap<>();
     private static HttpServer server;
 
     @BeforeAll
@@ -108,16 +119,34 @@ class IBMSecretsManagerProducerBodyTest extends CamelTestSupport {
         String path = exchange.getRequestURI().getPath();
         String request = new String(exchange.getRequestBody().readAllBytes(), StandardCharsets.UTF_8);
         REQUESTS.put(method + " " + path, request);
+        String query = exchange.getRequestURI().getRawQuery();
+        QUERIES.put(method + " " + path, query != null ? query : "");
 
         String response = null;
         int status = 200;
-        if ("GET".equals(method) && path.startsWith(SECRETS_PATH + "/")) {
+        String versionPath = "/versions/" + PREVIOUS_VERSION_ID;
+        if ("GET".equals(method) && path.startsWith(SECRETS_PATH + "/") && path.endsWith(versionPath)) {
+            // get a version of a secret
+            String id = path.substring(SECRETS_PATH.length() + 1, path.length() - versionPath.length());
+            String fields = PREVIOUS_VERSIONS.get(id);
+            if (fields != null) {
+                ObjectNode version = (ObjectNode) MAPPER.readTree(fields);
+                version.put("id", PREVIOUS_VERSION_ID);
+                version.put("secret_id", id);
+                version.put("secret_type", id);
+                response = version.toString();
+            }
+        } else if ("GET".equals(method) && path.startsWith(SECRETS_PATH + "/")) {
             // get a secret: the id is the type
             String id = path.substring(SECRETS_PATH.length() + 1);
             String fields = SECRETS.get(id);
             if (fields != null) {
                 response = secret(id, id, fields);
             }
+        } else if ("GET".equals(method) && path.equals(SECRETS_PATH)) {
+            // list the secrets: one page with one secret
+            response = "{\"total_count\":3,\"limit\":1,\"offset\":1,\"secrets\":[{\"id\":\"kv\",\"name\":\"my-secret\","
+                       + "\"secret_type\":\"kv\"}]}";
         } else if ("POST".equals(method) && path.equals(SECRETS_PATH)) {
             // create a secret
             String type = MAPPER.readTree(request).path("secret_type").asString();
@@ -157,6 +186,7 @@ class IBMSecretsManagerProducerBodyTest extends CamelTestSupport {
     @BeforeEach
     void useTestServer() {
         REQUESTS.clear();
+        QUERIES.clear();
         // the endpoint is started with an IAM client: use a client without authentication that calls the test server
         SecretsManager client = new SecretsManager("test", new NoAuthAuthenticator());
         client.setServiceUrl("http://localhost:" + server.getAddress().getPort());
@@ -234,6 +264,24 @@ class IBMSecretsManagerProducerBodyTest extends CamelTestSupport {
     }
 
     @Test
+    void getSecretWithAVersionGivesThatVersionOfAnArbitrarySecretAndAKvSecret() {
+        assertEquals("old-s3cr3t", getSecretVersion("arbitrary").getMessage().getBody());
+        assertEquals(Map.of("username", "admin", "password", "old-s3cr3t"),
+                getSecretVersion("kv").getMessage().getBody());
+        assertNull(REQUESTS.get("GET " + SECRETS_PATH + "/arbitrary"), "the current version is not read");
+    }
+
+    @Test
+    void getSecretWithAVersionGivesTheSecretVersionOfTheOtherTypes() {
+        SecretVersion version
+                = assertInstanceOf(SecretVersion.class, getSecretVersion("username_password").getMessage().getBody());
+
+        assertEquals(PREVIOUS_VERSION_ID, version.getId());
+        assertEquals("username_password", version.getSecretId());
+        assertEquals("old-s3cr3t", version.getPassword());
+    }
+
+    @Test
     void updateSecretFailsClearlyForTheOtherTypes() {
         Exchange result = updateSecret("username_password", "new-password");
 
@@ -241,6 +289,38 @@ class IBMSecretsManagerProducerBodyTest extends CamelTestSupport {
         assertTrue(e.getMessage().contains("username_password"), e.getMessage());
         assertTrue(e.getMessage().contains("supports arbitrary and kv secrets"), e.getMessage());
         assertNull(REQUESTS.get("POST " + SECRETS_PATH + "/username_password/versions"), "no version is created");
+    }
+
+    // listSecrets and paging
+
+    @Test
+    void listSecretsPassesTheOffsetAndLimitHeaders() {
+        Exchange result = template.send("direct:secrets", exchange -> {
+            exchange.getIn().setHeader(IBMSecretsManagerConstants.OPERATION, IBMSecretsManagerOperation.listSecrets);
+            exchange.getIn().setHeader(IBMSecretsManagerConstants.OFFSET, 1);
+            exchange.getIn().setHeader(IBMSecretsManagerConstants.LIMIT, "1");
+        });
+        assertNoException(result);
+
+        String query = QUERIES.get("GET " + SECRETS_PATH);
+        assertTrue(query.contains("offset=1"), query);
+        assertTrue(query.contains("limit=1"), query);
+        SecretMetadataPaginatedCollection page
+                = assertInstanceOf(SecretMetadataPaginatedCollection.class, result.getMessage().getBody());
+        assertEquals(3L, page.getTotalCount());
+        assertEquals(1, page.getSecrets().size());
+    }
+
+    @Test
+    void listSecretsWithoutTheHeadersAsksForTheFirstPage() {
+        Exchange result = template.send("direct:secrets", exchange -> {
+            exchange.getIn().setHeader(IBMSecretsManagerConstants.OPERATION, IBMSecretsManagerOperation.listSecrets);
+        });
+        assertNoException(result);
+
+        String query = QUERIES.get("GET " + SECRETS_PATH);
+        assertFalse(query.contains("offset="), query);
+        assertFalse(query.contains("limit="), query);
     }
 
     // 2. createKVSecret and a JSON object
@@ -417,6 +497,16 @@ class IBMSecretsManagerProducerBodyTest extends CamelTestSupport {
         Exchange result = template.send("direct:secrets", exchange -> {
             exchange.getIn().setHeader(IBMSecretsManagerConstants.OPERATION, IBMSecretsManagerOperation.getSecret);
             exchange.getIn().setHeader(IBMSecretsManagerConstants.SECRET_ID, id);
+        });
+        assertNoException(result);
+        return result;
+    }
+
+    private Exchange getSecretVersion(String id) {
+        Exchange result = template.send("direct:secrets", exchange -> {
+            exchange.getIn().setHeader(IBMSecretsManagerConstants.OPERATION, IBMSecretsManagerOperation.getSecret);
+            exchange.getIn().setHeader(IBMSecretsManagerConstants.SECRET_ID, id);
+            exchange.getIn().setHeader(IBMSecretsManagerConstants.SECRET_VERSION, PREVIOUS_VERSION_ID);
         });
         assertNoException(result);
         return result;
