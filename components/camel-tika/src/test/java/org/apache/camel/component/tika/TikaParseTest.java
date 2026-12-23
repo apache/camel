@@ -88,7 +88,8 @@ public class TikaParseTest extends CamelTestSupport {
                     fail();
                 }
 
-                assertThat(detectedCharset, equalTo(StandardCharsets.ISO_8859_1));
+                // the parsed document is plain ASCII, which the encoding detector of Tika reports as US-ASCII
+                assertThat(detectedCharset, equalTo(StandardCharsets.US_ASCII));
                 assertThat(body, containsString("<body/>"));
                 assertThat(headerMap.get(Exchange.CONTENT_TYPE), equalTo("application/x-tika-msoffice"));
                 return true;
@@ -255,6 +256,14 @@ public class TikaParseTest extends CamelTestSupport {
     }
 
     @Test
+    public void testJsonParseText() {
+        String text = template.requestBody("direct:text", "{\"name\":\"Camel\",\"tags\":[\"a\",\"b\"]}", String.class);
+        // the JSON parser of Tika gives the names and values, not the JSON itself
+        assertThat(text, containsString("name: Camel"));
+        assertThat(text, not(containsString("{")));
+    }
+
+    @Test
     public void testParseBodyNotStream() {
         Exception e = assertThrows(CamelExecutionException.class,
                 () -> template.sendBody("direct:start", Map.of("key", "value")));
@@ -301,6 +310,7 @@ public class TikaParseTest extends CamelTestSupport {
                         .to("mock:result");
                 from("direct:html").to("tika:parse?tikaParseOutputFormat=html");
                 from("direct:xml").to("tika:parse?tikaParseOutputFormat=xml");
+                from("direct:text").to("tika:parse?tikaParseOutputFormat=text");
                 from("direct:start5")
                         .to("tika:parse?tikaParseOutputFormat=text&tikaParseOutputEncoding=" + StandardCharsets.UTF_16.name())
                         .to("mock:result");
