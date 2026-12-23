@@ -67,7 +67,7 @@ public interface GoogleCloudFunctionsEndpointBuilderFactory {
         /**
          * The region of the functions, for example us-central1. Every operation
          * needs it, unless pojoRequest=true, where the request object names the
-         * location.
+         * location. Without it, the endpoint fails to start.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -90,6 +90,7 @@ public interface GoogleCloudFunctionsEndpointBuilderFactory {
          * The option is a:
          * <code>org.apache.camel.component.google.functions.GoogleCloudFunctionsOperations</code> type.
          * 
+         * Default: callFunction
          * Group: producer
          * 
          * @param operation the value to set
@@ -109,6 +110,7 @@ public interface GoogleCloudFunctionsEndpointBuilderFactory {
          * The option will be converted to a
          * <code>org.apache.camel.component.google.functions.GoogleCloudFunctionsOperations</code> type.
          * 
+         * Default: callFunction
          * Group: producer
          * 
          * @param operation the value to set
@@ -121,8 +123,8 @@ public interface GoogleCloudFunctionsEndpointBuilderFactory {
         /**
          * Whether the message body is the request object of the Google Cloud
          * SDK for the operation, which is sent as it is: a
-         * ListFunctionsRequest, a CloudFunctionName for getFunction, a
-         * CallFunctionRequest, a GenerateDownloadUrlRequest, a
+         * ListFunctionsRequest, a GetFunctionRequest or a CloudFunctionName for
+         * getFunction, a CallFunctionRequest, a GenerateDownloadUrlRequest, a
          * GenerateUploadUrlRequest, a CreateFunctionRequest, an
          * UpdateFunctionRequest or a DeleteFunctionRequest. The project,
          * location and functionName options and the createFunction headers are
@@ -143,8 +145,8 @@ public interface GoogleCloudFunctionsEndpointBuilderFactory {
         /**
          * Whether the message body is the request object of the Google Cloud
          * SDK for the operation, which is sent as it is: a
-         * ListFunctionsRequest, a CloudFunctionName for getFunction, a
-         * CallFunctionRequest, a GenerateDownloadUrlRequest, a
+         * ListFunctionsRequest, a GetFunctionRequest or a CloudFunctionName for
+         * getFunction, a CallFunctionRequest, a GenerateDownloadUrlRequest, a
          * GenerateUploadUrlRequest, a CreateFunctionRequest, an
          * UpdateFunctionRequest or a DeleteFunctionRequest. The project,
          * location and functionName options and the createFunction headers are
@@ -165,7 +167,7 @@ public interface GoogleCloudFunctionsEndpointBuilderFactory {
         /**
          * The ID of the Google Cloud project that holds the functions. Every
          * operation needs it, unless pojoRequest=true, where the request object
-         * names the project.
+         * names the project. Without it, the endpoint fails to start.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
