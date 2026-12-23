@@ -654,13 +654,13 @@ duplicate was detected. Set `processorName` to a name that is unique for each re
 `dataSource` or a `jdbcTemplate` now fails with an `IllegalArgumentException` (`Set dataSource or jdbcTemplate on
 JdbcMessageIdRepository`) instead of a `NullPointerException`.
 
-=== camel-sql, camel-jdbc, camel-pgvector - the PostgreSQL driver rejects unknown ssl values
+=== camel-pgvector, camel-pg-replication-slot, Camel CLI - the PostgreSQL driver rejects unknown ssl values
 
-Camel uses the PostgreSQL JDBC driver 42.7.15. When `sslmode` is not set, the `ssl` property of the JDBC URL or of the
-`DataSource` now accepts only `true`, `false` (in any case) or an empty value. Any other value, such as `ssl=1` or
-`ssl=require`, fails the connection with `Invalid ssl value`. Before, the driver used `sslmode=prefer` for these values,
-so the connection could be made without TLS. Use `sslmode`, for example `sslmode=require`, or `ssl=true`, which verifies
-the certificate and the host name of the server.
+Camel uses the PostgreSQL JDBC driver 42.7.15, which fixes CVE-2026-134845. When `sslmode` is not set, the `ssl`
+property of the JDBC URL or of the `DataSource` now accepts only `true`, `false` (in any case) or an empty value. Any
+other value, such as `ssl=1` or `ssl=require`, fails the connection with `Invalid ssl value`. Before, the driver used
+`sslmode=prefer` for these values, so the connection could be made without TLS. Use `sslmode`, for example
+`sslmode=require`, or `ssl=true`, which verifies the certificate and the host name of the server.
 
 === camel-sql - batches with the SQL Server driver and prepareMethod=none
 

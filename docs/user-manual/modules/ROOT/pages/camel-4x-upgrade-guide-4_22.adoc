@@ -508,6 +508,17 @@ built a new `DefaultAzureCredential` with the default settings, so a credential 
 `AZURE_IDENTITY` still builds a new `DefaultAzureCredential`. In camel-azure-eventgrid, an explicit `credentialType`
 `TOKEN_CREDENTIAL` or `AZURE_IDENTITY` is no longer replaced when `tokenCredential` is set.
 
+=== camel-pgvector, camel-pg-replication-slot, Camel CLI - the PostgreSQL driver rejects unknown ssl values
+
+Camel uses the PostgreSQL JDBC driver 42.7.15, which fixes CVE-2026-134845. When `sslmode` is not set, the `ssl`
+property of the JDBC URL or of the `DataSource` now accepts only `true`, `false` (in any case) or an empty value. Any
+other value, such as `ssl=1` or `ssl=require`, fails the connection with `Invalid ssl value`. Before, the driver used
+`sslmode=prefer` for these values, so the connection could be made without TLS. Use `sslmode`, for example
+`sslmode=require`, or `ssl=true`, which verifies the certificate and the host name of the server.
+
+A connection with a `requireAuth` value that excludes every authentication method now fails. Before, the driver ignored
+such a value. Use the list of the methods that the server uses, for example `requireAuth=scram-sha-256`.
+
 === camel-spring-redis - RENAME and RENAMENX keep the TTL of the key on a Redis Cluster
 
 Camel uses Spring Data Redis 4.1.4 (Spring Boot 4.1.4). On a Redis Cluster, when the old and the new key are in different
