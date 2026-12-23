@@ -21,6 +21,8 @@ import java.security.GeneralSecurityException;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.atomic.AtomicBoolean;
+import java.util.concurrent.locks.Lock;
+import java.util.concurrent.locks.ReentrantLock;
 
 import javax.net.ssl.SSLContext;
 import javax.net.ssl.SSLParameters;
@@ -59,6 +61,7 @@ public class ThriftProducer extends DefaultAsyncProducer implements AsyncProduce
     private TNonblockingTransport asyncTransport;
     private TAsyncClientManager asyncClientManager;
     private volatile Object thriftClient;
+    private final Lock syncCallLock = new ReentrantLock();
     // the callbacks of the asynchronous calls that have not completed yet, failed when this producer stops
     private final Set<PendingCallback> pendingCallbacks = ConcurrentHashMap.newKeySet();
 
@@ -110,6 +113,9 @@ public class ThriftProducer extends DefaultAsyncProducer implements AsyncProduce
     @Override
     public void process(Exchange exchange) throws Exception {
         Message message = exchange.getIn();
+        // the blocking client writes the call and reads its reply on one socket: concurrent exchanges take turns, or
+        // their calls and replies interleave
+        syncCallLock.lock();
         try {
             Object outBody = ThriftUtils.invokeSyncMethod(thriftClient, configuration.getMethod(), message.getBody());
             exchange.getMessage().setBody(outBody);
@@ -119,6 +125,8 @@ public class ThriftProducer extends DefaultAsyncProducer implements AsyncProduce
             } else {
                 throw new Exception(e);
             }
+        } finally {
+            syncCallLock.unlock();
         }
     }
 
