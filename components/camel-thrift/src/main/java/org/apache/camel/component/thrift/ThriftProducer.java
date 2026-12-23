@@ -42,7 +42,9 @@ import org.apache.camel.support.jsse.SSLContextParameters;
 import org.apache.camel.util.IOHelper;
 import org.apache.camel.util.ObjectHelper;
 import org.apache.thrift.TException;
+import org.apache.thrift.async.TAsyncClient;
 import org.apache.thrift.async.TAsyncClientManager;
+import org.apache.thrift.protocol.TProtocolException;
 import org.apache.thrift.transport.TNonblockingSocket;
 import org.apache.thrift.transport.TNonblockingTransport;
 import org.apache.thrift.transport.TSocket;
@@ -65,6 +67,10 @@ public class ThriftProducer extends DefaultAsyncProducer implements AsyncProduce
     private TAsyncClientManager asyncClientManager;
     private volatile Object thriftClient;
     private final Lock syncCallLock = new ReentrantLock();
+    // guards the replacement of the transport and client after a failed call against a stop of the producer
+    private final Object connectionLock = new Object();
+    // set when a call of the blocking client failed on its connection: the next call connects again
+    private volatile boolean syncConnectionLost;
     // the callbacks of the asynchronous calls that have not completed yet, failed when this producer stops
     private final Set<PendingCallback> pendingCallbacks = ConcurrentHashMap.newKeySet();
     // a Thrift async client makes one call at a time: the asynchronous calls wait in this queue for the call in flight;
@@ -89,22 +95,33 @@ public class ThriftProducer extends DefaultAsyncProducer implements AsyncProduce
         AsyncCallQueue queue = asyncCalls;
         PendingCallback pending = new PendingCallback(exchange, callback, queue);
         pendingCallbacks.add(pending);
-        // read after the registration: doStop clears the client before it fails the pending calls
-        Object client = thriftClient;
-        if (client == null || queue == null) {
+        // read after the registration: doStop clears the client and the queue before it fails the pending calls
+        if (thriftClient == null || queue == null) {
             // the producer is stopped
             pending.stopped();
             return false;
         }
         if (!queue.offer(pending)) {
             // queued behind the call in flight: the completion of the calls before it starts it
-            if (client != thriftClient || queue != asyncCalls) {
+            if (queue != asyncCalls) {
                 // the producer stopped meanwhile, and its stop may not have seen this call
                 pending.stopped();
             }
             return false;
         }
-        Exception failure = invokeAsyncMethod(client, pending);
+        Exception failure;
+        try {
+            Object client = asyncClientForCall(queue);
+            if (client == null) {
+                // the producer stopped meanwhile
+                pending.stopped();
+                return false;
+            }
+            failure = invokeAsyncMethod(client, pending);
+        } catch (Exception e) {
+            // the producer could not connect again after a failed call: the next call tries again
+            failure = e;
+        }
         if (failure != null) {
             // the call was not made
             boolean first = pending.discard();
@@ -117,7 +134,7 @@ public class ThriftProducer extends DefaultAsyncProducer implements AsyncProduce
             callback.done(true);
             return true;
         }
-        if (client != thriftClient) {
+        if (queue != asyncCalls) {
             // the producer stopped meanwhile, and may have started again with a new client: the stop may have failed
             // the pending calls before this one was registered, and the selector thread of the stopped client manager,
             // which may still be ending, accepts the call without ever completing it
@@ -138,9 +155,21 @@ public class ThriftProducer extends DefaultAsyncProducer implements AsyncProduce
         // their calls and replies interleave
         syncCallLock.lock();
         try {
-            Object outBody = ThriftUtils.invokeSyncMethod(thriftClient, configuration.getMethod(), message.getBody());
+            Object client;
+            try {
+                client = syncClientForCall();
+            } catch (TTransportException | IOException e) {
+                // the producer could not connect again after a failed call: the next call tries again
+                exchange.setException(e);
+                return;
+            }
+            Object outBody = ThriftUtils.invokeSyncMethod(client, configuration.getMethod(), message.getBody());
             exchange.getMessage().setBody(outBody);
         } catch (Exception e) {
+            if (e.getCause() instanceof TTransportException || e.getCause() instanceof TProtocolException) {
+                // the connection is lost, or the reply was not read whole: the client cannot be used any more
+                syncConnectionLost = true;
+            }
             if (e.getCause() instanceof TException) {
                 exchange.setException(e.getCause());
             } else {
@@ -148,6 +177,78 @@ public class ThriftProducer extends DefaultAsyncProducer implements AsyncProduce
             }
         } finally {
             syncCallLock.unlock();
+        }
+    }
+
+    /**
+     * The blocking client for the next call, which connects again when a call before failed on its connection. Called
+     * with the call lock held.
+     */
+    private Object syncClientForCall() throws TTransportException, IOException {
+        if (!syncConnectionLost) {
+            return thriftClient;
+        }
+        synchronized (connectionLock) {
+            if (syncTransport == null) {
+                throw new TTransportException(TTransportException.NOT_OPEN, "The Thrift producer is stopped");
+            }
+            LOG.debug("Connecting again to the remote Thrift server {}:{}, as a call before failed on its connection",
+                    configuration.getHost(), configuration.getPort());
+            syncTransport.close();
+            // the transport stays set when this fails: a stop closes it, and the next call tries again
+            if (configuration.getNegotiationType() == ThriftNegotiationType.SSL) {
+                initializeSslTransport();
+            } else {
+                initializeSyncTransport();
+            }
+            thriftClient = ThriftUtils.constructClientInstance(endpoint.getServicePackage(), endpoint.getServiceName(),
+                    syncTransport, configuration.getExchangeProtocol(),
+                    configuration.getNegotiationType(), configuration.getCompressionType(),
+                    endpoint.getCamelContext());
+            syncConnectionLost = false;
+            return thriftClient;
+        }
+    }
+
+    /**
+     * The async client for the next call of the queue, called in the turn of the call (one at a time). After any failed
+     * call (a transport error, a timeout, and also a declared exception of the method), the async client of Thrift has
+     * closed its connection and refuses further calls: it is replaced by a new client on a new connection, with the
+     * same client manager.
+     *
+     * @return the client, or null when the producer stopped
+     */
+    private Object asyncClientForCall(AsyncCallQueue queue) throws IOException, TTransportException {
+        Object client = thriftClient;
+        if (client == null || queue != asyncCalls) {
+            return null;
+        }
+        if (!(client instanceof TAsyncClient asyncClient) || !asyncClient.hasError()) {
+            return client;
+        }
+        synchronized (connectionLock) {
+            if (queue != asyncCalls || asyncTransport == null) {
+                return null;
+            }
+            LOG.debug("Connecting again to the remote Thrift server {}:{}, as the call before failed: {}",
+                    configuration.getHost(), configuration.getPort(), asyncClient.getError() != null
+                            ? asyncClient.getError().getClass().getName() : null);
+            // when this fails, the old client stays with its error: the next call tries again
+            TNonblockingTransport transport = createAsyncTransport();
+            Object newClient;
+            try {
+                newClient = ThriftUtils.constructAsyncClientInstance(endpoint.getServicePackage(),
+                        endpoint.getServiceName(), transport, configuration.getExchangeProtocol(),
+                        endpoint.getCamelContext(), asyncClientManager);
+            } catch (RuntimeException e) {
+                transport.close();
+                throw e;
+            }
+            // Thrift closed it already after the failed call
+            asyncTransport.close();
+            asyncTransport = transport;
+            thriftClient = newClient;
+            return newClient;
         }
     }
 
@@ -175,21 +276,27 @@ public class ThriftProducer extends DefaultAsyncProducer implements AsyncProduce
         if (pending.isDone()) {
             return !pending.release();
         }
-        Object client = thriftClient;
-        if (client == null || queue != asyncCalls) {
-            // the producer stopped
-            boolean released = pending.release();
-            pending.failStopped();
-            return !released;
+        Exception failure;
+        try {
+            Object client = asyncClientForCall(queue);
+            if (client == null) {
+                // the producer stopped
+                boolean released = pending.release();
+                pending.failStopped();
+                return !released;
+            }
+            failure = invokeAsyncMethod(client, pending);
+        } catch (Exception e) {
+            // the producer could not connect again after a failed call: the next call tries again
+            failure = e;
         }
-        Exception failure = invokeAsyncMethod(client, pending);
         if (failure != null) {
-            // the call was not made: for example the client has an error from a call before
+            // the call was not made
             boolean released = pending.release();
             pending.fail(failure);
             return !released;
         }
-        if (client != thriftClient) {
+        if (queue != asyncCalls) {
             // the producer stopped meanwhile, and the stopped client manager does not complete the call
             boolean released = pending.release();
             pending.failStopped();
@@ -277,19 +384,30 @@ public class ThriftProducer extends DefaultAsyncProducer implements AsyncProduce
     @Override
     protected void doStop() throws Exception {
         try {
-            if (syncTransport != null) {
-                LOG.debug("Terminating synchronous transport the remote Thrift server");
-                syncTransport.close();
+            TTransport stoppedSyncTransport;
+            TNonblockingTransport stoppedAsyncTransport;
+            synchronized (connectionLock) {
+                // a call that connects again after a failed call sees the producer stopped
+                stoppedSyncTransport = syncTransport;
                 syncTransport = null;
-            } else if (asyncTransport != null) {
-                // before the pending calls are failed: process() fails a call whose client was cleared or replaced
-                thriftClient = null;
+                stoppedAsyncTransport = asyncTransport;
+                asyncTransport = null;
+                if (stoppedSyncTransport == null && stoppedAsyncTransport != null) {
+                    // before the pending calls are failed: process() fails a call whose queue was cleared or replaced
+                    thriftClient = null;
+                    asyncCalls = null;
+                }
+            }
+            if (stoppedSyncTransport != null) {
+                LOG.debug("Terminating synchronous transport the remote Thrift server");
+                syncConnectionLost = false;
+                stoppedSyncTransport.close();
+            } else if (stoppedAsyncTransport != null) {
                 // before the transport is closed: the selector thread, still running, fails the calls in flight with
                 // a transport error as soon as it sees the closed channel
                 failPendingCallbacks();
                 LOG.debug("Terminating asynchronous transport the remote Thrift server");
-                asyncTransport.close();
-                asyncTransport = null;
+                stoppedAsyncTransport.close();
             }
         } finally {
             if (asyncClientManager != null) {
@@ -481,10 +599,14 @@ public class ThriftProducer extends DefaultAsyncProducer implements AsyncProduce
     protected void initializeAsyncTransport() throws IOException, TTransportException {
         if (!ObjectHelper.isEmpty(configuration.getHost()) && !ObjectHelper.isEmpty(configuration.getPort())) {
             LOG.info("Creating transport to the remote Thrift server {}:{}", configuration.getHost(), configuration.getPort());
-            asyncTransport = new TNonblockingSocket(configuration.getHost(), configuration.getPort());
+            asyncTransport = createAsyncTransport();
         } else {
             throw new IllegalArgumentException("No connection properties (host, port) specified");
         }
+    }
+
+    private TNonblockingTransport createAsyncTransport() throws IOException, TTransportException {
+        return new TNonblockingSocket(configuration.getHost(), configuration.getPort());
     }
 
     protected void initializeSslTransport() throws TTransportException, IOException {
