@@ -44,9 +44,11 @@ include::partial$component-endpoint-headers.adoc[]
 
 Required Bedrock component options
 
-You have to provide the bedrockAgentRuntimeClient in the
+You have to provide the bedrockAgentRuntimeClient or the bedrockAgentRuntimeAsyncClient in the
 Registry or your accessKey and secretKey to access
-the https://aws.amazon.com/bedrock/[Amazon Bedrock] service.
+the https://aws.amazon.com/bedrock/[Amazon Bedrock] service. When you provide only one of the two clients, the
+endpoint builds the other one from the credentials, region, proxy and endpoint override options, and without
+credentials options that client uses the default credentials provider chain of the AWS SDK.
 
 == Usage
 

@@ -60,6 +60,16 @@ public class ConsulEventWatchTest extends CamelTestSupport {
     public Consul consul() {
         Consul consul = mock(Consul.class);
         when(consul.eventClient()).thenReturn(eventClient);
+        // the consumer queries as soon as it starts: the first query fails (for example while the Consul agent
+        // restarts), the next ones are pending
+        doAnswer(inv -> {
+            EventResponseCallback callback = inv.getArgument(2);
+            queries.add(callback);
+            if (queries.size() == 1) {
+                callback.onFailure(new ConsulException("Consul is not available"));
+            }
+            return null;
+        }).when(eventClient).listEvents(eq(EVENT), any(QueryOptions.class), any(EventResponseCallback.class));
         // the consumer with blockSeconds=0 queries as soon as it starts: the first query fails, the next is pending
         doAnswer(inv -> {
             noBlockQueryTimes.add(System.nanoTime());
@@ -73,16 +83,6 @@ public class ConsulEventWatchTest extends CamelTestSupport {
 
     @Test
     public void testWatchGoesOnAfterAFailedQuery() throws Exception {
-        // the first query fails (for example while the Consul agent restarts), the next ones are pending
-        doAnswer(inv -> {
-            EventResponseCallback callback = inv.getArgument(2);
-            queries.add(callback);
-            if (queries.size() == 1) {
-                callback.onFailure(new ConsulException("Consul is not available"));
-            }
-            return null;
-        }).when(eventClient).listEvents(eq(EVENT), any(QueryOptions.class), any(EventResponseCallback.class));
-
         // the consumer must query the events again
         verify(eventClient, timeout(5000).times(2)).listEvents(eq(EVENT), any(QueryOptions.class),
                 any(EventResponseCallback.class));

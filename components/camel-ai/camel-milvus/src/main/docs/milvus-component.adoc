@@ -24,6 +24,8 @@ milvus:collection[?options]
 
 Where *collection* represents a named set of points (vectors with a payload) defined in your database.
 
+The request in the message body names the collection that the action works on. Before `SEARCH`, `QUERY` and `DELETE`, the producer loads the collection of the request into memory, and fails when Milvus cannot load it.
+
 The `action` option of the endpoint, or the `CamelMilvusAction` header, selects the action, such as `milvus:myCollection?action=SEARCH`.
 The header, when set, wins over the option, so one endpoint can also run several actions. Without either, the producer fails.
 
@@ -58,7 +60,7 @@ from("direct:search")
 ----
 
 The Milvus SDK reads the certificates and the key from files and builds its own SSL context, so the component does not support `sslContextParameters`.
-For other TLS settings, create a `MilvusServiceClient` with your own `ConnectParam` and set it with `MilvusConfiguration.setClient()`: the TLS options are then not used.
+For other TLS settings, create a `MilvusServiceClient` with your own `ConnectParam` and set it with the `client` option (a single `MilvusClient` bean in the registry is used automatically): the connection and TLS options are then not used.
 
 == Examples
 

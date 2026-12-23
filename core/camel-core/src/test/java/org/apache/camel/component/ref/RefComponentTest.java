@@ -26,6 +26,10 @@ import org.apache.camel.component.direct.DirectComponent;
 import org.apache.camel.component.mock.MockEndpoint;
 import org.junit.jupiter.api.Test;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertSame;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
 public class RefComponentTest extends ContextTestSupport {
 
     private void setupComponent() throws Exception {
@@ -54,6 +58,32 @@ public class RefComponentTest extends ContextTestSupport {
         template.sendBody("ref:foo", "Hello World");
 
         assertMockEndpointsSatisfied();
+    }
+
+    @Test
+    public void testRefWithOption() throws Exception {
+        MockEndpoint mock = getMockEndpoint("mock:result");
+        mock.expectedBodiesReceived("Hello World");
+
+        setupComponent();
+
+        RefEndpoint ref = context.getEndpoint("ref:foo?lazyStartProducer=true", RefEndpoint.class);
+        assertEquals("foo", ref.getName());
+        assertTrue(ref.isLazyStartProducer());
+        assertSame(context.getRegistry().lookupByName("foo"), ref.getEndpoint());
+
+        template.sendBody("ref:foo?lazyStartProducer=true", "Hello World");
+
+        assertMockEndpointsSatisfied();
+    }
+
+    @Test
+    public void testRefWithSlashesAndOption() throws Exception {
+        setupComponent();
+
+        RefEndpoint ref = context.getEndpoint("ref://foo?lazyStartProducer=true", RefEndpoint.class);
+        assertEquals("foo", ref.getName());
+        assertSame(context.getRegistry().lookupByName("foo"), ref.getEndpoint());
     }
 
 }

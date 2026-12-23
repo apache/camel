@@ -80,7 +80,7 @@ public class WatsonLanguageProducer extends DefaultProducer {
     private void analyzeText(Exchange exchange) {
         NaturalLanguageUnderstanding nlu = getEndpoint().getNluClient();
         if (nlu == null) {
-            throw new IllegalStateException("NLU client not initialized. Use service=nlu");
+            throw new IllegalStateException("The NLU client is not created, as the endpoint is not started");
         }
 
         String text = exchange.getIn().getHeader(WatsonLanguageConstants.TEXT, String.class);
@@ -103,25 +103,13 @@ public class WatsonLanguageProducer extends DefaultProducer {
 
         AnalysisResults result = nlu.analyze(options).execute().getResult();
 
-        Message message = getMessageForResponse(exchange);
-
-        // Set the full analysis results as body (contains sentiment, entities, keywords, etc.)
-        message.setBody(result);
-
-        // Set convenience headers for commonly used values
-        if (result.getSentiment() != null && result.getSentiment().getDocument() != null) {
-            message.setHeader(WatsonLanguageConstants.SENTIMENT_SCORE, result.getSentiment().getDocument().getScore());
-            message.setHeader(WatsonLanguageConstants.SENTIMENT_LABEL, result.getSentiment().getDocument().getLabel());
-        }
-        if (result.getLanguage() != null) {
-            message.setHeader(WatsonLanguageConstants.LANGUAGE, result.getLanguage());
-        }
+        setResult(exchange, result);
     }
 
     private void analyzeUrl(Exchange exchange) {
         NaturalLanguageUnderstanding nlu = getEndpoint().getNluClient();
         if (nlu == null) {
-            throw new IllegalStateException("NLU client not initialized. Use service=nlu");
+            throw new IllegalStateException("The NLU client is not created, as the endpoint is not started");
         }
 
         String url = exchange.getIn().getHeader(WatsonLanguageConstants.URL, String.class);
@@ -144,10 +132,19 @@ public class WatsonLanguageProducer extends DefaultProducer {
 
         AnalysisResults result = nlu.analyze(options).execute().getResult();
 
+        setResult(exchange, result);
+    }
+
+    private void setResult(Exchange exchange, AnalysisResults result) {
         Message message = getMessageForResponse(exchange);
 
         // Set the full analysis results as body (contains sentiment, entities, keywords, etc.)
         message.setBody(result);
+
+        // remove the result headers of an earlier call, so they do not stay when this result has no such value
+        message.removeHeader(WatsonLanguageConstants.SENTIMENT_SCORE);
+        message.removeHeader(WatsonLanguageConstants.SENTIMENT_LABEL);
+        message.removeHeader(WatsonLanguageConstants.LANGUAGE);
 
         // Set convenience headers for commonly used values
         if (result.getSentiment() != null && result.getSentiment().getDocument() != null) {

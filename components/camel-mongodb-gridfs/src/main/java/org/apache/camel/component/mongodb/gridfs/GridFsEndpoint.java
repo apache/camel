@@ -83,7 +83,7 @@ public class GridFsEndpoint extends DefaultEndpoint {
     private static final Logger LOG = LoggerFactory.getLogger(GridFsEndpoint.class);
 
     @UriPath(description = "The name of the com.mongodb.client.MongoClient bean in the registry that connects to MongoDB."
-                           + " The endpoint closes this client when it shuts down.")
+                           + " The application owns this client: the endpoint does not close it.")
     @Metadata(required = true)
     private String connectionBean;
     @UriParam(endpointIdentity = true,
@@ -104,7 +104,7 @@ public class GridFsEndpoint extends DefaultEndpoint {
                             + " not set, the read preference of the MongoClient is used.")
     private ReadPreference readPreference;
 
-    @UriParam(label = "producer",
+    @UriParam(label = "producer", enums = "create,remove,findOne,listAll,count",
               description = "The operation that the producer performs: create (the default), remove, findOne, listAll or"
                             + " count. If this option is not set, the CamelGridFsOperation header chooses the operation; the"
                             + " header does not replace this option.")
@@ -176,6 +176,8 @@ public class GridFsEndpoint extends DefaultEndpoint {
         if (db == null) {
             throw new IllegalStateException("Could not initialize GridFsComponent. Database " + database + " does not exist.");
         }
+        // before the bucket is created from the database, so that the bucket uses them
+        setWriteReadOptionsOnConnection();
 
         if (bucket != null) {
             gridFSBucket = GridFSBuckets.create(db, bucket);
@@ -190,18 +192,11 @@ public class GridFsEndpoint extends DefaultEndpoint {
     protected void doInit() throws Exception {
         mongoConnection = CamelContextHelper.mandatoryLookup(getCamelContext(), connectionBean, MongoClient.class);
         LOG.debug("Resolved the connection with the name {} as {}", connectionBean, mongoConnection);
-        setWriteReadOptionsOnConnection();
         super.doInit();
     }
 
-    @Override
-    protected void doShutdown() throws Exception {
-        super.doShutdown();
-        if (mongoConnection != null) {
-            LOG.debug("Closing connection");
-            mongoConnection.close();
-        }
-    }
+    // the endpoint does not close the MongoClient: it is a bean of the application (looked up from the registry by the
+    // connectionBean name), which other endpoints and the application itself can use as well
 
     private void setWriteReadOptionsOnConnection() {
         // Set the WriteConcern
@@ -222,8 +217,8 @@ public class GridFsEndpoint extends DefaultEndpoint {
     }
 
     /**
-     * The name of the com.mongodb.client.MongoClient bean in the registry that connects to MongoDB. The endpoint closes
-     * this client when it shuts down.
+     * The name of the com.mongodb.client.MongoClient bean in the registry that connects to MongoDB. The application
+     * owns this client: the endpoint does not close it.
      */
     public void setConnectionBean(String connectionBean) {
         this.connectionBean = connectionBean;

@@ -183,6 +183,9 @@ spring.activemq.user = admin
 spring.activemq.password = secret
 ----
 
+Set the credentials there, and not with the `username` and `password` options of the component: by default that bean is a
+Spring `CachingConnectionFactory`, which does not support them, and creating the endpoint fails.
+
 The component does not autowire a connection factory when a `transactionManager` is set, or when the registry has more
 than one `ConnectionFactory`. Then set it with `camel.component.activemq6.connection-factory = #bean:myConnectionFactory`.
 Without `spring-boot-starter-activemq`, the component creates its own connection factory from

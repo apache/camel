@@ -793,8 +793,8 @@ public interface GridFsEndpointBuilderFactory {
          * 
          * Path parameter: connectionBean (required)
          * The name of the com.mongodb.client.MongoClient bean in the registry
-         * that connects to MongoDB. The endpoint closes this client when it
-         * shuts down.
+         * that connects to MongoDB. The application owns this client: the
+         * endpoint does not close it.
          * 
          * @param path connectionBean
          * @return the dsl builder
@@ -815,8 +815,8 @@ public interface GridFsEndpointBuilderFactory {
          * 
          * Path parameter: connectionBean (required)
          * The name of the com.mongodb.client.MongoClient bean in the registry
-         * that connects to MongoDB. The endpoint closes this client when it
-         * shuts down.
+         * that connects to MongoDB. The application owns this client: the
+         * endpoint does not close it.
          * 
          * @param componentName to use a custom component name for the endpoint
          * instead of the default name

@@ -134,9 +134,11 @@ public class BeanEndpoint extends DefaultEndpoint {
                 // ClassComponent pre-sets a ConstantTypeBeanHolder which creates a new instance per exchange,
                 // so for singleton scope we must cache the bean instance
                 holder = typeBeanHolder.createCacheHolder();
-            } else if (holder instanceof ConstantBeanHolder && scope == BeanScope.Prototype) {
+            } else if (holder instanceof ConstantBeanHolder
+                    && (scope == BeanScope.Prototype || scope == BeanScope.Request)) {
                 // ClassComponent pre-sets a ConstantBeanHolder (single instance) when bean.xxx options are present,
-                // so for prototype scope we must use a type holder that creates new instances per exchange
+                // so for prototype and request scope we must use a type holder that creates new instances
+                // (the options are applied to each new instance)
                 ParameterMappingStrategy strategy
                         = ParameterMappingStrategyHelper.createParameterMappingStrategy(getCamelContext());
                 BeanComponent bean = getCamelContext().getComponent("bean", BeanComponent.class);
