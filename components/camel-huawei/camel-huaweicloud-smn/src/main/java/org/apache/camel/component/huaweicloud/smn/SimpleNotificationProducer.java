@@ -21,7 +21,6 @@ import java.io.InputStream;
 import java.io.Reader;
 import java.nio.file.Path;
 import java.util.Collection;
-import java.util.HashMap;
 import java.util.Map;
 
 import javax.xml.transform.Source;
@@ -54,19 +53,29 @@ import tools.jackson.databind.json.JsonMapper;
 public class SimpleNotificationProducer extends DefaultProducer {
     private static final Logger LOG = LoggerFactory.getLogger(SimpleNotificationProducer.class);
     private static final ObjectMapper JSON_MAPPER = JsonMapper.builderWithJackson2Defaults().build();
-    private SmnClient smnClient;
+    private volatile SmnClient smnClient;
 
     public SimpleNotificationProducer(SimpleNotificationEndpoint endpoint) {
         super(endpoint);
     }
 
+    @Override
+    protected void doStart() throws Exception {
+        super.doStart();
+        // create the client at startup: missing credentials or an unknown region fail the route, not the first message
+        validateAndInitializeSmnClient((SimpleNotificationEndpoint) super.getEndpoint(), new ClientConfigurations());
+    }
+
+    @Override
+    protected void doStop() throws Exception {
+        super.doStop();
+        // a restarted producer creates the client again, with the options of that time
+        smnClient = null;
+    }
+
     public void process(Exchange exchange) throws Exception {
 
         ClientConfigurations clientConfigurations = new ClientConfigurations();
-
-        if (smnClient == null) {
-            validateAndInitializeSmnClient((SimpleNotificationEndpoint) super.getEndpoint(), clientConfigurations);
-        }
 
         String service = ((SimpleNotificationEndpoint) super.getEndpoint()).getSmnService();
 
@@ -135,12 +144,15 @@ public class SimpleNotificationProducer extends DefaultProducer {
                 if (LOG.isDebugEnabled()) {
                     LOG.debug("Publishing as templated message");
                 }
+                // any Map of tags, not only a HashMap
+                @SuppressWarnings("unchecked")
+                Map<String, String> tags = exchange.getProperty(SmnProperties.TEMPLATE_TAGS, Map.class);
                 apiBody = new PublishMessageRequestBody()
                         .withMessage(toMessage(exchange.getMessage()))
                         .withSubject(clientConfigurations.getSubject())
                         .withTimeToLive(String.valueOf(clientConfigurations.getMessageTtl()))
-                        .withMessageTemplateName((String) exchange.getProperty(SmnProperties.TEMPLATE_NAME))
-                        .withTags((HashMap<String, String>) exchange.getProperty(SmnProperties.TEMPLATE_TAGS));
+                        .withMessageTemplateName(exchange.getProperty(SmnProperties.TEMPLATE_NAME, String.class))
+                        .withTags(tags);
 
                 response = smnClient.publishMessage(new PublishMessageRequest()
                         .withBody(apiBody)
@@ -317,12 +329,12 @@ public class SimpleNotificationProducer extends DefaultProducer {
     }
 
     /**
-     * initialization of smn client. this is lazily initialized on the first message
+     * initialization of smn client. this is done when the producer starts
      *
      * @param  clientConfigurations
      * @return
      */
-    private SmnClient initializeClient(ClientConfigurations clientConfigurations) {
+    SmnClient initializeClient(ClientConfigurations clientConfigurations) {
         if (LOG.isDebugEnabled()) {
             LOG.debug("Initializing Smn client");
         }
@@ -386,7 +398,8 @@ public class SimpleNotificationProducer extends DefaultProducer {
             throw new IllegalArgumentException("operation name not found");
         } else {
             clientConfigurations.setOperation(exchange.getProperty(SmnProperties.SMN_OPERATION) != null
-                    ? (String) exchange.getProperty(SmnProperties.SMN_OPERATION) : simpleNotificationEndpoint.getOperation());
+                    ? exchange.getProperty(SmnProperties.SMN_OPERATION, String.class)
+                    : simpleNotificationEndpoint.getOperation());
         }
 
         // verifying if exchange has valid body content. this is mandatory for 'publish as text' operation
@@ -418,12 +431,12 @@ public class SimpleNotificationProducer extends DefaultProducer {
             LOG.debug("Inspecting notification subject value");
         }
         if (ObjectHelper.isEmpty(exchange.getProperty(SmnProperties.NOTIFICATION_SUBJECT))) {
-            if (LOG.isWarnEnabled()) {
-                LOG.warn("notification subject not found. defaulting to 'DEFAULT_SUBJECT'");
+            if (LOG.isDebugEnabled()) {
+                LOG.debug("notification subject not found. sending the message without a subject");
             }
-            clientConfigurations.setSubject("DEFAULT_SUBJECT");
+            clientConfigurations.setSubject(null);
         } else {
-            clientConfigurations.setSubject((String) exchange.getProperty(SmnProperties.NOTIFICATION_SUBJECT));
+            clientConfigurations.setSubject(exchange.getProperty(SmnProperties.NOTIFICATION_SUBJECT, String.class));
         }
 
         // checking for optional field 'message ttl'
@@ -431,12 +444,13 @@ public class SimpleNotificationProducer extends DefaultProducer {
             LOG.debug("Inspecting TTL");
         }
         if (ObjectHelper.isEmpty(exchange.getProperty(SmnProperties.NOTIFICATION_TTL))) {
-            if (LOG.isWarnEnabled()) {
-                LOG.warn("TTL not found. defaulting to default value {}", simpleNotificationEndpoint.getMessageTtl());
+            if (LOG.isDebugEnabled()) {
+                LOG.debug("TTL not found. defaulting to default value {}", simpleNotificationEndpoint.getMessageTtl());
             }
             clientConfigurations.setMessageTtl(simpleNotificationEndpoint.getMessageTtl());
         } else {
-            clientConfigurations.setMessageTtl((int) exchange.getProperty(SmnProperties.NOTIFICATION_TTL));
+            // a String (such as a constant in XML or YAML) or a Long is converted
+            clientConfigurations.setMessageTtl(exchange.getProperty(SmnProperties.NOTIFICATION_TTL, Integer.class));
         }
     }
 }

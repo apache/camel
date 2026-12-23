@@ -102,7 +102,6 @@ public final class SensitiveUtils {
                     "postmanapikey",
                     "privatekey",
                     "privatekeyfile",
-                    "privatekeyname",
                     "privatekeypassword",
                     "proxyauthpassword",
                     "proxyauthusername",
@@ -125,7 +124,6 @@ public final class SensitiveUtils {
                     "secret",
                     "secretid",
                     "secretkey",
-                    "securerandom",
                     "serviceinstanceid",
                     "sessiontoken",
                     "sharedaccesskey",
@@ -262,7 +260,6 @@ public final class SensitiveUtils {
                                                     + "|\\Qpostmanapikey\\E"
                                                     + "|\\Qprivatekey\\E"
                                                     + "|\\Qprivatekeyfile\\E"
-                                                    + "|\\Qprivatekeyname\\E"
                                                     + "|\\Qprivatekeypassword\\E"
                                                     + "|\\Qproxyauthpassword\\E"
                                                     + "|\\Qproxyauthusername\\E"
@@ -285,7 +282,6 @@ public final class SensitiveUtils {
                                                     + "|\\Qsecret\\E"
                                                     + "|\\Qsecretid\\E"
                                                     + "|\\Qsecretkey\\E"
-                                                    + "|\\Qsecurerandom\\E"
                                                     + "|\\Qserviceinstanceid\\E"
                                                     + "|\\Qsessiontoken\\E"
                                                     + "|\\Qsharedaccesskey\\E"
