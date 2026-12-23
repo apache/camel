@@ -22,8 +22,6 @@ import java.util.List;
 import org.apache.camel.component.pg.replication.slot.PgReplicationSlotConsumerReconnectTest.FakeServer;
 import org.apache.camel.impl.DefaultCamelContext;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.params.ParameterizedTest;
-import org.junit.jupiter.params.provider.ValueSource;
 import org.postgresql.replication.LogSequenceNumber;
 
 import static org.apache.camel.component.pg.replication.slot.PgReplicationSlotConsumerReconnectTest.pollUntilReceived;
@@ -68,12 +66,11 @@ class PgReplicationSlotConsumerTest {
         }
     }
 
-    @ParameterizedTest
-    @ValueSource(ints = { 0, -1 })
-    void statusIntervalZeroOrLessRoutesTheMessages(int statusInterval) throws Exception {
+    @Test
+    void statusIntervalZeroRoutesTheMessages() throws Exception {
         FakeServer server = new FakeServer(new IllegalStateException("not used"));
         try (DefaultCamelContext context = new DefaultCamelContext()) {
-            PgReplicationSlotConsumer consumer = startRoute(context, server, e -> e.setStatusInterval(statusInterval));
+            PgReplicationSlotConsumer consumer = startRoute(context, server, e -> e.setStatusInterval(0));
 
             server.publish("first");
             server.publish("second");

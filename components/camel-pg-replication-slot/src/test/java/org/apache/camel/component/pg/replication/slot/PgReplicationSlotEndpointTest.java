@@ -19,6 +19,7 @@ package org.apache.camel.component.pg.replication.slot;
 import java.util.Properties;
 
 import org.apache.camel.impl.DefaultCamelContext;
+import org.apache.camel.util.ObjectHelper;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.junit.jupiter.MockitoExtension;
@@ -140,6 +141,25 @@ public class PgReplicationSlotEndpointTest {
         IllegalArgumentException e = assertThrows(IllegalArgumentException.class,
                 () -> new PgReplicationSlotEndpoint("pg-replication-slot:/database/slot?password=secret", component));
         assertFalse(e.getMessage().contains("secret"), e.getMessage());
+    }
+
+    @Test
+    public void testNegativeStatusIntervalFailsAtStartup() throws Exception {
+        try (DefaultCamelContext context = new DefaultCamelContext()) {
+            context.start();
+
+            Exception e = assertThrows(Exception.class,
+                    () -> context.getEndpoint("pg-replication-slot://localhost/database/slot:plugin?statusInterval=-1"));
+            IllegalArgumentException cause = ObjectHelper.getException(IllegalArgumentException.class, e);
+            assertNotNull(cause, "IllegalArgumentException expected as cause of " + e);
+            assertTrue(cause.getMessage().contains("statusInterval"), cause.getMessage());
+            assertTrue(cause.getMessage().contains("-1"), cause.getMessage());
+
+            // 0 turns the status updates off and is accepted
+            PgReplicationSlotEndpoint endpoint = context.getEndpoint(
+                    "pg-replication-slot://localhost/database/slot:plugin?statusInterval=0", PgReplicationSlotEndpoint.class);
+            assertEquals(Integer.valueOf(0), endpoint.getStatusInterval());
+        }
     }
 
     private static void assertBadUri(PgReplicationSlotComponent component, String uri, String expected) {

@@ -223,6 +223,11 @@ public class PgReplicationSlotEndpoint extends ScheduledPollEndpoint {
             throw new IllegalArgumentException(
                     "Invalid sslMode: " + sslMode + ". Use one of: " + String.join(", ", SSL_MODES));
         }
+        if (statusInterval != null && statusInterval < 0) {
+            throw new IllegalArgumentException(
+                    "Invalid statusInterval: " + statusInterval
+                                               + ". It must be 0 or more seconds (0 turns the status updates off)");
+        }
     }
 
     /**
