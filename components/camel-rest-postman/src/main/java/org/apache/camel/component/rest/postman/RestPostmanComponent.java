@@ -28,6 +28,7 @@ import org.apache.camel.spi.Metadata;
 import org.apache.camel.spi.annotations.Component;
 import org.apache.camel.support.DefaultComponent;
 import org.apache.camel.support.jsse.SSLContextParameters;
+import org.apache.camel.support.service.ServiceHelper;
 import org.apache.camel.util.PropertiesHelper;
 
 /**
@@ -69,7 +70,10 @@ public class RestPostmanComponent extends DefaultComponent implements SSLContext
     @Metadata(description = "A custom strategy for how the consumer services the requests of the collection: which"
                             + " route each request is dispatched to, the mock responses and the collection document."
                             + " The default strategy dispatches each request to the direct endpoint named after the"
-                            + " request id, such as direct:getUserById.",
+                            + " request id, such as direct:getUserById. A custom strategy is one instance shared by"
+                            + " every endpoint of the component: the component starts and stops it, and each"
+                            + " consumer sets its own endpoint options (such as missingRequest and"
+                            + " mockIncludePattern) on it, so the strategy should not rely on them being per endpoint.",
               label = "consumer,advanced")
     private RestPostmanProcessorStrategy restPostmanProcessorStrategy;
 
@@ -106,10 +110,13 @@ public class RestPostmanComponent extends DefaultComponent implements SSLContext
 
     /**
      * Creates the strategy an endpoint's consumer should use: the configured one when given, otherwise a fresh default
-     * per endpoint, since the strategy holds per-endpoint state.
+     * per endpoint, since the strategy holds per-endpoint state. The configured one is shared by every endpoint, so it
+     * is started and stopped by this component, and a default one by the consumer that owns it.
      */
     RestPostmanProcessorStrategy createProcessorStrategy() {
         if (restPostmanProcessorStrategy != null) {
+            // started in doStart, unless it was set after this component was started
+            startProcessorStrategy();
             return restPostmanProcessorStrategy;
         }
         DefaultRestPostmanProcessorStrategy strategy = new DefaultRestPostmanProcessorStrategy();
@@ -123,9 +130,23 @@ public class RestPostmanComponent extends DefaultComponent implements SSLContext
         return collectionCache;
     }
 
+    private void startProcessorStrategy() {
+        if (restPostmanProcessorStrategy != null) {
+            CamelContextAware.trySetCamelContext(restPostmanProcessorStrategy, getCamelContext());
+            ServiceHelper.startService(restPostmanProcessorStrategy);
+        }
+    }
+
+    @Override
+    protected void doStart() throws Exception {
+        super.doStart();
+        startProcessorStrategy();
+    }
+
     @Override
     protected void doStop() throws Exception {
         super.doStop();
+        ServiceHelper.stopService(restPostmanProcessorStrategy);
         collectionCache.clear();
     }
 
@@ -160,7 +181,10 @@ public class RestPostmanComponent extends DefaultComponent implements SSLContext
     /**
      * A custom strategy for how the consumer services the requests of the collection: which route each request is
      * dispatched to, the mock responses and the collection document. The default strategy dispatches each request to
-     * the direct endpoint named after the request id, such as direct:getUserById.
+     * the direct endpoint named after the request id, such as direct:getUserById. A custom strategy is one instance
+     * shared by every endpoint of the component: the component starts and stops it, and each consumer sets its own
+     * endpoint options (such as missingRequest and mockIncludePattern) on it, so the strategy should not rely on them
+     * being per endpoint.
      */
     public void setRestPostmanProcessorStrategy(RestPostmanProcessorStrategy restPostmanProcessorStrategy) {
         this.restPostmanProcessorStrategy = restPostmanProcessorStrategy;

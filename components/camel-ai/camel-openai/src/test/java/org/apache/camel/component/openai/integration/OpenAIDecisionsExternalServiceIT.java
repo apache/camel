@@ -27,6 +27,7 @@ import com.openai.models.decisions.Decision;
 import com.openai.models.decisions.DecisionChoiceOption;
 import com.openai.models.decisions.DecisionCreateParams;
 import com.openai.models.decisions.DecisionInputImage;
+import com.openai.models.decisions.DecisionInputItem;
 import com.openai.models.decisions.DecisionInputMessage;
 import com.openai.models.decisions.DecisionInputPart;
 import com.openai.models.decisions.DecisionInputText;
@@ -80,13 +81,15 @@ public class OpenAIDecisionsExternalServiceIT extends OpenAIExternalServiceTestS
         var image = new BufferedImage(32, 32, BufferedImage.TYPE_INT_RGB);
         var bytes = new ByteArrayOutputStream();
         ImageIO.write(image, "png", bytes);
+        var message = DecisionInputMessage.User.builder().contentOfParts(List.of(
+                DecisionInputPart.ofInputText(DecisionInputText.builder().text("Inspect this image.").build()),
+                DecisionInputPart.ofInputImage(DecisionInputImage.builder()
+                        .imageUrl("data:image/png;base64," + Base64.getEncoder().encodeToString(bytes.toByteArray()))
+                        .build())))
+                .build();
         var request = DecisionCreateParams.builder().model(requiredProperty(DECISIONS_MODEL))
-                .inputOfDecisionInputMessages(List.of(DecisionInputMessage.builder().contentOfParts(List.of(
-                        DecisionInputPart.ofInputText(DecisionInputText.builder().text("Inspect this image.").build()),
-                        DecisionInputPart.ofInputImage(DecisionInputImage.builder()
-                                .imageUrl("data:image/png;base64," + Base64.getEncoder().encodeToString(bytes.toByteArray()))
-                                .build())))
-                        .build()))
+                .inputOfDecisionInputItems(
+                        List.of(DecisionInputItem.ofDecisionInputMessage(DecisionInputMessage.ofUser(message))))
                 .addQuestion(DecisionCreateParams.Question.Predicate.builder()
                         .name("dark").instructions("Is the image predominantly dark?").build())
                 .build();

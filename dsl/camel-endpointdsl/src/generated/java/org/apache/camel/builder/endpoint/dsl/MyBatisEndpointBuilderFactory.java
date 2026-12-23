@@ -1013,7 +1013,6 @@ public interface MyBatisEndpointBuilderFactory {
          * The option is a: <code>org.apache.ibatis.session.ExecutorType</code>
          * type.
          * 
-         * Default: SIMPLE
          * Group: producer
          * 
          * @param executorType the value to set
@@ -1035,7 +1034,6 @@ public interface MyBatisEndpointBuilderFactory {
          * The option will be converted to a
          * <code>org.apache.ibatis.session.ExecutorType</code> type.
          * 
-         * Default: SIMPLE
          * Group: producer
          * 
          * @param executorType the value to set

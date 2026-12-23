@@ -84,7 +84,6 @@ public interface TahuEdgeEndpointBuilderFactory {
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
-         * Required: true
          * Group: common
          * 
          * @param clientId the value to set
@@ -126,8 +125,8 @@ public interface TahuEdgeEndpointBuilderFactory {
         }
         /**
          * The time in milliseconds after a birth or rebirth during which the
-         * Edge Node ignores further rebirth requests. Only an Edge Node
-         * endpoint of tahu-edge uses it, tahu-host does not.
+         * Edge Node ignores further rebirth requests. Used by an Edge Node
+         * endpoint of tahu-edge only.
          * 
          * The option is a: <code>long</code> type.
          * 
@@ -143,8 +142,8 @@ public interface TahuEdgeEndpointBuilderFactory {
         }
         /**
          * The time in milliseconds after a birth or rebirth during which the
-         * Edge Node ignores further rebirth requests. Only an Edge Node
-         * endpoint of tahu-edge uses it, tahu-host does not.
+         * Edge Node ignores further rebirth requests. Used by an Edge Node
+         * endpoint of tahu-edge only.
          * 
          * The option will be converted to a <code>long</code> type.
          * 
@@ -332,12 +331,14 @@ public interface TahuEdgeEndpointBuilderFactory {
          * The org.eclipse.tahu.message.BdSeqManager that keeps the birth-death
          * sequence number (bdSeq) of the Edge Node from one MQTT session to the
          * next. If not set, a CamelBdSeqManager keeps it in a file below the
-         * bdSeqNumPath directory. Used by an Edge Node endpoint only.
+         * bdSeqNumPath directory. Used by an Edge Node endpoint only. Default
+         * value notice: Uses
+         * org.apache.camel.component.tahu.handlers.CamelBdSeqManager, which
+         * keeps the number in a file below the bdSeqNumPath directory.
          * 
          * The option is a: <code>org.eclipse.tahu.message.BdSeqManager</code>
          * type.
          * 
-         * Default: org.apache.camel.component.tahu.CamelBdSeqManager
          * Group: producer (advanced)
          * 
          * @param bdSeqManager the value to set
@@ -351,12 +352,14 @@ public interface TahuEdgeEndpointBuilderFactory {
          * The org.eclipse.tahu.message.BdSeqManager that keeps the birth-death
          * sequence number (bdSeq) of the Edge Node from one MQTT session to the
          * next. If not set, a CamelBdSeqManager keeps it in a file below the
-         * bdSeqNumPath directory. Used by an Edge Node endpoint only.
+         * bdSeqNumPath directory. Used by an Edge Node endpoint only. Default
+         * value notice: Uses
+         * org.apache.camel.component.tahu.handlers.CamelBdSeqManager, which
+         * keeps the number in a file below the bdSeqNumPath directory.
          * 
          * The option will be converted to a
          * <code>org.eclipse.tahu.message.BdSeqManager</code> type.
          * 
-         * Default: org.apache.camel.component.tahu.CamelBdSeqManager
          * Group: producer (advanced)
          * 
          * @param bdSeqManager the value to set
@@ -386,10 +389,13 @@ public interface TahuEdgeEndpointBuilderFactory {
             return this;
         }
         /**
-         * To use a custom HeaderFilterStrategy to filter headers used as
-         * Sparkplug metrics. Default value notice: Defaults to sending all
-         * Camel Message headers with name prefixes of
-         * &quot;CamelTahuMetric.&quot;, including those with null values.
+         * To use a custom HeaderFilterStrategy to filter the headers of the
+         * message that the producer makes the payload of: a header for which
+         * the strategy returns true (applyFilterToCamelHeaders) does not become
+         * a metric. Not used when the body is a SparkplugBPayload. Default
+         * value notice: Without it no header is filtered: each header whose
+         * name starts with &quot;CamelTahuMetric.&quot;, or whose value is a
+         * Tahu Metric, becomes a metric.
          * 
          * The option is a:
          * <code>org.apache.camel.spi.HeaderFilterStrategy</code> type.
@@ -404,10 +410,13 @@ public interface TahuEdgeEndpointBuilderFactory {
             return this;
         }
         /**
-         * To use a custom HeaderFilterStrategy to filter headers used as
-         * Sparkplug metrics. Default value notice: Defaults to sending all
-         * Camel Message headers with name prefixes of
-         * &quot;CamelTahuMetric.&quot;, including those with null values.
+         * To use a custom HeaderFilterStrategy to filter the headers of the
+         * message that the producer makes the payload of: a header for which
+         * the strategy returns true (applyFilterToCamelHeaders) does not become
+         * a metric. Not used when the body is a SparkplugBPayload. Default
+         * value notice: Without it no header is filtered: each header whose
+         * name starts with &quot;CamelTahuMetric.&quot;, or whose value is a
+         * Tahu Metric, becomes a metric.
          * 
          * The option will be converted to a
          * <code>org.apache.camel.spi.HeaderFilterStrategy</code> type.
