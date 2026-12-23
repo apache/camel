@@ -76,7 +76,7 @@ public interface GrpcConstants {
      * sends to streamRepliesTo. The STREAMING producer and a producer with toRouteControlledStreamObserver read it to
      * select the event to send.
      */
-    @org.apache.camel.spi.Metadata(label = "consumer",
+    @org.apache.camel.spi.Metadata(label = "common",
                                    description = "The event of the stream: onNext for a message, onCompleted when the stream"
                                                  + " completes, or onError when it fails. The consumer sets it for client and"
                                                  + " bidirectional streaming calls, and the producer on the exchanges that it"

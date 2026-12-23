@@ -18,6 +18,7 @@ package org.apache.camel.component.hivemq;
 
 import java.util.Optional;
 import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.Executor;
 import java.util.function.Consumer;
 
 import com.hivemq.client.mqtt.datatypes.MqttQos;
@@ -47,7 +48,11 @@ interface HiveMQClientAdapter {
      */
     boolean isConnectedOrReconnecting();
 
-    CompletableFuture<?> subscribe(String topicFilter, MqttQos qos, Consumer<HiveMQMessage> callback);
+    /**
+     * Subscribes to the topic filter. The client calls the callback on the given executor, one message at a time in the
+     * order the messages arrive, or on its own threads if the executor is null.
+     */
+    CompletableFuture<?> subscribe(String topicFilter, MqttQos qos, Consumer<HiveMQMessage> callback, Executor executor);
 
     CompletableFuture<?> unsubscribe(String topicFilter);
 

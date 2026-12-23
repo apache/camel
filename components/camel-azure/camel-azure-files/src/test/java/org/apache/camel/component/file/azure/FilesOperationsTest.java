@@ -19,6 +19,7 @@ package org.apache.camel.component.file.azure;
 import com.azure.core.http.policy.AzureSasCredentialPolicy;
 import com.azure.core.http.policy.BearerTokenAuthenticationPolicy;
 import com.azure.storage.common.policy.StorageSharedKeyCredentialPolicy;
+import org.apache.camel.component.file.GenericFileOperationFailedException;
 import org.apache.camel.test.junit6.CamelTestSupport;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
@@ -85,5 +86,75 @@ public class FilesOperationsTest extends CamelTestSupport {
         }
 
         Assertions.assertTrue(hasAuthPolicy);
+    }
+
+    @Test
+    void testSharedKeyCredentialUsesAccountNameOfHostName() {
+        var endpoint = context.getEndpoint(
+                "azure-files://myaccount.file.core.windows.net/share?sharedKey=c2hhcmVkS2V5", FilesEndpoint.class);
+
+        var credential = new FilesOperations(endpoint).createSharedKeyCredential();
+
+        Assertions.assertEquals("myaccount", credential.getAccountName());
+    }
+
+    @Test
+    void testSharedKeyCredentialUsesAccountName() {
+        var endpoint = context.getEndpoint("azure-files://myaccount/share?sharedKey=c2hhcmVkS2V5", FilesEndpoint.class);
+
+        var credential = new FilesOperations(endpoint).createSharedKeyCredential();
+
+        Assertions.assertEquals("myaccount", credential.getAccountName());
+    }
+
+    @Test
+    void testCreateClientWithoutSharedKeyFails() {
+        var endpoint = context.getEndpoint("azure-files://myaccount/share", FilesEndpoint.class);
+
+        var filesOperations = new FilesOperations(endpoint);
+        var e = Assertions.assertThrows(GenericFileOperationFailedException.class, filesOperations::getClient);
+
+        Assertions.assertTrue(e.getMessage().contains("sharedKey"), e.getMessage());
+    }
+
+    @Test
+    void testCreateClientUnsupportedCredentialTypeFails() {
+        var endpoint = context.getEndpoint(
+                "azure-files://myaccount/share?credentialType=SHARED_KEY_CREDENTIAL&sharedKey=c2hhcmVkS2V5",
+                FilesEndpoint.class);
+
+        var filesOperations = new FilesOperations(endpoint);
+        var e = Assertions.assertThrows(GenericFileOperationFailedException.class, filesOperations::getClient);
+
+        Assertions.assertTrue(e.getMessage().contains("SHARED_KEY_CREDENTIAL"), e.getMessage());
+    }
+
+    @Test
+    void testCreateClientSasWithoutSignatureFails() {
+        var endpoint = context.getEndpoint(
+                "azure-files://myaccount/share?credentialType=AZURE_SAS&sv=2022-11-02&ss=f&se=2023-06-18T22:29:13Z",
+                FilesEndpoint.class);
+
+        var filesOperations = new FilesOperations(endpoint);
+        var e = Assertions.assertThrows(GenericFileOperationFailedException.class, filesOperations::getClient);
+
+        Assertions.assertTrue(e.getMessage().contains("sig"), e.getMessage());
+    }
+
+    @Test
+    void testServiceEndpointWithPort() {
+        var endpoint = context.getEndpoint("azure-files://myaccount.file.core.windows.net:8443/share",
+                FilesEndpoint.class);
+
+        Assertions.assertEquals("https://myaccount.file.core.windows.net:8443",
+                new FilesOperations(endpoint).serviceEndpoint());
+    }
+
+    @Test
+    void testServiceEndpointWithDefaultPort() {
+        var endpoint = context.getEndpoint("azure-files://myaccount/share", FilesEndpoint.class);
+
+        Assertions.assertEquals("https://myaccount.file.core.windows.net",
+                new FilesOperations(endpoint).serviceEndpoint());
     }
 }
