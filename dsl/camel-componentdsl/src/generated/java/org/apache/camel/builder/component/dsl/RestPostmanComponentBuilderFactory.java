@@ -344,7 +344,11 @@ public interface RestPostmanComponentBuilderFactory {
          * collection: which route each request is dispatched to, the mock
          * responses and the collection document. The default strategy
          * dispatches each request to the direct endpoint named after the
-         * request id, such as direct:getUserById.
+         * request id, such as direct:getUserById. A custom strategy is one
+         * instance shared by every endpoint of the component: the component
+         * starts and stops it, and each consumer sets its own endpoint options
+         * (such as missingRequest and mockIncludePattern) on it, so the
+         * strategy should not rely on them being per endpoint.
          * 
          * The option is a:
          * &lt;code&gt;org.apache.camel.component.rest.postman.RestPostmanProcessorStrategy&lt;/code&gt; type.

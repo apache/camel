@@ -61,6 +61,7 @@ import org.apache.camel.spi.UriPath;
 import org.apache.camel.support.CamelContextHelper;
 import org.apache.camel.support.DefaultEndpoint;
 import org.apache.camel.support.processor.RestBindingAdvice;
+import org.apache.camel.support.service.ServiceHelper;
 import org.apache.camel.util.URISupport;
 import org.apache.camel.util.UnsafeUriCharactersEncoder;
 import org.slf4j.Logger;
@@ -224,6 +225,7 @@ public class RestPostmanEndpoint extends DefaultEndpoint {
         String path = determineConsumerBasePath(bindings);
 
         RestPostmanProcessorStrategy strategy = getComponent().createProcessorStrategy();
+        boolean ownsStrategy = strategy != getComponent().getRestPostmanProcessorStrategy();
         // these are endpoint level options, so they have to come from this endpoint's configuration rather than
         // from the component wide template the strategy was built with
         if (configuration.getMissingRequest() != null) {
@@ -235,8 +237,10 @@ public class RestPostmanEndpoint extends DefaultEndpoint {
 
         RestPostmanProcessor restPostmanProcessor = new RestPostmanProcessor(
                 bindings, PostmanRedactor.redact(collection.getJson()), collectionSource, path,
-                configuration.getApiContextPath(), configuration.isClientRequestValidation(), strategy);
+                configuration.getApiContextPath(), configuration.isClientRequestValidation(), strategy, ownsStrategy);
         CamelContextAware.trySetCamelContext(restPostmanProcessor, getCamelContext());
+        // the consumer is created again when the route is restarted, so release what the previous one started
+        ServiceHelper.stopService(this.postmanProcessor);
         this.postmanProcessor = restPostmanProcessor;
 
         // the per-request binding advice replaces the stock one, exactly as the OpenAPI equivalent does
@@ -637,5 +641,12 @@ public class RestPostmanEndpoint extends DefaultEndpoint {
 
     RestPostmanProcessor getPostmanProcessor() {
         return postmanProcessor;
+    }
+
+    @Override
+    protected void doStop() throws Exception {
+        super.doStop();
+        ServiceHelper.stopService(postmanProcessor);
+        postmanProcessor = null;
     }
 }
