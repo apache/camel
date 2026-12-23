@@ -260,8 +260,10 @@ from("hivemq:some/topic"
 ----
 
 Each producer and each consumer opens its own MQTT connection. If `clientId`
-is omitted, the HiveMQ client library generates a unique identifier per
-connection. If you set `clientId`, it **must be unique** for every concurrent
+is omitted, the client connects with an empty client identifier and the broker
+assigns a unique identifier to the connection. With MQTT 3.1.1 the broker
+rejects such a connection when `cleanStart` is `false`, so set `clientId` when
+you use a persistent session. If you set `clientId`, it **must be unique** for every concurrent
 connection. Using the same `clientId` on a producer and a consumer (including
 the same endpoint URI used as both `from` and `to`) typically causes the
 broker to disconnect one of the clients.
@@ -271,6 +273,11 @@ broker to disconnect one of the clients.
 Incoming MQTT messages are acknowledged automatically by the HiveMQ client
 when they are received. Acknowledgement is **not** tied to Camel route
 success or failure. Manual acknowledgement is not supported.
+
+=== Message order
+
+The consumer routes the messages one at a time, in the order they arrive. Set `concurrentConsumers` to a value above 1
+to route up to that many messages in parallel, which gives up that order.
 
 === Current limitations
 
