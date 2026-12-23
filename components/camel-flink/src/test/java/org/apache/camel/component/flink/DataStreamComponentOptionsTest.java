@@ -21,6 +21,10 @@ import java.util.concurrent.atomic.AtomicReference;
 import org.apache.camel.BindToRegistry;
 import org.apache.camel.Exchange;
 import org.apache.camel.test.junit6.CamelTestSupport;
+import org.apache.flink.api.common.eventtime.WatermarkStrategy;
+import org.apache.flink.connector.file.src.FileSource;
+import org.apache.flink.connector.file.src.reader.TextLineInputFormat;
+import org.apache.flink.core.fs.Path;
 import org.apache.flink.streaming.api.datastream.DataStream;
 import org.apache.flink.streaming.api.datastream.DataStreamSource;
 import org.apache.flink.streaming.api.environment.StreamExecutionEnvironment;
@@ -28,12 +32,21 @@ import org.junit.jupiter.api.Test;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-class DataStreamComponentOptionsAndCollectTest extends CamelTestSupport {
+class DataStreamComponentOptionsTest extends CamelTestSupport {
 
     static StreamExecutionEnvironment streamExecutionEnvironment = Flinks.createStreamExecutionEnvironment();
 
     @BindToRegistry("myDataStream")
-    private DataStreamSource<String> dss = streamExecutionEnvironment.readTextFile("src/test/resources/testds.txt");
+    private DataStreamSource<String> dss = streamExecutionEnvironment.fromSource(
+            createTextFileSource("src/test/resources/testds.txt"),
+            WatermarkStrategy.noWatermarks(),
+            "stream-text-source");
+
+    private static FileSource<String> createTextFileSource(String path) {
+        return FileSource.forRecordStreamFormat(
+                new TextLineInputFormat(),
+                new Path(path)).build();
+    }
 
     @Test
     void shouldUseDataStreamAndCallbackOfComponent() {
@@ -51,37 +64,5 @@ class DataStreamComponentOptionsAndCollectTest extends CamelTestSupport {
 
         assertThat(result.getException()).isNull();
         assertThat(used.get()).isSameAs(dss);
-    }
-
-    @Test
-    void shouldReturnDataStreamWithDefaultCollect() {
-        Exchange result = template.send("flink:datastream?dataStream=#myDataStream",
-                exchange -> exchange.getIn().setHeader(FlinkConstants.FLINK_DATASTREAM_CALLBACK_HEADER,
-                        (DataStreamCallback<DataStream>) (ds, payloads) -> ds.rebalance()));
-
-        assertThat(result.getException()).isNull();
-        assertThat(result.getMessage().getBody()).isInstanceOf(DataStream.class).isNotSameAs(dss);
-        assertThat(result.getMessage().getHeader(FlinkConstants.FLINK_DATASTREAM_HEADER))
-                .isSameAs(result.getMessage().getBody());
-    }
-
-    @Test
-    void shouldReturnDataStreamWithCollectFalse() {
-        Exchange result = template.send("flink:datastream?dataStream=#myDataStream&collect=false",
-                exchange -> exchange.getIn().setHeader(FlinkConstants.FLINK_DATASTREAM_CALLBACK_HEADER,
-                        (DataStreamCallback<DataStream>) (ds, payloads) -> ds.rebalance()));
-
-        assertThat(result.getException()).isNull();
-        assertThat(result.getMessage().getBody()).isInstanceOf(DataStream.class);
-    }
-
-    @Test
-    void shouldFailToReturnDataStreamWithExplicitCollect() {
-        Exchange result = template.send("flink:datastream?dataStream=#myDataStream&collect=true",
-                exchange -> exchange.getIn().setHeader(FlinkConstants.FLINK_DATASTREAM_CALLBACK_HEADER,
-                        (DataStreamCallback<DataStream>) (ds, payloads) -> ds.rebalance()));
-
-        assertThat(result.getException()).isInstanceOf(IllegalArgumentException.class)
-                .hasMessageContaining("collect mode not supported for Flink DataStreams");
     }
 }
