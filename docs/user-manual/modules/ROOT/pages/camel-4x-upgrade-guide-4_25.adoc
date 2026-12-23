@@ -4412,3 +4412,9 @@ A `google-functions` endpoint without the `project` or the `location` option now
 `IllegalArgumentException` that names the missing option, unless `pojoRequest=true`. Before, the endpoint started, and
 every message failed with a `NullPointerException`, because every operation builds the name of the function or the
 location from these options.
+
+=== camel-grpc - flowControlWindow is a producer option
+
+The `flowControlWindow` option is now a producer option. The consumer never used it: it uses
+`initialFlowControlWindow`. In the Endpoint DSL, the consumer builder no longer has the `flowControlWindow` method:
+remove it from the consumer endpoints, or use `initialFlowControlWindow` to set the window of the consumer.

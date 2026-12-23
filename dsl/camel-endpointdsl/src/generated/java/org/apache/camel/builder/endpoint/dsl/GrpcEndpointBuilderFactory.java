@@ -45,38 +45,6 @@ public interface GrpcEndpointBuilderFactory {
             return (AdvancedGrpcEndpointConsumerBuilder) this;
         }
         /**
-         * The HTTP/2 flow control window size in bytes of the producer. The
-         * consumer uses initialFlowControlWindow instead.
-         * 
-         * The option is a: <code>int</code> type.
-         * 
-         * Default: 1048576
-         * Group: common
-         * 
-         * @param flowControlWindow the value to set
-         * @return the dsl builder
-         */
-        default GrpcEndpointConsumerBuilder flowControlWindow(int flowControlWindow) {
-            doSetProperty("flowControlWindow", flowControlWindow);
-            return this;
-        }
-        /**
-         * The HTTP/2 flow control window size in bytes of the producer. The
-         * consumer uses initialFlowControlWindow instead.
-         * 
-         * The option will be converted to a <code>int</code> type.
-         * 
-         * Default: 1048576
-         * Group: common
-         * 
-         * @param flowControlWindow the value to set
-         * @return the dsl builder
-         */
-        default GrpcEndpointConsumerBuilder flowControlWindow(String flowControlWindow) {
-            doSetProperty("flowControlWindow", flowControlWindow);
-            return this;
-        }
-        /**
          * Whether to route an exchange without a body, with the
          * CamelGrpcEventType header set to onCompleted, when a stream
          * completes. The consumer does it for client and bidirectional
@@ -1224,38 +1192,6 @@ public interface GrpcEndpointBuilderFactory {
         }
 
         /**
-         * The HTTP/2 flow control window size in bytes of the producer. The
-         * consumer uses initialFlowControlWindow instead.
-         * 
-         * The option is a: <code>int</code> type.
-         * 
-         * Default: 1048576
-         * Group: common
-         * 
-         * @param flowControlWindow the value to set
-         * @return the dsl builder
-         */
-        default GrpcEndpointProducerBuilder flowControlWindow(int flowControlWindow) {
-            doSetProperty("flowControlWindow", flowControlWindow);
-            return this;
-        }
-        /**
-         * The HTTP/2 flow control window size in bytes of the producer. The
-         * consumer uses initialFlowControlWindow instead.
-         * 
-         * The option will be converted to a <code>int</code> type.
-         * 
-         * Default: 1048576
-         * Group: common
-         * 
-         * @param flowControlWindow the value to set
-         * @return the dsl builder
-         */
-        default GrpcEndpointProducerBuilder flowControlWindow(String flowControlWindow) {
-            doSetProperty("flowControlWindow", flowControlWindow);
-            return this;
-        }
-        /**
          * Whether to route an exchange without a body, with the
          * CamelGrpcEventType header set to onCompleted, when a stream
          * completes. The consumer does it for client and bidirectional
@@ -1395,6 +1331,38 @@ public interface GrpcEndpointBuilderFactory {
          */
         default GrpcEndpointProducerBuilder autoDiscoverClientInterceptors(String autoDiscoverClientInterceptors) {
             doSetProperty("autoDiscoverClientInterceptors", autoDiscoverClientInterceptors);
+            return this;
+        }
+        /**
+         * The HTTP/2 flow control window size in bytes of the producer. The
+         * consumer uses initialFlowControlWindow instead.
+         * 
+         * The option is a: <code>int</code> type.
+         * 
+         * Default: 1048576
+         * Group: producer
+         * 
+         * @param flowControlWindow the value to set
+         * @return the dsl builder
+         */
+        default GrpcEndpointProducerBuilder flowControlWindow(int flowControlWindow) {
+            doSetProperty("flowControlWindow", flowControlWindow);
+            return this;
+        }
+        /**
+         * The HTTP/2 flow control window size in bytes of the producer. The
+         * consumer uses initialFlowControlWindow instead.
+         * 
+         * The option will be converted to a <code>int</code> type.
+         * 
+         * Default: 1048576
+         * Group: producer
+         * 
+         * @param flowControlWindow the value to set
+         * @return the dsl builder
+         */
+        default GrpcEndpointProducerBuilder flowControlWindow(String flowControlWindow) {
+            doSetProperty("flowControlWindow", flowControlWindow);
             return this;
         }
         /**
@@ -1968,38 +1936,6 @@ public interface GrpcEndpointBuilderFactory {
         }
 
         /**
-         * The HTTP/2 flow control window size in bytes of the producer. The
-         * consumer uses initialFlowControlWindow instead.
-         * 
-         * The option is a: <code>int</code> type.
-         * 
-         * Default: 1048576
-         * Group: common
-         * 
-         * @param flowControlWindow the value to set
-         * @return the dsl builder
-         */
-        default GrpcEndpointBuilder flowControlWindow(int flowControlWindow) {
-            doSetProperty("flowControlWindow", flowControlWindow);
-            return this;
-        }
-        /**
-         * The HTTP/2 flow control window size in bytes of the producer. The
-         * consumer uses initialFlowControlWindow instead.
-         * 
-         * The option will be converted to a <code>int</code> type.
-         * 
-         * Default: 1048576
-         * Group: common
-         * 
-         * @param flowControlWindow the value to set
-         * @return the dsl builder
-         */
-        default GrpcEndpointBuilder flowControlWindow(String flowControlWindow) {
-            doSetProperty("flowControlWindow", flowControlWindow);
-            return this;
-        }
-        /**
          * Whether to route an exchange without a body, with the
          * CamelGrpcEventType header set to onCompleted, when a stream
          * completes. The consumer does it for client and bidirectional
@@ -2567,7 +2503,7 @@ public interface GrpcEndpointBuilderFactory {
          * 
          * The option is a: {@code String} type.
          * 
-         * Group: consumer
+         * Group: common
          * 
          * @return the name of the header {@code GrpcEventType}.
          */
