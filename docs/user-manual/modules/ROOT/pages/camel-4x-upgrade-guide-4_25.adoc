@@ -4475,3 +4475,28 @@ The `rebirthDebounceDelay` option is used only by an Edge Node endpoint of `tahu
 used it. It is no longer listed as an endpoint option of `tahu-host`, and the Endpoint DSL builder of `tahu-host` no
 longer has the `rebirthDebounceDelay` method. A `tahu-host` URI with `rebirthDebounceDelay` still starts, but the
 option is deprecated and has no effect: remove it from your `tahu-host` endpoints.
+
+=== camel-minio - content headers of uploads, moveAfterRead, invalid consumer options fail at startup
+
+The producer now sets the `CamelMinioContentType`, `CamelMinioContentControl`, `CamelMinioContentDisposition` and
+`CamelMinioContentEncoding` headers as the `Content-Type`, `Cache-Control`, `Content-Disposition` and
+`Content-Encoding` of the object it uploads. Before, they were stored as user metadata (`x-amz-meta-Content-Type` and
+so on), and the object kept the content type `application/octet-stream`. The length of the upload is no longer stored
+as `x-amz-meta-Content-Length` user metadata either. `CamelMinioContentMD5` is still stored as user metadata.
+
+A consumer with `moveAfterRead=true` and the `offset` or `length` option now moves the whole object. Before, it copied
+only that byte range to the destination bucket and then deleted the source object.
+
+A consumer with `moveAfterRead=true` and no `destinationBucketName` now fails to start. Before, it only logged a
+warning, and could neither move nor delete the objects, so every poll consumed them again. A consumer with
+`includeUserMetadata=true` together with `useVersion1=true` or `includeVersions=true` now fails to start as well:
+the listing request rejects this combination, so every poll failed.
+
+With `pojoRequest=true`, `createDownloadLink` and `createUploadLink` now keep the expiry set in the
+`GetPresignedObjectUrlArgs.Builder` of the body. The `CamelMinioPresignedURLExpirationTime` header (or the default of
+one hour) only applies when the builder sets no expiry.
+
+The options `autoCloseBody` and `maxConnections` are deprecated, as they have no effect: the consumer closes the stream
+of the object right after it read the content into the body, and `maxConnections` is not passed to the MinIO client
+(configure the connection pool of the `OkHttpClient` of the `customHttpClient` option instead). Remove them from your
+endpoints.
