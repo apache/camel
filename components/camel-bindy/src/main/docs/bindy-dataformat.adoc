@@ -485,6 +485,11 @@ public class Client {
 }
 ----
 
+To unmarshal, the type of a `@Link` field must be a concrete class with a no-arg constructor, as Bindy creates the
+linked object. Unmarshalling with a model that has an interface or an abstract class as the type of a `@Link` field
+fails with an `IllegalArgumentException` that names the field. Marshal reads the linked object that the model
+already has, so such a model can be marshalled.
+
 === 3. DataField
 
 The DataField annotation defines the property of the field. Each
@@ -611,6 +616,14 @@ public class Client {
     private String lastName;
 }
 ----
+
+Each position can be used by one field only, also across the linked model classes: a model with two fields
+on the same position is rejected with an `IllegalArgumentException`.
+
+The positions can have gaps (for example `1`, `2`, `4`) to skip columns of the CSV: on unmarshal, set
+`@CsvRecord(skipField = true)`, as a line with a value in a column that has no `@DataField` is otherwise rejected
+with an `IllegalArgumentException` that names the line and the position. On marshal, the fields are written next to each other: no empty column is written
+for a gap, so the positions `1`, `2`, `4` give three columns.
 
 *case 2: pattern*
 

@@ -32,12 +32,12 @@ public class MilvusConfiguration implements Cloneable {
 
     @Metadata(defaultValue = "localhost")
     @UriParam(description = "The host name or IP address of the Milvus server."
-                            + " Not used when a MilvusClient is set with MilvusConfiguration.setClient().")
+                            + " Not used when the client option is set.")
     private String host = "localhost";
 
     @Metadata(defaultValue = "19530")
     @UriParam(description = "The gRPC port of the Milvus server."
-                            + " Not used when a MilvusClient is set with MilvusConfiguration.setClient().")
+                            + " Not used when the client option is set.")
     private int port = 19530;
 
     @Metadata(security = "secret")
@@ -45,12 +45,13 @@ public class MilvusConfiguration implements Cloneable {
               description = "The token that the client sends to authenticate with Milvus: a user name and password joined"
                             + " by a colon, or an API key of Zilliz Cloud. If not set, the client sends"
                             + " no credentials."
-                            + " Not used when a MilvusClient is set with MilvusConfiguration.setClient().")
+                            + " Not used when the client option is set.")
     private String token;
 
-    @UriParam(description = "The timeout in milliseconds for connecting to the Milvus server, 10000 if not set. The value"
+    @Metadata(defaultValue = "10000")
+    @UriParam(description = "The timeout in milliseconds for connecting to the Milvus server. The value"
                             + " must be greater than 0. It is not a timeout of each request: the requests have no deadline."
-                            + " Not used when a MilvusClient is set with MilvusConfiguration.setClient().")
+                            + " Not used when the client option is set.")
     private long timeout = 10000L;
 
     @UriParam(label = "security", description = "Whether to connect to the Milvus server with TLS. If not set, the"
@@ -58,39 +59,43 @@ public class MilvusConfiguration implements Cloneable {
                                                 + " serverPemPath, or caPemPath with clientPemPath and clientKeyPath, is"
                                                 + " set. Without these options, the client trusts the certificate"
                                                 + " authorities of the JVM."
-                                                + " Not used when a MilvusClient is set with MilvusConfiguration.setClient().")
+                                                + " Not used when the client option is set.")
     private boolean secure;
 
     @UriParam(label = "security", description = "The path of a PEM file with the certificate of the Milvus server, or of"
                                                 + " the certificate authority that signed it, that the client trusts for"
                                                 + " one-way TLS. Setting it connects with TLS."
-                                                + " Not used when a MilvusClient is set with MilvusConfiguration.setClient().")
+                                                + " Not used when the client option is set.")
     private String serverPemPath;
 
     @UriParam(label = "security", description = "The name that the client expects in the certificate of the Milvus server"
                                                 + " (the authority of the gRPC channel), when it differs from the host."
                                                 + " Only used with serverPemPath, where the host is used if not set,"
                                                 + " or with mutual TLS."
-                                                + " Not used when a MilvusClient is set with MilvusConfiguration.setClient().")
+                                                + " Not used when the client option is set.")
     private String serverName;
 
     @UriParam(label = "security", description = "The path of a PEM file with the certificate authority that the client"
                                                 + " trusts for mutual TLS. Set it together with clientPemPath and"
                                                 + " clientKeyPath; for one-way TLS use serverPemPath instead."
-                                                + " Not used when a MilvusClient is set with MilvusConfiguration.setClient().")
+                                                + " Not used when the client option is set.")
     private String caPemPath;
 
     @UriParam(label = "security", description = "The path of a PEM file with the certificate of the client for mutual TLS."
                                                 + " Set it together with caPemPath and clientKeyPath."
-                                                + " Not used when a MilvusClient is set with MilvusConfiguration.setClient().")
+                                                + " Not used when the client option is set.")
     private String clientPemPath;
 
     @UriParam(label = "security", description = "The path of a PEM file with the private key (PKCS#8) of the client for"
                                                 + " mutual TLS. Set it together with caPemPath and clientPemPath."
-                                                + " Not used when a MilvusClient is set with MilvusConfiguration.setClient().")
+                                                + " Not used when the client option is set.")
     private String clientKeyPath;
 
     @Metadata(autowired = true)
+    @UriParam(label = "advanced",
+              description = "The Milvus client to use, for example a MilvusServiceClient that the application creates and"
+                            + " configures. When set, the connection options (host, port, token, timeout and the TLS"
+                            + " options) are not used, and Camel does not close the client when the endpoint stops.")
     private MilvusClient client;
 
     public MilvusAction getAction() {
@@ -109,8 +114,7 @@ public class MilvusConfiguration implements Cloneable {
     }
 
     /**
-     * The host name or IP address of the Milvus server. Not used when a MilvusClient is set with
-     * MilvusConfiguration.setClient().
+     * The host name or IP address of the Milvus server. Not used when the client option is set.
      */
     public void setHost(String host) {
         this.host = host;
@@ -121,7 +125,7 @@ public class MilvusConfiguration implements Cloneable {
     }
 
     /**
-     * The gRPC port of the Milvus server. Not used when a MilvusClient is set with MilvusConfiguration.setClient().
+     * The gRPC port of the Milvus server. Not used when the client option is set.
      */
     public void setPort(int port) {
         this.port = port;
@@ -133,8 +137,7 @@ public class MilvusConfiguration implements Cloneable {
 
     /**
      * The token that the client sends to authenticate with Milvus: a user name and password joined by a colon, or an
-     * API key of Zilliz Cloud. If not set, the client sends no credentials. Not used when a MilvusClient is set with
-     * MilvusConfiguration.setClient().
+     * API key of Zilliz Cloud. If not set, the client sends no credentials. Not used when the client option is set.
      */
     public void setToken(String token) {
         this.token = token;
@@ -145,9 +148,8 @@ public class MilvusConfiguration implements Cloneable {
     }
 
     /**
-     * The timeout in milliseconds for connecting to the Milvus server, 10000 if not set. The value must be greater than
-     * 0. It is not a timeout of each request: the requests have no deadline. Not used when a MilvusClient is set with
-     * MilvusConfiguration.setClient().
+     * The timeout in milliseconds for connecting to the Milvus server. The value must be greater than 0. It is not a
+     * timeout of each request: the requests have no deadline. Not used when the client option is set.
      */
     public void setTimeout(long timeout) {
         this.timeout = timeout;
@@ -160,8 +162,7 @@ public class MilvusConfiguration implements Cloneable {
     /**
      * Whether to connect to the Milvus server with TLS. If not set, the connection is plaintext, and the token is sent
      * in clear text, unless serverPemPath, or caPemPath with clientPemPath and clientKeyPath, is set. Without these
-     * options, the client trusts the certificate authorities of the JVM. Not used when a MilvusClient is set with
-     * MilvusConfiguration.setClient().
+     * options, the client trusts the certificate authorities of the JVM. Not used when the client option is set.
      */
     public void setSecure(boolean secure) {
         this.secure = secure;
@@ -173,8 +174,7 @@ public class MilvusConfiguration implements Cloneable {
 
     /**
      * The path of a PEM file with the certificate of the Milvus server, or of the certificate authority that signed it,
-     * that the client trusts for one-way TLS. Setting it connects with TLS. Not used when a MilvusClient is set with
-     * MilvusConfiguration.setClient().
+     * that the client trusts for one-way TLS. Setting it connects with TLS. Not used when the client option is set.
      */
     public void setServerPemPath(String serverPemPath) {
         this.serverPemPath = serverPemPath;
@@ -187,7 +187,7 @@ public class MilvusConfiguration implements Cloneable {
     /**
      * The name that the client expects in the certificate of the Milvus server (the authority of the gRPC channel),
      * when it differs from the host. Only used with serverPemPath, where the host is used if not set, or with mutual
-     * TLS. Not used when a MilvusClient is set with MilvusConfiguration.setClient().
+     * TLS. Not used when the client option is set.
      */
     public void setServerName(String serverName) {
         this.serverName = serverName;
@@ -199,8 +199,8 @@ public class MilvusConfiguration implements Cloneable {
 
     /**
      * The path of a PEM file with the certificate authority that the client trusts for mutual TLS. Set it together with
-     * clientPemPath and clientKeyPath; for one-way TLS use serverPemPath instead. Not used when a MilvusClient is set
-     * with MilvusConfiguration.setClient().
+     * clientPemPath and clientKeyPath; for one-way TLS use serverPemPath instead. Not used when the client option is
+     * set.
      */
     public void setCaPemPath(String caPemPath) {
         this.caPemPath = caPemPath;
@@ -212,7 +212,7 @@ public class MilvusConfiguration implements Cloneable {
 
     /**
      * The path of a PEM file with the certificate of the client for mutual TLS. Set it together with caPemPath and
-     * clientKeyPath. Not used when a MilvusClient is set with MilvusConfiguration.setClient().
+     * clientKeyPath. Not used when the client option is set.
      */
     public void setClientPemPath(String clientPemPath) {
         this.clientPemPath = clientPemPath;
@@ -224,7 +224,7 @@ public class MilvusConfiguration implements Cloneable {
 
     /**
      * The path of a PEM file with the private key (PKCS#8) of the client for mutual TLS. Set it together with caPemPath
-     * and clientPemPath. Not used when a MilvusClient is set with MilvusConfiguration.setClient().
+     * and clientPemPath. Not used when the client option is set.
      */
     public void setClientKeyPath(String clientKeyPath) {
         this.clientKeyPath = clientKeyPath;
@@ -235,7 +235,9 @@ public class MilvusConfiguration implements Cloneable {
     }
 
     /**
-     * Reference to a `io.milvus.client.MilvusClient`.
+     * The Milvus client to use, for example a MilvusServiceClient that the application creates and configures. When
+     * set, the connection options (host, port, token, timeout and the TLS options) are not used, and Camel does not
+     * close the client when the endpoint stops.
      */
     public void setClient(MilvusClient client) {
         this.client = client;

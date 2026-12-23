@@ -195,6 +195,9 @@ public interface TelegramEndpointBuilderFactory {
         /**
          * The type of the proxy. The value is not used: the component always
          * connects through an HTTP proxy, so SOCKS4 and SOCKS5 have no effect.
+         * Deprecation note: Not used: the component always connects through an
+         * HTTP proxy (proxyHost and proxyPort), as the Java HTTP client does
+         * not support SOCKS proxies. Remove the option.
          * 
          * The option is a:
          * <code>org.apache.camel.component.telegram.TelegramProxyType</code>
@@ -206,6 +209,7 @@ public interface TelegramEndpointBuilderFactory {
          * @param proxyType the value to set
          * @return the dsl builder
          */
+        @Deprecated
         default TelegramEndpointConsumerBuilder proxyType(org.apache.camel.component.telegram.TelegramProxyType proxyType) {
             doSetProperty("proxyType", proxyType);
             return this;
@@ -213,6 +217,9 @@ public interface TelegramEndpointBuilderFactory {
         /**
          * The type of the proxy. The value is not used: the component always
          * connects through an HTTP proxy, so SOCKS4 and SOCKS5 have no effect.
+         * Deprecation note: Not used: the component always connects through an
+         * HTTP proxy (proxyHost and proxyPort), as the Java HTTP client does
+         * not support SOCKS proxies. Remove the option.
          * 
          * The option will be converted to a
          * <code>org.apache.camel.component.telegram.TelegramProxyType</code>
@@ -224,6 +231,7 @@ public interface TelegramEndpointBuilderFactory {
          * @param proxyType the value to set
          * @return the dsl builder
          */
+        @Deprecated
         default TelegramEndpointConsumerBuilder proxyType(String proxyType) {
             doSetProperty("proxyType", proxyType);
             return this;
@@ -748,7 +756,6 @@ public interface TelegramEndpointBuilderFactory {
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
-         * Required: true
          * Group: security
          * 
          * @param authorizationToken the value to set
@@ -1156,6 +1163,9 @@ public interface TelegramEndpointBuilderFactory {
         /**
          * The type of the proxy. The value is not used: the component always
          * connects through an HTTP proxy, so SOCKS4 and SOCKS5 have no effect.
+         * Deprecation note: Not used: the component always connects through an
+         * HTTP proxy (proxyHost and proxyPort), as the Java HTTP client does
+         * not support SOCKS proxies. Remove the option.
          * 
          * The option is a:
          * <code>org.apache.camel.component.telegram.TelegramProxyType</code>
@@ -1167,6 +1177,7 @@ public interface TelegramEndpointBuilderFactory {
          * @param proxyType the value to set
          * @return the dsl builder
          */
+        @Deprecated
         default TelegramEndpointProducerBuilder proxyType(org.apache.camel.component.telegram.TelegramProxyType proxyType) {
             doSetProperty("proxyType", proxyType);
             return this;
@@ -1174,6 +1185,9 @@ public interface TelegramEndpointBuilderFactory {
         /**
          * The type of the proxy. The value is not used: the component always
          * connects through an HTTP proxy, so SOCKS4 and SOCKS5 have no effect.
+         * Deprecation note: Not used: the component always connects through an
+         * HTTP proxy (proxyHost and proxyPort), as the Java HTTP client does
+         * not support SOCKS proxies. Remove the option.
          * 
          * The option will be converted to a
          * <code>org.apache.camel.component.telegram.TelegramProxyType</code>
@@ -1185,6 +1199,7 @@ public interface TelegramEndpointBuilderFactory {
          * @param proxyType the value to set
          * @return the dsl builder
          */
+        @Deprecated
         default TelegramEndpointProducerBuilder proxyType(String proxyType) {
             doSetProperty("proxyType", proxyType);
             return this;
@@ -1196,7 +1211,6 @@ public interface TelegramEndpointBuilderFactory {
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
-         * Required: true
          * Group: security
          * 
          * @param authorizationToken the value to set
@@ -1412,6 +1426,9 @@ public interface TelegramEndpointBuilderFactory {
         /**
          * The type of the proxy. The value is not used: the component always
          * connects through an HTTP proxy, so SOCKS4 and SOCKS5 have no effect.
+         * Deprecation note: Not used: the component always connects through an
+         * HTTP proxy (proxyHost and proxyPort), as the Java HTTP client does
+         * not support SOCKS proxies. Remove the option.
          * 
          * The option is a:
          * <code>org.apache.camel.component.telegram.TelegramProxyType</code>
@@ -1423,6 +1440,7 @@ public interface TelegramEndpointBuilderFactory {
          * @param proxyType the value to set
          * @return the dsl builder
          */
+        @Deprecated
         default TelegramEndpointBuilder proxyType(org.apache.camel.component.telegram.TelegramProxyType proxyType) {
             doSetProperty("proxyType", proxyType);
             return this;
@@ -1430,6 +1448,9 @@ public interface TelegramEndpointBuilderFactory {
         /**
          * The type of the proxy. The value is not used: the component always
          * connects through an HTTP proxy, so SOCKS4 and SOCKS5 have no effect.
+         * Deprecation note: Not used: the component always connects through an
+         * HTTP proxy (proxyHost and proxyPort), as the Java HTTP client does
+         * not support SOCKS proxies. Remove the option.
          * 
          * The option will be converted to a
          * <code>org.apache.camel.component.telegram.TelegramProxyType</code>
@@ -1441,6 +1462,7 @@ public interface TelegramEndpointBuilderFactory {
          * @param proxyType the value to set
          * @return the dsl builder
          */
+        @Deprecated
         default TelegramEndpointBuilder proxyType(String proxyType) {
             doSetProperty("proxyType", proxyType);
             return this;
@@ -1452,7 +1474,6 @@ public interface TelegramEndpointBuilderFactory {
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
-         * Required: true
          * Group: security
          * 
          * @param authorizationToken the value to set
@@ -1657,7 +1678,7 @@ public interface TelegramEndpointBuilderFactory {
          * org.apache.camel.component.telegram.TelegramMediaType or String}
          * type.
          * 
-         * Group: common
+         * Group: producer
          * 
          * @return the name of the header {@code TelegramMediaType}.
          */
@@ -1671,7 +1692,7 @@ public interface TelegramEndpointBuilderFactory {
          * 
          * The option is a: {@code String} type.
          * 
-         * Group: common
+         * Group: producer
          * 
          * @return the name of the header {@code TelegramMediaTitleCaption}.
          */
@@ -1686,7 +1707,7 @@ public interface TelegramEndpointBuilderFactory {
          * The option is a: {@code
          * org.apache.camel.component.telegram.model.ReplyMarkup} type.
          * 
-         * Group: common
+         * Group: producer
          * 
          * @return the name of the header {@code TelegramMediaMarkup}.
          */
@@ -1703,7 +1724,7 @@ public interface TelegramEndpointBuilderFactory {
          * The option is a: {@code
          * org.apache.camel.component.telegram.TelegramParseMode} type.
          * 
-         * Group: common
+         * Group: producer
          * 
          * @return the name of the header {@code TelegramParseMode}.
          */
@@ -1716,7 +1737,7 @@ public interface TelegramEndpointBuilderFactory {
          * 
          * The option is a: {@code long} type.
          * 
-         * Group: common
+         * Group: consumer
          * 
          * @return the name of the header {@code MessageTimestamp}.
          */

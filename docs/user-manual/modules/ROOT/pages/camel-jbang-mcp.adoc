@@ -1016,7 +1016,9 @@ accept `nameOrPid`). A call that names the integration with another argument the
 
 | `camel_runtime_route_source`
 | Get the source code of routes in the running Camel application. Supports wildcard filtering. `limit` is the most
-  routes to return (all by default).
+  routes to return (all by default). Each route repeats the whole file it was loaded from, so the code is cut at
+  `maxChars` characters in all (20,000 by default); a route that lost lines says `codeTruncated`, and the answer
+  says what was cut.
 
 | `camel_runtime_route_dump`
 | Dump route definitions in XML, YAML or Java DSL format. `routeId` takes a route id or a pattern such as `orders*`

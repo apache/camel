@@ -105,7 +105,7 @@ public class MongoDbFindOneAndUpdateOperationIT extends AbstractMongoDbITSupport
     @Test
     public void testInsertOnUpdateAndReturnUpdatedDocument() throws InterruptedException {
         mock.expectedMessageCount(1);
-        mock.expectedBodyReceived().body(Document.class);
+        mock.message(0).body().isInstanceOf(Document.class);
 
         Bson filter = eq("extraField", true);
         Bson update = combine(set("scientist", "Darwin"), currentTimestamp("lastModified"));
@@ -154,7 +154,7 @@ public class MongoDbFindOneAndUpdateOperationIT extends AbstractMongoDbITSupport
     @Test
     public void testInsertOnUpdateProjection() throws InterruptedException {
         mock.expectedMessageCount(1);
-        mock.expectedBodyReceived().body(Document.class);
+        mock.message(0).body().isInstanceOf(Document.class);
 
         Bson filter = eq("extraField", true);
         Bson update = combine(set("scientist", "Darwin"), currentTimestamp("lastModified"));

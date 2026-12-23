@@ -103,8 +103,8 @@ public interface CometdEndpointBuilderFactory {
         /**
          * Whether the server adds the Jetty CrossOriginFilter, which answers
          * the CORS requests of the origins in allowedOrigins. The filter is
-         * mapped to filterPath, so set that option too. The first endpoint that
-         * starts the server of the host and port sets it.
+         * mapped to filterPath. The first endpoint that starts the server of
+         * the host and port sets it.
          * 
          * The option is a: <code>boolean</code> type.
          * 
@@ -121,8 +121,8 @@ public interface CometdEndpointBuilderFactory {
         /**
          * Whether the server adds the Jetty CrossOriginFilter, which answers
          * the CORS requests of the origins in allowedOrigins. The filter is
-         * mapped to filterPath, so set that option too. The first endpoint that
-         * starts the server of the host and port sets it.
+         * mapped to filterPath. The first endpoint that starts the server of
+         * the host and port sets it.
          * 
          * The option will be converted to a <code>boolean</code> type.
          * 
@@ -137,12 +137,13 @@ public interface CometdEndpointBuilderFactory {
             return this;
         }
         /**
-         * The servlet path pattern that the cross-origin filter is mapped to,
-         * such as /cometd/*. Used only when crossOriginFilterOn is true;
-         * without a value the filter applies to no request.
+         * The servlet path pattern that the cross-origin filter is mapped to.
+         * The default is the path of the CometD servlet. Used only when
+         * crossOriginFilterOn is true.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
+         * Default: /cometd/*
          * Group: common
          * 
          * @param filterPath the value to set
@@ -188,7 +189,9 @@ public interface CometdEndpointBuilderFactory {
         }
         /**
          * Passed to the CometD servlet as the JSONCommented parameter, which
-         * CometD 9 does not read, so it has no effect.
+         * CometD 9 does not read, so it has no effect. Deprecation note: CometD
+         * 9 does not read the JSONCommented parameter of the servlet, so this
+         * option has no effect. Remove it from the endpoint.
          * 
          * The option is a: <code>boolean</code> type.
          * 
@@ -198,13 +201,16 @@ public interface CometdEndpointBuilderFactory {
          * @param jsonCommented the value to set
          * @return the dsl builder
          */
+        @Deprecated
         default CometdEndpointConsumerBuilder jsonCommented(boolean jsonCommented) {
             doSetProperty("jsonCommented", jsonCommented);
             return this;
         }
         /**
          * Passed to the CometD servlet as the JSONCommented parameter, which
-         * CometD 9 does not read, so it has no effect.
+         * CometD 9 does not read, so it has no effect. Deprecation note: CometD
+         * 9 does not read the JSONCommented parameter of the servlet, so this
+         * option has no effect. Remove it from the endpoint.
          * 
          * The option will be converted to a <code>boolean</code> type.
          * 
@@ -214,6 +220,7 @@ public interface CometdEndpointBuilderFactory {
          * @param jsonCommented the value to set
          * @return the dsl builder
          */
+        @Deprecated
         default CometdEndpointConsumerBuilder jsonCommented(String jsonCommented) {
             doSetProperty("jsonCommented", jsonCommented);
             return this;
@@ -221,7 +228,10 @@ public interface CometdEndpointBuilderFactory {
         /**
          * Passed to the CometD servlet as the logLevel parameter, which CometD
          * 9 does not read, so it has no effect. Set the level of the org.cometd
-         * loggers in the logging configuration instead.
+         * loggers in the logging configuration instead. Deprecation note:
+         * CometD 9 does not read the logLevel parameter of the servlet, so this
+         * option has no effect. Set the level of the org.cometd loggers in the
+         * logging configuration instead.
          * 
          * The option is a: <code>int</code> type.
          * 
@@ -231,6 +241,7 @@ public interface CometdEndpointBuilderFactory {
          * @param logLevel the value to set
          * @return the dsl builder
          */
+        @Deprecated
         default CometdEndpointConsumerBuilder logLevel(int logLevel) {
             doSetProperty("logLevel", logLevel);
             return this;
@@ -238,7 +249,10 @@ public interface CometdEndpointBuilderFactory {
         /**
          * Passed to the CometD servlet as the logLevel parameter, which CometD
          * 9 does not read, so it has no effect. Set the level of the org.cometd
-         * loggers in the logging configuration instead.
+         * loggers in the logging configuration instead. Deprecation note:
+         * CometD 9 does not read the logLevel parameter of the servlet, so this
+         * option has no effect. Set the level of the org.cometd loggers in the
+         * logging configuration instead.
          * 
          * The option will be converted to a <code>int</code> type.
          * 
@@ -248,6 +262,7 @@ public interface CometdEndpointBuilderFactory {
          * @param logLevel the value to set
          * @return the dsl builder
          */
+        @Deprecated
         default CometdEndpointConsumerBuilder logLevel(String logLevel) {
             doSetProperty("logLevel", logLevel);
             return this;
@@ -290,7 +305,9 @@ public interface CometdEndpointBuilderFactory {
         }
         /**
          * Passed to the CometD servlet as the multiFrameInterval parameter,
-         * which CometD 9 does not read, so it has no effect.
+         * which CometD 9 does not read, so it has no effect. Deprecation note:
+         * CometD 9 does not read the multiFrameInterval parameter of the
+         * servlet, so this option has no effect. Remove it from the endpoint.
          * 
          * The option is a: <code>int</code> type.
          * 
@@ -300,13 +317,16 @@ public interface CometdEndpointBuilderFactory {
          * @param multiFrameInterval the value to set
          * @return the dsl builder
          */
+        @Deprecated
         default CometdEndpointConsumerBuilder multiFrameInterval(int multiFrameInterval) {
             doSetProperty("multiFrameInterval", multiFrameInterval);
             return this;
         }
         /**
          * Passed to the CometD servlet as the multiFrameInterval parameter,
-         * which CometD 9 does not read, so it has no effect.
+         * which CometD 9 does not read, so it has no effect. Deprecation note:
+         * CometD 9 does not read the multiFrameInterval parameter of the
+         * servlet, so this option has no effect. Remove it from the endpoint.
          * 
          * The option will be converted to a <code>int</code> type.
          * 
@@ -316,6 +336,7 @@ public interface CometdEndpointBuilderFactory {
          * @param multiFrameInterval the value to set
          * @return the dsl builder
          */
+        @Deprecated
         default CometdEndpointConsumerBuilder multiFrameInterval(String multiFrameInterval) {
             doSetProperty("multiFrameInterval", multiFrameInterval);
             return this;
@@ -625,8 +646,8 @@ public interface CometdEndpointBuilderFactory {
         /**
          * Whether the server adds the Jetty CrossOriginFilter, which answers
          * the CORS requests of the origins in allowedOrigins. The filter is
-         * mapped to filterPath, so set that option too. The first endpoint that
-         * starts the server of the host and port sets it.
+         * mapped to filterPath. The first endpoint that starts the server of
+         * the host and port sets it.
          * 
          * The option is a: <code>boolean</code> type.
          * 
@@ -643,8 +664,8 @@ public interface CometdEndpointBuilderFactory {
         /**
          * Whether the server adds the Jetty CrossOriginFilter, which answers
          * the CORS requests of the origins in allowedOrigins. The filter is
-         * mapped to filterPath, so set that option too. The first endpoint that
-         * starts the server of the host and port sets it.
+         * mapped to filterPath. The first endpoint that starts the server of
+         * the host and port sets it.
          * 
          * The option will be converted to a <code>boolean</code> type.
          * 
@@ -659,12 +680,13 @@ public interface CometdEndpointBuilderFactory {
             return this;
         }
         /**
-         * The servlet path pattern that the cross-origin filter is mapped to,
-         * such as /cometd/*. Used only when crossOriginFilterOn is true;
-         * without a value the filter applies to no request.
+         * The servlet path pattern that the cross-origin filter is mapped to.
+         * The default is the path of the CometD servlet. Used only when
+         * crossOriginFilterOn is true.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
+         * Default: /cometd/*
          * Group: common
          * 
          * @param filterPath the value to set
@@ -710,7 +732,9 @@ public interface CometdEndpointBuilderFactory {
         }
         /**
          * Passed to the CometD servlet as the JSONCommented parameter, which
-         * CometD 9 does not read, so it has no effect.
+         * CometD 9 does not read, so it has no effect. Deprecation note: CometD
+         * 9 does not read the JSONCommented parameter of the servlet, so this
+         * option has no effect. Remove it from the endpoint.
          * 
          * The option is a: <code>boolean</code> type.
          * 
@@ -720,13 +744,16 @@ public interface CometdEndpointBuilderFactory {
          * @param jsonCommented the value to set
          * @return the dsl builder
          */
+        @Deprecated
         default CometdEndpointProducerBuilder jsonCommented(boolean jsonCommented) {
             doSetProperty("jsonCommented", jsonCommented);
             return this;
         }
         /**
          * Passed to the CometD servlet as the JSONCommented parameter, which
-         * CometD 9 does not read, so it has no effect.
+         * CometD 9 does not read, so it has no effect. Deprecation note: CometD
+         * 9 does not read the JSONCommented parameter of the servlet, so this
+         * option has no effect. Remove it from the endpoint.
          * 
          * The option will be converted to a <code>boolean</code> type.
          * 
@@ -736,6 +763,7 @@ public interface CometdEndpointBuilderFactory {
          * @param jsonCommented the value to set
          * @return the dsl builder
          */
+        @Deprecated
         default CometdEndpointProducerBuilder jsonCommented(String jsonCommented) {
             doSetProperty("jsonCommented", jsonCommented);
             return this;
@@ -743,7 +771,10 @@ public interface CometdEndpointBuilderFactory {
         /**
          * Passed to the CometD servlet as the logLevel parameter, which CometD
          * 9 does not read, so it has no effect. Set the level of the org.cometd
-         * loggers in the logging configuration instead.
+         * loggers in the logging configuration instead. Deprecation note:
+         * CometD 9 does not read the logLevel parameter of the servlet, so this
+         * option has no effect. Set the level of the org.cometd loggers in the
+         * logging configuration instead.
          * 
          * The option is a: <code>int</code> type.
          * 
@@ -753,6 +784,7 @@ public interface CometdEndpointBuilderFactory {
          * @param logLevel the value to set
          * @return the dsl builder
          */
+        @Deprecated
         default CometdEndpointProducerBuilder logLevel(int logLevel) {
             doSetProperty("logLevel", logLevel);
             return this;
@@ -760,7 +792,10 @@ public interface CometdEndpointBuilderFactory {
         /**
          * Passed to the CometD servlet as the logLevel parameter, which CometD
          * 9 does not read, so it has no effect. Set the level of the org.cometd
-         * loggers in the logging configuration instead.
+         * loggers in the logging configuration instead. Deprecation note:
+         * CometD 9 does not read the logLevel parameter of the servlet, so this
+         * option has no effect. Set the level of the org.cometd loggers in the
+         * logging configuration instead.
          * 
          * The option will be converted to a <code>int</code> type.
          * 
@@ -770,6 +805,7 @@ public interface CometdEndpointBuilderFactory {
          * @param logLevel the value to set
          * @return the dsl builder
          */
+        @Deprecated
         default CometdEndpointProducerBuilder logLevel(String logLevel) {
             doSetProperty("logLevel", logLevel);
             return this;
@@ -812,7 +848,9 @@ public interface CometdEndpointBuilderFactory {
         }
         /**
          * Passed to the CometD servlet as the multiFrameInterval parameter,
-         * which CometD 9 does not read, so it has no effect.
+         * which CometD 9 does not read, so it has no effect. Deprecation note:
+         * CometD 9 does not read the multiFrameInterval parameter of the
+         * servlet, so this option has no effect. Remove it from the endpoint.
          * 
          * The option is a: <code>int</code> type.
          * 
@@ -822,13 +860,16 @@ public interface CometdEndpointBuilderFactory {
          * @param multiFrameInterval the value to set
          * @return the dsl builder
          */
+        @Deprecated
         default CometdEndpointProducerBuilder multiFrameInterval(int multiFrameInterval) {
             doSetProperty("multiFrameInterval", multiFrameInterval);
             return this;
         }
         /**
          * Passed to the CometD servlet as the multiFrameInterval parameter,
-         * which CometD 9 does not read, so it has no effect.
+         * which CometD 9 does not read, so it has no effect. Deprecation note:
+         * CometD 9 does not read the multiFrameInterval parameter of the
+         * servlet, so this option has no effect. Remove it from the endpoint.
          * 
          * The option will be converted to a <code>int</code> type.
          * 
@@ -838,6 +879,7 @@ public interface CometdEndpointBuilderFactory {
          * @param multiFrameInterval the value to set
          * @return the dsl builder
          */
+        @Deprecated
         default CometdEndpointProducerBuilder multiFrameInterval(String multiFrameInterval) {
             doSetProperty("multiFrameInterval", multiFrameInterval);
             return this;
@@ -1076,8 +1118,8 @@ public interface CometdEndpointBuilderFactory {
         /**
          * Whether the server adds the Jetty CrossOriginFilter, which answers
          * the CORS requests of the origins in allowedOrigins. The filter is
-         * mapped to filterPath, so set that option too. The first endpoint that
-         * starts the server of the host and port sets it.
+         * mapped to filterPath. The first endpoint that starts the server of
+         * the host and port sets it.
          * 
          * The option is a: <code>boolean</code> type.
          * 
@@ -1094,8 +1136,8 @@ public interface CometdEndpointBuilderFactory {
         /**
          * Whether the server adds the Jetty CrossOriginFilter, which answers
          * the CORS requests of the origins in allowedOrigins. The filter is
-         * mapped to filterPath, so set that option too. The first endpoint that
-         * starts the server of the host and port sets it.
+         * mapped to filterPath. The first endpoint that starts the server of
+         * the host and port sets it.
          * 
          * The option will be converted to a <code>boolean</code> type.
          * 
@@ -1110,12 +1152,13 @@ public interface CometdEndpointBuilderFactory {
             return this;
         }
         /**
-         * The servlet path pattern that the cross-origin filter is mapped to,
-         * such as /cometd/*. Used only when crossOriginFilterOn is true;
-         * without a value the filter applies to no request.
+         * The servlet path pattern that the cross-origin filter is mapped to.
+         * The default is the path of the CometD servlet. Used only when
+         * crossOriginFilterOn is true.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
+         * Default: /cometd/*
          * Group: common
          * 
          * @param filterPath the value to set
@@ -1161,7 +1204,9 @@ public interface CometdEndpointBuilderFactory {
         }
         /**
          * Passed to the CometD servlet as the JSONCommented parameter, which
-         * CometD 9 does not read, so it has no effect.
+         * CometD 9 does not read, so it has no effect. Deprecation note: CometD
+         * 9 does not read the JSONCommented parameter of the servlet, so this
+         * option has no effect. Remove it from the endpoint.
          * 
          * The option is a: <code>boolean</code> type.
          * 
@@ -1171,13 +1216,16 @@ public interface CometdEndpointBuilderFactory {
          * @param jsonCommented the value to set
          * @return the dsl builder
          */
+        @Deprecated
         default CometdEndpointBuilder jsonCommented(boolean jsonCommented) {
             doSetProperty("jsonCommented", jsonCommented);
             return this;
         }
         /**
          * Passed to the CometD servlet as the JSONCommented parameter, which
-         * CometD 9 does not read, so it has no effect.
+         * CometD 9 does not read, so it has no effect. Deprecation note: CometD
+         * 9 does not read the JSONCommented parameter of the servlet, so this
+         * option has no effect. Remove it from the endpoint.
          * 
          * The option will be converted to a <code>boolean</code> type.
          * 
@@ -1187,6 +1235,7 @@ public interface CometdEndpointBuilderFactory {
          * @param jsonCommented the value to set
          * @return the dsl builder
          */
+        @Deprecated
         default CometdEndpointBuilder jsonCommented(String jsonCommented) {
             doSetProperty("jsonCommented", jsonCommented);
             return this;
@@ -1194,7 +1243,10 @@ public interface CometdEndpointBuilderFactory {
         /**
          * Passed to the CometD servlet as the logLevel parameter, which CometD
          * 9 does not read, so it has no effect. Set the level of the org.cometd
-         * loggers in the logging configuration instead.
+         * loggers in the logging configuration instead. Deprecation note:
+         * CometD 9 does not read the logLevel parameter of the servlet, so this
+         * option has no effect. Set the level of the org.cometd loggers in the
+         * logging configuration instead.
          * 
          * The option is a: <code>int</code> type.
          * 
@@ -1204,6 +1256,7 @@ public interface CometdEndpointBuilderFactory {
          * @param logLevel the value to set
          * @return the dsl builder
          */
+        @Deprecated
         default CometdEndpointBuilder logLevel(int logLevel) {
             doSetProperty("logLevel", logLevel);
             return this;
@@ -1211,7 +1264,10 @@ public interface CometdEndpointBuilderFactory {
         /**
          * Passed to the CometD servlet as the logLevel parameter, which CometD
          * 9 does not read, so it has no effect. Set the level of the org.cometd
-         * loggers in the logging configuration instead.
+         * loggers in the logging configuration instead. Deprecation note:
+         * CometD 9 does not read the logLevel parameter of the servlet, so this
+         * option has no effect. Set the level of the org.cometd loggers in the
+         * logging configuration instead.
          * 
          * The option will be converted to a <code>int</code> type.
          * 
@@ -1221,6 +1277,7 @@ public interface CometdEndpointBuilderFactory {
          * @param logLevel the value to set
          * @return the dsl builder
          */
+        @Deprecated
         default CometdEndpointBuilder logLevel(String logLevel) {
             doSetProperty("logLevel", logLevel);
             return this;
@@ -1263,7 +1320,9 @@ public interface CometdEndpointBuilderFactory {
         }
         /**
          * Passed to the CometD servlet as the multiFrameInterval parameter,
-         * which CometD 9 does not read, so it has no effect.
+         * which CometD 9 does not read, so it has no effect. Deprecation note:
+         * CometD 9 does not read the multiFrameInterval parameter of the
+         * servlet, so this option has no effect. Remove it from the endpoint.
          * 
          * The option is a: <code>int</code> type.
          * 
@@ -1273,13 +1332,16 @@ public interface CometdEndpointBuilderFactory {
          * @param multiFrameInterval the value to set
          * @return the dsl builder
          */
+        @Deprecated
         default CometdEndpointBuilder multiFrameInterval(int multiFrameInterval) {
             doSetProperty("multiFrameInterval", multiFrameInterval);
             return this;
         }
         /**
          * Passed to the CometD servlet as the multiFrameInterval parameter,
-         * which CometD 9 does not read, so it has no effect.
+         * which CometD 9 does not read, so it has no effect. Deprecation note:
+         * CometD 9 does not read the multiFrameInterval parameter of the
+         * servlet, so this option has no effect. Remove it from the endpoint.
          * 
          * The option will be converted to a <code>int</code> type.
          * 
@@ -1289,6 +1351,7 @@ public interface CometdEndpointBuilderFactory {
          * @param multiFrameInterval the value to set
          * @return the dsl builder
          */
+        @Deprecated
         default CometdEndpointBuilder multiFrameInterval(String multiFrameInterval) {
             doSetProperty("multiFrameInterval", multiFrameInterval);
             return this;
@@ -1409,9 +1472,10 @@ public interface CometdEndpointBuilderFactory {
          * on. Use 0.0.0.0 to listen on all network interfaces; localhost
          * accepts only local connections.
          * 
-         * Path parameter: port (required)
-         * The TCP port that the embedded Jetty server listens on. The producers
-         * and consumers with the same scheme, host and port share one server.
+         * Path parameter: port
+         * The TCP port that the embedded Jetty server listens on. Without a
+         * port, cometd uses 80 and cometds uses 443. The producers and
+         * consumers with the same scheme, host and port share one server.
          * 
          * Path parameter: channelName (required)
          * The name of the Bayeux channel, which is the path of the URI, such as
@@ -1441,9 +1505,10 @@ public interface CometdEndpointBuilderFactory {
          * on. Use 0.0.0.0 to listen on all network interfaces; localhost
          * accepts only local connections.
          * 
-         * Path parameter: port (required)
-         * The TCP port that the embedded Jetty server listens on. The producers
-         * and consumers with the same scheme, host and port share one server.
+         * Path parameter: port
+         * The TCP port that the embedded Jetty server listens on. Without a
+         * port, cometd uses 80 and cometds uses 443. The producers and
+         * consumers with the same scheme, host and port share one server.
          * 
          * Path parameter: channelName (required)
          * The name of the Bayeux channel, which is the path of the URI, such as
@@ -1475,9 +1540,10 @@ public interface CometdEndpointBuilderFactory {
          * on. Use 0.0.0.0 to listen on all network interfaces; localhost
          * accepts only local connections.
          * 
-         * Path parameter: port (required)
-         * The TCP port that the embedded Jetty server listens on. The producers
-         * and consumers with the same scheme, host and port share one server.
+         * Path parameter: port
+         * The TCP port that the embedded Jetty server listens on. Without a
+         * port, cometd uses 80 and cometds uses 443. The producers and
+         * consumers with the same scheme, host and port share one server.
          * 
          * Path parameter: channelName (required)
          * The name of the Bayeux channel, which is the path of the URI, such as

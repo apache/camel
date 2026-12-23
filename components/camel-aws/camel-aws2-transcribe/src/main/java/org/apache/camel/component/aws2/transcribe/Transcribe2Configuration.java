@@ -103,6 +103,7 @@ public class Transcribe2Configuration implements Cloneable, AwsCommonConfigurati
     @UriParam(label = "producer",
               description = "The operation that the producer performs. It is required, as no header replaces it: a"
                             + " producer without an operation fails the exchange.")
+    @Metadata(required = true)
     private Transcribe2Operations operation;
     @UriParam(defaultValue = "false",
               description = "Whether the body is the request object of the AWS SDK for the operation, such as a"
@@ -120,12 +121,18 @@ public class Transcribe2Configuration implements Cloneable, AwsCommonConfigurati
                             + " used only when the proxyHost and proxyPort options are set.")
     private Protocol proxyProtocol = Protocol.HTTPS;
     @UriParam(label = "security", security = "secret",
-              description = "The user name for the proxy. It is not used: the Transcribe client that the component builds"
-                            + " does not authenticate to the proxy.")
+              description = "This option has no effect: the Transcribe client that the component builds does not"
+                            + " authenticate to the proxy. For a proxy that needs credentials, set a transcribeClient"
+                            + " that is configured with them.")
+    @Metadata(deprecationNote = "Not used: the Transcribe client does not authenticate to the proxy")
+    @Deprecated
     private String proxyUsername;
     @UriParam(label = "security", security = "secret",
-              description = "The password for the proxy. It is not used: the Transcribe client that the component builds"
-                            + " does not authenticate to the proxy.")
+              description = "This option has no effect: the Transcribe client that the component builds does not"
+                            + " authenticate to the proxy. For a proxy that needs credentials, set a transcribeClient"
+                            + " that is configured with them.")
+    @Metadata(deprecationNote = "Not used: the Transcribe client does not authenticate to the proxy")
+    @Deprecated
     private String proxyPassword;
 
     public String getLabel() {
@@ -369,26 +376,30 @@ public class Transcribe2Configuration implements Cloneable, AwsCommonConfigurati
         this.proxyProtocol = proxyProtocol;
     }
 
+    @Deprecated
     public String getProxyUsername() {
         return proxyUsername;
     }
 
     /**
-     * The user name for the proxy. It is not used: the Transcribe client that the component builds does not
-     * authenticate to the proxy.
+     * This option has no effect: the Transcribe client that the component builds does not authenticate to the proxy.
+     * For a proxy that needs credentials, set a transcribeClient that is configured with them.
      */
+    @Deprecated
     public void setProxyUsername(String proxyUsername) {
         this.proxyUsername = proxyUsername;
     }
 
+    @Deprecated
     public String getProxyPassword() {
         return proxyPassword;
     }
 
     /**
-     * The password for the proxy. It is not used: the Transcribe client that the component builds does not authenticate
-     * to the proxy.
+     * This option has no effect: the Transcribe client that the component builds does not authenticate to the proxy.
+     * For a proxy that needs credentials, set a transcribeClient that is configured with them.
      */
+    @Deprecated
     public void setProxyPassword(String proxyPassword) {
         this.proxyPassword = proxyPassword;
     }

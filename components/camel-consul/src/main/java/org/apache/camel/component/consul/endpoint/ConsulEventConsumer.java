@@ -82,7 +82,9 @@ public final class ConsulEventConsumer extends AbstractConsulConsumer<EventClien
 
         @Override
         public void watch(final EventClient client) {
-            query(client, configuration.getBlockSeconds());
+            // the query itself blocks up to blockSeconds for a new event: run it at once, as the key/value
+            // consumer does, and wait only after a failure
+            query(client, 0);
         }
 
         private void query(final EventClient client, long delaySeconds) {

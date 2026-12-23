@@ -4561,9 +4561,10 @@ public class StaticEndpointBuilders {
      * Use 0.0.0.0 to listen on all network interfaces; localhost accepts only
      * local connections.
      * 
-     * Path parameter: port (required)
-     * The TCP port that the embedded Jetty server listens on. The producers and
-     * consumers with the same scheme, host and port share one server.
+     * Path parameter: port
+     * The TCP port that the embedded Jetty server listens on. Without a port,
+     * cometd uses 80 and cometds uses 443. The producers and consumers with the
+     * same scheme, host and port share one server.
      * 
      * Path parameter: channelName (required)
      * The name of the Bayeux channel, which is the path of the URI, such as
@@ -4593,9 +4594,10 @@ public class StaticEndpointBuilders {
      * Use 0.0.0.0 to listen on all network interfaces; localhost accepts only
      * local connections.
      * 
-     * Path parameter: port (required)
-     * The TCP port that the embedded Jetty server listens on. The producers and
-     * consumers with the same scheme, host and port share one server.
+     * Path parameter: port
+     * The TCP port that the embedded Jetty server listens on. Without a port,
+     * cometd uses 80 and cometds uses 443. The producers and consumers with the
+     * same scheme, host and port share one server.
      * 
      * Path parameter: channelName (required)
      * The name of the Bayeux channel, which is the path of the URI, such as
@@ -4627,9 +4629,10 @@ public class StaticEndpointBuilders {
      * Use 0.0.0.0 to listen on all network interfaces; localhost accepts only
      * local connections.
      * 
-     * Path parameter: port (required)
-     * The TCP port that the embedded Jetty server listens on. The producers and
-     * consumers with the same scheme, host and port share one server.
+     * Path parameter: port
+     * The TCP port that the embedded Jetty server listens on. Without a port,
+     * cometd uses 80 and cometds uses 443. The producers and consumers with the
+     * same scheme, host and port share one server.
      * 
      * Path parameter: channelName (required)
      * The name of the Bayeux channel, which is the path of the URI, such as
@@ -4657,7 +4660,9 @@ public class StaticEndpointBuilders {
      * Path parameter: apiEndpoint (required)
      * The Consul API to use: kv, event, agent, catalog, health, session,
      * preparedQuery, coordinates or status. Only kv and event have a consumer,
-     * the others only a producer; any other value is used as kv.
+     * the others only a producer.
+     * There are 9 enums and the value can be one of: kv, event, agent, catalog,
+     * health, session, preparedQuery, coordinates, status
      * 
      * @param path apiEndpoint
      * @return the dsl builder
@@ -4679,7 +4684,9 @@ public class StaticEndpointBuilders {
      * Path parameter: apiEndpoint (required)
      * The Consul API to use: kv, event, agent, catalog, health, session,
      * preparedQuery, coordinates or status. Only kv and event have a consumer,
-     * the others only a producer; any other value is used as kv.
+     * the others only a producer.
+     * There are 9 enums and the value can be one of: kv, event, agent, catalog,
+     * health, session, preparedQuery, coordinates, status
      * 
      * @param componentName to use a custom component name for the endpoint
      * instead of the default name
@@ -7493,7 +7500,9 @@ public class StaticEndpointBuilders {
      * 
      * Path parameter: projectId (required)
      * The ID of the Google Cloud project that runs the query jobs. The endpoint
-     * also sets it as the project of the BigQuery client that it creates.
+     * also sets it as the project of the BigQuery client that it creates. If
+     * empty, such as google-bigquery-sql::classpath:query.sql, the projectId of
+     * the component is used.
      * 
      * Path parameter: queryString (required)
      * The GoogleSQL (standard SQL) query or statement to run, or a resource
@@ -7523,7 +7532,9 @@ public class StaticEndpointBuilders {
      * 
      * Path parameter: projectId (required)
      * The ID of the Google Cloud project that runs the query jobs. The endpoint
-     * also sets it as the project of the BigQuery client that it creates.
+     * also sets it as the project of the BigQuery client that it creates. If
+     * empty, such as google-bigquery-sql::classpath:query.sql, the projectId of
+     * the component is used.
      * 
      * Path parameter: queryString (required)
      * The GoogleSQL (standard SQL) query or statement to run, or a resource
@@ -13866,9 +13877,10 @@ public class StaticEndpointBuilders {
      * Syntax: <code>milvus:collection</code>
      * 
      * Path parameter: collection (required)
-     * The name of the collection that the producer loads into memory before
-     * SEARCH, QUERY and DELETE. The request in the message body names the
-     * collection that the action works on, so it must name the same collection.
+     * The name of the collection, which identifies the endpoint. The request in
+     * the message body names the collection that the action works on, and
+     * before SEARCH, QUERY and DELETE the producer loads that collection into
+     * memory.
      * 
      * @param path collection
      * @return the dsl builder
@@ -13888,9 +13900,10 @@ public class StaticEndpointBuilders {
      * Syntax: <code>milvus:collection</code>
      * 
      * Path parameter: collection (required)
-     * The name of the collection that the producer loads into memory before
-     * SEARCH, QUERY and DELETE. The request in the message body names the
-     * collection that the action works on, so it must name the same collection.
+     * The name of the collection, which identifies the endpoint. The request in
+     * the message body names the collection that the action works on, and
+     * before SEARCH, QUERY and DELETE the producer loads that collection into
+     * memory.
      * 
      * @param componentName to use a custom component name for the endpoint
      * instead of the default name
@@ -19200,8 +19213,11 @@ public class StaticEndpointBuilders {
      * The fully qualified class name of the org.xml.sax.ContentHandler that
      * receives the parse events. The producer creates a new instance per
      * message with the no-argument constructor and sets it as the message body
-     * after the parse. Use the #beanName syntax to use one ContentHandler bean
-     * from the registry for all messages instead.
+     * after the parse. Use the #beanName syntax to use a ContentHandler bean
+     * from the registry instead: the bean is looked up per message, so a
+     * prototype-scoped bean gives a new ContentHandler per message, while a
+     * singleton bean is shared by all messages, also by messages that are
+     * parsed at the same time.
      * 
      * @param path contentHandlerClass
      * @return the dsl builder
@@ -19224,8 +19240,11 @@ public class StaticEndpointBuilders {
      * The fully qualified class name of the org.xml.sax.ContentHandler that
      * receives the parse events. The producer creates a new instance per
      * message with the no-argument constructor and sets it as the message body
-     * after the parse. Use the #beanName syntax to use one ContentHandler bean
-     * from the registry for all messages instead.
+     * after the parse. Use the #beanName syntax to use a ContentHandler bean
+     * from the registry instead: the bean is looked up per message, so a
+     * prototype-scoped bean gives a new ContentHandler per message, while a
+     * singleton bean is shared by all messages, also by messages that are
+     * parsed at the same time.
      * 
      * @param componentName to use a custom component name for the endpoint
      * instead of the default name

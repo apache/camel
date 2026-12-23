@@ -62,7 +62,7 @@ public interface DebeziumOracleComponentBuilderFactory {
          * The option is a: &lt;code&gt;java.util.Map&amp;lt;java.lang.String,
          * java.lang.Object&amp;gt;&lt;/code&gt; type.
          * 
-         * Group: common
+         * Group: consumer
          * 
          * &#64;param additionalProperties the value to set
          * &#64;return the dsl builder
@@ -123,7 +123,8 @@ public interface DebeziumOracleComponentBuilderFactory {
          * The converter class that Camel passes to Debezium as
          * internal.key.converter. Debezium does not read this property: it
          * always stores the keys of the offsets as JSON, so this option has no
-         * effect.
+         * effect. Deprecation note: Debezium 3.x does not read
+         * internal.key.converter. Remove this option; there is no replacement.
          * 
          * The option is a: &lt;code&gt;java.lang.String&lt;/code&gt; type.
          * 
@@ -133,6 +134,7 @@ public interface DebeziumOracleComponentBuilderFactory {
          * &#64;param internalKeyConverter the value to set
          * &#64;return the dsl builder
          */
+        @Deprecated
         default DebeziumOracleComponentBuilder internalKeyConverter(java.lang.String internalKeyConverter) {
             doSetProperty("internalKeyConverter", internalKeyConverter);
             return this;
@@ -143,7 +145,9 @@ public interface DebeziumOracleComponentBuilderFactory {
          * The converter class that Camel passes to Debezium as
          * internal.value.converter. Debezium does not read this property: it
          * always stores the values of the offsets as JSON, so this option has
-         * no effect.
+         * no effect. Deprecation note: Debezium 3.x does not read
+         * internal.value.converter. Remove this option; there is no
+         * replacement.
          * 
          * The option is a: &lt;code&gt;java.lang.String&lt;/code&gt; type.
          * 
@@ -153,11 +157,13 @@ public interface DebeziumOracleComponentBuilderFactory {
          * &#64;param internalValueConverter the value to set
          * &#64;return the dsl builder
          */
+        @Deprecated
         default DebeziumOracleComponentBuilder internalValueConverter(java.lang.String internalValueConverter) {
             doSetProperty("internalValueConverter", internalValueConverter);
             return this;
         }
     
+        
         /**
          * The Java class that decides when the offsets are committed. It must
          * implement io.debezium.engine.spi.OffsetCommitPolicy. The default
@@ -166,6 +172,8 @@ public interface DebeziumOracleComponentBuilderFactory {
          * 
          * The option is a: &lt;code&gt;java.lang.String&lt;/code&gt; type.
          * 
+         * Default:
+         * io.debezium.engine.spi.OffsetCommitPolicy$PeriodicCommitOffsetPolicy
          * Group: consumer
          * 
          * &#64;param offsetCommitPolicy the value to set

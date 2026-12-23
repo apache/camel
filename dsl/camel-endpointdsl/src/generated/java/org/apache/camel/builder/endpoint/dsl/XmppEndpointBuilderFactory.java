@@ -388,7 +388,8 @@ public interface XmppEndpointBuilderFactory {
          * logging in. The registration is done for each new connection: when
          * the account exists already, the connection logs in to it, and when
          * the server refuses the registration for another reason, the
-         * connection fails.
+         * connection fails. The account is only created over a secure (TLS)
+         * connection.
          * 
          * The option is a: <code>boolean</code> type.
          * 
@@ -408,7 +409,8 @@ public interface XmppEndpointBuilderFactory {
          * logging in. The registration is done for each new connection: when
          * the account exists already, the connection logs in to it, and when
          * the server refuses the registration for another reason, the
-         * connection fails.
+         * connection fails. The account is only created over a secure (TLS)
+         * connection.
          * 
          * The option will be converted to a <code>boolean</code> type.
          * 
@@ -912,7 +914,8 @@ public interface XmppEndpointBuilderFactory {
          * logging in. The registration is done for each new connection: when
          * the account exists already, the connection logs in to it, and when
          * the server refuses the registration for another reason, the
-         * connection fails.
+         * connection fails. The account is only created over a secure (TLS)
+         * connection.
          * 
          * The option is a: <code>boolean</code> type.
          * 
@@ -932,7 +935,8 @@ public interface XmppEndpointBuilderFactory {
          * logging in. The registration is done for each new connection: when
          * the account exists already, the connection logs in to it, and when
          * the server refuses the registration for another reason, the
-         * connection fails.
+         * connection fails. The account is only created over a secure (TLS)
+         * connection.
          * 
          * The option will be converted to a <code>boolean</code> type.
          * 
@@ -1369,7 +1373,8 @@ public interface XmppEndpointBuilderFactory {
          * logging in. The registration is done for each new connection: when
          * the account exists already, the connection logs in to it, and when
          * the server refuses the registration for another reason, the
-         * connection fails.
+         * connection fails. The account is only created over a secure (TLS)
+         * connection.
          * 
          * The option is a: <code>boolean</code> type.
          * 
@@ -1389,7 +1394,8 @@ public interface XmppEndpointBuilderFactory {
          * logging in. The registration is done for each new connection: when
          * the account exists already, the connection logs in to it, and when
          * the server refuses the registration for another reason, the
-         * connection fails.
+         * connection fails. The account is only created over a secure (TLS)
+         * connection.
          * 
          * The option will be converted to a <code>boolean</code> type.
          * 

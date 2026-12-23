@@ -87,7 +87,7 @@ public class ZipIterator implements Iterator<Message>, Closeable {
         this.passwordSource = passwordSource;
         this.allowEmptyDirectory = false;
 
-        Objects.requireNonNull(inputStream);
+        Objects.requireNonNull(inputStream, "inputStream");
 
         if (password != null) {
             if (inputStream instanceof ZipArchiveInputStream) {
