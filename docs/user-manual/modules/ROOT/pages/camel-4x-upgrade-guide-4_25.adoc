@@ -4500,3 +4500,10 @@ The options `autoCloseBody` and `maxConnections` are deprecated, as they have no
 of the object right after it read the content into the body, and `maxConnections` is not passed to the MinIO client
 (configure the connection pool of the `OkHttpClient` of the `customHttpClient` option instead). Remove them from your
 endpoints.
+
+=== camel-workday - report parameters are URL-encoded
+
+The endpoint parameters that `workday:report` adds to the report URL as query parameters are now URL-encoded. Before,
+they were added as they are, so a value with a space, `&`, `#` or `%` failed or was split into extra parameters. If
+you encoded a value yourself to work around this (such as `RAW(John%20Smith)`), remove that encoding: write the value
+as it is (`John%20Smith`, or `RAW(John Smith)`), as it is now encoded once more.
