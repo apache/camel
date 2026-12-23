@@ -1291,6 +1291,18 @@ present still takes precedence, and the message is not changed.
 The two exchange properties are new: they show up where all the properties of an exchange are listed, for example with
 `camel.mdc.customExchangeProperties=*`. Nothing changes when `traceHeadersInclusion` is `false` (the default).
 
+=== camel-tika - Apache Tika 4.3.0 detects and parses JSON
+
+camel-tika is upgraded from Apache Tika 4.1.0 to 4.3.0. The text module of Tika, which camel-tika includes, now has a
+detector and a parser for JSON:
+
+* `tika:detect` returns `application/json` for a JSON body, where it returned `text/plain` before.
+* `tika:parse` reads a JSON body with the JSON parser: the output has the names and values of the JSON, and no longer
+the JSON text itself. The `Content-Type` header is `application/json`.
+
+The detection of text and of its character encoding changed in Tika too, so `tika:detect` and `tika:parse` can report
+another media type or charset for the same input, for example `US-ASCII` instead of `ISO-8859-1` for plain ASCII text.
+
 === camel-metrics - a counter header wins over both counter options
 
 On a `metrics:counter` endpoint, the `CamelMetricsCounterDecrement` header now decrements the counter also when the
@@ -4451,6 +4463,62 @@ of a DataFormat bean of the same name in the registry (for example a `CsvDataFor
 instance, and then applies the endpoint URI parameters. Before, the options of the bean were copied only when another
 route or the global configuration had resolved the data format before the endpoint was created, so the result
 depended on the order in which routes and endpoints were created.
+
+=== camel-ibm-watsonx-ai - the model that answered is in the CamelIBMWatsonxAiResponseModelId header
+
+The `embedding`, `rerank`, `tokenize`, `forecast` and `deploymentForecast` operations now set the model that answered
+in the new `CamelIBMWatsonxAiResponseModelId` header, instead of the `CamelIBMWatsonxAiModelId` header. The
+`CamelIBMWatsonxAiModelId` header is only the model of `chat` and `chatStreaming` for the request. Before, a `chat` after
+an `embedding` or a `rerank` on the same exchange sent the request to the model of the embedding or the rerank. Routes
+that read the model that answered from `CamelIBMWatsonxAiModelId` must read `CamelIBMWatsonxAiResponseModelId` instead.
+The `chat`, `chatStreaming` and `deploymentChat` operations set the model that answered in
+`CamelIBMWatsonxAiResponseModelId` too.
+
+=== camel-azure-eventgrid - an explicit credentialType is kept
+
+An endpoint with `credentialType` set to `AZURE_IDENTITY` or `TOKEN_CREDENTIAL`, and also the `accessKey` or
+`azureKeyCredential` option set, now authenticates with the given `credentialType` instead of the access key. Before,
+the access key options changed the `credentialType` to `ACCESS_KEY`. To keep the old behaviour, remove the access key
+options or set `credentialType=ACCESS_KEY`.
+
+=== camel-tahu - rebirthDebounceDelay of tahu-host is deprecated
+
+The `rebirthDebounceDelay` option is used only by an Edge Node endpoint of `tahu-edge`; a `tahu-host` endpoint never
+used it. It is no longer listed as an endpoint option of `tahu-host`, and the Endpoint DSL builder of `tahu-host` no
+longer has the `rebirthDebounceDelay` method. A `tahu-host` URI with `rebirthDebounceDelay` still starts, but the
+option is deprecated and has no effect: remove it from your `tahu-host` endpoints.
+
+=== camel-minio - content headers of uploads, moveAfterRead, invalid consumer options fail at startup
+
+The producer now sets the `CamelMinioContentType`, `CamelMinioContentControl`, `CamelMinioContentDisposition` and
+`CamelMinioContentEncoding` headers as the `Content-Type`, `Cache-Control`, `Content-Disposition` and
+`Content-Encoding` of the object it uploads. Before, they were stored as user metadata (`x-amz-meta-Content-Type` and
+so on), and the object kept the content type `application/octet-stream`. The length of the upload is no longer stored
+as `x-amz-meta-Content-Length` user metadata either. `CamelMinioContentMD5` is still stored as user metadata.
+
+A consumer with `moveAfterRead=true` and the `offset` or `length` option now moves the whole object. Before, it copied
+only that byte range to the destination bucket and then deleted the source object.
+
+A consumer with `moveAfterRead=true` and no `destinationBucketName` now fails to start. Before, it only logged a
+warning, and could neither move nor delete the objects, so every poll consumed them again. A consumer with
+`includeUserMetadata=true` together with `useVersion1=true` or `includeVersions=true` now fails to start as well:
+the listing request rejects this combination, so every poll failed.
+
+With `pojoRequest=true`, `createDownloadLink` and `createUploadLink` now keep the expiry set in the
+`GetPresignedObjectUrlArgs.Builder` of the body. The `CamelMinioPresignedURLExpirationTime` header (or the default of
+one hour) only applies when the builder sets no expiry.
+
+The options `autoCloseBody` and `maxConnections` are deprecated, as they have no effect: the consumer closes the stream
+of the object right after it read the content into the body, and `maxConnections` is not passed to the MinIO client
+(configure the connection pool of the `OkHttpClient` of the `customHttpClient` option instead). Remove them from your
+endpoints.
+
+=== camel-workday - report parameters are URL-encoded
+
+The endpoint parameters that `workday:report` adds to the report URL as query parameters are now URL-encoded. Before,
+they were added as they are, so a value with a space, `&`, `#` or `%` failed or was split into extra parameters. If
+you encoded a value yourself to work around this (such as `RAW(John%20Smith)`), remove that encoding: write the value
+as it is (`John%20Smith`, or `RAW(John Smith)`), as it is now encoded once more.
 
 === camel-servicenow - the result is converted with the response model
 
