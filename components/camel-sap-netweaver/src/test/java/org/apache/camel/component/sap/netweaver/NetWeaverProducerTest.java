@@ -21,6 +21,7 @@ import java.nio.charset.StandardCharsets;
 import java.util.Base64;
 import java.util.Map;
 
+import org.apache.camel.http.base.HttpOperationFailedException;
 import org.apache.camel.test.junit6.CamelTestSupport;
 import org.apache.hc.core5.http.ContentType;
 import org.apache.hc.core5.http.Header;
@@ -32,6 +33,7 @@ import org.apache.hc.core5.http.io.entity.StringEntity;
 import org.junit.jupiter.api.Test;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 public class NetWeaverProducerTest extends CamelTestSupport {
 
@@ -114,5 +116,40 @@ public class NetWeaverProducerTest extends CamelTestSupport {
         assertThat(body).isEqualTo(Map.of("Name", "Camel"));
         assertThat(requestUri.getQuery()).isNull();
         assertThat(credentials).isEqualTo("camel:a)&b=c)");
+    }
+
+    @Test
+    public void testMissingPasswordSendsNoCredentials() {
+        String base = "http://localhost:" + server.getLocalPort() + "/odata";
+
+        // without a password no credentials are sent (not the text null), so the server answers 401
+        assertThatThrownBy(() -> template.requestBodyAndHeader(
+                "sap-netweaver:" + base + "?username=camel", null, NetWeaverConstants.COMMAND, "Flights"))
+                .hasCauseInstanceOf(HttpOperationFailedException.class)
+                .cause().satisfies(e -> assertThat(((HttpOperationFailedException) e).getStatusCode()).isEqualTo(401));
+        assertThat(credentials).isNull();
+    }
+
+    @Test
+    public void testMissingUsernameSendsNoCredentials() {
+        String base = "http://localhost:" + server.getLocalPort() + "/odata";
+
+        assertThatThrownBy(() -> template.requestBodyAndHeader(
+                "sap-netweaver:" + base + "?password=secret", null, NetWeaverConstants.COMMAND, "Flights"))
+                .hasCauseInstanceOf(HttpOperationFailedException.class);
+        assertThat(credentials).isNull();
+    }
+
+    @Test
+    public void testCredentialsInUrlQueryAreKept() {
+        String base = "http://localhost:" + server.getLocalPort() + "/odata";
+        NetWeaverEndpoint endpoint = context.getEndpoint("sap-netweaver:" + base, NetWeaverEndpoint.class);
+        // without username and password, credentials given to camel-http in the url are used as is
+        endpoint.setUrl(base + "?authUsername=camel&authPassword=secret&authMethod=Basic");
+
+        Object body = template.requestBodyAndHeader(endpoint, null, NetWeaverConstants.COMMAND, "Flights");
+
+        assertThat(body).isEqualTo(Map.of("Name", "Camel"));
+        assertThat(credentials).isEqualTo("camel:secret");
     }
 }
