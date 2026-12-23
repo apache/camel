@@ -65,7 +65,7 @@ public class GrpcProducer extends DefaultAsyncProducer {
             if (configuration.isSynchronous()) {
                 throw new IllegalStateException("Cannot use synchronous processing in streaming mode");
             } else if (configuration.getStreamRepliesTo() == null) {
-                throw new IllegalStateException("The streamReplyTo property is mandatory when using the STREAMING mode");
+                throw new IllegalStateException("The streamRepliesTo property is mandatory when using the STREAMING mode");
             }
         }
 

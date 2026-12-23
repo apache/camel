@@ -64,6 +64,7 @@ public class RestPostmanProcessor extends AsyncProcessorSupport implements Camel
     private final String apiContextPath;
     private final boolean clientRequestValidation;
     private final RestPostmanProcessorStrategy strategy;
+    private final boolean ownsStrategy;
     private final List<RestConsumerContextPathMatcher.ConsumerPath<PostmanRequestBinding>> paths = new ArrayList<>();
     private PlatformHttpConsumerAware platformHttpConsumer;
     private Consumer consumer;
@@ -72,6 +73,18 @@ public class RestPostmanProcessor extends AsyncProcessorSupport implements Camel
     public RestPostmanProcessor(List<PostmanRequestBinding> bindings, JsonObject redactedDocument,
                                 String collectionSource, String basePath, String apiContextPath,
                                 boolean clientRequestValidation, RestPostmanProcessorStrategy strategy) {
+        this(bindings, redactedDocument, collectionSource, basePath, apiContextPath, clientRequestValidation, strategy,
+             true);
+    }
+
+    /**
+     * @param ownsStrategy whether this processor starts and stops the strategy. A custom strategy configured on the
+     *                     component is shared by every endpoint, so the component starts and stops it instead.
+     */
+    public RestPostmanProcessor(List<PostmanRequestBinding> bindings, JsonObject redactedDocument,
+                                String collectionSource, String basePath, String apiContextPath,
+                                boolean clientRequestValidation, RestPostmanProcessorStrategy strategy,
+                                boolean ownsStrategy) {
         this.bindings = List.copyOf(bindings);
         this.redactedDocument = redactedDocument;
         this.collectionSource = collectionSource;
@@ -80,6 +93,7 @@ public class RestPostmanProcessor extends AsyncProcessorSupport implements Camel
                 = apiContextPath != null && !apiContextPath.startsWith("/") ? "/" + apiContextPath : apiContextPath;
         this.clientRequestValidation = clientRequestValidation;
         this.strategy = strategy;
+        this.ownsStrategy = ownsStrategy;
     }
 
     @Override
@@ -175,13 +189,17 @@ public class RestPostmanProcessor extends AsyncProcessorSupport implements Camel
             }
         }
 
-        ServiceHelper.initService(strategy);
+        if (ownsStrategy) {
+            ServiceHelper.initService(strategy);
+        }
         try {
             strategy.validateCollection(bindings, basePath, platformHttpConsumer);
         } catch (Exception e) {
             throw RuntimeCamelException.wrapRuntimeCamelException(e);
         }
-        ServiceHelper.startService(strategy);
+        if (ownsStrategy) {
+            ServiceHelper.startService(strategy);
+        }
     }
 
     /**
@@ -261,10 +279,17 @@ public class RestPostmanProcessor extends AsyncProcessorSupport implements Camel
         return answer.isEmpty() ? null : answer;
     }
 
+    RestPostmanProcessorStrategy getStrategy() {
+        return strategy;
+    }
+
     @Override
     protected void doStop() throws Exception {
         super.doStop();
-        ServiceHelper.stopService(strategy);
+        // a shared strategy is still in use by the other endpoints of the component, which stops it
+        if (ownsStrategy) {
+            ServiceHelper.stopService(strategy);
+        }
         for (var p : paths) {
             if (p instanceof RestPostmanConsumerPath rcp) {
                 ServiceHelper.stopService(rcp.getBinding());

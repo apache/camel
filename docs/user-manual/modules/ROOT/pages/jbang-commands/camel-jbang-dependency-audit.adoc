@@ -79,7 +79,7 @@ camel dependency audit [options]
 | `--runtime` | Runtime (camel-main, spring-boot, quarkus) |  | RuntimeType
 | `--severity` | The lowest severity to list: critical, high, medium or low | low | String
 | `--skip-plugins` | Skip plugins during export | false | boolean
-| `--spring-boot-version` | Spring Boot version | 4.2.0 | String
+| `--spring-boot-version` | Spring Boot version | 4.2.1 | String
 | `--verbose` | Verbose output of startup activity (dependency resolution and downloading | false | boolean
 | `--yes,-y` | Automatically answer yes to confirmation prompts (e.g. when using --clean-dir) | false | boolean
 | `-h,--help` | Display this help and exit |  | boolean
