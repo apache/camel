@@ -39,6 +39,9 @@ public final class OpenAIDecisionsSupport {
             if (request == null || request.questions().isEmpty() || request.questions().size() > 200) {
                 throw new IllegalArgumentException("Decisions requires between 1 and 200 questions");
             }
+            if (!request.questions().stream().allMatch(OpenAIDecisionsSupport::hasTextInstructions)) {
+                throw new IllegalArgumentException("Decisions accepts only text instructions");
+            }
             request._body().validate();
             if (!request._additionalBodyProperties().isEmpty()) {
                 throw new IllegalArgumentException("Unsupported Decisions request fields");
@@ -88,12 +91,16 @@ public final class OpenAIDecisionsSupport {
             validateText(input.asString());
             return;
         }
-        var messages = input.asDecisionInputMessages();
-        if (messages.isEmpty()) {
+        var items = input.asDecisionInputItems();
+        if (items.isEmpty()) {
             throw new IllegalArgumentException("Decisions input messages must not be empty");
         }
         int images = 0;
-        for (var message : messages) {
+        for (var item : items) {
+            if (!item.isDecisionInputMessage() || !item.asDecisionInputMessage().isUser()) {
+                throw new IllegalArgumentException("Decisions accepts only user input messages");
+            }
+            var message = item.asDecisionInputMessage().asUser();
             var content = message.content();
             if (!message._additionalProperties().isEmpty()) {
                 throw new IllegalArgumentException("Unsupported Decisions input message fields");
@@ -178,6 +185,15 @@ public final class OpenAIDecisionsSupport {
             return question.asChoice().name();
         }
         return question.asScore().name();
+    }
+
+    private static boolean hasTextInstructions(DecisionCreateParams.Question question) {
+        if (question.isPredicate()) {
+            return question.asPredicate().instructions().isString();
+        } else if (question.isChoice()) {
+            return question.asChoice().instructions().isString();
+        }
+        return question.asScore().instructions().isString();
     }
 
     private static void validateResponse(DecisionCreateParams request, Decision response) {

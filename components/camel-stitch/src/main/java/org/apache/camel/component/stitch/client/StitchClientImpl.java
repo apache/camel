@@ -17,10 +17,10 @@
 package org.apache.camel.component.stitch.client;
 
 import java.util.Collections;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.function.Consumer;
-import java.util.stream.Collectors;
 
 import io.netty.handler.codec.http.HttpHeaderNames;
 import io.netty.handler.codec.http.HttpHeaderValues;
@@ -41,11 +41,21 @@ public class StitchClientImpl implements StitchClient {
     private final HttpClient httpClient;
     private final String baseUrl;
     private final String token;
+    private final boolean disposeConnectionProvider;
 
     StitchClientImpl(HttpClient httpClient, String baseUrl, String token) {
+        this(httpClient, baseUrl, token, false);
+    }
+
+    /**
+     * @param disposeConnectionProvider whether {@link #close()} disposes the connection provider of the HttpClient,
+     *                                  only when the client created the HttpClient and its connection provider itself
+     */
+    StitchClientImpl(HttpClient httpClient, String baseUrl, String token, boolean disposeConnectionProvider) {
         this.httpClient = httpClient;
         this.baseUrl = baseUrl;
         this.token = token;
+        this.disposeConnectionProvider = disposeConnectionProvider;
     }
 
     @Override
@@ -55,8 +65,10 @@ public class StitchClientImpl implements StitchClient {
 
     @Override
     public void close() {
-        // dispose the connection provider
-        httpClient.configuration().connectionProvider().disposeLater().block();
+        // a HttpClient or ConnectionProvider supplied by the user can be shared, so only dispose what we created
+        if (disposeConnectionProvider) {
+            httpClient.configuration().connectionProvider().disposeLater().block();
+        }
     }
 
     private Mono<StitchResponse> sendBatch(final ByteBufMono bodyAsByte) {
@@ -109,10 +121,14 @@ public class StitchClientImpl implements StitchClient {
     }
 
     private Map<String, Object> getHeaders(final HttpClientResponse clientResponse) {
-        return clientResponse.responseHeaders()
-                .entries()
-                .stream()
-                .collect(Collectors.toMap(Map.Entry::getKey, Map.Entry::getValue));
+        final HttpHeaders responseHeaders = clientResponse.responseHeaders();
+        final Map<String, Object> headers = new LinkedHashMap<>();
+        for (String name : responseHeaders.names()) {
+            final List<String> values = responseHeaders.getAll(name);
+            // a header that is repeated (such as Set-Cookie) has all its values as a List
+            headers.put(name, values.size() == 1 ? values.get(0) : values);
+        }
+        return headers;
     }
 
     private StitchResponse getStitchResponse(
