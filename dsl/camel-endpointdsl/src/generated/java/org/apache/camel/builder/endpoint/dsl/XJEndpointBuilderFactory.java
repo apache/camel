@@ -45,46 +45,6 @@ public interface XJEndpointBuilderFactory {
         }
 
         /**
-         * Whether the transformer may read the input as a
-         * javax.xml.transform.stax.StAXSource. The endpoint converts the
-         * message body to a StAXSource when it can; when false, such a
-         * StAXSource is turned into a javax.xml.transform.sax.SAXSource before
-         * the transformation, for a TransformerFactory that does not support
-         * StAXSource.
-         * 
-         * The option is a: <code>boolean</code> type.
-         * 
-         * Default: true
-         * Group: producer
-         * 
-         * @param allowStAX the value to set
-         * @return the dsl builder
-         */
-        default XJEndpointBuilder allowStAX(boolean allowStAX) {
-            doSetProperty("allowStAX", allowStAX);
-            return this;
-        }
-        /**
-         * Whether the transformer may read the input as a
-         * javax.xml.transform.stax.StAXSource. The endpoint converts the
-         * message body to a StAXSource when it can; when false, such a
-         * StAXSource is turned into a javax.xml.transform.sax.SAXSource before
-         * the transformation, for a TransformerFactory that does not support
-         * StAXSource.
-         * 
-         * The option will be converted to a <code>boolean</code> type.
-         * 
-         * Default: true
-         * Group: producer
-         * 
-         * @param allowStAX the value to set
-         * @return the dsl builder
-         */
-        default XJEndpointBuilder allowStAX(String allowStAX) {
-            doSetProperty("allowStAX", allowStAX);
-            return this;
-        }
-        /**
          * Whether a message can replace the stylesheet of the endpoint with the
          * CamelXsltResourceUri header (the URI of another stylesheet) or the
          * CamelXsltStylesheet header (the stylesheet itself, compiled for each
