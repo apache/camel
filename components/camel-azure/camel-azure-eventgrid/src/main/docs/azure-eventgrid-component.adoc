@@ -63,6 +63,9 @@ TOKEN_CREDENTIAL:: Uses a `TokenCredential` implementation (e.g., Azure Identity
 Set the `tokenCredential` option.
 AZURE_IDENTITY:: Uses Azure Identity default credential chain automatically.
 
+An explicit `credentialType` of `AZURE_IDENTITY` or `TOKEN_CREDENTIAL` is kept when the `accessKey` or
+`azureKeyCredential` option is also set: the access key is then not used.
+
 == Usage
 
 === Sending events
@@ -118,4 +121,5 @@ the CloudEvent. To send JSON held in bytes or a stream as JSON, convert it to a 
 A message without a body fails. The source of the events is `/camel`. The `CamelAzureEventGridEventType`,
 `CamelAzureEventGridSubject`, `CamelAzureEventGridId` and `CamelAzureEventGridEventTime` headers set the type, the
 subject, the id and the time of the events; without them the type is `Camel.Event`, the subject `/camel/event`, the id
-a random UUID and the time the current time.
+a random UUID and the time the current time. The `CamelAzureEventGridId` header is only used for a single event: each
+event of a `List` gets its own random UUID, as the id of a CloudEvent must be unique for its source.

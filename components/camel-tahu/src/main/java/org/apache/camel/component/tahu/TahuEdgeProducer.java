@@ -30,6 +30,7 @@ import org.apache.camel.Message;
 import org.apache.camel.TypeConverter;
 import org.apache.camel.component.tahu.handlers.CamelBdSeqManager;
 import org.apache.camel.component.tahu.handlers.TahuEdgeClient;
+import org.apache.camel.spi.HeaderFilterStrategy;
 import org.apache.camel.support.DefaultProducer;
 import org.apache.camel.util.ObjectHelper;
 import org.eclipse.tahu.message.BdSeqManager;
@@ -116,7 +117,15 @@ public abstract class TahuEdgeProducer extends DefaultProducer {
         if (payload == null) {
             // else the payload is made from the message: the metrics from its headers, and the payload body from its
             // body converted to bytes
-            payload = typeConverter.mandatoryConvertTo(SparkplugBPayload.class, exchange, message);
+            HeaderFilterStrategy headerFilterStrategy = endpoint.getHeaderFilterStrategy();
+            if (headerFilterStrategy != null) {
+                // the type converter has no strategy, so build the payload with the strategy of the endpoint
+                TahuEdgePayloadConverter converter = new TahuEdgePayloadConverter();
+                converter.setHeaderFilterStrategy(headerFilterStrategy);
+                payload = converter.messageToSparkplugBPayload(message, exchange);
+            } else {
+                payload = typeConverter.mandatoryConvertTo(SparkplugBPayload.class, exchange, message);
+            }
             if (body != null && payload.getBody() == null) {
                 throw new InvalidPayloadException(exchange, byte[].class);
             }

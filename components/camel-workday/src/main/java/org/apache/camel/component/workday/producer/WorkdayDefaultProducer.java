@@ -25,6 +25,7 @@ import org.apache.camel.component.workday.auth.AuthClientForIntegration;
 import org.apache.camel.component.workday.auth.AuthenticationClient;
 import org.apache.camel.spi.Metadata;
 import org.apache.camel.support.DefaultProducer;
+import org.apache.camel.util.IOHelper;
 import org.apache.hc.client5.http.classic.methods.HttpGet;
 import org.apache.hc.client5.http.impl.classic.CloseableHttpClient;
 import org.apache.hc.client5.http.impl.classic.HttpClientBuilder;
@@ -49,6 +50,8 @@ public abstract class WorkdayDefaultProducer extends DefaultProducer {
 
     private final AuthenticationClient authenticationClient;
 
+    private CloseableHttpClient httpClient;
+
     protected WorkdayDefaultProducer(WorkdayEndpoint endpoint) {
         super(endpoint);
         this.endpoint = endpoint;
@@ -60,10 +63,27 @@ public abstract class WorkdayDefaultProducer extends DefaultProducer {
         return (WorkdayEndpoint) super.getEndpoint();
     }
 
+    @Override
+    protected void doStart() throws Exception {
+        super.doStart();
+        // one client for all exchanges
+        HttpClientBuilder builder = HttpClientBuilder.create();
+        PoolingHttpClientConnectionManager pool = endpoint.getWorkdayConfiguration().getHttpConnectionManager();
+        if (pool != null) {
+            // the connection pool belongs to the endpoint (or the user), so the client must not close it
+            builder.setConnectionManager(pool).setConnectionManagerShared(true);
+        }
+        httpClient = builder.build();
+    }
+
+    @Override
+    protected void doStop() throws Exception {
+        IOHelper.close(httpClient);
+        httpClient = null;
+        super.doStop();
+    }
+
     public void process(Exchange exchange) throws Exception {
-        PoolingHttpClientConnectionManager httpClientConnectionManager
-                = endpoint.getWorkdayConfiguration().getHttpConnectionManager();
-        CloseableHttpClient httpClient = HttpClientBuilder.create().setConnectionManager(httpClientConnectionManager).build();
         String workdayUri = prepareUri(endpoint.getWorkdayConfiguration());
 
         HttpGet httpGet = new HttpGet(workdayUri);

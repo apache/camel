@@ -88,17 +88,23 @@ public class TensorFlowServingProducer extends DefaultProducer {
         String modelName = Optional
                 .ofNullable(message.getHeader(TensorFlowServingConstants.MODEL_NAME, String.class))
                 .orElse(configuration.getModelName());
-        Long modelVersion = Optional
-                .ofNullable(message.getHeader(TensorFlowServingConstants.MODEL_VERSION, Long.class))
-                .orElse(configuration.getModelVersion());
-        String modelVersionLabel = Optional
-                .ofNullable(message.getHeader(TensorFlowServingConstants.MODEL_VERSION_LABEL, String.class))
-                .orElse(configuration.getModelVersionLabel());
+        // the version and the version label are one choice (the version_choice oneof of ModelSpec): a header that
+        // picks the version, by number or by label, replaces both options
+        Long modelVersion = message.getHeader(TensorFlowServingConstants.MODEL_VERSION, Long.class);
+        String modelVersionLabel = message.getHeader(TensorFlowServingConstants.MODEL_VERSION_LABEL, String.class);
+        if (modelVersion == null && modelVersionLabel == null) {
+            modelVersion = configuration.getModelVersion();
+            modelVersionLabel = configuration.getModelVersionLabel();
+        }
         String signatureName = Optional
                 .ofNullable(message.getHeader(TensorFlowServingConstants.SIGNATURE_NAME, String.class))
                 .orElse(configuration.getSignatureName());
 
-        Model.ModelSpec.Builder builder = Model.ModelSpec.newBuilder().setName(modelName);
+        Model.ModelSpec.Builder builder = Model.ModelSpec.newBuilder();
+        if (modelName != null) {
+            // without a name from the option or the header, the model_spec of the request in the body names the model
+            builder.setName(modelName);
+        }
         if (modelVersion != null) {
             builder.setVersion(Int64Value.of(modelVersion));
         }
@@ -109,6 +115,18 @@ public class TensorFlowServingProducer extends DefaultProducer {
             builder.setSignatureName(signatureName);
         }
         return builder;
+    }
+
+    /**
+     * The model to call must be named by the modelName option, the header, or the model_spec of the request in the
+     * body. Without one the request is not sent.
+     */
+    private static void checkModelName(Model.ModelSpecOrBuilder modelSpec) {
+        if (modelSpec.getName().isEmpty()) {
+            throw new IllegalArgumentException(
+                    "No model name: set the modelName option, the " + TensorFlowServingConstants.MODEL_NAME
+                                               + " header, or the model_spec of the request in the body");
+        }
     }
 
     /**
@@ -145,6 +163,7 @@ public class TensorFlowServingProducer extends DefaultProducer {
         if (request != null) {
             builder.mergeFrom(request);
         }
+        checkModelName(builder.getModelSpecOrBuilder());
         return modelServiceWithDeadline().getModelStatus(builder.build());
     }
 
@@ -157,6 +176,7 @@ public class TensorFlowServingProducer extends DefaultProducer {
         if (request != null) {
             builder.mergeFrom(request);
         }
+        checkModelName(builder.getModelSpecOrBuilder());
         // the metadata fields of the request, or else signature_def, the only field TensorFlow Serving supports
         // (merging appends a repeated field, so adding it before the merge would ask for it twice)
         if (builder.getMetadataFieldCount() == 0) {
@@ -173,6 +193,7 @@ public class TensorFlowServingProducer extends DefaultProducer {
         if (request != null) {
             builder.mergeFrom(request);
         }
+        checkModelName(builder.getModelSpecOrBuilder());
         return predictionServiceWithDeadline().classify(builder.build());
     }
 
@@ -185,6 +206,7 @@ public class TensorFlowServingProducer extends DefaultProducer {
         if (request != null) {
             builder.mergeFrom(request);
         }
+        checkModelName(builder.getModelSpecOrBuilder());
         return predictionServiceWithDeadline().regress(builder.build());
     }
 
@@ -196,6 +218,7 @@ public class TensorFlowServingProducer extends DefaultProducer {
         if (request != null) {
             builder.mergeFrom(request);
         }
+        checkModelName(builder.getModelSpecOrBuilder());
         return predictionServiceWithDeadline().predict(builder.build());
     }
 }

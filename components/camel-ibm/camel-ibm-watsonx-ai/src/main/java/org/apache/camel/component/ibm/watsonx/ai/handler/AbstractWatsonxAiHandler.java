@@ -626,6 +626,9 @@ public abstract class AbstractWatsonxAiHandler implements WatsonxAiOperationHand
      */
     protected Map<String, Object> chatResponseHeaders(ChatResponse response, List<ChatMessage> messages) {
         Map<String, Object> headers = new HashMap<>();
+        // the model that answered, in its own header: the model id header is the model of the request
+        String modelId = response instanceof TextChatResponse textChat ? textChat.modelId() : null;
+        headers.put(WatsonxAiConstants.RESPONSE_MODEL_ID, modelId != null ? modelId : response.model());
         if (response.usage() != null) {
             headers.put(WatsonxAiConstants.INPUT_TOKEN_COUNT, response.usage().promptTokens());
             headers.put(WatsonxAiConstants.OUTPUT_TOKEN_COUNT, response.usage().completionTokens());

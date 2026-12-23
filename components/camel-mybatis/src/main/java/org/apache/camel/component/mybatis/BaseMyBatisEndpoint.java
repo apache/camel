@@ -26,7 +26,7 @@ public abstract class BaseMyBatisEndpoint extends DefaultPollingEndpoint {
 
     private SqlSessionFactory sqlSessionFactory;
 
-    @UriParam(label = "producer", defaultValue = "SIMPLE",
+    @UriParam(label = "producer",
               description = "The MyBatis executor type of the session that the producer opens for each message: SIMPLE"
                             + " prepares a new statement for each call, REUSE reuses the prepared statements, and BATCH"
                             + " batches the updates and sends them together when the session is committed. With BATCH, MyBatis"
