@@ -70,7 +70,8 @@ public interface TensorFlowServingEndpointBuilderFactory {
          * CamelTensorFlowServingModelVersionLabel headers pick the version:
          * when one of them is set, it replaces both this option and
          * modelVersionLabel. The modelVersionLabel option, if set, is used
-         * instead of this option.
+         * instead of this option, and a WARN is logged when the endpoint
+         * starts.
          * 
          * The option is a: <code>java.lang.Long</code> type.
          * 
@@ -90,7 +91,8 @@ public interface TensorFlowServingEndpointBuilderFactory {
          * CamelTensorFlowServingModelVersionLabel headers pick the version:
          * when one of them is set, it replaces both this option and
          * modelVersionLabel. The modelVersionLabel option, if set, is used
-         * instead of this option.
+         * instead of this option, and a WARN is logged when the endpoint
+         * starts.
          * 
          * The option will be converted to a <code>java.lang.Long</code> type.
          * 
@@ -110,7 +112,7 @@ public interface TensorFlowServingEndpointBuilderFactory {
          * CamelTensorFlowServingModelVersionLabel headers pick the version:
          * when one of them is set, it replaces both this option and
          * modelVersion. This option, if set, is used instead of the
-         * modelVersion option.
+         * modelVersion option, and a WARN is logged when the endpoint starts.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 

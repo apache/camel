@@ -49,7 +49,7 @@ public class TensorFlowServingConfiguration implements Cloneable {
                             + " uses the best available version, typically the latest. The CamelTensorFlowServingModelVersion"
                             + " and CamelTensorFlowServingModelVersionLabel headers pick the version: when one of them is"
                             + " set, it replaces both this option and modelVersionLabel. The modelVersionLabel option, if"
-                            + " set, is used instead of this option.")
+                            + " set, is used instead of this option, and a WARN is logged when the endpoint starts.")
     private Long modelVersion;
 
     @UriParam(label = "common",
@@ -57,7 +57,7 @@ public class TensorFlowServingConfiguration implements Cloneable {
                             + " configuration, for example stable or canary. The CamelTensorFlowServingModelVersion and"
                             + " CamelTensorFlowServingModelVersionLabel headers pick the version: when one of them is set,"
                             + " it replaces both this option and modelVersion. This option, if set, is used instead of"
-                            + " the modelVersion option.")
+                            + " the modelVersion option, and a WARN is logged when the endpoint starts.")
     private String modelVersionLabel;
 
     @UriParam(label = "common",
@@ -130,7 +130,8 @@ public class TensorFlowServingConfiguration implements Cloneable {
      * The version number of the model to use. If no version and no version label is set, the server uses the best
      * available version, typically the latest. The CamelTensorFlowServingModelVersion and
      * CamelTensorFlowServingModelVersionLabel headers pick the version: when one of them is set, it replaces both this
-     * option and modelVersionLabel. The modelVersionLabel option, if set, is used instead of this option.
+     * option and modelVersionLabel. The modelVersionLabel option, if set, is used instead of this option, and a WARN is
+     * logged when the endpoint starts.
      */
     public void setModelVersion(Long modelVersion) {
         this.modelVersion = modelVersion;
@@ -144,7 +145,7 @@ public class TensorFlowServingConfiguration implements Cloneable {
      * The label of the model version to use, as assigned by version_labels in the model server configuration, for
      * example stable or canary. The CamelTensorFlowServingModelVersion and CamelTensorFlowServingModelVersionLabel
      * headers pick the version: when one of them is set, it replaces both this option and modelVersion. This option, if
-     * set, is used instead of the modelVersion option.
+     * set, is used instead of the modelVersion option, and a WARN is logged when the endpoint starts.
      */
     public void setModelVersionLabel(String modelVersionLabel) {
         this.modelVersionLabel = modelVersionLabel;
