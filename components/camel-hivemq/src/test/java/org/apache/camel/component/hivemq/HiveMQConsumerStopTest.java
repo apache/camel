@@ -22,6 +22,7 @@ import java.util.Optional;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.Executor;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.LinkedBlockingQueue;
 import java.util.concurrent.ThreadFactory;
@@ -41,12 +42,12 @@ import org.junit.jupiter.api.Test;
 import static org.assertj.core.api.Assertions.assertThat;
 
 /**
- * The client acknowledges a message when the consumer's callback returns, and the consumer then processes it on its own
- * thread pool: when the route stops, the messages the consumer already received must still be processed.
+ * The client acknowledges a message when it hands it over to the executor of the consumer, which then processes it on
+ * its own thread: when the route stops, the messages the consumer already received must still be processed.
  */
 class HiveMQConsumerStopTest {
 
-    // released when the consumer shuts its thread pool down, so the first message is being processed at that time
+    // released when the consumer shuts its executor down, so the first message is being processed at that time
     private final CountDownLatch poolShutdown = new CountDownLatch(1);
     private final CountDownLatch firstStarted = new CountDownLatch(1);
     private final List<String> processed = new CopyOnWriteArrayList<>();
@@ -56,7 +57,7 @@ class HiveMQConsumerStopTest {
     @BeforeEach
     void setUp() throws Exception {
         camelContext = new DefaultCamelContext();
-        // a single consumer thread, so the second and third message wait in the queue of the pool
+        // the single consumer thread, so the second and third message wait in the queue of the executor
         camelContext.getExecutorServiceManager().setThreadPoolFactory(new SingleThreadPoolFactory());
 
         HiveMQComponent component = new HiveMQComponent();
@@ -108,7 +109,7 @@ class HiveMQConsumerStopTest {
 
         @Override
         public ExecutorService newThreadPool(ThreadPoolProfile profile, ThreadFactory factory) {
-            if (!Boolean.TRUE.equals(profile.isDefaultProfile())) {
+            if (!"HiveMQConsumer".equals(profile.getId())) {
                 return super.newThreadPool(profile, factory);
             }
             return new ThreadPoolExecutor(1, 1, 0, TimeUnit.SECONDS, new LinkedBlockingQueue<>(), factory) {
@@ -131,11 +132,18 @@ class HiveMQConsumerStopTest {
     private static final class FakeClient implements HiveMQClientAdapter {
 
         private volatile Consumer<HiveMQMessage> callback;
+        private volatile Executor executor;
         private volatile boolean unsubscribed;
 
         void deliver(String payload) {
-            callback.accept(new HiveMQMessage(
-                    "test", payload.getBytes(StandardCharsets.UTF_8), MqttQos.AT_LEAST_ONCE, false));
+            HiveMQMessage message = new HiveMQMessage(
+                    "test", payload.getBytes(StandardCharsets.UTF_8), MqttQos.AT_LEAST_ONCE, false);
+            // like the client: the callback runs on the executor of the consumer, if it gives one
+            if (executor != null) {
+                executor.execute(() -> callback.accept(message));
+            } else {
+                callback.accept(message);
+            }
         }
 
         @Override
@@ -159,8 +167,10 @@ class HiveMQConsumerStopTest {
         }
 
         @Override
-        public CompletableFuture<?> subscribe(String topicFilter, MqttQos qos, Consumer<HiveMQMessage> callback) {
+        public CompletableFuture<?> subscribe(
+                String topicFilter, MqttQos qos, Consumer<HiveMQMessage> callback, Executor executor) {
             this.callback = callback;
+            this.executor = executor;
             return CompletableFuture.completedFuture(null);
         }
 

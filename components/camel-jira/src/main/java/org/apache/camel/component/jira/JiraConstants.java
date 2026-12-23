@@ -56,6 +56,10 @@ public interface JiraConstants {
                             + " issue.",
               javaType = "String")
     String ISSUE_COMPONENTS = "CamelJiraIssueComponents";
+    /**
+     * @deprecated nothing reads this header: the addComment producer takes the comment from the message body
+     */
+    @Deprecated
     String ISSUE_COMMENT = "CamelJiraIssueComment";
     /**
      * The name of the watched field that changed, as written in the watchedFields option, for example Status. The

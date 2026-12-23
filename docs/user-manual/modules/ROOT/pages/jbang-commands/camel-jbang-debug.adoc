@@ -103,7 +103,7 @@ camel debug [options]
 | `--skip-plugins` | Skip resolving plugin dependencies | false | boolean
 | `--source` | Prefer to display source filename/code instead of IDs |  | boolean
 | `--source-dir` | Source directory for dynamically loading Camel file(s) to run. When using this, then files cannot be specified at the same time. |  | String
-| `--spring-boot-version` | Spring Boot version | 4.2.0 | String
+| `--spring-boot-version` | Spring Boot version | 4.2.1 | String
 | `--stop-on-exit` | Whether to stop the running Camel on exit | true | boolean
 | `--stub` | Stubs all the matching endpoint uri with the given component name or pattern. Multiple names can be separated by comma. (all = stub all endpoints, remote = stub only remote components). |  | String
 | `--templates` | Which Kamelets and route templates to step into: custom (the ones of the integration, not the Kamelets of the Kamelet catalog), all or none (stepping runs a Kamelet as one step) | custom | String

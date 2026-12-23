@@ -129,6 +129,26 @@ public interface RestPostmanComponentBuilderFactory {
             return this;
         }
     
+        /**
+         * The media type accepted in the response, sent as the Accept HTTP
+         * header. If not set, the Accept header of the request in the
+         * collection is used, when it has one. A Postman collection does not
+         * describe responses, so there is nothing else to infer it from. The
+         * consumer registers it as the media type that the served request
+         * produces.
+         * 
+         * The option is a: &lt;code&gt;java.lang.String&lt;/code&gt; type.
+         * 
+         * Group: common (advanced)
+         * 
+         * &#64;param consumes the value to set
+         * &#64;return the dsl builder
+         */
+        default RestPostmanComponentBuilder consumes(java.lang.String consumes) {
+            doSetProperty("consumes", consumes);
+            return this;
+        }
+    
         
         /**
          * Whether to fail when a {{variable}} placeholder used by a selected
@@ -146,6 +166,44 @@ public interface RestPostmanComponentBuilderFactory {
          */
         default RestPostmanComponentBuilder failOnUnresolvedVariable(boolean failOnUnresolvedVariable) {
             doSetProperty("failOnUnresolvedVariable", failOnUnresolvedVariable);
+            return this;
+        }
+    
+        /**
+         * The media type of the request body, sent as the Content-Type HTTP
+         * header. If not set, the Content-Type header of the request in the
+         * collection is used, or else a type inferred from its body mode, such
+         * as application/json for a raw JSON body. The consumer accepts
+         * requests with this Content-Type.
+         * 
+         * The option is a: &lt;code&gt;java.lang.String&lt;/code&gt; type.
+         * 
+         * Group: common (advanced)
+         * 
+         * &#64;param produces the value to set
+         * &#64;return the dsl builder
+         */
+        default RestPostmanComponentBuilder produces(java.lang.String produces) {
+            doSetProperty("produces", produces);
+            return this;
+        }
+    
+        /**
+         * Filters which requests of the collection are used, by the consumer
+         * and the producer, as comma separated Ant-style patterns matched
+         * against the folder qualified slug of the request, such as
+         * users/getUserById. Prefix a pattern with ! to exclude; with only
+         * exclusions, every other request is kept.
+         * 
+         * The option is a: &lt;code&gt;java.lang.String&lt;/code&gt; type.
+         * 
+         * Group: common (advanced)
+         * 
+         * &#64;param requestFilter the value to set
+         * &#64;return the dsl builder
+         */
+        default RestPostmanComponentBuilder requestFilter(java.lang.String requestFilter) {
+            doSetProperty("requestFilter", requestFilter);
             return this;
         }
     
@@ -226,7 +284,8 @@ public interface RestPostmanComponentBuilderFactory {
          * this endpoint as is, and with mock it is answered with a saved
          * example response of the collection, or else a file found by
          * mockIncludePattern. If not set, it is mock when the Camel profile is
-         * dev, and fail otherwise.
+         * dev, and fail otherwise. Default value notice: mock when the Camel
+         * profile is dev.
          * 
          * The option is a: &lt;code&gt;java.lang.String&lt;/code&gt; type.
          * 
@@ -281,30 +340,15 @@ public interface RestPostmanComponentBuilderFactory {
         }
     
         /**
-         * Filters which requests of the collection are used, by the consumer
-         * and the producer, as comma separated Ant-style patterns matched
-         * against the folder qualified slug of the request, such as
-         * users/getUserById. Prefix a pattern with ! to exclude; with only
-         * exclusions, every other request is kept.
-         * 
-         * The option is a: &lt;code&gt;java.lang.String&lt;/code&gt; type.
-         * 
-         * Group: consumer (advanced)
-         * 
-         * &#64;param requestFilter the value to set
-         * &#64;return the dsl builder
-         */
-        default RestPostmanComponentBuilder requestFilter(java.lang.String requestFilter) {
-            doSetProperty("requestFilter", requestFilter);
-            return this;
-        }
-    
-        /**
          * A custom strategy for how the consumer services the requests of the
          * collection: which route each request is dispatched to, the mock
          * responses and the collection document. The default strategy
          * dispatches each request to the direct endpoint named after the
-         * request id, such as direct:getUserById.
+         * request id, such as direct:getUserById. A custom strategy is one
+         * instance shared by every endpoint of the component: the component
+         * starts and stops it, and each consumer sets its own endpoint options
+         * (such as missingRequest and mockIncludePattern) on it, so the
+         * strategy should not rely on them being per endpoint.
          * 
          * The option is a:
          * &lt;code&gt;org.apache.camel.component.rest.postman.RestPostmanProcessorStrategy&lt;/code&gt; type.
@@ -400,42 +444,6 @@ public interface RestPostmanComponentBuilderFactory {
          */
         default RestPostmanComponentBuilder componentName(java.lang.String componentName) {
             doSetProperty("componentName", componentName);
-            return this;
-        }
-    
-        /**
-         * The media type accepted in the response, sent as the Accept HTTP
-         * header. If not set, the Accept header of the request in the
-         * collection is used, when it has one. A Postman collection does not
-         * describe responses, so there is nothing else to infer it from.
-         * 
-         * The option is a: &lt;code&gt;java.lang.String&lt;/code&gt; type.
-         * 
-         * Group: producer (advanced)
-         * 
-         * &#64;param consumes the value to set
-         * &#64;return the dsl builder
-         */
-        default RestPostmanComponentBuilder consumes(java.lang.String consumes) {
-            doSetProperty("consumes", consumes);
-            return this;
-        }
-    
-        /**
-         * The media type of the request body, sent as the Content-Type HTTP
-         * header. If not set, the Content-Type header of the request in the
-         * collection is used, or else a type inferred from its body mode, such
-         * as application/json for a raw JSON body.
-         * 
-         * The option is a: &lt;code&gt;java.lang.String&lt;/code&gt; type.
-         * 
-         * Group: producer (advanced)
-         * 
-         * &#64;param produces the value to set
-         * &#64;return the dsl builder
-         */
-        default RestPostmanComponentBuilder produces(java.lang.String produces) {
-            doSetProperty("produces", produces);
             return this;
         }
     
@@ -737,21 +745,21 @@ public interface RestPostmanComponentBuilderFactory {
             case "collectionSource": ((RestPostmanComponent) component).setCollectionSource((java.lang.String) value); return true;
             case "collectionSourceType": getOrCreateConfiguration((RestPostmanComponent) component).setCollectionSourceType((java.lang.String) value); return true;
             case "variables": getOrCreateConfiguration((RestPostmanComponent) component).setVariables((java.util.Map) value); return true;
+            case "consumes": getOrCreateConfiguration((RestPostmanComponent) component).setConsumes((java.lang.String) value); return true;
             case "failOnUnresolvedVariable": getOrCreateConfiguration((RestPostmanComponent) component).setFailOnUnresolvedVariable((boolean) value); return true;
+            case "produces": getOrCreateConfiguration((RestPostmanComponent) component).setProduces((java.lang.String) value); return true;
+            case "requestFilter": getOrCreateConfiguration((RestPostmanComponent) component).setRequestFilter((java.lang.String) value); return true;
             case "apiContextPath": getOrCreateConfiguration((RestPostmanComponent) component).setApiContextPath((java.lang.String) value); return true;
             case "bridgeErrorHandler": ((RestPostmanComponent) component).setBridgeErrorHandler((boolean) value); return true;
             case "clientRequestValidation": getOrCreateConfiguration((RestPostmanComponent) component).setClientRequestValidation((boolean) value); return true;
             case "missingRequest": getOrCreateConfiguration((RestPostmanComponent) component).setMissingRequest((java.lang.String) value); return true;
             case "consumerComponentName": getOrCreateConfiguration((RestPostmanComponent) component).setConsumerComponentName((java.lang.String) value); return true;
             case "mockIncludePattern": getOrCreateConfiguration((RestPostmanComponent) component).setMockIncludePattern((java.lang.String) value); return true;
-            case "requestFilter": getOrCreateConfiguration((RestPostmanComponent) component).setRequestFilter((java.lang.String) value); return true;
             case "restPostmanProcessorStrategy": ((RestPostmanComponent) component).setRestPostmanProcessorStrategy((org.apache.camel.component.rest.postman.RestPostmanProcessorStrategy) value); return true;
             case "host": getOrCreateConfiguration((RestPostmanComponent) component).setHost((java.lang.String) value); return true;
             case "lazyStartProducer": ((RestPostmanComponent) component).setLazyStartProducer((boolean) value); return true;
             case "runFailFast": getOrCreateConfiguration((RestPostmanComponent) component).setRunFailFast((boolean) value); return true;
             case "componentName": getOrCreateConfiguration((RestPostmanComponent) component).setComponentName((java.lang.String) value); return true;
-            case "consumes": getOrCreateConfiguration((RestPostmanComponent) component).setConsumes((java.lang.String) value); return true;
-            case "produces": getOrCreateConfiguration((RestPostmanComponent) component).setProduces((java.lang.String) value); return true;
             case "queryParameterMode": getOrCreateConfiguration((RestPostmanComponent) component).setQueryParameterMode((java.lang.String) value); return true;
             case "autowiredEnabled": ((RestPostmanComponent) component).setAutowiredEnabled((boolean) value); return true;
             case "collectionCacheTtl": getOrCreateConfiguration((RestPostmanComponent) component).setCollectionCacheTtl((long) value); return true;

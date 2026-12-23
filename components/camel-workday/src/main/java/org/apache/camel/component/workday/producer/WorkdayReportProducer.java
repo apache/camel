@@ -16,11 +16,13 @@
  */
 package org.apache.camel.component.workday.producer;
 
+import java.net.URLEncoder;
+import java.nio.charset.StandardCharsets;
 import java.util.Map;
-import java.util.stream.Collectors;
 
 import org.apache.camel.component.workday.WorkdayConfiguration;
 import org.apache.camel.component.workday.WorkdayEndpoint;
+import org.apache.camel.util.URISupport;
 
 /**
  * The Workday Report producer.
@@ -38,14 +40,14 @@ public class WorkdayReportProducer extends WorkdayDefaultProducer {
         Map<String, Object> parameters = configuration.getParameters();
         StringBuilder stringBuilder = new StringBuilder(configuration.getPath());
         stringBuilder.append("?");
-        if (parameters.size() > 0) {
-            String params = parameters.keySet().stream().map(k -> k + "=" + parameters.get(k)).collect(Collectors.joining("&"));
-            stringBuilder.append(params);
+        if (parameters != null && !parameters.isEmpty()) {
+            // the values are decoded from the endpoint uri, so encode them again for the report url
+            stringBuilder.append(URISupport.createQueryString(parameters));
             stringBuilder.append("&");
         }
 
         stringBuilder.append("format=");
-        stringBuilder.append(configuration.getReportFormat());
+        stringBuilder.append(URLEncoder.encode(configuration.getReportFormat(), StandardCharsets.UTF_8));
 
         return String.format(WORKDAY_RASS_URL_TEMPLATE, configuration.getHost(), configuration.getTenant(),
                 stringBuilder.toString());

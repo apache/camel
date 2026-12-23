@@ -16,6 +16,7 @@
  */
 package org.apache.camel.component.influxdb;
 
+import java.util.List;
 import java.util.Locale;
 import java.util.Set;
 
@@ -84,13 +85,13 @@ public class InfluxDbEndpoint extends DefaultEndpoint {
                             + " camelInfluxDB.databaseName header replaces this option. If neither is set, the database set"
                             + " on the InfluxDB client is used. A BatchPoints body carries its own database.")
     private String databaseName;
-    @UriParam(description = "The name of the retention policy that the producer writes a single point to. InfluxDB takes the"
-                            + " value as the name of a policy of the database, so the default works only on a database with a"
-                            + " policy named default (InfluxDB 1.0 and later name the policy they create autogen). The"
-                            + " camelInfluxDB.RetentionPolicy header replaces this option. A BatchPoints body carries its own"
-                            + " retention policy.",
-              defaultValue = "default")
-    private String retentionPolicy = "default";
+    @UriParam(description = "The name of the retention policy that the producer writes a single point to. If not set, the"
+                            + " point is written without a retention policy, so InfluxDB uses the default retention policy of"
+                            + " the database (autogen on a database that InfluxDB 1.0 or later created). If neither this"
+                            + " option nor databaseName (or their headers) is set, the database and the retention policy set"
+                            + " on the InfluxDB client are used. The camelInfluxDB.RetentionPolicy header replaces this option."
+                            + " A BatchPoints body carries its own retention policy.")
+    private String retentionPolicy;
     @UriParam(description = "Whether the insert operation writes an org.influxdb.dto.BatchPoints body in one request, instead"
                             + " of a single org.influxdb.dto.Point. The database and the retention policy of the BatchPoints"
                             + " are used, not the databaseName and retentionPolicy options or their headers.",
@@ -105,8 +106,9 @@ public class InfluxDbEndpoint extends DefaultEndpoint {
                             + " option, and the query operation fails if neither is set.")
     private String query;
     @UriParam(description = "Whether to run SHOW DATABASES when the endpoint starts, to check that the database of the"
-                            + " databaseName option exists. It has an effect only together with autoCreateDatabase: on its own"
-                            + " a missing database is neither reported nor created.",
+                            + " databaseName option exists. A missing database fails the start of the endpoint, unless"
+                            + " autoCreateDatabase is true: then the database is created. The databaseName option must be"
+                            + " set.",
               defaultValue = "false")
     private boolean checkDatabaseExistence;
     @UriParam(description = "Whether to create the database of the databaseName option when the endpoint starts and the"
@@ -169,10 +171,11 @@ public class InfluxDbEndpoint extends DefaultEndpoint {
     }
 
     /**
-     * The name of the retention policy that the producer writes a single point to. InfluxDB takes the value as the name
-     * of a policy of the database, so the default works only on a database with a policy named default (InfluxDB 1.0
-     * and later name the policy they create autogen). The camelInfluxDB.RetentionPolicy header replaces this option. A
-     * BatchPoints body carries its own retention policy.
+     * The name of the retention policy that the producer writes a single point to. If not set, the point is written
+     * without a retention policy, so InfluxDB uses the default retention policy of the database (autogen on a database
+     * that InfluxDB 1.0 or later created). If neither this option nor databaseName (or their headers) is set, the
+     * database and the retention policy set on the InfluxDB client are used. The camelInfluxDB.RetentionPolicy header
+     * replaces this option. A BatchPoints body carries its own retention policy.
      */
     public void setRetentionPolicy(String retentionPolicy) {
         this.retentionPolicy = retentionPolicy;
@@ -234,8 +237,8 @@ public class InfluxDbEndpoint extends DefaultEndpoint {
 
     /**
      * Whether to run SHOW DATABASES when the endpoint starts, to check that the database of the databaseName option
-     * exists. It has an effect only together with autoCreateDatabase: on its own a missing database is neither reported
-     * nor created.
+     * exists. A missing database fails the start of the endpoint, unless autoCreateDatabase is true: then the database
+     * is created. The databaseName option must be set.
      */
     public void setCheckDatabaseExistence(boolean checkDatabaseExistence) {
         this.checkDatabaseExistence = checkDatabaseExistence;
@@ -254,24 +257,46 @@ public class InfluxDbEndpoint extends DefaultEndpoint {
     }
 
     private void ensureDatabaseExists() {
-        QueryResult result = getInfluxDB().query(new Query(SHOW_DATABASES));
-
-        //values are located in the first item in series, where list of values is the first item in the Serie's values,
-        //if any object on the 'path' is null, database does not exist
-        boolean exists;
-        try {
-            //NPE could be thrown from objects deep in the structure.
-            //try catch block with NullPointerException is used on purpose
-            exists = result.getResults().get(0).getSeries().get(0).getValues().get(0).contains(databaseName);
-        } catch (NullPointerException e) {
-            exists = false;
+        if (databaseName == null || databaseName.isEmpty()) {
+            throw new IllegalArgumentException(
+                    "The databaseName option must be set when checkDatabaseExistence is true");
         }
-
-        if (!exists) {
+        QueryResult result = getInfluxDB().query(new Query(SHOW_DATABASES));
+        if (!containsDatabase(result, databaseName)) {
             if (autoCreateDatabase) {
                 LOG.debug("Database {} doesn't exist. Creating it...", databaseName);
                 getInfluxDB().query(new Query(CREATE_DATABASE + databaseName, ""));
+            } else {
+                throw new IllegalStateException(
+                        "The database " + databaseName
+                                                + " does not exist in InfluxDB: create it, or set autoCreateDatabase=true");
             }
         }
+    }
+
+    /**
+     * Whether the result of SHOW DATABASES lists the database. The result has one series with one row per database, and
+     * the name of the database is the first column of the row.
+     */
+    static boolean containsDatabase(QueryResult result, String databaseName) {
+        if (result == null || result.getResults() == null) {
+            return false;
+        }
+        for (QueryResult.Result r : result.getResults()) {
+            if (r == null || r.getSeries() == null) {
+                continue;
+            }
+            for (QueryResult.Series series : r.getSeries()) {
+                if (series == null || series.getValues() == null) {
+                    continue;
+                }
+                for (List<Object> row : series.getValues()) {
+                    if (row != null && !row.isEmpty() && databaseName.equals(row.get(0))) {
+                        return true;
+                    }
+                }
+            }
+        }
+        return false;
     }
 }
