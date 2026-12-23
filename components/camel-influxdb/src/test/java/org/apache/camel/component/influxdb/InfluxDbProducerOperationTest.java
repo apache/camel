@@ -78,7 +78,7 @@ class InfluxDbProducerOperationTest extends AbstractInfluxDbTest {
         Exchange exchange = template.send("direct:start", e -> e.getIn().setBody(point));
 
         assertNull(exchange.getException());
-        verify(mockedDbConnection).write("myTestTimeSeries", "default", point);
+        verify(mockedDbConnection).write("myTestTimeSeries", null, point);
     }
 
     @Test
