@@ -18,6 +18,7 @@ package org.apache.camel.component.tahu;
 
 import java.util.List;
 
+import org.apache.camel.ResolveEndpointFailedException;
 import org.apache.camel.test.junit6.CamelTestSupport;
 import org.apache.camel.test.junit6.TestSupport;
 import org.eclipse.tahu.model.MqttServerDefinition;
@@ -27,6 +28,7 @@ import org.slf4j.LoggerFactory;
 
 import static org.hamcrest.MatcherAssert.assertThat;
 import static org.hamcrest.Matchers.allOf;
+import static org.hamcrest.Matchers.containsString;
 import static org.hamcrest.Matchers.hasItems;
 import static org.hamcrest.Matchers.hasProperty;
 import static org.hamcrest.Matchers.hasSize;
@@ -34,6 +36,7 @@ import static org.hamcrest.Matchers.is;
 import static org.hamcrest.Matchers.notNullValue;
 import static org.hamcrest.Matchers.nullValue;
 import static org.hamcrest.Matchers.startsWith;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 
 @SuppressWarnings("unused")
 public class TahuConfigurationTest extends CamelTestSupport {
@@ -111,7 +114,7 @@ public class TahuConfigurationTest extends CamelTestSupport {
     @Test
     public void checkBasicHostAppOptions() throws Exception {
         String uri = TahuConstants.HOST_APP_SCHEME
-                     + ":BasicHostApp?clientId=client1&username=amq&password=amq&rebirthDebounceDelay=2000&keepAliveTimeout=20";
+                     + ":BasicHostApp?clientId=client1&username=amq&password=amq&keepAliveTimeout=20";
 
         try (TahuDefaultEndpoint endpoint = TestSupport.resolveMandatoryEndpoint(context, uri, TahuDefaultEndpoint.class)) {
 
@@ -126,9 +129,18 @@ public class TahuConfigurationTest extends CamelTestSupport {
                             hasProperty("checkClientIdLength", is(false)),
                             hasProperty("username", is("amq")),
                             hasProperty("password", is("amq")),
-                            hasProperty("rebirthDebounceDelay", is(2000L)),
                             hasProperty("keepAliveTimeout", is(20))));
         }
+    }
+
+    @Test
+    public void hostAppRejectsRebirthDebounceDelay() {
+        // only an Edge Node uses rebirthDebounceDelay, so it is not an option of tahu-host
+        String uri = TahuConstants.HOST_APP_SCHEME + ":RebirthHostApp?rebirthDebounceDelay=2000";
+
+        ResolveEndpointFailedException e = assertThrows(ResolveEndpointFailedException.class,
+                () -> context.getEndpoint(uri));
+        assertThat(e.getMessage(), containsString("rebirthDebounceDelay"));
     }
 
     @Test

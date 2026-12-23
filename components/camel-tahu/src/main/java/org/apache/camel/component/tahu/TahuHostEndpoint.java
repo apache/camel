@@ -42,6 +42,7 @@ import org.apache.camel.util.ObjectHelper;
                                    description = "The body of the Sparkplug payload as a byte array when it has one, else"
                                                  + " no body, as for most messages and for the exchange of each metric. The"
                                                  + " metrics are the CamelTahuMetric.<name> headers, each a Tahu Metric"))
+@Metadata(excludeProperties = "rebirthDebounceDelay")
 public class TahuHostEndpoint extends TahuDefaultEndpoint {
 
     @UriPath(label = "consumer",
