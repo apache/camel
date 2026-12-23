@@ -2767,7 +2767,11 @@ final class TextBodyFlow {
             return "";
         }
         return "json".equals(parsed.format()) ? ", or let the REST binding write it (bindingMode: json)"
-                : "jacksonXml".equals(parsed.format()) ? ", or let the REST binding write it (bindingMode: xml)" : "";
+                : "jacksonXml".equals(parsed.format())
+                        ? ", or let the REST binding write it (bindingMode: xml, which needs"
+                          + " camel-jaxb and a class with JAXB annotations, or xmlDataFormat:"
+                          + " jacksonXml)"
+                : "";
     }
 
     private static Error error(NodePath at, String routeId, Need need, Parsed parsed) {
