@@ -24,6 +24,7 @@ import com.google.api.client.util.Strings;
 import com.google.cloud.bigquery.BigQuery;
 import com.google.cloud.bigquery.InsertAllRequest;
 import com.google.cloud.bigquery.InsertAllResponse;
+import com.google.cloud.bigquery.TableId;
 import org.apache.camel.Exchange;
 import org.apache.camel.ExchangePropertyKey;
 import org.apache.camel.RuntimeCamelException;
@@ -98,14 +99,16 @@ public class GoogleBigQueryProducer extends DefaultProducer {
 
         String partitionDecorator = "";
         String suffix = "";
-        String tableId = configuration.getTableId() == null ? "" : configuration.getTableId();
+        String endpointTableId = configuration.getTableId() == null ? "" : configuration.getTableId();
+        String tableId = endpointTableId;
         int totalProcessed = 0;
 
         for (Exchange ex : exchanges) {
             String tmpPartitionDecorator = ex.getIn().getHeader(GoogleBigQueryConstants.PARTITION_DECORATOR, "", String.class);
             String tmpSuffix = ex.getIn().getHeader(GoogleBigQueryConstants.TABLE_SUFFIX, "", String.class);
-            // never empty: checkTableIds has failed the exchange for that
-            String tmpTableId = ex.getIn().getHeader(GoogleBigQueryConstants.TABLE_ID, tableId, String.class);
+            // like the suffix and the partition, an exchange without the header uses the table of the endpoint, not
+            // the table of the exchange before it. Never empty: checkTableIds has failed the exchange for that
+            String tmpTableId = ex.getIn().getHeader(GoogleBigQueryConstants.TABLE_ID, endpointTableId, String.class);
 
             // Ensure all rows of same request goes to same table and suffix
             if (!tmpPartitionDecorator.equals(partitionDecorator) || !tmpSuffix.equals(suffix) || !tmpTableId.equals(tableId)) {
@@ -157,13 +160,13 @@ public class GoogleBigQueryProducer extends DefaultProducer {
 
     /**
      * Fails when an exchange has no table: neither the endpoint nor the table id header gives one. An exchange without
-     * the header goes to the table of the exchange before it, as in process.
+     * the header goes to the table of the endpoint, as in process.
      */
     private void checkTableIds(Exchange exchange, List<Exchange> exchanges) {
-        String tableId = configuration.getTableId() == null ? "" : configuration.getTableId();
+        String endpointTableId = configuration.getTableId() == null ? "" : configuration.getTableId();
         for (int i = 0; i < exchanges.size(); i++) {
             Exchange ex = exchanges.get(i);
-            tableId = ex.getIn().getHeader(GoogleBigQueryConstants.TABLE_ID, tableId, String.class);
+            String tableId = ex.getIn().getHeader(GoogleBigQueryConstants.TABLE_ID, endpointTableId, String.class);
             if (tableId.isEmpty()) {
                 throw new IllegalArgumentException(
                         "tableId need to be specified in one of endpoint configuration or exchange header"
@@ -207,8 +210,12 @@ public class GoogleBigQueryProducer extends DefaultProducer {
             return 0;
         }
 
-        InsertAllRequest.Builder builder = InsertAllRequest.newBuilder(configuration.getDatasetId(), tableIdWithPartition)
-                .setRows(apiRequestRows);
+        // the project of the endpoint, not the default project of the client: a connectionFactory set on the endpoint
+        // or the component may give a client of another project
+        TableId table = ObjectHelper.isNotEmpty(configuration.getProjectId())
+                ? TableId.of(configuration.getProjectId(), configuration.getDatasetId(), tableIdWithPartition)
+                : TableId.of(configuration.getDatasetId(), tableIdWithPartition);
+        InsertAllRequest.Builder builder = InsertAllRequest.newBuilder(table).setRows(apiRequestRows);
 
         if (ObjectHelper.isNotEmpty(suffix)) {
             builder.setTemplateSuffix(suffix);
