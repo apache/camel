@@ -109,7 +109,7 @@ public class WatsonxAiForecastIT extends WatsonxAiTestSupport {
         LOG.info("Forecast results count: {}", results.size());
 
         // Verify metadata headers
-        String modelId = exchange.getIn().getHeader(WatsonxAiConstants.MODEL_ID, String.class);
+        String modelId = exchange.getIn().getHeader(WatsonxAiConstants.RESPONSE_MODEL_ID, String.class);
         assertNotNull(modelId, "Model ID header should be set");
         LOG.info("Model used: {}", modelId);
     }

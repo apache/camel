@@ -53,6 +53,7 @@ class WatsonxAiChatOptionsTest extends CamelTestSupport {
     private static final String CHAT = "/ml/v1/text/chat";
     private static final String CHAT_STREAM = "/ml/v1/text/chat_stream";
     private static final String DEPLOYMENT_CHAT = "/ml/v1/deployments/my-deployment/text/chat";
+    private static final String EMBEDDINGS = "/ml/v1/text/embeddings";
 
     private static FakeWatsonxServer server;
 
@@ -181,6 +182,25 @@ class WatsonxAiChatOptionsTest extends CamelTestSupport {
         assertEquals("\n\n", request.get("stop").get(0).asString());
         assertEquals(2, request.get("guided_choice").size());
         assertEquals("meta-llama/llama-3-3-70b-instruct", request.get("model_id").asString());
+    }
+
+    @Test
+    void theModelThatAnsweredAnEmbeddingDoesNotChooseTheModelOfAChat() {
+        server.respond(EMBEDDINGS, """
+                {"model_id":"ibm/slate-125m-english-rtrvr","created_at":"2026-01-01T00:00:00.000Z",
+                 "results":[{"embedding":[0.5,0.25]}],"input_token_count":2}""");
+        // the RAG flow: embedding and then chat on the same exchange
+        Exchange exchange = template.send(uri("embedding", ""), e -> e.getIn().setBody("Apache Camel"));
+        assertNull(exchange.getException());
+        assertEquals("ibm/slate-125m-english-rtrvr",
+                exchange.getMessage().getHeader(WatsonxAiConstants.RESPONSE_MODEL_ID));
+        assertNull(exchange.getMessage().getHeader(WatsonxAiConstants.MODEL_ID));
+
+        exchange.getMessage().setBody("What is the capital of France?");
+        template.send(uri("chat", ""), exchange);
+        assertNull(exchange.getException());
+        assertEquals("model", server.lastRequest(CHAT).json().get("model_id").asString());
+        assertEquals("Paris", exchange.getMessage().getBody());
     }
 
     @Test

@@ -65,15 +65,18 @@ public interface WatsonxAiConstants {
 
     // Model/Deployment
     /**
-     * The model of chat and chatStreaming for this request, overriding the modelId option. embedding, rerank, tokenize,
-     * forecast and deploymentForecast set it to the model that answered.
+     * The model of chat and chatStreaming for this request, overriding the modelId option.
      */
-    @Metadata(label = "producer",
-              description = "The model of chat and chatStreaming for this request, overriding the modelId option."
-                            + " embedding, rerank, tokenize, forecast and deploymentForecast set it to the model that"
-                            + " answered.",
+    @Metadata(description = "The model of chat and chatStreaming for this request, overriding the modelId option.",
               javaType = "String")
     String MODEL_ID = HEADER_PREFIX + "ModelId";
+
+    /**
+     * The model that answered embedding, rerank, tokenize, forecast and deploymentForecast.
+     */
+    @Metadata(description = "The model that answered embedding, rerank, tokenize, forecast and deploymentForecast.",
+              javaType = "String")
+    String RESPONSE_MODEL_ID = HEADER_PREFIX + "ResponseModelId";
 
     /**
      * The ID of the deployment of the deployment operations. Overrides the deploymentId option.
@@ -245,21 +248,20 @@ public interface WatsonxAiConstants {
     /**
      * The reasoning of the model that preceded the chat answer, when it gives one
      */
-    @Metadata(label = "producer", description = "The reasoning of the model that preceded the chat answer, when it gives one",
+    @Metadata(description = "The reasoning of the model that preceded the chat answer, when it gives one",
               javaType = "String")
     String REASONING_CONTENT = HEADER_PREFIX + "ReasoningContent";
 
     /**
      * The refusal of the model to answer, when it refuses
      */
-    @Metadata(label = "producer", description = "The refusal of the model to answer, when it refuses", javaType = "String")
+    @Metadata(description = "The refusal of the model to answer, when it refuses", javaType = "String")
     String REFUSAL = HEADER_PREFIX + "Refusal";
 
     /**
      * All the answers of chat when it generates more than one (numberOfChoices), the body being the first
      */
-    @Metadata(label = "producer",
-              description = "All the answers of chat when it generates more than one (numberOfChoices), the body being the"
+    @Metadata(description = "All the answers of chat when it generates more than one (numberOfChoices), the body being the"
                             + " first",
               javaType = "java.util.List<com.ibm.watsonx.ai.chat.model.AssistantMessage>")
     String ASSISTANT_MESSAGES = HEADER_PREFIX + "AssistantMessages";
@@ -267,8 +269,7 @@ public interface WatsonxAiConstants {
     /**
      * The findings of the chat guardrails (moderationHap, moderationPii, moderationGraniteGuardian), by detector
      */
-    @Metadata(label = "producer",
-              description = "The findings of the chat guardrails (moderationHap, moderationPii, moderationGraniteGuardian),"
+    @Metadata(description = "The findings of the chat guardrails (moderationHap, moderationPii, moderationGraniteGuardian),"
                             + " by detector",
               javaType = "java.util.Map")
     String MODERATION_RESULTS = HEADER_PREFIX + "ModerationResults";
@@ -336,8 +337,7 @@ public interface WatsonxAiConstants {
      * take the name of the document from its last path segment when the body is not a file and
      * CamelIBMWatsonxAiFileName is not set.
      */
-    @Metadata(label = "producer",
-              description = "The key of the object that camel-aws2-s3 read. The upload operations of text extraction and text"
+    @Metadata(description = "The key of the object that camel-aws2-s3 read. The upload operations of text extraction and text"
                             + " classification take the name of the document from its last path segment when the body is not"
                             + " a file and CamelIBMWatsonxAiFileName is not set.",
               javaType = "String")
@@ -348,8 +348,7 @@ public interface WatsonxAiConstants {
      * classification take the name of the document from its last path segment when the body is not a file and neither
      * CamelIBMWatsonxAiFileName nor CamelAwsS3Key is set.
      */
-    @Metadata(label = "producer",
-              description = "The name of the blob that camel-azure-storage-blob read. The upload operations of text extraction"
+    @Metadata(description = "The name of the blob that camel-azure-storage-blob read. The upload operations of text extraction"
                             + " and text classification take the name of the document from its last path segment when the"
                             + " body is not a file and neither CamelIBMWatsonxAiFileName nor CamelAwsS3Key is set.",
               javaType = "String")
@@ -360,8 +359,7 @@ public interface WatsonxAiConstants {
      * classification take the name of the document from its last path segment when the body is not a file and none of
      * CamelIBMWatsonxAiFileName, CamelAwsS3Key and CamelAzureStorageBlobBlobName is set.
      */
-    @Metadata(label = "producer",
-              description = "The name of the file, such as the one camel-file sets. The upload operations of text extraction"
+    @Metadata(description = "The name of the file, such as the one camel-file sets. The upload operations of text extraction"
                             + " and text classification take the name of the document from its last path segment when the body"
                             + " is not a file and none of CamelIBMWatsonxAiFileName, CamelAwsS3Key and"
                             + " CamelAzureStorageBlobBlobName is set.",
@@ -560,8 +558,7 @@ public interface WatsonxAiConstants {
      * The exchange ID of the exchange of textGenerationStreaming or chatStreaming. Set on each message that carries a
      * chunk to the streamEndpoint, not on the exchange of the producer.
      */
-    @Metadata(label = "producer",
-              description = "The exchange ID of the exchange of textGenerationStreaming or chatStreaming. Set on each message"
+    @Metadata(description = "The exchange ID of the exchange of textGenerationStreaming or chatStreaming. Set on each message"
                             + " that carries a chunk to the streamEndpoint, not on the exchange of the producer.",
               javaType = "String")
     String CORRELATION_ID = Exchange.CORRELATION_ID;
