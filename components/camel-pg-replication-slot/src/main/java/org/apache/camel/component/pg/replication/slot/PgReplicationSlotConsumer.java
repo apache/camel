@@ -144,27 +144,38 @@ public class PgReplicationSlotConsumer extends ScheduledPollConsumer {
         message.setHeader(PgReplicationSlotConstants.LSN, stream.getLastReceiveLSN().asString());
         message.setBody(this.payload);
 
+        // statusInterval 0 turns the status updates off (as in the PostgreSQL JDBC driver): no keep-alive while the
+        // exchange is routed either; the period of the keep-alive task must be positive
         final long delay = this.endpoint.getStatusInterval();
-        ScheduledFuture<?> scheduledFuture = this.scheduledExecutor.scheduleAtFixedRate(() -> {
-            try {
-                LOG.debug("Processing took too long. Sending status update to avoid disconnect.");
-                stream.forceUpdateStatus();
-            } catch (SQLException e) {
-                LOG.error(e.getMessage(), e);
-            }
-        }, delay, delay, TimeUnit.SECONDS);
+        final ScheduledFuture<?> scheduledFuture;
+        if (delay > 0) {
+            scheduledFuture = this.scheduledExecutor.scheduleAtFixedRate(() -> {
+                try {
+                    LOG.debug("Processing took too long. Sending status update to avoid disconnect.");
+                    stream.forceUpdateStatus();
+                } catch (SQLException e) {
+                    LOG.error(e.getMessage(), e);
+                }
+            }, delay, delay, TimeUnit.SECONDS);
+        } else {
+            scheduledFuture = null;
+        }
 
         exchange.getExchangeExtension().addOnCompletion(new Synchronization() {
             @Override
             public void onComplete(Exchange exchange) {
                 processCommit(exchange);
-                scheduledFuture.cancel(true);
+                if (scheduledFuture != null) {
+                    scheduledFuture.cancel(true);
+                }
             }
 
             @Override
             public void onFailure(Exchange exchange) {
                 processRollback(exchange);
-                scheduledFuture.cancel(true);
+                if (scheduledFuture != null) {
+                    scheduledFuture.cancel(true);
+                }
             }
         });
 

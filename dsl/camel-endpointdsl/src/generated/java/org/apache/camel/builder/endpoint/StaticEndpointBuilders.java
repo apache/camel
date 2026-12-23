@@ -15989,7 +15989,8 @@ public class StaticEndpointBuilders {
      * slot name.
      * 
      * Path parameter: host
-     * The host name or IP address of the PostgreSQL server.
+     * The host name or IP address of the PostgreSQL server. In the endpoint URI
+     * an IPv6 address is in brackets, for example [::1].
      * Default value: localhost
      * 
      * Path parameter: port
@@ -15999,7 +16000,6 @@ public class StaticEndpointBuilders {
      * Path parameter: database (required)
      * The name of the database to connect to. A logical replication slot
      * belongs to one database and decodes only the changes of that database.
-     * The endpoint accepts only letters, digits and underscores in the name.
      * 
      * Path parameter: outputPlugin (required)
      * The name of the logical decoding output plugin, for example
@@ -16032,7 +16032,8 @@ public class StaticEndpointBuilders {
      * slot name.
      * 
      * Path parameter: host
-     * The host name or IP address of the PostgreSQL server.
+     * The host name or IP address of the PostgreSQL server. In the endpoint URI
+     * an IPv6 address is in brackets, for example [::1].
      * Default value: localhost
      * 
      * Path parameter: port
@@ -16042,7 +16043,6 @@ public class StaticEndpointBuilders {
      * Path parameter: database (required)
      * The name of the database to connect to. A logical replication slot
      * belongs to one database and decodes only the changes of that database.
-     * The endpoint accepts only letters, digits and underscores in the name.
      * 
      * Path parameter: outputPlugin (required)
      * The name of the logical decoding output plugin, for example

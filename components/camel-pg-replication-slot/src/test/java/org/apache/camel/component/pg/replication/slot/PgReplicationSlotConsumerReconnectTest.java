@@ -30,6 +30,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.CopyOnWriteArrayList;
+import java.util.function.Consumer;
 
 import org.apache.camel.builder.RouteBuilder;
 import org.apache.camel.impl.DefaultCamelContext;
@@ -187,6 +188,13 @@ class PgReplicationSlotConsumerReconnectTest {
     }
 
     static PgReplicationSlotConsumer startRoute(DefaultCamelContext context, FakeServer server) throws Exception {
+        return startRoute(context, server, e -> {
+        });
+    }
+
+    static PgReplicationSlotConsumer startRoute(
+            DefaultCamelContext context, FakeServer server, Consumer<PgReplicationSlotEndpoint> configurer)
+            throws Exception {
         PgReplicationSlotComponent component = new PgReplicationSlotComponent();
         context.addComponent("pg-replication-slot", component);
         PgReplicationSlotEndpoint endpoint
@@ -198,6 +206,7 @@ class PgReplicationSlotConsumerReconnectTest {
                 };
         endpoint.setCamelContext(context);
         endpoint.setStartScheduler(false);
+        configurer.accept(endpoint);
         context.addRoutes(new RouteBuilder() {
             @Override
             public void configure() {

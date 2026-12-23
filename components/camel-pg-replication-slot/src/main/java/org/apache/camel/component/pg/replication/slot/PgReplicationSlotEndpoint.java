@@ -61,17 +61,24 @@ public class PgReplicationSlotEndpoint extends ScheduledPollEndpoint {
     private static final List<String> SSL_MODES
             = List.of("disable", "allow", "prefer", "require", "verify-ca", "verify-full");
 
+    private static final String URI_FORMAT = "pg-replication-slot://host:port/database/slot:outputPlugin";
+    // an IPv6 host is in brackets, which Camel may have encoded as %5B and %5D
     private static final Pattern URI_PATTERN = Pattern.compile(
-            "^pg-replication-slot:(//)?(?<host>[^:]*):?(?<port>\\d*)?/(?<database>\\w+)/(?<slot>\\w+):(?<plugin>\\w+).*$");
+            "^pg-replication-slot:(//)?(?:(?:\\[|(?i:%5B))(?<ipv6>[0-9A-Fa-f:.]+)(?:]|(?i:%5D))|(?<host>[^:/]*))"
+                                                               + "(?::(?<port>\\d*))?/(?<database>[^/?]+)/(?<slot>\\w+):(?<plugin>\\w+).*$");
+    private static final Pattern HOST_PORT_PATTERN
+            = Pattern.compile("^(?:(?:\\[|(?i:%5B))[0-9A-Fa-f:.]+(?:]|(?i:%5D))|[^:/]*)(?::\\d*)?$");
+    private static final Pattern SLOT_PLUGIN_PATTERN = Pattern.compile("^\\w+:\\w+");
 
-    @UriPath(description = "The host name or IP address of the PostgreSQL server.", label = "common",
+    @UriPath(description = "The host name or IP address of the PostgreSQL server. In the endpoint URI an IPv6 address is in"
+                           + " brackets, for example [::1].",
+             label = "common",
              defaultValue = "localhost")
     private String host = "localhost";
     @UriPath(description = "The port of the PostgreSQL server.", label = "common", defaultValue = "5432")
     private Integer port = 5432;
     @UriPath(description = "The name of the database to connect to. A logical replication slot belongs to one database and"
-                           + " decodes only the changes of that database. The endpoint accepts only letters, digits and"
-                           + " underscores in the name.",
+                           + " decodes only the changes of that database.",
              label = "common")
     @Metadata(required = true)
     private String database;
@@ -95,7 +102,9 @@ public class PgReplicationSlotEndpoint extends ScheduledPollEndpoint {
     @UriParam(description = "The number of seconds between the status updates that the consumer sends to the PostgreSQL"
                             + " server, which report the position that it has received and flushed. While a message is"
                             + " routed, the consumer also sends a status update at this interval, so that the server does not"
-                            + " close the connection when routing takes longer than wal_sender_timeout.",
+                            + " close the connection when routing takes longer than wal_sender_timeout. Use 0 to turn the"
+                            + " status updates off, also during routing; the server then closes the connection when no"
+                            + " status update arrives within wal_sender_timeout.",
               label = "advanced", defaultValue = "10")
     private Integer statusInterval = 10;
     @UriParam(description = "The options that the consumer passes to the output plugin when it starts reading from the slot,"
@@ -158,9 +167,19 @@ public class PgReplicationSlotEndpoint extends ScheduledPollEndpoint {
      * Creates a new PostgreSQL JDBC connection that's setup for replication.
      */
     Connection newDbConnection() throws SQLException {
-        return DriverManager.getConnection(
-                String.format("jdbc:postgresql://%s:%d/%s", this.getHost(), this.getPort(), this.getDatabase()),
-                createConnectionProperties());
+        return DriverManager.getConnection(jdbcUrl(), createConnectionProperties());
+    }
+
+    /**
+     * The JDBC URL of the connection.
+     */
+    String jdbcUrl() {
+        String h = this.getHost();
+        // an IPv6 address must be in brackets in the URL
+        if (h.indexOf(':') >= 0 && !h.startsWith("[")) {
+            h = "[" + h + "]";
+        }
+        return String.format("jdbc:postgresql://%s:%d/%s", h, this.getPort(), this.getDatabase());
     }
 
     /**
@@ -217,14 +236,16 @@ public class PgReplicationSlotEndpoint extends ScheduledPollEndpoint {
         Matcher matcher = URI_PATTERN.matcher(uri);
 
         if (!matcher.matches()) {
-            throw new IllegalArgumentException("The provided URL does not match the acceptable pattern");
+            throw new IllegalArgumentException(invalidUriMessage(uri));
         }
 
-        if (matcher.group("host").length() > 0) {
+        if (matcher.group("ipv6") != null) {
+            this.setHost(matcher.group("ipv6"));
+        } else if (!matcher.group("host").isEmpty()) {
             this.setHost(matcher.group("host"));
         }
 
-        if (matcher.group("port").length() > 0) {
+        if (matcher.group("port") != null && !matcher.group("port").isEmpty()) {
             this.setPort(Integer.valueOf(matcher.group("port")));
         }
 
@@ -233,12 +254,49 @@ public class PgReplicationSlotEndpoint extends ScheduledPollEndpoint {
         this.setOutputPlugin(matcher.group("plugin"));
     }
 
+    /**
+     * The message of the exception for a URI that does not match, which names the part that is wrong. The query is left
+     * out, as it may hold a password.
+     */
+    private static String invalidUriMessage(String uri) {
+        String rest = uri;
+        int query = rest.indexOf('?');
+        if (query >= 0) {
+            rest = rest.substring(0, query);
+        }
+        String prefix = "pg-replication-slot:";
+        if (!rest.startsWith(prefix)) {
+            return "Invalid URI: " + rest + ". The URI must be " + URI_FORMAT;
+        }
+        rest = rest.substring(prefix.length());
+        if (rest.startsWith("//")) {
+            rest = rest.substring(2);
+        }
+        String hint;
+        int slash = rest.lastIndexOf('/');
+        int first = rest.indexOf('/');
+        if (slash < 0 || first == slash) {
+            hint = "The database or the slot is missing";
+        } else if (!SLOT_PLUGIN_PATTERN.matcher(rest.substring(slash + 1)).lookingAt()) {
+            hint = "The slot and the output plugin must be slot:outputPlugin with only letters, digits and underscores,"
+                   + " but is: " + rest.substring(slash + 1);
+        } else if (!HOST_PORT_PATTERN.matcher(rest.substring(0, first)).matches()) {
+            hint = "The host and port must be host:port, with an IPv6 address in brackets such as [::1]:5432, but is: "
+                   + rest.substring(0, first);
+        } else {
+            hint = "The database must be a single path segment, but is: " + rest.substring(first + 1, slash);
+        }
+        return "Invalid URI: " + uri.substring(0, query >= 0 ? query : uri.length()) + ". " + hint
+               + ". The URI must be " + URI_FORMAT;
+    }
+
     public String getHost() {
         return host;
     }
 
     /**
-     * The host name or IP address of the PostgreSQL server.
+     * The host name or IP address of the PostgreSQL server. In the endpoint URI an IPv6 address is in brackets, for
+     * example [::1].
      */
     public void setHost(String host) {
         this.host = host;
@@ -261,7 +319,7 @@ public class PgReplicationSlotEndpoint extends ScheduledPollEndpoint {
 
     /**
      * The name of the database to connect to. A logical replication slot belongs to one database and decodes only the
-     * changes of that database. The endpoint accepts only letters, digits and underscores in the name.
+     * changes of that database.
      */
     public void setDatabase(String database) {
         this.database = database;
@@ -322,7 +380,8 @@ public class PgReplicationSlotEndpoint extends ScheduledPollEndpoint {
      * The number of seconds between the status updates that the consumer sends to the PostgreSQL server, which report
      * the position that it has received and flushed. While a message is routed, the consumer also sends a status update
      * at this interval, so that the server does not close the connection when routing takes longer than
-     * wal_sender_timeout.
+     * wal_sender_timeout. Use 0 to turn the status updates off, also during routing; the server then closes the
+     * connection when no status update arrives within wal_sender_timeout.
      */
     public void setStatusInterval(Integer statusInterval) {
         this.statusInterval = statusInterval;

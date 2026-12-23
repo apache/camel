@@ -22,6 +22,8 @@ import java.util.List;
 import org.apache.camel.component.pg.replication.slot.PgReplicationSlotConsumerReconnectTest.FakeServer;
 import org.apache.camel.impl.DefaultCamelContext;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.postgresql.replication.LogSequenceNumber;
 
 import static org.apache.camel.component.pg.replication.slot.PgReplicationSlotConsumerReconnectTest.pollUntilReceived;
@@ -63,6 +65,22 @@ class PgReplicationSlotConsumerTest {
 
             assertEquals(List.of("first", "second"), server.received);
             assertEquals(List.of("0/1", "0/2"), server.lsns, "the LSN header");
+        }
+    }
+
+    @ParameterizedTest
+    @ValueSource(ints = { 0, -1 })
+    void statusIntervalZeroOrLessRoutesTheMessages(int statusInterval) throws Exception {
+        FakeServer server = new FakeServer(new IllegalStateException("not used"));
+        try (DefaultCamelContext context = new DefaultCamelContext()) {
+            PgReplicationSlotConsumer consumer = startRoute(context, server, e -> e.setStatusInterval(statusInterval));
+
+            server.publish("first");
+            server.publish("second");
+            pollUntilReceived(consumer, server, 2);
+
+            assertEquals(List.of("first", "second"), server.received);
+            assertEquals(List.of(), server.pollFailures, "the polls failed");
         }
     }
 }
