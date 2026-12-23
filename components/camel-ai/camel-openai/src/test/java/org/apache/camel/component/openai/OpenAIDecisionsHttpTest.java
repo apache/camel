@@ -25,6 +25,7 @@ import java.util.concurrent.atomic.AtomicReference;
 import com.openai.models.decisions.DecisionChoiceOption;
 import com.openai.models.decisions.DecisionCreateParams;
 import com.openai.models.decisions.DecisionInputImage;
+import com.openai.models.decisions.DecisionInputItem;
 import com.openai.models.decisions.DecisionInputMessage;
 import com.openai.models.decisions.DecisionInputPart;
 import com.sun.net.httpserver.HttpServer;
@@ -159,8 +160,7 @@ class OpenAIDecisionsHttpTest {
                 """;
         var image = DecisionInputPart.ofInputImage(DecisionInputImage.builder()
                 .imageUrl("data:image/png;base64,AA==").build());
-        var request = request().toBuilder().inputOfDecisionInputMessages(List.of(
-                DecisionInputMessage.builder().contentOfParts(List.of(image)).build())).build();
+        var request = request().toBuilder().inputOfDecisionInputItems(userMessage(List.of(image))).build();
         assertThat(endpoint.decide(request).answers().get(0).asPredicate().probability()).isEqualTo(0.96);
         assertThat(method.get()).isEqualTo("POST");
         assertThat(received.get()).contains("input_image", "data:image/png;base64,AA==", "predicate");
@@ -200,6 +200,11 @@ class OpenAIDecisionsHttpTest {
         status = 503;
         response = "{\"error\":{\"message\":\"unavailable\"}}";
         assertThatThrownBy(() -> endpoint.decide(request())).isInstanceOf(OpenAIDecisionServiceException.class);
+    }
+
+    private static List<DecisionInputItem> userMessage(List<DecisionInputPart> parts) {
+        return List.of(DecisionInputItem.ofDecisionInputMessage(
+                DecisionInputMessage.ofUser(DecisionInputMessage.User.builder().contentOfParts(parts).build())));
     }
 
     private static DecisionCreateParams request() {

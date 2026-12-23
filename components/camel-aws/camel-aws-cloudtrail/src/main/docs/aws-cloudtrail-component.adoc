@@ -65,7 +65,9 @@ For more information about this you can look at https://docs.aws.amazon.com/sdk-
 
 The CloudTrail consumer will use an API method called LookupEvents.
 
-This method will only take into account management events like create/update/delete of resources and CloudTrail insight events where enabled.
+This method will only take into account management events like create/update/delete of resources. The consumer does
+not set the event category of the lookup, so `LookupEvents` returns no CloudTrail Insights events, even when Insights
+is enabled.
 
 This means you won't consume the events registered in the CloudTrail logs stored on S3, in case of creation of a new Trail.
 
@@ -83,8 +85,8 @@ The normal polls send the same `LookupEvents` requests regardless of these optio
 `eventSource`, if set) in its range, and none when the newest event time seen is older than `lookBackWindow`. With the
 defaults this is one request per minute while at most 50 events fall in 10 minutes, and 20 requests per minute with
 1000 events in 10 minutes. AWS allows two `LookupEvents` requests per second per account and Region; the polls
-themselves send at least one request every `delay` (500 ms by default, so up to about two per second), and one more per
-further page of new events. Set `lookBackWindow=0` to disable the late-event lookup. A negative `lookBackWindow`,
+themselves send at least one request every `delay` (5 seconds by default), and one more per further page of new
+events. Set `lookBackWindow=0` to disable the late-event lookup. A negative `lookBackWindow`,
 or a `lookBackInterval` of 0 or less while the late-event lookup is enabled, fails the start of the consumer.
 
 === Example
