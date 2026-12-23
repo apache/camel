@@ -4551,3 +4551,18 @@ call.
 The `allowStAX` option, inherited from `xslt-saxon`, is no longer an option of `xj`: it had no effect, as `xj` always
 uses StAX. An endpoint URI that sets it still works, and the option is still ignored. The `xj` Endpoint DSL builder no
 longer has `allowStAX()`: remove the call.
+
+=== camel-influxdb - checkDatabaseExistence and the retentionPolicy default
+
+With `checkDatabaseExistence=true` and `autoCreateDatabase=false` (the default), a database that is not listed by
+`SHOW DATABASES` now fails the start of the endpoint. Before, the check ran but a missing database was neither reported
+nor created. Set `autoCreateDatabase=true` to create the database instead.
+
+`checkDatabaseExistence=true` now also requires the `databaseName` option. Before, the check ran on a null name, and
+with `autoCreateDatabase=true` sent `CREATE DATABASE null`.
+
+The `retentionPolicy` option no longer defaults to `default`, a retention policy that InfluxDB 1.0 and later do not
+create (they name it `autogen`). When it is not set, the point is written without a retention policy, so the default
+retention policy of the database applies, or, when `databaseName` is not set either, the retention policy of the
+InfluxDB client. To keep the old behaviour, set `retentionPolicy=default` (this only works on a database that has a
+retention policy with that name).
