@@ -16,6 +16,7 @@
  */
 package org.apache.camel.component.aws2.eventbridge;
 
+import java.net.URI;
 import java.util.concurrent.atomic.AtomicBoolean;
 
 import org.apache.camel.test.junit6.CamelTestSupport;
@@ -95,6 +96,71 @@ class EventbridgeEndpointSqsClientTest extends CamelTestSupport {
         endpoint.stop();
 
         assertThat(credentialsProvider.closed).isFalse();
+    }
+
+    private EventbridgeEndpoint endpointWithOptions(String options) {
+        return context.getEndpoint("aws2-eventbridge://default?ruleName=my-rule&region=eu-west-1"
+                                   + "&accessKey=key&secretKey=secret" + options,
+                EventbridgeEndpoint.class);
+    }
+
+    @Test
+    void sqsClientUsesSqsUriEndpointOverride() {
+        EventbridgeEndpoint endpoint = endpointWithOptions(
+                "&overrideEndpoint=true&uriEndpointOverride=https://vpce-eb.example.com"
+                                                           + "&sqsUriEndpointOverride=https://vpce-sqs.example.com");
+        endpoint.start();
+        try {
+            assertThat(endpoint.getEventbridgeClient().serviceClientConfiguration().endpointOverride())
+                    .contains(URI.create("https://vpce-eb.example.com"));
+            assertThat(endpoint.getSqsClient().serviceClientConfiguration().endpointOverride())
+                    .contains(URI.create("https://vpce-sqs.example.com"));
+        } finally {
+            endpoint.stop();
+        }
+    }
+
+    @Test
+    void sqsClientFallsBackToUriEndpointOverride() {
+        EventbridgeEndpoint endpoint = endpointWithOptions(
+                "&overrideEndpoint=true&uriEndpointOverride=http://localhost:4566");
+
+        assertThat(endpoint.getSqsClient().serviceClientConfiguration().endpointOverride())
+                .contains(URI.create("http://localhost:4566"));
+    }
+
+    @Test
+    void sqsUriEndpointOverrideWithoutUriEndpointOverride() {
+        EventbridgeEndpoint endpoint = endpointWithOptions(
+                "&overrideEndpoint=true&sqsUriEndpointOverride=https://vpce-sqs.example.com");
+        endpoint.start();
+        try {
+            assertThat(endpoint.getEventbridgeClient().serviceClientConfiguration().endpointOverride()).isEmpty();
+            assertThat(endpoint.getSqsClient().serviceClientConfiguration().endpointOverride())
+                    .contains(URI.create("https://vpce-sqs.example.com"));
+        } finally {
+            endpoint.stop();
+        }
+    }
+
+    @Test
+    void sqsUriEndpointOverrideNeedsOverrideEndpoint() {
+        EventbridgeEndpoint endpoint = endpointWithOptions("&sqsUriEndpointOverride=https://vpce-sqs.example.com");
+
+        assertThat(endpoint.getSqsClient().serviceClientConfiguration().endpointOverride()).isEmpty();
+    }
+
+    @Test
+    void sqsUriEndpointOverrideWithCustomClient() {
+        EventbridgeEndpoint endpoint = endpointWithCustomClient(
+                StaticCredentialsProvider.create(AwsBasicCredentials.create("customKey", "customSecret")),
+                "&overrideEndpoint=true&sqsUriEndpointOverride=https://vpce-sqs.example.com");
+
+        SqsClient sqsClient = endpoint.getSqsClient();
+
+        assertThat(sqsClient.serviceClientConfiguration().endpointOverride())
+                .contains(URI.create("https://vpce-sqs.example.com"));
+        assertThat(sqsClient.serviceClientConfiguration().region()).isEqualTo(Region.EU_CENTRAL_1);
     }
 
     private static final class ClosingCredentialsProvider implements AwsCredentialsProvider, SdkAutoCloseable {

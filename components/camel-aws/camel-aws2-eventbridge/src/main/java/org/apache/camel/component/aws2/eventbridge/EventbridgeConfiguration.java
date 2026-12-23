@@ -94,12 +94,22 @@ public class EventbridgeConfiguration implements Cloneable, AwsCommonConfigurati
     private String eventPatternFile;
     @UriParam(description = "Whether the EventBridge client sends the requests to the URI of the uriEndpointOverride option"
                             + " instead of the EventBridge endpoint of the region. The SQS client of the consumer then sends"
-                            + " its requests to that URI too. It has no effect when uriEndpointOverride is not set.")
+                            + " its requests to the URI of the sqsUriEndpointOverride option, or to the URI of"
+                            + " uriEndpointOverride when sqsUriEndpointOverride is not set. It has no effect when neither"
+                            + " URI is set.")
     private boolean overrideEndpoint;
     @UriParam(description = "The URI that the EventBridge client sends the requests to, for example http://localhost:4566"
                             + " for a local emulator. The SQS client of the consumer uses it too, so it must serve SQS as"
-                            + " well. It is used only when overrideEndpoint is true.")
+                            + " well, unless the sqsUriEndpointOverride option is set. It is used only when overrideEndpoint"
+                            + " is true.")
     private String uriEndpointOverride;
+    @UriParam(label = "consumer,advanced",
+              description = "The URI that the SQS client of the consumer sends the requests to, instead of the URI of the"
+                            + " uriEndpointOverride option. Set it when the EventBridge endpoint does not serve SQS, for"
+                            + " example with a private endpoint (VPC endpoint) of EventBridge, which needs the private"
+                            + " endpoint of SQS for the SQS client. It is used only when overrideEndpoint is true. If not"
+                            + " set, the SQS client uses the URI of uriEndpointOverride.")
+    private String sqsUriEndpointOverride;
     @UriParam(label = "security",
               description = "Whether to load the credentials with the default credentials provider chain of the AWS SDK,"
                             + " which looks in system properties, environment variables, the shared credentials and config"
@@ -329,8 +339,9 @@ public class EventbridgeConfiguration implements Cloneable, AwsCommonConfigurati
 
     /**
      * Whether the EventBridge client sends the requests to the URI of the uriEndpointOverride option instead of the
-     * EventBridge endpoint of the region. The SQS client of the consumer then sends its requests to that URI too. It
-     * has no effect when uriEndpointOverride is not set.
+     * EventBridge endpoint of the region. The SQS client of the consumer then sends its requests to the URI of the
+     * sqsUriEndpointOverride option, or to the URI of uriEndpointOverride when sqsUriEndpointOverride is not set. It
+     * has no effect when neither URI is set.
      */
     public void setOverrideEndpoint(boolean overrideEndpoint) {
         this.overrideEndpoint = overrideEndpoint;
@@ -342,11 +353,25 @@ public class EventbridgeConfiguration implements Cloneable, AwsCommonConfigurati
 
     /**
      * The URI that the EventBridge client sends the requests to, for example http://localhost:4566 for a local
-     * emulator. The SQS client of the consumer uses it too, so it must serve SQS as well. It is used only when
-     * overrideEndpoint is true.
+     * emulator. The SQS client of the consumer uses it too, so it must serve SQS as well, unless the
+     * sqsUriEndpointOverride option is set. It is used only when overrideEndpoint is true.
      */
     public void setUriEndpointOverride(String uriEndpointOverride) {
         this.uriEndpointOverride = uriEndpointOverride;
+    }
+
+    public String getSqsUriEndpointOverride() {
+        return sqsUriEndpointOverride;
+    }
+
+    /**
+     * The URI that the SQS client of the consumer sends the requests to, instead of the URI of the uriEndpointOverride
+     * option. Set it when the EventBridge endpoint does not serve SQS, for example with a private endpoint (VPC
+     * endpoint) of EventBridge, which needs the private endpoint of SQS for the SQS client. It is used only when
+     * overrideEndpoint is true. If not set, the SQS client uses the URI of uriEndpointOverride.
+     */
+    public void setSqsUriEndpointOverride(String sqsUriEndpointOverride) {
+        this.sqsUriEndpointOverride = sqsUriEndpointOverride;
     }
 
     /**

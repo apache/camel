@@ -16,6 +16,7 @@
  */
 package org.apache.camel.component.aws2.eventbridge;
 
+import java.net.URI;
 import java.util.Map;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.locks.ReentrantLock;
@@ -146,19 +147,23 @@ public class EventbridgeEndpoint extends ScheduledPollEndpoint implements Endpoi
      * Returns the SQS client used by the consumer, creating one if necessary. It is built from the options, like the
      * EventBridge client. With a custom eventbridgeClient, the SQS client takes the region and the credentials of that
      * client, unless the region option or the credentials options are set, so the queue is in the region and the
-     * account of the EventBridge rule.
+     * account of the EventBridge rule. With overrideEndpoint, the SQS client sends its requests to the URI of the
+     * sqsUriEndpointOverride option, or else to the URI of uriEndpointOverride.
      */
     public SqsClient getSqsClient() {
         lock.lock();
         try {
             if (sqsClient == null) {
                 EventBridgeClient customClient = configuration.getEventbridgeClient();
-                if (customClient != null) {
-                    sqsClient = AwsClientBuilderUtil.buildClient(configuration, SqsClient::builder,
-                            builder -> configureFromEventbridgeClient(customClient, builder));
-                } else {
-                    sqsClient = AwsClientBuilderUtil.buildClient(configuration, SqsClient::builder);
-                }
+                sqsClient = AwsClientBuilderUtil.buildClient(configuration, SqsClient::builder, builder -> {
+                    if (customClient != null) {
+                        configureFromEventbridgeClient(customClient, builder);
+                    }
+                    if (configuration.isOverrideEndpoint()
+                            && ObjectHelper.isNotEmpty(configuration.getSqsUriEndpointOverride())) {
+                        builder.endpointOverride(URI.create(configuration.getSqsUriEndpointOverride()));
+                    }
+                });
             }
             return sqsClient;
         } finally {

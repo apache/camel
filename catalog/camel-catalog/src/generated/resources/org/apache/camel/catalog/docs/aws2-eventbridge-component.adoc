@@ -630,6 +630,19 @@ The consumer creates its SQS client from the same options as the EventBridge cli
 the SQS client takes the region and the credentials of that client, unless the `region` option or the credentials
 options are set, so the queue is in the region and the account of the rule.
 
+With `overrideEndpoint=true`, the SQS client sends its requests to the URI of `uriEndpointOverride` too, which works
+for a local emulator that serves both services, such as LocalStack. A private endpoint (VPC endpoint) of EventBridge
+serves only EventBridge: set the private endpoint of SQS with `sqsUriEndpointOverride`, which the SQS client uses
+instead of `uriEndpointOverride` (it also needs `overrideEndpoint=true`):
+
+[source,java]
+----
+from("aws2-eventbridge://default?ruleName=my-rule&overrideEndpoint=true"
+        + "&uriEndpointOverride=https://vpce-0123456789abcdef0-abcdefgh.events.eu-west-1.vpce.amazonaws.com"
+        + "&sqsUriEndpointOverride=https://vpce-0123456789abcdef0-ijklmnop.sqs.eu-west-1.vpce.amazonaws.com")
+    .to("direct:process");
+----
+
 An auto-created queue has a random part in its name, so every consumer has its own queue, which is deleted on
 shutdown. With `deleteQueueOnShutdown=false`, the consumer creates a durable queue instead: its name is
 `camel-eventbridge-<rule name>-<hash of the event bus and the rule name>`, so the next start reuses the queue (SQS
@@ -679,6 +692,12 @@ name derived from the event bus and the rule name, the next start reuses it, and
 |`30`
 |int
 |Seconds that received messages are hidden from subsequent polls.
+
+|`sqsUriEndpointOverride`
+|
+|String
+|URI of the SQS endpoint for the SQS client of the consumer, used with `overrideEndpoint=true` instead of
+`uriEndpointOverride`, for example the private endpoint (VPC endpoint) of SQS.
 |===
 
 Standard `ScheduledPollConsumer` options (`delay`, `initialDelay`, `greedy`, etc.) are also available.
