@@ -283,8 +283,9 @@ public interface IBMSecretsManagerEndpointBuilderFactory {
             return "CamelIbmSecretsManagerSecretName";
         }
         /**
-         * Not used by any operation: getSecret always returns the current
-         * version of the secret.
+         * The ID of the version of the secret for getSecret, or the alias
+         * current or previous. When it is not set, getSecret returns the
+         * current version of the secret.
          * 
          * The option is a: {@code String} type.
          * 
@@ -336,6 +337,36 @@ public interface IBMSecretsManagerEndpointBuilderFactory {
          */
         public String ibmSecretsManagerSecretData() {
             return "CamelIbmSecretsManagerSecretData";
+        }
+        /**
+         * The number of secrets to skip for listSecrets, to read a page after
+         * the first. To read the next page, add the limit to the offset; the
+         * total_count of the response (getTotalCount() of the
+         * SecretMetadataPaginatedCollection) tells when there are no more
+         * secrets.
+         * 
+         * The option is a: {@code Long} type.
+         * 
+         * Group: producer
+         * 
+         * @return the name of the header {@code IbmSecretsManagerOffset}.
+         */
+        public String ibmSecretsManagerOffset() {
+            return "CamelIbmSecretsManagerOffset";
+        }
+        /**
+         * The number of secrets in the page listSecrets returns. When it is not
+         * set, the IBM Cloud Secrets Manager API returns 200 secrets. Use it
+         * with the offset header to read the next pages.
+         * 
+         * The option is a: {@code Long} type.
+         * 
+         * Group: producer
+         * 
+         * @return the name of the header {@code IbmSecretsManagerLimit}.
+         */
+        public String ibmSecretsManagerLimit() {
+            return "CamelIbmSecretsManagerLimit";
         }
     }
     static IBMSecretsManagerEndpointBuilder endpointBuilder(String componentName, String path) {
