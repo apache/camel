@@ -95,7 +95,8 @@ public class CyberArkVaultConfiguration implements Cloneable {
                             + "when verifySsl is false.")
     private String certificatePath;
 
-    @UriParam(description = "To use a custom ConjurClient, for example #myClient from the registry. When set, the url, account,"
+    @UriParam(label = "advanced",
+              description = "To use a custom ConjurClient, for example #myClient from the registry. When set, the url, account,"
                             + " credential and SSL options are not used, and the endpoint does not close the client.")
     private ConjurClient conjurClient;
 

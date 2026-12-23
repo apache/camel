@@ -22,6 +22,7 @@ import java.net.InetSocketAddress;
 import java.net.ServerSocket;
 import java.net.Socket;
 import java.nio.channels.SocketChannel;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
 import java.util.concurrent.CopyOnWriteArrayList;
@@ -74,6 +75,76 @@ class ThriftProducerAsyncInFlightStopTest extends CamelTestSupport {
             } finally {
                 producer.stop();
             }
+        }
+    }
+
+    @Test
+    void stoppingTheProducerFailsTheQueuedCalls() throws Exception {
+        CountDownLatch requestReceived = new CountDownLatch(1);
+        try (ServerSocket server = new ServerSocket(0)) {
+            startSilentServer(server, requestReceived);
+
+            String uri = pingUri(server.getLocalPort());
+            ThriftProducer producer = (ThriftProducer) context.getEndpoint(uri).createProducer();
+            producer.start();
+            try {
+                // the first call stays in flight, the others wait for their turn
+                List<Exchange> exchanges = new ArrayList<>();
+                CountDownLatch done = new CountDownLatch(5);
+                for (int i = 0; i < 5; i++) {
+                    Exchange exchange = context.getEndpoint(uri).createExchange();
+                    exchanges.add(exchange);
+                    assertFalse(producer.process(exchange, doneSync -> done.countDown()));
+                }
+                assertTrue(requestReceived.await(10, TimeUnit.SECONDS), "the first call must be sent");
+                assertEquals(5, producer.getPendingCallbackCount());
+                assertEquals(5, done.getCount(), "no exchange completes while the first call is in flight");
+
+                producer.stop();
+
+                assertTrue(done.await(10, TimeUnit.SECONDS), "the exchanges of all the calls must complete");
+                for (Exchange exchange : exchanges) {
+                    assertStoppedBeforeTheCallCompleted(exchange);
+                }
+                assertEquals(0, producer.getPendingCallbackCount());
+            } finally {
+                producer.stop();
+            }
+        }
+    }
+
+    @Test
+    void aQueuedCallStartsWhenTheCallBeforeItFailsToStart() throws Exception {
+        ThriftProducer producer = startProducerOnClosedPort();
+        try {
+            QueueingClient client = new QueueingClient();
+            setClient(producer, client);
+            Exchange first = producer.getEndpoint().createExchange();
+            Exchange second = producer.getEndpoint().createExchange();
+            Exchange third = producer.getEndpoint().createExchange();
+            List<Boolean> done = new CopyOnWriteArrayList<>();
+
+            assertFalse(producer.process(first, done::add));
+            assertFalse(producer.process(second, done::add));
+            assertFalse(producer.process(third, done::add));
+            assertEquals(1, client.calls.size(), "one call at a time");
+
+            // the first call fails: the second call cannot be made (the client has an error), the third is made
+            client.failNextCall = true;
+            client.calls.get(0).onError(new TException("connection lost"));
+
+            assertEquals(2, client.calls.size());
+            assertEquals(List.of(false, false), done);
+            assertInstanceOf(TException.class, first.getException());
+            assertInstanceOf(IllegalStateException.class, second.getException().getCause());
+            assertEquals(1, producer.getPendingCallbackCount());
+
+            client.calls.get(1).onComplete(null);
+            assertEquals(List.of(false, false, false), done);
+            assertFalse(third.isFailed());
+            assertEquals(0, producer.getPendingCallbackCount());
+        } finally {
+            producer.stop();
         }
     }
 
@@ -316,6 +387,20 @@ class ThriftProducerAsyncInFlightStopTest extends CamelTestSupport {
         public void ping(AsyncMethodCallback<Void> resultHandler) throws TException {
             producer.stop();
             throw new TException("SelectThread is not running");
+        }
+    }
+
+    // records the calls; fails to make a call when asked, as a client with an error does
+    public static class QueueingClient {
+        final List<AsyncMethodCallback<Void>> calls = new CopyOnWriteArrayList<>();
+        volatile boolean failNextCall;
+
+        public void ping(AsyncMethodCallback<Void> resultHandler) {
+            if (failNextCall) {
+                failNextCall = false;
+                throw new IllegalStateException("Client has an error!");
+            }
+            calls.add(resultHandler);
         }
     }
 

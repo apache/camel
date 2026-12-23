@@ -236,6 +236,7 @@ public class ThriftConsumer extends DefaultConsumer {
 
             ThriftHsHaServer.Args args = new ThriftHsHaServer.Args(asyncServerTransport);
             args.processor((TProcessor) serverProcessor);
+            args.protocolFactory(ThriftUtils.constructAsyncProtocol(serverExchangeProtocol()));
             args.executorService(getEndpoint().getCamelContext().getExecutorServiceManager().newThreadPool(this,
                     getEndpoint().getEndpointUri(), configuration.getPoolSize(),
                     configuration.getMaxPoolSize()));
@@ -244,6 +245,24 @@ public class ThriftConsumer extends DefaultConsumer {
             args.context(endpoint.getCamelContext());
             server = new ThriftHsHaServer(args);
         }
+    }
+
+    /**
+     * The protocol that the server reads the calls and writes the replies with: the exchangeProtocol option, except
+     * SJSON. TSimpleJSONProtocol can only write, so a server cannot read the calls with it, and the server then uses
+     * BINARY, as it always did.
+     */
+    private ThriftExchangeProtocol serverExchangeProtocol() {
+        ThriftExchangeProtocol protocol = configuration.getExchangeProtocol();
+        if (protocol == null) {
+            return ThriftExchangeProtocol.BINARY;
+        }
+        if (protocol == ThriftExchangeProtocol.SJSON) {
+            LOG.warn("The Thrift server cannot read the calls with the SJSON exchange protocol, which can only write:"
+                     + " the server uses BINARY");
+            return ThriftExchangeProtocol.BINARY;
+        }
+        return protocol;
     }
 
     public boolean process(Exchange exchange, AsyncCallback callback) {

@@ -251,7 +251,7 @@ public final class ThriftUtils {
         }
     }
 
-    private static TProtocolFactory constructAsyncProtocol(ThriftExchangeProtocol exchangeProtocol) {
+    static TProtocolFactory constructAsyncProtocol(ThriftExchangeProtocol exchangeProtocol) {
         switch (exchangeProtocol) {
             case BINARY:
                 return new TBinaryProtocol.Factory();
