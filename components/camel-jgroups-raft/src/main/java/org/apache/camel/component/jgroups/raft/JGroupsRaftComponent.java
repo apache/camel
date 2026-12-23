@@ -57,8 +57,7 @@ public class JGroupsRaftComponent extends DefaultComponent {
                             + " empty byte array. Not used when the raftHandle option is set.")
     private StateMachine stateMachine = new NopStateMachine();
     @UriParam
-    @Metadata(required = true,
-              description = "The Raft ID of this member, which also names the JChannel. A member whose ID is not in the"
+    @Metadata(description = "The Raft ID of this member, which also names the JChannel. A member whose ID is not in the"
                             + " members attribute of RAFT in the channel configuration is a Learner, which does not vote. If"
                             + " not set, the raft_id of the channel configuration is used. Not used when the raftHandle"
                             + " option is set.")

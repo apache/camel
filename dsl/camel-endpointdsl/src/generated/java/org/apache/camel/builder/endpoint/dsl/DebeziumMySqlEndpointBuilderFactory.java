@@ -58,7 +58,7 @@ public interface DebeziumMySqlEndpointBuilderFactory {
          * additionalProperties(String, Object) method to add a value (call the
          * method multiple times to set more values).
          * 
-         * Group: common
+         * Group: consumer
          * 
          * @param key the option key
          * @param value the option value
@@ -81,7 +81,7 @@ public interface DebeziumMySqlEndpointBuilderFactory {
          * additionalProperties(String, Object) method to add a value (call the
          * method multiple times to set more values).
          * 
-         * Group: common
+         * Group: consumer
          * 
          * @param values the values
          * @return the dsl builder
@@ -94,7 +94,8 @@ public interface DebeziumMySqlEndpointBuilderFactory {
          * The converter class that Camel passes to Debezium as
          * internal.key.converter. Debezium does not read this property: it
          * always stores the keys of the offsets as JSON, so this option has no
-         * effect.
+         * effect. Deprecation note: Debezium 3.x does not read
+         * internal.key.converter. Remove this option; there is no replacement.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -104,6 +105,7 @@ public interface DebeziumMySqlEndpointBuilderFactory {
          * @param internalKeyConverter the value to set
          * @return the dsl builder
          */
+        @Deprecated
         default DebeziumMySqlEndpointBuilder internalKeyConverter(String internalKeyConverter) {
             doSetProperty("internalKeyConverter", internalKeyConverter);
             return this;
@@ -112,7 +114,9 @@ public interface DebeziumMySqlEndpointBuilderFactory {
          * The converter class that Camel passes to Debezium as
          * internal.value.converter. Debezium does not read this property: it
          * always stores the values of the offsets as JSON, so this option has
-         * no effect.
+         * no effect. Deprecation note: Debezium 3.x does not read
+         * internal.value.converter. Remove this option; there is no
+         * replacement.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -122,6 +126,7 @@ public interface DebeziumMySqlEndpointBuilderFactory {
          * @param internalValueConverter the value to set
          * @return the dsl builder
          */
+        @Deprecated
         default DebeziumMySqlEndpointBuilder internalValueConverter(String internalValueConverter) {
             doSetProperty("internalValueConverter", internalValueConverter);
             return this;
@@ -134,6 +139,8 @@ public interface DebeziumMySqlEndpointBuilderFactory {
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
+         * Default:
+         * io.debezium.engine.spi.OffsetCommitPolicy$PeriodicCommitOffsetPolicy
          * Group: consumer
          * 
          * @param offsetCommitPolicy the value to set
@@ -329,6 +336,80 @@ public interface DebeziumMySqlEndpointBuilderFactory {
          */
         default DebeziumMySqlEndpointBuilder offsetStorageTopic(String offsetStorageTopic) {
             doSetProperty("offsetStorageTopic", offsetStorageTopic);
+            return this;
+        }
+        /**
+         * How long to wait before a failed engine is restarted, when
+         * restartOnFailure is true. The default is 10 seconds.
+         * 
+         * The option is a: <code>long</code> type.
+         * 
+         * Default: 10000
+         * Group: consumer
+         * 
+         * @param restartDelay the value to set
+         * @return the dsl builder
+         */
+        default DebeziumMySqlEndpointBuilder restartDelay(long restartDelay) {
+            doSetProperty("restartDelay", restartDelay);
+            return this;
+        }
+        /**
+         * How long to wait before a failed engine is restarted, when
+         * restartOnFailure is true. The default is 10 seconds.
+         * 
+         * The option will be converted to a <code>long</code> type.
+         * 
+         * Default: 10000
+         * Group: consumer
+         * 
+         * @param restartDelay the value to set
+         * @return the dsl builder
+         */
+        default DebeziumMySqlEndpointBuilder restartDelay(String restartDelay) {
+            doSetProperty("restartDelay", restartDelay);
+            return this;
+        }
+        /**
+         * Whether to start a new Debezium engine, after restartDelay, when the
+         * engine fails after the consumer has started. It continues from the
+         * stored offsets, and is tried again until it runs or the consumer is
+         * stopped. Each failure is reported to the exception handler, and the
+         * health check is DOWN until the new engine polls. When false, the
+         * consumer receives no more events after such a failure until the route
+         * is restarted.
+         * 
+         * The option is a: <code>boolean</code> type.
+         * 
+         * Default: false
+         * Group: consumer
+         * 
+         * @param restartOnFailure the value to set
+         * @return the dsl builder
+         */
+        default DebeziumMySqlEndpointBuilder restartOnFailure(boolean restartOnFailure) {
+            doSetProperty("restartOnFailure", restartOnFailure);
+            return this;
+        }
+        /**
+         * Whether to start a new Debezium engine, after restartDelay, when the
+         * engine fails after the consumer has started. It continues from the
+         * stored offsets, and is tried again until it runs or the consumer is
+         * stopped. Each failure is reported to the exception handler, and the
+         * health check is DOWN until the new engine polls. When false, the
+         * consumer receives no more events after such a failure until the route
+         * is restarted.
+         * 
+         * The option will be converted to a <code>boolean</code> type.
+         * 
+         * Default: false
+         * Group: consumer
+         * 
+         * @param restartOnFailure the value to set
+         * @return the dsl builder
+         */
+        default DebeziumMySqlEndpointBuilder restartOnFailure(String restartOnFailure) {
+            doSetProperty("restartOnFailure", restartOnFailure);
             return this;
         }
         /**

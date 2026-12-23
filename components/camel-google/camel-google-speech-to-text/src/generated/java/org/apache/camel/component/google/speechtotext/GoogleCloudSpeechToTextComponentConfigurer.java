@@ -16,16 +16,39 @@ import org.apache.camel.support.component.PropertyConfigurerSupport;
 @SuppressWarnings("unchecked")
 public class GoogleCloudSpeechToTextComponentConfigurer extends PropertyConfigurerSupport implements GeneratedPropertyConfigurer, PropertyConfigurerGetter {
 
+    private org.apache.camel.component.google.speechtotext.GoogleCloudSpeechToTextConfiguration getOrCreateConfiguration(GoogleCloudSpeechToTextComponent target) {
+        if (target.getConfiguration() == null) {
+            target.setConfiguration(new org.apache.camel.component.google.speechtotext.GoogleCloudSpeechToTextConfiguration());
+        }
+        return target.getConfiguration();
+    }
+
     @Override
     public boolean configure(CamelContext camelContext, Object obj, String name, Object value, boolean ignoreCase) {
         GoogleCloudSpeechToTextComponent target = (GoogleCloudSpeechToTextComponent) obj;
         switch (ignoreCase ? name.toLowerCase(Locale.ROOT) : name) {
         case "autowiredenabled":
         case "autowiredEnabled": target.setAutowiredEnabled(property(camelContext, boolean.class, value)); return true;
+        case "client": getOrCreateConfiguration(target).setClient(property(camelContext, com.google.cloud.speech.v1.SpeechClient.class, value)); return true;
+        case "configuration": target.setConfiguration(property(camelContext, org.apache.camel.component.google.speechtotext.GoogleCloudSpeechToTextConfiguration.class, value)); return true;
+        case "encoding": getOrCreateConfiguration(target).setEncoding(property(camelContext, java.lang.String.class, value)); return true;
+        case "languagecode":
+        case "languageCode": getOrCreateConfiguration(target).setLanguageCode(property(camelContext, java.lang.String.class, value)); return true;
         case "lazystartproducer":
         case "lazyStartProducer": target.setLazyStartProducer(property(camelContext, boolean.class, value)); return true;
+        case "pojorequest":
+        case "pojoRequest": getOrCreateConfiguration(target).setPojoRequest(property(camelContext, boolean.class, value)); return true;
+        case "sampleratehertz":
+        case "sampleRateHertz": getOrCreateConfiguration(target).setSampleRateHertz(property(camelContext, java.lang.Integer.class, value)); return true;
+        case "serviceaccountkey":
+        case "serviceAccountKey": getOrCreateConfiguration(target).setServiceAccountKey(property(camelContext, java.lang.String.class, value)); return true;
         default: return false;
         }
+    }
+
+    @Override
+    public String[] getAutowiredNames() {
+        return new String[]{"client"};
     }
 
     @Override
@@ -33,8 +56,19 @@ public class GoogleCloudSpeechToTextComponentConfigurer extends PropertyConfigur
         switch (ignoreCase ? name.toLowerCase(Locale.ROOT) : name) {
         case "autowiredenabled":
         case "autowiredEnabled": return boolean.class;
+        case "client": return com.google.cloud.speech.v1.SpeechClient.class;
+        case "configuration": return org.apache.camel.component.google.speechtotext.GoogleCloudSpeechToTextConfiguration.class;
+        case "encoding": return java.lang.String.class;
+        case "languagecode":
+        case "languageCode": return java.lang.String.class;
         case "lazystartproducer":
         case "lazyStartProducer": return boolean.class;
+        case "pojorequest":
+        case "pojoRequest": return boolean.class;
+        case "sampleratehertz":
+        case "sampleRateHertz": return java.lang.Integer.class;
+        case "serviceaccountkey":
+        case "serviceAccountKey": return java.lang.String.class;
         default: return null;
         }
     }
@@ -45,8 +79,19 @@ public class GoogleCloudSpeechToTextComponentConfigurer extends PropertyConfigur
         switch (ignoreCase ? name.toLowerCase(Locale.ROOT) : name) {
         case "autowiredenabled":
         case "autowiredEnabled": return target.isAutowiredEnabled();
+        case "client": return getOrCreateConfiguration(target).getClient();
+        case "configuration": return target.getConfiguration();
+        case "encoding": return getOrCreateConfiguration(target).getEncoding();
+        case "languagecode":
+        case "languageCode": return getOrCreateConfiguration(target).getLanguageCode();
         case "lazystartproducer":
         case "lazyStartProducer": return target.isLazyStartProducer();
+        case "pojorequest":
+        case "pojoRequest": return getOrCreateConfiguration(target).isPojoRequest();
+        case "sampleratehertz":
+        case "sampleRateHertz": return getOrCreateConfiguration(target).getSampleRateHertz();
+        case "serviceaccountkey":
+        case "serviceAccountKey": return getOrCreateConfiguration(target).getServiceAccountKey();
         default: return null;
         }
     }

@@ -23,6 +23,7 @@ public class QdrantEndpointConfigurer extends PropertyConfigurerSupport implemen
         case "action": target.getConfiguration().setAction(property(camelContext, org.apache.camel.component.qdrant.QdrantAction.class, value)); return true;
         case "apikey":
         case "apiKey": target.getConfiguration().setApiKey(property(camelContext, java.lang.String.class, value)); return true;
+        case "client": target.getConfiguration().setClient(property(camelContext, io.qdrant.client.QdrantClient.class, value)); return true;
         case "filter": target.getConfiguration().setFilter(property(camelContext, io.qdrant.client.grpc.Common.Filter.class, value)); return true;
         case "host": target.getConfiguration().setHost(property(camelContext, java.lang.String.class, value)); return true;
         case "lazystartproducer":
@@ -38,7 +39,7 @@ public class QdrantEndpointConfigurer extends PropertyConfigurerSupport implemen
 
     @Override
     public String[] getAutowiredNames() {
-        return new String[]{"filter"};
+        return new String[]{"client", "filter"};
     }
 
     @Override
@@ -47,6 +48,7 @@ public class QdrantEndpointConfigurer extends PropertyConfigurerSupport implemen
         case "action": return org.apache.camel.component.qdrant.QdrantAction.class;
         case "apikey":
         case "apiKey": return java.lang.String.class;
+        case "client": return io.qdrant.client.QdrantClient.class;
         case "filter": return io.qdrant.client.grpc.Common.Filter.class;
         case "host": return java.lang.String.class;
         case "lazystartproducer":
@@ -67,6 +69,7 @@ public class QdrantEndpointConfigurer extends PropertyConfigurerSupport implemen
         case "action": return target.getConfiguration().getAction();
         case "apikey":
         case "apiKey": return target.getConfiguration().getApiKey();
+        case "client": return target.getConfiguration().getClient();
         case "filter": return target.getConfiguration().getFilter();
         case "host": return target.getConfiguration().getHost();
         case "lazystartproducer":

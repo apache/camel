@@ -150,7 +150,7 @@ class RuntimeToolsTest {
     @Test
     void browseRequiresEndpoint() {
         RuntimeTools tools = createTools();
-        assertThatThrownBy(() -> tools.camel_runtime_browse(null, null, null))
+        assertThatThrownBy(() -> tools.camel_runtime_browse(null, null, null, null))
                 .isInstanceOf(ToolCallException.class)
                 .hasMessageContaining("endpoint is required");
     }

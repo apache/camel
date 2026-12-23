@@ -40,7 +40,8 @@ public final class TelegramConstants {
      * file: TEXT, PHOTO_PNG, PHOTO_JPG, AUDIO, VIDEO or DOCUMENT, as a TelegramMediaType or its name. Without this
      * header, a byte array fails, and a stream or a file is sent as text.
      */
-    @Metadata(description = "The type of the media that the producer sends from a body of binary data, such as a byte array, a"
+    @Metadata(label = "producer",
+              description = "The type of the media that the producer sends from a body of binary data, such as a byte array, a"
                             + " stream or a file: TEXT, PHOTO_PNG, PHOTO_JPG, AUDIO, VIDEO or DOCUMENT, as a TelegramMediaType"
                             + " or its name. Without this header, a byte array fails, and a stream or a file is sent as text.",
               javaType = "org.apache.camel.component.telegram.TelegramMediaType or String")
@@ -49,7 +50,8 @@ public final class TelegramConstants {
      * The caption of a photo, video or document, or the title of an audio, that the producer sends from a body of
      * binary data as the CamelTelegramMediaType header sets.
      */
-    @Metadata(description = "The caption of a photo, video or document, or the title of an audio, that the producer sends from a"
+    @Metadata(label = "producer",
+              description = "The caption of a photo, video or document, or the title of an audio, that the producer sends from a"
                             + " body of binary data as the CamelTelegramMediaType header sets.",
               javaType = "String")
     public static final String TELEGRAM_MEDIA_TITLE_CAPTION = "CamelTelegramMediaTitleCaption";
@@ -57,7 +59,8 @@ public final class TelegramConstants {
      * The reply markup, such as an inline keyboard, of a photo, audio, video or document that the producer sends from a
      * body of binary data. It is not used for a text message.
      */
-    @Metadata(description = "The reply markup, such as an inline keyboard, of a photo, audio, video or document that the producer"
+    @Metadata(label = "producer",
+              description = "The reply markup, such as an inline keyboard, of a photo, audio, video or document that the producer"
                             + " sends from a body of binary data. It is not used for a text message.",
               javaType = "org.apache.camel.component.telegram.model.ReplyMarkup")
     public static final String TELEGRAM_MEDIA_MARKUP = "CamelTelegramMediaMarkup";
@@ -66,7 +69,8 @@ public final class TelegramConstants {
      * TelegramParseMode or its name. MARKDOWN is the legacy Markdown style of Telegram, not MarkdownV2. It is not used
      * when the body is already a Telegram message, such as an OutgoingTextMessage.
      */
-    @Metadata(description = "The parse mode, HTML or MARKDOWN, of a text message that the producer creates from the body, as a"
+    @Metadata(label = "producer",
+              description = "The parse mode, HTML or MARKDOWN, of a text message that the producer creates from the body, as a"
                             + " TelegramParseMode or its name. MARKDOWN is the legacy Markdown style of Telegram, not"
                             + " MarkdownV2. It is not used when the body is already a Telegram message, such as an"
                             + " OutgoingTextMessage.",
@@ -75,7 +79,8 @@ public final class TelegramConstants {
     /**
      * The date of a received message or channel post, in milliseconds since the epoch. The consumer sets it.
      */
-    @Metadata(description = "The date of a received message or channel post, in milliseconds since the epoch. The consumer"
+    @Metadata(label = "consumer",
+              description = "The date of a received message or channel post, in milliseconds since the epoch. The consumer"
                             + " sets it.",
               javaType = "long")
     public static final String MESSAGE_TIMESTAMP = Exchange.MESSAGE_TIMESTAMP;
