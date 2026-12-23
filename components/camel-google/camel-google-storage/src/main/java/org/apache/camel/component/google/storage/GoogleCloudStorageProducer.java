@@ -42,7 +42,6 @@ import org.apache.camel.Message;
 import org.apache.camel.RuntimeCamelException;
 import org.apache.camel.WrappedFile;
 import org.apache.camel.support.DefaultProducer;
-import org.apache.camel.support.PayloadHelper;
 import org.apache.camel.util.IOHelper;
 import org.apache.camel.util.ObjectHelper;
 import org.slf4j.Logger;
@@ -103,31 +102,15 @@ public class GoogleCloudStorageProducer extends DefaultProducer {
 
         InputStream is;
         Object obj = exchange.getIn().getMandatoryBody();
-        long fileLength = -1;
-
-        // Need to check if the message body is WrappedFile
         if (obj instanceof WrappedFile<?> wf) {
-            // Get file length from WrappedFile before unwrapping (works for remote files like SFTP)
-            fileLength = wf.getFileLength();
             obj = wf.getFile();
         }
-        if (obj instanceof File) {
-            File filePayload = (File) obj;
+        if (obj instanceof File filePayload) {
             is = new FileInputStream(filePayload);
-            if (fileLength <= 0) {
-                fileLength = filePayload.length();
-            }
         } else {
             is = exchange.getIn().getMandatoryBody(InputStream.class);
         }
         try {
-            // Set content length from WrappedFile if available and not already set
-            if (fileLength > 0 && !objectMetadata.containsKey("Content-Length")) {
-                objectMetadata.put("Content-Length", String.valueOf(fileLength));
-            }
-            // Handle Content-Length if not already set
-            is = setContentLength(exchange, objectMetadata, obj, is);
-
             Blob createdBlob;
             BlobId blobId = BlobId.of(bucketName, objectName);
 
@@ -157,7 +140,7 @@ public class GoogleCloudStorageProducer extends DefaultProducer {
                 builder.setStorageClass(storageClass);
             }
             BlobInfo blobInfo = builder.setMetadata(objectMetadata).build();
-            // According to documentation, this internally uses a WriteChannel
+            // streams the content through a WriteChannel, so the length of the content is not needed
             createdBlob = storage.createFrom(blobInfo, is);
             LOG.trace("created createdBlob [{}]", createdBlob);
             Message message = getMessageForResponse(exchange);
@@ -180,48 +163,8 @@ public class GoogleCloudStorageProducer extends DefaultProducer {
         return storageClass;
     }
 
-    /**
-     * If no content-length header was found, determine the length of the content.
-     *
-     * @param  exchange       the exchange
-     * @param  objectMetadata Metadata set from Exchange headers
-     * @param  body           the Exchange body
-     * @param  is             InputStream to read the Exchange body content
-     * @return                the original InputStream, or a copy of it if the stream had to be copied to determine the
-     *                        length
-     * @throws IOException    if the InputStream cannot be read.
-     */
-    private InputStream setContentLength(Exchange exchange, Map<String, String> objectMetadata, Object body, InputStream is)
-            throws IOException {
-        if (!objectMetadata.containsKey(Exchange.CONTENT_LENGTH) ||
-                objectMetadata.get(Exchange.CONTENT_LENGTH).equals("0")) {
-            // such as a java.nio.file.Path, byte[] or stream cache
-            long length = PayloadHelper.getLength(body);
-            if (length < 0) {
-                length = PayloadHelper.getLength(is);
-            }
-            if (length < 0) {
-                // copy the data to determine the length, which uses stream caching
-                // so big payloads are spooled to disk when spooling is enabled
-                LOG.debug("The content length is not defined. It needs to be determined by copying the data");
-                is = PayloadHelper.cacheStream(exchange, is);
-                length = PayloadHelper.getLength(is);
-            }
-            objectMetadata.put(Exchange.CONTENT_LENGTH, String.valueOf(length));
-        }
-        return is;
-    }
-
     private Map<String, String> determineMetadata(final Exchange exchange) {
         Map<String, String> objectMetadata = new HashMap<>();
-
-        Long contentLength = exchange.getIn().getHeader(GoogleCloudStorageConstants.CONTENT_LENGTH, Long.class);
-        if (contentLength != null) {
-            objectMetadata.put("Content-Length", String.valueOf(contentLength));
-        } else if (ObjectHelper.isNotEmpty(exchange.getProperty(Exchange.CONTENT_LENGTH))) {
-            objectMetadata.put("Content-Length",
-                    exchange.getProperty(Exchange.CONTENT_LENGTH, String.class));
-        }
 
         String contentType = exchange.getIn().getHeader(GoogleCloudStorageConstants.CONTENT_TYPE, String.class);
         if (contentType != null) {

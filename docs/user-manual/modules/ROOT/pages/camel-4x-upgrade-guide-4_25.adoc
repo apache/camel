@@ -4385,3 +4385,9 @@ In the `intercept`, `interceptFrom` and `interceptSendToEndpoint` EIPs, `CamelIn
 `CamelInterceptedParentEndpointUri`.
 
 The display names of these properties changed accordingly, for example from `Response State` to `Circuit Breaker State`.
+
+=== camel-google-storage - no Content-Length custom metadata
+
+Objects uploaded by the producer no longer carry a custom `Content-Length` metadata entry, and the
+`CamelGoogleCloudStorageContentLength` header is no longer used on upload. Use the size of the object instead (the
+consumer and the `getObject` operation set it in the `CamelGoogleCloudStorageContentLength` header).
