@@ -25,6 +25,7 @@ import java.util.Map;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.function.Consumer;
+import java.util.function.Function;
 
 import org.apache.camel.ContextTestSupport;
 import org.apache.camel.Exchange;
@@ -80,6 +81,78 @@ public class MockEndpointTest extends ContextTestSupport {
         sendMessages(15, 14, 13, 11, 12);
 
         resultEndpoint.assertIsNotSatisfied();
+    }
+
+    @Test
+    public void testAscendingMessagesPassWithTwo() throws Exception {
+        MockEndpoint resultEndpoint = getMockEndpoint("mock:result");
+        resultEndpoint.expectsAscending(header("counter").convertTo(Number.class));
+
+        sendMessages(11, 12);
+
+        resultEndpoint.assertIsSatisfied();
+    }
+
+    @Test
+    public void testAscendingMessagesFailOnFirstTwo() throws Exception {
+        MockEndpoint resultEndpoint = getMockEndpoint("mock:result");
+        resultEndpoint.expectsAscending(header("counter").convertTo(Number.class));
+
+        sendMessages(12, 11, 13);
+
+        resultEndpoint.assertIsNotSatisfied("Message 0 has value: 12 and message 1 has value: 11");
+    }
+
+    @Test
+    public void testDescendingMessagesFailOnFirstTwo() throws Exception {
+        MockEndpoint resultEndpoint = getMockEndpoint("mock:result");
+        resultEndpoint.expectsDescending(header("counter").convertTo(Number.class));
+
+        sendMessages(11, 12);
+
+        resultEndpoint.assertIsNotSatisfied("Message 0 has value: 11 and message 1 has value: 12");
+    }
+
+    @Test
+    public void testAscendingMessagesFailOnFirstTwoEqual() throws Exception {
+        MockEndpoint resultEndpoint = getMockEndpoint("mock:result");
+        resultEndpoint.expectsAscending(header("counter").convertTo(Number.class));
+
+        sendMessages(11, 11);
+
+        resultEndpoint.assertIsNotSatisfied("Messages 0 and 1 are equal with value: 11");
+    }
+
+    @Test
+    public void testAscendingMessagesFailOnFirstTwoWithoutFailFast() throws Exception {
+        MockEndpoint resultEndpoint = getMockEndpoint("mock:result");
+        resultEndpoint.setFailFast(false);
+        resultEndpoint.expectsAscending(header("counter").convertTo(Number.class));
+
+        sendMessages(12, 11);
+
+        resultEndpoint.assertIsNotSatisfied("Message 0 has value: 12 and message 1 has value: 11");
+    }
+
+    @Test
+    public void testAscendingClauseFailsOnFirstTwo() throws Exception {
+        MockEndpoint resultEndpoint = getMockEndpoint("mock:result");
+        resultEndpoint.expectsAscending().header("counter");
+
+        sendMessages(12, 11);
+
+        resultEndpoint.assertIsNotSatisfied("Message 0 has value: 12 and message 1 has value: 11");
+    }
+
+    @Test
+    public void testAssertMessagesDescendingFailsOnFirstTwo() {
+        MockEndpoint resultEndpoint = getMockEndpoint("mock:result");
+
+        sendMessages(11, 12);
+
+        AssertionError e = assertThrows(AssertionError.class,
+                () -> resultEndpoint.assertMessagesDescending(header("counter")));
+        assertTrue(e.getMessage().contains("Message 0 has value: 11 and message 1 has value: 12"), e.getMessage());
     }
 
     @Test
@@ -387,6 +460,49 @@ public class MockEndpointTest extends ContextTestSupport {
         AssertionError e = assertThrows(AssertionError.class, () -> misuse.accept(clause));
         assertTrue(e.getMessage().contains("expectedBodyReceived() does not support predicates"), e.getMessage());
         assertTrue(e.getMessage().contains("Use message(index) or allMessages()"), e.getMessage());
+    }
+
+    @Test
+    public void testAscendingWithPredicateFails() {
+        assertPredicateNotSupported("expectsAscending", MockEndpoint::expectsAscending);
+    }
+
+    @Test
+    public void testDescendingWithPredicateFails() {
+        assertPredicateNotSupported("expectsDescending", MockEndpoint::expectsDescending);
+    }
+
+    @Test
+    public void testNoDuplicatesWithPredicateFails() {
+        assertPredicateNotSupported("expectsNoDuplicates", MockEndpoint::expectsNoDuplicates);
+    }
+
+    @Test
+    public void testAscendingWithPredicateFailsAfterMessageReceived() throws Exception {
+        sendMessages(1);
+
+        // fail fast mode does not run assertions that are added after the message was received
+        assertPredicateNotSupported("expectsAscending", MockEndpoint::expectsAscending);
+    }
+
+    private void assertPredicateNotSupported(String method, Function<MockEndpoint, AssertionClause> expectation) {
+        // a predicate after the expression
+        assertPredicateNotSupported(method, expectation, clause -> clause.header("counter").isGreaterThan(5));
+        assertPredicateNotSupported(method, expectation, clause -> clause.body().isNotNull());
+        // a predicate without an expression
+        assertPredicateNotSupported(method, expectation, clause -> clause.predicate(body().isNotNull()));
+        assertPredicateNotSupported(method, expectation, AssertionClause::predicate);
+        assertPredicateNotSupported(method, expectation, AssertionClause::arrives);
+    }
+
+    private void assertPredicateNotSupported(
+            String method, Function<MockEndpoint, AssertionClause> expectation, Consumer<AssertionClause> misuse) {
+        AssertionClause clause = expectation.apply(getMockEndpoint("mock:result"));
+
+        AssertionError e = assertThrows(AssertionError.class, () -> misuse.accept(clause));
+        assertTrue(e.getMessage().contains(method + "() does not support predicates"), e.getMessage());
+        assertTrue(e.getMessage().contains("Use message(index) or allMessages()"), e.getMessage());
+        assertTrue(e.getMessage().contains("give only the expression to " + method + "()"), e.getMessage());
     }
 
     @Test
