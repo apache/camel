@@ -9427,6 +9427,8 @@ public class StaticEndpointBuilders {
      * The operation that the producer performs: listUsers, getUser, updateUser,
      * listGroups, getGroupUsers or updateGroup. The CamelHwCloudIamOperation
      * exchange property replaces this option.
+     * There are 6 enums and the value can be one of: listUsers, getUser,
+     * updateUser, listGroups, getGroupUsers, updateGroup
      * 
      * @param path operation
      * @return the dsl builder
@@ -9449,6 +9451,8 @@ public class StaticEndpointBuilders {
      * The operation that the producer performs: listUsers, getUser, updateUser,
      * listGroups, getGroupUsers or updateGroup. The CamelHwCloudIamOperation
      * exchange property replaces this option.
+     * There are 6 enums and the value can be one of: listUsers, getUser,
+     * updateUser, listGroups, getGroupUsers, updateGroup
      * 
      * @param componentName to use a custom component name for the endpoint
      * instead of the default name

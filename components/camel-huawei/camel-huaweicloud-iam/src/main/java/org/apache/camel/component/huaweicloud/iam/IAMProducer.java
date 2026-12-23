@@ -51,7 +51,7 @@ import tools.jackson.databind.json.JsonMapper;
 public class IAMProducer extends DefaultProducer {
     private static final Logger LOG = LoggerFactory.getLogger(IAMProducer.class);
     private IAMEndpoint endpoint;
-    private IamClient iamClient;
+    private volatile IamClient iamClient;
     private ObjectMapper mapper;
 
     public IAMProducer(IAMEndpoint endpoint) {
@@ -71,9 +71,14 @@ public class IAMProducer extends DefaultProducer {
         ClientConfigurations clientConfigurations = new ClientConfigurations();
 
         if (this.iamClient == null) {
-            LOG.info("Initializing SDK client");
-            this.iamClient = endpoint.initClient();
-            LOG.info("IAM client initialized");
+            // concurrent first messages must not each create a client
+            synchronized (this) {
+                if (this.iamClient == null) {
+                    LOG.info("Initializing SDK client");
+                    this.iamClient = endpoint.initClient();
+                    LOG.info("IAM client initialized");
+                }
+            }
         }
 
         updateClientConfigs(exchange, clientConfigurations);
@@ -328,7 +333,7 @@ public class IAMProducer extends DefaultProducer {
         } else {
             clientConfigurations.setOperation(
                     ObjectHelper.isNotEmpty(exchange.getProperty(IAMProperties.OPERATION))
-                            ? (String) exchange.getProperty(IAMProperties.OPERATION)
+                            ? exchange.getProperty(IAMProperties.OPERATION, String.class)
                             : endpoint.getOperation());
         }
 
@@ -337,7 +342,7 @@ public class IAMProducer extends DefaultProducer {
                 || ObjectHelper.isNotEmpty(endpoint.getUserId())) {
             clientConfigurations.setUserId(
                     ObjectHelper.isNotEmpty(exchange.getProperty(IAMProperties.USER_ID))
-                            ? (String) exchange.getProperty(IAMProperties.USER_ID)
+                            ? exchange.getProperty(IAMProperties.USER_ID, String.class)
                             : endpoint.getUserId());
         }
 
@@ -346,7 +351,7 @@ public class IAMProducer extends DefaultProducer {
                 || ObjectHelper.isNotEmpty(endpoint.getGroupId())) {
             clientConfigurations.setGroupId(
                     ObjectHelper.isNotEmpty(exchange.getProperty(IAMProperties.GROUP_ID))
-                            ? (String) exchange.getProperty(IAMProperties.GROUP_ID)
+                            ? exchange.getProperty(IAMProperties.GROUP_ID, String.class)
                             : endpoint.getGroupId());
         }
     }
