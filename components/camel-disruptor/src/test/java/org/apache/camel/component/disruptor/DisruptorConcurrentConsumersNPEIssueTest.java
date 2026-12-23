@@ -41,7 +41,7 @@ public class DisruptorConcurrentConsumersNPEIssueTest extends CamelTestSupport {
                 () -> routeController.startRoute("first"));
 
         assertEquals("Failed to start route: first because: Multiple consumers for the same endpoint is not "
-                     + "allowed: disruptor://foo?concurrentConsumers=5",
+                     + "allowed: disruptor://foo?concurrentConsumers=5, already consumed by route: second",
                 ex.getMessage());
     }
 
@@ -63,7 +63,7 @@ public class DisruptorConcurrentConsumersNPEIssueTest extends CamelTestSupport {
                 () -> routeController.startRoute("first"));
 
         assertEquals("Failed to start route: first because: Multiple consumers for the same endpoint is not allowed:"
-                     + " disruptor://foo?concurrentConsumers=5",
+                     + " disruptor://foo?concurrentConsumers=5, already consumed by route: second",
                 ex.getMessage());
     }
 

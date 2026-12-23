@@ -48,10 +48,9 @@ public interface FilesEndpointBuilderFactory {
          * sharedKey option, AZURE_SAS with the SAS token options (sv, sig, se
          * and the others), or AZURE_IDENTITY with the DefaultAzureCredential of
          * the Azure Identity library and the backup intent, which needs the
-         * Storage File Data Privileged Reader or Contributor role.
-         * SHARED_KEY_CREDENTIAL is not supported: with it, or with
-         * SHARED_ACCOUNT_KEY and no sharedKey, the requests carry no
-         * credentials.
+         * Storage File Data Privileged Reader or Contributor role. The
+         * connection fails when sharedKey, or sv and sig, are not set for the
+         * chosen type.
          * 
          * The option is a:
          * <code>org.apache.camel.component.azure.common.CredentialType</code>
@@ -72,10 +71,9 @@ public interface FilesEndpointBuilderFactory {
          * sharedKey option, AZURE_SAS with the SAS token options (sv, sig, se
          * and the others), or AZURE_IDENTITY with the DefaultAzureCredential of
          * the Azure Identity library and the backup intent, which needs the
-         * Storage File Data Privileged Reader or Contributor role.
-         * SHARED_KEY_CREDENTIAL is not supported: with it, or with
-         * SHARED_ACCOUNT_KEY and no sharedKey, the requests carry no
-         * credentials.
+         * Storage File Data Privileged Reader or Contributor role. The
+         * connection fails when sharedKey, or sv and sig, are not set for the
+         * chosen type.
          * 
          * The option will be converted to a
          * <code>org.apache.camel.component.azure.common.CredentialType</code>
@@ -222,9 +220,9 @@ public interface FilesEndpointBuilderFactory {
         /**
          * The access key of the storage account, for
          * credentialType=SHARED_ACCOUNT_KEY. The component signs the requests
-         * with this key and the account option as the account name, so the
-         * endpoint URI must give the account name, not the host name. A + in
-         * the key can stay unencoded in the endpoint URI.
+         * with this key and the name of the account, which is the account
+         * option, or the part of the host name before the first dot. A + in the
+         * key can stay unencoded in the endpoint URI.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -2669,10 +2667,9 @@ public interface FilesEndpointBuilderFactory {
          * sharedKey option, AZURE_SAS with the SAS token options (sv, sig, se
          * and the others), or AZURE_IDENTITY with the DefaultAzureCredential of
          * the Azure Identity library and the backup intent, which needs the
-         * Storage File Data Privileged Reader or Contributor role.
-         * SHARED_KEY_CREDENTIAL is not supported: with it, or with
-         * SHARED_ACCOUNT_KEY and no sharedKey, the requests carry no
-         * credentials.
+         * Storage File Data Privileged Reader or Contributor role. The
+         * connection fails when sharedKey, or sv and sig, are not set for the
+         * chosen type.
          * 
          * The option is a:
          * <code>org.apache.camel.component.azure.common.CredentialType</code>
@@ -2693,10 +2690,9 @@ public interface FilesEndpointBuilderFactory {
          * sharedKey option, AZURE_SAS with the SAS token options (sv, sig, se
          * and the others), or AZURE_IDENTITY with the DefaultAzureCredential of
          * the Azure Identity library and the backup intent, which needs the
-         * Storage File Data Privileged Reader or Contributor role.
-         * SHARED_KEY_CREDENTIAL is not supported: with it, or with
-         * SHARED_ACCOUNT_KEY and no sharedKey, the requests carry no
-         * credentials.
+         * Storage File Data Privileged Reader or Contributor role. The
+         * connection fails when sharedKey, or sv and sig, are not set for the
+         * chosen type.
          * 
          * The option will be converted to a
          * <code>org.apache.camel.component.azure.common.CredentialType</code>
@@ -2843,9 +2839,9 @@ public interface FilesEndpointBuilderFactory {
         /**
          * The access key of the storage account, for
          * credentialType=SHARED_ACCOUNT_KEY. The component signs the requests
-         * with this key and the account option as the account name, so the
-         * endpoint URI must give the account name, not the host name. A + in
-         * the key can stay unencoded in the endpoint URI.
+         * with this key and the name of the account, which is the account
+         * option, or the part of the host name before the first dot. A + in the
+         * key can stay unencoded in the endpoint URI.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -3713,10 +3709,9 @@ public interface FilesEndpointBuilderFactory {
          * sharedKey option, AZURE_SAS with the SAS token options (sv, sig, se
          * and the others), or AZURE_IDENTITY with the DefaultAzureCredential of
          * the Azure Identity library and the backup intent, which needs the
-         * Storage File Data Privileged Reader or Contributor role.
-         * SHARED_KEY_CREDENTIAL is not supported: with it, or with
-         * SHARED_ACCOUNT_KEY and no sharedKey, the requests carry no
-         * credentials.
+         * Storage File Data Privileged Reader or Contributor role. The
+         * connection fails when sharedKey, or sv and sig, are not set for the
+         * chosen type.
          * 
          * The option is a:
          * <code>org.apache.camel.component.azure.common.CredentialType</code>
@@ -3737,10 +3732,9 @@ public interface FilesEndpointBuilderFactory {
          * sharedKey option, AZURE_SAS with the SAS token options (sv, sig, se
          * and the others), or AZURE_IDENTITY with the DefaultAzureCredential of
          * the Azure Identity library and the backup intent, which needs the
-         * Storage File Data Privileged Reader or Contributor role.
-         * SHARED_KEY_CREDENTIAL is not supported: with it, or with
-         * SHARED_ACCOUNT_KEY and no sharedKey, the requests carry no
-         * credentials.
+         * Storage File Data Privileged Reader or Contributor role. The
+         * connection fails when sharedKey, or sv and sig, are not set for the
+         * chosen type.
          * 
          * The option will be converted to a
          * <code>org.apache.camel.component.azure.common.CredentialType</code>
@@ -3887,9 +3881,9 @@ public interface FilesEndpointBuilderFactory {
         /**
          * The access key of the storage account, for
          * credentialType=SHARED_ACCOUNT_KEY. The component signs the requests
-         * with this key and the account option as the account name, so the
-         * endpoint URI must give the account name, not the host name. A + in
-         * the key can stay unencoded in the endpoint URI.
+         * with this key and the name of the account, which is the account
+         * option, or the part of the host name before the first dot. A + in the
+         * key can stay unencoded in the endpoint URI.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 

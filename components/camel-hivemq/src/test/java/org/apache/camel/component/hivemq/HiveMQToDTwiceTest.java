@@ -21,6 +21,7 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.CopyOnWriteArrayList;
+import java.util.concurrent.Executor;
 import java.util.function.Consumer;
 
 import com.hivemq.client.mqtt.datatypes.MqttQos;
@@ -120,7 +121,8 @@ class HiveMQToDTwiceTest {
         }
 
         @Override
-        public CompletableFuture<?> subscribe(String topicFilter, MqttQos qos, Consumer<HiveMQMessage> callback) {
+        public CompletableFuture<?> subscribe(
+                String topicFilter, MqttQos qos, Consumer<HiveMQMessage> callback, Executor executor) {
             return CompletableFuture.completedFuture(null);
         }
 
