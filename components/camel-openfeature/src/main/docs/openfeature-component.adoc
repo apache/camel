@@ -69,6 +69,30 @@ The component resolves the feature flag provider in this order:
    provider automatically. Use `flags` or `flagsResource` for local file-based
    evaluation, or `host` for a remote flagd gRPC service.
 
+=== Provider lifecycle
+
+Camel shuts down only the providers that it creates itself: the flagd provider
+of `flags`, `flagsResource` or `host` is shut down when the component stops.
+A provider bean that you supply (with `provider`, or the bean named `flags`)
+belongs to your application, and Camel does not shut it down, so you can use
+it elsewhere or start the CamelContext again.
+
+NOTE: Because of a limitation of the OpenFeature SDK, the events of a provider
+bean (such as configuration changed or stale) are not forwarded to the
+OpenFeature API.
+
+=== One provider per domain
+
+OpenFeature binds one provider to a domain, so the endpoints with the same
+domain share one provider, which the first endpoint that starts sets up.
+An endpoint that sets provider options (`provider`, `host`, `port`, `tls`,
+`certPath`, `deadline`, `flags` or `flagsResource`) on its own URI to other
+values than the provider of the domain was created from fails to start, with
+a message that names the options that differ. Use another domain for a
+different provider. An endpoint that sets no provider options, such as the
+`openfeature:flags` endpoint of the xref:languages:openfeature-language.adoc[OpenFeature]
+language, uses the provider of the domain.
+
 == Evaluation type
 
 The evaluation type (boolean or string) can be set as a path parameter in

@@ -24,8 +24,10 @@ import java.nio.file.Files;
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 import dev.openfeature.contrib.providers.flagd.Config;
 import dev.openfeature.contrib.providers.flagd.FlagdOptions;
@@ -84,8 +86,11 @@ public class OpenFeatureEndpoint extends DefaultEndpoint {
     @UriPath
     @Metadata(required = true,
               description = "The OpenFeature domain that the provider is bound to, and whose client evaluates the flags."
-                            + " Endpoints with the same domain share one provider: the first endpoint that starts sets it up,"
-                            + " and the provider options of the other endpoints are ignored.")
+                            + " Endpoints with the same domain share one provider: the first endpoint that starts sets it up."
+                            + " An endpoint that sets provider options (provider, host, port, tls, certPath, deadline, flags"
+                            + " or flagsResource) to other values than the provider of the domain was created from fails to"
+                            + " start: use another domain for a different provider. An endpoint that sets no provider options"
+                            + " uses the provider of the domain.")
     private String domain;
 
     @UriPath(enums = "boolean,variant,isEnabled",
@@ -100,6 +105,8 @@ public class OpenFeatureEndpoint extends DefaultEndpoint {
     private OpenFeatureConfiguration configuration;
 
     private volatile Client client;
+    // the provider options set on this endpoint, and not inherited from the component configuration
+    private Set<String> explicitProviderOptions = Set.of();
 
     public OpenFeatureEndpoint(String uri, OpenFeatureComponent component, String domain, String evaluationType,
                                OpenFeatureConfiguration configuration) {
@@ -147,7 +154,9 @@ public class OpenFeatureEndpoint extends DefaultEndpoint {
             throw new IllegalArgumentException("domain must not be blank");
         }
 
-        client = getComponent().acquireOrRegister(domain, this::resolveProvider);
+        Map<String, String> explicitOptions = new LinkedHashMap<>(configuration.providerOptions());
+        explicitOptions.keySet().retainAll(explicitProviderOptions);
+        client = getComponent().acquireOrRegister(domain, explicitOptions, this::resolveProvider);
     }
 
     @Override
@@ -383,6 +392,15 @@ public class OpenFeatureEndpoint extends DefaultEndpoint {
     }
 
     private OpenFeatureComponent.ProviderRegistration resolveProvider() throws IOException {
+        OpenFeatureComponent.ProviderRegistration reg = doResolveProvider();
+        Map<String, String> options = configuration.providerOptions();
+        // the bean name of the provider that is used, also when it is the default bean
+        options.put("provider", reg.beanName);
+        reg.providerOptions = options;
+        return reg;
+    }
+
+    private OpenFeatureComponent.ProviderRegistration doResolveProvider() throws IOException {
         String providerRef = configuration.getProvider();
         if (providerRef != null) {
             String beanName = providerRef.startsWith("#") ? providerRef.substring(1) : providerRef;
@@ -392,14 +410,19 @@ public class OpenFeatureEndpoint extends DefaultEndpoint {
                 throw new IllegalArgumentException(
                         "No FeatureProvider bean found in the registry with name: " + beanName);
             }
-            return new OpenFeatureComponent.ProviderRegistration(provider, false);
+            OpenFeatureComponent.ProviderRegistration reg = new OpenFeatureComponent.ProviderRegistration(provider, false);
+            reg.beanName = beanName;
+            return reg;
         }
 
         FeatureProvider defaultProvider = getCamelContext().getRegistry()
                 .lookupByNameAndType(DEFAULT_PROVIDER_BEAN, FeatureProvider.class);
         if (defaultProvider != null) {
             LOG.debug("Using FeatureProvider bean '{}' from registry", DEFAULT_PROVIDER_BEAN);
-            return new OpenFeatureComponent.ProviderRegistration(defaultProvider, false);
+            OpenFeatureComponent.ProviderRegistration reg
+                    = new OpenFeatureComponent.ProviderRegistration(defaultProvider, false);
+            reg.beanName = DEFAULT_PROVIDER_BEAN;
+            return reg;
         }
 
         return createFlagdProvider();
@@ -490,10 +513,16 @@ public class OpenFeatureEndpoint extends DefaultEndpoint {
         return domain;
     }
 
+    void setExplicitProviderOptions(Set<String> explicitProviderOptions) {
+        this.explicitProviderOptions = Set.copyOf(explicitProviderOptions);
+    }
+
     /**
      * The OpenFeature domain that the provider is bound to, and whose client evaluates the flags. Endpoints with the
-     * same domain share one provider: the first endpoint that starts sets it up, and the provider options of the other
-     * endpoints are ignored.
+     * same domain share one provider: the first endpoint that starts sets it up. An endpoint that sets provider options
+     * (provider, host, port, tls, certPath, deadline, flags or flagsResource) to other values than the provider of the
+     * domain was created from fails to start: use another domain for a different provider. An endpoint that sets no
+     * provider options uses the provider of the domain.
      */
     public void setDomain(String domain) {
         this.domain = domain;

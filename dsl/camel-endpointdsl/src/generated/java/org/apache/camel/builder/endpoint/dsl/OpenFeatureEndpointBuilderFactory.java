@@ -253,7 +253,11 @@ public interface OpenFeatureEndpointBuilderFactory {
          * flags (a leading # is optional). When not set, a FeatureProvider bean
          * named flags is used when there is one, and otherwise the endpoint
          * creates a flagd provider from flags, flagsResource or host. The flagd
-         * options do not apply to a provider bean.
+         * options do not apply to a provider bean. A provider bean, also the
+         * bean named flags, belongs to the application: Camel does not shut it
+         * down when the component stops. Because of a limitation of the
+         * OpenFeature SDK, the events of a provider bean (such as configuration
+         * changed or stale) are not forwarded to the OpenFeature API.
          * 
          * The option is a: <code>java.lang.String</code> type.
          * 
@@ -422,8 +426,12 @@ public interface OpenFeatureEndpointBuilderFactory {
          * Path parameter: domain (required)
          * The OpenFeature domain that the provider is bound to, and whose
          * client evaluates the flags. Endpoints with the same domain share one
-         * provider: the first endpoint that starts sets it up, and the provider
-         * options of the other endpoints are ignored.
+         * provider: the first endpoint that starts sets it up. An endpoint that
+         * sets provider options (provider, host, port, tls, certPath, deadline,
+         * flags or flagsResource) to other values than the provider of the
+         * domain was created from fails to start: use another domain for a
+         * different provider. An endpoint that sets no provider options uses
+         * the provider of the domain.
          * 
          * Path parameter: evaluationType
          * The type of flag evaluation: boolean and isEnabled both evaluate a
@@ -456,8 +464,12 @@ public interface OpenFeatureEndpointBuilderFactory {
          * Path parameter: domain (required)
          * The OpenFeature domain that the provider is bound to, and whose
          * client evaluates the flags. Endpoints with the same domain share one
-         * provider: the first endpoint that starts sets it up, and the provider
-         * options of the other endpoints are ignored.
+         * provider: the first endpoint that starts sets it up. An endpoint that
+         * sets provider options (provider, host, port, tls, certPath, deadline,
+         * flags or flagsResource) to other values than the provider of the
+         * domain was created from fails to start: use another domain for a
+         * different provider. An endpoint that sets no provider options uses
+         * the provider of the domain.
          * 
          * Path parameter: evaluationType
          * The type of flag evaluation: boolean and isEnabled both evaluate a

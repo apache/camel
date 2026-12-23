@@ -15125,8 +15125,12 @@ public class StaticEndpointBuilders {
      * Path parameter: domain (required)
      * The OpenFeature domain that the provider is bound to, and whose client
      * evaluates the flags. Endpoints with the same domain share one provider:
-     * the first endpoint that starts sets it up, and the provider options of
-     * the other endpoints are ignored.
+     * the first endpoint that starts sets it up. An endpoint that sets provider
+     * options (provider, host, port, tls, certPath, deadline, flags or
+     * flagsResource) to other values than the provider of the domain was
+     * created from fails to start: use another domain for a different provider.
+     * An endpoint that sets no provider options uses the provider of the
+     * domain.
      * 
      * Path parameter: evaluationType
      * The type of flag evaluation: boolean and isEnabled both evaluate a
@@ -15158,8 +15162,12 @@ public class StaticEndpointBuilders {
      * Path parameter: domain (required)
      * The OpenFeature domain that the provider is bound to, and whose client
      * evaluates the flags. Endpoints with the same domain share one provider:
-     * the first endpoint that starts sets it up, and the provider options of
-     * the other endpoints are ignored.
+     * the first endpoint that starts sets it up. An endpoint that sets provider
+     * options (provider, host, port, tls, certPath, deadline, flags or
+     * flagsResource) to other values than the provider of the domain was
+     * created from fails to start: use another domain for a different provider.
+     * An endpoint that sets no provider options uses the provider of the
+     * domain.
      * 
      * Path parameter: evaluationType
      * The type of flag evaluation: boolean and isEnabled both evaluate a
