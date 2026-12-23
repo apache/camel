@@ -37,6 +37,7 @@ public class LumberjackConsumer extends DefaultConsumer {
                 host, port, sslContext, getThreadFactory(), this::onMessageReceived, maxFrameSize, maxDecompressedSize,
                 this::getExceptionHandler);
         lumberjackServer.setWorkerCount(endpoint.getWorkerCount());
+        lumberjackServer.setMaximumPoolSize(endpoint.getMaximumPoolSize());
         lumberjackServer.setBacklog(endpoint.getBacklog());
     }
 

@@ -251,11 +251,44 @@ public interface LumberjackEndpointBuilderFactory {
             return this;
         }
         /**
-         * The number of threads of the Netty worker EventLoopGroup, which does
-         * the I/O of the connections and decodes their frames. The same number
-         * of threads routes the messages to the route (an EventExecutorGroup,
-         * so the Netty I/O threads do not block while a message is routed).
+         * The number of threads of the EventExecutorGroup that the consumer
+         * uses to route the messages, which keeps the messages of a connection
+         * in order and keeps the Netty event loop free when the route blocks.
          * Must be at least 1.
+         * 
+         * The option is a: <code>int</code> type.
+         * 
+         * Default: 16
+         * Group: consumer (advanced)
+         * 
+         * @param maximumPoolSize the value to set
+         * @return the dsl builder
+         */
+        default AdvancedLumberjackEndpointBuilder maximumPoolSize(int maximumPoolSize) {
+            doSetProperty("maximumPoolSize", maximumPoolSize);
+            return this;
+        }
+        /**
+         * The number of threads of the EventExecutorGroup that the consumer
+         * uses to route the messages, which keeps the messages of a connection
+         * in order and keeps the Netty event loop free when the route blocks.
+         * Must be at least 1.
+         * 
+         * The option will be converted to a <code>int</code> type.
+         * 
+         * Default: 16
+         * Group: consumer (advanced)
+         * 
+         * @param maximumPoolSize the value to set
+         * @return the dsl builder
+         */
+        default AdvancedLumberjackEndpointBuilder maximumPoolSize(String maximumPoolSize) {
+            doSetProperty("maximumPoolSize", maximumPoolSize);
+            return this;
+        }
+        /**
+         * The number of threads of the worker EventLoopGroup, which does the
+         * I/O of the connections and decodes their frames. Must be at least 1.
          * 
          * The option is a: <code>int</code> type.
          * 
@@ -270,11 +303,8 @@ public interface LumberjackEndpointBuilderFactory {
             return this;
         }
         /**
-         * The number of threads of the Netty worker EventLoopGroup, which does
-         * the I/O of the connections and decodes their frames. The same number
-         * of threads routes the messages to the route (an EventExecutorGroup,
-         * so the Netty I/O threads do not block while a message is routed).
-         * Must be at least 1.
+         * The number of threads of the worker EventLoopGroup, which does the
+         * I/O of the connections and decodes their frames. Must be at least 1.
          * 
          * The option will be converted to a <code>int</code> type.
          * 

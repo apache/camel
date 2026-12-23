@@ -42,9 +42,13 @@ import org.slf4j.LoggerFactory;
 public final class LumberjackServer {
     private static final Logger LOG = LoggerFactory.getLogger(LumberjackServer.class);
     /**
-     * The default number of Netty I/O worker threads, which is also the number of threads that route the messages.
+     * The default number of Netty I/O worker threads.
      */
     public static final int DEFAULT_WORKER_COUNT = 16;
+    /**
+     * The default number of threads that route the messages.
+     */
+    public static final int DEFAULT_MAXIMUM_POOL_SIZE = 16;
     /**
      * The default maximum number of incoming connections that wait to be accepted (SO_BACKLOG).
      */
@@ -59,6 +63,7 @@ public final class LumberjackServer {
     private final long maxDecompressedSize;
     private final Supplier<ExceptionHandler> exceptionHandler;
     private int workerCount = DEFAULT_WORKER_COUNT;
+    private int maximumPoolSize = DEFAULT_MAXIMUM_POOL_SIZE;
     private int backlog = DEFAULT_BACKLOG;
 
     private EventExecutorGroup executorService;
@@ -104,7 +109,7 @@ public final class LumberjackServer {
         // Create the group that will process the connections
         workerGroup = new MultiThreadIoEventLoopGroup(workerCount, NioIoHandler.newFactory());
         // Create the executor service that will process the payloads without blocking netty threads
-        executorService = new DefaultEventExecutorGroup(workerCount, threadFactory);
+        executorService = new DefaultEventExecutorGroup(maximumPoolSize, threadFactory);
 
         // Create the channel initializer
         ChannelHandler initializer
@@ -129,14 +134,29 @@ public final class LumberjackServer {
     }
 
     /**
-     * Sets the number of Netty I/O worker threads, which read and decode the frames of the connections, and also the
-     * number of threads that route the messages to the Camel route. Must be at least 1. Takes effect at the next start.
+     * Sets the number of Netty I/O worker threads, which read and decode the frames of the connections. Must be at
+     * least 1. Takes effect at the next start.
      */
     public void setWorkerCount(int workerCount) {
         if (workerCount < 1) {
             throw new IllegalArgumentException("The workerCount must be at least 1, but is " + workerCount);
         }
         this.workerCount = workerCount;
+    }
+
+    public int getMaximumPoolSize() {
+        return maximumPoolSize;
+    }
+
+    /**
+     * Sets the number of threads that route the messages to the Camel route, so the Netty I/O threads do not block
+     * while a message is routed. Must be at least 1. Takes effect at the next start.
+     */
+    public void setMaximumPoolSize(int maximumPoolSize) {
+        if (maximumPoolSize < 1) {
+            throw new IllegalArgumentException("The maximumPoolSize must be at least 1, but is " + maximumPoolSize);
+        }
+        this.maximumPoolSize = maximumPoolSize;
     }
 
     public int getBacklog() {

@@ -27,8 +27,8 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
 /**
- * Verifies that the server creates its thread groups and its server socket with the configured worker count and
- * backlog.
+ * Verifies that the server creates its thread groups and its server socket with the configured worker count, maximum
+ * pool size and backlog, and that each count goes to its own thread group.
  */
 public class LumberjackServerSettingsTest {
 
@@ -36,16 +36,32 @@ public class LumberjackServerSettingsTest {
     public void defaults() throws Exception {
         LumberjackServer server = newServer();
         assertEquals(LumberjackServer.DEFAULT_WORKER_COUNT, server.getWorkerCount());
+        assertEquals(LumberjackServer.DEFAULT_MAXIMUM_POOL_SIZE, server.getMaximumPoolSize());
         assertEquals(LumberjackServer.DEFAULT_BACKLOG, server.getBacklog());
-        assertSettingsApplied(server, 16, 100);
+        assertSettingsApplied(server, 16, 16, 100);
     }
 
     @Test
-    public void configuredWorkerCountAndBacklog() throws Exception {
+    public void configuredWorkerCountMaximumPoolSizeAndBacklog() throws Exception {
         LumberjackServer server = newServer();
         server.setWorkerCount(3);
+        server.setMaximumPoolSize(5);
         server.setBacklog(7);
-        assertSettingsApplied(server, 3, 7);
+        assertSettingsApplied(server, 3, 5, 7);
+    }
+
+    @Test
+    public void workerCountDoesNotChangeMaximumPoolSize() throws Exception {
+        LumberjackServer server = newServer();
+        server.setWorkerCount(2);
+        assertSettingsApplied(server, 2, 16, 100);
+    }
+
+    @Test
+    public void maximumPoolSizeDoesNotChangeWorkerCount() throws Exception {
+        LumberjackServer server = newServer();
+        server.setMaximumPoolSize(4);
+        assertSettingsApplied(server, 16, 4, 100);
     }
 
     @Test
@@ -53,6 +69,8 @@ public class LumberjackServerSettingsTest {
         LumberjackServer server = newServer();
         assertThrows(IllegalArgumentException.class, () -> server.setWorkerCount(0));
         assertThrows(IllegalArgumentException.class, () -> server.setWorkerCount(-1));
+        assertThrows(IllegalArgumentException.class, () -> server.setMaximumPoolSize(0));
+        assertThrows(IllegalArgumentException.class, () -> server.setMaximumPoolSize(-1));
         assertThrows(IllegalArgumentException.class, () -> server.setBacklog(0));
         assertThrows(IllegalArgumentException.class, () -> server.setBacklog(-5));
     }
@@ -63,11 +81,12 @@ public class LumberjackServerSettingsTest {
                 1024, 1024);
     }
 
-    private static void assertSettingsApplied(LumberjackServer server, int workerCount, int backlog) throws Exception {
+    private static void assertSettingsApplied(LumberjackServer server, int workerCount, int maximumPoolSize, int backlog)
+            throws Exception {
         server.start();
         try {
             assertEquals(workerCount, ((MultithreadEventLoopGroup) server.getWorkerGroup()).executorCount());
-            assertEquals(workerCount, ((MultithreadEventExecutorGroup) server.getExecutorService()).executorCount());
+            assertEquals(maximumPoolSize, ((MultithreadEventExecutorGroup) server.getExecutorService()).executorCount());
             assertEquals(backlog, server.getChannel().config().getOption(ChannelOption.SO_BACKLOG));
         } finally {
             server.stop();

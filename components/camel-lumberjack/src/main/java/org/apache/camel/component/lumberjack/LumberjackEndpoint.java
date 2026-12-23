@@ -79,11 +79,14 @@ public class LumberjackEndpoint extends DefaultEndpoint {
                             + " negative value for no limit.")
     private long maxDecompressedSize = DEFAULT_MAX_DECOMPRESSED_SIZE;
     @UriParam(label = "consumer,advanced", defaultValue = "" + LumberjackServer.DEFAULT_WORKER_COUNT,
-              description = "The number of threads of the Netty worker EventLoopGroup, which does the I/O of the"
-                            + " connections and decodes their frames. The same number of threads routes the messages to"
-                            + " the route (an EventExecutorGroup, so the Netty I/O threads do not block while a message is"
-                            + " routed). Must be at least 1.")
+              description = "The number of threads of the worker EventLoopGroup, which does the I/O of the connections"
+                            + " and decodes their frames. Must be at least 1.")
     private int workerCount = LumberjackServer.DEFAULT_WORKER_COUNT;
+    @UriParam(label = "consumer,advanced", defaultValue = "" + LumberjackServer.DEFAULT_MAXIMUM_POOL_SIZE,
+              description = "The number of threads of the EventExecutorGroup that the consumer uses to route the messages,"
+                            + " which keeps the messages of a connection in order and keeps the Netty event loop free when"
+                            + " the route blocks. Must be at least 1.")
+    private int maximumPoolSize = LumberjackServer.DEFAULT_MAXIMUM_POOL_SIZE;
     @UriParam(label = "consumer,advanced", defaultValue = "" + LumberjackServer.DEFAULT_BACKLOG,
               description = "The maximum number of incoming connections that wait to be accepted by the TCP server"
                             + " (SO_BACKLOG). The operating system may limit it. Must be at least 1.")
@@ -169,12 +172,23 @@ public class LumberjackEndpoint extends DefaultEndpoint {
     }
 
     /**
-     * The number of threads of the Netty worker EventLoopGroup, which does the I/O of the connections and decodes their
-     * frames. The same number of threads routes the messages to the route (an EventExecutorGroup, so the Netty I/O
-     * threads do not block while a message is routed). Must be at least 1.
+     * The number of threads of the worker EventLoopGroup, which does the I/O of the connections and decodes their
+     * frames. Must be at least 1.
      */
     public void setWorkerCount(int workerCount) {
         this.workerCount = workerCount;
+    }
+
+    public int getMaximumPoolSize() {
+        return maximumPoolSize;
+    }
+
+    /**
+     * The number of threads of the EventExecutorGroup that the consumer uses to route the messages, which keeps the
+     * messages of a connection in order and keeps the Netty event loop free when the route blocks. Must be at least 1.
+     */
+    public void setMaximumPoolSize(int maximumPoolSize) {
+        this.maximumPoolSize = maximumPoolSize;
     }
 
     public int getBacklog() {

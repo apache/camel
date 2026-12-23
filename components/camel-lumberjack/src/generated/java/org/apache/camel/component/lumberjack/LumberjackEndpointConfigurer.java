@@ -31,6 +31,8 @@ public class LumberjackEndpointConfigurer extends PropertyConfigurerSupport impl
         case "maxDecompressedSize": target.setMaxDecompressedSize(property(camelContext, long.class, value)); return true;
         case "maxframesize":
         case "maxFrameSize": target.setMaxFrameSize(property(camelContext, int.class, value)); return true;
+        case "maximumpoolsize":
+        case "maximumPoolSize": target.setMaximumPoolSize(property(camelContext, int.class, value)); return true;
         case "sslcontextparameters":
         case "sslContextParameters": target.setSslContextParameters(property(camelContext, org.apache.camel.support.jsse.SSLContextParameters.class, value)); return true;
         case "workercount":
@@ -53,6 +55,8 @@ public class LumberjackEndpointConfigurer extends PropertyConfigurerSupport impl
         case "maxDecompressedSize": return long.class;
         case "maxframesize":
         case "maxFrameSize": return int.class;
+        case "maximumpoolsize":
+        case "maximumPoolSize": return int.class;
         case "sslcontextparameters":
         case "sslContextParameters": return org.apache.camel.support.jsse.SSLContextParameters.class;
         case "workercount":
@@ -76,6 +80,8 @@ public class LumberjackEndpointConfigurer extends PropertyConfigurerSupport impl
         case "maxDecompressedSize": return target.getMaxDecompressedSize();
         case "maxframesize":
         case "maxFrameSize": return target.getMaxFrameSize();
+        case "maximumpoolsize":
+        case "maximumPoolSize": return target.getMaximumPoolSize();
         case "sslcontextparameters":
         case "sslContextParameters": return target.getSslContextParameters();
         case "workercount":

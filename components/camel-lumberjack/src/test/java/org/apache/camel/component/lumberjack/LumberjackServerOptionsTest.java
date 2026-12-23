@@ -29,8 +29,8 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * Verifies that the workerCount and backlog options reach the Lumberjack server, and that invalid values fail the
- * startup.
+ * Verifies that the workerCount, maximumPoolSize and backlog options reach the Lumberjack server, and that invalid
+ * values fail the startup.
  */
 public class LumberjackServerOptionsTest {
 
@@ -39,6 +39,7 @@ public class LumberjackServerOptionsTest {
         try (CamelContext camel = new DefaultCamelContext()) {
             LumberjackServer server = createServer(camel, "lumberjack:127.0.0.1:0");
             assertEquals(16, server.getWorkerCount());
+            assertEquals(16, server.getMaximumPoolSize());
             assertEquals(100, server.getBacklog());
         }
     }
@@ -46,8 +47,9 @@ public class LumberjackServerOptionsTest {
     @Test
     public void configuredValues() throws Exception {
         try (CamelContext camel = new DefaultCamelContext()) {
-            LumberjackServer server = createServer(camel, "lumberjack:127.0.0.1:0?workerCount=3&backlog=7");
+            LumberjackServer server = createServer(camel, "lumberjack:127.0.0.1:0?workerCount=3&maximumPoolSize=5&backlog=7");
             assertEquals(3, server.getWorkerCount());
+            assertEquals(5, server.getMaximumPoolSize());
             assertEquals(7, server.getBacklog());
         }
     }
@@ -55,6 +57,11 @@ public class LumberjackServerOptionsTest {
     @Test
     public void zeroWorkerCountFailsStartup() throws Exception {
         assertStartupFails("lumberjack:127.0.0.1:0?workerCount=0", "workerCount");
+    }
+
+    @Test
+    public void zeroMaximumPoolSizeFailsStartup() throws Exception {
+        assertStartupFails("lumberjack:127.0.0.1:0?maximumPoolSize=0", "maximumPoolSize");
     }
 
     @Test
