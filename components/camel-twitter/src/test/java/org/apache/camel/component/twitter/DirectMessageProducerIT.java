@@ -50,13 +50,14 @@ public class DirectMessageProducerIT extends CamelTwitterITSupport {
         Date now = new Date();
         String tweet = "Test a tweet posted on " + now.toString();
         LOG.info("Tweet: {}", tweet);
+
+        resultEndpoint.expectedMessageCount(1);
+        resultEndpoint.message(0).body().isInstanceOf(String.class);
+
         ProducerTemplate producerTemplate = context.createProducerTemplate();
         // send tweet to the twitter endpoint
         producerTemplate.sendBody("direct:tweets", tweet);
 
-        resultEndpoint.expectedMessageCount(1);
-        resultEndpoint.expectedBodyReceived().body(String.class);
-        // Message headers should be preserved
         resultEndpoint.assertIsSatisfied();
 
         List<Exchange> tweets = resultEndpoint.getExchanges();

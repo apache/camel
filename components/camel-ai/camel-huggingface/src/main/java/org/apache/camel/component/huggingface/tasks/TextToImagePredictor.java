@@ -60,7 +60,8 @@ import org.apache.camel.component.huggingface.HuggingFaceEndpoint;
  * <ul>
  * <li>{@code modelId}: Required String, e.g., "CompVis/stable-diffusion-v1-4".</li>
  * <li>{@code revision}: Optional String, model revision (default "main").</li>
- * <li>{@code device}: Optional String, inference device (default "auto").</li>
+ * <li>{@code device}: Optional String, inference device (default "auto", which uses cuda when it is available, else
+ * cpu).</li>
  * </ul>
  *
  * <p>
@@ -92,8 +93,8 @@ public class TextToImagePredictor extends AbstractTaskPredictor {
 
     @Override
     protected String getPythonScript() {
-        return loadPythonScript("text_to_image.py", pythonString(config.getModelId()), pythonString(config.getRevision()),
-                pythonString(config.getDevice()));
+        return loadPythonScript("text_to_image.py", pythonString(config.getDevice()), pythonString(config.getModelId()),
+                pythonString(config.getRevision()));
     }
 
     @Override

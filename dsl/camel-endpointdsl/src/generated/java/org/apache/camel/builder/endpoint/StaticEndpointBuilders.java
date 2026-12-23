@@ -4561,9 +4561,10 @@ public class StaticEndpointBuilders {
      * Use 0.0.0.0 to listen on all network interfaces; localhost accepts only
      * local connections.
      * 
-     * Path parameter: port (required)
-     * The TCP port that the embedded Jetty server listens on. The producers and
-     * consumers with the same scheme, host and port share one server.
+     * Path parameter: port
+     * The TCP port that the embedded Jetty server listens on. Without a port,
+     * cometd uses 80 and cometds uses 443. The producers and consumers with the
+     * same scheme, host and port share one server.
      * 
      * Path parameter: channelName (required)
      * The name of the Bayeux channel, which is the path of the URI, such as
@@ -4593,9 +4594,10 @@ public class StaticEndpointBuilders {
      * Use 0.0.0.0 to listen on all network interfaces; localhost accepts only
      * local connections.
      * 
-     * Path parameter: port (required)
-     * The TCP port that the embedded Jetty server listens on. The producers and
-     * consumers with the same scheme, host and port share one server.
+     * Path parameter: port
+     * The TCP port that the embedded Jetty server listens on. Without a port,
+     * cometd uses 80 and cometds uses 443. The producers and consumers with the
+     * same scheme, host and port share one server.
      * 
      * Path parameter: channelName (required)
      * The name of the Bayeux channel, which is the path of the URI, such as
@@ -4627,9 +4629,10 @@ public class StaticEndpointBuilders {
      * Use 0.0.0.0 to listen on all network interfaces; localhost accepts only
      * local connections.
      * 
-     * Path parameter: port (required)
-     * The TCP port that the embedded Jetty server listens on. The producers and
-     * consumers with the same scheme, host and port share one server.
+     * Path parameter: port
+     * The TCP port that the embedded Jetty server listens on. Without a port,
+     * cometd uses 80 and cometds uses 443. The producers and consumers with the
+     * same scheme, host and port share one server.
      * 
      * Path parameter: channelName (required)
      * The name of the Bayeux channel, which is the path of the URI, such as
@@ -4657,7 +4660,9 @@ public class StaticEndpointBuilders {
      * Path parameter: apiEndpoint (required)
      * The Consul API to use: kv, event, agent, catalog, health, session,
      * preparedQuery, coordinates or status. Only kv and event have a consumer,
-     * the others only a producer; any other value is used as kv.
+     * the others only a producer.
+     * There are 9 enums and the value can be one of: kv, event, agent, catalog,
+     * health, session, preparedQuery, coordinates, status
      * 
      * @param path apiEndpoint
      * @return the dsl builder
@@ -4679,7 +4684,9 @@ public class StaticEndpointBuilders {
      * Path parameter: apiEndpoint (required)
      * The Consul API to use: kv, event, agent, catalog, health, session,
      * preparedQuery, coordinates or status. Only kv and event have a consumer,
-     * the others only a producer; any other value is used as kv.
+     * the others only a producer.
+     * There are 9 enums and the value can be one of: kv, event, agent, catalog,
+     * health, session, preparedQuery, coordinates, status
      * 
      * @param componentName to use a custom component name for the endpoint
      * instead of the default name
@@ -13870,9 +13877,10 @@ public class StaticEndpointBuilders {
      * Syntax: <code>milvus:collection</code>
      * 
      * Path parameter: collection (required)
-     * The name of the collection that the producer loads into memory before
-     * SEARCH, QUERY and DELETE. The request in the message body names the
-     * collection that the action works on, so it must name the same collection.
+     * The name of the collection, which identifies the endpoint. The request in
+     * the message body names the collection that the action works on, and
+     * before SEARCH, QUERY and DELETE the producer loads that collection into
+     * memory.
      * 
      * @param path collection
      * @return the dsl builder
@@ -13892,9 +13900,10 @@ public class StaticEndpointBuilders {
      * Syntax: <code>milvus:collection</code>
      * 
      * Path parameter: collection (required)
-     * The name of the collection that the producer loads into memory before
-     * SEARCH, QUERY and DELETE. The request in the message body names the
-     * collection that the action works on, so it must name the same collection.
+     * The name of the collection, which identifies the endpoint. The request in
+     * the message body names the collection that the action works on, and
+     * before SEARCH, QUERY and DELETE the producer loads that collection into
+     * memory.
      * 
      * @param componentName to use a custom component name for the endpoint
      * instead of the default name

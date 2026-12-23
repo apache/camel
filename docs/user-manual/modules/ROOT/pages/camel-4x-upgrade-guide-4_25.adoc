@@ -1025,6 +1025,14 @@ and leaves out `Access-Control-Allow-Credentials`. Camel logs a WARN when the ro
 configure the allowed origin, for example `corsHeaderProperty("Access-Control-Allow-Origin", "https://app.example.com")`.
 This matches what `platform-http-vertx` and `camel-a2a` already do.
 
+=== Rest DSL - binding mode auto answers in a format the service has
+
+With `bindingMode` `auto` or `json_xml`, an `Accept` header that names only one of JSON and XML selected that format, even
+when `produces` named only the other one or, with `auto`, the service had no data format for it. A browser, which accepts XML and
+`*/*`, then got a 500, the `toString()` of the object, or XML with the `Content-Type` `application/json` from a service
+that answers JSON. The object is now written in the other format in these cases. A `Content-Type` of the selected format
+that the route sets, and a body that is already text, bytes or a stream, are kept.
+
 === camel-servlet, camel-jetty, camel-platform-http-vertx - fileNameExtWhitelist rejects file names with no extension
 
 The `fileNameExtWhitelist` option of the HTTP consumers (`camel-servlet`, `camel-jetty` and
@@ -1201,6 +1209,32 @@ Some malformed frames are now always rejected, and their connection closed, what
 frame that declares a negative length, a compressed frame with a payload length of zero or less, a
 compressed frame nested in the payload of another compressed frame (Beats never sends one), and a
 compressed payload that ends with an incomplete frame.
+
+=== camel-mock - expectedBodyReceived() fails when a predicate is added to it
+
+A predicate added to `MockEndpoint.expectedBodyReceived()` was never checked. For example,
+`mock.expectedBodyReceived().body().isEqualTo("foo")` passed whatever the body was. Adding a predicate now fails with an
+`AssertionError` that tells what to use instead, so tests that passed without checking the body can start to fail.
+
+Use `message(index)` or `allMessages()` for predicates. Unlike `expectedBodyReceived()`, they do not set the expected
+number of messages, so also call `expectedMessageCount`:
+
+[source,java]
+----
+mock.expectedMessageCount(1);
+mock.message(0).body().isEqualTo("foo");
+----
+
+Or give the expected body as an expression:
+
+[source,java]
+----
+mock.expectedBodyReceived().constant("foo");
+----
+
+To check the type of the body, use `mock.message(0).body().isInstanceOf(Foo.class)`.
+`mock.expectedBodyReceived().body(Foo.class)` is still accepted, but it only compares the body with itself converted to
+that type.
 
 === camel-micrometer - counter decrement is deprecated
 
@@ -1783,6 +1817,14 @@ prompt that calls these tools may see these differences:
 * `maxRows`, `limit` and `duration` are now integers, `live` and `stacktrace` booleans, and `minSize` a number. A text
   such as `"100"` or `"true"` still works, but a value that does not convert, such as `duration="1m"` or
   `live="yes"`, now gets the generic "unable to convert value" error of the MCP server.
+
+=== camel-jbang-mcp - the source of the routes is cut at 20,000 characters
+
+`camel_runtime_route_source` (and `get_route_source` of `camel ask`) now returns at most 20,000 characters of source
+code in all, in the order of the routes. Each route repeats the whole file it was loaded from, so an application with
+several routes in one large file used to answer with the file once per route. A route that lost lines now says
+`codeTruncated`, and the answer has a `note` that says so. Ask for fewer routes with `filter` or `limit`, or for more
+code with the new `maxChars` argument.
 
 === Camel CLI - camel run --mcp no longer offers the tools that the camel_* tools replaced
 
@@ -3252,6 +3294,12 @@ The `headerFilterStrategy` option of the vertx-http component was ignored: the e
 endpoint `headerFilterStrategy` still takes precedence, and without any configuration the default strategy is used as
 before. The rest producer keeps its own default strategy unless a `headerFilterStrategy` parameter is given.
 
+=== camel-http - a Map body is sent as a form
+
+A `Map` body with the `Content-Type` `application/x-www-form-urlencoded` is now sent as a form, with the names and values
+URL-encoded. Before, the call failed, or sent what a type converter made of the `Map` (such as JSON, with the Jackson type
+converters enabled).
+
 === camel-http - the component cookieStore is used
 
 The `cookieStore` option of the http component was ignored: each endpoint always had its own `BasicCookieStore`. It is
@@ -3930,6 +3978,26 @@ in Java code, where the statistics were counted before. A different value set af
 example through `camel.context.typeConverterStatisticsEnabled`) has no effect, as before, but it is now set back to the
 value in use and a WARN is logged.
 
+=== camel-bindy - a CSV model with two fields on the same position fails
+
+In a CSV model (`@CsvRecord` and the classes it links to), two `@DataField` annotations with the same `pos` are now
+rejected with an `IllegalArgumentException` that names both fields and their classes, when the data format builds the
+model (on the first marshal or unmarshal). Before, only a WARN was logged: one field silently replaced the other, which
+of the two depended on the order in which the model classes were scanned, and the field counts used for the
+mandatory-field check counted both. Give each field its own position.
+
+Positions with gaps (for example `1`, `2`, `4`) are still allowed, and the default values of such a model are now also
+set when a line has fewer fields than the model, instead of failing with a `NullPointerException`. The default values
+are now also set when a line only misses its last field (with or without gaps in the positions): before, they were only
+set when the line was short by more than one field. A primitive field (for example `int`) at a position that the line
+does not have now gets its default value too; before, it kept the Java default (`0`).
+
+A CSV line with a value at a position that has no `@DataField` still fails, but with an `IllegalArgumentException` that
+names the line and the position, instead of "No position N defined for the field". In all the Bindy formats (CSV,
+fixed-length and key-value pair), unmarshalling with a model that has an interface or an abstract class as the type of a
+`@Link` field now fails with an `IllegalArgumentException` that names the field, instead of a `RuntimeCamelException`
+caused by an `InstantiationException`. Such a model can still be marshalled.
+
 === camel-xml-io - the data formats of <camel><dataFormats> are in the XML schema
 
 `camel-xml-io.xsd` (and `camel-spring.xsd`) now declares the data formats inside the `<dataFormats>` of a `<camel>`
@@ -4107,6 +4175,114 @@ Any other value of the shared `CredentialType` enum (such as `CONNECTION_STRING`
 `azureTenantId` options. The endpoint now fails to start with an `IllegalArgumentException` for such a value, unless the
 `serviceClient` option is set. Use `credentialType=AZURE_IDENTITY` instead: it uses those three options when all of them
 are set, and otherwise the `DefaultAzureCredential`, as before.
+
+=== camel-once - a whole number loaded from a resource becomes an Integer or a Long
+
+A value of the `body`, `header.*`, `variable.*` or `exchangeProperty.*` options that is loaded from a resource
+(`file:`, `classpath:`, `http:` and so on) is now converted in the same way as a value written in the option: a whole
+number becomes an `Integer`, or a `Long` if it is too large for an `Integer`. Before, only `true` and `false` were
+converted (to a `Boolean`), and a number loaded from a resource stayed a `String`.
+A trailing line break or spaces around the number, or around `true` and `false`, do not matter: a resource with
+`123` and a line break becomes the `Integer` 123. Any other text from a resource is kept as is, line breaks included.
+
+=== camel-debezium - internalKeyConverter and internalValueConverter deprecated
+
+The `internalKeyConverter` and `internalValueConverter` options of all the debezium components (camel-debezium-db2,
+camel-debezium-mongodb, camel-debezium-mysql, camel-debezium-oracle, camel-debezium-postgres and
+camel-debezium-sqlserver) are deprecated. Camel passes them to Debezium as `internal.key.converter` and
+`internal.value.converter`, but Debezium 3.x does not read these properties: it always stores the offsets as JSON, so
+the options have no effect. Remove them from the endpoint and component configuration; there is no replacement.
+
+=== camel-milvus - the client option is autowired, CamelMilvusOperationStatusValue is deprecated
+
+The `client` option is now a documented option (in the advanced group) of the component and the endpoint, and it is
+autowired: when the registry has exactly one `io.milvus.client.MilvusClient` bean, the component uses it, and the
+`host`, `port`, `token`, `timeout` and TLS options are then not used. Before, the client could only be set in Java
+with `MilvusConfiguration.setClient()`.
+
+The `CamelMilvusOperationStatusValue` header is deprecated: it has the same value as the `CamelMilvusOperationStatus`
+header, use that one instead. The producer still sets both headers.
+
+=== camel-aws2-transcribe - the component no longer closes the client set on it, proxyUsername and proxyPassword deprecated
+
+When it stops, the `aws2-transcribe` component no longer closes the `TranscribeClient` set on its configuration
+(`camel.component.aws2-transcribe.transcribeClient`). That client is given by the application, which may use it
+elsewhere, so the application closes it. A client that an endpoint builds itself is still closed when the endpoint stops.
+
+The options `proxyUsername` and `proxyPassword` are deprecated. They never had an effect: the Transcribe client that
+the component builds does not authenticate to the proxy. For a proxy that needs credentials, set a `transcribeClient`
+that is configured with them.
+
+=== camel-telegram - the proxyType option is deprecated
+
+The `proxyType` option of `camel-telegram` is deprecated, as it has no effect: the component always connects through an
+HTTP proxy (set with `proxyHost` and `proxyPort`), and the Java HTTP client it uses does not support SOCKS proxies, so
+`SOCKS4` and `SOCKS5` were never applied. Remove the option from your endpoints. To use another kind of proxy, set the
+`client` option to a `java.net.http.HttpClient` that you configure yourself.
+
+=== camel-jgroups-raft - unused values of JGroupsRaftEventType deprecated
+
+The values `APPLY`, `READ_CONTENT_FROM` and `WRITE_CONTENT_TO` of `org.apache.camel.component.jgroups.raft.JGroupsRaftEventType`
+are deprecated. The consumer never sent them in the `CamelJGroupsRaftEventType` header: it sends only `LEADER` and
+`FOLLOWER` (with `enableRoleChangeEvents`). The values will be removed in a future release.
+
+=== camel-cometd - baseResource, filterPath and deprecated options
+
+A `baseResource` value with another prefix than `file:` or `classpath:` now fails the start of the server with an
+`IllegalArgumentException`. Before, such a prefix was ignored without a warning.
+
+The `filterPath` option now defaults to `/cometd/*`, the path of the CometD servlet. Before, `crossOriginFilterOn=true`
+without `filterPath` mapped the cross-origin filter to no request, so the server sent no CORS headers.
+
+The options `multiFrameInterval`, `jsonCommented` and `logLevel` are deprecated. CometD 9 does not read these
+parameters of the servlet, so they have no effect. Remove them from the endpoints; to change the logging of CometD, set
+the level of the `org.cometd` loggers in the logging configuration.
+
+=== camel-ibm-watson-language - healthCheckConsumerEnabled and healthCheckProducerEnabled deprecated
+
+The component options `healthCheckConsumerEnabled` and `healthCheckProducerEnabled` of `camel-ibm-watson-language` are
+deprecated. They never had an effect: the component has no consumer, and its producer has no health check. Remove them
+from your configuration.
+
+=== camel-consul - an unknown API fails, the tags option is deprecated
+
+An endpoint with an unknown API, such as `consul:kvv` or `consul:events`, now fails to be created with an
+`IllegalArgumentException` that lists the supported APIs. Before, any unknown value gave a `kv` endpoint.
+
+The `tags` option is deprecated. The consul endpoints never used it, so setting it had no effect. Remove it from
+the endpoint URIs and the component configuration.
+
+=== camel-xmlsecurity - signer-only headers are no longer listed for xmlsecurity-verify
+
+The headers `CamelXmlSignatureXpathsToIdAttributes`, `CamelXmlSignatureXAdESQualifyingPropertiesId`,
+`CamelXmlSignatureXAdESSignedDataObjectPropertiesId`, `CamelXmlSignatureXAdESSignedSignaturePropertiesId`,
+`CamelXmlSignatureXAdESDataObjectFormatEncoding`, `CamelXmlSignatureXAdESNamespace` and `CamelXmlSignatureXAdESPrefix`
+are read only by `xmlsecurity-sign`, and the catalog now lists them only for that endpoint. The Endpoint DSL header
+name builder of `xmlsecurity-verify` no longer has methods for these headers: use the ones of `xmlsecurity-sign`.
+
+The `secureValidation` option of `xmlsecurity-verify` is deprecated. Secure validation is always enabled, and setting
+the option to `false` has no effect. You can remove the option from your endpoints.
+
+=== camel-catalog - names of the EIP exchange properties
+
+The catalog now lists the exchange properties of an EIP by the names that Camel sets. Before, the names of 8 properties
+were built from the field name of the Java constant and did not exist on the exchange. This only affects tools that read
+the catalog, or routes that copied a wrong name from the documentation; the properties that Camel sets are unchanged.
+
+In the `circuitBreaker` EIP:
+
+* `CamelResponseSuccessfulExecution` is now `CamelCircuitBreakerSuccessfulExecution`
+* `CamelResponseFromFallback` is now `CamelCircuitBreakerResponseFromFallback`
+* `CamelResponseShortCircuited` is now `CamelCircuitBreakerResponseShortCircuited`
+* `CamelResponseTimedOut` is now `CamelCircuitBreakerResponseTimedOut`
+* `CamelResponseRejected` is now `CamelCircuitBreakerResponseRejected`
+* `CamelResponseIgnored` is now `CamelCircuitBreakerResponseIgnored`
+* `CamelResponseState` is now `CamelCircuitBreakerState`
+
+In the `intercept`, `interceptFrom` and `interceptSendToEndpoint` EIPs, `CamelInterceptedRouteEndpointUri` is now
+`CamelInterceptedParentEndpointUri`.
+
+The display names of these properties changed accordingly, for example from `Response State` to `Circuit Breaker State`.
 
 === camel-servicenow - the result is converted with the response model
 

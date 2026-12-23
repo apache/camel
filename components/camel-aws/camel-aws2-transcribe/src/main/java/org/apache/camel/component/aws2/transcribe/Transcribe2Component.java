@@ -117,17 +117,4 @@ public class Transcribe2Component extends DefaultComponent {
             endpoint.getConfiguration().setRegion(region);
         }
     }
-
-    @Override
-    public void doStart() throws Exception {
-        super.doStart();
-    }
-
-    @Override
-    public void doStop() throws Exception {
-        if (ObjectHelper.isNotEmpty(configuration) && ObjectHelper.isNotEmpty(configuration.getTranscribeClient())) {
-            configuration.getTranscribeClient().close();
-        }
-        super.doStop();
-    }
 }

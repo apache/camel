@@ -37,7 +37,6 @@ public class TelegramConfiguration {
                             + " carries it in the request URL. If not set, the authorizationToken of the component is used.",
               label = "security",
               security = "secret")
-    @Metadata(required = true)
     private String authorizationToken;
 
     @UriParam(description = "The host name of the HTTP proxy for the calls of the consumer and the producer to the Bot API."
@@ -54,6 +53,9 @@ public class TelegramConfiguration {
                             + " proxy, so SOCKS4 and SOCKS5 have no effect.",
               label = "proxy",
               defaultValue = "HTTP")
+    @Metadata(deprecationNote = "Not used: the component always connects through an HTTP proxy (proxyHost and proxyPort),"
+                                + " as the Java HTTP client does not support SOCKS proxies. Remove the option.")
+    @Deprecated(since = "4.25")
     private TelegramProxyType proxyType = TelegramProxyType.HTTP;
 
     @UriParam(description = "The identifier of the chat, or the @username of a channel, to which the producer sends a message."
@@ -141,6 +143,7 @@ public class TelegramConfiguration {
         this.proxyPort = proxyPort;
     }
 
+    @Deprecated(since = "4.25")
     public TelegramProxyType getProxyType() {
         return proxyType;
     }
@@ -149,6 +152,7 @@ public class TelegramConfiguration {
      * The type of the proxy. The value is not used: the component always connects through an HTTP proxy, so SOCKS4 and
      * SOCKS5 have no effect.
      */
+    @Deprecated(since = "4.25")
     public void setProxyType(TelegramProxyType proxyType) {
         this.proxyType = proxyType;
     }
