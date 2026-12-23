@@ -34,11 +34,12 @@ public final class GoogleBigQueryConstants {
               javaType = "String", applicableFor = SCHEME_BIGQUERY)
     public static final String TABLE_SUFFIX = "CamelGoogleBigQueryTableSuffix";
     /**
-     * The ID of the table to insert the rows into. It replaces the tableId of the endpoint. In a grouped exchange, an
-     * exchange without this header goes to the table of the exchange before it.
+     * The ID of the table to insert the rows into. It replaces the tableId of the endpoint. In a grouped exchange, it
+     * applies to the exchange that has it; an exchange without this header goes to the tableId of the endpoint.
      */
     @Metadata(description = "The ID of the table to insert the rows into. It replaces the tableId of the endpoint. In a grouped"
-                            + " exchange, an exchange without this header goes to the table of the exchange before it.",
+                            + " exchange, it applies to the exchange that has it; an exchange without this header goes to the"
+                            + " tableId of the endpoint.",
               javaType = "String", applicableFor = SCHEME_BIGQUERY)
     public static final String TABLE_ID = "CamelGoogleBigQueryTableId";
     /**

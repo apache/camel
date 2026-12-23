@@ -55,9 +55,11 @@ public interface JsonValidatorComponentBuilderFactory {
         
         /**
          * The contentCache value that the component sets on each endpoint that
-         * it creates. The endpoint loads the schema on the first message and
-         * keeps it, whatever this value is. The JMX operation clearContentCache
-         * makes the endpoint load the schema again on the next message.
+         * it creates. If true, the endpoint loads the schema on the first
+         * message and keeps it; the JMX operation clearContentCache makes the
+         * endpoint load the schema again on the next message. If false, the
+         * endpoint loads the schema for each message, so a changed schema is
+         * used.
          * 
          * The option is a: &lt;code&gt;boolean&lt;/code&gt; type.
          * 

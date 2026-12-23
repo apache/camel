@@ -52,24 +52,6 @@ public interface JiraComponentBuilderFactory {
      */
     interface JiraComponentBuilder extends ComponentBuilder<JiraComponent> {
     
-        
-        /**
-         * The time between two polls of the consumer, in milliseconds unless
-         * the timeUnit option sets another unit. The producer does not use it.
-         * 
-         * The option is a: &lt;code&gt;java.lang.Integer&lt;/code&gt; type.
-         * 
-         * Default: 6000
-         * Group: common
-         * 
-         * &#64;param delay the value to set
-         * &#64;return the dsl builder
-         */
-        default JiraComponentBuilder delay(java.lang.Integer delay) {
-            doSetProperty("delay", delay);
-            return this;
-        }
-    
         /**
          * The URL of the Jira server, for example https://jira.example.com, to
          * which the component sends its REST API requests.
@@ -218,6 +200,24 @@ public interface JiraComponentBuilderFactory {
             return this;
         }
     
+        
+        /**
+         * The time between two polls of the consumer, in milliseconds unless
+         * the timeUnit option sets another unit. The producer does not use it.
+         * 
+         * The option is a: &lt;code&gt;java.lang.Integer&lt;/code&gt; type.
+         * 
+         * Default: 6000
+         * Group: scheduler
+         * 
+         * &#64;param delay the value to set
+         * &#64;return the dsl builder
+         */
+        default JiraComponentBuilder delay(java.lang.Integer delay) {
+            doSetProperty("delay", delay);
+            return this;
+        }
+    
         /**
          * The access token. If none of the consumerKey, privateKey and
          * verificationCode options is set, the component sends it as a personal
@@ -343,7 +343,6 @@ public interface JiraComponentBuilderFactory {
                 String name,
                 Object value) {
             switch (name) {
-            case "delay": getOrCreateConfiguration((JiraComponent) component).setDelay((java.lang.Integer) value); return true;
             case "jiraUrl": getOrCreateConfiguration((JiraComponent) component).setJiraUrl((java.lang.String) value); return true;
             case "bridgeErrorHandler": ((JiraComponent) component).setBridgeErrorHandler((boolean) value); return true;
             case "lazyStartProducer": ((JiraComponent) component).setLazyStartProducer((boolean) value); return true;
@@ -351,6 +350,7 @@ public interface JiraComponentBuilderFactory {
             case "configuration": ((JiraComponent) component).setConfiguration((org.apache.camel.component.jira.JiraConfiguration) value); return true;
             case "healthCheckConsumerEnabled": ((JiraComponent) component).setHealthCheckConsumerEnabled((boolean) value); return true;
             case "healthCheckProducerEnabled": ((JiraComponent) component).setHealthCheckProducerEnabled((boolean) value); return true;
+            case "delay": getOrCreateConfiguration((JiraComponent) component).setDelay((java.lang.Integer) value); return true;
             case "accessToken": getOrCreateConfiguration((JiraComponent) component).setAccessToken((java.lang.String) value); return true;
             case "consumerKey": getOrCreateConfiguration((JiraComponent) component).setConsumerKey((java.lang.String) value); return true;
             case "password": getOrCreateConfiguration((JiraComponent) component).setPassword((java.lang.String) value); return true;
