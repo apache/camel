@@ -4386,6 +4386,33 @@ In the `intercept`, `interceptFrom` and `interceptSendToEndpoint` EIPs, `CamelIn
 
 The display names of these properties changed accordingly, for example from `Response State` to `Circuit Breaker State`.
 
+=== camel-aws-cloudtrail - the default delay of the consumer is 5 seconds
+
+The default `delay` of the `aws-cloudtrail` consumer is now 5000 ms (5 seconds) instead of 500 ms. AWS allows two
+`LookupEvents` requests per second per account and Region, so one consumer polling every 500 ms used the whole quota,
+and CloudTrail makes events visible minutes after they happen anyway. Set `delay=500` on the endpoint to keep the old
+polling rate.
+
+=== camel-hivemq - the retained option is a producer option
+
+The `retained` option is used only by the producer, and it is now listed among the producer options. The Endpoint DSL
+consumer builder of `hivemq` no longer has the `retained` method: remove it from the `from` endpoints, where it had no
+effect.
+
+=== camel-hivemq - the consumer routes messages in arrival order
+
+The consumer now routes the messages one at a time, in the order they arrive, as the new `concurrentConsumers` option
+defaults to 1. Before, it routed them in parallel on a thread pool of 10 to 20 threads, so messages of the same topic
+could be routed out of order. Set `concurrentConsumers` to a value above 1 to route messages in parallel as before (on a
+pool of that many threads).
+
+=== camel-google-functions - a missing project or location fails at startup
+
+A `google-functions` endpoint without the `project` or the `location` option now fails to start with an
+`IllegalArgumentException` that names the missing option, unless `pojoRequest=true`. Before, the endpoint started, and
+every message failed with a `NullPointerException`, because every operation builds the name of the function or the
+location from these options.
+
 === camel-sap-netweaver - username and password are required
 
 An `sap-netweaver` endpoint without the `username` or `password` option now fails at startup with an
