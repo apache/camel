@@ -180,8 +180,10 @@ expensive operation for a large set of rules and given that the process
 goes through three pipelines
 of http://www.schematron.com/implementation.html[XSLT transformations].
 So if you happen to store the rules in the file system, in the event of
-an update, all you need is to restart the route or the component. No
-harm in storing these rules in the class path though, but you will have
+an update, the endpoint must be started again to compile the changed rules,
+for example by restarting the CamelContext. Restarting a route is not
+enough, as the endpoints of a route keep running when the route stops.
+No harm in storing these rules in the class path though, but you will have
 to build and deploy the component to pick up the changes.
 ====
 
