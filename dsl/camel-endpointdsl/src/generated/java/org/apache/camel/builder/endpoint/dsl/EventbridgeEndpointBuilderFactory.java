@@ -1456,8 +1456,10 @@ public interface EventbridgeEndpointBuilderFactory {
          * is autowired when the registry has a single one. When this option is
          * set, the EventBridge client does not use the credentials, region,
          * proxy, endpoint override and trustAllCertificates options, but the
-         * consumer still uses them for its SQS client. The endpoint does not
-         * close a client that is set or autowired.
+         * consumer still uses them for its SQS client. The SQS client takes the
+         * region and the credentials of this client when the region option and
+         * the credentials options are not set. The endpoint does not close a
+         * client that is set or autowired.
          * 
          * The option is a:
          * <code>software.amazon.awssdk.services.eventbridge.EventBridgeClient</code> type.
@@ -1477,8 +1479,10 @@ public interface EventbridgeEndpointBuilderFactory {
          * is autowired when the registry has a single one. When this option is
          * set, the EventBridge client does not use the credentials, region,
          * proxy, endpoint override and trustAllCertificates options, but the
-         * consumer still uses them for its SQS client. The endpoint does not
-         * close a client that is set or autowired.
+         * consumer still uses them for its SQS client. The SQS client takes the
+         * region and the credentials of this client when the region option and
+         * the credentials options are not set. The endpoint does not close a
+         * client that is set or autowired.
          * 
          * The option will be converted to a
          * <code>software.amazon.awssdk.services.eventbridge.EventBridgeClient</code> type.
@@ -2036,8 +2040,10 @@ public interface EventbridgeEndpointBuilderFactory {
          * is autowired when the registry has a single one. When this option is
          * set, the EventBridge client does not use the credentials, region,
          * proxy, endpoint override and trustAllCertificates options, but the
-         * consumer still uses them for its SQS client. The endpoint does not
-         * close a client that is set or autowired.
+         * consumer still uses them for its SQS client. The SQS client takes the
+         * region and the credentials of this client when the region option and
+         * the credentials options are not set. The endpoint does not close a
+         * client that is set or autowired.
          * 
          * The option is a:
          * <code>software.amazon.awssdk.services.eventbridge.EventBridgeClient</code> type.
@@ -2057,8 +2063,10 @@ public interface EventbridgeEndpointBuilderFactory {
          * is autowired when the registry has a single one. When this option is
          * set, the EventBridge client does not use the credentials, region,
          * proxy, endpoint override and trustAllCertificates options, but the
-         * consumer still uses them for its SQS client. The endpoint does not
-         * close a client that is set or autowired.
+         * consumer still uses them for its SQS client. The SQS client takes the
+         * region and the credentials of this client when the region option and
+         * the credentials options are not set. The endpoint does not close a
+         * client that is set or autowired.
          * 
          * The option will be converted to a
          * <code>software.amazon.awssdk.services.eventbridge.EventBridgeClient</code> type.
@@ -2574,8 +2582,10 @@ public interface EventbridgeEndpointBuilderFactory {
          * is autowired when the registry has a single one. When this option is
          * set, the EventBridge client does not use the credentials, region,
          * proxy, endpoint override and trustAllCertificates options, but the
-         * consumer still uses them for its SQS client. The endpoint does not
-         * close a client that is set or autowired.
+         * consumer still uses them for its SQS client. The SQS client takes the
+         * region and the credentials of this client when the region option and
+         * the credentials options are not set. The endpoint does not close a
+         * client that is set or autowired.
          * 
          * The option is a:
          * <code>software.amazon.awssdk.services.eventbridge.EventBridgeClient</code> type.
@@ -2595,8 +2605,10 @@ public interface EventbridgeEndpointBuilderFactory {
          * is autowired when the registry has a single one. When this option is
          * set, the EventBridge client does not use the credentials, region,
          * proxy, endpoint override and trustAllCertificates options, but the
-         * consumer still uses them for its SQS client. The endpoint does not
-         * close a client that is set or autowired.
+         * consumer still uses them for its SQS client. The SQS client takes the
+         * region and the credentials of this client when the region option and
+         * the credentials options are not set. The endpoint does not close a
+         * client that is set or autowired.
          * 
          * The option will be converted to a
          * <code>software.amazon.awssdk.services.eventbridge.EventBridgeClient</code> type.
@@ -2785,7 +2797,8 @@ public interface EventbridgeEndpointBuilderFactory {
         }
         /**
          * For putEvent: the ARNs of the AWS resources that the event concerns,
-         * as a comma-separated list. Required.
+         * as a comma-separated list. Optional: without it the event has no
+         * resources.
          * 
          * The option is a: {@code String} type.
          * 

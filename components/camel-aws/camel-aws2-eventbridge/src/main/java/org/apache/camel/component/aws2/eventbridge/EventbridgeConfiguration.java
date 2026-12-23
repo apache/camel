@@ -31,8 +31,9 @@ public class EventbridgeConfiguration implements Cloneable, AwsCommonConfigurati
     @UriParam(description = "To use a custom software.amazon.awssdk.services.eventbridge.EventBridgeClient, which is"
                             + " autowired when the registry has a single one. When this option is set, the EventBridge client"
                             + " does not use the credentials, region, proxy, endpoint override and trustAllCertificates"
-                            + " options, but the consumer still uses them for its SQS client. The endpoint does not close a"
-                            + " client that is set or autowired.")
+                            + " options, but the consumer still uses them for its SQS client. The SQS client takes the region"
+                            + " and the credentials of this client when the region option and the credentials options are not"
+                            + " set. The endpoint does not close a client that is set or autowired.")
     @Metadata(label = "advanced", autowired = true)
     private EventBridgeClient eventbridgeClient;
     @UriParam(label = "security", security = "secret",
@@ -168,7 +169,8 @@ public class EventbridgeConfiguration implements Cloneable, AwsCommonConfigurati
      * To use a custom software.amazon.awssdk.services.eventbridge.EventBridgeClient, which is autowired when the
      * registry has a single one. When this option is set, the EventBridge client does not use the credentials, region,
      * proxy, endpoint override and trustAllCertificates options, but the consumer still uses them for its SQS client.
-     * The endpoint does not close a client that is set or autowired.
+     * The SQS client takes the region and the credentials of this client when the region option and the credentials
+     * options are not set. The endpoint does not close a client that is set or autowired.
      */
     public void setEventbridgeClient(EventBridgeClient eventbridgeClient) {
         this.eventbridgeClient = eventbridgeClient;

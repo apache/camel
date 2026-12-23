@@ -4228,3 +4228,11 @@ name builder of `xmlsecurity-verify` no longer has methods for these headers: us
 
 The `secureValidation` option of `xmlsecurity-verify` is deprecated. Secure validation is always enabled, and setting
 the option to `false` has no effect. You can remove the option from your endpoints.
+
+=== camel-aws2-eventbridge - the SQS client of the consumer takes the region and credentials of a custom client
+
+When a custom `eventbridgeClient` is set (or autowired), the SQS client of the consumer now takes the region and the
+credentials of that client, unless the `region` option or the credentials options (`accessKey`, `secretKey`,
+`useDefaultCredentialsProvider`, `useProfileCredentialsProvider`, `useSessionCredentials`) are set. Before, the SQS
+client used the region and the credentials chain of the AWS SDK default, which could be another region or account than
+the EventBridge client. Set these options on the endpoint if the SQS client must use other ones.
