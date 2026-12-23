@@ -36,6 +36,8 @@ public class LumberjackConsumer extends DefaultConsumer {
         lumberjackServer = new LumberjackServer(
                 host, port, sslContext, getThreadFactory(), this::onMessageReceived, maxFrameSize, maxDecompressedSize,
                 this::getExceptionHandler);
+        lumberjackServer.setWorkerCount(endpoint.getWorkerCount());
+        lumberjackServer.setBacklog(endpoint.getBacklog());
     }
 
     @Override
@@ -64,6 +66,10 @@ public class LumberjackConsumer extends DefaultConsumer {
 
     public int getLocalPort() {
         return lumberjackServer.getLocalPort();
+    }
+
+    LumberjackServer getLumberjackServer() {
+        return lumberjackServer;
     }
 
     private ThreadFactory getThreadFactory() {

@@ -20,6 +20,7 @@ public class LumberjackEndpointConfigurer extends PropertyConfigurerSupport impl
     public boolean configure(CamelContext camelContext, Object obj, String name, Object value, boolean ignoreCase) {
         LumberjackEndpoint target = (LumberjackEndpoint) obj;
         switch (ignoreCase ? name.toLowerCase(Locale.ROOT) : name) {
+        case "backlog": target.setBacklog(property(camelContext, int.class, value)); return true;
         case "bridgeerrorhandler":
         case "bridgeErrorHandler": target.setBridgeErrorHandler(property(camelContext, boolean.class, value)); return true;
         case "exceptionhandler":
@@ -32,6 +33,8 @@ public class LumberjackEndpointConfigurer extends PropertyConfigurerSupport impl
         case "maxFrameSize": target.setMaxFrameSize(property(camelContext, int.class, value)); return true;
         case "sslcontextparameters":
         case "sslContextParameters": target.setSslContextParameters(property(camelContext, org.apache.camel.support.jsse.SSLContextParameters.class, value)); return true;
+        case "workercount":
+        case "workerCount": target.setWorkerCount(property(camelContext, int.class, value)); return true;
         default: return false;
         }
     }
@@ -39,6 +42,7 @@ public class LumberjackEndpointConfigurer extends PropertyConfigurerSupport impl
     @Override
     public Class<?> getOptionType(String name, boolean ignoreCase) {
         switch (ignoreCase ? name.toLowerCase(Locale.ROOT) : name) {
+        case "backlog": return int.class;
         case "bridgeerrorhandler":
         case "bridgeErrorHandler": return boolean.class;
         case "exceptionhandler":
@@ -51,6 +55,8 @@ public class LumberjackEndpointConfigurer extends PropertyConfigurerSupport impl
         case "maxFrameSize": return int.class;
         case "sslcontextparameters":
         case "sslContextParameters": return org.apache.camel.support.jsse.SSLContextParameters.class;
+        case "workercount":
+        case "workerCount": return int.class;
         default: return null;
         }
     }
@@ -59,6 +65,7 @@ public class LumberjackEndpointConfigurer extends PropertyConfigurerSupport impl
     public Object getOptionValue(Object obj, String name, boolean ignoreCase) {
         LumberjackEndpoint target = (LumberjackEndpoint) obj;
         switch (ignoreCase ? name.toLowerCase(Locale.ROOT) : name) {
+        case "backlog": return target.getBacklog();
         case "bridgeerrorhandler":
         case "bridgeErrorHandler": return target.isBridgeErrorHandler();
         case "exceptionhandler":
@@ -71,6 +78,8 @@ public class LumberjackEndpointConfigurer extends PropertyConfigurerSupport impl
         case "maxFrameSize": return target.getMaxFrameSize();
         case "sslcontextparameters":
         case "sslContextParameters": return target.getSslContextParameters();
+        case "workercount":
+        case "workerCount": return target.getWorkerCount();
         default: return null;
         }
     }

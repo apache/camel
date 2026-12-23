@@ -24,6 +24,7 @@ import javax.net.ssl.SSLContext;
 import org.apache.camel.Category;
 import org.apache.camel.Processor;
 import org.apache.camel.Producer;
+import org.apache.camel.component.lumberjack.io.LumberjackServer;
 import org.apache.camel.spi.BodyType;
 import org.apache.camel.spi.BodyType.Carrier;
 import org.apache.camel.spi.BodyTypes;
@@ -77,6 +78,16 @@ public class LumberjackEndpoint extends DefaultEndpoint {
                             + " closed. This bounds how much memory a single compressed frame can expand into. Use 0 or a"
                             + " negative value for no limit.")
     private long maxDecompressedSize = DEFAULT_MAX_DECOMPRESSED_SIZE;
+    @UriParam(label = "consumer,advanced", defaultValue = "" + LumberjackServer.DEFAULT_WORKER_COUNT,
+              description = "The number of threads of the Netty worker EventLoopGroup, which does the I/O of the"
+                            + " connections and decodes their frames. The same number of threads routes the messages to"
+                            + " the route (an EventExecutorGroup, so the Netty I/O threads do not block while a message is"
+                            + " routed). Must be at least 1.")
+    private int workerCount = LumberjackServer.DEFAULT_WORKER_COUNT;
+    @UriParam(label = "consumer,advanced", defaultValue = "" + LumberjackServer.DEFAULT_BACKLOG,
+              description = "The maximum number of incoming connections that wait to be accepted by the TCP server"
+                            + " (SO_BACKLOG). The operating system may limit it. Must be at least 1.")
+    private int backlog = LumberjackServer.DEFAULT_BACKLOG;
 
     public LumberjackEndpoint(String endpointUri, LumberjackComponent component, String host, int port) {
         super(endpointUri, component);
@@ -151,6 +162,31 @@ public class LumberjackEndpoint extends DefaultEndpoint {
      */
     public void setMaxDecompressedSize(long maxDecompressedSize) {
         this.maxDecompressedSize = maxDecompressedSize;
+    }
+
+    public int getWorkerCount() {
+        return workerCount;
+    }
+
+    /**
+     * The number of threads of the Netty worker EventLoopGroup, which does the I/O of the connections and decodes their
+     * frames. The same number of threads routes the messages to the route (an EventExecutorGroup, so the Netty I/O
+     * threads do not block while a message is routed). Must be at least 1.
+     */
+    public void setWorkerCount(int workerCount) {
+        this.workerCount = workerCount;
+    }
+
+    public int getBacklog() {
+        return backlog;
+    }
+
+    /**
+     * The maximum number of incoming connections that wait to be accepted by the TCP server (SO_BACKLOG). The operating
+     * system may limit it. Must be at least 1.
+     */
+    public void setBacklog(int backlog) {
+        this.backlog = backlog;
     }
 
     private SSLContext provideSSLContext() throws GeneralSecurityException, IOException {

@@ -41,7 +41,14 @@ import org.slf4j.LoggerFactory;
  */
 public final class LumberjackServer {
     private static final Logger LOG = LoggerFactory.getLogger(LumberjackServer.class);
-    private static final int WORKER_THREADS = 16;
+    /**
+     * The default number of Netty I/O worker threads, which is also the number of threads that route the messages.
+     */
+    public static final int DEFAULT_WORKER_COUNT = 16;
+    /**
+     * The default maximum number of incoming connections that wait to be accepted (SO_BACKLOG).
+     */
+    public static final int DEFAULT_BACKLOG = 100;
 
     private final String host;
     private final int port;
@@ -51,6 +58,8 @@ public final class LumberjackServer {
     private final int maxFrameSize;
     private final long maxDecompressedSize;
     private final Supplier<ExceptionHandler> exceptionHandler;
+    private int workerCount = DEFAULT_WORKER_COUNT;
+    private int backlog = DEFAULT_BACKLOG;
 
     private EventExecutorGroup executorService;
     private EventLoopGroup bossGroup;
@@ -93,9 +102,9 @@ public final class LumberjackServer {
         // Create the group that will listen for incoming connections
         bossGroup = new MultiThreadIoEventLoopGroup(1, NioIoHandler.newFactory());
         // Create the group that will process the connections
-        workerGroup = new MultiThreadIoEventLoopGroup(WORKER_THREADS, NioIoHandler.newFactory());
+        workerGroup = new MultiThreadIoEventLoopGroup(workerCount, NioIoHandler.newFactory());
         // Create the executor service that will process the payloads without blocking netty threads
-        executorService = new DefaultEventExecutorGroup(WORKER_THREADS, threadFactory);
+        executorService = new DefaultEventExecutorGroup(workerCount, threadFactory);
 
         // Create the channel initializer
         ChannelHandler initializer
@@ -106,13 +115,55 @@ public final class LumberjackServer {
         ServerBootstrap serverBootstrap = new ServerBootstrap()
                 .group(bossGroup, workerGroup)
                 .channel(NioServerSocketChannel.class)
-                .option(ChannelOption.SO_BACKLOG, 100)
+                .option(ChannelOption.SO_BACKLOG, backlog)
                 .childHandler(initializer);
 
         // Connect the socket
         channel = serverBootstrap.bind(host, port).sync().channel();
 
         LOG.info("LUMBERJACK server is started (host={}, port={}).", host, port);
+    }
+
+    public int getWorkerCount() {
+        return workerCount;
+    }
+
+    /**
+     * Sets the number of Netty I/O worker threads, which read and decode the frames of the connections, and also the
+     * number of threads that route the messages to the Camel route. Must be at least 1. Takes effect at the next start.
+     */
+    public void setWorkerCount(int workerCount) {
+        if (workerCount < 1) {
+            throw new IllegalArgumentException("The workerCount must be at least 1, but is " + workerCount);
+        }
+        this.workerCount = workerCount;
+    }
+
+    public int getBacklog() {
+        return backlog;
+    }
+
+    /**
+     * Sets the maximum number of incoming connections that wait to be accepted (SO_BACKLOG). Must be at least 1. Takes
+     * effect at the next start.
+     */
+    public void setBacklog(int backlog) {
+        if (backlog < 1) {
+            throw new IllegalArgumentException("The backlog must be at least 1, but is " + backlog);
+        }
+        this.backlog = backlog;
+    }
+
+    EventLoopGroup getWorkerGroup() {
+        return workerGroup;
+    }
+
+    EventExecutorGroup getExecutorService() {
+        return executorService;
+    }
+
+    Channel getChannel() {
+        return channel;
     }
 
     public int getLocalPort() {

@@ -23,7 +23,8 @@ public class LumberjackEndpointUriFactory extends org.apache.camel.support.compo
     private static final Set<String> ENDPOINT_IDENTITY_PROPERTY_NAMES;
     private static final Map<String, String> MULTI_VALUE_PREFIXES;
     static {
-        Set<String> props = new HashSet<>(8);
+        Set<String> props = new HashSet<>(10);
+        props.add("backlog");
         props.add("bridgeErrorHandler");
         props.add("exceptionHandler");
         props.add("exchangePattern");
@@ -32,6 +33,7 @@ public class LumberjackEndpointUriFactory extends org.apache.camel.support.compo
         props.add("maxFrameSize");
         props.add("port");
         props.add("sslContextParameters");
+        props.add("workerCount");
         PROPERTY_NAMES = Collections.unmodifiableSet(props);
         SECRET_PROPERTY_NAMES = Collections.emptySet();
         ENDPOINT_IDENTITY_PROPERTY_NAMES = Collections.emptySet();

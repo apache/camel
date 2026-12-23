@@ -100,6 +100,40 @@ public interface LumberjackEndpointBuilderFactory {
         }
 
         /**
+         * The maximum number of incoming connections that wait to be accepted
+         * by the TCP server (SO_BACKLOG). The operating system may limit it.
+         * Must be at least 1.
+         * 
+         * The option is a: <code>int</code> type.
+         * 
+         * Default: 100
+         * Group: consumer (advanced)
+         * 
+         * @param backlog the value to set
+         * @return the dsl builder
+         */
+        default AdvancedLumberjackEndpointBuilder backlog(int backlog) {
+            doSetProperty("backlog", backlog);
+            return this;
+        }
+        /**
+         * The maximum number of incoming connections that wait to be accepted
+         * by the TCP server (SO_BACKLOG). The operating system may limit it.
+         * Must be at least 1.
+         * 
+         * The option will be converted to a <code>int</code> type.
+         * 
+         * Default: 100
+         * Group: consumer (advanced)
+         * 
+         * @param backlog the value to set
+         * @return the dsl builder
+         */
+        default AdvancedLumberjackEndpointBuilder backlog(String backlog) {
+            doSetProperty("backlog", backlog);
+            return this;
+        }
+        /**
          * Allows for bridging the consumer to the Camel routing Error Handler,
          * which means any exceptions (if possible) occurred while the Camel
          * consumer is trying to pickup incoming messages, or the likes, will
@@ -214,6 +248,44 @@ public interface LumberjackEndpointBuilderFactory {
          */
         default AdvancedLumberjackEndpointBuilder exchangePattern(String exchangePattern) {
             doSetProperty("exchangePattern", exchangePattern);
+            return this;
+        }
+        /**
+         * The number of threads of the Netty worker EventLoopGroup, which does
+         * the I/O of the connections and decodes their frames. The same number
+         * of threads routes the messages to the route (an EventExecutorGroup,
+         * so the Netty I/O threads do not block while a message is routed).
+         * Must be at least 1.
+         * 
+         * The option is a: <code>int</code> type.
+         * 
+         * Default: 16
+         * Group: consumer (advanced)
+         * 
+         * @param workerCount the value to set
+         * @return the dsl builder
+         */
+        default AdvancedLumberjackEndpointBuilder workerCount(int workerCount) {
+            doSetProperty("workerCount", workerCount);
+            return this;
+        }
+        /**
+         * The number of threads of the Netty worker EventLoopGroup, which does
+         * the I/O of the connections and decodes their frames. The same number
+         * of threads routes the messages to the route (an EventExecutorGroup,
+         * so the Netty I/O threads do not block while a message is routed).
+         * Must be at least 1.
+         * 
+         * The option will be converted to a <code>int</code> type.
+         * 
+         * Default: 16
+         * Group: consumer (advanced)
+         * 
+         * @param workerCount the value to set
+         * @return the dsl builder
+         */
+        default AdvancedLumberjackEndpointBuilder workerCount(String workerCount) {
+            doSetProperty("workerCount", workerCount);
             return this;
         }
         /**
