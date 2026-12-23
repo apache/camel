@@ -1025,6 +1025,14 @@ and leaves out `Access-Control-Allow-Credentials`. Camel logs a WARN when the ro
 configure the allowed origin, for example `corsHeaderProperty("Access-Control-Allow-Origin", "https://app.example.com")`.
 This matches what `platform-http-vertx` and `camel-a2a` already do.
 
+=== Rest DSL - binding mode auto answers in a format the service has
+
+With `bindingMode` `auto` or `json_xml`, an `Accept` header that names only one of JSON and XML selected that format, even
+when `produces` named only the other one or, with `auto`, the service had no data format for it. A browser, which accepts XML and
+`*/*`, then got a 500, the `toString()` of the object, or XML with the `Content-Type` `application/json` from a service
+that answers JSON. The object is now written in the other format in these cases. A `Content-Type` of the selected format
+that the route sets, and a body that is already text, bytes or a stream, are kept.
+
 === camel-servlet, camel-jetty, camel-platform-http-vertx - fileNameExtWhitelist rejects file names with no extension
 
 The `fileNameExtWhitelist` option of the HTTP consumers (`camel-servlet`, `camel-jetty` and
