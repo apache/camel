@@ -7448,10 +7448,15 @@ public class StaticEndpointBuilders {
      * 
      * Path parameter: projectId (required)
      * The ID of the Google Cloud project of the dataset. The endpoint sets it
-     * as the project of the BigQuery client that it creates.
+     * as the project of the BigQuery client that it creates, and the rows go to
+     * the dataset in this project also with a client from a connectionFactory.
+     * If empty, such as google-bigquery::mydataset:mytable, the projectId of
+     * the component is used.
      * 
      * Path parameter: datasetId (required)
-     * The ID of the BigQuery dataset that holds the table.
+     * The ID of the BigQuery dataset that holds the table. If empty, such as
+     * google-bigquery:myproject::mytable, the datasetId of the component is
+     * used.
      * 
      * Path parameter: tableId
      * The ID of the table to insert the rows into. The
@@ -7476,10 +7481,15 @@ public class StaticEndpointBuilders {
      * 
      * Path parameter: projectId (required)
      * The ID of the Google Cloud project of the dataset. The endpoint sets it
-     * as the project of the BigQuery client that it creates.
+     * as the project of the BigQuery client that it creates, and the rows go to
+     * the dataset in this project also with a client from a connectionFactory.
+     * If empty, such as google-bigquery::mydataset:mytable, the projectId of
+     * the component is used.
      * 
      * Path parameter: datasetId (required)
-     * The ID of the BigQuery dataset that holds the table.
+     * The ID of the BigQuery dataset that holds the table. If empty, such as
+     * google-bigquery:myproject::mytable, the datasetId of the component is
+     * used.
      * 
      * Path parameter: tableId
      * The ID of the table to insert the rows into. The
