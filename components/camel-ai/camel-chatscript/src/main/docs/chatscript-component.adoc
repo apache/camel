@@ -50,6 +50,10 @@ reply is the greeting of the bot. The endpoint remembers which users it started 
 messages are sent in UTF-8, and the reply is the whole text the server sends back, also when it has several lines. With `resetChat=true` every message first resets the conversation of its user (the
 `username` of the message, or the `chatUserName` option when the message has none) and then starts a new one.
 
+Every message opens a new connection to the server. The `connectTimeout` and `readTimeout` options (30 seconds each by
+default, in milliseconds or as a duration such as `5s`) limit how long the component waits for the connection and for
+the reply; a timeout fails the message.
+
 The following route sends the message body to the bot `Harry` as the user in the `user` header:
 
 [source,yaml]

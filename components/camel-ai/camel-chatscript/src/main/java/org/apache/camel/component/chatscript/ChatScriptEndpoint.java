@@ -35,6 +35,7 @@ import org.apache.camel.support.DefaultEndpoint;
 import org.apache.camel.util.ObjectHelper;
 
 import static org.apache.camel.component.chatscript.utils.ChatScriptConstants.DEFAULT_PORT;
+import static org.apache.camel.component.chatscript.utils.ChatScriptConstants.DEFAULT_TIMEOUT_MILLIS;
 
 /**
  * Send a message to a bot on a ChatScript server and receive the reply of the bot.
@@ -56,7 +57,7 @@ public class ChatScriptEndpoint extends DefaultEndpoint {
     @Metadata(required = true)
     private String host;
     @UriPath(description = "The TCP port of the ChatScript server. The component opens a new connection for every message"
-                           + " and waits up to 30 seconds to connect and 30 seconds for the reply.",
+                           + " and waits up to connectTimeout to connect and up to readTimeout for the reply.",
              defaultValue = "" + DEFAULT_PORT)
     private int port;
     @UriPath(description = "The name of the bot to talk to. It is sent as the bot name of every message, in place of the"
@@ -70,6 +71,16 @@ public class ChatScriptEndpoint extends DefaultEndpoint {
                             + " command before every message, so each message starts a new conversation with the bot.",
               defaultValue = "false")
     private boolean resetChat;
+    @UriParam(label = "producer",
+              description = "How long to wait for the connection to the ChatScript server, in milliseconds or as a duration"
+                            + " such as 5s. It must be greater than zero.",
+              defaultValue = "30000", javaType = "java.time.Duration")
+    private long connectTimeout = DEFAULT_TIMEOUT_MILLIS;
+    @UriParam(label = "producer",
+              description = "How long to wait for the reply of the ChatScript server, in milliseconds or as a duration such"
+                            + " as 5s. It must be greater than zero.",
+              defaultValue = "30000", javaType = "java.time.Duration")
+    private long readTimeout = DEFAULT_TIMEOUT_MILLIS;
 
     public ChatScriptEndpoint() {
     }
@@ -118,6 +129,45 @@ public class ChatScriptEndpoint extends DefaultEndpoint {
         this.chatUserName = chatusername;
     }
 
+    public long getConnectTimeout() {
+        return connectTimeout;
+    }
+
+    /**
+     * How long to wait for the connection to the ChatScript server, in milliseconds or as a duration such as 5s. It
+     * must be greater than zero.
+     */
+    public void setConnectTimeout(long connectTimeout) {
+        this.connectTimeout = connectTimeout;
+    }
+
+    public long getReadTimeout() {
+        return readTimeout;
+    }
+
+    /**
+     * How long to wait for the reply of the ChatScript server, in milliseconds or as a duration such as 5s. It must be
+     * greater than zero.
+     */
+    public void setReadTimeout(long readTimeout) {
+        this.readTimeout = readTimeout;
+    }
+
+    @Override
+    protected void doInit() throws Exception {
+        super.doInit();
+        checkTimeout("connectTimeout", connectTimeout);
+        checkTimeout("readTimeout", readTimeout);
+    }
+
+    private static void checkTimeout(String name, long value) {
+        if (value <= 0 || value > Integer.MAX_VALUE) {
+            throw new IllegalArgumentException(
+                    "The " + name + " option must be greater than zero and at most " + Integer.MAX_VALUE
+                                               + " milliseconds, was: " + value);
+        }
+    }
+
     @Override
     public Producer createProducer() throws Exception {
         return new ChatScriptProducer(this);
@@ -144,8 +194,8 @@ public class ChatScriptEndpoint extends DefaultEndpoint {
     }
 
     /**
-     * The TCP port of the ChatScript server. The component opens a new connection for every message and waits up to 30
-     * seconds to connect and 30 seconds for the reply.
+     * The TCP port of the ChatScript server. The component opens a new connection for every message and waits up to
+     * connectTimeout to connect and up to readTimeout for the reply.
      */
     public void setPort(int port) {
         this.port = port;
@@ -174,6 +224,8 @@ public class ChatScriptEndpoint extends DefaultEndpoint {
             bot = new ChatScriptBot(
                     getHost(), getPort(), getBotName(),
                     ObjectHelper.isNotEmpty(chatUserName) ? chatUserName : "");
+            bot.setConnectTimeout((int) connectTimeout);
+            bot.setReadTimeout((int) readTimeout);
         }
         return bot;
     }

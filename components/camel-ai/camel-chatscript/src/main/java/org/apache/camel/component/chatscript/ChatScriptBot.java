@@ -25,19 +25,20 @@ import java.nio.charset.StandardCharsets;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 
+import org.apache.camel.component.chatscript.utils.ChatScriptConstants;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 public class ChatScriptBot {
 
     private static final transient Logger LOG = LoggerFactory.getLogger(ChatScriptBot.class);
-    private static final int CONNECT_TIMEOUT_MILLIS = 30000;
-    private static final int READ_TIMEOUT_MILLIS = 30000;
     String host;
     int port;
     String message;
     String botName;
     String userName;
+    private int connectTimeout = (int) ChatScriptConstants.DEFAULT_TIMEOUT_MILLIS;
+    private int readTimeout = (int) ChatScriptConstants.DEFAULT_TIMEOUT_MILLIS;
     // the users whose conversation was started with the empty message, as the ChatScript protocol requires
     private final Set<String> startedUsers = ConcurrentHashMap.newKeySet();
 
@@ -76,8 +77,8 @@ public class ChatScriptBot {
         String resp = "";
 
         try (Socket echoSocket = new Socket()) {
-            echoSocket.connect(new InetSocketAddress(this.host, this.port), CONNECT_TIMEOUT_MILLIS);
-            echoSocket.setSoTimeout(READ_TIMEOUT_MILLIS);
+            echoSocket.connect(new InetSocketAddress(this.host, this.port), connectTimeout);
+            echoSocket.setSoTimeout(readTimeout);
             OutputStream out = echoSocket.getOutputStream();
             out.write((msg + "\n").getBytes(StandardCharsets.UTF_8));
             out.flush();
@@ -159,6 +160,28 @@ public class ChatScriptBot {
 
     public void setPort(int iPort) {
         this.port = iPort;
+    }
+
+    public int getConnectTimeout() {
+        return connectTimeout;
+    }
+
+    /**
+     * How long to wait for the connection to the ChatScript server, in milliseconds.
+     */
+    public void setConnectTimeout(int connectTimeout) {
+        this.connectTimeout = connectTimeout;
+    }
+
+    public int getReadTimeout() {
+        return readTimeout;
+    }
+
+    /**
+     * How long to wait for the reply of the ChatScript server, in milliseconds.
+     */
+    public void setReadTimeout(int readTimeout) {
+        this.readTimeout = readTimeout;
     }
 
     public String getMessage() {

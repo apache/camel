@@ -4072,8 +4072,8 @@ public class StaticEndpointBuilders {
      * 
      * Path parameter: port
      * The TCP port of the ChatScript server. The component opens a new
-     * connection for every message and waits up to 30 seconds to connect and 30
-     * seconds for the reply.
+     * connection for every message and waits up to connectTimeout to connect
+     * and up to readTimeout for the reply.
      * Default value: 1024
      * 
      * Path parameter: botName (required)
@@ -4102,8 +4102,8 @@ public class StaticEndpointBuilders {
      * 
      * Path parameter: port
      * The TCP port of the ChatScript server. The component opens a new
-     * connection for every message and waits up to 30 seconds to connect and 30
-     * seconds for the reply.
+     * connection for every message and waits up to connectTimeout to connect
+     * and up to readTimeout for the reply.
      * Default value: 1024
      * 
      * Path parameter: botName (required)

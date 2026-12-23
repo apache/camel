@@ -26,9 +26,13 @@ import org.apache.camel.support.DefaultExchange;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class ChatScriptProducerTest {
 
@@ -51,6 +55,34 @@ class ChatScriptProducerTest {
                 "chatscript:localhost:1024/testbot?chatUserName=alice", ChatScriptEndpoint.class);
         assertEquals("alice", endpoint.getBot().getUserName(),
                 "the configured chatUserName must be the conversation user name");
+    }
+
+    @Test
+    void timeoutsAreAppliedToTheBot() {
+        ChatScriptEndpoint endpoint = context.getEndpoint(
+                "chatscript:localhost:1024/testbot?connectTimeout=5s&readTimeout=2500", ChatScriptEndpoint.class);
+        assertEquals(5000, endpoint.getBot().getConnectTimeout());
+        assertEquals(2500, endpoint.getBot().getReadTimeout());
+    }
+
+    @Test
+    void timeoutsDefaultTo30Seconds() {
+        ChatScriptEndpoint endpoint = context.getEndpoint("chatscript:localhost:1024/testbot", ChatScriptEndpoint.class);
+        assertEquals(30000, endpoint.getBot().getConnectTimeout());
+        assertEquals(30000, endpoint.getBot().getReadTimeout());
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = { "connectTimeout=0", "connectTimeout=-1", "readTimeout=0", "readTimeout=-5s" })
+    void timeoutNotGreaterThanZeroFailsAtStartup(String option) {
+        Exception e = assertThrows(Exception.class,
+                () -> context.getEndpoint("chatscript:localhost:1024/testbot?" + option));
+        Throwable cause = e;
+        while (cause.getCause() != null && !(cause instanceof IllegalArgumentException)) {
+            cause = cause.getCause();
+        }
+        assertInstanceOf(IllegalArgumentException.class, cause);
+        assertTrue(cause.getMessage().contains(option.substring(0, option.indexOf('='))), cause.getMessage());
     }
 
     @Test

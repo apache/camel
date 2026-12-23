@@ -16,6 +16,10 @@
  */
 package org.apache.camel.component.chatscript;
 
+import java.net.InetAddress;
+import java.net.ServerSocket;
+import java.net.SocketTimeoutException;
+import java.time.Duration;
 import java.util.List;
 
 import org.apache.camel.CamelContext;
@@ -28,6 +32,9 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertInstanceOf;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTimeoutPreemptively;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
@@ -199,6 +206,22 @@ class ChatScriptConversationTest {
         assertEquals(List.of("bob", "Harry", "Hello"), server.nextMessage());
         assertEquals(List.of("bob", "Harry", "Bye"), server.nextMessage());
         assertTrue(server.hasNoMoreMessages());
+    }
+
+    @Test
+    void readTimeoutAppliesToTheReply() throws Exception {
+        // a server that accepts the connection (in its backlog) but never answers
+        try (ServerSocket silent = new ServerSocket(0, 50, InetAddress.getByName(FakeChatScriptServer.HOST))) {
+            ChatScriptEndpoint endpoint = context.getEndpoint(
+                    "chatscript:" + FakeChatScriptServer.HOST + ":" + silent.getLocalPort() + "/Harry?readTimeout=200",
+                    ChatScriptEndpoint.class);
+            Producer producer = endpoint.createProducer();
+
+            // the default read timeout is 30 seconds, so failing well before that shows the option is used
+            Exception e = assertTimeoutPreemptively(Duration.ofSeconds(20),
+                    () -> assertThrows(Exception.class, () -> process(producer, new ChatScriptMessage("bob", null, "Hello"))));
+            assertInstanceOf(SocketTimeoutException.class, e.getCause());
+        }
     }
 
     @Test
