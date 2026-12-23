@@ -43,6 +43,9 @@ public class Jt400PgmProducer extends DefaultProducer {
     // the largest parameter that a service program call can pass by value
     private static final int MAX_PASS_BY_VALUE_LENGTH = 4;
 
+    // a service program call with more parameters than this must pass all of them by reference
+    private static final int MAX_PARAMETERS_WITH_PASS_BY_VALUE = 7;
+
     public Jt400PgmProducer(Jt400Endpoint endpoint) {
         super(endpoint);
     }
@@ -109,6 +112,9 @@ public class Jt400PgmProducer extends DefaultProducer {
         Object[] params = exchange.getIn().getMandatoryBody(Object[].class);
 
         ProgramParameter[] parameterList = new ProgramParameter[params.length];
+        // JTOpen rejects a service program call with more than 7 parameters unless all of them are passed by reference
+        boolean allByReference
+                = getISeriesEndpoint().getType() == Jt400Type.SRVPGM && params.length > MAX_PARAMETERS_WITH_PASS_BY_VALUE;
         for (int i = 0; i < params.length; i++) {
             Object param = params[i];
 
@@ -162,8 +168,10 @@ public class Jt400PgmProducer extends DefaultProducer {
             } else if (input) {
                 LOG.trace("Parameter {} is input.", i);
                 if (inputData != null) {
-                    if (getISeriesEndpoint().getType() == Jt400Type.SRVPGM && inputData.length > MAX_PASS_BY_VALUE_LENGTH) {
-                        // a service program call can pass at most 4 bytes by value
+                    if (allByReference
+                            || (getISeriesEndpoint().getType() == Jt400Type.SRVPGM
+                                    && inputData.length > MAX_PASS_BY_VALUE_LENGTH)) {
+                        // a service program call can pass at most 4 bytes by value, and none above 7 parameters
                         parameterList[i] = new ProgramParameter(ProgramParameter.PASS_BY_REFERENCE, inputData);
                     } else {
                         parameterList[i] = new ProgramParameter(inputData);

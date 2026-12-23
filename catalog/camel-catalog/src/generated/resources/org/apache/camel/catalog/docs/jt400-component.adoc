@@ -112,6 +112,8 @@ A program call endpoint can only be used as a producer.
 For a service program (`.SRVPGM`), the input and output parameters and the output-only parameters are passed
 by reference. An input-only parameter is passed by value when it is at most 4 bytes long (such as an `int`),
 and by reference otherwise (such as a `long`, or a text or `byte[]` value longer than 4 bytes).
+When a service program call has more than 7 parameters, all of them are passed by reference, as JTOpen requires
+that for such a call; an input-only parameter of at most 4 bytes is then passed by reference too.
 
 == Example
 

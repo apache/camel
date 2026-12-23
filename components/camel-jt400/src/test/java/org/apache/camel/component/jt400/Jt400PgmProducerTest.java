@@ -141,6 +141,52 @@ public class Jt400PgmProducerTest extends Jt400TestSupport {
     }
 
     @Test
+    public void testServiceProgramMoreThan7ParametersAllPassedByReference() throws Exception {
+        Jt400Endpoint endpoint = context.getEndpoint(SRVPGM_URI + "&fieldsLength=4,4,4,4,4,4,4,10&outputFieldsIdx=7",
+                Jt400Endpoint.class);
+
+        ProgramParameter[] parameters = createParameterList(endpoint,
+                new Object[] { 1, 2, 3, 4, "ABCD", new byte[] { 1, 2 }, 7, null });
+
+        // more than 7 parameters: all by reference, also the input-only parameters of at most 4 bytes
+        assertEquals(8, parameters.length);
+        for (int i = 0; i < 7; i++) {
+            assertEquals(ProgramParameter.PASS_BY_REFERENCE, parameters[i].getParameterType(), "parameter " + i);
+        }
+        assertArrayEquals(new byte[] { 0, 0, 0, 1 }, parameters[0].getInputData());
+        assertArrayEquals(new byte[] { 1, 2, 0, 0 }, parameters[5].getInputData());
+        assertEquals(ProgramParameter.PASS_BY_REFERENCE, parameters[7].getParameterType());
+        assertEquals(10, parameters[7].getOutputDataLength());
+    }
+
+    @Test
+    public void testServiceProgram7ParametersSmallInputsByValue() throws Exception {
+        Jt400Endpoint endpoint = context.getEndpoint(SRVPGM_URI + "&fieldsLength=4,4,4,4,4,4,10&outputFieldsIdx=6",
+                Jt400Endpoint.class);
+
+        ProgramParameter[] parameters = createParameterList(endpoint, new Object[] { 1, 2, 3, 4, 5, 6, null });
+
+        // at most 7 parameters: an input-only parameter of at most 4 bytes stays by value
+        for (int i = 0; i < 6; i++) {
+            assertEquals(ProgramParameter.PASS_BY_VALUE, parameters[i].getParameterType(), "parameter " + i);
+        }
+        assertEquals(ProgramParameter.PASS_BY_REFERENCE, parameters[6].getParameterType());
+    }
+
+    @Test
+    public void testProgramMoreThan7ParametersTypeUnchanged() throws Exception {
+        Jt400Endpoint endpoint = context.getEndpoint(PGM_URI_NO_LENGTH + "&fieldsLength=4,4,4,4,4,4,4,4",
+                Jt400Endpoint.class);
+
+        ProgramParameter[] parameters = createParameterList(endpoint, new Object[] { 1, 2, 3, 4, 5, 6, 7, 8 });
+
+        // unchanged for a program (*PGM) call
+        for (ProgramParameter parameter : parameters) {
+            assertEquals(ProgramParameter.PASS_BY_VALUE, parameter.getParameterType());
+        }
+    }
+
+    @Test
     public void testProgramParameterTypeUnchanged() throws Exception {
         Jt400Endpoint endpoint = context.getEndpoint(PGM_URI + ",10&outputFieldsIdx=2", Jt400Endpoint.class);
 
