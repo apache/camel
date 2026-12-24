@@ -16,6 +16,9 @@
  */
 package org.apache.camel.component.springrabbit;
 
+import org.springframework.amqp.rabbit.connection.CachingConnectionFactory;
+import org.springframework.amqp.rabbit.connection.ConnectionFactory;
+
 public final class SpringRabbitMQHelper {
 
     private SpringRabbitMQHelper() {
@@ -24,5 +27,14 @@ public final class SpringRabbitMQHelper {
     public static boolean isDefaultExchange(String exchangeName) {
         return exchangeName == null || exchangeName.isEmpty()
                 || exchangeName.equalsIgnoreCase(SpringRabbitMQConstants.DEFAULT_EXCHANGE_NAME);
+    }
+
+    /**
+     * Whether the connection factory is a {@link CachingConnectionFactory} in {@code CONNECTION} cache mode, which
+     * opens a connection per consumer and per declaration instead of sharing one connection.
+     */
+    public static boolean isConnectionCacheMode(ConnectionFactory connectionFactory) {
+        return connectionFactory instanceof CachingConnectionFactory ccf
+                && ccf.getCacheMode() == CachingConnectionFactory.CacheMode.CONNECTION;
     }
 }

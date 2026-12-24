@@ -131,7 +131,7 @@ public class SpringRabbitMQEndpoint extends DefaultEndpoint implements AsyncEndp
                             + " declares them and binds them to the exchange. The producer sends to the exchange, not to the"
                             + " queues: it only declares them, with autoDeclareProducer. A polling consumer (pollEnrich) receives"
                             + " from a single queue. Without queues, the consumer consumes a queue with a generated name"
-                            + " (spring.gen-...), which autoDeclare declares.")
+                            + " (spring.gen-...), which autoDeclare declares as not durable, exclusive and auto-delete (see args).")
     private String queues;
     @UriParam(label = "consumer", defaultValue = "true",
               description = "Whether the consumer starts its listener container, and so consumes messages, when it starts. If"
@@ -141,9 +141,10 @@ public class SpringRabbitMQEndpoint extends DefaultEndpoint implements AsyncEndp
               description = "Whether the consumer declares the exchange (of the exchangeType), its queues and their bindings to"
                             + " the exchange with the routing key, and the dead letter exchange and queue when they are configured,"
                             + " when it starts, and again on every new connection of the connection factory (except with a"
-                            + " CachingConnectionFactory in CONNECTION cache mode). The exchange and the queues are durable"
-                            + " and not auto-delete, unless the args option says otherwise. The amqpAdmin of the component declares"
-                            + " them, else a RabbitAdmin that Camel creates.")
+                            + " CachingConnectionFactory in CONNECTION cache mode). The exchange and the queues of the queues"
+                            + " option are durable and not auto-delete, and a queue with a generated name (without the queues"
+                            + " option) is not durable, exclusive and auto-delete, unless the args option says otherwise. The"
+                            + " amqpAdmin of the component declares them, else a RabbitAdmin that Camel creates.")
     private boolean autoDeclare = true;
     @UriParam(label = "consumer",
               description = "Whether the consumer processes the exchange asynchronously, with the asynchronous routing engine."
@@ -177,8 +178,10 @@ public class SpringRabbitMQEndpoint extends DefaultEndpoint implements AsyncEndp
                             + " bindings; arg.dlq.exchange., arg.dlq.queue. and arg.dlq.binding. for the dead letter exchange,"
                             + " queue and binding; and arg.consumer. for the consumer arguments of basic.consume. The keys durable"
                             + " and autoDelete of the exchange, and durable, autoDelete and exclusive of a queue, set these flags"
-                            + " (durable is true by default, the others false); the other keys are sent as arguments, such as"
-                            + " arg.queue.x-message-ttl=60000 for a message TTL of 60 seconds.")
+                            + " (durable is true by default, the others false, except for a queue with a generated name, which is"
+                            + " by default not durable, exclusive (except with a CachingConnectionFactory in CONNECTION cache mode)"
+                            + " and auto-delete); the other keys are sent as arguments, such as arg.queue.x-message-ttl=60000 for a"
+                            + " message TTL of 60 seconds.")
     private Map<String, Object> args;
     @UriParam(label = "consumer",
               description = "How the listener container acknowledges the messages. AUTO (the default) acknowledges a message when"
@@ -224,8 +227,9 @@ public class SpringRabbitMQEndpoint extends DefaultEndpoint implements AsyncEndp
     @UriParam(label = "producer",
               description = "Whether the producer declares the exchange, the queues and their bindings, and the dead letter"
                             + " exchange and queue when they are configured, when it starts, as autoDeclare does for the consumer."
-                            + " Without the queues option, it declares a durable queue with a generated name: use skipDeclareQueue"
-                            + " and skipBindQueue to declare the exchange only.")
+                            + " Without the queues option, it declares a queue with a generated name, which is not durable,"
+                            + " exclusive and auto-delete (see args), so that RabbitMQ deletes it when the connection closes: use"
+                            + " skipDeclareQueue and skipBindQueue to declare the exchange only.")
     private boolean autoDeclareProducer;
     @UriParam(label = "producer",
               description = "Whether auto-declare (autoDeclare, autoDeclareProducer) skips declaring the exchange and declares"
@@ -311,8 +315,10 @@ public class SpringRabbitMQEndpoint extends DefaultEndpoint implements AsyncEndp
     @UriParam(label = "consumer", defaultValue = "true",
               description = "What the consumer does with a message that the route still failed to process after the retries. If"
                             + " true, it rejects the message without requeue, so that RabbitMQ dead-letters it when the queue has a"
-                            + " dead letter exchange (see deadLetterExchange), and discards it otherwise. If false, Spring AMQP"
-                            + " logs and drops the message: it is acknowledged (with acknowledgeMode AUTO), not requeued.")
+                            + " dead letter exchange (see deadLetterExchange), and discards it otherwise. If false, the message is"
+                            + " dropped after the retries: Spring AMQP logs it and acknowledges it (with acknowledgeMode AUTO), so"
+                            + " it is not requeued, and not dead-lettered either. To keep such messages, leave it true and configure"
+                            + " a dead letter exchange (deadLetterExchange).")
     private boolean rejectAndDontRequeue = true;
 
     public SpringRabbitMQEndpoint(String endpointUri, Component component, String exchangeName) {
@@ -389,7 +395,8 @@ public class SpringRabbitMQEndpoint extends DefaultEndpoint implements AsyncEndp
      * The names of the queues, separated by comma. The consumer consumes from them, and auto-declare declares them and
      * binds them to the exchange. The producer sends to the exchange, not to the queues: it only declares them, with
      * autoDeclareProducer. A polling consumer (pollEnrich) receives from a single queue. Without queues, the consumer
-     * consumes a queue with a generated name (spring.gen-...), which autoDeclare declares.
+     * consumes a queue with a generated name (spring.gen-...), which autoDeclare declares as not durable, exclusive and
+     * auto-delete (see args).
      */
     public void setQueues(String queues) {
         this.queues = queues;
@@ -415,8 +422,9 @@ public class SpringRabbitMQEndpoint extends DefaultEndpoint implements AsyncEndp
      * Whether the consumer declares the exchange (of the exchangeType), its queues and their bindings to the exchange
      * with the routing key, and the dead letter exchange and queue when they are configured, when it starts, and again
      * on every new connection of the connection factory (except with a CachingConnectionFactory in CONNECTION cache
-     * mode). The exchange and the queues are durable and not auto-delete, unless the args option says otherwise. The
-     * amqpAdmin of the component declares them, else a RabbitAdmin that Camel creates.
+     * mode). The exchange and the queues of the queues option are durable and not auto-delete, and a queue with a
+     * generated name (without the queues option) is not durable, exclusive and auto-delete, unless the args option says
+     * otherwise. The amqpAdmin of the component declares them, else a RabbitAdmin that Camel creates.
      */
     public void setAutoDeclare(boolean autoDeclare) {
         this.autoDeclare = autoDeclare;
@@ -429,7 +437,8 @@ public class SpringRabbitMQEndpoint extends DefaultEndpoint implements AsyncEndp
     /**
      * Whether the producer declares the exchange, the queues and their bindings, and the dead letter exchange and queue
      * when they are configured, when it starts, as autoDeclare does for the consumer. Without the queues option, it
-     * declares a durable queue with a generated name: use skipDeclareQueue and skipBindQueue to declare the exchange
+     * declares a queue with a generated name, which is not durable, exclusive and auto-delete (see args), so that
+     * RabbitMQ deletes it when the connection closes: use skipDeclareQueue and skipBindQueue to declare the exchange
      * only.
      */
     public void setAutoDeclareProducer(boolean autoDeclareProducer) {
@@ -564,8 +573,10 @@ public class SpringRabbitMQEndpoint extends DefaultEndpoint implements AsyncEndp
      * arg.exchange., arg.queue. and arg.binding. for the exchange, the queues and their bindings; arg.dlq.exchange.,
      * arg.dlq.queue. and arg.dlq.binding. for the dead letter exchange, queue and binding; and arg.consumer. for the
      * consumer arguments of basic.consume. The keys durable and autoDelete of the exchange, and durable, autoDelete and
-     * exclusive of a queue, set these flags (durable is true by default, the others false); the other keys are sent as
-     * arguments, such as arg.queue.x-message-ttl=60000 for a message TTL of 60 seconds.
+     * exclusive of a queue, set these flags (durable is true by default, the others false, except for a queue with a
+     * generated name, which is by default not durable, exclusive (except with a CachingConnectionFactory in CONNECTION
+     * cache mode) and auto-delete); the other keys are sent as arguments, such as arg.queue.x-message-ttl=60000 for a
+     * message TTL of 60 seconds.
      */
     public void setArgs(Map<String, Object> args) {
         this.args = args;
@@ -851,8 +862,9 @@ public class SpringRabbitMQEndpoint extends DefaultEndpoint implements AsyncEndp
     /**
      * What the consumer does with a message that the route still failed to process after the retries. If true, it
      * rejects the message without requeue, so that RabbitMQ dead-letters it when the queue has a dead letter exchange
-     * (see deadLetterExchange), and discards it otherwise. If false, Spring AMQP logs and drops the message: it is
-     * acknowledged (with acknowledgeMode AUTO), not requeued.
+     * (see deadLetterExchange), and discards it otherwise. If false, the message is dropped after the retries: Spring
+     * AMQP logs it and acknowledges it (with acknowledgeMode AUTO), so it is not requeued, and not dead-lettered
+     * either. To keep such messages, leave it true and configure a dead letter exchange (deadLetterExchange).
      */
     public void setRejectAndDontRequeue(boolean rejectAndDontRequeue) {
         this.rejectAndDontRequeue = rejectAndDontRequeue;
@@ -1064,14 +1076,23 @@ public class SpringRabbitMQEndpoint extends DefaultEndpoint implements AsyncEndp
                 admin.declareExchange(rabbitExchange);
             }
 
-            String autoDeleteDefault = "false";
+            // without the queues option, the queue has a generated name, which is new on every start: by default it is
+            // not durable, exclusive and auto-delete (as a Spring AMQP AnonymousQueue), so that RabbitMQ deletes it
+            // instead of keeping it bound and collecting messages forever. Not exclusive when the connection factory
+            // opens a connection per consumer and declaration (CONNECTION cache mode): the consumers could then not
+            // consume an exclusive queue that another connection declared.
+            boolean generated = queues == null;
+            ConnectionFactory cf = container != null ? container.getConnectionFactory() : getConnectionFactory();
+            String durableDefault = generated ? "false" : "true";
+            String autoDeleteDefault = generated ? "true" : "false";
+            String exclusiveDefault = generated && !SpringRabbitMQHelper.isConnectionCacheMode(cf) ? "true" : "false";
             for (String queue : queuesToDeclare.split(",")) {
                 queue = queue.trim();
                 Map<String, Object> map = getQueueArgs();
                 prepareDeadLetterQueueArgs(map);
-                boolean durable = parseArgsBoolean(map, "durable", "true");
+                boolean durable = parseArgsBoolean(map, "durable", durableDefault);
                 boolean autoDelete = parseArgsBoolean(map, "autoDelete", autoDeleteDefault);
-                boolean exclusive = parseArgsBoolean(map, "exclusive", "false");
+                boolean exclusive = parseArgsBoolean(map, "exclusive", exclusiveDefault);
 
                 QueueBuilder qb;
                 if (queue.isEmpty()) {
@@ -1100,8 +1121,12 @@ public class SpringRabbitMQEndpoint extends DefaultEndpoint implements AsyncEndp
 
                 String qn = queue;
                 if (!skipDeclareQueue) {
-                    if (!durable || autoDelete || exclusive) {
-                        LOG.info("Auto-declaring a non-durable, auto-delete, or exclusive Queue ({})"
+                    if (generated) {
+                        LOG.debug("Auto-declaring the Queue with a generated name ({}) durable:{}, auto-delete:{},"
+                                  + " exclusive:{}",
+                                rabbitQueue.getName(), durable, autoDelete, exclusive);
+                    } else if (!durable || autoDelete || exclusive) {
+                        LOG.info("Auto-declaring a non-durable, auto-delete, or exclusive Queue ({}) "
                                  + "durable:{}, auto-delete:{}, exclusive:{}. It will be redeclared if the broker stops and "
                                  + "is restarted while the connection factory is alive, but all messages will be lost.",
                                 rabbitQueue.getName(), durable, autoDelete, exclusive);
@@ -1120,6 +1145,28 @@ public class SpringRabbitMQEndpoint extends DefaultEndpoint implements AsyncEndp
                             getBindingArgs());
                     admin.declareBinding(binding);
                 }
+            }
+        }
+    }
+
+    /**
+     * Declares the exchange, queues and bindings again when a queue of the listener container is missing, such as an
+     * auto-delete queue that RabbitMQ deleted when its last consumer was cancelled (the consumer was suspended, or its
+     * channel was closed) while the connection stayed open. The listener container calls it each time it starts or
+     * restarts its consumers, before they consume; a new connection is handled by the consumer already.
+     *
+     * @param container the listener container
+     * @param admin     the admin that declares, or {@code null} to declare nothing
+     */
+    public void redeclareMissingQueues(AbstractMessageListenerContainer container, AmqpAdmin admin) {
+        if (admin == null || !autoDeclare || skipDeclareQueue) {
+            return;
+        }
+        for (String queue : container.getQueueNames()) {
+            if (admin.getQueueProperties(queue) == null) {
+                LOG.debug("Declaring the exchange, queue and binding of {} again, as the queue {} is missing", this, queue);
+                declareElements(container, admin);
+                return;
             }
         }
     }

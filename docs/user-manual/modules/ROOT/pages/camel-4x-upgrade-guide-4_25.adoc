@@ -5305,3 +5305,13 @@ The consumer now retries a failed message without a delay when `retryDelay` is `
 less used the default delay of Spring, which starts at 1000 milliseconds and grows with each retry. A negative
 `retryDelay` now fails the start of the consumer with an `IllegalArgumentException`: remove the option to use the
 default delay of 1000 milliseconds.
+
+=== camel-spring-rabbitmq - a queue with a generated name is not durable, exclusive and auto-delete
+
+Without the `queues` option, a consumer consumes a queue with a generated name, and a producer with
+`autoDeclareProducer=true` declares one. Auto-declare now declares such a queue as not durable, exclusive and
+auto-delete (as a Spring AMQP `AnonymousQueue`), so that RabbitMQ deletes it when the consumer stops or the connection
+closes. Before, it was durable and not auto-delete: as the name is new on every start, each start left a queue behind
+that stayed bound to the exchange and collected messages. With a `CachingConnectionFactory` in `CONNECTION` cache mode,
+the queue is not exclusive. Set `arg.queue.durable=true`, `arg.queue.autoDelete=false` and `arg.queue.exclusive=false`
+for the old behaviour. The queues of the `queues` option are not changed: they are still durable by default.

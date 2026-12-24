@@ -34,7 +34,6 @@ import org.apache.camel.support.DefaultConsumer;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.amqp.AmqpConnectException;
-import org.springframework.amqp.rabbit.connection.CachingConnectionFactory;
 import org.springframework.amqp.rabbit.connection.Connection;
 import org.springframework.amqp.rabbit.connection.ConnectionFactory;
 import org.springframework.amqp.rabbit.connection.ConnectionListener;
@@ -221,8 +220,7 @@ public class SpringRabbitMQConsumer extends DefaultConsumer implements Suspendab
     private void autoDeclareElements() {
         ConnectionFactory connectionFactory = listenerContainer.getConnectionFactory();
         DeclaringConnectionListener listener = null;
-        if (connectionFactory instanceof CachingConnectionFactory ccf
-                && ccf.getCacheMode() == CachingConnectionFactory.CacheMode.CONNECTION) {
+        if (SpringRabbitMQHelper.isConnectionCacheMode(connectionFactory)) {
             // as RabbitAdmin, which does not declare on new connections with this cache mode
             LOG.debug("The connection factory caches connections: {} is declared when the consumer starts only",
                     getEndpoint());

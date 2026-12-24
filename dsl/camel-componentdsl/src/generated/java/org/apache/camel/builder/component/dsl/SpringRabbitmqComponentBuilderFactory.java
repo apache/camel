@@ -118,9 +118,11 @@ public interface SpringRabbitmqComponentBuilderFactory {
          * the dead letter exchange and queue when they are configured, when it
          * starts, and again on every new connection of the connection factory
          * (except with a CachingConnectionFactory in CONNECTION cache mode).
-         * The exchange and the queues are durable and not auto-delete, unless
-         * the args option says otherwise. The amqpAdmin of the component
-         * declares them, else a RabbitAdmin that Camel creates.
+         * The exchange and the queues of the queues option are durable and not
+         * auto-delete, and a queue with a generated name (without the queues
+         * option) is not durable, exclusive and auto-delete, unless the args
+         * option says otherwise. The amqpAdmin of the component declares them,
+         * else a RabbitAdmin that Camel creates.
          * 
          * The option is a: &lt;code&gt;boolean&lt;/code&gt; type.
          * 
@@ -283,8 +285,10 @@ public interface SpringRabbitmqComponentBuilderFactory {
          * process after the retries. If true, it rejects the message without
          * requeue, so that RabbitMQ dead-letters it when the queue has a dead
          * letter exchange (see deadLetterExchange), and discards it otherwise.
-         * If false, Spring AMQP logs and drops the message: it is acknowledged
-         * (with acknowledgeMode AUTO), not requeued.
+         * If false, the message is dropped after the retries: Spring AMQP logs
+         * it and acknowledges it (with acknowledgeMode AUTO), so it is not
+         * requeued, and not dead-lettered either. To keep such messages, leave
+         * it true and configure a dead letter exchange (deadLetterExchange).
          * 
          * The option is a: &lt;code&gt;boolean&lt;/code&gt; type.
          * 
@@ -499,9 +503,10 @@ public interface SpringRabbitmqComponentBuilderFactory {
          * Whether the producer declares the exchange, the queues and their
          * bindings, and the dead letter exchange and queue when they are
          * configured, when it starts, as autoDeclare does for the consumer.
-         * Without the queues option, it declares a durable queue with a
-         * generated name: use skipDeclareQueue and skipBindQueue to declare the
-         * exchange only.
+         * Without the queues option, it declares a queue with a generated name,
+         * which is not durable, exclusive and auto-delete (see args), so that
+         * RabbitMQ deletes it when the connection closes: use skipDeclareQueue
+         * and skipBindQueue to declare the exchange only.
          * 
          * The option is a: &lt;code&gt;boolean&lt;/code&gt; type.
          * 
@@ -571,9 +576,11 @@ public interface SpringRabbitmqComponentBuilderFactory {
          * exchange, queue and binding; and consumer. for the consumer arguments
          * of basic.consume. The keys durable and autoDelete of the exchange,
          * and durable, autoDelete and exclusive of a queue, set these flags
-         * (durable is true by default, the others false); the other keys are
-         * sent as arguments, such as queue.x-message-ttl=60000 for a message
-         * TTL of 60 seconds.
+         * (durable is true by default, the others false, except for a queue
+         * with a generated name, which is by default not durable, exclusive
+         * (except with a CachingConnectionFactory in CONNECTION cache mode) and
+         * auto-delete); the other keys are sent as arguments, such as
+         * queue.x-message-ttl=60000 for a message TTL of 60 seconds.
          * 
          * The option is a: &lt;code&gt;java.util.Map&amp;lt;java.lang.String,
          * java.lang.Object&amp;gt;&lt;/code&gt; type.
