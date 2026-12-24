@@ -491,11 +491,44 @@ class ProjectExporterTest {
         assertThat(props.getProperty("camel.main.routesIncludePattern")).isNull();
     }
 
+    @Test
+    void exportOfALocalRouteNextToAGitHubRouteLoadsBoth() throws Exception {
+        // the route from GitHub stays in the pattern, which replaces classpath:camel/* of Camel Main that loads the
+        // copy of the local route: the export keeps it (CAMEL-28578)
+        Path route = writeRoute("shop");
+
+        Properties props = exportRoutes(route, false, GITHUB_ROUTE);
+
+        assertThat(props.getProperty("camel.main.routesIncludePattern")).isEqualTo("classpath:camel/*," + GITHUB_ROUTE);
+    }
+
+    @Test
+    void springBootExportOfALocalRouteNextToAGitHubRouteLoadsBoth() throws Exception {
+        Path route = writeRoute("shop");
+
+        Properties props = exportRoutes(route, false, RuntimeType.springBoot, GITHUB_ROUTE);
+
+        assertThat(props).containsValue("classpath:camel/*," + GITHUB_ROUTE);
+    }
+
+    @Test
+    void onlyALocalRouteOtherThanJavaOrAKameletIsCopiedToCamelDir() {
+        assertThat(Exporter.copiesRoutesToCamelDir("file:shop.camel.yaml", GITHUB_ROUTE)).isTrue();
+        assertThat(Exporter.copiesRoutesToCamelDir("classpath:shop.xml")).isTrue();
+        // compiled in src/main/java, or copied to kamelets/
+        assertThat(Exporter.copiesRoutesToCamelDir("file:Shop.java", "file:my.kamelet.yaml", GITHUB_ROUTE)).isFalse();
+    }
+
     /**
      * Exports the route with camel.main.routesIncludePattern in the run settings, as camel run writes it: the route,
      * then the other entries.
      */
     private Properties exportRoutes(Path route, boolean routesFromSourceFiles, String... otherRoutes) throws Exception {
+        return exportRoutes(route, routesFromSourceFiles, RuntimeType.main, otherRoutes);
+    }
+
+    private Properties exportRoutes(Path route, boolean routesFromSourceFiles, RuntimeType runtime, String... otherRoutes)
+            throws Exception {
         DependencyResolver routes = r -> {
             Path settings = r.workDir.resolve(ExportHelper.RUN_SETTINGS_FILE);
             Files.createDirectories(settings.getParent());
@@ -511,6 +544,7 @@ class ProjectExporterTest {
         Path exportDir = dir.resolve("export");
         ExportRequest request = request(route, exportDir);
         request.routesFromSourceFiles = routesFromSourceFiles;
+        request.runtime = runtime;
 
         StringPrinter printer = new StringPrinter();
         int exit = new ProjectExporter(new ExportContext().withPrinter(printer).withDependencyResolver(routes))
